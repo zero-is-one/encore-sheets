@@ -114,24 +114,29 @@ mixin _SetlistPages on State<ReaderScreen> {
   int get _pieceSlot =>
       _pieceIndex < 0 ? -1 : _pieces!.entries[_pieceIndex].slot;
 
-  /// Alternate sides: piece [index]'s last page can show beside the first
-  /// page of the piece after it (the score view's bridge spread), both
-  /// two-up and in pages, not scrolling.
+  /// Two pages: piece [index]'s last page, when it would show alone, shows
+  /// beside the first page of the piece after it instead (the score view's
+  /// bridge spread), in pages, not scrolling. With Alternate sides, only a
+  /// piece of two pages or more (its last page keeps its side).
   bool _bridgesOn(int index) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index + 1 >= pieces.scores.length) {
       return false;
     }
-    if (_opts.advance != PageAdvance.alternate) return false;
     if (GeneralSettings.shared.flip == FlipScores.off) return false;
     final here = pieces.documentAt(index);
     final next = pieces.documentAt(index + 1);
-    if (here == null || here.pages.length < 2) return false;
+    if (here == null || here.pages.isEmpty) return false;
     if (next == null || next.pages.isEmpty) return false;
     // Every piece is read with the same display mode.
     final o = _opts;
-    return o.twoUp && !o.continuous && !o.reflow;
+    if (!o.twoUp || o.continuous || o.reflow) return false;
+    return o.advance != PageAdvance.alternate || here.pages.length >= 2;
   }
+
+  /// The page the piece [dir] steps to opens on, turning past this one's
+  /// end: -1 for its last spread ([_PageTurns._pageAcross]).
+  int _pageAcross(int dir);
 
   /// The score view has the piece [dir] steps to ([_neighbour]): it is
   /// open and can show beside this one.
@@ -163,9 +168,11 @@ mixin _SetlistPages on State<ReaderScreen> {
     final opts = _opts;
     if (opts.reflow || document.pages.isEmpty) return null;
     final marks = ScoreMarks.of(id);
-    final first = dir > 0
-        ? 0
-        : _lastSpread(document.pages.length, twoUp: opts.twoUp);
+    final count = document.pages.length;
+    final across = _pageAcross(dir);
+    final first = across >= 0
+        ? across
+        : _lastSpread(count, twoUp: opts.twoUp);
     final layout = _layoutFor(
       opts,
       marks,
@@ -196,6 +203,12 @@ mixin _SetlistPages on State<ReaderScreen> {
         ],
       ),
       pageCrop: (p) => (rect: marks.crops[p], angle: marks.angles[p] ?? 0),
+      // Its last page shares a spread with this score's first.
+      bridge:
+          dir < 0 &&
+          opts.advance != PageAdvance.alternate &&
+          first == count - 1 &&
+          _bridgesOn(i - 1),
     );
   }
 

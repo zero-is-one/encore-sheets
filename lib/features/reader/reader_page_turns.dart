@@ -115,6 +115,34 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     };
   }
 
+  /// Two-up turning a whole spread at a time (Page advance's default).
+  bool get _spreadTurns =>
+      _twoUp &&
+      _opts.advance != PageAdvance.single &&
+      _opts.advance != PageAdvance.alternate;
+
+  /// Two-up in a setlist, the spreads run on through the pieces as
+  /// through one score. A piece's last page, showing alone, shares its
+  /// spread with the next piece's first ([_bridgesOn]), so the turn on
+  /// from there opens the next piece at its second page; and turning back
+  /// shows the pages just before, the bridge again from a second page.
+  /// The page the piece [dir] steps to opens on: -1 for its last spread.
+  @override
+  int _pageAcross(int dir) {
+    final pieces = _pieces;
+    final i = _pieceIndex;
+    if (pieces == null || i < 0) return dir > 0 ? 0 : -1;
+    if (!_spreadTurns) return dir > 0 ? 0 : -1;
+    if (dir > 0) {
+      final count = pieces.documentAt(i)?.pages.length ?? 0;
+      final next = pieces.documentAt(i + 1)?.pages.length ?? 0;
+      return _page == count - 1 && next > 1 && _bridgesOn(i) ? 1 : 0;
+    }
+    final before = pieces.documentAt(i - 1)?.pages.length ?? 0;
+    if (!_bridgesOn(i - 1)) return -1;
+    return _page == 1 ? before - 1 : math.max(0, before - 2);
+  }
+
   void _turn(int dir, int count) {
     if (_halfView) {
       // In a setlist the next piece's top shows over the last page's
@@ -200,7 +228,7 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     }
     _openPiece(
       i,
-      page: dir > 0 ? 0 : -1,
+      page: half ? -1 : _pageAcross(dir),
       direction: dir,
       swiped: swiped,
       turn: true,
