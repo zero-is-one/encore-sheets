@@ -4004,6 +4004,10 @@
   "@layersTitle": {
     "description": "Small all-caps heading of the Layers popover (layers are separately shown/hidden sets of markup). Use capitals if your script has them."
   },
+  "inkLayerHidden": "This layer is hidden — show it to draw",
+  "@inkLayerHidden": {
+    "description": "Toast while marking up when the active layer is hidden in the Layers popover: drawing, text, stamps, erasing and selecting do nothing until the layer is shown (its eye button)."
+  },
   "layersAdd": "Add layer",
   "@layersAdd": {
     "description": "Button at the bottom of the Layers popover that adds a new empty layer. Keep short: half-width button."
