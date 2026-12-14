@@ -31,6 +31,11 @@ class ScoreMidi {
 /// actions, each score's [ScoreMidi], and Learn. Incoming presses go, in
 /// order, to Learn, to a score's open trigger ([scoreRequests]), then to
 /// a bound action ([actions]). Saved in `midi.json`.
+///
+/// Restrictions' "External connections and automation" lock ([locked])
+/// keeps bound pedals working, like keyboard pedals, but blocks changing
+/// the setup (Learn, bindings, score MIDI) and the automation: sending
+/// messages out, and triggers that open scores.
 class MidiHub extends ChangeNotifier {
   MidiHub([MidiBackend Function()? backend])
     : _makeBackend = backend ?? PluginMidiBackend.new;
@@ -154,9 +159,14 @@ class MidiHub extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Waits for the next press from any device (null if cancelled).
+  /// Restrictions lock MIDI setup and automation (not bound pedals).
+  bool get locked => Restrictions.shared.locks(Restriction.connections);
+
+  /// Waits for the next press from any device (null if cancelled, or
+  /// right away when [locked]).
   Future<MidiMessage?> learn() {
     cancelLearn();
+    if (locked) return Future.value();
     final c = _learning = Completer<MidiMessage?>();
     notifyListeners();
     return c.future;
@@ -175,14 +185,18 @@ class MidiHub extends ChangeNotifier {
     final m = MidiMessage.fromBytes(input.bytes);
     if (_learning case final c?) {
       _learning = null;
-      c.complete(m);
+      // Locked while waiting: Learn gives up, and the press is ignored.
+      c.complete(locked ? null : m);
       return notifyListeners();
     }
-    if (Restrictions.shared.locks(Restriction.connections)) return;
     final key = triggerKey(m);
-    for (final MapEntry(key: id, value: s) in scores.entries) {
-      if (s.trigger case final t? when triggerKey(t) == key) {
-        return _scoreRequests.add(id);
+    // A trigger that opens a score is automation: while locked, presses
+    // only run their bound actions.
+    if (!locked) {
+      for (final MapEntry(key: id, value: s) in scores.entries) {
+        if (s.trigger case final t? when triggerKey(t) == key) {
+          return _scoreRequests.add(id);
+        }
       }
     }
     for (final MapEntry(key: a, value: list) in bindings.entries) {
@@ -190,8 +204,10 @@ class MidiHub extends ChangeNotifier {
     }
   }
 
-  /// Binds [m] to [action], taking it from any other action.
+  /// Binds [m] to [action], taking it from any other action. Not while
+  /// [locked].
   void bind(ReaderAction action, MidiMessage m) {
+    if (locked) return;
     for (final list in bindings.values) {
       list.removeWhere((b) => triggerKey(b) == triggerKey(m));
     }
@@ -200,6 +216,7 @@ class MidiHub extends ChangeNotifier {
   }
 
   void unbind(ReaderAction action, MidiMessage m) {
+    if (locked) return;
     bindings[action]!.remove(m);
     changed();
   }
@@ -210,7 +227,7 @@ class MidiHub extends ChangeNotifier {
     final s = scores[scoreId];
     final b = _backend;
     if (s == null || s.messages.isEmpty || b == null) return 0;
-    if (Restrictions.shared.locks(Restriction.connections)) return 0;
+    if (locked) return 0;
     final targets = [
       for (final d in connected)
         if (s.output == null || s.output == d.name) d,
@@ -232,7 +249,7 @@ class MidiHub extends ChangeNotifier {
   int sendAll(List<MidiMessage> messages) {
     final b = _backend;
     if (messages.isEmpty || b == null) return 0;
-    if (Restrictions.shared.locks(Restriction.connections)) return 0;
+    if (locked) return 0;
     final targets = connected.toList();
     for (final d in targets) {
       for (final m in messages) {

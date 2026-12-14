@@ -638,7 +638,7 @@
   },
   "settingsRestrictionConnections": "External connections and automation",
   "@settingsRestrictionConnections": {
-    "description": "Switch row in Settings › Restrictions: what a passcode locks (sync, AI assistants, MIDI automation)."
+    "description": "Switch row in Settings › Restrictions: what a passcode locks (sync, AI assistants, Ensemble, Present, changing MIDI setup and MIDI automation; bound MIDI pedals still turn pages)."
   },
   "settingsTransitionSlide": "Slide",
   "@settingsTransitionSlide": {
@@ -974,6 +974,10 @@
   "settingsMidiNoteNoBluetooth": "USB devices appear when plugged in. Connected devices reconnect next time. To send a patch change when a score opens, or open a score from a MIDI message, use the score's details › MIDI.",
   "@settingsMidiNoteNoBluetooth": {
     "description": "Note at the bottom of Settings › MIDI where Bluetooth MIDI isn't supported (Windows): settingsMidiNote without the Bluetooth sentence. 'details › MIDI' is a path in the score details card."
+  },
+  "settingsMidiLocked": "Locked by Restrictions. Bound MIDI pedals still turn pages and run their actions, but Learn and changes to bindings are off.",
+  "@settingsMidiLocked": {
+    "description": "Note in Settings › MIDI when Restrictions lock 'External connections and automation': pedals keep working, their setup can't be changed."
   },
   "settingsMidiConnected": "Connected",
   "@settingsMidiConnected": {
@@ -1952,6 +1956,10 @@
   "detailsMidiNotSet": "Not set",
   "@detailsMidiNotSet": {
     "description": "Score details › MIDI, no message opens this score yet."
+  },
+  "detailsMidiLocked": "Locked by Restrictions. This score’s MIDI can’t be changed, and isn’t sent or used to open it.",
+  "@detailsMidiLocked": {
+    "description": "Score details › MIDI, above the (grayed out) settings when Restrictions lock 'External connections and automation': nothing here can be changed, messages aren't sent when the score opens, and its trigger doesn't open it."
   },
   "detailsMidiLearn": "Learn",
   "@detailsMidiLearn": {

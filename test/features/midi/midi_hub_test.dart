@@ -67,14 +67,61 @@ void main() {
       ..press([0xB0, 64, 0]); // the release does nothing
     await pumpEventQueue();
     expect(got, [ReaderAction.next]);
+  });
 
+  test(
+    'locked by Restrictions: pedals work; setup, automation are off',
+    () async {
+      final got = <ReaderAction>[];
+      final opened = <int>[];
+      hub.actions.listen(got.add);
+      hub.scoreRequests.listen(opened.add);
+      await hub.connect(hub.devices.first);
+      final pedal = MidiMessage.fromBytes([0xB0, 64, 127]);
+      final note = MidiMessage.fromBytes([0x90, 60, 100]);
+      hub
+        ..bind(ReaderAction.next, pedal)
+        ..bind(ReaderAction.previous, note)
+        ..of(7).trigger = note
+        ..of(7).messages.add(MidiMessage.preset(MidiKind.programChange));
+      Restrictions.shared.update(() {
+        Restrictions.shared.passcode = '1234';
+        Restrictions.shared.locked.add(Restriction.connections);
+      });
+      expect(hub.locked, isTrue);
+
+      // A bound pedal still turns the page.
+      fake.press([0xB0, 64, 127]);
+      // The trigger doesn't open its score: the note runs its action.
+      fake.press([0x90, 60, 100]);
+      await pumpEventQueue();
+      expect(got, [ReaderAction.next, ReaderAction.previous]);
+      expect(opened, isEmpty);
+
+      // Nothing is sent out.
+      expect(hub.scoreOpened(7), 0);
+      expect(hub.sendAll([pedal]), 0);
+      expect(fake.sent, isEmpty);
+
+      // Learn gives nothing; bindings don't change.
+      expect(await hub.learn(), isNull);
+      expect(hub.learning, isFalse);
+      hub
+        ..unbind(ReaderAction.next, pedal)
+        ..bind(ReaderAction.markup, pedal);
+      expect(hub.bindings[ReaderAction.next], [pedal]);
+      expect(hub.bindings[ReaderAction.markup], isEmpty);
+    },
+  );
+
+  test('locking while Learn waits: the press is ignored', () async {
+    final learned = hub.learn();
     Restrictions.shared.update(() {
       Restrictions.shared.passcode = '1234';
       Restrictions.shared.locked.add(Restriction.connections);
     });
     fake.press([0xB0, 64, 127]);
-    await pumpEventQueue();
-    expect(got, [ReaderAction.next]);
+    expect(await learned, isNull);
   });
 
   test('a score trigger opens the score before any action', () async {

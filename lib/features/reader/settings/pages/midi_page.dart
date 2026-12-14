@@ -70,7 +70,7 @@ class _MidiPageState extends State<MidiPage> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _hub,
+    listenable: Listenable.merge([_hub, Restrictions.shared]),
     builder: (context, _) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -99,6 +99,7 @@ class _MidiPageState extends State<MidiPage> {
           ],
         ),
         if (_hub.error case final e?) SettingsNote(e.message(context.l10n)),
+        if (_hub.locked) SettingsNote(context.l10n.settingsMidiLocked),
         ..._actions(),
         SettingsNote(
           _hub.bluetoothSupported
@@ -114,17 +115,21 @@ class _MidiPageState extends State<MidiPage> {
   /// have messages (to remove them), and a note to connect one.
   List<Widget> _actions() {
     final live = _hub.connected.isNotEmpty;
+    final locked = _hub.locked;
     final actions = [
       for (final a in ReaderAction.values)
-        if (live || _hub.bindings[a]!.isNotEmpty) a,
+        if ((live && !locked) || _hub.bindings[a]!.isNotEmpty) a,
     ];
     return [
       if (actions.isNotEmpty)
         SettingsGroup(
           title: context.l10n.settingsGroupActions,
-          rows: [for (final a in actions) _actionRow(a, learn: live)],
+          rows: [
+            for (final a in actions) _actionRow(a, edit: !locked, learn: live),
+          ],
         ),
-      if (!live) SettingsNote(context.l10n.settingsMidiConnectToLearn),
+      if (!live && !locked)
+        SettingsNote(context.l10n.settingsMidiConnectToLearn),
     ];
   }
 
@@ -138,7 +143,9 @@ class _MidiPageState extends State<MidiPage> {
     onTap: () => unawaited(d.connected ? _hub.disconnect(d) : _hub.connect(d)),
   );
 
-  Widget _actionRow(ReaderAction a, {required bool learn}) {
+  /// [a] with its messages; with [edit] (not locked by Restrictions) each
+  /// removes itself when tapped, and with [learn] a Learn chip follows.
+  Widget _actionRow(ReaderAction a, {required bool edit, required bool learn}) {
     final waiting = _learning == a;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -164,12 +171,14 @@ class _MidiPageState extends State<MidiPage> {
                 for (final m in _hub.bindings[a]!)
                   _Chip(
                     label: m.triggerLabel(context.l10n),
-                    removeLabel: context.l10n.settingsMidiRemove(
-                      m.triggerLabel(context.l10n),
-                    ),
-                    onTap: () => _unbind(a, m),
+                    removeLabel: edit
+                        ? context.l10n.settingsMidiRemove(
+                            m.triggerLabel(context.l10n),
+                          )
+                        : null,
+                    onTap: edit ? () => _unbind(a, m) : null,
                   ),
-                if (learn)
+                if (edit && learn)
                   _Chip(
                     label: waiting
                         ? context.l10n.settingsMidiWaiting
@@ -195,7 +204,9 @@ class _Chip extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onTap;
+
+  /// Null: shown only (locked by Restrictions).
+  final VoidCallback? onTap;
   final bool amber;
 
   /// For a bound message: "Remove Note 60", its tooltip and screen-reader

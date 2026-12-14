@@ -9,6 +9,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../midi/midi_hub.dart';
+import '../settings/app_prefs.dart';
 import 'details_midi_parts.dart';
 import 'details_midi_trigger.dart';
 
@@ -31,7 +32,8 @@ enum SavedMidiPreset {
 /// MIDI pane of the score details: where the messages go (every connected
 /// device, or one), the messages sent each time the score opens (added
 /// from presets or saved presets), and the message that opens this score
-/// when received (learned from a device). Saved in [MidiHub].
+/// when received (learned from a device). Saved in [MidiHub]. Locked by
+/// Restrictions' connections lock: shown, but not changed.
 class DetailsMidi extends StatefulWidget {
   const DetailsMidi({required this.scoreId, super.key});
 
@@ -70,8 +72,25 @@ class _DetailsMidiState extends State<DetailsMidi> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: _hub, builder: (context, _) => _content());
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_hub, Restrictions.shared]),
+    builder: (context, _) {
+      if (!_hub.locked) return _content();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.l10n.detailsMidiLocked,
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textMuted,
+            ),
+          ),
+          IgnorePointer(child: Opacity(opacity: 0.5, child: _content())),
+        ],
+      );
+    },
+  );
 
   Widget _content() {
     final names = {for (final d in _hub.connected) d.name, ?_midi.output};
