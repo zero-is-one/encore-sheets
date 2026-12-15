@@ -947,9 +947,25 @@
   "@gestureThreeFingerHold": {
     "description": "Settings › Gestures row and gesture guide tile title: touching and holding the page with three fingers. Keep short."
   },
-  "settingsFingerTapsNote": "While marking up, a two-finger tap finishes, like Done, and the others do nothing. On a zoomed page, two quick two-finger taps fit the page again. While the page is locked, holding two fingers unlocks it.",
+  "settingsFingerTapsNote": "On a zoomed page, two quick two-finger taps fit the page again. While the page is locked, holding two fingers unlocks it.",
   "@settingsFingerTapsNote": {
     "description": "Note in Settings › Gestures under the list of taps and holds."
+  },
+  "settingsGroupMarkupGestures": "WHILE MARKING UP",
+  "@settingsGroupMarkupGestures": {
+    "description": "Group title (capitals) in Settings › Gestures, above what taps with two and three fingers do while drawing on the score."
+  },
+  "settingsMarkupGesturesNote": "Done on the rail always finishes. Moving two fingers still pans and zooms the page.",
+  "@settingsMarkupGesturesNote": {
+    "description": "Note in Settings › Gestures under the list of taps while marking up. \"Done\" is the button on the annotation toolbar (rail)."
+  },
+  "markupActionFinish": "Finish marking up",
+  "@markupActionFinish": {
+    "description": "Choice in Settings › Gestures for a tap while marking up: leaves markup, like Done."
+  },
+  "markupActionPenOrEraser": "Switch pen / eraser",
+  "@markupActionPenOrEraser": {
+    "description": "Choice in Settings › Gestures for a tap while marking up: takes the eraser, or goes back to the pen if the eraser is in use."
   },
   "settingsCornersNote": "Corners only act while the controls are hidden, so the top bar stays easy to reach.",
   "@settingsCornersNote": {

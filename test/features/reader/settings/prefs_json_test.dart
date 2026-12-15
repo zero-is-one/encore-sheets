@@ -59,9 +59,13 @@ void main() {
       ..remove(ReaderGesture.hold)
       ..[ReaderGesture.twoFingerTap] = ReaderAction.controls
       ..[ReaderGesture.threeFingerHold] = ReaderAction.nextScore;
+    p.markupGestures
+      ..remove(ReaderGesture.twoFingerTap)
+      ..[ReaderGesture.threeFingerTap] = MarkupAction.penOrEraser;
     final back = ReaderPrefs();
     readerFromJson(back, readerToJson(p));
     expect(back.gestures, p.gestures);
+    expect(back.markupGestures, p.markupGestures);
   });
 
   test('gestures of older versions carry on', () {
@@ -75,6 +79,7 @@ void main() {
     final untouched = ReaderPrefs();
     readerFromJson(untouched, {'twoFingerTap': 'someday'});
     expect(untouched.gestures, ReaderGesture.defaults);
+    expect(untouched.markupGestures, MarkupAction.defaults);
   });
 
   test('Auto (saved as best) reads as Fit width', () {

@@ -6,28 +6,33 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../reader_gestures.dart';
-import '../app_prefs.dart';
-import '../reader_action_menu.dart';
+import '../action_menu.dart';
 
 /// Settings › Gestures: one [gesture] and what it does; tapping the row
-/// opens the menu of actions.
-class GestureActionRow extends StatelessWidget {
+/// opens the menu of [options].
+class GestureActionRow<T extends Object> extends StatelessWidget {
   const GestureActionRow({
     required this.gesture,
     required this.action,
+    required this.options,
+    required this.label,
     required this.onPick,
     super.key,
   });
 
   final ReaderGesture gesture;
-  final ReaderAction? action;
-  final ValueChanged<ReaderAction?> onPick;
+  final T? action;
+  final List<T> options;
+  final String Function(T) label;
+  final ValueChanged<T?> onPick;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ReaderActionMenu(
+    return ActionMenu<T>(
       value: action,
+      options: options,
+      label: label,
       tooltip: gesture.label(l10n),
       onPick: onPick,
       child: ConstrainedBox(
@@ -54,7 +59,10 @@ class GestureActionRow extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  ReaderActionMenu.labelOf(action, l10n),
+                  switch (action) {
+                    final a? => label(a),
+                    null => l10n.faceDoesNothing,
+                  },
                   textAlign: TextAlign.end,
                   style: EncoreText.sans(
                     size: TextSize.callout,
