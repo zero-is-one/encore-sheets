@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/storage/app_storage.dart';
 import '../../../../core/theme/encore_colors.dart';
-import '../../../reader/annotation/annotation_session.dart';
 import '../../../reader/annotation/ink/ink_json.dart';
 import '../../../reader/annotation/ink/ink_model.dart';
+import '../../../reader/annotation/layers/score_layers.dart';
 import '../../../reader/marks/score_marks.dart';
 import '../../../reader/practice/audio_library.dart';
 import '../other_app.dart';
@@ -97,18 +97,17 @@ Offset _fraction(MsTarget t, int page, double x, double y) {
 }
 
 /// Turns [read] (a song's marks) into ink on score [t], noting in
-/// [result] what was left out. [layerOf] gives the Encore layer for a
-/// MobileSheets layer name; [imageStamp] the picture id for a custom
-/// stamp.
+/// [result] what was left out. [imageStamp] gives the picture id for a
+/// custom stamp.
 void addSongInk(
   ({List<MsMark> marks, Map<int, List<MsLayer>> layers, int skipped}) read,
   MsSong song,
   MsTarget t,
   OtherAppResult result, {
-  required int Function(String name) layerOf,
   MsImageStamp? Function(MsStamp s)? imageStamp,
 }) {
   result.note(OtherAppNote.unreadMarks, read.skipped);
+  final ink = ScoreInk.of(t.scoreId);
   final pages = <int, List<InkItem>>{};
   for (final m in read.marks) {
     final page = t.layout[m.page];
@@ -142,14 +141,13 @@ void addSongInk(
           convertMark(
             m,
             frame,
-            layer: layerOf(layerName),
+            layer: encoreLayer(ink, layerName),
             imageStamp: imageStamp,
             skipped: (_) => result.note(OtherAppNote.unknownStamps),
           ),
         );
   }
   if (pages.isEmpty) return;
-  final ink = ScoreInk.of(t.scoreId);
   for (final MapEntry(key: page, value: items) in pages.entries) {
     // Marks the page already has (an earlier import of the same backup)
     // aren't added again.
@@ -167,20 +165,21 @@ void addSongInk(
 /// mark made again.
 String _inkKey(InkItem i) => jsonEncode(inkToJson({0: [i]})['0']);
 
-/// Encore's layer for MobileSheets layers called [name]: the first
-/// (default) layer for the usual single layer, else one of the same name,
-/// made when there's none.
-int encoreLayer(String name) {
-  final layers = AnnotationSession.layers;
+/// The id of the layer of score [ink] for a MobileSheets layer called
+/// [name]. MobileSheets keeps layers with each song, so a named one becomes
+/// the score's own, made when there's none of that name; a shared layer of
+/// that name is used if there is one (earlier imports made those). The
+/// usual single layer is the shared default, or the bottom one.
+int encoreLayer(ScoreInk ink, String name) {
   final n = name.trim();
   if (n.isEmpty || RegExp(r'^layer\s*1$', caseSensitive: false).hasMatch(n)) {
-    return layers.isEmpty ? 0 : layers.first.id;
+    return (SharedLayers.byId(0) ?? ink.layers.last).id;
   }
-  for (final l in layers) {
+  for (final l in ink.layers) {
     if (l.name.toLowerCase() == n.toLowerCase()) return l.id;
   }
   final l = AnnotationLayer(n);
-  layers.add(l);
+  ink.addOwnLayer(l);
   return l.id;
 }
 

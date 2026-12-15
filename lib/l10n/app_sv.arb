@@ -447,7 +447,6 @@
   "penNew": "Ny penna",
   "layersTooltip": "Lager (sida {page}, {layer})",
   "layersTitle": "LAGER",
-  "layersAdd": "Lägg till lager",
   "layersImport": "Importera…",
   "layersFileType": "Encore-lager",
   "layersImported": "Importerade ”{name}”",

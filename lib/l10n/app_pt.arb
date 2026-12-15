@@ -447,7 +447,6 @@
   "penNew": "Nova caneta",
   "layersTooltip": "Camadas (página {page}, {layer})",
   "layersTitle": "CAMADAS",
-  "layersAdd": "Adicionar camada",
   "layersImport": "Importar…",
   "layersFileType": "Camada do Encore",
   "layersImported": "“{name}” importada",

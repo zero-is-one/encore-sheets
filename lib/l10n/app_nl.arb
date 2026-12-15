@@ -447,7 +447,6 @@
   "penNew": "Nieuwe pen",
   "layersTooltip": "Lagen (pagina {page}, {layer})",
   "layersTitle": "LAGEN",
-  "layersAdd": "Voeg laag toe",
   "layersImport": "Importeer…",
   "layersFileType": "Encore-laag",
   "layersImported": "“{name}” geïmporteerd",

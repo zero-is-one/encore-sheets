@@ -140,13 +140,25 @@ abstract final class AppStorage {
 
   /// Page [page] of score [id]'s ink alone (`ink/<id>`'s `"<page>"`),
   /// without reading the others; null if it has none.
-  static List<Object?>? readInkPage(int id, int page) {
+  static List<Object?>? readInkPage(int id, int page) =>
+      _readInkPart(id, '$page', (docs) => docs.readInkPage(id, page));
+
+  /// The layers of score [id]'s own saved with its ink (`ink/<id>`'s
+  /// `layers`), without reading the ink; null if it has none.
+  static List<Object?>? readInkLayers(int id) =>
+      _readInkPart(id, 'layers', (docs) => docs.readInkLayers(id));
+
+  static List<Object?>? _readInkPart(
+    int id,
+    String key,
+    List<Object?>? Function(DocsDb docs) saved,
+  ) {
     final name = 'ink/$id';
     for (final m in [_latest, _saving]) {
       if (!m.containsKey(name)) continue;
       return switch (m[name]) {
-        final PendingParts p => p.part('$page') as List<Object?>?,
-        final Map<String, Object?> j => j['$page'] as List<Object?>?,
+        final PendingParts p => p.part(key) as List<Object?>?,
+        final Map<String, Object?> j => j[key] as List<Object?>?,
         _ => null,
       };
     }
@@ -155,12 +167,20 @@ abstract final class AppStorage {
       return null;
     }
     try {
-      return docs.readInkPage(id, page);
+      return saved(docs);
     } on Object catch (e) {
       debugPrint('Could not read $name: $e');
       return null;
     }
   }
+
+  /// Ids of the scores whose ink may be on layer [layer]: those saved with
+  /// some, and those with ink still waiting to be saved.
+  static Set<int> scoresWithInkOn(int layer) => {
+    ...?_docs?.scoresWithInkOn(layer),
+    for (final name in [..._latest.keys, ..._saving.keys])
+      if (name.startsWith('ink/')) ?int.tryParse(name.substring(4)),
+  };
 
   static Map<String, Object?>? _readFile(String name) {
     final f = file('$name.json');

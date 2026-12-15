@@ -447,7 +447,6 @@
   "penNew": "Stilou nou",
   "layersTooltip": "Straturi (pagina {page}, {layer})",
   "layersTitle": "STRATURI",
-  "layersAdd": "Adaugă strat",
   "layersImport": "Importă…",
   "layersFileType": "Strat Encore",
   "layersImported": "„{name}” a fost importat",

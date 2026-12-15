@@ -167,7 +167,7 @@ extension _Stamp on _InkCanvasState {
     _s.stamp,
     at,
     _stampColor,
-    AnnotationSession.activeLayerId,
+    widget.ink.activeLayer.id,
     aspect: _aspect,
   );
 

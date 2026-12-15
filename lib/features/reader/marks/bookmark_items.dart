@@ -2,6 +2,7 @@ import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
 import '../../../core/storage/app_storage.dart';
 import '../annotation/ink/ink_model.dart';
+import '../annotation/layers/score_layers.dart';
 import 'score_marks.dart';
 import 'score_marks_json.dart';
 
@@ -77,11 +78,15 @@ Score _makeItem(Score score, Bookmark b, ScoreMarks marks) {
     to: b.last,
   );
   final order = [for (var p = b.start; p <= b.last; p++) p];
+  final from = ScoreInk.of(score.id);
   final ink = ScoreInk.of(item.id);
   ink.pages
     ..clear()
-    ..addAll(ScoreInk.of(score.id).pages);
-  ink.remapPages(order);
+    ..addAll(from.pages);
+  ink
+    ..remapPages(order)
+    ..copyOwnLayers(from)
+    ..saveLayers();
   final copy = ScoreMarks.of(item.id)..copyFrom(marks);
   // The book's own bookmarks stay with the book.
   copy.bookmarks.removeWhere((x) => x.ownItem || x.item.isNotEmpty);

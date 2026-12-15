@@ -180,7 +180,8 @@ Map<String, Object?> _keyed(Map<String, Object?> data) {
 
 /// One side's whole library as sync sees it: the live scores, setlists and
 /// libraries by uid, what was deleted and when, and the custom stamps the
-/// scores' annotations use (by sync id, see `stamp_sync.dart`).
+/// scores' annotations use (by sync id, see `stamp_sync.dart`), and the
+/// names of the layers all scores share (by id, top first).
 class Snapshot {
   Snapshot({
     Map<String, SideScore>? scores,
@@ -190,13 +191,15 @@ class Snapshot {
     Map<String, SideGroup>? libraries,
     Map<String, DateTime>? goneLibraries,
     Map<String, Map<String, Object?>>? stamps,
+    Map<String, String>? layers,
   }) : scores = scores ?? {},
        goneScores = goneScores ?? {},
        setlists = setlists ?? {},
        goneSetlists = goneSetlists ?? {},
        libraries = libraries ?? {},
        goneLibraries = goneLibraries ?? {},
-       stamps = stamps ?? {};
+       stamps = stamps ?? {},
+       layers = layers ?? {};
 
   factory Snapshot.fromJson(Map<String, Object?> j) {
     Map<String, DateTime> gone(Object? m) => {
@@ -228,6 +231,7 @@ class Snapshot {
         for (final e in ((j['stamps'] as Map?) ?? const {}).entries)
           e.key as String: (e.value as Map).cast(),
       },
+      layers: ((j['layers'] as Map?) ?? const {}).cast(),
     );
   }
 
@@ -243,6 +247,7 @@ class Snapshot {
   final Map<String, SideGroup> libraries;
   final Map<String, DateTime> goneLibraries;
   final Map<String, Map<String, Object?>> stamps;
+  final Map<String, String> layers;
 
   bool get isEmpty => scores.isEmpty && setlists.isEmpty;
 
@@ -255,6 +260,7 @@ class Snapshot {
     libraries: {...libraries},
     goneLibraries: {...goneLibraries},
     stamps: {...stamps},
+    layers: {...layers},
   );
 
   /// Every file the scores use, by hash.
@@ -277,6 +283,7 @@ class Snapshot {
       'libraries': {for (final e in libraries.entries) e.key: e.value.toJson()},
       'goneLibraries': gone(goneLibraries),
       'stamps': stamps,
+      'layers': layers,
     };
   }
 }

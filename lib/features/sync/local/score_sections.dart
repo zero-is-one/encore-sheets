@@ -2,6 +2,7 @@ import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
 import '../../../core/models/score_section.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../reader/annotation/layers/annotation_layer.dart';
 import '../model/snapshot.dart';
 import 'stamp_sync.dart';
 
@@ -27,6 +28,13 @@ typedef FileLookup = Future<FileRef?> Function(String relative);
 /// The practice settings that belong to a score's details (the rest of
 /// `practice/<id>` is the linked track, or this device's own recordings).
 const practiceDetailKeys = ['metronome', 'tuner'];
+
+/// A score's own [layers] as sync compares them: hiding one isn't an edit
+/// of the score.
+List<Object?> layersForSync(List<Object?> layers) => [
+  for (final l in layers)
+    if (l is Map) {...l}..remove('visible') else l,
+];
 
 /// Reads the parts of scores ([ScoreSection]) from one library's
 /// documents, as sync compares them.
@@ -81,16 +89,28 @@ class SectionReader {
     };
   }
 
-  /// Ink with its custom stamps named by sync id; null when there's none.
+  /// Ink with its custom stamps named by sync id, and the score's own
+  /// layers (which are hidden is up to each device); null when there's
+  /// neither.
   Object? _ink(Map<String, Object?>? ink) {
     if (ink == null) return null;
     final pages = {
       for (final e in ink.entries)
         if (e.value is List && (e.value! as List).isNotEmpty) e.key: e.value,
     };
-    if (pages.isEmpty) return null;
-    return stamps.toSync({...ink});
+    final layers = ink['layers'];
+    if (pages.isEmpty && layers == null) return null;
+    return stamps.toSync({
+      ...ink,
+      if (layers is List) 'layers': layersForSync(layers),
+    });
   }
+
+  /// The names of the shared layers, by id, top first.
+  late final Map<String, String> sharedLayers = {
+    for (final l in AnnotationLayer.listFromJson(docs.read('prefs')?['layers']))
+      '${l.id}': l.name,
+  };
 
   Future<Map<String, Object?>?> _track(Map<String, Object?>? t) async {
     final path = t?['path'] as String?;

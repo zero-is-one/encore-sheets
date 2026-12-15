@@ -4175,13 +4175,79 @@
   "@inkLayerHidden": {
     "description": "Toast while marking up when the active layer is hidden in the Layers popover: drawing, text, stamps, erasing and selecting do nothing until the layer is shown (its eye button)."
   },
-  "layersAdd": "Add layer",
-  "@layersAdd": {
-    "description": "Button at the bottom of the Layers popover that adds a new empty layer. Keep short: half-width button."
+  "layersThisScore": "This score",
+  "@layersThisScore": {
+    "description": "Heading in the Layers popover over the layers that belong only to the open score."
+  },
+  "layersEveryScore": "Every score",
+  "@layersEveryScore": {
+    "description": "Heading in the Layers popover over the layers shared by all scores."
+  },
+  "layersAddThisScore": "Add a layer to this score",
+  "@layersAddThisScore": {
+    "description": "Tooltip and screen-reader name of the plus button beside the “This score” heading in the Layers popover."
+  },
+  "layersAddEveryScore": "Add a layer to every score",
+  "@layersAddEveryScore": {
+    "description": "Tooltip and screen-reader name of the plus button beside the “Every score” heading in the Layers popover."
+  },
+  "layersNoneThisScore": "No layers just for this score yet.",
+  "@layersNoneThisScore": {
+    "description": "Shown under the “This score” heading in the Layers popover when the open score has no layers of its own."
+  },
+  "layersNoneEveryScore": "No shared layers.",
+  "@layersNoneEveryScore": {
+    "description": "Shown under the “Every score” heading in the Layers popover when there are no shared layers."
+  },
+  "layersUseEveryScore": "Use in every score",
+  "@layersUseEveryScore": {
+    "description": "Item in the ⋯ menu of a layer that belongs to the open score: makes it a shared layer, in all scores."
+  },
+  "layersUseThisScore": "Use only in this score",
+  "@layersUseThisScore": {
+    "description": "Item in the ⋯ menu of a shared layer: makes it a layer of the open score alone. Other scores with markings on it keep their own copy."
+  },
+  "layersNowEveryScore": "“{name}” is now in every score",
+  "@layersNowEveryScore": {
+    "description": "Toast after making a score’s layer a shared one, next to an Undo button.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Fingering"
+      }
+    }
+  },
+  "layersNowThisScore": "{copies, plural, =0{“{name}” is now only in this score} =1{“{name}” is now only in this score. 1 other score keeps its own copy} other{“{name}” is now only in this score. {copies} other scores keep their own copies}}",
+  "@layersNowThisScore": {
+    "description": "Toast after making a shared layer belong to the open score alone, next to an Undo button. {copies} is how many other scores have markings on the layer, and so each keep a copy of it.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Fingering"
+      },
+      "copies": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "layersMove": "Move “{name}”: drag, or use the arrow keys",
+  "@layersMove": {
+    "description": "Tooltip and screen-reader name of the grip (dots) on a layer’s row in the Layers popover. Dragging it, or pressing the up and down arrow keys on it, reorders the layer or moves it to the other group.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Fingering"
+      }
+    }
+  },
+  "layersName": "Layer name",
+  "@layersName": {
+    "description": "Hint in the empty name field while renaming a layer in the Layers popover."
   },
   "layersImport": "Import…",
   "@layersImport": {
-    "description": "Button at the bottom of the Layers popover that imports a layer file shared from another device. Keep short: half-width button."
+    "description": "Button at the bottom of the Layers popover that imports a layer file shared from another device into the open score."
   },
   "layersFileType": "Encore layer",
   "@layersFileType": {

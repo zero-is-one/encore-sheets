@@ -447,7 +447,6 @@
   "penNew": "Uusi kynä",
   "layersTooltip": "Tasot (sivu {page}, {layer})",
   "layersTitle": "TASOT",
-  "layersAdd": "Lisää taso",
   "layersImport": "Tuo…",
   "layersFileType": "Encore-taso",
   "layersImported": "Tuotu: ”{name}”",

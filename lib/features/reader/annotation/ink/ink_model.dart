@@ -1,213 +1,19 @@
-import 'dart:ui';
-
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/library/library.dart';
 import '../../../../core/pdf/page_shape.dart';
 import '../../../../core/storage/app_storage.dart';
-import '../stamps/stamps.dart';
+import '../layers/annotation_layer.dart';
+import '../layers/shared_layers.dart';
+import 'ink_item.dart';
 import 'ink_json.dart';
-import 'ink_style.dart';
-import 'ink_text_metrics.dart';
 
+export 'ink_item.dart';
 export 'ink_style.dart';
 
-/// What an ink item is.
-enum InkKind { pen, highlighter, text, stamp }
-
-/// One mark on a page, in page fractions (0–1 across and down) so it
-/// stays put at any zoom. A pen or highlighter stroke has [points] (and
-/// [pressures] and [tilts], 0–1, one per point, when drawn with a stylus);
-/// text and stamps sit at the first point with their [text].
-@immutable
-class InkItem {
-  const InkItem({
-    required this.kind,
-    required this.layer,
-    required this.color,
-    required this.width,
-    required this.points,
-    this.opacity = 1,
-    this.pressures = const [],
-    this.tilts = const [],
-    this.text = '',
-    this.style = InkStyle.plain,
-  });
-
-  final InkKind kind;
-
-  /// Index of the layer it's on (see `AnnotationSession.layers`).
-  final int layer;
-  final Color color;
-
-  /// Line width (strokes) or font size (text, stamps), in points on a page
-  /// 800 wide; scaled with the page.
-  final double width;
-  final double opacity;
-  final List<Offset> points;
-  final List<double> pressures;
-
-  /// Stylus tilt, 0 (upright) to 1 (flat), one per point, when drawn with
-  /// a stylus and Settings › Stylus › Tilt on; shades pen strokes.
-  final List<double> tilts;
-  final String text;
-
-  /// Dashes, a highlighted box, or text's face and frame.
-  final InkStyle style;
-
-  bool get isStroke => kind == InkKind.pen || kind == InkKind.highlighter;
-
-  /// Rough bounds in fractions of a Letter-shaped page: the frame saved
-  /// stamps are kept in ([boundsOn] for a page of another shape).
-  Rect get bounds => boundsOn(letterAspect);
-
-  /// Rough bounds in page fractions on a page of [aspect] (width over
-  /// height). Sizes are in points on a page 800 wide, so how far down the
-  /// page a glyph or text reaches depends on the page's shape.
-  Rect boundsOn(double aspect) {
-    if (points.isEmpty) return Rect.zero;
-    if (!isStroke) {
-      final p = points.first;
-      // A glyph, cue or framed stamp: its ink box, centred on its point.
-      final e = kind == InkKind.stamp ? stampExtent(text, width) : null;
-      if (e != null) {
-        return Rect.fromCenter(
-          center: p,
-          width: e.width / 800,
-          height: e.height / 800 * aspect,
-        ).inflate(2 / 800);
-      }
-      // Text: its box, measured in its face, so it fits in any script.
-      final s = inkTextSize(text, width, style);
-      return Rect.fromLTWH(p.dx, p.dy, s.width / 800, s.height / 800 * aspect);
-    }
-    if (style.box) return Rect.fromPoints(points.first, points.last);
-    var r = Rect.fromPoints(points.first, points.first);
-    for (final p in points) {
-      r = r.expandToInclude(Rect.fromPoints(p, p));
-    }
-    return r.inflate(width / 800);
-  }
-
-  InkItem onLayer(int l) => InkItem(
-    kind: kind,
-    layer: l,
-    color: color,
-    width: width,
-    opacity: opacity,
-    points: points,
-    pressures: pressures,
-    tilts: tilts,
-    text: text,
-    style: style,
-  );
-
-  InkItem recoloured(Color c) => InkItem(
-    kind: kind,
-    layer: layer,
-    color: c,
-    width: width,
-    opacity: opacity,
-    points: points,
-    pressures: pressures,
-    tilts: tilts,
-    text: text,
-    style: style,
-  );
-
-  InkItem withOpacity(double o) => InkItem(
-    kind: kind,
-    layer: layer,
-    color: color,
-    width: width,
-    opacity: o,
-    points: points,
-    pressures: pressures,
-    tilts: tilts,
-    text: text,
-    style: style,
-  );
-
-  /// Grown by [factor] around [about] (page fractions): its points spread
-  /// out from there and its line width or font size grows with them.
-  InkItem scaled(double factor, Offset about) => InkItem(
-    kind: kind,
-    layer: layer,
-    color: color,
-    width: width * factor,
-    opacity: opacity,
-    points: [for (final p in points) about + (p - about) * factor],
-    pressures: pressures,
-    tilts: tilts,
-    text: text,
-    style: _styleScaled(factor),
-  );
-
-  /// Its style with a text box and border grown by [factor] along with
-  /// the font.
-  InkStyle _styleScaled(double factor) {
-    if (kind != InkKind.text || factor == 1) return style;
-    double? by(double? v) => v == null ? null : v * factor;
-    return style.copyWith(
-      boxWidth: () => by(style.boxWidth),
-      boxHeight: () => by(style.boxHeight),
-      borderWidth: () => by(style.borderWidth),
-    );
-  }
-
-  /// A copy with the given parts changed.
-  InkItem copyWith({
-    Color? color,
-    double? width,
-    double? opacity,
-    List<Offset>? points,
-    String? text,
-    InkStyle? style,
-  }) => InkItem(
-    kind: kind,
-    layer: layer,
-    color: color ?? this.color,
-    width: width ?? this.width,
-    opacity: opacity ?? this.opacity,
-    points: points ?? this.points,
-    pressures: pressures,
-    tilts: tilts,
-    text: text ?? this.text,
-    style: style ?? this.style,
-  );
-
-  /// With each point put through [point] and its line width or font size
-  /// multiplied by [widthBy].
-  InkItem mapped(Offset Function(Offset p) point, {double widthBy = 1}) =>
-      InkItem(
-        kind: kind,
-        layer: layer,
-        color: color,
-        width: width * widthBy,
-        opacity: opacity,
-        points: [for (final p in points) point(p)],
-        pressures: pressures,
-        tilts: tilts,
-        text: text,
-        style: _styleScaled(widthBy),
-      );
-
-  InkItem moved(Offset by) => InkItem(
-    kind: kind,
-    layer: layer,
-    color: color,
-    width: width,
-    opacity: opacity,
-    points: [for (final p in points) p + by],
-    pressures: pressures,
-    tilts: tilts,
-    text: text,
-    style: style,
-  );
-}
-
-/// The ink on every page of one score ([of]), with undo and redo. Saved to
-/// `ink/<id>.json` after every change.
+/// The ink on every page of one score ([of]), with undo and redo, and the
+/// layers that belong to that score alone. Saved as `ink/<id>` after every
+/// change.
 class ScoreInk extends ChangeNotifier {
   ScoreInk._(this.id);
 
@@ -222,7 +28,7 @@ class ScoreInk extends ChangeNotifier {
     if (had != null) return _all[id] = had;
     final ink = ScoreInk._(id);
     final json = AppStorage.read('ink/$id');
-    if (json != null) inkFromJson(ink.pages, json);
+    if (json != null) ink._read(json);
     _all[id] = ink;
     _evict();
     return ink;
@@ -256,7 +62,7 @@ class ScoreInk extends ChangeNotifier {
     if (had != null) return _covers[id] = had;
     final ink = ScoreInk._(id);
     final page = AppStorage.readInkPage(id, 0);
-    if (page != null) inkFromJson(ink.pages, {'0': page});
+    ink._read({'0': ?page, 'layers': AppStorage.readInkLayers(id)});
     _covers[id] = ink;
     if (_covers.length > _keepCovers) {
       for (final c in [..._covers.values]) {
@@ -286,6 +92,67 @@ class ScoreInk extends ChangeNotifier {
 
   /// Items on each 0-based page, oldest first.
   final Map<int, List<InkItem>> pages = {};
+
+  /// The layers only this score has, top first (the Layers list's This
+  /// score). Change them through `ScoreLayers` and `LayerMoves`, which
+  /// save them.
+  final List<AnnotationLayer> ownLayers = [];
+
+  /// [ownLayers] changed since they were last saved.
+  bool _layersChanged = false;
+
+  /// Takes in pages and layers as saved ([toJson]). A layer that has since
+  /// become a shared one (here or on another device) isn't this score's.
+  void _read(Map<String, Object?> json) {
+    inkFromJson(pages, json);
+    ownLayers
+      ..clear()
+      ..addAll([
+        for (final l in AnnotationLayer.listFromJson(json['layers']))
+          if (SharedLayers.byId(l.id) == null) l,
+      ]);
+  }
+
+  /// Puts [l] among this score's own layers, at [at] from the top. Saved
+  /// with the next ink, or by [saveLayers].
+  void addOwnLayer(AnnotationLayer l, {int at = 0}) {
+    ownLayers.insert(at.clamp(0, ownLayers.length), l);
+    _layersChanged = true;
+  }
+
+  /// Saves this score with its layers as they are now, and repaints.
+  void saveLayers() => _save();
+
+  /// Ids of the scores that may have ink on layer [layer]: those saved
+  /// with some, and any whose ink is loaded.
+  static Set<int> mayUse(int layer) => {
+    ..._all.keys,
+    ...AppStorage.scoresWithInkOn(layer),
+  };
+
+  /// Whether any ink here is on [layer], or with [undone], any that undo
+  /// or redo would bring back.
+  bool usesLayer(int layer, {bool undone = false}) => [
+    ...pages.values,
+    if (undone)
+      for (final e in [..._undo, ..._redo]) ...[e.before, e.after],
+  ].any((items) => items.any((i) => i.layer == layer));
+
+  /// Moves ink from each layer in [ids] to the one it maps to, in what
+  /// undo would bring back too. Not an undo step, and not saved by itself.
+  void relabel(Map<int, int> ids) {
+    if (ids.isEmpty) return;
+    List<InkItem> put(List<InkItem> items) => [
+      for (final i in items)
+        if (ids[i.layer] case final to?) i.onLayer(to) else i,
+    ];
+    pages.updateAll((_, items) => put(items));
+    for (final steps in [_undo, _redo]) {
+      for (final (n, e) in [...steps].indexed) {
+        steps[n] = _Edit(e.page, put(e.before), put(e.after));
+      }
+    }
+  }
 
   final List<_Edit> _undo = [];
   final List<_Edit> _redo = [];
@@ -389,13 +256,18 @@ class ScoreInk extends ChangeNotifier {
   }
 
   /// As saved.
-  Map<String, Object?> toJson() => inkToJson(pages);
+  Map<String, Object?> toJson() => {
+    if (ownLayers.isNotEmpty) 'layers': _layersJson(),
+    ...inkToJson(pages),
+  };
+
+  List<Object?> _layersJson() => [for (final l in ownLayers) l.toJson()];
 
   /// Puts back every page's ink as [json] ([toJson]) has it, e.g. undoing
   /// a page edit. Clears undo, like [remapPages].
   void restore(Map<String, Object?> json) {
     pages.clear();
-    inkFromJson(pages, json);
+    _read(json);
     _undo.clear();
     _redo.clear();
     _save();
@@ -417,7 +289,8 @@ class ScoreInk extends ChangeNotifier {
 
   void _put(int page, List<InkItem> items) {
     pages[page] = items;
-    _save([page]);
+    // Layers not saved yet go with the ink that's on them.
+    _save(_layersChanged ? null : [page]);
   }
 
   /// Page [page] as saved (null: no ink).
@@ -427,12 +300,13 @@ class ScoreInk extends ChangeNotifier {
   /// when the save happens.
   void _save([List<int>? changed]) {
     if (changed == null) {
+      _layersChanged = false;
       AppStorage.write('ink/$id', toJson());
     } else {
       AppStorage.writeParts(
         'ink/$id',
         whole: toJson,
-        part: (k) => _pageJson(int.parse(k)),
+        part: (k) => k == 'layers' ? _layersJson() : _pageJson(int.parse(k)),
         keys: [for (final p in changed) '$p'],
       );
     }
@@ -442,6 +316,9 @@ class ScoreInk extends ChangeNotifier {
         c.pages
           ..clear()
           ..addAll({0: ?pages[0]});
+        c.ownLayers
+          ..clear()
+          ..addAll(ownLayers);
         c.notifyListeners();
       }
     }

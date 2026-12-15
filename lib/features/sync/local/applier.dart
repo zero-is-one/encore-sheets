@@ -12,7 +12,10 @@ import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
 import '../../midi/midi_hub.dart';
 import '../../reader/annotation/ink/ink_model.dart';
+import '../../reader/annotation/layers/annotation_layer.dart';
+import '../../reader/annotation/layers/shared_layers.dart';
 import '../../reader/marks/score_marks.dart';
+import '../../reader/settings/prefs_store.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
@@ -85,6 +88,8 @@ class LocalApplier {
       }
       puts.flush();
       if (_midiChanged) MidiHub.shared.save();
+      // Layers the ink just written is on, made on the other side.
+      if (SharedLayers.adopt(plan.layers)) PrefsStore.save();
       ScoreMarks.clearCache();
       ScoreInk.clearCache();
       lib.syncApplied();

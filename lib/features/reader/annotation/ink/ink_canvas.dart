@@ -13,6 +13,7 @@ import '../../settings/general_settings.dart';
 import '../../settings/stylus_actions.dart';
 import '../annotation_session.dart';
 import '../drawing_presets.dart';
+import '../layers/score_layers.dart';
 import '../rail/text_look.dart';
 import '../rail/tool_settings.dart';
 import '../ruler/ruler_guide.dart';

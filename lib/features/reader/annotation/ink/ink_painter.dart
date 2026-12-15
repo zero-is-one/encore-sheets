@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../settings/general_settings.dart';
 import '../annotation_session.dart';
+import '../layers/score_layers.dart';
 import '../stamps/stamp_paint.dart';
 import '../stamps/stamps.dart' show StampImages;
 
@@ -88,10 +89,9 @@ class _InkLayerState extends State<InkLayer> {
           final chosen = s?.inkPage == page ? s!.inkSelection : const <int>{};
           final items = <InkItem>[];
           final selected = <int>{};
-          for (final (n, i) in all.indexed) {
-            if (!layerVisible(i.layer) || identical(i, s?.textEdit?.original)) {
-              continue;
-            }
+          for (final n in widget.ink.drawOrder(all)) {
+            final i = all[n];
+            if (identical(i, s?.textEdit?.original)) continue;
             if (chosen.contains(n)) selected.add(items.length);
             items.add(i);
           }
@@ -112,11 +112,6 @@ class _InkLayerState extends State<InkLayer> {
     ),
   );
 }
-
-/// Whether the layer with id [id] is shown (ink on a deleted layer isn't).
-bool layerVisible(int id) =>
-    AnnotationSession.layers.where((l) => l.id == id).firstOrNull?.visible ??
-    false;
 
 class InkPainter extends CustomPainter {
   InkPainter({

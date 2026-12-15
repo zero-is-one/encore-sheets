@@ -20,25 +20,13 @@ const quickColors = <Color>[InkColors.black, InkColors.red, InkColors.blue];
 /// the saved pen in hand; on the rail it is the rack of saved pens.
 enum AnnotationTool { pencil, eraser, stamps, shapes, text, select }
 
-/// A named layer of markings (Teacher, Fingering, Performance…).
-class AnnotationLayer {
-  AnnotationLayer(this.name, {this.visible = true, int? id})
-    : id = id ?? AnnotationSession.newLayerId();
-
-  /// Stored on each ink item, so ink stays on its layer when others are
-  /// added, moved or deleted.
-  final int id;
-  String name;
-  bool visible;
-}
-
 /// A rectangle on a page, in page fractions. Pages are 0-based.
 typedef PageRect = ({int page, Rect rect});
 
 /// The state of one annotation session in the reader: the tool, what the
 /// rail's panels show, and work in progress on the page (a
-/// selection box, copied printed music or ink), and the pen. Pens and
-/// layers are app-wide and saved with the preferences.
+/// selection box, copied printed music or ink), and the pen. Pens are
+/// app-wide and saved with the preferences; for layers see `ScoreLayers`.
 class AnnotationSession extends ChangeNotifier {
   AnnotationSession() {
     _hand = before = (tool, pen);
@@ -391,22 +379,6 @@ class AnnotationSession extends ChangeNotifier {
     if (at < 0 || at == penIndex) return;
     ToolSettings.shared.set(() => ToolSettings.shared.pen = at);
   }
-
-  /// Layers, shared by every reader; [activeLayer] receives new ink. A new
-  /// install starts with one, Performance; saved layers replace it (see
-  /// `PrefsStore`). It keeps id 0, the old first default, so ink drawn
-  /// before layers were ever saved stays on a shown layer.
-  static final layers = <AnnotationLayer>[defaultLayer()];
-  static AnnotationLayer defaultLayer() =>
-      AnnotationLayer('Performance', id: 0);
-  static int activeLayer = 0;
-
-  /// Id of the layer new ink goes on.
-  static int get activeLayerId =>
-      layers.isEmpty ? 0 : layers[activeLayer.clamp(0, layers.length - 1)].id;
-
-  static int newLayerId() =>
-      [-1, for (final l in layers) l.id].reduce((a, b) => a > b ? a : b) + 1;
 
   void update(VoidCallback change) {
     change();

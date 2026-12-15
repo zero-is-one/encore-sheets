@@ -447,7 +447,6 @@
   "penNew": "Новое перо",
   "layersTooltip": "Слои (с. {page}, {layer})",
   "layersTitle": "СЛОИ",
-  "layersAdd": "Добавить слой",
   "layersImport": "Импорт…",
   "layersFileType": "Слой Encore",
   "layersImported": "Импортирован: «{name}»",

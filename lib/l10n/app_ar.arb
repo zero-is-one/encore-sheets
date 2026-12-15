@@ -447,7 +447,6 @@
   "penNew": "قلم جديد",
   "layersTooltip": "الطبقات (الصفحة {page}، {layer})",
   "layersTitle": "الطبقات",
-  "layersAdd": "إضافة طبقة",
   "layersImport": "استيراد…",
   "layersFileType": "طبقة Encore",
   "layersImported": "استُورد «{name}»",

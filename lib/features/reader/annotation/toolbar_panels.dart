@@ -39,8 +39,10 @@ class ToolbarPanels extends StatelessWidget {
 
   Widget? _panel(BuildContext context, AnnotationSession s) {
     if (s.layersOpen) {
+      final ink = s.ink;
+      if (ink == null) return null;
       return LayersPopover(
-        ink: s.ink,
+        ink: ink,
         onClose: () => s.update(() => s.layersOpen = false),
       );
     }
