@@ -54,6 +54,17 @@ abstract final class PrefsStore {
     AppStorage.beforeFlush.add(save);
   }
 
+  /// Only the language and the look, for the recovery screen: nothing is
+  /// saved back, and [load] still reads the rest once the library opens.
+  static void loadLook() {
+    final j = AppStorage.read('prefs');
+    if (j == null) return;
+    appLanguage.value = j['language'] as String? ?? 'Device';
+    GeneralSettings.shared.fromJson(
+      ((j['general'] as Map?) ?? const {}).cast(),
+    );
+  }
+
   /// Writes every preference (soon; see [AppStorage.write]).
   static void save() => AppStorage.write('prefs', toJson());
 

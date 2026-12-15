@@ -182,6 +182,7 @@ void main() {
       tearDown(() => auto.reset());
 
       test('is due at once, then a day, week or month later', () async {
+        auto.on = false;
         expect(auto.nextDue, isNull);
         auto
           ..every = BackupEvery.week
@@ -288,7 +289,9 @@ void main() {
       tester.view.physicalSize = Size(width, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final auto = AutoBackup.shared..reset();
+      final auto = AutoBackup.shared
+        ..reset()
+        ..on = false;
       addTearDown(auto.reset);
       await tester.pumpWidget(_host(BackupCard(onClose: () {}, auto: auto)));
       expect(find.text('How often'), findsNothing);

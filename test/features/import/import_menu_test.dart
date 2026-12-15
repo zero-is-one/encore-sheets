@@ -319,9 +319,9 @@ void main() {
     final apps = <OtherApp>[];
     await _pump(tester, onOtherApp: apps.add);
 
-    expect(find.text('ALSO'), findsOneWidget);
+    expect(find.text('MORE'), findsOneWidget);
     expect(find.textContaining('Moving from another app?'), findsOneWidget);
-    final shelf = tester.getTopLeft(find.text('ALSO'));
+    final shelf = tester.getTopLeft(find.text('MORE'));
     final list = tester.getTopLeft(find.text('THIS DEVICE'));
     expect(shelf.dx, greaterThan(list.dx));
 
@@ -338,7 +338,7 @@ void main() {
     addTearDown(tester.view.reset);
     await _pump(tester, onOtherApp: (_) {});
 
-    final shelf = tester.getTopLeft(find.text('ALSO'));
+    final shelf = tester.getTopLeft(find.text('MORE'));
     final list = tester.getTopLeft(find.text('THIS DEVICE'));
     expect(shelf.dy, greaterThan(list.dy));
     expect(find.textContaining('Moving from another app?'), findsNothing);
@@ -348,10 +348,7 @@ void main() {
   testWidgets('the shelf opens IMSLP, dimmed while offline', (tester) async {
     var opened = 0;
     await _pump(tester, onImslp: () => opened++);
-    expect(
-      find.textContaining('free scores', findRichText: true),
-      findsOneWidget,
-    );
+    expect(find.text('IMSLP'), findsOneWidget);
     await tester.tap(find.textContaining('IMSLP', findRichText: true));
     expect(opened, 1);
 

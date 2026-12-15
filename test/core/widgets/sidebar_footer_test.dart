@@ -33,6 +33,7 @@ void main() {
   testWidgets('no backup status while automatic backups are off', (
     tester,
   ) async {
+    AutoBackup.shared.on = false;
     await pump(tester);
     expect(find.byType(SidebarBackupStatus), findsNothing);
     expect(find.text('Settings'), findsOneWidget);

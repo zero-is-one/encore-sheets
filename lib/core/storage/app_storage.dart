@@ -47,11 +47,17 @@ abstract final class AppStorage {
 
   /// Opens (and creates) the app's library folder, or [dir] if given.
   static Future<void> init({Directory? dir}) async {
+    await locate(dir: dir);
+    openDatabase();
+  }
+
+  /// Finds (and creates) the library folder without opening its database
+  /// (launch looks at the file first, see `LibraryRecovery.open`).
+  static Future<void> locate({Directory? dir}) async {
     final base = dir ?? await getApplicationSupportDirectory();
     final root = Directory('${base.path}${Platform.pathSeparator}library');
     await root.create(recursive: true);
     _root = root;
-    openDatabase();
   }
 
   static DocsDb? _docs;
@@ -169,8 +175,7 @@ abstract final class AppStorage {
 
   /// Saves document [name] shortly (writes within half a second collapse
   /// into one).
-  static void write(String name, Map<String, Object?> json) =>
-      _put(name, json);
+  static void write(String name, Map<String, Object?> json) => _put(name, json);
 
   /// Saves document [name] shortly, like [write], when only its parts
   /// [keys] changed: pages of ink (`"3"`), entries of the map kept a row

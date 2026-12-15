@@ -25,7 +25,7 @@ class CropOtherPage extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onSelect,
-      child: const ColoredBox(color: Color(0x40000000)),
+      child: const ColoredBox(color: EncoreColors.scrimFaint),
     );
   }
 }

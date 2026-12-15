@@ -1,0 +1,229 @@
+import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/auto_backup.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/core/storage/daily_snapshot.dart';
+import 'package:encore_sheets/core/storage/library_check.dart';
+import 'package:encore_sheets/core/storage/library_recovery.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String _name(int id) => 'Recovered score $id';
+
+void main() {
+  late Directory tmp;
+  late File db;
+
+  /// A library of [count] scores, each with a PDF.
+  Future<void> fill(int count) async {
+    final lib = Library.shared;
+    lib.batch(() {
+      for (var i = 0; i < count; i++) {
+        final id = lib.nextScoreId;
+        lib.add(
+          Score(
+            id: id,
+            title: 'Study $id',
+            composer: 'Anna',
+            pages: 2,
+            file: 'scores/$id.pdf',
+          ),
+        );
+        AppStorage.file('scores/$id.pdf')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('pdf $id');
+      }
+    });
+    await AppStorage.flush();
+  }
+
+  /// Closes the library, as when the app quits (all in one file).
+  Future<void> quit() async {
+    await AppStorage.flush();
+    await Library.database!.customStatement('PRAGMA wal_checkpoint(TRUNCATE)');
+    await Library.close();
+    AppStorage.closeDatabase();
+  }
+
+  void wreck() => db.writeAsStringSync('not a database at all' * 500);
+
+  List<File> aside(String name) => [
+    for (final e in Directory('${tmp.path}/damaged').listSync(recursive: true))
+      if (e is File && e.uri.pathSegments.last == name) e,
+  ];
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('encore_recovery');
+    expect(await LibraryRecovery.open(dir: tmp), isNull);
+    db = AppStorage.file('library.db');
+    // Backups made by the tests stay in the test's folder.
+    AutoBackup.shared
+      ..reset()
+      ..folderPath = '${tmp.path}/backups';
+  });
+
+  tearDown(() async {
+    AutoBackup.shared.reset();
+    await Library.close();
+    AppStorage.reset();
+    await tmp.delete(recursive: true);
+  });
+
+  test('a damaged library goes back to a snapshot; scores added since '
+      'come back from their PDFs, and the damaged file is kept', () async {
+    await fill(2);
+    AppStorage.write('marks/1', {'key': 'kept'});
+    AppStorage.write('searches', {'recent': 'old'});
+    await AppStorage.flush();
+    await Backups.snapshot(Backups.daily);
+    await fill(1);
+    AppStorage.write('searches', {'recent': 'now'});
+    await quit();
+    wreck();
+
+    final failure = await LibraryRecovery.open(dir: tmp);
+    expect(failure?.trouble, LibraryTrouble.damaged);
+    expect(failure?.canOpenAnyway, isFalse);
+    final copy = (await LibraryRecovery.copies()).single;
+    expect((copy.kind, copy.scores), (RecoveryKind.daily, 2));
+
+    final done = await LibraryRecovery.restore(copy.file, nameFor: _name);
+    expect(done, (scores: 3, fromPdfs: 1));
+    expect(Library.shared.byId(1).title, 'Study 1');
+    expect(Library.shared.byId(3).title, 'Recovered score 3');
+    expect(AppStorage.read('marks/1')?['key'], 'kept');
+    // This device's settings stay as they were.
+    expect(AppStorage.read('searches')?['recent'], 'now');
+    expect(AppStorage.file('scores/3.pdf').readAsStringSync(), 'pdf 3');
+    // The next import takes a new id, so it can't write over a PDF.
+    expect(Library.shared.nextScoreId, 4);
+    expect(
+      aside('library.db').single.readAsStringSync(),
+      startsWith('not a database'),
+    );
+
+    // All of it was saved: the next launch opens it.
+    await quit();
+    expect(await LibraryRecovery.open(dir: tmp), isNull);
+    expect(Library.shared.scores, hasLength(3));
+  });
+
+  test('a full backup never writes over a PDF that changed since', () async {
+    await fill(2);
+    final zip = File('${tmp.path}/b.zip');
+    await Backups.writeFull(zip);
+    AppStorage.file('scores/2.pdf').writeAsStringSync('cropped');
+    AppStorage.file('scores/1.pdf').deleteSync();
+    await quit();
+    wreck();
+    expect(await LibraryRecovery.open(dir: tmp), isNotNull);
+    await LibraryRecovery.restore(zip, nameFor: _name);
+    expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'pdf 1');
+    expect(AppStorage.file('scores/2.pdf').readAsStringSync(), 'pdf 2');
+    expect(aside('2.pdf').single.readAsStringSync(), 'cropped');
+  });
+
+  test('a copy that is damaged, or no backup, changes nothing', () async {
+    await fill(1);
+    await quit();
+    wreck();
+    await LibraryRecovery.open(dir: tmp);
+    final before = db.readAsBytesSync();
+    final junk = File('${tmp.path}/junk.zip')..writeAsStringSync('junk');
+    await expectLater(
+      LibraryRecovery.restore(junk, nameFor: _name),
+      throwsA(anything),
+    );
+    expect(db.readAsBytesSync(), before);
+    expect(Directory('${tmp.path}/damaged').existsSync(), isFalse);
+    expect(File('${tmp.path}/library-recovered.db').existsSync(), isFalse);
+  });
+
+  test('a lost database is not taken for a first launch', () async {
+    await fill(2);
+    await quit();
+    db.deleteSync();
+    final failure = await LibraryRecovery.open(dir: tmp);
+    expect(failure?.trouble, LibraryTrouble.missing);
+    expect(db.existsSync(), isFalse);
+
+    final done = await LibraryRecovery.rebuildFromPdfs(nameFor: _name);
+    expect(done, (scores: 2, fromPdfs: 2));
+  });
+
+  test('damage inside the file is found by the daily check, kept out of '
+      'the snapshots, and asked about at the next launch', () async {
+    await fill(400);
+    await DailySnapshot.runIfDue();
+    expect(LibraryCheck.suspect, isFalse);
+    expect(await Backups.snapshots(), hasLength(1));
+    await quit();
+
+    // Wipe a page of the scores table that isn't its first.
+    final bytes = db.readAsBytesSync();
+    final pageSize = ByteData.sublistView(bytes, 16, 18).getUint16(0);
+    final at = String.fromCharCodes(bytes).indexOf('Study 200Anna');
+    expect(at, isPositive);
+    final page = at ~/ pageSize * pageSize;
+    final random = Random(1);
+    for (var i = page; i < page + pageSize; i++) {
+      bytes[i] = random.nextInt(256);
+    }
+    db.writeAsBytesSync(bytes);
+
+    expect(await LibraryCheck.problemIn(db), isNotNull);
+    LibraryCheck.suspect = true;
+    final failure = await LibraryRecovery.open(dir: tmp);
+    expect(failure?.trouble, LibraryTrouble.damaged);
+    expect(failure?.canOpenAnyway, isTrue);
+
+    // The titles that can still be read are used.
+    final done = await LibraryRecovery.rebuildFromPdfs(nameFor: _name);
+    expect(done.scores, 400);
+    expect(Library.shared.byId(1).title, 'Study 1');
+    expect(Library.shared.byId(400).title, 'Study 400');
+    expect(Library.shared.byId(200).title, 'Recovered score 200');
+    expect(LibraryCheck.suspect, isFalse);
+  });
+
+  test('one daily snapshot a day; neither kind pushes out the other', () async {
+    await DailySnapshot.runIfDue();
+    expect(await Backups.snapshots(), isEmpty, reason: 'no scores yet');
+    await fill(1);
+    await DailySnapshot.runIfDue();
+    await DailySnapshot.runIfDue();
+    expect(await Backups.snapshots(), hasLength(1));
+    await DailySnapshot.runIfDue(
+      now: DateTime.now().add(const Duration(days: 1)),
+    );
+    expect(await Backups.snapshots(), hasLength(2));
+    for (var i = 0; i < Backups.keepSnapshots + 1; i++) {
+      await Backups.snapshot(Backups.beforeSync);
+    }
+    final kept = await Backups.snapshots();
+    expect(kept.where((s) => s.reason == Backups.daily), hasLength(2));
+    expect(
+      kept.where((s) => s.reason == Backups.beforeSync),
+      hasLength(Backups.keepSnapshots),
+    );
+  });
+
+  test('automatic backups are on unless turned off, and skip an empty '
+      'library', () async {
+    final auto = AutoBackup.shared;
+    expect(auto.on, isTrue);
+    await auto.runIfDue();
+    expect(await auto.list(), isEmpty);
+    await fill(1);
+    await auto.runIfDue();
+    expect(await auto.list(), hasLength(1));
+    auto.on = false;
+    auto.reset();
+    auto.load();
+    expect(auto.on, isFalse);
+  });
+}
