@@ -85,10 +85,16 @@ extension _Actions on _ReaderScreenState {
     }
   }
 
-  Future<void> _editSetlist(Setlist? l) async {
+  /// Opens the setlist editor on [l] (null: a new one), with its Scores
+  /// list down when [adding].
+  Future<void> _editSetlist(Setlist? l, {bool adding = false}) async {
     // A score window doesn't edit the library.
     if (WindowMode.scoreWindow) return;
-    final result = await SetlistEditorScreen.open(context, setlist: l);
+    final result = await SetlistEditorScreen.open(
+      context,
+      setlist: l,
+      adding: adding,
+    );
     if (!mounted) return;
     if (result == null) return _readEditedSetlist();
     switch (result.action) {

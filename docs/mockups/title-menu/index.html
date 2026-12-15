@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title menu redesigns</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Work+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+:root { color-scheme: dark; --amber:#f5b841; --ink:#15161b; --t1:rgba(255,255,255,.88); --t2:rgba(255,255,255,.7); --t3:rgba(255,255,255,.6); --f:rgba(255,255,255,.06); --f2:rgba(255,255,255,.1); --line:rgba(255,255,255,.1); --paper:#fdfcf8; --serif:'EB Garamond',Georgia,serif; --sans:'Work Sans',system-ui,sans-serif; }
+* { box-sizing:border-box; min-width:0; }
+html { background:#0b0b0e; }
+body { margin:0; background:#0b0b0e; color:#fff; font:400 16px/1.5 var(--sans); overflow-x:clip; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:inherit; }
+:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.ti { font-size:17px; line-height:1; }
+
+/* The page around the mockups */
+.page { max-width:1760px; margin:auto; padding:28px 24px 60px; }
+h1 { font:500 38px/1.1 var(--serif); margin:0 0 8px; }
+.page > p { margin:0; color:var(--t2); max-width:74ch; }
+.ctl { position:sticky; top:0; z-index:50; background:#0b0b0e; display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; padding:12px 0; margin:12px 0 0; border-bottom:1px solid var(--line); }
+.ctl nav { display:flex; flex-wrap:wrap; gap:4px; }
+.ctl a, .ctl button { color:var(--t2); text-decoration:none; font-size:14px; padding:7px 11px; border-radius:9px; }
+.ctl a:hover, .ctl button:hover { background:var(--f); }
+.seg { display:flex; background:var(--f); border-radius:11px; padding:3px; margin-left:auto; }
+.seg button.on { background:var(--f2); color:#fff; }
+section { padding-top:38px; scroll-margin-top:56px; }
+h2 { font:500 29px/1.15 var(--serif); margin:0 0 6px; }
+section > p { margin:0 0 4px; color:var(--t2); max-width:80ch; }
+section > p b { color:#fff; font-weight:500; }
+.pair { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; margin-top:16px; }
+.pair.two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.cap { font-size:15px; font-weight:500; margin-bottom:8px; }
+.fit { position:relative; overflow:hidden; border-radius:18px; }
+
+/* The reader */
+.tab { position:absolute; left:0; top:0; transform-origin:0 0; background:#24252b; overflow:hidden; user-select:none; -webkit-user-select:none; font-size:13px; line-height:1.35; }
+.bar { position:absolute; inset:0 0 auto; height:56px; z-index:6; padding:0 12px; background:rgba(21,22,27,.97); border-bottom:1px solid var(--line); display:grid; grid-template-columns:5fr 6fr 5fr; align-items:center; }
+.land .bar { grid-template-columns:5fr 4fr 5fr; }
+.side { display:flex; gap:4px; } .side.r { justify-content:flex-end; }
+.side span { height:40px; min-width:40px; display:flex; align-items:center; justify-content:center; gap:7px; border-radius:11px; background:var(--f); color:var(--t2); font-weight:500; }
+.side em { display:none; font-style:normal; } .land .side em { display:inline; } .land .side span { padding:0 10px; }
+.title { justify-self:center; max-width:100%; padding:3px 12px; border-radius:10px; text-align:center; touch-action:none; }
+.title:hover, .title.on { background:var(--f); }
+.title small { display:block; font-size:11px; color:var(--t3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.title small.am { color:var(--amber); font-weight:600; }
+.title strong { font:500 18px/22px var(--serif); display:flex; justify-content:center; align-items:center; gap:6px; white-space:nowrap; }
+.title strong span { overflow:hidden; text-overflow:ellipsis; } .title .ti { font-size:13px; color:var(--amber); }
+.sheet { position:absolute; top:72px; left:50%; transform:translateX(-50%); width:100%; max-width:780px; }
+.land .sheet { max-width:560px; }
+.sheet svg { display:block; width:100%; background:var(--paper); border-radius:3px; box-shadow:0 8px 30px rgba(0,0,0,.35); }
+.dim { position:absolute; inset:0; z-index:4; background:rgba(0,0,0,.25); }
+.toast { position:absolute; z-index:20; left:50%; bottom:26px; transform:translateX(-50%); background:rgba(15,16,20,.96); border:1px solid var(--line); border-radius:12px; padding:11px 16px; font-size:14px; white-space:nowrap; }
+
+/* Parts the menus share */
+.pop { position:absolute; z-index:8; background:rgba(21,22,27,.98); border:1px solid var(--line); border-radius:18px; box-shadow:0 24px 70px rgba(0,0,0,.55); }
+.mid { left:50%; transform:translateX(-50%); top:64px; }
+.row { display:flex; align-items:center; gap:10px; }
+.g { flex:1; }
+.el { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hd { font:500 22px/1.2 var(--serif); }
+.sub { color:var(--t3); font-size:12px; }
+.ib { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; color:var(--t2); flex:none; }
+.ib:hover, .li:hover { background:var(--f); }
+.ib.am { color:var(--amber); }
+.btn { height:44px; padding:0 14px; border-radius:12px; background:var(--f); display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:500; white-space:nowrap; }
+.btn:hover { background:var(--f2); }
+.btn.pri { background:var(--amber); color:var(--ink); font-weight:600; }
+[disabled] { opacity:.35; pointer-events:none; }
+.li { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:4px 10px; border-radius:11px; }
+.li > .ti:first-child { color:var(--amber); }
+.lab { font-size:12px; font-weight:600; color:var(--t3); padding:12px 10px 4px; }
+.hr { height:1px; background:var(--line); }
+.chips { display:flex; gap:6px; flex-wrap:wrap; } .chips span { background:var(--f2); border-radius:12px; padding:3px 10px; font-size:11px; color:var(--t2); }
+
+/* 1 Set board */
+.board { width:min(780px, calc(100% - 24px)); padding:14px; }
+.tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.tile { height:104px; border-radius:14px; background:var(--f); padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; border:1px solid transparent; }
+.tile:hover { background:var(--f2); }
+.tile i.n { font:500 27px/1 var(--serif); color:var(--t2); display:flex; justify-content:space-between; align-items:center; }
+.tile i small { font:500 11px var(--sans); }
+.tile b { font-weight:500; font-size:14px; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.tile.past { background:transparent; border-color:var(--line); } .tile.past b { color:var(--t3); }
+.tile.cur { background:var(--amber); color:var(--ink); } .tile.cur i.n { color:var(--ink); } .tile.cur b { font-weight:600; }
+.tile.next { border-color:var(--amber); } .tile.next i small { color:var(--amber); }
+.tile.act { justify-content:center; align-items:center; gap:9px; text-align:center; } .tile.act .ti { font-size:25px; color:var(--amber); }
+
+/* 2 Page strip */
+.drawer { top:56px; left:0; right:0; border-radius:0 0 20px 20px; border-width:0 0 1px; padding:10px 0 12px; }
+.drawer > .row { padding:0 16px; }
+.strip { display:flex; gap:14px; overflow-x:auto; padding:8px 20px 12px; scrollbar-width:none; position:relative; }
+.pg { flex:0 0 142px; }
+.pg svg { display:block; width:100%; background:var(--paper); border-radius:4px; }
+.pg .im { position:relative; border-radius:5px; } .pg.past .im { opacity:.55; }
+.pg .no { position:absolute; left:6px; top:6px; min-width:26px; height:26px; border-radius:8px; background:var(--ink); display:grid; place-items:center; font-weight:600; font-size:13px; }
+.pg.cur .im { outline:3px solid var(--amber); outline-offset:3px; } .pg.cur .no { background:var(--amber); color:var(--ink); }
+.pg b { display:block; font-weight:500; margin-top:10px; font-size:14px; } .pg.cur b { color:var(--amber); }
+.solo { display:grid; grid-template-columns:150px minmax(0,1fr) minmax(0,1fr); gap:22px; padding:12px 20px; }
+
+/* 3 Next and numbers */
+.mini { width:390px; padding:12px; }
+.nx { width:100%; display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; background:var(--amber); color:var(--ink); min-height:76px; }
+.nx b { font:500 22px/1.15 var(--serif); display:block; } .nx small { font-size:12px; font-weight:600; } .nx .ti { font-size:24px; }
+.pv { width:100%; min-height:48px; display:flex; gap:12px; align-items:center; padding:4px 14px; border-radius:12px; background:var(--f); color:var(--t2); margin:8px 0; }
+.keys { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; touch-action:none; }
+.keys button { height:48px; border-radius:11px; background:var(--f); text-align:center; font-size:17px; font-weight:500; }
+.keys .past { color:var(--t3); background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
+.keys .cur { box-shadow:inset 0 0 0 2px var(--amber); color:var(--amber); }
+.keys .hot { background:#fff; color:var(--ink); }
+.say { height:42px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:14px; color:var(--t3); }
+.say.hot { color:#fff; font:500 20px var(--serif); }
+
+/* 4 Side rail */
+.rail { top:56px; bottom:0; right:0; width:252px; border-radius:0; border-width:0 0 0 1px; box-shadow:none; padding:10px 8px; display:flex; flex-direction:column; }
+.hasrail .sheet { left:calc((100% - 252px)/2); width:calc(100% - 276px); }
+.rl { flex:1; overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; position:relative; }
+.ri { flex:1 0 46px; max-height:60px; display:flex; align-items:center; gap:10px; padding:0 10px; border-radius:10px; font-size:14px; }
+.ri:hover { background:var(--f); } .ri i { font-style:normal; width:20px; text-align:right; color:var(--t3); flex:none; }
+.ri.past { color:var(--t3); } .ri.cur { background:var(--amber); color:var(--ink); font-weight:600; } .ri.cur i { color:var(--ink); }
+
+/* 5 Concert program */
+.prog { width:min(760px, calc(100% - 24px)); padding:26px 34px 14px; background:#f7f1e3; color:#241f17; border-color:#0003; border-radius:6px; font-family:var(--serif); }
+.prog h3 { font:500 33px/1.1 var(--serif); margin:0; text-align:center; } .prog .by { text-align:center; font-style:italic; font-size:17px; color:#5c5344; margin-bottom:12px; }
+.cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-auto-flow:column; column-gap:30px; }
+.pl { min-height:66px; padding:6px 10px; margin:0 -10px; border-radius:8px; display:flex; gap:12px; align-items:baseline; }
+.pl:hover { background:#241f1712; } .pl i { font-style:normal; width:22px; text-align:right; font-size:18px; color:#6d6250; flex:none; }
+.pl b { display:block; font-weight:500; font-size:21px; line-height:1.15; } .pl small { font-size:15px; font-style:italic; color:#5c5344; }
+.pl.past b { color:#6d6250; } .pl.cur { background:#f5b841; } .pl.cur i, .pl.cur small { color:#241f17; } .pl.cur b { font-weight:600; }
+.ft { display:flex; justify-content:center; flex-wrap:wrap; gap:4px; border-top:1px solid #241f1730; margin-top:12px; padding-top:8px; font-family:var(--sans); }
+.ft .btn { background:none; } .ft .btn:hover { background:#241f1712; }
+
+/* 6 Tuning dial */
+.dial { position:absolute; inset:0 0 auto; height:214px; z-index:9; background:var(--ink); border-bottom:1px solid var(--line); box-shadow:0 20px 50px rgba(0,0,0,.5); overflow:hidden; }
+.dtop { position:absolute; inset:6px 12px auto; z-index:2; }
+.band { position:absolute; top:54px; left:0; right:0; height:104px; touch-action:none; cursor:grab; -webkit-mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000); mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000); }
+.di { position:absolute; left:50%; top:0; width:206px; margin-left:-103px; text-align:center; transition:transform .16s ease-out; }
+.drag .di { transition:none; }
+.di b { display:flex; align-items:flex-end; justify-content:center; height:50px; padding:0 6px; font:500 18px/1.1 var(--serif); color:var(--t3); } .di.cur b { font-size:24px; color:#fff; }
+.di small { color:var(--t3); font-size:12px; display:block; margin-top:3px; } .di.cur small { color:var(--amber); font-weight:600; }
+.tk { position:absolute; left:103px; top:78px; width:206px; display:flex; justify-content:space-between; align-items:flex-end; height:18px; } .tk i { width:1px; height:8px; background:var(--t3); } .tk i:first-child { height:18px; width:2px; margin-left:-1px; background:#fff; } .tk i:last-child { visibility:hidden; }
+.ndl { position:absolute; left:50%; top:128px; margin-left:-2px; width:4px; height:28px; border-radius:2px; background:var(--amber); z-index:2; pointer-events:none; }
+.dft { position:absolute; inset:auto 0 6px; display:flex; justify-content:center; gap:6px; }
+.dft .btn, .dtop .bk { background:none; color:var(--t2); } .dft .btn:hover { background:var(--f); }
+@media (max-width:700px) { .page { padding:20px 16px 40px; } h1 { font-size:32px; } .seg { margin-left:0; } .ctl { position:static; } }
+@media (prefers-reduced-motion:reduce) { .di { transition:none; } }
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Title menu redesigns</h1>
+<p>Every screen works: tap a piece to switch, tap the title to close or reopen the menu. Each design shows a score opened on its own, then a score opened from a 12-piece setlist. The scores are samples.</p>
+<div class="ctl"><nav id="nav"></nav><div class="seg"><button data-o="port">Portrait</button><button data-o="land">Landscape</button></div></div>
+<main id="main"></main>
+</div>
+<script>
+{
+const SET = [
+  ['Prelude in C','J. S. Bach',2],['Minuet in G','C. Petzold',2],['Sonata in C, K. 545','W. A. Mozart',8],['Für Elise','L. van Beethoven',4],
+  ['Moment musical No. 3','F. Schubert',3],['Träumerei','R. Schumann',1],['Nocturne in E-flat','F. Chopin',4],['Waltz in A-flat','J. Brahms',2],
+  ['Clair de lune','C. Debussy',6],['Gymnopédie No. 1','E. Satie',2],['The Entertainer','S. Joplin',5],['Arabesque No. 1','C. Debussy',5]];
+// The dial for a single score runs through what was read lately.
+const RECENT = [['Consolation No. 3','F. Liszt',4],['Solfeggietto','C. P. E. Bach',3],['Clair de lune','C. Debussy',6],['Rêverie','C. Debussy',5],['The Easy Winners','S. Joplin',4]];
+const LISTS = [['Spring Recital','9 of 12'],['Garden Wedding','2 of 7']];
+const D = [
+ ['Set board','Every piece is a big numbered tile, so you go straight to “number 9” without reading down a list. Twelve pieces fit with no scrolling.','It covers the most page, and long setlists would scroll.'],
+ ['Page strip','The first page of every piece slides down under the toolbar, so you recognize the music itself. Swipe along, tap a page.','About five pieces show at once in portrait, so far jumps need a swipe.'],
+ ['Next and numbers','A small card under the title. Next is one big button and stays open for more; every other piece is a number. Slide a finger across the numbers to read the titles, lift to go.','You see titles only for the pieces either side, or by sliding.'],
+ ['Side rail','The title opens a slim rail that stays open. While it is there every switch is a single tap, and the page moves over instead of being covered.','The page is smaller while the rail is open.'],
+ ['Concert program','The setlist as a printed program: paper, large serif type, two columns. Made to be read from a music stand at arm’s length.','It looks unlike the app’s other menus, and bright paper shows on a dark stage.'],
+ ['Tuning dial','The out-of-the-box one. The toolbar turns into a radio dial. Press the title, slide sideways and the music changes live underneath; lift on the piece you want. One gesture, no list. The small marks are each piece’s pages. For a single score, the dial runs through recently opened scores.','It needs a first-time hint. A plain tap on the title also opens it, and then it stays open.'],
+];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const ic = n => `<i class="ti ti-${n}"></i>`;
+let orient = 'port';
+const sheets = {};
+/* A made-up page of piano music, always the same for a title. */
+function sheet(p) {
+  if (sheets[p[0]]) return sheets[p[0]];
+  let r = [...p[0]].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7); const rnd = () => (r=(r*137+29)%9973)/9973;
+  let o = `<svg viewBox="0 0 600 800" aria-hidden="true"><text x="300" y="62" font-family="EB Garamond,Georgia,serif" font-size="32" text-anchor="middle" fill="#1a1a1a">${esc(p[0])}</text><text x="552" y="92" font-family="EB Garamond,Georgia,serif" font-size="15" text-anchor="end" fill="#1a1a1a">${esc(p[1])}</text><g stroke="#222" fill="#222">`;
+  for (let s=0;s<5;s++) {
+    const y=122+s*132;
+    for (const d of [0,56]) {
+      let l=''; for (let i=0;i<5;i++) l+=`M48 ${y+d+i*7}H552`;
+      o+=`<path d="${l}" stroke-width=".8"/>`;
+      for (let b=0;b<4;b++) {
+        const n=d?2:[4,6,3][Math.floor(rnd()*3)], x0=72+b*122, pts=[];
+        for (let k=0;k<n;k++) pts.push([x0+k*96/n, y+d+Math.round(rnd()*7)*3.5+2]);
+        const top=Math.min(...pts.map(q=>q[1]))-22;
+        for (const [x,ny] of pts) o+=`<ellipse cx="${x}" cy="${ny}" rx="4.6" ry="3.3" transform="rotate(-20 ${x} ${ny})"/><path d="M${x+4.2} ${ny}V${d?ny-22:top}" stroke-width="1"/>`;
+        if (!d) o+=`<path d="M${pts[0][0]+4} ${top}H${pts[n-1][0]+4.6}" stroke-width="3.4"/>`;
+      }
+    }
+    o+=`<path d="M48 ${y}V${y+84}M184 ${y}V${y+84}M306 ${y}V${y+84}M428 ${y}V${y+84}M552 ${y}V${y+84}" stroke-width="1"/>`;
+  }
+  return sheets[p[0]] = o+'</g></svg>';
+}
+const frames = [];
+const cls = (f,i) => i===f.at?'cur':i<f.at?'past':i===f.at+1?'next':'';
+const pages = n => n===1?'1 page':n+' pages';
+const act = (t,label,icon,c='btn') => `<button class="${c}" data-say="${t}">${ic(icon)}${label}</button>`;
+const edit = c => act('Opens the score’s details','Edit details','pencil',c);
+const add = c => act('Opens the setlist picker','Add to setlist','playlist-add',c);
+const share = c => act('Opens Share','Share','share-2',c);
+const editSet = c => act('Opens the setlist editor','Edit setlist','playlist',c);
+const pencil = `<button class="ib am" aria-label="Edit setlist" title="Edit setlist" data-say="Opens the setlist editor">${ic('pencil')}</button>`;
+const step = (f,d) => `<button class="ib" aria-label="${d<0?'Previous':'Next'} piece" data-step="${d}" ${f.list[f.at+d]?'':'disabled'}>${ic(d<0?'chevron-left':'chevron-right')}</button>`;
+const inSets = () => `<div class="lab">In 2 setlists</div>`+LISTS.map(([n,p])=>`<button class="li" data-say="Reads this score from ${n}">${ic('playlist')}<span class="g el">${n}</span><span class="sub">${p}</span>${ic('chevron-right')}</button>`).join('');
+const tags = '<div class="chips"><span>Impressionist</span><span>Piano solo</span></div>';
+const about = p => `<div class="hd">${esc(p[0])}</div><div class="sub">${esc(p[1])} · ${pages(p[2])}</div>`;
+
+const MENU = [
+ f => { const p=f.list[f.at]; return f.set
+  ? `<div class="pop mid board"><div class="row"><div class="g"><div class="hd">Spring Recital</div><div class="sub">${f.at+1} of ${f.list.length}</div></div>${pencil}</div>
+   <div class="tiles">${f.list.map((q,i)=>`<button class="tile ${cls(f,i)}" data-go="${i}"><i class="n">${i+1}<small>${i===f.at?'Open':i===f.at+1?'Next':''}</small></i><b>${esc(q[0])}</b></button>`).join('')}</div>
+   <div class="hr"></div><div class="row" style="padding-top:10px"><div class="g"><b class="el" style="display:block;font-weight:500;font-size:14px">${esc(p[0])}</b><div class="sub">${esc(p[1])} · ${pages(p[2])}</div></div>${edit()}${add()}</div></div>`
+  : `<div class="pop mid board" style="max-width:600px"><div style="padding:6px 6px 0">${about(p)}<div style="margin-top:10px">${tags}</div></div>
+   <div class="tiles" style="grid-template-columns:repeat(3,1fr)"><button class="tile act" data-say="Opens the score’s details">${ic('pencil')}<b>Edit details</b></button><button class="tile act" data-say="Opens the setlist picker">${ic('playlist-add')}<b>Add to setlist</b></button><button class="tile act" data-say="Opens Share">${ic('share-2')}<b>Share</b></button></div>
+   <div class="lab" style="padding-left:6px">In 2 setlists</div><div class="tiles" style="grid-template-columns:repeat(2,1fr);margin:6px 0 0">${LISTS.map(([n,q])=>`<button class="tile" style="height:80px" data-say="Reads this score from ${n}"><i class="n" style="font-size:20px">${q}</i><b>${n}</b></button>`).join('')}</div></div>`; },
+ f => { const p=f.list[f.at]; return f.set
+  ? `<div class="pop drawer"><div class="row"><div class="g"><span class="hd">Spring Recital</span> <span class="sub">&nbsp;${f.at+1} of ${f.list.length}</span></div>${step(f,-1)}${step(f,1)}${pencil}</div>
+   <div class="strip" data-keep="x">${f.list.map((q,i)=>`<button class="pg ${cls(f,i)}" data-go="${i}"><div class="im">${sheet(q)}<span class="no">${i+1}</span></div><b class="el">${esc(q[0])}</b><span class="sub">${esc(q[1])}</span></button>`).join('')}</div>
+   <div class="row" style="justify-content:center">${edit()}${add()}</div></div>`
+  : `<div class="pop drawer"><div class="solo"><div class="pg cur"><div class="im">${sheet(p)}</div></div><div>${about(p)}<div style="margin:12px 0 16px">${tags}</div>${edit()}</div><div style="margin-top:-12px">${inSets()}<div style="margin-top:6px">${add()}</div></div></div></div>`; },
+ f => { const p=f.list[f.at], n=f.list[f.at+1], v=f.list[f.at-1]; return f.set
+  ? `<div class="pop mid mini"><button class="nx" data-step="1" ${n?'':'disabled'}><span class="g"><small>${n?'Next':'Last piece'}</small><b>${esc((n||p)[0])}</b></span>${ic('arrow-right')}</button>
+   <button class="pv" data-step="-1" ${v?'':'disabled'}>${ic('arrow-left')}<span class="el">${v?esc(v[0]):'First piece'}</span></button>
+   <div class="say">Spring Recital, ${f.at+1} of ${f.list.length}</div>
+   <div class="keys">${f.list.map((q,i)=>`<button class="${cls(f,i)}" data-go="${i}" aria-label="${i+1}, ${esc(q[0])}">${i+1}</button>`).join('')}</div>
+   <div class="hr" style="margin:12px 0 4px"></div>${edit('li')}${add('li')}${editSet('li')}</div>`
+  : `<div class="pop mid mini"><div style="padding:6px 10px 12px">${about(p)}<div style="margin-top:10px">${tags}</div></div><div class="hr"></div>${edit('li')}${add('li')}${share('li')}<div class="hr"></div>${inSets()}</div>`; },
+ f => { const p=f.list[f.at], x=`<button class="ib" aria-label="Close" data-close>${ic('x')}</button>`; return f.set
+  ? `<div class="pop rail"><div class="row" style="padding-left:10px;gap:0"><div class="g"><div class="hd el" style="font-size:19px">Spring Recital</div><div class="sub">${f.at+1} of ${f.list.length}</div></div>${pencil}${x}</div>
+   <div class="rl" data-keep="y">${f.list.map((q,i)=>`<button class="ri ${cls(f,i)}" data-stay="${i}"><i>${i+1}</i><span class="el">${esc(q[0])}</span></button>`).join('')}</div><div class="hr" style="margin:6px 0"></div>${edit('li')}${add('li')}</div>`
+  : `<div class="pop rail"><div class="row" style="align-items:flex-start;padding:4px 0 4px 10px"><div class="g">${about(p)}</div>${x}</div><div style="padding:4px 10px 12px">${tags}</div><div class="hr"></div>${edit('li')}${add('li')}${share('li')}<div class="hr"></div>${inSets()}</div>`; },
+ f => { const p=f.list[f.at]; return f.set
+  ? `<div class="pop mid prog"><h3>Spring Recital</h3><div class="by">Twelve pieces for piano</div><div class="cols" style="grid-template-rows:repeat(${Math.ceil(f.list.length/2)},auto)">${f.list.map((q,i)=>`<button class="pl ${cls(f,i)}" data-go="${i}"><i>${i+1}</i><span><b>${esc(q[0])}</b><small>${esc(q[1])}</small></span></button>`).join('')}</div><div class="ft">${edit()}${add()}${editSet()}</div></div>`
+  : `<div class="pop mid prog" style="max-width:520px"><h3>${esc(p[0])}</h3><div class="by">${esc(p[1])}, ${pages(p[2])}<br>Impressionist, piano solo</div><div style="border-top:1px solid #241f1730;padding-top:10px">${LISTS.map(([n,q])=>`<button class="pl" style="width:calc(100% + 20px);min-height:50px;align-items:center" data-say="Reads this score from ${n}"><b class="g">${n}</b><small>${q}</small></button>`).join('')}</div><div class="ft">${edit()}${add()}${share()}</div></div>`; },
+ f => `<div class="dial"><div class="row dtop"><button class="btn bk" data-back>${ic('arrow-back-up')}Back to ${esc(f.list[f.from][0])}</button><span class="g"></span><button class="btn pri" data-close>Done</button></div>
+   <div class="band">${f.list.map((q,i)=>`<div class="di"><b>${esc(q[0])}</b><small>${f.set?`${i+1} of ${f.list.length}`:esc(q[1])}</small><div class="tk">${'<i></i>'.repeat(q[2]+1)}</div></div>`).join('')}</div><div class="ndl"></div>
+   <div class="dft">${edit()}${add()}${f.set?editSet():act('Opens the setlists it is in','In 2 setlists','playlist')}</div></div>`,
+];
+function bar(f) {
+  const p=f.list[f.at], b=(i,n)=>`<span title="${n}">${ic(i)}<em>${n}</em></span>`;
+  return `<div class="side">${b('file-music','Scores')}${b('playlist','Setlists')}${b('search','Search')}${b('music-plus','Import')}</div>
+  <button class="title ${f.open?'on':''}" data-title aria-expanded="${f.open}">${f.set?`<small class="am">Spring Recital · ${f.at+1} of ${f.list.length}</small>`:''}<strong><span>${esc(p[0])}</span>${ic('chevron-down')}</strong>${f.set?'':`<small>${esc(p[1])} · ${pages(p[2])}</small>`}</button>
+  <div class="side r">${b('brush','Annotate')}${b('bookmark','Bookmarks')}${b('metronome','Practice')}${b('dots','More')}</div>`;
+}
+function draw(f) {
+  const old=f.el.querySelector('[data-keep]'), sy=old?old.scrollTop:0;
+  f.el.className=`tab ${orient} ${f.open&&f.d===3?'hasrail':''}`;
+  f.el.innerHTML=`<div class="sheet">${sheet(f.list[f.at])}</div><div class="bar">${bar(f)}</div>${f.open&&f.d!==3&&f.d!==5?'<div class="dim" data-close></div>':''}${f.open?MENU[f.d](f):''}`;
+  const k=f.el.querySelector('[data-keep]');
+  if (k) { // keep the open piece in view
+    const c=k.querySelector('.cur');
+    if (k.dataset.keep==='x') k.scrollLeft=c.offsetLeft-(k.clientWidth-c.offsetWidth)/2;
+    else { k.scrollTop=sy; if (c.offsetTop<sy||c.offsetTop+c.offsetHeight>sy+k.clientHeight) k.scrollTop=c.offsetTop-k.clientHeight/2; }
+  }
+  if (f.open&&f.d===5) tune(f,f.at);
+}
+/* Turns the dial to pos (a fraction between pieces while dragging). */
+function tune(f,pos) {
+  const n=Math.max(0,Math.min(f.list.length-1,Math.round(pos)));
+  if (n!==f.at) { f.at=n; f.el.querySelector('.sheet').innerHTML=sheet(f.list[n]); f.el.querySelector('.bar').innerHTML=bar(f); }
+  f.el.querySelectorAll('.di').forEach((e,i)=>{ e.style.transform=`translateX(${(i-pos)*206}px)`; e.classList.toggle('cur',i===n); });
+}
+function toast(f,t) { f.el.querySelector('.toast')?.remove(); const e=document.createElement('div'); e.className='toast'; e.setAttribute('role','status'); e.textContent=t; f.el.append(e); setTimeout(()=>e.remove(),1900); }
+function setOpen(f,v) { f.open=v; if (v) f.from=f.at; draw(f); }
+function track(move,end) {
+  const up=e=>{ removeEventListener('pointermove',move); removeEventListener('pointerup',up); removeEventListener('pointercancel',up); end(e.type==='pointerup'); };
+  addEventListener('pointermove',move); addEventListener('pointerup',up); addEventListener('pointercancel',up);
+}
+function wire(f) {
+  f.el.addEventListener('click',e=>{
+    const t=e.target.closest('[data-go],[data-stay],[data-step],[data-say],[data-close],[data-title],[data-back]'); if (!t) return;
+    const a=t.dataset;
+    if ('title' in a) { if (f.d!==5||e.detail===0) setOpen(f,!f.open); } // the dial opens on press
+    else if ('go' in a) { f.at=+a.go; setOpen(f,false); }
+    else if ('stay' in a) { f.at=+a.stay; draw(f); }
+    else if ('step' in a) { f.at+=+a.step; draw(f); }
+    else if ('say' in a) toast(f,a.say);
+    else if ('back' in a) { f.at=f.from; setOpen(f,false); }
+    else setOpen(f,false);
+  });
+  f.el.addEventListener('pointerdown',e=>{
+    const keys=e.target.closest('.keys');
+    if (keys) {
+      const label=f.el.querySelector('.say'), rest=label.textContent; let hit=null;
+      const at=ev=>{
+        hit=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-go]'); if (hit&&!keys.contains(hit)) hit=null;
+        keys.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot')); hit?.classList.add('hot');
+        label.classList.toggle('hot',!!hit); label.textContent=hit?f.list[+hit.dataset.go][0]:rest;
+      };
+      at(e); track(at,ok=>{ if (hit&&ok) { f.at=+hit.dataset.go; setOpen(f,false); } else draw(f); });
+      return;
+    }
+    if (f.d!==5) return;
+    const title=e.target.closest('[data-title]'), band=e.target.closest('.band'); if (!title&&!band) return;
+    const tapped=e.target.closest('.di'), ti=tapped?[...band.children].indexOf(tapped):-1;
+    if (!f.open) setOpen(f,true);
+    // From the title a short slide goes far; on the dial it follows the finger.
+    const scale=f.el.getBoundingClientRect().width/f.w, x0=e.clientX, p0=f.at, gain=title?62:206, dial=f.el.querySelector('.dial'); let moved=false;
+    track(ev=>{
+      const dx=(ev.clientX-x0)/scale; if (!moved&&Math.abs(dx)<6) return;
+      moved=true; dial.classList.add('drag'); tune(f,Math.max(-.3,Math.min(f.list.length-.7,p0-dx/gain)));
+    },()=>{ dial.classList.remove('drag'); if (moved&&title) setOpen(f,false); else if (moved) tune(f,f.at); else if (ti>=0) tune(f,ti); });
+  });
+}
+
+document.getElementById('nav').innerHTML=D.map((d,i)=>`<a href="#d${i+1}">${i+1}. ${d[0]}</a>`).join('');
+document.getElementById('main').innerHTML=D.map((d,i)=>`<section id="d${i+1}"><h2>${i+1}. ${d[0]}</h2><p>${d[1]}</p><p><b>Trade-off:</b> ${d[2]}</p><div class="pair">${[0,1].map(s=>`<div><div class="cap">${s?'Opened from a setlist':'Single score'}</div><div class="fit"><div class="tab" id="f${i}${s}"></div></div></div>`).join('')}</div></section>`).join('');
+D.forEach((_,d)=>[0,1].forEach(s=>{ const at=s?5:d===5?2:0, f={d,set:!!s,list:s?SET:d===5?RECENT:[SET[8]],at,from:at,open:true,el:document.getElementById(`f${d}${s}`)}; frames.push(f); wire(f); }));
+function fit() {
+  const port=orient==='port', two=port&&innerWidth>=1000;
+  document.querySelectorAll('.pair').forEach(p=>p.classList.toggle('two',two));
+  for (const f of frames) {
+    const box=f.el.parentElement, w=port?834:1194, h=port?860:834, s=Math.min(1,box.parentElement.clientWidth/w);
+    f.w=w; box.style.width=w*s+'px'; box.style.height=h*s+'px'; f.el.style.cssText=`width:${w}px;height:${h}px;transform:scale(${s})`;
+  }
+  for (const b of document.querySelectorAll('.seg button')) { b.classList.toggle('on',b.dataset.o===orient); b.setAttribute('aria-pressed',b.dataset.o===orient); }
+}
+document.querySelector('.seg').addEventListener('click',e=>{ const o=e.target.dataset.o; if (o) { orient=o; fit(); frames.forEach(draw); } });
+addEventListener('resize',fit); fit(); frames.forEach(draw);
+}
+</script>
+</body>
+</html>
