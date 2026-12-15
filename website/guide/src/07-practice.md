@@ -13,6 +13,10 @@ Each score has its own **Tuning A4 =**, from 415 to 466 Hz. The tuner, the tone,
 
 **Start tuner** turns the microphone on. Until it hears a note, the tuner stays gray and says **Listening…** (or **Microphone off**). Then the needle shows how sharp or flat the note is, and the cents turn green when it's in tune.
 
+If you play a transposing instrument, set **Instrument in** to its key with − and + under the tuner or the tone: B♭ for a B♭ clarinet or trumpet, E♭ for an alto sax, F for a horn. Both then name notes as your music writes them, with the sounding note in small text. In B♭, a sounding C4 reads D4, and picking D in **Tone** plays a C. The setting stays the same for every score.
+
+The written note is always shown above the sounding one, by less than an octave. If your instrument sounds more than an octave lower than written (tenor or baritone sax), or higher (E♭ clarinet), the note name is right but its octave number differs from your music. The piano keyboard and page buttons' pitches keep naming the sounding note.
+
 ### Audio
 
 To repeat a passage of the audio track while it plays, tap the **Loop** button (the repeat arrows) where the passage starts, then again where it ends: playing jumps back to the start each time it reaches the end. After that the button switches the loop on and off and keeps its points. To nudge the start or end a second at a time, or to clear them, open the **Loop** setting under the player.

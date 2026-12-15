@@ -1,3 +1,4 @@
+import 'package:encore_sheets/features/reader/practice/instrument_key.dart';
 import 'package:encore_sheets/features/reader/practice/practice_popover.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter/services.dart';
@@ -107,7 +108,7 @@ void main() {
     expect(find.textContaining('in tune'), findsNothing);
     tools
       ..heardHz = 440
-      ..heardNote = 'A4'
+      ..heardMidi = 69
       ..metronome.setBpm(101);
     await tester.pump();
     expect(find.text('+0 cents · in tune'), findsOneWidget);
@@ -125,6 +126,45 @@ void main() {
     await tester.pump();
     expect(tools.tonePlaying, isTrue);
     tools.toggleTone();
+  });
+
+  testWidgets('Instrument in names notes as the player’s music does', (
+    tester,
+  ) async {
+    addTearDown(() => instrumentKey.value = 0);
+    final tools = await pump(tester);
+    tools
+      ..select(PracticeTool.tuner)
+      ..listening = true
+      ..heardHz = 261.63
+      ..heardMidi = 60
+      ..metronome.setBpm(101);
+    await tester.pump();
+    expect(find.text('Instrument in C'), findsOneWidget);
+    expect(find.text('C'), findsOneWidget);
+    expect(find.textContaining('Sounds'), findsNothing);
+
+    // Down past C: B, then B♭.
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byTooltip('Lower instrument key'));
+      await tester.pump();
+    }
+    expect(find.text('Instrument in B♭'), findsOneWidget);
+    expect(find.text('D4'), findsOneWidget);
+    expect(find.text('Sounds C4'), findsOneWidget);
+    expect(find.text('+0 cents · in tune'), findsOneWidget);
+    tools.listening = false;
+
+    tools
+      ..select(PracticeTool.tone)
+      ..setToneNote(2);
+    await tester.pump();
+    expect(find.text('Instrument in B♭'), findsOneWidget);
+    expect(find.text('D4'), findsOneWidget);
+    expect(find.text('Sounds C4 · 261.6 Hz'), findsOneWidget);
+    await tester.tap(find.byTooltip('Raise instrument key'));
+    await tester.pump();
+    expect(find.text('Instrument in B'), findsOneWidget);
   });
 
   testWidgets('with nothing on the score, a track comes from the library', (

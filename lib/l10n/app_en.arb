@@ -5750,6 +5750,34 @@
       }
     }
   },
+  "tunerInstrument": "Instrument in {key}",
+  "@tunerInstrument": {
+    "description": "Tuner and Tone: the key of the player's transposing instrument (a clarinet in B♭), with − and + buttons beside it. Notes are then named as the player's music writes them.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "B♭"
+      }
+    }
+  },
+  "tunerInstrumentDown": "Lower instrument key",
+  "@tunerInstrumentDown": {
+    "description": "Tuner and Tone: tooltip and screen-reader name of the − button beside the instrument's key; lowers it by a semitone."
+  },
+  "tunerInstrumentUp": "Raise instrument key",
+  "@tunerInstrumentUp": {
+    "description": "Tuner and Tone: tooltip and screen-reader name of the + button beside the instrument's key; raises it by a semitone."
+  },
+  "tunerSounds": "Sounds {note}",
+  "@tunerSounds": {
+    "description": "Tuner and Tone, for a transposing instrument: small text under the large written note, giving the note that actually sounds.",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "C4"
+      }
+    }
+  },
   "tunerHz": "{hz} Hz",
   "@tunerHz": {
     "description": "Tuner: a frequency in hertz (heard pitch, or the reference tone's pitch).",

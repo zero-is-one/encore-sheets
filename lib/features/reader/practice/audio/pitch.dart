@@ -51,17 +51,26 @@ double? detectPitch(Float64List samples, {int rate = 44100}) {
   return rate / lag;
 }
 
-/// The note nearest [hz] (with A4 at [a4]) and how far off it is, in
-/// cents (−50…50).
-({String name, int octave, int cents}) noteOf(double hz, {double a4 = 440}) {
-  const names = [
-    'C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B', //
-  ];
+/// The twelve notes as the app names them, from C.
+const noteNames = [
+  'C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B', //
+];
+
+/// [midi] with its octave: 60 is "C4".
+String noteWithOctave(int midi) => '${noteNames[midi % 12]}${midi ~/ 12 - 1}';
+
+/// The note nearest [hz] (with A4 at [a4]), its MIDI number, and how far
+/// off it is, in cents (−50…50).
+({String name, int octave, int midi, int cents}) noteOf(
+  double hz, {
+  double a4 = 440,
+}) {
   final midi = 69 + 12 * math.log(hz / a4) / math.ln2;
   final nearest = midi.round();
   return (
-    name: names[nearest % 12],
+    name: noteNames[nearest % 12],
     octave: nearest ~/ 12 - 1,
+    midi: nearest,
     cents: ((midi - nearest) * 100).round(),
   );
 }
