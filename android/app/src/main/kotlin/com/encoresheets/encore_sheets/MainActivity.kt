@@ -26,6 +26,8 @@ class MainActivity : FlutterActivity() {
         bluetooth = BluetoothSync(this, flutterEngine.dartExecutor.binaryMessenger)
         drive?.dispose()
         drive = DrivePicker(this, flutterEngine.dartExecutor.binaryMessenger)
+        // Files opened with or shared to the app.
+        IncomingFiles.attach(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun onRequestPermissionsResult(
@@ -52,6 +54,7 @@ class MainActivity : FlutterActivity() {
         bluetooth = null
         drive?.dispose()
         drive = null
+        IncomingFiles.detach(flutterEngine?.dartExecutor?.binaryMessenger)
         super.onDestroy()
     }
 }

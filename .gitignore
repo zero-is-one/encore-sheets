@@ -90,3 +90,5 @@ android/.kotlin/
 # Written by tool/dev.sh when ENCORE_ICLOUD is true
 /ios/Flutter/ICloud.xcconfig
 /macos/Runner/Configs/ICloud.xcconfig
+# Written by tool/dev.sh when ENCORE_SHARE is true
+/ios/Flutter/Share.xcconfig

@@ -3,6 +3,7 @@
 #include <windows.h>
 
 #include "flutter_window.h"
+#include "incoming_files.h"
 #include "score_windows.h"
 #include "utils.h"
 
@@ -14,9 +15,22 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     CreateAndAttachConsole();
   }
 
+  // Files opened with the app go to the copy already running, if any.
+  const std::vector<std::wstring> files = IncomingFiles::FromCommandLine();
+  if (IncomingFiles::HandOver(files)) return EXIT_SUCCESS;
+  // Listening from here on, before anything slow.
+  IncomingFiles incoming;
+  incoming.Receive(files);
+
   // Initialize COM, so that it is available for use in the library and/or
   // plugins.
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+  // And OLE, for files dropped on the window.
+  ::OleInitialize(nullptr);
+#ifdef NDEBUG
+  // Not from debug builds: the last build to run would take the name.
+  IncomingFiles::RegisterFileTypes();
+#endif
 
   flutter::DartProject project(L"data");
 
@@ -25,7 +39,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
-  MainWindow window(project);
+  MainWindow window(project, &incoming);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
   if (!window.Create(L"encore_sheets", origin, size)) {
@@ -42,6 +56,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // Score windows close with the app, before COM goes.
   score_windows::CloseAll();
 
+  ::OleUninitialize();
   ::CoUninitialize();
   return EXIT_SUCCESS;
 }

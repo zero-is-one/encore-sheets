@@ -11,6 +11,15 @@ Tap the **Import** button (the music note with a plus) in the top bar. With no s
 
 Import settings decide what new scores are called and which setlists, tags and categories they join. With **Use the PDF’s own title** on, a PDF's title field shows the title saved inside it, if it has one; a title you type is kept either way. Scores you've already imported are recognized and skipped.
 
+### From other apps
+
+You can also send files to Encore Sheets from where they are, such as an email or a file manager. They are imported the same way as files you pick.
+
+- **Android:** open a file with Encore Sheets, or share one or more files to it.
+- **iPad:** share a file and choose Encore Sheets.
+- **Mac:** use **Open With** in Finder, or drop files on the window or the Dock icon.
+- **Windows:** use **Open with** in File Explorer, or drop files on the window. Encore Sheets is in the list once you've started it.
+
 ### Markings for scores you already have
 
 When a backup's score is already in your library, it isn't added again, but the markings, bookmarks, audio and categories you tick are added to it. Anything it already has, such as markings from an earlier import of the same backup, isn't added twice, and its own title, rating, composer, genre and key stay.

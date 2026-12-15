@@ -9,12 +9,14 @@
 #include <string>
 
 #include "flutter_window.h"
+#include "incoming_files.h"
 
 // The app's main window: also answers "encore/score_windows" (score
-// details > New window), opening each score in a ScoreWindow.
+// details > New window), opening each score in a ScoreWindow, and takes the
+// files that arrive in |incoming|, which outlives it.
 class MainWindow : public FlutterWindow {
  public:
-  explicit MainWindow(const flutter::DartProject& project);
+  MainWindow(const flutter::DartProject& project, IncomingFiles* incoming);
   ~MainWindow() override;
 
  protected:
@@ -22,6 +24,7 @@ class MainWindow : public FlutterWindow {
   void OnDestroy() override;
 
  private:
+  IncomingFiles* incoming_;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
 };
 
