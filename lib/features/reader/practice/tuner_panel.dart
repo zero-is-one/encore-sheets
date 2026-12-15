@@ -6,14 +6,16 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'instrument_key.dart';
 import 'practice_tools.dart';
 import 'tone_panel.dart';
 
 /// Tuner: Start tuner turns the microphone on, and it stays on with the
 /// popover closed (the top bar showing the note) until Stop tuner. Shows
 /// the heard note and how many cents sharp or flat on a −50…+50 scale,
-/// against the score's tuning (Tuning A4 =) shared with [TonePanel]. Gray,
-/// with no reading, until a note is heard.
+/// against the score's tuning (Tuning A4 =) and for the player's
+/// instrument (Instrument in), both shared with [TonePanel]. Gray, with no
+/// reading, until a note is heard.
 class TunerPanel extends StatelessWidget {
   const TunerPanel({required this.tools, super.key});
 
@@ -41,6 +43,8 @@ class TunerPanel extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         ReferencePitchRow(tools: t),
+        const SizedBox(height: 8),
+        const InstrumentKeyRow(),
       ],
     );
   }
@@ -66,6 +70,16 @@ class TunerPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
+        // Why the name differs from the note that sounds. It keeps its
+        // line while idle, so the panel doesn't jump at the first note.
+        if (!instrumentKey.isConcert)
+          Text(
+            idle ? '' : l10n.tunerSounds(t.heardSounding ?? '–'),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
+          ),
         Text(
           idle
               ? (t.listening ? l10n.tunerListening : l10n.tunerMicOff)

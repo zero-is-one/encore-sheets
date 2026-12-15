@@ -12,6 +12,7 @@ import '../annotation/rail/tool_settings.dart';
 import '../annotation/stamps/stamps.dart';
 import '../display_modes.dart';
 import '../marks/link_look.dart';
+import '../practice/instrument_key.dart';
 import '../reader_models.dart';
 import '../widgets/reader_tools.dart';
 import 'app_prefs.dart';
@@ -21,8 +22,8 @@ import 'prefs_json.dart';
 export 'prefs_json.dart';
 
 /// Saving and loading every preference (`prefs.json`): reader gestures,
-/// key bindings, face gestures, restrictions, stylus, language, setting
-/// presets, general settings, pinned tools, recent list values, drawing
+/// key bindings, face gestures, restrictions, stylus, language, the
+/// player's instrument key, setting presets, general settings, pinned tools, recent list values, drawing
 /// pens, shared layers, the display options, and per-score reading memory (the page
 /// each score was left on).
 abstract final class PrefsStore {
@@ -48,6 +49,7 @@ abstract final class PrefsStore {
       LinkLook.shared,
       pinnedTools,
       appLanguage,
+      instrumentKey,
     ]) {
       l.addListener(save);
     }
@@ -82,6 +84,7 @@ abstract final class PrefsStore {
       'locked': [for (final r in Restrictions.shared.locked) r.name],
     },
     'language': appLanguage.value,
+    'instrumentKey': instrumentKey.value,
     'profiles': [
       for (final p in Profiles.shared.items)
         {
@@ -125,6 +128,7 @@ abstract final class PrefsStore {
           ?Restriction.values.asNameMap()[n],
       ]);
     appLanguage.value = j['language'] as String? ?? 'Device';
+    instrumentKey.restore(j['instrumentKey']);
     if (j['profiles'] case final List<Object?> list) {
       Profiles.shared.items
         ..clear()

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +10,7 @@ import 'audio/sound.dart';
 import 'audio/wav.dart';
 import 'audio_library.dart';
 import 'audio_track.dart';
+import 'instrument_key.dart';
 import 'metronome.dart';
 import 'practice_store.dart';
 import 'practice_tool.dart';
@@ -29,8 +29,9 @@ export 'score_audio.dart';
 /// closed. With [scoreId] (a saved library), takes, the score's tracks and
 /// the metronome, tuner and player settings are kept with that score. The
 /// reference tone starts on the tonic of [key] (the score's key signature,
-/// "B♭ major") until one is picked. [carried] is a track still playing on
-/// from the score before (see [handOnPlaying]).
+/// "B♭ major") until one is picked. The tuner and tone name notes for the
+/// player's [instrumentKey]. [carried] is a track still playing on from
+/// the score before (see [handOnPlaying]).
 class PracticeTools extends ChangeNotifier {
   PracticeTools({this.scoreId, String key = '', AudioTrack? carried})
     : audio = scoreId != null && AppStorage.persistent
@@ -38,6 +39,7 @@ class PracticeTools extends ChangeNotifier {
           : ScoreAudio() {
     if (tonicOf(key) case final note?) toneNote = note;
     metronome.addListener(notifyListeners);
+    instrumentKey.addListener(_instrumentChanged);
     audio.addListener(_audioChanged);
     if (carried != null) _adopt(carried);
     _newest = this;
@@ -200,8 +202,9 @@ class PracticeTools extends ChangeNotifier {
       ? Tuning.last
       : Tuning.standard;
 
-  /// What the tuner last heard (a dash before anything is heard).
-  String heardNote = '–';
+  /// The note the tuner last heard, as it sounds (a MIDI number; null
+  /// before anything is heard).
+  int? heardMidi;
   int heardCents = 0;
   double? heardHz;
 
@@ -210,15 +213,28 @@ class PracticeTools extends ChangeNotifier {
   bool micDenied = false;
   final _ear = PitchListener();
 
-  /// Note (index into [noteNames]) and octave of the reference tone.
+  /// The note heard, as the player's music writes it: "D4" for a sounding
+  /// C4 on an instrument in B♭, or just "C" on one in C. A dash before
+  /// anything is heard.
+  String get heardNote => switch (heardMidi) {
+    null => '–',
+    final midi when instrumentKey.isConcert => noteNames[midi % 12],
+    final midi => noteWithOctave(midi + instrumentKey.writtenAbove),
+  };
+
+  /// The note heard as it sounds ("C4"), where [heardNote] differs.
+  String? get heardSounding => switch (heardMidi) {
+    final midi? when !instrumentKey.isConcert => noteWithOctave(midi),
+    _ => null,
+  };
+
+  /// Note (index into [noteNames]) and octave of the reference tone, as
+  /// the player's music writes it. So is the score's key, whose tonic it
+  /// starts on.
   int toneNote = 9;
   int toneOctave = 4;
   bool tonePlaying = false;
   final _tone = LiveTone();
-
-  static const noteNames = [
-    'C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B', //
-  ];
 
   /// Index into [noteNames] of the tonic of [key] ("B♭ major", "F# minor",
   /// "Eb", "Cm"), or null when it doesn't start with a note name.
@@ -253,14 +269,19 @@ class PracticeTools extends ChangeNotifier {
   /// Saves everything with the score (none without one).
   VoidCallback? _save;
 
-  /// "A4" for the reference tone.
+  /// "A4" for the reference tone, as the player's music writes it.
   String get toneName => '${noteNames[toneNote]}$toneOctave';
 
+  /// The reference tone's note as it sounds (a MIDI number).
+  int get _toneMidi =>
+      12 * (toneOctave + 1) + toneNote - instrumentKey.writtenAbove;
+
+  /// The reference tone as it sounds ("G3"), where [toneName] differs.
+  String? get toneSounding =>
+      instrumentKey.isConcert ? null : noteWithOctave(_toneMidi);
+
   /// Frequency of the reference tone in Hz, from [referencePitch] (A4).
-  double get toneHz {
-    final semitones = (toneOctave - 4) * 12 + toneNote - 9;
-    return referencePitch * math.pow(2, semitones / 12).toDouble();
-  }
+  double get toneHz => midiHz(_toneMidi, a4: referencePitch.toDouble());
 
   /// Plays page buttons' pitches.
   final _piano = Sound();
@@ -289,6 +310,13 @@ class PracticeTools extends ChangeNotifier {
     _save?.call();
   }
 
+  /// The heard note is named anew, and a playing tone glides to what its
+  /// note sounds now.
+  void _instrumentChanged() {
+    _tone.frequency = toneHz;
+    notifyListeners();
+  }
+
   void toggleTone() {
     tonePlaying = !tonePlaying;
     tonePlaying ? unawaited(_tone.play(toneHz)) : _tone.stop();
@@ -311,7 +339,7 @@ class PracticeTools extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    heardNote = '–';
+    heardMidi = null;
     heardCents = 0;
     heardHz = null;
     final ok = await _ear.start(_heard);
@@ -324,7 +352,7 @@ class PracticeTools extends ChangeNotifier {
     if (hz == null) return;
     final n = noteOf(hz, a4: referencePitch.toDouble());
     heardHz = hz;
-    heardNote = n.name;
+    heardMidi = n.midi;
     heardCents = n.cents;
     notifyListeners();
   }
@@ -347,6 +375,7 @@ class PracticeTools extends ChangeNotifier {
   @override
   void dispose() {
     if (_open[scoreId] == this) _open.remove(scoreId);
+    instrumentKey.removeListener(_instrumentChanged);
     metronome.dispose();
     // Replaced by another score's reader: a track that keeps playing
     // across scores goes on in its tools; closing the reader stops it.

@@ -6,10 +6,13 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'audio/pitch.dart';
+import 'instrument_key.dart';
 import 'practice_tools.dart';
 
 /// The Tone tool: pick a note and octave and play it as a steady reference
-/// tone to tune against, from the reference pitch shared with the tuner.
+/// tone to tune against, from the reference pitch and instrument key
+/// shared with the tuner.
 /// It keeps playing while another tool is shown.
 class TonePanel extends StatelessWidget {
   const TonePanel({required this.tools, super.key});
@@ -20,6 +23,9 @@ class TonePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final t = tools;
+    final hz = l10n.tunerHz(
+      NumberFormat('0.0', l10n.localeName).format(t.toneHz),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -33,7 +39,10 @@ class TonePanel extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          l10n.tunerHz(NumberFormat('0.0', l10n.localeName).format(t.toneHz)),
+          switch (t.toneSounding) {
+            final note? => '${l10n.tunerSounds(note)} · $hz',
+            null => hz,
+          },
           style: EncoreText.sans(
             size: TextSize.footnote,
             color: EncoreColors.textMuted,
@@ -92,6 +101,8 @@ class TonePanel extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         ReferencePitchRow(tools: t),
+        const SizedBox(height: 8),
+        const InstrumentKeyRow(),
       ],
     );
   }
@@ -107,7 +118,7 @@ class TonePanel extends StatelessWidget {
           color: on ? Colors.white : EncoreColors.fill,
           child: Center(
             child: Text(
-              PracticeTools.noteNames[i],
+              noteNames[i],
               style: EncoreText.sans(
                 size: TextSize.footnote,
                 weight: FontWeight.w500,
@@ -129,31 +140,68 @@ class ReferencePitchRow extends StatelessWidget {
   final PracticeTools tools;
 
   @override
+  Widget build(BuildContext context) => _StepRow(
+    label: context.l10n.tuningA4(tools.referencePitch),
+    down: context.l10n.tunerPitchDown,
+    up: context.l10n.tunerPitchUp,
+    onStep: (by) => tools.setReferencePitch(tools.referencePitch + by),
+  );
+}
+
+/// "Instrument in B♭" (the player's, in every score) with − / +, under
+/// [ReferencePitchRow].
+class InstrumentKeyRow extends StatelessWidget {
+  const InstrumentKeyRow({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: instrumentKey,
+    builder: (context, _) => _StepRow(
+      label: context.l10n.tunerInstrument(instrumentKey.name),
+      down: context.l10n.tunerInstrumentDown,
+      up: context.l10n.tunerInstrumentUp,
+      onStep: instrumentKey.step,
+    ),
+  );
+}
+
+/// A setting's [label] with − / + beside it, named [down] and [up].
+class _StepRow extends StatelessWidget {
+  const _StepRow({
+    required this.label,
+    required this.down,
+    required this.up,
+    required this.onStep,
+  });
+
+  final String label;
+  final String down;
+  final String up;
+
+  /// Called with -1 or 1.
+  final ValueChanged<int> onStep;
+
+  @override
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
         child: Text(
-          context.l10n.tuningA4(tools.referencePitch),
+          label,
           style: EncoreText.sans(
             size: TextSize.footnote,
             color: EncoreColors.textSecondary,
           ),
         ),
       ),
-      for (final (icon, delta) in [
-        (TablerIcons.minus, -1),
-        (TablerIcons.plus, 1),
-      ])
+      for (final (icon, by) in [(TablerIcons.minus, -1), (TablerIcons.plus, 1)])
         Padding(
           padding: const EdgeInsetsDirectional.only(start: 6),
           child: RoundIconButton(
             icon: icon,
             size: 32,
             background: EncoreColors.fillRaised,
-            tooltip: delta < 0
-                ? context.l10n.tunerPitchDown
-                : context.l10n.tunerPitchUp,
-            onTap: () => tools.setReferencePitch(tools.referencePitch + delta),
+            tooltip: by < 0 ? down : up,
+            onTap: () => onStep(by),
           ),
         ),
     ],
