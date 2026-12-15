@@ -121,6 +121,7 @@ extension LibraryTrash on Library {
     _nextId = null;
     _goneScores[t.score.uid] = t.deletedAt;
     _Files.invalidate(t.score.file);
+    EarlierVersions.shared.removeFor(t.score.uid);
     _deleteFiles(t.score);
   }
 

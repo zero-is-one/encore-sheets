@@ -210,7 +210,11 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         },
       ),
       ToolCard.ensemble => EnsembleCard(onClose: close, onToast: _showToast),
-      ToolCard.trash => TrashCard(onClose: close, onToast: _showToast),
+      ToolCard.trash => TrashCard(
+        onClose: close,
+        onToast: _showToast,
+        onOpen: (score) => replaceReader(context, score),
+      ),
       ToolCard.zones => ZoneEditor(
         score: _score,
         marks: _marks,

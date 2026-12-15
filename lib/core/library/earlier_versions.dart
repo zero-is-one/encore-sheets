@@ -1,0 +1,308 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+
+import '../error_log.dart';
+import '../models/score.dart';
+import '../storage/app_storage.dart';
+import 'library.dart';
+
+/// A score as it was before its PDF was rewritten (a page edit here, or
+/// one that arrived by sync): its [pages] then, and when it was replaced.
+/// [uid], [title] and [composer] are the score's.
+class EarlierVersion {
+  const EarlierVersion({
+    required this.id,
+    required this.uid,
+    required this.title,
+    required this.composer,
+    required this.pages,
+    required this.changedAt,
+    required this.bytes,
+  });
+
+  factory EarlierVersion._fromJson(Map<String, Object?> j) => EarlierVersion(
+    id: j['id']! as int,
+    uid: j['uid']! as String,
+    title: j['title'] as String? ?? '',
+    composer: j['composer'] as String? ?? '',
+    pages: j['pages'] as int? ?? 1,
+    changedAt: DateTime.parse(j['changedAt']! as String),
+    bytes: j['bytes'] as int? ?? 0,
+  );
+
+  final int id;
+  final String uid;
+  final String title;
+  final String composer;
+  final int pages;
+  final DateTime changedAt;
+
+  /// The room its files take.
+  final int bytes;
+
+  Map<String, Object?> _toJson() => {
+    'id': id,
+    'uid': uid,
+    'title': title,
+    'composer': composer,
+    'pages': pages,
+    'changedAt': changedAt.toIso8601String(),
+    'bytes': bytes,
+  };
+
+  EarlierVersion _withUid(String uid) => EarlierVersion(
+    id: id,
+    uid: uid,
+    title: title,
+    composer: composer,
+    pages: pages,
+    changedAt: changedAt,
+    bytes: bytes,
+  );
+}
+
+/// What an [EarlierVersion] holds: the PDF, and the score's ink and marks
+/// as their documents have them.
+typedef EarlierContent = ({
+  Uint8List pdf,
+  Map<String, Object?> ink,
+  Map<String, Object?> marks,
+});
+
+/// The earlier versions of scores, shown in the Trash and erased like it
+/// [Library.keepDays] after they were replaced.
+///
+/// Kept in `earlier-versions`, beside the library folder rather than in
+/// it, so they stay on this device: sync, backups and restores don't see
+/// them. Each is three files: `<id>.pdf`, `<id>.marks.json` (ink and
+/// marks) and, written last, `<id>.json` (the rest). In memory only when
+/// storage isn't initialised, as in tests.
+class EarlierVersions extends ChangeNotifier {
+  EarlierVersions._();
+
+  static final shared = EarlierVersions._();
+
+  /// The newest versions kept of each score.
+  static const maxPerScore = 5;
+
+  /// The room all versions may take together. Over it the oldest go, but
+  /// never a score's newest.
+  static const maxBytes = 1024 * 1024 * 1024;
+
+  final List<EarlierVersion> _all = [];
+  final Map<int, EarlierContent> _memory = {};
+  Timer? _settling;
+
+  /// Newest first.
+  List<EarlierVersion> get all => List.unmodifiable(_all);
+
+  static Directory? get _dir {
+    final root = AppStorage.root;
+    return root == null
+        ? null
+        : Directory(
+            '${root.parent.path}${Platform.pathSeparator}earlier-versions',
+          );
+  }
+
+  static File _file(int id, String ending) =>
+      File('${_dir!.path}${Platform.pathSeparator}$id$ending');
+
+  /// Reads what's kept, and erases what's due.
+  Future<void> load() async {
+    _settling?.cancel();
+    _all.clear();
+    _memory.clear();
+    final dir = _dir;
+    if (dir == null || AppStorage.readOnly || !dir.existsSync()) {
+      return notifyListeners();
+    }
+    try {
+      final files = [
+        await for (final e in dir.list())
+          if (e is File) e,
+      ];
+      for (final f in files) {
+        final name = f.uri.pathSegments.last;
+        if (!RegExp(r'^\d+\.json$').hasMatch(name)) continue;
+        try {
+          final json = jsonDecode(await f.readAsString()) as Map;
+          _all.add(EarlierVersion._fromJson(json.cast()));
+        } on Object catch (e, stack) {
+          ErrorLog.record('reading an earlier version', e, stack);
+        }
+      }
+      _all.sort((a, b) => b.id.compareTo(a.id));
+      // What was left when the app closed while keeping one. (Not a new
+      // one: it may be on its way now.)
+      final old = DateTime.now().subtract(const Duration(days: 1));
+      for (final f in files) {
+        final id = int.tryParse(f.uri.pathSegments.last.split('.').first);
+        if (id == null || id > old.microsecondsSinceEpoch) continue;
+        if (!_file(id, '.json').existsSync()) _delete(f);
+      }
+    } on Object catch (e, stack) {
+      ErrorLog.record('reading the earlier versions', e, stack);
+    }
+    purgeExpired();
+    trim();
+    notifyListeners();
+  }
+
+  /// Keeps [s] as it is now: its PDF (copied from [file], or [pdf]) with
+  /// its [ink] and [marks]. The limits are applied after [settle], so an
+  /// edit that's undone meanwhile hasn't pushed out an older version.
+  Future<EarlierVersion> keep(
+    Score s, {
+    required Map<String, Object?> ink,
+    required Map<String, Object?> marks,
+    File? file,
+    Uint8List? pdf,
+    Duration settle = Duration.zero,
+  }) async {
+    final now = DateTime.now();
+    var id = now.microsecondsSinceEpoch;
+    if (_all.firstOrNull case final v? when v.id >= id) id = v.id + 1;
+    EarlierVersion version(int bytes) => EarlierVersion(
+      id: id,
+      uid: s.uid,
+      title: s.title,
+      composer: s.composer,
+      pages: s.pages,
+      changedAt: now,
+      bytes: bytes,
+    );
+
+    final EarlierVersion kept;
+    if (_dir case final dir?) {
+      final to = _file(id, '.pdf');
+      final rest = _file(id, '.marks.json');
+      final info = _file(id, '.json');
+      try {
+        await dir.create(recursive: true);
+        if (file != null) {
+          await file.copy(to.path);
+        } else {
+          await to.writeAsBytes(pdf!, flush: true);
+        }
+        await rest.writeAsString(
+          jsonEncode({'ink': ink, 'marks': marks}),
+          flush: true,
+        );
+        kept = version(await to.length() + await rest.length());
+        await info.writeAsString(jsonEncode(kept._toJson()), flush: true);
+      } on Object {
+        [info, rest, to].forEach(_delete);
+        rethrow;
+      }
+    } else {
+      final bytes = pdf ?? await file!.readAsBytes();
+      kept = version(bytes.length);
+      _memory[id] = (pdf: bytes, ink: ink, marks: marks);
+    }
+    _all.insert(0, kept);
+    _settling?.cancel();
+    if (settle == Duration.zero) {
+      trim();
+    } else {
+      _settling = Timer(settle, trim);
+    }
+    notifyListeners();
+    return kept;
+  }
+
+  /// What [v] holds. Throws when its files are gone.
+  Future<EarlierContent> read(EarlierVersion v) async {
+    if (_memory[v.id] case final c?) return c;
+    if (_dir == null) throw StateError('No earlier version ${v.id}');
+    final rest =
+        jsonDecode(await _file(v.id, '.marks.json').readAsString()) as Map;
+    return (
+      pdf: await _file(v.id, '.pdf').readAsBytes(),
+      ink: (rest['ink'] as Map).cast<String, Object?>(),
+      marks: (rest['marks'] as Map).cast<String, Object?>(),
+    );
+  }
+
+  /// Erases [v] for good.
+  void remove(EarlierVersion v) => _erase([v]);
+
+  /// Erases every version of the score [uid] (erased itself).
+  void removeFor(String uid) => _erase([
+    for (final v in _all)
+      if (v.uid == uid) v,
+  ]);
+
+  void clear() => _erase([..._all]);
+
+  /// Erases the versions replaced more than [Library.keepDays] ago.
+  void purgeExpired() {
+    final cutoff = DateTime.now().subtract(
+      const Duration(days: Library.keepDays),
+    );
+    _erase([
+      for (final v in _all)
+        if (v.changedAt.isBefore(cutoff)) v,
+    ]);
+  }
+
+  /// Score [from] is now known as [to] (see
+  /// [LibrarySync.renameScoreUid]).
+  void renameUid(String from, String to) {
+    for (final (i, v) in _all.indexed) {
+      if (v.uid != from) continue;
+      final renamed = _all[i] = v._withUid(to);
+      if (_dir == null) continue;
+      _file(v.id, '.json').writeAsStringSync(jsonEncode(renamed._toJson()));
+    }
+  }
+
+  /// Erases what's beyond [maxPerScore] and [bytes].
+  void trim({int bytes = maxBytes}) {
+    final seen = <String, int>{};
+    final over = <EarlierVersion>[];
+    final spare = <EarlierVersion>[];
+    var size = 0;
+    for (final v in _all) {
+      final n = seen[v.uid] = (seen[v.uid] ?? 0) + 1;
+      if (n > maxPerScore) {
+        over.add(v);
+        continue;
+      }
+      size += v.bytes;
+      if (n > 1) spare.add(v);
+    }
+    for (final v in spare.reversed) {
+      if (size <= bytes) break;
+      over.add(v);
+      size -= v.bytes;
+    }
+    _erase(over);
+  }
+
+  void _erase(List<EarlierVersion> gone) {
+    if (gone.isEmpty) return;
+    final ids = {for (final v in gone) v.id};
+    _all.removeWhere((v) => ids.contains(v.id));
+    for (final id in ids) {
+      _memory.remove(id);
+      if (_dir == null) continue;
+      for (final ending in ['.json', '.marks.json', '.pdf']) {
+        _delete(_file(id, ending));
+      }
+    }
+    notifyListeners();
+  }
+
+  /// Deletes [f]; one that can't be just now is left for a later launch.
+  static void _delete(File f) {
+    try {
+      if (f.existsSync()) f.deleteSync();
+    } on FileSystemException catch (e) {
+      debugPrint('Could not delete ${f.path}: $e');
+    }
+  }
+}

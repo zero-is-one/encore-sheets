@@ -21,6 +21,9 @@ extension on LocalApplier {
       onEvent?.call(SyncEvent(SyncEventKind.noPdf, name: incoming.title));
       return false;
     }
+    if (existing != null) {
+      await _keepVersion(existing, parts[ScoreSection.document]);
+    }
     for (final MapEntry(key: section, value: v) in parts.entries) {
       s = switch (section) {
         ScoreSection.document => await _document(s, v),
@@ -41,6 +44,18 @@ extension on LocalApplier {
     if (existing == null) s = s.copyWith(title: incoming.title);
     puts.put(s);
     return true;
+  }
+
+  /// Keeps [s] in the Trash as an earlier version when [doc] brings
+  /// another PDF for it (its pages were changed on another device), before
+  /// any of its parts are replaced.
+  Future<void> _keepVersion(Score s, SectionValue? doc) async {
+    final pdf = FileRef.inData(doc?.data, 'pdf');
+    if (pdf == null || s.isItem || files(pdf.hash) == null) return;
+    final rel = 'scores/${s.id}.pdf';
+    if (s.file != rel || !AppStorage.file(rel).existsSync()) return;
+    if ((await fingerprints.of(rel))?.hash == pdf.hash) return;
+    await keepEarlierVersion(s);
   }
 
   /// A new score can be shown: it's an item, a bundled asset, or its PDF
