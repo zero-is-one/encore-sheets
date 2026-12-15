@@ -254,4 +254,36 @@ void main() {
     expect(first.top, moreOrLessEquals(56));
     expect(first.height, moreOrLessEquals(pageHeight));
   });
+  for (final stepped in [false, true]) {
+    testWidgets(
+      'auto-scroll matches one PDF across 2+1+2 pages, stepped=$stepped',
+      (tester) async {
+        Future<List<int>> trace(List<PdfDocument> docs) async {
+          final view = GlobalKey<ScoreViewState>();
+          final state = await pump(tester, docs, view);
+          final result = <int>[];
+          for (var i = 0; i < 100; i++) {
+            final moved = stepped
+                ? view.currentState!.scrollMove(.25, onward: true) != null
+                : view.currentState!.scrollBy(.08, onward: true);
+            await tester.pumpAndSettle();
+            final page =
+                state.page +
+                docs
+                    .take(state.piece)
+                    .fold<int>(0, (a, b) => a + b.pages.length);
+            result.add(page);
+            if (!moved) break;
+          }
+          expect(result.length, lessThan(100));
+          expect(result.last, 4);
+          return result;
+        }
+
+        final single = await trace([_Document(5)]);
+        await tester.pumpWidget(const SizedBox());
+        expect(await trace([_Document(2), _Document(1), _Document(2)]), single);
+      },
+    );
+  }
 }

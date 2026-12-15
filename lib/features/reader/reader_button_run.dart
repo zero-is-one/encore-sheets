@@ -42,17 +42,21 @@ extension _RunButtons on _ReaderScreenState {
         if (n == null) return _showToast(l10n.marksNoPageSet);
         _jumpTo((n - 1).clamp(0, count - 1));
       case ButtonAction.scoreStart:
-        _goTo(0);
+        _sequenceEdge(false);
       case ButtonAction.scoreEnd:
+        _sequenceEdge(true);
+      case ButtonAction.pieceStart:
+        _goTo(0);
+      case ButtonAction.pieceEnd:
         _goTo(_endSpread(count));
       case ButtonAction.halfForward:
         _halfStep(1);
       case ButtonAction.halfBack:
         _halfStep(-1);
       case ButtonAction.nextPiece:
-        _turnPastEnd(1);
+        _pieceStart(1);
       case ButtonAction.previousPiece:
-        _turnPastEnd(-1);
+        _pieceStart(-1);
       case ButtonAction.openScore:
         _openScoreAt(b.value);
       case ButtonAction.details:

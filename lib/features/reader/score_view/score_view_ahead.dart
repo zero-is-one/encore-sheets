@@ -30,8 +30,12 @@ extension _Ahead on ScoreViewState {
     final shown = twoUp || layout.halfView && layout.half ? 2 : 1;
     final first = widget.page;
     final last = math.min(first + shown, count) - 1;
-    final previous = widget.previousPiece;
-    final next = widget.nextPiece;
+    final previous =
+        widget.renderNeighbours?.call(-1) ?? [?widget.previousPiece];
+    final following = widget.renderNeighbours?.call(1) ?? [?widget.nextPiece];
+    final next = following.firstOrNull;
+    final reverse = _travel < 0;
+    final fast = _rapid;
 
     // Drawn as sharp as each page will show ([PageSharpness]): a page
     // zoomed to fit the width shows larger than its box, and drawn at the
@@ -72,10 +76,17 @@ extension _Ahead on ScoreViewState {
           sharpAt(index),
         );
       }
-      final piece = index < 0 ? previous : next;
+      var distance = index < 0 ? -index - 1 : index - count;
+      ScoreNeighbour? piece;
+      for (final candidate in index < 0 ? previous : following) {
+        if (distance < candidate.pageCount) {
+          piece = candidate;
+          break;
+        }
+        distance -= candidate.pageCount;
+      }
       if (piece == null) return null;
-      final i = index < 0 ? piece.pageCount + index : index - count;
-      if (i < 0 || i >= piece.pageCount) return null;
+      final i = index < 0 ? piece.pageCount - distance - 1 : distance;
       final crop = piece.pageCrop?.call(i).rect;
       // The piece's spread nearest this score shows at its own zoom.
       final sharp = scroll || i != piece.first
@@ -91,9 +102,7 @@ extension _Ahead on ScoreViewState {
             continuous: piece.continuous,
             twoUp: piece.twoUp,
             singleInSpread:
-                piece.pageCount == 1 &&
-                !piece.bridge &&
-                piece.onward == null,
+                piece.pageCount == 1 && !piece.bridge && piece.onward == null,
           ),
           crop,
         ),
@@ -101,16 +110,17 @@ extension _Ahead on ScoreViewState {
       );
     }
 
-    renders.setWindow(
-      this,
-      (ahead, behind) => [
+    renders.setWindow(this, (ahead, behind) {
+      final forward = math.min(ahead, fast ? 4 : 2) * shown;
+      final back = math.min(behind, fast ? 2 : 1) * shown;
+      return [
         for (var i = first; i <= last; i++) ?at(i),
-        for (var d = 1; d <= math.max(ahead, behind) * shown; d++) ...[
-          if (d <= ahead * shown) ?at(last + d),
-          if (d <= behind * shown) ?at(first - d),
+        for (var d = 1; d <= forward; d++) ...[
+          ?at(reverse ? first - d : last + d),
+          if (d <= back) ?at(reverse ? last + d : first - d),
         ],
-      ],
-    );
+      ];
+    });
   }
 
   /// The box a page of [aspect] (width over height) shows in. In a spread

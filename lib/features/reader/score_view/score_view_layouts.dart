@@ -117,6 +117,7 @@ extension _Layouts on ScoreViewState {
                 first,
                 count,
                 alternate: layout.alternate,
+                offset: widget.alternateOffset,
               ),
               gap: _spreadGap,
               alignment: GeneralSettings.shared.pageAlign.alignment,

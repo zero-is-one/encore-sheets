@@ -21,7 +21,11 @@ enum ReaderAction {
   pageBottom,
   scoreStart,
   scoreEnd,
-  faceGestures;
+  faceGestures,
+  pieceStart,
+  pieceEnd,
+  nextPiece,
+  previousPiece;
 
   String label(AppLocalizations l10n) => switch (this) {
     next => l10n.settingsActionNext,
@@ -40,6 +44,10 @@ enum ReaderAction {
     pageBottom => l10n.settingsActionPageBottom,
     scoreStart => l10n.settingsActionScoreStart,
     scoreEnd => l10n.settingsActionScoreEnd,
+    pieceStart => l10n.readerPieceStart,
+    pieceEnd => l10n.readerPieceEnd,
+    nextPiece => l10n.marksActionNextPiece,
+    previousPiece => l10n.marksActionPreviousPiece,
     faceGestures => l10n.settingsActionFaceGestures,
   };
 }

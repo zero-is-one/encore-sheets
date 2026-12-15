@@ -29,6 +29,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
     final mode = DisplayModes.inUse;
     if (_modeShown != null && !identical(mode, _modeShown)) {
       if (_twoUp) _page -= _page % 2;
+      _alternateOffset = false;
       _half = false;
     }
     _modeShown = mode;
@@ -121,6 +122,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
   void _changedDisplay() {
     setState(() {
       if (_twoUp) _page -= _page % 2;
+      _alternateOffset = false;
       _half = false;
     });
     _modeMaybeChanged();
@@ -135,6 +137,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
     if (!mounted) return;
     setState(() {
       if (_twoUp) _page -= _page % 2;
+      _alternateOffset = false;
       _half = false;
     });
     _modeMaybeChanged();

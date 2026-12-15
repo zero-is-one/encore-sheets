@@ -210,7 +210,7 @@ class _PageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = index == pages.page;
-    final shown = pages.pageAt(index);
+
     return Tap(
       onTap: onTap,
       radius: 8,
@@ -218,32 +218,35 @@ class _PageTile extends StatelessWidget {
         children: [
           Expanded(
             // The cell is Letter-shaped; the page fits inside at its own.
-            child: MeasuredPages(
-              document: shown.document,
-              builder: (context) => Center(
-                child: AspectRatio(
-                  aspectRatio: pageAspect(shown.document, shown.page),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(
-                        color: current
-                            ? EncoreColors.amber
-                            : EncoreColors.border,
-                        width: current ? 3 : 1,
+            child: pages.preview(
+              index,
+              (shown) => MeasuredPages(
+                document: shown.document,
+                builder: (context) => Center(
+                  child: AspectRatio(
+                    aspectRatio: pageAspect(shown.document, shown.page),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(
+                          color: current
+                              ? EncoreColors.amber
+                              : EncoreColors.border,
+                          width: current ? 3 : 1,
+                        ),
                       ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
-                      child: ScorePage(
-                        document: shown.document,
-                        pageNumber: shown.page + 1,
-                        paper: paper,
-                        overlay: PageMarkings(
-                          scoreId: shown.score,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: ScorePage(
                           document: shown.document,
-                          page: shown.page,
+                          pageNumber: shown.page + 1,
                           paper: paper,
+                          overlay: PageMarkings(
+                            scoreId: shown.score,
+                            document: shown.document,
+                            page: shown.page,
+                            paper: paper,
+                          ),
                         ),
                       ),
                     ),

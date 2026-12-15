@@ -51,6 +51,10 @@ class ScoreView extends StatefulWidget {
     this.geometryRevision,
     this.onStylusMarkup,
     this.pieceRevision,
+    this.renderNeighbours,
+    this.slidePiece,
+    this.canCross,
+    this.alternateOffset = false,
     this.previousPiece,
     this.nextPiece,
     this.onSwipedPast,
@@ -69,6 +73,10 @@ class ScoreView extends StatefulWidget {
   /// first or last page pulls them in beside it, as more pages of the same
   /// score, and letting go there calls [onSwipedPast] with the direction.
   final int? pieceRevision;
+  final List<ScoreNeighbour> Function(int)? renderNeighbours;
+  final ScoreNeighbour? Function(int)? slidePiece;
+  final bool Function(int)? canCross;
+  final bool alternateOffset;
   final ScoreNeighbour? previousPiece;
   final ScoreNeighbour? nextPiece;
   final ValueChanged<int>? onSwipedPast;

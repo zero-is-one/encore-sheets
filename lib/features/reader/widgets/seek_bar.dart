@@ -169,20 +169,23 @@ class _SeekBarState extends State<SeekBar> {
       final x = origin + _scrub.xOf(target, track.size.width);
       left = x.clamp(80.0, bar.size.width - 80) - 80;
     }
-    final shown = widget.pages.pageAt(target);
+
     return Positioned(
       left: left,
       bottom: 44,
       child: IgnorePointer(
-        child: SeekPreview(
-          document: shown.document,
-          documentPage: shown.page,
-          scoreId: shown.score,
-          index: target,
-          count: _count,
-          twoUp: widget.twoUp,
-          paper: widget.paper,
-          bookmark: widget.pages.labelAt?.call(target),
+        child: widget.pages.preview(
+          target,
+          (shown) => SeekPreview(
+            document: shown.document,
+            documentPage: shown.page,
+            scoreId: shown.score,
+            index: target,
+            count: _count,
+            twoUp: widget.twoUp,
+            paper: widget.paper,
+            bookmark: widget.pages.labelAt?.call(target),
+          ),
         ),
       ),
     );

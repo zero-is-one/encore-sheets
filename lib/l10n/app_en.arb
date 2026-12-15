@@ -620,6 +620,14 @@
   "@settingsActionPageBottom": {
     "description": "Bindable reader action: scrolls to the bottom edge of the page showing, without turning it. Does nothing when already there."
   },
+  "@readerPieceStart": {"description": "Reader navigation or find scope label for a setlist."},
+  "readerPieceStart": "Beginning of piece",
+  "@readerPieceEnd": {"description": "Reader navigation or find scope label for a setlist."},
+  "readerPieceEnd": "End of piece",
+  "@findEntireSetlist": {"description": "Reader navigation or find scope label for a setlist."},
+  "findEntireSetlist": "Entire setlist",
+  "@findCurrentPiece": {"description": "Reader navigation or find scope label for a setlist."},
+  "findCurrentPiece": "Current piece",
   "settingsActionScoreStart": "Go to the first page",
   "@settingsActionScoreStart": {
     "description": "Bindable reader action: goes to the score’s first page."

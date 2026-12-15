@@ -305,15 +305,20 @@ extension _Chrome on _ReaderScreenState {
           right: 12,
           child: Center(
             child: FindBar(
-              search: (q) => findInScore(q, _marks, text: _text, ink: _ink),
-              onHit: (h) {
-                _goTo(h.page);
-                _update(() => _hit = h);
+              search: _findMatches,
+              entire: _pieceIndex < 0 ? null : _entire,
+              revision: (_indices.length, _pieceIndex, _marks.revision),
+              initialQuery: _query,
+              onQuery: (q) {
+                _query = q;
+                if (_hit != null) _update(() => _hit = null);
               },
-              onClose: () => _update(() {
-                _finding = false;
+              onScope: (all) => _update(() {
+                _entire = all;
                 _hit = null;
               }),
+              onHit: _showMatch,
+              onClose: () => _update(_closeFind),
             ),
           ),
         ),

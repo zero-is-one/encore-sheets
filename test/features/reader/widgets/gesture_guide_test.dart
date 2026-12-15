@@ -35,7 +35,7 @@ void main() {
     expect(find.text('Open the display options.'), findsOneWidget);
     expect(find.text('Tap with two fingers'), findsOneWidget);
     expect(find.text('Tap with three fingers'), findsNothing);
-    expect(find.text('Mark up. Finish while marking up.'), findsOneWidget);
+    expect(find.text('Mark up. Tap again to stop.'), findsOneWidget);
 
     await tester.tap(find.text('Got it'));
     expect(closed, isTrue);
@@ -52,6 +52,6 @@ void main() {
     expect(find.text('Tap the edges'), findsNothing);
     expect(find.text('Touch and hold'), findsNothing);
     // Still finishes marking up.
-    expect(find.text('Finish while marking up.'), findsOneWidget);
+    expect(find.text('Tap again to stop.'), findsOneWidget);
   });
 }

@@ -37,6 +37,8 @@ extension _System on _ReaderScreenState {
 
   /// The practice tools' turns (wired again for each setlist piece's).
   void _wirePractice() {
+    _locked = _audioHoldsScore;
+    _practice.addListener(_lockChanged);
     // Metronome autoturn: a step forward, like a pedal press.
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
     // A linked track with page cues turns the pages as it plays.
@@ -90,21 +92,27 @@ extension _System on _ReaderScreenState {
 
   /// Adds the time since the last call to today's Logbook (only while the
   /// app is in front), with an open when [view].
-  void _logPractice({bool view = false}) {
+  void _logPractice({bool view = false, bool defer = false}) {
     final now = DateTime.now();
     final front =
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     final seconds = front ? now.difference(_practiceFrom).inSeconds : 0;
     _practiceFrom = now;
     final l = widget.setlist;
-    PracticeLog.shared.record(
-      scoreId: _current.id,
-      title: _score.title,
+    final score = _score;
+    void record() => PracticeLog.shared.record(
+      scoreId: score.id,
+      title: score.title,
       // A reader left open for hours isn't all practice: cap each stretch.
       seconds: seconds.clamp(0, 600),
       view: view,
       setlistId: l?.id,
       setlistTitle: l?.name,
     );
+    if (defer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => record());
+    } else {
+      record();
+    }
   }
 }

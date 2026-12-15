@@ -20,7 +20,13 @@ enum FindSource {
 
 /// One match: its 0-based [page], [source], the words around it, and
 /// roughly where it sits on the page (fractions), for the outline.
-typedef FindHit = ({int page, FindSource source, String snippet, Rect at});
+typedef FindHit = ({
+  int? piece,
+  int page,
+  FindSource source,
+  String snippet,
+  Rect at,
+});
 
 /// A run of words printed on a page, and where it sits (page fractions).
 typedef PageWords = ({int page, String text, Rect at});
@@ -34,9 +40,13 @@ class ScoreTextIndex {
   final List<PageWords> lines;
 
   /// Reads every page's text from [doc].
-  static Future<ScoreTextIndex> read(PdfDocument doc) async {
+  static Future<ScoreTextIndex> read(
+    PdfDocument doc, {
+    bool Function()? cancelled,
+  }) async {
     final lines = <PageWords>[];
     for (final (p, page) in doc.pages.indexed) {
+      if (cancelled?.call() ?? false) break;
       final PdfPageRawText? raw;
       try {
         raw = await page.loadText();
@@ -98,29 +108,40 @@ List<FindHit> findInScore(
   ScoreMarks marks, {
   ScoreTextIndex? text,
   ScoreInk? ink,
+  int? piece,
+  String? title,
 }) {
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return const [];
+  String label(String s) => title == null ? s : '$title  -  $s';
   final hits = <FindHit>[
     for (final w in text?.lines ?? const <PageWords>[])
       if (w.text.toLowerCase().contains(q))
-        (page: w.page, source: FindSource.text, snippet: w.text, at: w.at),
+        (
+          piece: piece,
+          page: w.page,
+          source: FindSource.text,
+          snippet: label(w.text),
+          at: w.at,
+        ),
     if (ink != null)
       for (final e in ink.pages.entries)
         for (final i in e.value)
           if (!i.isStroke && i.text.toLowerCase().contains(q))
             (
+              piece: piece,
               page: e.key,
               source: FindSource.annotation,
-              snippet: i.text,
+              snippet: label(i.text),
               at: i.boundsOn(ink.aspectOn(e.key)),
             ),
     for (final b in marks.bookmarks)
       if (b.title.toLowerCase().contains(q))
         (
+          piece: piece,
           page: b.start,
           source: FindSource.bookmark,
-          snippet: b.title,
+          snippet: label(b.title),
           at: const Rect.fromLTWH(0.04, 0.02, 0.92, 0.06),
         ),
   ]..sort((a, b) => a.page.compareTo(b.page));

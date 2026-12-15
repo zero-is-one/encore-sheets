@@ -139,20 +139,30 @@ Duration slideSettleDuration({
 /// page shown. With [alternate] turns one side changes at a time, so even
 /// pages (0-based) stay on the left and odd ones on the right: 0|1, 2|1,
 /// 2|3, 4|3…
-List<int> spreadPages(int first, int count, {required bool alternate}) {
+List<int> spreadPages(
+  int first,
+  int count, {
+  required bool alternate,
+  bool offset = false,
+}) {
   final pages = [for (var p = first; p < first + 2 && p < count; p++) p];
-  return alternate && first.isOdd ? pages.reversed.toList() : pages;
+  return alternate && (first.isOdd != offset) ? pages.reversed.toList() : pages;
 }
 
 /// Where an empty slot holds the missing partner's place in the spread at
 /// [first] of a score [count] pages long, so a last page left alone keeps
 /// the size it would have beside another ([SpreadRow.blankAt]). Null when
 /// two pages show, or the score is one page long and shows whole.
-int? spreadBlankAt(int first, int count, {required bool alternate}) {
+int? spreadBlankAt(
+  int first,
+  int count, {
+  required bool alternate,
+  bool offset = false,
+}) {
   if (count < 2 || first != count - 1) return null;
   // The page keeps its side: with Alternate sides odd pages are on the
   // right ([spreadPages]).
-  return alternate && first.isOdd ? 0 : 1;
+  return alternate && (first.isOdd != offset) ? 0 : 1;
 }
 
 /// Alternate sides in a setlist: the spread of a score's [last] page

@@ -18,8 +18,19 @@ class FindBar extends StatefulWidget {
     required this.search,
     required this.onHit,
     required this.onClose,
+    this.entire,
+    this.onScope,
+    this.initialQuery = '',
+    this.onQuery,
+    this.revision,
     super.key,
   });
+
+  final bool? entire;
+  final ValueChanged<bool>? onScope;
+  final ValueChanged<String>? onQuery;
+  final String initialQuery;
+  final Object? revision;
 
   /// Matches for a query.
   final List<FindHit> Function(String query) search;
@@ -39,11 +50,25 @@ class _FindBarState extends State<FindBar> {
   @override
   void initState() {
     super.initState();
+    _field.text = widget.initialQuery;
+    _hits = widget.search(_field.text);
     // Asked for outright: `autofocus` gives way to whatever already has
     // focus, and the reader keeps focus for its keys and pedals.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focus.requestFocus();
     });
+  }
+
+  @override
+  void didUpdateWidget(FindBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.revision == widget.revision &&
+        oldWidget.entire == widget.entire) {
+      return;
+    }
+    final selected = _current >= 0 ? _hits[_current] : null;
+    _hits = widget.search(_field.text);
+    _current = selected == null ? -1 : _hits.indexOf(selected);
   }
 
   @override
@@ -54,6 +79,7 @@ class _FindBarState extends State<FindBar> {
   }
 
   void _search(String q) => setState(() {
+    widget.onQuery?.call(q);
     _hits = widget.search(q);
     _current = -1;
   });
@@ -73,7 +99,7 @@ class _FindBarState extends State<FindBar> {
     }
     if (e.logicalKey == LogicalKeyboardKey.enter) {
       final back = HardwareKeyboard.instance.isShiftPressed;
-      _go(_current + (back ? -1 : 1));
+      _go(back && _current < 0 ? -1 : _current + (back ? -1 : 1));
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -95,6 +121,19 @@ class _FindBarState extends State<FindBar> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (widget.entire case final all?)
+            Wrap(
+              children: [
+                for (final value in [true, false])
+                  ChoiceChip(
+                    label: Text(
+                      value ? l10n.findEntireSetlist : l10n.findCurrentPiece,
+                    ),
+                    selected: value == all,
+                    onSelected: (_) => widget.onScope?.call(value),
+                  ),
+              ],
+            ),
           Row(
             children: [
               const SizedBox(width: 8),
@@ -137,7 +176,7 @@ class _FindBarState extends State<FindBar> {
               _button(
                 TablerIcons.chevron_up,
                 l10n.findPrevious,
-                () => _go(_current - 1),
+                () => _go(_current < 0 ? -1 : _current - 1),
               ),
               _button(
                 TablerIcons.chevron_down,

@@ -37,8 +37,6 @@ extension _ActionButtons on _ReaderScreenState {
   /// through a half-page turn.
   Set<int> get _visiblePages => {_page, if (_twoUp || _half) _page + 1};
 
-  int get _pageCount => _view.currentState?.pageCount ?? 1;
-
   /// Follows [l]: to its landing (near the top of the screen), or back to
   /// its start with [back]. Automatic scrolling holds for a moment; the
   /// landing flashes and a Back pill shows.
@@ -270,7 +268,9 @@ extension _ActionButtons on _ReaderScreenState {
           c.page == i
               ? CropHandles(draft: c)
               : CropOtherPage(onSelect: () => _selectCropPage(i)),
-        if (_hit case final h? when h.page == i) FindOutline(hit: h),
+        if (_hit case final h?
+            when h.page == i && (h.piece == null || h.piece == _pieceIndex))
+          FindOutline(hit: h),
         if (_annotating)
           AnnotationCanvas(
             session: _annotation,

@@ -19,6 +19,6 @@ To repeat a passage of the audio track while it plays, tap the **Loop** button (
 
 **While playing** holds three switches for a track or take:
 
-- **Stay on this score**: swipes and pedals turn pages but won't move to another score or setlist piece while it plays.
+- **Stay on this score**: while audio plays, turns and scrolling stay inside this piece. Choosing another piece from the title menu, seek bar or page grid stops the audio and opens your selection.
 - **Turn pages with the audio**: learns when you turn pages as you play along, then turns them for you.
 - **Keep playing across scores**: the track plays on when another score opens. That score's Audio tool shows **Still playing** with the track's name and **Stop**. The track no longer turns pages, and playing or recording that score's own audio stops it. Closing the reader stops it too.
