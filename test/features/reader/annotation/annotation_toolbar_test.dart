@@ -511,13 +511,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Edit pens'));
     await tester.pumpAndSettle();
-    // Stroke ends, Draws and Smoothing as segments; Dashed and Pressure
-    // as switches.
+    // Stroke ends, Draws and Smoothing as segments; Dashed, Pressure and
+    // Start with this pen as switches.
     for (final l in ['Stroke ends', 'Draws', 'Smoothing', 'Dashed']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
     expect(find.byType(OptionSegments), findsNWidgets(3));
-    expect(find.byType(EncoreSwitch), findsNWidgets(2));
+    expect(find.byType(EncoreSwitch), findsNWidgets(3));
 
     final black = AnnotationSession.presets[0];
     final red = AnnotationSession.presets[1];

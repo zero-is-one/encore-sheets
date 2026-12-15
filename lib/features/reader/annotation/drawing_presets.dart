@@ -47,6 +47,7 @@ class NamedPreset {
     this.dashed = false,
     this.smoothing = Smoothing.low,
     this.pressure = true,
+    this.starts = false,
   });
 
   String name;
@@ -62,6 +63,10 @@ class NamedPreset {
 
   /// A stylus's pressure varies the stroke's width.
   bool pressure;
+
+  /// Markup always starts with this pen (one pen at most: set it through
+  /// `AnnotationSession.startWith`). A copy doesn't take it over.
+  bool starts;
 
   bool get flat => end == PenEnd.flat;
 
@@ -90,6 +95,7 @@ class NamedPreset {
     'dashed': dashed,
     'smoothing': smoothing.name,
     'pressure': pressure,
+    'starts': starts,
   };
 
   /// A saved pen.
@@ -103,6 +109,7 @@ class NamedPreset {
     dashed: j['dashed'] as bool? ?? false,
     smoothing: Smoothing.values.asNameMap()[j['smoothing']] ?? Smoothing.low,
     pressure: j['pressure'] as bool? ?? true,
+    starts: j['starts'] as bool? ?? false,
   );
 }
 
