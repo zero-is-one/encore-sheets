@@ -117,6 +117,10 @@ class SideScore {
   };
 }
 
+/// Where a library's [SideGroup.data] holds its setlist folders: their
+/// order, and their own date (`at`).
+const libraryFoldersKey = 'setlistFolders';
+
 /// A setlist or a library as one side has it.
 class SideGroup {
   SideGroup({
@@ -142,7 +146,8 @@ class SideGroup {
   final DateTime at;
 
   /// A setlist: its fields and `entries` ({u: score uid, t: title, n: slot
-  /// note}); a library: its name and any `categories`.
+  /// note}); a library: its name, any `categories` and
+  /// its setlist folders ([libraryFoldersKey]).
   final Map<String, Object?> data;
   final String key;
 

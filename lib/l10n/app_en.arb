@@ -7964,9 +7964,9 @@
   "@browseSortPlayed": {
     "description": "Sort option of the Setlists popover: most recently played first, never played last. Shown in a chip-sized dropdown."
   },
-  "browseSortFolder": "Folder",
-  "@browseSortFolder": {
-    "description": "Sort option of the Setlists popover: grouped by folder name, setlists without a folder last. Shown in a chip-sized dropdown."
+  "browseSortMine": "My order",
+  "@browseSortMine": {
+    "description": "Sort option of the Setlists popover: the order the user dragged their setlists and folders into. Shown in a chip-sized dropdown."
   },
   "browseSortAscending": "Ascending",
   "@browseSortAscending": {
@@ -8306,6 +8306,66 @@
   "setlistLabelHint": "Label, e.g. Sunday recital",
   "@setlistLabelHint": {
     "description": "Placeholder of the setlist editor's Label field: a short label shown under the setlist's name."
+  },
+  "setlistNewOrFolder": "New setlist or folder",
+  "@setlistNewOrFolder": {
+    "description": "Tooltip of the + button at the top of the Setlists popover, which opens a menu with New setlist and New folder."
+  },
+  "setlistFolderNew": "New folder",
+  "@setlistFolderNew": {
+    "description": "Menu item in the Setlists popover that makes a folder for setlists; also the title of the dialog asking for its name. Keep short."
+  },
+  "setlistFolderNewEllipsis": "New folder…",
+  "@setlistFolderNewEllipsis": {
+    "description": "Last item of the list of folders to move a setlist to: asks for a name, then moves the setlist into the new folder. Keep short."
+  },
+  "setlistFolderNewInside": "New folder inside",
+  "@setlistFolderNewInside": {
+    "description": "Item in a setlist folder's ⋯ menu: makes a new folder inside this one. Keep short."
+  },
+  "setlistMoveToFolder": "Move to folder…",
+  "@setlistMoveToFolder": {
+    "description": "Item in a setlist's or setlist folder's ⋯ menu: opens the list of folders to move it to. Keep short."
+  },
+  "setlistMoveToFolderTitle": "Move to folder",
+  "@setlistMoveToFolderTitle": {
+    "description": "Small heading above the list of folders to move a setlist or folder to. Shown in capitals. Keep short."
+  },
+  "setlistFolderTop": "Not in a folder",
+  "@setlistFolderTop": {
+    "description": "First choice in the list of folders to move a setlist or folder to: out of every folder, to the top level of the list."
+  },
+  "setlistFolderNameHint": "Folder name",
+  "@setlistFolderNameHint": {
+    "description": "Placeholder of the text field in the dialog that names a new setlist folder or renames one."
+  },
+  "setlistFolderRenameTitle": "Rename folder",
+  "@setlistFolderRenameTitle": {
+    "description": "Title of the dialog that renames a setlist folder."
+  },
+  "setlistFolderDelete": "Delete folder",
+  "@setlistFolderDelete": {
+    "description": "Item in a setlist folder's ⋯ menu. Only the folder goes: its setlists move up to the folder it was in. Keep short."
+  },
+  "setlistFolderDeleted": "Deleted “{name}”. Its setlists are kept.",
+  "@setlistFolderDeleted": {
+    "description": "Toast after deleting a setlist folder, next to an Undo button. The setlists in it moved up a level. Short, one line.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Weddings"
+      }
+    }
+  },
+  "setlistFolderNameTaken": "There’s already a folder called “{name}” there",
+  "@setlistFolderNameTaken": {
+    "description": "Toast when a setlist folder can't be made, renamed or moved because one beside it has the same name. Short, one line.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Weddings"
+      }
+    }
   },
   "setlistFolderHint": "Folder",
   "@setlistFolderHint": {

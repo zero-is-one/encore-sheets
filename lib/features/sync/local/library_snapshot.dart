@@ -49,12 +49,13 @@ Future<Snapshot> snapshotOf(
       uid: l.uid,
       name: l.name,
       at: (l.updatedAt ?? DateTime.utc(1970)).toUtc(),
-      // Categories only when there are some, so a library without any
-      // compares as before they existed.
+      // Categories and setlist folders only when there are some, so a
+      // library without any compares as before they existed.
       data: {
         'name': l.name,
         if (l.categories.isNotEmpty)
           'categories': [for (final c in l.categories) c.toJson()],
+        if (!l.folders.isEmpty) libraryFoldersKey: l.folders.toJson(),
       },
     );
   }

@@ -13,3 +13,12 @@
 - The controls, markup, Buttons, crop, Display options and a running metronome stay on as you move into the next piece, and a **Back to** button stays too. A button that opens another piece in the setlist shows one, which returns you to where you were. The links and buttons on the next piece's page work where it shows beside this one: tapping one moves on into that piece first. A piece whose PDF won't open is passed over.
 - The title dropdown shows the running order and lets you jump around or edit it in place.
 - Share a setlist as a list, a single PDF, or a package another Encore Sheets user can import.
+
+### Folders and order
+
+- Tap **+** in **Setlists**, then **New folder**, to make a folder. Tap a folder to open it right in the list, and again to close it. Folders can hold other folders.
+- In **My order**, drag a setlist or a folder by its dots to put it where you want it. Drop it on the middle of a folder to put it inside; hold it there a moment and the folder opens, so you can choose the spot. Setlists you haven’t placed come last, A to Z.
+- You can also open the ⋯ menu of a setlist or folder and tap **Move to folder…**. A folder’s menu also has **Rename**, **New folder inside** and **Delete folder**. Deleting a folder keeps its setlists: they move up a level.
+- The sort menu also has **Name**, which keeps the folders and sorts A to Z, and **Recently played** and the other dates, which show every setlist in one list. Searching and filtering look inside closed folders too, and show which folder each setlist is in.
+- In the setlist editor, the **Folder** field takes a folder inside another as `Weddings › 2027`.
+- Folders and your order belong to the library, and sync with it.

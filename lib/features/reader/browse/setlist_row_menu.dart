@@ -10,8 +10,8 @@ import 'setlist_running_order.dart';
 /// A setlist row's ⋯ menu (also a long press on the row), a [RowMenu] with
 /// the same items as a score's: Open from its first score, Open in
 /// tab, Open in window, Edit details (the setlist editor), Add to setlist (its
-/// scores, to another setlist) and Libraries (each opens its picker in the
-/// menu's place), Duplicate, Select multiple (Share is in the corner), then Delete.
+/// scores, to another setlist), Move to folder and Libraries (each opens its
+/// picker in the menu's place), Duplicate, Select multiple (Share is in the corner), then Delete.
 ///
 /// [wide], where there is room, shows its running order on the left, to
 /// look through. A score window, which only reads the library, keeps Open
@@ -25,6 +25,7 @@ class SetlistRowMenu extends StatelessWidget {
     this.onNewWindow,
     this.onEdit,
     this.onAddTo,
+    this.onFolder,
     this.onShare,
     this.onDuplicate,
     this.onLibrary,
@@ -40,6 +41,7 @@ class SetlistRowMenu extends StatelessWidget {
   final VoidCallback? onNewWindow;
   final VoidCallback? onEdit;
   final VoidCallback? onAddTo;
+  final VoidCallback? onFolder;
   final VoidCallback? onShare;
   final VoidCallback? onDuplicate;
 
@@ -71,6 +73,7 @@ class SetlistRowMenu extends StatelessWidget {
         onOpenInNewWindow: onNewWindow,
         onEditDetails: edit(onEdit),
         onAddToSetlist: edit(onAddTo),
+        onMoveToFolder: edit(onFolder),
         onShare: onShare,
         onDuplicate: edit(onDuplicate),
         onLibraries: one ? null : edit(onLibrary),

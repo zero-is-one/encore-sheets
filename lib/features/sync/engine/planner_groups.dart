@@ -37,6 +37,10 @@ extension on Planner {
       final gb = b[uid];
       if (ga != null && gb != null) {
         if (options.rule == MergeRule.onlyNew) continue;
+        if (kind == GroupKind.library) {
+          await _library(ga, gb);
+          continue;
+        }
         if (_keyOf(ga) == _keyOf(gb)) continue;
         final winner = await _decide(
           MergeQuestion(
@@ -65,6 +69,70 @@ extension on Planner {
         );
       }
     }
+  }
+
+  /// Settles library [ga] here and [gb] there: its name and categories as
+  /// any group, and its setlist folders' order by their own date, so
+  /// arranging setlists on one device never undoes a change to the
+  /// categories on another. The order is never asked about.
+  Future<void> _library(SideGroup ga, SideGroup gb) async {
+    Map<String, Object?> rest(SideGroup g) =>
+        {...g.data}..remove(libraryFoldersKey);
+    SyncSide? winner;
+    if (contentKey(rest(ga)) != contentKey(rest(gb))) {
+      winner = await _decide(
+        MergeQuestion(
+          kind: QuestionKind.group,
+          uid: ga.uid,
+          title: ga.name,
+          groupKind: GroupKind.library,
+          here: ga,
+          there: gb,
+          hereAt: ga.at,
+          thereAt: gb.at,
+        ),
+      );
+    }
+    final (fa, fb) = (ga.data[libraryFoldersKey], gb.data[libraryFoldersKey]);
+    final ordered = contentKey(fa) == contentKey(fb)
+        ? null
+        : switch (options.rule) {
+            MergeRule.alwaysThis => SyncSide.here,
+            MergeRule.alwaysOther => SyncSide.there,
+            _ => _newerFolders(fa, fb),
+          };
+    for (final side in SyncSide.values) {
+      if (!writable(side)) continue;
+      final (mine, theirs) = side == SyncSide.here ? (ga, gb) : (gb, ga);
+      if (winner != side.other && ordered != side.other) continue;
+      final from = winner == side.other ? theirs : mine;
+      final folders =
+          (ordered == side.other ? theirs : mine).data[libraryFoldersKey];
+      _putGroup(
+        side,
+        GroupKind.library,
+        SideGroup(
+          uid: from.uid,
+          name: from.name,
+          at: from.at,
+          data: {...rest(from), libraryFoldersKey: ?folders},
+        ),
+        isNew: false,
+      );
+    }
+  }
+
+  /// Whose setlist folders were arranged last; alike, the larger content,
+  /// so both sides pick the same.
+  SyncSide _newerFolders(Object? here, Object? there) {
+    DateTime at(Object? f) =>
+        DateTime.tryParse(f is Map ? f['at'] as String? ?? '' : '')?.toUtc() ??
+        DateTime.utc(1970);
+    final order = at(here).compareTo(at(there));
+    if (order != 0) return order > 0 ? SyncSide.here : SyncSide.there;
+    return contentKey(here).compareTo(contentKey(there)) >= 0
+        ? SyncSide.here
+        : SyncSide.there;
   }
 
   /// [from] as written over [into]: [into]'s notes kept when notes don't

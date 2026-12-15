@@ -435,4 +435,71 @@ void main() {
     expect((back.ops.single as PutScore).score.uid, 'a');
     expect(back.files.keys, ['p']);
   });
+
+  group('a library\'s setlist folders', () {
+    SideGroup library(String name, int day, {int? arranged, String? folder}) =>
+        SideGroup(
+          uid: 'M',
+          name: name,
+          at: t(day),
+          data: {
+            'name': name,
+            if (arranged != null)
+              libraryFoldersKey: {
+                'kept': [folder],
+                'places': <String, Object?>{},
+                'at': t(arranged).toIso8601String(),
+              },
+          },
+        );
+    Future<SyncPlan> sync(SideGroup a, SideGroup b, [MergeAsker? asker]) =>
+        plan(
+          Snapshot(libraries: {'M': a}),
+          Snapshot(libraries: {'M': b}),
+          asker == null
+              ? twoWayNewest
+              : const SyncOptions(
+                  direction: SyncDirection.twoWay,
+                  rule: MergeRule.ask,
+                ),
+          asker: asker,
+        );
+    Object? kept(SideGroup g) => (g.data[libraryFoldersKey]! as Map)['kept'];
+
+    test('settle by their own date, apart from the name', () async {
+      // Named last here, arranged last there.
+      final p = await sync(
+        library('New', 5, arranged: 1, folder: 'Old'),
+        library('Was', 2, arranged: 6, folder: 'Gigs'),
+      );
+      final here = (p.here.ops.single as PutGroup).group;
+      final there = (p.there.ops.single as PutGroup).group;
+      for (final g in [here, there]) {
+        expect(g.name, 'New');
+        expect(g.at, t(5));
+        expect(kept(g), ['Gigs']);
+      }
+    });
+
+    test('a side that never arranged takes the other\'s', () async {
+      final p = await sync(
+        library('Mine', 9),
+        library('Mine', 1, arranged: 2, folder: 'Gigs'),
+      );
+      expect(p.there.ops, isEmpty);
+      expect(kept((p.here.ops.single as PutGroup).group), ['Gigs']);
+    });
+
+    test('are never asked about', () async {
+      final asker = _Asker([]);
+      final p = await sync(
+        library('Mine', 1, arranged: 3, folder: 'Mine'),
+        library('Mine', 1, arranged: 2, folder: 'Yours'),
+        asker,
+      );
+      expect(asker.asked, isEmpty);
+      expect(p.here.ops, isEmpty);
+      expect(kept((p.there.ops.single as PutGroup).group), ['Mine']);
+    });
+  });
 }

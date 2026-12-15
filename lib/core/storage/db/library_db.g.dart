@@ -1765,8 +1765,26 @@ class $MusicLibrariesTable extends MusicLibraries
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _foldersMeta = const VerificationMeta(
+    'folders',
+  );
   @override
-  List<GeneratedColumn> get $columns => [uid, name, updatedAt, position];
+  late final GeneratedColumn<String> folders = GeneratedColumn<String>(
+    'folders',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    uid,
+    name,
+    updatedAt,
+    position,
+    folders,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1809,6 +1827,12 @@ class $MusicLibrariesTable extends MusicLibraries
     } else if (isInserting) {
       context.missing(_positionMeta);
     }
+    if (data.containsKey('folders')) {
+      context.handle(
+        _foldersMeta,
+        folders.isAcceptableOrUnknown(data['folders']!, _foldersMeta),
+      );
+    }
     return context;
   }
 
@@ -1834,6 +1858,10 @@ class $MusicLibrariesTable extends MusicLibraries
         DriftSqlType.int,
         data['${effectivePrefix}position'],
       )!,
+      folders: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}folders'],
+      )!,
     );
   }
 
@@ -1848,11 +1876,15 @@ class MusicLibraryRow extends DataClass implements Insertable<MusicLibraryRow> {
   final String name;
   final String? updatedAt;
   final int position;
+
+  /// Its setlist folders and their order ([SetlistFolders]), as JSON.
+  final String folders;
   const MusicLibraryRow({
     required this.uid,
     required this.name,
     this.updatedAt,
     required this.position,
+    required this.folders,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1863,6 +1895,7 @@ class MusicLibraryRow extends DataClass implements Insertable<MusicLibraryRow> {
       map['updated_at'] = Variable<String>(updatedAt);
     }
     map['position'] = Variable<int>(position);
+    map['folders'] = Variable<String>(folders);
     return map;
   }
 
@@ -1874,6 +1907,7 @@ class MusicLibraryRow extends DataClass implements Insertable<MusicLibraryRow> {
           ? const Value.absent()
           : Value(updatedAt),
       position: Value(position),
+      folders: Value(folders),
     );
   }
 
@@ -1887,6 +1921,7 @@ class MusicLibraryRow extends DataClass implements Insertable<MusicLibraryRow> {
       name: serializer.fromJson<String>(json['name']),
       updatedAt: serializer.fromJson<String?>(json['updatedAt']),
       position: serializer.fromJson<int>(json['position']),
+      folders: serializer.fromJson<String>(json['folders']),
     );
   }
   @override
@@ -1897,6 +1932,7 @@ class MusicLibraryRow extends DataClass implements Insertable<MusicLibraryRow> {
       'name': serializer.toJson<String>(name),
       'updatedAt': serializer.toJson<String?>(updatedAt),
       'position': serializer.toJson<int>(position),
+      'folders': serializer.toJson<String>(folders),
     };
   }
 
@@ -1905,11 +1941,13 @@ class MusicLibraryRow extends DataClass implements Insertable<MusicLibraryRow> {
     String? name,
     Value<String?> updatedAt = const Value.absent(),
     int? position,
+    String? folders,
   }) => MusicLibraryRow(
     uid: uid ?? this.uid,
     name: name ?? this.name,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
     position: position ?? this.position,
+    folders: folders ?? this.folders,
   );
   MusicLibraryRow copyWithCompanion(MusicLibrariesCompanion data) {
     return MusicLibraryRow(
@@ -1917,6 +1955,7 @@ class MusicLibraryRow extends DataClass implements Insertable<MusicLibraryRow> {
       name: data.name.present ? data.name.value : this.name,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       position: data.position.present ? data.position.value : this.position,
+      folders: data.folders.present ? data.folders.value : this.folders,
     );
   }
 
@@ -1926,13 +1965,14 @@ class MusicLibraryRow extends DataClass implements Insertable<MusicLibraryRow> {
           ..write('uid: $uid, ')
           ..write('name: $name, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('position: $position')
+          ..write('position: $position, ')
+          ..write('folders: $folders')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(uid, name, updatedAt, position);
+  int get hashCode => Object.hash(uid, name, updatedAt, position, folders);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1940,7 +1980,8 @@ class MusicLibraryRow extends DataClass implements Insertable<MusicLibraryRow> {
           other.uid == this.uid &&
           other.name == this.name &&
           other.updatedAt == this.updatedAt &&
-          other.position == this.position);
+          other.position == this.position &&
+          other.folders == this.folders);
 }
 
 class MusicLibrariesCompanion extends UpdateCompanion<MusicLibraryRow> {
@@ -1948,12 +1989,14 @@ class MusicLibrariesCompanion extends UpdateCompanion<MusicLibraryRow> {
   final Value<String> name;
   final Value<String?> updatedAt;
   final Value<int> position;
+  final Value<String> folders;
   final Value<int> rowid;
   const MusicLibrariesCompanion({
     this.uid = const Value.absent(),
     this.name = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.position = const Value.absent(),
+    this.folders = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MusicLibrariesCompanion.insert({
@@ -1961,6 +2004,7 @@ class MusicLibrariesCompanion extends UpdateCompanion<MusicLibraryRow> {
     required String name,
     this.updatedAt = const Value.absent(),
     required int position,
+    this.folders = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : uid = Value(uid),
        name = Value(name),
@@ -1970,6 +2014,7 @@ class MusicLibrariesCompanion extends UpdateCompanion<MusicLibraryRow> {
     Expression<String>? name,
     Expression<String>? updatedAt,
     Expression<int>? position,
+    Expression<String>? folders,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1977,6 +2022,7 @@ class MusicLibrariesCompanion extends UpdateCompanion<MusicLibraryRow> {
       if (name != null) 'name': name,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (position != null) 'position': position,
+      if (folders != null) 'folders': folders,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1986,6 +2032,7 @@ class MusicLibrariesCompanion extends UpdateCompanion<MusicLibraryRow> {
     Value<String>? name,
     Value<String?>? updatedAt,
     Value<int>? position,
+    Value<String>? folders,
     Value<int>? rowid,
   }) {
     return MusicLibrariesCompanion(
@@ -1993,6 +2040,7 @@ class MusicLibrariesCompanion extends UpdateCompanion<MusicLibraryRow> {
       name: name ?? this.name,
       updatedAt: updatedAt ?? this.updatedAt,
       position: position ?? this.position,
+      folders: folders ?? this.folders,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2012,6 +2060,9 @@ class MusicLibrariesCompanion extends UpdateCompanion<MusicLibraryRow> {
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
+    if (folders.present) {
+      map['folders'] = Variable<String>(folders.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2025,6 +2076,7 @@ class MusicLibrariesCompanion extends UpdateCompanion<MusicLibraryRow> {
           ..write('name: $name, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('position: $position, ')
+          ..write('folders: $folders, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5871,6 +5923,7 @@ typedef $$MusicLibrariesTableCreateCompanionBuilder =
       required String name,
       Value<String?> updatedAt,
       required int position,
+      Value<String> folders,
       Value<int> rowid,
     });
 typedef $$MusicLibrariesTableUpdateCompanionBuilder =
@@ -5879,6 +5932,7 @@ typedef $$MusicLibrariesTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String?> updatedAt,
       Value<int> position,
+      Value<String> folders,
       Value<int> rowid,
     });
 
@@ -5908,6 +5962,11 @@ class $$MusicLibrariesTableFilterComposer
 
   ColumnFilters<int> get position => $composableBuilder(
     column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get folders => $composableBuilder(
+    column: $table.folders,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5940,6 +5999,11 @@ class $$MusicLibrariesTableOrderingComposer
     column: $table.position,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get folders => $composableBuilder(
+    column: $table.folders,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MusicLibrariesTableAnnotationComposer
@@ -5962,6 +6026,9 @@ class $$MusicLibrariesTableAnnotationComposer
 
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get folders =>
+      $composableBuilder(column: $table.folders, builder: (column) => column);
 }
 
 class $$MusicLibrariesTableTableManager
@@ -5999,12 +6066,14 @@ class $$MusicLibrariesTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String?> updatedAt = const Value.absent(),
                 Value<int> position = const Value.absent(),
+                Value<String> folders = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MusicLibrariesCompanion(
                 uid: uid,
                 name: name,
                 updatedAt: updatedAt,
                 position: position,
+                folders: folders,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6013,12 +6082,14 @@ class $$MusicLibrariesTableTableManager
                 required String name,
                 Value<String?> updatedAt = const Value.absent(),
                 required int position,
+                Value<String> folders = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MusicLibrariesCompanion.insert(
                 uid: uid,
                 name: name,
                 updatedAt: updatedAt,
                 position: position,
+                folders: folders,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
