@@ -67,6 +67,9 @@ class MusicLibraries extends Table {
   TextColumn get updatedAt => text().nullable()();
   IntColumn get position => integer()();
 
+  /// Its setlist folders and their order ([SetlistFolders]), as JSON.
+  TextColumn get folders => text().withDefault(const Constant('{}'))();
+
   @override
   Set<Column> get primaryKey => {uid};
 }

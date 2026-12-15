@@ -8,6 +8,8 @@ extension _RunButtons on _ReaderScreenState {
     final m = _practice.metronome;
     final track = _practice.track;
     final count = _pageCount;
+    final reading = _note?.button;
+    _closeNote();
     switch (b.action) {
       case ButtonAction.metronome:
         m.toggle();
@@ -76,6 +78,9 @@ extension _RunButtons on _ReaderScreenState {
         _openUrl(uri);
       case ButtonAction.file:
         unawaited(_openFile(b.value));
+      case ButtonAction.note:
+        // Run again while it's open (a pedal), it only closes.
+        if (!identical(reading, b)) _openNote(b);
     }
   }
 

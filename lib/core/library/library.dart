@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' as math;
 
 import 'package:drift/drift.dart' as drift;
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,7 @@ import '../models/score.dart';
 import '../models/score_category.dart';
 import '../models/score_section.dart';
 import '../models/setlist.dart';
+import '../models/setlist_folders.dart';
 import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
 import '../storage/db/library_db.dart' as db;
@@ -25,6 +27,7 @@ import '../values/value_match.dart';
 part 'library_changes.dart';
 part 'library_arriving.dart';
 part 'library_categories.dart';
+part 'library_folders.dart';
 part 'library_index.dart';
 part 'library_items.dart';
 part 'library_stamps.dart';
@@ -425,8 +428,10 @@ class Library extends ChangeNotifier {
   static Future<void> reloadIfChanged() => _reloadIfChanged();
 
   /// Reads the library saved in [file] (sync's reader, on its own
-  /// isolate).
-  static Future<Library> readFrom(File file) => _readFrom(file);
+  /// isolate). A [copy] of it (unpacked from a backup) may be from an
+  /// older version of the app: its tables are brought up to date first.
+  static Future<Library> readFrom(File file, {bool copy = false}) =>
+      _readFrom(file, copy: copy);
 
   /// The saved library's database (search, the text index), or null
   /// while nothing is saved (as in tests).

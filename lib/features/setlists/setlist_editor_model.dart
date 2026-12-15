@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/models/setlist_folders.dart';
 import '../../core/sample_data/sample_library.dart';
 
 /// How the setlist's running order was last arranged: by hand, or with one
@@ -297,7 +298,7 @@ class SetlistEditorModel extends ChangeNotifier {
     name: name.trim().isEmpty ? 'Untitled setlist' : name.trim(),
     meta: label.trim().isEmpty ? 'Setlist' : label.trim(),
     scoreIds: [for (final e in entries) ?e.scoreId],
-    folder: folder.trim(),
+    folder: cleanFolder(folder),
     notes: notes.trim(),
     perform: perform,
     playOrder: playOrder.name,
@@ -311,16 +312,24 @@ class SetlistEditorModel extends ChangeNotifier {
 
 /// Folders the [setlists] are filed in, with how many each holds, the
 /// fullest first (then A to Z). Folders differing only in case count as
-/// one, spelled as the first setlist has it.
-Map<String, int> setlistFolders(Iterable<Setlist> setlists) {
+/// one, spelled as the first setlist has it. The folders [kept] follow,
+/// though no setlist is right in them.
+Map<String, int> setlistFolders(
+  Iterable<Setlist> setlists, {
+  Iterable<String> kept = const [],
+}) {
   final counts = <String, int>{};
   final spelling = <String, String>{};
   for (final l in setlists) {
-    final f = l.folder.trim();
+    final f = cleanFolder(l.folder);
     if (f.isEmpty) continue;
     final k = f.toLowerCase();
     spelling.putIfAbsent(k, () => f);
     counts[k] = (counts[k] ?? 0) + 1;
+  }
+  for (final f in kept) {
+    spelling.putIfAbsent(f.toLowerCase(), () => f);
+    counts.putIfAbsent(f.toLowerCase(), () => 0);
   }
   final keys = counts.keys.toList()
     ..sort(

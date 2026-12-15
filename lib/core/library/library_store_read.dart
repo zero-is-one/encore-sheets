@@ -208,6 +208,7 @@ extension LibraryStoreRead on LibraryStore {
           name: r.name,
           updatedAt: _parse(r.updatedAt),
           categories: cats[r.uid] ?? const [],
+          folders: SetlistFolders.fromJson(jsonDecode(r.folders)),
         ),
     ];
   }

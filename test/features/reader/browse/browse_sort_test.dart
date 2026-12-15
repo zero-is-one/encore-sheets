@@ -173,12 +173,8 @@ void main() {
       ]);
     });
 
-    test('folder: A to Z, no folder last', () {
-      expect(_setlists(list, SetlistSort.folder), [
-        'Charlie',
-        'Bravo',
-        'alpha',
-      ]);
+    test('my order is left as the folders have it', () {
+      expect(_setlists(list, SetlistSort.mine), ['Bravo', 'alpha', 'Charlie']);
     });
 
     test('picking a sort starts it in its own direction', () {

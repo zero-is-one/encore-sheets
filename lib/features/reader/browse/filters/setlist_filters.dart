@@ -1,4 +1,5 @@
 import '../../../../core/models/setlist.dart';
+import '../../../../core/models/setlist_folders.dart';
 import 'created_filter.dart';
 import 'score_filters.dart';
 
@@ -19,6 +20,8 @@ class SetlistFilters {
 
   static const none = SetlistFilters();
 
+  /// Folder paths; each also matches the folders inside it. '' is no
+  /// folder.
   final Set<String> folders;
   final Set<SetlistPlayed> played;
 
@@ -43,7 +46,9 @@ class SetlistFilters {
       created == null;
 
   bool matches(Setlist l, {required DateTime now}) {
-    if (folders.isNotEmpty && !folders.contains(l.folder)) return false;
+    if (folders.isNotEmpty && !foldersOf(l).any(folders.contains)) {
+      return false;
+    }
     if (played.isNotEmpty && !played.any((p) => _played(p, l, now))) {
       return false;
     }
@@ -54,6 +59,13 @@ class SetlistFilters {
       return false;
     }
     return true;
+  }
+
+  /// The folder [l] is in and those around it; '' for none.
+  static List<String> foldersOf(Setlist l) {
+    final path = cleanFolder(l.folder);
+    if (path.isEmpty) return const [''];
+    return [for (var f = path; f.isNotEmpty; f = folderParent(f)) f];
   }
 
   static bool _played(SetlistPlayed p, Setlist l, DateTime now) {

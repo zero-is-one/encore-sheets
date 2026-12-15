@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/models/setlist_folders.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/kept_popover.dart';
+import '../../../core/window_mode.dart';
 import '../../library/widgets/library_options.dart';
 import '../../library/widgets/library_picker.dart';
+import '../annotation/ink/ink_text_dialog.dart';
 import '../open_reader.dart';
 import '../widgets/score_menus.dart';
 import 'browse_controls.dart';
@@ -21,17 +25,23 @@ import 'popover_controls.dart';
 import 'row_menu.dart';
 import 'row_menu_layer.dart';
 import 'row_menu_parts.dart';
-import 'score_list.dart' show ScoreSectionHeader;
 import 'select_header_actions.dart';
+import 'setlist_folder_menus.dart';
+import 'setlist_folder_row.dart';
 import 'setlist_list_row.dart';
 import 'setlist_row_menu.dart';
 import 'setlist_select_bar.dart';
 import 'setlist_sort.dart';
+import 'setlist_tree.dart';
+import 'setlist_tree_list.dart';
 
+part 'setlists_popover_folders.dart';
 part 'setlists_popover_menu.dart';
 
 /// All setlists, laid out like the Scores popover and sorted by [SetlistSort],
-/// under the toolbar's setlists button. Opening a setlist reads from it,
+/// under the toolbar's setlists button. In the user's own order and by name
+/// they show in their folders, which open in place; by date, searched or
+/// filtered, in one list. Opening a setlist reads from it,
 /// starting at its current score (the first one, unless it is the setlist
 /// being played). Long-press or the Select icon starts select mode, with a
 /// bar to duplicate or delete the selected setlists.
@@ -79,12 +89,23 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
     _menu = null;
     _selected = null;
     _filtersOpen = false;
+    _showCurrent();
   }
 
   @override
   void initState() {
     super.initState();
+    _showCurrent();
     Library.shared.addListener(_libraryChanged);
+  }
+
+  /// Opens the folders the setlist being read is in, once for each.
+  void _showCurrent() {
+    final l = widget.setlist;
+    if (l == null || _view.shown == l.id) return;
+    _view
+      ..shown = l.id
+      ..reveal(cleanFolder(l.folder));
   }
 
   /// Hidden, it waits to be shown again.
@@ -141,14 +162,25 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
 
   void _setMenu(SetlistsMenu? menu) => setState(() => _menu = menu);
 
+  /// [setState], for the parts of this state in other files.
+  void _refresh(VoidCallback change) => setState(change);
+
+  /// Shown in folders. A search or filter lists what it finds instead:
+  /// folders would hide it.
+  bool get _inFolders =>
+      _view.sort.inFolders && _query.isEmpty && _filters.isEmpty;
+
   /// Setlists that pass the filters and whose name or description contains
   /// the search text, in the chosen order.
   List<Setlist> get _visible {
     final q = _query.toLowerCase();
     final now = DateTime.now();
+    final all = _view.sort == SetlistSort.mine
+        ? setlistsIn(setlistTreeRows(_library.folderTree, _nodeOrder))
+        : _library.visibleSetlists;
     return sortSetlists(
       [
-        for (final l in Library.shared.visibleSetlists)
+        for (final l in all)
           if (_filters.matches(l, now: now) &&
               '${l.name} ${l.meta}'.toLowerCase().contains(q))
             l,
@@ -199,9 +231,13 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
         action: SelectHeaderActions(
           selecting: selected != null,
           onSelect: _setSelecting,
-          onSelectAll: () => setState(
-            () => selected?.addAll([for (final l in setlists) l.id]),
-          ),
+          onSelectAll: () => setState(() {
+            selected?.addAll([for (final l in setlists) l.id]);
+            // All that is selected shows.
+            if (_inFolders) {
+              setlists.map((l) => cleanFolder(l.folder)).forEach(_view.reveal);
+            }
+          }),
           allSelected:
               selected != null &&
               setlists.isNotEmpty &&
@@ -209,8 +245,17 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
           onSelectNone: () => setState(() => selected?.clear()),
           trailing: [
             PopoverCreateButton(
-              label: l10n.setlistNew,
-              onTap: (_) => widget.onEdit?.call(null),
+              label: WindowMode.scoreWindow
+                  ? l10n.setlistNew
+                  : l10n.setlistNewOrFolder,
+              onTap: (r) => WindowMode.scoreWindow
+                  ? widget.onEdit?.call(null)
+                  : _setMenu((
+                      anchor: r,
+                      kind: SetlistsMenuKind.create,
+                      setlist: null,
+                      folder: null,
+                    )),
             ),
           ],
         ),
@@ -239,25 +284,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
                 ListPopoverPanel.pad,
                 20,
               ),
-              sliver: switch (setlistSections(setlists, _view.sort)) {
-                null => _rows(setlists),
-                final sections => SliverMainAxisGroup(
-                  slivers: [
-                    for (final section in sections)
-                      SliverMainAxisGroup(
-                        slivers: [
-                          PinnedHeaderSliver(
-                            child: ScoreSectionHeader(
-                              label:
-                                  section.folder ?? l10n.setlistFilterNoFolder,
-                            ),
-                          ),
-                          _rows(section.setlists),
-                        ],
-                      ),
-                  ],
-                ),
-              },
+              sliver: _inFolders ? _tree() : _rows(setlists),
             ),
       footer: selected == null || selected.isEmpty
           ? null
@@ -292,31 +319,37 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
     );
   }
 
-  /// [setlists] as a sliver of rows.
-  Widget _rows(List<Setlist> setlists) {
+  /// [setlists] as a sliver of rows, each saying which folder it's in.
+  Widget _rows(List<Setlist> setlists) => fixedRows(
+    count: setlists.length,
+    gap: 2,
+    prototype: _prototype(),
+    row: (i) =>
+        _setlistRow(setlists[i], folder: cleanFolder(setlists[i].folder)),
+  );
+
+  /// Any row: they are all as tall.
+  Widget _prototype() => SetlistListRow(
+    setlist: const Setlist(id: '', name: 'A', meta: '', scoreIds: []),
+    selected: _selected == null ? null : false,
+    onTap: () {},
+    onMenu: (_) {},
+  );
+
+  Widget _setlistRow(Setlist l, {String folder = '', bool icon = false}) {
     final selected = _selected;
-    return fixedRows(
-      count: setlists.length,
-      gap: 2,
-      prototype: setlists.isEmpty
-          ? const SizedBox()
-          : SetlistListRow(
-              setlist: setlists.first,
-              selected: selected == null ? null : false,
-              onTap: () {},
-              onMenu: (_) {},
-            ),
-      row: (i) => SetlistListRow(
-        setlist: setlists[i],
-        selected: selected?.contains(setlists[i].id),
-        onTap: () => _tap(setlists[i]),
-        onLongPress: selected != null
-            ? null
-            : widget.onNewTab == null
-            ? (_) => _setSelecting(true, setlists[i])
-            : (r) => _openMenu(r, setlists[i]),
-        onMenu: (r) => _openMenu(r, setlists[i]),
-      ),
+    return SetlistListRow(
+      setlist: l,
+      folder: folder,
+      icon: icon,
+      selected: selected?.contains(l.id),
+      onTap: () => _tap(l),
+      onLongPress: selected != null
+          ? null
+          : widget.onNewTab == null
+          ? (_) => _setSelecting(true, l)
+          : (r) => _openMenu(r, l),
+      onMenu: (r) => _openMenu(r, l),
     );
   }
 }

@@ -88,17 +88,19 @@ class PenLine extends StatelessWidget {
   );
 }
 
-/// A switch on a single line: [label], then the switch at the end. The
-/// whole line toggles.
+/// A switch on a single line: [label], a quieter [note] if there is one,
+/// then the switch at the end. The whole line toggles.
 class PenSwitchLine extends StatelessWidget {
   const PenSwitchLine({
     required this.label,
     required this.value,
     required this.onTap,
+    this.note,
     super.key,
   });
 
   final String label;
+  final String? note;
   final bool value;
   final VoidCallback onTap;
 
@@ -106,7 +108,7 @@ class PenSwitchLine extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     toggled: value,
-    label: label,
+    label: [label, ?note].join(', '),
     excludeSemantics: true,
     child: Tap(
       onTap: onTap,
@@ -115,7 +117,23 @@ class PenSwitchLine extends StatelessWidget {
         height: 44,
         child: Row(
           children: [
-            Expanded(child: Text(label, style: _labelStyle())),
+            if (note case final note?) ...[
+              Flexible(child: Text(label, style: _labelStyle())),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  note,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: EncoreText.sans(
+                    size: TextSize.caption,
+                    color: EncoreColors.textMuted,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ] else
+              Expanded(child: Text(label, style: _labelStyle())),
             // The line takes the tap; the switch only shows the state.
             EncoreSwitch(value: value, onTap: onTap, standalone: false),
           ],

@@ -113,12 +113,12 @@ Future<void> _reloadIfChanged() async {
   }
 }
 
-Future<Library> _readFrom(File file) async {
+Future<Library> _readFrom(File file, {required bool copy}) async {
   if (!file.existsSync()) {
     return Library._(scores: const [], setlists: const []);
   }
   final store = LibraryStore(
-    db.LibraryDb.open(file, readOnly: true, background: false),
+    db.LibraryDb.open(file, readOnly: !copy, background: false),
   );
   try {
     return await store.read() ??

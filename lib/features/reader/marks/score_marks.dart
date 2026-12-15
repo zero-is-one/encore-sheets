@@ -65,8 +65,9 @@ class PageButton {
   Color color;
   ButtonSize size;
 
-  /// The action's setting (see [ButtonAction.value]): a tempo, a note, a
-  /// page number, a web address, a file path, a start time or a score.
+  /// The action's setting (see [ButtonAction.value]): a tempo, a pitch,
+  /// a written note, a page number, a web address, a file path, a start
+  /// time or a score.
   String value;
 
   /// The messages [ButtonAction.midi] sends, in order.

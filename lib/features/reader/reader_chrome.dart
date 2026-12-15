@@ -322,6 +322,7 @@ extension _Chrome on _ReaderScreenState {
             ),
           ),
         ),
+      ?_noteCard(),
       if (_toast != null && _edgeToast)
         Positioned.fill(child: ReaderToast(message: _toast!, large: true))
       else if (_toast != null)
@@ -337,8 +338,12 @@ extension _Chrome on _ReaderScreenState {
   Widget _popovers(PdfDocument document, double safeTop) {
     // Like opening one, shutting it builds only the controls.
     void close() => _closePop();
-    // The title dropdown shut after changing the running order.
-    if (_pop != ReaderPop.info && _setlistEditedSlot != null) {
+    // The title dropdown shut after changing the running order. A card it
+    // opened (Share, a score's details) is left to finish first.
+    if (_pop != ReaderPop.info &&
+        _setlistEditedSlot != null &&
+        _toolCard == null &&
+        _details == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _readEditedSetlist());
     }
     return ReaderPopoverLayer(
@@ -389,6 +394,10 @@ extension _Chrome on _ReaderScreenState {
         onEditSetlist: (l) {
           close();
           _editSetlist(l);
+        },
+        onAddToSetlist: (l) {
+          close();
+          _editSetlist(l, adding: true);
         },
         onSetlistEdited: (slot) => _setlistEditedSlot = slot,
         onShareSetlist: (l) => _update(() {
@@ -460,6 +469,7 @@ extension _Chrome on _ReaderScreenState {
       !_finding &&
       !_transport &&
       !_opts.reflow &&
+      _note == null &&
       _pop == null;
 
   /// Opens [pop] or shuts it. Only the controls build again (the keys

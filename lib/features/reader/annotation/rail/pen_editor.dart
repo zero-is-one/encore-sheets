@@ -17,7 +17,8 @@ import 'tool_settings.dart';
 /// Every setting of the pen in hand, in the pen manager: its name with
 /// Duplicate and Delete, a sample stroke, its color (the last swatch opens
 /// the color picker in place), then one line each: Stroke ends, Size,
-/// Opacity, Draws, Dashed (freehand only), Smoothing and Pressure.
+/// Opacity, Draws, Dashed (freehand only), Smoothing, Pressure and Start
+/// with this pen.
 /// Changes apply to the saved pen as they are made.
 class PenEditor extends StatelessWidget {
   const PenEditor({required this.session, super.key});
@@ -154,6 +155,12 @@ class PenEditor extends StatelessWidget {
           label: l10n.annotationPressure,
           value: p.pressure,
           onTap: () => change(() => p.pressure = !p.pressure),
+        ),
+        PenSwitchLine(
+          label: l10n.penStart,
+          note: l10n.penStartHint,
+          value: p.starts,
+          onTap: () => AnnotationSession.startWith(p.starts ? null : p),
         ),
       ],
     );

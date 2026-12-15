@@ -1,4 +1,5 @@
 import 'score_category.dart';
+import 'setlist_folders.dart';
 
 /// A library: a separate collection of scores and setlists, such as one
 /// per band or ensemble. A score can belong to several ([Score.libraries]);
@@ -11,6 +12,7 @@ class MusicLibrary {
     name: j['name'] as String? ?? '',
     updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? ''),
     categories: categoriesFromJson(j['categories']),
+    folders: SetlistFolders.fromJson(j['setlistFolders']),
   );
 
   const MusicLibrary({
@@ -18,6 +20,7 @@ class MusicLibrary {
     required this.name,
     this.updatedAt,
     this.categories = const [],
+    this.folders = SetlistFolders.none,
   });
 
   /// The library every collection starts with, "My library". Its uid is
@@ -41,15 +44,21 @@ class MusicLibrary {
   /// them.
   final List<ScoreCategory> categories;
 
+  /// Its setlists' folders, and the order the user gave them. Dated on its
+  /// own ([SetlistFolders.updatedAt]), not by [updatedAt].
+  final SetlistFolders folders;
+
   MusicLibrary copyWith({
     String? name,
     DateTime? updatedAt,
     List<ScoreCategory>? categories,
+    SetlistFolders? folders,
   }) => MusicLibrary(
     uid: uid,
     name: name ?? this.name,
     updatedAt: updatedAt ?? this.updatedAt,
     categories: categories ?? this.categories,
+    folders: folders ?? this.folders,
   );
 
   Map<String, Object?> toJson() => {
@@ -58,5 +67,6 @@ class MusicLibrary {
     'updatedAt': updatedAt?.toIso8601String(),
     if (categories.isNotEmpty)
       'categories': [for (final c in categories) c.toJson()],
+    if (!folders.isEmpty) 'setlistFolders': folders.toJson(),
   };
 }

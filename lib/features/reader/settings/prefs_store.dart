@@ -152,6 +152,11 @@ abstract final class PrefsStore {
           for (final p in pens.cast<Map<Object?, Object?>>())
             NamedPreset.fromJson(p),
         ]);
+      // One starting pen at most.
+      for (final p
+          in AnnotationSession.presets.where((p) => p.starts).skip(1)) {
+        p.starts = false;
+      }
     }
     if (j['layers'] case final List<Object?> layers) {
       AnnotationSession.layers

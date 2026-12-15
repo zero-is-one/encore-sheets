@@ -10,6 +10,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../settings/app_prefs.dart';
 import '../../settings/general_settings.dart';
+import '../../settings/stylus_actions.dart';
 import '../annotation_session.dart';
 import '../drawing_presets.dart';
 import '../rail/text_look.dart';
@@ -177,26 +178,6 @@ class _InkCanvasState extends State<InkCanvas> {
   /// How this stroke follows the ruler, while it shows.
   RulerLock? _lock;
 
-  /// With the ruler showing: drawing follows its edge or stops at it;
-  /// shapes too. A symbol or text placed by an edge sits on it.
-  RulerLock? _lockFor(AnnotationTool tool, Offset global) {
-    if (!_s.ruler || _s.rulerGuide.centre == null) return null;
-    final lock = RulerLock.start(_s.rulerGuide, global);
-    return switch (tool) {
-      AnnotationTool.pencil || AnnotationTool.shapes => lock,
-      AnnotationTool.stamps || AnnotationTool.text when lock.onEdge => lock,
-      _ => null,
-    };
-  }
-
-  /// Where [e] lands on the page (fractions), after the ruler.
-  Offset _point(PointerEvent e, Size size) {
-    final lock = _lock;
-    final box = context.findRenderObject() as RenderBox?;
-    if (lock == null || box == null) return _frac(e.localPosition, size);
-    return _frac(box.globalToLocal(lock.apply(e.position)), size);
-  }
-
   void _down(PointerDownEvent e, Size size) {
     if (e.kind == PointerDeviceKind.touch) _touches.add(e.pointer);
     if (_pointer != null) {
@@ -242,7 +223,10 @@ class _InkCanvasState extends State<InkCanvas> {
     _pointer = e.pointer;
     _downAt = e.timeStamp;
     _stylus = e.kind == PointerDeviceKind.stylus;
-    if (_stylus) _s.onStylusDown?.call();
+    if (_stylus) {
+      _s.stylusDown = true;
+      _s.onStylusDown?.call();
+    }
     _active = _toolFor(e);
     _lock = _lockFor(_active!, e.position);
     final at = _point(e, size);
@@ -348,6 +332,7 @@ class _InkCanvasState extends State<InkCanvas> {
 
   void _up(PointerEvent e) {
     _touches.remove(e.pointer);
+    if (e.kind == PointerDeviceKind.stylus) _s.stylusDown = false;
     if (e.pointer != _pointer) return;
     _pointer = null;
     if (_stylus) _s.onStylusUp?.call();

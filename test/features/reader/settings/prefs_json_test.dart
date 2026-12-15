@@ -2,6 +2,7 @@ import 'package:encore_sheets/features/reader/reader_gestures.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_json.dart';
+import 'package:encore_sheets/features/reader/settings/stylus_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -106,12 +107,46 @@ void main() {
       'pen; the others round-trip', () {
     final s = StylusPrefs();
     stylusFromJson(s, {'button': 'Highlighter'});
-    expect(s.button, 'FirstFlatPen');
-    for (final b in StylusPrefs.buttons) {
+    expect(s.button, StylusAction.firstFlatPen);
+    for (final b in [null, ...StylusAction.forButton]) {
       final t = StylusPrefs()..button = b;
       final back = StylusPrefs();
       stylusFromJson(back, stylusToJson(t));
       expect(back.button, b);
     }
+    // Saved as older versions wrote them.
+    expect(stylusToJson(StylusPrefs()..button = null)['button'], 'Off');
+    expect(stylusToJson(s)['button'], 'FirstFlatPen');
+  });
+
+  test('the pencil gestures round-trip, and follow the iPad until set', () {
+    final old = StylusPrefs();
+    stylusFromJson(old, {'button': 'Undo'});
+    for (final g in PencilGesture.values) {
+      expect(old.pencil[g], StylusAction.ipadSetting);
+      for (final a in [null, ...StylusAction.forPencil]) {
+        final s = StylusPrefs();
+        a == null ? s.pencil.remove(g) : s.pencil[g] = a;
+        final back = StylusPrefs();
+        stylusFromJson(back, stylusToJson(s));
+        expect(back.pencil, s.pencil);
+      }
+    }
+  });
+
+  test('a pencil gesture set to the iPad setting does what that says', () {
+    const tap = PencilGesture.doubleTap;
+    const squeeze = PencilGesture.squeeze;
+    const ipad = StylusAction.ipadSetting;
+    expect(tap.resolve(ipad, 'eraser'), StylusAction.penOrEraser);
+    expect(tap.resolve(ipad, 'previous'), StylusAction.previousTool);
+    expect(squeeze.resolve(ipad, 'palette'), StylusAction.showPens);
+    expect(tap.resolve(ipad, 'ignore'), isNull);
+    expect(tap.resolve(ipad, null), StylusAction.penOrEraser);
+    expect(squeeze.resolve(ipad, 'unknown'), StylusAction.showPens);
+    // Chosen here, it wins over the iPad's, but not over a shortcut.
+    expect(tap.resolve(StylusAction.undo, 'ignore'), StylusAction.undo);
+    expect(tap.resolve(null, 'eraser'), isNull);
+    expect(tap.resolve(StylusAction.undo, 'shortcut'), isNull);
   });
 }

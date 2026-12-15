@@ -158,6 +158,55 @@ void main() {
     expect(e.canUndo, isTrue);
   });
 
+  testWidgets('a Note is placed, then written over several lines', (
+    tester,
+  ) async {
+    final m = ScoreMarks.empty(1);
+    final e = await _open(tester, m);
+    e
+      ..pointer = const Offset(300, 400)
+      ..tapSpot(0, const Offset(0.4, 0.6));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Note'));
+    await tester.tap(find.text('Note'));
+    await tester.pump();
+    final b = m.buttons.single;
+    expect(b.action, ButtonAction.note);
+    const text = 'Breathe before the F♯.\nWatch the cello.';
+    await tester.enterText(find.byType(TextField).last, text);
+    expect(b.value, text);
+    // Typing is one step to undo.
+    await tester.enterText(find.byType(TextField).last, 'Less');
+    e.undo();
+    expect(m.buttons.single.value, '');
+  });
+
+  testWidgets('from the pencil, the note takes the keyboard', (tester) async {
+    final b = PageButton(
+      page: 0,
+      at: Offset.zero,
+      label: '',
+      action: ButtonAction.note,
+      value: 'Softer',
+    );
+    final m = ScoreMarks.empty(1)..buttons.add(b);
+    final e = await _open(tester, m);
+    bool focused() => tester
+        .state<EditableTextState>(find.byType(EditableText).last)
+        .widget
+        .focusNode
+        .hasFocus;
+    e.selectButton(b);
+    await tester.pump();
+    expect(focused(), isFalse);
+    e.close();
+    await tester.pump();
+    e.selectButton(b, write: true);
+    await tester.pump();
+    await tester.pump();
+    expect(focused(), isTrue);
+  });
+
   test('a jump picked for a spot asks where it lands', () async {
     final l10n = await _l10n();
     final m = ScoreMarks.empty(1);

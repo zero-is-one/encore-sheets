@@ -98,7 +98,10 @@ class _FolderField extends StatelessWidget {
             child: ValuesField.list(
               label: l10n.setlistFolderHint,
               values: [if (folder.trim().isNotEmpty) folder.trim()],
-              vocab: setlistFolders(Library.shared.visibleSetlists),
+              vocab: setlistFolders(
+                Library.shared.visibleSetlists,
+                kept: Library.shared.folderTree.folders,
+              ),
               single: true,
               recentKey: 'setlistFolder',
               countLabel: l10n.setlistFolderCount,

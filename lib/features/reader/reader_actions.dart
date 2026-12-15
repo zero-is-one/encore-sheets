@@ -85,10 +85,16 @@ extension _Actions on _ReaderScreenState {
     }
   }
 
-  Future<void> _editSetlist(Setlist? l) async {
+  /// Opens the setlist editor on [l] (null: a new one), with its Scores
+  /// list down when [adding].
+  Future<void> _editSetlist(Setlist? l, {bool adding = false}) async {
     // A score window doesn't edit the library.
     if (WindowMode.scoreWindow) return;
-    final result = await SetlistEditorScreen.open(context, setlist: l);
+    final result = await SetlistEditorScreen.open(
+      context,
+      setlist: l,
+      adding: adding,
+    );
     if (!mounted) return;
     if (result == null) return _readEditedSetlist();
     switch (result.action) {
@@ -149,11 +155,7 @@ extension _Actions on _ReaderScreenState {
         MarkupAction.finish => _update(() => _annotating = false),
         MarkupAction.undo => _annotation.undo(),
         MarkupAction.redo => _annotation.redo(),
-        MarkupAction.penOrEraser => _annotation.choose(
-          _annotation.tool == AnnotationTool.eraser
-              ? AnnotationTool.pencil
-              : AnnotationTool.eraser,
-        ),
+        MarkupAction.penOrEraser => _annotation.switchEraser(),
         null => null,
       };
     }
@@ -169,6 +171,7 @@ extension _Actions on _ReaderScreenState {
       return;
     }
     if (_pop != null && _turnActions.contains(a)) _closePop();
+    if (_turnActions.contains(a)) _closeNote();
     _runAction(a);
   }
 
@@ -284,12 +287,13 @@ extension _Actions on _ReaderScreenState {
     CornerAction.nothing => null,
   };
 
-  /// Escape closes the top-most layer only, one per press: a popover, then
-  /// a card, Find in score, a jump being placed, the Buttons editor's menu,
-  /// card or drawer, the Buttons or crop editor, markup, and last
-  /// performance mode (saying so, like the touch unlock).
+  /// Escape closes the top-most layer only, one per press: a popover, a
+  /// note, then a card, Find in score, a jump being placed, the Buttons
+  /// editor's menu, card or drawer, the Buttons or crop editor, markup, and
+  /// last performance mode (saying so, like the touch unlock).
   void _escape() {
     if (_pop != null) return _closePop();
+    if (_note != null) return _closeNote();
     if (_cardOpen || _display) {
       return _update(() {
         _display = false;
