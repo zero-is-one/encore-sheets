@@ -43,10 +43,7 @@ class ImportPopover extends StatelessWidget {
 
   Widget _menu(BuildContext context) => ImportMenu(
     onSource: (s) => _import(context, s),
-    onTemplate: (t) => _imported(
-      context,
-      createFromTemplate(t).then((s) => (scores: [s], after: AfterImport.open)),
-    ),
+    onBlankPaper: () => _imported(context, createFromPaper(context)),
     accounts: CloudAccounts.shared.all,
     offline: NetworkStatus.shared.offline,
     onAccount: (a) => _browse(context, a),

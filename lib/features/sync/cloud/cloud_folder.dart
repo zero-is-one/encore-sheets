@@ -8,7 +8,8 @@ import '../model/snapshot.dart';
 ///   ([FolderIndex]), written in one go, only if no other device wrote it
 ///   since it was read;
 /// - the scores' files, named after them: `scores/<title> (<id>).pdf`,
-///   `audio/<title> (<id>).<ext>`.
+///   `audio/<title> (<id>).<ext>`; and the blank papers',
+///   `papers/<name> (<id>).pdf`.
 abstract final class CloudFolder {
   static const manifest = 'encore-sync.json';
   static const library = 'library.json';
@@ -17,7 +18,7 @@ abstract final class CloudFolder {
   /// Files sync writes itself, never imported or deleted as scores' files.
   static const own = {manifest, library};
 
-  /// Where a score's file goes: [kind] "scores" or "audio", named after
+  /// Where a file goes: [kind] "scores", "audio" or "papers", named after
   /// [title] and the start of [uid].
   static String pathFor(String kind, String title, String uid, String ext) {
     final safe = title

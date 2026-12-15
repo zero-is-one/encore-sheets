@@ -151,6 +151,16 @@ class CloudPeer extends SyncPeer {
       }
       if (changed) snap.scores[s.uid] = s.copyWith(sections: parts);
     }
+    for (final p in [...snap.papers.values]) {
+      final repl = swap[p.pdf?.hash];
+      if (repl == null) continue;
+      snap.papers[p.uid] = SideGroup(
+        uid: p.uid,
+        name: p.name,
+        at: at,
+        data: {...p.data, 'pdf': repl.toJson()},
+      );
+    }
     return snap;
   }
 
@@ -233,6 +243,14 @@ class CloudPeer extends SyncPeer {
         );
       }
     }
+    for (final p in snap.papers.values) {
+      if (p.pdf case final f?) {
+        want.putIfAbsent(
+          f.hash,
+          () => CloudFolder.pathFor('papers', p.name, p.uid, f.ext),
+        );
+      }
+    }
     final upload = [
       for (final e in want.entries)
         if (!_index.files.containsKey(e.key)) e,
@@ -273,7 +291,7 @@ class CloudPeer extends SyncPeer {
         // Keeps its old name.
       }
     }
-    // Files no score uses any more.
+    // Files nothing uses any more.
     for (final e in [..._index.files.entries]) {
       if (want.containsKey(e.key) || e.value.source) continue;
       try {

@@ -1,9 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:file_selector/file_selector.dart';
-
 import '../../core/library/library_import.dart';
 import '../../core/library/pdf_pages.dart';
+import '../../core/library/pick_pdf.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/marks/score_marks.dart';
@@ -83,16 +82,7 @@ Future<Score> extractPages(
 /// Asks for a PDF to insert pages from; null when cancelled.
 Future<({String key, String name, int pages, Uint8List bytes})?>
 pickPdfToInsert() async {
-  final f = await openFile(
-    acceptedTypeGroups: const [
-      XTypeGroup(
-        label: 'PDF',
-        extensions: ['pdf'],
-        mimeTypes: ['application/pdf'],
-        uniformTypeIdentifiers: ['com.adobe.pdf'],
-      ),
-    ],
-  );
+  final f = await pickPdf();
   if (f == null) return null;
   final bytes = await f.readAsBytes();
   return (
