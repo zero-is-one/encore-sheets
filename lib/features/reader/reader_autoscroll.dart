@@ -164,6 +164,11 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   }
 
   void _advance(double dt) {
+    if (_pendingTurn != null ||
+        _view.currentState == null ||
+        (_pieces != null && _pieces.documentAt(_pieceIndex) == null)) {
+      return;
+    }
     if (_opts.reflow && !_opts.reflowScroll) {
       _pageElapsed += dt;
       if (_pageElapsed < _opts.scrollSeconds / 2) return;
@@ -183,11 +188,24 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     }
     // Turned by hand: this page gets its full time.
     if (_page != _timedPage) _restartPageTimer();
+    final count = _view.currentState!.pageCount;
+    if (_scrollsOn &&
+        _twoUp &&
+        _page == count - 1 &&
+        _pieceIndex >= 0 &&
+        GeneralSettings.shared.flip != FlipScores.off) {
+      final next = _adjacent(_pieceIndex, 1);
+      if (next < _pieces!.scores.length && _pieces.documentAt(next) == null) {
+        _pieces.prioritize(next);
+        return;
+      }
+    }
     _pageElapsed += dt;
     _showCountdown();
     if (_pageElapsed < _pageBudget) return;
-    final count = _view.currentState?.pageCount ?? 0;
-    final lastSpread = _page + (_twoUp || _spreadTurns ? 2 : 1) >= count;
+    final lastSpread =
+        _page + (_spreadTurns ? 2 : 1) >
+        _turnLimit(count, continuePlaying: _scrollsOn);
     if (lastSpread && !_turnStaysOnPage(count)) return _reachedEnd();
     _view.currentState?.step(1);
     _restartPageTimer();
@@ -241,6 +259,27 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     _showCountdown();
   }
 
+  @override
+  void _stopAtEdge() {
+    if (_session.scrolling) _stopScroll();
+  }
+
+  @override
+  void _resumeTurns() {
+    if (_session.scrolling) {
+      _restartPageTimer();
+      _startTicking();
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final turns = [..._waitingTurns];
+      _waitingTurns.clear();
+      for (final dir in turns) {
+        _view.currentState?.step(dir);
+      }
+    });
+  }
+
   void _reachedEnd() {
     _stopTicking();
     final hasNext =
@@ -259,7 +298,7 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     final from = _pieceIndex;
     _turnPastEnd(1);
     // Held on this score (audio set to stay): stopped here.
-    if (_pieceIndex == from) _stopScroll();
+    if (_pieceIndex == from && _pendingTurn == null) _stopScroll();
   }
 
   /// Slower (+1 s) or faster (-1 s) a page or a screen, from the transport.

@@ -153,8 +153,8 @@ extension _EnsembleReader on _ReaderScreenState {
     final pieces = _pieces;
     final i = _pieceIndex;
     if (pieces == null || i < 0) return null;
-    final index = page < 0 ? i - 1 : i + 1;
-    if (!_bridgesOn(page < 0 ? i - 1 : i)) return null;
+    final index = _adjacent(i, page < 0 ? -1 : 1);
+    if (!_bridgesOn(page < 0 ? index : i)) return null;
     final other = pieces.documentAt(index);
     if (other == null) return null;
     final at = page < 0 ? other.pages.length + page : page - count;
@@ -271,7 +271,7 @@ extension _EnsembleReader on _ReaderScreenState {
     if (!_twoUp || _page != count - 1 || !_bridgesOn(_pieceIndex)) {
       return null;
     }
-    final next = _pieces!.scores[_pieceIndex + 1];
+    final next = _pieces!.scores[_adjacent(_pieceIndex, 1)];
     if (Library.isMissing(next)) return null;
     final path = Library.pathOf(next);
     return PresentPage(

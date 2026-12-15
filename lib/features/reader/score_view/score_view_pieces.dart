@@ -10,6 +10,7 @@ class ScoreNeighbour {
     required this.continuous,
     required this.layout,
     required this.paper,
+    this.geometryRevision,
     this.zoom,
     this.pageOverlay,
     this.pageCrop,
@@ -24,6 +25,7 @@ class ScoreNeighbour {
   final bool continuous;
   final ScoreLayout layout;
   final Paper paper;
+  final Object? geometryRevision;
   final PageZoom? zoom;
 
   /// Drawn over each page (0-based index), inside its bounds.
@@ -70,6 +72,7 @@ extension _Pieces on ScoreViewState {
   /// The piece [dir] steps past this score's ends (+1 next, -1 previous),
   /// if the reader gave one.
   ScoreNeighbour? _piece(int dir) {
+    if (widget.slidePiece case final resolve?) return resolve(dir);
     final piece = dir > 0 ? widget.nextPiece : widget.previousPiece;
     return piece?.continuous == true ? null : piece;
   }
@@ -121,11 +124,13 @@ extension _Pieces on ScoreViewState {
     if (!widget.twoUp || next == null || !next.twoUp) return null;
     if (first != _pageCount - 1) return null;
     final alternate = widget.layout.alternate;
-    if (alternate && _pageCount < 2) return null;
+
     final last = _scorePage(first, shadow: true);
     final incoming = _piecePage(next, 0, shadow: true);
     return _bridgeRow(
-      alternate && incomingOnLeft(first) ? [incoming, last] : [last, incoming],
+      alternate && incomingOnLeft(first + (widget.alternateOffset ? 1 : 0))
+          ? [incoming, last]
+          : [last, incoming],
     );
   }
 

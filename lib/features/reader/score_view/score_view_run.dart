@@ -11,6 +11,8 @@ class ScoreRun {
     required this.passedOver,
     required this.onScrolledInto,
     this.shapesAt,
+    this.onPending,
+    this.preview,
   });
 
   /// This score's place in the setlist, and the setlist's length.
@@ -23,6 +25,8 @@ class ScoreRun {
 
   /// Piece [i] won't open: the list passes over it, as turns do.
   final bool Function(int i) passedOver;
+  final ValueChanged<int>? onPending;
+  final Widget? Function(int, int)? preview;
 
   /// The shapes (width over height, as they show) of piece [i]'s pages
   /// while it isn't open, if known: the list shows them blank, at their
@@ -48,6 +52,31 @@ class ScoreRun {
 extension _Run on ScoreViewState {
   /// Pieces past this one (and the anchor) the list holds.
   static const _reach = 3;
+
+  // Weak document keys let eviction release geometry too. Only a measured
+  // document with a known crop revision can reuse a previous layout.
+  static final _geometry = Expando<({Object revision, ScrollPages pages})>();
+
+  ScrollPages _neighbourPages(ScoreNeighbour n, double width) {
+    final revision = n.geometryRevision;
+    final cached = _geometry[n.document];
+    if (revision != null &&
+        cached != null &&
+        cached.revision == revision &&
+        cached.pages.width == width &&
+        cached.pages.count == n.pageCount) {
+      return cached.pages;
+    }
+    final pages = ScrollPages(
+      width: width,
+      aspects: [for (var p = 0; p < n.pageCount; p++) n.aspectOf(p)],
+      gap: _Scroll._pageGap,
+    );
+    if (revision != null) {
+      _geometry[n.document] = (revision: revision, pages: pages);
+    }
+    return pages;
+  }
 
   /// Space under the list's last page.
   static const _endPad = 80.0;
@@ -89,7 +118,7 @@ extension _Run on ScoreViewState {
         if (n != null) {
           if (!n.continuous || n.pageCount == 0) return null;
           shown[i] = n;
-          aspects = [for (var p = 0; p < n.pageCount; p++) n.aspectOf(p)];
+          return (index: i, pages: _neighbourPages(n, width));
         } else {
           // Not open yet: blank pages at its size, if it's known.
           final shapes = src.shapesAt?.call(i);
@@ -199,7 +228,7 @@ extension _Run on ScoreViewState {
           child: Padding(
             padding: EdgeInsets.only(bottom: pages.gap),
             child: _runBlank(piece.index)
-                ? _blankPage(pages, page)
+                ? _blankPage(piece.index, pages, page)
                 : switch (_runPiece(piece.index)) {
                     final n? => _piecePage(n, page),
                     null => _scorePage(page),
@@ -211,10 +240,11 @@ extension _Run on ScoreViewState {
   }
 
   /// Page [page] of a piece not open yet: grey, at the page's size.
-  Widget _blankPage(ScrollPages pages, int page) => SizedBox(
+  Widget _blankPage(int index, ScrollPages pages, int page) => SizedBox(
     height: math.max(0.0, pages.heights[page]),
     child: ColoredBox(
       color: Color.alphaBlend(EncoreColors.pageWaiting, widget.paper.blank),
+      child: _source?.preview?.call(index, page),
     ),
   );
 
@@ -226,7 +256,10 @@ extension _Run on ScoreViewState {
     final at = run.locate(offset + viewport / 3);
     final index = run.pieces[at.slot].index;
     // Not open yet: this score stays until it is.
-    if (_runBlank(index)) return;
+    if (_runBlank(index)) {
+      _source?.onPending?.call(index);
+      return;
+    }
     if (index != _here) return _scrolledInto(index, at.page);
     _scrollingInto = null;
     if (at.page != _scrollPage) {

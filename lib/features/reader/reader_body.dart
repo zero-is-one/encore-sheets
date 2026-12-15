@@ -2,6 +2,32 @@ part of 'reader_screen.dart';
 
 /// The reader's page and everything over it, once the PDF is open.
 extension _Body on _ReaderScreenState {
+  Widget _readerScaffold() {
+    return Scaffold(
+      backgroundColor: EncoreColors.stage,
+      // The keyboard goes over the music instead of squeezing it; panels
+      // that take typing (search) size themselves to what it leaves.
+      resizeToAvoidBottomInset: false,
+      body: ScoreDocumentBuilder(
+        score: _current,
+        // Moving on through a setlist, the piece is already open: no
+        // loading frame while its reference catches up.
+        builder: (context, opened) =>
+            switch (opened ?? _pieces?.documentAt(_pieceIndex)) {
+              final document? => _body(document),
+              null => _pendingPage(),
+            },
+        // A PDF that won't open says so, with ways out, instead of a
+        // spinner that never ends.
+        errorBuilder: (context, _, retry) =>
+            switch (_pieces?.documentAt(_pieceIndex)) {
+              final document? => _body(document),
+              null => PdfOpenFailedNotice(score: _current, onRetry: retry),
+            },
+      ),
+    );
+  }
+
   /// The open popover has a text field (a list with its search, or Search):
   /// keys that type or move the caret go to it, not to the reader.
   bool get _popTypes => switch (_pop) {
@@ -23,14 +49,7 @@ extension _Body on _ReaderScreenState {
       _shownDocument = document;
       unawaited(_openedDocument(document));
     }
-    if (_finding && !_textRead) {
-      _textRead = true;
-      unawaited(
-        ScoreTextIndex.read(document).then((t) {
-          if (mounted) _update(() => _text = t);
-        }),
-      );
-    }
+    if (_finding) _indexScores(document);
     // Reflow: find the systems on pages that have none yet, this one
     // first.
     if (_opts.reflow && !identical(_zonesFor, document)) {
@@ -52,10 +71,10 @@ extension _Body on _ReaderScreenState {
             ...annotationShortcuts(_annotation),
           ...readerShortcuts(
             onAction: _onAction,
-            pageTurns: !_cardOpen && !_finding,
+            pageTurns: !_cardOpen,
             // Keys that type stay with the note or the popover's field;
             // pedals and Page Up / Down still turn.
-            typing: _annotation.textEdit != null || _popTypes,
+            typing: _annotation.textEdit != null || _popTypes || _finding,
             onFind: () => _update(() => _finding = true),
             onEscape: _escape,
           ),
@@ -95,7 +114,7 @@ extension _Body on _ReaderScreenState {
       return label;
     }
     final next = _pieces!;
-    final i = _pieceIndex + 1;
+    final i = _adjacent(_pieceIndex, 1);
     final shown = l10n.readerPageShown(1, next.pagesIn(i));
     return '$label; ${next.scores[i].title}, $shown';
   }
@@ -168,6 +187,14 @@ extension _Body on _ReaderScreenState {
                   onPastEnd: (dir) {
                     if (revision == _pieceRevision) _turnPastEnd(dir);
                   },
+                  renderNeighbours: _pieceIndex < 0 ? null : _renderNeighbours,
+                  alternateOffset: _alternateOffset,
+                  slidePiece: _pieceIndex >= 0 && _twoUp && !_scrollMode
+                      ? _slidePiece
+                      : null,
+                  canCross: _pieceIndex < 0
+                      ? null
+                      : (dir) => _destination(dir) != null,
                   previousPiece: _neighbour(-1),
                   nextPiece: _neighbour(1),
                   onSwipedPast: (dir) {
@@ -230,6 +257,17 @@ extension _Body on _ReaderScreenState {
           ),
         ),
       ),
+      if (_pendingTurn != null)
+        Positioned.fill(
+          child: GestureDetector(
+            onHorizontalDragEnd: (d) {
+              if ((d.primaryVelocity ?? 0).abs() > 300) {
+                _waitingTurns.add(d.primaryVelocity! < 0 ? 1 : -1);
+              }
+            },
+            child: ColoredBox(color: EncoreColors.stage, child: _pendingPage()),
+          ),
+        ),
       Positioned.fill(child: VisiblePulse(metronome: _practice.metronome)),
       if (_annotating) ...[
         const Positioned.fill(child: AnnotationFrame()),

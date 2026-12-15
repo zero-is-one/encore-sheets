@@ -25,7 +25,13 @@ extension _Swipe on ScoreViewState {
   /// just turns: nothing slides in beside the page.
   bool get _quickSwipe => widget.layout.halfView || widget.layout.alternate;
 
-  bool _hasSpread(int first) => first >= 0 && first < _pageCount;
+  bool _hasSpread(int first) {
+    if (first < 0 || first >= _pageCount) return false;
+    return !widget.twoUp ||
+        _swipeStep == 2 ||
+        first < _pageCount - 1 ||
+        widget.nextPiece != null;
+  }
 
   double get _swipeWidth => context.size?.width ?? 1;
 
@@ -59,11 +65,6 @@ extension _Swipe on ScoreViewState {
       }
     }
   }
-
-  /// Turns kept while a slide into the neighbouring piece finishes: taps
-  /// beyond these are dropped, so the pages never run on long after the
-  /// tapping stops.
-  static const _maxQueuedPieceTurns = 2;
 
   /// The rest of a slide into the neighbouring piece, quicker: another
   /// turn is waiting on it.
@@ -105,7 +106,8 @@ extension _Swipe on ScoreViewState {
     final dx = _drag.dx;
     final dir = dx < 0 ? 1 : -1;
     final hasNext =
-        _hasSpread(_turnFrom + dir * _swipeStep) || _piece(dir) != null;
+        _hasSpread(_turnFrom + dir * _swipeStep) ||
+        (widget.canCross?.call(dir) ?? (_piece(dir) != null));
     final w = _swipeSpan;
     // Only the sliding sheets follow this ([_swipeStrip]).
     _swipeDx = (hasNext ? dx : dx * 0.3).clamp(-w, w);
@@ -184,7 +186,7 @@ extension _Swipe on ScoreViewState {
     final g = GeneralSettings.shared;
     if (_pendingSlide case final turn?) {
       if (turn.page == null) {
-        if (dir != turn.dir) {
+        if (dir != turn.dir && _queuedSteps.isEmpty) {
           _queuedSteps.clear();
           _settleTo(0, button: true);
         } else {
@@ -192,8 +194,12 @@ extension _Swipe on ScoreViewState {
           // through the slide, the sheets stall there. So the slide lands
           // first (sped up), the piece arrives, and this turn slides on
           // from it ([_documentChanged] plays the queued turns).
-          if (_queuedSteps.length < _maxQueuedPieceTurns) _queuedSteps.add(dir);
-          _hurrySlide(turn);
+          _queuedSteps.add(dir);
+          if (_queuedSteps.length > 1) {
+            _landSlide();
+          } else {
+            _hurrySlide(turn);
+          }
         }
         return true;
       }

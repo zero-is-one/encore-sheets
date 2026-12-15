@@ -170,6 +170,10 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
 
   bool _awaitingPiece = false;
   final _queuedSteps = <int>[];
+  final _travelClock = Stopwatch()..start();
+  int _lastTurnMs = -10000;
+  int _travel = 1;
+  bool _rapid = false;
   double? _queuedSwipeEnd;
 
   /// The page a swipe just turned to (shown without a turn animation).
@@ -224,6 +228,15 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(ScoreView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.pieceRevision != widget.pieceRevision ||
+        oldWidget.page != widget.page) {
+      final now = _travelClock.elapsedMilliseconds;
+      _rapid = now - _lastTurnMs < 500;
+      _lastTurnMs = now;
+      _travel = oldWidget.pieceRevision != widget.pieceRevision
+          ? (widget.direction < 0 ? -1 : 1)
+          : (widget.page - oldWidget.page).sign;
+    }
     _scheduleDrawAhead();
     if (oldWidget.pieceRevision != widget.pieceRevision ||
         !identical(oldWidget.document, widget.document)) {

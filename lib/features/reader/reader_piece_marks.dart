@@ -44,9 +44,9 @@ extension _PieceMarks on _ReaderScreenState {
   /// once its page view is built.
   void _intoPiece(int index, VoidCallback run) {
     final dir = index > _pieceIndex ? 1 : -1;
-    if (_pieceIndex + dir != index) return;
+    if (_adjacent(_pieceIndex, dir) != index || _audioHoldsScore) return;
     final from = _pieceIndex;
-    _turnPastEnd(dir);
+    _openPiece(index, direction: dir, turn: true, controls: _controls);
     if (_pieceIndex == from) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _pieceIndex == index) run();

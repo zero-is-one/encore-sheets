@@ -3,6 +3,30 @@ part of 'reader_screen.dart';
 /// The setlist pieces either side of this one, as the page view shows
 /// them beside this score's ends ([ScoreNeighbour]).
 extension _Neighbours on _ReaderScreenState {
+  Widget _pendingPage() {
+    final index = _pendingTurn?.piece ?? _pieceIndex;
+    final page = _pendingTurn?.page ?? _page;
+    final score = index < 0 ? _current : _pieces!.scores[index];
+    final bytes = page == 0 ? ScoreThumbnails.ready(score) : null;
+    final shapes = _pieces?.shapesAt(index);
+    final aspect = shapes != null && page >= 0 && page < shapes.length
+        ? shapes[page]
+        : letterAspect;
+    return Center(
+      child: AspectRatio(
+        aspectRatio: aspect,
+        child: ColoredBox(
+          color: _opts.paper.blank,
+          child: bytes == null
+              ? const Center(
+                  child: CircularProgressIndicator(color: EncoreColors.amber),
+                )
+              : Image.memory(bytes, fit: BoxFit.contain),
+        ),
+      ),
+    );
+  }
+
   /// The open piece [dir] steps from this one (+1 next, -1 previous), as
   /// the score view shows it beside this score's ends.
   ScoreNeighbour? _neighbour(int dir) {
@@ -12,21 +36,16 @@ extension _Neighbours on _ReaderScreenState {
     _focusPieces();
     // Built with these pieces: a piece opening elsewhere in the setlist
     // needn't build the page view again ([_piecesOpened]).
-    _piecesSeen = _piecesShown();
+    if (dir < 0) _piecesSeen = _piecesShown();
     // Settings › Flip between scores › Off: the ends stay ends.
     if (GeneralSettings.shared.flip == FlipScores.off) return null;
-    final document = pieces.documentAt(i + dir);
-    if (document == null) return null;
+    if (_audioHoldsScore || _opts.reflow) return null;
+    final index = _adjacent(i, dir);
+    final document = pieces.documentAt(index);
+    if (document == null || document.pages.isEmpty) return null;
     final opts = _opts;
-    if (opts.reflow || document.pages.isEmpty) return null;
     final count = document.pages.length;
-    final across = _pageAcross(dir);
-    final first = across >= 0
-        ? across
-        : opts.continuous
-        ? count - 1
-        : _lastSpread(count, twoUp: opts.twoUp);
-    final index = i + dir;
+    final first = dir > 0 ? 0 : count - 1;
     return _pieceShown(
       index,
       document,
@@ -36,12 +55,58 @@ extension _Neighbours on _ReaderScreenState {
           dir < 0 &&
           opts.advance != PageAdvance.alternate &&
           first == count - 1 &&
-          _bridgesOn(i - 1),
+          _bridgesOn(index),
       // Its spread starts on its last page, which shares a spread with the
       // first page of the piece after it, as it will once turned to: slid
       // in alone, the page would show twice the size, then shrink.
       onward: dir > 0 && first == count - 1 && _bridgesOn(index)
-          ? _pieceShown(index + 1, pieces.documentAt(index + 1)!, 0)
+          ? _pieceShown(
+              _adjacent(index, 1),
+              pieces.documentAt(_adjacent(index, 1))!,
+              0,
+            )
+          : null,
+    );
+  }
+
+  List<ScoreNeighbour> _renderNeighbours(int dir) {
+    final pieces = _pieces;
+    if (pieces == null ||
+        _pieceIndex < 0 ||
+        _audioHoldsScore ||
+        GeneralSettings.shared.flip == FlipScores.off ||
+        _opts.reflow) {
+      return const [];
+    }
+    final result = <ScoreNeighbour>[];
+    var i = _pieceIndex;
+    for (var total = 0; total < 8;) {
+      i = _adjacent(i, dir);
+      final doc = pieces.documentAt(i);
+      if (doc == null || doc.pages.isEmpty) break;
+      result.add(_pieceShown(i, doc, dir > 0 ? 0 : doc.pages.length - 1));
+      total += doc.pages.length;
+    }
+    return result;
+  }
+
+  // The destination can be two entries away when a one-page piece
+  // already occupies the right side of the current spread.
+  ScoreNeighbour? _slidePiece(int dir) {
+    final pieces = _pieces!;
+    final dest = _destination(dir);
+    if (dest == null || dest.piece == _pieceIndex) return null;
+    final doc = pieces.documentAt(dest.piece);
+    if (doc == null || dest.page < 0 || dest.page >= doc.pages.length) {
+      return null;
+    }
+    final next = _adjacent(dest.piece, 1);
+    return _pieceShown(
+      dest.piece,
+      doc,
+      dest.page,
+      onward: dest.page == doc.pages.length - 1 && _bridgesOn(dest.piece)
+          ? _pieceShown(next, pieces.documentAt(next)!, 0)
           : null,
     );
   }
@@ -75,6 +140,7 @@ extension _Neighbours on _ReaderScreenState {
       continuous: opts.continuous,
       layout: layout,
       paper: opts.paper,
+      geometryRevision: (marks, marks.revision),
       zoom: zooms[first],
       // As this score's own pages show: its ink on the paper's tones, its
       // links and buttons.
@@ -112,7 +178,7 @@ extension _Run on _ReaderScreenState {
     final i = _pieceIndex;
     if (pieces == null || i < 0) return null;
     final opts = _opts;
-    if (!opts.continuous || opts.reflow) return null;
+    if (_audioHoldsScore || !opts.continuous || opts.reflow) return null;
     if (GeneralSettings.shared.flip == FlipScores.off) return null;
     final size = MediaQuery.sizeOf(context);
     return ScoreRun(
@@ -133,6 +199,20 @@ extension _Run on _ReaderScreenState {
         return [for (final (p, a) in shapes.indexed) shownAspect(a, crops[p])];
       },
       passedOver: pieces.failed,
+      onPending: pieces.prioritize,
+      preview: (index, page) {
+        final bytes = page == 0
+            ? ScoreThumbnails.ready(pieces.scores[index])
+            : null;
+        return bytes == null
+            ? const Center(
+                child: SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              )
+            : Image.memory(bytes, fit: BoxFit.contain);
+      },
       onScrolledInto: (j, page) {
         if (revision == _pieceRevision) _scrolledInto(j, page);
       },

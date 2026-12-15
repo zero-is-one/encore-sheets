@@ -17,6 +17,7 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/encore_widgets.dart';
 import '../../core/widgets/score_document.dart';
+import '../../core/widgets/score_thumbnails.dart';
 import '../../core/window_mode.dart';
 import '../ai/widgets/ai_connections_page.dart';
 import '../backup/backup_card.dart';
@@ -90,6 +91,7 @@ import 'search/page_text_index.dart';
 import 'search/recent_searches.dart';
 import 'seek/page_grid_card.dart';
 import 'seek/seek_pages.dart';
+import 'setlist/page_sequence.dart';
 import 'setlist/setlist_pieces.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
@@ -123,6 +125,7 @@ part 'reader_cards.dart';
 part 'reader_chrome.dart';
 part 'reader_display.dart';
 part 'reader_ensemble.dart';
+part 'reader_find.dart';
 part 'reader_marks.dart';
 part 'reader_neighbours.dart';
 part 'reader_page_turns.dart';
@@ -196,6 +199,11 @@ class _ReaderScreenState extends State<ReaderScreen>
         _PageMarks {
   @override
   final _view = GlobalKey<ScoreViewState>();
+  bool _locked = false;
+  void _lockChanged() {
+    if (!mounted || _locked == _audioHoldsScore) return;
+    _update(() => _locked = _audioHoldsScore);
+  }
 
   /// Lines of music found on each page, for Line by line turns.
   final _lines = PageLines();
@@ -374,6 +382,10 @@ class _ReaderScreenState extends State<ReaderScreen>
   bool get _twoUp => _opts.twoUp;
 
   @override
+  bool get _needsSeekUpdates =>
+      _controls || _prefs.alwaysShowSeek || _grid != null;
+
+  @override
   void _openInTab(Score score) => _newTab(score);
 
   @override
@@ -386,10 +398,14 @@ class _ReaderScreenState extends State<ReaderScreen>
   });
 
   @override
+  int get _pageCount => _view.currentState?.pageCount ?? 1;
+
+  @override
   bool get _audioHoldsScore => _practice.holdsScore;
 
   @override
   void _pageTurned() {
+    if (_session.scrolling && _autoTurns) _restartPageTimer();
     _buttonCursor = -1;
     _practice.addCue(_page + 1);
     _publishPage();
@@ -418,6 +434,8 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   void _goTo(int page) {
+    _pendingTurn = null;
+    _waitingTurns.clear();
     _view.currentState?.cancelPageSlide();
     final full = _turnShowsElsewhere;
     _direction = page >= _page ? 1 : -1;
@@ -470,30 +488,6 @@ class _ReaderScreenState extends State<ReaderScreen>
     PageTextIndex.performing(this, _session.performing);
     // The camera stops while marking up (it only queues a change).
     FaceTurner.shared.readerPaused = _annotating;
-    return Scaffold(
-      backgroundColor: EncoreColors.stage,
-      // The keyboard goes over the music instead of squeezing it; panels
-      // that take typing (search) size themselves to what it leaves.
-      resizeToAvoidBottomInset: false,
-      body: ScoreDocumentBuilder(
-        score: _current,
-        // Moving on through a setlist, the piece is already open: no
-        // loading frame while its reference catches up.
-        builder: (context, opened) =>
-            switch (opened ?? _pieces?.documentAt(_pieceIndex)) {
-              final document? => _body(document),
-              null => const Center(
-                child: CircularProgressIndicator(color: EncoreColors.amber),
-              ),
-            },
-        // A PDF that won't open says so, with ways out, instead of a
-        // spinner that never ends.
-        errorBuilder: (context, _, retry) =>
-            switch (_pieces?.documentAt(_pieceIndex)) {
-              final document? => _body(document),
-              null => PdfOpenFailedNotice(score: _current, onRetry: retry),
-            },
-      ),
-    );
+    return _readerScaffold();
   }
 }

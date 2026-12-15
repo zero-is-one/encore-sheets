@@ -79,6 +79,7 @@ extension _VerticalPan on ScoreViewState {
         widget.page,
         _pageCount,
         alternate: widget.layout.alternate,
+        offset: widget.alternateOffset,
       );
       final aspects = [for (final p in pages) _scorePage(p).aspect];
       // A last page alone is sized as if beside a twin ([spreadBlankAt]).

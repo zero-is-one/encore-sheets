@@ -195,6 +195,13 @@ class ReaderTopBar extends StatelessWidget {
   /// Whether both sides fit all four of their named pills in [side] px.
   bool _labelsFit(BuildContext context, double side) {
     final l10n = context.l10n;
+    final key = (
+      l10n,
+      Directionality.of(context),
+      MediaQuery.textScalerOf(context),
+    );
+    final cached = _labelWidths[context];
+    if (cached != null && cached.key == key) return side >= cached.width;
     double need(List<String> names) =>
         names.fold(0.0, (sum, n) => sum + toolbarPillWidth(context, n)) +
         _pillGap * (names.length - 1) +
@@ -214,8 +221,13 @@ class ReaderTopBar extends StatelessWidget {
         l10n.commonMore,
       ]),
     );
+    _labelWidths[context] = (key: key, width: widest);
     return side >= widest;
   }
+
+  // The layout element survives piece changes. Measure its eight labels
+  // again only when the text or its metrics change.
+  static final _labelWidths = Expando<({Object key, double width})>();
 
   /// [button] as it shows without a score: dimmed and inert.
   Widget _needsScore(Widget button) => score == null

@@ -163,6 +163,11 @@ extension _Actions on _ReaderScreenState {
   /// Runs [a] (a key, a pedal, MIDI, a touch, a face gesture). A turn shuts
   /// the open popover: the music is what's wanted now.
   void _onAction(ReaderAction a) {
+    if (_pendingTurn != null &&
+        (a == ReaderAction.next || a == ReaderAction.previous)) {
+      _waitingTurns.add(a == ReaderAction.next ? 1 : -1);
+      return;
+    }
     if (_pop != null && _turnActions.contains(a)) {
       _setChrome(() => _pop = null);
     }
@@ -187,8 +192,12 @@ extension _Actions on _ReaderScreenState {
     ReaderAction.previousButton => _buttonStep(-1),
     ReaderAction.pageTop => _view.currentState?.pageEdge(-1),
     ReaderAction.pageBottom => _view.currentState?.pageEdge(1),
-    ReaderAction.scoreStart => _goTo(0),
-    ReaderAction.scoreEnd => _goTo(_endSpread(_pageCount)),
+    ReaderAction.scoreStart => _sequenceEdge(false),
+    ReaderAction.scoreEnd => _sequenceEdge(true),
+    ReaderAction.pieceStart => _goTo(0),
+    ReaderAction.pieceEnd => _goTo(_endSpread(_pageCount)),
+    ReaderAction.nextPiece => _pieceStart(1),
+    ReaderAction.previousPiece => _pieceStart(-1),
     ReaderAction.nextScore => _stepScore(1),
     ReaderAction.previousScore => _stepScore(-1),
     ReaderAction.display => _showDisplay(),
@@ -287,10 +296,7 @@ extension _Actions on _ReaderScreenState {
       });
     }
     if (_finding) {
-      return _update(() {
-        _finding = false;
-        _hit = null;
-      });
+      return _update(_closeFind);
     }
     if (_editor case final e?) {
       if (e.placing != Placing.nothing) return e.cancelByUser();
@@ -370,6 +376,10 @@ const _turnActions = {
   ReaderAction.pageBottom,
   ReaderAction.scoreStart,
   ReaderAction.scoreEnd,
+  ReaderAction.pieceStart,
+  ReaderAction.pieceEnd,
+  ReaderAction.nextPiece,
+  ReaderAction.previousPiece,
   ReaderAction.nextScore,
   ReaderAction.previousScore,
 };

@@ -74,4 +74,47 @@ void main() {
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.focusNode!.hasFocus, isTrue);
   });
+  testWidgets('setlist matches keep their occurrence as results arrive', (
+    tester,
+  ) async {
+    final selected = <int?>[];
+    var all = true;
+    var ready = 1;
+    Widget build() => LocalizedApp(
+      home: Scaffold(
+        body: FindBar(
+          entire: all,
+          revision: ready,
+          onScope: (v) => all = v,
+          search: (q) => [
+            for (final i in [if (all && ready > 1) 0, 1])
+              ...findInScore(
+                q,
+                ScoreMarks.of(1),
+                text: _text,
+                piece: i,
+                title: 'Study',
+              ),
+          ],
+          onHit: (h) => selected.add(h.piece),
+          onClose: () {},
+        ),
+      ),
+    );
+    await tester.pumpWidget(build());
+    await tester.enterText(find.byType(TextField), 'Da capo al Fine');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Next'));
+    await tester.pump();
+    ready++;
+    await tester.pumpWidget(build());
+    expect(find.text('2 of 2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous'));
+    await tester.pump();
+    expect(selected, [1, 0]);
+    await tester.tap(find.text('Current piece'));
+    await tester.pumpWidget(build());
+    expect(all, isFalse);
+    expect(find.textContaining('Study'), findsOneWidget);
+  });
 }

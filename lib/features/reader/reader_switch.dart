@@ -25,15 +25,22 @@ extension _PieceSwitch on _ReaderScreenState {
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
+    if (!turn) {
+      _pendingTurn = null;
+      _waitingTurns.clear();
+    }
     final next = pieces.scores[index];
     final count = pieces.documentAt(index)?.pages.length;
-    if (index == _pieceIndex) return _goTo(page < 0 ? 0 : page);
+    if (index == _pieceIndex) {
+      if (!turn && page == 0) _alternateOffset = false;
+      return _goTo(page < 0 ? 0 : page);
+    }
     _view.currentState?.preparePieceChange(keepSlide: swiped);
 
     // Leave this piece. A note being typed is done, and what's picked up
     // with Select was on its pages.
     ReaderMemory.lastPage[_current.id] = _page;
-    _logPractice();
+    _logPractice(defer: true);
     _annotation.finishText(select: false);
     // Printed music cut and not pasted yet can't be pasted in another
     // piece (a paste is of this PDF's pages): the cut is put back rather
@@ -58,12 +65,20 @@ extension _PieceSwitch on _ReaderScreenState {
     final ticking = _practice.metronome.running;
     // A track set to keep playing across scores plays on too, but its
     // page turns were this piece's: it no longer turns pages.
+    _practice.removeListener(_lockChanged);
+    if (_audioHoldsScore && !turn) _practice.track.pause();
     final playing = _practice.handOnPlaying();
     _practice.dispose();
     final from = _pieceIndex;
     final editing = _editor != null;
+    final offsetChanges =
+        turn &&
+        _alternate &&
+        (pieces.startOf(index) - pieces.startOf(from)).isOdd;
 
     _update(() {
+      _alternateOffset =
+          turn && _alternate && (_alternateOffset != offsetChanges);
       _current = next;
       _pieceIndex = index;
       _pieceRevision++;
@@ -88,7 +103,7 @@ extension _PieceSwitch on _ReaderScreenState {
                 ? count - 1
                 : _lastSpread(count))
           // A turn keeps its page: spreads run on across pieces
-          // ([_PageTurns._pageAcross]).
+          // ([_PageTurns._destination]).
           : _twoUp && page > 0 && !turn
           ? page - page % 2
           : page;
@@ -121,12 +136,7 @@ extension _PieceSwitch on _ReaderScreenState {
       _grid = null;
       _linkRun.reset();
       _buttonCursor = -1;
-      _finding = false;
-      _hit = null;
-      _text = null;
-      _textRead = false;
-      // A Back pill showing stays, as it does through a score's own
-      // pages: back to the page in the piece it was in.
+      if (!_entire) _hit = null;
       if (_backTo != null) _backPiece ??= from;
       _zonesFor = null;
     });

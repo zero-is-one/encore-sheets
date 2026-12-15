@@ -63,18 +63,31 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// A score just opened: measures its pages ([givePageShapes]), then lays
   /// them out again at their measured shapes.
   Future<void> _openedDocument(PdfDocument document) async {
+    final measured = pagesMeasured(document);
     await givePageShapes(document, _ink);
+    if (measured || !mounted || !identical(document, _shownDocument)) return;
     _measurementRevision++;
-    if (mounted) setState(() {});
+    setState(() {});
   }
 
   /// Find in score is open, and the match last stepped to.
   bool _finding = false;
   FindHit? _hit;
 
-  /// The PDF's printed text, read the first time Find opens.
-  ScoreTextIndex? _text;
-  bool _textRead = false;
+  final _indices = <(int, int), ScoreTextIndex>{};
+  int _searchGeneration = 0;
+  bool _entire = true;
+  String _query = '';
+  Object? _indexing;
+
+  void _closeFind() {
+    _searchGeneration++;
+    _indexing = null;
+    _finding = false;
+    _hit = null;
+    _query = '';
+    _entire = true;
+  }
 
   /// After a jump: the page to go back to, while the Back pill shows.
   int? _backTo;

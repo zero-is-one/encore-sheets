@@ -10,107 +10,272 @@ import '../../../core/models/setlist.dart';
 import '../../../core/pdf/page_shape.dart';
 import '../../../core/pdf/page_shapes.dart';
 import '../../../core/widgets/score_document.dart';
+import 'document_window.dart';
 
-/// A setlist's pieces, held open while a reader shows one of them, so the
-/// setlist reads like one long score. The next piece is already open when
-/// the reader turns into it, so no loading shows. The seek bar counts
-/// [pageCount] pages across all the pieces.
-///
-/// The piece showing and those nearest it ([focus]) open at once; the rest
-/// open one at a time behind them, as background work, so a long setlist
-/// doesn't hold up the page on screen. Listeners hear at most once a frame,
-/// however many pieces open or are measured in it.
-///
-/// Each reader holds its own; the next reader opens before the last one
-/// closes, so the documents stay open between them.
-class SetlistPieces extends ChangeNotifier {
+/// Nearby documents are pinned while the reader uses them. Counts and
+/// shapes outlive those pins, so eviction cannot move the seek bar.
+class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
   SetlistPieces(Setlist setlist)
     : entries = [
         for (final e in setlist.availableEntries)
           if (!Library.isMissing(e.score)) e,
-      ];
+      ] {
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   /// The pieces in running order (scores no longer in the library, or
   /// whose PDF is missing, left out).
   final List<({int slot, Score score})> entries;
   late final scores = [for (final entry in entries) entry.score];
   late final _docs = List<PdfDocumentListenable?>.filled(scores.length, null);
+  // Repeated entries can resolve to the same listenable. Give each
+  // occurrence its own callback so evicting one cannot close the others.
+  late final _listeners = List<VoidCallback>.generate(
+    scores.length,
+    (i) => () {
+      if (_docs[i] != null) _loaded();
+    },
+  );
   late final _opening = List<Future<void>?>.filled(scores.length, null);
   bool _disposed = false;
   bool _notifyScheduled = false;
   bool _restRunning = false;
   List<int>? _pageStarts;
 
-  /// Pieces either side of the one showing that open at once.
-  static const _near = 2;
-
-  /// The piece [focused] on, or null before the reader names one.
+  final _resident = <int>{};
+  final _failed = <int>{};
+  final _loading = <int>{};
+  final _pins = <int, int>{};
+  final _shapes = <int, List<double>>{};
+  final _pending = <int>[];
+  Timer? _idle;
   int? focused;
+  int _direction = 1;
+  final _near = <int>[];
+  // A quick reversal often crosses the same boundary again. Keep only
+  // already-open neighbours from the last window until the next move.
+  final _reversal = <int>{};
+  bool _pressure = false;
+  int _generation = 0;
 
-  /// The reader shows piece [index]: it and the pieces nearest it open at
-  /// once, the rest one at a time after them.
   void focus(int index) {
     if (_disposed || focused == index) return;
-    focused = index;
-    for (var d = 0; d <= _near; d++) {
-      _open(index + d);
-      _open(index - d);
+    _reversal.clear();
+    if (focused case final previous?) {
+      final delta = index - previous;
+      if (!_pressure && delta == -_direction) {
+        _reversal.addAll(_near.where(_resident.contains));
+      }
+      _direction = delta.sign;
     }
-    unawaited(_openRest());
+    focused = index;
+    _requested = null;
+    _generation++;
+    _pending.clear();
+    _open(index);
+    _planNear();
+    _reversal.removeAll(_near);
+    _reversal.remove(index);
+    while (_reversal.length + _near.length > 7) {
+      _reversal.remove(_reversal.last);
+    }
+    // Keep old documents until the previous widget tree releases its pages.
+    SchedulerBinding.instance.addPostFrameCallback((_) => _trim());
+    activity();
   }
 
+  void _planNear({bool idle = false}) {
+    if (_disposed || focused == null) return;
+    _near
+      ..clear()
+      ..addAll(
+        documentWindow(
+          current: focused!,
+          length: scores.length,
+          direction: _direction,
+          failed: failed,
+          idle: idle,
+          pressure: _pressure,
+        ),
+      );
+    _fillNear();
+  }
+
+  void _fillNear() {
+    if (_disposed) return;
+    for (final i in _near) {
+      // Keep one foreground request free for sudden jumps and swipes.
+      if (_loading.length >= (_pressure ? 2 : 4)) break;
+      _open(i);
+    }
+  }
+
+  // A completed load is not proof that the shared PDF is still alive.
+  // Reacquire once, then skip this entry if it still cannot open.
+  Future<void> ensureAvailable(int i) async {
+    if (_disposed || failed(i)) return;
+    if (_docs[i] != null && documentAt(i) == null && !_loading.contains(i)) {
+      _docs[i]?.removeListener(_listeners[i]);
+      _docs[i] = null;
+      _opening[i] = null;
+    }
+    prioritize(i);
+    await _opening[i];
+    if (!_disposed && documentAt(i) == null) {
+      _failed.add(i);
+      _loaded();
+    }
+  }
+
+  void prioritize(int index) {
+    if (index < 0 || index >= scores.length || failed(index)) {
+      return;
+    }
+    _requested = index;
+    _open(index);
+  }
+
+  int? _requested;
+
+  void activity() {
+    _idle?.cancel();
+    _idle = Timer(const Duration(milliseconds: 550), () {
+      _idle = null;
+      if (_disposed || focused == null) return;
+      _reversal.clear();
+      _planNear(idle: true);
+      _trim();
+      unawaited(_openRest());
+    });
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    _pressure = true;
+    _reversal.clear();
+    _planNear();
+    _trim();
+  }
+
+  void _trim() {
+    if (_disposed || focused == null) return;
+    for (final i in _resident.toList()) {
+      if (i == _requested) continue;
+      if (i == focused ||
+          _near.contains(i) ||
+          _reversal.contains(i) ||
+          _loading.contains(i) ||
+          _pins.containsKey(i)) {
+        continue;
+      }
+      _docs[i]?.removeListener(_listeners[i]);
+      _docs[i] = null;
+      _opening[i] = null;
+      _resident.remove(i);
+    }
+  }
+
+  /// A background consumer may outlive a turn. Pin until it finishes.
+  Future<T?> use<T>(int i, Future<T> Function(PdfDocument) read) async {
+    if (_disposed || failed(i)) return null;
+    _pins[i] = (_pins[i] ?? 0) + 1;
+    try {
+      _open(i, background: i != focused && i != _requested);
+      await _opening[i];
+      final doc = documentAt(i);
+      return _disposed || doc == null ? null : await read(doc);
+    } finally {
+      if (_pins[i] == 1) {
+        _pins.remove(i);
+      } else {
+        _pins[i] = _pins[i]! - 1;
+      }
+      _trim();
+    }
+  }
+
+  @protected
+  PdfDocumentListenable resolve(Score score) =>
+      scoreDocumentRef(score).resolveListenable();
+
   void _open(int i, {bool background = false}) {
-    if (_disposed || i < 0 || i >= scores.length || _docs[i] != null) return;
-    final open = scoreDocumentRef(scores[i]).resolveListenable();
+    if (_disposed ||
+        i < 0 ||
+        i >= scores.length ||
+        _docs[i] != null ||
+        failed(i)) {
+      return;
+    }
+    _resident.add(i);
+    _loading.add(i);
+    final open = resolve(scores[i]);
     _docs[i] = open;
-    open.addListener(_loaded);
+    open.addListener(_listeners[i]);
     // Opened progressively, only the first page is ready. Measure the rest
     // behind the visible page, for seek previews and the previous piece's
     // last page.
     Future<void> load() async {
-      await open.load();
-      final document = open.document;
-      if (_disposed || document == null) return;
-      await measurePages(document);
-      if (_disposed) return;
-      // Laid out at its size next time, before it opens ([PageShapes]).
-      PageShapes.remember(scores[i], document);
-      // Measured: page shapes read from it are real now.
-      _loaded();
+      try {
+        await open.load();
+        final document = open.document;
+        if (_disposed || document == null) return;
+        await measurePages(document);
+        if (_disposed) return;
+        // Laid out at its size next time, before it opens ([PageShapes]).
+        PageShapes.remember(scores[i], document);
+        _shapes.remove(i);
+      } on Object {
+        if (open.document == null) _failed.add(i);
+      } finally {
+        if (open.document == null || open.document!.pages.isEmpty) {
+          _failed.add(i);
+        }
+        _loading.remove(i);
+        if (failed(i) && _near.contains(i)) {
+          _planNear(idle: _idle == null);
+        } else {
+          _fillNear();
+        }
+        _trim();
+        _loaded();
+      }
     }
 
     _opening[i] = background ? Pdfrx.runAsBackgroundWork(load) : load();
   }
 
-  /// The pieces further away, nearest first, each once the one before it
-  /// is open.
+  // One background measurement at a time, ordered outwards from the
+  // current entry. A jump invalidates the pending queue in one operation.
   Future<void> _openRest() async {
-    if (_restRunning) return;
+    if (_restRunning || focused == null) return;
     _restRunning = true;
+    final generation = _generation;
     try {
-      while (!_disposed) {
-        final i = _nearestUnopened();
-        if (i == null) break;
-        _open(i, background: true);
-        try {
-          await _opening[i];
-        } on Object {
-          // A piece that won't open is left out of the seek bar ([failed]).
+      if (_pending.isEmpty && !ready) {
+        for (var d = scores.length - 1; d > 0; d--) {
+          for (final i in [
+            focused! - d * _direction,
+            focused! + d * _direction,
+          ]) {
+            if (i >= 0 && i < scores.length && !failed(i) && pagesIn(i) == 0) {
+              _pending.add(i);
+            }
+          }
         }
+      }
+      while (!_disposed &&
+          _idle == null &&
+          generation == _generation &&
+          _pending.isNotEmpty) {
+        final i = _pending.removeLast();
+        if (pagesIn(i) != 0 || failed(i)) continue;
+        _open(i, background: true);
+        await _opening[i];
       }
     } finally {
       _restRunning = false;
+      if (!_disposed && generation != _generation && _idle == null) activity();
     }
-  }
-
-  int? _nearestUnopened() {
-    final at = focused ?? 0;
-    for (var d = 0; d < scores.length; d++) {
-      for (final i in [at + d, at - d]) {
-        if (i >= 0 && i < scores.length && _docs[i] == null) return i;
-      }
-    }
-    return null;
   }
 
   /// A piece opened or was measured. Page counts are worked out again at
@@ -118,6 +283,7 @@ class SetlistPieces extends ChangeNotifier {
   void _loaded() {
     if (_disposed) return;
     _pageStarts = null;
+    _ready = null;
     if (_notifyScheduled) return;
     _notifyScheduled = true;
     SchedulerBinding.instance.scheduleFrameCallback((_) {
@@ -136,16 +302,16 @@ class SetlistPieces extends ChangeNotifier {
   /// Piece [i]'s PDF tried to open and wouldn't: it has no pages, and
   /// turns pass over it, as they do a missing one.
   bool failed(int i) =>
-      i >= 0 &&
-      i < _docs.length &&
-      _docs[i]?.document == null &&
-      _docs[i]?.error != null;
+      _failed.contains(i) ||
+      (i >= 0 &&
+          i < _docs.length &&
+          _docs[i]?.document == null &&
+          _docs[i]?.error != null);
 
-  /// Every piece is open (or won't open, and is left out), so the page
-  /// counts are known.
+  bool? _ready;
   bool get ready =>
-      Iterable<int>.generate(_docs.length)
-          .every((i) => documentAt(i) != null || failed(i));
+      _ready ??= Iterable<int>.generate(_docs.length)
+          .every((i) => pagesIn(i) > 0 || failed(i));
 
   /// Piece [i]'s page shapes from before ([PageShapes]), while its PDF
   /// isn't open and measured yet; null once it is, or if they aren't known.
@@ -153,11 +319,14 @@ class SetlistPieces extends ChangeNotifier {
     if (i < 0 || i >= scores.length || failed(i)) return null;
     final document = documentAt(i);
     if (document != null && pagesMeasured(document)) return null;
-    return PageShapes.of(scores[i]);
+    final cached = _shapes[i] ?? PageShapes.of(scores[i]);
+    if (cached != null) _shapes[i] = cached;
+    return cached;
   }
 
-  /// Pages in piece [i] (0 until it's open).
-  int pagesIn(int i) => documentAt(i)?.pages.length ?? 0;
+  /// Pages in piece [i] (zero while unknown).
+  int pagesIn(int i) =>
+      failed(i) ? 0 : documentAt(i)?.pages.length ?? shapesAt(i)?.length ?? 0;
 
   List<int> get _starts => _pageStarts ??= _buildPageStarts();
 
@@ -194,8 +363,10 @@ class SetlistPieces extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    for (final d in _docs) {
-      d?.removeListener(_loaded);
+    _idle?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    for (final (i, d) in _docs.indexed) {
+      d?.removeListener(_listeners[i]);
     }
     super.dispose();
   }

@@ -1,6 +1,6 @@
 part of 'reader_screen.dart';
 
-/// Reading a setlist as one long strip of pages. Every piece stays open
+/// Reading a setlist as one long strip of pages. Nearby pieces stay open
 /// ([SetlistPieces]), and turning past a piece's last page moves this
 /// reader on to the next piece in place ([_current]): the page view, the
 /// controls and the session carry on, so it costs what any turn does.
@@ -43,6 +43,17 @@ mixin _SetlistPages on State<ReaderScreen> {
   /// at the end of its last page, not the top.
   bool _fromEnd = false;
 
+  bool get _audioHoldsScore;
+  bool _alternateOffset = false;
+
+  int _adjacent(int from, int dir) {
+    var i = from + dir;
+    while (_pieces?.failed(i) ?? false) {
+      i += dir;
+    }
+    return i;
+  }
+
   bool get _twoUp;
   DisplayOptions get _opts;
 
@@ -52,6 +63,8 @@ mixin _SetlistPages on State<ReaderScreen> {
   /// What the page view last showed of the pieces: this one and its
   /// neighbours, and their lengths.
   Object? _piecesSeen;
+  int? _seekLength;
+  bool get _needsSeekUpdates;
 
   Object _piecesShown() {
     final pieces = _pieces!;
@@ -59,9 +72,17 @@ mixin _SetlistPages on State<ReaderScreen> {
     // Scroll view lists pieces further out ([_Run]); pages show the next
     // two at most (the second shares a spread with the next one's last
     // page, [_neighbour]).
-    final (before, after) = _opts.continuous ? (4, 4) : (1, 2);
+    final (before, after) = _opts.continuous ? (4, 4) : (2, 3);
     return Object.hashAll([
-      for (var j = i - before; j <= i + after; j++) ...[
+      for (final j in [
+        if (!_opts.continuous && !_twoUp && !Ensemble.shared.leadsSpread) ...[
+          _adjacent(i, -1),
+          i,
+          _adjacent(i, 1),
+        ] else
+          for (var j = i - before; j <= i + after; j++) j,
+      ]) ...[
+        j,
         pieces.documentAt(j),
         pieces.pagesIn(j),
         pieces.shapesAt(j) == null,
@@ -78,9 +99,14 @@ mixin _SetlistPages on State<ReaderScreen> {
     if (seen != _piecesSeen) {
       _piecesSeen = seen;
       setState(() {});
-    } else {
+    } else if (_needsSeekUpdates && _seekLength != _readyLength) {
       _chromeTick.value++;
     }
+  }
+
+  int? get _readyLength {
+    final pieces = _pieces;
+    return pieces != null && pieces.ready ? pieces.pageCount : null;
   }
 
   /// The pieces nearest the one showing open first ([SetlistPieces.focus]).
@@ -113,17 +139,19 @@ mixin _SetlistPages on State<ReaderScreen> {
 
   /// Two pages: piece [index]'s last page, when it would show alone, shows
   /// beside the first page of the piece after it instead (the score view's
-  /// bridge spread), in pages, not scrolling. With Alternate sides, only a
-  /// piece of two pages or more (its last page keeps its side). The same
+  /// bridge spread), in pages, not scrolling. The same
   /// with an Ensemble spread, the facing page on another device.
   bool _bridgesOn(int index) {
     final pieces = _pieces;
-    if (pieces == null || index < 0 || index + 1 >= pieces.scores.length) {
+    if (pieces == null ||
+        index < 0 ||
+        _audioHoldsScore ||
+        _adjacent(index, 1) >= pieces.scores.length) {
       return false;
     }
     if (GeneralSettings.shared.flip == FlipScores.off) return false;
     final here = pieces.documentAt(index);
-    final next = pieces.documentAt(index + 1);
+    final next = pieces.documentAt(_adjacent(index, 1));
     if (here == null || here.pages.isEmpty) return false;
     if (next == null || next.pages.isEmpty) return false;
     // Every piece is read with the same display mode.
@@ -131,7 +159,7 @@ mixin _SetlistPages on State<ReaderScreen> {
     if (o.continuous || o.reflow) return false;
     // Ensemble spread: the facing page shows on another device.
     if (!o.twoUp) return Ensemble.shared.leadsSpread;
-    return o.advance != PageAdvance.alternate || here.pages.length >= 2;
+    return true;
   }
 
   /// The score view has the piece [dir] steps to ([_neighbour]): it is
@@ -139,9 +167,9 @@ mixin _SetlistPages on State<ReaderScreen> {
   bool _hasNeighbour(int dir) {
     final pieces = _pieces;
     final i = _pieceIndex;
-    if (pieces == null || i < 0) return false;
+    if (pieces == null || i < 0 || _audioHoldsScore) return false;
     if (GeneralSettings.shared.flip == FlipScores.off) return false;
-    final document = pieces.documentAt(i + dir);
+    final document = pieces.documentAt(_adjacent(i, dir));
     if (document == null || document.pages.isEmpty) return false;
     return !_opts.reflow;
   }
@@ -166,6 +194,7 @@ mixin _SetlistPages on State<ReaderScreen> {
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
+    pieces.focus(index);
     _switchPiece(
       index,
       page: page,
@@ -178,12 +207,13 @@ mixin _SetlistPages on State<ReaderScreen> {
     );
   }
 
-  /// The seek bar's pages: the whole setlist once every piece is open,
+  /// The seek bar spans the setlist once every length is known,
   /// otherwise just this score.
   SeekPages? _setlistSeek(int page) {
     final pieces = _pieces;
     final here = _pieceIndex;
     if (pieces != null && here >= 0) _focusPieces();
+    _seekLength = _readyLength;
     if (pieces == null || here < 0 || !pieces.ready) return null;
     final start = pieces.startOf(here);
     return SeekPages(
@@ -191,12 +221,13 @@ mixin _SetlistPages on State<ReaderScreen> {
       page: start + page,
       sections: [
         for (final (i, s) in pieces.scores.indexed)
-          (start: pieces.startOf(i), title: s.title),
+          if (!pieces.failed(i)) (start: pieces.startOf(i), title: s.title),
       ],
+      scoreAt: (i) => pieces.scores[pieces.locate(i).piece],
       pageAt: (i) {
         final at = pieces.locate(i);
         return (
-          document: pieces.documentAt(at.piece)!,
+          document: pieces.documentAt(at.piece),
           page: at.page,
           score: pieces.scores[at.piece].id,
         );
