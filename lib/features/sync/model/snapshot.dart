@@ -121,7 +121,7 @@ class SideScore {
 /// order, and their own date (`at`).
 const libraryFoldersKey = 'setlistFolders';
 
-/// A setlist or a library as one side has it.
+/// A setlist, a library or a blank paper as one side has it.
 class SideGroup {
   SideGroup({
     required this.uid,
@@ -147,9 +147,13 @@ class SideGroup {
 
   /// A setlist: its fields and `entries` ({u: score uid, t: title, n: slot
   /// note}); a library: its name, any `categories` and
-  /// its setlist folders ([libraryFoldersKey]).
+  /// its setlist folders ([libraryFoldersKey]); a paper: its name, when it
+  /// was added, its pages and its [pdf].
   final Map<String, Object?> data;
   final String key;
+
+  /// A blank paper's PDF; null when that side is missing the file.
+  FileRef? get pdf => FileRef.inData(data, 'pdf');
 
   /// A setlist's entries, in running order.
   List<Map<String, Object?>> get entries => [
@@ -179,7 +183,8 @@ Map<String, Object?> _keyed(Map<String, Object?> data) {
 }
 
 /// One side's whole library as sync sees it: the live scores, setlists and
-/// libraries by uid, what was deleted and when, and the custom stamps the
+/// libraries by uid, the user's own blank papers (`OwnPapers`), what was
+/// deleted and when, and the custom stamps the
 /// scores' annotations use (by sync id, see `stamp_sync.dart`), and the
 /// names of the layers all scores share (by id, top first).
 class Snapshot {
@@ -190,6 +195,8 @@ class Snapshot {
     Map<String, DateTime>? goneSetlists,
     Map<String, SideGroup>? libraries,
     Map<String, DateTime>? goneLibraries,
+    Map<String, SideGroup>? papers,
+    Map<String, DateTime>? gonePapers,
     Map<String, Map<String, Object?>>? stamps,
     Map<String, String>? layers,
   }) : scores = scores ?? {},
@@ -198,6 +205,8 @@ class Snapshot {
        goneSetlists = goneSetlists ?? {},
        libraries = libraries ?? {},
        goneLibraries = goneLibraries ?? {},
+       papers = papers ?? {},
+       gonePapers = gonePapers ?? {},
        stamps = stamps ?? {},
        layers = layers ?? {};
 
@@ -227,6 +236,8 @@ class Snapshot {
       goneSetlists: gone(j['goneSetlists']),
       libraries: groups(j['libraries']),
       goneLibraries: gone(j['goneLibraries']),
+      papers: groups(j['papers']),
+      gonePapers: gone(j['gonePapers']),
       stamps: {
         for (final e in ((j['stamps'] as Map?) ?? const {}).entries)
           e.key as String: (e.value as Map).cast(),
@@ -238,7 +249,7 @@ class Snapshot {
   /// Format name and version: a newer version than this app reads is
   /// refused ("update the app").
   static const format = 'encore-sync';
-  static const version = 3;
+  static const version = 4;
 
   final Map<String, SideScore> scores;
   final Map<String, DateTime> goneScores;
@@ -246,6 +257,8 @@ class Snapshot {
   final Map<String, DateTime> goneSetlists;
   final Map<String, SideGroup> libraries;
   final Map<String, DateTime> goneLibraries;
+  final Map<String, SideGroup> papers;
+  final Map<String, DateTime> gonePapers;
   final Map<String, Map<String, Object?>> stamps;
   final Map<String, String> layers;
 
@@ -259,14 +272,17 @@ class Snapshot {
     goneSetlists: {...goneSetlists},
     libraries: {...libraries},
     goneLibraries: {...goneLibraries},
+    papers: {...papers},
+    gonePapers: {...gonePapers},
     stamps: {...stamps},
     layers: {...layers},
   );
 
-  /// Every file the scores use, by hash.
+  /// Every file the scores and papers use, by hash.
   Map<String, FileRef> get files => {
     for (final s in scores.values)
       for (final f in [s.pdf, s.audio].nonNulls) f.hash: f,
+    for (final p in papers.values) ?p.pdf?.hash: ?p.pdf,
   };
 
   Map<String, Object?> toJson() {
@@ -282,6 +298,8 @@ class Snapshot {
       'goneSetlists': gone(goneSetlists),
       'libraries': {for (final e in libraries.entries) e.key: e.value.toJson()},
       'goneLibraries': gone(goneLibraries),
+      'papers': {for (final e in papers.entries) e.key: e.value.toJson()},
+      'gonePapers': gone(gonePapers),
       'stamps': stamps,
       'layers': layers,
     };

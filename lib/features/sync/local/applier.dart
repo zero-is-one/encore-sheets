@@ -10,6 +10,8 @@ import '../../../core/models/setlist.dart';
 import '../../../core/models/setlist_folders.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
+import '../../import/paper/own_papers.dart';
+import '../../import/paper/paper.dart';
 import '../../midi/midi_hub.dart';
 import '../../reader/annotation/ink/ink_model.dart';
 import '../../reader/annotation/layers/annotation_layer.dart';
@@ -30,7 +32,7 @@ part 'applier_parts.dart';
 typedef FileSource = File? Function(String hash);
 
 /// Makes a [SidePlan]'s changes in this device's library: scores and their
-/// parts, the Trash, setlists and libraries. A snapshot is kept first;
+/// parts, the Trash, setlists, libraries and blank papers. A snapshot is kept first;
 /// every change keeps the time it was made on the other side.
 class LocalApplier {
   LocalApplier({required this.files, required this.fingerprints, this.onEvent});
@@ -43,8 +45,8 @@ class LocalApplier {
   final StampMapper _stamps = StampMapper();
   bool _midiChanged = false;
 
-  /// Applies [plan]. Returns how many scores, setlists and libraries
-  /// changed.
+  /// Applies [plan]. Returns how many scores, setlists, libraries and
+  /// papers changed.
   Future<int> apply(SidePlan plan) async {
     if (plan.isEmpty) return 0;
     await AppStorage.flush();
@@ -77,6 +79,11 @@ class LocalApplier {
             changed++;
           case PutGroup(kind: GroupKind.setlist, :final group):
             lib.putSyncedSetlist(setlistFromGroup(group, lib));
+            changed++;
+          case PutGroup(kind: GroupKind.paper, :final group):
+            if (await _putPaper(group)) changed++;
+          case DeleteGroup(kind: GroupKind.paper, :final uid, :final at):
+            OwnPapers.shared.putGone(uid, at);
             changed++;
           case DeleteGroup(kind: GroupKind.library, :final uid, :final at):
             lib.deleteSyncedLibrary(uid, at);

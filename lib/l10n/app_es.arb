@@ -800,8 +800,6 @@
   "importFromFilesTitle": "Desde Archivos",
   "importScanTitle": "Escanear con la cámara",
   "importScanDetail": "Recorte y enderezado automáticos",
-  "importTemplatesTitle": "Plantillas",
-  "importTemplatesPick": "Elige una partitura en blanco",
   "importTemplateStaff": "Papel pautado",
   "importTemplateStaffDetail": "12 pentagramas por página",
   "importTemplateGrand": "Gran pentagrama",

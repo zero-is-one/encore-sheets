@@ -800,8 +800,6 @@
   "importFromFilesTitle": "Из файлов",
   "importScanTitle": "Сканировать камерой",
   "importScanDetail": "Автообрезка и выравнивание",
-  "importTemplatesTitle": "Шаблоны",
-  "importTemplatesPick": "Выберите пустую партитуру",
   "importTemplateStaff": "Нотная бумага",
   "importTemplateStaffDetail": "12 нотоносцев на странице",
   "importTemplateGrand": "Фортепианная",

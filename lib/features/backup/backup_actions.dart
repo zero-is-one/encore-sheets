@@ -9,6 +9,7 @@ import '../../app.dart';
 import '../../core/library/library.dart';
 import '../../core/storage/auto_backup.dart';
 import '../../core/storage/backup.dart';
+import '../import/paper/own_papers.dart';
 import '../logbook/practice_log.dart';
 import '../midi/midi_hub.dart';
 import '../reader/annotation/ink/ink_model.dart';
@@ -73,6 +74,7 @@ Future<void> reloadAfterRestore(BuildContext context) async {
   ScoreMarks.clearCache();
   ScoreInk.clearCache();
   CustomStamps.shared.reload();
+  OwnPapers.shared.reload();
   await Library.load();
   PrefsStore.load();
   MidiHub.shared.load();

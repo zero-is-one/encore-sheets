@@ -1,6 +1,20 @@
 import '../model/snapshot.dart';
 import '../model/sync_plan.dart';
 
+/// [s]'s setlists, libraries or papers, by uid.
+Map<String, SideGroup> groupsOf(Snapshot s, GroupKind k) => switch (k) {
+  GroupKind.setlist => s.setlists,
+  GroupKind.library => s.libraries,
+  GroupKind.paper => s.papers,
+};
+
+/// Those deleted on [s], and when.
+Map<String, DateTime> goneOf(Snapshot s, GroupKind k) => switch (k) {
+  GroupKind.setlist => s.goneSetlists,
+  GroupKind.library => s.goneLibraries,
+  GroupKind.paper => s.gonePapers,
+};
+
 /// Renames score [from] to [to] in [s]: the score, items made from it, and
 /// setlist entries.
 void renameScore(Snapshot s, String from, String to) {
@@ -53,15 +67,11 @@ void applyToSnapshot(Snapshot s, SidePlan plan) {
         s.scores.remove(uid);
         s.goneScores[uid] = at;
       case PutGroup(:final kind, :final group):
-        (kind == GroupKind.setlist ? s.setlists : s.libraries)[group.uid] =
-            group;
-        (kind == GroupKind.setlist ? s.goneSetlists : s.goneLibraries).remove(
-          group.uid,
-        );
+        groupsOf(s, kind)[group.uid] = group;
+        goneOf(s, kind).remove(group.uid);
       case DeleteGroup(:final kind, :final uid, :final at):
-        (kind == GroupKind.setlist ? s.setlists : s.libraries).remove(uid);
-        (kind == GroupKind.setlist ? s.goneSetlists : s.goneLibraries)[uid] =
-            at;
+        groupsOf(s, kind).remove(uid);
+        goneOf(s, kind)[uid] = at;
     }
   }
   s.stamps.addAll(plan.stamps);

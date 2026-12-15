@@ -800,8 +800,6 @@
   "importFromFilesTitle": "从文件",
   "importScanTitle": "用摄像头扫描",
   "importScanDetail": "自动裁剪和校正",
-  "importTemplatesTitle": "模板",
-  "importTemplatesPick": "选择空白乐谱",
   "importTemplateStaff": "五线谱纸",
   "importTemplateStaffDetail": "每页 12 行谱表",
   "importTemplateGrand": "大谱表",

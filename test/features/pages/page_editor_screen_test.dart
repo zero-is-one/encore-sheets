@@ -81,6 +81,26 @@ void main() {
     expect(find.text('Für Elise p.1'), findsOneWidget);
   });
 
+  testWidgets('insert blank pages adds as many as asked', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.byKey(const ValueKey('pdf-1')));
+    await tester.tap(find.text('Insert pages').first);
+    await tester.pump();
+    await tester.tap(find.text('Blank pages…'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Grand staff'));
+    await tester.pump();
+    await tester.tap(find.text('Insert 2 pages'));
+    await tester.pumpAndSettle();
+    expect(find.text('Grand staff p.1'), findsOneWidget);
+    expect(find.text('Grand staff p.2'), findsOneWidget);
+    // After the selected page.
+    expect(
+      tester.getCenter(find.text('Grand staff p.1')).dx,
+      lessThan(tester.getCenter(find.byKey(const ValueKey('pdf-2'))).dx),
+    );
+  });
+
   testWidgets('long-press drag moves a page before another', (tester) async {
     await _pump(tester);
     final first = tester.getRect(find.byKey(const ValueKey('pdf-1')));

@@ -7,19 +7,21 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// "Insert pages" popover: from another score in the library, or from a
-/// file ([onFile] picks one).
+/// "Insert pages" popover: from another score in the library, from a
+/// file ([onFile] picks one), or blank ones ([onBlank] asks which).
 class InsertPagesMenu extends StatefulWidget {
   const InsertPagesMenu({
     required this.currentScoreId,
     required this.onScore,
     required this.onFile,
+    required this.onBlank,
     super.key,
   });
 
   final int currentScoreId;
   final ValueChanged<Score> onScore;
   final VoidCallback onFile;
+  final VoidCallback onBlank;
 
   @override
   State<InsertPagesMenu> createState() => _InsertPagesMenuState();
@@ -77,6 +79,11 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
                   TablerIcons.file_import,
                   l10n.pagesInsertFromFile,
                   widget.onFile,
+                ),
+                _row(
+                  TablerIcons.file_music,
+                  l10n.pagesInsertBlank,
+                  widget.onBlank,
                 ),
               ],
       ),

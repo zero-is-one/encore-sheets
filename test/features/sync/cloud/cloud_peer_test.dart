@@ -152,4 +152,67 @@ void main() {
       'scores/A B C (abcdef12).pdf',
     );
   });
+
+  test(
+    'a blank paper keeps its PDF in the folder until it is removed',
+    () async {
+      const uid = '9c1d22e0-aaaa-bbbb-cccc-000000000000';
+      final drive = FakeDrive();
+      Future<CloudPeer> open() async {
+        final peer = CloudPeer(drive, id: 'f', name: 'Folder');
+        await peer.snapshot(noLog, (_, _) {});
+        return peer;
+      }
+
+      Future<void> apply(SyncOp op) async => (await open()).apply(
+        SidePlan()..ops.add(op),
+        (h) => h == hash ? pdfFile : null,
+        noLog,
+        (_, _) {},
+      );
+
+      await apply(
+        PutGroup(
+          GroupKind.paper,
+          SideGroup(
+            uid: uid,
+            name: 'Studio',
+            at: DateTime.utc(2026),
+            data: {
+              'name': 'Studio',
+              'pdf': FileRef(hash: hash, size: 5).toJson(),
+            },
+          ),
+          isNew: true,
+        ),
+      );
+      const path = 'papers/Studio (9c1d22e0).pdf';
+      expect(drive.files.keys, contains(path));
+
+      // Other changes leave it there.
+      await (await open()).apply(
+        addPlan()..ops.add(const ReUid(from: 'x', to: 'y')),
+        (h) => h == hash ? pdfFile : null,
+        noLog,
+        (_, _) {},
+      );
+      final back = CloudPeer(drive, id: 'f', name: 'Folder');
+      final snap = await back.snapshot(noLog, (_, _) {});
+      expect(snap.papers[uid]!.pdf!.hash, hash);
+      expect(snap.scores, hasLength(1));
+      expect(drive.files.keys.where((f) => f.endsWith('.pdf')), hasLength(1));
+
+      await apply(
+        DeleteGroup(
+          GroupKind.paper,
+          uid: uid,
+          name: 'Studio',
+          at: DateTime.utc(2026, 2),
+        ),
+      );
+      expect((await (await open()).snapshot(noLog, (_, _) {})).papers, isEmpty);
+      // The score still uses the same file.
+      expect(drive.files.keys.where((f) => f.endsWith('.pdf')), hasLength(1));
+    },
+  );
 }
