@@ -1,34 +1,33 @@
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
 import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
 import 'rail/annotation_rail.dart';
 import 'rail/pen_manager.dart';
+import 'rail/rail_dock.dart';
 import 'rail/rail_layout.dart';
+import 'rail/rail_places.dart';
 import 'rail/rail_prefs.dart';
 import 'rail/tool_settings.dart';
 import 'stamps/stamp_maker.dart';
 import 'toolbar_panels.dart';
-import 'toolbar_parts.dart';
 
 export 'annotation_session.dart';
 
-/// Space kept at the top for the [AnnotationStatusChip].
-const _chipSpace = 56.0;
+/// Room a flat rail takes along the top of the screen.
+const _flatRail = 64.0;
 
-/// The annotation controls over the page: the [AnnotationRail] floating
-/// over the page, with its panels beside it, and the
-/// [AnnotationStatusChip] at the top, whose × finishes annotating.
+/// The annotation controls over the page: the [AnnotationRail], with its
+/// panels beside it. The check at the rail's end finishes annotating.
 ///
-/// Drag the rail's grip to move it anywhere below the chip; double-tap the
-/// grip and it slides to the nearest edge. The place is remembered
-/// ([RailPrefs]) as fractions of the area, so it holds through rotation
-/// and window resizes.
+/// Drag the rail's grip to move it anywhere, or to an edge of the screen:
+/// there it turns, upright at the sides and flat along the top and bottom
+/// ([RailDropZones] shows where it would land). Tap the grip for a map of
+/// the four places ([RailPlaceMap]). The place is remembered ([RailPrefs])
+/// as fractions of the area, so it holds through rotation and window
+/// resizes.
 class AnnotationToolbarLayer extends StatefulWidget {
   const AnnotationToolbarLayer({
     required this.page,
@@ -50,7 +49,7 @@ class AnnotationToolbarLayer extends StatefulWidget {
 }
 
 class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final _rail = GlobalKey();
   final _anchor = RailAnchorLink();
   late final _session = widget.session ?? AnnotationSession();
@@ -59,41 +58,106 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
     duration: const Duration(milliseconds: 220),
   )..addListener(_snapTick);
   Tween<Offset>? _snapPath;
+
+  /// Fades the rail in where it lands turned.
+  late final _turned = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+    value: 1,
+  );
+  final _scroll = ScrollController();
   Size? _area;
 
-  /// The area the rail keeps clear of: a margin, and the status chip.
-  EdgeInsets get _insets =>
-      EdgeInsets.fromLTRB(12, widget.topInset + _chipSpace, 12, 12);
+  /// Where the grip was taken, and the rail's place then, while dragging.
+  ({Offset finger, Offset at})? _grab;
+  RailDrop? _drop;
+
+  /// The margin the rail keeps from the edges.
+  EdgeInsets get _insets => EdgeInsets.fromLTRB(
+    12,
+    widget.topInset,
+    12,
+    math.max(12, MediaQuery.viewPaddingOf(context).bottom),
+  );
+
+  Size? get _railSize =>
+      (_rail.currentContext?.findRenderObject() as RenderBox?)?.size;
 
   /// The room the rail's corner moves in, or null before the first layout.
   Size? get _room {
     final area = _area;
-    final rail = (_rail.currentContext?.findRenderObject() as RenderBox?)?.size;
+    final rail = _railSize;
     if (area == null || rail == null) return null;
     return RailLayout.room(area, _insets, rail);
   }
 
-  void _move(DragUpdateDetails d) {
-    final room = _room;
-    if (room == null) return;
+  Offset _local(Offset global) =>
+      (context.findRenderObject()! as RenderBox).globalToLocal(global);
+
+  void _take(DragStartDetails d) {
     _snap.stop();
-    final at = RailPrefs.shared.at;
-    RailPrefs.shared.moveTo(
-      Offset(
-        room.width > 0 ? at.dx + d.delta.dx / room.width : at.dx,
-        room.height > 0 ? at.dy + d.delta.dy / room.height : at.dy,
-      ),
-    );
+    _session.update(() {
+      _session.closePopovers();
+      _session.optionsOpen = false;
+    });
+    final finger = _local(d.globalPosition);
+    setState(() => _grab = (finger: finger, at: RailPrefs.shared.at));
   }
 
-  void _drop(DragEndDetails _) => PrefsStore.save();
-
-  /// Double-tapping the grip slides the rail to the nearest edge.
-  void _snapToEdge() {
+  void _move(DragUpdateDetails d) {
+    final grab = _grab;
     final room = _room;
-    if (room == null) return;
-    final at = RailPrefs.shared.at;
-    _snapPath = Tween(begin: at, end: RailLayout.nearestEdge(at, room));
+    final rail = _railSize;
+    if (grab == null || room == null || rail == null) return;
+    final prefs = RailPrefs.shared;
+    final finger = _local(d.globalPosition);
+    final by = finger - grab.finger;
+    prefs.moveTo(
+      Offset(
+        room.width > 0 ? grab.at.dx + by.dx / room.width : grab.at.dx,
+        room.height > 0 ? grab.at.dy + by.dy / room.height : grab.at.dy,
+      ),
+    );
+    final flat = prefs.axis == Axis.horizontal;
+    final hidden = _scroll.hasClients ? _scroll.position.maxScrollExtent : 0.0;
+    final drop = RailDrop.find(
+      finger: finger,
+      from: grab.finger,
+      area: _area!,
+      insets: _insets,
+      axis: prefs.axis,
+      at: prefs.at,
+      length: (flat ? rail.width : rail.height) + hidden,
+      thickness: flat ? rail.height : rail.width,
+    );
+    if (drop != _drop) setState(() => _drop = drop);
+  }
+
+  void _release(DragEndDetails _) {
+    final drop = _drop;
+    setState(() {
+      _grab = null;
+      _drop = null;
+    });
+    if (drop == null) {
+      PrefsStore.save();
+    } else {
+      _dock(drop.edge, drop.along);
+    }
+  }
+
+  /// Puts the rail at [edge]: it slides there, or fades in turned.
+  void _dock(RailEdge edge, double along) {
+    final prefs = RailPrefs.shared;
+    final still = MediaQuery.disableAnimationsOf(context);
+    _snap.stop();
+    if (still || prefs.axis != edge.axis) {
+      prefs.dock(edge, along);
+      if (!still) _turned.forward(from: 0);
+      PrefsStore.save();
+      return;
+    }
+    _snapPath = Tween(begin: prefs.at, end: edge.at(along));
     _snap.forward(from: 0).whenCompleteOrCancel(() => PrefsStore.save());
   }
 
@@ -106,11 +170,13 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
   }
 
   /// The layer is built only while annotating, so this runs however
-  /// annotating ends (the chip's ×, a page action, leaving the score): the
+  /// annotating ends (the rail's check, a page action, leaving the score): the
   /// popovers close with it and start closed next time.
   @override
   void dispose() {
     _snap.dispose();
+    _turned.dispose();
+    _scroll.dispose();
     _session.closePopovers();
     closeStampMaker();
     super.dispose();
@@ -118,8 +184,6 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
 
   @override
   Widget build(BuildContext context) {
-    // The status chip's foot: the stamp magnifier stays below it.
-    _session.topInset = widget.topInset + _chipSpace;
     return ListenableBuilder(
       listenable: Listenable.merge([
         _session,
@@ -130,12 +194,20 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
           _area = box.biggest;
+          final prefs = RailPrefs.shared;
+          // The stamp magnifier stays below a rail along the top.
+          _session.topInset =
+              widget.topInset + (prefs.edge == RailEdge.top ? _flatRail : 0);
           return Stack(
             children: [
+              if (_grab != null)
+                Positioned.fill(child: RailDropZones(drop: _drop)),
               Positioned.fill(
+                key: const ValueKey(#rail),
                 child: CustomMultiChildLayout(
                   delegate: RailLayout(
-                    at: RailPrefs.shared.at,
+                    at: prefs.at,
+                    axis: prefs.axis,
                     insets: _insets,
                     anchor: _anchor,
                   ),
@@ -143,34 +215,34 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
                     LayoutId(
                       id: RailLayout.panels,
                       child: SingleChildScrollView(
-                        child: ToolbarPanels(
-                          session: _session,
-                          page: widget.page,
-                        ),
+                        child: _session.placing
+                            ? RailPlaceMap(
+                                current: prefs.edge,
+                                onPick: (edge) => _dock(edge, 0.5),
+                              )
+                            : ToolbarPanels(
+                                session: _session,
+                                page: widget.page,
+                              ),
                       ),
                     ),
                     LayoutId(
                       id: RailLayout.rail,
-                      child: AnnotationRail(
-                        key: _rail,
-                        anchor: _anchor,
-                        session: _session,
-                        onGripDoubleTap: _snapToEdge,
-                        onDragUpdate: _move,
-                        onDragEnd: _drop,
+                      child: FadeTransition(
+                        opacity: _turned,
+                        child: AnnotationRail(
+                          key: _rail,
+                          anchor: _anchor,
+                          scroll: _scroll,
+                          session: _session,
+                          onDone: widget.onDone,
+                          onDragStart: _take,
+                          onDragUpdate: _move,
+                          onDragEnd: _release,
+                        ),
                       ),
                     ),
                   ],
-                ),
-              ),
-              Align(
-                alignment: Alignment.topCenter,
-                child: Padding(
-                  padding: EdgeInsets.only(top: widget.topInset),
-                  child: AnnotationStatusChip(
-                    page: widget.page,
-                    onDone: widget.onDone,
-                  ),
                 ),
               ),
               if (_session.penManagerOpen)
@@ -178,63 +250,6 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-/// A small chip at the top while annotating: what is being marked up (page
-/// and layer), and a × that finishes annotating.
-class AnnotationStatusChip extends StatelessWidget {
-  const AnnotationStatusChip({
-    required this.page,
-    required this.onDone,
-    super.key,
-  });
-
-  final int page;
-  final VoidCallback onDone;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final layers = AnnotationSession.layers;
-    final layer = layers.isEmpty
-        ? ''
-        : layers[AnnotationSession.activeLayer.clamp(0, layers.length - 1)]
-              .name;
-    return FrostedPanel(
-      radius: 22,
-      padding: const EdgeInsets.fromLTRB(14, 2, 2, 2),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(
-              color: EncoreColors.amber,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              l10n.annotationStatus(page, layer),
-              overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(
-                size: TextSize.callout,
-                color: EncoreColors.textPrimary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          ToolbarButton(
-            icon: TablerIcons.x,
-            tooltip: l10n.annotationFinish,
-            onTap: onDone,
-          ),
-        ],
       ),
     );
   }

@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show IconData, Offset;
+import 'package:flutter/widgets.dart'
+    show Axis, AxisDirection, IconData, Offset;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../annotation_session.dart';
+import 'rail_dock.dart';
 
 /// The annotation rail's own settings, saved with the preferences: where
-/// it sits, which tools it carries (the rest are in More), and which
+/// it sits and which way it runs, which tools it carries (the rest are in More), and which
 /// [RailExtra]s it carries besides.
 class RailPrefs extends ChangeNotifier {
   RailPrefs._();
@@ -26,11 +28,40 @@ class RailPrefs extends ChangeNotifier {
   /// same place when the area changes size.
   Offset at = defaultAt;
 
-  /// At the right edge, halfway down.
-  static const defaultAt = Offset(1, 0.5);
+  /// Flat along the top, in the middle.
+  static const defaultAt = Offset(0.5, 0);
+  static const defaultAxis = Axis.horizontal;
 
-  /// In the right half (its panels open to its left).
+  /// Where it used to start: upright, halfway down the right edge.
+  static const _oldDefaultAt = Offset(1, 0.5);
+
+  /// Upright, or lying flat.
+  Axis axis = defaultAxis;
+
+  /// In the right half of the screen.
   bool get right => at.dx >= 0.5;
+
+  /// The way to the middle of the page, on screen: the pens point there
+  /// and the panels open there.
+  AxisDirection get toPage => axis == Axis.vertical
+      ? (right ? AxisDirection.left : AxisDirection.right)
+      : (at.dy >= 0.5 ? AxisDirection.up : AxisDirection.down);
+
+  /// The edge the rail sits against, or null while it floats.
+  RailEdge? get edge => switch ((axis, at)) {
+    (Axis.vertical, Offset(dx: 0)) => RailEdge.left,
+    (Axis.vertical, Offset(dx: 1)) => RailEdge.right,
+    (Axis.horizontal, Offset(dy: 0)) => RailEdge.top,
+    (Axis.horizontal, Offset(dy: 1)) => RailEdge.bottom,
+    _ => null,
+  };
+
+  /// Puts the rail at [to], [along] that edge, turned to suit it.
+  void dock(RailEdge to, double along) {
+    axis = to.axis;
+    at = to.at(along.clamp(0, 1));
+    notifyListeners();
+  }
 
   void moveTo(Offset o) {
     final c = Offset(o.dx.clamp(0, 1), o.dy.clamp(0, 1));
@@ -76,16 +107,25 @@ class RailPrefs extends ChangeNotifier {
   Map<String, Object?> toJson() => {
     'x': at.dx,
     'y': at.dy,
+    'flat': axis == Axis.horizontal,
     'tools': [for (final t in tools) t.name],
     'extras': [for (final e in extras) e.name],
   };
 
   void fromJson(Map<String, Object?> j) {
-    // Older saves kept only the edge.
+    // Older saves had only an upright rail, and the oldest kept only its
+    // edge.
     final edge = (j['right'] as bool? ?? true) ? 1.0 : 0.0;
     final x = (j['x'] as num?)?.toDouble() ?? edge;
-    final y = (j['y'] as num?)?.toDouble() ?? defaultAt.dy;
+    final y = (j['y'] as num?)?.toDouble() ?? _oldDefaultAt.dy;
     at = Offset(x.clamp(0, 1), y.clamp(0, 1));
+    final flat = j['flat'] as bool?;
+    axis = flat ?? false ? Axis.horizontal : Axis.vertical;
+    // Never moved from where it used to start: it starts in the new place.
+    if (flat == null && at == _oldDefaultAt) {
+      at = defaultAt;
+      axis = defaultAxis;
+    }
     final names = AnnotationTool.values.asNameMap();
     final saved = [for (final n in (j['tools'] as List?) ?? const []) ?names[n]]
       ..sort((a, b) => a.index - b.index);

@@ -32,15 +32,27 @@ class PenRack extends StatelessWidget {
     final inHand = s.tool == AnnotationTool.pencil
         ? AnnotationSession.penIndex
         : null;
-    // The pens point at the page: left while the rail is on the right.
-    final left = RailPrefs.shared.right;
+    // The pens point at the page. On a flat rail they stand on end.
+    final to = RailPrefs.shared.toPage;
     Widget slot(int i, NamedPreset p) => _Slot(
       label: i == inHand ? l10n.annotationToolOptions(p.name) : p.name,
       selected: i == inHand,
       onTap: () => s.tapPen(i),
-      child: PenSilhouette(pen: p, lit: i == inHand, pointsLeft: left),
+      child: RotatedBox(
+        quarterTurns: switch (to) {
+          AxisDirection.up => 3,
+          AxisDirection.down => 1,
+          _ => 0,
+        },
+        child: PenSilhouette(
+          pen: p,
+          lit: i == inHand,
+          pointsLeft: to == AxisDirection.left,
+        ),
+      ),
     );
-    return Column(
+    return Flex(
+      direction: RailPrefs.shared.axis,
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final (i, p) in AnnotationSession.presets.indexed)
@@ -51,9 +63,12 @@ class PenRack extends StatelessWidget {
         _Slot(
           label: l10n.penNew,
           onTap: s.addPen,
-          child: CustomPaint(
-            size: PenSilhouette.size,
-            painter: _NewPenPainter(color: EncoreColors.textTertiary),
+          child: RotatedBox(
+            quarterTurns: RailPrefs.shared.axis == Axis.vertical ? 0 : 1,
+            child: CustomPaint(
+              size: PenSilhouette.size,
+              painter: _NewPenPainter(color: EncoreColors.textTertiary),
+            ),
           ),
         ),
       ],
@@ -61,7 +76,7 @@ class PenRack extends StatelessWidget {
   }
 }
 
-/// One 40 × 32 place on the rack.
+/// One place on the rack: 40 across the rail, 32 along it.
 class _Slot extends StatelessWidget {
   const _Slot({
     required this.label,
@@ -77,6 +92,7 @@ class _Slot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flat = RailPrefs.shared.axis == Axis.horizontal;
     return Tooltip(
       message: label,
       child: Semantics(
@@ -84,12 +100,12 @@ class _Slot extends StatelessWidget {
         selected: selected,
         label: label,
         excludeSemantics: true,
-        // Slots sit flush in a column: the hit area spills only sideways
-        // (within the rack), never onto the next pen.
+        // Slots sit flush along the rail: the hit area spills only across
+        // it (within the rack), never onto the next pen.
         child: HitArea(
           child: SizedBox(
-            width: 40,
-            height: 32,
+            width: flat ? 32 : 40,
+            height: flat ? 40 : 32,
             child: Tap(
               onTap: onTap,
               radius: 9,

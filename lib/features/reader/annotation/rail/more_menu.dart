@@ -90,6 +90,7 @@ class MoreMenu extends StatelessWidget {
           MenuRow(
             icon: TablerIcons.trash,
             label: l10n.annotationClearPage,
+            trailing: l10n.bookmarkPage(page),
             onTap: pageHasInk(s, page)
                 ? () {
                     clearInkPage(context, s, page);
