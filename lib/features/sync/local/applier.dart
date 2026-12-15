@@ -7,6 +7,7 @@ import '../../../core/models/score.dart';
 import '../../../core/models/score_category.dart';
 import '../../../core/models/score_section.dart';
 import '../../../core/models/setlist.dart';
+import '../../../core/models/setlist_folders.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
 import '../../midi/midi_hub.dart';
@@ -70,6 +71,7 @@ class LocalApplier {
                 name: group.name,
                 updatedAt: group.at,
                 categories: categoriesFromJson(group.data['categories']),
+                folders: SetlistFolders.fromJson(group.data[libraryFoldersKey]),
               ),
             );
             changed++;

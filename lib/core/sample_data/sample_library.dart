@@ -9,6 +9,7 @@ export '../library/library.dart'
     show
         Library,
         LibraryCategories,
+        LibraryFolders,
         LibraryItems,
         LibraryLibraries,
         LibrarySetlists,

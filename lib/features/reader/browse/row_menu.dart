@@ -18,6 +18,7 @@ class RowMenuActions {
     this.onOpenInNewWindow,
     this.onEditDetails,
     this.onAddToSetlist,
+    this.onMoveToFolder,
     this.onShare,
     this.onDuplicate,
     this.onLibraries,
@@ -36,6 +37,9 @@ class RowMenuActions {
 
   final VoidCallback? onEditDetails;
   final VoidCallback? onAddToSetlist;
+
+  /// Opens the folders to move a setlist to.
+  final VoidCallback? onMoveToFolder;
   final VoidCallback? onShare;
   final VoidCallback? onDuplicate;
 
@@ -197,10 +201,10 @@ class RowMenu extends StatelessWidget {
     ],
   );
 
-  /// Open in tab, Open in window, Edit details, Add to setlist, Duplicate,
-  /// Libraries, Select multiple: one list when narrow (Add to setlist and
-  /// Libraries with a chevron, Libraries with where it is), two columns
-  /// when wide.
+  /// Open in tab, Open in window, Edit details, Add to setlist, Move to
+  /// folder (setlists), Duplicate, Libraries, Select multiple: one list
+  /// when narrow (those that open a list with a chevron, Libraries with
+  /// where it is), two columns when wide.
   List<Widget> _items(BuildContext context, {required bool wide}) {
     final l10n = context.l10n;
     final a = actions;
@@ -229,6 +233,13 @@ class RowMenu extends StatelessWidget {
           label: l10n.setlistAddTo,
           more: !wide,
           onTap: add,
+        ),
+      if (a.onMoveToFolder case final move?)
+        RowMenuItem(
+          icon: TablerIcons.folder_symlink,
+          label: l10n.setlistMoveToFolder,
+          more: !wide,
+          onTap: move,
         ),
       if (a.onDuplicate case final duplicate?)
         RowMenuItem(

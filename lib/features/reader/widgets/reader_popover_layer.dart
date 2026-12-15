@@ -16,12 +16,12 @@ import '../practice/practice_popover.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
 import '../search/search_popover.dart';
+import '../setlist_dropdown/setlist_dropdown.dart';
 import '../settings/setting_entries.dart';
 import 'import_popover.dart';
 import 'reader_tools_menu.dart';
 import 'reader_top_bar.dart';
 import 'score_dropdown.dart';
-import 'title_dropdown.dart';
 
 /// What the toolbar popovers need from the reader.
 typedef ReaderPopoverContext = ({
@@ -47,6 +47,7 @@ typedef ReaderPopoverActions = ({
   ValueChanged<SettingEntry> onSettingAt,
   VoidCallback onSupport,
   ValueChanged<Setlist?> onEditSetlist,
+  ValueChanged<Setlist> onAddToSetlist,
   ValueChanged<Setlist> onShareSetlist,
   ValueChanged<String> onToast,
   ValueChanged<Score> onNewTab,
@@ -221,11 +222,11 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         top: top,
         child: child,
       ),
-      // In a setlist, the title dropdown places its own tabs (see
-      // TitleDropdown).
+      // In a setlist, centered under the title too, but its frame reaches
+      // the screen's right edge for its menus (see ListPopoverPanel).
       ReaderPop.info when widget.at.setlist != null => Positioned(
         key: key,
-        left: 0,
+        left: SetlistDropdown.leftIn(context),
         right: 0,
         top: top,
         child: child,
@@ -299,14 +300,19 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
       ),
       ReaderPop.import => ImportPopover(onDismiss: does.onDismiss),
       ReaderPop.info => switch (at.setlist) {
-        final l? => TitleDropdown(
-          score: at.score,
+        final l? => SetlistDropdown(
           setlist: l,
           slot: at.setlistSlot,
           top: top,
           onPickPiece: does.onPickPiece,
           onEditScore: does.onEditMetadata,
           onEditSetlist: does.onEditSetlist,
+          onAddScores: does.onAddToSetlist,
+          onShareSetlist: does.onShareSetlist,
+          onNewTab: does.onNewTab,
+          onNewWindow: does.onNewWindow,
+          onNewSetlistTab: does.onNewSetlistTab,
+          onNewSetlistWindow: does.onNewSetlistWindow,
           onEdited: does.onSetlistEdited,
           onDismiss: does.onDismiss,
         ),

@@ -3,51 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
-import '../../../core/theme/category_colors.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/color_dot.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/open_pill.dart';
+import 'score_tags.dart';
 import 'select_check.dart';
 
-/// A genre or tag in a score row, tinted with its tag group's [dot] color
-/// when it has one.
-class _Tag extends StatelessWidget {
-  const _Tag({required this.text, this.dot});
-
-  final String text;
-  final Color? dot;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-    decoration: BoxDecoration(
-      color: dot?.withValues(alpha: 0.14) ?? EncoreColors.fillRaised,
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 5,
-      children: [
-        if (dot case final c?) ColorDot(color: c, size: 6),
-        Flexible(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(
-              size: TextSize.caption,
-              color: EncoreColors.textSecondary,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-/// Score row in the Scores popover, on one line: title with its status
+/// Score row in the Scores popover, on one line (two with [info]): title with its status
 /// annotated mark and OPEN pill, then composer, tags, pages
 /// and one ⋯ button for the row's actions. The row ends in a single quiet
 /// button rather than a toggle and a button on every row.
@@ -60,6 +23,8 @@ class ScoreListRow extends StatelessWidget {
     this.onLongPress,
     this.open = false,
     this.tinted = false,
+    this.played = false,
+    this.info,
     this.leading,
     this.selected,
     super.key,
@@ -73,6 +38,13 @@ class ScoreListRow extends StatelessWidget {
   /// Amber tint and title: the piece being read in a setlist's running
   /// order.
   final bool tinted;
+
+  /// Dims the title: a piece already played in a setlist's running order.
+  final bool played;
+
+  /// A second line under the title and composer ([ScoreInfoLine]), in
+  /// place of the tags and pages columns.
+  final Widget? info;
 
   /// Shown before the title (after the checkbox), e.g. the piece's number
   /// in a setlist.
@@ -94,25 +66,11 @@ class ScoreListRow extends StatelessWidget {
   /// editor's add button.
   final Widget? trailing;
 
-  /// The row's small chips, in order: the genre, the score's values in
-  /// each category (with its color), then its tags.
-  Iterable<(String, Color?)> _tags() sync* {
-    if (score.era.isNotEmpty) yield (score.era, null);
-    final lib = Library.shared;
-    for (final c in lib.visibleCategories) {
-      for (final v in lib.categoryValuesOf(score, c.uid)) {
-        yield (v, categoryColor(c.color));
-      }
-    }
-    for (final t in score.tags) {
-      yield (t, null);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final selected = this.selected;
+    final info = this.info;
     return Tap(
       onTap: onTap,
       onLongPress: switch (onLongPress) {
@@ -132,19 +90,30 @@ class ScoreListRow extends StatelessWidget {
               const SizedBox(width: 12),
             ],
             ?leading,
-            Expanded(child: _text()),
-            if (width >= 768)
+            Expanded(
+              child: info == null
+                  ? _text()
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 3,
+                        children: [_text(), info],
+                      ),
+                    ),
+            ),
+            if (info == null && width >= 768)
               SizedBox(
                 width: 220,
                 child: Row(
                   spacing: 6,
                   children: [
-                    for (final (text, dot) in _tags().take(3))
-                      _Tag(text: text, dot: dot),
+                    for (final (text, dot) in scoreTags(score).take(3))
+                      ScoreTag(text: text, dot: dot),
                   ],
                 ),
               ),
-            if (width >= 640)
+            if (info == null && width >= 640)
               SizedBox(
                 width: 56,
                 child: Text(
@@ -187,7 +156,11 @@ class ScoreListRow extends StatelessWidget {
     style: EncoreText.sans(
       size: TextSize.body,
       weight: FontWeight.w600,
-      color: tinted ? EncoreColors.amber : null,
+      color: tinted
+          ? EncoreColors.amber
+          : played
+          ? EncoreColors.textTertiary
+          : null,
     ),
   );
 

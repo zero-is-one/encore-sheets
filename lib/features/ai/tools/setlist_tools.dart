@@ -14,6 +14,10 @@ abstract final class SetlistTools {
     'description': 'Score ids in running order (a score may repeat)',
   };
 
+  static const _folderHelp =
+      'Folder to put it in. A folder inside another is written as a path: '
+      '"Weddings › 2027"';
+
   static final all = [
     McpTool(
       name: 'list_setlists',
@@ -46,7 +50,7 @@ abstract final class SetlistTools {
         'name': Schema.string('Setlist name'),
         'score_ids': _ids,
         'label': Schema.string('Short label under the name ("Apr 12")'),
-        'folder': Schema.string('Folder to put it in'),
+        'folder': Schema.string(_folderHelp),
         'notes': Schema.string('Notes for the player'),
         'empty_slots': {
           'type': 'array',
@@ -77,7 +81,7 @@ abstract final class SetlistTools {
         'id': Schema.string('Setlist id'),
         'name': Schema.text,
         'label': Schema.text,
-        'folder': Schema.text,
+        'folder': Schema.string(_folderHelp),
         'notes': Schema.text,
         'score_ids': _ids,
         'skip_backup': Schema.skipBackup,

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,10 +11,14 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/values/value_match.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/kept_popover.dart';
+import '../../../core/widgets/open_pill.dart' show rectOf;
 import '../../../core/window_mode.dart';
 import '../../library/categories/categories_dialog.dart';
+import '../../share/share_score_pdfs.dart';
 import '../browse/batch_edit_layer.dart';
 import '../browse/browse_header.dart';
+import '../browse/delete_with_undo.dart';
+import '../browse/duplicate_score_action.dart';
 import '../browse/filters/filter_drawer.dart';
 import '../browse/filters/filter_header_controls.dart';
 import '../browse/filters/score_filter_drawer.dart';
@@ -24,18 +31,21 @@ import '../browse/scores_menu_layer.dart';
 import '../browse/select_header_actions.dart';
 import '../open_reader.dart';
 import '../widgets/setlist_progress_bar.dart';
+import 'setlist_actions_menu.dart';
 import 'setlist_dropdown_bars.dart';
 import 'setlist_piece_rows.dart';
 
 part 'setlist_dropdown_edits.dart';
+part 'setlist_dropdown_menus.dart';
 
-/// The Setlist tab of the reader's title dropdown (see TitleDropdown),
-/// laid out like the toolbar's Setlists popover: the [tabs] across the
-/// top, then the setlist's name and piece count, search,
-/// Filters, Select and an amber pencil that opens the setlist editor; then
-/// its running order (always in the setlist's order), the open piece
-/// tinted amber, every piece with its ⋯ menu; and Previous / Next along
-/// the bottom.
+/// The reader's title dropdown while reading a setlist: the setlist itself,
+/// laid out like the toolbar's Scores popover. On top its name and piece
+/// count, search, Filters and Select, then, in amber, what acts on the
+/// whole setlist: Share, Edit and a ⋯ menu ([SetlistActionsMenu]). Below,
+/// its running order (always in the setlist's order), two lines a piece
+/// with what its details say, opening on the open piece, tinted amber. A
+/// row's ⋯ is the score's own menu, as in the Scores popover. Previous /
+/// Next are along the bottom.
 ///
 /// Select mode (the Select icon, a long press or a row's ⋯ › Select
 /// multiple) adds checks, grips to drag pieces to a new place (when no
@@ -51,14 +61,27 @@ class SetlistDropdown extends StatefulWidget {
     required this.onPickPiece,
     required this.onEditScore,
     required this.onEditSetlist,
+    required this.onAddScores,
+    required this.onShareSetlist,
     required this.onEdited,
     required this.onDismiss,
-    this.tabs,
+    this.onNewTab,
+    this.onNewWindow,
+    this.onNewSetlistTab,
+    this.onNewSetlistWindow,
     super.key,
   });
 
-  /// The This score | Setlist switcher, full width above the header.
-  final Widget? tabs;
+  /// The dropdown's least width, where the screen has it: room for the
+  /// name beside the buttons.
+  static const minWidth = 520.0;
+
+  /// Its left edge, centering it under the title.
+  static double leftIn(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context).width;
+    final width = ListPopoverPanel.widthIn(screen, minWidth: minWidth);
+    return math.max(0, (screen - width) / 2);
+  }
 
   /// The setlist as the reader is reading it.
   final Setlist setlist;
@@ -73,6 +96,17 @@ class SetlistDropdown extends StatefulWidget {
   final ValueChanged<int> onPickPiece;
   final ValueChanged<Score> onEditScore;
   final ValueChanged<Setlist> onEditSetlist;
+
+  /// Opens the setlist editor with its Scores list down.
+  final ValueChanged<Setlist> onAddScores;
+  final ValueChanged<Setlist> onShareSetlist;
+
+  /// Opens a piece's score, or the whole setlist, in a new tab or in a
+  /// window of its own; no item without them.
+  final ValueChanged<Score>? onNewTab;
+  final void Function(Score score, int? page)? onNewWindow;
+  final ValueChanged<Setlist>? onNewSetlistTab;
+  final ValueChanged<Setlist>? onNewSetlistWindow;
 
   /// The running order changed here; the open piece is now at this slot.
   final ValueChanged<int> onEdited;
@@ -103,6 +137,9 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
   bool _filtersOpen = false;
   bool _editing = false;
   _Menu? _menu;
+
+  /// The button the setlist's own ⋯ menu hangs from, while it is open.
+  Rect? _setlistMenu;
   final _edits = ScoreEdits();
 
   /// Saving here: the open slot is set from the change itself.
@@ -113,14 +150,43 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
   @override
   void reopened() {
     _menu = null;
+    _setlistMenu = null;
     _selected = null;
     _editing = false;
     _filtersOpen = false;
+    _showOpenPiece();
+  }
+
+  final _scroll = ScrollController();
+
+  /// Room under the last row.
+  static const _listEnd = 20.0;
+
+  /// Once laid out, scrolls the open piece to the middle (unless a search
+  /// or filter is on, which keeps its place).
+  void _showOpenPiece() {
+    if (_query.isNotEmpty || !_filters.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final all = _pieces();
+      final open = all.indexWhere((p) => p.slot == _openSlot);
+      final position = _scroll.position;
+      // Nothing to scroll: every piece is in view.
+      if (open < 0 || position.maxScrollExtent <= 0) return;
+      const bar = ListPopoverPanel.footerSpace;
+      final view = position.viewportDimension;
+      // The rows are all as tall; under them, the list's end and the bar.
+      final row =
+          (position.maxScrollExtent + view - _listEnd - bar) / all.length;
+      final to = row * (open + 0.5) - (view - bar) / 2;
+      position.jumpTo(to.clamp(0.0, position.maxScrollExtent));
+    });
   }
 
   @override
   void initState() {
     super.initState();
+    _showOpenPiece();
     Library.shared.addListener(_libraryChanged);
   }
 
@@ -136,6 +202,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
   @override
   void dispose() {
     Library.shared.removeListener(_libraryChanged);
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -233,7 +300,11 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final size = ListPopoverPanel.sizeOf(context, widget.top);
+    final size = ListPopoverPanel.sizeOf(
+      context,
+      widget.top,
+      minWidth: SetlistDropdown.minWidth,
+    );
     final all = _pieces();
     final pieces = _visible(all);
     final narrowed = pieces.length != all.length || _query.isNotEmpty;
@@ -257,16 +328,9 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
                   pieces.isNotEmpty &&
                   pieces.every((p) => selected.contains(p.slot)),
               onSelectNone: () => setState(() => selected?.clear()),
-              trailing: [
-                HeaderIconButton(
-                  icon: TablerIcons.pencil,
-                  tooltip: l10n.setlistMenuEdit,
-                  color: EncoreColors.amber,
-                  onTap: () => widget.onEditSetlist(_setlist),
-                ),
-              ],
+              trailing: _setlistButtons(),
             )
-          : const SizedBox.shrink(),
+          : Row(mainAxisSize: MainAxisSize.min, children: _setlistButtons()),
       searchHint: l10n.setlistPiecesSearchHint,
       onSearch: (q) => setState(() => _query = q),
       onFilters: () => setState(() => _filtersOpen = true),
@@ -278,17 +342,17 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
       ),
       onClearFilters: () => _setFilters(ScoreFilters.none),
     );
-    final tabs = widget.tabs;
-    // Tabs, header and progress stay at the top, Previous / Next at the
+    // Header and progress stay at the top, Previous / Next at the
     // bottom; a long running order scrolls between them.
     return ListPopoverPanel(
       top: widget.top,
+      minWidth: SetlistDropdown.minWidth,
+      controller: _scroll,
       pinHeader: true,
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          ?tabs,
           header,
           if (selected == null && !narrowed && open >= 0)
             SetlistProgressBar(count: all.length, index: open),
@@ -299,7 +363,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
           ListPopoverPanel.pad,
           0,
           ListPopoverPanel.pad,
-          20,
+          _listEnd,
         ),
         sliver: SliverMainAxisGroup(
           slivers: [
@@ -322,6 +386,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
       footer: _footer(all, open),
       overlays: [
         ..._menuLayer(size),
+        ..._setlistMenuLayer(size),
         if (_editing && selected != null && selected.isNotEmpty)
           ...batchEditLayer(
             size: size,

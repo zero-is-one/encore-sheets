@@ -2867,14 +2867,6 @@
   "@scoreMenuAddToSetlist": {
     "description": "Row in the reader's title dropdown that opens a checklist of setlists to add the score to."
   },
-  "titleDropdownScoreTab": "This score",
-  "@titleDropdownScoreTab": {
-    "description": "Reader's title dropdown, when the score is open from a setlist: tab showing the open score's details."
-  },
-  "titleDropdownSetlistTab": "Setlist",
-  "@titleDropdownSetlistTab": {
-    "description": "Reader's title dropdown, when the score is open from a setlist: tab showing the setlist's running order."
-  },
   "scoreMenuInSetlists": "{count, plural, =1{IN 1 SETLIST} other{IN {count} SETLISTS}}",
   "@scoreMenuInSetlists": {
     "description": "Small all-caps heading in the reader's title dropdown above the setlists that contain the score.",
@@ -8082,9 +8074,9 @@
   "@browseSortPlayed": {
     "description": "Sort option of the Setlists popover: most recently played first, never played last. Shown in a chip-sized dropdown."
   },
-  "browseSortFolder": "Folder",
-  "@browseSortFolder": {
-    "description": "Sort option of the Setlists popover: grouped by folder name, setlists without a folder last. Shown in a chip-sized dropdown."
+  "browseSortMine": "My order",
+  "@browseSortMine": {
+    "description": "Sort option of the Setlists popover: the order the user dragged their setlists and folders into. Shown in a chip-sized dropdown."
   },
   "browseSortAscending": "Ascending",
   "@browseSortAscending": {
@@ -8340,6 +8332,50 @@
   "@setlistMenuEdit": {
     "description": "Item of a setlist row's ⋯ menu: opens the setlist editor."
   },
+  "setlistShare": "Share setlist",
+  "@setlistShare": {
+    "description": "Tooltip of the amber share button at the top of the reader's title dropdown while reading a setlist: shares the whole setlist, not the open score."
+  },
+  "setlistMore": "More for this setlist",
+  "@setlistMore": {
+    "description": "Tooltip of the amber ⋯ button at the top of the reader's title dropdown while reading a setlist: more actions on the whole setlist."
+  },
+  "setlistOpenInTab": "Open setlist in tab",
+  "@setlistOpenInTab": {
+    "description": "Item of the ⋯ menu at the top of the reader's title dropdown while reading a setlist: opens the setlist in a new reader tab. Keep short."
+  },
+  "setlistOpenInWindow": "Open setlist in window",
+  "@setlistOpenInWindow": {
+    "description": "Item of the ⋯ menu at the top of the reader's title dropdown while reading a setlist: opens the setlist in a window of its own. Keep short."
+  },
+  "setlistDuplicate": "Duplicate setlist",
+  "@setlistDuplicate": {
+    "description": "Item of the ⋯ menu at the top of the reader's title dropdown while reading a setlist: makes a copy of the setlist and opens it in the setlist editor. Keep short."
+  },
+  "setlistDelete": "Delete setlist",
+  "@setlistDelete": {
+    "description": "Item of the ⋯ menu at the top of the reader's title dropdown while reading a setlist: deletes the setlist (its scores stay in the library); a message offers Undo. Keep short."
+  },
+  "scoreInfoRating": "{stars, plural, =1{1 star of 5} other{{stars} stars of 5}}",
+  "@scoreInfoRating": {
+    "description": "Screen reader label for a score's rating, shown as a number and a star in the reader's title dropdown.",
+    "placeholders": {
+      "stars": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "scoreInfoDifficulty": "Difficulty {level} of 3",
+  "@scoreInfoDifficulty": {
+    "description": "Screen reader label for a score's difficulty, shown as one to three dots in the reader's title dropdown.",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "setlistPiecesSearchHint": "Search this setlist…",
   "@setlistPiecesSearchHint": {
     "description": "Placeholder of the search field in the reader's title dropdown while reading a setlist: searches the setlist's own pieces."
@@ -8424,6 +8460,66 @@
   "setlistLabelHint": "Label, e.g. Sunday recital",
   "@setlistLabelHint": {
     "description": "Placeholder of the setlist editor's Label field: a short label shown under the setlist's name."
+  },
+  "setlistNewOrFolder": "New setlist or folder",
+  "@setlistNewOrFolder": {
+    "description": "Tooltip of the + button at the top of the Setlists popover, which opens a menu with New setlist and New folder."
+  },
+  "setlistFolderNew": "New folder",
+  "@setlistFolderNew": {
+    "description": "Menu item in the Setlists popover that makes a folder for setlists; also the title of the dialog asking for its name. Keep short."
+  },
+  "setlistFolderNewEllipsis": "New folder…",
+  "@setlistFolderNewEllipsis": {
+    "description": "Last item of the list of folders to move a setlist to: asks for a name, then moves the setlist into the new folder. Keep short."
+  },
+  "setlistFolderNewInside": "New folder inside",
+  "@setlistFolderNewInside": {
+    "description": "Item in a setlist folder's ⋯ menu: makes a new folder inside this one. Keep short."
+  },
+  "setlistMoveToFolder": "Move to folder…",
+  "@setlistMoveToFolder": {
+    "description": "Item in a setlist's or setlist folder's ⋯ menu: opens the list of folders to move it to. Keep short."
+  },
+  "setlistMoveToFolderTitle": "Move to folder",
+  "@setlistMoveToFolderTitle": {
+    "description": "Small heading above the list of folders to move a setlist or folder to. Shown in capitals. Keep short."
+  },
+  "setlistFolderTop": "Not in a folder",
+  "@setlistFolderTop": {
+    "description": "First choice in the list of folders to move a setlist or folder to: out of every folder, to the top level of the list."
+  },
+  "setlistFolderNameHint": "Folder name",
+  "@setlistFolderNameHint": {
+    "description": "Placeholder of the text field in the dialog that names a new setlist folder or renames one."
+  },
+  "setlistFolderRenameTitle": "Rename folder",
+  "@setlistFolderRenameTitle": {
+    "description": "Title of the dialog that renames a setlist folder."
+  },
+  "setlistFolderDelete": "Delete folder",
+  "@setlistFolderDelete": {
+    "description": "Item in a setlist folder's ⋯ menu. Only the folder goes: its setlists move up to the folder it was in. Keep short."
+  },
+  "setlistFolderDeleted": "Deleted “{name}”. Its setlists are kept.",
+  "@setlistFolderDeleted": {
+    "description": "Toast after deleting a setlist folder, next to an Undo button. The setlists in it moved up a level. Short, one line.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Weddings"
+      }
+    }
+  },
+  "setlistFolderNameTaken": "There’s already a folder called “{name}” there",
+  "@setlistFolderNameTaken": {
+    "description": "Toast when a setlist folder can't be made, renamed or moved because one beside it has the same name. Short, one line.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Weddings"
+      }
+    }
   },
   "setlistFolderHint": "Folder",
   "@setlistFolderHint": {

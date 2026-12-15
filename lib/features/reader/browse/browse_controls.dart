@@ -45,7 +45,7 @@ class SortChoice<T extends Object> {
         },
       );
 
-  /// The Setlists popover's, with its order button.
+  /// The Setlists popover's, with its order button (none for My order).
   static SortChoice<SetlistSort> setlists(
     SetlistBrowse view,
     VoidCallback changed,
@@ -54,14 +54,20 @@ class SortChoice<T extends Object> {
     current: view.sort,
     label: (s, l10n) => s.label(l10n),
     onSort: (s) {
-      view.sortBy(s);
+      view
+        ..sortBy(s)
+        ..save();
       changed();
     },
     ascending: view.ascending,
-    onAscending: (a) {
-      view.ascending = a;
-      changed();
-    },
+    onAscending: view.sort == SetlistSort.mine
+        ? null
+        : (a) {
+            view
+              ..ascending = a
+              ..save();
+            changed();
+          },
   );
 
   Widget menu() => SortMenu<T>(choice: this);

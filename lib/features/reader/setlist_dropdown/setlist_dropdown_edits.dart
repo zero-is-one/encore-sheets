@@ -1,6 +1,6 @@
 part of 'setlist_dropdown.dart';
 
-/// Changing the running order, and the menus over the dropdown.
+/// Changing the running order.
 extension _Edits on _SetlistDropdownState {
   /// Saves the setlist with its scores in a new order ([slots]: current
   /// slots in their new order, any left out removed), following the open
@@ -78,79 +78,6 @@ extension _Edits on _SetlistDropdownState {
       context,
       context.l10n.setlistPiecesRemoved(drop.length),
       () => Library.shared.saveSetlist(before),
-    );
-  }
-
-  void _openMenu(Rect anchor, ScoresMenuKind kind, SetlistPiece p) => _update(
-    () => _menu = (
-      anchor: anchor,
-      kind: kind,
-      scoreIds: [p.score.id],
-      slot: p.slot,
-      move: false,
-    ),
-  );
-
-  void _closeMenu() => _update(() => _menu = null);
-
-  /// The open menu, over the dropdown ([size]): "Move to…", or a row's ⋯
-  /// menu and the pickers that take its place.
-  List<Widget> _menuLayer(Size size) {
-    final menu = _menu;
-    final box = context.findRenderObject() as RenderBox?;
-    if (menu == null || box == null) return const [];
-    if (menu.move) {
-      return rowMenuLayer(
-        anchor: menu.anchor,
-        box: box,
-        width: size.width,
-        height: size.height,
-        size: const Size(SetlistMoveMenu.width, SetlistMoveMenu.height),
-        wide: false,
-        onClose: _closeMenu,
-        child: SetlistMoveMenu(
-          onMove: (where) {
-            _closeMenu();
-            _move(where);
-          },
-        ),
-      );
-    }
-    final slot = menu.slot;
-    void switchTo(ScoresMenuKind kind) => _update(
-      () => _menu = (
-        anchor: menu.anchor,
-        kind: kind,
-        scoreIds: menu.scoreIds,
-        slot: slot,
-        move: false,
-      ),
-    );
-    return scoresMenuLayer(
-      menu: (anchor: menu.anchor, scoreIds: menu.scoreIds, kind: menu.kind),
-      box: box,
-      width: size.width,
-      height: size.height,
-      onClose: _closeMenu,
-      onAddTo: (_) => switchTo(ScoresMenuKind.addTo),
-      onNewSetlist: widget.onEditSetlist,
-      onLibraries: (_) => switchTo(ScoresMenuKind.libraries),
-      onEditMetadata: (id) {
-        _closeMenu();
-        widget.onEditScore(scoreById(id));
-      },
-      // Open always starts on the first page.
-      onOpen: (_) {
-        _closeMenu();
-        _go(slot, page: 0);
-      },
-      onSelect: _canEdit ? (_) => _setSelecting(true, slot) : null,
-      onRemove: _canEdit && slot != _openSlot
-          ? (_) {
-              _closeMenu();
-              _remove([slot]);
-            }
-          : null,
     );
   }
 }

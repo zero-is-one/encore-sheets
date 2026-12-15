@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running order popup with editing</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Work+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+:root { color-scheme: dark; --amber:#f5b841; --ink:#15161b; --t1:rgba(255,255,255,.88); --t2:rgba(255,255,255,.7); --t3:rgba(255,255,255,.6); --f:rgba(255,255,255,.06); --f2:rgba(255,255,255,.1); --line:rgba(255,255,255,.1); --paper:#fdfcf8; --serif:'EB Garamond',Georgia,serif; --sans:'Work Sans',system-ui,sans-serif; }
+* { box-sizing:border-box; min-width:0; }
+html { background:#0b0b0e; }
+body { margin:0; background:#0b0b0e; color:#fff; font:400 16px/1.5 var(--sans); overflow-x:clip; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:inherit; }
+:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.ti { font-size:17px; line-height:1; }
+
+/* The page around the mockups */
+.page { max-width:1760px; margin:auto; padding:28px 24px 60px; }
+h1 { font:500 38px/1.1 var(--serif); margin:0 0 8px; }
+.page > p { margin:0; color:var(--t2); max-width:74ch; }
+.ctl { position:sticky; top:0; z-index:50; background:#0b0b0e; display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; padding:12px 0; margin:12px 0 0; border-bottom:1px solid var(--line); }
+.ctl nav { display:flex; flex-wrap:wrap; gap:4px; }
+.ctl a, .ctl button { color:var(--t2); text-decoration:none; font-size:14px; padding:7px 11px; border-radius:9px; }
+.ctl a:hover, .ctl button:hover { background:var(--f); }
+.seg { display:flex; background:var(--f); border-radius:11px; padding:3px; margin-left:auto; }
+.seg button.on { background:var(--f2); color:#fff; }
+section { padding-top:38px; scroll-margin-top:56px; }
+h2 { font:500 29px/1.15 var(--serif); margin:0 0 6px; }
+section > p { margin:0 0 4px; color:var(--t2); max-width:80ch; }
+section > p b { color:#fff; font-weight:500; }
+.pair { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; margin-top:16px; }
+.pair.two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.cap { font-size:15px; font-weight:500; margin-bottom:8px; }
+.fit { position:relative; overflow:hidden; border-radius:18px; }
+
+/* The reader */
+.tab { position:absolute; left:0; top:0; transform-origin:0 0; background:#24252b; overflow:hidden; user-select:none; -webkit-user-select:none; font-size:13px; line-height:1.35; }
+.bar { position:absolute; inset:0 0 auto; height:56px; z-index:6; padding:0 12px; background:rgba(21,22,27,.97); border-bottom:1px solid var(--line); display:grid; grid-template-columns:5fr 6fr 5fr; align-items:center; }
+.land .bar { grid-template-columns:5fr 4fr 5fr; }
+.side { display:flex; gap:4px; } .side.r { justify-content:flex-end; }
+.side span { height:40px; min-width:40px; display:flex; align-items:center; justify-content:center; gap:7px; border-radius:11px; background:var(--f); color:var(--t2); font-weight:500; }
+.side em { display:none; font-style:normal; } .land .side em { display:inline; } .land .side span { padding:0 10px; }
+.title { justify-self:center; max-width:100%; padding:3px 12px; border-radius:10px; text-align:center; touch-action:none; }
+.title:hover, .title.on { background:var(--f); }
+.title small { display:block; font-size:11px; color:var(--t3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.title small.am { color:var(--amber); font-weight:600; }
+.title strong { font:500 18px/22px var(--serif); display:flex; justify-content:center; align-items:center; gap:6px; white-space:nowrap; }
+.title strong span { overflow:hidden; text-overflow:ellipsis; } .title .ti { font-size:13px; color:var(--amber); }
+.sheet { position:absolute; top:72px; left:50%; transform:translateX(-50%); width:100%; max-width:780px; }
+.land .sheet { max-width:560px; }
+.sheet svg { display:block; width:100%; background:var(--paper); border-radius:3px; box-shadow:0 8px 30px rgba(0,0,0,.35); }
+.dim { position:absolute; inset:0; z-index:4; background:rgba(0,0,0,.25); }
+.toast { position:absolute; z-index:20; left:50%; bottom:26px; transform:translateX(-50%); background:rgba(15,16,20,.96); border:1px solid var(--line); border-radius:12px; padding:11px 16px; font-size:14px; white-space:nowrap; }
+
+/* Parts the menus share */
+.pop { position:absolute; z-index:8; background:rgba(21,22,27,.98); border:1px solid var(--line); border-radius:18px; box-shadow:0 24px 70px rgba(0,0,0,.55); }
+.mid { left:50%; transform:translateX(-50%); top:64px; }
+.row { display:flex; align-items:center; gap:10px; }
+.g { flex:1; }
+.el { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hd { font:500 22px/1.2 var(--serif); }
+.sub { color:var(--t3); font-size:12px; }
+.ib { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; color:var(--t2); flex:none; }
+.ib:hover, .li:hover { background:var(--f); }
+.ib.am { color:var(--amber); }
+.btn { height:44px; padding:0 14px; border-radius:12px; background:var(--f); display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:500; white-space:nowrap; }
+.btn:hover { background:var(--f2); }
+.btn.pri { background:var(--amber); color:var(--ink); font-weight:600; }
+[disabled] { opacity:.35; pointer-events:none; }
+.li { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:4px 10px; border-radius:11px; }
+.li > .ti:first-child { color:var(--amber); }
+.lab { font-size:12px; font-weight:600; color:var(--t3); padding:12px 10px 4px; }
+.hr { height:1px; background:var(--line); }
+.chips { display:flex; gap:6px; flex-wrap:wrap; } .chips span { background:var(--f2); border-radius:12px; padding:3px 10px; font-size:11px; color:var(--t2); }
+
+/* Rows and fields, as in the app's popovers */
+.well { background:#0b0c10; border-radius:12px; }
+.fld { display:flex; align-items:center; gap:10px; height:44px; padding:0 6px 0 14px; border-radius:12px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); flex:none; }
+.fld:focus-within { border-color:var(--amber); }
+.fld .ti { font-size:15px; color:var(--t3); }
+.fld input { flex:1; background:none; border:0; outline:0; color:#fff; font:400 14px var(--sans); height:100%; }
+.fld input::placeholder { color:rgba(255,255,255,.5); }
+.fld button { width:34px; height:34px; display:grid; place-items:center; } .fld button[hidden] { display:none; }
+.ls { overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.2) transparent; position:relative; flex:1; min-height:0; overscroll-behavior:contain; }
+.r { display:flex; align-items:center; border-radius:10px; min-height:46px; }
+.r:hover { background:var(--f); }
+.r > .go { flex:1; display:flex; align-items:center; gap:12px; min-height:46px; padding:0 8px 0 10px; border-radius:10px; }
+.r .no { width:22px; text-align:right; font-size:12px; color:var(--t3); flex:none; font-variant-numeric:tabular-nums; }
+.r b { font-weight:500; font-size:14px; flex:0 1 auto; } .r .by { flex:1 1 0; font-size:12px; color:var(--t3); }
+.r.two b { display:block; } .r .pp { font-size:12px; color:var(--t3); flex:none; }
+.r.cur { background:rgba(245,184,65,.12); } .r.cur b, .r.cur .no { color:var(--amber); font-weight:600; }
+.r.best { box-shadow:inset 0 0 0 1px rgba(245,184,65,.45); background:rgba(245,184,65,.12); }
+.r.past b { color:var(--t3); }
+.op { font-size:10px; font-weight:600; color:var(--ink); background:var(--amber); border-radius:7px; padding:2px 6px; flex:none; }
+.r .ib { width:40px; } .r .ib .ti { font-size:15px; }
+mark { background:none; color:var(--amber); }
+.sh { font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:rgba(255,255,255,.58); padding:10px 10px 5px; }
+.none { padding:22px 10px; color:var(--t3); text-align:center; font-size:14px; }
+.it { display:flex; align-items:center; gap:12px; min-height:44px; padding:0 10px; border-radius:10px; width:100%; }
+.it:hover { background:var(--f); } .it .ti { font-size:15px; } .it.red { color:#fb7185; }
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:0 4px; }
+.sep { height:1px; background:rgba(255,255,255,.08); margin:5px 6px; flex:none; }
+.ttl { font-size:16px; font-weight:600; line-height:1.3; }
+.stp { display:flex; gap:6px; } .stp .btn { border-radius:10px; } .stp .pri { flex:1; } .stp .pri span { overflow:hidden; text-overflow:ellipsis; }
+.stp .pv1 { width:44px; padding:0; }
+.col { display:flex; flex-direction:column; }
+/* The page preview from the three-dot popup */
+.pre { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:12px; }
+.pre svg { display:block; width:100%; background:var(--paper); border-radius:2px; }
+.pre .nav { display:flex; align-items:center; width:100%; } .dots { flex:1; display:flex; justify-content:center; gap:5px; } .dots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.3); } .dots i.on { background:var(--amber); }
+.pre .nav .ib .ti { width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,.08); display:grid; place-items:center; font-size:14px; }
+/* Three-dot popup for any row, over the menu */
+.shade { position:absolute; inset:0; z-index:10; background:rgba(0,0,0,.35); }
+.info { z-index:11; width:580px; height:448px; padding:10px; display:grid; grid-template-columns:220px minmax(0,1fr); gap:14px; left:50%; top:130px; transform:translateX(-50%); }
+/* The popup: running order on the left, the score on the right */
+.pp1 { width:min(800px,calc(100% - 20px)); height:730px; padding:10px; display:grid; grid-template-columns:minmax(0,10fr) minmax(0,10fr); grid-template-rows:minmax(0,1fr); gap:14px; }
+.pp1 > .well:first-child { padding:8px; gap:6px; }
+.pp1.one { height:640px; } .pp1.one > .well:first-child { padding:14px; }
+.sc { overflow-y:auto; scrollbar-width:none; flex:1; min-height:0; position:relative; padding:2px; margin:-2px; }
+.r > .go { gap:10px; } .ro { font-size:12px; color:var(--t3); flex:none; }
+.ls b { white-space:nowrap; }
+/* Score fields, as in Score details */
+.tl { background:var(--f); border-radius:12px; padding:8px 12px 4px; } .tl > small, .bx > small { display:block; font-size:11px; color:var(--t3); font-weight:500; }
+.tls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.in { width:100%; height:40px; background:none; border:0; outline:0; color:#fff; font:500 15px var(--sans); padding:0; } .in::placeholder { color:rgba(255,255,255,.45); }
+select.in { appearance:none; cursor:pointer; } select.in option { background:#24252b; }
+.bx { background:var(--f); border-radius:12px; padding:8px 12px 2px; border:1px solid transparent; } .bx:focus-within, .tl:focus-within { box-shadow:inset 0 0 0 1px var(--amber); }
+.mk { display:flex; height:40px; align-items:center; } .mk button { flex:0 1 32px; height:40px; display:grid; place-items:center; } .mk .ti { font-size:17px; color:rgba(255,255,255,.3); } .mk .on .ti { color:var(--amber); }
+.mk .dt { width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,.18); } .mk .on .dt { background:var(--amber); }
+.mk.sm { height:20px; pointer-events:none; } .mk.sm span { margin-right:3px; } .mk.sm .ti { font-size:13px; display:block; } .mk.sm .dt { width:10px; height:10px; display:block; }
+.cs { display:flex; flex-wrap:wrap; gap:6px; padding:6px 0 8px; } .cs > span { display:inline-flex; align-items:center; height:34px; border-radius:17px; background:var(--f2); padding-left:12px; font-size:13px; } .cs > span button { width:32px; height:34px; display:grid; place-items:center; color:var(--t3); } .cs > span .ti { font-size:12px; }
+.cs input { width:78px; height:34px; border-radius:17px; border:1px dashed rgba(255,255,255,.3); background:none; color:#fff; font:400 13px var(--sans); padding:0 12px; outline:0; } .cs input:focus { border:1px solid var(--amber); width:130px; }
+.stack8 { display:flex; flex-direction:column; gap:8px; }
+/* Facts, to read */
+.fx { display:grid; grid-template-columns:auto minmax(0,1fr); gap:7px 14px; font-size:13px; align-items:center; } .fx dt { color:var(--t3); } .fx dd { margin:0; } .fx .no2 { color:rgba(255,255,255,.45); }
+.th { background:none; border-radius:2px; flex:none; } .th svg { display:block; width:100%; background:var(--paper); border-radius:2px; }
+.nm { font-size:17px; font-weight:600; line-height:1.25; }
+.edit { height:44px; padding:0 14px; border-radius:10px; background:rgba(245,184,65,.13); color:var(--amber); font-weight:600; display:inline-flex; gap:8px; align-items:center; justify-content:center; } .edit:hover { background:rgba(245,184,65,.22); }
+.ics { display:flex; } .ics .ib { flex:1; }
+/* 1: the title is a field too */
+.tf { display:flex; align-items:center; border-radius:10px; padding:0 8px; margin:0 -8px; } .tf:hover, .tf:focus-within { background:var(--f); } .tf:focus-within { box-shadow:inset 0 0 0 1px var(--amber); } .tf .in { font-size:17px; font-weight:600; } .tf.s .in { font-size:13px; font-weight:400; color:var(--t2); height:32px; } .tf .ti { color:var(--t3); font-size:13px; }
+/* 3 */
+.tabs { display:flex; border-bottom:1px solid var(--line); margin:8px 0 10px; } .tabs button { flex:1; height:44px; text-align:center; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; margin-bottom:-1px; } .tabs .on { color:var(--amber); border-color:var(--amber); }
+.ck { display:flex; align-items:center; gap:12px; width:100%; min-height:54px; padding:0 8px; border-bottom:1px solid var(--line); } .ck:hover { background:var(--f); } .ck > .ti:last-child { font-size:20px; color:rgba(255,255,255,.3); } .ck.on > .ti:last-child { color:var(--amber); }
+/* 4 */
+.lk { display:flex; align-items:center; gap:8px; background:var(--f); border-radius:10px; padding:4px 4px 4px 12px; font-size:13px; min-height:48px; margin-bottom:8px; }
+.ac { border-radius:11px; } .ac.on { background:var(--f); } .ac > button { display:flex; align-items:center; width:100%; min-height:44px; padding:0 10px; gap:10px; border-radius:11px; } .ac > button:hover { background:var(--f); } .ac .l { color:var(--t3); flex:none; width:78px; } .ac .v { flex:1; display:flex; } .ac > button > .ti { font-size:13px; color:var(--t3); } .ac .bd { padding:0 10px 8px; } .ac .bd .in { border-radius:9px; background:rgba(0,0,0,.35); padding:0 12px; }
+.r.look { box-shadow:inset 0 0 0 1px rgba(255,255,255,.4); }
+/* 5 */
+.p5b { width:min(800px,calc(100% - 20px)); height:750px; padding:10px; gap:10px; } .p5b.one { height:auto; }
+.p5b .card { background:#0b0c10; border-radius:14px; padding:12px; flex:none; }
+.p5b .card .tls { grid-template-columns:repeat(4,1fr); } .half { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.p5b .r .cl { width:92px; font-size:12px; color:var(--t3); flex:none; } .p5b .r .cl.n { width:42px; text-align:right; }
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Running order popup, with the score back in it</h1>
+<p>Five spinoffs of design 1. Each shows the open score’s information while you are in a setlist, and lets you edit it without leaving the menu. Editing works here: change a title and the list follows. Changes save as you go, as they do in Score details. The scores and their details are samples.</p>
+<div class="ctl"><nav id="nav"></nav><div class="seg"><button data-l="84">84 pieces</button><button data-l="12">12 pieces</button></div><div class="seg" style="margin-left:0"><button data-o="port">Portrait</button><button data-o="land">Landscape</button></div></div>
+<main id="main"></main>
+</div>
+<script>
+{
+const CLASSIC = [['Prelude in C','J. S. Bach',2],['Minuet in G','C. Petzold',2],['Sonata in C, K. 545','W. A. Mozart',8],['Für Elise','L. van Beethoven',4],['Moment musical No. 3','F. Schubert',3],['Träumerei','R. Schumann',1],['Nocturne in E-flat','F. Chopin',4],['Waltz in A-flat','J. Brahms',2],['Clair de lune','C. Debussy',6],['Gymnopédie No. 1','E. Satie',2],['The Entertainer','S. Joplin',5],['Arabesque No. 1','C. Debussy',5]];
+const MORE = 'Amazing Grace|Arkansas Traveler|Auld Lang Syne|Aura Lee|Barbara Allen|Beautiful Dreamer|Black Is the Color|Blow the Man Down|Buffalo Gals|Camptown Races|Careless Love|Cindy|Clementine|Danny Boy|Down by the Riverside|Down in the Valley|Drunken Sailor|Frankie and Johnny|Go Tell It on the Mountain|Goodnight, Ladies|Greensleeves|Home on the Range|House of the Rising Sun|Jeanie with the Light Brown Hair|John Henry|Juanita|Little Brown Jug|Loch Lomond|Michael, Row the Boat Ashore|Midnight Special|Molly Malone|My Bonnie|Oh! Susanna|Old Folks at Home|Old Joe Clark|On Top of Old Smoky|Polly Wolly Doodle|Red River Valley|Scarborough Fair|Shenandoah|Simple Gifts|Skip to My Lou|Soldier’s Joy|Sweet Betsy from Pike|Swing Low, Sweet Chariot|The Water Is Wide|Turkey in the Straw|Wabash Cannonball|Wayfaring Stranger|When the Saints Go Marching In|Whiskey in the Jar|Yankee Doodle|Maple Leaf Rag|The Easy Winners|Solace|Elite Syncopations|Consolation No. 3|Liebestraum No. 3|Solfeggietto|Rondo alla turca|Rêverie|Golliwog’s Cakewalk|Gnossienne No. 1|Je te veux|Raindrop Prelude|Minute Waltz|Wedding March|The Swan|Morning Mood|Anitra’s Dance|Barcarolle|Song of the Lark'.split('|');
+const BY = {'Beautiful Dreamer':'S. Foster','Camptown Races':'S. Foster','Jeanie with the Light Brown Hair':'S. Foster','Oh! Susanna':'S. Foster','Old Folks at Home':'S. Foster','Simple Gifts':'J. Brackett','Maple Leaf Rag':'S. Joplin','The Easy Winners':'S. Joplin','Solace':'S. Joplin','Elite Syncopations':'S. Joplin','Consolation No. 3':'F. Liszt','Liebestraum No. 3':'F. Liszt','Solfeggietto':'C. P. E. Bach','Rondo alla turca':'W. A. Mozart','Rêverie':'C. Debussy','Golliwog’s Cakewalk':'C. Debussy','Gnossienne No. 1':'E. Satie','Je te veux':'E. Satie','Raindrop Prelude':'F. Chopin','Minute Waltz':'F. Chopin','Wedding March':'F. Mendelssohn','The Swan':'C. Saint-Saëns','Morning Mood':'E. Grieg','Anitra’s Dance':'E. Grieg','Barcarolle':'P. Tchaikovsky','Song of the Lark':'P. Tchaikovsky'};
+const LONG = [...CLASSIC, ...MORE.map((t,i)=>[t,BY[t]||'Traditional',1+i*7%5])];
+const SETS = { 12:['Spring Recital',CLASSIC,5], 84:['Summer Season',LONG,36] };
+// In the library, not in either setlist.
+const LIB = [['Nocturne in C minor','F. Chopin',6],['Prelude in E minor','F. Chopin',1],['Waltz of the Flowers','P. Tchaikovsky',9],['Minuet in D minor','J. S. Bach',2],['Danse macabre','C. Saint-Saëns',12],['Old Hundredth','L. Bourgeois',1]];
+const SOLO = CLASSIC[8], LISTS = [['Spring Recital',12,9],['Summer Season',84,9]];
+const GEN = {'J. S. Bach':'Baroque','C. Petzold':'Baroque','C. P. E. Bach':'Baroque','W. A. Mozart':'Classical','L. van Beethoven':'Classical','C. Debussy':'Impressionist','E. Satie':'Impressionist','S. Joplin':'Ragtime','Traditional':'Folk','S. Foster':'Folk','J. Brackett':'Folk'};
+const KEYS = ['C major','G major','D major','A major','E major','B-flat major','E-flat major','A-flat major','D-flat major','F major','A minor','E minor','D minor','G minor','C minor','F minor'];
+const REAL = {'Prelude in C':'C major','Minuet in G':'G major','Sonata in C, K. 545':'C major','Für Elise':'A minor','Moment musical No. 3':'F minor','Träumerei':'F major','Nocturne in E-flat':'E-flat major','Waltz in A-flat':'A-flat major','Clair de lune':'D-flat major','Gymnopédie No. 1':'D major','The Entertainer':'C major','Arabesque No. 1':'E major'};
+// Each piece: title, composer, pages, details, and the two names printed on its page.
+LONG.forEach((p,i)=>{ p[3]={ genres:[GEN[p[1]]||'Romantic'], tags:i%4===0?['Encore']:i%3===0?['Singalong','Summer']:i===8?['Piano solo']:[], rating:[4,3,5,0,4][i%5], diff:[1,2,1,3,2][i%5], dur:`${p[2]+1}:${['10','45','05','30'][i%4]}`, key:REAL[p[0]]||KEYS[i*5%KEYS.length] }; p[4]=p[0]; p[5]=p[1]; });
+Object.assign(LONG[36][3],{tags:['Work song','Singalong'],rating:4,diff:2,dur:'3:30',key:'G major'});
+const D = [
+ ['Everything is a field','The right side is the score’s details themselves. Tap the title, the key, a star or a tag and change it where it stands. There is no edit mode.','Fastest for one small fix: one tap on the thing itself.','Fields are always live, so a stray tap can change something. An Undo message would cover that.'],
+ ['Page and facts, then Edit','You read first: the page, the facts and the actions. Edit turns the right side into a form, and the list stays. Next, or a tap in the list, moves the form to another piece.','Best for tidying a whole setlist: fill in one piece, press Next, fill in the next.','One tap more than design 1 for a single fix.'],
+ ['Tabs, like Score details','The right side gets three tabs: Score, Details and Setlists. Score is the page, facts and actions; Details is the form; Setlists ticks the setlists it is in.','The same tabs as the full Score details card, so nothing new to learn, and setlists are editable too.','The page and the form are never side by side.'],
+ ['Look at any piece','Each row gets an info button. It shows that piece on the right while your own piece stays open. Every fact is a line; tap one and it unfolds to edit.','You can check or fix number 60 without leaving number 37.','Two kinds of tap on a row: the row opens the piece, the button only looks.'],
+ ['Score card underneath','The list takes the full width and shows each piece’s key and length. The open score is a card underneath; Edit makes the card grow into a form.','Most room for long titles, and the key shows for every piece, not only the open one.','Fewer rows show at once, and fewer still while editing.'],
+];
+let orient = 'port', len = 84;
+const sheets = {};
+/* A made-up page of piano music, always the same for a title. */
+function sheet(p) {
+  if (sheets[p[0]]) return sheets[p[0]];
+  let r = [...p[0]].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7); const rnd = () => (r=(r*137+29)%9973)/9973;
+  let o = `<svg viewBox="0 0 600 800" aria-hidden="true"><text x="300" y="62" font-family="EB Garamond,Georgia,serif" font-size="32" text-anchor="middle" fill="#1a1a1a">${esc(p[0])}</text><text x="552" y="92" font-family="EB Garamond,Georgia,serif" font-size="15" text-anchor="end" fill="#1a1a1a">${esc(p[1])}</text><g stroke="#222" fill="#222">`;
+  for (let s=0;s<5;s++) {
+    const y=122+s*132;
+    for (const d of [0,56]) {
+      let l=''; for (let i=0;i<5;i++) l+=`M48 ${y+d+i*7}H552`;
+      o+=`<path d="${l}" stroke-width=".8"/>`;
+      for (let b=0;b<4;b++) {
+        const n=d?2:[4,6,3][Math.floor(rnd()*3)], x0=72+b*122, pts=[];
+        for (let k=0;k<n;k++) pts.push([x0+k*96/n, y+d+Math.round(rnd()*7)*3.5+2]);
+        const top=Math.min(...pts.map(q=>q[1]))-22;
+        for (const [x,ny] of pts) o+=`<ellipse cx="${x}" cy="${ny}" rx="4.6" ry="3.3" transform="rotate(-20 ${x} ${ny})"/><path d="M${x+4.2} ${ny}V${d?ny-22:top}" stroke-width="1"/>`;
+        if (!d) o+=`<path d="M${pts[0][0]+4} ${top}H${pts[n-1][0]+4.6}" stroke-width="3.4"/>`;
+      }
+    }
+    o+=`<path d="M48 ${y}V${y+84}M184 ${y}V${y+84}M306 ${y}V${y+84}M428 ${y}V${y+84}M552 ${y}V${y+84}" stroke-width="1"/>`;
+  }
+  return sheets[p[0]] = o+'</g></svg>';
+}
+const frames = [];
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const ic = n => `<i class="ti ti-${n}"></i>`;
+/* A page as printed: editing the details doesn't change it. */
+const pageOf = (p,n) => n ? sheet([p[4]+' ~'+n,p[5]]).replace(/<text.*?<\/text>/g,'') : sheet([p[4],p[5]]);
+const pages = n => n===1?'1 page':n+' pages';
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/’/g,"'").toLowerCase();
+const hits = (list,q) => { // indexes matching, best first; a number finds that piece
+  q=fold(q.trim()); const n=/^\d+$/.test(q)?+q:0;
+  return list.map((p,i)=>{ const t=fold(p[0]), a=fold(p[0]+' '+p[1]); const s = n===i+1?0 : t.startsWith(q)?1 : t.includes(' '+q)?2 : q.split(/\s+/).every(w=>a.includes(w))?3 : 9; return [s,i]; }).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[1]);
+};
+const hl = (t,q) => { q=fold((q||'').trim()); const i=q?fold(t).indexOf(q):-1; return i<0||fold(t).length!==t.length?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length)); };
+const say = (t,label,icon,c='it') => `<button class="${c}" data-say="${t}">${ic(icon)}<span class="el">${label}</span></button>`;
+const A = {
+  edit:()=>say('Opens the score’s details','Edit details','pencil'), add:()=>say('Opens the setlist picker','Add to setlist','playlist-add'),
+  tab:()=>say('Opens it in a new tab','Open in tab','browser-plus'), win:()=>say('Opens it in a new window','Open in window','app-window'),
+  dup:()=>say('Duplicates the score','Duplicate','copy'), lib:()=>say('Opens the library list','Libraries','books'),
+  editSet:()=>say('Opens the setlist editor','Edit setlist','playlist'), sel:()=>say('Shows checkboxes to select pieces','Select multiple','checkbox'),
+  rem:()=>say('Takes the score out of this setlist','Remove from setlist','playlist-x'), del:()=>say('Moves the score to the Trash','Delete','trash','it red') };
+const cur = f => f.list[f.look ?? f.at];
+const iconb = (icon,label,say,c='') => `<button class="ib ${c}" aria-label="${label}" title="${label}" data-say="${say}">${ic(icon)}</button>`;
+const share = () => iconb('share','Share','Opens Share');
+const live = (k,v) => `<span data-live="${k}">${esc(v)}</span>`;
+const stepper = f => { if (!f.set) return ''; const n=f.list[f.at+1]; return `<div class="stp"><button class="btn pv1" aria-label="Previous piece" title="Previous piece" data-step="-1" ${f.at?'':'disabled'}>${ic('chevron-left')}</button><button class="btn pri" data-step="1" ${n?'':'disabled'}><span>${n?'Next: '+esc(n[0]):'Last piece'}</span>${ic('chevron-right')}</button></div>`; };
+const items = f => `<div class="two-col">${A.add()}${A.tab()}${A.win()}${A.dup()}${f.set?A.editSet()+A.rem():A.lib()+A.del()}</div>`;
+
+/* ---- Fields that edit the score ---- */
+const inp = (f,k,v,label,ph='Add') => `<input class="in" id="${k}${f.id}" data-f="${k}" aria-label="${label}" placeholder="${ph}" value="${esc(v)}" autocomplete="off">`;
+const stars = p => `<div class="mk">${[1,2,3,4,5].map(n=>`<button class="${n<=p[3].rating?'on':''}" data-rate="${n}" aria-label="${n} of 5 stars" aria-pressed="${n===p[3].rating}">${ic(n<=p[3].rating?'star-filled':'star')}</button>`).join('')}</div>`;
+const diff = p => `<div class="mk">${[1,2,3].map(n=>`<button class="${n<=p[3].diff?'on':''}" data-diff="${n}" aria-label="Difficulty ${n} of 3" aria-pressed="${n===p[3].diff}"><span class="dt"></span></button>`).join('')}</div>`;
+const keySel = (f,p) => `<select class="in" id="key${f.id}" data-f="key" aria-label="Key"><option value="">No key</option>${KEYS.map(k=>`<option ${k===p[3].key?'selected':''}>${k}</option>`).join('')}</select>`;
+const chipEd = (f,p,k,one) => `<div class="cs">${p[3][k].map((t,i)=>`<span>${esc(t)}<button data-rm="${k}" data-n="${i}" aria-label="Remove ${esc(t)}">${ic('x')}</button></span>`).join('')}<input id="${k}${f.id}" data-add="${k}" placeholder="+ ${one}" aria-label="Add a ${one.toLowerCase()}" autocomplete="off"></div>`;
+const tile = (l,x) => `<div class="tl"><small>${l}</small>${x}</div>`, box = (l,x) => `<div class="bx"><small>${l}</small>${x}</div>`;
+const tiles = (f,p) => `<div class="tls">${tile('Rating',stars(p))}${tile('Difficulty',diff(p))}${tile('Duration',inp(f,'dur',p[3].dur,'Duration'))}${tile('Key',keySel(f,p))}</div>`;
+const chipBoxes = (f,p) => box('Genres',chipEd(f,p,'genres','Genre'))+box('Tags',chipEd(f,p,'tags','Tag'));
+const names = (f,p) => box('Title',inp(f,'title',p[0],'Title','Title'))+box('Composers',inp(f,'comp',p[1],'Composers'));
+const form = (f,p) => `<div class="stack8">${names(f,p)}${tiles(f,p)}${chipBoxes(f,p)}</div>`;
+
+/* ---- The same, only to read ---- */
+const rStars = p => p[3].rating?`<div class="mk sm" role="img" aria-label="${p[3].rating} of 5 stars">${[1,2,3,4,5].map(n=>`<span class="${n<=p[3].rating?'on':''}">${ic(n<=p[3].rating?'star-filled':'star')}</span>`).join('')}</div>`:'<span class="no2">Not rated</span>';
+const rDiff = p => `<div class="mk sm" role="img" aria-label="Difficulty ${p[3].diff} of 3">${[1,2,3].map(n=>`<span class="${n<=p[3].diff?'on':''}"><i class="dt" style="display:block"></i></span>`).join('')}</div>`;
+const orNone = (v,t='None') => v?esc(v):`<span class="no2">${t}</span>`;
+const facts = p => `<dl class="fx"><dt>Key</dt><dd>${orNone(p[3].key)}</dd><dt>Duration</dt><dd>${orNone(p[3].dur)}</dd><dt>Rating</dt><dd>${rStars(p)}</dd><dt>Difficulty</dt><dd>${rDiff(p)}</dd><dt>Genres</dt><dd>${orNone(p[3].genres.join(', '))}</dd><dt>Tags</dt><dd>${orNone(p[3].tags.join(', '))}</dd><dt>Pages</dt><dd>${p[2]}</dd></dl>`;
+const head = (p,tail='') => `<div class="row" style="align-items:flex-start;gap:0;flex:none"><div class="g" style="padding:4px 0 0 4px"><div class="nm">${live('title',p[0])}</div><div class="sub" style="font-size:13px">${live('comp',p[1])} · ${pages(p[2])}</div></div>${tail}</div>`;
+const thumb = (p,w) => `<div class="th" style="width:${w}px">${pageOf(p,0)}</div>`;
+
+/* ---- The list ---- */
+function row(f,i,best) { const p=f.list[i], c=i===f.at;
+  return `<div class="r ${c?'cur':i<f.at&&!f.q?'past':''} ${best?'best':''} ${f.d===3&&f.look===i&&!c?'look':''}" data-i="${i}"><button class="go" data-go="${i}"><span class="no">${i+1}</span><b class="el">${hl(p[0],f.q)}</b><span class="by el">${hl(p[1],f.q)}</span>${f.d===4?`<span class="cl">${esc(p[3].key)}</span><span class="cl n">${esc(p[3].dur)}</span>`:''}</button>${f.d===3?`<button class="ib" aria-label="Show ${esc(p[0])}" title="Look without opening" data-look="${i}">${ic('info-circle')}</button>`:''}</div>`; }
+function rows(f) { if (!f.q.trim()) return f.list.map((_,i)=>row(f,i)).join(''); const h=hits(f.list,f.q); return h.length?h.map((i,k)=>row(f,i,k===0)).join(''):`<div class="none">Nothing in this setlist matches “${esc(f.q)}”.</div>`; }
+const field = f => `<div class="fld">${ic('search')}<input id="q${f.id}" data-q type="text" autocomplete="off" aria-label="Search this setlist" placeholder="Name, composer or number" value="${esc(f.q)}"><button data-clear aria-label="Clear search" ${f.q?'':'hidden'}>${ic('x')}</button></div>`;
+const big = f => { const p=f.list[0], n=f.pg; return `<div class="well pre" ><div style="width:100%">${pageOf(p,n)}</div><div class="nav"><button class="ib" aria-label="Previous page" data-pg="-1" ${n?'':'disabled'}>${ic('chevron-left')}</button><div class="dots">${Array.from({length:p[2]},(_,i)=>`<i class="${i===n?'on':''}"></i>`).join('')}</div><button class="ib" aria-label="Next page" data-pg="1" ${n<p[2]-1?'':'disabled'}>${ic('chevron-right')}</button></div></div>`; };
+const left = f => f.set ? `<div class="well col"><div class="row" style="padding:4px 4px 2px 8px;flex:none"><div class="g el"><b style="font-size:15px;font-weight:600">${f.name}</b> <span class="sub">&nbsp;${f.at+1} of ${f.list.length}</span></div></div>${field(f)}<div class="ls" data-list>${rows(f)}</div></div>` : big(f);
+const shell = (f,right) => `<div class="pop mid pp1 ${f.set?'':'one'}">${left(f)}<div class="col">${right}</div></div>`;
+
+/* ---- The five right sides ---- */
+const LISTN = (f) => (f.ticks ??= new Set(f.set?[f.name]:['Spring Recital','Summer Season']));
+const line = (f,k,l,v,ed) => `<div class="ac ${f.ac===k?'on':''}"><button data-ac="${k}" aria-expanded="${f.ac===k}"><span class="l">${l}</span><span class="v el">${v}</span>${ic(f.ac===k?'chevron-up':'pencil')}</button>${f.ac===k?`<div class="bd">${ed}</div>`:''}</div>`;
+const MENU = [
+ f => { const p=cur(f); return shell(f,`<div class="row" style="align-items:flex-start;flex:none;padding-bottom:10px">${f.set?thumb(p,74):''}<div class="g" style="padding-left:8px"><label class="tf">${inp(f,'title',p[0],'Title','Title')}${ic('pencil')}</label><label class="tf s">${inp(f,'comp',p[1],'Composers','Add composer')}${ic('pencil')}</label><div class="sub">${pages(p[2])}</div></div>${share()}</div>${stepper(f)}<div class="sc stack8" data-keep style="margin-top:10px">${tiles(f,p)}${chipBoxes(f,p)}</div><div class="sep"></div>${items(f)}`); },
+ f => { const p=cur(f); return shell(f, f.edit
+  ? `<div class="row" style="flex:none;padding:0 0 8px 4px"><div class="g"><div class="nm">Edit details</div><div class="sub">Saved as you go</div></div><button class="btn" data-edit="" style="border-radius:10px">${ic('check')}Done</button></div><div class="sc" data-keep>${form(f,p)}</div><div style="padding-top:8px">${stepper(f)}</div>`
+  : `${head(p,share())}<div style="display:flex;gap:16px;padding:14px 4px">${f.set?thumb(p,150):''}<div class="g">${facts(p)}</div></div><button class="edit" data-edit="1">${ic('pencil')}Edit details</button><div style="height:8px"></div>${stepper(f)}<div class="g"></div><div class="sep"></div>${items(f)}`); },
+ f => { const p=cur(f), t=f.tab; return shell(f,`${head(p,share())}<div class="tabs" role="tablist">${['Score','Details','Setlists'].map((n,i)=>`<button role="tab" aria-selected="${i===t}" class="${i===t?'on':''}" data-tab="${i}">${n}</button>`).join('')}</div><div class="sc" data-keep>${
+   t===0?`<div style="display:flex;gap:16px;padding:4px">${f.set?thumb(p,150):''}<div class="g">${facts(p)}</div></div><div class="sep" style="margin-top:12px"></div>${items(f)}`
+  :t===1?form(f,p)
+  :['Spring Recital','Summer Season','Garden Wedding','Sunday Service'].map(n=>{ const on=LISTN(f).has(n); return `<button class="ck ${on?'on':''}" data-tick="${n}" aria-pressed="${on}">${ic('playlist')}<span class="g">${n}</span>${ic(on?'circle-check-filled':'circle')}</button>`; }).join('')+`<button class="it" data-say="Makes a setlist and opens it in the editor" style="min-height:54px">${ic('plus')}New setlist with this</button>`}</div>${f.set?`<div style="padding-top:8px">${stepper(f)}</div>`:''}`); },
+ f => { const p=cur(f), away=f.look!=null&&f.look!==f.at; return shell(f,`${away?`<div class="lk"><span class="g el">Number ${f.look+1}. Still open: ${esc(f.list[f.at][0])}</span><button class="ib" aria-label="Back to the open piece" title="Back to the open piece" data-look="">${ic('x')}</button></div>`:''}<div class="row" style="align-items:flex-start;flex:none">${f.set?thumb(p,118):''}<div class="g">${head(p,share())}<div style="padding:12px 0 0 4px">${away?`<button class="btn pri" data-go="${f.look}" style="border-radius:10px">${ic('player-play-filled')}Open</button>`:`<span class="sub">${f.set?`Open now, ${f.at+1} of ${f.list.length}`:''}</span>`}</div></div></div><div class="sc" data-keep style="margin-top:8px">${
+   line(f,'title','Title',live('title',p[0]),inp(f,'title',p[0],'Title','Title'))}${line(f,'comp','Composers',live('comp',p[1]),inp(f,'comp',p[1],'Composers'))}${line(f,'key','Key',orNone(p[3].key),keySel(f,p))}${line(f,'dur','Duration',live('dur',p[3].dur||'None'),inp(f,'dur',p[3].dur,'Duration'))}${line(f,'rating','Rating',rStars(p),stars(p))}${line(f,'diff','Difficulty',rDiff(p),diff(p))}${line(f,'genres','Genres',orNone(p[3].genres.join(', ')),chipEd(f,p,'genres','Genre'))}${line(f,'tags','Tags',orNone(p[3].tags.join(', ')),chipEd(f,p,'tags','Tag'))
+   }</div><div class="sep"></div>${items(f)}${f.set&&!away?`<div style="padding-top:6px">${stepper(f)}</div>`:''}`); },
+ f => { const p=cur(f), acts=`${iconb('playlist-add','Add to setlist','Opens the setlist picker')}${iconb('browser-plus','Open in tab','Opens it in a new tab')}${share()}${f.set?iconb('playlist-x','Remove from setlist','Takes the score out of this setlist'):iconb('trash','Delete','Moves the score to the Trash')}`;
+  const card = f.edit ? `<div class="card"><div class="row" style="padding-bottom:8px">${thumb(p,40)}<div class="g"><div class="nm" style="font-size:15px">${live('title',p[0])}</div><div class="sub">Saved as you go</div></div><button class="btn" data-edit="" style="border-radius:10px">${ic('check')}Done</button></div><div class="stack8"><div class="half">${names(f,p)}</div>${tiles(f,p)}<div class="half">${chipBoxes(f,p)}</div></div></div>`
+   : `<div class="card" style="display:flex;gap:16px">${thumb(p,f.set?128:190)}<div class="g col"><div class="row" style="align-items:flex-start;gap:0"><div class="g"><div class="nm">${esc(p[0])}</div><div class="sub" style="font-size:13px">${esc(p[1])} · ${pages(p[2])}</div></div>${acts}</div><div style="display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 0 4px;font-size:13px;align-items:center"><span>${orNone(p[3].key,'No key')}</span><span>${orNone(p[3].dur,'No duration')}</span>${rStars(p)}${rDiff(p)}</div><div class="chips" style="padding:6px 0 12px">${[...p[3].genres,...p[3].tags].map(t=>`<span>${esc(t)}</span>`).join('')}</div><div class="g"></div><div class="row" style="gap:8px"><button class="edit" data-edit="1">${ic('pencil')}Edit details</button><div class="g">${stepper(f)}</div></div></div></div>`;
+  return `<div class="pop mid p5b col ${f.set?'':'one'}">${f.set?`<div class="row" style="flex:none;gap:4px;padding-left:8px"><div class="g el"><span class="hd">${f.name}</span> <span class="sub" style="font-size:14px">&nbsp;${f.at+1} of ${f.list.length}</span></div><div style="width:320px">${field(f)}</div>${iconb('pencil','Edit setlist','Opens the setlist editor','am')}</div><div class="ls" data-list>${rows(f)}</div>`:''}${card}</div>`; },
+];
+
+function bar(f) {
+  const p=f.list[f.at], b=(i,n)=>`<span title="${n}">${ic(i)}<em>${n}</em></span>`;
+  return `<div class="side">${b('file-music','Scores')}${b('playlist','Setlists')}${b('search','Search')}${b('music-plus','Import')}</div>
+  <button class="title ${f.open?'on':''}" data-title aria-expanded="${f.open}">${f.set?`<small class="am">${f.name} · ${f.at+1} of ${f.list.length}</small>`:''}<strong><span>${esc(p[0])}</span>${ic('chevron-down')}</strong>${f.set?'':`<small>${esc(p[1])} · ${pages(p[2])}</small>`}</button>
+  <div class="side r">${b('brush','Annotate')}${b('bookmark','Bookmarks')}${b('metronome','Practice')}${b('dots','More')}</div>`;
+}
+const $ = (f,s) => f.el.querySelector(s);
+function center(f) { const l=$(f,'[data-list]'), e=l?.querySelector(`[data-i="${f.at}"]`); if (e) l.scrollTop=e.offsetTop-(l.clientHeight-46)/2; }
+function draw(f,keep) {
+  const a=$(f,'[data-list]')?.scrollTop, b=$(f,'[data-keep]')?.scrollTop;
+  f.el.className=`tab ${orient}`;
+  f.el.innerHTML=`<div class="sheet">${pageOf(f.list[f.at],0)}</div><div class="bar">${bar(f)}</div>${f.open?'<div class="dim" data-close></div>'+MENU[f.d](f):''}`;
+  if (!f.open) return;
+  if (keep) { if (a!=null&&$(f,'[data-list]')) $(f,'[data-list]').scrollTop=a; if (b!=null&&$(f,'[data-keep]')) $(f,'[data-keep]').scrollTop=b; } else if (f.set) center(f);
+}
+function typed(f,q) { f.q=q; const l=$(f,'[data-list]'); l.innerHTML=rows(f); $(f,'[data-clear]').hidden=!q; l.scrollTop=0; if (!q) center(f); }
+/* A text field changed: everything else that shows it follows. */
+function edited(f,k,v) {
+  const p=cur(f); v=v.trim(); if (k==='title'&&!v) return;
+  if (k==='title') p[0]=v; else if (k==='comp') p[1]=v; else p[3][k]=v;
+  f.el.querySelectorAll(`[data-live="${k}"]`).forEach(e=>{ e.textContent=v||'None'; });
+  const l=$(f,'[data-list]'); if (l) { const y=l.scrollTop; l.innerHTML=rows(f); l.scrollTop=y; } $(f,'.bar').innerHTML=bar(f);
+}
+function toast(f,t) { $(f,'.toast')?.remove(); const e=document.createElement('div'); e.className='toast'; e.setAttribute('role','status'); e.textContent=t; f.el.append(e); setTimeout(()=>e.remove(),1900); }
+function setOpen(f,v) { Object.assign(f,{open:v,q:'',look:null,ac:null,edit:false,tab:0,pg:0}); draw(f); }
+function wire(f) {
+  f.el.addEventListener('click',e=>{
+    const t=e.target.closest('[data-go],[data-step],[data-say],[data-look],[data-pg],[data-rate],[data-diff],[data-rm],[data-edit],[data-tab],[data-tick],[data-ac],[data-clear],[data-close],[data-title]'); if (!t) return;
+    const a=t.dataset, p=cur(f);
+    if ('title' in a) setOpen(f,!f.open);
+    else if ('go' in a) { f.at=+a.go; if (f.edit) { f.q=''; draw(f); } else setOpen(f,false); } // the form stays for the next piece
+    else if ('step' in a) { f.at+=+a.step; f.q=''; f.look=null; draw(f); }
+    else if ('say' in a) toast(f,a.say);
+    else if ('look' in a) { f.look=a.look===''?null:+a.look; f.ac=null; draw(f,true); }
+    else if ('pg' in a) { f.pg+=+a.pg; draw(f,true); }
+    else if ('rate' in a) { p[3].rating=p[3].rating===+a.rate?0:+a.rate; draw(f,true); }
+    else if ('diff' in a) { p[3].diff=p[3].diff===+a.diff?0:+a.diff; draw(f,true); }
+    else if ('rm' in a) { p[3][a.rm].splice(+a.n,1); draw(f,true); }
+    else if ('edit' in a) { f.edit=!!a.edit; draw(f,f.d!==4); if (f.d===4) center(f); }
+    else if ('tab' in a) { f.tab=+a.tab; draw(f,true); $(f,'[data-keep]').scrollTop=0; }
+    else if ('tick' in a) { const s=LISTN(f); s.has(a.tick)?s.delete(a.tick):s.add(a.tick); draw(f,true); }
+    else if ('ac' in a) { f.ac=f.ac===a.ac?null:a.ac; draw(f,true); $(f,'.ac.on .bd input')?.focus({preventScroll:true}); }
+    else if ('clear' in a) { const i=$(f,'[data-q]'); i.value=''; typed(f,''); i.focus(); }
+    else setOpen(f,false);
+  });
+  f.el.addEventListener('input',e=>{ const a=e.target.dataset; if ('q' in a) typed(f,e.target.value); else if (a.f&&a.f!=='key') edited(f,a.f,e.target.value); });
+  f.el.addEventListener('change',e=>{ if (e.target.dataset.f==='key') { cur(f)[3].key=e.target.value; draw(f,true); } });
+  f.el.addEventListener('focusout',e=>{ if (e.target.dataset.f==='title'&&!e.target.value.trim()) e.target.value=cur(f)[0]; });
+  f.el.addEventListener('keydown',e=>{ const a=e.target.dataset, v=e.target.value?.trim();
+    if (e.key==='Escape') { if ('q' in a||!f.edit) setOpen(f,false); else e.target.blur(); }
+    if (e.key!=='Enter'||e.target.tagName!=='INPUT') return;
+    if ('q' in a) { if (v) $(f,'[data-list] .best button')?.click(); }
+    else if (a.add) { if (v&&!cur(f)[3][a.add].includes(v)) cur(f)[3][a.add].push(v); draw(f,true); $(f,`[data-add="${a.add}"]`)?.focus({preventScroll:true}); }
+    else e.target.blur(); });
+}
+document.getElementById('nav').innerHTML=D.map((d,i)=>`<a href="#d${i+1}">1${'abcde'[i]}. ${d[0]}</a>`).join('');
+document.getElementById('main').innerHTML=D.map((d,i)=>`<section id="d${i+1}"><h2>1${'abcde'[i]}. ${d[0]}</h2><p>${d[1]}</p><p><b>Good for:</b> ${d[2]}</p><p><b>Trade-off:</b> ${d[3]}</p><div class="pair">${[1,0].map(s=>`<div><div class="cap">${s?'Opened from a setlist':'Single score'}</div><div class="fit"><div class="tab" id="f${i}${s}"></div></div></div>`).join('')}</div></section>`).join('');
+D.forEach((_,d)=>[0,1].forEach(s=>{ const f={d,set:!!s,id:`${d}${s}`,list:[SOLO],at:0,open:true,el:document.getElementById(`f${d}${s}`)}; frames.push(f); wire(f); }));
+function setLen(n) { len=n; for (const f of frames) if (f.set) { [f.name,f.list,f.at]=SETS[n]; f.ticks=null; } fit(); frames.forEach(f=>setOpen(f,true)); }
+function fit() {
+  const port=orient==='port', two=port&&innerWidth>=1000;
+  document.querySelectorAll('.pair').forEach(p=>p.classList.toggle('two',two));
+  for (const f of frames) { const b=f.el.parentElement, w=port?834:1194, h=port?860:834, s=Math.min(1,b.parentElement.clientWidth/w);
+    b.style.width=w*s+'px'; b.style.height=h*s+'px'; f.el.style.cssText=`width:${w}px;height:${h}px;transform:scale(${s})`; }
+  for (const b of document.querySelectorAll('.seg button')) { const on=b.dataset.o===orient||+b.dataset.l===len; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }
+}
+document.querySelector('.ctl').addEventListener('click',e=>{ const a=e.target.dataset; if (a.o) orient=a.o; else if (!a.l) return; setLen(+a.l||len); });
+addEventListener('resize',fit); setLen(84);
+}
+</script>
+</body>
+</html>

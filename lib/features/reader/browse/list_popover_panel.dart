@@ -27,6 +27,7 @@ class ListPopoverPanel extends StatefulWidget {
     this.rail,
     this.railWidth = 0,
     this.pinHeader = false,
+    this.minWidth = 420,
     super.key,
   });
 
@@ -49,24 +50,31 @@ class ListPopoverPanel extends StatefulWidget {
   /// Keep the header in place while the list scrolls under it.
   final bool pinHeader;
 
+  /// The least width, where the screen has it (see [sizeOf]).
+  final double minWidth;
+
   /// About half the screen wide (never narrower than the header needs),
   /// at most reaching down to just above the bottom edge, or the keyboard while
   /// its search is being typed in.
-  static Size sizeOf(BuildContext context, double top) {
+  static Size sizeOf(
+    BuildContext context,
+    double top, {
+    double minWidth = 420,
+  }) {
     final screen = MediaQuery.sizeOf(context);
     final bottom = math.max(
       MediaQuery.paddingOf(context).bottom,
       MediaQuery.viewInsetsOf(context).bottom,
     );
     return Size(
-      widthIn(screen.width),
+      widthIn(screen.width, minWidth: minWidth),
       math.max(0, screen.height - top - bottom - 16),
     );
   }
 
   /// [sizeOf]'s width on a screen [screenWidth] wide.
-  static double widthIn(double screenWidth) =>
-      math.min(screenWidth - 24, math.max(screenWidth * 0.55, 420.0));
+  static double widthIn(double screenWidth, {double minWidth = 420}) =>
+      math.min(screenWidth - 24, math.max(screenWidth * 0.55, minWidth));
 
   @override
   State<ListPopoverPanel> createState() => _ListPopoverPanelState();
@@ -82,7 +90,11 @@ class _ListPopoverPanelState extends State<ListPopoverPanel> {
   @override
   Widget build(BuildContext context) {
     const pad = ListPopoverPanel.pad;
-    final size = ListPopoverPanel.sizeOf(context, widget.top);
+    final size = ListPopoverPanel.sizeOf(
+      context,
+      widget.top,
+      minWidth: widget.minWidth,
+    );
     final rail = widget.rail;
     final header = ReportHeaderHeight(
       into: _headerHeight,

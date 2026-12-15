@@ -150,7 +150,7 @@ Future<_BackupRead> _readBackup(String path, Map<String, FileRef> twins) async {
     final saved = entries[LibraryDb.fileName];
     if (saved == null) throw const BackupError(BackupProblem.noScores);
     _unpack(saved, libFile);
-    final lib = await Library.readFrom(libFile);
+    final lib = await Library.readFrom(libFile, copy: true);
     db = DocsDb.open(libFile.path, readOnly: true);
     final docs = _ZipDocs(entries, db);
     if (lib.scores.isEmpty) throw const BackupError(BackupProblem.noScores);

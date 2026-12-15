@@ -65,7 +65,7 @@ class LibraryDb extends _$LibraryDb {
   static const fileName = 'library.db';
 
   /// The version of its tables.
-  static const version = 3;
+  static const version = 4;
 
   @override
   int get schemaVersion => version;
@@ -88,6 +88,8 @@ class LibraryDb extends _$LibraryDb {
       if (from < 2) await createSearchTables();
       // 3: page text rows numbered by score and page ([SearchDb.pageRowId]).
       if (from == 2) await resetPageText();
+      // 4: setlist folders.
+      if (from < 4) await m.addColumn(musicLibraries, musicLibraries.folders);
     },
   );
 
