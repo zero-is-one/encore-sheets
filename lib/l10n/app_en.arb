@@ -8340,14 +8340,6 @@
       }
     }
   },
-  "libraryStartHint": "Start by importing a score",
-  "@libraryStartHint": {
-    "description": "Title of the card under the spotlit Import button in the empty reader on first launch. Keep it short (max ~30 characters)."
-  },
-  "libraryStartBody": "Add a PDF or image, scan a page with your camera, or start on blank staff paper.",
-  "@libraryStartBody": {
-    "description": "Line under libraryStartHint on the first-launch card: the ways the Import button adds a score."
-  },
   "libraryImportFailed": "Import failed. {error}",
   "@libraryImportFailed": {
     "description": "Toast when importing scores into the library failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
@@ -11895,5 +11887,503 @@
   "recoveryOpenLibrary": "Open library",
   "@recoveryOpenLibrary": {
     "description": "Recovery screen (shown at launch when the library does not open): button that starts the app once the library is recovered."
+  },
+  "cloudBackupTitle": "Back up to your cloud",
+  "@cloudBackupTitle": {
+    "description": "Backup card, before cloud backup is set up: heading of the box that offers it."
+  },
+  "cloudBackupIntro": "If this device is lost or replaced, sign in on the new one and your whole library comes back. About {size}.",
+  "@cloudBackupIntro": {
+    "description": "Backup card, under cloudBackupTitle. size is how big the library is.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "1.4 GB"
+      }
+    }
+  },
+  "cloudBackupWhere": "WHERE TO BACK UP",
+  "@cloudBackupWhere": {
+    "description": "Backup card: label over the list of cloud services (uppercase)."
+  },
+  "cloudBackupOnDevice": "ON THIS DEVICE",
+  "@cloudBackupOnDevice": {
+    "description": "Backup card: label over the row that opens the backup files kept on this device (uppercase)."
+  },
+  "cloudBackupLocalFiles": "Backup files on this device",
+  "@cloudBackupLocalFiles": {
+    "description": "Backup card: row that opens the page for backup files (automatic ones, Create backup, restore from a file)."
+  },
+  "cloudBackupLocalTitle": "Files on this device",
+  "@cloudBackupLocalTitle": {
+    "description": "Title of the page for backup files kept on this device."
+  },
+  "cloudBackupLocalNote": "These files are lost if this device is lost. A cloud backup isn’t.",
+  "@cloudBackupLocalNote": {
+    "description": "Under the title of the page for backup files kept on this device."
+  },
+  "cloudBackupOff": "Off",
+  "@cloudBackupOff": {
+    "description": "Backup card: automatic backup files on this device are off (value of cloudBackupLocalFiles)."
+  },
+  "cloudBackupRunning": "Backing up to {service}",
+  "@cloudBackupRunning": {
+    "description": "Backup card heading while a cloud backup uploads.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "cloudBackupRunningBody": "You can close this and keep playing.",
+  "@cloudBackupRunningBody": {
+    "description": "Backup card, under cloudBackupRunning."
+  },
+  "cloudBackupPreparing": "Looking for what’s new…",
+  "@cloudBackupPreparing": {
+    "description": "Backup card: a cloud backup is working out which files to upload."
+  },
+  "cloudBackupProgress": "{done} of {total}",
+  "@cloudBackupProgress": {
+    "description": "How much of a cloud backup is uploaded, or of a restore downloaded.",
+    "placeholders": {
+      "done": {
+        "type": "String",
+        "example": "480 MB"
+      },
+      "total": {
+        "type": "String",
+        "example": "1.4 GB"
+      }
+    }
+  },
+  "cloudBackupPause": "Pause",
+  "@cloudBackupPause": {
+    "description": "Button that pauses the cloud backup being uploaded."
+  },
+  "cloudBackupHide": "Hide",
+  "@cloudBackupHide": {
+    "description": "Button that closes the Backup card while the upload goes on."
+  },
+  "cloudBackupPaused": "Backup paused",
+  "@cloudBackupPaused": {
+    "description": "Backup card heading: the user paused the cloud backup."
+  },
+  "cloudBackupPausedBody": "What’s already uploaded is kept.",
+  "@cloudBackupPausedBody": {
+    "description": "Backup card, under cloudBackupPaused."
+  },
+  "cloudBackupResume": "Resume",
+  "@cloudBackupResume": {
+    "description": "Button that goes on with a paused cloud backup."
+  },
+  "cloudBackupDone": "Your library is backed up",
+  "@cloudBackupDone": {
+    "description": "Backup card heading: the last cloud backup worked."
+  },
+  "cloudBackupLast": "{when} · {service}",
+  "@cloudBackupLast": {
+    "description": "Backup card, under cloudBackupDone: when the last backup was made and where it is. when is like “Today, 02:10”.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Today, 02:10"
+      },
+      "service": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "cloudBackupHolds": "{scores} · {size}",
+  "@cloudBackupHolds": {
+    "description": "What a cloud backup holds. scores is like “312 scores”.",
+    "placeholders": {
+      "scores": {
+        "type": "String",
+        "example": "312 scores"
+      },
+      "size": {
+        "type": "String",
+        "example": "1.4 GB"
+      }
+    }
+  },
+  "cloudBackupNone": "Not backed up yet",
+  "@cloudBackupNone": {
+    "description": "Backup card heading: cloud backup is set up but none has been made."
+  },
+  "cloudBackupNow": "Back up now",
+  "@cloudBackupNow": {
+    "description": "Button that makes a cloud backup now."
+  },
+  "cloudBackupFailed": "The last backup didn’t finish",
+  "@cloudBackupFailed": {
+    "description": "Backup card heading: the last cloud backup failed."
+  },
+  "cloudBackupFailedDays": "{days, plural, =1{Not backed up for 1 day} other{Not backed up for {days} days}}",
+  "@cloudBackupFailedDays": {
+    "description": "Backup card heading and Tools menu footer: cloud backups have failed for this long.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "9"
+      }
+    }
+  },
+  "cloudBackupProblemSignedOut": "{service} needs you to sign in again.",
+  "@cloudBackupProblemSignedOut": {
+    "description": "Why the last cloud backup failed.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "cloudBackupProblemFull": "{service} is full. Free up space there, or use another account.",
+  "@cloudBackupProblemFull": {
+    "description": "Why the last cloud backup failed.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "cloudBackupProblemOffline": "{service} couldn’t be reached. Encore tries again by itself.",
+  "@cloudBackupProblemOffline": {
+    "description": "Why the last cloud backup failed.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "cloudBackupProblemWifi": "Waiting for Wi‑Fi. To back up now, turn on Use cellular data.",
+  "@cloudBackupProblemWifi": {
+    "description": "Why the last cloud backup hasn’t run."
+  },
+  "cloudBackupProblemOther": "Something went wrong. Encore tries again by itself.",
+  "@cloudBackupProblemOther": {
+    "description": "Why the last cloud backup failed, when it isn’t known."
+  },
+  "cloudBackupSignIn": "Sign in again",
+  "@cloudBackupSignIn": {
+    "description": "Button that signs in to the cloud account used for backups again."
+  },
+  "cloudBackupChangeAccount": "Change account",
+  "@cloudBackupChangeAccount": {
+    "description": "Button that chooses another cloud account for backups."
+  },
+  "cloudBackupHeader": "CLOUD BACKUP",
+  "@cloudBackupHeader": {
+    "description": "Backup card: label over the cloud backup settings (uppercase)."
+  },
+  "cloudBackupAccount": "Account",
+  "@cloudBackupAccount": {
+    "description": "Backup card: row with the cloud account backups go to; opens the list of services."
+  },
+  "cloudBackupCellular": "Use cellular data",
+  "@cloudBackupCellular": {
+    "description": "Backup card: switch that lets cloud backups use mobile data."
+  },
+  "cloudBackupWhenAndroid": "Also runs in the background, when Android allows it. A missed backup runs when you next open Encore.",
+  "@cloudBackupWhenAndroid": {
+    "description": "Note under the cloud backup settings on Android: when automatic backups run."
+  },
+  "cloudBackupWhenOpen": "Runs while Encore is open. A missed backup runs when you next open it.",
+  "@cloudBackupWhenOpen": {
+    "description": "Note under the cloud backup settings on iPad and computers: when automatic backups run."
+  },
+  "cloudBackupInclude": "INCLUDE",
+  "@cloudBackupInclude": {
+    "description": "Backup card: label over the switches for what goes in a cloud backup (uppercase)."
+  },
+  "cloudBackupAudio": "Recordings & practice tracks",
+  "@cloudBackupAudio": {
+    "description": "Backup card: switch for whether audio files go in cloud backups."
+  },
+  "cloudBackupMore": "MORE",
+  "@cloudBackupMore": {
+    "description": "Backup card: label over the rows that restore a backup and open the backup files (uppercase)."
+  },
+  "cloudBackupRestoreRow": "Restore a backup…",
+  "@cloudBackupRestoreRow": {
+    "description": "Backup card: row that opens the list of cloud backups to restore."
+  },
+  "cloudRestoreTitle": "Restore your library",
+  "@cloudRestoreTitle": {
+    "description": "Title of the screens that restore a library from the cloud or a file."
+  },
+  "cloudRestoreWhere": "Where is your backup?",
+  "@cloudRestoreWhere": {
+    "description": "First step of restoring: heading over the list of cloud services."
+  },
+  "cloudRestoreWhereBody": "Sign in with the account you used before.",
+  "@cloudRestoreWhereBody": {
+    "description": "Under cloudRestoreWhere."
+  },
+  "cloudRestoreFile": "A backup file",
+  "@cloudRestoreFile": {
+    "description": "List of places a backup can be: a file the user picks."
+  },
+  "cloudRestoreLooking": "Looking for backups…",
+  "@cloudRestoreLooking": {
+    "description": "Restoring: the cloud account is being searched for backups."
+  },
+  "cloudRestoreNone": "No backup here",
+  "@cloudRestoreNone": {
+    "description": "Restoring: heading when the cloud account holds no backups."
+  },
+  "cloudRestoreNoneBody": "{account} has no Encore Sheets backup. Check that it’s the account you used before.",
+  "@cloudRestoreNoneBody": {
+    "description": "Restoring: under cloudRestoreNone. account is the account’s name or email.",
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "anna@example.com"
+      }
+    }
+  },
+  "cloudRestoreElsewhere": "Look in another account",
+  "@cloudRestoreElsewhere": {
+    "description": "Button: search another cloud service or account for backups."
+  },
+  "cloudRestoreFound": "Backup found",
+  "@cloudRestoreFound": {
+    "description": "Restoring: heading over the newest backup."
+  },
+  "cloudRestoreHolds": "{scores}, {setlists}",
+  "@cloudRestoreHolds": {
+    "description": "What a backup holds. scores is like “312 scores”, setlists like “14 setlists”.",
+    "placeholders": {
+      "scores": {
+        "type": "String",
+        "example": "312 scores"
+      },
+      "setlists": {
+        "type": "String",
+        "example": "14 setlists"
+      }
+    }
+  },
+  "cloudRestoreSetlists": "{count, plural, =0{no setlists} =1{1 setlist} other{{count} setlists}}",
+  "@cloudRestoreSetlists": {
+    "description": "How many setlists a backup holds, inside cloudRestoreHolds.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "cloudRestoreAnother": "Choose another backup",
+  "@cloudRestoreAnother": {
+    "description": "Link that lists every backup found: earlier dates and other devices."
+  },
+  "cloudRestoreReplaces": "This replaces the library on this device. A snapshot of your markings and setlists is kept first.",
+  "@cloudRestoreReplaces": {
+    "description": "Restoring on a device that already has scores: warning over the buttons."
+  },
+  "cloudRestoreReplace": "Replace library",
+  "@cloudRestoreReplace": {
+    "description": "Red button that restores a backup over the library on this device."
+  },
+  "cloudRestoreStarting": "Bringing your library back…",
+  "@cloudRestoreStarting": {
+    "description": "Restoring: titles, setlists and markings are being downloaded."
+  },
+  "cloudRestoreReady": "Your library is ready",
+  "@cloudRestoreReady": {
+    "description": "Restoring: the library can be opened while its PDFs download."
+  },
+  "cloudRestoreReadyBody": "PDFs are still downloading. The ones you open go first.",
+  "@cloudRestoreReadyBody": {
+    "description": "Under cloudRestoreReady."
+  },
+  "cloudRestoreOpen": "Open library",
+  "@cloudRestoreOpen": {
+    "description": "Button that opens the restored library."
+  },
+  "cloudRestoreProgress": "{done} of {total} files",
+  "@cloudRestoreProgress": {
+    "description": "How many of a restored library’s files have been downloaded.",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "example": "181"
+      },
+      "total": {
+        "type": "int",
+        "example": "312"
+      }
+    }
+  },
+  "cloudRestoreOngoing": "Restoring your library",
+  "@cloudRestoreOngoing": {
+    "description": "Card over the score and Tools menu footer: PDFs of a restored library are still downloading."
+  },
+  "cloudRestoreOngoingBody": "Keep playing. This carries on in the background.",
+  "@cloudRestoreOngoingBody": {
+    "description": "Under cloudRestoreOngoing."
+  },
+  "cloudRestoreStopped": "The download stopped. Encore tries again by itself.",
+  "@cloudRestoreStopped": {
+    "description": "Under cloudRestoreOngoing when downloading failed."
+  },
+  "cloudRestoreTooNew": "This backup is from a newer version of Encore Sheets. Update the app, then try again.",
+  "@cloudRestoreTooNew": {
+    "description": "Restoring: the backup can’t be read by this version."
+  },
+  "cloudRestoreLost": "Part of this backup is missing from your cloud storage. Try an earlier one.",
+  "@cloudRestoreLost": {
+    "description": "Restoring: files of the backup were deleted or changed."
+  },
+  "cloudPromptTitle": "{count, plural, =1{Your score is only on this device} other{Your {count} scores are only on this device}}",
+  "@cloudPromptTitle": {
+    "description": "Card shown once over the score, when the library has more than 3 scores and no cloud backup.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "cloudPromptBody": "Back them up to your cloud in case it’s lost.",
+  "@cloudPromptBody": {
+    "description": "Under cloudPromptTitle. “it” is the device."
+  },
+  "cloudPromptLater": "Not now",
+  "@cloudPromptLater": {
+    "description": "Button that closes the cloud backup card for good."
+  },
+  "cloudPromptSetUp": "Set up backup",
+  "@cloudPromptSetUp": {
+    "description": "Button that opens Backup to choose a cloud service."
+  },
+  "cloudSidebarNone": "No cloud backup yet",
+  "@cloudSidebarNone": {
+    "description": "Tools menu footer: the user hasn’t set up cloud backup. Tapping it opens Backup."
+  },
+  "cloudSidebarRunning": "Backing up · {percent}%",
+  "@cloudSidebarRunning": {
+    "description": "Tools menu footer: a cloud backup is being uploaded.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "34"
+      }
+    }
+  },
+  "cloudSidebarRestoring": "Restoring · {percent}%",
+  "@cloudSidebarRestoring": {
+    "description": "Tools menu footer: a restored library’s PDFs are downloading.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "58"
+      }
+    }
+  },
+  "cloudSidebarFull": "{service} is full · Tap to fix",
+  "@cloudSidebarFull": {
+    "description": "Tools menu footer, under a cloud backup problem: the cloud storage is full.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "cloudSidebarSignedOut": "Signed out of {service} · Tap to fix",
+  "@cloudSidebarSignedOut": {
+    "description": "Tools menu footer, under a cloud backup problem: the account must sign in again.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "cloudSidebarFix": "Tap to fix",
+  "@cloudSidebarFix": {
+    "description": "Tools menu footer, under a cloud backup problem."
+  },
+  "welcomeTitle": "Welcome to Encore Sheets",
+  "@welcomeTitle": {
+    "description": "First launch: heading over the two choices."
+  },
+  "welcomeBody": "How would you like to begin?",
+  "@welcomeBody": {
+    "description": "First launch: under welcomeTitle."
+  },
+  "welcomeNew": "Start a new library",
+  "@welcomeNew": {
+    "description": "First launch: choice that opens the Import menu."
+  },
+  "welcomeNewBody": "Import PDFs, photos or another app’s library.",
+  "@welcomeNewBody": {
+    "description": "First launch: under welcomeNew."
+  },
+  "welcomeRestore": "Restore my library",
+  "@welcomeRestore": {
+    "description": "First launch: choice that restores a backup."
+  },
+  "welcomeRestoreBody": "Bring back scores, markings and setlists from your backup.",
+  "@welcomeRestoreBody": {
+    "description": "First launch: under welcomeRestore."
+  },
+  "scorePdfArrivingTitle": "Downloading “{title}”",
+  "@scorePdfArrivingTitle": {
+    "description": "Shown in place of a score whose PDF is still downloading from a restored backup.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "scorePdfArrivingBody": "It opens as soon as it’s here.",
+  "@scorePdfArrivingBody": {
+    "description": "Under scorePdfArrivingTitle."
+  },
+  "cloudICloudHint": "Uses this device’s Apple account",
+  "@cloudICloudHint": {
+    "description": "List of places to back up to: small line under iCloud Drive. Nothing to sign in to."
+  },
+  "cloudICloudOff": "iCloud Drive is off for Encore Sheets. Turn it on in this device’s Settings, under your name.",
+  "@cloudICloudOff": {
+    "description": "iCloud Drive can’t be used for backups: no Apple account, or iCloud Drive is turned off."
+  },
+  "welcomeBack": "Welcome back",
+  "@welcomeBack": {
+    "description": "First launch, heading over the two choices when a backup was found in iCloud."
+  },
+  "welcomeRestoreFound": "Restore {scores}",
+  "@welcomeRestoreFound": {
+    "description": "First launch: choice that restores the backup found in iCloud. scores is like “312 scores”.",
+    "placeholders": {
+      "scores": {
+        "type": "String",
+        "example": "312 scores"
+      }
+    }
+  },
+  "welcomeRestoreFoundBody": "From {device} · {when}",
+  "@welcomeRestoreFoundBody": {
+    "description": "First launch: under welcomeRestoreFound. The device the backup is of, and when it was made, like “Today, 02:10”.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Studio iPad"
+      },
+      "when": {
+        "type": "String",
+        "example": "Today, 02:10"
+      }
+    }
   }
 }

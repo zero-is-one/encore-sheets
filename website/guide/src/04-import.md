@@ -1,6 +1,6 @@
 ## Importing music
 
-Tap the **Import** button (the music note with a plus) in the top bar.
+Tap the **Import** button (the music note with a plus) in the top bar. With no scores yet, the app opens on a welcome screen: **Start a new library** opens the same menu, and **Restore my library** brings back a [backup](#sync).
 
 - **From Files:** PDFs, images, Word documents (.docx) and ABC tunes. Each ABC tune becomes its own engraved score.
 - **Scan with camera:** photograph pages one after another; the camera finds each page for you.

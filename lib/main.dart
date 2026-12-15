@@ -16,6 +16,9 @@ import 'core/theme/encore_colors.dart';
 import 'core/theme/font_licenses.dart';
 import 'features/ai/ai_store.dart';
 import 'features/ai/mcp_server.dart';
+import 'features/backup/cloud/cloud_background.dart';
+import 'features/backup/cloud/cloud_backup.dart';
+import 'features/backup/cloud/cloud_restore.dart';
 import 'features/midi/midi_hub.dart';
 import 'features/present/presenter.dart';
 import 'features/reader/annotation/stamps/stamps.dart';
@@ -82,6 +85,10 @@ Future<void> _guard(String what, FutureOr<void> Function() step) async {
 /// Starts the app, once the library is open.
 Future<void> _startApp() async {
   await _guard('reading preferences', PrefsStore.load);
+  await _guard('reading the backup settings', AutoBackup.shared.load);
+  await _guard('reading the cloud backup settings', CloudBackup.shared.load);
+  // PDFs still to come from a restore: their scores say so.
+  await _guard('reading what a restore has left', CloudRestore.shared.load);
   // Dates each part of a score as it's saved, for sync.
   SectionStamper.install();
   registerBravuraLicense();
@@ -115,4 +122,8 @@ void _startServices() {
   unawaited(AutoBackup.shared.start());
   // A snapshot a day, after checking the library for damage.
   DailySnapshot.start();
+  // Cloud backups, and what a restore still has to download.
+  CloudBackup.shared.start();
+  unawaited(CloudBackground.start());
+  unawaited(CloudRestore.shared.resume());
 }

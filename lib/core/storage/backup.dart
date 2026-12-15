@@ -90,11 +90,15 @@ abstract final class Backups {
   /// Runs [f] on a consistent copy of the library's database, taken now
   /// (the file itself may be mid-write), deleted after; null when the
   /// library isn't saved (as in tests).
-  static Future<T> _withLibrary<T>(Future<T> Function(File? db) f) async {
+  static Future<T> _withLibrary<T>(
+    Future<T> Function(File? db) f, {
+    String? copyName,
+  }) async {
     // Named apart: a backup, a snapshot and a sync may each have one.
+    final name =
+        copyName ?? '$_copyPrefix${DateTime.now().microsecondsSinceEpoch}.db';
     final copy = File(
-      '${AppStorage.root!.parent.path}${Platform.pathSeparator}'
-      '$_copyPrefix${DateTime.now().microsecondsSinceEpoch}.db',
+      '${AppStorage.root!.parent.path}${Platform.pathSeparator}$name',
     );
     if (!await Library.copySavedTo(copy)) return f(null);
     try {
@@ -121,6 +125,45 @@ abstract final class Backups {
       }
     }
   }
+
+  /// Hands [use] what a full backup holds now (for a cloud backup, which
+  /// uploads the files one by one): files by their path inside it, among
+  /// them a copy of the library's database that lasts until [use] is
+  /// done, and files made for it.
+  static Future<T> withContents<T>(
+    Future<T> Function(Map<String, String> files, Map<String, List<int>> made)
+    use, {
+    required bool settings,
+    required bool bindings,
+    bool Function(String relative)? include,
+  }) async {
+    await AppStorage.flush();
+    final c = await _files(
+      full: true,
+      parts: _parts(settings: settings, bindings: bindings),
+      include: include,
+    );
+    // The copy has a name of its own, which [clearCopies] leaves alone: the
+    // background backup may be using it. Only one is made at a time.
+    return _withLibrary((db) {
+      if (db != null) c.files[LibraryDb.fileName] = db.path;
+      return use(c.files, c.made);
+    }, copyName: 'library-cloud.db');
+  }
+
+  /// Packs [files] (path inside it → path on disk) as a backup at [out]
+  /// for [restoreFile]. It says it holds no PDFs, so the ones here stay.
+  static Future<void> pack(
+    File out,
+    Map<String, String> files, {
+    required bool settings,
+    required bool bindings,
+  }) => _zipTo(out.path, files, {
+    'backup.json': _info(
+      full: false,
+      parts: _parts(settings: settings, bindings: bindings),
+    ),
+  });
 
   static List<int> _info({
     required bool full,
@@ -299,10 +342,12 @@ abstract final class Backups {
     File file, {
     bool settings = true,
     bool bindings = true,
-  }) => _restore((
-    bytes: null,
-    path: file.path,
-  ), parts: _parts(settings: settings, bindings: bindings));
+    bool Function(String relative)? keep,
+  }) => _restore(
+    (bytes: null, path: file.path),
+    parts: _parts(settings: settings, bindings: bindings),
+    keep: keep,
+  );
 
   static Future<void> _restore(
     _Zip zip, {

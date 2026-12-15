@@ -14,6 +14,10 @@ class MainFlutterWindow: NSWindow {
     RegisterGeneratedPlugins(registry: flutterViewController)
     // Score details › New window.
     ScoreWindows.register(messenger: flutterViewController.engine.binaryMessenger)
+    // Cloud backups in iCloud.
+    #if ENCORE_ICLOUD
+      ICloudFolder.register(messenger: flutterViewController.engine.binaryMessenger)
+    #endif
 
     super.awakeFromNib()
   }

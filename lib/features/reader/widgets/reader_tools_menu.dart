@@ -8,6 +8,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/sidebar_parts.dart';
 import '../../../core/window_mode.dart';
+import '../../backup/cloud/widgets/cloud_sidebar_status.dart';
 import '../../face/face_settings.dart';
 import '../../face/ui/face_on_dot.dart';
 import '../../present/presenter.dart';
@@ -141,7 +142,9 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                   SidebarFooter(
                     onSettings: widget.onSettings,
                     onSupport: widget.onSupport,
-                    onBackup: () => _open(ReaderTool.backup),
+                    backup: BackupSidebarStatus(
+                      onTap: () => _open(ReaderTool.backup),
+                    ),
                   ),
               ],
             ),

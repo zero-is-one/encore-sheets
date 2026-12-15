@@ -15,6 +15,9 @@ set -- "$@" \
   --dart-define="GIT_COMMIT=$commit" \
   --dart-define="GIT_BRANCH=$branch" \
   --dart-define="BUILD_TIME=$(date '+%Y-%m-%d %H:%M')"
+ios_icloud="$(git rev-parse --show-toplevel)/ios/Flutter/ICloud.xcconfig"
+mac_icloud="$(git rev-parse --show-toplevel)/macos/Runner/Configs/ICloud.xcconfig"
+rm -f "$ios_icloud" "$mac_icloud"
 # Cloud ids (Dropbox, Google Drive, OneDrive): names only are printed.
 cloud=
 if command -v gh >/dev/null 2>&1; then
@@ -34,6 +37,12 @@ if [ -n "$cloud" ]; then
           awk -F. '{ for (i = NF; i > 0; i--) printf "%s%s", $i, (i > 1 ? "." : "") }')
         printf 'GOOGLE_REVERSED_CLIENT_ID=%s\n' "$reversed" \
           > "$(git rev-parse --show-toplevel)/ios/Flutter/Google.xcconfig" ;;
+      # Backups in iCloud: signed with its entitlements (docs/icloud-backup.md).
+      ENCORE_ICLOUD=true)
+        swift='OTHER_SWIFT_FLAGS=$(inherited) -D ENCORE_ICLOUD'
+        printf '%s\n' 'CODE_SIGN_ENTITLEMENTS=Runner/ICloud.entitlements' \
+          "$swift" > "$ios_icloud"
+        printf '%s\n' 'ENCORE_ENTITLEMENTS=ICloud' "$swift" > "$mac_icloud" ;;
     esac
   done <<EOF
 $cloud
