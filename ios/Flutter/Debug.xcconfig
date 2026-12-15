@@ -5,3 +5,7 @@
 // (optional, beside this file); "encore" when Google isn't set up.
 GOOGLE_REVERSED_CLIENT_ID=encore
 #include? "Google.xcconfig"
+
+// Backups in iCloud: tool/dev.sh writes ICloud.xcconfig (optional), which
+// signs with Runner/ICloud.entitlements. See docs/icloud-backup.md.
+#include? "ICloud.xcconfig"

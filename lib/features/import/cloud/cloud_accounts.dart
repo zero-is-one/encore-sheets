@@ -108,6 +108,26 @@ class CloudAccounts extends ChangeNotifier {
     return updated;
   }
 
+  /// After a restore replaced `cloud-accounts.json`: this device's
+  /// accounts stay, signed in as they were, and the ones only the backup
+  /// had are added signed out (backups never hold passwords or tokens).
+  void mergeRestored() {
+    final j = AppStorage.read(_doc) ?? const {};
+    bool known(CloudAccount a) => _all.any(
+      (b) => b.id == a.id || (b.service == a.service && b.name == a.name),
+    );
+    final restored = [
+      for (final a in (j['accounts'] as List?) ?? const [])
+        if (a is Map) CloudAccount.fromJson(a.cast()),
+    ];
+    _all = [
+      ..._all,
+      for (final a in restored)
+        if (!known(a)) a.copyWith(signedOut: true),
+    ];
+    _save();
+  }
+
   void _replace(CloudAccount account) {
     _all = [for (final a in _all) a.id == account.id ? account : a];
     _save();

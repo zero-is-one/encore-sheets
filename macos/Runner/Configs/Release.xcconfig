@@ -1,2 +1,7 @@
 #include "../../Flutter/Flutter-Release.xcconfig"
 #include "Warnings.xcconfig"
+
+// Backups in iCloud: tool/dev.sh writes ICloud.xcconfig (optional), which
+// signs with the ICloud*.entitlements. See docs/icloud-backup.md.
+ENCORE_ENTITLEMENTS=
+#include? "ICloud.xcconfig"

@@ -9,8 +9,8 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/settings/settings_rows.dart';
-import '../../share/widgets/text_segmented.dart';
 import '../backup_actions.dart';
+import 'backup_every_row.dart';
 
 /// Automatic backups: the switch, then how often, how many to keep and
 /// where they go, and a line on when the next one is due and how much
@@ -66,24 +66,9 @@ class AutoBackupGroup extends StatelessWidget {
               onToggle: () => auto.on = !auto.on,
             ),
             if (auto.on) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(l10n.backupEvery, style: label),
-                    const SizedBox(height: 8),
-                    TextSegmented(
-                      options: [
-                        l10n.backupEveryDay,
-                        l10n.backupEveryWeek,
-                        l10n.backupEveryMonth,
-                      ],
-                      selected: auto.every.index,
-                      onSelect: (i) => auto.every = BackupEvery.values[i],
-                    ),
-                  ],
-                ),
+              BackupEveryRow(
+                every: auto.every,
+                onSelect: (e) => auto.every = e,
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(

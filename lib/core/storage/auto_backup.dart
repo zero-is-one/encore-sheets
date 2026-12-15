@@ -7,9 +7,24 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app_storage.dart';
 import 'backup.dart';
+import 'pending_files.dart';
 
 /// How often automatic backups are made.
-enum BackupEvery { day, week, month }
+enum BackupEvery {
+  day,
+  week,
+  month;
+
+  /// When a backup is next due after one at [last]; now if there's none.
+  DateTime after(DateTime? last) {
+    if (last == null) return DateTime.now();
+    return switch (this) {
+      day => DateTime(last.year, last.month, last.day + 1),
+      week => DateTime(last.year, last.month, last.day + 7),
+      month => DateTime(last.year, last.month + 1, last.day),
+    };
+  }
+}
 
 /// A backup file in the backups folder: when it was made, its size, and
 /// whether an automatic backup made it (only those are deleted when there
@@ -172,16 +187,7 @@ class AutoBackup extends ChangeNotifier {
 
   /// When the next automatic backup is due: the day after the last one, a
   /// week or a month after it, or now if there's none yet. Null when off.
-  DateTime? get nextDue {
-    if (!_on) return null;
-    final t = _lastAutomatic;
-    if (t == null) return DateTime.now();
-    return switch (_every) {
-      BackupEvery.day => DateTime(t.year, t.month, t.day + 1),
-      BackupEvery.week => DateTime(t.year, t.month, t.day + 7),
-      BackupEvery.month => DateTime(t.year, t.month + 1, t.day),
-    };
-  }
+  DateTime? get nextDue => _on ? _every.after(_lastAutomatic) : null;
 
   /// The backups in the folder, newest first.
   Future<List<SavedBackup>> list() async {
@@ -219,6 +225,8 @@ class AutoBackup extends ChangeNotifier {
     final due = nextDue;
     if (due == null || _running || AppStorage.root == null) return;
     if (DateTime.now().isBefore(due)) return;
+    // Files are still downloading from a restore: it would lack them.
+    if (PendingFiles.shared.isNotEmpty) return;
     await _run();
   }
 

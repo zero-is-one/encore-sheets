@@ -64,8 +64,11 @@ class LibraryDb extends _$LibraryDb {
   /// Its file name in the library folder.
   static const fileName = 'library.db';
 
+  /// The version of its tables.
+  static const version = 3;
+
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => version;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -92,7 +95,16 @@ class LibraryDb extends _$LibraryDb {
   /// backups), while the app keeps working.
   Future<void> copyTo(File to) async {
     if (to.existsSync()) to.deleteSync();
-    await customStatement('VACUUM INTO ?', [to.path]);
+    // A read-only connection refuses even this, which writes only [to].
+    final locked = (await customSelect(
+      'PRAGMA query_only',
+    ).getSingle()).data.values.first;
+    if (locked == 1) await customStatement('PRAGMA query_only = OFF');
+    try {
+      await customStatement('VACUUM INTO ?', [to.path]);
+    } finally {
+      if (locked == 1) await customStatement('PRAGMA query_only = ON');
+    }
   }
 
   /// Goes up each time any connection commits a change: a reader can tell

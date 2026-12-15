@@ -14,6 +14,9 @@ import 'core/theme/encore_colors.dart';
 import 'core/theme/font_licenses.dart';
 import 'features/ai/ai_store.dart';
 import 'features/ai/mcp_server.dart';
+import 'features/backup/cloud/cloud_background.dart';
+import 'features/backup/cloud/cloud_backup.dart';
+import 'features/backup/cloud/cloud_restore.dart';
 import 'features/midi/midi_hub.dart';
 import 'features/present/presenter.dart';
 import 'features/reader/annotation/stamps/stamps.dart';
@@ -57,6 +60,10 @@ Future<void> main() async {
     PageRenders.shared.configure(),
   ]);
   PrefsStore.load();
+  AutoBackup.shared.load();
+  CloudBackup.shared.load();
+  // PDFs still to come from a restore: their scores say so.
+  CloudRestore.shared.load();
   // Dates each part of a score as it's saved, for sync.
   SectionStamper.install();
   registerBravuraLicense();
@@ -88,4 +95,8 @@ void _startServices() {
   // Automatic backups, if turned on: one a minute after launch if it's
   // due, then checks while the app stays open.
   unawaited(AutoBackup.shared.start());
+  // Cloud backups, and what a restore still has to download.
+  CloudBackup.shared.start();
+  unawaited(CloudBackground.start());
+  unawaited(CloudRestore.shared.resume());
 }

@@ -1,6 +1,8 @@
 import 'package:encore_sheets/core/storage/auto_backup.dart';
 import 'package:encore_sheets/core/widgets/sidebar_backup_status.dart';
 import 'package:encore_sheets/core/widgets/sidebar_parts.dart';
+import 'package:encore_sheets/features/backup/cloud/cloud_backup.dart';
+import 'package:encore_sheets/features/backup/cloud/widgets/cloud_sidebar_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +23,7 @@ void main() {
             child: SidebarFooter(
               onSettings: () {},
               onSupport: () {},
-              onBackup: onBackup,
+              backup: BackupSidebarStatus(onTap: onBackup),
             ),
           ),
         ),
@@ -36,6 +38,21 @@ void main() {
     await pump(tester);
     expect(find.byType(SidebarBackupStatus), findsNothing);
     expect(find.text('Settings'), findsOneWidget);
+  });
+
+  testWidgets('after Not now, one quiet line opens Backup', (tester) async {
+    addTearDown(CloudBackup.shared.reset);
+    var opened = 0;
+    await pump(tester, onBackup: () => opened++);
+    expect(find.text('No cloud backup yet'), findsNothing);
+    CloudBackup.shared.answerPrompt();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No cloud backup yet'));
+    expect(opened, 1);
+    // Backup files on this device have a line of their own.
+    AutoBackup.shared.on = true;
+    await tester.pumpAndSettle();
+    expect(find.text('No cloud backup yet'), findsNothing);
   });
 
   testWidgets('shows the backup status once automatic backups are on, '

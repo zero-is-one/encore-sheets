@@ -15,6 +15,11 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScoreWindows") {
       ScoreWindows.register(messenger: registrar.messenger())
     }
+    #if ENCORE_ICLOUD
+      if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ICloudFolder") {
+        ICloudFolder.register(messenger: registrar.messenger())
+      }
+    #endif
   }
 
   /// A new scene: a score window when one was asked for. The app keeps one
