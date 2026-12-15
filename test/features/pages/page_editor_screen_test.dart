@@ -101,6 +101,44 @@ void main() {
     expect(x[3] < x[0], isTrue, reason: 'page 4 now comes first');
   });
 
+  testWidgets('short of room, Delete then the others become icons', (
+    tester,
+  ) async {
+    await _pump(tester, size: const Size(1400, 900));
+    await tester.tap(find.byKey(const ValueKey('pdf-2')));
+    await tester.pump();
+
+    const others = ['Rotate left', 'Rotate right', 'Duplicate'];
+    final extract = find.text('Extract to new score');
+    bool shown(String label) => find.text(label).evaluate().isNotEmpty;
+    final stages = <int>[];
+    for (var width = 1400.0; width >= 400; width -= 5) {
+      tester.view.physicalSize = Size(width, 900);
+      await tester.pump();
+      final labels = others.where(shown).length;
+      expect(labels, anyOf(0, others.length));
+      final stage = shown('Delete') ? 0 : (labels > 0 ? 1 : 2);
+      if (stages.isEmpty || stages.last != stage) stages.add(stage);
+      expect(extract, findsOneWidget);
+      // Never scrolls while there are still labels to drop.
+      if (stage < 2) {
+        final bar = find.ancestor(
+          of: extract,
+          matching: find.byType(Scrollable),
+        );
+        final position = tester.state<ScrollableState>(bar.first).position;
+        expect(position.maxScrollExtent, 0, reason: 'at width $width');
+      }
+    }
+    expect(stages, [0, 1, 2]);
+
+    tester.view.physicalSize = const Size(700, 900);
+    await tester.pump();
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pdf-2')), findsNothing);
+  });
+
   testWidgets('narrow portrait window still lays out', (tester) async {
     await _pump(tester, size: const Size(420, 900));
     expect(find.byKey(const ValueKey('pdf-1')), findsOneWidget);
