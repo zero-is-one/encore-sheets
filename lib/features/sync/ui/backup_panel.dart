@@ -39,7 +39,15 @@ class BackupPanel extends StatefulWidget {
 
 class _BackupPanelState extends State<BackupPanel> {
   SyncSession? _session;
-  late final Future<List<Snapshot>> _snapshots = Backups.snapshots();
+
+  /// Daily snapshots are left out: they don't hold the recordings, and
+  /// merging one would lose the links to them.
+  late final Future<List<Snapshot>> _snapshots = Backups.snapshots().then(
+    (all) => [
+      for (final s in all)
+        if (s.reason != Backups.daily) s,
+    ],
+  );
 
   static const _types = XTypeGroup(
     label: 'Encore backup',

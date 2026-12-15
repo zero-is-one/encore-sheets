@@ -44,7 +44,7 @@ class LocalApplier {
   Future<int> apply(SidePlan plan) async {
     if (plan.isEmpty) return 0;
     await AppStorage.flush();
-    await Backups.snapshot('Before sync');
+    await Backups.snapshot(Backups.beforeSync);
     return SectionStamper.quietly(() async {
       final lib = Library.shared;
       final puts = _ScorePuts(lib);

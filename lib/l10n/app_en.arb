@@ -11722,6 +11722,172 @@
   "@syncLaneAnswerAll": {
     "description": "Lane list: above the buttons answering every question in the lane."
   },
+  "recoveryTitle": "Your library didn’t open",
+  "@recoveryTitle": {
+    "description": "Recovery screen (shown at launch when the library does not open): title."
+  },
+  "recoveryDamaged": "The file that lists your scores, setlists and markings is damaged.",
+  "@recoveryDamaged": {
+    "description": "Recovery screen (shown at launch when the library does not open): what happened. More sentences follow it."
+  },
+  "recoveryMissing": "The file that lists your scores, setlists and markings is missing.",
+  "@recoveryMissing": {
+    "description": "Recovery screen (shown at launch when the library does not open): what happened. More sentences follow it."
+  },
+  "recoveryUnreachableTitle": "Your library can’t be opened right now",
+  "@recoveryUnreachableTitle": {
+    "description": "Recovery screen (shown at launch when the library does not open): title when the file is in use, not allowed, or the disk is full, rather than damaged."
+  },
+  "recoveryUnreachable": "Another app may be using it, or the device may be out of space. Close other apps, free some space, then try again.",
+  "@recoveryUnreachable": {
+    "description": "Recovery screen (shown at launch when the library does not open): what to do when the file cannot be reached."
+  },
+  "recoveryPdfsHere": "{count, plural, =1{Your 1 PDF is still on this device.} other{Your {count} PDFs are still on this device.}}",
+  "@recoveryPdfsHere": {
+    "description": "Recovery screen (shown at launch when the library does not open): sentence after what happened.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "214"
+      }
+    }
+  },
+  "recoveryChoose": "Choose a copy to go back to.",
+  "@recoveryChoose": {
+    "description": "Recovery screen (shown at launch when the library does not open): last sentence of the introduction, above the list of copies."
+  },
+  "recoveryCopiesHeader": "GO BACK TO",
+  "@recoveryCopiesHeader": {
+    "description": "Recovery screen (shown at launch when the library does not open): all-caps header of the list of snapshots and backups."
+  },
+  "recoveryNoCopies": "No copies were found on this device.",
+  "@recoveryNoCopies": {
+    "description": "Recovery screen (shown at launch when the library does not open): under the header when there are no snapshots or backups."
+  },
+  "recoveryOpenThis": "Open",
+  "@recoveryOpenThis": {
+    "description": "Recovery screen (shown at launch when the library does not open): button on a snapshot or backup that restores the library from it. Keep short."
+  },
+  "recoveryShowAll": "Show all {count}",
+  "@recoveryShowAll": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that lists every copy.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "recoveryBrowse": "Choose a backup file…",
+  "@recoveryBrowse": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that opens the file picker."
+  },
+  "recoveryKindDaily": "Daily snapshot",
+  "@recoveryKindDaily": {
+    "description": "Recovery screen (shown at launch when the library does not open): what a copy is."
+  },
+  "recoveryKindBeforeSync": "Before a sync",
+  "@recoveryKindBeforeSync": {
+    "description": "Recovery screen (shown at launch when the library does not open): what a copy is: a snapshot taken before a sync."
+  },
+  "recoveryKindBeforeRestore": "Before a restore",
+  "@recoveryKindBeforeRestore": {
+    "description": "Recovery screen (shown at launch when the library does not open): what a copy is: a snapshot taken before a backup was restored."
+  },
+  "recoveryKindAutomatic": "Automatic backup",
+  "@recoveryKindAutomatic": {
+    "description": "Recovery screen (shown at launch when the library does not open): what a copy is."
+  },
+  "recoveryKindManual": "Backup",
+  "@recoveryKindManual": {
+    "description": "Recovery screen (shown at launch when the library does not open): what a copy is: a backup the user made."
+  },
+  "recoveryOtherHeader": "OTHER OPTIONS",
+  "@recoveryOtherHeader": {
+    "description": "Recovery screen (shown at launch when the library does not open): all-caps header of the other things to do."
+  },
+  "recoveryOpenAnyway": "Open the library as it is",
+  "@recoveryOpenAnyway": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that opens the library although a check found damage in it."
+  },
+  "recoveryRebuild": "Start again from the PDFs",
+  "@recoveryRebuild": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that makes a new library from the PDFs on the device."
+  },
+  "recoveryRebuildConfirm": "Every PDF comes back as a score, without markings or setlists.",
+  "@recoveryRebuildConfirm": {
+    "description": "Recovery screen (shown at launch when the library does not open): shown before making a new library from the PDFs."
+  },
+  "recoveryRebuildAction": "Start again",
+  "@recoveryRebuildAction": {
+    "description": "Recovery screen (shown at launch when the library does not open): button that confirms making a new library from the PDFs. Keep short."
+  },
+  "recoverySaveDamaged": "Save the damaged file…",
+  "@recoverySaveDamaged": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that saves a copy of the damaged library file, to send to support."
+  },
+  "recoveryShareLog": "Share the error log…",
+  "@recoveryShareLog": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that shares the log of errors, to send to support."
+  },
+  "recoverySaving": "Preparing the file…",
+  "@recoverySaving": {
+    "description": "Recovery screen (shown at launch when the library does not open): shown with a spinner while a file is made to save or share."
+  },
+  "recoveryOpening": "Opening your library…",
+  "@recoveryOpening": {
+    "description": "Recovery screen (shown at launch when the library does not open): shown with a spinner while the library is tried again."
+  },
+  "recoveryKept": "Nothing is deleted: the damaged file is kept on this device, and your settings stay as they are.",
+  "@recoveryKept": {
+    "description": "Recovery screen (shown at launch when the library does not open): note at the bottom."
+  },
+  "recoveryCopyDamaged": "That copy is damaged too. Try another one.",
+  "@recoveryCopyDamaged": {
+    "description": "Recovery screen (shown at launch when the library does not open): error after choosing a copy that cannot be used."
+  },
+  "recoveryStillClosed": "The library still doesn’t open.",
+  "@recoveryStillClosed": {
+    "description": "Recovery screen (shown at launch when the library does not open): error after trying to open the library again."
+  },
+  "recoveryScoreName": "Recovered score {number}",
+  "@recoveryScoreName": {
+    "description": "Title given to a score that came back from its PDF alone, when its title is lost.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "recoveryDoneTitle": "Your library is back",
+  "@recoveryDoneTitle": {
+    "description": "Recovery screen (shown at launch when the library does not open): title once the library is recovered."
+  },
+  "recoveryDoneScores": "{count, plural, =1{It holds 1 score.} other{It holds {count} scores.}}",
+  "@recoveryDoneScores": {
+    "description": "Recovery screen (shown at launch when the library does not open): sentence once the library is recovered.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "214"
+      }
+    }
+  },
+  "recoveryDonePdfs": "{count, plural, =1{1 of them came back from its PDF alone, without markings.} other{{count} of them came back from their PDFs alone, without markings.}}",
+  "@recoveryDonePdfs": {
+    "description": "Recovery screen (shown at launch when the library does not open): sentence after how many scores the library holds.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "recoveryOpenLibrary": "Open library",
+  "@recoveryOpenLibrary": {
+    "description": "Recovery screen (shown at launch when the library does not open): button that starts the app once the library is recovered."
+  },
   "cloudBackupTitle": "Back up to your cloud",
   "@cloudBackupTitle": {
     "description": "Backup card, before cloud backup is set up: heading of the box that offers it."

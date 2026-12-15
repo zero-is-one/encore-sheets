@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../library/library.dart';
 import 'app_storage.dart';
 import 'backup.dart';
 import 'pending_files.dart';
@@ -31,7 +32,7 @@ enum BackupEvery {
 /// are more than [AutoBackup.keep]).
 typedef SavedBackup = ({File file, DateTime made, int bytes, bool automatic});
 
-/// Automatic full backups: on or off, how often, how many to keep, and
+/// Automatic full backups: on (the default) or off, how often, how many to keep, and
 /// whether app settings and pedal and MIDI bindings go in (which every
 /// backup uses, manual and automatic). Its settings
 /// live beside the library folder, not in it, so restoring a backup never
@@ -46,7 +47,7 @@ class AutoBackup extends ChangeNotifier {
   static const _prefix = 'Encore backup ';
   static const _automaticTag = ' (automatic)';
 
-  bool _on = false;
+  bool _on = true;
   BackupEvery _every = BackupEvery.week;
   int _keep = 3;
   bool _settings = true;
@@ -95,7 +96,7 @@ class AutoBackup extends ChangeNotifier {
     try {
       final j = (jsonDecode(f.readAsStringSync()) as Map)
           .cast<String, Object?>();
-      _on = j['on'] == true;
+      _on = j['on'] != false;
       _every = BackupEvery.values.asNameMap()[j['every']] ?? BackupEvery.week;
       _keep = ((j['keep'] as num?)?.toInt() ?? 3).clamp(1, maxKeep);
       _settings = j['settings'] != false;
@@ -225,6 +226,8 @@ class AutoBackup extends ChangeNotifier {
     final due = nextDue;
     if (due == null || _running || AppStorage.root == null) return;
     if (DateTime.now().isBefore(due)) return;
+    // Nothing to back up yet, or everything was deleted: keep what's there.
+    if (Library.shared.scores.isEmpty) return;
     // Files are still downloading from a restore: it would lack them.
     if (PendingFiles.shared.isNotEmpty) return;
     await _run();
@@ -285,7 +288,7 @@ class AutoBackup extends ChangeNotifier {
     _timer = null;
     _launch?.cancel();
     _launch = null;
-    _on = false;
+    _on = true;
     _every = BackupEvery.week;
     _keep = 3;
     _settings = true;

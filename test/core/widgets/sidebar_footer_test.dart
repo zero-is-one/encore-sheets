@@ -35,6 +35,7 @@ void main() {
   testWidgets('no backup status while automatic backups are off', (
     tester,
   ) async {
+    AutoBackup.shared.on = false;
     await pump(tester);
     expect(find.byType(SidebarBackupStatus), findsNothing);
     expect(find.text('Settings'), findsOneWidget);
@@ -42,6 +43,7 @@ void main() {
 
   testWidgets('after Not now, one quiet line opens Backup', (tester) async {
     addTearDown(CloudBackup.shared.reset);
+    AutoBackup.shared.on = false;
     var opened = 0;
     await pump(tester, onBackup: () => opened++);
     expect(find.text('No cloud backup yet'), findsNothing);

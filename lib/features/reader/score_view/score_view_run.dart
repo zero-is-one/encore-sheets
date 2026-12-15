@@ -214,7 +214,7 @@ extension _Run on ScoreViewState {
   Widget _blankPage(ScrollPages pages, int page) => SizedBox(
     height: math.max(0.0, pages.heights[page]),
     child: ColoredBox(
-      color: Color.alphaBlend(const Color(0x26808080), widget.paper.blank),
+      color: Color.alphaBlend(EncoreColors.pageWaiting, widget.paper.blank),
     ),
   );
 
