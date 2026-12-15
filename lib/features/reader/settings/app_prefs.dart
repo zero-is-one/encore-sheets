@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import 'stylus_actions.dart';
 
-/// Reader actions a key, pedal, MIDI message or touch can be bound to.
+/// Reader actions a key, pedal, MIDI message, touch or face gesture can be
+/// bound to, in the order they're listed. Saved by name. Those of one
+/// `ReaderActionGroup` stay side by side.
 enum ReaderAction {
   next,
   previous,
@@ -13,6 +15,23 @@ enum ReaderAction {
   audio,
   autoscroll,
   metronome,
+  openTuner,
+  openTone,
+  openMetronome,
+  openAudio,
+  recordTake,
+  openPiano,
+  openSearch,
+  openFind,
+  openCrop,
+  openButtons,
+  openShare,
+  openPresent,
+  openEnsemble,
+  nextTab,
+  previousTab,
+  newTab,
+  closeTab,
   jumpOrTurn,
   nextLink,
   previousLink,
@@ -39,6 +58,23 @@ enum ReaderAction {
     audio => l10n.settingsActionAudio,
     autoscroll => l10n.settingsActionAutoscroll,
     metronome => l10n.settingsActionMetronome,
+    openTuner => l10n.practiceToolTuner,
+    openTone => l10n.practiceToolTone,
+    openMetronome => l10n.practiceToolMetronome,
+    openAudio => l10n.practiceToolAudio,
+    recordTake => l10n.audioRecordTake,
+    openPiano => l10n.practiceToolPiano,
+    openSearch => l10n.commonSearch,
+    openFind => l10n.toolsFind,
+    openCrop => l10n.toolsCrop,
+    openButtons => l10n.toolsActionButtons,
+    openShare => l10n.commonShare,
+    openPresent => l10n.toolsPresent,
+    openEnsemble => l10n.toolsEnsemble,
+    nextTab => l10n.settingsActionNextTab,
+    previousTab => l10n.settingsActionPreviousTab,
+    newTab => l10n.tabsNew,
+    closeTab => l10n.tabsClose,
     jumpOrTurn => l10n.settingsActionJumpOrTurn,
     nextLink => l10n.settingsActionNextLink,
     previousLink => l10n.settingsActionPreviousLink,

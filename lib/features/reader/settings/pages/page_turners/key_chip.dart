@@ -14,6 +14,7 @@ class KeyChip extends StatelessWidget {
     this.amber = false,
     this.removable = false,
     this.icon,
+    this.trailing,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class KeyChip extends StatelessWidget {
 
   /// Shown before [label], e.g. a face gesture's icon.
   final IconData? icon;
+
+  /// Shown after [label]: the arrow of a chip that opens more.
+  final IconData? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +57,10 @@ class KeyChip extends StatelessWidget {
                   color: color,
                 ),
               ),
+              if (trailing case final i?) ...[
+                const SizedBox(width: 6),
+                AppIcon(i, size: 10, color: color, directional: true),
+              ],
               if (removable) ...[
                 const SizedBox(width: 6),
                 AppIcon(TablerIcons.x, size: 10, color: EncoreColors.textMuted),

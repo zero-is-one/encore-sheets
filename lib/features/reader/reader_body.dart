@@ -72,6 +72,7 @@ extension _Body on _ReaderScreenState {
           ...readerShortcuts(
             onAction: _onAction,
             pageTurns: !_cardOpen,
+            closes: _cardAction,
             // Keys that type stay with the note, the popover's field or the
             // fields on a button's card; pedals and Page Up / Down still
             // turn.
@@ -224,7 +225,7 @@ extension _Body on _ReaderScreenState {
                   onToggleControls: () {
                     // Shuts an open popover first; like opening it, that builds
                     // only the controls and the keys ([_togglePop]).
-                    if (_pop != null) return _setChrome(() => _pop = null);
+                    if (_pop != null) return _closePop();
                     _setChrome(() {
                       if (_transport) {
                         _transport = false;

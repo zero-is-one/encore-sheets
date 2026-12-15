@@ -74,6 +74,26 @@ void main() {
     expect(gestures[ReaderGesture.threeFingerTap], ReaderAction.nextScore);
     expect(find.text('Next score'), findsOneWidget);
 
+    // A tool sits under its group, which opens in the menu.
+    await tester.tap(find.text('Hold with two fingers').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Tuner'), findsNothing);
+    await tester.ensureVisible(find.text('Open a tool'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open a tool'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tuner'));
+    await tester.pumpAndSettle();
+    expect(gestures[ReaderGesture.twoFingerHold], ReaderAction.openTuner);
+    expect(find.text('Open a tool'), findsNothing, reason: 'the menu closed');
+
+    // With one of its tools set, the group starts open.
+    await tester.tap(find.text('Hold with two fingers').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Piano'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
     await pick('Touch and hold', 'Nothing');
     expect(gestures.containsKey(ReaderGesture.hold), isFalse);
 

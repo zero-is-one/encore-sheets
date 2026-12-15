@@ -29,6 +29,10 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// The setlist [ToolCard.shareSetlist] shares.
   Setlist? _sharing;
 
+  /// The controls were hidden until an action opened the popover showing
+  /// (see [_ToolActions._openToolPop]).
+  bool _popShowedControls = false;
+
   /// The page grid (the seek bar's grid button), over these pages.
   SeekPages? _grid;
 

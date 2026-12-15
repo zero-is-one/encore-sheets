@@ -33,6 +33,20 @@ void main() {
     expect(b.keys[ReaderAction.pageBottom], [end]);
   });
 
+  test('a save from before the tool and tab actions keeps every key', () {
+    final b = InputBindings()
+      ..applySaved({
+        'metronome': [LogicalKeyboardKey.f8.keyId],
+        'jumpOrTurn': [LogicalKeyboardKey.f9.keyId],
+        'previousPiece': [LogicalKeyboardKey.f10.keyId],
+      });
+    expect(b.keys[ReaderAction.metronome], [LogicalKeyboardKey.f8]);
+    expect(b.keys[ReaderAction.jumpOrTurn], [LogicalKeyboardKey.f9]);
+    expect(b.keys[ReaderAction.previousPiece], [LogicalKeyboardKey.f10]);
+    expect(b.keys[ReaderAction.openTuner], isEmpty);
+    expect(b.keys[ReaderAction.closeTab], isEmpty);
+  });
+
   test('a save that has the new actions keeps what it says', () {
     final b = InputBindings()
       ..applySaved({

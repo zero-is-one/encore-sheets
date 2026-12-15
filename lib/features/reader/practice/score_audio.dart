@@ -168,36 +168,44 @@ class ScoreAudio extends ChangeNotifier {
   final _recorder = TakeRecorder();
   String? _recordingTo;
 
-  void toggleRecording() {
+  /// Starts a take, or stops and keeps the one being recorded. False when
+  /// the microphone can't be used: nothing is recorded then.
+  Future<bool> toggleRecording() async {
     if (recording case final length?) {
       _clock?.cancel();
-      final take = (name: nextTakeName(takes), length: length, path: _recordingTo);
+      final take = (
+        name: nextTakeName(takes),
+        length: length,
+        path: _recordingTo,
+      );
       takes.insert(0, take);
       recording = null;
       _recordingTo = null;
       unawaited(_recorder.stop().then((_) => onSaved?.call()));
       if (current == null) ensureCurrent();
+      notifyListeners();
     } else {
       player.pause();
+      micDenied = false;
       recording = Duration.zero;
       _clock = Timer.periodic(const Duration(seconds: 1), (_) {
         recording = recording! + const Duration(seconds: 1);
         notifyListeners();
       });
-      if (newTakePath?.call() case final path?) {
-        _recordingTo = path;
-        unawaited(
-          _recorder.start(path).then((ok) {
-            if (!ok) {
-              _recordingTo = null;
-              micDenied = true;
-              notifyListeners();
-            }
-          }),
-        );
+      final path = _recordingTo = newTakePath?.call();
+      notifyListeners();
+      if (path != null && !await _recorder.start(path)) {
+        // Stopped, or the score closed, while asking for the microphone.
+        if (_recordingTo != path) return false;
+        _clock?.cancel();
+        recording = null;
+        _recordingTo = null;
+        micDenied = true;
+        notifyListeners();
+        return false;
       }
     }
-    notifyListeners();
+    return true;
   }
 
   /// Renames [s] (for a library track, everywhere it's used).
@@ -306,6 +314,7 @@ class ScoreAudio extends ChangeNotifier {
     if (!_released) player.dispose();
     _clock?.cancel();
     if (recording != null) unawaited(_recorder.stop());
+    _recordingTo = null;
     unawaited(_recorder.dispose());
     super.dispose();
   }

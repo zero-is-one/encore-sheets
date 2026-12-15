@@ -101,6 +101,7 @@ import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
 import 'settings/general_settings.dart';
 import 'settings/prefs_store.dart';
+import 'settings/reader_action_groups.dart';
 import 'settings/setting_entries.dart';
 import 'settings/stylus_actions.dart';
 import 'tabs/reader_tab_bar.dart';
@@ -141,6 +142,7 @@ part 'reader_setlist.dart';
 part 'reader_switch.dart';
 part 'reader_system.dart';
 part 'reader_tab_actions.dart';
+part 'reader_tool_actions.dart';
 
 /// Full-screen score reader with auto-hiding controls.
 class ReaderScreen extends StatefulWidget {

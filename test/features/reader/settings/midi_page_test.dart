@@ -2,6 +2,7 @@ import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/pages/midi_page.dart';
+import 'package:encore_sheets/features/reader/settings/reader_action_groups.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +40,16 @@ void main() {
     await tester.pump();
     expect(find.text('Connected'), findsOneWidget);
     expect(find.text('Disconnect'), findsOneWidget);
-    expect(find.text('Learn…'), findsNWidgets(ReaderAction.values.length));
+    // The grouped actions wait under their group's line.
+    final ungrouped = ReaderAction.values.where((a) => a.group == null);
+    expect(find.text('Learn…'), findsNWidgets(ungrouped.length));
+    await tester.tap(find.text('Tabs'));
+    await tester.pump();
+    expect(find.text('Next tab'), findsOneWidget);
+    expect(find.text('Learn…'), findsNWidgets(ungrouped.length + 4));
+    await tester.tap(find.text('Tabs'));
+    await tester.pump();
+    expect(find.text('Learn…'), findsNWidgets(ungrouped.length));
     expect(find.textContaining('Connect a device above'), findsNothing);
 
     await tester.tap(find.text('Learn…').first);

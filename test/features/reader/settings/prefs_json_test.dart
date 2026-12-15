@@ -69,6 +69,17 @@ void main() {
     expect(back.markupGestures, p.markupGestures);
   });
 
+  test('tool and tab actions save by name', () {
+    final p = ReaderPrefs();
+    p.gestures[ReaderGesture.twoFingerHold] = ReaderAction.openTuner;
+    p.gestures[ReaderGesture.threeFingerTap] = ReaderAction.nextTab;
+    final json = readerToJson(p);
+    expect(json['twoFingerHold'], 'openTuner');
+    final back = ReaderPrefs();
+    readerFromJson(back, json);
+    expect(back.gestures, p.gestures);
+  });
+
   test('gestures of older versions carry on', () {
     for (final key in ['holdForDisplay', 'holdToAnnotate']) {
       final old = ReaderPrefs();

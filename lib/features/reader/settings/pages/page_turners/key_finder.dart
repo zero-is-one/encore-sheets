@@ -6,8 +6,8 @@ import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/theme/encore_colors.dart';
 import '../../../../../core/theme/encore_theme.dart';
 import '../../../../../core/widgets/encore_widgets.dart';
-import '../../../../face/face_actions.dart';
 import '../../app_prefs.dart';
+import 'action_chips.dart';
 import 'key_chip.dart';
 
 /// The top of the Page turners page: press a pedal or key and it shows what
@@ -144,19 +144,7 @@ class KeyFinder extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 8),
-      Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          for (final a in offeredReaderActions)
-            KeyChip(
-              label: a.label(l10n),
-              amber: a == hitAction,
-              onTap: () => onPick(a),
-            ),
-        ],
-      ),
+      ActionChips(selected: hitAction, onPick: onPick),
     ],
   );
 }

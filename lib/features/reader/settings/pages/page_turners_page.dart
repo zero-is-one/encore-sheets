@@ -9,7 +9,9 @@ import '../../../face/face_settings.dart';
 import '../../../face/face_turner.dart';
 import '../../../midi/midi_hub.dart';
 import '../app_prefs.dart';
+import '../reader_action_groups.dart';
 import '../settings_rows.dart';
+import 'action_group_rows.dart';
 import 'page_turners/action_key_row.dart';
 import 'page_turners/key_finder.dart';
 import 'settings_controls.dart';
@@ -17,7 +19,9 @@ import 'settings_controls.dart';
 /// Settings › Page turning › Page turners and shortcuts. At the top, the
 /// [KeyFinder]: press a pedal or key to see what it does, then change or
 /// remove it. Below, every reader action on one line with its keys; tap a
-/// line to open it, remove keys or Bind… a new one (Escape cancels). Then
+/// line to open it, remove keys or Bind… a new one (Escape cancels). The
+/// grouped ones show once their group is open, as it is from the start if
+/// one of them has a key. Then
 /// the devices: pedals pair in system Bluetooth, MIDI opens its own page.
 class PageTurnersPage extends StatefulWidget {
   const PageTurnersPage({this.onMidi, super.key});
@@ -35,6 +39,14 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
 
   /// The action whose line is open.
   ReaderAction? _open;
+
+  /// The groups whose actions are listed.
+  late final _openGroups = <ReaderActionGroup>{
+    for (final a in ReaderAction.values)
+      if (_bindings.keys[a]!.isNotEmpty ||
+          (_faceSupported && _facesFor(a).isNotEmpty))
+        ?a.group,
+  };
 
   /// The action whose Bind… waits for a key press.
   ReaderAction? _capturing;
@@ -89,6 +101,13 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
     });
     return KeyEventResult.handled;
   }
+
+  void _toggleGroup(ReaderActionGroup g) => setState(() {
+    if (_openGroups.add(g)) return;
+    _openGroups.remove(g);
+    if (_open?.group == g) _open = null;
+    if (_capturing?.group == g) _capturing = null;
+  });
 
   void _toggle(ReaderAction a) => setState(() {
     _open = _open == a ? null : a;
@@ -153,29 +172,34 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
               ),
               SettingsGroup(
                 title: l10n.settingsGroupActions,
-                rows: [
-                  for (final a in ReaderAction.values)
-                    // Face gestures only where they run, unless keys
-                    // are bound to it (to unbind them).
-                    if (a.offered || _bindings.keys[a]!.isNotEmpty)
-                      ActionKeyRow(
-                        action: a,
-                        keys: _bindings.keys[a]!,
-                        faces: _faceSupported ? _facesFor(a) : const [],
-                        faceSupported: _faceSupported,
-                        open: _open == a,
-                        capturing: _capturing == a,
-                        pickingFace: _open == a && _pickingFace,
-                        highlighted: _hit != null && a == hitAction,
-                        onTap: () => _toggle(a),
-                        onCapture: () => _capture(a),
-                        onUnbind: (k) => _bindings.unbind(a, k),
-                        onPickFace: () =>
-                            setState(() => _pickingFace = !_pickingFace),
-                        onAddFace: (g) => _setFace(g, a),
-                        onRemoveFace: (g) => _setFace(g, null),
-                      ),
-                ],
+                rows: groupedActionRows(
+                  actions: [
+                    for (final a in ReaderAction.values)
+                      // Only what works here, unless keys are bound to it
+                      // (to unbind them).
+                      if (a.offered || _bindings.keys[a]!.isNotEmpty) a,
+                  ],
+                  open: _openGroups,
+                  onToggle: _toggleGroup,
+                  highlighted: hitAction,
+                  row: (a) => ActionKeyRow(
+                    action: a,
+                    keys: _bindings.keys[a]!,
+                    faces: _faceSupported ? _facesFor(a) : const [],
+                    faceSupported: _faceSupported,
+                    open: _open == a,
+                    capturing: _capturing == a,
+                    pickingFace: _open == a && _pickingFace,
+                    highlighted: _hit != null && a == hitAction,
+                    onTap: () => _toggle(a),
+                    onCapture: () => _capture(a),
+                    onUnbind: (k) => _bindings.unbind(a, k),
+                    onPickFace: () =>
+                        setState(() => _pickingFace = !_pickingFace),
+                    onAddFace: (g) => _setFace(g, a),
+                    onRemoveFace: (g) => _setFace(g, null),
+                  ),
+                ),
               ),
               SettingsNote(l10n.settingsKeysNote),
               SettingsGroup(

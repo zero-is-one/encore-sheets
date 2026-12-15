@@ -5,6 +5,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../face/face_actions.dart';
 import '../../reader_gestures.dart';
 import '../../reader_models.dart';
+import '../reader_action_groups.dart';
 import '../settings_rows.dart';
 import 'gesture_action_row.dart';
 import 'settings_controls.dart';
@@ -127,6 +128,7 @@ class _GesturesPageState extends State<GesturesPage> {
                 title: g.label(l10n),
                 action: p.gestures[g],
                 options: offeredReaderActions,
+                groupOf: (a) => a.group,
                 label: (a) => a.label(l10n),
                 onPick: (a) => _set(
                   () => a == null ? p.gestures.remove(g) : p.gestures[g] = a,

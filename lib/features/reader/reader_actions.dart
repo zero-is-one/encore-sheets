@@ -170,9 +170,7 @@ extension _Actions on _ReaderScreenState {
       _waitingTurns.add(a == ReaderAction.next ? 1 : -1);
       return;
     }
-    if (_pop != null && _turnActions.contains(a)) {
-      _setChrome(() => _pop = null);
-    }
+    if (_pop != null && _turnActions.contains(a)) _closePop();
     if (_turnActions.contains(a)) _closeNote();
     _runAction(a);
   }
@@ -205,6 +203,9 @@ extension _Actions on _ReaderScreenState {
     ReaderAction.previousScore => _stepScore(-1),
     ReaderAction.display => _showDisplay(),
     ReaderAction.faceGestures => _toggleFaceGestures(),
+    ReaderAction.recordTake => unawaited(_recordTake()),
+    _ when a.group == ReaderActionGroup.tabs => _tabAction(a),
+    _ => _toolAction(a),
   };
 
   /// The Next and Previous score actions: the setlist's piece that way, or
@@ -291,7 +292,7 @@ extension _Actions on _ReaderScreenState {
   /// editor's menu, card or drawer, the Buttons or crop editor, markup, and
   /// last performance mode (saying so, like the touch unlock).
   void _escape() {
-    if (_pop != null) return _setChrome(() => _pop = null);
+    if (_pop != null) return _closePop();
     if (_note != null) return _closeNote();
     if (_cardOpen || _display) {
       return _update(() {

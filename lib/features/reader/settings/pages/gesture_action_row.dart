@@ -6,6 +6,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../action_menu.dart';
+import '../reader_action_groups.dart';
 
 /// Settings › Gestures and Stylus: a gesture or button ([title]) and what
 /// it does; tapping the row opens the menu of [options].
@@ -17,6 +18,7 @@ class GestureActionRow<T extends Object> extends StatelessWidget {
     required this.options,
     required this.label,
     required this.onPick,
+    this.groupOf,
     super.key,
   });
 
@@ -27,6 +29,9 @@ class GestureActionRow<T extends Object> extends StatelessWidget {
   final String Function(T) label;
   final ValueChanged<T?> onPick;
 
+  /// The group an option sits in, in the menu.
+  final ReaderActionGroup? Function(T)? groupOf;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -34,6 +39,7 @@ class GestureActionRow<T extends Object> extends StatelessWidget {
       value: action,
       options: options,
       label: label,
+      groupOf: groupOf,
       tooltip: title,
       onPick: onPick,
       child: ConstrainedBox(
