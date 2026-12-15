@@ -4247,6 +4247,10 @@
   "@marksActionFile": {
     "description": "On-page button action: opens a file (a PDF, a recording…) in the app that handles it."
   },
+  "marksActionNote": "Note",
+  "@marksActionNote": {
+    "description": "On-page button action: opens a short written note beside the button (words, not a musical note). Also the note card’s title when the button has no label."
+  },
   "marksSizeSmall": "Small",
   "@marksSizeSmall": {
     "description": "Size of an on-page button."
@@ -4582,9 +4586,13 @@
   "@marksValueBpmHint": {
     "description": "Hint in a tempo button’s setting."
   },
-  "marksValueNoteHint": "A note, e.g. A4 or F#3",
-  "@marksValueNoteHint": {
+  "marksValuePitchHint": "A note, e.g. A4 or F#3",
+  "@marksValuePitchHint": {
     "description": "Hint in a pitch button’s setting."
+  },
+  "marksValueTextHint": "Write your note here",
+  "@marksValueTextHint": {
+    "description": "Hint in the text field of a Note button’s setting (a written note)."
   },
   "marksValuePageHint": "Page number",
   "@marksValuePageHint": {
@@ -4641,6 +4649,14 @@
   "marksNoFileSet": "This button has no file chosen yet",
   "@marksNoFileSet": {
     "description": "Toast when an open file button has no file set."
+  },
+  "marksNoNoteText": "This button has no note written yet",
+  "@marksNoNoteText": {
+    "description": "Toast when a Note button has no text yet."
+  },
+  "marksNoteEdit": "Edit note",
+  "@marksNoteEdit": {
+    "description": "Tooltip of the pencil on a Note button’s card: opens the button’s settings to change the text."
   },
   "marksFileCouldNotOpen": "Couldn’t open that file",
   "@marksFileCouldNotOpen": {

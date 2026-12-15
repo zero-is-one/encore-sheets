@@ -62,7 +62,7 @@ extension _Body on _ReaderScreenState {
     // which a list popover shares with its search field, listen for that
     // too.
     return ListenableBuilder(
-      listenable: Listenable.merge([_chromeTick, _annotation]),
+      listenable: Listenable.merge([_chromeTick, _annotation, ?_editor]),
       builder: (context, child) => CallbackShortcuts(
         bindings: {
           // Undo, redo and Delete for the ink, unless a field is open.
@@ -72,9 +72,14 @@ extension _Body on _ReaderScreenState {
           ...readerShortcuts(
             onAction: _onAction,
             pageTurns: !_cardOpen,
-            // Keys that type stay with the note or the popover's field;
-            // pedals and Page Up / Down still turn.
-            typing: _annotation.textEdit != null || _popTypes || _finding,
+            // Keys that type stay with the note, the popover's field or the
+            // fields on a button's card; pedals and Page Up / Down still
+            // turn.
+            typing:
+                _annotation.textEdit != null ||
+                _popTypes ||
+                _finding ||
+                (_editor?.hasSelection ?? false),
             onFind: () => _update(() => _finding = true),
             onEscape: _escape,
           ),

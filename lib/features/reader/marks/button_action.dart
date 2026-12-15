@@ -4,15 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 
 /// What an action's setting ([PageButton.value]) holds, so the editor
-/// shows the right field.
-enum ActionValue { none, bpm, note, page, url, file, time, score, midi }
+/// shows the right field. A [pitch] is a musical note ("A4"); [text] is
+/// words to read (a written note, [ButtonAction.note]).
+enum ActionValue { none, bpm, pitch, text, page, url, file, time, score, midi }
 
 /// What an on-page button does when tapped while reading. Saved by
 /// [name], so values are only ever added.
 enum ButtonAction {
   metronome(TablerIcons.metronome),
   tempo(TablerIcons.metronome, ActionValue.bpm),
-  pitch(TablerIcons.music, ActionValue.note),
+  pitch(TablerIcons.music, ActionValue.pitch),
   audio(TablerIcons.player_play),
   audioPause(TablerIcons.player_pause),
   audioResume(TablerIcons.player_play),
@@ -32,7 +33,8 @@ enum ButtonAction {
   details(TablerIcons.info_circle),
   midi(TablerIcons.piano, ActionValue.midi),
   website(TablerIcons.world, ActionValue.url),
-  file(TablerIcons.file_symlink, ActionValue.file);
+  file(TablerIcons.file_symlink, ActionValue.file),
+  note(TablerIcons.note, ActionValue.text);
 
   const ButtonAction(this.icon, [this.value = ActionValue.none]);
 
@@ -65,10 +67,11 @@ enum ButtonAction {
     midi => l10n.marksActionMidi,
     website => l10n.marksActionWebsite,
     file => l10n.marksActionFile,
+    note => l10n.marksActionNote,
   };
 }
 
-/// The Add page's groups of actions, so 21 aren't one flat grid. Every
+/// The Add page's groups of actions, so they aren't one flat grid. Every
 /// action belongs to exactly one group.
 enum ActionGroup {
   metronome(TablerIcons.metronome, [
@@ -98,6 +101,7 @@ enum ActionGroup {
     ButtonAction.previousPiece,
   ]),
   open(TablerIcons.external_link, [
+    ButtonAction.note,
     ButtonAction.openScore,
     ButtonAction.details,
     ButtonAction.website,

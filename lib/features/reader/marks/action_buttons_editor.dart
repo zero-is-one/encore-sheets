@@ -62,6 +62,10 @@ class ActionButtonsEditor extends ChangeNotifier {
   JumpLink? selectedLink;
   PageButton? selectedButton;
 
+  /// The selected button's card opened to write its note: the field takes
+  /// the keyboard.
+  bool writing = false;
+
   /// An empty spot tapped on page `page` at `at` (page fractions): the
   /// menu there asks what a tap should do.
   ({int page, Offset at})? spot;
@@ -93,6 +97,7 @@ class ActionButtonsEditor extends ChangeNotifier {
   void _deselect() {
     selectedLink = null;
     selectedButton = null;
+    writing = false;
   }
 
   /// Opens drawer [d] under the bar, or shuts it if it's open.
@@ -186,9 +191,10 @@ class ActionButtonsEditor extends ChangeNotifier {
     _openCard(l != null);
   });
 
-  void selectButton(PageButton? b) => update(() {
+  void selectButton(PageButton? b, {bool write = false}) => update(() {
     _deselect();
     selectedButton = b;
+    writing = write;
     _openCard(b != null);
   });
 

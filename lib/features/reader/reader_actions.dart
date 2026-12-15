@@ -171,6 +171,7 @@ extension _Actions on _ReaderScreenState {
     if (_pop != null && _turnActions.contains(a)) {
       _setChrome(() => _pop = null);
     }
+    if (_turnActions.contains(a)) _closeNote();
     _runAction(a);
   }
 
@@ -283,12 +284,13 @@ extension _Actions on _ReaderScreenState {
     CornerAction.nothing => null,
   };
 
-  /// Escape closes the top-most layer only, one per press: a popover, then
-  /// a card, Find in score, a jump being placed, the Buttons editor's menu,
-  /// card or drawer, the Buttons or crop editor, markup, and last
-  /// performance mode (saying so, like the touch unlock).
+  /// Escape closes the top-most layer only, one per press: a popover, a
+  /// note, then a card, Find in score, a jump being placed, the Buttons
+  /// editor's menu, card or drawer, the Buttons or crop editor, markup, and
+  /// last performance mode (saying so, like the touch unlock).
   void _escape() {
     if (_pop != null) return _setChrome(() => _pop = null);
+    if (_note != null) return _closeNote();
     if (_cardOpen || _display) {
       return _update(() {
         _display = false;
