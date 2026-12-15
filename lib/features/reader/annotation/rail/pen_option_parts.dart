@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -7,13 +6,16 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_switch.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../ink/ink_paint_parts.dart' as ink;
 
-/// A wave in the pen's [color], [width] (kept to what fits) and
-/// [opacity], dashed when [dashed], its ends cut square when [flat].
+/// A wave in the pen's [color], [width] and [opacity], dashed when
+/// [dashed], its ends cut square when [flat]. It is as thick as on the
+/// page, so a wide pen's runs past the sample: clip it.
 class PenSamplePainter extends CustomPainter {
   const PenSamplePainter({
     required this.color,
     required this.width,
+    required this.scale,
     required this.opacity,
     this.dashed = false,
     this.flat = false,
@@ -21,21 +23,26 @@ class PenSamplePainter extends CustomPainter {
 
   final Color color;
   final double width;
+
+  /// Pixels per point of [width] on the page, read when painting.
+  final double Function() scale;
   final double opacity;
   final bool dashed;
   final bool flat;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = math.min(width, size.height * 0.4);
+    final w = width * scale();
+    // The ends stay in view until the pen is too wide for that.
+    final inset = math.min(w / 2 + 2, size.width * 0.25);
     final path = Path()
-      ..moveTo(w / 2 + 2, size.height * 0.7)
+      ..moveTo(inset, size.height * 0.7)
       ..cubicTo(
         size.width * 0.35,
         0,
         size.width * 0.6,
         size.height,
-        size.width - w / 2 - 2,
+        size.width - inset,
         size.height * 0.3,
       );
     final paint = Paint()
@@ -43,25 +50,12 @@ class PenSamplePainter extends CustomPainter {
       ..strokeWidth = w
       ..style = PaintingStyle.stroke
       ..strokeCap = flat ? StrokeCap.butt : StrokeCap.round;
-    if (!dashed) {
-      canvas.drawPath(path, paint);
-      return;
-    }
-    final dash = math.max(6.0, w * 2.5);
-    for (final PathMetric m in path.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += dash * 1.8) {
-        canvas.drawPath(m.extractPath(d, d + dash), paint);
-      }
-    }
+    canvas.drawPath(dashed ? ink.dashed(path, w) : path, paint);
   }
 
+  // The page may have been resized or zoomed since.
   @override
-  bool shouldRepaint(PenSamplePainter old) =>
-      old.color != color ||
-      old.width != width ||
-      old.opacity != opacity ||
-      old.dashed != dashed ||
-      old.flat != flat;
+  bool shouldRepaint(PenSamplePainter old) => true;
 }
 
 /// The width of a pen setting's label, the same as a slider's, so every
