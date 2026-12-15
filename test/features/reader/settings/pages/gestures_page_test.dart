@@ -1,3 +1,6 @@
+import 'package:encore_sheets/features/reader/reader_gestures.dart';
+import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/pages/gestures_page.dart';
 import 'package:encore_sheets/features/reader/settings/pages/zone_diagram.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,5 +33,52 @@ void main() {
       findsOneWidget,
     );
     expect(tester.getTopLeft(row).dy, before);
+  });
+
+  testWidgets('a gesture row opens a menu that sets its action', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final gestures = ReaderPrefs.shared.gestures;
+    final markup = ReaderPrefs.shared.markupGestures;
+    addTearDown(() {
+      gestures
+        ..clear()
+        ..addAll(ReaderGesture.defaults);
+      markup
+        ..clear()
+        ..addAll(MarkupAction.defaults);
+    });
+    await tester.pumpWidget(
+      const LocalizedApp(
+        home: Scaffold(body: SingleChildScrollView(child: GesturesPage())),
+      ),
+    );
+    Future<void> pick(
+      String gesture,
+      String action, {
+      bool markingUp = false,
+    }) async {
+      final row = find.text(gesture);
+      await tester.tap(markingUp ? row.last : row.first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(action).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(action).last);
+      await tester.pumpAndSettle();
+    }
+
+    await pick('Tap with three fingers', 'Next score');
+    expect(gestures[ReaderGesture.threeFingerTap], ReaderAction.nextScore);
+    expect(find.text('Next score'), findsOneWidget);
+
+    await pick('Touch and hold', 'Nothing');
+    expect(gestures.containsKey(ReaderGesture.hold), isFalse);
+
+    await pick('Tap with three fingers', 'Redo', markingUp: true);
+    expect(markup[ReaderGesture.threeFingerTap], MarkupAction.redo);
+    expect(gestures[ReaderGesture.threeFingerTap], ReaderAction.nextScore);
   });
 }

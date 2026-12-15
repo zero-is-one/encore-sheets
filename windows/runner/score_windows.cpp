@@ -82,12 +82,14 @@ std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> Channel(
 
 }  // namespace
 
-MainWindow::MainWindow(const flutter::DartProject& project)
-    : FlutterWindow(project) {}
+MainWindow::MainWindow(const flutter::DartProject& project,
+                       IncomingFiles* incoming)
+    : FlutterWindow(project), incoming_(incoming) {}
 
 MainWindow::~MainWindow() {}
 
 void MainWindow::ConfigureEngine(flutter::FlutterEngine* engine) {
+  incoming_->Attach(engine->messenger(), GetHandle());
   channel_ = Channel(engine, kWindowsChannel);
   channel_->SetMethodCallHandler(
       [](const flutter::MethodCall<flutter::EncodableValue>& call,
@@ -107,6 +109,7 @@ void MainWindow::ConfigureEngine(flutter::FlutterEngine* engine) {
 }
 
 void MainWindow::OnDestroy() {
+  incoming_->Detach();
   channel_ = nullptr;
   FlutterWindow::OnDestroy();
 }

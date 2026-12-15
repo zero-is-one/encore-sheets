@@ -417,7 +417,7 @@ extension _Chrome on _ReaderScreenState {
           close();
           _newSetlistTab(l);
         },
-        // A Setlists row's menu › Open in new window: a score window on
+        // A Setlists row's menu › Open in window: a score window on
         // the setlist's first score, reading from the setlist.
         onNewSetlistWindow:
             WindowMode.scoreWindow || !ScoreWindows.shared.supported

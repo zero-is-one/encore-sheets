@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 
-/// Reader actions a key, pedal or MIDI message can be bound to.
+/// Reader actions a key, pedal, MIDI message or touch can be bound to.
 enum ReaderAction {
   next,
   previous,
@@ -21,6 +21,9 @@ enum ReaderAction {
   pageBottom,
   scoreStart,
   scoreEnd,
+  nextScore,
+  previousScore,
+  display,
   faceGestures,
   pieceStart,
   pieceEnd,
@@ -48,6 +51,9 @@ enum ReaderAction {
     pieceEnd => l10n.readerPieceEnd,
     nextPiece => l10n.marksActionNextPiece,
     previousPiece => l10n.marksActionPreviousPiece,
+    nextScore => l10n.settingsActionNextScore,
+    previousScore => l10n.settingsActionPreviousScore,
+    display => l10n.settingsActionDisplay,
     faceGestures => l10n.settingsActionFaceGestures,
   };
 }

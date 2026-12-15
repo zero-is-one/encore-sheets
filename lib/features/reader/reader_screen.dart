@@ -78,6 +78,7 @@ import 'practice/piano/piano_controller.dart';
 import 'practice/piano/piano_dock.dart';
 import 'practice/practice_tools.dart';
 import 'practice/visible_pulse.dart';
+import 'reader_gestures.dart';
 import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';

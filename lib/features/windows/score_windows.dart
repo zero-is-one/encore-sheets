@@ -64,7 +64,7 @@ class ScoreWindows {
     }
   }
 
-  /// Whether Open in new window is offered for [setlist]: supported here,
+  /// Whether Open in window is offered for [setlist]: supported here,
   /// and its first score can open in a window.
   bool canOpenSetlist(Setlist setlist) =>
       supported &&

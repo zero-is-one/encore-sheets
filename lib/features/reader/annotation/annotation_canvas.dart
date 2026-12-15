@@ -43,7 +43,22 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
   AnnotationSession get _s => widget.session;
 
   @override
+  void initState() {
+    super.initState();
+    _s.pageScales.add(context);
+  }
+
+  @override
+  void didUpdateWidget(AnnotationCanvas old) {
+    super.didUpdateWidget(old);
+    if (old.session == _s) return;
+    old.session.pageScales.remove(context);
+    _s.pageScales.add(context);
+  }
+
+  @override
   void dispose() {
+    _s.pageScales.remove(context);
     // Marking up ends, or the page goes: a note typed on it is done.
     final s = _s;
     final e = s.textEdit;

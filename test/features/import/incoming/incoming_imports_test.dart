@@ -1,0 +1,210 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/import/import_options.dart';
+import 'package:encore_sheets/features/import/incoming/incoming_drop_overlay.dart';
+import 'package:encore_sheets/features/import/incoming/incoming_files.dart';
+import 'package:encore_sheets/features/import/incoming/incoming_imports.dart';
+import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/localized_app.dart';
+
+const _channel = MethodChannel('encore/incoming_files');
+
+/// The native side: what each `take` gives, and what was `done`.
+class _Native {
+  _Native(WidgetTester tester) {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_channel, (
+      call,
+    ) async {
+      if (call.method == 'done') {
+        done.addAll((call.arguments as List).cast<String>());
+        return null;
+      }
+      final files = [...waiting];
+      final bad = failed;
+      waiting.clear();
+      failed = 0;
+      return {'files': files, 'failed': bad};
+    });
+  }
+
+  final waiting = <String>[];
+  int failed = 0;
+  final done = <String>[];
+}
+
+void main() {
+  late Directory dir;
+  late List<List<String>> imports;
+  late List<(Score, bool)> opened;
+  late Completer<void>? hold;
+
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  setUp(() {
+    Library.shared = Library.sample();
+    dir = Directory.systemTemp.createTempSync('incoming');
+    imports = [];
+    opened = [];
+    hold = null;
+  });
+  tearDown(() => dir.deleteSync(recursive: true));
+
+  String file(String name) => (File(
+    '${dir.path}${Platform.pathSeparator}$name',
+  )..writeAsBytesSync([1])).path;
+
+  /// Lets real file checks and the gathering wait finish.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(IncomingImports.gather);
+    }
+  }
+
+  Future<void> start(
+    WidgetTester tester, {
+    AfterImport after = AfterImport.open,
+    int adds = 1,
+  }) async {
+    final navigator = GlobalKey<NavigatorState>();
+    final incoming = IncomingImports(
+      navigator,
+      importer: (_, files) async {
+        imports.add([for (final f in files) f.name]);
+        await hold?.future;
+        return (
+          scores: Library.shared.scores.take(adds).toList(),
+          after: after,
+        );
+      },
+      opener: (_, score, details) => opened.add((score, details)),
+    )..start();
+    addTearDown(incoming.dispose);
+    await tester.pumpWidget(
+      LocalizedApp(
+        navigatorKey: navigator,
+        home: const Text('home'),
+        builder: (_, child) => IncomingDropOverlay(child: child!),
+      ),
+    );
+  }
+
+  Future<void> call(WidgetTester tester, String method, [Object? args]) =>
+      tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        _channel.name,
+        _channel.codec.encodeMethodCall(MethodCall(method, args)),
+        (_) {},
+      );
+
+  testWidgets('a file the app was started with is imported and opened', (
+    tester,
+  ) async {
+    final native = _Native(tester);
+    final path = file('a.pdf');
+    native.waiting.add(path);
+    await start(tester, after: AfterImport.details);
+    await settle(tester);
+    expect(imports, [
+      ['a.pdf'],
+    ]);
+    expect(opened.single, (Library.shared.scores.first, true));
+    expect(native.done, [path]);
+  });
+
+  testWidgets('files arriving close together are one import; later ones '
+      'wait for it', (tester) async {
+    final native = _Native(tester);
+    await start(tester, adds: 2);
+    await settle(tester);
+    expect(imports, isEmpty);
+
+    hold = Completer();
+    native.waiting.add(file('a.pdf'));
+    await call(tester, 'arrived');
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+    native.waiting.add(file('b.pdf'));
+    await call(tester, 'arrived');
+    await settle(tester);
+    expect(imports, [
+      ['a.pdf', 'b.pdf'],
+    ]);
+
+    native.waiting.add(file('c.msb'));
+    await call(tester, 'arrived');
+    await settle(tester);
+    expect(imports, hasLength(1));
+    hold!.complete();
+    await settle(tester);
+    expect(imports.last, ['c.msb']);
+    expect(opened, isEmpty);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('unreadable and unsupported files only say so', (tester) async {
+    final native = _Native(tester);
+    await start(tester);
+    native.waiting.add(dir.path);
+    native.failed = 1;
+    await call(tester, 'arrived');
+    await settle(tester);
+    expect(find.text('2 files couldn’t be read'), findsOneWidget);
+
+    native.waiting.add(file('setup.exe'));
+    await call(tester, 'arrived');
+    await settle(tester);
+    expect(
+      find.text('Encore Sheets can’t import that kind of file'),
+      findsOneWidget,
+    );
+    expect(imports, isEmpty);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('Restrictions lock it, and the copies still go', (tester) async {
+    final r = Restrictions.shared;
+    r.update(() {
+      r.passcode = '1234';
+      r.locked.add(Restriction.importShare);
+    });
+    addTearDown(
+      () => r.update(() {
+        r.passcode = null;
+        r.locked.clear();
+      }),
+    );
+    final native = _Native(tester);
+    native.waiting.add(file('a.pdf'));
+    await start(tester);
+    await settle(tester);
+    expect(find.text('Imports are locked by Restrictions'), findsOneWidget);
+    expect(imports, isEmpty);
+    expect(native.done, hasLength(1));
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('dragging files over the window says to drop them', (
+    tester,
+  ) async {
+    _Native(tester);
+    addTearDown(() => IncomingFiles.shared.dragging.value = false);
+    await start(tester);
+    await call(tester, 'dragging', true);
+    await tester.pump();
+    expect(find.text('Drop to import'), findsOneWidget);
+    await call(tester, 'dragging', false);
+    await tester.pump();
+    expect(find.text('Drop to import'), findsNothing);
+  });
+}

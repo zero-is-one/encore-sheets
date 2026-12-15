@@ -321,11 +321,8 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     if (l == null) {
       // Flip through the library, A–Z by title.
       if (flip != FlipScores.library) return _showToast(edge, edge: true);
-      final all = [...Library.shared.visibleScores]
-        ..sort((a, b) => a.title.compareTo(b.title));
-      final i = all.indexWhere((s) => s.id == _current.id) + dir;
-      if (i < 0 || i >= all.length) return _showToast(edge, edge: true);
-      return replaceReader(context, all[i], continuing: true, direction: dir);
+      if (!_openInLibrary(dir)) _showToast(edge, edge: true);
+      return;
     }
     if (_pieceIndex < 0) return _showToast(edge, edge: true);
     // A piece whose PDF won't open is passed over, as a missing one is.
@@ -370,5 +367,38 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
       turn: true,
       half: half,
     );
+  }
+
+  /// The setlist piece [dir] steps to; null, with a toast, at its ends.
+  int? _pieceToward(int dir) {
+    // A piece whose PDF won't open is passed over, as a missing one is.
+    final i = _adjacent(_pieceIndex, dir);
+    if (i >= 0 && i < _pieces!.scores.length) return i;
+    // The setlist itself has run out, not only this score.
+    final l10n = context.l10n;
+    _showToast(
+      dir > 0 ? l10n.readerSetlistEnd : l10n.readerSetlistStart,
+      edge: true,
+    );
+    return null;
+  }
+
+  /// Opens the score before or after this one in the library, A–Z by
+  /// title, on [page] if given. False when there's none.
+  bool _openInLibrary(int dir, {int? page, bool perform = false}) {
+    final all = [...Library.shared.visibleScores]
+      ..sort((a, b) => a.title.compareTo(b.title));
+    final here = all.indexWhere((s) => s.id == _current.id);
+    final i = here + dir;
+    if (here < 0 || i < 0 || i >= all.length) return false;
+    replaceReader(
+      context,
+      all[i],
+      continuing: true,
+      direction: dir,
+      page: page,
+      perform: perform,
+    );
+    return true;
   }
 }

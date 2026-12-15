@@ -1,3 +1,4 @@
+import 'package:encore_sheets/features/reader/reader_gestures.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_json.dart';
@@ -52,19 +53,33 @@ void main() {
     expect(displayFromJson({}).turnBy, TurnBy.page);
   });
 
-  test('hold and finger taps round-trip; an old hold switch carries on', () {
-    final p = ReaderPrefs()
-      ..holdForDisplay = false
-      ..twoFingerTap = FingerTapAction.controls;
+  test('gestures round-trip, set to nothing too', () {
+    final p = ReaderPrefs();
+    p.gestures
+      ..remove(ReaderGesture.hold)
+      ..[ReaderGesture.twoFingerTap] = ReaderAction.controls
+      ..[ReaderGesture.threeFingerHold] = ReaderAction.nextScore;
+    p.markupGestures
+      ..remove(ReaderGesture.twoFingerTap)
+      ..[ReaderGesture.threeFingerTap] = MarkupAction.penOrEraser;
     final back = ReaderPrefs();
     readerFromJson(back, readerToJson(p));
-    expect(back.holdForDisplay, isFalse);
-    expect(back.twoFingerTap, FingerTapAction.controls);
+    expect(back.gestures, p.gestures);
+    expect(back.markupGestures, p.markupGestures);
+  });
 
-    final old = ReaderPrefs();
-    readerFromJson(old, {'holdToAnnotate': false});
-    expect(old.holdForDisplay, isFalse);
-    expect(old.twoFingerTap, FingerTapAction.markup);
+  test('gestures of older versions carry on', () {
+    for (final key in ['holdForDisplay', 'holdToAnnotate']) {
+      final old = ReaderPrefs();
+      readerFromJson(old, {key: false, 'twoFingerTap': 'autoscroll'});
+      expect(old.gestures, {
+        ReaderGesture.twoFingerTap: ReaderAction.autoscroll,
+      });
+    }
+    final untouched = ReaderPrefs();
+    readerFromJson(untouched, {'twoFingerTap': 'someday'});
+    expect(untouched.gestures, ReaderGesture.defaults);
+    expect(untouched.markupGestures, MarkupAction.defaults);
   });
 
   test('Auto (saved as best) reads as Fit width', () {

@@ -33,7 +33,7 @@
 - **Perform:** setlist playback, and a clean page shown on a second screen.
 - **Ensemble:** share the current page with other players on the local
   network, pairing by QR code.
-- **Sync and backup:** WebDAV sync, backups and daily snapshots.
+- **Sync and backup:** WebDAV sync, weekly automatic backups, daily snapshots, and a recovery screen if the library is ever damaged.
 - **AI connections:** an optional local MCP server that lets an assistant read
   your library and propose setlists. Proposals wait for your approval, and
   nothing is sent to the cloud.

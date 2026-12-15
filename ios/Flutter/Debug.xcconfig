@@ -9,3 +9,11 @@ GOOGLE_REVERSED_CLIENT_ID=encore
 // Backups in iCloud: tool/dev.sh writes ICloud.xcconfig (optional), which
 // signs with Runner/ICloud.entitlements. See docs/icloud-backup.md.
 #include? "ICloud.xcconfig"
+
+// The share extension: tool/dev.sh writes Share.xcconfig (optional), which
+// signs it and puts it in the app. Left out otherwise. See
+// docs/share-extension.md.
+ENCORE_SHARE=NO
+#include? "Share.xcconfig"
+ENCORE_SHARE_LEFT_OUT_NO=ShareExtension.appex
+EXCLUDED_SOURCE_FILE_NAMES=$(inherited) $(ENCORE_SHARE_LEFT_OUT_$(ENCORE_SHARE))

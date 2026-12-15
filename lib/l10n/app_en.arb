@@ -636,6 +636,26 @@
   "@settingsActionScoreEnd": {
     "description": "Bindable reader action: goes to the score’s last page."
   },
+  "settingsActionNextScore": "Next score",
+  "@settingsActionNextScore": {
+    "description": "Bindable reader action: opens the next score in the setlist, or in the library outside a setlist."
+  },
+  "settingsActionPreviousScore": "Previous score",
+  "@settingsActionPreviousScore": {
+    "description": "Bindable reader action: opens the previous score in the setlist, or in the library outside a setlist."
+  },
+  "settingsActionDisplay": "Display options",
+  "@settingsActionDisplay": {
+    "description": "Bindable reader action: opens the display options card (view, fit, turns)."
+  },
+  "readerLibraryEnd": "Last score in the library",
+  "@readerLibraryEnd": {
+    "description": "Toast when Next score is used on the library’s last score (A–Z)."
+  },
+  "readerLibraryStart": "First score in the library",
+  "@readerLibraryStart": {
+    "description": "Toast when Previous score is used on the library’s first score (A–Z)."
+  },
   "settingsRestrictionAnnotations": "Annotations and on-page edits",
   "@settingsRestrictionAnnotations": {
     "description": "Switch row in Settings › Restrictions: what a passcode locks (drawing and editing on pages)."
@@ -919,17 +939,41 @@
   "@settingsSwipeToTurn": {
     "description": "Switch in Settings › Gestures: swiping turns pages."
   },
-  "settingsHoldForDisplay": "Hold for display options",
-  "@settingsHoldForDisplay": {
-    "description": "Switch in Settings › Gestures: touching and holding the page opens the display options (view, fit, paper)."
+  "settingsGroupTapsHolds": "TAPS AND HOLDS",
+  "@settingsGroupTapsHolds": {
+    "description": "Group title (capitals) in Settings › Gestures, above the list of taps and holds with one or more fingers and what each does."
   },
-  "settingsGroupTwoFingerTap": "TWO-FINGER TAP",
-  "@settingsGroupTwoFingerTap": {
-    "description": "Group title (capitals) in Settings › Gestures, above the choices for what tapping the page with two fingers at once does."
+  "gestureThreeFingerTap": "Tap with three fingers",
+  "@gestureThreeFingerTap": {
+    "description": "Settings › Gestures row and gesture guide tile title: tapping the page with three fingers at once. Keep short."
   },
-  "settingsFingerTapsNote": "While marking up, a two-finger tap finishes, like Done. On a zoomed page, two quick two-finger taps fit the page again.",
+  "gestureTwoFingerHold": "Hold with two fingers",
+  "@gestureTwoFingerHold": {
+    "description": "Settings › Gestures row and gesture guide tile title: touching and holding the page with two fingers. Keep short."
+  },
+  "gestureThreeFingerHold": "Hold with three fingers",
+  "@gestureThreeFingerHold": {
+    "description": "Settings › Gestures row and gesture guide tile title: touching and holding the page with three fingers. Keep short."
+  },
+  "settingsFingerTapsNote": "On a zoomed page, two quick two-finger taps fit the page again. While the page is locked, holding two fingers unlocks it.",
   "@settingsFingerTapsNote": {
-    "description": "Note in Settings › Gestures under the two-finger tap choices."
+    "description": "Note in Settings › Gestures under the list of taps and holds."
+  },
+  "settingsGroupMarkupGestures": "WHILE MARKING UP",
+  "@settingsGroupMarkupGestures": {
+    "description": "Group title (capitals) in Settings › Gestures, above what taps with two and three fingers do while drawing on the score."
+  },
+  "settingsMarkupGesturesNote": "Done on the rail always finishes. Moving two fingers still pans and zooms the page.",
+  "@settingsMarkupGesturesNote": {
+    "description": "Note in Settings › Gestures under the list of taps while marking up. \"Done\" is the button on the annotation toolbar (rail)."
+  },
+  "markupActionFinish": "Finish marking up",
+  "@markupActionFinish": {
+    "description": "Choice in Settings › Gestures for a tap while marking up: leaves markup, like Done."
+  },
+  "markupActionPenOrEraser": "Switch pen / eraser",
+  "@markupActionPenOrEraser": {
+    "description": "Choice in Settings › Gestures for a tap while marking up: takes the eraser, or goes back to the pen if the eraser is in use."
   },
   "settingsCornersNote": "Corners only act while the controls are hidden, so the top bar stays easy to reach.",
   "@settingsCornersNote": {
@@ -1538,10 +1582,6 @@
   "readerZoneNothing": "Nothing",
   "@readerZoneNothing": {
     "description": "Choice for what tapping a page edge does: nothing. Keep short: chip label."
-  },
-  "readerFingerMetronome": "Start / stop metronome",
-  "@readerFingerMetronome": {
-    "description": "Choice in Settings › Gestures for what a two-finger tap on the page does: start or stop the metronome. Keep short: chip label."
   },
   "readerCornerNothing": "Nothing",
   "@readerCornerNothing": {
@@ -8048,17 +8088,13 @@
   "@rowMenuOpen": {
     "description": "Amber button near the top of a score's or setlist's ⋯ menu (Scores and Setlists popovers): opens it from the start (a score on its first page, a setlist on its first score). Keep short."
   },
-  "rowMenuOpenMore": "More ways to open",
-  "@rowMenuOpenMore": {
-    "description": "Tooltip and screen reader label of the small ▾ button beside Open in a score's or setlist's ⋯ menu: shows Open in new tab and Open in new window."
-  },
-  "rowMenuOpenInNewTab": "Open in new tab",
+  "rowMenuOpenInNewTab": "Open in tab",
   "@rowMenuOpenInNewTab": {
-    "description": "Item of the small list under the ▾ beside Open in a score's or setlist's ⋯ menu: opens it from the start in a new reader tab."
+    "description": "Item right under the amber Open button in a score's or setlist's ⋯ menu, on the left half of a row: opens it from the start in a new reader tab. Keep short."
   },
-  "rowMenuOpenInNewWindow": "Open in new window",
+  "rowMenuOpenInNewWindow": "Open in window",
   "@rowMenuOpenInNewWindow": {
-    "description": "Item of the small list under the ▾ beside Open in a score's or setlist's ⋯ menu: opens it from the start in a window of its own, beside the app."
+    "description": "Item right under the amber Open button in a score's or setlist's ⋯ menu, on the right half of a row: opens it from the start in a window of its own, beside the app. Keep short."
   },
   "scoreCopyTitle": "{title} copy",
   "@scoreCopyTitle": {
@@ -8208,7 +8244,7 @@
   },
   "setlistMenuShare": "Share…",
   "@setlistMenuShare": {
-    "description": "Item of a setlist row's ⋯ menu: shares the setlist (opens more choices)."
+    "description": "Tooltip and screen reader label of the share icon in the top right corner of a score's or setlist's ⋯ menu: shares it (opens more choices)."
   },
   "setlistAddTo": "Add to setlist",
   "@setlistAddTo": {
@@ -8237,25 +8273,17 @@
       }
     }
   },
-  "setlistOrderManual": "Manual",
-  "@setlistOrderManual": {
-    "description": "Play order chip in the setlist editor: the order the user arranged by hand. Keep short."
-  },
   "setlistOrderTitle": "Title",
   "@setlistOrderTitle": {
-    "description": "Play order chip in the setlist editor: sorts the scores by title. Keep short."
+    "description": "Item of the setlist editor's Sort menu: sorts the scores by title. Keep short."
   },
   "setlistOrderLeastRecent": "Least recently played",
   "@setlistOrderLeastRecent": {
-    "description": "Play order chip in the setlist editor: the scores not played for the longest time come first."
+    "description": "Item of the setlist editor's Sort menu: the scores not played for the longest time come first."
   },
   "setlistOrderRandom": "Random",
   "@setlistOrderRandom": {
-    "description": "Order chip in the setlist editor: scores in a random order. Keep short."
-  },
-  "setlistPlayOrderHeading": "PLAY ORDER",
-  "@setlistPlayOrderHeading": {
-    "description": "Small upper-case label in front of the play order chips in the setlist editor."
+    "description": "Item of the setlist editor's Sort menu: scores in a random order. Keep short."
   },
   "setlistLabelHint": "Label, e.g. Sunday recital",
   "@setlistLabelHint": {
@@ -8275,20 +8303,10 @@
   },
   "setlistFooterPieceCount": "{count, plural, =1{1 piece} other{{count} pieces}}",
   "@setlistFooterPieceCount": {
-    "description": "Beside the setlist editor's RUNNING ORDER heading: number of pieces (scores) in the running order.",
+    "description": "Over the setlist editor's running order: number of pieces (scores) in the running order.",
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "setlistNoMatches": "No scores match \"{query}\"",
-  "@setlistNoMatches": {
-    "description": "Shown in the setlist editor's Scores list when no score matches the search text.",
-    "placeholders": {
-      "query": {
-        "type": "String",
-        "example": "bach"
       }
     }
   },
@@ -8303,50 +8321,76 @@
   },
   "setlistRowPages": "{pages, plural, other{{pages} pp}}",
   "@setlistRowPages": {
-    "description": "Page count at the end of a score's row in the setlist editor's running order, after the key if it has one (e.g. 'D major · 4 pp'). Very short; 'pp' abbreviates pages.",
+    "description": "Total page count over the setlist editor's running order, after the piece count (e.g. '8 pieces · 39 pp'). Very short; 'pp' abbreviates pages.",
     "placeholders": {
       "pages": {
         "type": "int"
       }
     }
   },
-  "setlistRunningOrderHeading": "RUNNING ORDER",
-  "@setlistRunningOrderHeading": {
-    "description": "Small upper-case heading of the running order (the setlist's scores in playing order) in the setlist editor."
+  "setlistAddingHere": "Adding here",
+  "@setlistAddingHere": {
+    "description": "Label on the amber line in the setlist editor's running order, shown while the Scores dropdown is open: new scores go in at the line, which can be dragged. Very short."
+  },
+  "setlistSpotTop": "Add at the top",
+  "@setlistSpotTop": {
+    "description": "Tooltip of a button on the Adding here line: moves the line to the top of the running order."
+  },
+  "setlistSpotBottom": "Add at the bottom",
+  "@setlistSpotBottom": {
+    "description": "Tooltip of a button on the Adding here line: moves the line to the bottom of the running order."
+  },
+  "setlistAddingTop": "Adding at the top",
+  "@setlistAddingTop": {
+    "description": "In the setlist editor's Scores dropdown on narrow windows: new scores go in at the top of the running order. One line."
+  },
+  "setlistAddingBottom": "Adding at the bottom",
+  "@setlistAddingBottom": {
+    "description": "In the setlist editor's Scores dropdown on narrow windows: new scores go in at the bottom of the running order. One line."
+  },
+  "setlistAddingAfter": "Adding after {title}",
+  "@setlistAddingAfter": {
+    "description": "In the setlist editor's Scores dropdown on narrow windows: new scores go in after this piece. One line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      }
+    }
+  },
+  "setlistScoreAdded": "Added {title}",
+  "@setlistScoreAdded": {
+    "description": "Toast after adding a score to the setlist on narrow windows, next to an Undo button. One line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      }
+    }
+  },
+  "setlistSort": "Sort",
+  "@setlistSort": {
+    "description": "Button over the setlist editor's running order: opens a menu that rearranges it by title, least recently played or at random. Very short."
+  },
+  "setlistOrderChanged": "Order changed",
+  "@setlistOrderChanged": {
+    "description": "Toast after sorting the setlist editor's running order, next to an Undo button. Short."
+  },
+  "setlistMissingScore": "Score not here yet",
+  "@setlistMissingScore": {
+    "description": "Second line of a running-order row whose score isn't on this device, usually because it hasn't synced yet. Short."
+  },
+  "setlistEditDetails": "Label, folder and notes",
+  "@setlistEditDetails": {
+    "description": "Tooltip of the line under the setlist's name in the setlist editor: opens a card to edit the setlist's label, folder and program notes."
   },
   "setlistAddScores": "Add scores",
   "@setlistAddScores": {
-    "description": "Button in the setlist editor (narrow windows) that opens the Scores list to add scores. Keep short."
-  },
-  "setlistEmptyOrderDrag": "Add scores from the library, or drag them here",
-  "@setlistEmptyOrderDrag": {
-    "description": "Shown in the empty running order of the setlist editor when the library pane is beside it."
+    "description": "Button in the setlist editor's top bar that drops down the Scores list to add scores. Keep short."
   },
   "setlistEmptyOrder": "No pieces yet. Add scores to build the order.",
   "@setlistEmptyOrder": {
-    "description": "Shown in the empty running order of the setlist editor on narrow windows (the library opens with Add scores)."
-  },
-  "setlistAddPlaceholder": "Add placeholder",
-  "@setlistAddPlaceholder": {
-    "description": "Button at the end of the running order: adds an empty slot to fill with a score later."
-  },
-  "setlistPlaceholderRow": "Placeholder · tap to choose",
-  "@setlistPlaceholderRow": {
-    "description": "Second line of a placeholder slot in the running order: tap it to pick the score that fills it."
-  },
-  "setlistChooseScore": "Choose a score",
-  "@setlistChooseScore": {
-    "description": "Title of the dialog that picks the score filling a placeholder slot."
-  },
-  "setlistChooseFor": "Choose: {note}",
-  "@setlistChooseFor": {
-    "description": "Title of the dialog that picks the score filling a placeholder slot, with the slot's reminder note typed by the user.",
-    "placeholders": {
-      "note": {
-        "type": "String",
-        "example": "Hymn TBC"
-      }
-    }
+    "description": "Shown in the empty running order of the setlist editor (the Add scores button is in the top bar)."
   },
   "libraryImportFailed": "Import failed. {error}",
   "@libraryImportFailed": {
@@ -9748,6 +9792,28 @@
   "importTemplateLeadDetail": "Title, chords and 8 staves",
   "@importTemplateLeadDetail": {
     "description": "Import menu, Templates list: small text under 'Lead sheet'."
+  },
+  "importDropHere": "Drop to import",
+  "@importDropHere": {
+    "description": "Large text over the whole window while files are dragged over it from the computer's file manager: letting go imports them."
+  },
+  "importIncomingUnreadable": "{count, plural, =1{That file couldn’t be read} other{{count} files couldn’t be read}}",
+  "@importIncomingUnreadable": {
+    "description": "Toast when files opened with, shared to or dropped on the app could not be read.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importIncomingUnsupported": "{count, plural, =1{Encore Sheets can’t import that kind of file} other{Encore Sheets can’t import those kinds of files}}",
+  "@importIncomingUnsupported": {
+    "description": "Toast when none of the files opened with, shared to or dropped on the app are of a kind it can import.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "importFileTypePackages": "Encore score or setlist",
   "@importFileTypePackages": {
@@ -11729,6 +11795,172 @@
   "syncLaneAnswerAll": "Answer them all the same way, or one by one below:",
   "@syncLaneAnswerAll": {
     "description": "Lane list: above the buttons answering every question in the lane."
+  },
+  "recoveryTitle": "Your library didn’t open",
+  "@recoveryTitle": {
+    "description": "Recovery screen (shown at launch when the library does not open): title."
+  },
+  "recoveryDamaged": "The file that lists your scores, setlists and markings is damaged.",
+  "@recoveryDamaged": {
+    "description": "Recovery screen (shown at launch when the library does not open): what happened. More sentences follow it."
+  },
+  "recoveryMissing": "The file that lists your scores, setlists and markings is missing.",
+  "@recoveryMissing": {
+    "description": "Recovery screen (shown at launch when the library does not open): what happened. More sentences follow it."
+  },
+  "recoveryUnreachableTitle": "Your library can’t be opened right now",
+  "@recoveryUnreachableTitle": {
+    "description": "Recovery screen (shown at launch when the library does not open): title when the file is in use, not allowed, or the disk is full, rather than damaged."
+  },
+  "recoveryUnreachable": "Another app may be using it, or the device may be out of space. Close other apps, free some space, then try again.",
+  "@recoveryUnreachable": {
+    "description": "Recovery screen (shown at launch when the library does not open): what to do when the file cannot be reached."
+  },
+  "recoveryPdfsHere": "{count, plural, =1{Your 1 PDF is still on this device.} other{Your {count} PDFs are still on this device.}}",
+  "@recoveryPdfsHere": {
+    "description": "Recovery screen (shown at launch when the library does not open): sentence after what happened.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "214"
+      }
+    }
+  },
+  "recoveryChoose": "Choose a copy to go back to.",
+  "@recoveryChoose": {
+    "description": "Recovery screen (shown at launch when the library does not open): last sentence of the introduction, above the list of copies."
+  },
+  "recoveryCopiesHeader": "GO BACK TO",
+  "@recoveryCopiesHeader": {
+    "description": "Recovery screen (shown at launch when the library does not open): all-caps header of the list of snapshots and backups."
+  },
+  "recoveryNoCopies": "No copies were found on this device.",
+  "@recoveryNoCopies": {
+    "description": "Recovery screen (shown at launch when the library does not open): under the header when there are no snapshots or backups."
+  },
+  "recoveryOpenThis": "Open",
+  "@recoveryOpenThis": {
+    "description": "Recovery screen (shown at launch when the library does not open): button on a snapshot or backup that restores the library from it. Keep short."
+  },
+  "recoveryShowAll": "Show all {count}",
+  "@recoveryShowAll": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that lists every copy.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "recoveryBrowse": "Choose a backup file…",
+  "@recoveryBrowse": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that opens the file picker."
+  },
+  "recoveryKindDaily": "Daily snapshot",
+  "@recoveryKindDaily": {
+    "description": "Recovery screen (shown at launch when the library does not open): what a copy is."
+  },
+  "recoveryKindBeforeSync": "Before a sync",
+  "@recoveryKindBeforeSync": {
+    "description": "Recovery screen (shown at launch when the library does not open): what a copy is: a snapshot taken before a sync."
+  },
+  "recoveryKindBeforeRestore": "Before a restore",
+  "@recoveryKindBeforeRestore": {
+    "description": "Recovery screen (shown at launch when the library does not open): what a copy is: a snapshot taken before a backup was restored."
+  },
+  "recoveryKindAutomatic": "Automatic backup",
+  "@recoveryKindAutomatic": {
+    "description": "Recovery screen (shown at launch when the library does not open): what a copy is."
+  },
+  "recoveryKindManual": "Backup",
+  "@recoveryKindManual": {
+    "description": "Recovery screen (shown at launch when the library does not open): what a copy is: a backup the user made."
+  },
+  "recoveryOtherHeader": "OTHER OPTIONS",
+  "@recoveryOtherHeader": {
+    "description": "Recovery screen (shown at launch when the library does not open): all-caps header of the other things to do."
+  },
+  "recoveryOpenAnyway": "Open the library as it is",
+  "@recoveryOpenAnyway": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that opens the library although a check found damage in it."
+  },
+  "recoveryRebuild": "Start again from the PDFs",
+  "@recoveryRebuild": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that makes a new library from the PDFs on the device."
+  },
+  "recoveryRebuildConfirm": "Every PDF comes back as a score, without markings or setlists.",
+  "@recoveryRebuildConfirm": {
+    "description": "Recovery screen (shown at launch when the library does not open): shown before making a new library from the PDFs."
+  },
+  "recoveryRebuildAction": "Start again",
+  "@recoveryRebuildAction": {
+    "description": "Recovery screen (shown at launch when the library does not open): button that confirms making a new library from the PDFs. Keep short."
+  },
+  "recoverySaveDamaged": "Save the damaged file…",
+  "@recoverySaveDamaged": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that saves a copy of the damaged library file, to send to support."
+  },
+  "recoveryShareLog": "Share the error log…",
+  "@recoveryShareLog": {
+    "description": "Recovery screen (shown at launch when the library does not open): row that shares the log of errors, to send to support."
+  },
+  "recoverySaving": "Preparing the file…",
+  "@recoverySaving": {
+    "description": "Recovery screen (shown at launch when the library does not open): shown with a spinner while a file is made to save or share."
+  },
+  "recoveryOpening": "Opening your library…",
+  "@recoveryOpening": {
+    "description": "Recovery screen (shown at launch when the library does not open): shown with a spinner while the library is tried again."
+  },
+  "recoveryKept": "Nothing is deleted: the damaged file is kept on this device, and your settings stay as they are.",
+  "@recoveryKept": {
+    "description": "Recovery screen (shown at launch when the library does not open): note at the bottom."
+  },
+  "recoveryCopyDamaged": "That copy is damaged too. Try another one.",
+  "@recoveryCopyDamaged": {
+    "description": "Recovery screen (shown at launch when the library does not open): error after choosing a copy that cannot be used."
+  },
+  "recoveryStillClosed": "The library still doesn’t open.",
+  "@recoveryStillClosed": {
+    "description": "Recovery screen (shown at launch when the library does not open): error after trying to open the library again."
+  },
+  "recoveryScoreName": "Recovered score {number}",
+  "@recoveryScoreName": {
+    "description": "Title given to a score that came back from its PDF alone, when its title is lost.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "recoveryDoneTitle": "Your library is back",
+  "@recoveryDoneTitle": {
+    "description": "Recovery screen (shown at launch when the library does not open): title once the library is recovered."
+  },
+  "recoveryDoneScores": "{count, plural, =1{It holds 1 score.} other{It holds {count} scores.}}",
+  "@recoveryDoneScores": {
+    "description": "Recovery screen (shown at launch when the library does not open): sentence once the library is recovered.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "214"
+      }
+    }
+  },
+  "recoveryDonePdfs": "{count, plural, =1{1 of them came back from its PDF alone, without markings.} other{{count} of them came back from their PDFs alone, without markings.}}",
+  "@recoveryDonePdfs": {
+    "description": "Recovery screen (shown at launch when the library does not open): sentence after how many scores the library holds.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "recoveryOpenLibrary": "Open library",
+  "@recoveryOpenLibrary": {
+    "description": "Recovery screen (shown at launch when the library does not open): button that starts the app once the library is recovered."
   },
   "cloudBackupTitle": "Back up to your cloud",
   "@cloudBackupTitle": {

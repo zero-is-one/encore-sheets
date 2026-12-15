@@ -5,7 +5,9 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../reader/settings/action_menu.dart';
 import '../../reader/settings/app_prefs.dart';
+import '../face_actions.dart';
 import '../face_gesture.dart';
 import '../face_gestures.dart';
 import '../face_settings.dart';
@@ -160,32 +162,12 @@ class _ActionPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // A menu can't pick null (that's a dismissal), so items carry the
-    // action's index, and -1 for Nothing.
-    PopupMenuItem<int> item(ReaderAction? a) => PopupMenuItem(
-      value: a?.index ?? -1,
-      height: 40,
-      child: Text(
-        a?.label(l10n) ?? l10n.faceDoesNothing,
-        style: EncoreText.sans(
-          size: TextSize.callout,
-          color: a == value ? EncoreColors.amber : Colors.white,
-        ),
-      ),
-    );
-    return PopupMenuButton<int>(
+    return ActionMenu(
+      value: value,
+      options: offeredReaderActions,
+      label: (a) => a.label(l10n),
       tooltip: l10n.faceDoes,
-      color: EncoreColors.ink,
-      position: PopupMenuPosition.under,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: EncoreColors.border),
-      ),
-      onSelected: (i) => onPick(i < 0 ? null : ReaderAction.values[i]),
-      itemBuilder: (_) => [
-        item(null),
-        for (final a in ReaderAction.values) item(a),
-      ],
+      onPick: onPick,
       child: Container(
         height: 42,
         padding: const EdgeInsets.symmetric(horizontal: 12),

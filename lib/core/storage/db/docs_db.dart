@@ -44,17 +44,20 @@ class DocsDb {
   /// Opens the database at [path] (creating its tables unless
   /// [readOnly]).
   factory DocsDb.open(String path, {bool readOnly = false}) {
-    final db = sqlite3.open(path)
-      ..execute('PRAGMA busy_timeout = 5000')
-      ..execute('PRAGMA journal_mode = WAL')
-      ..execute('PRAGMA synchronous = NORMAL')
-      // Checkpoints are left to the library's background connection, so
-      // a commit here never copies the log on the UI thread.
-      ..execute('PRAGMA wal_autocheckpoint = 0');
-    if (readOnly) {
-      db.execute('PRAGMA query_only = ON');
-    } else {
-      db.execute(_schema);
+    final db = sqlite3.open(path);
+    try {
+      db
+        ..execute('PRAGMA busy_timeout = 5000')
+        ..execute('PRAGMA journal_mode = WAL')
+        ..execute('PRAGMA synchronous = NORMAL')
+        // Checkpoints are left to the library's background connection, so
+        // a commit here never copies the log on the UI thread.
+        ..execute('PRAGMA wal_autocheckpoint = 0')
+        ..execute(readOnly ? 'PRAGMA query_only = ON' : _schema);
+    } on Object {
+      // A damaged file: let go of it, so it can be moved out of the way.
+      db.close();
+      rethrow;
     }
     return DocsDb._(db);
   }
@@ -144,12 +147,10 @@ CREATE TABLE IF NOT EXISTS docs (
     final known = _seen['ink/$id'];
     final text = known != null
         ? known['$page']
-        : _db
-                  .select(
-                    'SELECT json FROM ink_pages WHERE score_id = ? AND page = ?',
-                    [id, page],
-                  )
-                  .firstOrNull?['json']
+        : _db.select(
+                'SELECT json FROM ink_pages WHERE score_id = ? AND page = ?',
+                [id, page],
+              ).firstOrNull?['json']
               as String?;
     return text == null ? null : jsonDecode(text) as List<Object?>?;
   }
@@ -202,10 +203,14 @@ CREATE TABLE IF NOT EXISTS docs (
       if (kind == 'ink') {
         _planInk(out, id, json, mine);
       } else {
-        _planOne(out, 'score_docs', '$kind/$id', {
-          'score_id': id,
-          'kind': kind,
-        }, json, mine);
+        _planOne(
+          out,
+          'score_docs',
+          '$kind/$id',
+          {'score_id': id, 'kind': kind},
+          json,
+          mine,
+        );
       }
       _oneChange(out, id, mine);
       return out.done();
@@ -369,10 +374,14 @@ CREATE TABLE IF NOT EXISTS docs (
       changes: changes,
       whole: true,
     );
-    _planOne(out, 'score_docs', 'ink/$id#rest', {
-      'score_id': id,
-      'kind': 'ink',
-    }, rest, changes);
+    _planOne(
+      out,
+      'score_docs',
+      'ink/$id#rest',
+      {'score_id': id, 'kind': 'ink'},
+      rest,
+      changes,
+    );
   }
 
   /// Plans writing [json] as the one row of [table] keyed [key], unless
@@ -390,12 +399,9 @@ CREATE TABLE IF NOT EXISTS docs (
     final known = _seen[seen];
     final before = known != null
         ? known['']
-        : _db
-                  .select(
-                    'SELECT json FROM $table WHERE ${_where(key)}',
-                    [...key.values],
-                  )
-                  .firstOrNull?['json']
+        : _db.select('SELECT json FROM $table WHERE ${_where(key)}', [
+                ...key.values,
+              ]).firstOrNull?['json']
               as String?;
     _seen[seen] = {'': text};
     if (before == text) return;
@@ -419,12 +425,9 @@ CREATE TABLE IF NOT EXISTS docs (
     String? had(String k) {
       if (known != null) return known[k];
       final key = keyOf(k);
-      return _db
-              .select(
-                'SELECT json FROM $table WHERE ${_where(key)}',
-                [...key.values],
-              )
-              .firstOrNull?['json']
+      return _db.select('SELECT json FROM $table WHERE ${_where(key)}', [
+            ...key.values,
+          ]).firstOrNull?['json']
           as String?;
     }
 

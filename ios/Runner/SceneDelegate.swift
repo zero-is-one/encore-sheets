@@ -2,7 +2,27 @@ import Flutter
 import UIKit
 
 class SceneDelegate: FlutterSceneDelegate {
+  override func scene(
+    _ scene: UIScene, willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    super.scene(scene, willConnectTo: session, options: connectionOptions)
+    // Files opened with the app come to the main window, not a score window.
+    scene.activationConditions.prefersToActivateForTargetContentIdentifierPredicate =
+      NSPredicate(value: true)
+    IncomingFiles.shared.receive(connectionOptions.urlContexts)
+  }
 
+  override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    super.scene(scene, openURLContexts: URLContexts)
+    IncomingFiles.shared.receive(URLContexts)
+  }
+
+  override func sceneDidBecomeActive(_ scene: UIScene) {
+    super.sceneDidBecomeActive(scene)
+    // What the share extension left meanwhile.
+    IncomingFiles.shared.collectShared()
+  }
 }
 
 /// A score window's scene (score details › New window): its own Flutter
@@ -26,6 +46,15 @@ class ScoreSceneDelegate: FlutterSceneDelegate {
   ) {
     super.scene(scene, willConnectTo: session, options: connectionOptions)
     guard let windowScene = scene as? UIWindowScene else { return }
+    // Files are for the main window (see SceneDelegate). If the system made
+    // this window only to open some, it isn't needed.
+    scene.activationConditions.canActivateForTargetContentIdentifierPredicate =
+      NSPredicate(value: false)
+    if IncomingFiles.shared.receive(connectionOptions.urlContexts) {
+      ScoreWindows.showMainWindow()
+      UIApplication.shared.requestSceneSessionDestruction(session, options: nil, errorHandler: nil)
+      return
+    }
     // Restored: what it showed last. New: what New window asked for. A
     // main window asked for from the app switcher has neither: the list.
     let activity =
@@ -69,6 +98,11 @@ class ScoreSceneDelegate: FlutterSceneDelegate {
     self.window = window
     window.makeKeyAndVisible()
     windowScene.title = title
+  }
+
+  override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    super.scene(scene, openURLContexts: URLContexts)
+    if IncomingFiles.shared.receive(URLContexts) { ScoreWindows.showMainWindow() }
   }
 
   /// Engines of closed scenes, kept until they have let go of their PDFs.

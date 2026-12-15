@@ -9,6 +9,8 @@ import 'core/theme/high_contrast_scope.dart';
 import 'core/widgets/build_badge.dart';
 import 'features/ai/ai_host.dart';
 import 'features/ensemble/ensemble_session.dart';
+import 'features/import/incoming/incoming_drop_overlay.dart';
+import 'features/import/incoming/incoming_imports.dart';
 import 'features/library/empty_library_screen.dart';
 import 'features/links/deep_links.dart';
 import 'features/reader/reader_screen.dart';
@@ -27,6 +29,9 @@ class _EncoreAppState extends State<EncoreApp> {
 
   // encore://score/<id> and encore://setlist/<id> links.
   late final _links = DeepLinks(_navigator)..start();
+
+  // Files opened with, shared to or dropped on the app.
+  late final _incoming = IncomingImports(_navigator)..start();
 
   // Pending saves are written when the app goes to the background.
   late final _lifecycle = AppLifecycleListener(
@@ -48,6 +53,7 @@ class _EncoreAppState extends State<EncoreApp> {
   void dispose() {
     _lifecycle.dispose();
     _links.dispose();
+    _incoming.dispose();
     super.dispose();
   }
 
@@ -55,6 +61,7 @@ class _EncoreAppState extends State<EncoreApp> {
   Widget build(BuildContext context) {
     _lifecycle;
     _links;
+    _incoming;
     // Settings › General › Language: switching rebuilds the app in place.
     return ValueListenableBuilder(
       valueListenable: appLanguage,
@@ -89,7 +96,9 @@ class _EncoreAppState extends State<EncoreApp> {
               // afresh.
               builder: (context, _) => MediaQuery(
                 data: GeneralSettings.shared.applyTo(MediaQuery.of(context)),
-                child: HighContrastScope(child: MotionScope(child: child!)),
+                child: HighContrastScope(
+                  child: MotionScope(child: IncomingDropOverlay(child: child!)),
+                ),
               ),
             ),
           ),

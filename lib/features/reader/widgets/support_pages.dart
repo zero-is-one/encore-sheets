@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/build_info.dart';
 import '../../../core/device_name.dart';
+import '../../../core/error_log.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
@@ -135,7 +136,7 @@ Future<void> openSupportRow(BuildContext context, SupportRow row) async {
       await SharePlus.instance.share(
         ShareParams(
           subject: l10n.supportDiagnosticsSubject,
-          text: deviceInformation(context),
+          text: '${deviceInformation(context)}\n\n${ErrorLog.entries()}',
         ),
       );
     case SupportRow.feedback:

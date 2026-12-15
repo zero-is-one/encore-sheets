@@ -7,20 +7,25 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../library/categories/categories_dialog.dart';
-import '../../reader/browse/below_header.dart';
+import '../../library/widgets/library_picker.dart';
 import '../../reader/browse/browse_controls.dart';
 import '../../reader/browse/browse_header.dart';
 import '../../reader/browse/browse_models.dart';
 import '../../reader/browse/filters/filter_drawer.dart';
+import '../../reader/browse/filters/filter_header_controls.dart';
 import '../../reader/browse/filters/score_filter_drawer.dart';
 import '../../reader/browse/filters/score_filters.dart';
+import '../../reader/browse/list_popover_panel.dart';
+import '../../reader/browse/no_matches.dart';
 import '../../reader/browse/score_filter.dart';
 import '../../reader/browse/score_index_rail.dart';
 import '../../reader/browse/score_list.dart';
 import '../../reader/browse/score_sections.dart';
 import '../setlist_editor_model.dart';
+import 'adding_line.dart';
 
 /// Whether drags start on press (mouse) rather than on long press (touch).
 bool get _pointerDrag => switch (defaultTargetPlatform) {
@@ -30,36 +35,34 @@ bool get _pointerDrag => switch (defaultTargetPlatform) {
   _ => false,
 };
 
-/// The setlist editor's Scores list: the Scores popover's list (heading
-/// and count, sort, search, Filters with tag groups, letter sections and
-/// the index rail), sharing its sort and filters. Each row ends in + to
-/// add the score, or its place in the order ("#3"), which takes it out
-/// again. Tapping a row adds it too; with [draggable], rows drag into the
-/// running order. [onDone] shows a Done button (the narrow layout's
-/// bottom sheet).
+/// The setlist editor's Scores dropdown: the Scores popover's list (library
+/// picker, count, sort, search, Filters, letter sections and the index
+/// rail) in the same panel, sharing its sort and filters. Each row ends in
+/// + to add the score, or its place in the order ("#3"), which takes it
+/// out again. Tapping a row adds it too. It stays open while adding.
+///
+/// With [beside], the running order shows next to it: rows drag into it.
+/// Without (a narrow window, where this covers the order), it says where
+/// scores go in, and a toast confirms each one.
+///
+/// It sizes itself to the MediaQuery's size, like the popover.
 class ScorePickerPane extends StatefulWidget {
-  const ScorePickerPane({
-    required this.model,
-    this.draggable = true,
-    this.onDone,
-    super.key,
-  });
+  const ScorePickerPane({required this.model, this.beside = true, super.key});
 
   final SetlistEditorModel model;
-  final bool draggable;
-  final VoidCallback? onDone;
+  final bool beside;
 
   @override
   State<ScorePickerPane> createState() => _ScorePickerPaneState();
 }
 
 class _ScorePickerPaneState extends State<ScorePickerPane> {
-  static const _pad = 16.0;
-
   String _query = '';
   bool _filtersOpen = false;
   final _scroll = ScrollController();
-  final _headerHeight = HeaderHeight();
+
+  /// Bumped to clear the search: the header starts afresh, its field shut.
+  int _searchGeneration = 0;
 
   /// One key per list section, so the index rail can find where each starts.
   final List<GlobalKey> _sectionKeys = [];
@@ -80,6 +83,17 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
     Library.shared.removeListener(_changed);
     _scroll.dispose();
     super.dispose();
+  }
+
+  void _clearSearch() => setState(() {
+    _query = '';
+    _searchGeneration++;
+  });
+
+  void _add(Score s) {
+    final undo = widget.model.add(s.id);
+    if (widget.beside) return;
+    showUndoToast(context, context.l10n.setlistScoreAdded(s.title), undo);
   }
 
   void _setFilters(ScoreFilters f) => setState(() => _view.filters = f);
@@ -110,21 +124,15 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
   final _list = FilteredScores();
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    // Rows pick their layout from the screen width; here that is the
-    // pane's.
-    builder: (context, c) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(size: c.biggest),
-      child: ListenableBuilder(
-        listenable: widget.model,
-        builder: (context, _) => _pane(context, c.biggest),
-      ),
-    ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.model,
+    builder: (context, _) => _panel(context),
   );
 
-  Widget _pane(BuildContext context, Size size) {
+  Widget _panel(BuildContext context) {
     final l10n = context.l10n;
     final view = _view;
+    final size = ListPopoverPanel.sizeOf(context, 0);
     final (:scores, :sections) = _list.of(
       filters: view.filters,
       query: _query,
@@ -135,103 +143,81 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
     while (_sectionKeys.length < (sections?.length ?? 0)) {
       _sectionKeys.add(GlobalKey());
     }
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: CustomScrollView(
-            controller: _scroll,
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(_pad, 16, _pad, 12),
-                sliver: SliverToBoxAdapter(
-                  child: ReportHeaderHeight(
-                    into: _headerHeight,
-                    child: _header(l10n, scores.length),
-                  ),
-                ),
+    final active = scoreActiveFilters(
+      l10n: l10n,
+      filters: view.filters,
+      onChange: _setFilters,
+    );
+    return ListPopoverPanel(
+      top: 0,
+      controller: _scroll,
+      railWidth: ScoreIndexRail.width,
+      rail: indexed
+          ? ScoreIndexRail(
+              letters: railLetters([for (final s in sections) s.letter]),
+              available: {for (final s in sections) s.letter},
+              reversed: !view.ascending,
+              onLetter: (l) => _jumpToSection(
+                sectionForLetter(sections, l, ascending: view.ascending),
               ),
-              if (scores.isEmpty && _query.isNotEmpty)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      l10n.setlistNoMatches(_query),
-                      textAlign: TextAlign.center,
-                      style: EncoreText.sans(
-                        size: TextSize.callout,
-                        color: EncoreColors.textMuted,
-                      ),
-                    ),
-                  ),
-                ),
-              ScoreList(
-                scores: scores,
-                padding: _pad - 8,
-                sections: sections,
-                sectionKeys: _sectionKeys,
-                endInset: indexed ? ScoreIndexRail.width : 0,
-                onOpen: (s) {
-                  if (!widget.model.contains(s.id)) widget.model.add(s.id);
-                },
-                trailing: (s) => _AddButton(score: s, model: widget.model),
-                wrapRow: widget.draggable ? _draggable : null,
+            )
+          : null,
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _header(l10n, scores.length, active),
+          if (!widget.beside && widget.model.entries.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            AddingBar(model: widget.model),
+          ],
+        ],
+      ),
+      list: scores.isEmpty && (_query.isNotEmpty || active.isNotEmpty)
+          ? NoMatches(
+              title: _query.isNotEmpty
+                  ? l10n.browseNoScoresMatch(_query)
+                  : l10n.browseNoScoresMatchFilters,
+              filters: active,
+              onClearSearch: _query.isEmpty ? null : _clearSearch,
+              onClearFilters: active.isEmpty
+                  ? null
+                  : () => _setFilters(ScoreFilters.none),
+            )
+          : ScoreList(
+              scores: scores,
+              padding: ListPopoverPanel.pad,
+              sections: sections,
+              sectionKeys: _sectionKeys,
+              endInset: indexed ? 10 : 0,
+              onOpen: (s) {
+                if (!widget.model.contains(s.id)) _add(s);
+              },
+              trailing: (s) => _AddButton(
+                score: s,
+                model: widget.model,
+                onAdd: () => _add(s),
               ),
-            ],
-          ),
-        ),
-        // After the list, so its header is laid out (and measured) first.
-        if (indexed)
-          PositionedDirectional(
-            end: 4,
-            width: ScoreIndexRail.width,
-            top: 16,
-            bottom: 16,
-            child: BelowHeader(
-              from: _headerHeight,
-              gap: 8,
-              child: ScoreIndexRail(
-                letters: railLetters([for (final s in sections) s.letter]),
-                available: {for (final s in sections) s.letter},
-                reversed: !_view.ascending,
-                onLetter: (l) => _jumpToSection(
-                  sectionForLetter(sections, l, ascending: _view.ascending),
-                ),
-              ),
+              wrapRow: widget.beside ? _draggable : null,
             ),
-          ),
-        if (_filtersOpen) ..._filterDrawer(l10n, size, scores.length),
-      ],
+      overlays: [if (_filtersOpen) ..._filterDrawer(l10n, size, scores.length)],
     );
   }
 
-  Widget _header(AppLocalizations l10n, int count) => BrowseHeader(
-    title: l10n.browseScoresTitle,
-    count: count,
-    sort: SortChoice.scores(_view, () => setState(() {})).menu(),
-    action: switch (widget.onDone) {
-      final done? => Padding(
-        padding: const EdgeInsetsDirectional.only(start: 6),
-        child: AmberButton(
-          label: l10n.commonDone,
-          height: 32,
-          radius: 10,
-          fontSize: 12.5,
-          onTap: done,
-        ),
-      ),
-      null => const SizedBox.shrink(),
-    },
-    searchHint: l10n.browseSearchScoresHint,
-    onSearch: (q) => setState(() => _query = q),
-    onFilters: () => setState(() => _filtersOpen = true),
-    filtersOpen: _filtersOpen,
-    activeFilters: scoreActiveFilters(
-      l10n: l10n,
-      filters: _view.filters,
-      onChange: _setFilters,
-    ),
-    onClearFilters: () => _setFilters(ScoreFilters.none),
-  );
+  Widget _header(AppLocalizations l10n, int count, List<ActiveFilter> active) =>
+      BrowseHeader(
+        key: ValueKey(_searchGeneration),
+        above: const LibraryPicker(),
+        title: l10n.browseScoresTitle,
+        count: count,
+        sort: SortChoice.scores(_view, () => setState(() {})).menu(),
+        action: const SizedBox.shrink(),
+        searchHint: l10n.browseSearchScoresHint,
+        onSearch: (q) => setState(() => _query = q),
+        onFilters: () => setState(() => _filtersOpen = true),
+        filtersOpen: _filtersOpen,
+        activeFilters: active,
+        onClearFilters: () => _setFilters(ScoreFilters.none),
+      );
 
   List<Widget> _filterDrawer(AppLocalizations l10n, Size size, int matching) =>
       filterDrawerLayer(
@@ -297,10 +283,15 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
 /// A row's end: + adds the score; once it's in the order, its place
 /// ("✓ #3"), which takes it out again.
 class _AddButton extends StatelessWidget {
-  const _AddButton({required this.score, required this.model});
+  const _AddButton({
+    required this.score,
+    required this.model,
+    required this.onAdd,
+  });
 
   final Score score;
   final SetlistEditorModel model;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -314,7 +305,7 @@ class _AddButton extends StatelessWidget {
         iconSize: 14,
         icon: TablerIcons.plus,
         background: EncoreColors.fillRaised,
-        onTap: () => model.add(score.id),
+        onTap: onAdd,
       );
     }
     return Tooltip(
@@ -353,29 +344,3 @@ class _AddButton extends StatelessWidget {
     );
   }
 }
-
-/// Opens [ScorePickerPane] in a dark bottom sheet (narrow layout).
-Future<void> showScorePickerSheet(
-  BuildContext context,
-  SetlistEditorModel model,
-) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  backgroundColor: Colors.transparent,
-  barrierColor: EncoreColors.scrim,
-  builder: (context) => SizedBox(
-    height: MediaQuery.sizeOf(context).height * 0.8,
-    child: FrostedPanel(
-      radius: 24,
-      padding: EdgeInsets.zero,
-      child: Material(
-        color: Colors.transparent,
-        child: ScorePickerPane(
-          model: model,
-          draggable: false,
-          onDone: () => Navigator.of(context).pop(),
-        ),
-      ),
-    ),
-  ),
-);

@@ -15,6 +15,9 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScoreWindows") {
       ScoreWindows.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "IncomingFiles") {
+      IncomingFiles.shared.register(messenger: registrar.messenger())
+    }
     #if ENCORE_ICLOUD
       if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ICloudFolder") {
         ICloudFolder.register(messenger: registrar.messenger())
@@ -91,6 +94,18 @@ enum ScoreWindows {
   static func mainWindowOpen(besides session: UISceneSession) -> Bool {
     UIApplication.shared.openSessions.contains {
       $0 != session && $0.configuration.name == mainConfiguration
+    }
+  }
+
+  /// Brings the main window forward, or opens it again.
+  static func showMainWindow() {
+    let main = UIApplication.shared.openSessions.first {
+      $0.configuration.name == mainConfiguration
+    }
+    UIApplication.shared.requestSceneSessionActivation(
+      main, userActivity: nil, options: nil
+    ) { error in
+      NSLog("Encore: could not show the main window: \(error)")
     }
   }
 

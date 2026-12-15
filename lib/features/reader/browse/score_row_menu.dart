@@ -8,9 +8,9 @@ import 'menu_page_preview.dart';
 import 'row_menu.dart';
 
 /// A score row's ⋯ menu (also a long press on the row), a [RowMenu]: Open
-/// from the start (▾: in a new tab or window), Edit details (the Metadata
+/// from the start, Open in tab, Open in window, Edit details (the Metadata
 /// popup), Add to setlist and Libraries (each opens its picker in the
-/// menu's place), Share, Duplicate, Select multiple, then Remove from
+/// menu's place), Duplicate, Select multiple (Share is in the corner), then Remove from
 /// setlist (in a setlist) and Delete.
 ///
 /// [wide], where there is room, shows the score's pages on the left

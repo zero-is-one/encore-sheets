@@ -1,3 +1,4 @@
+import 'package:encore_sheets/features/reader/reader_gestures.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/widgets/gesture_guide.dart';
 import 'package:encore_sheets/features/reader/widgets/gesture_illustration.dart';
@@ -42,16 +43,25 @@ void main() {
   });
 
   testWidgets('leaves out gestures that are turned off', (tester) async {
-    final prefs = ReaderPrefs()
-      ..tapZones = false
-      ..holdForDisplay = false
-      ..twoFingerTap = FingerTapAction.nothing;
+    final prefs = ReaderPrefs()..tapZones = false;
+    prefs.gestures.clear();
     await pump(tester, _host(prefs, () {}));
 
     expect(find.byType(GestureIllustration), findsNWidgets(2));
     expect(find.text('Tap the edges'), findsNothing);
     expect(find.text('Touch and hold'), findsNothing);
-    // Still finishes marking up.
+    // Still stops marking up.
     expect(find.text('Tap again to stop.'), findsOneWidget);
+  });
+
+  testWidgets('a two-finger tap that no longer finishes does not say so', (
+    tester,
+  ) async {
+    final prefs = ReaderPrefs();
+    prefs.markupGestures[ReaderGesture.twoFingerTap] = MarkupAction.undo;
+    await pump(tester, _host(prefs, () {}));
+
+    expect(find.text('Mark up'), findsOneWidget);
+    expect(find.textContaining('Tap again to stop'), findsNothing);
   });
 }

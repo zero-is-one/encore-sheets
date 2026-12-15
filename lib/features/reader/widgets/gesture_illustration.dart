@@ -6,7 +6,15 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// Which reader gesture a [GestureIllustration] shows.
-enum GestureKind { edges, center, hold, twoFingers }
+enum GestureKind {
+  edges,
+  center,
+  hold,
+  twoFingers,
+  threeFingers,
+  twoFingerHold,
+  threeFingerHold,
+}
 
 /// A tiny score page showing where a reader gesture lands: shaded zones,
 /// touch rings and a finger, drawn from plain shapes and Tabler icons.
@@ -36,6 +44,9 @@ class GestureIllustration extends StatelessWidget {
             GestureKind.center => _center(),
             GestureKind.hold => _hold(),
             GestureKind.twoFingers => _fingers(2),
+            GestureKind.threeFingers => _fingers(3),
+            GestureKind.twoFingerHold => _fingers(2, hold: true),
+            GestureKind.threeFingerHold => _fingers(3, hold: true),
           },
         ],
       ),
@@ -89,30 +100,24 @@ class GestureIllustration extends StatelessWidget {
       ),
     ),
     _finger(const Offset(width / 2, height / 2)),
-    const Positioned(
-      right: 6,
-      top: 6,
-      child: AppIcon(
-        TablerIcons.layout_columns,
-        size: 14,
-        color: EncoreColors.amber,
-      ),
-    ),
   ];
 
   /// [count] fingertips side by side in the middle, the hand under them,
-  /// and the count in a badge.
-  List<Widget> _fingers(int count) {
+  /// and the count in a badge; for a [hold], a hold's ring around them.
+  List<Widget> _fingers(int count, {bool hold = false}) {
     const gap = 12.0;
     const tipY = height / 2 - 6;
     final first = width / 2 - gap * (count - 1) / 2;
     return [
+      if (hold) _ring(const Offset(width / 2, tipY), 26),
       for (var i = 0; i < count; i++) _ring(Offset(first + gap * i, tipY), 7),
-      const Positioned(
+      Positioned(
         left: width / 2 - 15,
         top: tipY - 4,
         child: AppIcon(
-          TablerIcons.hand_two_fingers,
+          count == 3
+              ? TablerIcons.hand_three_fingers
+              : TablerIcons.hand_two_fingers,
           size: 30,
           color: EncoreColors.ink,
         ),

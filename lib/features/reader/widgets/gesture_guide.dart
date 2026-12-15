@@ -4,12 +4,15 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../reader_gestures.dart';
 import '../reader_models.dart';
+import '../settings/app_prefs.dart';
 import 'gesture_illustration.dart';
 import 'reader_dialogs.dart';
 
 /// One-time guide to the reader's touch gestures, each with a small
-/// drawing of where it lands. Gestures turned off in [prefs] are left out.
+/// drawing of where it lands. Gestures that do nothing in [prefs] are left
+/// out.
 class GestureGuide extends StatelessWidget {
   const GestureGuide({required this.prefs, required this.onClose, super.key});
 
@@ -19,6 +22,9 @@ class GestureGuide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // The two-finger tap that starts marking up also stops it.
+    final finishes =
+        prefs.markupGestures[ReaderGesture.twoFingerTap] == MarkupAction.finish;
     final tiles = [
       if (prefs.tapZones)
         _Tile(
@@ -31,17 +37,24 @@ class GestureGuide extends StatelessWidget {
         title: l10n.guideCenterTitle,
         body: l10n.guideCenterBody,
       ),
-      if (prefs.holdForDisplay)
-        _Tile(
-          kind: GestureKind.hold,
-          title: l10n.guideHoldTitle,
-          body: l10n.guideHoldDisplayBody,
-        ),
-      _Tile(
-        kind: GestureKind.twoFingers,
-        title: l10n.guideTwoFingersTitle,
-        body: _fingerBody(prefs.twoFingerTap, l10n.guideFinishBody, l10n),
-      ),
+      for (final g in ReaderGesture.values)
+        if (prefs.gestures.containsKey(g) ||
+            (finishes && g == ReaderGesture.twoFingerTap))
+          _Tile(
+            kind: switch (g) {
+              ReaderGesture.twoFingerTap => GestureKind.twoFingers,
+              ReaderGesture.threeFingerTap => GestureKind.threeFingers,
+              ReaderGesture.hold => GestureKind.hold,
+              ReaderGesture.twoFingerHold => GestureKind.twoFingerHold,
+              ReaderGesture.threeFingerHold => GestureKind.threeFingerHold,
+            },
+            title: g.label(l10n),
+            body: _body(
+              prefs.gestures[g],
+              l10n,
+              finishes: finishes && g == ReaderGesture.twoFingerTap,
+            ),
+          ),
     ];
     return ReaderDialog(
       eyebrow: l10n.guideEyebrow,
@@ -88,15 +101,24 @@ class GestureGuide extends StatelessWidget {
   }
 }
 
-/// What a tap with several fingers does while reading ([action]), then
-/// while marking up ([annotating]: finish).
-String _fingerBody(
-  FingerTapAction action,
-  String annotating,
-  AppLocalizations l10n,
-) => action == FingerTapAction.nothing
-    ? annotating
-    : l10n.guideFingerBody(action.label(l10n), annotating);
+/// What a gesture does while reading ([action]), and that it stops marking
+/// up when it [finishes].
+String _body(
+  ReaderAction? action,
+  AppLocalizations l10n, {
+  required bool finishes,
+}) {
+  final does = switch (action) {
+    null => '',
+    ReaderAction.markup => l10n.readerZoneMarkup,
+    _ => action.label(l10n),
+  };
+  if (finishes) {
+    final finish = l10n.guideFinishBody;
+    return action == null ? finish : l10n.guideFingerBody(does, finish);
+  }
+  return action == ReaderAction.display ? l10n.guideHoldDisplayBody : does;
+}
 
 class _Tile extends StatelessWidget {
   const _Tile({required this.kind, required this.title, required this.body});

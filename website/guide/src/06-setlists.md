@@ -1,7 +1,10 @@
 ## Setlists
 
 - Make a setlist from **Setlists** in the top bar, or with **New setlist with this** from a score.
-- The setlist editor puts your scores beside the running order: drag them in, reorder, then tap **Play**.
+- The setlist editor shows the running order. Tap **Add scores** to drop down your scores, then tap each one you want, or drag it into place; tap its number to take it out again. The list stays open until you tap **Add scores** again.
+- New scores go in at the **Adding here** line. Drag the line, or use its two buttons to jump it to the top or bottom. In a narrow window the list covers the running order, and the same two buttons are at the top of the list.
+- Drag a piece by its dots to move it, or use **Sort** to arrange them by title, least recently played or at random. Tap the line under the setlist's name for its label, folder and notes. Tap **Play** to start, or **Done** to close; the setlist is saved either way.
+- A piece marked **Score not here yet** hasn't synced to this device. It keeps its place until the score arrives.
 - In **Two pages**, picking a piece from the title menu puts its first page on the left. Turn forward or back from there to keep the pages paired. Even a one-page piece can share a spread with the next piece.
 - Assign **Go to the first page** and **Go to the last page** to jump across the whole setlist. **Beginning of piece** and **End of piece** stay within the current piece. **Previous setlist piece** always takes you to the start of the preceding piece. **Next setlist piece** takes you to the start of the next one.
 - Open **Find in score** and enter a word. **Entire setlist** searches every occurrence in running order. Choose **Current piece** to narrow the search. Results appear as pieces are read. Use Next and Previous to move between matches. You can keep the search open while turning pages.

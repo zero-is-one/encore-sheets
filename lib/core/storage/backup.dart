@@ -19,10 +19,17 @@ typedef _Contents = ({Map<String, String> files, Map<String, List<int>> made});
 
 /// Backups (zips of the library folder) and the safety snapshots taken
 /// before a restore or a sync (the same without PDFs, kept on the device,
-/// newest [keepSnapshots]). Files are listed, zipped and unzipped in a
+/// newest [keepSnapshots], and beside those the newest [keepDaily] taken
+/// once a day by `DailySnapshot`). Files are listed, zipped and unzipped in a
 /// background isolate, so the app stays responsive meanwhile.
 abstract final class Backups {
   static const keepSnapshots = 10;
+  static const keepDaily = 7;
+
+  /// The reasons of snapshots ([Snapshot.reason], part of their file name).
+  static const daily = 'Daily';
+  static const beforeSync = 'Before sync';
+  static const beforeRestore = 'Before restore';
 
   /// The library's files that a backup holds: every document, the score
   /// PDFs when [full], and the [parts] asked for. `prefs.json` goes in
@@ -85,16 +92,37 @@ abstract final class Backups {
   /// library isn't saved (as in tests).
   static Future<T> _withLibrary<T>(
     Future<T> Function(File? db) f, {
-    String copyName = 'library-backup.db',
+    String? copyName,
   }) async {
+    // Named apart: a backup, a snapshot and a sync may each have one.
+    final name =
+        copyName ?? '$_copyPrefix${DateTime.now().microsecondsSinceEpoch}.db';
     final copy = File(
-      '${AppStorage.root!.parent.path}${Platform.pathSeparator}$copyName',
+      '${AppStorage.root!.parent.path}${Platform.pathSeparator}$name',
     );
     if (!await Library.copySavedTo(copy)) return f(null);
     try {
       return await f(copy);
     } finally {
       if (copy.existsSync()) copy.deleteSync();
+    }
+  }
+
+  static const _copyPrefix = 'library-backup-';
+
+  /// Deletes copies left behind when the app was closed during a backup
+  /// (at launch, before any is made).
+  static void clearCopies() {
+    final base = AppStorage.root?.parent;
+    if (base == null) return;
+    for (final e in base.listSync()) {
+      if (e is! File) continue;
+      if (!e.uri.pathSegments.last.startsWith(_copyPrefix)) continue;
+      try {
+        e.deleteSync();
+      } on FileSystemException {
+        // Left for the next launch.
+      }
     }
   }
 
@@ -115,6 +143,8 @@ abstract final class Backups {
       parts: _parts(settings: settings, bindings: bindings),
       include: include,
     );
+    // The copy has a name of its own, which [clearCopies] leaves alone: the
+    // background backup may be using it. Only one is made at a time.
     return _withLibrary((db) {
       if (db != null) c.files[LibraryDb.fileName] = db.path;
       return use(c.files, c.made);
@@ -337,7 +367,7 @@ abstract final class Backups {
     };
     await AppStorage.flush();
     // Snapshot first, so a restore can be undone.
-    await snapshot('Before restore');
+    await snapshot(beforeRestore);
     // The database file is replaced: closed while that happens, opened
     // again after (on what was restored, or on what's left on failure).
     await Library.close();
@@ -450,13 +480,17 @@ abstract final class Backups {
   }
 
   /// Saves a metadata-only snapshot named for [reason], and drops the
-  /// oldest beyond [keepSnapshots].
-  static Future<void> snapshot(String reason) async {
+  /// oldest beyond [keepSnapshots] (or [keepDaily]: neither kind pushes
+  /// out the other). [include] picks the files that go in (all if null).
+  static Future<void> snapshot(
+    String reason, {
+    bool Function(String relative)? include,
+  }) async {
     final dir = _snapshotDir;
     if (dir == null) return;
     await dir.create(recursive: true);
     await AppStorage.flush();
-    final c = await _files(full: false);
+    final c = await _files(full: false, include: include);
     final made = {...c.made, 'backup.json': _info(full: false)};
     final stamp = DateTime.now().millisecondsSinceEpoch;
     final safe = reason.replaceAll(RegExp('[^A-Za-z0-9 ]'), '');
@@ -466,8 +500,11 @@ abstract final class Backups {
       if (db != null) c.files[LibraryDb.fileName] = db.path;
       await _zipTo(out, c.files, made);
     });
-    final all = await snapshots();
-    for (final s in all.skip(keepSnapshots)) {
+    final isDaily = reason == daily;
+    final sameKind = (await snapshots()).where(
+      (s) => (s.reason == daily) == isDaily,
+    );
+    for (final s in sameKind.skip(isDaily ? keepDaily : keepSnapshots)) {
       s.file.deleteSync();
     }
   }

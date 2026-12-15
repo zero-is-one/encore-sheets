@@ -30,6 +30,9 @@ abstract final class EncoreColors {
   static const paperSepia = Color(0xFFF2E6CB);
   static const paperNight = Color(0xFF1D1D1F);
 
+  /// Gray laid over the paper tone of a page whose music is not open yet.
+  static const pageWaiting = Color(0x26808080);
+
   static const rose = Color(0xFFFB7185);
   static const emerald = Color(0xFF34D399);
   static const sky = Color(0xFF38BDF8);
@@ -97,6 +100,9 @@ abstract final class EncoreColors {
 
   /// A lighter dim, behind popovers and cards.
   static const scrimLight = Color(0x66000000);
+
+  /// The faintest dim, over a page that can still be read.
+  static const scrimFaint = Color(0x40000000);
 
   /// Drop shadow under a floating surface.
   static const shadow = Color(0x80000000);

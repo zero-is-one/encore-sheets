@@ -325,11 +325,22 @@ void main() {
     final more = tester.getRect(find.byTooltip('More').first);
     expect(menu.right, greaterThan(more.right));
     expect(const Offset(0, 0) & const Size(1200, 700), _contains(menu));
-    await tester.tap(find.byTooltip('More ways to open'));
-    await tester.pump();
-    await tester.tap(find.text('Open in new window'));
+    await tester.tap(find.text('Open in window'));
     expect(opened?.$1.id, first.score.id);
     expect(opened?.$2, 0);
+  });
+
+  testWidgets('in a short window, the narrow row menu stays on screen', (
+    tester,
+  ) async {
+    await _pump(tester, width: 520, height: 360);
+    await tester.tap(find.byTooltip('More').first);
+    await tester.pumpAndSettle();
+    final menu = tester.getRect(find.byType(ScoreRowMenu));
+    expect(const Offset(0, 0) & const Size(520, 360), _contains(menu));
+    await tester.ensureVisible(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete').hitTestable(), findsOneWidget);
   });
 
   testWidgets('without room, a row menu is the narrow list', (tester) async {
@@ -339,8 +350,9 @@ void main() {
     expect(find.byType(MenuPagePreview), findsNothing);
     expect(find.text('Open'), findsOneWidget);
     expect(tester.getRect(find.byType(ScoreRowMenu)).width, RowMenu.width);
-    // No new tab or window given: no ▾ beside Open.
-    expect(find.byTooltip('More ways to open'), findsNothing);
+    // No new tab or window given: no items for them.
+    expect(find.text('Open in tab'), findsNothing);
+    expect(find.text('Open in window'), findsNothing);
   });
 }
 

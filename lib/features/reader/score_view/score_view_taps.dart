@@ -1,6 +1,6 @@
 part of 'score_view.dart';
 
-/// Gestures on the page: stylus markup, hold for the display options, the
+/// Gestures on the page: stylus markup, holds, the
 /// unlock ring, taps with several fingers ([_MultiTaps]), and taps on
 /// zones and corners (locked taps).
 extension _Taps on ScoreViewState {
@@ -86,7 +86,8 @@ extension _Taps on ScoreViewState {
           _dragDown(e);
         },
         onPointerMove: (e) {
-          _ring.moved(e.localPosition);
+          // A hold with several fingers ends in [_fingerMove].
+          if (!_severalFingers) _ring.moved(e.localPosition);
           _fingerMove(e);
           _dragMove(e);
         },
@@ -113,7 +114,7 @@ extension _Taps on ScoreViewState {
               ? () {
                   if (_dragEngaged || _severalFingers) return;
                   _ring.hide();
-                  widget.onHold?.call();
+                  widget.onGesture?.call(ReaderGesture.hold);
                 }
               : null,
           child: Stack(

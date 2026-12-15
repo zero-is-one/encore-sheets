@@ -141,25 +141,27 @@ extension _Actions on _ReaderScreenState {
     );
   }
 
-  /// A tap with two fingers at once on the page: while annotating it
-  /// finishes, like Done; else what Settings › Gestures says.
-  void _onTwoFingerTap() {
-    if (_annotating) return _update(() => _annotating = false);
-    switch (_prefs.twoFingerTap) {
-      case FingerTapAction.markup:
-        _startAnnotating();
-      case FingerTapAction.controls:
-        _onAction(ReaderAction.controls);
-      case FingerTapAction.metronome:
-        _practice.metronome.toggle();
-      case FingerTapAction.autoscroll:
-        _onAction(ReaderAction.autoscroll);
-      case FingerTapAction.nothing:
+  /// A touch on the page with an action of its own ([ReaderPrefs.gestures]).
+  /// Marking up has its own ([ReaderPrefs.markupGestures]).
+  void _onGesture(ReaderGesture g) {
+    if (_annotating) {
+      return switch (_prefs.markupGestures[g]) {
+        MarkupAction.finish => _update(() => _annotating = false),
+        MarkupAction.undo => _annotation.undo(),
+        MarkupAction.redo => _annotation.redo(),
+        MarkupAction.penOrEraser => _annotation.choose(
+          _annotation.tool == AnnotationTool.eraser
+              ? AnnotationTool.pencil
+              : AnnotationTool.eraser,
+        ),
+        null => null,
+      };
     }
+    if (_prefs.gestures[g] case final a?) _onAction(a);
   }
 
-  /// Runs [a] (a key, a pedal, MIDI, a face gesture). A turn shuts the
-  /// open popover: the music is what's wanted now.
+  /// Runs [a] (a key, a pedal, MIDI, a touch, a face gesture). A turn shuts
+  /// the open popover: the music is what's wanted now.
   void _onAction(ReaderAction a) {
     if (_pendingTurn != null &&
         (a == ReaderAction.next || a == ReaderAction.previous)) {
@@ -196,8 +198,39 @@ extension _Actions on _ReaderScreenState {
     ReaderAction.pieceEnd => _goTo(_endSpread(_pageCount)),
     ReaderAction.nextPiece => _pieceStart(1),
     ReaderAction.previousPiece => _pieceStart(-1),
+    ReaderAction.nextScore => _stepScore(1),
+    ReaderAction.previousScore => _stepScore(-1),
+    ReaderAction.display => _showDisplay(),
     ReaderAction.faceGestures => _toggleFaceGestures(),
   };
+
+  /// The Next and Previous score actions: the setlist's piece that way, or
+  /// the library's score outside one, on its first page. Asked for
+  /// outright, so "Flip between scores" doesn't matter.
+  void _stepScore(int dir) {
+    if (widget.setlist != null && _pieceIndex >= 0) {
+      final i = _pieceToward(dir);
+      if (i != null) _openPiece(i, direction: dir, controls: _controls);
+      return;
+    }
+    if (_openInLibrary(dir, page: 0, perform: _session.performing)) return;
+    final l10n = context.l10n;
+    _showToast(
+      dir > 0 ? l10n.readerLibraryEnd : l10n.readerLibraryStart,
+      edge: true,
+    );
+  }
+
+  /// The display options, unless something else has the page (performing,
+  /// markup, a card, an editor).
+  void _showDisplay() {
+    if (_session.performing || _annotating || _cardOpen) return;
+    if (_editor != null || _crop != null) return;
+    _update(() {
+      _pop = null;
+      _display = true;
+    });
+  }
 
   /// Face gestures on or off, saying which (the reader action).
   Future<void> _toggleFaceGestures() async {
@@ -347,4 +380,6 @@ const _turnActions = {
   ReaderAction.pieceEnd,
   ReaderAction.nextPiece,
   ReaderAction.previousPiece,
+  ReaderAction.nextScore,
+  ReaderAction.previousScore,
 };

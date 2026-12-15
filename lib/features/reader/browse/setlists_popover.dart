@@ -59,7 +59,7 @@ class SetlistsPopover extends StatefulWidget {
   /// select mode.
   final ValueChanged<Setlist>? onNewTab;
 
-  /// A row's menu › Open in new window: the reader opens the setlist in a
+  /// A row's menu › Open in window: the reader opens the setlist in a
   /// window of its own. No item without it.
   final ValueChanged<Setlist>? onNewWindow;
 

@@ -54,16 +54,19 @@ class ListPopoverPanel extends StatefulWidget {
   /// its search is being typed in.
   static Size sizeOf(BuildContext context, double top) {
     final screen = MediaQuery.sizeOf(context);
-    final width = math.min(
-      screen.width - 24,
-      math.max(screen.width * 0.55, 420.0),
-    );
     final bottom = math.max(
       MediaQuery.paddingOf(context).bottom,
       MediaQuery.viewInsetsOf(context).bottom,
     );
-    return Size(width, math.max(0, screen.height - top - bottom - 16));
+    return Size(
+      widthIn(screen.width),
+      math.max(0, screen.height - top - bottom - 16),
+    );
   }
+
+  /// [sizeOf]'s width on a screen [screenWidth] wide.
+  static double widthIn(double screenWidth) =>
+      math.min(screenWidth - 24, math.max(screenWidth * 0.55, 420.0));
 
   @override
   State<ListPopoverPanel> createState() => _ListPopoverPanelState();

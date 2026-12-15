@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrange with Add scores dropdown</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--background,#0b0c0f);color:var(--foreground,#eee);font:15px/1.5 'Work Sans',system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+.page{max-width:1228px;margin:auto;padding:16px 8px 32px}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font:600 28px/1.1 'EB Garamond',serif;margin:0}
+.size{display:flex;gap:4px;flex-wrap:wrap}
+.size button{padding:6px 11px;border-radius:9px;font-size:13px;opacity:.65}
+.size button.on{opacity:1;box-shadow:inset 0 0 0 1px currentColor}
+.note{font-size:14px;margin:16px 0 0;max-width:80ch}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+#app{position:relative;margin:auto;overflow:hidden;border-radius:18px;background:#0f1014;color:rgba(255,255,255,.85);font-size:14px;line-height:1.35;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.12);user-select:none;-webkit-user-select:none;
+ --mut:rgba(255,255,255,.55);--fill:rgba(255,255,255,.06);--amb:#f5b841;--ink:#15161b;--dd:0px}
+#app.land{width:1180px;height:800px}#app.port{width:820px;height:1080px}#app.slim{width:540px;height:860px}
+#app.land.open{--dd:649px}#app.port.open{--dd:452px}
+.grow{flex:1}
+.bar{height:68px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px}
+.ib{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:18px}
+.ib.f{background:var(--fill)}.ib:hover,.sb:hover{background:rgba(255,255,255,.12)}
+.sb{height:44px;padding:0 14px;border-radius:14px;background:var(--fill);display:inline-flex;align-items:center;gap:7px;font-weight:500;white-space:nowrap;flex:none}
+.sb.sm{height:36px;border-radius:11px;padding:0 12px;font-size:13px}
+.sb.am,.sb.am:hover{background:var(--amb);color:var(--ink);font-weight:600}
+.sb.adds{color:var(--amb);font-weight:600}
+.open .sb.adds{background:rgba(245,184,65,.16);box-shadow:inset 0 0 0 1.5px var(--amb)}
+#app input,#app textarea{background:none;border:0;outline:0;user-select:text;-webkit-user-select:text}
+.tbox{overflow:hidden}
+.ttl{font:600 24px/1.2 'EB Garamond',serif;field-sizing:content;max-width:100%;min-width:60px;padding:4px 8px;border-radius:8px;display:block}
+#app .ttl:hover,#app .ttl:focus{background:var(--fill)}
+.sub{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.sub:hover{background:var(--fill)}
+.t1{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t2{color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* order */
+.scr{overflow-y:auto;overflow-x:hidden;flex:1;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent;margin-right:var(--dd);transition:margin .2s}
+.arr{width:720px;max-width:100%;margin:auto;padding:10px 20px 70px}
+.port.open .arr{padding-inline:12px 14px}
+.arrh{display:flex;align-items:center;gap:8px;margin-bottom:12px;min-height:36px}
+.or{position:relative;display:flex;align-items:center;gap:10px;min-height:74px;border-radius:14px;padding:6px 6px 6px 8px;cursor:pointer;background:#16171c;margin-bottom:8px}
+.or:hover{background:#1e1f25}.or.sel{background:#2a2b33}
+.or .t1{font-size:16px}
+.num{font:600 22px 'EB Garamond',serif;width:32px;text-align:center;color:var(--mut);flex:none}
+.sel .num{color:var(--amb)}
+.cov{width:43px;aspect-ratio:3/4;border-radius:4px;overflow:hidden;flex:none}
+.cov{background:#fbf8f0;box-shadow:0 3px 8px rgba(0,0,0,.4)}.cov svg{display:block;width:100%}
+.port.open .or{min-height:64px;gap:6px;padding-left:2px}.port.open .or .t1{font-size:14.5px}.port.open .cov{width:36px}.port.open .num{width:26px;font-size:19px}
+.grip{width:32px;height:44px;display:grid;place-items:center;color:rgba(255,255,255,.35);cursor:grab;touch-action:none;flex:none;font-size:17px}
+.new{animation:n 1.3s}@keyframes n{0%,40%{background:#4a3c1c}}
+.here{display:flex;align-items:center;gap:8px;color:var(--amb);font-size:13px;font-weight:600;margin:-4px 0 4px;height:44px;padding:0 2px 0 0;cursor:grab;border-radius:12px}
+.here:hover{background:rgba(245,184,65,.08)}
+.here .grip{color:var(--amb)}
+.here hr{flex:1;height:2px;border:0;margin:0;background:var(--amb);border-radius:2px}
+.here button,.at button{height:36px;width:40px;border-radius:11px;background:rgba(245,184,65,.14);color:var(--amb);display:grid;place-items:center;font-size:17px;flex:none}
+.here button:hover,.at button:hover{background:rgba(245,184,65,.28)}
+.here button:disabled,.at button:disabled{background:rgba(255,255,255,.05);color:rgba(255,255,255,.3);cursor:default}
+.here.insB::before,.here.insA::after{display:none}
+.empty{padding:46px 20px;text-align:center;color:var(--mut)}
+
+/* the Scores dropdown */
+.dd{position:absolute;z-index:5;right:12px;top:74px;width:calc(var(--dd) - 14px);max-height:calc(100% - 90px);background:#15161b;border:1px solid rgba(245,184,65,.45);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
+.slim .dd{left:12px;width:auto;max-height:calc(100% - 150px)}
+.ddh{padding:12px 14px 10px 16px;flex:none}
+.lib{display:flex;align-items:center;gap:14px;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.lib button{text-transform:inherit;letter-spacing:inherit;padding:6px 0}.lib .on{color:var(--amb);box-shadow:inset 0 -1.5px var(--amb)}
+.hr{display:flex;align-items:center;gap:2px}
+.hr h2{font:600 22px/1.2 'EB Garamond',serif;margin:0;flex:1;white-space:nowrap}
+.hr h2 small{font:500 14px 'Work Sans';color:var(--mut);margin-left:6px}
+.hb{width:38px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:17px;flex:none;position:relative}
+.hb:hover{background:var(--fill)}.hb.on{color:var(--amb);background:rgba(245,184,65,.12)}
+.srt{height:30px;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:0 8px 0 10px;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;white-space:nowrap;flex:none}
+.at{color:var(--amb);font-size:13px;font-weight:500;display:flex;gap:6px;align-items:center;margin-top:6px}.at span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srch{display:flex;align-items:center;gap:10px;height:42px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:0 14px;margin-top:10px}
+.srch input{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{height:32px;padding:0 12px;border-radius:16px;background:var(--fill);font-size:13px;display:flex;gap:6px;align-items:center}
+.chips .on{background:rgba(245,184,65,.15);color:var(--amb)}
+.ddl{overflow-y:auto;flex:1;padding:0 34px 14px 8px;scrollbar-width:none;position:relative}
+.sec{position:sticky;top:0;z-index:1;background:#15161b;color:var(--amb);font-size:12px;font-weight:600;padding:9px 12px 5px}
+.row{display:flex;align-items:center;gap:10px;min-height:46px;padding:3px 6px 3px 12px;border-radius:10px;cursor:pointer}
+.row:hover{background:var(--fill)}
+.row.in{background:rgba(245,184,65,.07)}
+.row .tx{flex:1;display:flex;align-items:baseline;gap:10px}
+.row .tx .t1{flex:0 1 auto;max-width:70%}.row .tx .t2{flex:1 1 0}
+.port .row .tx{display:block}.port .row .tx .t1{max-width:none}.port .row{min-height:52px}
+.row .pp{font-size:12px;color:var(--mut);white-space:nowrap}
+.port .row .pp{display:none}
+.add{height:36px;min-width:36px;padding:0 9px;border-radius:18px;background:rgba(255,255,255,.08);display:flex;gap:3px;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex:none}
+.add.on{background:rgba(245,184,65,.15);color:var(--amb)}
+.rail{position:absolute;right:5px;bottom:12px;width:24px;display:flex;flex-direction:column;justify-content:space-between;touch-action:none;z-index:2}
+.rail button{font-size:11px;font-weight:600;color:var(--amb);line-height:1;flex:1;max-height:26px}
+.rail button.off{color:rgba(255,255,255,.28)}
+.fd{position:absolute;inset:0;z-index:4;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end}
+.fd>div{width:330px;max-width:88%;background:#1b1c22;border-left:1px solid rgba(255,255,255,.1);padding:14px 16px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.fd h3{font:600 19px 'EB Garamond',serif;margin:0;flex:1}.fd h4{font-size:13px;font-weight:500;color:var(--mut);margin:0 0 8px}
+
+.menu{position:absolute;z-index:9;background:#24252c;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.5);padding:6px}
+.menu>button{display:flex;gap:10px;align-items:center;width:100%;height:42px;padding:0 16px 0 12px;border-radius:10px;white-space:nowrap}
+.menu>button:hover{background:var(--fill)}
+.veil{position:absolute;inset:0;z-index:8}
+.det{padding:18px;display:grid;gap:14px;width:400px;max-width:calc(100% - 28px)}
+.fld{display:grid;gap:6px}.fld>span{font-size:13px;color:var(--mut)}
+#app .fld input,#app .fld textarea{background:var(--fill);border-radius:12px;padding:11px 12px;width:100%;resize:none}
+#app .fld input:focus,#app .fld textarea:focus{box-shadow:inset 0 0 0 1.5px #fff}
+.toast{position:absolute;z-index:10;bottom:18px;left:calc((100% - var(--dd))/2);transform:translateX(-50%);background:#2d2e36;border-radius:14px;padding:4px 8px 4px 16px;display:flex;gap:10px;align-items:center;min-height:46px;box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap}
+.toast button{color:var(--amb);font-weight:600;padding:8px 10px}
+
+#ghost{position:fixed;z-index:99;pointer-events:none;background:#2d2e36;color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.insB::before,.insA::after{content:'';position:absolute;background:var(--amb);border-radius:2px;left:6px;right:6px;height:3px}
+.insB::before{top:-6px}.insA::after{bottom:-6px}
+.lift{opacity:.35}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><h1>Arrange, with an Add scores dropdown</h1><div class="size" id="size"></div></div>
+  <div id="fit"><div id="app"></div></div>
+  <p class="note">New scores go in at the amber line. Drag the line, or use its buttons to jump to the top or bottom. Alt+↑/↓ moves the selected piece, or the line when none is selected. Scores and setlist are samples.</p>
+</div>
+<script>
+{
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ic=n=>`<i class="ti ti-${n}" aria-hidden="true"></i>`;
+const S=`Minuet in G Major|J. S. Bach|4|Recital|Baroque
+Prelude in C Major|J. S. Bach|2|Recital|Baroque
+Gymnopédie No. 1|Erik Satie|3|Recital|Impressionist
+Nocturne Op. 9 No. 2|Frédéric Chopin|6|Recital|Romantic
+Für Elise|Ludwig van Beethoven|4|Recital|Classical
+Clair de Lune|Claude Debussy|8|Sunday|Impressionist
+Sonatina in C|Muzio Clementi|5|Grade 3|Classical
+Invention No. 8 in F|J. S. Bach|2|Grade 3|Baroque
+Waltz in A minor|Frédéric Chopin|3|Grade 3|Romantic
+Canon in D|Johann Pachelbel|5|Sunday|Baroque
+Träumerei|Robert Schumann|2|Sunday|Romantic
+The Entertainer|Scott Joplin|4|Technique|Ragtime
+Prelude in E minor|Frédéric Chopin|2|Sunday|Romantic
+Arabesque No. 1|Claude Debussy|6|Sunday|Impressionist
+Moonlight Sonata|Ludwig van Beethoven|6|Sunday|Classical
+Ave Maria|Franz Schubert|4|Sunday|Romantic
+Liebestraum No. 3|Franz Liszt|7|Recital|Romantic
+Maple Leaf Rag|Scott Joplin|4|Technique|Ragtime
+Solfeggietto|C. P. E. Bach|3|Technique|Classical
+Rondo alla Turca|W. A. Mozart|5|Recital|Classical`.split('\n').map((l,i)=>{const[t,c,p,tag,era]=l.split('|');return{id:i+1,t,c,p:+p,tag,era}});
+const by=id=>S.find(s=>s.id==id),FOLD=['Recitals','Church','Exams','Teaching'],DW={land:1180,port:820,slim:540};
+let nk=1,L,ui,undo=null,tt,fresh=null;
+const ent=o=>({k:'e'+nk++,...o});
+function reset(){
+  L={name:'Spring Recital',label:'April 12, St. Mark’s Hall',folder:'Recitals',notes:'Encore: Für Elise if time.',order:[2,1,3,7,4,17,6,5].map(id=>ent({id}))};
+  ui={size:ui?.size||'land',open:true,after:null,sel:null,q:'',find:false,filt:false,tag:'',era:'',sort:'Title',asc:true,menu:null};
+}
+reset();
+const at=k=>L.order.findIndex(e=>e.k==k),pos=id=>L.order.findIndex(e=>e.id==id)+1,name=e=>by(e.id).t;
+const spot=()=>ui.after==null?L.order.length:ui.after=='top'?0:at(ui.after)+1;
+const setSpot=i=>{ui.after=i>=L.order.length?null:i<=0?'top':L.order[i-1].k;show=true};
+let show=false;
+const kept={};
+function cover(s){
+  if(!kept[s.id]){let r=s.id*7919;const R=n=>(r=(r*16807)%2147483647)%n;let g='';
+    for(let y=23;y<110;y+=9.6){for(let l=0;l<5;l++)g+=`<path d="M7 ${y+l*1.3}H83" stroke="#555" stroke-width=".2"/>`;
+      for(let x=12;x<79;x+=2+R(3)){const n=2+R(3),yy=y+1+R(8)*.6,up=yy-4.4;for(let i=0;i<n&&x<81;i++,x+=3)g+=`<ellipse cx="${x}" cy="${yy}" rx=".95" ry=".68"/><path d="M${x+.85} ${yy}V${up}" stroke="#222" stroke-width=".25"/>`+(i?`<path d="M${x-2.2} ${up}h3.1" stroke="#222" stroke-width=".7"/>`:'')}}
+    kept[s.id]=`<svg viewBox="0 0 90 120" fill="#222" aria-hidden="true"><text x="45" y="12" text-anchor="middle" font-family="EB Garamond,serif" font-weight="600" font-size="6">${esc(s.t)}</text>${g}</svg>`}
+  return `<span class="cov">${kept[s.id]}</span>`}
+
+const found=()=>{const q=ui.q.toLowerCase(),d=ui.asc?1:-1;
+  return S.filter(s=>(!ui.tag||s.tag==ui.tag)&&(!ui.era||s.era==ui.era)&&(s.t+' '+s.c).toLowerCase().includes(q)).sort((a,b)=>d*(ui.sort=='Composer'?a.c.localeCompare(b.c)||a.t.localeCompare(b.t):ui.sort=='Recent'?a.id-b.id:a.t.localeCompare(b.t)))};
+const row=s=>{const n=pos(s.id);return `<div class="row ${n?'in':''}" data-drag="s${s.id}" data-a="add:${s.id}"><div class="tx"><div class="t1">${s.t}</div><div class="t2">${s.c}</div></div><span class="pp">${s.p} pp</span><button class="add ${n?'on':''}" data-a="tog:${s.id}" aria-label="${n?'Take out of the setlist':'Add to setlist'}">${n?ic('check')+'#'+n:ic('plus')}</button></div>`};
+function list(){const l=found();if(!l.length)return `<div class="empty">No scores match${ui.q?` “${esc(ui.q)}”`:' these filters'}</div>`;
+  if(ui.sort=='Recent')return l.map(row).join('');let last='',h='';
+  for(const s of l){const k=ui.sort=='Title'?s.t[0]:s.c;if(k!=last)h+=`<div class="sec" data-l="${k[0]}">${last=k}</div>`;h+=row(s)}return h}
+const rail=()=>{if(ui.sort!='Title')return '';const has=new Set(found().map(s=>s.t[0]));let a=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];if(!ui.asc)a.reverse();return a.map(c=>`<button data-a="jump:${c}" class="${has.has(c)?'':'off'}" tabindex="-1">${c}</button>`).join('')};
+const filters=()=>[ui.tag&&['tag',ui.tag],ui.era&&['era',ui.era]].filter(Boolean);
+const jumps=()=>`<button data-a="spot:0" aria-label="Add at the top" title="Add at the top" ${spot()==0?'disabled':''}>${ic('arrow-bar-to-up')}</button><button data-a="spot:999" aria-label="Add at the bottom" title="Add at the bottom" ${spot()==L.order.length?'disabled':''}>${ic('arrow-bar-to-down')}</button>`;
+const place=()=>{if(ui.size!='slim'||!L.order.length)return '';const i=spot();return `<span>${i==0?'Adding at the top':i==L.order.length?'Adding at the bottom':'Adding after '+esc(name(L.order[i-1]))}</span>${jumps()}`};
+const group=(k,t,vs)=>`<div><h4>${t}</h4><div class="chips">${vs.map(v=>`<button data-a="set:${k}=${v}" class="${ui[k]==v?'on':''}">${v}</button>`).join('')}</div></div>`;
+const drop=()=>`<div class="dd"><div class="ddh"><div class="lib">${ic('books')}<button class="on">All libraries</button><button data-a="noop">Piano</button><button data-a="noop">Church</button></div>
+ <div class="hr"><h2>Scores<small id="cnt">${found().length}</small></h2><button class="srt" data-a="menu:by">${ui.sort}${ic('chevron-down')}</button><button class="hb" data-a="asc" aria-label="Change direction">${ic(ui.asc?'sort-ascending':'sort-descending')}</button><button class="hb ${ui.find?'on':''}" data-a="find" aria-label="Search">${ic('search')}</button><button class="hb ${filters().length?'on':''}" data-a="filt" aria-label="Filters">${ic('adjustments-horizontal')}</button></div>
+ ${ui.find?`<label class="srch">${ic('search')}<input id="q" value="${esc(ui.q)}" placeholder="Search scores" aria-label="Search scores"></label>`:''}
+ ${filters().length?`<div class="chips" style="margin-top:10px">${filters().map(([k,v])=>`<button class="on" data-a="set:${k}=">${v}${ic('x')}</button>`).join('')}</div>`:''}
+ ${place()?`<div class="at">${place()}</div>`:''}</div>
+ <div class="ddl" data-s="l" id="list">${list()}</div><div class="rail" id="rail">${rail()}</div>
+ ${ui.filt?`<div class="fd" data-a="filt"><div data-a="keep"><div class="hr"><h3>Filters</h3><button class="hb" data-a="filt" aria-label="Close">${ic('x')}</button></div>${group('tag','Tags',['Recital','Sunday','Grade 3','Technique'])}${group('era','Genre',['Baroque','Classical','Romantic','Impressionist','Ragtime'])}<button class="sb am" style="justify-content:center" data-a="filt">Show ${found().length} scores</button></div></div>`:''}</div>`;
+function order(){const side=ui.open&&ui.size!='slim',i0=spot();
+  const here=`<div class="here" data-drag="here"><span class="grip" data-grip>${ic('grip-vertical')}</span>Adding here<hr>${L.order.length?jumps():''}</div>`;
+  return L.order.map((e,i)=>(side&&i==i0?here:'')+`<div class="or ${ui.sel==e.k?'sel':''} ${fresh==e.k?'new':''}" data-row="${e.k}" data-drag="${e.k}" data-a="sel:${e.k}"><span class="num">${i+1}</span>${cover(by(e.id))}<div class="grow"><div class="t1">${esc(name(e))}</div><div class="t2">${by(e.id).c}</div></div>${ui.size=='port'&&ui.open?'':`<button class="ib" data-a="out:${e.k}" aria-label="Remove">${ic('x')}</button>`}<span class="grip" data-grip>${ic('grip-vertical')}</span></div>`).join('')+(side&&i0==L.order.length?here:'')}
+function view(){const n=L.order.length,p=L.order.reduce((a,e)=>a+by(e.id).p,0),slim=ui.size=='slim';
+  return `<div class="bar"><button class="ib" data-a="noop" aria-label="Back">${ic('arrow-left')}</button><div class="tbox grow"><input class="ttl" id="f-name" data-f="name" value="${esc(L.name)}" aria-label="Setlist name"><button class="sub" data-a="menu:details">${ic('folder')}${esc(L.folder)}${slim?'':' · '+esc(L.label||'Add a label')}${L.notes&&!slim?' · '+ic('notes'):''} ${ic('chevron-down')}</button></div>
+  <button class="sb adds" data-a="toggle" aria-expanded="${ui.open}" aria-label="Add scores">${ic('plus')}${slim?'Add':'Add scores'}${ic(ui.open?'chevron-up':'chevron-down')}</button><button class="ib f" data-a="noop" aria-label="Share" title="Share">${ic('share')}</button><button class="ib f" data-a="noop" aria-label="Play the setlist" title="Play the setlist">${ic('player-play-filled')}</button><button class="sb am" data-a="noop">${ic('check')}Done</button></div>
+  <div class="scr" data-s="o" data-a="away"><div class="arr"><div class="arrh"><span class="grow t2" style="font-size:14px">${n} ${n==1?'piece':'pieces'} · ${p} pages</span><button class="sb sm" data-a="menu:sort">${ic('arrows-sort')}Sort</button></div><div id="order">${order()||(ui.open?'':'<div class="empty">No pieces yet. Use Add scores to build the order.</div>')}</div></div></div>${ui.open?drop():''}`}
+function over(){let h='';
+  if(ui.menu){const p=`style="left:${ui.mx}px;top:${ui.my}px"`;h='<div class="veil" data-a="menu:"></div>';
+   if(ui.menu=='sort')h+=`<div class="menu" ${p}>${['Title','Least recently played','Random'].map(t=>`<button data-a="sort:${t[0]}">${t}</button>`).join('')}</div>`;
+   if(ui.menu=='by')h+=`<div class="menu" ${p}>${['Title','Composer','Recent'].map(t=>`<button data-a="by:${t}" ${t==ui.sort?'style="color:var(--amb)"':''}>${t}</button>`).join('')}</div>`;
+   if(ui.menu=='details')h+=`<div class="menu det" ${p}><label class="fld"><span>Label</span><input id="f-label" data-f="label" value="${esc(L.label)}" placeholder="Date, place or occasion"></label><div class="fld"><span>Folder</span><div class="chips">${FOLD.map(f=>`<button data-a="folder:${f}" class="${f==L.folder?'on':''}">${f}</button>`).join('')}<button data-a="noop">New folder…</button></div></div><label class="fld"><span>Notes</span><textarea id="f-notes" data-f="notes" rows="3">${esc(L.notes)}</textarea></label></div>`}
+  if(ui.toast)h+=`<div class="toast">${esc(ui.toast)}${undo?'<button data-a="undo">Undo</button>':'<span></span>'}</div>`;return h}
+const app=$('#app');
+function railTop(){const r=$('#rail');if(r)r.style.top=$('.ddh').offsetHeight+6+'px'}
+function render(){
+  const sc={};$$('[data-s]',app).forEach(e=>sc[e.dataset.s]=e.scrollTop);const f=document.activeElement?.id;
+  app.className=ui.size+(ui.open?' open':'');app.innerHTML=view()+over();
+  $$('[data-s]',app).forEach(e=>e.scrollTop=sc[e.dataset.s]||0);railTop();
+  if(f&&f!='app'){const e=document.getElementById(f);if(e&&app.contains(e)){e.focus({preventScroll:true});e.setSelectionRange?.(e.value.length,e.value.length)}}
+  const e=fresh?$(`[data-row=${fresh}]`,app):show?$('.here',app):null,b=$('[data-s=o]',app);fresh=null;show=false;
+  if(e){const t=e.offsetTop-b.offsetTop,h=e.offsetHeight+60;if(t<b.scrollTop+10)b.scrollTop=t-60;else if(t+h>b.scrollTop+b.clientHeight)b.scrollTop=t+h-b.clientHeight}
+}
+const fit=()=>{app.style.zoom=Math.min(1,$('#fit').clientWidth/DW[ui.size])};
+function chrome(){$('#size').innerHTML=[['land','Landscape'],['port','Portrait'],['slim','Narrow window']].map(([k,n])=>`<button data-z="${k}" class="${k==ui.size?'on':''}">${n}</button>`).join('')+'<button data-reset>Reset</button>';fit();render()}
+const toast=(m,u)=>{undo=u||null;ui.toast=m;clearTimeout(tt);tt=setTimeout(()=>{ui.toast=null;undo=null;$('.toast',app)?.remove()},5000)};
+const snap=()=>{const o=L.order.map(e=>({...e}));return()=>{L.order=o;if(ui.after!='top'&&at(ui.after)<0)ui.after=null}};
+function insert(id,i){const e=ent({id});L.order.splice(i,0,e);fresh=e.k;return e}
+function put(id){const u=snap(),end=ui.after==null,e=insert(id,spot());if(!end)ui.after=e.k;if(ui.size=='slim')toast('Added '+by(id).t,u)}
+const A={
+ noop(){toast('Not part of this mockup')},keep(){},
+ toggle(){ui.open=!ui.open;ui.after=null;ui.filt=false;show=ui.open},
+ away(){if(ui.open){ui.open=false;ui.after=null}else ui.sel=null},
+ spot(i){setSpot(+i)},
+ sel(k){ui.sel=ui.sel==k?null:k},
+ add(id){if(!pos(id))put(+id)},
+ tog(id){const n=pos(id);n?A.out(L.order[n-1].k):put(+id)},
+ out(k){const u=snap(),i=at(k),e=L.order[i];if(ui.after==k)ui.after=L.order[i-1]?.k||'top';if(ui.sel==k)ui.sel=null;L.order.splice(i,1);toast('Removed '+name(e),u)},
+ find(){ui.find=!ui.find;if(!ui.find)ui.q='';setTimeout(()=>$('#q')?.focus({preventScroll:true}))},filt(){ui.filt=!ui.filt},asc(){ui.asc=!ui.asc},
+ by(v){ui.sort=v;ui.menu=null},set(s){const[k,v]=s.split('=');ui[k]=ui[k]==v?'':v},
+ jump(c){const d=ui.asc?1:-1,h=$$('.sec',app).find(e=>d*e.dataset.l.localeCompare(c)>=0);if(h){const l=$('#list');l.scrollTop=h.nextElementSibling.offsetTop-h.offsetHeight}},
+ menu(m,el){ui.menu=m||null;if(m){const r=el.getBoundingClientRect(),a=app.getBoundingClientRect(),z=a.width/DW[ui.size],w=m=='details'?400:210;ui.mx=Math.max(14,Math.min((r.left-a.left)/z,DW[ui.size]-w-14));ui.my=(r.bottom-a.top)/z+6}},
+ folder(f){L.folder=f},
+ sort(h){const u=snap(),l=[...L.order];
+  if(h=='T')l.sort((a,b)=>name(a).localeCompare(name(b)));else if(h=='L')l.sort((a,b)=>b.id-a.id);else for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
+  L.order=l;ui.menu=null;toast('Order changed',u)},
+ undo(){undo?.();undo=null;ui.toast=null}
+};
+let dragged=false,D=null;
+app.addEventListener('click',ev=>{if(dragged){dragged=false;return}if(ev.target.closest('input,textarea'))return;
+  const b=ev.target.closest('[data-a]');if(!b)return;const s=b.dataset.a,i=s.indexOf(':');A[i<0?s:s.slice(0,i)](i<0?'':s.slice(i+1),b);if(!s.startsWith('jump'))render()});
+app.addEventListener('input',ev=>{const t=ev.target;if(t.id=='q'){ui.q=t.value;$('#list').innerHTML=list();$('#rail').innerHTML=rail();$('#cnt').textContent=found().length}if(t.dataset.f)L[t.dataset.f]=t.value});
+document.addEventListener('keydown',ev=>{
+  if(ev.key=='Escape'){if(ui.menu)ui.menu=null;else if(ui.filt)ui.filt=false;else A.away();render();return}
+  const k=ui.sel,d=ev.key=='ArrowUp'?-1:ev.key=='ArrowDown'?1:0;if(ui.open&&!k&&ev.altKey&&d){ev.preventDefault();setSpot(spot()+d);render();return}
+  if(ev.target.matches?.('input,textarea')||!k)return;const i=at(k);
+  if(ev.altKey&&d){ev.preventDefault();if(L.order[i+d]){const[e]=L.order.splice(i,1);L.order.splice(i+d,0,e);render()}}
+  else if(ev.key=='Delete'||ev.key=='Backspace'){ev.preventDefault();A.out(k);render()}});
+/* drag: mouse anywhere on a row; touch from the grip, or after a hold */
+const clear=()=>$$('.insB,.insA',app).forEach(e=>e.classList.remove('insB','insA'));
+/* near the top or bottom edge, the order scrolls under the drag */
+function edge(){if(!D?.on)return;const b=$('[data-s=o]',app),q=b.getBoundingClientRect();if(D.x<q.right){const v=D.y<q.top+50?-9:D.y>q.bottom-50?9:0;if(v){b.scrollTop+=v;follow()}}requestAnimationFrame(edge)}
+function start(){D.on=dragged=true;requestAnimationFrame(edge);const g=document.createElement('div');g.id='ghost';g.textContent=D.k=='here'?'Adding here':D.k[0]=='s'?by(D.k.slice(1)).t:name(L.order[at(D.k)]);document.body.append(g);D.el.classList.add('lift');follow()}
+function follow(){$('#ghost').style.cssText=`left:${D.x+12}px;top:${D.y+10}px`;clear();D.to=null;
+  const hit=document.elementFromPoint(D.x,D.y);if(!hit?.closest('.scr'))return;const rs=$$('[data-row]',app);
+  for(const[i,r]of rs.entries()){const b=r.getBoundingClientRect();if(D.y<b.top+b.height/2){r.classList.add('insB');D.to=i;return}}
+  rs.at(-1)?.classList.add('insA');D.to=rs.length}
+app.addEventListener('pointerdown',ev=>{dragged=false;if(ev.button||ev.target.closest('button,input,textarea'))return;const el=ev.target.closest('[data-drag]');if(!el||(ui.size=='slim'&&el.dataset.drag[0]=='s'))return;
+  D={k:el.dataset.drag,el,x:ev.clientX,y:ev.clientY,x0:ev.clientX,y0:ev.clientY,touch:ev.pointerType=='touch'&&!ev.target.closest('[data-grip]')};if(D.touch)D.t=setTimeout(()=>D&&start(),350)});
+addEventListener('pointermove',ev=>{if(!D)return;D.x=ev.clientX;D.y=ev.clientY;if(D.on){follow();return}if(Math.hypot(D.x-D.x0,D.y-D.y0)<6)return;if(D.touch){clearTimeout(D.t);D=null}else start()});
+addEventListener('touchmove',ev=>{if(D?.on)ev.preventDefault()},{passive:false});
+function end(ok){if(!D)return;clearTimeout(D.t);const d=D;D=null;if(!d.on)return;$('#ghost')?.remove();
+  if(ok&&d.to!=null){if(d.k=='here')setSpot(d.to);else if(d.k[0]=='s')insert(+d.k.slice(1),d.to);else{const i=at(d.k),q=spot();if(ui.after==d.k)ui.after=q>1?L.order[q-2].k:'top';const [e]=L.order.splice(i,1);L.order.splice(d.to-(d.to>i?1:0),0,e)}}
+  render();setTimeout(()=>dragged=false)}
+addEventListener('pointerup',()=>end(true));addEventListener('pointercancel',()=>end(false));
+document.addEventListener('click',ev=>{const t=ev.target;if(t.dataset.z){ui.size=t.dataset.z;ui.menu=null;chrome()}if('reset' in t.dataset){reset();chrome()}});
+const W=$('#fit').clientWidth;ui.size=W>=950?'land':W>=600?'port':'slim';
+chrome();
+/*state*/
+const ro=new ResizeObserver(fit);ro.observe($('#fit'));
+}
+</script>
+</body>
+</html>

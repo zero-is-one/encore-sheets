@@ -332,7 +332,7 @@ class _LoopButton extends StatelessWidget {
               child: Text(
                 l10n.audioLoopBadgeEnd,
                 style: EncoreText.sans(
-                  size: 10,
+                  size: TextSize.caption,
                   weight: FontWeight.w700,
                   color: EncoreColors.ink,
                   height: 1,

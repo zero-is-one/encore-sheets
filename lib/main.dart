@@ -6,10 +6,12 @@ import 'package:pdfrx/pdfrx.dart';
 import 'app.dart';
 import 'core/build_info.dart';
 import 'core/device_name.dart';
+import 'core/error_log.dart';
 import 'core/library/library.dart';
 import 'core/pdf/page_renders.dart';
-import 'core/storage/app_storage.dart';
 import 'core/storage/auto_backup.dart';
+import 'core/storage/daily_snapshot.dart';
+import 'core/storage/library_recovery.dart';
 import 'core/theme/encore_colors.dart';
 import 'core/theme/font_licenses.dart';
 import 'features/ai/ai_store.dart';
@@ -23,6 +25,7 @@ import 'features/reader/annotation/stamps/stamps.dart';
 import 'features/reader/search/page_text_index.dart';
 import 'features/reader/settings/general_settings.dart';
 import 'features/reader/settings/prefs_store.dart';
+import 'features/recovery/recovery_app.dart';
 import 'features/sync/local/section_stamper.dart';
 import 'features/windows/score_window_link.dart';
 import 'features/windows/score_window_main.dart';
@@ -40,6 +43,7 @@ Future<void> scoreWindowMain(List<String> args) => runScoreWindow(args);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorLog.install();
   // Score windows and Present run engines of their own that share PDFium
   // in this process: every engine takes turns with it.
   Pdfrx.useProcessWidePdfiumGate = true;
@@ -53,25 +57,46 @@ Future<void> main() async {
       ),
     ),
   );
-  await Future.wait([
-    pdfrxFlutterInitialize(),
-    AppStorage.init().then((_) => Library.load()),
-    BuildInfo.load(),
-    PageRenders.shared.configure(),
-  ]);
-  PrefsStore.load();
-  AutoBackup.shared.load();
-  CloudBackup.shared.load();
+  final (failure, _, _, _) = await (
+    LibraryRecovery.open(),
+    _guard('starting PDFium', pdfrxFlutterInitialize),
+    _guard('reading the version', BuildInfo.load),
+    _guard('sizing the page cache', PageRenders.shared.configure),
+  ).wait;
+  if (failure == null) {
+    await _startApp();
+    return;
+  }
+  // The library didn't open: show the way back instead.
+  await _guard('reading the look', PrefsStore.loadLook);
+  runApp(RecoveryApp(failure: failure, onOpened: () => unawaited(_startApp())));
+}
+
+/// Runs one step of launch: if it fails, it's logged and launch goes on
+/// without it, never left on the spinner.
+Future<void> _guard(String what, FutureOr<void> Function() step) async {
+  try {
+    await step();
+  } on Object catch (e, stack) {
+    ErrorLog.record(what, e, stack);
+  }
+}
+
+/// Starts the app, once the library is open.
+Future<void> _startApp() async {
+  await _guard('reading preferences', PrefsStore.load);
+  await _guard('reading the backup settings', AutoBackup.shared.load);
+  await _guard('reading the cloud backup settings', CloudBackup.shared.load);
   // PDFs still to come from a restore: their scores say so.
-  CloudRestore.shared.load();
+  await _guard('reading what a restore has left', CloudRestore.shared.load);
   // Dates each part of a score as it's saved, for sync.
   SectionStamper.install();
   registerBravuraLicense();
   registerFontLicenses();
   // Full screen, over the clock and battery, unless Show status bar is on.
   GeneralSettings.shared.applySystemBars();
-  AiStore.shared.load();
-  MidiHub.shared.load();
+  await _guard('reading the assistant settings', AiStore.shared.load);
+  await _guard('reading the MIDI settings', MidiHub.shared.load);
   runApp(const EncoreApp());
   WidgetsBinding.instance.addPostFrameCallback((_) => _startServices());
 }
@@ -92,9 +117,11 @@ void _startServices() {
   // Reads the printed text of scores into the search index, in the
   // background.
   PageTextIndex.start();
-  // Automatic backups, if turned on: one a minute after launch if it's
+  // Automatic backups, unless turned off: one a minute after launch if it's
   // due, then checks while the app stays open.
   unawaited(AutoBackup.shared.start());
+  // A snapshot a day, after checking the library for damage.
+  DailySnapshot.start();
   // Cloud backups, and what a restore still has to download.
   CloudBackup.shared.start();
   unawaited(CloudBackground.start());

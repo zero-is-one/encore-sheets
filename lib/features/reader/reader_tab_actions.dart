@@ -75,14 +75,14 @@ extension _TabActions on _ReaderScreenState {
   }
 
   /// Opens [score] in a new tab on its first page (a Scores row's ⋯ ›
-  /// Open in new tab).
+  /// Open in tab).
   void _newTabFromStart(Score score) {
     _keepTabPage();
     openInNewTab(context, score, page: 0);
   }
 
   /// Opens [setlist] in a new tab on its first score (a Setlists row's ⋯ ›
-  /// Open in new tab).
+  /// Open in tab).
   void _newSetlistTab(Setlist setlist) {
     final entries = setlist.availableEntries;
     if (entries.isEmpty) return;
