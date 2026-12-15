@@ -2,15 +2,17 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../reader_gestures.dart';
 import '../../reader_models.dart';
 import '../settings_rows.dart';
+import 'gesture_action_row.dart';
 import 'settings_controls.dart';
 import 'zone_diagram.dart';
 
 /// Settings › Page turning › Gestures: the page's tap zones as a diagram
 /// (tap a zone to choose its action, drag the amber dividers to resize),
-/// optional corner shortcuts, the swipe and hold gestures, and what a tap
-/// with two fingers does. Changes apply to the reader straight away
+/// optional corner shortcuts, swiping, and what each tap or hold with one
+/// or more fingers does. Changes apply to the reader straight away
 /// ([ReaderPrefs.shared]).
 class GesturesPage extends StatefulWidget {
   const GesturesPage({super.key});
@@ -112,23 +114,21 @@ class _GesturesPageState extends State<GesturesPage> {
               toggle: p.swipe,
               onToggle: () => _set(() => p.swipe = !p.swipe),
             ),
-            SettingsRow(
-              icon: TablerIcons.hand_click,
-              label: l10n.settingsHoldForDisplay,
-              toggle: p.holdForDisplay,
-              onToggle: () => _set(() => p.holdForDisplay = !p.holdForDisplay),
-            ),
           ],
         ),
         if (p.corners) SettingsNote(l10n.settingsCornersNote),
-        SettingsBlock(
-          title: l10n.settingsGroupTwoFingerTap,
-          child: ChoiceChips<FingerTapAction>(
-            options: FingerTapAction.values,
-            selected: p.twoFingerTap,
-            label: (a) => a.label(l10n),
-            onSelect: (a) => _set(() => p.twoFingerTap = a),
-          ),
+        SettingsGroup(
+          title: l10n.settingsGroupTapsHolds,
+          rows: [
+            for (final g in ReaderGesture.values)
+              GestureActionRow(
+                gesture: g,
+                action: p.gestures[g],
+                onPick: (a) => _set(
+                  () => a == null ? p.gestures.remove(g) : p.gestures[g] = a,
+                ),
+              ),
+          ],
         ),
         SettingsNote(l10n.settingsFingerTapsNote),
       ],

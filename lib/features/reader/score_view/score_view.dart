@@ -13,6 +13,7 @@ import '../../../core/pdf/page_renders.dart';
 import '../../../core/pdf/page_shape.dart';
 import '../../../core/pdf/page_sharpness.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../reader_gestures.dart';
 import '../reader_models.dart';
 import '../settings/app_prefs.dart';
 import '../settings/general_settings.dart';
@@ -60,6 +61,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   /// A two-finger tap on a zoomed page, waiting to see if a second one
   /// follows ([_MultiTaps]).
   Timer? _twoTap;
+
+  /// Several fingers resting on the page, on their way to a hold.
+  Timer? _multiHold;
   Offset _drag = Offset.zero;
 
   /// The mouse wheel's last turn and last move of a page ([_Wheel]).
@@ -194,8 +198,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
 
   /// The zoom when a pinch or pan began.
   Matrix4? _zoomAtStart;
-  bool get _canHold =>
-      widget.enabled && widget.prefs.holdForDisplay && !widget.performing;
+  bool get _canHold => _holdSet(ReaderGesture.hold);
 
   /// Builds this view again ([_Run._reanchor]).
   void _rebuild(VoidCallback change) => setState(change);
@@ -358,6 +361,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     _ring.dispose();
     _unlock.dispose();
     _twoTap?.cancel();
+    _multiHold?.cancel();
     super.dispose();
   }
 

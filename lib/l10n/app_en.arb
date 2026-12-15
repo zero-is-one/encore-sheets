@@ -628,6 +628,26 @@
   "@settingsActionScoreEnd": {
     "description": "Bindable reader action: goes to the score’s last page."
   },
+  "settingsActionNextScore": "Next score",
+  "@settingsActionNextScore": {
+    "description": "Bindable reader action: opens the next score in the setlist, or in the library outside a setlist."
+  },
+  "settingsActionPreviousScore": "Previous score",
+  "@settingsActionPreviousScore": {
+    "description": "Bindable reader action: opens the previous score in the setlist, or in the library outside a setlist."
+  },
+  "settingsActionDisplay": "Display options",
+  "@settingsActionDisplay": {
+    "description": "Bindable reader action: opens the display options card (view, fit, turns)."
+  },
+  "readerLibraryEnd": "Last score in the library",
+  "@readerLibraryEnd": {
+    "description": "Toast when Next score is used on the library’s last score (A–Z)."
+  },
+  "readerLibraryStart": "First score in the library",
+  "@readerLibraryStart": {
+    "description": "Toast when Previous score is used on the library’s first score (A–Z)."
+  },
   "settingsRestrictionAnnotations": "Annotations and on-page edits",
   "@settingsRestrictionAnnotations": {
     "description": "Switch row in Settings › Restrictions: what a passcode locks (drawing and editing on pages)."
@@ -911,17 +931,25 @@
   "@settingsSwipeToTurn": {
     "description": "Switch in Settings › Gestures: swiping turns pages."
   },
-  "settingsHoldForDisplay": "Hold for display options",
-  "@settingsHoldForDisplay": {
-    "description": "Switch in Settings › Gestures: touching and holding the page opens the display options (view, fit, paper)."
+  "settingsGroupTapsHolds": "TAPS AND HOLDS",
+  "@settingsGroupTapsHolds": {
+    "description": "Group title (capitals) in Settings › Gestures, above the list of taps and holds with one or more fingers and what each does."
   },
-  "settingsGroupTwoFingerTap": "TWO-FINGER TAP",
-  "@settingsGroupTwoFingerTap": {
-    "description": "Group title (capitals) in Settings › Gestures, above the choices for what tapping the page with two fingers at once does."
+  "gestureThreeFingerTap": "Tap with three fingers",
+  "@gestureThreeFingerTap": {
+    "description": "Settings › Gestures row and gesture guide tile title: tapping the page with three fingers at once. Keep short."
   },
-  "settingsFingerTapsNote": "While marking up, a two-finger tap finishes, like Done. On a zoomed page, two quick two-finger taps fit the page again.",
+  "gestureTwoFingerHold": "Hold with two fingers",
+  "@gestureTwoFingerHold": {
+    "description": "Settings › Gestures row and gesture guide tile title: touching and holding the page with two fingers. Keep short."
+  },
+  "gestureThreeFingerHold": "Hold with three fingers",
+  "@gestureThreeFingerHold": {
+    "description": "Settings › Gestures row and gesture guide tile title: touching and holding the page with three fingers. Keep short."
+  },
+  "settingsFingerTapsNote": "While marking up, a two-finger tap finishes, like Done, and the others do nothing. On a zoomed page, two quick two-finger taps fit the page again. While the page is locked, holding two fingers unlocks it.",
   "@settingsFingerTapsNote": {
-    "description": "Note in Settings › Gestures under the two-finger tap choices."
+    "description": "Note in Settings › Gestures under the list of taps and holds."
   },
   "settingsCornersNote": "Corners only act while the controls are hidden, so the top bar stays easy to reach.",
   "@settingsCornersNote": {
@@ -1530,10 +1558,6 @@
   "readerZoneNothing": "Nothing",
   "@readerZoneNothing": {
     "description": "Choice for what tapping a page edge does: nothing. Keep short: chip label."
-  },
-  "readerFingerMetronome": "Start / stop metronome",
-  "@readerFingerMetronome": {
-    "description": "Choice in Settings › Gestures for what a two-finger tap on the page does: start or stop the metronome. Keep short: chip label."
   },
   "readerCornerNothing": "Nothing",
   "@readerCornerNothing": {

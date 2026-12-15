@@ -1,9 +1,10 @@
 import 'dart:ui' show Offset;
 
-/// Spots a tap made with two fingers at once: both fingers land
-/// within [gather] of the first, none moves more than [slop], and the last
-/// one lifts within [hold] of the first going down. A pinch, a pan, a
-/// two-finger hold (the unlock ring) or a slow touch is not one.
+/// Spots a tap made with several fingers at once: they all land within
+/// [gather] of the first, none moves more than [slop], and the last one
+/// lifts within [hold] of the first going down. A pinch, a pan or a slow
+/// touch is not one. Fingers that land together and stay put are
+/// [resting], for a hold.
 ///
 /// Feed it touch pointers only. [most] stays the most fingers of the
 /// latest touch until the next one starts, so a one-finger tap that turns
@@ -28,6 +29,15 @@ class FingerTaps {
   int get most => _most;
   int _most = 0;
 
+  /// How many fingers landed together and haven't moved or lifted since; 0
+  /// once any has.
+  int get resting => _spoiled || _down.length != _most ? 0 : _most;
+
+  /// The middle of where the fingers now down landed.
+  Offset get centre =>
+      _down.values.fold(Offset.zero, (sum, at) => sum + at) /
+      _down.length.toDouble();
+
   void down(int pointer, Offset at, Duration time) {
     if (_down.isEmpty) {
       _first = time;
@@ -45,12 +55,12 @@ class FingerTaps {
     if (from != null && (at - from).distance > slop) _spoiled = true;
   }
 
-  /// [pointer] lifted at [time]: whether, as the last one, it finished a
-  /// two-finger tap.
-  bool up(int pointer, Duration time) {
-    if (_down.remove(pointer) == null) return false;
+  /// [pointer] lifted at [time]: how many fingers tapped, if it was the
+  /// last one of a tap with several; else 0.
+  int up(int pointer, Duration time) {
+    if (_down.remove(pointer) == null) return 0;
     if (time - _first! > hold) _spoiled = true;
-    return _down.isEmpty && !_spoiled && _most == 2;
+    return _down.isEmpty && !_spoiled && _most > 1 ? _most : 0;
   }
 
   /// A pen or mouse went down: with no finger on the page, the latest

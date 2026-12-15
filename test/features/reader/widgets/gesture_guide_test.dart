@@ -42,10 +42,8 @@ void main() {
   });
 
   testWidgets('leaves out gestures that are turned off', (tester) async {
-    final prefs = ReaderPrefs()
-      ..tapZones = false
-      ..holdForDisplay = false
-      ..twoFingerTap = FingerTapAction.nothing;
+    final prefs = ReaderPrefs()..tapZones = false;
+    prefs.gestures.clear();
     await pump(tester, _host(prefs, () {}));
 
     expect(find.byType(GestureIllustration), findsNWidgets(2));

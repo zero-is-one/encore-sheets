@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
+import 'reader_gestures.dart';
+import 'settings/app_prefs.dart';
 import 'settings/general_settings.dart';
 
 /// Which toolbar popover is open.
@@ -106,12 +108,9 @@ class ReaderPrefs {
   bool tapZones = true;
   bool swipe = true;
 
-  /// Touch and hold the page for the display options.
-  bool holdForDisplay = true;
-
-  /// What a tap with two fingers at once does while reading. While
-  /// annotating it finishes instead.
-  FingerTapAction twoFingerTap = FingerTapAction.markup;
+  /// What each touch on the page does while reading; a gesture not in it
+  /// does nothing. While annotating a two-finger tap finishes instead.
+  final Map<ReaderGesture, ReaderAction> gestures = {...ReaderGesture.defaults};
 
   /// What tapping the left and right edges does.
   ZoneAction left = ZoneAction.previous;
@@ -147,23 +146,6 @@ enum ZoneAction {
     next => l10n.readerZoneNext,
     controls => l10n.readerZoneControls,
     markup => l10n.readerZoneMarkup,
-    nothing => l10n.readerZoneNothing,
-  };
-}
-
-/// What a tap with several fingers at once does while reading.
-enum FingerTapAction {
-  markup,
-  controls,
-  metronome,
-  autoscroll,
-  nothing;
-
-  String label(AppLocalizations l10n) => switch (this) {
-    markup => l10n.readerZoneMarkup,
-    controls => l10n.readerZoneControls,
-    metronome => l10n.readerFingerMetronome,
-    autoscroll => l10n.settingsActionAutoscroll,
     nothing => l10n.readerZoneNothing,
   };
 }

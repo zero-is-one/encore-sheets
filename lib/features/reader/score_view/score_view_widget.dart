@@ -7,9 +7,9 @@ part of 'score_view.dart';
 ///   the top corners run their shortcut ([onCorner])
 /// - swipe to turn the page
 /// - pinch to zoom
-/// - tap and hold anywhere for the display options ([onHold])
-/// - tap with two fingers at once ([onTwoFingerTap]); on a zoomed
-///   page two quick two-finger taps put the zoom back
+/// - tap with two or three fingers at once, or hold one, two or three
+///   still, for the action set for it ([onGesture]); on a zoomed page two
+///   quick two-finger taps put the zoom back
 /// In [performing] mode only edge taps, swipes and keys turn pages: no
 /// zoom, no controls, no annotating. Holding two fingers still fills a
 /// ring and unlocks ([onUnlock]); tapping the centre over and over calls
@@ -31,8 +31,7 @@ class ScoreView extends StatefulWidget {
     required this.onPageChanged,
     required this.onToggleControls,
     required this.onAnnotate,
-    this.onHold,
-    this.onTwoFingerTap,
+    this.onGesture,
     this.performing = false,
     this.controlsHidden,
     this.pageOverlay,
@@ -138,13 +137,11 @@ class ScoreView extends StatefulWidget {
   final VoidCallback onToggleControls;
   final VoidCallback onAnnotate;
 
-  /// The page was touched and held ([ReaderPrefs.holdForDisplay]).
-  final VoidCallback? onHold;
-
-  /// A tap with two fingers at once, while reading
-  /// or annotating. Not while performing, where a two-finger tap counts
-  /// toward [onLockedTaps].
-  final VoidCallback? onTwoFingerTap;
+  /// A tap with several fingers at once, or a hold
+  /// ([ReaderPrefs.gestures]), while reading; taps also while annotating.
+  /// Not while performing, where a tap with several fingers counts toward
+  /// [onLockedTaps] and a two-finger hold unlocks.
+  final ValueChanged<ReaderGesture>? onGesture;
   final bool performing;
 
   /// The reader's controls are hidden (corner shortcuts only act then).
