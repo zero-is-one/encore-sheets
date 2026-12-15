@@ -8,12 +8,16 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../setlist_editor_model.dart';
 import 'editor_field.dart';
 
-/// Top bar: back, the setlist's name (tap to edit), Share, Play and Done.
+/// Top bar: back, the setlist's name (tap to edit) over its folder and
+/// label (tap for the details card), Add scores, Share, Play and Done.
 /// Every way out saves the setlist; Done just closes, Play then opens it
 /// in the reader.
 class EditorTopBar extends StatefulWidget {
   const EditorTopBar({
     required this.model,
+    required this.adding,
+    required this.onAddScores,
+    required this.onDetails,
     required this.onBack,
     required this.onShare,
     required this.onPlay,
@@ -21,7 +25,21 @@ class EditorTopBar extends StatefulWidget {
     super.key,
   });
 
+  static const height = 72.0;
+
+  /// Where the name and what's under it start.
+  static const nameStart = 64.0;
+
   final SetlistEditorModel model;
+
+  /// The Scores dropdown is open.
+  final bool adding;
+
+  /// Opens or closes the Scores dropdown.
+  final VoidCallback onAddScores;
+
+  /// Opens the label, folder and notes card.
+  final VoidCallback onDetails;
   final VoidCallback onBack;
   final VoidCallback onShare;
   final VoidCallback onPlay;
@@ -59,13 +77,10 @@ class _EditorTopBarState extends State<EditorTopBar> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // The default name is saved with the setlist, so it stays as stored.
-    final name = widget.model.name.isEmpty
-        ? 'Untitled setlist'
-        : widget.model.name;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // Too narrow for its label: the button keeps its + and arrow.
+    final roomy = MediaQuery.sizeOf(context).width >= 680;
     return Container(
-      height: 72,
+      height: EditorTopBar.height,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: EncoreColors.ink,
@@ -75,7 +90,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
         children: [
           // The back arrow points against the reading direction.
           Transform.flip(
-            flipX: rtl,
+            flipX: Directionality.of(context) == TextDirection.rtl,
             child: RoundIconButton(
               icon: TablerIcons.arrow_left,
               tooltip: l10n.commonBack,
@@ -96,35 +111,10 @@ class _EditorTopBarState extends State<EditorTopBar> {
                     style: EncoreText.serif(size: TextSize.title),
                     onSubmitted: (_) => _finish(),
                   )
-                : Tap(
-                    onTap: () => setState(() => _editing = true),
-                    radius: 10,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: EncoreText.serif(size: TextSize.headline),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          AppIcon(
-                            TablerIcons.pencil,
-                            size: 13,
-                            color: EncoreColors.iconFaint,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                : _heading(l10n),
           ),
+          const SizedBox(width: 8),
+          _addScores(l10n, roomy),
           const SizedBox(width: 8),
           RoundIconButton(
             tooltip: l10n.commonShare,
@@ -155,4 +145,111 @@ class _EditorTopBarState extends State<EditorTopBar> {
       ),
     );
   }
+
+  /// The name, and under it the folder and label.
+  Widget _heading(AppLocalizations l10n) => ListenableBuilder(
+    listenable: widget.model,
+    builder: (context, _) {
+      final m = widget.model;
+      final folder = m.folder.trim();
+      final label = m.label.trim();
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Tap(
+            onTap: () => setState(() => _editing = true),
+            radius: 8,
+            minHit: 0,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              child: Text(
+                // The default name is saved with the setlist, so it stays
+                // as stored.
+                m.name.isEmpty ? 'Untitled setlist' : m.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: EncoreText.serif(size: TextSize.headline, height: 1.2),
+              ),
+            ),
+          ),
+          Tap(
+            onTap: widget.onDetails,
+            tooltip: l10n.setlistEditDetails,
+            radius: 8,
+            minHit: 0,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  _faint(TablerIcons.folder),
+                  Flexible(
+                    child: Text(
+                      [
+                        folder.isEmpty ? l10n.setlistFilterNoFolder : folder,
+                        if (label.isNotEmpty) label,
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: EncoreText.sans(
+                        size: TextSize.footnote,
+                        color: EncoreColors.textTertiary,
+                      ),
+                    ),
+                  ),
+                  if (m.notes.trim().isNotEmpty) _faint(TablerIcons.notes),
+                  _faint(TablerIcons.chevron_down),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  Widget _faint(IconData icon) =>
+      AppIcon(icon, size: 12, color: EncoreColors.textTertiary);
+
+  Widget _addScores(AppLocalizations l10n, bool roomy) => SizedBox(
+    height: 44,
+    child: Tap(
+      key: const ValueKey('add-scores'),
+      onTap: widget.onAddScores,
+      tooltip: roomy ? null : l10n.setlistAddScores,
+      selected: widget.adding,
+      radius: 14,
+      color: widget.adding
+          ? EncoreColors.amber.withValues(alpha: 0.16)
+          : EncoreColors.fillRaised,
+      border: Border.all(
+        color: widget.adding ? EncoreColors.amber : Colors.transparent,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 7,
+          children: [
+            const AppIcon(TablerIcons.plus, color: EncoreColors.amber),
+            if (roomy)
+              Text(
+                l10n.setlistAddScores,
+                style: EncoreText.sans(
+                  weight: FontWeight.w600,
+                  color: EncoreColors.amber,
+                ),
+              ),
+            AppIcon(
+              widget.adding ? TablerIcons.chevron_up : TablerIcons.chevron_down,
+              size: 12,
+              color: EncoreColors.amber,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
