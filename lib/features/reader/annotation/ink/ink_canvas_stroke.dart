@@ -64,7 +64,7 @@ extension _Stroke on _InkCanvasState {
       case AnnotationTool.pencil:
         // Along the ruler's edge the points are already in a line (see
         // `_point`), and smoothing keeps them so.
-        final pts = smoothPoints(_points, pen.smoothing.reach);
+        final pts = smoothPoints([..._points], pen.smoothing.reach);
         // Tilt is kept only when the stylus reports it (one that can't
         // gives 0 throughout).
         final tilted =
