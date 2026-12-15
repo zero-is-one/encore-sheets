@@ -1,3 +1,4 @@
+import '../reader_gestures.dart';
 import '../reader_models.dart';
 import 'app_prefs.dart';
 import 'general_settings.dart';
@@ -8,8 +9,7 @@ Map<String, Object?> readerToJson(ReaderPrefs p) => {
   'autoHide': p.autoHide,
   'tapZones': p.tapZones,
   'swipe': p.swipe,
-  'holdForDisplay': p.holdForDisplay,
-  'twoFingerTap': p.twoFingerTap.name,
+  for (final g in ReaderGesture.values) g.name: p.gestures[g]?.name ?? _nothing,
   'left': p.left.name,
   'right': p.right.name,
   'leftEdge': p.leftEdge,
@@ -20,18 +20,13 @@ Map<String, Object?> readerToJson(ReaderPrefs p) => {
 };
 
 void readerFromJson(ReaderPrefs p, Map<String, Object?> j) {
+  _gesturesFromJson(p.gestures, j);
   p
     ..alwaysShowSeek = j['alwaysShowSeek'] as bool? ?? p.alwaysShowSeek
     ..alwaysShowTabs = j['alwaysShowTabs'] as bool? ?? p.alwaysShowTabs
     ..autoHide = j['autoHide'] as bool? ?? p.autoHide
     ..tapZones = j['tapZones'] as bool? ?? p.tapZones
     ..swipe = j['swipe'] as bool? ?? p.swipe
-    // Holding used to start markup: whoever turned that off keeps it off.
-    ..holdForDisplay =
-        j['holdForDisplay'] as bool? ??
-        j['holdToAnnotate'] as bool? ??
-        p.holdForDisplay
-    ..twoFingerTap = _fingerTap(j['twoFingerTap']) ?? p.twoFingerTap
     ..left = ZoneAction.values.asNameMap()[j['left']] ?? p.left
     ..right = ZoneAction.values.asNameMap()[j['right']] ?? p.right
     ..leftEdge = (j['leftEdge'] as num?)?.toDouble() ?? p.leftEdge
@@ -41,8 +36,29 @@ void readerFromJson(ReaderPrefs p, Map<String, Object?> j) {
     ..topRight = CornerAction.values.asNameMap()[j['topRight']] ?? p.topRight;
 }
 
-FingerTapAction? _fingerTap(Object? name) =>
-    FingerTapAction.values.asNameMap()[name];
+/// Saved for a gesture that does nothing.
+const _nothing = 'nothing';
+
+/// Reads each gesture's action by name; one not in [j] (or set to an
+/// action this version lacks) stays as it is.
+void _gesturesFromJson(
+  Map<ReaderGesture, ReaderAction> gestures,
+  Map<String, Object?> j,
+) {
+  // Holding used to be a switch, for the display options and before that
+  // for markup: whoever turned it off keeps it off.
+  final held = j['holdForDisplay'] ?? j['holdToAnnotate'];
+  if (held == true) gestures[ReaderGesture.hold] = ReaderAction.display;
+  if (held == false) gestures.remove(ReaderGesture.hold);
+  for (final g in ReaderGesture.values) {
+    final name = j[g.name];
+    if (name == _nothing) {
+      gestures.remove(g);
+    } else if (ReaderAction.values.asNameMap()[name] case final a?) {
+      gestures[g] = a;
+    }
+  }
+}
 
 Map<String, Object?> stylusToJson(StylusPrefs s) => {
   'tilt': s.tilt,
