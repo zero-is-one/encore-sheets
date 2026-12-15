@@ -2867,14 +2867,6 @@
   "@scoreMenuAddToSetlist": {
     "description": "Row in the reader's title dropdown that opens a checklist of setlists to add the score to."
   },
-  "titleDropdownScoreTab": "This score",
-  "@titleDropdownScoreTab": {
-    "description": "Reader's title dropdown, when the score is open from a setlist: tab showing the open score's details."
-  },
-  "titleDropdownSetlistTab": "Setlist",
-  "@titleDropdownSetlistTab": {
-    "description": "Reader's title dropdown, when the score is open from a setlist: tab showing the setlist's running order."
-  },
   "scoreMenuInSetlists": "{count, plural, =1{IN 1 SETLIST} other{IN {count} SETLISTS}}",
   "@scoreMenuInSetlists": {
     "description": "Small all-caps heading in the reader's title dropdown above the setlists that contain the score.",
@@ -8273,6 +8265,50 @@
   "setlistMenuEdit": "Edit setlist",
   "@setlistMenuEdit": {
     "description": "Item of a setlist row's ⋯ menu: opens the setlist editor."
+  },
+  "setlistShare": "Share setlist",
+  "@setlistShare": {
+    "description": "Tooltip of the amber share button at the top of the reader's title dropdown while reading a setlist: shares the whole setlist, not the open score."
+  },
+  "setlistMore": "More for this setlist",
+  "@setlistMore": {
+    "description": "Tooltip of the amber ⋯ button at the top of the reader's title dropdown while reading a setlist: more actions on the whole setlist."
+  },
+  "setlistOpenInTab": "Open setlist in tab",
+  "@setlistOpenInTab": {
+    "description": "Item of the ⋯ menu at the top of the reader's title dropdown while reading a setlist: opens the setlist in a new reader tab. Keep short."
+  },
+  "setlistOpenInWindow": "Open setlist in window",
+  "@setlistOpenInWindow": {
+    "description": "Item of the ⋯ menu at the top of the reader's title dropdown while reading a setlist: opens the setlist in a window of its own. Keep short."
+  },
+  "setlistDuplicate": "Duplicate setlist",
+  "@setlistDuplicate": {
+    "description": "Item of the ⋯ menu at the top of the reader's title dropdown while reading a setlist: makes a copy of the setlist and opens it in the setlist editor. Keep short."
+  },
+  "setlistDelete": "Delete setlist",
+  "@setlistDelete": {
+    "description": "Item of the ⋯ menu at the top of the reader's title dropdown while reading a setlist: deletes the setlist (its scores stay in the library); a message offers Undo. Keep short."
+  },
+  "scoreInfoRating": "{stars, plural, =1{1 star of 5} other{{stars} stars of 5}}",
+  "@scoreInfoRating": {
+    "description": "Screen reader label for a score's rating, shown as a number and a star in the reader's title dropdown.",
+    "placeholders": {
+      "stars": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "scoreInfoDifficulty": "Difficulty {level} of 3",
+  "@scoreInfoDifficulty": {
+    "description": "Screen reader label for a score's difficulty, shown as one to three dots in the reader's title dropdown.",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   },
   "setlistPiecesSearchHint": "Search this setlist…",
   "@setlistPiecesSearchHint": {

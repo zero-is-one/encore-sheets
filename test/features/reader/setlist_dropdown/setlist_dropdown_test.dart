@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/browse/score_info_line.dart';
 import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
 import 'package:encore_sheets/features/reader/setlist_dropdown/setlist_dropdown.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,10 +17,19 @@ class _Calls {
   final picked = <int>[];
   final edited = <int>[];
   final editedSetlists = <Setlist>[];
+  final addedTo = <Setlist>[];
+  final shared = <Setlist>[];
+  final tabs = <Object>[];
+  var dismissed = 0;
 }
 
-Future<_Calls> _pump(WidgetTester tester, {int slot = 1}) async {
-  tester.view.physicalSize = const Size(1000, 900);
+Future<_Calls> _pump(
+  WidgetTester tester, {
+  int slot = 1,
+  Setlist? setlist,
+  double width = 1000,
+}) async {
+  tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final calls = _Calls();
@@ -33,14 +43,18 @@ Future<_Calls> _pump(WidgetTester tester, {int slot = 1}) async {
               right: 0,
               top: 0,
               child: SetlistDropdown(
-                setlist: _setlist,
+                setlist: setlist ?? _setlist,
                 slot: slot,
                 top: 0,
                 onPickPiece: calls.picked.add,
                 onEditScore: (_) {},
                 onEditSetlist: calls.editedSetlists.add,
+                onAddScores: calls.addedTo.add,
+                onShareSetlist: calls.shared.add,
+                onNewTab: calls.tabs.add,
+                onNewSetlistTab: calls.tabs.add,
                 onEdited: calls.edited.add,
-                onDismiss: () {},
+                onDismiss: () => calls.dismissed++,
               ),
             ),
           ],
@@ -148,4 +162,101 @@ void main() {
     await _tap(tester, find.byTooltip('Select'));
     expect(find.byTooltip('Drag to reorder'), findsNWidgets(5));
   });
+
+  testWidgets('each piece says what its details say', (tester) async {
+    final lib = Library.shared;
+    lib.update(
+      lib
+          .byId(_setlist.scoreIds[1])
+          .copyWith(
+            keySignature: 'G major',
+            seconds: 150,
+            rating: 4,
+            difficulty: 2,
+          ),
+    );
+    await _pump(tester);
+    expect(find.byType(ScoreInfoLine), findsNWidgets(5));
+    final row = find.ancestor(
+      of: find.text('OPEN'),
+      matching: find.byType(ScoreListRow),
+    );
+    for (final text in ['G major', '2:30', '4']) {
+      expect(find.descendant(of: row, matching: find.text(text)), findsOne);
+    }
+    expect(_button('4 stars of 5'), findsOneWidget);
+    expect(_button('Difficulty 2 of 3'), findsOneWidget);
+  });
+
+  testWidgets('Share setlist shares the whole setlist', (tester) async {
+    final calls = await _pump(tester);
+    await _tap(tester, find.byTooltip('Share setlist'));
+    expect(calls.shared.single.id, _setlist.id);
+  });
+
+  testWidgets("the setlist's ⋯ acts on the setlist", (tester) async {
+    final calls = await _pump(tester);
+    final more = find.byTooltip('More for this setlist');
+    await _tap(tester, more);
+    await _tap(tester, find.text('Add scores'));
+    expect(calls.addedTo.single.id, _setlist.id);
+
+    await _tap(tester, more);
+    // No windows here, so no item for them.
+    expect(find.text('Open setlist in window'), findsNothing);
+    await _tap(tester, find.text('Open setlist in tab'));
+    expect((calls.tabs.single as Setlist).id, _setlist.id);
+
+    await _tap(tester, more);
+    await _tap(tester, find.text('Duplicate setlist'));
+    expect(calls.editedSetlists.single.name, '${_setlist.name} copy');
+
+    await _tap(tester, more);
+    await _tap(tester, find.text('Delete setlist'));
+    expect(Library.shared.setlistById(_setlist.id), isNull);
+    expect(calls.dismissed, 1);
+    await _tap(tester, find.text('Undo'));
+    expect(Library.shared.setlistById(_setlist.id), isNotNull);
+  });
+
+  testWidgets("a row's ⋯ is the score's menu", (tester) async {
+    final calls = await _pump(tester);
+    final row = find.ancestor(
+      of: find.text('Für Elise'),
+      matching: find.byType(ScoreListRow),
+    );
+    // Not settled: the menu's page preview shows a spinner.
+    await tester.tap(
+      find.descendant(of: row, matching: find.byTooltip('More')),
+    );
+    await tester.pump();
+    for (final item in ['Edit details', 'Duplicate', 'Remove from setlist']) {
+      expect(find.text(item), findsOneWidget);
+    }
+    expect(find.text('Delete'), findsOneWidget);
+    await tester.tap(find.text('Open in tab'));
+    expect((calls.tabs.single as Score).title, 'Für Elise');
+  });
+
+  testWidgets('a long setlist opens on the piece being read', (tester) async {
+    final long = Library.shared.saveSetlist(
+      _setlist.copyWith(
+        scoreIds: [for (var i = 0; i < 84; i++) _setlist.scoreIds[i % 5]],
+      ),
+    );
+    await _pump(tester, setlist: long, slot: 60);
+    final open = tester.getCenter(find.text('OPEN')).dy;
+    // Near the middle of the list, between the heading and the bar.
+    expect(open, inInclusiveRange(350, 560));
+    expect(find.text('61'), findsOneWidget);
+    expect(find.text('1'), findsNothing);
+  });
+
+  for (final width in [360.0, 744.0, 1400.0]) {
+    testWidgets('fits a screen ${width.toInt()} wide', (tester) async {
+      await _pump(tester, width: width);
+      expect(tester.takeException(), isNull);
+      expect(find.byTooltip('Share setlist'), findsOneWidget);
+    });
+  }
 }

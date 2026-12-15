@@ -28,19 +28,23 @@ export 'setlist_editor_model.dart'
 /// moves the "Adding here" line. Esc closes the dropdown. Leaving (Back,
 /// Done, Play or Share) saves the setlist.
 class SetlistEditorScreen extends StatefulWidget {
-  const SetlistEditorScreen({this.setlist, super.key});
+  const SetlistEditorScreen({this.setlist, this.adding = false, super.key});
 
   /// The setlist to edit; a new, empty one when null.
   final Setlist? setlist;
+
+  /// Opens with the Scores dropdown down, as a new setlist does.
+  final bool adding;
 
   /// Opens the editor. Completes with the Play or Share result, or null when
   /// left with Back or Done.
   static Future<SetlistEditorResult?> open(
     BuildContext context, {
     Setlist? setlist,
+    bool adding = false,
   }) => Navigator.of(context).push(
     MaterialPageRoute<SetlistEditorResult>(
-      builder: (_) => SetlistEditorScreen(setlist: setlist),
+      builder: (_) => SetlistEditorScreen(setlist: setlist, adding: adding),
     ),
   );
 
@@ -56,7 +60,7 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
   final _keys = FocusNode(debugLabel: 'setlist editor');
 
   /// The Scores dropdown is open.
-  late var _adding = _model.entries.isEmpty;
+  late var _adding = widget.adding || _model.entries.isEmpty;
 
   /// The label, folder and notes card is open.
   var _details = false;

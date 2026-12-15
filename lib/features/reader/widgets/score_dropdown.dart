@@ -15,17 +15,13 @@ import 'score_summary.dart';
 /// ([ScoreSummary], with the edit button), then the setlists the score is
 /// in (tapping one reads the score from it) and "Add to setlist…".
 ///
-/// Outside a setlist this is the whole dropdown. In one it is the This
-/// score tab (see TitleDropdown), looking just the same under the [tabs];
-/// tapping the setlist being read ([reading]) calls [onReading] instead.
+/// For a score read on its own: in a setlist, the title opens the setlist
+/// instead (see SetlistDropdown).
 class ScoreDropdown extends StatefulWidget {
   const ScoreDropdown({
     required this.score,
     required this.onEdit,
     required this.onDismiss,
-    this.tabs,
-    this.reading,
-    this.onReading,
     this.onEditSetlist,
     super.key,
   });
@@ -34,12 +30,6 @@ class ScoreDropdown extends StatefulWidget {
 
   final Score score;
 
-  /// The This score | Setlist switcher, on top, the panel's full width.
-  final Widget? tabs;
-
-  /// The setlist the score is open from, and what tapping its link does.
-  final Setlist? reading;
-  final VoidCallback? onReading;
   final VoidCallback onEdit;
   final VoidCallback onDismiss;
 
@@ -66,23 +56,12 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
       );
     }
     return FrostedPanel(
-      // As wide as the Setlist tab's panel, in a setlist or not.
       width: ListPopoverPanel.sizeOf(context, 0).width,
-      // Under tabs, their top edge sits where the Setlist tab has it.
-      padding: EdgeInsets.fromLTRB(
-        ScoreDropdown._pad,
-        widget.tabs == null ? ScoreDropdown._pad : 20,
-        ScoreDropdown._pad,
-        ScoreDropdown._pad,
-      ),
+      padding: const EdgeInsets.all(ScoreDropdown._pad),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.tabs case final tabs?) ...[
-            tabs,
-            const SizedBox(height: 14),
-          ],
           ScoreSummary(score: s, onEdit: widget.onEdit),
           const SizedBox(height: 14),
           ..._setlistLinks(s),
@@ -115,15 +94,8 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
               setlistIndex(l, s) + 1,
               l.scoreIds.length,
             ),
-            onTap: switch (widget.onReading) {
-              final show? when l.id == widget.reading?.id => show,
-              _ => () => replaceReader(
-                context,
-                s,
-                setlist: l,
-                continuing: true,
-              ),
-            },
+            onTap: () =>
+                replaceReader(context, s, setlist: l, continuing: true),
           ),
         const SizedBox(height: 10),
       ],

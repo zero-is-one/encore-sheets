@@ -6,6 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../browse/score_info_line.dart';
 import '../browse/score_list_row.dart';
 
 /// A piece in the running order: its [slot] in the setlist, its score and
@@ -13,7 +14,8 @@ import '../browse/score_list_row.dart';
 typedef SetlistPiece = ({int slot, Score score, int number});
 
 /// The pieces of the title dropdown's running order, as score-list rows
-/// led by their number. The open one ([openSlot]) is tinted amber with its
+/// led by their number, with a second line of what their details say
+/// ([ScoreInfoLine]); the ones before the open piece are dimmed. The open one ([openSlot]) is tinted amber with its
 /// OPEN pill; every row ends in its ⋯ menu. In select mode ([selected] not
 /// null) rows lead with a check, and, when [onReorder] is given, end in a
 /// grip that drags them to a new place.
@@ -42,7 +44,10 @@ class SetlistPieceRows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Every row is as tall as the first, so a long setlist knows where
+    // each piece is without building it.
     return SliverReorderableList(
+      prototypeItem: pieces.isEmpty ? null : _spaced(_row(context, 0)),
       itemCount: pieces.length,
       onReorderItem: onReorder ?? (_, _) {},
       proxyDecorator: (child, _, _) => Material(
@@ -61,13 +66,13 @@ class SetlistPieceRows extends StatelessWidget {
           child: child,
         ),
       ),
-      itemBuilder: (context, i) => Padding(
-        key: ValueKey(pieces[i].slot),
-        padding: const EdgeInsets.only(bottom: 2),
-        child: _row(context, i),
-      ),
+      itemBuilder: (context, i) =>
+          _spaced(_row(context, i), key: ValueKey(pieces[i].slot)),
     );
   }
+
+  Widget _spaced(Widget row, {Key? key}) =>
+      Padding(key: key, padding: const EdgeInsets.only(bottom: 2), child: row);
 
   Widget _row(BuildContext context, int i) {
     final piece = pieces[i];
@@ -79,6 +84,8 @@ class SetlistPieceRows extends StatelessWidget {
       score: piece.score,
       open: open,
       tinted: open && selected == null,
+      played: selected == null && piece.slot < openSlot,
+      info: ScoreInfoLine(score: piece.score),
       leading: _Number(number: piece.number, open: open),
       selected: selected?.contains(piece.slot),
       onTap: () => onTap(piece),

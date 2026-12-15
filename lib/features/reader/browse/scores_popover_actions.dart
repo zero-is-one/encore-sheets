@@ -32,18 +32,3 @@ extension _Actions on _ScoresPopoverState {
     );
   }
 }
-
-/// A row's ⋯ menu actions.
-extension _RowMenu on _ScoresPopoverState {
-  /// A row's ⋯ › Duplicate: a copy of [s] joins the library, named
-  /// "<title> copy".
-  Future<void> _duplicate(Score s) async {
-    final l10n = context.l10n;
-    try {
-      await duplicateScore(s, title: l10n.scoreCopyTitle(s.title));
-    } on Object catch (e) {
-      if (!mounted) return;
-      showAppToast(context, l10n.browseDuplicateFailed(friendlyError(l10n, e)));
-    }
-  }
-}
