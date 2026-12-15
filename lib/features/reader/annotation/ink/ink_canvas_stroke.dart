@@ -2,6 +2,26 @@ part of 'ink_canvas.dart';
 
 /// The stroke being drawn, and the eraser and text tools.
 extension _Stroke on _InkCanvasState {
+  /// With the ruler showing: drawing follows its edge or stops at it;
+  /// shapes too. A symbol or text placed by an edge sits on it.
+  RulerLock? _lockFor(AnnotationTool tool, Offset global) {
+    if (!_s.ruler || _s.rulerGuide.centre == null) return null;
+    final lock = RulerLock.start(_s.rulerGuide, global);
+    return switch (tool) {
+      AnnotationTool.pencil || AnnotationTool.shapes => lock,
+      AnnotationTool.stamps || AnnotationTool.text when lock.onEdge => lock,
+      _ => null,
+    };
+  }
+
+  /// Where [e] lands on the page (fractions), after the ruler.
+  Offset _point(PointerEvent e, Size size) {
+    final lock = _lock;
+    final box = context.findRenderObject() as RenderBox?;
+    if (lock == null || box == null) return _frac(e.localPosition, size);
+    return _frac(box.globalToLocal(lock.apply(e.position)), size);
+  }
+
   /// The stroke being drawn, as it would be saved.
   InkItem? _current() {
     if (_points.isEmpty) return null;
@@ -212,20 +232,21 @@ extension _Stroke on _InkCanvasState {
     }
     if (e.buttons & kSecondaryStylusButton != 0) {
       switch (StylusPrefs.shared.button) {
-        case 'Eraser':
+        case StylusAction.eraser:
           return AnnotationTool.eraser;
-        case 'FirstFlatPen':
+        case StylusAction.firstFlatPen:
           _strokePen = AnnotationSession.presets
               .where((p) => p.flat)
               .firstOrNull;
           return AnnotationTool.pencil;
-        case 'LastFlatPen':
+        case StylusAction.lastFlatPen:
           _strokePen = AnnotationSession.presets
               .where((p) => p.flat)
               .lastOrNull;
           return AnnotationTool.pencil;
-        case 'Undo':
+        case StylusAction.undo:
           _s.undo();
+        default:
       }
     }
     return _s.tool;

@@ -30,6 +30,7 @@ extension _System on _ReaderScreenState {
       MidiHub.shared.scoreRequests.listen(_openFromMidi),
       // Face gestures (Tools › Face gestures) run their reader actions.
       FaceTurner.shared.actions.listen(_onAction),
+      PencilGestures.shared.made.listen(_onPencil),
     ];
     // A score window reads along but leaves the camera to the main window.
     if (!WindowMode.scoreWindow) FaceTurner.shared.attachReader();
@@ -74,13 +75,40 @@ extension _System on _ReaderScreenState {
     });
   }
 
+  /// A double-tap or squeeze of the Apple Pencil: what Settings › Stylus
+  /// says, while marking up. Not with a card, a dialog or the stamp maker
+  /// in front, nor halfway through a stroke.
+  void _onPencil(PencilGesture g) {
+    if (!mounted ||
+        !_annotating ||
+        _annotation.stylusDown ||
+        _display ||
+        _cardOpen ||
+        stampMaker.value != null ||
+        !(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return;
+    }
+    final a = g.resolve(
+      StylusPrefs.shared.pencil[g],
+      PencilGestures.shared.preferred[g],
+    );
+    if (a == null) return;
+    _annotation.run(a);
+    // The pencil is still in use: the wait before reading resumes starts
+    // again, and not at all while the pens show.
+    _stylusReturn?.cancel();
+    if (!_annotation.penManagerOpen) _stylusLifted();
+  }
+
   void _startAnnotating([AnnotationTool tool = AnnotationTool.pencil]) {
     // A score window shows the markings but doesn't edit them.
     if (WindowMode.scoreWindow) return;
     if (Restrictions.shared.locks(Restriction.annotations)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
+    AnnotationSession.takeStartingPen();
     _annotation
+      ..stylusDown = false
       ..choose(tool)
       ..startedAt = _ink.checkpoint();
     _update(() {

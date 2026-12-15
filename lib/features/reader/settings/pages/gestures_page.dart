@@ -123,7 +123,8 @@ class _GesturesPageState extends State<GesturesPage> {
           rows: [
             for (final g in ReaderGesture.values)
               GestureActionRow(
-                gesture: g,
+                icon: g.icon,
+                title: g.label(l10n),
                 action: p.gestures[g],
                 options: offeredReaderActions,
                 label: (a) => a.label(l10n),
@@ -139,7 +140,8 @@ class _GesturesPageState extends State<GesturesPage> {
           rows: [
             for (final g in ReaderGesture.whileMarkingUp)
               GestureActionRow(
-                gesture: g,
+                icon: g.icon,
+                title: g.label(l10n),
                 action: p.markupGestures[g],
                 options: MarkupAction.values,
                 label: (a) => a.label(l10n),

@@ -22,6 +22,7 @@ class SceneDelegate: FlutterSceneDelegate {
     super.sceneDidBecomeActive(scene)
     // What the share extension left meanwhile.
     IncomingFiles.shared.collectShared()
+    PencilGestures.shared.attach(to: window?.rootViewController?.view)
   }
 }
 

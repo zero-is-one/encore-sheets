@@ -5,14 +5,14 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
-import '../../reader_gestures.dart';
 import '../action_menu.dart';
 
-/// Settings › Gestures: one [gesture] and what it does; tapping the row
-/// opens the menu of [options].
+/// Settings › Gestures and Stylus: a gesture or button ([title]) and what
+/// it does; tapping the row opens the menu of [options].
 class GestureActionRow<T extends Object> extends StatelessWidget {
   const GestureActionRow({
-    required this.gesture,
+    required this.icon,
+    required this.title,
     required this.action,
     required this.options,
     required this.label,
@@ -20,7 +20,8 @@ class GestureActionRow<T extends Object> extends StatelessWidget {
     super.key,
   });
 
-  final ReaderGesture gesture;
+  final IconData icon;
+  final String title;
   final T? action;
   final List<T> options;
   final String Function(T) label;
@@ -33,7 +34,7 @@ class GestureActionRow<T extends Object> extends StatelessWidget {
       value: action,
       options: options,
       label: label,
-      tooltip: gesture.label(l10n),
+      tooltip: title,
       onPick: onPick,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 46),
@@ -43,18 +44,11 @@ class GestureActionRow<T extends Object> extends StatelessWidget {
             children: [
               SizedBox(
                 width: 22,
-                child: AppIcon(
-                  gesture.icon,
-                  size: 15,
-                  color: EncoreColors.textPrimary,
-                ),
+                child: AppIcon(icon, size: 15, color: EncoreColors.textPrimary),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  gesture.label(l10n),
-                  style: EncoreText.sans(size: TextSize.body),
-                ),
+                child: Text(title, style: EncoreText.sans(size: TextSize.body)),
               ),
               const SizedBox(width: 12),
               Expanded(

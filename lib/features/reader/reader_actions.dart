@@ -149,11 +149,7 @@ extension _Actions on _ReaderScreenState {
         MarkupAction.finish => _update(() => _annotating = false),
         MarkupAction.undo => _annotation.undo(),
         MarkupAction.redo => _annotation.redo(),
-        MarkupAction.penOrEraser => _annotation.choose(
-          _annotation.tool == AnnotationTool.eraser
-              ? AnnotationTool.pencil
-              : AnnotationTool.eraser,
-        ),
+        MarkupAction.penOrEraser => _annotation.switchEraser(),
         null => null,
       };
     }
