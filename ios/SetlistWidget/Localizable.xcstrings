@@ -1,0 +1,42 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "widget_setlist_name": {
+      "comment": "Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s setlist"
+          }
+        }
+      }
+    },
+    "widget_setlist_description": {
+      "comment": "Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The setlist you opened last. Tap a piece to open it there."
+          }
+        }
+      }
+    },
+    "widget_setlist_none": {
+      "comment": "Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open a setlist in Encore Sheets and it shows up here. Tap to choose one."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

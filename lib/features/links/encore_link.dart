@@ -19,11 +19,18 @@ sealed class EncoreLink {
       if (uri.host.isNotEmpty) uri.host,
       ...uri.pathSegments.where((s) => s.isNotEmpty),
     ];
+    if (parts.length == 1 && parts[0].toLowerCase() == 'setlists') {
+      return const SetlistsLink();
+    }
     if (parts.length != 2) return null;
     final id = parts[1];
     return switch (parts[0].toLowerCase()) {
       'score' => ScoreLink(id),
-      'setlist' => SetlistLink(id),
+      'setlist' => SetlistLink(
+        id,
+        piece: uri.queryParameters['piece'],
+        slot: int.tryParse(uri.queryParameters['slot'] ?? ''),
+      ),
       _ => null,
     };
   }
@@ -43,14 +50,41 @@ final class ScoreLink extends EncoreLink {
 }
 
 final class SetlistLink extends EncoreLink {
-  const SetlistLink(this.id);
+  const SetlistLink(this.id, {this.piece, this.slot});
   final String id;
 
-  @override
-  bool operator ==(Object other) => other is SetlistLink && other.id == id;
+  /// The piece to open it at: the score's uid, and its 0-based place among
+  /// the setlist's scores when the link was made. The place tells apart two
+  /// of the same score, and stands in for a piece that's gone.
+  final String? piece;
+  final int? slot;
+
+  /// `encore://setlist/<id>?piece=<uid>&slot=<n>`.
+  Uri get uri => Uri(
+    scheme: 'encore',
+    host: 'setlist',
+    pathSegments: [id],
+    queryParameters: piece == null && slot == null
+        ? null
+        : {'piece': ?piece, if (slot != null) 'slot': '$slot'},
+  );
 
   @override
-  int get hashCode => id.hashCode;
+  bool operator ==(Object other) =>
+      other is SetlistLink &&
+      other.id == id &&
+      other.piece == piece &&
+      other.slot == slot;
+
+  @override
+  int get hashCode => Object.hash(id, piece, slot);
+}
+
+/// `encore://setlists`: the Setlists list.
+final class SetlistsLink extends EncoreLink {
+  const SetlistsLink();
+
+  static final uri = Uri(scheme: 'encore', host: 'setlists');
 }
 
 /// Why a link can't be opened here.
@@ -68,33 +102,64 @@ enum LinkMissing {
 }
 
 /// Where a link leads: a score to read, from a setlist when one is given;
-/// or, when the library hasn't got it, [missing] says why.
-typedef LinkTarget = ({Score? score, Setlist? setlist, LinkMissing? missing});
+/// at its [slot] there; or, when the library hasn't got it, [missing] says
+/// why.
+typedef LinkTarget = ({
+  Score? score,
+  Setlist? setlist,
+  int? slot,
+  LinkMissing? missing,
+});
 
 /// Looks [link] up in [library]. A score in the Trash counts as missing; a
-/// setlist opens at its current piece when it's playing, else its first.
+/// setlist opens at the piece the link names, or else at its current piece
+/// when it's playing, else its first. ([SetlistsLink] leads to no score.)
 LinkTarget resolveLink(EncoreLink link, Library library) {
+  LinkTarget missing(LinkMissing why) =>
+      (score: null, setlist: null, slot: null, missing: why);
   switch (link) {
+    case SetlistsLink():
+      return (score: null, setlist: null, slot: null, missing: null);
     case ScoreLink(:final id):
       final local = int.tryParse(id);
       final score =
           library.scores.where((s) => s.uid == id).firstOrNull ??
           library.scores.where((s) => s.id == local).firstOrNull;
       return score == null
-          ? (score: null, setlist: null, missing: LinkMissing.score)
-          : (score: score, setlist: null, missing: null);
-    case SetlistLink(:final id):
+          ? missing(LinkMissing.score)
+          : (score: score, setlist: null, slot: null, missing: null);
+    case SetlistLink(:final id, :final piece, :final slot):
       final setlist =
           library.setlists.where((l) => l.uid == id).firstOrNull ??
           library.setlistById(id);
-
-      if (setlist == null) {
-        return (score: null, setlist: null, missing: LinkMissing.setlist);
-      }
-      final entry = setlist.resumeEntry;
-      if (entry == null) {
-        return (score: null, setlist: null, missing: LinkMissing.emptySetlist);
-      }
-      return (score: entry.score, setlist: setlist, missing: null);
+      if (setlist == null) return missing(LinkMissing.setlist);
+      final entry = piece == null && slot == null
+          ? setlist.resumeEntry
+          : _entryAt(setlist, piece, slot ?? 0);
+      if (entry == null) return missing(LinkMissing.emptySetlist);
+      return (
+        score: entry.score,
+        setlist: setlist,
+        slot: entry.slot,
+        missing: null,
+      );
   }
+}
+
+/// [setlist]'s entry for the score with uid [piece] nearest [slot] (the
+/// setlist may have been changed since the link was made); without one,
+/// what's at [slot] now, or after it.
+({int slot, Score score})? _entryAt(Setlist setlist, String? piece, int slot) {
+  final entries = setlist.availableEntries;
+  ({int slot, Score score})? nearest;
+  for (final e in entries) {
+    if (e.score.uid != piece) continue;
+    if (nearest == null ||
+        (e.slot - slot).abs() < (nearest.slot - slot).abs()) {
+      nearest = e;
+    }
+  }
+  return nearest ??
+      entries.where((e) => e.slot >= slot).firstOrNull ??
+      entries.lastOrNull;
 }

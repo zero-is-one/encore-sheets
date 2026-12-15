@@ -39,6 +39,8 @@ Library _libraryFromJson(Map<String, Object?> j) {
     },
     activeSetlistId: j['active'] as String?,
     activePosition: j['position'] as int? ?? 1,
+    lastSetlistId: j['last'] as String?,
+    lastPosition: j['lastPosition'] as int?,
   );
 }
 
@@ -65,4 +67,6 @@ Map<String, Object?> _libraryToJson(Library l) => {
   'recents': l._recents,
   'active': l.activeSetlistId,
   'position': l.activePosition,
+  'last': l.lastSetlistId,
+  'lastPosition': l.lastPosition,
 };

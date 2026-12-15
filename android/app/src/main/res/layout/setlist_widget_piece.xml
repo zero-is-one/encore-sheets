@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One piece on the home screen widget. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_piece"
+    style="@style/WidgetPiece">
+
+    <TextView
+        android:id="@+id/widget_piece_title"
+        style="@style/WidgetPieceTitle" />
+
+    <TextView
+        android:id="@+id/widget_piece_length"
+        style="@style/WidgetQuiet"
+        android:layout_marginStart="10dp"
+        android:maxLines="1" />
+</LinearLayout>

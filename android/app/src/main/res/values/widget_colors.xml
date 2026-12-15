@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home screen widget on a light home screen: paper and ink, from
+     lib/core/theme/encore_colors.dart. -->
+<resources>
+    <color name="widget_background">#FDFCF8</color>
+    <color name="widget_row">#0F15161B</color>
+    <color name="widget_text">#15161B</color>
+    <color name="widget_quiet">#A615161B</color>
+    <color name="widget_mark">#8F5F00</color>
+    <color name="widget_ripple">#2915161B</color>
+</resources>

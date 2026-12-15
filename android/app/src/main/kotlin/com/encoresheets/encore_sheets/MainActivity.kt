@@ -1,6 +1,7 @@
 package com.encoresheets.encore_sheets
 
 import android.content.Intent
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -14,6 +15,16 @@ class MainActivity : FlutterActivity() {
     /** Import › Google Drive: the Drive app's own picker. */
     private var drive: DrivePicker? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Made again after the system closed the app in the background: the
+        // link it was first opened with (a widget tap) was followed then, and
+        // mustn't take the reader back there now.
+        if (savedInstanceState != null && intent?.action == Intent.ACTION_VIEW) {
+            intent = Intent(this, MainActivity::class.java)
+        }
+        super.onCreate(savedInstanceState)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         present?.dispose()
@@ -26,6 +37,8 @@ class MainActivity : FlutterActivity() {
         bluetooth = BluetoothSync(this, flutterEngine.dartExecutor.binaryMessenger)
         drive?.dispose()
         drive = DrivePicker(this, flutterEngine.dartExecutor.binaryMessenger)
+        // The home screen widget, Today's setlist.
+        SetlistWidget.register(this, flutterEngine.dartExecutor.binaryMessenger)
         // Files opened with or shared to the app.
         IncomingFiles.attach(this, flutterEngine.dartExecutor.binaryMessenger)
     }

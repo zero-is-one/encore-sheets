@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget picker's picture of the widget (Android 12 on), with sample
+     pieces whose titles are the same in any language. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/WidgetRoot">
+
+    <LinearLayout style="@style/WidgetHeader">
+
+        <TextView
+            style="@style/WidgetTitle"
+            android:text="@string/widget_setlist_name" />
+
+        <ImageView style="@style/WidgetMark" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/WidgetPiece">
+
+        <TextView
+            style="@style/WidgetPieceTitle"
+            android:text="Canon in D"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            style="@style/WidgetQuiet"
+            android:layout_marginStart="10dp"
+            android:text="4:30"
+            tools:ignore="HardcodedText" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/WidgetPiece">
+
+        <TextView
+            style="@style/WidgetPieceTitle"
+            android:text="Clair de lune"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            style="@style/WidgetQuiet"
+            android:layout_marginStart="10dp"
+            android:text="5:00"
+            tools:ignore="HardcodedText" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/WidgetPiece">
+
+        <TextView
+            style="@style/WidgetPieceTitle"
+            android:text="Ave Maria"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            style="@style/WidgetQuiet"
+            android:layout_marginStart="10dp"
+            android:text="3:10"
+            tools:ignore="HardcodedText" />
+    </LinearLayout>
+</LinearLayout>

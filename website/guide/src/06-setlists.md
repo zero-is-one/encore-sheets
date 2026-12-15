@@ -15,6 +15,15 @@
 - The amber buttons at the top are for the whole setlist: share it, edit it, or tap **⋯** to add scores, open it in a tab or window, duplicate it or delete it. The **⋯** on a piece is for that score: share it, edit its details, or take it out of the setlist. **Select** lets you drag pieces into a new order, or move and remove several at once.
 - Share a setlist as a list, a single PDF, or a package another Encore Sheets user can import.
 
+### Today’s setlist on the home screen
+
+On Android tablets and iPad, the **Today’s setlist** widget shows the setlist you opened last on your home screen: its first pieces, how long each one is, and how many more there are.
+
+- On Android, touch and hold an empty spot on the home screen, choose **Widgets**, then find Encore Sheets. On iPad, touch and hold the home screen, tap **Edit** (or **+**), then **Add Widget**.
+- Tap a piece to open it in the setlist. Tap the setlist’s name to carry on where you left off.
+- Make the widget bigger to see more pieces. On iPad, choose the medium or the large size.
+- It follows your changes when you rename, reorder or delete the setlist. Until you open a setlist, tapping the widget shows your list of setlists.
+
 ### Folders and order
 
 - Tap **+** in **Setlists**, then **New folder**, to make a folder. Tap a folder to open it right in the list, and again to close it. Folders can hold other folders.

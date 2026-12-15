@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An empty slot on the home screen widget: no score in it yet. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_piece"
+    style="@style/WidgetPiece">
+
+    <TextView
+        android:id="@+id/widget_piece_title"
+        style="@style/WidgetPieceTitle"
+        android:textColor="@color/widget_quiet" />
+</LinearLayout>

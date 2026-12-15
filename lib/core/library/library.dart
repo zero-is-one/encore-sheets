@@ -15,6 +15,7 @@ import '../models/score_category.dart';
 import '../models/score_section.dart';
 import '../models/setlist.dart';
 import '../models/setlist_folders.dart';
+import '../models/setlist_rearrange.dart';
 import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
 import '../storage/db/library_db.dart' as db;
@@ -77,7 +78,11 @@ class Library extends ChangeNotifier {
     Map<String, List<int>> recents = const {},
     this.activeSetlistId,
     this.activePosition = 1,
-  }) : _libraries = libraries.isEmpty
+    String? lastSetlistId,
+    int? lastPosition,
+  }) : lastSetlistId = lastSetlistId ?? activeSetlistId,
+       lastPosition = lastPosition ?? activePosition,
+       _libraries = libraries.isEmpty
            ? const [MusicLibrary.starter]
            : [...libraries],
        _goneLibraries = {...goneLibraries},
@@ -120,9 +125,14 @@ class Library extends ChangeNotifier {
     _shared = l;
     invalidateFiles();
     documentChanged?.call(null);
+    replaced.value++;
   }
 
   static Library _shared = Library.sample();
+
+  /// Moves on each time [shared] is replaced, for what listens to the
+  /// library for as long as the app runs.
+  static final replaced = ValueNotifier<int>(0);
 
   /// Days a trashed score is kept before it's erased.
   static const keepDays = 30;
@@ -171,6 +181,12 @@ class Library extends ChangeNotifier {
   final Map<String, List<int>> _recents;
   String? activeSetlistId;
   int activePosition;
+
+  /// The setlist opened last, and the 1-based position it was left at:
+  /// kept when a score outside it is opened. It may have been deleted since
+  /// (see `lastSetlist`). Kept on this device only.
+  String? lastSetlistId;
+  int lastPosition;
 
   /// Id of the score open in the reader.
   int? openId;
@@ -390,6 +406,8 @@ class Library extends ChangeNotifier {
       ..addAll(fresh._recents);
     activeSetlistId = fresh.activeSetlistId;
     activePosition = fresh.activePosition;
+    lastSetlistId = fresh.lastSetlistId;
+    lastPosition = fresh.lastPosition;
     _revision++;
     Library.invalidateFiles();
     notifyListeners();

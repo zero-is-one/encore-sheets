@@ -182,6 +182,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
+        <!-- The home screen widget, Today's setlist. -->
+        <receiver
+            android:name=".SetlistWidget"
+            android:exported="false"
+            android:label="@string/widget_setlist_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/setlist_widget" />
+        </receiver>
         <service
             android:name="com.solusibejo.flutter_dynamic_icon_plus.FlutterDynamicIconPlusService"
             android:exported="false"
