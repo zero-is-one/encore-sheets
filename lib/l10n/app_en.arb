@@ -2640,7 +2640,7 @@
   },
   "toolbarBookmarksCsvEmpty": "No bookmarks found in that file",
   "@toolbarBookmarksCsvEmpty": {
-    "description": "Toast after 'Import from CSV…' when the chosen file has no rows with a title and a page in this PDF."
+    "description": "Toast after 'Import from CSV…' when the chosen file is empty."
   },
   "toolbarBookmarksImported": "{count, plural, =1{Imported 1 bookmark} other{Imported {count} bookmarks}}",
   "@toolbarBookmarksImported": {
@@ -2744,6 +2744,158 @@
   "toolbarBookmarksAdd": "Bookmark this page",
   "@toolbarBookmarksAdd": {
     "description": "Amber button at the bottom of the Bookmarks popover that adds a bookmark for the page open in the reader."
+  },
+  "indexImportTitle": "Check the index",
+  "@indexImportTitle": {
+    "description": "Title of the “Check the index” window, where a songbook index (a CSV file) is checked before its pieces are imported."
+  },
+  "indexImportHint": "Check that each column is set to what it holds. Tap a row to see its page.",
+  "@indexImportHint": {
+    "description": "Help text at the top of the “Check the index” window, where a songbook index (a CSV file) is checked before its pieces are imported."
+  },
+  "indexImportFirstRowHeadings": "First row is headings",
+  "@indexImportFirstRowHeadings": {
+    "description": "Switch in the “Check the index” window, where a songbook index (a CSV file) is checked before its pieces are imported: the file’s first row names the columns, so it isn’t a piece."
+  },
+  "indexImportShift": "Shift all pages",
+  "@indexImportShift": {
+    "description": "Label of a − / + stepper in the “Check the index” window, where a songbook index (a CSV file) is checked before its pieces are imported. It moves every page number, for a book whose printed page 1 is a later page of the PDF."
+  },
+  "indexImportFieldStart": "Start",
+  "@indexImportFieldStart": {
+    "description": "Choice in a column’s menu in the “Check the index” window: the column holds the page each piece starts on. Keep short."
+  },
+  "indexImportFieldEnd": "End",
+  "@indexImportFieldEnd": {
+    "description": "Choice in a column’s menu in the “Check the index” window: the column holds the page each piece ends on. Keep short."
+  },
+  "indexImportFieldPages": "Pages (12–15)",
+  "@indexImportFieldPages": {
+    "description": "Choice in a column’s menu in the “Check the index” window: the column holds a page or a range of pages. 12–15 is an example. Keep short."
+  },
+  "indexImportFieldSkip": "Skip",
+  "@indexImportFieldSkip": {
+    "description": "Choice in a column’s menu in the “Check the index” window: the column isn’t imported. Keep short."
+  },
+  "indexImportColumn": "Column {number}: {field}",
+  "@indexImportColumn": {
+    "description": "Tooltip and screen-reader name of a column’s menu in the “Check the index” window.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      },
+      "field": {
+        "type": "String",
+        "example": "Start"
+      }
+    }
+  },
+  "indexImportNoTitle": "No title",
+  "@indexImportNoTitle": {
+    "description": "Under a row that can’t be imported in the “Check the index” window: its title cell is empty."
+  },
+  "indexImportNoPage": "No page number",
+  "@indexImportNoPage": {
+    "description": "Under a row that can’t be imported in the “Check the index” window: it has no page number."
+  },
+  "indexImportBeforeFirst": "Page {page} is before the first page",
+  "@indexImportBeforeFirst": {
+    "description": "Under a row that can’t be imported in the “Check the index” window. {page} is 0 or less, after the pages were shifted.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "-2"
+      }
+    }
+  },
+  "indexImportPastLast": "Page {page} is past the last page, {last}",
+  "@indexImportPastLast": {
+    "description": "Under a row that can’t be imported in the “Check the index” window. {last} is how many pages the PDF has.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "340"
+      },
+      "last": {
+        "type": "int",
+        "example": "262"
+      }
+    }
+  },
+  "indexImportEndPastLast": "End page {page} is past the last page, so it will end on {last}",
+  "@indexImportEndPastLast": {
+    "description": "Note under a row in the “Check the index” window; the row is still imported. {last} is the PDF’s last page.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "265"
+      },
+      "last": {
+        "type": "int",
+        "example": "262"
+      }
+    }
+  },
+  "indexImportEndBeforeStart": "End page {page} comes before the start, so it will be one page",
+  "@indexImportEndBeforeStart": {
+    "description": "Note under a row in the “Check the index” window; the row is still imported, as a piece one page long.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "indexImportChooseTitle": "Choose which column holds the titles",
+  "@indexImportChooseTitle": {
+    "description": "Shown in the “Check the index” window while no column is set to Title."
+  },
+  "indexImportChoosePage": "Choose which column holds the start pages",
+  "@indexImportChoosePage": {
+    "description": "Shown in the “Check the index” window while no column is set to Start or Pages."
+  },
+  "indexImportProblems": "{count, plural, =1{1 row can’t be imported} other{{count} rows can’t be imported}}",
+  "@indexImportProblems": {
+    "description": "Under the table in the “Check the index” window, beside “Show only these”.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "indexImportShowProblems": "Show only these",
+  "@indexImportShowProblems": {
+    "description": "Button beside “3 rows can’t be imported” in the “Check the index” window: hides the other rows. Keep short."
+  },
+  "indexImportShowAll": "Show all rows",
+  "@indexImportShowAll": {
+    "description": "Button in the “Check the index” window that brings back the rows “Show only these” hid. Keep short."
+  },
+  "indexImportNoEnd": "{count, plural, =1{1 piece has no end page, so it will be one page long} other{{count} pieces have no end page, so each will be one page long}}",
+  "@indexImportNoEnd": {
+    "description": "Note under the table in the “Check the index” window.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "indexImportBackToTable": "Back to the table",
+  "@indexImportBackToTable": {
+    "description": "Button over the PDF page in the “Check the index” window on a narrow screen: shows the rows again. Keep short."
+  },
+  "indexImportImport": "{count, plural, =0{Nothing to import} =1{Import 1 piece} other{Import {count} pieces}}",
+  "@indexImportImport": {
+    "description": "Amber button in the “Check the index” window. With 0 it’s disabled.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "48"
+      }
+    }
   },
   "overlayFaceGestures": "Face gestures are on",
   "@overlayFaceGestures": {

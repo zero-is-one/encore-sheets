@@ -179,7 +179,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
 
   Future<void> _importCsv() async {
     final l10n = context.l10n;
-    final n = await importSongbookBookmarks(widget.document, _marks);
+    final n = await importSongbookBookmarks(context, widget.document, _marks);
     if (!mounted || n == null) return;
     setState(() {});
     widget.onToast?.call(
