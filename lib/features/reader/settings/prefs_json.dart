@@ -2,6 +2,7 @@ import '../reader_gestures.dart';
 import '../reader_models.dart';
 import 'app_prefs.dart';
 import 'general_settings.dart';
+import 'stylus_actions.dart';
 
 Map<String, Object?> readerToJson(ReaderPrefs p) => {
   'alwaysShowSeek': p.alwaysShowSeek,
@@ -79,7 +80,9 @@ Map<String, Object?> stylusToJson(StylusPrefs s) => {
   'startOnTouch': s.startOnTouch,
   'returnOnLift': s.returnOnLift,
   'returnDelay': s.returnDelay,
-  'button': s.button,
+  'button': s.button?.saved ?? StylusAction.nothing,
+  for (final g in PencilGesture.values)
+    g.name: s.pencil[g]?.saved ?? StylusAction.nothing,
   'fingerDraws': s.fingerDraws,
   'leftHanded': s.leftHanded,
 };
@@ -87,15 +90,21 @@ Map<String, Object?> stylusToJson(StylusPrefs s) => {
 void stylusFromJson(StylusPrefs s, Map<String, Object?> j) {
   // The side button's Highlighter became First flat pen: it drew with
   // the first flat-ended saved pen.
-  final button = j['button'] as String?;
+  final button = j['button'];
   s
     ..tilt = j['tilt'] as bool? ?? s.tilt
     ..startOnTouch = j['startOnTouch'] as bool? ?? s.startOnTouch
     ..returnOnLift = j['returnOnLift'] as bool? ?? s.returnOnLift
     ..returnDelay = j['returnDelay'] as int? ?? s.returnDelay
-    ..button = button == 'Highlighter' ? 'FirstFlatPen' : button ?? s.button
+    ..button = button == 'Highlighter'
+        ? StylusAction.firstFlatPen
+        : StylusAction.read(button, StylusAction.forButton, s.button)
     ..fingerDraws = j['fingerDraws'] as bool? ?? s.fingerDraws
     ..leftHanded = j['leftHanded'] as bool? ?? s.leftHanded;
+  for (final g in PencilGesture.values) {
+    final a = StylusAction.read(j[g.name], StylusAction.forPencil, s.pencil[g]);
+    a == null ? s.pencil.remove(g) : s.pencil[g] = a;
+  }
 }
 
 Map<String, Object?> displayToJson(DisplayOptions d) => {

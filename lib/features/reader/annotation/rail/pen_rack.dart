@@ -16,7 +16,8 @@ import 'tool_settings.dart';
 /// The rail's saved pens, each drawn side-on with its nib and band in its
 /// ink: a pointed nib for round ends, a chisel for flat. The pen in hand
 /// is lit and slides out toward the page; tapping it again opens its
-/// options. The dashed pen at the end adds a copy of the pen in hand.
+/// options. The pen markup starts with has a small dot. The dashed pen at
+/// the end adds a copy of the pen in hand.
 class PenRack extends StatelessWidget {
   const PenRack({required this.session, this.anchor, super.key});
 
@@ -34,9 +35,11 @@ class PenRack extends StatelessWidget {
         : null;
     // The pens point at the page. On a flat rail they stand on end.
     final to = RailPrefs.shared.toPage;
+    String name(NamedPreset p) => p.starts ? l10n.penStartName(p.name) : p.name;
     Widget slot(int i, NamedPreset p) => _Slot(
-      label: i == inHand ? l10n.annotationToolOptions(p.name) : p.name,
+      label: i == inHand ? l10n.annotationToolOptions(name(p)) : name(p),
       selected: i == inHand,
+      starts: p.starts,
       onTap: () => s.tapPen(i),
       child: RotatedBox(
         quarterTurns: switch (to) {
@@ -83,10 +86,14 @@ class _Slot extends StatelessWidget {
     required this.onTap,
     required this.child,
     this.selected = false,
+    this.starts = false,
   });
 
   final String label;
   final bool selected;
+
+  /// Markup starts with this pen: it has a [StartingPenDot].
+  final bool starts;
   final VoidCallback onTap;
   final Widget child;
 
@@ -117,11 +124,35 @@ class _Slot extends StatelessWidget {
                   Center(child: child),
                   // The pen in hand opens its options when tapped again.
                   if (selected) const OptionsCue(color: EncoreColors.amber),
+                  if (starts) const StartingPenDot(),
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The small amber dot on the pen markup starts with, in the corner of its
+/// place on the rack away from the [OptionsCue].
+class StartingPenDot extends StatelessWidget {
+  const StartingPenDot({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final up = RailPrefs.shared.toPage == AxisDirection.up;
+    return Positioned(
+      top: up ? null : 3,
+      bottom: up ? 3 : null,
+      right: 3,
+      child: const DecoratedBox(
+        decoration: BoxDecoration(
+          color: EncoreColors.amber,
+          shape: BoxShape.circle,
+        ),
+        child: SizedBox.square(dimension: 5),
       ),
     );
   }

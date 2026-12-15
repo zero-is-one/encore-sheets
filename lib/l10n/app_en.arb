@@ -1319,9 +1319,43 @@
   "@settingsStylusTilt": {
     "description": "Switch in Settings › Stylus: tilting the stylus draws wider, lighter lines."
   },
+  "settingsStylusDoubleTap": "Double-tap",
+  "@settingsStylusDoubleTap": {
+    "description": "Row in Settings › Stylus, on an iPad: opens a menu of what double-tapping the side of an Apple Pencil does."
+  },
+  "settingsStylusSqueeze": "Squeeze",
+  "@settingsStylusSqueeze": {
+    "description": "Row in Settings › Stylus, on an iPad that senses it: opens a menu of what squeezing an Apple Pencil does."
+  },
+  "settingsStylusPenOrEraser": "Pen / eraser",
+  "@settingsStylusPenOrEraser": {
+    "description": "Choice for an Apple Pencil double-tap or squeeze: switches from the pen to the eraser, and back. Keep short."
+  },
+  "settingsStylusShowPens": "Show pens",
+  "@settingsStylusShowPens": {
+    "description": "Choice for an Apple Pencil double-tap or squeeze: opens the list of saved pens, or closes it. Keep short."
+  },
+  "settingsStylusPreviousTool": "Previous tool",
+  "@settingsStylusPreviousTool": {
+    "description": "What an Apple Pencil double-tap or squeeze does when the iPad’s own settings say to switch to the last tool used: goes back to it. Shown inside settingsStylusIpadSetting. Keep short."
+  },
+  "settingsStylusIpadSetting": "iPad setting: {action}",
+  "@settingsStylusIpadSetting": {
+    "description": "Choice for an Apple Pencil double-tap or squeeze: does what the iPad’s own Apple Pencil settings say. {action} is what that is now.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "Pen / eraser"
+      }
+    }
+  },
+  "settingsStylusPencilNote": "These work while you mark up. “iPad setting” does what Apple Pencil in the iPad’s own Settings says. If a shortcut is chosen there, only the shortcut runs.",
+  "@settingsStylusPencilNote": {
+    "description": "Note under the double-tap and squeeze rows in Settings › Stylus. “iPad setting” is the choice in their menus (settingsStylusIpadSetting)."
+  },
   "settingsStylusSideButton": "Side button",
   "@settingsStylusSideButton": {
-    "description": "Row in Settings › Stylus; tapping cycles what the stylus's side button does."
+    "description": "Row in Settings › Stylus: opens a menu of what holding the stylus's side button does."
   },
   "settingsStylusButtonEraser": "Eraser",
   "@settingsStylusButtonEraser": {
@@ -4064,6 +4098,24 @@
   "penDelete": "Delete pen",
   "@penDelete": {
     "description": "Button in a saved pen's options in the markup toolbar: removes the pen from the toolbar (an Undo toast follows)."
+  },
+  "penStart": "Start with this pen",
+  "@penStart": {
+    "description": "Switch in a saved pen’s options, in the pen manager: markup always starts with this pen. Only one pen can have it on."
+  },
+  "penStartHint": "Each time you mark up",
+  "@penStartHint": {
+    "description": "Helper text beside the Start with this pen switch. Keep short."
+  },
+  "penStartName": "{name} (starting pen)",
+  "@penStartName": {
+    "description": "Tooltip of the saved pen that markup always starts with, on the markup toolbar. {name} is the pen.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Black pen"
+      }
+    }
   },
   "penName": "Pen name",
   "@penName": {

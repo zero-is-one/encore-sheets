@@ -18,6 +18,7 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		E1F11E0000000000000000B1 /* IncomingFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F11E0000000000000000F1 /* IncomingFiles.swift */; };
+		E1BE4C0000000000000000B1 /* PencilGestures.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BE4C0000000000000000F1 /* PencilGestures.swift */; };
 		E15A4E0000000000000000B1 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E15A4E0000000000000000F1 /* ShareViewController.swift */; };
 		E15A4E0000000000000000B2 /* ShareInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = E15A4E0000000000000000F2 /* ShareInbox.swift */; };
 		E15A4E0000000000000000B3 /* ShareInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = E15A4E0000000000000000F2 /* ShareInbox.swift */; };
@@ -85,6 +86,7 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E1F11E0000000000000000F1 /* IncomingFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncomingFiles.swift; sourceTree = "<group>"; };
+		E1BE4C0000000000000000F1 /* PencilGestures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PencilGestures.swift; sourceTree = "<group>"; };
 		E15A4E000000000000000001 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E15A4E0000000000000000F1 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		E15A4E0000000000000000F2 /* ShareInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInbox.swift; sourceTree = "<group>"; };
@@ -167,6 +169,7 @@
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				E1C10D0000000000000000F1 /* ICloudFolder.swift */,
 				E1F11E0000000000000000F1 /* IncomingFiles.swift */,
+				E1BE4C0000000000000000F1 /* PencilGestures.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -371,6 +374,7 @@
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				E1C10D0000000000000000B1 /* ICloudFolder.swift in Sources */,
 				E1F11E0000000000000000B1 /* IncomingFiles.swift in Sources */,
+				E1BE4C0000000000000000B1 /* PencilGestures.swift in Sources */,
 				E15A4E0000000000000000B3 /* ShareInbox.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

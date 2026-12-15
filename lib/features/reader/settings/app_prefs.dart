@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import 'stylus_actions.dart';
 
 /// Reader actions a key, pedal, MIDI message or touch can be bound to.
 enum ReaderAction {
@@ -180,29 +181,16 @@ class StylusPrefs extends ChangeNotifier {
   /// Seconds after lifting the stylus before reading resumes.
   int returnDelay = 3;
 
-  /// What the stylus's side button does: one of [buttons] (saved as is;
-  /// shown through [buttonLabel]). FirstFlatPen and LastFlatPen draw with
-  /// the first or last saved pen with flat ends.
-  String button = 'Eraser';
+  /// What the stylus's side button does while it's held
+  /// ([StylusAction.forButton]); null: nothing.
+  StylusAction? button = StylusAction.eraser;
 
-  static const buttons = [
-    'Eraser',
-    'FirstFlatPen',
-    'LastFlatPen',
-    'Undo',
-    'Off',
-  ];
+  /// What each Apple Pencil gesture does ([StylusAction.forPencil]); one
+  /// that isn't here does nothing.
+  final Map<PencilGesture, StylusAction> pencil = {
+    for (final g in PencilGesture.values) g: StylusAction.ipadSetting,
+  };
 
-  /// The side button choice [value] in the current language.
-  static String buttonLabel(AppLocalizations l10n, String value) =>
-      switch (value) {
-        'Eraser' => l10n.settingsStylusButtonEraser,
-        'FirstFlatPen' => l10n.settingsStylusButtonFirstFlatPen,
-        'LastFlatPen' => l10n.settingsStylusButtonLastFlatPen,
-        'Undo' => l10n.settingsStylusButtonUndo,
-        'Off' => l10n.commonOff,
-        _ => value,
-      };
   bool fingerDraws = false;
 
   /// Writes with the left hand: the stamp magnifier opens to the right of
