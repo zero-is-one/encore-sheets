@@ -68,7 +68,7 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
       ),
       ActionValue.pitch => PanelField(
         value: _b.value,
-        hint: l10n.marksValueNoteHint,
+        hint: l10n.marksValuePitchHint,
         onChanged: _type,
       ),
       ActionValue.text => PanelField(
