@@ -159,8 +159,29 @@ void main() {
     }
   });
 
-  test('no end page is one page; a wrong one is noted and kept inside', () {
-    final rows = read('Title,Start,End\nA,4,\nB,9,7\nC,18,25\nD,10,12\n');
+  test('no end page runs up to the next piece, in page order', () {
+    List<(int, int)> pages(String text, {int shift = 0}) => [
+      for (final r in read(text, shift: shift))
+        if (r.entry case final e?) (e.start + 1, e.end + 1),
+    ];
+    // Out of order, two on one page, and the last to the end of the book.
+    expect(pages('Title,Page\nC,9\nA,3\nB,5\nB2,5\n'), [
+      (9, 20),
+      (3, 4),
+      (5, 5),
+      (5, 8),
+    ]);
+    expect(pages('Title,Page\nA,3\nB,5\n', shift: 2), [(5, 6), (7, 20)]);
+    // Given ends stay, and a row with no title still ends the one before.
+    expect(pages('Title,Start,End\nA,3,4\nB,6,\n,9,\nC,12,12\n'), [
+      (3, 4),
+      (6, 8),
+      (12, 12),
+    ]);
+  });
+
+  test('a wrong end page is noted and kept inside', () {
+    final rows = read('Title,Start,End\nA,4,4\nB,9,7\nC,18,25\nD,10,12\n');
     expect(
       [for (final r in rows) (r.entry!.start, r.entry!.end, r.note)],
       [

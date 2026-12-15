@@ -2873,9 +2873,9 @@
   "@indexImportShowAll": {
     "description": "Button in the “Check the index” window that brings back the rows “Show only these” hid. Keep short."
   },
-  "indexImportNoEnd": "{count, plural, =1{1 piece has no end page, so it will be one page long} other{{count} pieces have no end page, so each will be one page long}}",
+  "indexImportNoEnd": "{count, plural, =1{1 piece has no end page, so it runs up to the next piece} other{{count} pieces have no end page, so each runs up to the next piece}}",
   "@indexImportNoEnd": {
-    "description": "Note under the table in the “Check the index” window.",
+    "description": "Note under the table in the “Check the index” window. A piece without an end page ends on the page before the next piece starts.",
     "placeholders": {
       "count": {
         "type": "int",

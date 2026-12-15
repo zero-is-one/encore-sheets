@@ -66,6 +66,25 @@ void main() {
     );
   });
 
+  testWidgets('shows the end pages it worked out', (tester) async {
+    await show(tester, 'Title,Page\nMisty,3\nNardis,8\n');
+    expect(find.text('3–7'), findsOneWidget);
+    expect(find.text('8–30'), findsOneWidget);
+    await tester.tap(find.byIcon(TablerIcons.plus));
+    await tester.pump();
+    expect(find.text('4–8'), findsOneWidget);
+    expect(
+      find.text('2 pieces have no end page, so each runs up to the next piece'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows them in the End column when there is one', (tester) async {
+    await show(tester, 'Title,Start,End\nMisty,3,\nNardis,8,9\n');
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+  });
+
   testWidgets('Cancel returns nothing', (tester) async {
     final result = await show(tester, csv);
     await tester.tap(find.text('Cancel'));
@@ -99,7 +118,7 @@ void main() {
     await tester.tap(find.text('Import 2 pieces'));
     await tester.pumpAndSettle();
     final rows = result()! as List<IndexRow>;
-    expect((rows[1].composer, rows[1].start, rows[1].end), ('tenor', 16, 16));
+    expect((rows[1].composer, rows[1].start, rows[1].end), ('tenor', 16, 29));
   });
 
   testWidgets('headings off makes the first row a piece', (tester) async {

@@ -42,7 +42,7 @@ void main() {
       expect(rows[0].composer, 'Kosma');
       expect(rows[0].key, 'Gm');
       expect(rows[0].tags, ['standard', 'ballad']);
-      expect((rows[1].start, rows[1].end), (56, 56));
+      expect((rows[1].start, rows[1].end), (56, 199));
     });
 
     test('without a header: title, pages, composer', () {

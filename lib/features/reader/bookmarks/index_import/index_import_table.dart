@@ -275,6 +275,35 @@ class _IndexImportTableState extends State<IndexImportTable> {
         widget.shift != 0 &&
         (onPages && row.start != null ||
             field == IndexField.end && row.end != null);
+    // An end page worked out goes in the End column, or else after the start.
+    final filled = row.filledEnd;
+    final endColumn = widget.layout.columnOf(IndexField.end);
+    if (filled != null && column == endColumn) {
+      return text('$filled', EncoreColors.amber);
+    }
+    final upTo =
+        filled != null && endColumn < 0 && onPages && filled > row.start!
+        ? '–$filled'
+        : '';
+    if (!moved && upTo.isNotEmpty) {
+      return Text.rich(
+        TextSpan(
+          text: raw,
+          children: [
+            TextSpan(
+              text: upTo,
+              style: const TextStyle(color: EncoreColors.amber),
+            ),
+          ],
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: EncoreText.sans(
+          size: TextSize.callout,
+          color: EncoreColors.textPrimary,
+        ),
+      );
+    }
     if (!moved) {
       return text(
         raw,
@@ -298,7 +327,7 @@ class _IndexImportTableState extends State<IndexImportTable> {
         ),
         Flexible(
           child: text(
-            shiftPages(raw, widget.shift),
+            '${shiftPages(raw, widget.shift)}$upTo',
             wrong ? EncoreColors.rose : EncoreColors.amber,
           ),
         ),

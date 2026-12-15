@@ -24,7 +24,7 @@ If you have a spreadsheet that lists the pieces in a songbook, save it as a CSV 
 5. Rows that can't be imported say why, for example because the page is past the end of the PDF. **Show only these** hides the rest. They're left out, and the other rows still come in.
 6. Tap **Import**, which says how many pieces will come in, or **Cancel** to add nothing.
 
-A piece with no end page is one page long. To change that afterwards, edit its bookmark, or add an end column to the file before you import it.
+A piece with no end page runs to the page before the next piece, and the last one to the end of the PDF. The table shows the end pages Encore worked out in amber. To change one afterwards, edit its bookmark.
 
 ### Buttons on the page
 

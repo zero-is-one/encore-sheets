@@ -262,7 +262,7 @@ class _IndexImportViewState extends State<IndexImportView> {
       ];
     }
     final problems = _rows.where((r) => r.problem != null).length;
-    final noEnd = _rows.where((r) => r.entry != null && r.end == null).length;
+    final noEnd = _rows.where((r) => r.filledEnd != null).length;
     return [
       if (problems > 0)
         Wrap(

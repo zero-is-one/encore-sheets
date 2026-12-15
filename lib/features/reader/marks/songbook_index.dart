@@ -90,6 +90,7 @@ class SheetRow {
     required this.title,
     this.start,
     this.end,
+    this.filledEnd,
     this.problem,
     this.note,
     this.entry,
@@ -104,11 +105,35 @@ class SheetRow {
   final int? start;
   final int? end;
 
+  /// The end page worked out for a piece the sheet gives none: the page
+  /// before the next piece, from 1.
+  final int? filledEnd;
+
   final IndexProblem? problem;
   final IndexNote? note;
 
   /// The piece it makes; null when there's a [problem].
   final IndexRow? entry;
+
+  /// This row with its piece ending on page [last], from 1.
+  SheetRow _filledTo(int last) {
+    final e = entry!;
+    return SheetRow(
+      index: index,
+      title: title,
+      start: start,
+      filledEnd: last,
+      entry: (
+        title: e.title,
+        start: e.start,
+        end: last - 1,
+        composer: e.composer,
+        genre: e.genre,
+        key: e.key,
+        tags: e.tags,
+      ),
+    );
+  }
 }
 
 /// A songbook index as a table of cells: CSV, semicolon-separated or
@@ -152,15 +177,33 @@ class SongbookSheet {
 
   /// The rows as [layout] reads them, every page moved by [shift], for a
   /// book of [pageCount] pages. Pages are counted from 1 in the sheet. A
-  /// row without an end page is one page long.
+  /// piece without an end page runs to the page before the next piece, the
+  /// last one to the end of the book; pieces starting on the same page as
+  /// the next one are that page only.
   List<SheetRow> read(
     IndexLayout layout, {
     required int pageCount,
     int shift = 0,
-  }) => [
-    for (var i = layout.headings ? 1 : 0; i < rows.length; i++)
-      _read(i, layout, pageCount, shift),
-  ];
+  }) {
+    final out = [
+      for (var i = layout.headings ? 1 : 0; i < rows.length; i++)
+        _read(i, layout, pageCount, shift),
+    ];
+    // Every row that starts in the book, by page, then in the sheet's order
+    // (sort isn't stable). One without a title still ends the piece before.
+    final byPage = [
+      for (final (i, r) in out.indexed)
+        if (r.start case final s? when s >= 1 && s <= pageCount)
+          (i: i, page: s),
+    ]..sort((a, b) => a.page != b.page ? a.page - b.page : a.i - b.i);
+    for (final (n, at) in byPage.indexed) {
+      final row = out[at.i];
+      if (row.entry == null || row.end != null) continue;
+      final last = n + 1 < byPage.length ? byPage[n + 1].page - 1 : pageCount;
+      out[at.i] = row._filledTo(last < at.page ? at.page : last);
+    }
+    return out;
+  }
 
   SheetRow _read(int i, IndexLayout layout, int pageCount, int shift) {
     String at(IndexField f) => cell(i, layout.columnOf(f));
