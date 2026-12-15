@@ -55,6 +55,8 @@ Map<String, Object?> marksToJson(ScoreMarks m) => {
         'color': b.color.toARGB32(),
         'value': b.value,
         'size': b.size.name,
+        if (b.wait > 0) 'wait': b.wait,
+        if (b.waitUnit != WaitUnit.seconds) 'waitUnit': b.waitUnit.name,
         if (b.midi.isNotEmpty) 'midi': [for (final x in b.midi) x.toJson()],
       },
   ],
@@ -160,6 +162,8 @@ ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
         size: (l['size'] as num?)?.toDouble(),
       ),
   ]);
+  WaitUnit unit(Object? name) =>
+      WaitUnit.values.asNameMap()[name] ?? WaitUnit.seconds;
   m.buttons.addAll([
     for (final b in list('buttons'))
       PageButton(
@@ -171,6 +175,11 @@ ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
         color: Color(b['color'] as int? ?? 0xFF38BDF8),
         value: b['value'] as String? ?? '',
         size: ButtonSize.values.asNameMap()[b['size']] ?? ButtonSize.medium,
+        wait: ((b['wait'] as num?)?.toInt() ?? 0).clamp(
+          0,
+          unit(b['waitUnit']).most,
+        ),
+        waitUnit: unit(b['waitUnit']),
         midi: [
           for (final x in (b['midi'] as List?) ?? const [])
             if (x is Map) MidiMessage.fromJson(x.cast()),

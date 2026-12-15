@@ -1,26 +1,23 @@
 part of 'reader_screen.dart';
 
-/// What an on-page button does when tapped (or run by a pedal) in
-/// [ReaderScreen].
-extension _RunButtons on _ReaderScreenState {
-  void _runButton(PageButton b) {
+/// What an on-page button does in [ReaderScreen], once it's tapped (or run
+/// by a pedal) and has waited its wait ([_WaitingButtons._runButton]).
+extension _ActButtons on _ReaderScreenState {
+  /// [reading] is the button whose note was open when [b] was tapped.
+  void _actButton(PageButton b, {PageButton? reading}) {
     final l10n = context.l10n;
     final m = _practice.metronome;
     final track = _practice.track;
     final count = _pageCount;
-    final reading = _note?.button;
-    _closeNote();
     switch (b.action) {
       case ButtonAction.metronome:
         m.toggle();
       case ButtonAction.tempo:
-        m.setBpm(int.tryParse(b.value.trim()) ?? m.bpm);
+        m.setBpm(_tempoOf(b));
         if (!m.running) m.toggle();
         _showToast(l10n.readerMetronomeBpm(m.bpm));
       case ButtonAction.pitch:
-        // The value names the note: "A4", "F♯3" (A4 when it's blank).
-        final note = b.value.trim().replaceAll('#', '♯');
-        _practice.playNote(note.isEmpty ? 'A4' : note);
+        _practice.playNote(_pitchOf(b));
       case ButtonAction.audio:
         _practice.toggleTrack();
       case ButtonAction.audioPause:

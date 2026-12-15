@@ -55,6 +55,8 @@ class PageButton {
     this.color = EncoreColors.sky,
     this.value = '',
     this.size = ButtonSize.medium,
+    this.wait = 0,
+    this.waitUnit = WaitUnit.seconds,
     List<MidiMessage>? midi,
   }) : midi = midi ?? [];
 
@@ -69,6 +71,13 @@ class PageButton {
   /// a written note, a page number, a web address, a file path, a start
   /// time or a score.
   String value;
+
+  /// How long it waits after a tap before it acts, in [waitUnit]s (0: it
+  /// acts at once). Kept, but not used, while its action can't wait.
+  int wait;
+  WaitUnit waitUnit;
+
+  bool get waits => wait > 0 && action.canWait;
 
   /// The messages [ButtonAction.midi] sends, in order.
   final List<MidiMessage> midi;
