@@ -15,10 +15,11 @@
 
 ### Buttons on the page
 
-Buttons sit on the music and do something when you tap them: jump back for a repeat, D.S. or D.C., on to the coda, set the metronome, play the practice track, open the next piece and more.
+Buttons sit on the music and do something when you tap them: jump back for a repeat, D.S. or D.C., on to the coda, set the metronome, play the practice track, open the next piece, show a note and more.
 
 - Open **Tools** › **Buttons**, then tap the music where a button goes. A menu opens right there: **What happens when you tap here?** Pick under **GO SOMEWHERE** for a jump, or under **DO SOMETHING** for anything else.
 - A jump then asks where it lands: tap the spot, using the strip of pages to get there. **D.C.** lands at the top of page 1 by itself.
 - Tap a button to open its card: its label, **Change** for what it does (a jump can become a tempo button and back), its setting, color and size, and delete. Drag a button or its landing to move it.
 - **All** lists every button in the score by page; the **⋯** button sets the order the pedal follows jumps in and how jumps look. Tap **Done** to finish.
+- **Note** keeps a reminder out of the way of the music. Pick it under **DO SOMETHING**, then write as much as you like under **SETTING**; the button's label becomes the note's title. While reading, tap the button to open the note beside it, and tap anywhere else to close it. A long note scrolls. The pencil opens the button's card to change the text.
 - While reading, hold a button to change it.

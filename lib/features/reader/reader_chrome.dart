@@ -322,6 +322,7 @@ extension _Chrome on _ReaderScreenState {
             ),
           ),
         ),
+      ?_noteCard(),
       if (_toast != null && _edgeToast)
         Positioned.fill(child: ReaderToast(message: _toast!, large: true))
       else if (_toast != null)
@@ -460,6 +461,7 @@ extension _Chrome on _ReaderScreenState {
       !_finding &&
       !_transport &&
       !_opts.reflow &&
+      _note == null &&
       _pop == null;
 
   /// Opens [pop] or shuts it. Only the controls build again (the keys

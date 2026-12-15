@@ -7,19 +7,25 @@ part of 'reader_screen.dart';
 /// and buttons, and the panel's own calls.
 extension _ActionButtons on _ReaderScreenState {
   /// Opens the Buttons editor, with [select] (a [JumpLink] or a
-  /// [PageButton]) chosen in it.
-  void _openActionButtons({Object? select}) {
+  /// [PageButton]) chosen in it, its card beside [beside] on screen. With
+  /// [write] the button's note is ready to type in.
+  void _openActionButtons({
+    Object? select,
+    Offset? beside,
+    bool write = false,
+  }) {
     if (Restrictions.shared.locks(Restriction.annotations)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
     _update(() {
       _closeEditor();
-      _editor = ActionButtonsEditor(_marks);
+      _note = null;
+      _editor = ActionButtonsEditor(_marks)..pointer = beside;
       switch (select) {
         case final JumpLink l:
           _editor!.selectLink(l);
         case final PageButton b:
-          _editor!.selectButton(b);
+          _editor!.selectButton(b, write: write);
       }
       _controls = false;
       _pop = null;

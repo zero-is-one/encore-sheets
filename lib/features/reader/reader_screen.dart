@@ -60,6 +60,7 @@ import 'marks/crop_overlay.dart';
 import 'marks/landing_picker.dart';
 import 'marks/link_details.dart';
 import 'marks/link_navigation.dart';
+import 'marks/note_card.dart';
 import 'marks/page_analysis.dart';
 import 'marks/page_lines.dart';
 import 'marks/page_markings.dart';
@@ -128,6 +129,7 @@ part 'reader_ensemble.dart';
 part 'reader_find.dart';
 part 'reader_marks.dart';
 part 'reader_neighbours.dart';
+part 'reader_note.dart';
 part 'reader_page_turns.dart';
 part 'reader_piece_marks.dart';
 part 'reader_reflow.dart';
@@ -477,6 +479,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   void _showTurn(bool full) {
     // A note being typed is done once its page turns away.
     _annotation.finishText();
+    _closeNote();
     if (full || _turnShowsElsewhere) return setState(() {});
     _turnTick.value++;
     if (_chromeShowsPage) _chromeTick.value++;

@@ -65,6 +65,7 @@ class _ButtonDetailsState extends State<ButtonDetails> {
               _e.changed();
             },
             onRecordedChange: _edit,
+            autofocus: _e.writing,
           ),
         ],
         PanelLabel(l10n.marksButtonColour),

@@ -16,13 +16,16 @@ class PanelLabel extends StatelessWidget {
   );
 }
 
-/// A one-line text field in the panel's style.
+/// A text field in the panel's style: one line, or a few that grow with
+/// the text ([multiline]).
 class PanelField extends StatefulWidget {
   const PanelField({
     required this.value,
     required this.onChanged,
     this.hint,
     this.keyboard,
+    this.multiline = false,
+    this.autofocus = false,
     super.key,
   });
 
@@ -30,6 +33,8 @@ class PanelField extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final String? hint;
   final TextInputType? keyboard;
+  final bool multiline;
+  final bool autofocus;
 
   @override
   State<PanelField> createState() => _PanelFieldState();
@@ -53,7 +58,13 @@ class _PanelFieldState extends State<PanelField> {
   @override
   Widget build(BuildContext context) => TextField(
     controller: _text,
-    keyboardType: widget.keyboard,
+    keyboardType: widget.multiline ? TextInputType.multiline : widget.keyboard,
+    textCapitalization: widget.multiline
+        ? TextCapitalization.sentences
+        : TextCapitalization.none,
+    minLines: widget.multiline ? 4 : null,
+    maxLines: widget.multiline ? 10 : 1,
+    autofocus: widget.autofocus,
     style: EncoreText.sans(size: TextSize.body),
     onChanged: widget.onChanged,
     decoration: InputDecoration(

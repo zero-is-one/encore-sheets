@@ -16,7 +16,7 @@ import 'panel_parts.dart';
 import 'score_marks.dart';
 
 /// The field for a button's setting, by what its action needs
-/// ([ButtonAction.value]): a number, a note, a web address, a start time,
+/// ([ButtonAction.value]): a number, a pitch, a written note, a web address, a start time,
 /// a file (typed or chosen), a score and page, or a list of MIDI messages.
 /// Typing goes to [onChanged] (one undo step for the whole edit); other
 /// changes to [onRecordedChange] (one step each).
@@ -25,12 +25,16 @@ class ButtonValueField extends StatefulWidget {
     required this.button,
     required this.onChanged,
     required this.onRecordedChange,
+    this.autofocus = false,
     super.key,
   });
 
   final PageButton button;
   final ValueChanged<VoidCallback> onChanged;
   final ValueChanged<VoidCallback> onRecordedChange;
+
+  /// A written note's field takes the keyboard as it opens.
+  final bool autofocus;
 
   @override
   State<ButtonValueField> createState() => _ButtonValueFieldState();
@@ -62,9 +66,16 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
         keyboard: TextInputType.number,
         onChanged: _type,
       ),
-      ActionValue.note => PanelField(
+      ActionValue.pitch => PanelField(
         value: _b.value,
         hint: l10n.marksValueNoteHint,
+        onChanged: _type,
+      ),
+      ActionValue.text => PanelField(
+        value: _b.value,
+        hint: l10n.marksValueTextHint,
+        multiline: true,
+        autofocus: widget.autofocus,
         onChanged: _type,
       ),
       ActionValue.page => PanelField(

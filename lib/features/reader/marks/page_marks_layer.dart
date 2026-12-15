@@ -193,6 +193,8 @@ class PageMarksLayer extends StatelessWidget {
   Widget _button(BuildContext context, Size size, PageButton b, double k) {
     final e = editor;
     final chip = MarkChip(
+      // The reader finds the button on screen by it, to open its note there.
+      key: ObjectKey(b),
       icon: b.action.icon,
       label: b.label.isEmpty ? b.action.label(context.l10n) : b.label,
       color: b.color,

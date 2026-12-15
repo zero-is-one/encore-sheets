@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/features/reader/marks/action_buttons_editor.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
@@ -36,6 +38,25 @@ void main() {
     final b = back.buttons.single;
     expect(b.size, ButtonSize.large);
     expect(b.midi.single.hex, m.buttons.single.midi.single.hex);
+  });
+
+  test('a written note keeps its text when saved, shared and copied', () {
+    const text = 'Breathe before the F♯.\n\n"Watch" the cello.';
+    final m = ScoreMarks.empty(1)
+      ..buttons.add(
+        PageButton(
+          page: 2,
+          at: const Offset(0.2, 0.3),
+          label: 'Bar 12',
+          action: ButtonAction.note,
+          value: text,
+        ),
+      );
+    final json = jsonDecode(jsonEncode(marksToJson(m))) as Map;
+    final b = marksFromJson(1, json.cast()).buttons.single;
+    expect((b.action, b.label, b.value), (ButtonAction.note, 'Bar 12', text));
+    final copy = ScoreMarks.empty(2)..copyFrom(m);
+    expect(copy.buttons.single.value, text);
   });
 
   test('a go to page button follows its page when pages move', () {

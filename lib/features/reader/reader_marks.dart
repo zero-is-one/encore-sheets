@@ -22,6 +22,10 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// button a pedal ran.
   MarkFlash _flash = (mark: null, tick: 0);
 
+  /// The button whose note is open, and where the button is in the page
+  /// view (null when it isn't on screen). Closed by the next page turn.
+  ({PageButton button, Rect? at})? _note;
+
   /// The button "next button" last ran (an index into this page's).
   int _buttonCursor = -1;
 

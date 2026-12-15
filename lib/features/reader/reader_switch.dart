@@ -136,6 +136,7 @@ extension _PieceSwitch on _ReaderScreenState {
       _grid = null;
       _linkRun.reset();
       _buttonCursor = -1;
+      _note = null;
       if (!_entire) _hit = null;
       if (_backTo != null) _backPiece ??= from;
       _zonesFor = null;
