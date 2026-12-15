@@ -12,7 +12,7 @@ extension _Layer on _InkCanvasState {
   /// Whether the layer new ink goes on is shown. When it isn't, says so
   /// (not again within [_hiddenToastGap]).
   bool _layerShown(Duration now) {
-    if (layerVisible(AnnotationSession.activeLayerId)) return true;
+    if (widget.ink.activeLayer.visible) return true;
     final last = _hiddenToastAt;
     if (last == null || now < last || now - last >= _hiddenToastGap) {
       _hiddenToastAt = now;

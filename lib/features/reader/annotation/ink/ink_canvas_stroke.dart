@@ -6,7 +6,7 @@ extension _Stroke on _InkCanvasState {
   InkItem? _current() {
     if (_points.isEmpty) return null;
     final tool = _active;
-    final layer = AnnotationSession.activeLayerId;
+    final layer = widget.ink.activeLayer.id;
     final pen = _strokePen ?? _s.pen;
     switch (tool) {
       // A box or straight line from where the drag started to where it is.
@@ -87,7 +87,7 @@ extension _Stroke on _InkCanvasState {
     if (pen.draws != PenDraws.freehand) return null;
     final look = InkItem(
       kind: pen.flat ? InkKind.highlighter : InkKind.pen,
-      layer: AnnotationSession.activeLayerId,
+      layer: widget.ink.activeLayer.id,
       color: pen.color,
       width: pen.width,
       opacity: pen.opacity,
@@ -151,7 +151,7 @@ extension _Stroke on _InkCanvasState {
       _points,
       ToolSettings.shared.eraserSize.reach,
       _aspect,
-      skip: (i) => !layerVisible(i.layer),
+      skip: (i) => !widget.ink.showsLayer(i.layer),
     );
     if (kept != null) widget.ink.setPage(widget.page, kept);
   }
@@ -159,11 +159,9 @@ extension _Stroke on _InkCanvasState {
   /// The eraser's tap: the topmost shown item under [at] goes, whole.
   void _eraseTap(Offset at) {
     final items = widget.ink.on(widget.page);
-    for (var n = items.length - 1; n >= 0; n--) {
+    for (final n in widget.ink.drawOrder(items).reversed) {
       final i = items[n];
-      if (!layerVisible(i.layer) || !inkTouches(i, at, 0.015, _aspect)) {
-        continue;
-      }
+      if (!inkTouches(i, at, 0.015, _aspect)) continue;
       widget.ink.setPage(widget.page, [...items]..removeAt(n));
       return;
     }
@@ -174,11 +172,9 @@ extension _Stroke on _InkCanvasState {
   /// keeps waiting.
   void _pickColor(Offset at, ValueChanged<Color> pick) {
     final items = widget.ink.on(widget.page);
-    for (var n = items.length - 1; n >= 0; n--) {
+    for (final n in widget.ink.drawOrder(items).reversed) {
       final i = items[n];
-      if (!layerVisible(i.layer) || !inkTouches(i, at, 0.015, _aspect)) {
-        continue;
-      }
+      if (!inkTouches(i, at, 0.015, _aspect)) continue;
       pick(i.color);
       _s.update(() => _s.onPickColor = null);
       return;
@@ -191,7 +187,7 @@ extension _Stroke on _InkCanvasState {
     final box = Rect.fromPoints(_points.first, _points.last);
     final items = widget.ink.on(widget.page);
     bool hit(InkItem i) {
-      if (!layerVisible(i.layer)) return false;
+      if (!widget.ink.showsLayer(i.layer)) return false;
       if (!i.isStroke || i.style.box) {
         return box.overlaps(i.boundsOn(_aspect));
       }

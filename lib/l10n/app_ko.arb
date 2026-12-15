@@ -447,7 +447,6 @@
   "penNew": "새 펜",
   "layersTooltip": "레이어({page}페이지, {layer})",
   "layersTitle": "레이어",
-  "layersAdd": "레이어 추가",
   "layersImport": "가져오기…",
   "layersFileType": "Encore 레이어",
   "layersImported": "“{name}”을(를) 가져왔어요",

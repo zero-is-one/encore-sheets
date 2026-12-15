@@ -65,6 +65,7 @@ void applyToSnapshot(Snapshot s, SidePlan plan) {
     }
   }
   s.stamps.addAll(plan.stamps);
+  s.layers.addAll(plan.layers);
   // Stamps no annotation uses any more are dropped.
   final used = <String>{};
   for (final sc in s.scores.values) {

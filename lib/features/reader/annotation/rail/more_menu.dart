@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../settings/prefs_store.dart';
 import '../annotation_session.dart';
+import '../layers/score_layers.dart';
 import '../toolbar_parts.dart';
 import 'rail_prefs.dart';
 
@@ -43,14 +44,7 @@ class MoreMenu extends StatelessWidget {
       for (final t in AnnotationTool.values)
         if (!prefs.shows(t)) t,
     ];
-    final layer = AnnotationSession.layers.isEmpty
-        ? ''
-        : AnnotationSession
-              .layers[AnnotationSession.activeLayer.clamp(
-                0,
-                AnnotationSession.layers.length - 1,
-              )]
-              .name;
+    final layer = s.ink?.activeLayer.name ?? '';
     return FrostedPanel(
       width: 240,
       padding: const EdgeInsets.all(6),

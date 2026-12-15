@@ -12,6 +12,7 @@ import '../../settings/app_prefs.dart';
 import '../../settings/general_settings.dart';
 import '../annotation_session.dart';
 import '../drawing_presets.dart';
+import '../layers/score_layers.dart';
 import '../rail/text_look.dart';
 import '../rail/tool_settings.dart';
 import '../ruler/ruler_guide.dart';

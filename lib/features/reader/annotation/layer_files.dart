@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:share_plus/share_plus.dart';
 
-import 'annotation_session.dart';
 import 'ink/ink_model.dart';
+import 'layers/annotation_layer.dart';
 
 /// Shares layer [l]'s ink on this score as a `.encorelayer` file.
 Future<void> shareLayer(ScoreInk ink, AnnotationLayer l) async {

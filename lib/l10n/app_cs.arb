@@ -447,7 +447,6 @@
   "penNew": "Nové pero",
   "layersTooltip": "Vrstvy (stránka {page}, {layer})",
   "layersTitle": "VRSTVY",
-  "layersAdd": "Přidat vrstvu",
   "layersImport": "Importovat…",
   "layersFileType": "Vrstva Encore",
   "layersImported": "Importováno: „{name}“",

@@ -33,7 +33,7 @@ abstract final class Backups {
 
   /// The library's files that a backup holds: every document, the score
   /// PDFs when [full], and the [parts] asked for. `prefs.json` goes in
-  /// whole, or cut down to the part asked for, or not at all.
+  /// whole, or cut down to the part asked for and the shared layers.
   static Future<_Contents> _files({
     required bool full,
     Set<BackupPart> parts = const {...BackupPart.values},
@@ -50,7 +50,7 @@ abstract final class Backups {
       if (rel == BackupContents.prefsFile) {
         if (parts.length == BackupPart.values.length) {
           files[rel] = file;
-        } else if (parts.isNotEmpty) {
+        } else {
           final cut = BackupContents.prefsFor(
             await File(file).readAsBytes(),
             parts,

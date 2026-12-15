@@ -447,7 +447,6 @@
   "penNew": "新建笔",
   "layersTooltip": "图层（第 {page} 页，{layer}）",
   "layersTitle": "图层",
-  "layersAdd": "添加图层",
   "layersImport": "导入…",
   "layersFileType": "Encore 图层",
   "layersImported": "已导入“{name}”",

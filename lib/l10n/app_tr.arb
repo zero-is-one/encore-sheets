@@ -447,7 +447,6 @@
   "penNew": "Yeni kalem",
   "layersTooltip": "Katmanlar (sayfa {page}, {layer})",
   "layersTitle": "KATMANLAR",
-  "layersAdd": "Katman ekle",
   "layersImport": "İçe aktar…",
   "layersFileType": "Encore katmanı",
   "layersImported": "İçe aktarıldı: “{name}”",

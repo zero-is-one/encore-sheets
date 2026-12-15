@@ -447,7 +447,6 @@
   "penNew": "Nouveau stylo",
   "layersTooltip": "Calques (page {page}, {layer})",
   "layersTitle": "CALQUES",
-  "layersAdd": "Ajouter",
   "layersImport": "Importer…",
   "layersFileType": "Calque Encore",
   "layersImported": "« {name} » importé",

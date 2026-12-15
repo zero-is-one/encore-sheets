@@ -7,12 +7,16 @@ import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
+import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Two libraries in two folders, one at a time as [Library.shared].
@@ -128,6 +132,80 @@ void main() {
       ),
     ).run();
     expect(again.changes, 0);
+  });
+
+  test('layers travel with the ink on them', () async {
+    final a = Directory('${tmp.path}/a')..createSync();
+    final b = Directory('${tmp.path}/b')..createSync();
+    addTearDown(() {
+      SharedLayers.reset();
+      ScoreInk.clearCache();
+    });
+    InkItem on(int layer) => InkItem(
+      kind: InkKind.pen,
+      layer: layer,
+      color: const Color(0xFF111111),
+      width: 2,
+      points: const [Offset(0.1, 0.1), Offset(0.2, 0.2)],
+    );
+    const newest = SyncOptions(
+      direction: SyncDirection.twoWay,
+      rule: MergeRule.newest,
+    );
+
+    // Device A: a score with a layer of its own and ink on a shared one.
+    await useFolder(a);
+    ScoreInk.clearCache();
+    final s = await Library.shared.importPdf(
+      Uint8List.fromList(List.generate(2000, (i) => i % 251)),
+      fileName: 'Clair de Lune.pdf',
+      pages: 3,
+    );
+    final cues = AnnotationLayer('Cues');
+    final unused = AnnotationLayer('Unused');
+    SharedLayers.all.addAll([cues, unused]);
+    final anna = AnnotationLayer('Anna');
+    ScoreInk.of(s.id)
+      ..addOwnLayer(anna)
+      ..add(0, on(anna.id))
+      ..add(1, on(cues.id));
+    PrefsStore.save();
+    final sideA = LocalSide();
+    final snapA = await sideA.snapshot();
+    final filesA = {
+      for (final f in snapA.files.values) f.hash: sideA.file(f.hash)!,
+    };
+
+    await useFolder(b);
+    // Dates edits as they're flushed (opening a folder forgets it).
+    SectionStamper.install();
+    ScoreInk.clearCache();
+    SharedLayers.reset();
+    final sideB = LocalSide();
+    final plan = await Planner(await sideB.snapshot(), snapA, newest).run();
+    await LocalApplier(
+      files: (h) => filesA[h],
+      fingerprints: sideB.fingerprints,
+    ).apply(plan.here);
+    final got = Library.shared.scores.single;
+    final ink = ScoreInk.of(got.id);
+    expect(ink.ownLayers.single.id, anna.id);
+    expect([for (final l in SharedLayers.all) l.name], ['Cues', 'Performance']);
+    expect(ink.showsLayer(ink.on(1).single.layer), isTrue);
+
+    // Hiding a layer is this device's alone: nothing to sync.
+    final at = Library.shared.byId(got.id).editedAt(ScoreSection.annotations);
+    ink.ownLayers.single.visible = false;
+    ink.saveLayers();
+    final snapB = await LocalSide().snapshot();
+    expect(Library.shared.byId(got.id).editedAt(ScoreSection.annotations), at);
+    expect((await Planner(snapB, snapA, newest).run()).changes, 0);
+
+    // Renaming it is an edit of the score.
+    ink.ownLayers.single.name = 'Anna K.';
+    ink.saveLayers();
+    final renamed = await LocalSide().snapshot();
+    expect((await Planner(renamed, snapA, newest).run()).there.changes, 1);
   });
 
   test('categories travel with their library', () async {

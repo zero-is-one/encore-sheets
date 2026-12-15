@@ -9,11 +9,9 @@ import '../../../../core/library/library_import.dart';
 import '../../../../core/models/score.dart';
 import '../../../../core/storage/app_storage.dart';
 import '../../../../core/theme/encore_colors.dart';
-import '../../../reader/annotation/annotation_session.dart';
 import '../../../reader/annotation/stamps/custom_stamps.dart';
 import '../../../reader/marks/score_marks.dart';
 import '../../../reader/practice/audio_library.dart';
-import '../../../reader/settings/prefs_store.dart';
 import '../other_app.dart';
 import 'msb_details.dart';
 import 'msb_file.dart';
@@ -38,7 +36,6 @@ class MsbImportJob {
   /// Scores made from shared PDFs, by SHA-1, with their page sizes.
   final _parents = <String, (Score, List<({double width, double height})>)>{};
   final _images = <String, MsImageStamp?>{};
-  late final _layers = AnnotationSession.layers.length;
 
   Future<OtherAppResult> run(
     void Function(OtherAppProgress p) progress,
@@ -91,7 +88,6 @@ class MsbImportJob {
     }
     progress((done: songs.length, total: songs.length, name: ''));
     library.batch(() => result.setlists = details.addGroups(source.ms, scores));
-    if (AnnotationSession.layers.length != _layers) PrefsStore.save();
     await AppStorage.flush();
     return result;
   }
@@ -109,7 +105,6 @@ class MsbImportJob {
         song,
         target,
         result,
-        layerOf: encoreLayer,
         imageStamp: _imageStamp,
       );
     }
@@ -146,14 +141,7 @@ class MsbImportJob {
       } else {
         addSongMarks(song, target, bookmarks: bookmarks);
         if (marks != null) {
-          addSongInk(
-            marks,
-            song,
-            target,
-            result,
-            layerOf: encoreLayer,
-            imageStamp: _imageStamp,
-          );
+          addSongInk(marks, song, target, result, imageStamp: _imageStamp);
         }
       }
     }

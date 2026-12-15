@@ -447,7 +447,6 @@
   "penNew": "Nuova penna",
   "layersTooltip": "Livelli (pagina {page}, {layer})",
   "layersTitle": "LIVELLI",
-  "layersAdd": "Aggiungi livello",
   "layersImport": "Importa…",
   "layersFileType": "Livello Encore",
   "layersImported": "«{name}» importato",

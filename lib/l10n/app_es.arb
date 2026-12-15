@@ -447,7 +447,6 @@
   "penNew": "Nueva pluma",
   "layersTooltip": "Capas (página {page}, {layer})",
   "layersTitle": "CAPAS",
-  "layersAdd": "Añadir capa",
   "layersImport": "Importar…",
   "layersFileType": "Capa de Encore",
   "layersImported": "Importada “{name}”",

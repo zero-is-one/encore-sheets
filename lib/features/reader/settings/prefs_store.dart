@@ -6,6 +6,7 @@ import '../../../core/values/recent_values.dart';
 import '../../face/face_settings.dart';
 import '../annotation/annotation_session.dart';
 import '../annotation/drawing_presets.dart';
+import '../annotation/layers/shared_layers.dart';
 import '../annotation/rail/rail_prefs.dart';
 import '../annotation/rail/tool_settings.dart';
 import '../annotation/stamps/stamps.dart';
@@ -22,8 +23,7 @@ export 'prefs_json.dart';
 /// Saving and loading every preference (`prefs.json`): reader gestures,
 /// key bindings, face gestures, restrictions, stylus, language, setting
 /// presets, general settings, pinned tools, recent list values, drawing
-/// pens and
-/// layers, the display options, and per-score reading memory (the page
+/// pens, shared layers, the display options, and per-score reading memory (the page
 /// each score was left on).
 abstract final class PrefsStore {
   static bool _listening = false;
@@ -93,11 +93,7 @@ abstract final class PrefsStore {
     ],
     'activeProfile': Profiles.shared.active?.key,
     'pens': [for (final p in AnnotationSession.presets) p.toJson()],
-    'layers': [
-      for (final l in AnnotationSession.layers)
-        {'id': l.id, 'name': l.name, 'visible': l.visible},
-    ],
-    'activeLayer': AnnotationSession.activeLayer,
+    ...SharedLayers.toJson(),
     'stamps': StampPrefs.shared.toJson(),
     'recentValues': RecentValues.shared.toJson(),
     'annotationRail': RailPrefs.shared.toJson(),
@@ -153,22 +149,7 @@ abstract final class PrefsStore {
             NamedPreset.fromJson(p),
         ]);
     }
-    if (j['layers'] case final List<Object?> layers) {
-      AnnotationSession.layers
-        ..clear()
-        ..addAll([
-          for (final l in layers.cast<Map<Object?, Object?>>())
-            AnnotationLayer(
-              l['name']! as String,
-              visible: l['visible'] as bool? ?? true,
-              id: l['id'] as int?,
-            ),
-        ]);
-    }
-    AnnotationSession.activeLayer = (j['activeLayer'] as int? ?? 0).clamp(
-      0,
-      AnnotationSession.layers.length - 1,
-    );
+    SharedLayers.fromJson(j);
     StampPrefs.shared.fromJson(map(j['stamps']));
     RecentValues.shared.fromJson(map(j['recentValues']));
     RailPrefs.shared.fromJson(map(j['annotationRail']));

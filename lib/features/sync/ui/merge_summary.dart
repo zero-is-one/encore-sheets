@@ -125,6 +125,8 @@ String _ink(AppLocalizations l10n, Object? data) {
   var pages = 0;
   var items = 0;
   for (final e in data.entries) {
+    // Not the score's layers.
+    if (int.tryParse('${e.key}') == null) continue;
     if (e.value is List && (e.value as List).isNotEmpty) {
       pages++;
       items += (e.value as List).length;

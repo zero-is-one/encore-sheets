@@ -447,7 +447,6 @@
   "penNew": "Ny penn",
   "layersTooltip": "Lag (side {page}, {layer})",
   "layersTitle": "LAG",
-  "layersAdd": "Legg til lag",
   "layersImport": "Importer…",
   "layersFileType": "Encore-lag",
   "layersImported": "Importerte «{name}»",

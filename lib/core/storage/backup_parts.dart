@@ -42,6 +42,10 @@ abstract final class BackupContents {
   /// and its record of the last backup.
   static const deviceOnly = {'device.json', 'backup.json'};
 
+  /// The keys of `prefs` that go with the library whatever the parts: the
+  /// layers all scores share, which its ink is on.
+  static const layerPrefs = {'layers', 'layersOrdered', 'deletedLayers'};
+
   static const prefsFile = 'prefs.json';
 
   /// The part file [relative] (a path inside the library folder) belongs
@@ -69,8 +73,8 @@ abstract final class BackupContents {
   };
 
   /// `prefs.json` ([bytes]) with only what [parts] cover: the keys with
-  /// [BackupPart.bindings], the rest with [BackupPart.settings]. Null when
-  /// nothing is left.
+  /// [BackupPart.bindings], the shared layers always, the rest with
+  /// [BackupPart.settings]. Null when nothing is left.
   static List<int>? prefsFor(List<int> bytes, Set<BackupPart> parts) {
     final all = _decode(bytes);
     if (all == null) return null;
@@ -78,14 +82,15 @@ abstract final class BackupContents {
     final rest = parts.contains(BackupPart.settings);
     final out = {
       for (final e in all.entries)
-        if (e.key == keysPref ? keys : rest) e.key: e.value,
+        if (e.key == keysPref ? keys : rest || layerPrefs.contains(e.key))
+          e.key: e.value,
     };
     return out.isEmpty ? null : utf8.encode(jsonEncode(out));
   }
 
   /// The `prefs.json` to write when restoring [parts] of [backup] over
   /// this device's [here]: what [parts] cover from the backup (when it
-  /// has it), the rest from here. Null to leave this device's file alone.
+  /// has it) and the shared layers, the rest from here. Null to leave this device's file alone.
   static List<int>? mergePrefs(
     List<int>? here,
     List<int> backup,
@@ -97,14 +102,17 @@ abstract final class BackupContents {
         parts.contains(BackupPart.bindings) && from.containsKey(keysPref);
     final rest =
         parts.contains(BackupPart.settings) &&
-        from.keys.any((k) => k != keysPref);
-    if (!keys && !rest) return null;
+        from.keys.any((k) => k != keysPref && !layerPrefs.contains(k));
+    final layers = from.containsKey('layers');
+    if (!keys && !rest && !layers) return null;
     final mine = here == null ? null : _decode(here);
     final restFrom = rest ? from : mine;
     final keysFrom = keys ? from : mine;
+    final layersFrom = layers ? from : mine;
     final out = <String, Object?>{
       for (final e in (restFrom ?? const {}).entries)
-        if (e.key != keysPref) e.key: e.value,
+        if (e.key != keysPref && !layerPrefs.contains(e.key)) e.key: e.value,
+      for (final k in layerPrefs) k: ?layersFrom?[k],
       keysPref: ?keysFrom?[keysPref],
     };
     return utf8.encode(jsonEncode(out));

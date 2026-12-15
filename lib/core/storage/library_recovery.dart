@@ -404,8 +404,9 @@ abstract final class LibraryRecovery {
   }
 
   /// Puts the other files of the backup [zip] in [root], but for this
-  /// device's own and its settings. A file that's there already is left
-  /// when it's the same, else moved to [aside].
+  /// device's own and its settings (the shared layers aside). A file
+  /// that's there already is left when it's the same, else moved to
+  /// [aside].
   static Future<void> _putFiles(String zip, String root, String aside) async {
     final input = InputFileStream(zip);
     try {
@@ -416,10 +417,17 @@ abstract final class LibraryRecovery {
         if (BackupContents.deviceOnly.contains(rel)) continue;
         final here = File('$root/$rel');
         if (here.existsSync()) {
-          if (rel == BackupContents.prefsFile ||
-              BackupContents.partOf(rel) != null) {
+          if (rel == BackupContents.prefsFile) {
+            // The shared layers go with the ink being restored.
+            final merged = BackupContents.mergePrefs(
+              here.readAsBytesSync(),
+              f.content,
+              const {},
+            );
+            if (merged != null) here.writeAsBytesSync(merged);
             continue;
           }
+          if (BackupContents.partOf(rel) != null) continue;
           if (here.lengthSync() == f.size &&
               getCrc32(here.readAsBytesSync()) == f.crc32) {
             continue;

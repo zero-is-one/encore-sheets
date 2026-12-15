@@ -447,7 +447,6 @@
   "penNew": "Nowy pisak",
   "layersTooltip": "Warstwy (strona {page}, {layer})",
   "layersTitle": "WARSTWY",
-  "layersAdd": "Dodaj warstwę",
   "layersImport": "Importuj…",
   "layersFileType": "Warstwa Encore",
   "layersImported": "Zaimportowano „{name}”",
