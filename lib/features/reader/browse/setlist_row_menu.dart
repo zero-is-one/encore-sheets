@@ -8,10 +8,10 @@ import 'row_menu.dart';
 import 'setlist_running_order.dart';
 
 /// A setlist row's ⋯ menu (also a long press on the row), a [RowMenu] with
-/// the same items as a score's: Open from its first score (▾: in a new
-/// tab or window), Edit details (the setlist editor), Add to setlist (its
+/// the same items as a score's: Open from its first score, Open in
+/// tab, Open in window, Edit details (the setlist editor), Add to setlist (its
 /// scores, to another setlist) and Libraries (each opens its picker in the
-/// menu's place), Share, Duplicate, Select multiple, then Delete.
+/// menu's place), Duplicate, Select multiple (Share is in the corner), then Delete.
 ///
 /// [wide], where there is room, shows its running order on the left, to
 /// look through. A score window, which only reads the library, keeps Open
