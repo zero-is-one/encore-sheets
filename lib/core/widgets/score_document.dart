@@ -4,6 +4,8 @@ import 'package:pdfrx/pdfrx.dart';
 import '../library/library.dart';
 import '../models/score.dart';
 import '../pdf/document_builder.dart';
+import '../storage/pending_files.dart';
+import 'arriving_pdf_notice.dart';
 import 'missing_pdf_notice.dart';
 
 /// Opens [score]'s PDF and builds with it. The document is null while it
@@ -65,6 +67,20 @@ class _ScoreDocumentBuilderState extends State<ScoreDocumentBuilder> {
   Widget build(BuildContext context) {
     if (_checking != null) return widget.builder(context, null);
     final score = widget.score;
+    if (ArrivingScores.has(score)) {
+      ArrivingScores.hurry(score);
+      // Opens by itself once it has come.
+      return ListenableBuilder(
+        listenable: PendingFiles.shared,
+        builder: (context, _) => ArrivingScores.has(score)
+            ? ArrivingPdfNotice(score: score)
+            : _document(score),
+      );
+    }
+    return _document(score);
+  }
+
+  Widget _document(Score score) {
     return Library.isMissing(score)
         ? MissingPdfNotice(score: score)
         : DocumentBuilder(

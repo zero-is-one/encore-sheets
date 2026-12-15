@@ -16,8 +16,6 @@ class SidebarBackupStatus extends StatelessWidget {
   final AutoBackup auto;
   final VoidCallback? onTap;
 
-  static const _failedText = Color(0xFFFDA4B2);
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -41,36 +39,94 @@ class SidebarBackupStatus extends StatelessWidget {
             EncoreColors.emerald,
             l10n.coreSidebarBackedUp(relativeTime(l10n, auto.lastAutomatic)),
           );
-    final fg = failed ? _failedText : EncoreColors.textPrimary;
-    return SizedBox(
-      height: 44,
+    return SidebarStatusRow(
+      icon: icon,
+      color: iconColor,
+      text: text,
+      alert: failed,
+      opens: !auto.running,
+      onTap: onTap,
+    );
+  }
+}
+
+/// One line on how backups stand in the Tools menu: an icon, the words,
+/// a second line if there's more to say; red when it's an [alert].
+class SidebarStatusRow extends StatelessWidget {
+  const SidebarStatusRow({
+    required this.icon,
+    required this.color,
+    required this.text,
+    this.detail,
+    this.alert = false,
+    this.opens = true,
+    this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+
+  /// The icon's color.
+  final Color color;
+  final String text;
+  final String? detail;
+  final bool alert;
+
+  /// Shows a chevron: tapping opens more.
+  final bool opens;
+  final VoidCallback? onTap;
+
+  static const _alertText = Color(0xFFFDA4B2);
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = alert ? _alertText : EncoreColors.textPrimary;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
       child: Tap(
         onTap: onTap,
-        color: failed
+        color: alert
             ? EncoreColors.rose.withValues(alpha: 0.1)
             : EncoreColors.fillFaint,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             children: [
               SizedBox(
                 width: 16,
-                child: Center(child: AppIcon(icon, size: 14, color: iconColor)),
+                child: Center(child: AppIcon(icon, size: 14, color: color)),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: TextSize.callout, color: fg),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: EncoreText.sans(size: TextSize.callout, color: fg),
+                    ),
+                    if (detail case final d?)
+                      Text(
+                        d,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: EncoreText.sans(
+                          size: TextSize.footnote,
+                          color: fg,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (!auto.running)
+              if (opens)
                 AppIcon(
                   TablerIcons.chevron_right,
                   size: 12,
-                  color: failed ? _failedText : EncoreColors.textMuted,
+                  color: alert ? _alertText : EncoreColors.textMuted,
+                  directional: true,
                 ),
             ],
           ),

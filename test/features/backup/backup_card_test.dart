@@ -25,6 +25,12 @@ Widget _host(Widget card) => LocalizedApp(
   ),
 );
 
+/// Opens the page for backup files on this device.
+Future<void> _openFiles(WidgetTester tester) async {
+  await tester.tap(find.text('Backup files on this device'));
+  await tester.pump();
+}
+
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -251,6 +257,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_host(BackupCard(onClose: () {})));
+    await _openFiles(tester);
     expect(find.text('Never'), findsOneWidget);
     // Both parts can be left out of backups, and out of a restore.
     expect(find.text('App settings'), findsOneWidget);
@@ -273,6 +280,7 @@ void main() {
     await tester.pumpWidget(
       _host(BackupCard(onClose: () {}, onOpenMerge: () => opened++)),
     );
+    await _openFiles(tester);
     await tester.tap(
       find.text(
         'To merge a backup into this library instead, use Sync › Merge '
@@ -291,6 +299,7 @@ void main() {
       final auto = AutoBackup.shared..reset();
       addTearDown(auto.reset);
       await tester.pumpWidget(_host(BackupCard(onClose: () {}, auto: auto)));
+      await _openFiles(tester);
       expect(find.text('How often'), findsNothing);
       // Turned on in the model (no library here, so nothing is written).
       auto.on = true;

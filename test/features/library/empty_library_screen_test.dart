@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/backup/cloud/cloud_backup.dart';
+import 'package:encore_sheets/features/backup/cloud/cloud_backup_folder.dart';
+import 'package:encore_sheets/features/backup/cloud/icloud_drive.dart';
 import 'package:encore_sheets/features/import/widgets/import_menu.dart';
 import 'package:encore_sheets/features/library/empty_library_screen.dart';
 import 'package:encore_sheets/features/library/widgets/spotlight.dart';
@@ -10,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/localized_app.dart';
+import '../backup/cloud/memory_drive.dart';
 
 void main() {
   late Directory tmp;
@@ -52,40 +56,89 @@ void main() {
     ('tablet landscape', const Size(1180, 820)),
     ('small window', const Size(560, 640)),
   ]) {
-    testWidgets('$name: no title, Import spotlit with a card under it', (
-      tester,
-    ) async {
+    testWidgets('$name: two ways to begin; a new library opens the Import '
+        'menu, with Import lit', (tester) async {
       await pump(tester, size);
+      expect(find.textContaining('Welcome to'), findsOneWidget);
+      expect(find.text('Restore my library'), findsOneWidget);
+      expect(find.byType(ImportMenu), findsNothing);
+
+      await tester.tap(find.text('Start a new library'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(ImportMenu), findsOneWidget);
       expect(find.byType(ReaderTitleBlock), findsNothing);
-      expect(find.text('Start by importing a score'), findsOneWidget);
-      final spot = tester
-          .widgetList<CustomPaint>(find.byType(CustomPaint))
-          .map((p) => p.painter)
-          .whereType<SpotlightPainter>()
-          .single;
-      expect(spot.opacity, 1);
-      // The cut-out is round the Import button, and the card hangs below
-      // it, on screen, its pointer under the button's middle.
-      final import = tester.getRect(find.byTooltip('Import'));
-      expect(spot.hole.contains(import.topLeft), isTrue);
-      expect(spot.hole.contains(import.bottomRight), isTrue);
-      final card = tester.getRect(find.byType(SpotlightCard));
-      expect(card.top, greaterThan(import.bottom));
-      expect(card.left, greaterThanOrEqualTo(12));
-      expect(card.right, lessThanOrEqualTo(size.width - 12));
-      final pointAt = tester
-          .widget<SpotlightCard>(find.byType(SpotlightCard))
-          .pointAt;
-      expect(card.left + pointAt, closeTo(import.center.dx, 1));
+      expect(find.textContaining('Welcome to'), findsNothing);
+      final import = find.byTooltip('Import');
+      if (import.evaluate().isNotEmpty) {
+        final spot = tester
+            .widgetList<CustomPaint>(find.byType(CustomPaint))
+            .map((p) => p.painter)
+            .whereType<SpotlightPainter>()
+            .single;
+        final button = tester.getRect(import);
+        expect(spot.hole.contains(button.topLeft), isTrue);
+        expect(spot.hole.contains(button.bottomRight), isTrue);
+      }
+
+      // Outside the menu: back to the choice.
+      await tester.tapAt(Offset(size.width - 8, size.height - 8));
+      await tester.pump();
+      expect(find.byType(ImportMenu), findsNothing);
+      expect(find.textContaining('Welcome to'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('Import opens the import menu', (tester) async {
-    await pump(tester, const Size(1180, 820));
-    await tester.tap(find.byTooltip('Import'));
+  testWidgets('Restore asks where the backup is; closing goes back', (
+    tester,
+  ) async {
+    await pump(tester, const Size(820, 1180));
+    await tester.tap(find.text('Restore my library'));
     await tester.pump();
-    expect(find.byType(ImportMenu), findsOneWidget);
-    expect(find.byType(SpotlightCard), findsNothing);
+    expect(find.text('Where is your backup?'), findsOneWidget);
+    expect(find.text('A backup file'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pump();
+    expect(find.text('Where is your backup?'), findsNothing);
+    expect(find.text('Start a new library'), findsOneWidget);
+  });
+
+  testWidgets('a backup found in iCloud is offered by name', (tester) async {
+    ICloud.debugOffered = true;
+    addTearDown(() => ICloud.debugOffered = null);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      ICloud.channel,
+      (call) async => call.method == 'signedIn',
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        ICloud.channel,
+        null,
+      ),
+    );
+    final drive = MemoryDrive();
+    final made = CloudBackupInfo(
+      deviceId: 'a',
+      deviceName: 'Studio iPad',
+      made: DateTime.now(),
+      scores: 312,
+      setlists: 14,
+      files: const [],
+    );
+    drive.files[CloudBackupFolder.backupAt('a', made.made)] = (
+      bytes: made.encode(),
+      at: made.made,
+    );
+    CloudBackup.shared = CloudBackup(open: (_) async => drive);
+    addTearDown(() => CloudBackup.shared = CloudBackup());
+    await pump(tester, const Size(1180, 820));
+    expect(find.textContaining('Welcome'), findsOneWidget);
+    expect(find.text('Restore 312 scores'), findsOneWidget);
+    expect(find.textContaining('Studio'), findsOneWidget);
+    await tester.tap(find.text('Restore 312 scores'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Backup found'), findsOneWidget);
   });
 }

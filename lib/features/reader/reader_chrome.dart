@@ -161,6 +161,17 @@ extension _Chrome on _ReaderScreenState {
           ],
         ),
       ),
+      if (_backupSpeaks && showSeek)
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 16 + safe.bottom + 60,
+          child: Center(
+            child: BackupNotice(
+              onSetUp: () => _update(() => _toolCard = ToolCard.backup),
+            ),
+          ),
+        ),
       if (_backTo case final back?)
         PositionedDirectional(
           start: 16,
@@ -431,6 +442,20 @@ extension _Chrome on _ReaderScreenState {
     ReaderPop.info => widget.setlist != null,
     _ => false,
   };
+
+  /// Backup may put its card over the page ([BackupNotice]): the controls
+  /// show, and nothing else is open or being done.
+  bool get _backupSpeaks =>
+      _controls &&
+      !WindowMode.scoreWindow &&
+      !_session.performing &&
+      !_session.scrolling &&
+      !_display &&
+      !_cardOpen &&
+      !_finding &&
+      !_transport &&
+      !_opts.reflow &&
+      _pop == null;
 
   /// Opens [pop] or shuts it. Only the controls build again (the keys
   /// listen too): nothing else on screen depends on which popover is

@@ -2,11 +2,9 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
-import '../storage/auto_backup.dart';
 import '../theme/encore_colors.dart';
 import '../theme/encore_theme.dart';
 import 'encore_widgets.dart';
-import 'sidebar_backup_status.dart';
 
 /// Small caps section heading, with an optional add button.
 class SidebarSectionLabel extends StatelessWidget {
@@ -156,21 +154,20 @@ class SidebarNavItem extends StatelessWidget {
   }
 }
 
-/// The automatic backup status (only while automatic backups are on) above
-/// the Settings and Support items (bottom of the reader's Tools menu).
+/// How backups stand ([backup]) above the Settings and Support items (bottom of the reader's Tools menu).
 class SidebarFooter extends StatelessWidget {
   const SidebarFooter({
     required this.onSettings,
     required this.onSupport,
-    this.onBackup,
+    this.backup,
     super.key,
   });
 
   final VoidCallback onSettings;
   final VoidCallback onSupport;
 
-  /// Tapping the backup status opens Backup.
-  final VoidCallback? onBackup;
+  /// The backup lines, with the space under them.
+  final Widget? backup;
 
   @override
   Widget build(BuildContext context) {
@@ -182,18 +179,7 @@ class SidebarFooter extends StatelessWidget {
       ),
       child: Column(
         children: [
-          ListenableBuilder(
-            listenable: AutoBackup.shared,
-            builder: (context, _) => AutoBackup.shared.on
-                ? Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: SidebarBackupStatus(
-                      auto: AutoBackup.shared,
-                      onTap: onBackup,
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
+          ?backup,
           SidebarNavItem(
             icon: TablerIcons.settings,
             label: l10n.coreSidebarSettings,
