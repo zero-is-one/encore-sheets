@@ -1,8 +1,15 @@
+import 'dart:convert';
+
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/widgets.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/pdf/cached_page_view.dart';
+import '../../../core/theme/encore_colors.dart';
 import '../marks/bookmark_import.dart';
 import '../marks/score_marks.dart';
+import '../marks/songbook_index.dart';
+import 'index_import/index_import_dialog.dart';
 
 /// Adds [document]'s outline to [marks] as bookmarks, each running to the
 /// next one. Returns how many were added (0: the PDF has no outline).
@@ -29,10 +36,12 @@ Future<int> importOutlineBookmarks(
   return found.length;
 }
 
-/// Asks for a songbook index (CSV) and adds its rows to [marks] as items,
-/// one per row, with their details. Returns how many were added, or null
-/// when no file was picked.
+/// Asks for a songbook index (CSV), shows it as a table to check, and adds
+/// the rows the user accepts to [marks] as items with their details.
+/// Returns how many were added (0: the file is empty), or null when no
+/// file was picked or the user cancelled.
 Future<int?> importSongbookBookmarks(
+  BuildContext context,
   PdfDocument document,
   ScoreMarks marks,
 ) async {
@@ -47,9 +56,28 @@ Future<int?> importSongbookBookmarks(
     ],
   );
   if (file == null) return null;
-  final rows = parseSongbookIndex(
-    await file.readAsString(),
-    document.pages.length,
+  final sheet = SongbookSheet.parse(_text(await file.readAsBytes()));
+  if (sheet.rows.isEmpty) return 0;
+  if (!context.mounted) return null;
+  final rows = await showIndexImport(
+    context,
+    sheet: sheet,
+    pageCount: document.pages.length,
+    pageView: (page) => CachedPageView(
+      document: document,
+      pageNumber: page,
+      blank: EncoreColors.paperWhite,
+    ),
   );
-  return rows.isEmpty ? 0 : addSongbookItems(marks, rows);
+  return rows == null ? null : addSongbookItems(marks, rows);
+}
+
+/// A spreadsheet's text: UTF-8, or else Latin-1, which older spreadsheet
+/// programs save.
+String _text(List<int> bytes) {
+  try {
+    return utf8.decode(bytes);
+  } on FormatException {
+    return latin1.decode(bytes);
+  }
 }

@@ -8,10 +8,23 @@
 - There are three display modes: **Portrait**, **Landscape** and **Big screen** (a desktop monitor). The one that fits your screen turns on by itself, so turning a tablet sideways can switch from one page to two. Tap the mode's name on the card to pick another by hand; it stays until you pick **Automatic**. **Edit display modes…** at the end of that menu opens the modes in Settings.
 - **Settings** › **Display** › **Display modes** changes each mode, makes modes of your own (one for setlists, say), and sets their order: the first mode whose **Turns on** matches is used. **Settings** › **Display** › **Paper** sets White, Sepia or Night for every mode.
 - Scores and setlists open in **tabs**, like a browser. Tap **+** for a new tab. On desktop, a score can also open in a window of its own. That window is for reading: its bookmarks and display options are saved through the main window, so keep the main window open while you change them.
-- **Bookmarks** in the top bar jump to a page; add one for the page you're on, or import them from the PDF's outline or a CSV file.
+- **Bookmarks** in the top bar jump to a page; add one for the page you're on, or import them from the PDF's outline or from a spreadsheet index (see **Import a songbook's index** below).
 - **Tools** holds everything else for the score: Find in score, Buttons, Rearrange, Crop, Print and more. Hold a tool to pin it to the top bar.
 - **Tools** › **Crop** trims a page's margins: drag the corners, and use **Straighten** to level a crooked scan. Choose **This page**, **All pages** or **Auto all**, then tap **Done**. With two pages showing, crop starts on the left page; tap the right page, or pick it at the top of the crop bar, to crop that one instead. Each page keeps its own box, and **Done** saves every page you changed (**These pages**).
 - **Tools** › **Print** asks first whether to **Include markings**, and remembers your answer. In a setlist it also asks whether to print **This score** or the **Whole setlist**.
+
+### Import a songbook's index
+
+If you have a spreadsheet that lists the pieces in a songbook, save it as a CSV file and Encore makes a bookmark for each piece. Each one is also a piece of its own in your library.
+
+1. Open the songbook, then tap **Bookmarks** › **Import** › **Import from CSV…** and pick the file. **Check the index** opens with the file's rows in a table. Nothing is added yet.
+2. Check the menu at the top of each column. Encore fills in its best guess; tap one to change it to **Title**, **Start**, **End**, **Pages (12–15)** for a page or a range in one column, **Composer**, **Genre**, **Key**, **Tags** (separated by | in the file) or **Skip**.
+3. Turn **First row is headings** on or off to match your file.
+4. Tap a row to see its page of the PDF. If the book's printed page 1 is really page 13 of the PDF, use **Shift all pages** to add 12; the table and the page follow as you go.
+5. Rows that can't be imported say why, for example because the page is past the end of the PDF. **Show only these** hides the rest. They're left out, and the other rows still come in.
+6. Tap **Import**, which says how many pieces will come in, or **Cancel** to add nothing.
+
+A piece with no end page runs to the page before the next piece, and the last one to the end of the PDF. The table shows the end pages Encore worked out in amber. To change one afterwards, edit its bookmark.
 
 ### Buttons on the page
 

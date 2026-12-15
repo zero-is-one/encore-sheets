@@ -1,7 +1,16 @@
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/features/reader/marks/bookmark_import.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/marks/songbook_index.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// The pieces in [text] when the guess is accepted as it is.
+List<IndexRow> parseSongbookIndex(String text, int pageCount) {
+  final sheet = SongbookSheet.parse(text);
+  return [
+    for (final r in sheet.read(sheet.guess(), pageCount: pageCount)) ?r.entry,
+  ];
+}
 
 void main() {
   group('outline', () {
@@ -33,7 +42,7 @@ void main() {
       expect(rows[0].composer, 'Kosma');
       expect(rows[0].key, 'Gm');
       expect(rows[0].tags, ['standard', 'ballad']);
-      expect((rows[1].start, rows[1].end), (56, 56));
+      expect((rows[1].start, rows[1].end), (56, 199));
     });
 
     test('without a header: title, pages, composer', () {
@@ -51,9 +60,7 @@ void main() {
         'title\tstart\tend\nA\t3\t5\nB\t99\t\n\t4\t\nC\tx\t\n',
         10,
       );
-      expect([for (final r in rows) (r.title, r.start, r.end)], [
-        ('A', 2, 4),
-      ]);
+      expect([for (final r in rows) (r.title, r.start, r.end)], [('A', 2, 4)]);
     });
 
     test('rows become items with their details', () {
@@ -67,12 +74,33 @@ void main() {
       );
       expect(n, 1);
       final item = Library.shared.scoreByUid(marks.bookmarks.single.item)!;
-      expect((item.title, item.composer, item.from, item.to), (
-        'Misty',
-        'Garner',
-        1,
-        2,
-      ));
+      expect(
+        (item.title, item.composer, item.from, item.to),
+        ('Misty', 'Garner', 1, 2),
+      );
+    });
+
+    test('a score window hands the shifted rows to the main app', () {
+      Library.shared = Library.sample();
+      ScoreMarks.clearCache();
+      Map<int, IndexRow>? sent;
+      ScoreMarks.relay = (_, {songbook}) => sent = songbook;
+      addTearDown(() => ScoreMarks.relay = null);
+      final marks = ScoreMarks.of(Library.shared.scores.first.id)
+        ..bookmarks.clear();
+      final sheet = SongbookSheet.parse(
+        'title,pages,composer\nMisty,2-3,Garner',
+      );
+      addSongbookItems(marks, [
+        for (final r in sheet.read(sheet.guess(), pageCount: 20, shift: 10))
+          ?r.entry,
+      ]);
+      expect((sent![0]!.start, sent![0]!.end), (11, 12));
+      expect(sent![0]!.composer, 'Garner');
+      expect(
+        (marks.bookmarks.single.start, marks.bookmarks.single.end),
+        (11, 12),
+      );
     });
   });
 }
