@@ -1,15 +1,15 @@
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
-import '../../../core/widgets/encore_widgets.dart';
 import '../setlist_editor_model.dart';
+import 'adding_line.dart';
 import 'order_row.dart';
-import 'placeholder_picker.dart';
-import 'program_header.dart';
+import 'order_sort_button.dart';
 
 /// Takes row [key] out of [model]'s order, with a toast whose Undo puts it
 /// back in its place.
@@ -18,183 +18,258 @@ void removeOrderRow(BuildContext context, SetlistEditorModel model, int key) {
   showUndoToast(context, context.l10n.setlistPiecesRemoved(1), undo);
 }
 
-/// The running order: its piece count and length, the play order chips,
-/// numbered rows reordered by their grips, a row to add a placeholder,
-/// and drop targets for scores dragged in from the Scores list (dropped
-/// on a placeholder, a score fills it). [onAddScores] shows an "Add
-/// scores" button (narrow layout, where the list is a bottom sheet).
-class RunningOrderPane extends StatelessWidget {
+/// The running order in one centered column: its piece count and length,
+/// Sort, and numbered rows reordered by their grips. With [adding] (the
+/// Scores dropdown is open beside it) it also shows the "Adding here"
+/// line, and takes scores dragged in from the dropdown.
+class RunningOrderPane extends StatefulWidget {
   const RunningOrderPane({
     required this.model,
-    this.onAddScores,
+    this.adding = false,
     this.onSelect,
     super.key,
   });
 
   final SetlistEditorModel model;
-  final VoidCallback? onAddScores;
+  final bool adding;
 
   /// Called after a row is selected (the screen takes keyboard focus).
   final VoidCallback? onSelect;
 
   @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: model,
-      builder: (context, _) => Column(
+  State<RunningOrderPane> createState() => _RunningOrderPaneState();
+}
+
+class _RunningOrderPaneState extends State<RunningOrderPane> {
+  /// Space under each row.
+  static const _rowGap = 8.0;
+
+  /// With it the line is half a row: dragged, a taller one jumps between
+  /// two places (how ReorderableListView picks where an item goes).
+  static const _lineGap = 5.0;
+  static const _rowExtent = OrderRow.height + _rowGap;
+  static const _lineExtent = AddingLine.height + _lineGap;
+
+  /// The column's width, with its side padding.
+  static const _maxWidth = 720.0;
+
+  final _scroll = ScrollController();
+  late int _shown = widget.model.spotShown;
+
+  SetlistEditorModel get _model => widget.model;
+
+  @override
+  void initState() {
+    super.initState();
+    _model.addListener(_changed);
+    if (widget.adding) _reveal();
+  }
+
+  @override
+  void didUpdateWidget(RunningOrderPane old) {
+    super.didUpdateWidget(old);
+    if (widget.adding && !old.adding) _reveal();
+  }
+
+  @override
+  void dispose() {
+    _model.removeListener(_changed);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _changed() {
+    setState(() {});
+    if (_model.spotShown == _shown) return;
+    _shown = _model.spotShown;
+    if (widget.adding) _reveal();
+  }
+
+  /// Scrolls the "Adding here" line, and the row above it (the score that
+  /// just went in), into view.
+  void _reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted || !_scroll.hasClients) return;
+    final position = _scroll.position;
+    final line = _model.spot * _rowExtent;
+    final top = math.max(0.0, line - _rowExtent);
+    final bottom = line + _lineExtent;
+    final target = top < position.pixels
+        ? top
+        : bottom > position.pixels + position.viewportDimension
+        ? bottom - position.viewportDimension
+        : position.pixels;
+    final to = target.clamp(0.0, position.maxScrollExtent);
+    if ((to - position.pixels).abs() < 0.5) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      position.jumpTo(to);
+    } else {
+      _scroll.animateTo(
+        to,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final compact = c.maxWidth < 420;
+      final side =
+          math.max(0.0, (c.maxWidth - _maxWidth) / 2) + (compact ? 12 : 20);
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 16, 8),
-            child: SizedBox(
-              height: 32,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.l10n.setlistRunningOrderHeading,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: EncoreText.label(),
-                    ),
-                  ),
-                  Text(
-                    [
-                      context.l10n.setlistFooterPieceCount(model.pieces),
-                      if (model.seconds case final s?)
-                        context.l10n.setlistMinutes((s / 60).round()),
-                    ].join(' · '),
-                    style: EncoreText.sans(
-                      size: TextSize.footnote,
-                      weight: FontWeight.w500,
-                      color: EncoreColors.textSecondary,
-                    ),
-                  ),
-                  if (onAddScores != null) ...[
-                    const SizedBox(width: 10),
-                    SoftButton(
-                      icon: TablerIcons.playlist_add,
-                      label: context.l10n.setlistAddScores,
-                      height: 32,
-                      radius: 10,
-                      fontSize: 12.5,
-                      horizontal: 12,
-                      onTap: onAddScores,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 10),
-            child: PlayOrderPicker(
-              selected: model.playOrder,
-              onSelect: model.applyOrder,
-            ),
+            padding: EdgeInsets.fromLTRB(side, 10, side, 12),
+            child: _heading(context),
           ),
           Expanded(
-            child: ReorderableListView.builder(
-              buildDefaultDragHandles: false,
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-              itemCount: model.entries.length,
-              onReorderItem: model.reorder,
-              proxyDecorator: (child, _, _) =>
-                  Material(color: Colors.transparent, child: child),
-              itemBuilder: (context, i) => KeyedSubtree(
-                key: ValueKey(model.entries[i].key),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: _dropTarget(context, i),
-                ),
-              ),
-              footer: _footer(context),
+            // Past the last row, a score dropped goes to the end.
+            child: DragTarget<int>(
+              onAcceptWithDetails: (d) =>
+                  _model.add(d.data, index: _model.entries.length),
+              builder: (context, over, _) =>
+                  _list(context, side, compact, atEnd: over.isNotEmpty),
             ),
           ),
         ],
-      ),
-    );
-  }
+      );
+    },
+  );
 
-  Widget _dropTarget(BuildContext context, int i) {
-    final entry = model.entries[i];
-    return DragTarget<int>(
-      onAcceptWithDetails: (d) => entry.isPlaceholder
-          ? model.fill(entry.key, d.data)
-          : model.add(d.data, index: i),
-      builder: (context, candidates, _) => Column(
-        mainAxisSize: MainAxisSize.min,
+  Widget _heading(BuildContext context) {
+    final l10n = context.l10n;
+    final pages = _model.entries.fold(0, (n, e) => n + (e.score?.pages ?? 0));
+    return SizedBox(
+      height: 36,
+      child: Row(
         children: [
-          if (candidates.isNotEmpty && !entry.isPlaceholder)
-            const DropIndicator(),
-          OrderRow(
-            entry: entry,
-            index: i,
-            selected: model.selectedKey == entry.key,
-            onTap: () => _tapRow(context, entry),
-            onRemove: () => removeOrderRow(context, model, entry.key),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _tapRow(BuildContext context, SetlistEntry entry) async {
-    if (model.selectedKey != entry.key) model.select(entry.key);
-    onSelect?.call();
-    if (!entry.isPlaceholder) return;
-    final id = await pickPlaceholderScore(context, note: entry.note);
-    if (id != null) model.fill(entry.key, id);
-  }
-
-  /// "+ Add placeholder", which also takes drops at the end of the order.
-  Widget _footer(BuildContext context) => DragTarget<int>(
-    onAcceptWithDetails: (d) => model.add(d.data),
-    builder: (context, candidates, _) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (candidates.isNotEmpty) const DropIndicator(),
-        if (model.entries.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
+          Expanded(
             child: Text(
-              onAddScores == null
-                  ? context.l10n.setlistEmptyOrderDrag
-                  : context.l10n.setlistEmptyOrder,
-              textAlign: TextAlign.center,
+              [
+                l10n.setlistFooterPieceCount(_model.pieces),
+                if (pages > 0) l10n.setlistRowPages(pages),
+                if (_model.seconds case final s?)
+                  l10n.setlistMinutes((s / 60).round()),
+              ].join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: EncoreText.sans(
                 size: TextSize.callout,
-                color: EncoreColors.textMuted,
+                color: EncoreColors.textTertiary,
               ),
             ),
           ),
-        SizedBox(
-          height: 46,
-          child: Tap(
-            onTap: model.addPlaceholder,
-            radius: 14,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 8,
-              children: [
-                AppIcon(
-                  TablerIcons.plus,
-                  size: 13,
-                  color: EncoreColors.textTertiary,
-                ),
-                Text(
-                  context.l10n.setlistAddPlaceholder,
-                  style: EncoreText.sans(
-                    size: TextSize.callout,
-                    color: EncoreColors.textTertiary,
-                  ),
-                ),
-              ],
+          if (_model.pieces > 1) OrderSortButton(model: _model),
+        ],
+      ),
+    );
+  }
+
+  Widget _list(
+    BuildContext context,
+    double side,
+    bool compact, {
+    required bool atEnd,
+  }) {
+    final entries = _model.entries;
+    // The line's place among the rows, or none.
+    final line = widget.adding ? _model.spot : -1;
+    final count = entries.length + (widget.adding ? 1 : 0);
+    return ReorderableListView.builder(
+      scrollController: _scroll,
+      buildDefaultDragHandles: false,
+      padding: EdgeInsets.fromLTRB(side, 0, side, 24),
+      itemCount: count,
+      itemExtentBuilder: (i, _) => i > count
+          ? null
+          // While dragging, the list adds an item of its own at the end.
+          : i == count
+          ? 0
+          : i == line
+          ? _lineExtent
+          : _rowExtent,
+      onReorderItem: widget.adding ? _model.reorderWithSpot : _model.reorder,
+      proxyDecorator: (child, _, _) =>
+          Material(color: Colors.transparent, child: child),
+      itemBuilder: (context, i) {
+        if (i == line) {
+          return Padding(
+            key: const ValueKey('adding-here'),
+            padding: const EdgeInsets.only(bottom: _lineGap),
+            child: _dropTarget(null, AddingLine(model: _model, index: i)),
+          );
+        }
+        final at = line >= 0 && i > line ? i - 1 : i;
+        final entry = entries[at];
+        return Padding(
+          key: ValueKey(entry.key),
+          padding: const EdgeInsets.only(bottom: _rowGap),
+          child: _dropTarget(
+            at,
+            OrderRow(
+              entry: entry,
+              index: at,
+              dragIndex: i,
+              compact: compact,
+              selected: _model.selectedKey == entry.key,
+              onTap: () {
+                _model.select(entry.key);
+                widget.onSelect?.call();
+              },
+              onRemove: () => removeOrderRow(context, _model, entry.key),
             ),
           ),
-        ),
+        );
+      },
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (atEnd) const DropIndicator(),
+          if (entries.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Text(
+                context.l10n.setlistEmptyOrder,
+                textAlign: TextAlign.center,
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  color: EncoreColors.textMuted,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// [child], taking scores dragged from the dropdown: they go in above
+  /// row [index], or at the line when null.
+  Widget _dropTarget(int? index, Widget child) => DragTarget<int>(
+    onAcceptWithDetails: (d) => _model.add(d.data, index: index),
+    builder: (context, over, _) => Stack(
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        if (over.isNotEmpty)
+          const Positioned(left: 0, right: 0, top: -5, child: DropIndicator()),
       ],
+    ),
+  );
+}
+
+/// Amber insertion line shown where a dragged library score will land.
+class DropIndicator extends StatelessWidget {
+  const DropIndicator({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 3,
+    margin: const EdgeInsets.symmetric(horizontal: 8),
+    decoration: BoxDecoration(
+      color: EncoreColors.amber,
+      borderRadius: BorderRadius.circular(2),
     ),
   );
 }

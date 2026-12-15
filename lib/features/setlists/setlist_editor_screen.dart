@@ -1,27 +1,32 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
+import '../reader/browse/list_popover_panel.dart';
 import 'setlist_editor_model.dart';
+import 'widgets/details_card.dart';
 import 'widgets/editor_bars.dart';
-import 'widgets/program_header.dart';
 import 'widgets/running_order_pane.dart';
 import 'widgets/score_picker_pane.dart';
 
 export 'setlist_editor_model.dart'
     show SetlistEditorAction, SetlistEditorResult;
 
-/// Full-screen setlist editor ("New setlist" or a setlist's ⋯). The
-/// Scores list (the Scores popover's, see [ScorePickerPane]) sits on the
-/// left and the running order on the right when the window is wide
-/// enough; narrower, the order fills the screen and "Add scores" opens the
-/// list as a bottom sheet. Label, folder and notes are in the header; the
-/// piece count, length and play order over the running order.
+/// Full-screen setlist editor ("New setlist" or a setlist's ⋯): the
+/// running order in one column. Add scores in the top bar drops down the
+/// Scores list (the Scores popover's, see [ScorePickerPane]), which stays
+/// open while scores are added. In a wide window the order slides over to
+/// stay in view, with an "Adding here" line where they go in; in a narrow
+/// one the dropdown covers it. A new setlist opens with it down. Label,
+/// folder and notes are in a card under the name.
 ///
 /// Rows reorder by their grips; with a row selected, Alt+↑/↓ moves it and
-/// Delete removes it (a toast offers Undo). Leaving it (Back, Done, Play or
-/// Share) saves it.
+/// Delete removes it (a toast offers Undo). With none selected, Alt+↑/↓
+/// moves the "Adding here" line. Esc closes the dropdown. Leaving (Back,
+/// Done, Play or Share) saves the setlist.
 class SetlistEditorScreen extends StatefulWidget {
   const SetlistEditorScreen({this.setlist, super.key});
 
@@ -43,12 +48,31 @@ class SetlistEditorScreen extends StatefulWidget {
   State<SetlistEditorScreen> createState() => _SetlistEditorScreenState();
 }
 
-/// Window width from which the library and order sit side by side.
+/// Window width from which the dropdown and the order sit side by side.
 const _twoPaneWidth = 760.0;
 
 class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
   late final _model = SetlistEditorModel(setlist: widget.setlist);
   final _keys = FocusNode(debugLabel: 'setlist editor');
+
+  /// The Scores dropdown is open.
+  late var _adding = _model.entries.isEmpty;
+
+  /// The label, folder and notes card is open.
+  var _details = false;
+
+  void _setAdding(bool on) {
+    _keys.requestFocus();
+    if (on == _adding) return;
+    // Opened afresh, scores go in at the end.
+    if (on) _model.moveSpot(_model.entries.length);
+    setState(() => _adding = on);
+  }
+
+  void _closeDetails() {
+    _keys.requestFocus();
+    setState(() => _details = false);
+  }
 
   @override
   void dispose() {
@@ -82,28 +106,41 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
       return KeyEventResult.ignored;
     }
     final selected = _model.selectedKey;
-    if (selected == null) return KeyEventResult.ignored;
     final key = event.logicalKey;
-    if (HardwareKeyboard.instance.isAltPressed) {
-      if (key == LogicalKeyboardKey.arrowUp) {
-        _model.moveSelected(-1);
+    if (key == LogicalKeyboardKey.escape) {
+      if (_details) {
+        _closeDetails();
+      } else if (_adding) {
+        _setAdding(false);
+      } else if (selected != null) {
+        _model.select(null);
+      } else {
+        return KeyEventResult.ignored;
+      }
+      return KeyEventResult.handled;
+    }
+    final by = switch (key) {
+      LogicalKeyboardKey.arrowUp => -1,
+      LogicalKeyboardKey.arrowDown => 1,
+      _ => 0,
+    };
+    if (by != 0 && HardwareKeyboard.instance.isAltPressed) {
+      if (selected != null) {
+        _model.moveSelected(by);
         return KeyEventResult.handled;
       }
-      if (key == LogicalKeyboardKey.arrowDown) {
-        _model.moveSelected(1);
+      if (_adding) {
+        _model.moveSpot(_model.spot + by);
         return KeyEventResult.handled;
       }
     }
+    if (selected == null) return KeyEventResult.ignored;
     if (key == LogicalKeyboardKey.delete ||
         key == LogicalKeyboardKey.backspace) {
       // Those keys edit the text while a field (name, notes, search) has
       // the focus.
       if (_typing) return KeyEventResult.ignored;
       removeOrderRow(context, _model, selected);
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.escape) {
-      _model.select(null);
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -137,49 +174,101 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
           autofocus: true,
           onKeyEvent: _onKey,
           child: LayoutBuilder(
-            builder: (context, c) {
-              final wide = c.maxWidth >= _twoPaneWidth;
-              return Column(
-                children: [
-                  EditorTopBar(
-                    model: _model,
-                    onBack: () => Navigator.of(context).maybePop(),
-                    onShare: () => _close(SetlistEditorAction.share),
-                    onPlay: () => _close(SetlistEditorAction.play),
-                    onDone: () => Navigator.of(context).maybePop(),
-                  ),
-                  ProgramHeader(model: _model, wide: wide),
-                  Expanded(child: wide ? _twoPanes(c.maxWidth) : _order(true)),
-                ],
-              );
-            },
+            builder: (context, c) => Stack(
+              children: [
+                Column(
+                  children: [
+                    EditorTopBar(
+                      model: _model,
+                      adding: _adding,
+                      onAddScores: () => _setAdding(!_adding),
+                      onDetails: () => setState(() => _details = true),
+                      onBack: () => Navigator.of(context).maybePop(),
+                      onShare: () => _close(SetlistEditorAction.share),
+                      onPlay: () => _close(SetlistEditorAction.play),
+                      onDone: () => Navigator.of(context).maybePop(),
+                    ),
+                    Expanded(child: LayoutBuilder(builder: _body)),
+                  ],
+                ),
+                if (_details) ..._detailsCard(c.biggest),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _order(bool narrow) => RunningOrderPane(
-    model: _model,
-    onSelect: _keys.requestFocus,
-    onAddScores: narrow ? () => showScorePickerSheet(context, _model) : null,
-  );
-
-  Widget _twoPanes(double width) => Row(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Container(
-        width: (width * 0.42).clamp(320.0, 460.0),
-        decoration: BoxDecoration(
-          // The list's pinned section headers are ink too.
-          color: EncoreColors.ink,
-          border: BorderDirectional(
-            end: BorderSide(color: EncoreColors.divider),
+  /// The order, and the Scores dropdown over or beside it.
+  Widget _body(BuildContext context, BoxConstraints c) {
+    final beside = c.maxWidth >= _twoPaneWidth;
+    final panel = ListPopoverPanel.widthIn(c.maxWidth);
+    const gap = 12.0;
+    return Stack(
+      children: [
+        Positioned.fill(
+          // A tap on no row in particular closes the dropdown.
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _adding ? () => _setAdding(false) : null,
+            child: AnimatedPadding(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              padding: EdgeInsetsDirectional.only(
+                end: _adding && beside ? panel + gap : 0,
+              ),
+              child: RunningOrderPane(
+                model: _model,
+                adding: _adding && beside,
+                onSelect: _keys.requestFocus,
+              ),
+            ),
           ),
         ),
-        child: ScorePickerPane(model: _model),
+        if (_adding && !beside)
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () => _setAdding(false),
+              child: const ColoredBox(color: EncoreColors.scrimLight),
+            ),
+          ),
+        if (_adding)
+          PositionedDirectional(
+            top: 8,
+            end: gap,
+            width: panel,
+            // The panel sizes itself to the screen: here, this area.
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                size: Size(c.maxWidth, c.maxHeight - 8),
+                padding: EdgeInsets.zero,
+                viewInsets: EdgeInsets.zero,
+              ),
+              child: ScorePickerPane(model: _model, beside: beside),
+            ),
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _detailsCard(Size size) => [
+    Positioned.fill(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _closeDetails,
       ),
-      Expanded(child: _order(false)),
-    ],
-  );
+    ),
+    PositionedDirectional(
+      top: EditorTopBar.height - 4,
+      start: math.min(
+        EditorTopBar.nameStart,
+        math.max(12, size.width - DetailsCard.width - 12),
+      ),
+      width: math.min(DetailsCard.width, size.width - 24),
+      child: DetailsCard(model: _model),
+    ),
+  ];
 }

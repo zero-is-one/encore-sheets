@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
 
-/// How the setlist's running order is arranged.
+/// How the setlist's running order was last arranged: by hand, or with one
+/// of the Sort menu's choices.
 enum PlayOrder {
   manual,
   title,
@@ -13,23 +14,31 @@ enum PlayOrder {
   shuffle; // Saved by name: shown as "Random".
 
   String label(AppLocalizations l10n) => switch (this) {
-    manual => l10n.setlistOrderManual,
+    // Not offered: it's what moving a row by hand makes it.
+    manual => '',
     title => l10n.setlistOrderTitle,
     leastRecent => l10n.setlistOrderLeastRecent,
     shuffle => l10n.setlistOrderRandom,
   };
 }
 
-/// One slot in the running order: a score, or a placeholder (no score yet)
-/// with a [note] such as "Hymn TBC". [key] is stable across reorders.
+/// One slot in the running order: a score, or an empty slot: one whose
+/// score hasn't synced to this device yet ([waiting] is its uid), or a
+/// placeholder made by an older version, with a [note] such as "Hymn TBC".
+/// [key] is stable across reorders.
 class SetlistEntry {
-  SetlistEntry.score(this.key, int this.scoreId) : note = '';
+  SetlistEntry.score(this.key, int this.scoreId) : note = '', waiting = null;
 
-  SetlistEntry.placeholder(this.key, {this.note = ''}) : scoreId = null;
+  SetlistEntry.placeholder(this.key, {this.note = '', this.waiting})
+    : scoreId = null;
 
   final int key;
-  int? scoreId;
-  String note;
+  final int? scoreId;
+  final String note;
+
+  /// Uid of the score this slot waits for, if any (see [Setlist.waiting]).
+  /// It moves with the slot, so the score still lands in its place.
+  final String? waiting;
 
   bool get isPlaceholder => scoreId == null;
 
@@ -59,7 +68,13 @@ class SetlistEditorModel extends ChangeNotifier {
     final total = ids.length + slots.length;
     for (var i = 0; i < total; i++) {
       if (slots.containsKey(i)) {
-        entries.add(SetlistEntry.placeholder(_nextKey++, note: slots[i]!));
+        entries.add(
+          SetlistEntry.placeholder(
+            _nextKey++,
+            note: slots[i]!,
+            waiting: setlist?.waiting[i],
+          ),
+        );
       } else if (ids.isNotEmpty) {
         entries.add(SetlistEntry.score(_nextKey++, ids.removeAt(0)));
       }
@@ -85,6 +100,45 @@ class SetlistEditorModel extends ChangeNotifier {
   int? selectedKey;
 
   var _nextKey = 0;
+
+  /// The row new scores go in after: its key, [_top] above the first row,
+  /// or null at the bottom.
+  int? _spotKey;
+  static const _top = -1;
+
+  /// Where new scores go in (the "Adding here" line): the index the next
+  /// one gets, from 0 (the top) to the order's length (the bottom).
+  int get spot => switch (_spotKey) {
+    null => entries.length,
+    _top => 0,
+    final key => entries.indexWhere((e) => e.key == key) + 1,
+  };
+
+  /// Goes up each time the spot should be scrolled into view: it was moved
+  /// with a button or a key, or a score went in there.
+  int get spotShown => _spotShown;
+  var _spotShown = 0;
+
+  /// Moves the spot to [index], held to the order's ends.
+  void moveSpot(int index) {
+    _setSpot(index);
+    _spotShown++;
+    notifyListeners();
+  }
+
+  void _setSpot(int index) => _spotKey = index >= entries.length
+      ? null
+      : index <= 0
+      ? _top
+      : entries[index - 1].key;
+
+  /// Leaves the spot where it is while the row [key] it follows goes.
+  void _letGo(int key) {
+    if (_spotKey == key) {
+      final i = entries.indexWhere((e) => e.key == key);
+      _spotKey = i == 0 ? _top : entries[i - 1].key;
+    }
+  }
 
   int get pieces => entries.where((e) => !e.isPlaceholder).length;
 
@@ -117,16 +171,20 @@ class SetlistEditorModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Adds [scoreId] at [index] (the end when null).
-  void add(int scoreId, {int? index}) {
+  /// Adds [scoreId] at [index], or at the [spot] when null: the spot then
+  /// follows it, so scores added one after another keep that order.
+  /// Returns what takes it out again (for Undo).
+  VoidCallback add(int scoreId, {int? index}) {
     final entry = SetlistEntry.score(_nextKey++, scoreId);
-    entries.insert(index?.clamp(0, entries.length) ?? entries.length, entry);
+    entries.insert((index ?? spot).clamp(0, entries.length), entry);
+    if (index == null) {
+      if (_spotKey != null) _spotKey = entry.key;
+      _spotShown++;
+    }
     notifyListeners();
-  }
-
-  void addPlaceholder({String note = ''}) {
-    entries.add(SetlistEntry.placeholder(_nextKey++, note: note));
-    notifyListeners();
+    return () {
+      if (!_disposed) remove(entry.key);
+    };
   }
 
   /// Takes row [key] out of the order. Returns what puts it back where it
@@ -134,6 +192,7 @@ class SetlistEditorModel extends ChangeNotifier {
   VoidCallback remove(int key) {
     final i = entries.indexWhere((e) => e.key == key);
     if (i < 0) return () {};
+    _letGo(key);
     final entry = entries.removeAt(i);
     if (selectedKey == key) selectedKey = null;
     notifyListeners();
@@ -152,12 +211,6 @@ class SetlistEditorModel extends ChangeNotifier {
     super.dispose();
   }
 
-  /// Fills placeholder [key] with [scoreId].
-  void fill(int key, int scoreId) {
-    entries.firstWhere((e) => e.key == key).scoreId = scoreId;
-    notifyListeners();
-  }
-
   void select(int? key) {
     selectedKey = selectedKey == key ? null : key;
     notifyListeners();
@@ -166,8 +219,24 @@ class SetlistEditorModel extends ChangeNotifier {
   /// Moves the row at [oldIndex] to [newIndex] (counted with it removed, as
   /// [ReorderableListView.onReorderItem] gives it).
   void reorder(int oldIndex, int newIndex) {
+    _letGo(entries[oldIndex].key);
     entries.insert(newIndex, entries.removeAt(oldIndex));
     playOrder = PlayOrder.manual;
+    notifyListeners();
+  }
+
+  /// [reorder] for a list that also shows the "Adding here" line, as a row
+  /// at index [spot]: moves a row past the line or the line itself. The
+  /// line stays put when a row moves.
+  void reorderWithSpot(int oldIndex, int newIndex) {
+    final rows = <SetlistEntry?>[...entries]..insert(spot, null);
+    final moved = rows.removeAt(oldIndex);
+    rows.insert(newIndex, moved);
+    entries
+      ..clear()
+      ..addAll(rows.nonNulls);
+    _setSpot(rows.indexOf(null));
+    if (moved != null) playOrder = PlayOrder.manual;
     notifyListeners();
   }
 
@@ -176,21 +245,34 @@ class SetlistEditorModel extends ChangeNotifier {
     final i = entries.indexWhere((e) => e.key == selectedKey);
     final to = i + delta;
     if (i < 0 || to < 0 || to >= entries.length) return false;
+    _letGo(entries[i].key);
     entries.insert(to, entries.removeAt(i));
     playOrder = PlayOrder.manual;
     notifyListeners();
     return true;
   }
 
-  /// Rearranges the scores by [order]; placeholders keep to the end.
-  void applyOrder(PlayOrder order, {Random? random}) {
+  /// Rearranges the scores by [order]; empty slots keep to the end.
+  /// Returns what puts the old order back (for Undo).
+  VoidCallback applyOrder(PlayOrder order, {Random? random}) {
+    final before = (entries: [...entries], order: playOrder, spot: _spotKey);
+    void undo() {
+      if (_disposed) return;
+      entries
+        ..clear()
+        ..addAll(before.entries);
+      playOrder = before.order;
+      _spotKey = before.spot;
+      notifyListeners();
+    }
+
     playOrder = order;
     final scored = entries.where((e) => !e.isPlaceholder).toList();
     final slots = entries.where((e) => e.isPlaceholder).toList();
     switch (order) {
       case PlayOrder.manual:
         notifyListeners();
-        return;
+        return undo;
       case PlayOrder.title:
         scored.sort((a, b) => a.score!.title.compareTo(b.score!.title));
       case PlayOrder.leastRecent:
@@ -205,10 +287,11 @@ class SetlistEditorModel extends ChangeNotifier {
       ..clear()
       ..addAll([...scored, ...slots]);
     notifyListeners();
+    return undo;
   }
 
-  /// The edited setlist: its scores in order, with the placeholders' places
-  /// and notes kept beside them.
+  /// The edited setlist: its scores in order, with the empty slots kept
+  /// beside them.
   Setlist toSetlist() => Setlist(
     id: id,
     name: name.trim().isEmpty ? 'Untitled setlist' : name.trim(),
@@ -222,6 +305,7 @@ class SetlistEditorModel extends ChangeNotifier {
       for (final (i, e) in entries.indexed)
         if (e.isPlaceholder) (index: i, note: e.note),
     ],
+    waiting: {for (final (i, e) in entries.indexed) i: ?e.waiting},
   );
 }
 

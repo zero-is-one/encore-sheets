@@ -2,17 +2,25 @@ import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/setlists/setlist_editor_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Ids in order, null for an empty slot.
+List<int?> _ids(SetlistEditorModel m) => [for (final e in m.entries) e.scoreId];
+
 void main() {
   final grade3 = sampleSetlists.firstWhere((l) => l.id == 'grade3');
 
-  test('Title order sorts scores and keeps placeholders last', () {
-    final m = SetlistEditorModel(setlist: grade3)..addPlaceholder();
-    m.applyOrder(PlayOrder.title);
+  test('Title order sorts scores and keeps empty slots last', () {
+    final m = SetlistEditorModel(
+      setlist: grade3.copyWith(placeholders: [(index: 0, note: 'Hymn')]),
+    );
+    final undo = m.applyOrder(PlayOrder.title);
     final titles = [for (final e in m.entries) e.score?.title];
     expect(titles.last, isNull);
     final named = titles.whereType<String>().toList();
     expect(named, [...named]..sort());
     expect(m.playOrder, PlayOrder.title);
+    undo();
+    expect(_ids(m), [null, 1, 7, 8, 9]);
+    expect(m.playOrder, PlayOrder.manual);
   });
 
   test('Least recently played puts the oldest first', () {
@@ -28,18 +36,78 @@ void main() {
     expect(m.playOrder, PlayOrder.manual);
   });
 
-  test('toSetlist skips placeholders and defaults meta', () {
-    final m = SetlistEditorModel()
-      ..addPlaceholder(note: 'Hymn TBC')
-      ..add(3);
-    final l = m.toSetlist();
+  test('toSetlist defaults the name and meta', () {
+    final l = (SetlistEditorModel()..add(3)).toSetlist();
     expect(l.name, 'Untitled setlist');
     expect(l.meta, 'Setlist');
     expect(l.scoreIds, [3]);
   });
 
+  test('a slot waiting for a synced score keeps waiting as it moves', () {
+    final m = SetlistEditorModel(
+      setlist: grade3.copyWith(
+        placeholders: [(index: 1, note: 'Aria')],
+        waiting: {1: 'uid-aria'},
+      ),
+    );
+    expect(_ids(m), [1, null, 7, 8, 9]);
+    m.add(2, index: 0);
+    expect(m.toSetlist().placeholders, [(index: 2, note: 'Aria')]);
+    expect(m.toSetlist().waiting, {2: 'uid-aria'});
+    m.reorder(2, 4);
+    expect(m.toSetlist().waiting, {4: 'uid-aria'});
+    m.remove(m.entries[4].key);
+    expect(m.toSetlist().waiting, isEmpty);
+  });
+
+  group('where scores go in', () {
+    test('starts at the bottom and stays there', () {
+      final m = SetlistEditorModel(setlist: grade3)
+        ..add(2)
+        ..add(3);
+      expect(_ids(m), [1, 7, 8, 9, 2, 3]);
+      expect(m.spot, 6);
+    });
+
+    test('moved, scores added in a row keep their order', () {
+      final m = SetlistEditorModel(setlist: grade3)
+        ..moveSpot(0)
+        ..add(2)
+        ..add(3);
+      expect(_ids(m), [2, 3, 1, 7, 8, 9]);
+      expect(m.spot, 2);
+    });
+
+    test('stays put when a row is selected, moved, removed or dropped in', () {
+      final m = SetlistEditorModel(setlist: grade3)..moveSpot(2);
+      m.select(m.entries.first.key);
+      expect(m.spot, 2);
+      // Rows as listed with the line: 1 7 | 8 9. The 7, above the line,
+      // goes to the end.
+      m.reorderWithSpot(1, 4);
+      expect(_ids(m), [1, 8, 9, 7]);
+      expect(m.spot, 1);
+      m.remove(m.entries.first.key);
+      expect(_ids(m), [8, 9, 7]);
+      expect(m.spot, 0);
+      m.add(2, index: 3);
+      expect(_ids(m), [8, 9, 7, 2]);
+      expect(m.spot, 0);
+    });
+
+    test('drags like a row, leaving the order alone', () {
+      final m = SetlistEditorModel(setlist: grade3)
+        ..applyOrder(PlayOrder.title);
+      final before = _ids(m);
+      m.reorderWithSpot(4, 1);
+      expect(m.spot, 1);
+      expect(_ids(m), before);
+      expect(m.playOrder, PlayOrder.title);
+    });
+  });
+
   test('finds, counts and takes out scores by id', () {
-    final m = SetlistEditorModel(setlist: grade3)..addPlaceholder();
+    final m = SetlistEditorModel(setlist: grade3);
     expect(m.positionOf(7), 2);
     expect(m.positionOf(42), isNull);
     // The sample scores have no durations set, so there's no total.

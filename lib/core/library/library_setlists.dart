@@ -35,6 +35,8 @@ extension LibrarySetlists on Library {
       library: library,
       updatedAt: now,
       addedAt: fresh ? now : l.addedAt ?? setlistById(l.id)?.addedAt,
+      // Editors rebuild a setlist without when it was last played.
+      playedAt: l.playedAt ?? (fresh ? null : setlistById(l.id)?.playedAt),
       waiting: l.waiting.isNotEmpty || fresh
           ? l.waiting
           : _keptWaiting(setlistById(l.id), l),

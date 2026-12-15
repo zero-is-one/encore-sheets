@@ -8225,25 +8225,17 @@
       }
     }
   },
-  "setlistOrderManual": "Manual",
-  "@setlistOrderManual": {
-    "description": "Play order chip in the setlist editor: the order the user arranged by hand. Keep short."
-  },
   "setlistOrderTitle": "Title",
   "@setlistOrderTitle": {
-    "description": "Play order chip in the setlist editor: sorts the scores by title. Keep short."
+    "description": "Item of the setlist editor's Sort menu: sorts the scores by title. Keep short."
   },
   "setlistOrderLeastRecent": "Least recently played",
   "@setlistOrderLeastRecent": {
-    "description": "Play order chip in the setlist editor: the scores not played for the longest time come first."
+    "description": "Item of the setlist editor's Sort menu: the scores not played for the longest time come first."
   },
   "setlistOrderRandom": "Random",
   "@setlistOrderRandom": {
-    "description": "Order chip in the setlist editor: scores in a random order. Keep short."
-  },
-  "setlistPlayOrderHeading": "PLAY ORDER",
-  "@setlistPlayOrderHeading": {
-    "description": "Small upper-case label in front of the play order chips in the setlist editor."
+    "description": "Item of the setlist editor's Sort menu: scores in a random order. Keep short."
   },
   "setlistLabelHint": "Label, e.g. Sunday recital",
   "@setlistLabelHint": {
@@ -8263,20 +8255,10 @@
   },
   "setlistFooterPieceCount": "{count, plural, =1{1 piece} other{{count} pieces}}",
   "@setlistFooterPieceCount": {
-    "description": "Beside the setlist editor's RUNNING ORDER heading: number of pieces (scores) in the running order.",
+    "description": "Over the setlist editor's running order: number of pieces (scores) in the running order.",
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "setlistNoMatches": "No scores match \"{query}\"",
-  "@setlistNoMatches": {
-    "description": "Shown in the setlist editor's Scores list when no score matches the search text.",
-    "placeholders": {
-      "query": {
-        "type": "String",
-        "example": "bach"
       }
     }
   },
@@ -8291,50 +8273,76 @@
   },
   "setlistRowPages": "{pages, plural, other{{pages} pp}}",
   "@setlistRowPages": {
-    "description": "Page count at the end of a score's row in the setlist editor's running order, after the key if it has one (e.g. 'D major · 4 pp'). Very short; 'pp' abbreviates pages.",
+    "description": "Total page count over the setlist editor's running order, after the piece count (e.g. '8 pieces · 39 pp'). Very short; 'pp' abbreviates pages.",
     "placeholders": {
       "pages": {
         "type": "int"
       }
     }
   },
-  "setlistRunningOrderHeading": "RUNNING ORDER",
-  "@setlistRunningOrderHeading": {
-    "description": "Small upper-case heading of the running order (the setlist's scores in playing order) in the setlist editor."
+  "setlistAddingHere": "Adding here",
+  "@setlistAddingHere": {
+    "description": "Label on the amber line in the setlist editor's running order, shown while the Scores dropdown is open: new scores go in at the line, which can be dragged. Very short."
+  },
+  "setlistSpotTop": "Add at the top",
+  "@setlistSpotTop": {
+    "description": "Tooltip of a button on the Adding here line: moves the line to the top of the running order."
+  },
+  "setlistSpotBottom": "Add at the bottom",
+  "@setlistSpotBottom": {
+    "description": "Tooltip of a button on the Adding here line: moves the line to the bottom of the running order."
+  },
+  "setlistAddingTop": "Adding at the top",
+  "@setlistAddingTop": {
+    "description": "In the setlist editor's Scores dropdown on narrow windows: new scores go in at the top of the running order. One line."
+  },
+  "setlistAddingBottom": "Adding at the bottom",
+  "@setlistAddingBottom": {
+    "description": "In the setlist editor's Scores dropdown on narrow windows: new scores go in at the bottom of the running order. One line."
+  },
+  "setlistAddingAfter": "Adding after {title}",
+  "@setlistAddingAfter": {
+    "description": "In the setlist editor's Scores dropdown on narrow windows: new scores go in after this piece. One line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      }
+    }
+  },
+  "setlistScoreAdded": "Added {title}",
+  "@setlistScoreAdded": {
+    "description": "Toast after adding a score to the setlist on narrow windows, next to an Undo button. One line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      }
+    }
+  },
+  "setlistSort": "Sort",
+  "@setlistSort": {
+    "description": "Button over the setlist editor's running order: opens a menu that rearranges it by title, least recently played or at random. Very short."
+  },
+  "setlistOrderChanged": "Order changed",
+  "@setlistOrderChanged": {
+    "description": "Toast after sorting the setlist editor's running order, next to an Undo button. Short."
+  },
+  "setlistMissingScore": "Score not here yet",
+  "@setlistMissingScore": {
+    "description": "Second line of a running-order row whose score isn't on this device, usually because it hasn't synced yet. Short."
+  },
+  "setlistEditDetails": "Label, folder and notes",
+  "@setlistEditDetails": {
+    "description": "Tooltip of the line under the setlist's name in the setlist editor: opens a card to edit the setlist's label, folder and program notes."
   },
   "setlistAddScores": "Add scores",
   "@setlistAddScores": {
-    "description": "Button in the setlist editor (narrow windows) that opens the Scores list to add scores. Keep short."
-  },
-  "setlistEmptyOrderDrag": "Add scores from the library, or drag them here",
-  "@setlistEmptyOrderDrag": {
-    "description": "Shown in the empty running order of the setlist editor when the library pane is beside it."
+    "description": "Button in the setlist editor's top bar that drops down the Scores list to add scores. Keep short."
   },
   "setlistEmptyOrder": "No pieces yet. Add scores to build the order.",
   "@setlistEmptyOrder": {
-    "description": "Shown in the empty running order of the setlist editor on narrow windows (the library opens with Add scores)."
-  },
-  "setlistAddPlaceholder": "Add placeholder",
-  "@setlistAddPlaceholder": {
-    "description": "Button at the end of the running order: adds an empty slot to fill with a score later."
-  },
-  "setlistPlaceholderRow": "Placeholder · tap to choose",
-  "@setlistPlaceholderRow": {
-    "description": "Second line of a placeholder slot in the running order: tap it to pick the score that fills it."
-  },
-  "setlistChooseScore": "Choose a score",
-  "@setlistChooseScore": {
-    "description": "Title of the dialog that picks the score filling a placeholder slot."
-  },
-  "setlistChooseFor": "Choose: {note}",
-  "@setlistChooseFor": {
-    "description": "Title of the dialog that picks the score filling a placeholder slot, with the slot's reminder note typed by the user.",
-    "placeholders": {
-      "note": {
-        "type": "String",
-        "example": "Hymn TBC"
-      }
-    }
+    "description": "Shown in the empty running order of the setlist editor (the Add scores button is in the top bar)."
   },
   "libraryImportFailed": "Import failed. {error}",
   "@libraryImportFailed": {
