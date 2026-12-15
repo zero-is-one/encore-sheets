@@ -2,15 +2,15 @@ import '../../../core/models/score_section.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
-import 'planner.dart' show stampIdsIn;
+import 'planner.dart' show sharedLayerIdsIn, stampIdsIn;
 
 /// A change the user left out: what [side] would get in [lane] for the
 /// score, setlist or library [uid].
 typedef LeftOut = ({SyncSide side, Lane lane, String uid});
 
 /// [plan] without the changes in [out]. A score left out of "New scores"
-/// takes the items made from it along; files and stamps nothing uses any
-/// more are dropped.
+/// takes the items made from it along; files, stamps and layers nothing
+/// uses any more are dropped.
 SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   if (out.isEmpty) return plan;
   final result = SyncPlan()..unanswered = plan.unanswered;
@@ -56,12 +56,13 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
     }
     final used = <String>{};
     final stamps = <String>{};
+    final layers = <String>{};
     for (final op in to.ops) {
       if (op is! PutScore) continue;
       used.addAll([?op.score.pdf?.hash, ?op.score.audio?.hash]);
-      stamps.addAll(
-        stampIdsIn(op.score.sections[ScoreSection.annotations]?.data),
-      );
+      final ink = op.score.sections[ScoreSection.annotations]?.data;
+      stamps.addAll(stampIdsIn(ink));
+      layers.addAll(sharedLayerIdsIn(ink));
     }
     to.files.addAll({
       for (final e in from.files.entries)
@@ -70,6 +71,10 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
     to.stamps.addAll({
       for (final e in from.stamps.entries)
         if (stamps.contains(e.key)) e.key: e.value,
+    });
+    to.layers.addAll({
+      for (final e in from.layers.entries)
+        if (layers.contains(e.key)) e.key: e.value,
     });
   }
   for (final e in plan.log) {

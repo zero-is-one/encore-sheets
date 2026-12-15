@@ -447,7 +447,6 @@
   "penNew": "Νέα πένα",
   "layersTooltip": "Επίπεδα (σελίδα {page}, {layer})",
   "layersTitle": "ΕΠΙΠΕΔΑ",
-  "layersAdd": "Νέο επίπεδο",
   "layersImport": "Εισαγωγή…",
   "layersFileType": "Επίπεδο Encore",
   "layersImported": "Εισήχθη το «{name}»",

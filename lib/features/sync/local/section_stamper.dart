@@ -5,6 +5,7 @@ import '../../../core/library/library.dart';
 import '../../../core/models/score_section.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/db/docs_db.dart' show DocChange;
+import 'score_sections.dart' show layersForSync;
 
 /// Dates the parts of scores as the app saves them: bookmarks and marks
 /// (`marks/<id>`), ink (`ink/<id>`), practice settings and the linked
@@ -103,7 +104,7 @@ abstract final class SectionStamper {
         case 'marks':
           _stamp(id, [ScoreSection.details]);
         case 'ink':
-          _stamp(id, [ScoreSection.annotations]);
+          if (!_onlyHides(changes)) _stamp(id, [ScoreSection.annotations]);
         case 'practice':
           final c = changes.single;
           final old = _decode(c.before);
@@ -125,6 +126,27 @@ abstract final class SectionStamper {
       final id = int.tryParse(c.key);
       if (id != null) _stamp(id, [section]);
     }
+  }
+
+  /// Whether [changes] to a score's ink only hide or show layers of its
+  /// own. That's up to each device: dating it could put this device's ink
+  /// over newer ink from another.
+  static bool _onlyHides(List<DocChange> changes) {
+    final before = changes.single.before;
+    final after = changes.single.after;
+    // A page's row is a list; the layers' is a map.
+    if (before == null || after == null) return false;
+    if (!before.startsWith('{') || !after.startsWith('{')) return false;
+    String kept(String json) {
+      final m = _decode(json);
+      final layers = m['layers'];
+      return jsonEncode({
+        ...m,
+        if (layers is List) 'layers': layersForSync(layers),
+      });
+    }
+
+    return kept(before) == kept(after);
   }
 
   static Map<String, Object?> _decode(String? json) => json == null

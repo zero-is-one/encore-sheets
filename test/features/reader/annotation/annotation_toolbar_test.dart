@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/widgets/encore_switch.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
 import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/annotation_rail.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/eraser_glyph.dart';
@@ -31,7 +32,7 @@ Future<void> _pump(
       home: Scaffold(
         body: AnnotationToolbarLayer(
           page: 3,
-          session: session,
+          session: session ?? (AnnotationSession()..ink = ScoreInk.of(3)),
           onDone: onDone ?? () {},
         ),
       ),

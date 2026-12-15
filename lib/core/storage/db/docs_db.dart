@@ -28,7 +28,7 @@ typedef DocsPlan = ({
 ///
 /// - `marks/<id>` and `practice/<id>`: a row per score (`score_docs`);
 /// - `ink/<id>`: a row per page (`ink_pages`), so a stroke rewrites its
-///   page only;
+///   page only, and the score's own layers (a row in `score_docs`);
 /// - the `scores` of `midi` and the `displayByScore` of `prefs`: a row
 ///   per score (`doc_entries`); the rest of those stays in their files;
 /// - `logbook`: a row per day, and one for the rest.
@@ -154,6 +154,22 @@ CREATE TABLE IF NOT EXISTS docs (
               as String?;
     return text == null ? null : jsonDecode(text) as List<Object?>?;
   }
+
+  /// The layers kept with `ink/<id>`, without its pages; null when it has
+  /// none.
+  List<Object?>? readInkLayers(int id) =>
+      _readScoreDoc(id, 'ink')?['layers'] as List<Object?>?;
+
+  /// Ids of the scores with ink that may be on layer [layer] (a text that
+  /// looks like an item's layer counts too).
+  List<int> scoresWithInkOn(int layer) => [
+    for (final r in _db.select(
+      'SELECT DISTINCT score_id FROM ink_pages '
+      'WHERE instr(json, ?) > 0 OR instr(json, ?) > 0',
+      ['"l":$layer,', '"l":$layer}'],
+    ))
+      r['score_id'] as int,
+  ];
 
   static Map<String, Object?>? _decode(Row r) =>
       (jsonDecode(r['json'] as String) as Map?)?.cast<String, Object?>();

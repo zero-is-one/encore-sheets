@@ -18,7 +18,7 @@ extension _Select on _InkCanvasState {
       _s.inkPage = widget.page;
       _s.inkSelection = {
         for (final (n, i) in items.indexed)
-          if (layerVisible(i.layer) && takes(i)) n,
+          if (widget.ink.showsLayer(i.layer) && takes(i)) n,
       };
     });
   }
@@ -75,9 +75,9 @@ extension _Select on _InkCanvasState {
   /// picked up, so those tools still place over a stroke.
   bool _grab(Offset at, {bool strokes = false}) {
     final items = widget.ink.on(widget.page);
-    for (var n = items.length - 1; n >= 0; n--) {
+    for (final n in widget.ink.drawOrder(items).reversed) {
       final i = items[n];
-      if (!layerVisible(i.layer) || (i.isStroke && !strokes)) continue;
+      if (i.isStroke && !strokes) continue;
       if (!inkTouches(i, at, 0.012, _aspect)) continue;
       _s.update(() {
         _s.inkPage = widget.page;
@@ -113,9 +113,9 @@ extension _Select on _InkCanvasState {
     if (_active != AnnotationTool.select) return;
     final items = widget.ink.on(widget.page);
     int? hit;
-    for (var n = items.length - 1; n >= 0; n--) {
+    for (final n in widget.ink.drawOrder(items).reversed) {
       final i = items[n];
-      if (layerVisible(i.layer) && inkTouches(i, at, 0.012, _aspect)) {
+      if (inkTouches(i, at, 0.012, _aspect)) {
         hit = n;
         break;
       }
@@ -155,9 +155,15 @@ extension _Select on _InkCanvasState {
       r = r.expandToInclude(i.boundsOn(_aspect));
     }
     final by = at - r.topLeft;
-    widget.ink.setPage(widget.page, [
-      ...widget.ink.on(widget.page),
-      for (final i in copied) i.moved(by),
+    // Ink copied in another score may be on a layer of that score's own.
+    final ink = widget.ink;
+    final layer = ink.activeLayer.id;
+    ink.setPage(widget.page, [
+      ...ink.on(widget.page),
+      for (final i in copied)
+        ink.layerById(i.layer) == null
+            ? i.moved(by).onLayer(layer)
+            : i.moved(by),
     ]);
   }
 }

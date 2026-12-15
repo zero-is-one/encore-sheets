@@ -14,6 +14,7 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/ink/ink_painter.dart';
+import '../reader/annotation/layers/score_layers.dart';
 import '../reader/marks/score_marks.dart';
 import 'score_package.dart';
 import 'share_formats.dart';
@@ -87,10 +88,7 @@ Future<Uint8List> pageWithInk(
     i,
     Size(w.toDouble(), h.toDouble()),
   );
-  final items = [
-    for (final it in ink.on(i))
-      if (layerVisible(it.layer)) it,
-  ];
+  final items = [for (final n in ink.drawOrder(ink.on(i))) ink.on(i)[n]];
   if (items.isNotEmpty) {
     InkPainter(items: items).paint(canvas, Size(w.toDouble(), h.toDouble()));
   }

@@ -51,7 +51,7 @@ extension _Text on _InkCanvasState {
     final look = ToolSettings.shared.textLook;
     return InkItem(
       kind: InkKind.text,
-      layer: AnnotationSession.activeLayerId,
+      layer: widget.ink.activeLayer.id,
       color: look.color,
       width: look.size,
       opacity: look.opacity,

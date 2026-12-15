@@ -447,7 +447,6 @@
   "penNew": "Neuer Stift",
   "layersTooltip": "Ebenen (Seite {page}, {layer})",
   "layersTitle": "EBENEN",
-  "layersAdd": "Ebene hinzufügen",
   "layersImport": "Importieren…",
   "layersFileType": "Encore-Ebene",
   "layersImported": "„{name}“ importiert",

@@ -249,12 +249,14 @@ extension on Planner {
     }
   }
 
-  /// The files and custom stamps each side needs for what it gets.
+  /// The files, custom stamps and shared layers each side needs for what
+  /// it gets.
   void _filesAndStamps() {
     for (final side in SyncSide.values) {
       final p = plan.of(side);
       final has = _snap(side).files;
       final source = _snap(side.other);
+      final layers = <String>{};
       for (final o in p.ops) {
         if (o is! PutScore) continue;
         for (final f in [
@@ -267,7 +269,12 @@ extension on Planner {
         for (final id in stampIdsIn(ink)) {
           if (source.stamps[id] case final s?) p.stamps[id] = s;
         }
+        layers.addAll(sharedLayerIdsIn(ink));
       }
+      p.layers.addAll({
+        for (final e in source.layers.entries)
+          if (layers.contains(e.key)) e.key: e.value,
+      });
     }
   }
 }
@@ -290,6 +297,21 @@ Set<String> stampIdsIn(Object? data) {
 
   walk(data);
   return out;
+}
+
+/// Ids of the layers the ink in annotation [data] is on that aren't the
+/// score's own.
+Set<String> sharedLayerIdsIn(Object? data) {
+  if (data is! Map) return {};
+  return {
+    for (final MapEntry(:key, :value) in data.entries)
+      if (int.tryParse('$key') != null && value is List)
+        for (final i in value)
+          if (i is Map) '${i['l'] ?? 0}',
+  }..removeAll([
+    for (final l in (data['layers'] as List?) ?? const [])
+      if (l is Map) '${l['id']}',
+  ]);
 }
 
 /// How annotations sent between devices name a custom stamp: by its

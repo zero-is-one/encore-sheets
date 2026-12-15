@@ -12,15 +12,7 @@ enum SyncSide {
 }
 
 /// The kinds of change the sync screen shows as lanes.
-enum Lane {
-  newScores,
-  details,
-  annotations,
-  midi,
-  audio,
-  groups,
-  trash,
-}
+enum Lane { newScores, details, annotations, midi, audio, groups, trash }
 
 /// One score, setlist or library in a lane.
 typedef LaneItem = ({String uid, String title});
@@ -172,7 +164,8 @@ class SidePlan {
     ..stamps.addAll({
       for (final e in ((j['stamps'] as Map?) ?? const {}).entries)
         e.key as String: (e.value as Map).cast(),
-    });
+    })
+    ..layers.addAll(((j['layers'] as Map?) ?? const {}).cast());
 
   final List<SyncOp> ops = [];
 
@@ -181,6 +174,10 @@ class SidePlan {
 
   /// Custom stamps (by sync id) the annotations it gets use.
   final Map<String, Map<String, Object?>> stamps = {};
+
+  /// Names of the shared layers (by id, top first) the annotations it gets
+  /// are on, for those it doesn't have.
+  final Map<String, String> layers = {};
 
   bool get isEmpty => ops.isEmpty;
 
@@ -216,6 +213,7 @@ class SidePlan {
     'ops': [for (final o in ops) o.toJson()],
     'files': [for (final f in files.values) f.toJson()],
     'stamps': stamps,
+    'layers': layers,
   };
 }
 

@@ -144,9 +144,28 @@ extension on LocalApplier {
       AppStorage.remove('ink/${s.id}');
       return s.copyWith(annotated: false);
     }
-    final ink = _stamps.toLocal(d, plan.stamps);
-    AppStorage.write('ink/${s.id}', ((ink as Map?) ?? const {}).cast());
-    return s.copyWith(annotated: true);
+    final ink = ((_stamps.toLocal(d, plan.stamps) as Map?) ?? const {})
+        .cast<String, Object?>();
+    // Layers hidden here stay hidden.
+    final hidden = {
+      for (final l in AnnotationLayer.listFromJson(
+        AppStorage.readInkLayers(s.id),
+      ))
+        if (!l.visible) l.id,
+    };
+    AppStorage.write('ink/${s.id}', {
+      ...ink,
+      if (ink['layers'] case final List<Object?> layers)
+        'layers': [
+          for (final l in layers)
+            if (l is Map) {...l, 'visible': !hidden.contains(l['id'])} else l,
+        ],
+    });
+    return s.copyWith(
+      annotated: ink.entries.any(
+        (e) => int.tryParse(e.key) != null && (e.value as List).isNotEmpty,
+      ),
+    );
   }
 
   Future<Score> _audio(Score s, SectionValue v) async {

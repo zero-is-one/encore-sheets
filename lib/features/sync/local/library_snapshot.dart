@@ -63,6 +63,7 @@ Future<Snapshot> snapshotOf(
     for (final e in lib.deletedLibraries.entries) e.key: e.value.toUtc(),
   });
   snap.stamps.addAll(reader.stamps.used);
+  snap.layers.addAll(reader.sharedLayers);
   return snap;
 }
 

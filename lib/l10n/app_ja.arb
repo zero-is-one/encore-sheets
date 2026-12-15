@@ -447,7 +447,6 @@
   "penNew": "新しいペン",
   "layersTooltip": "レイヤー（{page} ページ、{layer}）",
   "layersTitle": "レイヤー",
-  "layersAdd": "レイヤーを追加",
   "layersImport": "読み込む…",
   "layersFileType": "Encore レイヤー",
   "layersImported": "「{name}」を読み込みました",

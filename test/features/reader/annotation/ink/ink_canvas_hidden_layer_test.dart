@@ -3,6 +3,7 @@ import 'package:encore_sheets/features/reader/annotation/annotation_session.dart
 import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/shared_layers.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,16 +51,13 @@ void main() {
     ToolSettings.shared.fromJson(const {});
   });
   tearDown(() {
-    AnnotationSession.layers
-      ..clear()
-      ..add(AnnotationSession.defaultLayer());
-    AnnotationSession.activeLayer = 0;
+    SharedLayers.reset();
   });
 
   testWidgets('the active layer hidden: nothing is drawn, a toast says why', (
     tester,
   ) async {
-    final layer = AnnotationSession.layers.single..visible = false;
+    final layer = SharedLayers.all.single..visible = false;
     final ink = ScoreInk.of(3);
     await tester.pumpWidget(
       LocalizedApp(

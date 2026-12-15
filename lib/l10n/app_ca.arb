@@ -447,7 +447,6 @@
   "penNew": "Ploma nova",
   "layersTooltip": "Capes (pàgina {page}, {layer})",
   "layersTitle": "CAPES",
-  "layersAdd": "Afegeix capa",
   "layersImport": "Importa…",
   "layersFileType": "Capa d’Encore",
   "layersImported": "S’ha importat «{name}»",

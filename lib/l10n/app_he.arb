@@ -447,7 +447,6 @@
   "penNew": "עט חדש",
   "layersTooltip": "שכבות (עמוד {page}, {layer})",
   "layersTitle": "שכבות",
-  "layersAdd": "הוספת שכבה",
   "layersImport": "ייבוא…",
   "layersFileType": "שכבת Encore",
   "layersImported": "יובא ״{name}״",

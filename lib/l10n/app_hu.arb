@@ -447,7 +447,6 @@
   "penNew": "Új toll",
   "layersTooltip": "Rétegek ({page}. oldal, {layer})",
   "layersTitle": "RÉTEGEK",
-  "layersAdd": "Új réteg",
   "layersImport": "Importálás…",
   "layersFileType": "Encore-réteg",
   "layersImported": "Importálva: „{name}”",

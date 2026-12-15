@@ -13,6 +13,7 @@ import 'package:encore_sheets/features/import/other_apps/mobilesheets/msb_plan.d
 import 'package:encore_sheets/features/import/other_apps/mobilesheets/msb_source.dart';
 import 'package:encore_sheets/features/import/other_apps/other_app.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/shared_layers.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -270,7 +271,13 @@ void main() {
     expect(ink.on(0).map((i) => i.kind), [InkKind.pen, InkKind.text]);
     expect(ink.on(1).single.text, 'smufl:accidentalFlat');
     expect(ink.on(0)[1].color, const Color(0xFFFF0000));
-    final box = ScoreInk.of(jig.id).on(1).single;
+    final jigInk = ScoreInk.of(jig.id);
+    final box = jigInk.on(1).single;
+    // A named MobileSheets layer belongs to its song's score alone.
+    expect(jigInk.ownLayers.single.name, 'Bowings');
+    expect(box.layer, jigInk.ownLayers.single.id);
+    expect(SharedLayers.all, hasLength(1));
+    expect(ink.ownLayers, isEmpty);
     expect(box.kind, InkKind.highlighter);
     expect(box.style.box, isTrue);
 

@@ -447,7 +447,6 @@
   "penNew": "Нове перо",
   "layersTooltip": "Шари (сторінка {page}, {layer})",
   "layersTitle": "ШАРИ",
-  "layersAdd": "Додати шар",
   "layersImport": "Імпорт…",
   "layersFileType": "Шар Encore",
   "layersImported": "Імпортовано «{name}»",
