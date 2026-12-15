@@ -1,6 +1,7 @@
 package com.encoresheets.encore_sheets
 
 import android.content.Intent
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -14,6 +15,12 @@ class MainActivity : FlutterActivity() {
     /** Import › Google Drive: the Drive app's own picker. */
     private var drive: DrivePicker? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Files dragged from an app beside this one.
+        IncomingDrop.attach(this)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         present?.dispose()
@@ -26,7 +33,7 @@ class MainActivity : FlutterActivity() {
         bluetooth = BluetoothSync(this, flutterEngine.dartExecutor.binaryMessenger)
         drive?.dispose()
         drive = DrivePicker(this, flutterEngine.dartExecutor.binaryMessenger)
-        // Files opened with or shared to the app.
+        // Files opened with, shared to or dropped on the app.
         IncomingFiles.attach(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 

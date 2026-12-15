@@ -1,4 +1,5 @@
 import Foundation
+import UniformTypeIdentifiers
 
 /// Where the share extension leaves files for the app: a folder in their
 /// app group, one folder per share, and in it one folder per file (so two
@@ -46,6 +47,22 @@ enum ShareInbox {
     contents(of: batch)
       .sorted { (Int($0.lastPathComponent) ?? 0) < (Int($1.lastPathComponent) ?? 0) }
       .flatMap { contents(of: $0) }
+  }
+
+  /// What to call the file at [url], of [type], that another app handed
+  /// over as [suggested]. The importer goes by the extension, so the name
+  /// always has one.
+  static func name(_ suggested: String?, url: URL, type: String) -> String {
+    let fallback = url.lastPathComponent
+    var name = (suggested ?? fallback).replacingOccurrences(of: "/", with: "_")
+    if name.isEmpty || name.hasPrefix(".") { name = fallback }
+    let ext =
+      url.pathExtension.isEmpty
+      ? (UTType(type)?.preferredFilenameExtension ?? "") : url.pathExtension
+    if !ext.isEmpty, (name as NSString).pathExtension.lowercased() != ext.lowercased() {
+      name += "." + ext
+    }
+    return name
   }
 
   private static func contents(of folder: URL) -> [URL] {

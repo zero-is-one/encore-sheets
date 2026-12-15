@@ -15,10 +15,12 @@ Import settings decide what new scores are called and which setlists, tags and c
 
 You can also send files to Encore Sheets from where they are, such as an email or a file manager. They are imported the same way as files you pick.
 
-- **Android:** open a file with Encore Sheets, or share one or more files to it.
-- **iPad:** share a file and choose Encore Sheets.
+- **Android:** open a file with Encore Sheets, share one or more files to it, or drag them from an app beside it in split screen.
+- **iPad:** share a file and choose Encore Sheets, or drag files from an app beside it.
 - **Mac:** use **Open With** in Finder, or drop files on the window or the Dock icon.
 - **Windows:** use **Open with** in File Explorer, or drop files on the window. Encore Sheets is in the list once you've started it.
+
+When you drag files over the window, **Drop to import** appears; let go to import them. A window opened with **New window** only shows scores and doesn't take files.
 
 ### Markings for scores you already have
 
