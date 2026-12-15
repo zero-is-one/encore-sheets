@@ -9737,6 +9737,28 @@
   "@importTemplateLeadDetail": {
     "description": "Import menu, Templates list: small text under 'Lead sheet'."
   },
+  "importDropHere": "Drop to import",
+  "@importDropHere": {
+    "description": "Large text over the whole window while files are dragged over it from the computer's file manager: letting go imports them."
+  },
+  "importIncomingUnreadable": "{count, plural, =1{That file couldn’t be read} other{{count} files couldn’t be read}}",
+  "@importIncomingUnreadable": {
+    "description": "Toast when files opened with, shared to or dropped on the app could not be read.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importIncomingUnsupported": "{count, plural, =1{Encore Sheets can’t import that kind of file} other{Encore Sheets can’t import those kinds of files}}",
+  "@importIncomingUnsupported": {
+    "description": "Toast when none of the files opened with, shared to or dropped on the app are of a kind it can import.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importFileTypePackages": "Encore score or setlist",
   "@importFileTypePackages": {
     "description": "Name of a file type in the system's file picker: score and setlist files shared from Encore Sheets."

@@ -146,8 +146,8 @@ Future<Imported> importFromGoogleDriveApp(BuildContext context) async {
   return importFiles(context, files);
 }
 
-/// Imports already-picked [files] (also from drag and drop and the cloud
-/// browser): asks for the Import Settings, then imports them one by one
+/// Imports already-picked [files] (also from the cloud browser, and
+/// those opened with, shared to or dropped on the app): asks for the Import Settings, then imports them one by one
 /// with a progress dialog that ends with the results. Encore packages
 /// alone skip the settings (none of them apply).
 Future<Imported> importFiles(BuildContext context, List<XFile> files) async {

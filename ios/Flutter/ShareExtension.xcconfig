@@ -1,0 +1,7 @@
+// The share extension's settings: the app's version, and whether it is
+// signed (docs/share-extension.md). Off, it is built but not signed, and
+// left out of the app.
+#include "Generated.xcconfig"
+ENCORE_SHARE=NO
+#include? "Share.xcconfig"
+CODE_SIGNING_ALLOWED=$(ENCORE_SHARE)
