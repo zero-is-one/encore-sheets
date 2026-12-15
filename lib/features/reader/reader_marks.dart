@@ -26,6 +26,12 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// view (null when it isn't on screen). Closed by the next page turn.
   ({PageButton button, Rect? at})? _note;
 
+  /// The button counting down before it acts.
+  final _waiting = ButtonCountdown();
+
+  /// The message its countdown started with.
+  String? _waitToast;
+
   /// The button "next button" last ran (an index into this page's).
   int _buttonCursor = -1;
 
@@ -146,6 +152,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   }
 
   void _disposeMarks() {
+    _waiting.dispose();
     _backTimer?.cancel();
     _annotation.dispose();
     _editor?.dispose();

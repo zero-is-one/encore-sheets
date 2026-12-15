@@ -107,16 +107,17 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     _pieceTimer = Timer(shown, () => _setChrome(() => _piecePill = false));
   }
 
-  void _showToast(String message, {bool edge = false}) {
+  void _showToast(
+    String message, {
+    bool edge = false,
+    Duration shown = const Duration(milliseconds: 1600),
+  }) {
     _toastTimer?.cancel();
     setState(() {
       _toast = message;
       _edgeToast = edge;
     });
-    _toastTimer = Timer(
-      const Duration(milliseconds: 1600),
-      () => setState(() => _toast = null),
-    );
+    _toastTimer = Timer(shown, () => setState(() => _toast = null));
   }
 
   /// Two pages turned one side at a time (Page advance › Alternate sides).

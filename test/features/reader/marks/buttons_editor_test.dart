@@ -158,6 +158,44 @@ void main() {
     expect(e.canUndo, isTrue);
   });
 
+  testWidgets('Wait first is set on the card, in seconds or bars', (
+    tester,
+  ) async {
+    final b = PageButton(
+      page: 0,
+      at: Offset.zero,
+      label: '',
+      action: ButtonAction.audio,
+    );
+    final open = PageButton(
+      page: 0,
+      at: Offset.zero,
+      label: '',
+      action: ButtonAction.audioPlayer,
+    );
+    final m = ScoreMarks.empty(1)..buttons.addAll([b, open]);
+    final e = await _open(tester, m);
+    e.selectButton(b);
+    await tester.pump();
+    expect(find.text('WAIT FIRST'), findsOneWidget);
+    expect(find.text('None'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Longer wait'));
+    await tester.tap(find.byTooltip('Shorter wait'));
+    expect(b.wait, 0);
+    await tester.tap(find.byTooltip('Longer wait'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Longer wait'));
+    await tester.pump();
+    expect(find.text('2 s'), findsOneWidget);
+    await tester.tap(find.text('Bars'));
+    await tester.pump();
+    expect(find.text('2 bars'), findsOneWidget);
+    expect((b.wait, b.waitUnit), (2, WaitUnit.bars));
+    e.selectButton(open);
+    await tester.pump();
+    expect(find.text('WAIT FIRST'), findsNothing);
+  });
+
   testWidgets('a Note is placed, then written over several lines', (
     tester,
   ) async {

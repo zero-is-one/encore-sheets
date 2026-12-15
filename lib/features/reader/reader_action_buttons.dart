@@ -17,6 +17,7 @@ extension _ActionButtons on _ReaderScreenState {
     if (Restrictions.shared.locks(Restriction.annotations)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
+    _cancelWait();
     _update(() {
       _closeEditor();
       _note = null;
@@ -79,7 +80,8 @@ extension _ActionButtons on _ReaderScreenState {
   }
 
   /// Next or previous button on the pages showing (pedals): runs it and
-  /// flashes it.
+  /// flashes it. While the button it last ran is waiting to act, either
+  /// one calls that off instead, as a second tap would.
   void _buttonStep(int dir) {
     final visible = _visiblePages;
     final here =
@@ -94,6 +96,10 @@ extension _ActionButtons on _ReaderScreenState {
               : a.at.dx.compareTo(b.at.dx),
         );
     if (here.isEmpty) return _showToast(context.l10n.readerNoButtonsHere);
+    if (_waiting.button case final w?
+        when _buttonCursor >= 0 && here.indexOf(w) == _buttonCursor) {
+      return _runButton(w);
+    }
     final i = _buttonCursor < 0 && dir < 0
         ? here.length - 1
         : (_buttonCursor + dir) % here.length;
@@ -253,6 +259,7 @@ extension _ActionButtons on _ReaderScreenState {
           editor: e,
           onJump: _jump,
           onButton: _runButton,
+          waiting: _waiting,
           onHold: _annotating ? null : _holdMark,
           flash: _flash,
           chrome: _chromeTick,
