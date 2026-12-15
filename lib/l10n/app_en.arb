@@ -8040,17 +8040,13 @@
   "@rowMenuOpen": {
     "description": "Amber button near the top of a score's or setlist's ⋯ menu (Scores and Setlists popovers): opens it from the start (a score on its first page, a setlist on its first score). Keep short."
   },
-  "rowMenuOpenMore": "More ways to open",
-  "@rowMenuOpenMore": {
-    "description": "Tooltip and screen reader label of the small ▾ button beside Open in a score's or setlist's ⋯ menu: shows Open in new tab and Open in new window."
-  },
-  "rowMenuOpenInNewTab": "Open in new tab",
+  "rowMenuOpenInNewTab": "Open in tab",
   "@rowMenuOpenInNewTab": {
-    "description": "Item of the small list under the ▾ beside Open in a score's or setlist's ⋯ menu: opens it from the start in a new reader tab."
+    "description": "Item right under the amber Open button in a score's or setlist's ⋯ menu, on the left half of a row: opens it from the start in a new reader tab. Keep short."
   },
-  "rowMenuOpenInNewWindow": "Open in new window",
+  "rowMenuOpenInNewWindow": "Open in window",
   "@rowMenuOpenInNewWindow": {
-    "description": "Item of the small list under the ▾ beside Open in a score's or setlist's ⋯ menu: opens it from the start in a window of its own, beside the app."
+    "description": "Item right under the amber Open button in a score's or setlist's ⋯ menu, on the right half of a row: opens it from the start in a window of its own, beside the app. Keep short."
   },
   "scoreCopyTitle": "{title} copy",
   "@scoreCopyTitle": {
@@ -8200,7 +8196,7 @@
   },
   "setlistMenuShare": "Share…",
   "@setlistMenuShare": {
-    "description": "Item of a setlist row's ⋯ menu: shares the setlist (opens more choices)."
+    "description": "Tooltip and screen reader label of the share icon in the top right corner of a score's or setlist's ⋯ menu: shares it (opens more choices)."
   },
   "setlistAddTo": "Add to setlist",
   "@setlistAddTo": {

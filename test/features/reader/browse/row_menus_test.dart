@@ -15,7 +15,6 @@ import '../../../helpers/localized_app.dart';
 const _shared = [
   'Edit details',
   'Add to setlist',
-  'Share…',
   'Duplicate',
   'Select multiple',
 ];
@@ -81,6 +80,7 @@ void main() {
     for (final label in [..._shared, 'Open', 'Delete']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
+    expect(find.byTooltip('Share…'), findsOneWidget);
 
     await _pumpSetlists(tester, const Size(1200, 1000));
     final setlist = Library.shared.visibleSetlists.first;
@@ -89,10 +89,13 @@ void main() {
     for (final label in [..._shared, 'Open', 'Delete']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
+    expect(find.byTooltip('Share…'), findsOneWidget);
   });
 
-  testWidgets('a setlist row\'s wide menu shows its running order; the ▾ '
-      'offers a new tab and window', (tester) async {
+  testWidgets('a setlist row\'s wide menu shows its running order; under '
+      'Open, a new tab on the left and a new window on the right', (
+    tester,
+  ) async {
     Setlist? tab;
     Setlist? window;
     await _pumpSetlists(
@@ -110,10 +113,16 @@ void main() {
     expect(find.textContaining('Open at'), findsNothing);
     expect(tester.getRect(find.byType(RowMenu)).width, RowMenu.wideWidth);
 
-    await tester.tap(find.byTooltip('More ways to open'));
-    await tester.pumpAndSettle();
-    expect(find.text('Open in new tab'), findsOneWidget);
-    await tester.tap(find.text('Open in new window'));
+    final left = tester.getRect(find.text('Open in tab'));
+    final right = tester.getRect(find.text('Open in window'));
+    expect(left.top, right.top);
+    expect(left.right, lessThan(right.left));
+    expect(left.top, greaterThan(tester.getRect(find.text('Open')).bottom));
+    expect(
+      left.bottom,
+      lessThan(tester.getRect(find.text('Edit details')).top),
+    );
+    await tester.tap(find.text('Open in window'));
     await tester.pumpAndSettle();
     expect(window?.id, setlist.id);
     expect(tab, isNull);

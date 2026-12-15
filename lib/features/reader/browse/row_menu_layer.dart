@@ -27,6 +27,8 @@ List<Widget> rowMenuLayer({
   final topLeft = box.globalToLocal(anchor.topLeft);
   final bottomRight = box.globalToLocal(anchor.bottomRight);
   final below = bottomRight.dy + 8 + size.height <= height;
+  // Near the bottom it goes above its button, if there is room there.
+  final above = !below && !wide && topLeft.dy - 8 - size.height >= 0;
   final across = wide ? box.size.width : width;
   final right = bottomRight.dx + (wide ? _wideShift : 0);
   return [
@@ -40,8 +42,11 @@ List<Widget> rowMenuLayer({
           // A wide one is never pushed off the top.
           : wide
           ? math.max(8, topLeft.dy - 8 - size.height)
-          : null,
-      bottom: below || wide ? null : height - topLeft.dy + 8,
+          : above
+          ? null
+          // Room on neither side: as low as it fits, over the button.
+          : math.max(8, height - size.height - 8),
+      bottom: above ? height - topLeft.dy + 8 : null,
       child: child,
     ),
   ];
