@@ -142,11 +142,20 @@ extension _Actions on _ReaderScreenState {
   }
 
   /// A touch on the page with an action of its own ([ReaderPrefs.gestures]).
-  /// While annotating only a two-finger tap counts: it finishes, like Done.
+  /// Marking up has its own ([ReaderPrefs.markupGestures]).
   void _onGesture(ReaderGesture g) {
     if (_annotating) {
-      if (g == ReaderGesture.twoFingerTap) _update(() => _annotating = false);
-      return;
+      return switch (_prefs.markupGestures[g]) {
+        MarkupAction.finish => _update(() => _annotating = false),
+        MarkupAction.undo => _annotation.undo(),
+        MarkupAction.redo => _annotation.redo(),
+        MarkupAction.penOrEraser => _annotation.choose(
+          _annotation.tool == AnnotationTool.eraser
+              ? AnnotationTool.pencil
+              : AnnotationTool.eraser,
+        ),
+        null => null,
+      };
     }
     if (_prefs.gestures[g] case final a?) _onAction(a);
   }

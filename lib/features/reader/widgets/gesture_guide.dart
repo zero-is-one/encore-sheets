@@ -22,6 +22,9 @@ class GestureGuide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // The two-finger tap that starts marking up also stops it.
+    final finishes =
+        prefs.markupGestures[ReaderGesture.twoFingerTap] == MarkupAction.finish;
     final tiles = [
       if (prefs.tapZones)
         _Tile(
@@ -35,8 +38,8 @@ class GestureGuide extends StatelessWidget {
         body: l10n.guideCenterBody,
       ),
       for (final g in ReaderGesture.values)
-        // A two-finger tap always stops marking up.
-        if (prefs.gestures.containsKey(g) || g == ReaderGesture.twoFingerTap)
+        if (prefs.gestures.containsKey(g) ||
+            (finishes && g == ReaderGesture.twoFingerTap))
           _Tile(
             kind: switch (g) {
               ReaderGesture.twoFingerTap => GestureKind.twoFingers,
@@ -46,7 +49,11 @@ class GestureGuide extends StatelessWidget {
               ReaderGesture.threeFingerHold => GestureKind.threeFingerHold,
             },
             title: g.label(l10n),
-            body: _body(g, prefs.gestures[g], l10n),
+            body: _body(
+              prefs.gestures[g],
+              l10n,
+              finishes: finishes && g == ReaderGesture.twoFingerTap,
+            ),
           ),
     ];
     return ReaderDialog(
@@ -94,15 +101,19 @@ class GestureGuide extends StatelessWidget {
   }
 }
 
-/// What [g] does while reading ([action]); a two-finger tap's tile adds
-/// that it stops marking up.
-String _body(ReaderGesture g, ReaderAction? action, AppLocalizations l10n) {
+/// What a gesture does while reading ([action]), and that it stops marking
+/// up when it [finishes].
+String _body(
+  ReaderAction? action,
+  AppLocalizations l10n, {
+  required bool finishes,
+}) {
   final does = switch (action) {
     null => '',
     ReaderAction.markup => l10n.readerZoneMarkup,
     _ => action.label(l10n),
   };
-  if (g == ReaderGesture.twoFingerTap) {
+  if (finishes) {
     final finish = l10n.guideFinishBody;
     return action == null ? finish : l10n.guideFingerBody(does, finish);
   }

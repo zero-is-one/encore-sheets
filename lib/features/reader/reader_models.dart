@@ -109,8 +109,13 @@ class ReaderPrefs {
   bool swipe = true;
 
   /// What each touch on the page does while reading; a gesture not in it
-  /// does nothing. While annotating a two-finger tap finishes instead.
+  /// does nothing.
   final Map<ReaderGesture, ReaderAction> gestures = {...ReaderGesture.defaults};
+
+  /// The same while marking up, for [ReaderGesture.whileMarkingUp].
+  final Map<ReaderGesture, MarkupAction> markupGestures = {
+    ...MarkupAction.defaults,
+  };
 
   /// What tapping the left and right edges does.
   ZoneAction left = ZoneAction.previous;

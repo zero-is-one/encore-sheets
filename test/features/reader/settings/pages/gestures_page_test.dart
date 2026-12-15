@@ -42,18 +42,27 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final gestures = ReaderPrefs.shared.gestures;
-    addTearDown(
-      () => gestures
+    final markup = ReaderPrefs.shared.markupGestures;
+    addTearDown(() {
+      gestures
         ..clear()
-        ..addAll(ReaderGesture.defaults),
-    );
+        ..addAll(ReaderGesture.defaults);
+      markup
+        ..clear()
+        ..addAll(MarkupAction.defaults);
+    });
     await tester.pumpWidget(
       const LocalizedApp(
         home: Scaffold(body: SingleChildScrollView(child: GesturesPage())),
       ),
     );
-    Future<void> pick(String gesture, String action) async {
-      await tester.tap(find.text(gesture));
+    Future<void> pick(
+      String gesture,
+      String action, {
+      bool markingUp = false,
+    }) async {
+      final row = find.text(gesture);
+      await tester.tap(markingUp ? row.last : row.first);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text(action).last);
       await tester.pumpAndSettle();
@@ -67,5 +76,9 @@ void main() {
 
     await pick('Touch and hold', 'Nothing');
     expect(gestures.containsKey(ReaderGesture.hold), isFalse);
+
+    await pick('Tap with three fingers', 'Redo', markingUp: true);
+    expect(markup[ReaderGesture.threeFingerTap], MarkupAction.redo);
+    expect(gestures[ReaderGesture.threeFingerTap], ReaderAction.nextScore);
   });
 }

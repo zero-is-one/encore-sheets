@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../face/face_actions.dart';
 import '../../reader_gestures.dart';
 import '../../reader_models.dart';
 import '../settings_rows.dart';
@@ -12,7 +13,7 @@ import 'zone_diagram.dart';
 /// Settings › Page turning › Gestures: the page's tap zones as a diagram
 /// (tap a zone to choose its action, drag the amber dividers to resize),
 /// optional corner shortcuts, swiping, and what each tap or hold with one
-/// or more fingers does. Changes apply to the reader straight away
+/// or more fingers does, reading and marking up. Changes apply to the reader straight away
 /// ([ReaderPrefs.shared]).
 class GesturesPage extends StatefulWidget {
   const GesturesPage({super.key});
@@ -124,6 +125,8 @@ class _GesturesPageState extends State<GesturesPage> {
               GestureActionRow(
                 gesture: g,
                 action: p.gestures[g],
+                options: offeredReaderActions,
+                label: (a) => a.label(l10n),
                 onPick: (a) => _set(
                   () => a == null ? p.gestures.remove(g) : p.gestures[g] = a,
                 ),
@@ -131,6 +134,24 @@ class _GesturesPageState extends State<GesturesPage> {
           ],
         ),
         SettingsNote(l10n.settingsFingerTapsNote),
+        SettingsGroup(
+          title: l10n.settingsGroupMarkupGestures,
+          rows: [
+            for (final g in ReaderGesture.whileMarkingUp)
+              GestureActionRow(
+                gesture: g,
+                action: p.markupGestures[g],
+                options: MarkupAction.values,
+                label: (a) => a.label(l10n),
+                onPick: (a) => _set(
+                  () => a == null
+                      ? p.markupGestures.remove(g)
+                      : p.markupGestures[g] = a,
+                ),
+              ),
+          ],
+        ),
+        SettingsNote(l10n.settingsMarkupGesturesNote),
       ],
     );
   }

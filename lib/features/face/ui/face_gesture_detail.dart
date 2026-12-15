@@ -5,8 +5,9 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../reader/settings/action_menu.dart';
 import '../../reader/settings/app_prefs.dart';
-import '../../reader/settings/reader_action_menu.dart';
+import '../face_actions.dart';
 import '../face_gesture.dart';
 import '../face_gestures.dart';
 import '../face_settings.dart';
@@ -161,8 +162,10 @@ class _ActionPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ReaderActionMenu(
+    return ActionMenu(
       value: value,
+      options: offeredReaderActions,
+      label: (a) => a.label(l10n),
       tooltip: l10n.faceDoes,
       onPick: onPick,
       child: Container(
@@ -177,7 +180,7 @@ class _ActionPicker extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                ReaderActionMenu.labelOf(value, l10n),
+                value?.label(l10n) ?? l10n.faceDoesNothing,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(

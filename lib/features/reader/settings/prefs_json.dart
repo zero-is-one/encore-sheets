@@ -10,6 +10,8 @@ Map<String, Object?> readerToJson(ReaderPrefs p) => {
   'tapZones': p.tapZones,
   'swipe': p.swipe,
   for (final g in ReaderGesture.values) g.name: p.gestures[g]?.name ?? _nothing,
+  for (final g in ReaderGesture.whileMarkingUp)
+    _markupKey(g): p.markupGestures[g]?.name ?? _nothing,
   'left': p.left.name,
   'right': p.right.name,
   'leftEdge': p.leftEdge,
@@ -20,7 +22,7 @@ Map<String, Object?> readerToJson(ReaderPrefs p) => {
 };
 
 void readerFromJson(ReaderPrefs p, Map<String, Object?> j) {
-  _gesturesFromJson(p.gestures, j);
+  _gesturesFromJson(p, j);
   p
     ..alwaysShowSeek = j['alwaysShowSeek'] as bool? ?? p.alwaysShowSeek
     ..alwaysShowTabs = j['alwaysShowTabs'] as bool? ?? p.alwaysShowTabs
@@ -39,24 +41,36 @@ void readerFromJson(ReaderPrefs p, Map<String, Object?> j) {
 /// Saved for a gesture that does nothing.
 const _nothing = 'nothing';
 
+/// Where [g]'s action while marking up is saved.
+String _markupKey(ReaderGesture g) => 'markup.${g.name}';
+
 /// Reads each gesture's action by name; one not in [j] (or set to an
 /// action this version lacks) stays as it is.
-void _gesturesFromJson(
-  Map<ReaderGesture, ReaderAction> gestures,
-  Map<String, Object?> j,
-) {
+void _gesturesFromJson(ReaderPrefs p, Map<String, Object?> j) {
+  final gestures = p.gestures;
   // Holding used to be a switch, for the display options and before that
   // for markup: whoever turned it off keeps it off.
   final held = j['holdForDisplay'] ?? j['holdToAnnotate'];
   if (held == true) gestures[ReaderGesture.hold] = ReaderAction.display;
   if (held == false) gestures.remove(ReaderGesture.hold);
-  for (final g in ReaderGesture.values) {
-    final name = j[g.name];
+  void read<T extends Enum>(
+    Map<ReaderGesture, T> into,
+    ReaderGesture g,
+    Object? name,
+    List<T> actions,
+  ) {
     if (name == _nothing) {
-      gestures.remove(g);
-    } else if (ReaderAction.values.asNameMap()[name] case final a?) {
-      gestures[g] = a;
+      into.remove(g);
+    } else if (actions.asNameMap()[name] case final a?) {
+      into[g] = a;
     }
+  }
+
+  for (final g in ReaderGesture.values) {
+    read(gestures, g, j[g.name], ReaderAction.values);
+  }
+  for (final g in ReaderGesture.whileMarkingUp) {
+    read(p.markupGestures, g, j[_markupKey(g)], MarkupAction.values);
   }
 }
 
