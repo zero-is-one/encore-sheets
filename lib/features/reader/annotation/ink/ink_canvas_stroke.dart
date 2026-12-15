@@ -1,5 +1,8 @@
 part of 'ink_canvas.dart';
 
+/// Fingers landing this close together are one touch.
+const _together = Duration(milliseconds: 250);
+
 /// The stroke being drawn, and the eraser and text tools.
 extension _Stroke on _InkCanvasState {
   /// With the ruler showing: drawing follows its edge or stops at it;
@@ -15,11 +18,35 @@ extension _Stroke on _InkCanvasState {
   }
 
   /// Where [e] lands on the page (fractions), after the ruler.
-  Offset _point(PointerEvent e, Size size) {
-    final lock = _lock;
+  Offset _point(PointerEvent e, Size size) => _pointOn(_lock, e, size);
+
+  Offset _pointOn(RulerLock? lock, PointerEvent e, Size size) {
     final box = context.findRenderObject() as RenderBox?;
     if (lock == null || box == null) return _frac(e.localPosition, size);
     return _frac(box.globalToLocal(lock.apply(e.position)), size);
+  }
+
+  /// Drops what the first finger just started, as if it never touched:
+  /// its stroke, box or eraser trail. Not once it picked ink up, aimed a
+  /// stamp or began a resize.
+  void _abandon() {
+    if (_moveFrom != null ||
+        _aimDown != null ||
+        _resize != null ||
+        _textResize != null ||
+        _grabbed != null) {
+      return;
+    }
+    _finishOnUp = false;
+    _pointer = null;
+    _set(_clearStroke);
+  }
+
+  void _clearStroke() {
+    _points.clear();
+    _pressures.clear();
+    _tilts.clear();
+    _liveStroke = null;
   }
 
   /// The stroke being drawn, as it would be saved.
@@ -176,12 +203,15 @@ extension _Stroke on _InkCanvasState {
     if (kept != null) widget.ink.setPage(widget.page, kept);
   }
 
+  /// How near the eraser's tap must be to an item (page fractions).
+  static const _tapReach = 0.015;
+
   /// The eraser's tap: the topmost shown item under [at] goes, whole.
   void _eraseTap(Offset at) {
     final items = widget.ink.on(widget.page);
     for (final n in widget.ink.drawOrder(items).reversed) {
       final i = items[n];
-      if (!inkTouches(i, at, 0.015, _aspect)) continue;
+      if (!inkTouches(i, at, _tapReach, _aspect)) continue;
       widget.ink.setPage(widget.page, [...items]..removeAt(n));
       return;
     }
@@ -223,33 +253,38 @@ extension _Stroke on _InkCanvasState {
 
   /// The tool for this touch: an inverted stylus (its eraser end) erases,
   /// and the side button does what Settings › Stylus says.
-  /// First flat pen and Last flat pen draw with that flat-ended saved pen
-  /// (the pen in hand when there is none); they set [_strokePen].
+  /// Sets [_strokePen], and runs Undo when the button does that.
   AnnotationTool _toolFor(PointerEvent e) {
-    _strokePen = null;
+    if (e.kind != PointerDeviceKind.invertedStylus &&
+        e.buttons & kSecondaryStylusButton != 0 &&
+        StylusPrefs.shared.button == StylusAction.undo) {
+      _s.undo();
+    }
+    final hand = _handFor(e);
+    _strokePen = hand.pen;
+    return hand.tool;
+  }
+
+  /// The tool [e] works with, and the saved pen in place of the one in hand
+  /// (null: that one). First flat pen and Last flat pen draw with that
+  /// flat-ended saved pen. Changes nothing, so a hovering pen can ask.
+  ({AnnotationTool tool, NamedPreset? pen}) _handFor(PointerEvent e) {
     if (e.kind == PointerDeviceKind.invertedStylus) {
-      return AnnotationTool.eraser;
+      return (tool: AnnotationTool.eraser, pen: null);
     }
     if (e.buttons & kSecondaryStylusButton != 0) {
+      final flat = AnnotationSession.presets.where((p) => p.flat);
       switch (StylusPrefs.shared.button) {
         case StylusAction.eraser:
-          return AnnotationTool.eraser;
+          return (tool: AnnotationTool.eraser, pen: null);
         case StylusAction.firstFlatPen:
-          _strokePen = AnnotationSession.presets
-              .where((p) => p.flat)
-              .firstOrNull;
-          return AnnotationTool.pencil;
+          return (tool: AnnotationTool.pencil, pen: flat.firstOrNull);
         case StylusAction.lastFlatPen:
-          _strokePen = AnnotationSession.presets
-              .where((p) => p.flat)
-              .lastOrNull;
-          return AnnotationTool.pencil;
-        case StylusAction.undo:
-          _s.undo();
+          return (tool: AnnotationTool.pencil, pen: flat.lastOrNull);
         default:
       }
     }
-    return _s.tool;
+    return (tool: _s.tool, pen: null);
   }
 }
 
