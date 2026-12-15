@@ -30,6 +30,7 @@ class PenEditor extends StatelessWidget {
     final s = session;
     final t = ToolSettings.shared;
     final p = s.pen;
+    final screen = MediaQuery.sizeOf(context);
     void change(VoidCallback c) => t.set(c);
     final sizes = p.flat ? ToolSettings.markerSizes : ToolSettings.penSizes;
     return Column(
@@ -57,18 +58,19 @@ class PenEditor extends StatelessWidget {
         const SizedBox(height: 6),
         SizedBox(
           height: 44,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: ColoredBox(
               color: EncoreColors.paperWhite,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: CustomPaint(
-              painter: PenSamplePainter(
-                color: p.color,
-                width: p.width,
-                opacity: p.opacity,
-                dashed: p.dashes,
-                flat: p.flat,
+              child: CustomPaint(
+                painter: PenSamplePainter(
+                  color: p.color,
+                  width: p.width,
+                  scale: () => s.pageScales.onScreen(screen),
+                  opacity: p.opacity,
+                  dashed: p.dashes,
+                  flat: p.flat,
+                ),
               ),
             ),
           ),

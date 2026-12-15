@@ -6,6 +6,7 @@ import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
 import 'ink/ink_paint_parts.dart';
 import 'ink/text_edit.dart';
+import 'page_scales.dart';
 import 'rail/tool_settings.dart';
 import 'ruler/ruler_guide.dart';
 
@@ -152,6 +153,9 @@ class AnnotationSession extends ChangeNotifier {
   /// While a selection is being resized: a page's ink as it would land,
   /// drawn in place of what's saved until the drag ends.
   final inkPreview = ValueNotifier<({int page, List<InkItem> items})?>(null);
+
+  /// The pages being marked up, and the size ink shows at on them.
+  final pageScales = PageScales();
 
   /// The text note open in the inline editor, if one is.
   TextEdit? textEdit;
