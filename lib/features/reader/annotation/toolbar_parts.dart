@@ -91,9 +91,9 @@ class ToolbarButton extends StatelessWidget {
 
 /// A small triangle in a rail button's bottom corner, in [color]: the
 /// chosen tool or pen has options, shown by tapping it again. It sits on
-/// the side the options panel opens and points that way: left while the
-/// rail is in the right half ([RailPrefs.right]), else right. Like the
-/// panel's, the side is on screen, whatever the reading direction.
+/// the side the options panel opens and points that way
+/// ([RailPrefs.toPage]). Like the panel's, the side is on screen, whatever
+/// the reading direction.
 class OptionsCue extends StatelessWidget {
   const OptionsCue({required this.color, super.key});
 
@@ -101,47 +101,53 @@ class OptionsCue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final left = RailPrefs.shared.right;
+    final to = RailPrefs.shared.toPage;
+    final flat = axisDirectionToAxis(to) == Axis.vertical;
     return Positioned(
-      left: left ? 3 : null,
-      right: left ? null : 3,
-      bottom: 4,
+      left: to == AxisDirection.left ? 3 : null,
+      right: switch (to) {
+        AxisDirection.left => null,
+        AxisDirection.right => 3,
+        _ => 4,
+      },
+      top: to == AxisDirection.up ? 3 : null,
+      bottom: switch (to) {
+        AxisDirection.up => null,
+        AxisDirection.down => 3,
+        _ => 4,
+      },
       child: ExcludeSemantics(
         child: CustomPaint(
-          size: const Size(4, 6),
-          painter: _ArrowPainter(color: color, left: left),
+          size: flat ? const Size(6, 4) : const Size(4, 6),
+          painter: _ArrowPainter(color: color, to: to),
         ),
       ),
     );
   }
 }
 
-/// A solid triangle pointing [left], or else right.
+/// A solid triangle pointing [to].
 class _ArrowPainter extends CustomPainter {
-  const _ArrowPainter({required this.color, required this.left});
+  const _ArrowPainter({required this.color, required this.to});
 
   final Color color;
-  final bool left;
+  final AxisDirection to;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final path = left
-        ? (Path()
-            ..moveTo(w, 0)
-            ..lineTo(0, h / 2)
-            ..lineTo(w, h))
-        : (Path()
-            ..moveTo(0, 0)
-            ..lineTo(w, h / 2)
-            ..lineTo(0, h));
-    canvas.drawPath(path..close(), Paint()..color = color);
+    final corners = switch (to) {
+      AxisDirection.left => [Offset(w, 0), Offset(0, h / 2), Offset(w, h)],
+      AxisDirection.right => [Offset.zero, Offset(w, h / 2), Offset(0, h)],
+      AxisDirection.up => [Offset(0, h), Offset(w / 2, 0), Offset(w, h)],
+      AxisDirection.down => [Offset.zero, Offset(w / 2, h), Offset(w, 0)],
+    };
+    canvas.drawPath(Path()..addPolygon(corners, true), Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_ArrowPainter old) =>
-      old.color != color || old.left != left;
+  bool shouldRepaint(_ArrowPainter old) => old.color != color || old.to != to;
 }
 
 /// A labelled 40px-high button: plain (ghost), or amber when

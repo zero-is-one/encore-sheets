@@ -14,19 +14,25 @@ import 'rail_prefs.dart';
 import 'shape_glyph.dart';
 import 'tool_settings.dart';
 
-/// The annotation rail: a vertical bar floating over the page. From the
-/// top: the grip (drag to move, double-tap to snap to the nearest edge),
+/// The annotation rail: a bar floating over the page, upright or flat
+/// ([RailPrefs.axis]). From its start: the grip (drag to move, tap for the
+/// places it can go),
 /// the tools chosen in Customize toolbar (Pens as the [PenRack] of saved
-/// pens), any [RailExtra]s ticked there, then undo, redo and More. Tapping the chosen tool or pen again
-/// shows its options ([AnnotationSession.tapTool]).
+/// pens), any [RailExtra]s ticked there, then undo, redo and
+/// More, and last the check that finishes annotating. Tapping the chosen
+/// tool or pen again shows its options ([AnnotationSession.tapTool]).
+///
+/// Where the rail doesn't fit, what's between the grip and the check
+/// scrolls.
 ///
 /// The control whose panel is open carries [anchor], so [RailLayout] can
 /// set the panel level with it.
 class AnnotationRail extends StatelessWidget {
   const AnnotationRail({
     required this.session,
-    required this.onGripDoubleTap,
+    required this.onDone,
     this.anchor,
+    this.scroll,
     this.onDragStart,
     this.onDragUpdate,
     this.onDragEnd,
@@ -34,10 +40,15 @@ class AnnotationRail extends StatelessWidget {
   });
 
   final AnnotationSession session;
-  final VoidCallback onGripDoubleTap;
+
+  /// Finishes annotating.
+  final VoidCallback onDone;
 
   /// Put on the control whose panel is open beside the rail.
   final RailAnchorLink? anchor;
+
+  /// Scrolls the tools where the rail doesn't fit.
+  final ScrollController? scroll;
   final GestureDragStartCallback? onDragStart;
   final GestureDragUpdateCallback? onDragUpdate;
   final GestureDragEndCallback? onDragEnd;
@@ -47,88 +58,120 @@ class AnnotationRail extends StatelessWidget {
     final l10n = context.l10n;
     final s = session;
     final opener = _opener(s);
-    Widget anchored(Object of, Widget child) => of == opener && anchor != null
-        ? RailAnchor(link: anchor!, child: child)
-        : child;
+    // Wrapped whether or not it's the opener: closing the map as the grip
+    // is dragged mustn't rebuild the grip and lose the drag.
+    Widget anchored(Object of, Widget child) =>
+        RailAnchor(link: of == opener ? anchor : null, child: child);
+    void toggle({required bool open, required VoidCallback show}) =>
+        s.update(() {
+          s.closePopovers();
+          s.optionsOpen = false;
+          if (!open) show();
+        });
+    final axis = RailPrefs.shared.axis;
+    final flat = axis == Axis.horizontal;
     return FrostedPanel(
       radius: 24,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+      padding: EdgeInsets.symmetric(
+        horizontal: flat ? 4 : 6,
+        vertical: flat ? 6 : 4,
+      ),
+      child: Flex(
+        direction: axis,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          anchored(
+            _grip,
             RailGrip(
               tooltip: l10n.annotationRailGrip,
-              onDoubleTap: onGripDoubleTap,
+              selected: s.placing,
+              onTap: () =>
+                  toggle(open: s.placing, show: () => s.placing = true),
               onDragStart: onDragStart,
               onDragUpdate: onDragUpdate,
               onDragEnd: onDragEnd,
             ),
-            ..._tools(
-              s,
-              opener == AnnotationTool.pencil ? anchor : null,
-              anchored,
-            ),
-            if (RailPrefs.shared.extras.isNotEmpty) ...[
-              const RailDivider(),
-              for (final e in RailPrefs.shared.extras)
-                anchored(e, RailExtraButton(session: s, extra: e)),
-            ],
-            const RailDivider(),
-            // Gray while there's nothing to undo or redo.
-            ListenableBuilder(
-              listenable: Listenable.merge([s, ?s.ink]),
-              builder: (context, _) {
-                final ink = s.ink;
-                // Undo also ends the note being typed.
-                final undo = (ink?.canUndo ?? false) || s.textEdit != null;
-                final redo = ink?.canRedo ?? false;
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ToolbarButton(
-                      icon: TablerIcons.arrow_back_up,
-                      directional: true,
-                      tooltip: l10n.commonUndo,
-                      onTap: undo ? s.undo : null,
-                    ),
-                    ToolbarButton(
-                      icon: TablerIcons.arrow_forward_up,
-                      directional: true,
-                      tooltip: l10n.commonRedo,
-                      onTap: redo ? s.redo : null,
-                    ),
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              controller: scroll,
+              scrollDirection: axis,
+              child: Flex(
+                direction: axis,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ..._tools(
+                    s,
+                    opener == AnnotationTool.pencil ? anchor : null,
+                    anchored,
+                  ),
+                  if (RailPrefs.shared.extras.isNotEmpty) ...[
+                    const RailDivider(),
+                    for (final e in RailPrefs.shared.extras)
+                      anchored(e, RailExtraButton(session: s, extra: e)),
                   ],
-                );
-              },
-            ),
-            anchored(
-              _more,
-              ToolbarButton(
-                icon: TablerIcons.dots,
-                tooltip: l10n.annotationMore,
-                selected: s.moreOpen || s.customizing,
-                onTap: () => s.update(() {
-                  final open = s.moreOpen || s.customizing;
-                  s.closePopovers();
-                  s.optionsOpen = false;
-                  s.moreOpen = !open;
-                }),
+                  const RailDivider(),
+                  // Gray while there's nothing to undo or redo.
+                  ListenableBuilder(
+                    listenable: Listenable.merge([s, ?s.ink]),
+                    builder: (context, _) {
+                      final ink = s.ink;
+                      // Undo also ends the note being typed.
+                      final undo =
+                          (ink?.canUndo ?? false) || s.textEdit != null;
+                      final redo = ink?.canRedo ?? false;
+                      return Flex(
+                        direction: axis,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ToolbarButton(
+                            icon: TablerIcons.arrow_back_up,
+                            directional: true,
+                            tooltip: l10n.commonUndo,
+                            onTap: undo ? s.undo : null,
+                          ),
+                          ToolbarButton(
+                            icon: TablerIcons.arrow_forward_up,
+                            directional: true,
+                            tooltip: l10n.commonRedo,
+                            onTap: redo ? s.redo : null,
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  anchored(
+                    _more,
+                    ToolbarButton(
+                      icon: TablerIcons.dots,
+                      tooltip: l10n.annotationMore,
+                      selected: s.moreOpen || s.customizing,
+                      onTap: () => toggle(
+                        open: s.moreOpen || s.customizing,
+                        show: () => s.moreOpen = true,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+          const RailDivider(),
+          _DoneButton(onTap: onDone),
+        ],
       ),
     );
   }
 
-  /// Stands for the More button in [_opener].
+  /// Stand for the More button and the grip in [_opener].
   static const _more = #more;
+  static const _grip = #grip;
 
   /// What on the rail opened the panel beside it, as [ToolbarPanels]
-  /// picks the panel: a [RailExtra], a tool, or [_more]; null while
-  /// nothing is open.
+  /// picks the panel: a [RailExtra], a tool, [_more] or [_grip]; null
+  /// while nothing is open.
   static Object? _opener(AnnotationSession s) {
+    if (s.placing) return _grip;
     if (s.layersOpen) {
       return RailPrefs.shared.extras.contains(RailExtra.layers)
           ? RailExtra.layers
@@ -237,47 +280,76 @@ class RailExtraButton extends StatelessWidget {
   }
 }
 
-/// The rail's handle: drag it to move the rail anywhere; double-tap it to
-/// slide the rail to the nearest edge.
+/// The amber check at the end of the rail: finishes annotating.
+class _DoneButton extends StatelessWidget {
+  const _DoneButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 40,
+    child: Tap(
+      onTap: onTap,
+      radius: 20,
+      color: EncoreColors.amber,
+      tooltip: context.l10n.annotationFinish,
+      child: const Center(
+        child: AppIcon(TablerIcons.check, size: 20, color: EncoreColors.ink),
+      ),
+    ),
+  );
+}
+
+/// The rail's handle: drag it to move the rail anywhere, or to an edge to
+/// turn it; tap it for a map of the places it can go.
 class RailGrip extends StatelessWidget {
   const RailGrip({
-    required this.onDoubleTap,
+    required this.onTap,
     required this.tooltip,
+    this.selected = false,
     this.onDragStart,
     this.onDragUpdate,
     this.onDragEnd,
     super.key,
   });
 
-  final VoidCallback onDoubleTap;
+  final VoidCallback onTap;
   final String tooltip;
+
+  /// Its map of places is open.
+  final bool selected;
   final GestureDragStartCallback? onDragStart;
   final GestureDragUpdateCallback? onDragUpdate;
   final GestureDragEndCallback? onDragEnd;
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.grab,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onDoubleTap: onDoubleTap,
-          // Counted from the press, so the rail keeps under the finger.
-          dragStartBehavior: DragStartBehavior.down,
-          onPanStart: onDragStart,
-          onPanUpdate: onDragUpdate,
-          onPanEnd: onDragEnd,
-          child: SizedBox(
-            width: 40,
-            height: 32,
-            child: Center(
-              child: AppIcon(
-                TablerIcons.grip_horizontal,
-                size: 16,
-                color: EncoreColors.textMuted,
-              ),
+    final flat = RailPrefs.shared.axis == Axis.horizontal;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      // Counted from the press, so the rail keeps under the finger.
+      dragStartBehavior: DragStartBehavior.down,
+      onPanStart: onDragStart,
+      onPanUpdate: onDragUpdate,
+      onPanEnd: onDragEnd,
+      child: SizedBox(
+        width: flat ? 32 : 40,
+        height: flat ? 40 : 32,
+        child: Tap(
+          onTap: onTap,
+          radius: 10,
+          // The first pen is right beside it: no reaching over it.
+          minHit: 0,
+          tooltip: tooltip,
+          color: selected
+              ? EncoreColors.amber.withValues(alpha: 0.16)
+              : Colors.transparent,
+          child: Center(
+            child: AppIcon(
+              flat ? TablerIcons.grip_vertical : TablerIcons.grip_horizontal,
+              size: 16,
+              color: selected ? EncoreColors.amber : EncoreColors.textMuted,
             ),
           ),
         ),
@@ -286,15 +358,20 @@ class RailGrip extends StatelessWidget {
   }
 }
 
-/// Thin horizontal rule between rail groups.
+/// Thin rule across the rail, between its groups.
 class RailDivider extends StatelessWidget {
   const RailDivider({super.key});
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 26,
-    height: 1,
-    margin: const EdgeInsets.symmetric(vertical: 6),
-    color: EncoreColors.fillActive,
-  );
+  Widget build(BuildContext context) {
+    final flat = RailPrefs.shared.axis == Axis.horizontal;
+    return Container(
+      width: flat ? 1 : 26,
+      height: flat ? 26 : 1,
+      margin: flat
+          ? const EdgeInsets.symmetric(horizontal: 6)
+          : const EdgeInsets.symmetric(vertical: 6),
+      color: EncoreColors.fillActive,
+    );
+  }
 }

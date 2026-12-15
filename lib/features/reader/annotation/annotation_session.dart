@@ -109,6 +109,9 @@ class AnnotationSession extends ChangeNotifier {
   bool moreOpen = false;
   bool customizing = false;
 
+  /// The map of places for the rail is open (a tap on its grip).
+  bool placing = false;
+
   /// The color picker shows beside the pen's options.
   bool colorPickerOpen = false;
 
@@ -451,10 +454,12 @@ class AnnotationSession extends ChangeNotifier {
     update(() => optionsOpen = !optionsOpen);
   }
 
-  /// Closes the More menu, Customize toolbar, Layers and the color picker.
+  /// Closes the More menu, Customize toolbar, the rail's places, Layers
+  /// and the color picker.
   void closePopovers() {
     moreOpen = false;
     customizing = false;
+    placing = false;
     layersOpen = false;
     colorPickerOpen = false;
     onPickColor = null;

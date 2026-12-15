@@ -6,6 +6,8 @@ import 'package:encore_sheets/features/reader/annotation/rail/annotation_rail.da
 import 'package:encore_sheets/features/reader/annotation/rail/eraser_glyph.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/option_controls.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/pen_strip.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/rail_dock.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/rail_places.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/rail_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
@@ -44,7 +46,9 @@ double _railX(WidgetTester tester) =>
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() {
-    RailPrefs.shared.fromJson(const {});
+    RailPrefs.shared
+      ..fromJson(const {})
+      ..dock(RailEdge.right, 0.5);
     ToolSettings.shared.fromJson(const {});
     AnnotationSession.presets
       ..clear()
@@ -286,11 +290,18 @@ void main() {
     expect(shown(), EraseMode.tap);
   });
 
-  testWidgets('the chip’s × finishes annotating', (tester) async {
+  testWidgets('the check at the end of the rail finishes annotating', (
+    tester,
+  ) async {
     var done = false;
     await _pump(tester, onDone: () => done = true);
-    expect(find.text('Annotating · p. 3 · Performance'), findsOneWidget);
-    await tester.tap(find.byTooltip('Finish annotating'));
+    expect(find.textContaining('Annotating'), findsNothing);
+    final check = find.byTooltip('Finish annotating');
+    expect(
+      tester.getCenter(check).dy,
+      greaterThan(tester.getCenter(find.byTooltip('More')).dy),
+    );
+    await tester.tap(check);
     expect(done, isTrue);
   });
 
@@ -314,32 +325,138 @@ void main() {
     expect(_railX(tester), lessThan(100));
   });
 
-  testWidgets('double-tapping the grip snaps the rail to the nearest edge', (
+  testWidgets('dropped at an edge, the rail turns to suit it', (tester) async {
+    await _pump(tester);
+    Future<void> dragTo(Offset to) async {
+      final g = await tester.startGesture(
+        tester.getCenter(find.byType(RailGrip)),
+      );
+      await g.moveTo(const Offset(600, 450));
+      await tester.pump();
+      await g.moveTo(to);
+      await tester.pump();
+      expect(
+        tester.widget<RailDropZones>(find.byType(RailDropZones)).drop,
+        isNotNull,
+      );
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(RailDropZones), findsNothing);
+    }
+
+    await dragTo(const Offset(600, 880));
+    expect(RailPrefs.shared.edge, RailEdge.bottom);
+    expect(RailPrefs.shared.at, const Offset(0.5, 1));
+    var rail = tester.getRect(find.byType(AnnotationRail));
+    expect(rail.width, greaterThan(rail.height));
+    expect(rail.bottom, 900 - 12);
+
+    await dragTo(const Offset(600, 10));
+    expect(RailPrefs.shared.edge, RailEdge.top);
+
+    await dragTo(const Offset(10, 300));
+    expect(RailPrefs.shared.edge, RailEdge.left);
+    rail = tester.getRect(find.byType(AnnotationRail));
+    expect(rail.height, greaterThan(rail.width));
+    expect(rail.left, 12);
+  });
+
+  testWidgets('away from the edges the rail floats as it was', (tester) async {
+    await _pump(tester);
+    RailPrefs.shared.dock(RailEdge.bottom, 0.5);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(RailGrip), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(RailPrefs.shared.axis, Axis.horizontal);
+    expect(RailPrefs.shared.edge, isNull);
+  });
+
+  testWidgets('tapping the grip opens the map of places', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.byType(RailGrip));
+    await tester.pumpAndSettle();
+    expect(find.byType(RailPlaceMap), findsOneWidget);
+
+    // It stays open, beside the rail, to try other places.
+    for (final (name, edge) in [
+      ('Bottom', RailEdge.bottom),
+      ('Top', RailEdge.top),
+      ('Left', RailEdge.left),
+      ('Right', RailEdge.right),
+    ]) {
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+      expect(RailPrefs.shared.edge, edge, reason: name);
+      expect(
+        tester
+            .getRect(find.byType(RailPlaceMap))
+            .overlaps(tester.getRect(find.byType(AnnotationRail))),
+        isFalse,
+        reason: name,
+      );
+    }
+
+    // Dragging the grip closes it and keeps hold of the rail.
+    await tester.drag(find.byType(RailGrip), const Offset(-400, 100));
+    await tester.pumpAndSettle();
+    expect(find.byType(RailPlaceMap), findsNothing);
+    expect(RailPrefs.shared.edge, isNull);
+  });
+
+  testWidgets('a flat rail’s panels open over the control that opened them', (
+    tester,
+  ) async {
+    RailPrefs.shared.dock(RailEdge.bottom, 0.5);
+    await _pump(tester);
+    final pen = find.byTooltip('Black pen · tap again for options');
+    await tester.tap(pen);
+    await tester.pumpAndSettle();
+    final strip = tester.getRect(find.byType(PenStrip));
+    expect(
+      strip.center.dx,
+      moreOrLessEquals(tester.getCenter(pen).dx, epsilon: 0.5),
+    );
+    expect(
+      strip.bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(AnnotationRail)).top),
+    );
+  });
+
+  testWidgets('in a small window the grip and the check stay in view', (
     tester,
   ) async {
     await _pump(tester);
-    // Just left of the middle, near the top of its room: the top is the
-    // nearest edge.
-    RailPrefs.shared.moveTo(const Offset(0.45, 0.05));
-    await tester.pumpAndSettle();
-
-    Future<void> doubleTap() async {
-      final grip = find.byType(RailGrip);
-      await tester.tap(grip);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(grip);
+    tester.view.physicalSize = const Size(420, 420);
+    for (final edge in RailEdge.values) {
+      RailPrefs.shared.dock(edge, 0.5);
       await tester.pumpAndSettle();
+      for (final f in [
+        find.byType(RailGrip),
+        find.byTooltip('Finish annotating'),
+      ]) {
+        expect(
+          (Offset.zero & const Size(420, 420)).contains(tester.getCenter(f)),
+          isTrue,
+          reason: '$edge',
+        );
+      }
     }
+  });
 
-    await doubleTap();
-    expect(RailPrefs.shared.at, const Offset(0.45, 0));
+  testWidgets('the rail starts flat in the middle of the top', (tester) async {
+    RailPrefs.shared.fromJson(const {});
+    await _pump(tester);
+    final rail = tester.getRect(find.byType(AnnotationRail));
+    expect(rail.width, greaterThan(rail.height));
+    expect(rail.center.dx, moreOrLessEquals(600, epsilon: 0.5));
+    expect(rail.top, 8);
 
-    // Now nearest the left edge.
-    RailPrefs.shared.moveTo(const Offset(0.1, 0.5));
-    await tester.pumpAndSettle();
-    await doubleTap();
-    expect(RailPrefs.shared.at, const Offset(0, 0.5));
-    expect(_railX(tester), lessThan(100));
+    // So does one never moved from where it used to start.
+    RailPrefs.shared.fromJson(const {'x': 1.0, 'y': 0.5});
+    expect(RailPrefs.shared.edge, RailEdge.top);
+    // Put there since, it stays.
+    RailPrefs.shared.fromJson(const {'x': 1.0, 'y': 0.5, 'flat': false});
+    expect(RailPrefs.shared.edge, RailEdge.right);
   });
 
   test('older saves keep their edge', () {
@@ -347,6 +464,16 @@ void main() {
     expect(RailPrefs.shared.at, const Offset(0, 0.5));
     RailPrefs.shared.fromJson(const {'x': 0.3, 'y': 0.7});
     expect(RailPrefs.shared.at, const Offset(0.3, 0.7));
+    expect(RailPrefs.shared.axis, Axis.vertical);
+  });
+
+  test('the way the rail runs is saved', () {
+    RailPrefs.shared.dock(RailEdge.top, 0.25);
+    final saved = RailPrefs.shared.toJson();
+    RailPrefs.shared.dock(RailEdge.right, 0.5);
+    RailPrefs.shared.fromJson(saved);
+    expect(RailPrefs.shared.edge, RailEdge.top);
+    expect(RailPrefs.shared.at, const Offset(0.25, 0));
   });
 
   testWidgets('ending annotation closes the Layers popover', (tester) async {

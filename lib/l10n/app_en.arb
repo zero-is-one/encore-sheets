@@ -3237,25 +3237,27 @@
   },
   "annotationFinish": "Finish annotating",
   "@annotationFinish": {
-    "description": "Tooltip of the × on the chip at the top of the screen while marking up a score: leaves markup mode (the markup is already saved)."
+    "description": "Tooltip of the check at the end of the markup rail (the bar of annotation tools): leaves markup mode (the markup is already saved)."
   },
-  "annotationStatus": "Annotating · p. {page} · {layer}",
-  "@annotationStatus": {
-    "description": "Chip at the top of the screen while marking up a score: the page being marked up and the layer new markup goes on.",
-    "placeholders": {
-      "page": {
-        "type": "int",
-        "example": "3"
-      },
-      "layer": {
-        "type": "String",
-        "example": "Teacher"
-      }
-    }
-  },
-  "annotationRailGrip": "Drag to move · double-tap to snap to an edge",
+  "annotationRailGrip": "Drag to an edge · tap to choose a place",
   "@annotationRailGrip": {
-    "description": "Tooltip of the handle at the top of the markup rail (the vertical tool bar floating over the page): drag it to move the rail anywhere, double-tap it to slide the rail to the nearest screen edge."
+    "description": "Tooltip of the handle at the start of the markup rail (the bar of annotation tools floating over the page): drag it to move the rail anywhere, or to a screen edge, where the rail turns upright or flat to suit it; tap it for a small map of the four places."
+  },
+  "annotationPlaceLeft": "Left",
+  "@annotationPlaceLeft": {
+    "description": "Markup rail, map of places opened from its handle: puts the rail upright at the left edge of the screen. Very short, in a narrow button."
+  },
+  "annotationPlaceRight": "Right",
+  "@annotationPlaceRight": {
+    "description": "Markup rail, map of places opened from its handle: puts the rail upright at the right edge of the screen. Very short, in a narrow button."
+  },
+  "annotationPlaceTop": "Top",
+  "@annotationPlaceTop": {
+    "description": "Markup rail, map of places opened from its handle: puts the rail flat along the top edge of the screen. Very short."
+  },
+  "annotationPlaceBottom": "Bottom",
+  "@annotationPlaceBottom": {
+    "description": "Markup rail, map of places opened from its handle: puts the rail flat along the bottom edge of the screen. Very short."
   },
   "annotationToolOptions": "{tool} · tap again for options",
   "@annotationToolOptions": {
