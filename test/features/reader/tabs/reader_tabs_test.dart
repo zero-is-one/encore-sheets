@@ -50,6 +50,20 @@ void main() {
     expect(tabs.active, 1);
   });
 
+  test('the next and previous tab go round the ends', () {
+    expect(tabs.beside(1), 0);
+    tabs.showing(a);
+    expect(tabs.beside(1), 0, reason: 'alone: stays');
+    tabs
+      ..add(b)
+      ..add(c);
+    expect(tabs.active, 2);
+    expect(tabs.beside(1), 0);
+    expect(tabs.beside(-1), 1);
+    tabs.select(0);
+    expect(tabs.beside(-1), 2);
+  });
+
   test('closing tabs keeps the right one current, never the last', () {
     tabs
       ..showing(a)

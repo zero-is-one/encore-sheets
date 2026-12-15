@@ -7,6 +7,7 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../reader_gestures.dart';
 import '../action_menu.dart';
+import '../reader_action_groups.dart';
 
 /// Settings › Gestures: one [gesture] and what it does; tapping the row
 /// opens the menu of [options].
@@ -17,6 +18,7 @@ class GestureActionRow<T extends Object> extends StatelessWidget {
     required this.options,
     required this.label,
     required this.onPick,
+    this.groupOf,
     super.key,
   });
 
@@ -26,6 +28,9 @@ class GestureActionRow<T extends Object> extends StatelessWidget {
   final String Function(T) label;
   final ValueChanged<T?> onPick;
 
+  /// The group an option sits in, in the menu.
+  final ReaderActionGroup? Function(T)? groupOf;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -33,6 +38,7 @@ class GestureActionRow<T extends Object> extends StatelessWidget {
       value: action,
       options: options,
       label: label,
+      groupOf: groupOf,
       tooltip: gesture.label(l10n),
       onPick: onPick,
       child: ConstrainedBox(

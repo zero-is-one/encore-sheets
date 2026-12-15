@@ -7,6 +7,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/settings/action_menu.dart';
 import '../../reader/settings/app_prefs.dart';
+import '../../reader/settings/reader_action_groups.dart';
 import '../face_actions.dart';
 import '../face_gesture.dart';
 import '../face_gestures.dart';
@@ -165,6 +166,7 @@ class _ActionPicker extends StatelessWidget {
     return ActionMenu(
       value: value,
       options: offeredReaderActions,
+      groupOf: (a) => a.group,
       label: (a) => a.label(l10n),
       tooltip: l10n.faceDoes,
       onPick: onPick,

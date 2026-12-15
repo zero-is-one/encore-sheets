@@ -592,6 +592,36 @@
   "@settingsActionMetronome": {
     "description": "Reader action a key, pedal or MIDI message can be bound to (Settings › Page turners, MIDI)."
   },
+  "settingsActionGroupTools": "Open a tool",
+  "@settingsActionGroupTools": {
+    "description": "Line in the list of reader actions (Settings › Gestures, Page turners and MIDI, Face gestures) that opens to show one action per tool: Tuner, Piano, Crop…"
+  },
+  "settingsActionGroupTabs": "Tabs",
+  "@settingsActionGroupTabs": {
+    "description": "Line in the list of reader actions that opens to show the ones for the reader tabs: Next tab, Previous tab, New tab, Close tab."
+  },
+  "settingsActionNextTab": "Next tab",
+  "@settingsActionNextTab": {
+    "description": "Reader action a key, pedal, MIDI message, touch or face gesture can be bound to: shows the next tab of the reader (like a web browser tab). Width ~130px."
+  },
+  "settingsActionPreviousTab": "Previous tab",
+  "@settingsActionPreviousTab": {
+    "description": "Reader action a key, pedal, MIDI message, touch or face gesture can be bound to: shows the previous tab of the reader. Width ~130px."
+  },
+  "readerRecordingTake": "Recording a take",
+  "@readerRecordingTake": {
+    "description": "Brief message in the reader when a key, pedal or gesture starts recording a take (an audio recording of yourself playing)."
+  },
+  "readerTakeSaved": "{take} saved",
+  "@readerTakeSaved": {
+    "description": "Brief message in the reader when a key, pedal or gesture stops recording a take.",
+    "placeholders": {
+      "take": {
+        "type": "String",
+        "example": "Take 3"
+      }
+    }
+  },
   "settingsActionJumpOrTurn": "Follow a link, or turn the page",
   "@settingsActionJumpOrTurn": {
     "description": "Bindable reader action: follows a link whose start is on screen; with none there, turns the page."

@@ -13,7 +13,9 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../../../face/face_actions.dart';
 import '../../../midi/midi_hub.dart';
 import '../app_prefs.dart';
+import '../reader_action_groups.dart';
 import '../settings_rows.dart';
+import 'action_group_rows.dart';
 import 'settings_controls.dart';
 
 /// Settings › Page turning › MIDI: devices (connect, disconnect, scan for
@@ -32,6 +34,24 @@ class _MidiPageState extends State<MidiPage> {
 
   /// The action waiting for a press.
   ReaderAction? _learning;
+
+  /// The groups whose actions are listed: from the start, those with a
+  /// message on one of them.
+  late final _openGroups = <ReaderActionGroup>{
+    for (final MapEntry(key: a, value: messages) in _hub.bindings.entries)
+      if (messages.isNotEmpty) ?a.group,
+  };
+
+  void _toggleGroup(ReaderActionGroup g) {
+    final closes = _openGroups.remove(g);
+    if (!closes) _openGroups.add(g);
+    // Nothing waits for a press out of sight.
+    if (closes && _learning?.group == g) {
+      _learning = null;
+      _hub.cancelLearn();
+    }
+    setState(() {});
+  }
 
   @override
   void initState() {
@@ -125,9 +145,12 @@ class _MidiPageState extends State<MidiPage> {
       if (actions.isNotEmpty)
         SettingsGroup(
           title: context.l10n.settingsGroupActions,
-          rows: [
-            for (final a in actions) _actionRow(a, edit: !locked, learn: live),
-          ],
+          rows: groupedActionRows(
+            actions: actions,
+            open: _openGroups,
+            onToggle: _toggleGroup,
+            row: (a) => _actionRow(a, edit: !locked, learn: live),
+          ),
         ),
       if (!live && !locked)
         SettingsNote(context.l10n.settingsMidiConnectToLearn),

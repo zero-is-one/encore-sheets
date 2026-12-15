@@ -72,6 +72,7 @@ extension _Body on _ReaderScreenState {
           ...readerShortcuts(
             onAction: _onAction,
             pageTurns: !_cardOpen,
+            closes: _cardAction,
             // Keys that type stay with the note or the popover's field;
             // pedals and Page Up / Down still turn.
             typing: _annotation.textEdit != null || _popTypes || _finding,

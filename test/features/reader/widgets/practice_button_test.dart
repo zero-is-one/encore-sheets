@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/reader/widgets/practice_button.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -75,11 +77,11 @@ void main() {
 
   testWidgets('recording blinks a red record icon', (tester) async {
     final tools = await pump(tester);
-    tools.audio.toggleRecording();
+    unawaited(tools.audio.toggleRecording());
     await tester.pump();
     expect(find.byIcon(TablerIcons.player_record_filled), findsOneWidget);
     expect(find.byTooltip('Practice tools · Recording 0:00'), findsOneWidget);
-    tools.audio.toggleRecording();
+    unawaited(tools.audio.toggleRecording());
     await tester.pump();
     expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
   });

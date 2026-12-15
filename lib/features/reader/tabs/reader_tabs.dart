@@ -109,6 +109,10 @@ class ReaderTabs extends ChangeNotifier {
     return tab;
   }
 
+  /// The tab [dir] (1 or -1) along from the current one, round the ends;
+  /// the current one when it's alone.
+  int beside(int dir) => tabs.isEmpty ? _active : (_active + dir) % tabs.length;
+
   /// Makes tab [index] current.
   void select(int index) {
     if (index < 0 || index >= tabs.length || index == _active) return;

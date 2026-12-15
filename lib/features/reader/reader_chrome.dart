@@ -336,7 +336,7 @@ extension _Chrome on _ReaderScreenState {
 
   Widget _popovers(PdfDocument document, double safeTop) {
     // Like opening one, shutting it builds only the controls.
-    void close() => _setChrome(() => _pop = null);
+    void close() => _closePop();
     // The title dropdown shut after changing the running order.
     if (_pop != ReaderPop.info && _setlistEditedSlot != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _readEditedSetlist());
@@ -465,6 +465,9 @@ extension _Chrome on _ReaderScreenState {
   /// Opens [pop] or shuts it. Only the controls build again (the keys
   /// listen too): nothing else on screen depends on which popover is
   /// open, and a turn checks [_turnShowsElsewhere] as it happens.
-  void _togglePop(ReaderPop pop) =>
-      _setChrome(() => _pop = _pop == pop ? null : pop);
+  void _togglePop(ReaderPop pop) => _setChrome(() {
+    _pop = _pop == pop ? null : pop;
+    // The toolbar is in use: it stays.
+    _popShowedControls = false;
+  });
 }

@@ -54,12 +54,37 @@ void main() {
     await tester.pump();
     final keys = InputBindings.shared.keys;
     expect(keys[ReaderAction.scoreEnd], [LogicalKeyboardKey.pageDown]);
-    expect(keys[ReaderAction.next], isNot(contains(LogicalKeyboardKey.pageDown)));
+    expect(
+      keys[ReaderAction.next],
+      isNot(contains(LogicalKeyboardKey.pageDown)),
+    );
 
     await tester.tap(find.text('Remove'));
     await tester.pump();
     expect(keys[ReaderAction.scoreEnd], isEmpty);
     expect(find.text('Not set'), findsOneWidget);
+  });
+
+  testWidgets('a key can open a tool, from its group', (tester) async {
+    await open(tester);
+    expect(find.text('Tuner'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f8);
+    await tester.pump();
+    await tester.tap(find.text('Set'));
+    await tester.pump();
+    // The picker's group chip sits above the list's line.
+    await tester.tap(find.text('Open a tool').first);
+    await tester.pump();
+    await tester.tap(find.text('Tuner'));
+    await tester.pump();
+    final keys = InputBindings.shared.keys;
+    expect(keys[ReaderAction.openTuner], [LogicalKeyboardKey.f8]);
+
+    // In the list, the group's line opens to show it.
+    await tester.tap(find.text('Open a tool'));
+    await tester.pump();
+    expect(find.text('Tuner'), findsNWidgets(2));
+    expect(find.text('F8'), findsNWidgets(2));
   });
 
   testWidgets('a face gesture shows on its action and can move', (
