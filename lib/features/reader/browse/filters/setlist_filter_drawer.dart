@@ -30,12 +30,13 @@ List<Widget> setlistFilterSections({
   required ValueChanged<SetlistFilters> onChange,
 }) {
   final f = filters;
-  final folders = {for (final l in setlists) l.folder}.toList()
-    ..sort((a, b) {
-      // "No folder" last.
-      if (a.isEmpty != b.isEmpty) return a.isEmpty ? 1 : -1;
-      return compareIndexed(a, b);
-    });
+  final folders =
+      {for (final l in setlists) ...SetlistFilters.foldersOf(l)}.toList()
+        ..sort((a, b) {
+          // "No folder" last.
+          if (a.isEmpty != b.isEmpty) return a.isEmpty ? 1 : -1;
+          return compareIndexed(a, b);
+        });
   final longest = setlists.fold(0, (m, l) => l.pages > m ? l.pages : m);
   return [
     // Only worth offering once setlists are filed in more than one place.
@@ -45,7 +46,7 @@ List<Widget> setlistFilterSections({
         child: FilterChoices(
           options: [for (final d in folders) (d, _folderLabel(l10n, d))],
           selected: f.folders,
-          counts: valueCounts(setlists, (l) => [l.folder]),
+          counts: valueCounts(setlists, SetlistFilters.foldersOf),
           onToggle: (d) => onChange(f.copyWith(folders: toggled(f.folders, d))),
         ),
       ),

@@ -1,4 +1,5 @@
 import '../../../core/models/score_section.dart';
+import '../model/canonical.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_options.dart';

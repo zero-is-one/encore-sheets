@@ -389,6 +389,9 @@ class LibraryStore {
             name: l.name,
             updatedAt: drift.Value(_date(l.updatedAt)),
             position: i,
+            folders: drift.Value(
+              l.folders.isEmpty ? '{}' : jsonEncode(l.folders.toJson()),
+            ),
           ),
       ])
       // Every value leaves its list, then the listed ones take their place.

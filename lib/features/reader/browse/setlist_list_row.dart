@@ -10,7 +10,8 @@ import '../../../core/widgets/open_pill.dart';
 import 'select_check.dart';
 
 /// Setlist row in the style of [ScoreListRow], on one line: name (+ OPEN
-/// pill), then its summary.
+/// pill), then its summary, with its [folder] where the list doesn't show
+/// folders.
 class SetlistListRow extends StatelessWidget {
   const SetlistListRow({
     required this.setlist,
@@ -18,11 +19,19 @@ class SetlistListRow extends StatelessWidget {
     this.onMenu,
     this.onLongPress,
     this.selected,
+    this.folder = '',
+    this.icon = false,
     super.key,
   });
 
   final Setlist setlist;
   final VoidCallback onTap;
+
+  /// The path of the folder it's in, to say beside it.
+  final String folder;
+
+  /// Leads with a setlist icon, to line up with the folders around it.
+  final bool icon;
 
   /// Long-pressing the row, anchored to the row.
   final ValueChanged<Rect>? onLongPress;
@@ -50,12 +59,19 @@ class SetlistListRow extends StatelessWidget {
           ? EncoreColors.amber.withValues(alpha: 0.08)
           : Colors.transparent,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 16, 10),
+        padding: EdgeInsetsDirectional.fromSTEB(icon ? 26 : 12, 10, 16, 10),
         child: Row(
           children: [
             if (selected != null) ...[
               SelectCheck(selected: selected),
               const SizedBox(width: 12),
+            ] else if (icon) ...[
+              AppIcon(
+                TablerIcons.playlist,
+                size: 16,
+                color: EncoreColors.textTertiary,
+              ),
+              const SizedBox(width: 10),
             ],
             Expanded(child: _text(l10n)),
             if (setlist.active) ...[
@@ -126,9 +142,12 @@ class SetlistListRow extends StatelessWidget {
       if (setlist.active) _openPill(),
       const SizedBox(width: 10),
       Flexible(
-        flex: 2,
+        flex: folder.isEmpty ? 2 : 3,
         child: Text(
-          l10n.setlistRowScoreCount(setlist.scoreIds.length),
+          [
+            l10n.setlistRowScoreCount(setlist.scoreIds.length),
+            if (folder.isNotEmpty) folder,
+          ].join(' · '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: _muted,

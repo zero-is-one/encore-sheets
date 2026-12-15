@@ -6,6 +6,7 @@ import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
+import 'package:encore_sheets/core/models/setlist_folders.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
@@ -13,6 +14,7 @@ import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
+import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Two libraries in two folders, one at a time as [Library.shared].
@@ -167,5 +169,41 @@ void main() {
     expect(c.color, 2);
     expect(c.single, isTrue);
     expect(c.values, ['Piano', 'Violin']);
+  });
+
+  test('setlist folders and their order travel, then sync nothing', () async {
+    final a = Directory('${tmp.path}/a')..createSync();
+    final b = Directory('${tmp.path}/b')..createSync();
+    await useFolder(a);
+    final gig = Library.shared.saveSetlist(
+      const Setlist(id: 'new', name: 'Gig', meta: '', scoreIds: []),
+    );
+    Library.shared
+      ..addSetlistFolder('', 'Empty')
+      ..addSetlistFolder('', 'Weddings')
+      ..moveSetlistTo(
+        gig.id,
+        'Weddings',
+        order: [SetlistNode.setlistKey(gig.uid)],
+      );
+    await AppStorage.flush();
+    final snapA = await LocalSide().snapshot();
+
+    await useFolder(b);
+    final sideB = LocalSide();
+    Future<SyncPlan> toThis() async => Planner(
+      await sideB.snapshot(),
+      snapA,
+      SyncRules.withDirection(const SyncOptions(), SyncDirection.toThis),
+    ).run();
+    await LocalApplier(
+      files: (_) => null,
+      fingerprints: sideB.fingerprints,
+    ).apply((await toThis()).here);
+
+    final lib = Library.shared;
+    expect(lib.folderTree.folders, unorderedEquals(['Empty', 'Weddings']));
+    expect(lib.folderPlaces, {SetlistNode.setlistKey(gig.uid): 0.0});
+    expect((await toThis()).changes, 0);
   });
 }

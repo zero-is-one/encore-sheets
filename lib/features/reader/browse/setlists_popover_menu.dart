@@ -10,11 +10,25 @@ enum SetlistsMenuKind {
 
   /// The library to move the setlist to.
   libraries,
+
+  /// The folder to move the setlist or folder to.
+  folders,
+
+  /// A folder's ⋯ menu.
+  folderActions,
+
+  /// The + button's: a new setlist or folder.
+  create,
 }
 
 /// A menu open in the Setlists popover, anchored to the button that opened
-/// it (screen rect).
-typedef SetlistsMenu = ({Rect anchor, Setlist setlist, SetlistsMenuKind kind});
+/// it (screen rect): about a [setlist], a [folder] (its path), or neither.
+typedef SetlistsMenu = ({
+  Rect anchor,
+  SetlistsMenuKind kind,
+  Setlist? setlist,
+  String? folder,
+});
 
 /// A row's ⋯ menu ([SetlistRowMenu]) and the pickers that take its place.
 extension _SetlistMenu on _SetlistsPopoverState {
@@ -22,7 +36,7 @@ extension _SetlistMenu on _SetlistsPopoverState {
     Rect anchor,
     Setlist setlist, [
     SetlistsMenuKind kind = SetlistsMenuKind.actions,
-  ]) => _setMenu((anchor: anchor, setlist: setlist, kind: kind));
+  ]) => _setMenu((anchor: anchor, kind: kind, setlist: setlist, folder: null));
 
   void _closeMenu() => _setMenu(null);
 
@@ -54,17 +68,17 @@ extension _SetlistMenu on _SetlistsPopoverState {
     const wideSize = Size(RowMenu.wideWidth, RowMenu.wideHeight);
     final wide =
         menu.kind == SetlistsMenuKind.actions &&
-        SetlistRowMenu.canBeWide(setlist) &&
+        SetlistRowMenu.canBeWide(setlist!) &&
         wideMenuFits(box, panel.height, wideSize);
     final (size, child) = switch (menu.kind) {
       SetlistsMenuKind.actions => (
         wide ? wideSize : const Size(RowMenu.width, RowMenu.height),
-        _rowMenu(menu.anchor, setlist, wide: wide),
+        _rowMenu(menu.anchor, setlist!, wide: wide),
       ),
       SetlistsMenuKind.addTo => (
         const Size(280, 330),
         AddToSetlistMenu(
-          scoreIds: {for (final e in setlist.availableEntries) e.score.id}
+          scoreIds: {for (final e in setlist!.availableEntries) e.score.id}
               .toList(),
           except: setlist.id,
           libraries: false,
@@ -77,10 +91,19 @@ extension _SetlistMenu on _SetlistsPopoverState {
         RowMenuLibraries(
           options: ListenableBuilder(
             listenable: Library.shared,
-            builder: (_, _) => SetlistLibraryOptions(setlist: setlist),
+            builder: (_, _) => SetlistLibraryOptions(setlist: setlist!),
           ),
         ),
       ),
+      SetlistsMenuKind.folders => (
+        SetlistFolderPicker.size,
+        _folderPicker(menu),
+      ),
+      SetlistsMenuKind.folderActions => (
+        SetlistFolderMenu.size,
+        _folderMenu(menu),
+      ),
+      SetlistsMenuKind.create => (SetlistCreateMenu.size, _createMenu()),
     };
     return rowMenuLayer(
       anchor: menu.anchor,
@@ -112,6 +135,7 @@ extension _SetlistMenu on _SetlistsPopoverState {
       onEdit: then(widget.onEdit),
       // The pickers take the menu's place.
       onAddTo: () => _openMenu(anchor, setlist, SetlistsMenuKind.addTo),
+      onFolder: () => _openMenu(anchor, setlist, SetlistsMenuKind.folders),
       onLibrary: () => _openMenu(anchor, setlist, SetlistsMenuKind.libraries),
       onShare: then(widget.onShare),
       // The copy opens in the setlist editor, to rename and change.

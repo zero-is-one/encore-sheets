@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/models/setlist_folders.dart';
 import 'package:encore_sheets/core/storage/db/library_db.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -164,5 +166,33 @@ void main() {
     await db.customStatement('DROP TRIGGER fail_edit');
     expect((await LibraryStore(db).read())!.scores.first.title, isNot('Lost?'));
     await savedAndBack();
+  });
+
+  test('setlist folders and their order come back', () async {
+    final l = lib.setlists.first;
+    lib.addSetlistFolder('', 'Weddings');
+    lib.moveSetlistTo(l.id, 'Weddings', order: [SetlistNode.setlistKey(l.uid)]);
+    expect(lib.libraries.first.folders.places, isNotEmpty);
+    await savedAndBack();
+    lib.deleteSetlist(l.id);
+    await savedAndBack();
+  });
+
+  test('a copy from before setlist folders is brought up to date', () async {
+    final dir = Directory.systemTemp.createTempSync('encore-old-db-');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/library.db');
+    final old = LibraryDb.open(file, background: false);
+    final saved = LibraryStore(old)..schedule(lib);
+    await saved.flush();
+    await old.customStatement(
+      'ALTER TABLE music_libraries DROP COLUMN folders',
+    );
+    await old.customStatement('PRAGMA user_version = 3');
+    await old.close();
+
+    final back = await Library.readFrom(file, copy: true);
+    expect(back.scores.length, lib.scores.length);
+    expect(back.libraries.single.folders.isEmpty, isTrue);
   });
 }

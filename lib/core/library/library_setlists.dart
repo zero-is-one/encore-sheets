@@ -29,7 +29,10 @@ extension LibrarySetlists on Library {
         : setlistById(l.id)?.library ?? '';
     // Made now when new (a duplicate too); an edit keeps the saved date.
     final now = DateTime.now();
+    final old = setlistById(l.id);
+    final refiled = cleanFolder(old?.folder ?? '') != cleanFolder(l.folder);
     final saved = l.copyWith(
+      folder: refiled ? spelledFolder(l.folder) : l.folder,
       id: id,
       uid: uid,
       library: library,
@@ -42,6 +45,12 @@ extension LibrarySetlists on Library {
           : _keptWaiting(setlistById(l.id), l),
     );
     final i = _setlists.indexWhere((x) => x.id == saved.id);
+    // Filed elsewhere: the folder it left stays, and it goes last in the
+    // new one.
+    if (old != null && refiled) {
+      _keepFolderOf(old);
+      _forgetPlace(SetlistNode.setlistKey(old.uid));
+    }
     _setlists = [..._setlists];
     if (i < 0) {
       _setlists.add(saved);
@@ -49,7 +58,7 @@ extension LibrarySetlists on Library {
       _setlists[i] = saved;
     }
     _changes.lists[saved.id] = saved;
-    _changed(reconcile: false);
+    _changed(reconcile: old != null && refiled);
     return saved;
   }
 
@@ -101,7 +110,10 @@ extension LibrarySetlists on Library {
   }
 
   void deleteSetlist(String id) {
-    if (setlistById(id) case final l?) _goneSetlists[l.uid] = DateTime.now();
+    if (setlistById(id) case final l?) {
+      _keepFolderOf(l);
+      _goneSetlists[l.uid] = DateTime.now();
+    }
     _setlists = [
       for (final l in _setlists)
         if (l.id != id) l,
