@@ -11,7 +11,7 @@ The **Practice tools** button holds the metronome, tuner, tone generator, piano 
 
 Each score has its own **Tuning A4 =**, from 415 to 466 Hz. The tuner, the tone, the piano keyboard and page buttons' pitches all follow it; change it with − and + under the tuner or the tone, or in the piano's settings. A score you haven't tuned starts on the last tuning you set.
 
-**Start tuner** turns the microphone on. Until it hears a note, the tuner stays gray and says **Listening…** (or **Microphone off**). Then the needle shows how sharp or flat the note is, and the cents turn green when it's in tune.
+**Start tuner** turns the microphone on. Until it hears a note, the tuner stays gray and says **Listening…** (or **Microphone off**). Then the needle shows how sharp or flat the note is, and the cents turn green when it's in tune. It adjusts to the room by itself: soft notes count where it's quiet, and background noise is ignored where it's not. It can't tell you from another player who is as loud at the microphone, so in a group keep the device close to your instrument.
 
 If you play a transposing instrument, set **Instrument in** to its key with − and + under the tuner or the tone: B♭ for a B♭ clarinet or trumpet, E♭ for an alto sax, F for a horn. Both then name notes as your music writes them, with the sounding note in small text. In B♭, a sounding C4 reads D4, and picking D in **Tone** plays a C. The setting stays the same for every score.
 
