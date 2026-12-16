@@ -13,7 +13,8 @@ const _wideShift = 120.0;
 /// right edge. A narrow menu stays inside the panel ([width]); a [wide]
 /// one may reach past it toward the screen's edge, and sits further right
 /// than its button, out over the space beside the panel, so less of the
-/// list is covered. [height] is the panel's height.
+/// list is covered; it is placed by the height it turns out to have, not
+/// [size]'s. [height] is the panel's height.
 List<Widget> rowMenuLayer({
   required Rect anchor,
   required RenderBox box,
@@ -26,22 +27,37 @@ List<Widget> rowMenuLayer({
 }) {
   final topLeft = box.globalToLocal(anchor.topLeft);
   final bottomRight = box.globalToLocal(anchor.bottomRight);
+  final scrim = Positioned.fill(
+    child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onClose),
+  );
+  if (wide) {
+    return [
+      scrim,
+      Positioned.fill(
+        child: CustomSingleChildLayout(
+          delegate: _WideMenuLayout(
+            right: bottomRight.dx + _wideShift,
+            buttonTop: topLeft.dy,
+            buttonBottom: bottomRight.dy,
+            frame: Size(box.size.width, height),
+          ),
+          child: child,
+        ),
+      ),
+    ];
+  }
   final below = bottomRight.dy + 8 + size.height <= height;
   // Near the bottom it goes above its button, if there is room there.
-  final above = !below && !wide && topLeft.dy - 8 - size.height >= 0;
-  final across = wide ? box.size.width : width;
-  final right = bottomRight.dx + (wide ? _wideShift : 0);
+  final above = !below && topLeft.dy - 8 - size.height >= 0;
   return [
-    Positioned.fill(
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onClose),
-    ),
+    scrim,
     Positioned(
-      left: (right - size.width).clamp(8, math.max(8, across - size.width - 8)),
+      left: (bottomRight.dx - size.width).clamp(
+        8,
+        math.max(8, width - size.width - 8),
+      ),
       top: below
           ? bottomRight.dy + 8
-          // A wide one is never pushed off the top.
-          : wide
-          ? math.max(8, topLeft.dy - 8 - size.height)
           : above
           ? null
           // Room on neither side: as low as it fits, over the button.
@@ -50,6 +66,51 @@ List<Widget> rowMenuLayer({
       child: child,
     ),
   ];
+}
+
+/// Places a wide menu in [frame] by its own size: its right edge at
+/// [right], under the button if it fits there, else above it, else as low
+/// as it fits.
+class _WideMenuLayout extends SingleChildLayoutDelegate {
+  const _WideMenuLayout({
+    required this.right,
+    required this.buttonTop,
+    required this.buttonBottom,
+    required this.frame,
+  });
+
+  final double right;
+  final double buttonTop;
+  final double buttonBottom;
+  final Size frame;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.loose(frame);
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final under = buttonBottom + 8;
+    final over = buttonTop - 8 - childSize.height;
+    return Offset(
+      (right - childSize.width).clamp(
+        8,
+        math.max(8, frame.width - childSize.width - 8),
+      ),
+      under + childSize.height <= frame.height
+          ? under
+          : over >= 0
+          ? over
+          : math.max(8, frame.height - childSize.height - 8),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_WideMenuLayout old) =>
+      right != old.right ||
+      buttonTop != old.buttonTop ||
+      buttonBottom != old.buttonBottom ||
+      frame != old.frame;
 }
 
 /// Whether a wide menu of [size] fits the popover: its frame [box] (to

@@ -92,6 +92,31 @@ void main() {
     expect(find.byTooltip('Share…'), findsOneWidget);
   });
 
+  testWidgets('a wide menu is as tall as its items, not its full room', (
+    tester,
+  ) async {
+    void check() {
+      final menu = tester.getRect(find.byType(RowMenu));
+      expect(menu.width, RowMenu.wideWidth);
+      expect(menu.height, greaterThanOrEqualTo(RowMenu.wideMinHeight));
+      expect(menu.height, lessThan(RowMenu.wideHeight - 40));
+      // Delete sits on the bottom edge.
+      final delete = tester.getRect(find.text('Delete'));
+      expect(menu.bottom - delete.bottom, lessThan(30));
+    }
+
+    await _pumpScores(tester, const Size(1200, 1000));
+    await tester.longPress(find.text(sampleScores[1].title).first);
+    await tester.pump();
+    check();
+
+    await _pumpSetlists(tester, const Size(1200, 1000));
+    final setlist = Library.shared.visibleSetlists.first;
+    await tester.longPress(find.text(setlist.name));
+    await tester.pumpAndSettle();
+    check();
+  });
+
   testWidgets('a setlist row\'s wide menu shows its running order; under '
       'Open, a new tab on the left and a new window on the right', (
     tester,

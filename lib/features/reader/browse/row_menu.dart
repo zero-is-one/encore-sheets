@@ -61,7 +61,8 @@ class RowMenuActions {
 ///
 /// With a [side] (the score's pages, the setlist's running order) it is
 /// wide: [side] on the left, the items in two columns on the right, and
-/// Delete on the bottom edge. Without one it is a single narrow list.
+/// Delete on the bottom edge; the items set its height and [side] fills
+/// it. Without one it is a single narrow list.
 class RowMenu extends StatelessWidget {
   const RowMenu({
     required this.title,
@@ -76,12 +77,17 @@ class RowMenu extends StatelessWidget {
   /// Rough height, for placing it above its button near the bottom.
   static const height = 550.0;
 
-  /// The wide menu's size.
   static const wideWidth = 580.0;
+
+  /// The room the wide menu needs: its height with every item.
   static const wideHeight = 448.0;
 
-  /// The wide menu's [side] width.
+  /// The wide menu's least height: a portrait page fills [side]'s width.
+  static const wideMinHeight = 356.0;
+
+  /// The wide menu's [side] width, and the gap beside it.
   static const sideWidth = 220.0;
+  static const _sideGap = 14.0;
 
   final String title;
   final String detail;
@@ -104,17 +110,28 @@ class RowMenu extends StatelessWidget {
         ),
       );
     }
-    return SizedBox(
-      height: RowMenu.wideHeight,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: RowMenu.wideMinHeight),
       child: FrostedPanel(
         width: RowMenu.wideWidth,
         padding: const EdgeInsets.all(10),
-        child: Row(
-          spacing: 14,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
+          // Hands the least height on to the items.
+          fit: StackFit.passthrough,
           children: [
-            SizedBox(width: RowMenu.sideWidth, child: side),
-            Expanded(child: _body(context, wide: true)),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: RowMenu.sideWidth + _sideGap,
+              ),
+              child: _body(context, wide: true),
+            ),
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: RowMenu.sideWidth,
+              child: side,
+            ),
           ],
         ),
       ),
@@ -140,17 +157,30 @@ class RowMenu extends StatelessWidget {
     ];
     final items = _items(context, wide: wide);
     return Column(
-      mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisSize: MainAxisSize.min,
+      // Where the menu is taller than its items, the room goes above the
+      // bottom ones.
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _heading(context),
-        Padding(
-          padding: EdgeInsets.fromLTRB(wide ? 0 : 4, 12, wide ? 0 : 4, 6),
-          child: _openButton(context),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _heading(context),
+            Padding(
+              padding: EdgeInsets.fromLTRB(wide ? 0 : 4, 12, wide ? 0 : 4, 6),
+              child: _openButton(context),
+            ),
+            if (items.isNotEmpty) ...[const RowMenuDivider(), ...items],
+          ],
         ),
-        if (items.isNotEmpty) ...[const RowMenuDivider(), ...items],
-        if (wide) const Spacer(),
-        if (bottom.isNotEmpty) ...[const RowMenuDivider(), ...bottom],
+        if (bottom.isNotEmpty)
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [const RowMenuDivider(), ...bottom],
+          ),
       ],
     );
   }
