@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../sync/cloud/sync_drive.dart';
+import 'cloud_backup_retention.dart';
 
 /// One file of a cloud backup: where it goes in the library folder, and
 /// the content (by hash) that belongs there.
@@ -108,12 +109,11 @@ class CloudBackupFolder {
   /// The folder, at the top of the user's cloud storage.
   static const path = '/Encore Sheets Backup';
 
-  /// Backups kept for each device.
-  static const keep = 3;
-
   /// How old an unused file must be to be deleted: another device may
   /// still be uploading the backup that names it.
   static const grace = Duration(days: 7);
+
+  static const _atOnce = 4;
 
   static const _files = 'files/';
   static const _backups = 'backups/';
@@ -126,6 +126,17 @@ class CloudBackupFolder {
   static String backupAt(String deviceId, DateTime made) =>
       '$_backups$deviceId/'
       '${made.toUtc().toIso8601String().replaceAll(RegExp('[:.]'), '-')}.json';
+
+  /// When the backup at [path] was made, by its name; null when it isn't
+  /// one that [backupAt] gives.
+  static DateTime? madeAt(String path) {
+    final m = RegExp(
+      r'^backups/([^/]+)/(\d{4}-\d\d-\d\dT\d\d)-(\d\d)-(\d\d)-(\d{3,6})Z\.json$',
+    ).firstMatch(path);
+    if (m == null) return null;
+    final made = DateTime.tryParse('${m[2]}:${m[3]}:${m[4]}.${m[5]}Z');
+    return made != null && backupAt(m[1]!, made) == path ? made : null;
+  }
 
   /// Lists the folder, made first if it isn't there.
   Future<void> open() async {
@@ -153,9 +164,11 @@ class CloudBackupFolder {
   /// out.
   Future<List<CloudBackupInfo>> list() async {
     final out = <CloudBackupInfo>[];
-    for (final p in _paths()) {
-      final info = await _read(p);
-      if (info != null) out.add(info);
+    final paths = _paths();
+    // A few at once: each device can have [CloudBackupRetention.most].
+    for (var i = 0; i < paths.length; i += _atOnce) {
+      final some = paths.skip(i).take(_atOnce).map(_read);
+      out.addAll((await Future.wait(some)).nonNulls);
     }
     return out..sort((a, b) => b.made.compareTo(a.made));
   }
@@ -178,11 +191,17 @@ class CloudBackupFolder {
     _items[path] = DriveItem(path: path, size: bytes.length);
   }
 
-  /// Deletes [deviceId]'s backups beyond the newest [keep], then the
-  /// files no backup of any device names any more. Leaves the files alone
-  /// when a backup can't be read, as they may be its own.
+  /// Deletes [deviceId]'s backups that [CloudBackupRetention] doesn't keep
+  /// (never one whose name doesn't say when it was made), then the files no
+  /// backup of any device names any more. Leaves the files alone when a
+  /// backup can't be read, as they may be its own.
   Future<void> prune(String deviceId, {DateTime? now}) async {
-    final old = _paths(deviceId).skip(keep).toList();
+    final made = {for (final p in _paths(deviceId)) p: ?madeAt(p)};
+    final kept = CloudBackupRetention.keep(made.values);
+    final old = [
+      for (final MapEntry(key: p, value: at) in made.entries)
+        if (!kept.contains(at)) p,
+    ];
     if (old.isEmpty) return;
     for (final p in old) {
       await drive.delete(p);

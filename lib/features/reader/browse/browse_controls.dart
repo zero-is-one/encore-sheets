@@ -45,7 +45,7 @@ class SortChoice<T extends Object> {
         },
       );
 
-  /// The Setlists popover's, with its order button (none for My order).
+  /// The Setlists popover's, with its order button (none for Manual).
   static SortChoice<SetlistSort> setlists(
     SetlistBrowse view,
     VoidCallback changed,

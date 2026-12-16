@@ -46,7 +46,7 @@ String folderMoved(String path, String from, String to) {
 
 /// What a library keeps about its setlists' folders besides the setlists'
 /// own paths: the folders themselves (so an empty one stays) and the
-/// user's own order ("My order"). It has its own date, so sync settles it
+/// user's own order ("Manual"). It has its own date, so sync settles it
 /// apart from the library's name and categories.
 class SetlistFolders {
   const SetlistFolders({

@@ -87,6 +87,11 @@ void main() {
           ),
         ),
     };
+    SetlistBrowse.shared.sortBy(SetlistSort.mine);
+  });
+
+  test('the list starts sorted by name', () {
+    expect(SetlistBrowse().sort, SetlistSort.name);
   });
 
   testWidgets('a tap opens a folder in place, and closes it', (tester) async {
@@ -117,7 +122,7 @@ void main() {
     expect(find.byIcon(TablerIcons.folder), findsNothing);
   });
 
-  testWidgets('dots drag a setlist into a folder, only in My order', (
+  testWidgets('dots drag a setlist into a folder, only in Manual order', (
     tester,
   ) async {
     await _pump(tester);

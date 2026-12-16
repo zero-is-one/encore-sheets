@@ -23,12 +23,35 @@ String cloudProblemText(
   };
 }
 
-/// "Not backed up for 9 days", or that the last one didn't finish when
-/// it's been less than a day or none was ever made.
+/// "Not backed up for 9 days" (since it was set up, when none was ever
+/// made), or that the last one didn't finish when it's been less than a
+/// day.
 String cloudFailingTitle(AppLocalizations l10n, CloudBackup backup) {
-  final last = backup.last;
-  final days = last == null ? 0 : DateTime.now().difference(last).inDays;
+  final days = backup.daysWithout;
   return days == 0 ? l10n.cloudBackupFailed : l10n.cloudBackupFailedDays(days);
+}
+
+/// Whether a [CloudBackup.failing] backup is only waiting for the user to
+/// resume it.
+bool cloudHeldByPause(CloudBackup backup) =>
+    backup.paused && (backup.problem?.passing ?? true);
+
+/// The second line of a [CloudBackup.failing] backup in the Tools menu:
+/// why, when it's known, and that tapping helps.
+String cloudFailingDetail(
+  AppLocalizations l10n,
+  CloudBackup backup,
+  CloudService service,
+) {
+  if (cloudHeldByPause(backup)) return l10n.cloudSidebarPaused;
+  final name = service.label(l10n);
+  return switch (backup.problem) {
+    CloudBackupProblem.full => l10n.cloudSidebarFull(name),
+    CloudBackupProblem.signedOut => l10n.cloudSidebarSignedOut(name),
+    CloudBackupProblem.needsWifi => l10n.cloudSidebarWifi,
+    CloudBackupProblem.offline => l10n.cloudSidebarOffline(name),
+    CloudBackupProblem.failed || null => l10n.cloudSidebarFix,
+  };
 }
 
 /// Why finding or restoring a backup failed; null for a failure with no
