@@ -32,12 +32,6 @@ class ScoreEdits {
 
   int difficulty(int id) => _library.tryById(id)?.difficulty ?? 0;
 
-  /// [all] as the library has them, trashed scores left out.
-  List<Score> visible(List<Score> all) => [
-    for (final s in all)
-      if (!_library.isTrashed(s.id)) of(s),
-  ];
-
   /// Applies [edit] to each of [ids].
   void apply(Iterable<int> ids, BatchEdit edit) {
     _library.updateAll([

@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/search/library_search.dart';
+import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/settings/setting_entries.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -66,6 +67,24 @@ void main() {
     // The search typed in full isn't suggested back.
     expect(found.recent, ['bach minuet']);
     expect(found.setlists, isEmpty);
+  });
+
+  test('cached score text follows changes to search fields', () {
+    final fields = GeneralSettings.shared.searchIn;
+    final original = fields.toSet();
+    addTearDown(
+      () => fields
+        ..clear()
+        ..addAll(original),
+    );
+    fields
+      ..clear()
+      ..add(SearchField.title);
+    expect(_search('elise').scores, isNotEmpty);
+    fields
+      ..clear()
+      ..add(SearchField.composer);
+    expect(_search('elise').scores, isEmpty);
   });
 
   test('setlists match by name', () {

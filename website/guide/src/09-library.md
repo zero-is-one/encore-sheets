@@ -18,7 +18,9 @@ Choose **Select multiple** in a row's **⋯** menu, then tick the scores. The ba
 
 **Search** in the top bar finds scores and setlists, the words printed inside your scores, and tools and settings too. Before you type, it shows what you used lately. With a keyboard, the up and down arrows move through the results and Enter opens one.
 
-Words inside scores need at least three letters, and scans have no words to find. **Settings** › **General** › **Search** chooses which fields count and clears the search history.
+Type at least three letters to search inside scores in the current library. Page matches may appear a moment later. If you’ve already picked a result with the arrow keys, it stays selected. Scans have no words to find.
+
+**Settings** › **General** › **Search** chooses which fields count and clears the search history.
 
 ### Score details
 

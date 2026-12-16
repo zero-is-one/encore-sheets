@@ -111,11 +111,17 @@ LibrarySearch searchLibrary(
   // Matches of [items], best first (ties keep their order), each with
   // its rank.
   List<(T, int)> ranked<T>(Iterable<T> items, int Function(T) rank) {
-    final out = [
-      for (final (i, item) in items.indexed)
-        if (rank(item) case final r when r > 0) (item, r, i),
-    ]..sort((a, b) => a.$2 != b.$2 ? b.$2 - a.$2 : a.$3 - b.$3);
-    return [for (final (item, r, _) in out) (item, r)];
+    // Only three ranks. Appending in library order keeps ties stable
+    // without sorting every match on each keystroke.
+    final buckets = [<T>[], <T>[], <T>[]];
+    for (final item in items) {
+      final r = rank(item);
+      if (r > 0) buckets[r - 1].add(item);
+    }
+    return [
+      for (var r = buckets.length; r > 0; r--)
+        for (final item in buckets[r - 1]) (item, r),
+    ];
   }
 
   // Scores match on the fields Settings › Search picks, as in the Scores

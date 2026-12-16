@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/storage/db/search_db.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../browse/score_filter.dart' show searchFieldsKey;
 import 'library_search.dart';
@@ -69,6 +70,7 @@ List<SearchItem> sectionItems(List<SearchSection> sections) => [
 /// language. An arrow key or a drag of the popover's edge leaves them be.
 class KeptSearchResults {
   Object? _key;
+  List<PageHit>? _pages;
   ({LibrarySearch found, List<SearchSection> sections, List<SearchItem> items})?
   _kept;
 
@@ -79,7 +81,7 @@ class KeptSearchResults {
     required AppLocalizations l10n,
     required RecentSearches recent,
     required int recentTick,
-    required List<SearchItem> pages,
+    required List<PageHit> pages,
   }) {
     final library = Library.shared;
     final key = (
@@ -88,23 +90,33 @@ class KeptSearchResults {
       recent,
       recentTick,
       query,
-      pages,
       l10n,
       searchFieldsKey(),
     );
-    if (_kept case final kept? when key == _key) return kept;
-    final found = searchLibrary(
-      query,
-      recent: recent.queries,
-      l10n: l10n,
-      openedSetlists: recent.setlistIds,
-    );
+    // Page hits arrive later. Keep the ranked library matches and only
+    // rebuild the sections, resolving hits against the current library.
+    final kept = key == _key ? _kept : null;
+    if (kept != null && identical(_pages, pages)) return kept;
+    final found =
+        kept?.found ??
+        searchLibrary(
+          query,
+          recent: recent.queries,
+          l10n: l10n,
+          openedSetlists: recent.setlistIds,
+        );
     final sections = searchSections(
       found,
       searching: query.trim().isNotEmpty,
-      pages: pages,
+      pages: [
+        for (final h in pages)
+          if (library.liveScore(h.scoreId) case final s?
+              when library.inCurrent(s))
+            pageItem(s, (page: h.page, snippet: h.snippet)),
+      ],
     );
     _key = key;
+    _pages = pages;
     return _kept = (
       found: found,
       sections: sections,
