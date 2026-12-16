@@ -76,35 +76,52 @@ class BackupSidebarStatus extends StatelessWidget {
       );
     }
     if (cloud.failing) {
-      final service = cloud.account!.service.label(l10n);
       return SidebarStatusRow(
         icon: TablerIcons.alert_circle,
         color: EncoreColors.rose,
         text: cloudFailingTitle(l10n, cloud),
-        detail: switch (cloud.problem) {
-          CloudBackupProblem.full => l10n.cloudSidebarFull(service),
-          CloudBackupProblem.signedOut => l10n.cloudSidebarSignedOut(service),
-          _ => l10n.cloudSidebarFix,
-        },
+        detail: cloudFailingDetail(l10n, cloud, cloud.account!.service),
         alert: true,
         onTap: onTap,
       );
     }
     final last = cloud.last;
+    final skipped = cloud.lastSkipped;
+    final (icon, color, text) = CloudBackup.libraryEmpty
+        ? (TablerIcons.clock, EncoreColors.textTertiary, l10n.cloudBackupEmpty)
+        : cloud.paused
+        ? (
+            TablerIcons.player_pause,
+            EncoreColors.textTertiary,
+            l10n.cloudBackupPaused,
+          )
+        : last == null
+        ? (
+            TablerIcons.clock,
+            EncoreColors.textTertiary,
+            l10n.coreSidebarNoBackupYet,
+          )
+        : (
+            // Late, and about to be made: not well, not yet a warning.
+            cloud.late
+                ? TablerIcons.clock
+                : skipped > 0
+                ? TablerIcons.alert_circle
+                : TablerIcons.circle_check,
+            cloud.late
+                ? EncoreColors.textTertiary
+                : skipped > 0
+                ? EncoreColors.amber
+                : EncoreColors.emerald,
+            l10n.coreSidebarBackedUp(relativeTime(l10n, last)),
+          );
     return SidebarStatusRow(
-      icon: cloud.paused
-          ? TablerIcons.player_pause
-          : last == null
-          ? TablerIcons.clock
-          : TablerIcons.circle_check,
-      color: cloud.paused || last == null
-          ? EncoreColors.textTertiary
-          : EncoreColors.emerald,
-      text: cloud.paused
-          ? l10n.cloudBackupPaused
-          : last == null
-          ? l10n.coreSidebarNoBackupYet
-          : l10n.coreSidebarBackedUp(relativeTime(l10n, last)),
+      icon: icon,
+      color: color,
+      text: text,
+      detail: skipped > 0 && last != null && !CloudBackup.libraryEmpty
+          ? l10n.cloudSidebarSkipped(skipped)
+          : null,
       onTap: onTap,
     );
   }

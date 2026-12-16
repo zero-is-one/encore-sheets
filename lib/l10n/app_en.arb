@@ -12899,6 +12899,44 @@
   "@cloudBackupDone": {
     "description": "Backup card heading: the last cloud backup worked."
   },
+  "cloudBackupDoneSkipped": "{count, plural, =1{Backed up, 1 file couldn’t be read} other{Backed up, {count} files couldn’t be read}}",
+  "@cloudBackupDoneSkipped": {
+    "description": "Backup card heading, in place of cloudBackupDone: the last cloud backup worked, but some of the library’s files could not be read and are not in it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "cloudBackupSkippedBody": "{count, plural, =1{That file isn’t in this backup. The next one tries it again.} other{Those files aren’t in this backup. The next one tries them again.}}",
+  "@cloudBackupSkippedBody": {
+    "description": "Backup card, under cloudBackupDoneSkipped.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "cloudBackupEmpty": "No scores to back up",
+  "@cloudBackupEmpty": {
+    "description": "Backup card heading and Tools menu footer: cloud backup is set up but the library has no scores, so no backup is made."
+  },
+  "cloudBackupEmptyBody": "Backups start once you add a score.",
+  "@cloudBackupEmptyBody": {
+    "description": "Backup card, under cloudBackupEmpty, when no backup was ever made."
+  },
+  "cloudBackupEmptyKept": "Backups start again once you add a score. The ones in {service} are kept.",
+  "@cloudBackupEmptyKept": {
+    "description": "Backup card, under cloudBackupEmpty, when there are earlier backups.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
   "cloudBackupLast": "{when} · {service}",
   "@cloudBackupLast": {
     "description": "Backup card, under cloudBackupDone: when the last backup was made and where it is. when is like “Today, 02:10”.",
@@ -12941,7 +12979,7 @@
   },
   "cloudBackupFailedDays": "{days, plural, =1{Not backed up for 1 day} other{Not backed up for {days} days}}",
   "@cloudBackupFailedDays": {
-    "description": "Backup card heading and Tools menu footer: cloud backups have failed for this long.",
+    "description": "Backup card heading and Tools menu footer: there has been no cloud backup for this long (since the last one, or since it was set up).",
     "placeholders": {
       "days": {
         "type": "int",
@@ -12986,6 +13024,10 @@
   "cloudBackupProblemOther": "Something went wrong. Encore tries again by itself.",
   "@cloudBackupProblemOther": {
     "description": "Why the last cloud backup failed, when it isn’t known."
+  },
+  "cloudBackupProblemLate": "Backups haven’t been finishing. Try again, and keep Encore open until it’s done.",
+  "@cloudBackupProblemLate": {
+    "description": "Why there is no recent cloud backup, when no problem was noticed (for example, the app was closed each time before one finished)."
   },
   "cloudBackupSignIn": "Sign in again",
   "@cloudBackupSignIn": {
@@ -13222,6 +13264,34 @@
       "service": {
         "type": "String",
         "example": "Google Drive"
+      }
+    }
+  },
+  "cloudSidebarWifi": "Waiting for Wi‑Fi · Tap to fix",
+  "@cloudSidebarWifi": {
+    "description": "Tools menu footer, under cloudBackupFailedDays: backups wait because only mobile data is available."
+  },
+  "cloudSidebarOffline": "{service} couldn’t be reached · Tap to fix",
+  "@cloudSidebarOffline": {
+    "description": "Tools menu footer, under cloudBackupFailedDays.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "cloudSidebarPaused": "Backup paused · Tap to resume",
+  "@cloudSidebarPaused": {
+    "description": "Tools menu footer, under cloudBackupFailedDays: the user paused the backup days ago. Tapping opens Backup, which has Resume."
+  },
+  "cloudSidebarSkipped": "{count, plural, =1{1 file couldn’t be read} other{{count} files couldn’t be read}}",
+  "@cloudSidebarSkipped": {
+    "description": "Tools menu footer, under “Backed up · 2 min ago”: files missing from the last cloud backup because they could not be read.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
       }
     }
   },

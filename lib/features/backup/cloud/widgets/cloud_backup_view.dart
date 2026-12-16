@@ -169,7 +169,18 @@ class CloudBackupView extends StatelessWidget {
         ],
       );
     }
-    if (backup.paused) {
+    final last = backup.last;
+    if (CloudBackup.libraryEmpty && !backup.failing) {
+      return CloudHero(
+        icon: TablerIcons.cloud_upload,
+        color: EncoreColors.textPrimary,
+        title: l10n.cloudBackupEmpty,
+        body: last == null
+            ? l10n.cloudBackupEmptyBody
+            : l10n.cloudBackupEmptyKept(name),
+      );
+    }
+    if (backup.paused && !backup.late) {
       return CloudHero(
         icon: TablerIcons.player_pause,
         color: EncoreColors.textPrimary,
@@ -182,24 +193,29 @@ class CloudBackupView extends StatelessWidget {
       );
     }
     final problem = backup.problem;
-    if (problem != null && backup.failing) {
+    if (backup.failing) {
+      final held = cloudHeldByPause(backup);
       return CloudHero(
         icon: TablerIcons.alert_circle,
         color: EncoreColors.rose,
         title: cloudFailingTitle(l10n, backup),
-        body: cloudProblemText(l10n, problem, service),
+        body: held
+            ? l10n.cloudBackupPausedBody
+            : problem == null
+            ? l10n.cloudBackupProblemLate
+            : cloudProblemText(l10n, problem, service),
         actions: [
-          if (!problem.passing) _soft(l10n.cloudBackupChangeAccount, onAccount),
+          if (problem != null && !problem.passing)
+            _soft(l10n.cloudBackupChangeAccount, onAccount),
           // iCloud is turned on in the device's Settings, not here.
           if (problem == CloudBackupProblem.signedOut &&
               service != CloudService.iCloudDrive)
             _amber(l10n.cloudBackupSignIn, () => _signIn(context))
           else
-            _amber(l10n.commonRetry, _run),
+            _amber(held ? l10n.cloudBackupResume : l10n.commonRetry, _run),
         ],
       );
     }
-    final last = backup.last;
     final holds = last == null
         ? null
         : [
@@ -209,13 +225,27 @@ class CloudBackupView extends StatelessWidget {
               _size(context, backup.lastBytes),
             ),
           ].join('\n');
+    final skipped = last == null ? 0 : backup.lastSkipped;
+    // Late, and about to be made: not well, not yet a warning.
+    final due = last == null || backup.late;
     return CloudHero(
-      icon: last == null ? TablerIcons.cloud_upload : TablerIcons.check,
-      color: last == null ? EncoreColors.amber : EncoreColors.emerald,
-      title: last == null ? l10n.cloudBackupNone : l10n.cloudBackupDone,
+      icon: due
+          ? TablerIcons.cloud_upload
+          : skipped > 0
+          ? TablerIcons.alert_circle
+          : TablerIcons.check,
+      color: due || skipped > 0 ? EncoreColors.amber : EncoreColors.emerald,
+      title: last == null
+          ? l10n.cloudBackupNone
+          : backup.late
+          ? cloudFailingTitle(l10n, backup)
+          : skipped > 0
+          ? l10n.cloudBackupDoneSkipped(skipped)
+          : l10n.cloudBackupDone,
       // A problem that passes by itself is only said, not raised.
       body: [
         ?holds,
+        if (skipped > 0) l10n.cloudBackupSkippedBody(skipped),
         if (problem != null)
           cloudProblemText(l10n, problem, service)
         else if (holds == null)

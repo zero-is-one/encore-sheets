@@ -225,6 +225,9 @@ class _CloudRestoreFlowState extends State<CloudRestoreFlow> {
           onChoose: (b) => setState(() {
             _chosen = b;
             _error = null;
+            // Back to the one chosen, with Restore under it: the list can be
+            // long.
+            _listing = false;
           }),
         )
       else

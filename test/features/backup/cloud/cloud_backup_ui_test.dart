@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
@@ -6,6 +7,7 @@ import 'package:encore_sheets/core/storage/auto_backup.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/backup_card.dart';
 import 'package:encore_sheets/features/backup/cloud/cloud_backup.dart';
+import 'package:encore_sheets/features/backup/cloud/cloud_backup_folder.dart';
 import 'package:encore_sheets/features/backup/cloud/cloud_restore.dart';
 import 'package:encore_sheets/features/backup/cloud/widgets/backup_notice.dart';
 import 'package:encore_sheets/features/backup/cloud/widgets/cloud_restore_flow.dart';
@@ -134,6 +136,111 @@ void main() {
     await settle(tester, () => !CloudBackup.shared.running);
     expect(find.text('Your library is backed up'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  /// The app started again, with [change] made to what it had saved.
+  void restart(Map<String, Object?> change) {
+    final f = File('${tmp.path}/cloud-backup.json');
+    final saved = (jsonDecode(f.readAsStringSync()) as Map)
+        .cast<String, Object?>();
+    f.writeAsStringSync(jsonEncode({...saved, ...change}));
+    CloudBackup.shared
+      ..reset()
+      ..load();
+  }
+
+  Future<void> pumpSidebar(WidgetTester tester) => pump(
+    tester,
+    SizedBox(
+      width: 280,
+      child: Align(
+        child: BackupSidebarStatus(key: UniqueKey(), onTap: () {}),
+      ),
+    ),
+    const Size(800, 600),
+  );
+
+  testWidgets('a late backup says for how long, and why', (tester) async {
+    CloudBackup.shared = CloudBackup(
+      open: (_) async => drive,
+      metered: () async => true,
+    )..use(account);
+    final last = DateTime.now().subtract(const Duration(days: 9));
+    restart({'last': last.toIso8601String()});
+    // Just opened: no warning yet.
+    await pumpSidebar(tester);
+    expect(find.textContaining('Backed up'), findsOneWidget);
+    expect(find.textContaining('Not backed up'), findsNothing);
+
+    await tester.runAsync(CloudBackup.shared.runIfDue);
+    await pumpSidebar(tester);
+    expect(find.text('Not backed up for 9 days'), findsOneWidget);
+    expect(find.textContaining('Waiting for Wi'), findsOneWidget);
+    await pump(tester, BackupCard(onClose: () {}), const Size(1300, 900));
+    expect(find.text('Not backed up for 9 days'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets('files left out are said in Backup and in the Tools menu', (
+    tester,
+  ) async {
+    CloudBackup.shared.use(account);
+    restart({'last': DateTime.now().toIso8601String(), 'lastSkipped': 2});
+    await pumpSidebar(tester);
+    expect(find.text('2 files couldn’t be read'), findsOneWidget);
+    await pump(tester, BackupCard(onClose: () {}), const Size(420, 700));
+    expect(find.text('Backed up, 2 files couldn’t be read'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an empty library has no Back up now, and says why', (
+    tester,
+  ) async {
+    CloudBackup.shared.use(account);
+    restart({'last': DateTime(2026).toIso8601String()});
+    await tester.runAsync(
+      () => Library.replaceWith(Library.fromJson({'scores': <Object?>[]})),
+    );
+    await pumpSidebar(tester);
+    expect(find.text('No scores to back up'), findsOneWidget);
+    await pump(tester, BackupCard(onClose: () {}), const Size(1300, 900));
+    expect(find.text('No scores to back up'), findsOneWidget);
+    expect(find.textContaining('are kept'), findsOneWidget);
+    expect(find.text('Back up now'), findsNothing);
+  });
+
+  testWidgets('with many backups, the one chosen has Restore right under it', (
+    tester,
+  ) async {
+    for (var i = 0; i < 13; i++) {
+      final b = CloudBackupInfo(
+        deviceId: 'a',
+        deviceName: 'Studio',
+        made: DateTime(2026, 1, 1 + i, 12),
+        scores: 100 + i,
+        setlists: 0,
+        files: const [],
+      );
+      drive.files[CloudBackupFolder.backupAt('a', b.made)] = (
+        bytes: b.encode(),
+        at: b.made,
+      );
+    }
+    CloudBackup.shared.use(account);
+    await pump(tester, BackupCard(onClose: () {}), const Size(820, 700));
+    await tester.ensureVisible(find.text('Restore a backup…'));
+    await tester.tap(find.text('Restore a backup…'));
+    await settle(tester, () => shows('Backup found'));
+    expect(find.textContaining('112 scores'), findsOneWidget);
+    await tester.tap(find.text('Choose another backup'));
+    await tester.pump();
+    final oldest = find.textContaining('100 scores');
+    await tester.ensureVisible(oldest);
+    await tester.tap(oldest);
+    await tester.pump();
+    expect(oldest, findsOneWidget);
+    expect(find.textContaining('112 scores'), findsNothing);
+    expect(find.text('Restore').hitTestable(), findsOneWidget);
   });
 
   testWidgets('restoring over a library asks first', (tester) async {
