@@ -86,6 +86,16 @@ void main() {
     expect(ink.on(0), hasLength(1));
   });
 
+  testWidgets('erasing puts the eraser’s options away', (tester) async {
+    final (_, r) = await _setUp(tester);
+    final session = tester.widget<InkCanvas>(find.byType(InkCanvas)).session
+      ..optionsOpen = true;
+    final g = await _dragAcross(tester, r);
+    expect(session.optionsOpen, isFalse);
+    await g.up();
+    await tester.pump();
+  });
+
   testWidgets('a second finger cancels the erase', (tester) async {
     final (ink, r) = await _setUp(tester);
     final g = await _dragAcross(tester, r);

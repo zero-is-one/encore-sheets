@@ -1,22 +1,23 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'tool_settings.dart';
 
-/// The rail's Eraser icon: a small eraser in the top left with a badge in
-/// the bottom right for how it erases: a wave for drag across, a dashed
-/// square for draw a box, a tapped dot for tap.
+/// The Eraser's icon, on the rail and in its options: a tipped eraser doing
+/// what it's set to. For drag across it leaves a line behind it, for draw a
+/// box it sits in a frame's corners, and for tap it strikes with three
+/// short rays.
 class EraserGlyph extends StatelessWidget {
   const EraserGlyph({
     required this.mode,
     required this.color,
-    this.size = 19.2,
+    this.size = 22,
     super.key,
   });
 
   final EraseMode mode;
   final Color color;
-
-  /// Matches a 16px [AppIcon], which draws its glyph 1.2 times larger.
   final double size;
 
   @override
@@ -26,70 +27,92 @@ class EraserGlyph extends StatelessWidget {
   );
 }
 
+/// Paints an [EraserGlyph] on a 24-unit square.
 class EraserGlyphPainter extends CustomPainter {
   const EraserGlyphPainter(this.mode, this.color);
 
   final EraseMode mode;
   final Color color;
 
-  /// The eraser, in a 24-unit square: a block tipped 45°, its rubbing end
-  /// split off.
-  static final Path _eraser = Path()
-    ..moveTo(9.5, 19.5)
-    ..lineTo(4, 14)
-    ..arcToPoint(const Offset(4, 11.9), radius: const Radius.circular(1.5))
-    ..lineTo(12.4, 3.5)
-    ..arcToPoint(const Offset(14.5, 3.5), radius: const Radius.circular(1.5))
-    ..lineTo(20, 9)
-    ..arcToPoint(const Offset(20, 11.1), radius: const Radius.circular(1.5))
-    ..lineTo(11.6, 19.5)
-    ..close()
-    ..moveTo(7.5, 9)
-    ..lineTo(15, 16.5);
+  static const _weight = 1.8;
+
+  /// The eraser lying flat round the origin, and its rubbing end.
+  static final _body = RRect.fromLTRBR(
+    -8,
+    -4.6,
+    8,
+    4.6,
+    const Radius.circular(1.8),
+  );
+  static final _end = RRect.fromLTRBAndCorners(
+    -8,
+    -4.6,
+    -2,
+    4.6,
+    topLeft: const Radius.circular(1.8),
+    bottomLeft: const Radius.circular(1.8),
+  );
+
+  /// A frame's four corners.
+  static final _corners = Path()
+    ..moveTo(2, 6.5)
+    ..lineTo(2, 4)
+    ..arcToPoint(const Offset(4, 2), radius: const Radius.circular(2))
+    ..lineTo(6.5, 2)
+    ..moveTo(17.5, 2)
+    ..lineTo(20, 2)
+    ..arcToPoint(const Offset(22, 4), radius: const Radius.circular(2))
+    ..lineTo(22, 6.5)
+    ..moveTo(22, 17.5)
+    ..lineTo(22, 20)
+    ..arcToPoint(const Offset(20, 22), radius: const Radius.circular(2))
+    ..lineTo(17.5, 22)
+    ..moveTo(6.5, 22)
+    ..lineTo(4, 22)
+    ..arcToPoint(const Offset(2, 20), radius: const Radius.circular(2))
+    ..lineTo(2, 17.5);
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24);
     final line = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
+      ..strokeWidth = _weight
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas
       ..save()
-      ..scale(0.68)
-      // Same weight as the badge once scaled down.
-      ..drawPath(_eraser, Paint.from(line)..strokeWidth = 2 / 0.68)
-      ..restore();
+      ..scale(size.width / 24);
     switch (mode) {
       case EraseMode.drag:
-        canvas.drawPath(
-          Path()
-            ..moveTo(13, 20.5)
-            ..cubicTo(14.4, 18.3, 15.6, 22.7, 17, 20.5)
-            ..cubicTo(18.4, 18.3, 19.6, 22.7, 21, 20.5),
-          line,
-        );
+        _eraser(canvas, line, const Offset(13, 9.5), 0.94);
+        canvas.drawLine(const Offset(12, 21.5), const Offset(21.5, 21.5), line);
       case EraseMode.box:
-        final box = Path()
-          ..addRRect(
-            RRect.fromLTRBR(14, 14, 22, 22, const Radius.circular(1.2)),
-          );
-        for (final m in box.computeMetrics()) {
-          for (var d = 0.0; d < m.length; d += 4.2) {
-            canvas.drawPath(m.extractPath(d, d + 2), line);
-          }
-        }
+        canvas.drawPath(_corners, line);
+        _eraser(canvas, line, const Offset(12, 12), 0.62);
       case EraseMode.tap:
+        _eraser(canvas, line, const Offset(14.2, 9.8), 0.86);
         canvas
-          ..drawCircle(const Offset(18, 18), 4, line)
-          ..drawCircle(
-            const Offset(18, 18),
-            1.3,
-            Paint()..color = color,
-          );
+          ..drawLine(const Offset(2.2, 13.8), const Offset(3.8, 14.4), line)
+          ..drawLine(const Offset(4, 20.5), const Offset(5.5, 19), line)
+          ..drawLine(const Offset(10, 22), const Offset(9.5, 20.2), line);
     }
+    canvas.restore();
+  }
+
+  /// The eraser [scale]d round [at] with its solid rubbing end down to the
+  /// left, its outline as heavy as [line].
+  void _eraser(Canvas canvas, Paint line, Offset at, double scale) {
+    final outline = Paint.from(line)..strokeWidth = _weight / scale;
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..rotate(-math.pi / 4)
+      ..scale(scale)
+      ..drawRRect(_body, outline)
+      ..drawRRect(_end, outline)
+      ..drawRRect(_end, Paint()..color = color)
+      ..restore();
   }
 
   @override

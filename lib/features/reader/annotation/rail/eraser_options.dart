@@ -9,13 +9,13 @@ import 'eraser_parts.dart';
 import 'option_parts.dart';
 import 'tool_settings.dart';
 
-/// The Eraser's options: picture tiles for drag across, draw a box or
-/// tap, its size, and Clear page set apart below.
+/// The Eraser's options: a row for each way of erasing (drag across, with
+/// its sizes, draw a box or tap), and Clear page set apart below. They stay
+/// open while choosing; erasing on the page closes them.
 class EraserOptions extends StatelessWidget {
   const EraserOptions({
     required this.settings,
     required this.onClearPage,
-    required this.onPicked,
     super.key,
   });
 
@@ -24,67 +24,38 @@ class EraserOptions extends StatelessWidget {
   /// Null while the page has no ink: Clear page is gray.
   final VoidCallback? onClearPage;
 
-  /// A mode was picked: the panel closes for erasing.
-  final VoidCallback onPicked;
-
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final t = settings;
     return OptionsPanel(
       children: [
-        OptionLabel(l10n.annotationEraseModes),
-        SizedBox(
+        const SizedBox(height: 4),
+        for (final m in EraseMode.values)
+          EraseModeRow(
+            mode: m,
+            on: m == t.erase,
+            onTap: () => t.set(() => t.erase = m),
+            // Only dragging across has a size.
+            below: m == EraseMode.drag
+                ? EraserSizeDots(
+                    selected: t.eraserSize,
+                    onSelect: (s) => t.set(() => t.eraserSize = s),
+                  )
+                : null,
+          ),
+        Container(
           width: 276,
-          child: EraseModeTiles(
-            selected: t.erase,
-            onSelect: (m) {
-              t.set(() => t.erase = m);
-              onPicked();
-            },
-          ),
+          height: 1,
+          margin: const EdgeInsets.symmetric(vertical: 8),
+          color: EncoreColors.fillActive,
         ),
-        OptionHint(switch (t.erase) {
-          EraseMode.drag => l10n.annotationEraseDragHint,
-          EraseMode.box => l10n.annotationEraseBoxHint,
-          EraseMode.tap => l10n.annotationEraseTapHint,
-        }),
-        if (t.erase == EraseMode.drag) ...[
-          const SizedBox(height: 4),
-          OptionLabel(l10n.annotationEraserSize),
-          EraserSizeDots(
-            selected: t.eraserSize,
-            onSelect: (s) => t.set(() => t.eraserSize = s),
-          ),
-        ],
-        Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 10),
-          child: SizedBox(
-            width: 276,
-            height: 1,
-            child: ColoredBox(color: EncoreColors.fillActive),
-          ),
-        ),
-        _ClearPage(label: l10n.annotationClearPage, onTap: onClearPage),
-        const SizedBox(height: 6),
-        SizedBox(
-          width: 276,
-          child: Text(
-            l10n.annotationClearPageUndo,
-            textAlign: TextAlign.center,
-            style: EncoreText.sans(
-              size: TextSize.caption,
-              color: EncoreColors.textTertiary,
-            ),
-          ),
-        ),
+        _ClearPage(label: context.l10n.annotationClearPage, onTap: onClearPage),
       ],
     );
   }
 }
 
-/// Clear page: a full-width rose outline button; neutral gray and inert
-/// with no [onTap] (an empty page).
+/// Clear page: a rose row; gray and inert with no [onTap] (an empty page).
 class _ClearPage extends StatelessWidget {
   const _ClearPage({required this.label, required this.onTap});
 
@@ -102,28 +73,31 @@ class _ClearPage extends StatelessWidget {
       excludeSemantics: true,
       child: SizedBox(
         width: 276,
-        height: 40,
+        height: 44,
         child: Tap(
           onTap: onTap,
           radius: 10,
-          color: on ? Colors.transparent : EncoreColors.disabledFill,
-          border: on
-              ? Border.all(color: EncoreColors.rose.withValues(alpha: 0.6))
-              : null,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AppIcon(TablerIcons.trash, size: 16, color: fg),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: EncoreText.sans(
-                  size: TextSize.callout,
-                  weight: FontWeight.w600,
-                  color: fg,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 24,
+                  child: AppIcon(TablerIcons.trash, size: 18, color: fg),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: EncoreText.sans(
+                      size: TextSize.callout,
+                      weight: FontWeight.w600,
+                      color: fg,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
