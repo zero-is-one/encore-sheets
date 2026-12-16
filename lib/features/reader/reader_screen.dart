@@ -485,6 +485,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// the last frame of the turn stutter.
   @override
   void _showTurn(bool full) {
+    // Kept as it goes, not only on leaving: a link opens its reader before
+    // this one goes.
+    ReaderMemory.lastPage[_current.id] = _page;
     // A note being typed is done once its page turns away.
     _annotation.finishText();
     _closeNote();

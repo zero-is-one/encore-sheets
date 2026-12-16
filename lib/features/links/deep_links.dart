@@ -3,15 +3,19 @@ import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app.dart' show homeScreen;
 import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/app_toast.dart';
+import '../reader/reader_models.dart';
 import '../reader/reader_screen.dart';
 import 'encore_link.dart';
 
 /// Opens `encore://` links, on a cold start and while running: a score
-/// link reads that score; a setlist link plays that setlist. The reader is
-/// the home screen, so the link's reader replaces everything open.
+/// link reads that score; a setlist link plays that setlist, at the piece it
+/// names; `encore://setlists` shows the Setlists list. The reader is the
+/// home screen, so the link's reader replaces everything open, unless it's
+/// already on that piece.
 class DeepLinks {
   DeepLinks(this.navigator, {Stream<Uri>? links})
     : _links = links ?? _platformLinks();
@@ -45,16 +49,41 @@ class DeepLinks {
       WidgetsBinding.instance.addPostFrameCallback((_) => open(uri));
       return;
     }
-    final target = resolveLink(link, Library.shared);
+    final library = Library.shared;
+    if (link is SetlistsLink) {
+      // An empty library's home screen is the welcome: nothing to list.
+      if (library.scores.isEmpty) {
+        state.popUntil((route) => route.isFirst);
+        return;
+      }
+      unawaited(
+        state.pushAndRemoveUntil(
+          MaterialPageRoute<void>(
+            builder: (_) => homeScreen(pop: ReaderPop.setlists),
+          ),
+          (_) => false,
+        ),
+      );
+      return;
+    }
+    final target = resolveLink(link, library);
     if (target.score case final score?) {
-      final setlistSlot = target.setlist?.resumeEntry?.slot;
+      // Already reading that piece of the setlist: leave the reader as it
+      // is, with its page, markup and metronome.
+      if (target.setlist case final setlist?
+          when library.openId == score.id &&
+              library.activeSetlistId == setlist.id &&
+              library.activePosition == target.slot! + 1) {
+        state.popUntil((route) => route.isFirst);
+        return;
+      }
       unawaited(
         state.pushAndRemoveUntil(
           MaterialPageRoute<void>(
             builder: (_) => ReaderScreen(
               score: score,
               setlist: target.setlist,
-              setlistSlot: setlistSlot,
+              setlistSlot: target.slot,
             ),
           ),
           (_) => false,

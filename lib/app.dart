@@ -13,6 +13,7 @@ import 'features/import/incoming/incoming_drop_overlay.dart';
 import 'features/import/incoming/incoming_imports.dart';
 import 'features/library/empty_library_screen.dart';
 import 'features/links/deep_links.dart';
+import 'features/reader/reader_models.dart';
 import 'features/reader/reader_screen.dart';
 import 'features/reader/settings/app_prefs.dart';
 import 'features/reader/settings/general_settings.dart';
@@ -27,7 +28,7 @@ class EncoreApp extends StatefulWidget {
 class _EncoreAppState extends State<EncoreApp> {
   final _navigator = GlobalKey<NavigatorState>();
 
-  // encore://score/<id> and encore://setlist/<id> links.
+  // encore:// links, the home screen widget's too.
   late final _links = DeepLinks(_navigator)..start();
 
   // Files opened with, shared to or dropped on the app.
@@ -110,8 +111,9 @@ class _EncoreAppState extends State<EncoreApp> {
 
 /// The reader is the home screen: it opens on the setlist being played at
 /// its current piece, or else the most recently opened score. An empty
-/// library asks for a first import.
-Widget homeScreen() {
+/// library asks for a first import. [pop] opens the reader with that toolbar
+/// popover open.
+Widget homeScreen({ReaderPop? pop}) {
   final library = Library.shared;
   final setlist = library.activeSetlist;
   final entry = setlist?.resumeEntry;
@@ -120,9 +122,10 @@ Widget homeScreen() {
       score: entry.score,
       setlist: setlist,
       setlistSlot: entry.slot,
+      pop: pop,
     );
   }
   final recent = library.resumeScore;
-  if (recent != null) return ReaderScreen(score: recent);
+  if (recent != null) return ReaderScreen(score: recent, pop: pop);
   return const EmptyLibraryScreen();
 }

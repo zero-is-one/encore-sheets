@@ -18,7 +18,8 @@ set -- "$@" \
 ios_icloud="$(git rev-parse --show-toplevel)/ios/Flutter/ICloud.xcconfig"
 mac_icloud="$(git rev-parse --show-toplevel)/macos/Runner/Configs/ICloud.xcconfig"
 ios_share="$(git rev-parse --show-toplevel)/ios/Flutter/Share.xcconfig"
-rm -f "$ios_icloud" "$mac_icloud" "$ios_share"
+ios_widget="$(git rev-parse --show-toplevel)/ios/Flutter/Widget.xcconfig"
+rm -f "$ios_icloud" "$mac_icloud" "$ios_share" "$ios_widget"
 # Cloud ids (Dropbox, Google Drive, OneDrive): names only are printed.
 cloud=
 if command -v gh >/dev/null 2>&1; then
@@ -47,13 +48,17 @@ if [ -n "$cloud" ]; then
       # The share extension on iPad (docs/share-extension.md).
       ENCORE_SHARE=true)
         printf '%s\n' 'ENCORE_SHARE=YES' > "$ios_share" ;;
+      # The home screen widget on iPad (docs/setlist-widget.md).
+      ENCORE_WIDGET=true)
+        printf '%s\n' 'ENCORE_WIDGET=YES' > "$ios_widget" ;;
     esac
   done <<EOF
 $cloud
 EOF
   # The app has one entitlements file, which names everything that's on.
-  # (ICloud.xcconfig is the app's alone; the extension has its own file.)
-  if [ -f "$ios_share" ]; then
+  # (ICloud.xcconfig is the app's alone; the extensions have their own.)
+  # Share.entitlements is the app group, which both extensions use.
+  if [ -f "$ios_share" ] || [ -f "$ios_widget" ]; then
     entitlements=Share
     [ -f "$ios_icloud" ] && entitlements=ICloudShare
     printf '%s\n' "CODE_SIGN_ENTITLEMENTS=Runner/$entitlements.entitlements" \

@@ -1,0 +1,7 @@
+// The home screen widget's settings: the app's version, and whether it is
+// signed (docs/setlist-widget.md). Off, it is built but not signed, and left
+// out of the app.
+#include "Generated.xcconfig"
+ENCORE_WIDGET=NO
+#include? "Widget.xcconfig"
+CODE_SIGNING_ALLOWED=$(ENCORE_WIDGET)

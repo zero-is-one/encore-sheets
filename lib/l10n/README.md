@@ -35,6 +35,9 @@ that some language lacks: compare each `app_<code>.arb` with `app_en.arb` and
 add the missing keys, following the rules below. The session board shows how
 many strings are untranslated on `main`.
 
+Then run `fvm dart tool/l10n/build_widget_strings.dart`: the home screen
+widget's few native texts are written from the ARB files.
+
 Rules for translations: keep placeholders and ICU plural/select structure
 as in English (add the plural categories the language needs, always keep
 `other`), and never use a bare ASCII `'` — gen_l10n treats it as an escape

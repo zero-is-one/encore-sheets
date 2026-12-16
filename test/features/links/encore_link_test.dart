@@ -28,6 +28,17 @@ void main() {
       expect(_parse(setlistLink(setlist)), SetlistLink(setlist.uid));
     });
 
+    test('a piece of a setlist, and the Setlists list', () {
+      const link = SetlistLink('spring', piece: 'a b&c', slot: 2);
+      expect(_parse('${link.uri}'), link);
+      expect(
+        _parse('encore://setlist/spring?slot=x'),
+        const SetlistLink('spring'),
+      );
+      expect(_parse('encore://setlists'), isA<SetlistsLink>());
+      expect(_parse('${SetlistsLink.uri}'), isA<SetlistsLink>());
+    });
+
     test('other links are ignored', () {
       expect(_parse('https://score/12'), isNull);
       expect(_parse('encore://ensemble/ABC123'), isNull);
@@ -76,6 +87,34 @@ void main() {
       );
       final t = resolveLink(SetlistLink(other.id), lib);
       expect(t.score, other.scores.first);
+    });
+
+    test('a piece link finds its piece where it is now', () {
+      final lib = Library.shared;
+      final l = lib.saveSetlist(
+        const Setlist(
+          id: 'new',
+          name: 'Wedding',
+          meta: '',
+          scoreIds: [3, 1, 2, 1],
+        ),
+      );
+      (int, int?) at(int score, int slot) {
+        final t = resolveLink(
+          SetlistLink(l.uid, piece: lib.byId(score).uid, slot: slot),
+          lib,
+        );
+        expect(t.setlist!.id, l.id);
+        return (t.score!.id, t.slot);
+      }
+
+      expect(at(1, 1), (1, 1));
+      expect(at(1, 3), (1, 3));
+      // Moved since: the nearest one.
+      expect(at(3, 2), (3, 0));
+      // Taken out since: what's in its place, or the last piece.
+      expect(at(4, 2), (2, 2));
+      expect(at(4, 9), (1, 3));
     });
 
     test('an unknown setlist is missing', () {

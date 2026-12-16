@@ -19,6 +19,7 @@ import 'features/ai/mcp_server.dart';
 import 'features/backup/cloud/cloud_background.dart';
 import 'features/backup/cloud/cloud_backup.dart';
 import 'features/backup/cloud/cloud_restore.dart';
+import 'features/home_widget/setlist_widget.dart';
 import 'features/midi/midi_hub.dart';
 import 'features/present/presenter.dart';
 import 'features/reader/annotation/stamps/stamps.dart';
@@ -119,6 +120,8 @@ void _startServices() {
   PenHover.shared.init();
   // Saves the bookmark and display edits score windows hand over.
   ScoreWindowLink.listen();
+  // The home screen widget, Today's setlist.
+  SetlistWidget.shared.start();
   // Reads the printed text of scores into the search index, in the
   // background.
   PageTextIndex.start();

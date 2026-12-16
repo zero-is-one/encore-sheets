@@ -2,6 +2,12 @@ part of 'library.dart';
 
 /// Adding, changing and playing setlists.
 extension LibrarySetlists on Library {
+  /// The setlist opened last, unless it was deleted.
+  Setlist? get lastSetlist => switch (lastSetlistId) {
+    final id? => setlistById(id),
+    null => null,
+  };
+
   /// Adds [l], or replaces the setlist with its id. A setlist without an
   /// id ('new') gets one, and a new uid. Saving is an edit (updatedAt).
   Setlist saveSetlist(Setlist l) {
@@ -57,9 +63,20 @@ extension LibrarySetlists on Library {
     } else {
       _setlists[i] = saved;
     }
+    if (old != null) _keepLastPlace(old, saved);
     _changes.lists[saved.id] = saved;
     _changed(reconcile: old != null && refiled);
     return saved;
+  }
+
+  /// [old], perhaps the setlist opened last, was changed to [now]: the
+  /// piece it was left at may have moved.
+  void _keepLastPlace(Setlist old, Setlist now) {
+    if (old.id != lastSetlistId || old.sameOrderAs(now)) return;
+    final slot = lastPosition - 1;
+    if (slot < 0 || slot >= old.scoreIds.length) return;
+    final at = now.slotNear(old.scoreIds[slot], slot);
+    if (at >= 0) lastPosition = at + 1;
   }
 
   /// The slots of [old] still waiting for a score in [edited]: those still
@@ -188,9 +205,15 @@ extension LibrarySetlists on Library {
   /// Playing setlist [id], at 1-based [position].
   void play(String id, int position) {
     // Already there (and not starting it again): nothing to tell.
-    if (activeSetlistId == id && activePosition == position && position != 1) {
+    if (activeSetlistId == id &&
+        activePosition == position &&
+        lastSetlistId == id &&
+        lastPosition == position &&
+        position != 1) {
       return;
     }
+    lastSetlistId = id;
+    lastPosition = position;
     activeSetlistId = id;
     activePosition = position;
     final l = setlistById(id);

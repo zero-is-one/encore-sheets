@@ -10791,6 +10791,32 @@
   "@scanPhotosHint": {
     "description": "Scan screen on computers: tip under 'Add photos of your pages'."
   },
+  "widgetSetlistName": "Today’s setlist",
+  "@widgetSetlistName": {
+    "description": "Name of the home screen widget showing the setlist opened last, in the device's widget picker and on the widget until a setlist is opened."
+  },
+  "widgetSetlistDescription": "The setlist you opened last. Tap a piece to open it there.",
+  "@widgetSetlistDescription": {
+    "description": "What the home screen widget 'Today’s setlist' does, under its name in the device's widget picker."
+  },
+  "widgetSetlistNone": "Open a setlist in Encore Sheets and it shows up here. Tap to choose one.",
+  "@widgetSetlistNone": {
+    "description": "On the home screen widget 'Today’s setlist' while no setlist has been opened, or the last one was deleted. Tapping opens the app's list of setlists."
+  },
+  "widgetSetlistEmpty": "No pieces in this setlist yet.",
+  "@widgetSetlistEmpty": {
+    "description": "On the home screen widget 'Today’s setlist', under the setlist's name, when it has no pieces."
+  },
+  "widgetSetlistMore": "{count} more",
+  "@widgetSetlistMore": {
+    "description": "Last line of the home screen widget 'Today’s setlist': how many more pieces the setlist has than fit on the widget. Keep short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
   "linksScoreMissing": "That score isn't in this library",
   "@linksScoreMissing": {
     "description": "Toast when an encore:// link to a score was opened but the score is not in this device's library (or is in the Trash)."

@@ -16,4 +16,10 @@ GOOGLE_REVERSED_CLIENT_ID=encore
 ENCORE_SHARE=NO
 #include? "Share.xcconfig"
 ENCORE_SHARE_LEFT_OUT_NO=ShareExtension.appex
-EXCLUDED_SOURCE_FILE_NAMES=$(inherited) $(ENCORE_SHARE_LEFT_OUT_$(ENCORE_SHARE))
+
+// The home screen widget: tool/dev.sh writes Widget.xcconfig (optional), in
+// the same way. See docs/setlist-widget.md.
+ENCORE_WIDGET=NO
+#include? "Widget.xcconfig"
+ENCORE_WIDGET_LEFT_OUT_NO=SetlistWidget.appex
+EXCLUDED_SOURCE_FILE_NAMES=$(inherited) $(ENCORE_SHARE_LEFT_OUT_$(ENCORE_SHARE)) $(ENCORE_WIDGET_LEFT_OUT_$(ENCORE_WIDGET))

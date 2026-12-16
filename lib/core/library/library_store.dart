@@ -117,6 +117,8 @@ class LibraryStore {
     'recents': l._recents,
     'active': l.activeSetlistId,
     'position': l.activePosition,
+    'last': l.lastSetlistId,
+    'lastPosition': l.lastPosition,
   });
 
   Future<void> _save(_Taken t) async {

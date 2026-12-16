@@ -20,6 +20,12 @@ class MainActivity : FlutterActivity() {
     private var penHover: PenHover? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Made again after the system closed the app in the background: the
+        // link it was first opened with (a widget tap) was followed then, and
+        // mustn't take the reader back there now.
+        if (savedInstanceState != null && intent?.action == Intent.ACTION_VIEW) {
+            intent = Intent(this, MainActivity::class.java)
+        }
         super.onCreate(savedInstanceState)
         // Files dragged from an app beside this one.
         IncomingDrop.attach(this)
@@ -37,6 +43,8 @@ class MainActivity : FlutterActivity() {
         bluetooth = BluetoothSync(this, flutterEngine.dartExecutor.binaryMessenger)
         drive?.dispose()
         drive = DrivePicker(this, flutterEngine.dartExecutor.binaryMessenger)
+        // The home screen widget, Today's setlist.
+        SetlistWidget.register(this, flutterEngine.dartExecutor.binaryMessenger)
         penHover = PenHover(flutterEngine.dartExecutor.binaryMessenger)
         // Files opened with, shared to or dropped on the app.
         IncomingFiles.attach(this, flutterEngine.dartExecutor.binaryMessenger)

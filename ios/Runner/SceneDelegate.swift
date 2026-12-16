@@ -1,6 +1,10 @@
 import Flutter
 import UIKit
 
+#if canImport(app_links)
+  import app_links
+#endif
+
 class SceneDelegate: FlutterSceneDelegate {
   override func scene(
     _ scene: UIScene, willConnectTo session: UISceneSession,
@@ -49,11 +53,13 @@ class ScoreSceneDelegate: FlutterSceneDelegate {
   ) {
     super.scene(scene, willConnectTo: session, options: connectionOptions)
     guard let windowScene = scene as? UIWindowScene else { return }
-    // Files are for the main window (see SceneDelegate). If the system made
+    // Files and links are for the main window (see SceneDelegate). If the system made
     // this window only to open some, it isn't needed.
     scene.activationConditions.canActivateForTargetContentIdentifierPredicate =
       NSPredicate(value: false)
-    if IncomingFiles.shared.receive(connectionOptions.urlContexts) {
+    let files = IncomingFiles.shared.receive(connectionOptions.urlContexts)
+    let links = Self.passOnLinks(connectionOptions.urlContexts)
+    if files || links {
       ScoreWindows.showMainWindow()
       UIApplication.shared.requestSceneSessionDestruction(session, options: nil, errorHandler: nil)
       return
@@ -105,7 +111,22 @@ class ScoreSceneDelegate: FlutterSceneDelegate {
 
   override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
     super.scene(scene, openURLContexts: URLContexts)
-    if IncomingFiles.shared.receive(URLContexts) { ScoreWindows.showMainWindow() }
+    let files = IncomingFiles.shared.receive(URLContexts)
+    let links = Self.passOnLinks(URLContexts)
+    if files || links { ScoreWindows.showMainWindow() }
+  }
+
+  /// Hands encore:// links among [contexts] (a tap on the home screen
+  /// widget) to the main window's engine: the system may send them to a
+  /// score window, whose engine doesn't listen. True if there were any.
+  private static func passOnLinks(_ contexts: Set<UIOpenURLContext>) -> Bool {
+    #if canImport(app_links)
+      let links = contexts.map { $0.url }.filter { $0.scheme?.lowercased() == "encore" }
+      links.forEach { AppLinks.shared.handleLink(url: $0) }
+      return !links.isEmpty
+    #else
+      return false
+    #endif
   }
 
   /// Engines of closed scenes, kept until they have let go of their PDFs.

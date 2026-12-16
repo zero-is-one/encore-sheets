@@ -23,6 +23,13 @@
 		E15A4E0000000000000000B2 /* ShareInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = E15A4E0000000000000000F2 /* ShareInbox.swift */; };
 		E15A4E0000000000000000B3 /* ShareInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = E15A4E0000000000000000F2 /* ShareInbox.swift */; };
 		E15A4E0000000000000000B4 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E15A4E000000000000000001 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E1D1570000000000000000B1 /* SetlistWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D1570000000000000000F1 /* SetlistWidget.swift */; };
+		E1D1570000000000000000B2 /* SetlistWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D1570000000000000000F2 /* SetlistWidgetView.swift */; };
+		E1D1570000000000000000B3 /* SetlistSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D1570000000000000000F3 /* SetlistSummary.swift */; };
+		E1D1570000000000000000B4 /* SetlistSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D1570000000000000000F3 /* SetlistSummary.swift */; };
+		E1D1570000000000000000B5 /* SetlistWidgetUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D1570000000000000000F4 /* SetlistWidgetUpdates.swift */; };
+		E1D1570000000000000000B6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E1D1570000000000000000F5 /* Localizable.xcstrings */; };
+		E1D1570000000000000000B7 /* SetlistWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E1D157000000000000000001 /* SetlistWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,6 +46,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = E15A4E000000000000000002;
 			remoteInfo = ShareExtension;
+		};
+		E1D157000000000000000008 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E1D157000000000000000002;
+			remoteInfo = SetlistWidget;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -60,6 +74,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				E15A4E0000000000000000B4 /* ShareExtension.appex in Embed Foundation Extensions */,
+				E1D1570000000000000000B7 /* SetlistWidget.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -93,6 +108,15 @@
 		E15A4E0000000000000000F3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E15A4E0000000000000000F4 /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
 		E15A4E0000000000000000F5 /* ShareExtension.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = ShareExtension.xcconfig; path = Flutter/ShareExtension.xcconfig; sourceTree = "<group>"; };
+		E1D157000000000000000001 /* SetlistWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SetlistWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E1D1570000000000000000F1 /* SetlistWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetlistWidget.swift; sourceTree = "<group>"; };
+		E1D1570000000000000000F2 /* SetlistWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetlistWidgetView.swift; sourceTree = "<group>"; };
+		E1D1570000000000000000F3 /* SetlistSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetlistSummary.swift; sourceTree = "<group>"; };
+		E1D1570000000000000000F4 /* SetlistWidgetUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetlistWidgetUpdates.swift; sourceTree = "<group>"; };
+		E1D1570000000000000000F5 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		E1D1570000000000000000F6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E1D1570000000000000000F7 /* SetlistWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SetlistWidget.entitlements; sourceTree = "<group>"; };
+		E1D1570000000000000000F8 /* SetlistWidget.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = SetlistWidget.xcconfig; path = Flutter/SetlistWidget.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -105,6 +129,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E15A4E000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1D157000000000000000004 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -131,6 +162,7 @@
 				7AFA3C8E1D35360C0083082E /* Release.xcconfig */,
 				9740EEB31CF90195004384FC /* Generated.xcconfig */,
 				E15A4E0000000000000000F5 /* ShareExtension.xcconfig */,
+				E1D1570000000000000000F8 /* SetlistWidget.xcconfig */,
 			);
 			name = Flutter;
 			sourceTree = "<group>";
@@ -141,6 +173,7 @@
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
 				E15A4E00000000000000000D /* ShareExtension */,
+				E1D15700000000000000000D /* SetlistWidget */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
 			);
@@ -152,6 +185,7 @@
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				E15A4E000000000000000001 /* ShareExtension.appex */,
+				E1D157000000000000000001 /* SetlistWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -170,6 +204,7 @@
 				E1C10D0000000000000000F1 /* ICloudFolder.swift */,
 				E1F11E0000000000000000F1 /* IncomingFiles.swift */,
 				E1BE4C0000000000000000F1 /* PencilGestures.swift */,
+				E1D1570000000000000000F4 /* SetlistWidgetUpdates.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -184,6 +219,19 @@
 				E15A4E0000000000000000F4 /* ShareExtension.entitlements */,
 			);
 			path = ShareExtension;
+			sourceTree = "<group>";
+		};
+		E1D15700000000000000000D /* SetlistWidget */ = {
+			isa = PBXGroup;
+			children = (
+				E1D1570000000000000000F1 /* SetlistWidget.swift */,
+				E1D1570000000000000000F2 /* SetlistWidgetView.swift */,
+				E1D1570000000000000000F3 /* SetlistSummary.swift */,
+				E1D1570000000000000000F5 /* Localizable.xcstrings */,
+				E1D1570000000000000000F6 /* Info.plist */,
+				E1D1570000000000000000F7 /* SetlistWidget.entitlements */,
+			);
+			path = SetlistWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -222,6 +270,7 @@
 			);
 			dependencies = (
 				E15A4E000000000000000007 /* PBXTargetDependency */,
+				E1D157000000000000000007 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -248,6 +297,23 @@
 			productReference = E15A4E000000000000000001 /* ShareExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		E1D157000000000000000002 /* SetlistWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E1D157000000000000000009 /* Build configuration list for PBXNativeTarget "SetlistWidget" */;
+			buildPhases = (
+				E1D157000000000000000003 /* Sources */,
+				E1D157000000000000000004 /* Frameworks */,
+				E1D157000000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SetlistWidget;
+			productName = SetlistWidget;
+			productReference = E1D157000000000000000001 /* SetlistWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -267,6 +333,9 @@
 						LastSwiftMigration = 1100;
 					};
 					E15A4E000000000000000002 = {
+						CreatedOnToolsVersion = 15.1;
+					};
+					E1D157000000000000000002 = {
 						CreatedOnToolsVersion = 15.1;
 					};
 				};
@@ -290,6 +359,7 @@
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				E15A4E000000000000000002 /* ShareExtension */,
+				E1D157000000000000000002 /* SetlistWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -317,6 +387,14 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1D157000000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E1D1570000000000000000B6 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -376,6 +454,8 @@
 				E1F11E0000000000000000B1 /* IncomingFiles.swift in Sources */,
 				E1BE4C0000000000000000B1 /* PencilGestures.swift in Sources */,
 				E15A4E0000000000000000B3 /* ShareInbox.swift in Sources */,
+				E1D1570000000000000000B4 /* SetlistSummary.swift in Sources */,
+				E1D1570000000000000000B5 /* SetlistWidgetUpdates.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -385,6 +465,16 @@
 			files = (
 				E15A4E0000000000000000B1 /* ShareViewController.swift in Sources */,
 				E15A4E0000000000000000B2 /* ShareInbox.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1D157000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E1D1570000000000000000B1 /* SetlistWidget.swift in Sources */,
+				E1D1570000000000000000B2 /* SetlistWidgetView.swift in Sources */,
+				E1D1570000000000000000B3 /* SetlistSummary.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -400,6 +490,11 @@
 			isa = PBXTargetDependency;
 			target = E15A4E000000000000000002 /* ShareExtension */;
 			targetProxy = E15A4E000000000000000008 /* PBXContainerItemProxy */;
+		};
+		E1D157000000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E1D157000000000000000002 /* SetlistWidget */;
+			targetProxy = E1D157000000000000000008 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -770,6 +865,73 @@
 			};
 			name = Profile;
 		};
+		E1D15700000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = E1D1570000000000000000F8 /* SetlistWidget.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SetlistWidget/SetlistWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				INFOPLIST_FILE = SetlistWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.encoresheets.encoreSheets.SetlistWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E1D15700000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = E1D1570000000000000000F8 /* SetlistWidget.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SetlistWidget/SetlistWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				INFOPLIST_FILE = SetlistWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.encoresheets.encoreSheets.SetlistWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E1D15700000000000000000C /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = E1D1570000000000000000F8 /* SetlistWidget.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SetlistWidget/SetlistWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				INFOPLIST_FILE = SetlistWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.encoresheets.encoreSheets.SetlistWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -809,6 +971,16 @@
 				E15A4E00000000000000000A /* Debug */,
 				E15A4E00000000000000000B /* Release */,
 				E15A4E00000000000000000C /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E1D157000000000000000009 /* Build configuration list for PBXNativeTarget "SetlistWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E1D15700000000000000000A /* Debug */,
+				E1D15700000000000000000B /* Release */,
+				E1D15700000000000000000C /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

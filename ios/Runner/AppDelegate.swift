@@ -21,6 +21,9 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PencilGestures") {
       PencilGestures.shared.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SetlistWidgetUpdates") {
+      SetlistWidgetUpdates.register(messenger: registrar.messenger())
+    }
     #if ENCORE_ICLOUD
       if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ICloudFolder") {
         ICloudFolder.register(messenger: registrar.messenger())

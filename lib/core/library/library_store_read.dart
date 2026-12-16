@@ -91,6 +91,8 @@ extension LibraryStoreRead on LibraryStore {
       },
       activeSetlistId: j['active'] as String?,
       activePosition: j['position'] as int? ?? 1,
+      lastSetlistId: j['last'] as String?,
+      lastPosition: j['lastPosition'] as int?,
     );
     // What's in memory now is what's saved (a score given its missing
     // dates on loading is saved with its next change).
