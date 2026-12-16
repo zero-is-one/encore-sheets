@@ -14,8 +14,8 @@ import 'page_grid_layout.dart';
 import 'seek_pages.dart';
 
 /// Every page as a thumbnail, opened from the seek bar's grid button or
-/// page count. In a setlist the pages run piece by piece under each
-/// piece's title. It opens scrolled to the current page, which is
+/// page count. In a setlist the pieces run on in one grid, each piece's
+/// title under its first page. It opens scrolled to the current page, which is
 /// outlined. Tapping a page goes there and closes the grid. Thumbnails are
 /// built as they scroll into view, so a long book opens as fast as a short
 /// piece.
@@ -124,77 +124,49 @@ class _PageGridCardState extends State<PageGridCard> {
     final pages = widget.pages;
     final layout = PageGridLayout(
       width: box.maxWidth,
-      count: pages.count,
       sections: pages.gridSections?.call() ?? const [],
+      textScale: MediaQuery.textScalerOf(context).scale(1),
     );
     // Open with the current page's row a little below the top.
     final start = layout.offsetOf(pages.page) - layout.rowHeight * 0.4;
     final scroll = _scroll ??= ScrollController(
       initialScrollOffset: start.clamp(0, double.infinity),
     );
-    return CustomScrollView(
+    return GridView.builder(
       controller: scroll,
-      slivers: [
-        for (var s = 0; s < layout.sections.length; s++) ...[
-          if (layout.titled)
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: PageGridLayout.headerHeight,
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      layout.sections[s].title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: EncoreText.sans(
-                        size: TextSize.callout,
-                        weight: FontWeight.w600,
-                        color: EncoreColors.amber,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          _section(layout, s),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: PageGridLayout.spacing),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _section(PageGridLayout layout, int s) {
-    final r = layout.rangeOf(s);
-    return SliverGrid.builder(
+      padding: const EdgeInsets.only(bottom: PageGridLayout.spacing),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: layout.columns,
         mainAxisSpacing: PageGridLayout.spacing,
         crossAxisSpacing: PageGridLayout.spacing,
         mainAxisExtent: layout.rowHeight,
       ),
-      itemCount: r.end - r.start,
-      itemBuilder: (context, k) => _PageTile(
-        pages: widget.pages,
-        index: r.start + k,
-        number: k + 1,
-        paper: widget.paper,
-        onTap: () => _pick(r.start + k),
-      ),
+      itemCount: pages.count,
+      itemBuilder: (context, i) {
+        final label = layout.labelOf(i);
+        return _PageTile(
+          pages: pages,
+          index: i,
+          number: label.number,
+          title: label.title,
+          labelHeight: layout.labelHeight,
+          paper: widget.paper,
+          onTap: () => _pick(i),
+        );
+      },
     );
   }
 }
 
-/// One thumbnail, at its page's shape, and its page number; the
-/// current page is outlined.
+/// One thumbnail, at its page's shape, with its page number or its piece's
+/// title centered under it; the current page is outlined.
 class _PageTile extends StatelessWidget {
   const _PageTile({
     required this.pages,
     required this.index,
     required this.number,
+    required this.title,
+    required this.labelHeight,
     required this.paper,
     required this.onTap,
   });
@@ -204,6 +176,11 @@ class _PageTile extends StatelessWidget {
 
   /// Page number within its piece (or score).
   final int number;
+
+  /// The piece's title, on a setlist piece's first page: shown instead of
+  /// the number.
+  final String? title;
+  final double labelHeight;
   final Paper paper;
   final VoidCallback onTap;
 
@@ -256,14 +233,23 @@ class _PageTile extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: PageGridLayout.labelHeight,
-            child: Center(
+            height: labelHeight,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
               child: Text(
-                '$number',
+                title ?? '$number',
+                maxLines: title == null ? 1 : 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: EncoreText.sans(
                   size: TextSize.footnote,
-                  weight: current ? FontWeight.w700 : FontWeight.w500,
-                  color: current
+                  height: 1.3,
+                  weight: current
+                      ? FontWeight.w700
+                      : title != null
+                      ? FontWeight.w600
+                      : FontWeight.w500,
+                  color: current || title != null
                       ? EncoreColors.amber
                       : EncoreColors.textTertiary,
                 ),
