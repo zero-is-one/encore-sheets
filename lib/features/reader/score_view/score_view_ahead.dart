@@ -30,10 +30,8 @@ extension _Ahead on ScoreViewState {
     final shown = twoUp || layout.halfView && layout.half ? 2 : 1;
     final first = widget.page;
     final last = math.min(first + shown, count) - 1;
-    final previous =
-        widget.renderNeighbours?.call(-1) ?? [?widget.previousPiece];
-    final following = widget.renderNeighbours?.call(1) ?? [?widget.nextPiece];
-    final next = following.firstOrNull;
+    List<ScoreNeighbour>? previous;
+    List<ScoreNeighbour>? following;
     final reverse = _travel < 0;
     final fast = _rapid;
 
@@ -67,7 +65,10 @@ extension _Ahead on ScoreViewState {
           // A one-page score alone; a longer one's last page keeps its
           // size in a spread ([spreadBlankAt]).
           singleInSpread:
-              twoUp && count == 1 && index == first && next?.twoUp != true,
+              twoUp &&
+              count == 1 &&
+              index == first &&
+              following?.firstOrNull?.twoUp != true,
         );
         return keyFor(
           document,
@@ -78,7 +79,7 @@ extension _Ahead on ScoreViewState {
       }
       var distance = index < 0 ? -index - 1 : index - count;
       ScoreNeighbour? piece;
-      for (final candidate in index < 0 ? previous : following) {
+      for (final candidate in index < 0 ? previous! : following!) {
         if (distance < candidate.pageCount) {
           piece = candidate;
           break;
@@ -113,6 +114,17 @@ extension _Ahead on ScoreViewState {
     renders.setWindow(this, (ahead, behind) {
       final forward = math.min(ahead, fast ? 4 : 2) * shown;
       final back = math.min(behind, fast ? 2 : 1) * shown;
+      final before = (reverse ? forward : back) - first;
+      final after = last + (reverse ? back : forward) - count + 1;
+      if (before > 0) {
+        previous ??=
+            widget.renderNeighbours?.call(-1, before) ??
+            [?widget.previousPiece];
+      }
+      if (after > 0) {
+        following ??=
+            widget.renderNeighbours?.call(1, after) ?? [?widget.nextPiece];
+      }
       return [
         for (var i = first; i <= last; i++) ?at(i),
         for (var d = 1; d <= forward; d++) ...[

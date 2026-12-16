@@ -50,6 +50,24 @@ Future<List<ReaderPop>> _pump(
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
+  testWidgets('turns reuse buttons but target the new score', (tester) async {
+    final first = await _pump(tester, 640, score: sampleScores.first);
+    final scores = find.byWidgetPredicate(
+      (w) => w is Tooltip && w.message == 'Scores',
+    );
+    final original = tester.widget<Tooltip>(scores);
+    final next = await _pump(tester, 640, score: sampleScores.last);
+    expect(tester.widget<Tooltip>(scores), same(original));
+    await tester.tap(scores);
+    expect(first, isEmpty);
+    expect(next, [ReaderPop.scores]);
+
+    await _pump(tester, 640, openPop: ReaderPop.scores);
+    expect(tester.widget<Tooltip>(scores), isNot(same(original)));
+    await _pump(tester, 1800);
+    expect(find.text('Scores'), findsOneWidget);
+  });
+
   // In Work Sans, the left side's four names fit from about 1160px and the
   // right side's from about 1260px.
   const wide = 1300.0;

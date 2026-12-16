@@ -4,6 +4,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
+import 'package:encore_sheets/features/reader/score_view/score_view.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tab_bar.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
 import 'package:encore_sheets/features/reader/tabs/tab_documents.dart';
@@ -103,6 +104,20 @@ void main() {
       final reader = tester.widget<ReaderScreen>(find.byType(ReaderScreen));
       expect(reader.score.id, scoreId);
     }
+
+    // The hidden bar leaves the tree after its exit animation. It must
+    // come back with the live tabs, ready for the next switch.
+    void toggle() =>
+        tester.widget<ScoreView>(find.byType(ScoreView)).onToggleControls();
+    toggle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 160));
+    await tester.pump();
+    expect(find.byType(ReaderTabBar), findsNothing);
+    toggle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 160));
+    expect(find.byType(ReaderTabBar), findsOneWidget);
 
     await go('Reel', b.id);
     expect(waltz.document, isNotNull, reason: 'kept open for coming back');

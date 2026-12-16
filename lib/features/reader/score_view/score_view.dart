@@ -26,6 +26,7 @@ import 'reflow_layout.dart';
 import 'reflow_strip.dart';
 import 'score_layout.dart';
 import 'score_page.dart';
+import 'scroll_page_demand.dart';
 import 'scroll_pages.dart';
 import 'scroll_run.dart';
 import 'spread_row.dart';
@@ -51,7 +52,7 @@ part 'score_view_zoom.dart';
 
 class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   final _zoom = TransformationController();
-  late final ScrollController _scroll = _PageScrollController(
+  late final _PageScrollController _scroll = _PageScrollController(
     () => widget.page > 0 && widget.reflow == null && _scrollSize != null
         ? _pageTop(widget.page)
         : 0,
@@ -438,7 +439,27 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
 
 /// Starts the list on the open page, so its first frame isn't another's.
 class _PageScrollController extends ScrollController {
-  _PageScrollController(this._start);
+  _PageScrollController(this._start) {
+    addListener(_trackDirection);
+  }
+
+  double? _previous;
+  bool forward = true;
+
+  void _trackDirection() {
+    if (positions.length != 1) return;
+    final now = offset;
+    final before = _previous;
+    if (before != null && now != before) forward = now > before;
+    _previous = now;
+  }
+
+  @override
+  void attach(ScrollPosition position) {
+    super.attach(position);
+    _previous = position.hasPixels ? position.pixels : null;
+    forward = true;
+  }
 
   final double Function() _start;
 

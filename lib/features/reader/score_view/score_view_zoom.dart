@@ -19,7 +19,7 @@ extension _Zoom on ScoreViewState {
       ? 0.25
       : GeneralSettings.shared.zoomOut
       ? 0.5
-      : _fitScale(_scorePage(widget.page).aspect);
+      : _fitScale(_aspectAt(widget.page));
 
   /// The fit's scale for a page of [aspect]: 1, or more for a
   /// [ScoreLayout.tallPage] made as wide as the screen.
@@ -30,7 +30,7 @@ extension _Zoom on ScoreViewState {
   /// The zoom a page starts at: none, or for a [ScoreLayout.tallPage] as
   /// wide as the screen, at its top.
   Matrix4 _baseZoom() => _keepsZoom
-      ? _fitZoom(widget.layout, _viewSize, _scorePage(widget.page).aspect)
+      ? _fitZoom(widget.layout, _viewSize, _aspectAt(widget.page))
       : Matrix4.identity();
 
   /// The fit's zoom for a page of [aspect] (width over height) in [size].
@@ -85,7 +85,7 @@ extension _Zoom on ScoreViewState {
     final size = _viewSize;
     if (size == null || !widget.layout.tallPage) return null;
     final m = _zoom.value;
-    final aspect = _scorePage(widget.page).aspect;
+    final aspect = _aspectAt(widget.page);
     final shown =
         m.getMaxScaleOnAxis() * math.min(size.height, size.width / aspect);
     return (

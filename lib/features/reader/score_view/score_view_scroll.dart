@@ -79,7 +79,7 @@ extension _Scroll on ScoreViewState {
     if (size == null || !widget.layout.tallPage || widget.page != page) return;
     final shown =
         _zoom.value.getMaxScaleOnAxis() *
-        math.min(size.height, size.width / _scorePage(page).aspect);
+        math.min(size.height, size.width / _aspectAt(page));
     final y = landingOffset(
       fy,
       shown,

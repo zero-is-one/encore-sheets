@@ -1,3 +1,5 @@
+import 'package:encore_sheets/core/pdf/page_renders.dart';
+import 'package:encore_sheets/core/pdf/page_sharpness.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/score_view/reflow_layout.dart';
 import 'package:encore_sheets/features/reader/score_view/score_view.dart';
@@ -36,6 +38,84 @@ class _Page extends Fake implements PdfPage {
 
 void main() {
   final document = _Document();
+  testWidgets('only asks for neighbours beyond the draw window', (
+    tester,
+  ) async {
+    final requests = <(int, int)>[];
+    Widget view(int page) => LocalizedApp(
+      home: ScoreView(
+        document: document,
+        page: page,
+        direction: 1,
+        jumped: false,
+        twoUp: false,
+        scrollMode: false,
+        paper: Paper.white,
+        prefs: ReaderPrefs(),
+        enabled: true,
+        onTurn: (_) {},
+        onPastEnd: (_) {},
+        onPageChanged: (_) {},
+        onToggleControls: () {},
+        onAnnotate: () {},
+        renderNeighbours: (dir, count) {
+          requests.add((dir, count));
+          return [];
+        },
+      ),
+    );
+    await tester.pumpWidget(view(50));
+    expect(requests, isEmpty);
+    await tester.pumpWidget(view(98));
+    expect(requests, [(1, 1)]);
+  });
+
+  testWidgets('cached scroll pages change priority at viewport edges', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: ScoreView(
+          document: document,
+          page: 0,
+          direction: 1,
+          jumped: false,
+          twoUp: false,
+          scrollMode: true,
+          paper: Paper.white,
+          prefs: ReaderPrefs(),
+          enabled: true,
+          onTurn: (_) {},
+          onPastEnd: (_) {},
+          onPageChanged: (_) {},
+          onToggleControls: () {},
+          onAnnotate: () {},
+        ),
+      ),
+    );
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable))
+        .position;
+    List<PageRenderDemand> demands() => tester
+        .widgetList<PageSharpness>(
+          find.byType(PageSharpness, skipOffstage: false),
+        )
+        .map((s) => s.demand)
+        .toList();
+    position.jumpTo(400);
+    await tester.pump();
+    expect(demands(), [PageRenderDemand.visible, PageRenderDemand.incoming]);
+    position.jumpTo(700);
+    await tester.pump();
+    expect(demands(), [PageRenderDemand.visible, PageRenderDemand.visible]);
+    position.jumpTo(1200);
+    await tester.pump();
+    expect(demands(), [PageRenderDemand.nearby, PageRenderDemand.visible]);
+    position.jumpTo(1180);
+    await tester.pump();
+    expect(demands(), [PageRenderDemand.incoming, PageRenderDemand.visible]);
+  });
+
   final zones = <ReflowZone>[
     for (var i = 0; i < 100; i++)
       (page: i, rect: const Rect.fromLTRB(0, 0.1, 1, 0.3)),

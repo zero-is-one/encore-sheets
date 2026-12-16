@@ -192,7 +192,11 @@ extension _Run on ScoreViewState {
       // Clear of the top bar over the first piece.
       SliverToBoxAdapter(child: SizedBox(height: _scrollTopPad)),
       for (var s = 0; s < run.pieces.length; s++)
-        _pieceSliver(run.pieces[s], reversed: s < run.anchorSlot),
+        _pieceSliver(
+          run.pieces[s],
+          _scrollTopPad + run.tops[s],
+          reversed: s < run.anchorSlot,
+        ),
       // End above the seek bar.
       const SliverToBoxAdapter(child: SizedBox(height: _endPad)),
     ];
@@ -205,7 +209,7 @@ extension _Run on ScoreViewState {
   /// One piece's pages, each a gap over the next. Over the anchor the list
   /// grows upward, its last page first ([reversed]); each page is keyed,
   /// so when the anchor moves past it its pages are kept, not drawn again.
-  Widget _pieceSliver(RunPiece piece, {required bool reversed}) {
+  Widget _pieceSliver(RunPiece piece, double top, {required bool reversed}) {
     final pages = piece.pages;
     final count = pages.count;
     int pageOf(int i) => reversed ? count - 1 - i : i;
@@ -229,10 +233,16 @@ extension _Run on ScoreViewState {
             padding: EdgeInsets.only(bottom: pages.gap),
             child: _runBlank(piece.index)
                 ? _blankPage(piece.index, pages, page)
-                : switch (_runPiece(piece.index)) {
-                    final n? => _piecePage(n, page),
-                    null => _scorePage(page),
-                  },
+                : ScrollPageDemand(
+                    forward: () => _scroll.forward,
+                    top: top + pages.topOf(page),
+                    height: pages.heights[page],
+                    sharpness: _fitSharpness,
+                    child: switch (_runPiece(piece.index)) {
+                      final n? => _piecePage(n, page),
+                      null => _scorePage(page),
+                    },
+                  ),
           ),
         );
       },

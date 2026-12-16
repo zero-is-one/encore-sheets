@@ -17,7 +17,7 @@ class SeekPages {
     required this.onSeek,
     this.scoreAt,
     this.labelAt,
-    this.sections = const [],
+    this.gridSections,
   });
 
   /// Score [scoreId]'s pages, with each page's bookmark name from
@@ -72,5 +72,6 @@ class SeekPages {
 
   /// Where each setlist piece starts, in order (empty for one score). The
   /// page grid heads each with its title.
-  final List<SeekSection> sections;
+  // Only the grid needs the full list, never a normal page turn.
+  final List<SeekSection> Function()? gridSections;
 }

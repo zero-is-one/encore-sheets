@@ -212,8 +212,8 @@ extension _Body on _ReaderScreenState {
                   canCross: _pieceIndex < 0
                       ? null
                       : (dir) => _destination(dir) != null,
-                  previousPiece: _neighbour(-1),
-                  nextPiece: _neighbour(1),
+                  previousPiece: _neighbour(-1, count),
+                  nextPiece: _neighbour(1, count),
                   onSwipedPast: (dir) {
                     if (revision == _pieceRevision) {
                       _turnPastEnd(dir, swiped: true);
