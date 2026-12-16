@@ -67,6 +67,7 @@ extension _EnsembleReader on _ReaderScreenState {
     final to = SharedScores.shared.keptAs(_current.id);
     final score = to == null ? null : Library.shared.tryById(to);
     if (!mounted || score == null || _onToKept) return;
+    if (!_inFront) return _whenBackInFront(#kept, _sharedChanged);
     _onToKept = true;
     replaceReader(
       context,
@@ -127,12 +128,21 @@ extension _EnsembleReader on _ReaderScreenState {
     }
   }
 
-  /// Following a session: the leader turned a page or changed score.
+  /// Back in front after another screen: to where the leader is now.
+  void _catchUp() {
+    final e = Ensemble.shared;
+    if (e.role != EnsembleRole.follow) return;
+    if (e.state case final st?) _leaderMoved(st);
+  }
+
+  /// Following a session: the leader turned a page or changed score. What
+  /// takes another screen waits while one is in front ([_InFront]).
   void _leaderMoved(EnsembleState st) {
     final e = Ensemble.shared;
     if (!mounted) return;
     // Back with the leader: this tablet is the other page again.
     if (e.spreadPaused && e.spread && !e.away) {
+      if (!_inFront) return _whenBackInFront(#leader, _catchUp);
       e.spreadPaused = false;
       unawaited(MirrorScreen.open(context));
       return;
@@ -163,6 +173,7 @@ extension _EnsembleReader on _ReaderScreenState {
           turn: true,
         );
       }
+      if (!_inFront) return _whenBackInFront(#leader, _catchUp);
       return replaceReader(
         context,
         match,

@@ -344,13 +344,12 @@ extension _Chrome on _ReaderScreenState {
     void close() => _closePop();
     // The title dropdown shut after changing the running order. A card it
     // opened (Share, a score's details) is left to finish first, and so is
-    // a screen in front: this builds again once the reader is back in front
-    // ([ModalRoute.isCurrentOf]).
+    // a screen in front: this builds again once the reader is back.
     if (_pop != ReaderPop.info &&
         _setlistEditedSlot != null &&
         _toolCard == null &&
         _details == null &&
-        (ModalRoute.isCurrentOf(context) ?? true)) {
+        _inFront) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _readEditedSetlist());
     }
     return ReaderPopoverLayer(

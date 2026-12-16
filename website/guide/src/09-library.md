@@ -26,7 +26,7 @@ Tap the title in the top bar, then the pencil, or choose **Edit details** in a s
 
 - **Properties:** title, composers, genres, tags, rating, difficulty, duration, key and your categories. As you type, the app suggests values you already use.
 - **Setlists** and **Libraries:** tick the ones the score belongs to. **Libraries** shows once you have more than one.
-- **MIDI:** choose messages to send each time the score opens, such as a program change for your keyboard, or teach it a message that opens this score.
+- **MIDI:** choose messages to send each time the score opens, such as a program change for your keyboard, or teach it a message that opens this score (while you're in the score, not in another screen such as the setlist editor).
 
 ### Categories
 

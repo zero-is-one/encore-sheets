@@ -140,6 +140,7 @@ part 'reader_chrome.dart';
 part 'reader_display.dart';
 part 'reader_ensemble.dart';
 part 'reader_find.dart';
+part 'reader_in_front.dart';
 part 'reader_marks.dart';
 part 'reader_neighbours.dart';
 part 'reader_note.dart';
@@ -207,6 +208,7 @@ class ReaderScreen extends StatefulWidget {
 
 class _ReaderScreenState extends State<ReaderScreen>
     with
+        _InFront,
         _SetlistPages,
         _PageTurns,
         _ReaderCards,

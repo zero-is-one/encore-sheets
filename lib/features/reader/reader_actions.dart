@@ -126,7 +126,7 @@ extension _Actions on _ReaderScreenState {
   /// setlist editor), it waits: [replaceReader] would put the new reader in
   /// that screen's place and leave this one alive under it.
   void _readEditedSetlist() {
-    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    if (!mounted || !_inFront) return;
     final slot = _setlistEditedSlot;
     _setlistEditedSlot = null;
     final was = widget.setlist;
@@ -263,8 +263,10 @@ extension _Actions on _ReaderScreenState {
   }
 
   /// A MIDI message set to open score [id] arrived (Score details › MIDI).
+  /// Not with another screen in front, nor once back from it: opening a
+  /// score minutes later would only surprise.
   void _openFromMidi(int id) {
-    if (id == _current.id || !mounted) return;
+    if (!mounted || !_inFront || id == _current.id) return;
     final score = Library.shared.tryById(id);
     if (score == null) return;
     final l = widget.setlist;
