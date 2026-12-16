@@ -43,7 +43,7 @@ extension _System on _ReaderScreenState {
     // Metronome autoturn: a step forward, like a pedal press.
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
     // A linked track with page cues turns the pages as it plays.
-    _practice.track.onCue = (page) => _goTo(page - 1);
+    _practice.track.onCue = (page) => _goTo(page - 1, glide: true);
     // The piano plays in this score's tuning.
     PianoController.shared.tuning = _practice;
   }

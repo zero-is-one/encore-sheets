@@ -167,7 +167,7 @@ extension _EnsembleReader on _ReaderScreenState {
     }
     if (!e.followsPages || !_followsHere) return;
     final target = st.page.clamp(0, _pageCount - 1);
-    if (target != _page) _goTo(target);
+    if (target != _page) _goTo(target, glide: true);
   }
 
   /// The leader is on a score that isn't here (yet): says so, once for each.
@@ -192,7 +192,7 @@ extension _EnsembleReader on _ReaderScreenState {
       case RemoteCommand.previous:
         _onAction(ReaderAction.previous);
       case RemoteCommand.page:
-        if (page != null) _goTo(page.clamp(0, _pageCount - 1));
+        if (page != null) _goTo(page.clamp(0, _pageCount - 1), glide: true);
       case RemoteCommand.up || RemoteCommand.down:
         final dir = c == RemoteCommand.down ? 1 : -1;
         // Upright with half-page turns on: half a page; else the page's

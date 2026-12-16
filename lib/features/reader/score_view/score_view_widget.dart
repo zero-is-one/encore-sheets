@@ -59,7 +59,7 @@ class ScoreView extends StatefulWidget {
     this.onSwipedPast,
     this.scrollRun,
     this.still = false,
-    this.seeked = false,
+    this.jumped = false,
     this.fromEnd = false,
     this.annotating = false,
     this.canvasZoom = false,
@@ -89,9 +89,10 @@ class ScoreView extends StatefulWidget {
   /// place, so it shows without a turn animation.
   final bool still;
 
-  /// [page] was picked on the seek bar or page grid: scrolling pages jump
-  /// straight to it instead of running past everything in between.
-  final bool seeked;
+  /// [page] was jumped to (the seek bar, a bookmark, a link...), not turned
+  /// to: scrolling pages go straight there instead of running past
+  /// everything in between.
+  final bool jumped;
 
   /// Arrived turning back from the next piece: the scrolling pages start
   /// at the end of the last one, where the music left off.
