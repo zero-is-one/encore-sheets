@@ -7,20 +7,19 @@ extension on LocalApplier {
   Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
     final existing = puts.byUid(incoming.uid);
-    final id = existing?.id ?? puts.nextId();
-    var s =
-        existing ??
-        Score(
-          id: id,
-          title: incoming.title,
-          uid: incoming.uid,
-          addedAt: DateTime.now(),
-        );
     final parts = incoming.sections;
     if (existing == null && !_canShow(parts[ScoreSection.document])) {
       onEvent?.call(SyncEvent(SyncEventKind.noPdf, name: incoming.title));
       return false;
     }
+    var s =
+        existing ??
+        Score(
+          id: puts.lib.reserveScoreId(),
+          title: incoming.title,
+          uid: incoming.uid,
+          addedAt: DateTime.now(),
+        );
     if (existing != null) {
       await _keepVersion(existing, parts[ScoreSection.document]);
     }
