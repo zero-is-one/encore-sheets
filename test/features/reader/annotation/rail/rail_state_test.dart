@@ -1,4 +1,6 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/theme/encore_colors.dart';
+import 'package:encore_sheets/core/widgets/encore_widgets.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
 import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
@@ -7,6 +9,8 @@ import 'package:encore_sheets/features/reader/annotation/rail/options_handle.dar
 import 'package:encore_sheets/features/reader/annotation/rail/rail_dock.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/rail_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/stamp_paint.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -111,6 +115,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getSize(handle), Size.zero);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Stamps button shows the stamp in hand, of any kind', (
+    tester,
+  ) async {
+    final s = await _pump(tester);
+    StampGlyph glyph() => tester.widget(find.byType(StampGlyph));
+    expect(glyph().id, s.stamp);
+    final button = tester.getSize(find.byTooltip('Stamps'));
+
+    final mine = CustomStamps.shared.add('Line', [_line]);
+    for (final id in [
+      for (final c in stampCategories) ...c.stamps.map((d) => d.id),
+      mine.id,
+    ]) {
+      s.takeStamp(id);
+      await tester.pump();
+      expect(glyph().id, id);
+      expect(glyph().color, EncoreColors.amber);
+      final size = tester.getSize(find.byType(StampGlyph));
+      expect(size.width, lessThanOrEqualTo(button.width), reason: id);
+      expect(size.height, lessThanOrEqualTo(button.height), reason: id);
+    }
+    expect(tester.takeException(), isNull);
+
+    // Deleted while in hand: a plain rubber stamp.
+    CustomStamps.shared.remove(mine.id);
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byType(StampGlyph),
+        matching: find.byType(AppIcon),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('undo and redo are gray until there is a step to take', (

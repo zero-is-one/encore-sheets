@@ -6,6 +6,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
+import '../stamps/stamp_paint.dart';
 import '../toolbar_parts.dart';
 import 'eraser_glyph.dart';
 import 'options_handle.dart';
@@ -216,9 +217,10 @@ class AnnotationRail extends StatelessWidget {
   }
 }
 
-/// A tool on the rail. The Eraser's icon shows how it erases and the
-/// Shapes' icon is the shape it draws. The chosen tool is lit, and its
-/// tooltip says a second tap opens its options.
+/// A tool on the rail. The Eraser's icon shows how it erases, the Shapes'
+/// icon is the shape it draws and the Stamps' icon the stamp it places.
+/// The chosen tool is lit, and its tooltip says a second tap opens its
+/// options.
 class RailToolButton extends StatelessWidget {
   const RailToolButton({required this.session, required this.tool, super.key});
 
@@ -232,8 +234,6 @@ class RailToolButton extends StatelessWidget {
     final name = tool.label(l10n);
     return ToolbarButton(
       icon: tool.icon,
-      // Stamps: a flat sign, as on the stamps panel.
-      label: tool.icon == null ? '♭' : null,
       glyph: switch (tool) {
         // The Eraser shows how it's set to erase.
         AnnotationTool.eraser => (c) => EraserGlyph(
@@ -246,6 +246,8 @@ class RailToolButton extends StatelessWidget {
           color: c,
           size: 19.2,
         ),
+        // Stamps shows the stamp it places.
+        AnnotationTool.stamps => (c) => StampGlyph(id: session.stamp, color: c),
         _ => null,
       },
       tooltip: chosen ? l10n.annotationToolOptions(name) : name,

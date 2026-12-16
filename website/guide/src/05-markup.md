@@ -43,7 +43,7 @@ The eraser's **Drag across** takes a filled shape away whole.
 
 ### Stamps
 
-Tap **Stamps**, pick a sign and tap the page to place it. Search for one, or browse dynamics, accidentals, articulation, ornaments, fingering and more. Tap a stamp you've placed to move, resize, recolor or delete it.
+Tap **Stamps**, pick a sign and tap the page to place it. The **Stamps** button on the rail shows the stamp you picked. Search for one, or browse dynamics, accidentals, articulation, ornaments, fingering and more. Tap a stamp you've placed to move, resize, recolor or delete it.
 
 Make your own with **New stamp**: type it, draw it, or use a picture, whose white paper is removed. You can also select some ink and tap **Save as stamp**.
 
