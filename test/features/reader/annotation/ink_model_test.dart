@@ -93,7 +93,6 @@ void main() {
     expect(shapePoints(ShapeKind.line, a, b), [a, b]);
     expect(shapePoints(ShapeKind.rectangle, a, b), hasLength(5));
     expect(shapePoints(ShapeKind.crescendo, a, b)[1].dx, 0.1);
-    expect(shapePoints(ShapeKind.dashed, a, b), [a, b]);
     expect(shapePoints(ShapeKind.volta, a, b), [
       const Offset(0.1, 0.2),
       a,
@@ -105,11 +104,24 @@ void main() {
     const a = Offset(0.1, 0.1);
     const b = Offset(0.3, 0.2);
     final box = Rect.fromPoints(a, b).inflate(1e-9);
-    for (final k in [ShapeKind.rounded, ShapeKind.tick, ShapeKind.bracket]) {
+    for (final k in [
+      ShapeKind.rounded,
+      ShapeKind.tick,
+      ShapeKind.bracket,
+      ShapeKind.brace,
+      ShapeKind.cross,
+      ShapeKind.star,
+    ]) {
       expect(shapePoints(k, a, b).every(box.contains), isTrue, reason: '$k');
     }
     final rounded = shapePoints(ShapeKind.rounded, a, b);
     expect(rounded.first, rounded.last);
+    final star = shapePoints(ShapeKind.star, a, b);
+    expect(star.first, star.last);
+    // A curved arrow follows the slur, then draws its head.
+    final curved = shapePoints(ShapeKind.curvedArrow, a, b);
+    expect(curved.take(33), shapePoints(ShapeKind.slur, a, b));
+    expect(curved[34], b);
     // A two-way arrow has heads at both ends.
     final two = shapePoints(ShapeKind.twoWay, a, b);
     expect(two.where((p) => p == a), hasLength(2));

@@ -204,6 +204,25 @@ const _trayLabelWidth = 58.0;
 TextStyle _trayLabel() =>
     EncoreText.sans(size: TextSize.footnote, color: EncoreColors.textTertiary);
 
+/// A tray row: [label] with [child] filling the rest of the line.
+class OptionRow extends StatelessWidget {
+  const OptionRow({required this.label, required this.child, super.key});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      SizedBox(
+        width: _trayLabelWidth,
+        child: Text(label, style: _trayLabel()),
+      ),
+      Expanded(child: child),
+    ],
+  );
+}
+
 /// A tray row: [label], a slider with − and + buttons, and its value
 /// [shown].
 class OptionStepSlider extends StatelessWidget {
@@ -215,10 +234,15 @@ class OptionStepSlider extends StatelessWidget {
     required this.step,
     required this.shown,
     required this.onChanged,
+    this.name,
     super.key,
   });
 
   final String label;
+
+  /// What the − and + buttons' tooltips call the setting, when [label]
+  /// alone could be another one's.
+  final String? name;
   final double value;
   final double min;
   final double max;
@@ -237,7 +261,7 @@ class OptionStepSlider extends StatelessWidget {
         ),
         OptionStepButton(
           icon: TablerIcons.minus,
-          tooltip: context.l10n.optionStepDown(label),
+          tooltip: context.l10n.optionStepDown(name ?? label),
           onTap: () => onChanged((value - step).clamp(min, max)),
         ),
         Expanded(
@@ -258,7 +282,7 @@ class OptionStepSlider extends StatelessWidget {
         ),
         OptionStepButton(
           icon: TablerIcons.plus,
-          tooltip: context.l10n.optionStepUp(label),
+          tooltip: context.l10n.optionStepUp(name ?? label),
           onTap: () => onChanged((value + step).clamp(min, max)),
         ),
         SizedBox(
@@ -278,6 +302,7 @@ class OptionColorLine extends StatelessWidget {
     required this.colors,
     required this.selected,
     required this.onPick,
+    this.none,
     this.custom,
     this.customOpen = false,
     this.onCustom,
@@ -288,6 +313,9 @@ class OptionColorLine extends StatelessWidget {
   final List<Color> colors;
   final Color? selected;
   final ValueChanged<Color?> onPick;
+
+  /// The no-color swatch's tooltip, when it's offered.
+  final String? none;
   final String? custom;
   final bool customOpen;
   final VoidCallback? onCustom;
@@ -309,6 +337,7 @@ class OptionColorLine extends StatelessWidget {
               colors: colors,
               selected: selected,
               onPick: onPick,
+              none: none,
               custom: custom,
               customOpen: customOpen,
               onCustom: onCustom,

@@ -162,7 +162,7 @@ List<StrokePart> _buildParts(InkItem i, Size size, double k, double amount) {
   ];
   final w = i.width * k;
   if (i.style.dashed) {
-    return [StrokePart(dashed(strokePath(pts, i.style), w), width: w)];
+    return [StrokePart(dashedStroke(pts, i.style, w), width: w)];
   }
   final highlighter = i.kind == InkKind.highlighter;
   // Tilt shades pen strokes only, not the highlighter.

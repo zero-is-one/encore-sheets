@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'ink_model.dart';
@@ -22,10 +23,51 @@ Path strokePath(List<Offset> pts, InkStyle style) {
   if (!style.straight) return smoothPath(pts);
   final path = Path()..moveTo(pts.first.dx, pts.first.dy);
   final closed = pts.length > 2 && pts.first == pts.last;
-  for (final p in pts.skip(1).take(pts.length - (closed ? 2 : 1))) {
-    path.lineTo(p.dx, p.dy);
+  final (from, to) = arrowShaft(pts);
+  for (var n = 1; n < pts.length - (closed ? 1 : 0); n++) {
+    final p = pts[n];
+    // Going back over the line just drawn (a cross's arms): lift instead,
+    // so the line keeps its round end and dashes don't run over each other.
+    final back = n > 1 && n - 1 > from && n - 1 < to && p == pts[n - 2];
+    back ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
   }
   return closed ? (path..close()) : path;
+}
+
+/// The points of a straight-edged stroke [pts] its line runs between,
+/// leaving out the arrowheads at either end. A head goes out to one wing,
+/// back to the tip and out to the other, each wing short beside the line.
+(int from, int to) arrowShaft(List<Offset> pts) {
+  final last = pts.length - 1;
+  if (last < 4) return (0, last);
+  double far(int a, int b) => (pts[a] - pts[b]).distance;
+  // The line's length from point [a] to [b], not counting ways back.
+  double line(int a, int b) {
+    var sum = 0.0;
+    for (var n = a + 1; n <= b; n++) {
+      if (n < a + 2 || pts[n] != pts[n - 2]) sum += far(n - 1, n);
+    }
+    return sum;
+  }
+
+  final tail =
+      pts[1] == pts[3] && line(3, last) > 2.5 * math.max(far(0, 1), far(1, 2));
+  final head =
+      pts[last - 3] == pts[last - 1] &&
+      line(0, last - 3) >
+          2.5 * math.max(far(last - 3, last - 2), far(last - 1, last));
+  return (tail ? 3 : 0, head ? last - 3 : last);
+}
+
+/// Stroke [pts] (pixels) in dashes to suit a line [width] pixels wide.
+/// Arrowheads stay solid, so they still read as arrowheads.
+Path dashedStroke(List<Offset> pts, InkStyle style, double width) {
+  if (!style.straight) return dashed(smoothPath(pts), width);
+  final (from, to) = arrowShaft(pts);
+  final out = dashed(strokePath(pts.sublist(from, to + 1), style), width);
+  if (from > 0) out.addPolygon(pts.sublist(0, from + 1), false);
+  if (to < pts.length - 1) out.addPolygon(pts.sublist(to), false);
+  return out;
 }
 
 /// [path] cut into dashes to suit a line [width] pixels wide (round caps

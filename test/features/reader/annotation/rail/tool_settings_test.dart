@@ -1,11 +1,15 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/theme/ink_colors.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
+import 'package:encore_sheets/features/reader/annotation/color/swatch.dart';
 import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_json.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/option_controls.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/pen_rack.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/pen_silhouette_painter.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/shape_look.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_panels.dart';
 import 'package:flutter/gestures.dart';
@@ -108,8 +112,18 @@ void main() {
   test('settings round-trip and clamp sizes to their ranges', () {
     final t = ToolSettings()
       ..pen = 2
-      ..shapeColor = const Color(0xFF15803D)
-      ..shapeSize = 4.5
+      ..shapeLooks = {
+        ShapeKind.star: const ShapeLook(
+          color: null,
+          fill: Color(0xFFFACC15),
+          fillOpacity: 0.5,
+        ),
+        ShapeKind.line: const ShapeLook(
+          color: Color(0xFF15803D),
+          size: 4.5,
+          dashed: true,
+        ),
+      }
       ..font = 'Lora'
       ..textFill = const Color(0xFFFEF3C7)
       ..autoSize = false
@@ -118,10 +132,33 @@ void main() {
       ..pickerView = PickerView.sliders;
     final back = ToolSettings()..fromJson(t.toJson());
     expect(back.toJson(), t.toJson());
+    expect(back.shapeLooks, t.shapeLooks);
     back.fromJson(const {'textSize': 0, 'shapeSize': 99});
     expect(back.textSize, 1);
-    expect(back.shapeSize, ToolSettings.shapeSizes.max);
+    expect(back.shapeLook(ShapeKind.line).size, ShapeLook.sizes.max);
     expect(back.pen, 0);
+  });
+
+  test('every shape keeps a style all shapes used to share', () {
+    final t = ToolSettings()
+      ..fromJson(const {
+        'shapeColor': 0xFF2563EB,
+        'shapeOpacity': 1.0,
+        'shapeSize': 3.0,
+      });
+    for (final k in ShapeKind.values) {
+      expect(t.shapeLook(k).color, const Color(0xFF2563EB), reason: '$k');
+      expect(t.shapeLook(k).size, 3, reason: '$k');
+    }
+    // Never changed: the shapes' own starting styles.
+    t.fromJson(const {
+      'shapeColor': 0xFFDC2626,
+      'shapeOpacity': 1.0,
+      'shapeSize': 2.0,
+    });
+    expect(t.shapeLooks, isEmpty);
+    expect(t.shapeLook(ShapeKind.slur).color, InkColors.black);
+    expect(t.shapeLook(ShapeKind.rectangle).color, InkColors.red);
   });
 
   test('saved pens keep their settings', () {
@@ -313,30 +350,64 @@ void main() {
       ..eraserSize = EraserSize.medium;
 
     await open(AnnotationTool.shapes);
-    for (final l in ['Lines', 'Outlines', 'Music', 'Color', 'Slur', 'Volta']) {
-      expect(find.text(l), findsOneWidget, reason: l);
+    for (final l in ['Arrow', 'Star', 'Slur', 'Volta', 'Brace', 'Cross']) {
+      expect(find.byTooltip(l), findsOneWidget, reason: l);
     }
-    // Shapes have a size of their own, in the tray; no hint at the foot.
-    expect(find.text('Size'), findsOneWidget);
+    // The sample opens the chosen shape's own style.
+    expect(find.text('Rectangle'), findsOneWidget);
+    expect(find.text('Size'), findsNothing);
+    ShapeLook look(ShapeKind k) => ToolSettings.shared.shapeLook(k);
+    await tester.tap(find.text('Change style'));
+    await tester.pump();
     await tester.tap(find.byTooltip('More Size'));
     await tester.pump();
-    expect(ToolSettings.shared.shapeSize, 2.5);
-    expect(find.textContaining('Drag on the page'), findsNothing);
-    await tester.tap(find.bySemanticsLabel('Slur'));
+    await tester.tap(find.byTooltip('Dashed'));
+    await tester.pump();
+    expect(look(ShapeKind.rectangle).size, 2.5);
+    expect(look(ShapeKind.rectangle).dashed, isTrue);
+    expect(look(ShapeKind.ellipse), ShapeLook.starting(ShapeKind.ellipse));
+    // An outline is needed until there's a fill, and the other way round.
+    expect(find.byTooltip('No outline'), findsNothing);
+    expect(find.byTooltip('More Fill opacity'), findsNothing);
+    final fills = find.descendant(
+      of: find.byType(OptionColorLine).last,
+      matching: find.byType(Swatch),
+    );
+    await tester.tap(fills.first);
+    await tester.pump();
+    expect(look(ShapeKind.rectangle).fill, penColors.first);
+    await tester.tap(find.byTooltip('More Fill opacity'));
+    await tester.pump();
+    expect(look(ShapeKind.rectangle).fillOpacity, closeTo(0.4, 1e-9));
+    await tester.tap(find.byTooltip('No outline'));
+    await tester.pump();
+    expect(look(ShapeKind.rectangle).color, isNull);
+    await tester.tap(find.byTooltip('No fill'));
+    await tester.pump();
+    expect(look(ShapeKind.rectangle).fill, isNull);
+    expect(look(ShapeKind.rectangle).color, InkColors.red);
+    // Back on the shapes.
+    await tester.tap(find.text('Shapes'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Slur'));
     await tester.pump();
     expect(s.shape, ShapeKind.slur);
-    // Picked, the options close for drawing it. Open again, the chosen
-    // shape's name heads them, over its tile's.
+    // Picked, the options close for drawing it. Open again, they show the
+    // chosen shape; a slur has nothing to fill.
     expect(s.optionsOpen, isFalse);
     s.update(() => s.optionsOpen = true);
     await tester.pump();
-    expect(find.text('Slur'), findsNWidgets(2));
+    expect(find.text('Slur'), findsOneWidget);
+    await tester.tap(find.text('Change style'));
+    await tester.pump();
+    expect(find.text('Size'), findsOneWidget);
+    expect(find.text('Fill'), findsNothing);
   });
 
   testWidgets('shapes draw in their own color and size', (tester) async {
-    ToolSettings.shared
-      ..shapeColor = const Color(0xFF2563EB)
-      ..shapeSize = 6;
+    ToolSettings.shared.shapeLooks = {
+      ShapeKind.line: const ShapeLook(color: Color(0xFF2563EB), size: 6),
+    };
     // The pen's size doesn't carry over.
     AnnotationSession.presets.first
       ..dashed = true
@@ -356,6 +427,25 @@ void main() {
             .having((o) => o.dx, 'dx', closeTo(p.dx, 0.01))
             .having((o) => o.dy, 'dy', closeTo(p.dy, 0.01)),
     ]);
+  });
+
+  testWidgets('a shape can be only its fill', (tester) async {
+    ToolSettings.shared.shapeLooks = {
+      ShapeKind.star: const ShapeLook(color: null, fill: Color(0xFFFACC15)),
+    };
+    final item = (await _drag(
+      tester,
+      AnnotationTool.shapes,
+      shape: ShapeKind.star,
+    )).single;
+    expect(item.color.a, 0);
+    expect(item.style.fill!.a, closeTo(0.3, 0.01));
+    expect(item.shownColor, const Color(0xFFFACC15));
+    // Recolored, the fill changes and stays as see-through.
+    final blue = item.recoloured(const Color(0xFF2563EB));
+    expect(blue.color.a, 0);
+    expect(blue.shownColor, const Color(0xFF2563EB));
+    expect(blue.style.fill!.a, item.style.fill!.a);
   });
 
   test('the Shapes tool starts on the rectangle', () {

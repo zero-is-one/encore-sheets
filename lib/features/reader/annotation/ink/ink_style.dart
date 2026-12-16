@@ -36,7 +36,8 @@ enum InkAlign {
 
 /// How an ink item looks beyond its color, width and opacity: a dashed or
 /// straight-edged pen stroke, a highlighted box, or text's face, weight,
-/// slant, alignment, fill, border, line spacing and box. Most ink is [plain].
+/// slant, alignment, fill, border, line spacing and box; a shape's or
+/// text's fill. Most ink is [plain].
 @immutable
 class InkStyle {
   const InkStyle({
@@ -76,7 +77,8 @@ class InkStyle {
   final bool italic;
   final InkAlign align;
 
-  /// Text: the color behind it (none when null).
+  /// Text: the color behind it (none when null). A closed shape: the color
+  /// inside it, see-through by its own alpha.
   final Color? fill;
 
   /// Text: a frame around it, [borderWidth] points wide (null: a width

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shapes menu: five redesigns</title>
+<style>
+:root{--amber:#f5b841;--ink:#15161b;--t1:rgba(255,255,255,.85);--t2:rgba(255,255,255,.7);--t3:rgba(255,255,255,.6);--line:rgba(255,255,255,.08)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:400 15px/1.5 var(--font-sans,"Work Sans",system-ui,sans-serif);color:var(--foreground,#1c1d22)}
+main{max-width:980px;margin:0 auto}
+h2{font-size:18px;font-weight:600;margin:0 0 2px;line-height:1.3}
+p{margin:0 0 12px;max-width:70ch}
+section{margin-bottom:40px}
+.trade{margin:12px 0 0;opacity:.8;font-size:14px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:1px}
+svg{display:block}
+.stage{display:flex;gap:10px;align-items:flex-start;background:#24252b;color:#fff;color-scheme:dark;border-radius:16px;padding:10px;font-size:13px;line-height:1.3;min-height:430px}
+.frost{background:rgba(21,22,27,.95);border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.rail{flex:none;padding:4px;display:flex;flex-direction:column;border-radius:22px}
+.b{width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
+.b:hover{background:rgba(255,255,255,.07)}
+.b.on{background:rgba(245,184,65,.16);color:var(--amber)}
+.rail i{height:1px;background:rgba(255,255,255,.14);margin:5px 7px}
+.panel{flex:0 0 340px;padding:8px 12px 12px}
+.head{display:flex;height:40px;align-items:center;justify-content:space-between;font-size:15px;font-weight:600}
+.lab{color:var(--t3);margin:8px 0 4px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.tile{height:56px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500}
+.tile.on{background:rgba(245,184,65,.16);border-color:rgba(245,184,65,.55);color:var(--amber)}
+.tray{margin-top:10px;padding:8px 12px 10px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px}
+.row{display:flex;align-items:center;height:34px;color:var(--t3)}
+.row>span:first-child{flex:0 0 58px}
+.row output{flex:0 0 38px;text-align:right}
+.row input[type=range]{flex:1;accent-color:var(--amber);margin:0 8px}
+.step{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--t2)}
+.row.off{opacity:.4;pointer-events:none}
+.hr{height:1px;background:var(--line);margin:7px 0}
+.sws{display:flex;flex:1}
+.sw{flex:1 1 0;max-width:32px;height:32px;display:grid;place-items:center;position:relative}
+.sw i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.sw.dark i{box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.sw.on i{box-shadow:0 0 0 2px var(--ink),0 0 0 4px #fff}
+.sw.none i{border:1px solid rgba(255,255,255,.4);color:var(--t3)}
+.sw.cus i{background:conic-gradient(#ff3b3b,#ffd23b,#4be36b,#3bd6ff,#4b6bff,#d23bff,#ff3b3b)}
+.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(255,255,255,.08);margin-top:6px}
+.seg button{flex:1;height:32px;border-radius:8px;color:var(--t1);display:flex;align-items:center;justify-content:center;gap:7px}
+.seg button.on{background:var(--amber);color:var(--ink);font-weight:600}
+.seg svg{flex:none}
+.chip{width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.6);display:grid;place-items:center}
+.on .chip{box-shadow:0 0 0 1.5px var(--ink)}
+.chip.ring{border:4px solid var(--c);background:transparent}
+.hint{color:var(--t2);padding:6px 0 2px}
+.pagebox{position:relative;flex:1;display:flex;justify-content:center}
+.page{width:100%;max-width:400px;aspect-ratio:300/400;background:#fdfcf8;border-radius:2px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.pop{position:absolute;width:312px;max-width:100%;padding:4px 8px}
+.pop .row>span:first-child{flex-basis:52px}
+.pop .sws{justify-content:space-between}
+@media(max-width:640px){.stage{flex-wrap:wrap}.rail{flex-direction:row;width:100%;overflow:auto}.rail i{width:1px;height:auto;margin:7px 5px}.b{flex:none}.panel{flex:1 1 100%}.pagebox{flex:1 1 100%}}
+
+.panel{flex:0 0 auto;width:340px}
+.ig{display:flex;gap:4px}.ig+.ig{border-top:1px solid var(--line);margin-top:5px;padding-top:5px}
+.ig .b{width:42px;height:42px}
+.foot{display:flex;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.set{flex:1;height:44px;border-radius:10px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;gap:7px;color:var(--t1)}
+.set.on{background:rgba(255,255,255,.18)}.set:disabled{opacity:.4;cursor:default}
+.dot{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.6);display:grid;place-items:center;flex:none}
+.strip{position:absolute;left:0;top:0;z-index:2;width:auto!important;max-width:100%;padding:0!important;background:none;border:0;box-shadow:none}
+.bar{display:flex;align-items:center;padding:4px;border-radius:16px;width:max-content;max-width:100%}
+.bar u{width:1px;height:24px;background:rgba(255,255,255,.14);margin:0 5px;flex:none}
+.bar .b{flex:none}.bar .cur{width:52px;grid-template-columns:auto auto;gap:3px}
+.drop{margin-top:8px;padding:8px 12px;width:max-content;max-width:100%}.drop.w{width:330px}
+.prev{border-radius:10px;overflow:hidden;background:#fdfcf8;margin:2px 0 4px}
+.five{grid-template-columns:repeat(5,1fr)}.three{grid-template-columns:repeat(3,1fr)}
+.card{border-radius:10px;padding:3px 3px 5px;background:rgba(255,255,255,.06);border:2px solid transparent;font-size:12px;font-weight:500;text-align:center;min-height:80px}
+.card svg{border-radius:7px;background:#fdfcf8;width:100%;margin-bottom:4px}
+.card.new svg{background:none;width:20px;margin:0}
+.card.on{border-color:var(--amber);color:var(--amber)}
+.card.new{display:grid;place-items:center;align-content:center;gap:3px;background:none;border:1px dashed rgba(255,255,255,.3)}
+.txt{min-height:40px;padding:0 10px;border-radius:9px;color:var(--amber);font-weight:600;font-size:13px}.txt.red{color:#fb7185}
+.opt{display:flex;align-items:center;gap:8px;margin-top:6px}.opt>span{flex:0 0 58px;color:var(--t3)}.opt .seg{flex:1;margin:0}
+.pagebox{align-self:stretch;align-items:flex-start}
+@media(max-width:640px){.panel{flex:1 1 auto;max-width:100%}.strip{position:relative}.pagebox{flex-wrap:wrap;gap:8px}}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+const COLORS=['#111111','#9CA3AF','#DC2626','#2563EB','#6D5BD0','#14B8A6','#FACC15','#F472B6'];
+const NAMES=['Black','Gray','Red','Blue','Purple','Teal','Yellow','Pink'];
+const G={line:'M4 20 20 4',arrow:'M4 20 20 4M12 4h8v8',twoWay:'M5 19 19 5M5 13v6h6M13 5h6v6',dashed:'M4 20l3.5-3.5M10 14l3.5-3.5M16 8l3.5-3.5',
+rectangle:'M4 6h16v12H4z',rounded:'M8 6h8a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z',ellipse:'M4 12a8 7 0 1 0 16 0a8 7 0 1 0-16 0z',tick:'M5 13l4 4L19 7',
+crescendo:'M20 7 4 12l16 5',diminuendo:'M4 7l16 5-16 5',slur:'M3 15C8 7 16 7 21 15',bracket:'M10 4H6v16h4',volta:'M4 18V6h16'};
+const L={line:'Line',arrow:'Arrow',twoWay:'Two-way',dashed:'Dashed',rectangle:'Rectangle',rounded:'Rounded',ellipse:'Ellipse',tick:'Tick',crescendo:'Cresc.',diminuendo:'Dim.',slur:'Slur',bracket:'Bracket',volta:'Volta'};
+const GROUPS={Lines:['line','arrow','twoWay','dashed'],Outlines:['rectangle','rounded','ellipse','tick'],Music:['crescendo','diminuendo','slur','bracket','volta']};
+const CLOSED=['rectangle','rounded','ellipse'];
+const svg=(d,o='')=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${o}>${d}</svg>`;
+const I={pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',erase:'<path d="M9 19l-5-5L14 4l6 6-9 9zM9 9l6 6M9 19h11"/>',shapes:'<path d="M12 3l4 7H8z"/><circle cx="7" cy="17" r="3.5"/><path d="M14 14h6v6h-6z"/>',text:'<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',select:'<path d="M5 4l14 6-6 2-2 6z"/>',undo:'<path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/>',sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
+
+/* Invented music: staves with a few notes. */
+const MUSIC=(()=>{let s='';const tunes=[[3,4,5,3,2,4,6,5],[5,4,2,3,4,1,2,3],[2,3,5,6,4,3,1,2],[4,5,3,2,5,4,3,1]];
+tunes.forEach((t,r)=>{const y=50+r*92;for(let i=0;i<5;i++)s+=`<path d="M18 ${y+i*7}H282" stroke="#555" stroke-width=".7"/>`;
+[18,106,194,282].forEach(x=>s+=`<path d="M${x} ${y}v28" stroke="#333" stroke-width="1"/>`);
+t.forEach((n,i)=>{const x=36+i*31+(i>2?4:0)+(i>4?5:0),cy=y+28-n*3.5;s+=`<ellipse cx="${x}" cy="${cy}" rx="4.4" ry="3.2" transform="rotate(-20 ${x} ${cy})"/><path d="M${x+4} ${cy-1}v-21" stroke="#111" stroke-width="1.1"/>`})});
+return `<g fill="#111">${s}</g>`})();
+
+const none=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></svg>`;
+function shapeSvg(i){const[ax,ay]=i.a,[bx,by]=i.b,x=Math.min(ax,bx),y=Math.min(ay,by),w=Math.abs(bx-ax),h=Math.abs(by-ay),cy=(ay+by)/2;let d='',dash=i.dashed?'stroke-dasharray="7 6"':'';
+ const head=(fx,fy,tx,ty)=>{const a=Math.atan2(ty-fy,tx-fx),p=q=>`${tx-11*Math.cos(a+q)} ${ty-11*Math.sin(a+q)}`;return `M${p(.5)}L${tx} ${ty}L${p(-.5)}`};
+ switch(i.shape){
+ case'rectangle':d=`M${x} ${y}h${w}v${h}h${-w}z`;break;
+ case'rounded':{const r=Math.min(7,w/2,h/2);d=`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w-2*r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h-2*r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;break}
+ case'ellipse':d=`M${x} ${y+h/2}a${w/2} ${h/2} 0 1 0 ${w} 0a${w/2} ${h/2} 0 1 0 ${-w} 0z`;break;
+ case'tick':d=`M${x} ${y+h*.55}L${x+w*.35} ${y+h}L${x+w} ${y}`;break;
+ case'arrow':d=`M${ax} ${ay}L${bx} ${by}`+head(ax,ay,bx,by);break;
+ case'twoWay':d=`M${ax} ${ay}L${bx} ${by}`+head(ax,ay,bx,by)+head(bx,by,ax,ay);break;
+ case'dashed':d=`M${ax} ${ay}L${bx} ${by}`;dash='stroke-dasharray="7 6"';break;
+ case'crescendo':d=`M${x+w} ${cy-6}L${x} ${cy}L${x+w} ${cy+6}`;break;
+ case'diminuendo':d=`M${x} ${cy-6}L${x+w} ${cy}L${x} ${cy+6}`;break;
+ case'slur':d=`M${ax} ${ay}Q${(ax+bx)/2+(by-ay)*.4} ${(ay+by)/2-(bx-ax)*.4} ${bx} ${by}`;break;
+ case'bracket':{const t=ax+(bx>=ax?1:-1)*Math.max(w,4);d=`M${t} ${y}H${ax}V${y+h}H${t}`;break}
+ case'volta':d=`M${x} ${y+h}V${y}H${x+w}`;break;
+ default:d=`M${ax} ${ay}L${bx} ${by}`}
+ return (i.fill?`<path d="${d}" fill="${i.fill}" fill-opacity="${i.fop}" style="mix-blend-mode:multiply"/>`:'')+(i.color?`<path d="${d}" fill="none" stroke="${i.color}" stroke-opacity="${i.op}" stroke-width="${i.size}" stroke-linecap="round" stroke-linejoin="round" ${dash}/>`:'')}
+
+
+const fit=s=>CLOSED.includes(s.shape);
+const icon=(k,s,z=22)=>{const f=s&&s.fill&&CLOSED.includes(k);return `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="${f?s.fill:'none'}" fill-opacity="${f?Math.max(.45,s.fop):1}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${G[k]}"/></svg>`};
+const A=v=>`data-v='${JSON.stringify(v)}'`;
+const ib=(k,s)=>`<button class="b ${s.shape==k?'on':''}" data-set="shape" ${A(k)} title="${L[k]}" aria-label="${L[k]}" aria-pressed="${s.shape==k}">${icon(k,s)}</button>`;
+const grid=s=>Object.values(GROUPS).map(g=>`<div class="ig">${g.map(k=>ib(k,s)).join('')}</div>`).join('');
+const tile=(k,s)=>`<button class="tile ${s.shape==k?'on':''}" data-set="shape" ${A(k)} aria-pressed="${s.shape==k}">${icon(k,s)}${L[k]}</button>`;
+function sw(key,val,n){const cus=val&&!COLORS.includes(val),no=key=='color'?'No outline':'No fill';
+ return `<div class="sws">${n?`<button class="sw none ${val?'':'on'}" data-set="${key}" ${A(null)} title="${no}" aria-label="${no}"><i>${none}</i></button>`:''}${COLORS.map((c,i)=>`<button class="sw ${i?'':'dark'} ${c==val?'on':''}" data-set="${key}" ${A(c)} title="${NAMES[i]}" aria-label="${NAMES[i]}" aria-pressed="${c==val}"><i style="background:${c}"></i></button>`).join('')}<span class="sw cus ${cus?'on':''}"><i ${cus?`style="background:${val}"`:''}></i><input type="color" data-pick="${key}" value="${val||'#FACC15'}" aria-label="More colors"></span></div>`}
+const row=(l,k,v,n)=>`<div class="row"><span>${l}</span>${sw(k,v,n)}</div>`;
+const shown=(k,v)=>k=='size'?String(v):Math.round(v*100)+'%';
+const lim=k=>k=='size'?[.5,20,.5]:[.1,1,.1];
+function sl(l,k,v){const[a,b,t]=lim(k);return `<div class="row"><span>${l}</span><button class="step" data-step="${k}" data-d="${-t}" aria-label="Less ${l}">−</button><input type="range" aria-label="${l}" min="${a}" max="${b}" step="${k=='size'?.5:.05}" value="${v}" data-range="${k}"><button class="step" data-step="${k}" data-d="${t}" aria-label="More ${l}">+</button><output>${shown(k,v)}</output></div>`}
+const seg=(key,val,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-set="${key}" ${A(v)} class="${v==val?'on':''}" aria-pressed="${v==val}">${t}</button>`).join('')}</div>`;
+const dot=c=>`<span class="dot" style="${c?'background:'+c:''}">${c?'':none}</span>`;
+const fillRows=s=>fit(s)?row('Fill','fill',s.fill,1)+(s.fill?sl('Opacity','fop',s.fop):''):'';
+const style=s=>({shape:s.shape,size:s.size,op:s.op,color:s.color||(fit(s)&&s.fill?null:'#DC2626'),fill:fit(s)?s.fill:null,fop:s.fop,dashed:s.dashed});
+const FLAT={crescendo:1,diminuendo:1,line:1,dashed:1,arrow:1,twoWay:1,slur:1};
+function mini(s,w,h){const y=h/2-12,x=w*.2,f=s.shape,t=f=='line'||f=='dashed'||f=='arrow'||f=='twoWay';
+ const a=FLAT[f]?[x,h/2+(t?10:f=='slur'?8:0)]:[f=='bracket'?w*.45:x,h/2-15],b=FLAT[f]?[w-x,h/2-(t?10:f=='slur'?-8:0)]:[f=='bracket'?w*.45+7:w-x,h/2+15];
+ return `<svg viewBox="0 0 ${w} ${h}">${[0,1,2,3,4].map(i=>`<path d="M0 ${y+i*6}H${w}" stroke="#777" stroke-width=".6"/>`).join('')}${[.32,.5,.68].map((q,i)=>`<ellipse cx="${w*q}" cy="${h/2+[3,-3,0][i]}" rx="3.8" ry="2.8" fill="#111"/><path d="M${w*q+3.4} ${h/2+[3,-3,0][i]}v-15" stroke="#111"/>`).join('')}${shapeSvg({...style(s),a,b})}</svg>`}
+
+const base={shape:'rectangle',size:2,op:1,color:'#DC2626',fill:'#FACC15',fop:.3,open:true,dashed:false};
+const FAM={Line:['line','arrow','twoWay'],Box:['rectangle','rounded','ellipse'],Tick:['tick'],Hairpin:['crescendo','diminuendo'],Slur:['slur'],Bracket:['bracket','volta']};
+const P=(name,o)=>({...base,fill:null,name,...o});
+const settings=s=>sl('Size','size',s.size)+sl('Opacity','op',s.op)+row('Color','color',s.color,fit(s)&&s.fill)+(fit(s)?'<div class="hr"></div>':'')+fillRows(s);
+const M=[
+{name:'1. Compact grid',desc:'All 13 shapes as icons in three short rows, with the name on top. Color, Fill and Size are three buttons along the bottom, each showing its current value; tap one and its controls open underneath.',
+ trade:'Good: about half the size of today’s menu, and it still shows every shape at once. Cost: icons have no names until you pick or hover over one.',
+ w:242,s:{pop:'fill'},panel:s=>`<div class="head">${L[s.shape]}</div>${grid(s)}<div class="foot">${[['color','Color',dot(s.color)],['fill','Fill',dot(fit(s)?s.fill:null)],['size','Size',`<b>${s.size}</b>`]].map(([k,t,d])=>`<button class="set ${s.pop==k?'on':''}" data-pop="${k}" aria-expanded="${s.pop==k}" ${k=='fill'&&!fit(s)?'disabled':''}>${d}${t}</button>`).join('')}</div>`
+ +(s.pop=='color'?`<div style="padding-top:6px">${sw('color',s.color,fit(s)&&s.fill)}${sl('Opacity','op',s.op)}</div>`:s.pop=='fill'&&fit(s)?`<div style="padding-top:6px">${sw('fill',s.fill,1)}${s.fill?sl('Opacity','fop',s.fop):''}</div>`:s.pop=='size'?`<div style="padding-top:6px">${sl('Size','size',s.size)}</div>`:'')},
+{name:'2. Slim strip',desc:'No panel, just one bar like Select’s. The first button opens all the shapes, the next four are the ones you used last, then color, fill and size. The bar stays while you draw.',
+ trade:'Good: covers the least music, and changing shape or color never means reopening a menu. Cost: shapes you rarely use are a tap further away, and the bar takes room on a narrow window.',
+ strip:1,s:{pop:'shape',recent:['rectangle','arrow','crescendo','slur']},low:1,panel:s=>`<div class="bar frost"><button class="b cur ${s.pop=='shape'?'on':''}" data-pop="shape" title="All shapes" aria-label="All shapes">${icon(s.shape,s)}<svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 3l4 4 4-4"/></svg></button><u></u>${s.recent.map(k=>ib(k,s)).join('')}<u></u><button class="b ${s.pop=='color'?'on':''}" data-pop="color" title="Color" aria-label="Color"><span class="dot" style="background:none;border:5px solid ${s.color||'#777'}"></span></button>${fit(s)?`<button class="b ${s.pop=='fill'?'on':''}" data-pop="fill" title="Fill" aria-label="Fill">${dot(s.fill)}</button>`:''}<button class="b ${s.pop=='size'?'on':''}" data-pop="size" title="Size" aria-label="Size"><span style="width:20px;height:${Math.min(14,Math.max(2,s.size))}px;border-radius:7px;background:#fff"></span></button></div>`
+ +(s.pop=='shape'?`<div class="drop frost">${grid(s)}</div>`:s.pop=='color'?`<div class="drop w frost">${row('Color','color',s.color,fit(s)&&s.fill)}${sl('Opacity','op',s.op)}</div>`:s.pop=='fill'&&fit(s)?`<div class="drop w frost">${fillRows(s)}</div>`:s.pop=='size'?`<div class="drop w frost">${sl('Size','size',s.size)}</div>`:'')},
+{name:'3. Preview and tabs',desc:'The top shows your shape on real staff lines, exactly as it will be drawn. Lines, Outlines and Music become tabs, so only one group shows at a time, with the settings always below.',
+ trade:'Good: no guessing at size, color or fill, and names stay readable. Cost: going from a box to a hairpin takes two taps, and you can’t see every shape at once.',
+ s:{tab:'Outlines'},panel:s=>`<div class="prev" data-prev>${mini(s,316,84)}</div>${seg('tab',s.tab,Object.keys(GROUPS).map(g=>[g,g]))}<div class="tiles ${s.tab=='Music'?'five':''}" style="margin-top:6px">${GROUPS[s.tab].map(k=>tile(k,s)).join('')}</div><div class="tray">${settings(s)}</div>`},
+{name:'4. Saved shapes',desc:'A shelf of ready-made marks, each with its own shape, color, fill and size, the way the saved pens work. One tap and you’re drawing. Edit changes the chosen one; New adds your own.',
+ trade:'Good: fastest for marks you repeat, like a red box or a yellow block. Cost: a one-off color means editing a saved shape or making a new one, and it’s the most to build.',
+ s:{cur:0,edit:false,presets:[P('Red box',{}),P('Yellow block',{color:null,fill:'#FACC15',fop:.4}),P('Blue circle',{shape:'ellipse',color:'#2563EB'}),P('Cresc.',{shape:'crescendo',color:'#111111'}),P('Dim.',{shape:'diminuendo',color:'#111111'}),P('Slur',{shape:'slur',color:'#111111'}),P('Arrow',{shape:'arrow'}),P('1st ending',{shape:'volta',color:'#111111'})]},
+ panel:s=>{const p=s.presets[s.cur];return s.edit?`<div class="head"><button class="txt" data-edit="0">‹ Shapes</button><span>${p.name}</span>${s.presets.length>1?'<button class="txt red" data-del>Delete</button>':'<span></span>'}</div><div class="prev" data-prev>${mini(p,316,64)}</div>${grid(p)}<div class="tray">${settings(p)}</div>`
+ :`<div class="head"><span>Shapes</span><button class="txt" data-edit="1">Edit ${p.name}</button></div><div class="tiles three">${s.presets.map((q,i)=>`<button class="card ${i==s.cur?'on':''}" data-cur="${i}" aria-pressed="${i==s.cur}">${mini(q,96,50)}${q.name}</button>`).join('')}<button class="card new" data-new>${svg('<path d="M12 5v14M5 12h14"/>')}New</button></div>`}},
+{name:'5. Six families',desc:'Six big tiles replace thirteen small ones. Pick Box, then choose square, rounded or ellipse; pick Line, then its arrowheads. Only choices that suit the shape appear, and any of them can be dashed.',
+ trade:'Good: easiest to scan, and it adds combinations you can’t draw today, such as a dashed box or dashed slur. Cost: some shapes are now two taps, and people have to learn where Ellipse went.',
+ s:{},panel:s=>{const fam=Object.keys(FAM).find(f=>FAM[f].includes(s.shape));const label={line:'Plain',arrow:'Arrow',twoWay:'Two-way',rectangle:'Square',rounded:'Rounded',ellipse:'Ellipse',crescendo:'Cresc.',diminuendo:'Dim.',bracket:'Bracket',volta:'Volta'};
+ return `<div class="tiles three" style="margin-top:4px">${Object.keys(FAM).map(f=>{const k=f==fam?s.shape:(s.mem||{})[f]||FAM[f][0];return `<button class="tile ${f==fam?'on':''}" data-set="shape" ${A(k)} aria-pressed="${f==fam}">${icon(k,s,24)}${f}</button>`}).join('')}</div><div class="tray">${FAM[fam].length>1?`<div class="opt"><span>${{Line:'Ends',Box:'Shape',Hairpin:'Type',Bracket:'Type'}[fam]}</span>${seg('shape',s.shape,FAM[fam].map(k=>[k,label[k]]))}</div>`:''}<div class="opt" style="margin-bottom:6px"><span>Line</span>${seg('dashed',s.dashed,[[false,'Solid'],[true,'Dashed']])}</div>${settings(s)}</div>`}},
+];
+const it=(shape,a,b,o)=>({shape,a,b,size:2,op:1,color:'#DC2626',fill:null,fop:.3,...o});
+M.forEach((m,i)=>{m.i=i;m.s={...base,...m.s};m.items=m.low?[it('rectangle',[104,308],[196,366],{fill:'#FACC15'}),it('crescendo',[200,290],[280,290])]:[it('rectangle',[104,36],[196,92],{fill:'#FACC15'}),it('crescendo',[24,186],[104,186],{color:'#111111'})]});
+M[3].items=[it('rectangle',[104,36],[196,92]),it('rectangle',[24,128],[104,182],{color:null,fill:'#FACC15',fop:.4}),it('crescendo',[110,278],[190,278],{color:'#111111'})];
+M[4].items[1]=it('rounded',[24,128],[104,182],{color:'#2563EB',dashed:true});
+const cur=m=>m.i==3?m.s.presets[m.s.cur]:m.s;
+
+const main=document.getElementById('main');
+main.innerHTML=M.map(m=>`<section data-m="${m.i}"><h2>${m.name}</h2><p>${m.desc}</p><div class="stage"><div class="rail frost">${['pen','erase','shapes','text','select'].map(k=>k=='shapes'?`<button class="b on" data-open title="Shapes" aria-label="Shapes">${svg(I[k])}</button>`:`<span class="b">${svg(I[k])}</span>`).join('')}<i></i><button class="b" data-undo title="Undo" aria-label="Undo">${svg(I.undo)}</button></div>${m.strip?'':`<div class="panel frost" ${m.w?`style="width:${m.w}px"`:''}></div>`}<div class="pagebox">${m.strip?'<div class="panel strip"></div>':''}<svg class="page" viewBox="0 0 300 400" role="img" aria-label="Music page. Drag to draw the chosen shape.">${MUSIC}<g class="ink"></g></svg></div></div><p class="trade">${m.trade}</p></section>`).join('');
+const ink=m=>m.el.querySelector('.ink').innerHTML=m.items.map(shapeSvg).join('')+(m.live?shapeSvg(m.live):'');
+function render(m){const p=m.el.querySelector('.panel');p.style.display=m.s.open?'':'none';p.innerHTML=m.panel(m.s);ink(m)}
+function set(m,k,v){const s=k=='tab'?m.s:cur(m);s[k]=v;
+ if(!s.color&&!(fit(s)&&s.fill))s.color='#DC2626';
+ if(k=='shape'){if(m.s.recent&&!m.s.recent.includes(v))m.s.recent=[v,...m.s.recent].slice(0,4);
+  if(m.i==1&&m.s.pop=='shape')m.s.pop=null;
+  if(m.i==4){m.s.mem=m.s.mem||{};m.s.mem[Object.keys(FAM).find(f=>FAM[f].includes(v))]=v}}}
+M.forEach(m=>{const el=m.el=main.querySelector(`[data-m="${m.i}"]`),s=m.s,pg=el.querySelector('.page');
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('set'in d)set(m,d.set,JSON.parse(d.v));
+  else if('pop'in d)s.pop=s.pop==d.pop?null:d.pop;
+  else if('step'in d){const[a,z]=lim(d.step);set(m,d.step,Math.min(z,Math.max(a,Math.round((cur(m)[d.step]+ +d.d)*100)/100)))}
+  else if('open'in d)s.open=!s.open;
+  else if('undo'in d)m.items.pop();
+  else if('cur'in d)s.cur=+d.cur;
+  else if('edit'in d)s.edit=d.edit=='1';
+  else if('new'in d){s.presets.push({...cur(m),name:'New shape'});s.cur=s.presets.length-1;s.edit=true}
+  else if('del'in d){s.presets.splice(s.cur,1);s.cur=0;s.edit=false}
+  else return;render(m)});
+ el.addEventListener('input',e=>{const d=e.target.dataset,k=d.range||d.pick;if(!k)return;
+  set(m,k,d.range?+e.target.value:e.target.value.toUpperCase());
+  if(d.range)e.target.parentNode.querySelector('output').textContent=shown(k,+e.target.value);
+  const pv=el.querySelector('[data-prev]');if(pv)pv.innerHTML=mini(cur(m),316,m.i==3?64:84)});
+ el.addEventListener('change',()=>render(m));
+ const at=e=>{const r=pg.getBoundingClientRect(),k=300/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k].map((v,n)=>Math.max(2,Math.min(n?398:298,v)))};
+ pg.addEventListener('pointerdown',e=>{pg.setPointerCapture(e.pointerId);const a=at(e);m.live={...style(cur(m)),a,b:a};if(m.strip&&s.pop){s.pop=null;render(m)}});
+ pg.addEventListener('pointermove',e=>{if(m.live){m.live.b=at(e);ink(m)}});
+ pg.addEventListener('pointercancel',()=>{m.live=null;ink(m)});
+ pg.addEventListener('pointerup',()=>{const l=m.live;m.live=null;if(l&&Math.hypot(l.a[0]-l.b[0],l.a[1]-l.b[1])>=5)m.items.push(l);ink(m)});
+ render(m)});
+</script>
+</body>
+</html>

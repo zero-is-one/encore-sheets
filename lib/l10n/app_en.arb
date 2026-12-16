@@ -3509,7 +3509,7 @@
   },
   "annotationShapeDashed": "Dashed",
   "@annotationShapeDashed": {
-    "description": "Choice in the Shapes options of the markup toolbar: a dashed straight line. Keep short (fits a small tile)."
+    "description": "Tooltip in the style options of a shape: draws its line in dashes."
   },
   "annotationShapeRounded": "Rounded",
   "@annotationShapeRounded": {
@@ -3531,21 +3531,45 @@
   "@annotationShapeVolta": {
     "description": "Choice in the Shapes options of the markup toolbar: a volta (first/second ending) bracket over the staff. Use the musicians' word. Keep short (fits a small tile)."
   },
-  "annotationShapesLines": "Lines",
-  "@annotationShapesLines": {
-    "description": "Heading over the line shapes (line, arrow…) in the Shapes options of the markup toolbar."
+  "annotationShapeCurvedArrow": "Curved arrow",
+  "@annotationShapeCurvedArrow": {
+    "description": "Name of a shape in the Shapes options of the markup toolbar: a curved line with an arrowhead at its end. Keep short."
   },
-  "annotationShapesOutlines": "Outlines",
-  "@annotationShapesOutlines": {
-    "description": "Heading over the closed shapes (rectangle, ellipse…) in the Shapes options of the markup toolbar."
+  "annotationShapeStar": "Star",
+  "@annotationShapeStar": {
+    "description": "Name of a shape in the Shapes options of the markup toolbar: a five-pointed star. Keep short."
   },
-  "annotationShapesMusic": "Music",
-  "@annotationShapesMusic": {
-    "description": "Heading over the music marks (crescendo, slur, bracket…) in the Shapes options of the markup toolbar."
+  "annotationShapeBrace": "Brace",
+  "@annotationShapeBrace": {
+    "description": "Name of a shape in the Shapes options of the markup toolbar: a curly brace, as joins two staves in music. Keep short."
   },
-  "annotationShapeSettings": "Size, opacity and color",
-  "@annotationShapeSettings": {
-    "description": "Tooltip of the sliders button at the top right of the Shapes options in the markup toolbar: shows or hides the tray with the stroke size, opacity and color shapes are drawn in."
+  "annotationShapeCross": "Cross",
+  "@annotationShapeCross": {
+    "description": "Name of a shape in the Shapes options of the markup toolbar: an X, to cross something out. Keep short."
+  },
+  "annotationShapeChangeStyle": "Change style",
+  "@annotationShapeChangeStyle": {
+    "description": "In the Shapes options of the markup toolbar, beside a sample of the chosen shape: tapping it opens the color, size, line and fill of that shape."
+  },
+  "annotationShapeLineStyle": "Line",
+  "@annotationShapeLineStyle": {
+    "description": "Label in the style options of a shape, beside two choices: a solid or a dashed line. Keep short."
+  },
+  "annotationShapeSolid": "Solid",
+  "@annotationShapeSolid": {
+    "description": "Tooltip in the style options of a shape: draws its line solid, not dashed."
+  },
+  "annotationShapeNoOutline": "No outline",
+  "@annotationShapeNoOutline": {
+    "description": "Tooltip in the style options of a shape: draws only the fill, without an outline."
+  },
+  "annotationShapeNoFill": "No fill",
+  "@annotationShapeNoFill": {
+    "description": "Tooltip in the style options of a shape: draws only the outline, with nothing inside."
+  },
+  "annotationShapeFillOpacity": "Fill opacity",
+  "@annotationShapeFillOpacity": {
+    "description": "In the style options of a shape, names the opacity of its fill in the tooltips optionStepDown and optionStepUp."
   },
   "annotationTextHint": "Tap where the text goes.",
   "@annotationTextHint": {
@@ -3713,7 +3737,7 @@
   },
   "annotationTextFill": "Fill",
   "@annotationTextFill": {
-    "description": "Label over the background colour choices for text in the text tool's options."
+    "description": "Label over the background color choices for text in the text tool's options, and beside those for the inside of a shape in its style options."
   },
   "annotationTextBorder": "Border",
   "@annotationTextBorder": {

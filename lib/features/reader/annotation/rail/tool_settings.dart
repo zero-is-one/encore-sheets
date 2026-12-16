@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/ink_colors.dart';
 import '../ink/ink_style.dart';
+import '../shape_kind.dart';
+import 'shape_look.dart';
 import 'text_look.dart';
 
 /// How much the pen evens out a stroke's wobble.
@@ -91,15 +93,13 @@ class ToolSettings extends ChangeNotifier {
   /// it through `AnnotationSession.penIndex`, which keeps it in range).
   int pen = 0;
 
-  /// Shapes have their own stroke size, color and opacity.
-  Color shapeColor = InkColors.red;
-  double shapeOpacity = 1;
-  static const shapeOpacities = (min: 0.1, max: 1.0);
-  double shapeSize = 2;
-  static const shapeSizes = (min: 0.5, max: 20.0);
+  /// The shapes whose style was changed, each with its own (read one
+  /// through [shapeLook]).
+  Map<ShapeKind, ShapeLook> shapeLooks = {};
 
-  /// The Shapes options show their opacity and color tray.
-  bool shapeTrayOpen = true;
+  /// How [kind] is drawn.
+  ShapeLook shapeLook(ShapeKind kind) =>
+      shapeLooks[kind] ?? ShapeLook.starting(kind);
 
   /// How new text looks (see [TextLook] for each).
   Color textColor = InkColors.black;
@@ -216,10 +216,9 @@ class ToolSettings extends ChangeNotifier {
 
   Map<String, Object?> toJson() => {
     'pen': pen,
-    'shapeColor': shapeColor.toARGB32(),
-    'shapeOpacity': shapeOpacity,
-    'shapeSize': shapeSize,
-    'shapeTray': shapeTrayOpen,
+    'shapes': {
+      for (final e in shapeLooks.entries) e.key.name: e.value.toJson(),
+    },
     'textColor': textColor.toARGB32(),
     'textOpacity': textOpacity,
     'font': font,
@@ -254,10 +253,7 @@ class ToolSettings extends ChangeNotifier {
     double size(String k, double or, ({double min, double max}) r) =>
         ((j[k] as num?)?.toDouble() ?? or).clamp(r.min, r.max);
     pen = (j['pen'] as num?)?.toInt() ?? d.pen;
-    shapeColor = color('shapeColor', d.shapeColor);
-    shapeOpacity = size('shapeOpacity', d.shapeOpacity, shapeOpacities);
-    shapeSize = size('shapeSize', d.shapeSize, shapeSizes);
-    shapeTrayOpen = j['shapeTray'] as bool? ?? d.shapeTrayOpen;
+    shapeLooks = ShapeLook.allFromJson(j);
     textColor = color('textColor', d.textColor);
     textOpacity = size('textOpacity', d.textOpacity, (min: 0.01, max: 1));
     font = inkFonts.contains(j['font']) ? j['font']! as String : d.font;

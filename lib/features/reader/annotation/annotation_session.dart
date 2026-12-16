@@ -6,6 +6,7 @@ import 'ink/ink_model.dart';
 import 'ink/ink_paint_parts.dart';
 import 'ink/text_edit.dart';
 import 'page_scales.dart';
+import 'rail/shape_look.dart';
 import 'rail/tool_settings.dart';
 import 'ruler/ruler_guide.dart';
 import 'shape_kind.dart';
@@ -242,11 +243,8 @@ class AnnotationSession extends ChangeNotifier {
   /// The saved pen in hand: what the Pens draw with.
   NamedPreset get pen => presets[penIndex];
 
-  /// Shapes: their own stroke size, color and opacity.
-  ({Color color, double width, double opacity}) get shapePen {
-    final t = ToolSettings.shared;
-    return (color: t.shapeColor, width: t.shapeSize, opacity: t.shapeOpacity);
-  }
+  /// The chosen shape's own style.
+  ShapeLook get shapeLook => ToolSettings.shared.shapeLook(shape);
 
   /// Opens the pen manager (closing the pen strip and other popovers), with
   /// its color picker open when [colors].
@@ -337,7 +335,7 @@ class AnnotationSession extends ChangeNotifier {
     final at = presets.indexWhere(
       (p) =>
           p.flat == flat &&
-          p.color.toARGB32() == stroke.color.toARGB32() &&
+          p.color.toARGB32() == stroke.shownColor.toARGB32() &&
           (p.width - stroke.width).abs() < 0.01 &&
           (p.opacity - stroke.opacity).abs() < 0.01,
     );
@@ -349,7 +347,7 @@ class AnnotationSession extends ChangeNotifier {
       NamedPreset(
         // A saved, user-renamable name: kept in English.
         'New pen',
-        stroke.color,
+        stroke.shownColor,
         stroke.width,
         stroke.opacity,
         end: flat ? PenEnd.flat : PenEnd.round,
