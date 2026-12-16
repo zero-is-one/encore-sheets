@@ -122,12 +122,15 @@ extension _Actions on _ReaderScreenState {
   /// The setlist being read was changed (its running order, from the title
   /// dropdown or the editor): a new reader reads it as saved now, on the
   /// same piece and page. Nothing to do if the order is unchanged, or the
-  /// open piece is no longer in it.
+  /// open piece is no longer in it. With another screen in front (the
+  /// setlist editor), it waits: [replaceReader] would put the new reader in
+  /// that screen's place and leave this one alive under it.
   void _readEditedSetlist() {
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final slot = _setlistEditedSlot;
     _setlistEditedSlot = null;
     final was = widget.setlist;
-    if (!mounted || was == null) return;
+    if (was == null) return;
     final now = Library.shared.setlistById(was.id);
     if (now == null || now.sameOrderAs(was)) return;
     final at =
