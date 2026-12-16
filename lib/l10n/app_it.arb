@@ -155,7 +155,6 @@
   "settingsMidiDevices": "Dispositivi MIDI",
   "settingsMidiNoneConnected": "Nessuno connesso",
   "settingsMidiConnectedCount": "{count, plural, other{{count} connessi}}",
-  "settingsBindWaiting": "Premi un tasto…",
   "settingsBind": "Assegna…",
   "settingsPresetDefaultName": "La mia preimpostazione",
   "settingsGroupName": "NOME",

@@ -2,24 +2,33 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/enter_key.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/midi/midi_message.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../face/face_actions.dart';
 import '../../../face/face_gesture.dart';
 import '../../../face/face_settings.dart';
 import '../../../face/face_turner.dart';
 import '../../../midi/midi_hub.dart';
 import '../app_prefs.dart';
+import '../double_press.dart';
 import '../reader_action_groups.dart';
 import '../settings_rows.dart';
 import 'action_group_rows.dart';
 import 'page_turners/action_key_row.dart';
-import 'page_turners/key_finder.dart';
+import 'page_turners/pedal_press.dart';
+import 'page_turners/press_box.dart';
+import 'page_turners/press_box_controller.dart';
 import 'settings_controls.dart';
 
 /// Settings › Page turning › Page turners and shortcuts. At the top, the
-/// [KeyFinder]: press a pedal or key to see what it does, then change or
-/// remove it. Below, every reader action on one line with its keys; tap a
-/// line to open it, remove keys or Bind… a new one (Escape cancels). The
+/// [PressBox]: press a pedal or key to see what it does, then change or
+/// remove it, or set up a left and a right pedal. MIDI is heard too, and
+/// runs nothing while the page is open ([MidiHub.onPress]). Then Ignore
+/// double presses ([DoublePress]). Below, every reader action on one line
+/// with its keys; tap a line to open it, remove keys or Bind… a new one
+/// (Escape cancels). The
 /// grouped ones show once their group is open, as it is from the start if
 /// one of them has a key. Then
 /// the devices: pedals pair in system Bluetooth, MIDI opens its own page.
@@ -35,6 +44,8 @@ class PageTurnersPage extends StatefulWidget {
 
 class _PageTurnersPageState extends State<PageTurnersPage> {
   final _bindings = InputBindings.shared;
+  final _midi = MidiHub.shared;
+  final _box = PressBoxController();
   final _focus = FocusNode(debugLabel: 'PageTurnersPage');
 
   /// The action whose line is open.
@@ -44,18 +55,13 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
   late final _openGroups = <ReaderActionGroup>{
     for (final a in ReaderAction.values)
       if (_bindings.keys[a]!.isNotEmpty ||
+          _midi.bindings[a]!.isNotEmpty ||
           (_faceSupported && _facesFor(a).isNotEmpty))
         ?a.group,
   };
 
   /// The action whose Bind… waits for a key press.
   ReaderAction? _capturing;
-
-  /// The last key pressed in the finder.
-  LogicalKeyboardKey? _hit;
-
-  /// The finder's action list for [_hit] is open.
-  bool _picking = false;
 
   /// The open line's face gesture list is open.
   bool _pickingFace = false;
@@ -66,40 +72,81 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
   final _faceSupported = FaceTurner.shared.supported;
 
   @override
+  void initState() {
+    super.initState();
+    _midi.onPress = _onMidi;
+  }
+
+  @override
   void dispose() {
+    if (_midi.onPress == _onMidi) _midi.onPress = null;
+    _box.dispose();
     _focus.dispose();
     super.dispose();
   }
 
-  ReaderAction? _actionFor(LogicalKeyboardKey key) {
-    for (final e in _bindings.keys.entries) {
-      if (e.value.contains(key)) return e.key;
+  void _onMidi(MidiMessage message, String? device) =>
+      _heard(MidiPress(message, device: device));
+
+  /// A press goes to the action waiting for one (Bind…), else to the box.
+  void _heard(PedalPress press, [Duration? at]) {
+    final action = _capturing;
+    if (action == null) return _box.heard(press, at);
+    if (press.locked) {
+      showAppToast(context, context.l10n.settingsMidiPressLocked);
+    } else {
+      press.bind(action);
     }
-    return null;
+    setState(() => _capturing = null);
   }
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
-    if (e is! KeyDownEvent) return KeyEventResult.ignored;
+    if (e is KeyUpEvent) return KeyEventResult.ignored;
     final key = e.logicalKey;
-    if (_capturing case final action?) {
-      if (key != LogicalKeyboardKey.escape) _bindings.bind(action, key);
-      setState(() => _capturing = null);
+    if (key == LogicalKeyboardKey.escape && _escape()) {
       return KeyEventResult.handled;
     }
-    // Leave Escape (close), Tab (focus) and shortcuts to the app.
+    // Leave Escape (close), Tab (focus) and shortcuts to the app, and
+    // Enter to a focused button.
     final keyboard = HardwareKeyboard.instance;
     if (key == LogicalKeyboardKey.escape ||
         key == LogicalKeyboardKey.tab ||
         keyboard.isControlPressed ||
         keyboard.isMetaPressed ||
-        keyboard.isAltPressed) {
+        keyboard.isAltPressed ||
+        enterIsForFocus(key)) {
       return KeyEventResult.ignored;
     }
-    setState(() {
-      _hit = key;
-      _picking = false;
-    });
+    // Held down it's still one press; its repeats would move the focus.
+    if (e is KeyDownEvent) {
+      _heard(KeyPress(key), DoublePress.shared.timeOf(e));
+    }
     return KeyEventResult.handled;
+  }
+
+  /// Escape ends what waits for a press first; false when nothing does.
+  bool _escape() {
+    if (_capturing != null) {
+      setState(() => _capturing = null);
+      return true;
+    }
+    if (_box.setup == null) return false;
+    _endSetup();
+    return true;
+  }
+
+  /// Ends the setup, as Cancel does, and says so unless it was done.
+  void _endSetup() {
+    final done = _box.setup?.step == PedalStep.done;
+    _box.endSetup();
+    if (!done) showAppToast(context, context.l10n.settingsPedalSetupCanceled);
+    _focus.requestFocus();
+  }
+
+  void _undoSetup() {
+    _box.undoSetup();
+    showAppToast(context, context.l10n.settingsPedalSetupUndone);
+    _focus.requestFocus();
   }
 
   void _toggleGroup(ReaderActionGroup g) => setState(() {
@@ -131,53 +178,68 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
     _focus.requestFocus();
   }
 
-  void _pick(ReaderAction a) {
-    _bindings.bind(a, _hit!);
-    setState(() => _picking = false);
-    _focus.requestFocus();
-  }
-
-  void _removeHit() {
-    final key = _hit!;
-    if (_actionFor(key) case final a?) _bindings.unbind(a, key);
-    setState(() => _picking = false);
-    _focus.requestFocus();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final midi = MidiHub.shared;
+    final midi = _midi;
+    final doubles = DoublePress.shared;
     return Focus(
       focusNode: _focus,
       autofocus: true,
       onKeyEvent: _onKey,
       child: ListenableBuilder(
-        listenable: Listenable.merge([_bindings, midi, _focus, _face]),
+        listenable: Listenable.merge([
+          _bindings,
+          midi,
+          _focus,
+          _face,
+          _box,
+          doubles,
+          Restrictions.shared,
+        ]),
         builder: (context, _) {
-          final hitAction = _hit == null ? null : _actionFor(_hit!);
+          final hitAction = _box.hit?.action;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 16),
-              KeyFinder(
+              PressBox(
+                box: _box,
                 listening: _focus.hasFocus,
-                hit: _hit,
-                hitAction: hitAction,
-                picking: _picking,
                 onListen: _focus.requestFocus,
-                onChange: () => setState(() => _picking = !_picking),
-                onRemove: _removeHit,
-                onPick: _pick,
+                onCancelSetup: _endSetup,
+                onUndoSetup: _undoSetup,
               ),
+              SettingsGroup(
+                title: l10n.settingsGroupDoublePresses,
+                rows: [
+                  SettingsRow(
+                    icon: TablerIcons.clock_pause,
+                    label: l10n.settingsDoublePress,
+                    value: doubles.milliseconds == 0
+                        ? l10n.commonOff
+                        : l10n.settingsDoublePressSeconds(
+                            doublePressSeconds(l10n, doubles.milliseconds),
+                          ),
+                    onCycle: () {
+                      doubles.cycle();
+                      _focus.requestFocus();
+                    },
+                  ),
+                ],
+              ),
+              SettingsNote(l10n.settingsDoublePressNote),
               SettingsGroup(
                 title: l10n.settingsGroupActions,
                 rows: groupedActionRows(
                   actions: [
                     for (final a in ReaderAction.values)
-                      // Only what works here, unless keys are bound to it
-                      // (to unbind them).
-                      if (a.offered || _bindings.keys[a]!.isNotEmpty) a,
+                      // Only what works here, unless something is bound to
+                      // it (to unbind it).
+                      if (a.offered ||
+                          _bindings.keys[a]!.isNotEmpty ||
+                          midi.bindings[a]!.isNotEmpty)
+                        a,
                   ],
                   open: _openGroups,
                   onToggle: _toggleGroup,
@@ -185,15 +247,18 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
                   row: (a) => ActionKeyRow(
                     action: a,
                     keys: _bindings.keys[a]!,
+                    midi: midi.bindings[a]!,
+                    midiLocked: midi.locked,
                     faces: _faceSupported ? _facesFor(a) : const [],
                     faceSupported: _faceSupported,
                     open: _open == a,
                     capturing: _capturing == a,
                     pickingFace: _open == a && _pickingFace,
-                    highlighted: _hit != null && a == hitAction,
+                    highlighted: a == hitAction,
                     onTap: () => _toggle(a),
                     onCapture: () => _capture(a),
                     onUnbind: (k) => _bindings.unbind(a, k),
+                    onUnbindMidi: (m) => midi.unbind(a, m),
                     onPickFace: () =>
                         setState(() => _pickingFace = !_pickingFace),
                     onAddFace: (g) => _setFace(g, a),

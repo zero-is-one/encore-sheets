@@ -19,7 +19,9 @@ class KeyChip extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onTap;
+
+  /// Null: shown only (locked by Restrictions).
+  final VoidCallback? onTap;
   final bool amber;
   final bool removable;
 
@@ -49,12 +51,16 @@ class KeyChip extends StatelessWidget {
                 AppIcon(i, size: 12, color: color),
                 const SizedBox(width: 6),
               ],
-              Text(
-                label,
-                style: EncoreText.sans(
-                  size: TextSize.footnote,
-                  weight: FontWeight.w500,
-                  color: color,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: EncoreText.sans(
+                    size: TextSize.footnote,
+                    weight: FontWeight.w500,
+                    color: color,
+                  ),
                 ),
               ),
               if (trailing case final i?) ...[
@@ -73,44 +79,84 @@ class KeyChip extends StatelessWidget {
   }
 }
 
-/// A small read-only key label, like a key cap: "PgDn", "→".
+/// A small read-only key label, like a key cap: "PgDn", "→"; a MIDI
+/// message has a small keyboard before it.
 class KeyCap extends StatelessWidget {
-  const KeyCap(this.label, {this.faint = false, super.key}) : face = null;
+  const KeyCap(
+    this.label, {
+    this.faint = false,
+    this.midi = false,
+    this.large = false,
+    super.key,
+  }) : face = null;
 
   /// A face gesture: its [icon] in a round cap, named by a tooltip.
   const KeyCap.face(this.label, IconData icon, {super.key})
     : face = icon,
-      faint = false;
+      faint = false,
+      midi = false,
+      large = false;
 
   final String label;
 
   /// A count ("+2") rather than a key.
   final bool faint;
 
+  /// A MIDI message rather than a key.
+  final bool midi;
+
+  /// The press being shown, not one in a list.
+  final bool large;
+
   final IconData? face;
 
   @override
   Widget build(BuildContext context) {
     final cap = Container(
-      height: 22,
-      padding: EdgeInsets.symmetric(horizontal: face == null ? 7 : 6),
-      alignment: Alignment.center,
+      height: large ? 30 : 22,
+      padding: EdgeInsets.symmetric(
+        horizontal: large
+            ? 11
+            : face == null
+            ? 7
+            : 6,
+      ),
       decoration: BoxDecoration(
         color: face == null
-            ? (faint ? EncoreColors.fillFaint : EncoreColors.fillRaised)
+            ? (faint
+                  ? EncoreColors.fillFaint
+                  : large
+                  ? EncoreColors.fillStrong
+                  : EncoreColors.fillRaised)
             : EncoreColors.amber.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(face == null && !faint ? 6 : 11),
       ),
       child: face == null
-          ? Text(
-              label,
-              style: EncoreText.sans(
-                size: TextSize.caption,
-                weight: FontWeight.w600,
-                color: faint
-                    ? EncoreColors.textMuted
-                    : EncoreColors.textPrimary,
-              ),
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                if (midi)
+                  AppIcon(
+                    TablerIcons.piano,
+                    size: large ? 14 : 11,
+                    color: EncoreColors.textPrimary,
+                  ),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: EncoreText.sans(
+                      size: large ? TextSize.body : TextSize.caption,
+                      weight: FontWeight.w600,
+                      color: faint
+                          ? EncoreColors.textMuted
+                          : EncoreColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
             )
           : Row(
               mainAxisSize: MainAxisSize.min,

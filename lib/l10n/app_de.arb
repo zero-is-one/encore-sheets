@@ -155,7 +155,6 @@
   "settingsMidiDevices": "MIDI-Geräte",
   "settingsMidiNoneConnected": "Keines verbunden",
   "settingsMidiConnectedCount": "{count, plural, other{{count} verbunden}}",
-  "settingsBindWaiting": "Taste drücken…",
   "settingsBind": "Zuweisen…",
   "settingsPresetDefaultName": "Mein Profil",
   "settingsGroupName": "NAME",

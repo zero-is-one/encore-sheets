@@ -1103,7 +1103,7 @@
       }
     }
   },
-  "settingsKeysNote": "Tap an action to add or remove its keys.",
+  "settingsKeysNote": "Tap an action to add or remove its pedals and keys.",
   "@settingsKeysNote": {
     "description": "Note under the action list in Settings › Page turners and shortcuts."
   },
@@ -1169,9 +1169,267 @@
       }
     }
   },
-  "settingsBindWaiting": "Press a key…",
-  "@settingsBindWaiting": {
-    "description": "Chip in Settings › Page turners while waiting for a key or pedal press. Keep short."
+  "settingsPedalSetupAsk": "Do both pedals turn forward?",
+  "@settingsPedalSetupAsk": {
+    "description": "Box at the top of Settings › Page turners and shortcuts, before the button settingsPedalSetup. Forward: on to the next page."
+  },
+  "settingsPedalSetup": "Set up left and right pedals",
+  "@settingsPedalSetup": {
+    "description": "Button in the box at the top of Settings › Page turners and shortcuts: starts asking for a press of each pedal."
+  },
+  "settingsPedalSetupLeft": "Press your left pedal",
+  "@settingsPedalSetupLeft": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: title of the first step."
+  },
+  "settingsPedalSetupRight": "Now press your right pedal",
+  "@settingsPedalSetupRight": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: title of the second step."
+  },
+  "settingsPedalSetupBecomes": "It will be {action}.",
+  "@settingsPedalSetupBecomes": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: what the pedal about to be pressed will do; the action is Previous page or Next page.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "Previous page"
+      }
+    }
+  },
+  "settingsPedalSetupPressNow": "Press now",
+  "@settingsPedalSetupPressNow": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: on the drawing of the pedal to press. Keep short."
+  },
+  "settingsPedalSetupLeftSide": "Left",
+  "@settingsPedalSetupLeftSide": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: on the drawing of the left pedal, not set yet. Keep short."
+  },
+  "settingsPedalSetupRightSide": "Right",
+  "@settingsPedalSetupRightSide": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: on the drawing of the right pedal, not set yet. Keep short."
+  },
+  "settingsPedalSetupNotUsed": "Not used",
+  "@settingsPedalSetupNotUsed": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: on the drawing of the left pedal when only one pedal was set up. Keep short."
+  },
+  "settingsPedalSetupInUse": "{key} is already in use",
+  "@settingsPedalSetupInUse": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: title when the pressed key runs something other than turning pages.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "Home"
+      }
+    }
+  },
+  "settingsPedalSetupInUseHint": "It runs “{current}”. Use it for {action} instead, or press a different pedal.",
+  "@settingsPedalSetupInUseHint": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: under settingsPedalSetupInUse. Both are action names.",
+    "placeholders": {
+      "current": {
+        "type": "String",
+        "example": "Top of this page"
+      },
+      "action": {
+        "type": "String",
+        "example": "Previous page"
+      }
+    }
+  },
+  "settingsPedalSetupUse": "Use for {action}",
+  "@settingsPedalSetupUse": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: button that takes the key from its action and gives it this one.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "Previous page"
+      }
+    }
+  },
+  "settingsPedalSetupAgain": "That was {key} again",
+  "@settingsPedalSetupAgain": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: title when the second press sent the same key as the first.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "Space"
+      }
+    }
+  },
+  "settingsPedalSetupAgainHint": "If you pressed the left pedal twice, press the right one now.",
+  "@settingsPedalSetupAgainHint": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: under settingsPedalSetupAgain."
+  },
+  "settingsPedalSetupSame": "If that was the right pedal, both pedals send the same key, so Encore can't tell them apart. Change the mode on the pedal (its manual shows how), then start again.",
+  "@settingsPedalSetupSame": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: note with settingsPedalSetupAgain. Mode: the pedal’s own setting for what it sends."
+  },
+  "settingsPedalSetupStartAgain": "Start again",
+  "@settingsPedalSetupStartAgain": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: button back to the first step."
+  },
+  "settingsPedalSetupOnly": "Use it for {action} only",
+  "@settingsPedalSetupOnly": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: button for a player with one pedal: it turns forward and nothing turns back.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "Next page"
+      }
+    }
+  },
+  "settingsPedalSetupQuiet": "Nothing heard yet. Still listening.",
+  "@settingsPedalSetupQuiet": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: title of the help shown when no press comes for a while."
+  },
+  "settingsPedalSetupAsleep": "Asleep? Press any pedal to wake it, wait for its light, then press again.",
+  "@settingsPedalSetupAsleep": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: help when nothing is heard."
+  },
+  "settingsPedalSetupNotPaired": "Not paired? Pair it in system Bluetooth. Connect a MIDI pedal in MIDI devices, further down this page.",
+  "@settingsPedalSetupNotPaired": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: help when nothing is heard. MIDI devices is settingsMidiDevices."
+  },
+  "settingsPedalSetupWrongMode": "Wrong mode? The pedal must send keys or MIDI, not mouse clicks. Its manual shows how to change the mode.",
+  "@settingsPedalSetupWrongMode": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: help when nothing is heard."
+  },
+  "settingsPedalSetupMidiLocked": "MIDI setup is locked by Restrictions. That pedal still does what it's set to, but you can't set it up here. Keyboard pedals still can be.",
+  "@settingsPedalSetupMidiLocked": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: when a MIDI pedal is pressed while Restrictions lock external connections."
+  },
+  "settingsPedalSetupDone": "Your pedals are set",
+  "@settingsPedalSetupDone": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: title once both pedals are set."
+  },
+  "settingsPedalSetupDoneHint": "Press them to try.",
+  "@settingsPedalSetupDoneHint": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: under settingsPedalSetupDone."
+  },
+  "settingsPedalSetupWorks": "Your pedals already work",
+  "@settingsPedalSetupWorks": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: title when the pedals pressed already turned pages the right way."
+  },
+  "settingsPedalSetupWorksHint": "Nothing needed changing. Press them to try.",
+  "@settingsPedalSetupWorksHint": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: under settingsPedalSetupWorks."
+  },
+  "settingsPedalSetupTryPage": "Page {page}",
+  "@settingsPedalSetupTryPage": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: for screen readers, the small page that turns as the pedals are tried.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "settingsPedalSetupMore": "More than two pedals? Press another one to choose what it does.",
+  "@settingsPedalSetupMore": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: under the pedals once they are set."
+  },
+  "settingsPedalSetupAnother": "Another pedal",
+  "@settingsPedalSetupAnother": {
+    "description": "Settings › Page turners and shortcuts, setting up a left and a right pedal in the box at the top: above what a third or fourth pedal does, once pressed."
+  },
+  "settingsPedalSetupCanceled": "Canceled. Nothing was changed.",
+  "@settingsPedalSetupCanceled": {
+    "description": "Short message after canceling the setup of a left and a right pedal."
+  },
+  "settingsPedalSetupUndone": "Your pedals are back as they were.",
+  "@settingsPedalSetupUndone": {
+    "description": "Short message after undoing the setup of a left and a right pedal."
+  },
+  "settingsMidiFrom": "MIDI from {device}",
+  "@settingsMidiFrom": {
+    "description": "Box at the top of Settings › Page turners and shortcuts: which device the MIDI press came from.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "FP-30X"
+      }
+    }
+  },
+  "settingsMidiOpensScore": "Opens {title}",
+  "@settingsMidiOpensScore": {
+    "description": "Same box: the MIDI press is set to open this score.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "settingsMidiOpensScoreHint": "To change it, open that score's details › MIDI.",
+  "@settingsMidiOpensScoreHint": {
+    "description": "Under settingsMidiOpensScore. Same names as in settingsMidiNote."
+  },
+  "settingsMidiPressLocked": "Locked by Restrictions. This MIDI pedal still works, but you can't change or remove it.",
+  "@settingsMidiPressLocked": {
+    "description": "Same box: a MIDI press while Restrictions lock external connections."
+  },
+  "settingsGroupDoublePresses": "DOUBLE PRESSES",
+  "@settingsGroupDoublePresses": {
+    "description": "Group title (capitals) in Settings › Page turners and shortcuts."
+  },
+  "settingsDoublePress": "Ignore double presses",
+  "@settingsDoublePress": {
+    "description": "Setting in Settings › Page turners and shortcuts: ignores a second press that comes right after the first. Its value is Off or a time."
+  },
+  "settingsDoublePressSeconds": "{seconds} s",
+  "@settingsDoublePressSeconds": {
+    "description": "Value of settingsDoublePress: seconds, abbreviated. Keep short.",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "0.2"
+      }
+    }
+  },
+  "settingsDoublePressNote": "For a pedal that turns two pages at one press. After a pedal or key runs an action, the same action is ignored for this long. Two quick turns on purpose also count as one, so use the shortest time that works. Previous page right after Next page still works. Pedals and keys only, not touch or face gestures.",
+  "@settingsDoublePressNote": {
+    "description": "Note under settingsDoublePress."
+  },
+  "settingsDoublePressFound": "{key} came twice, {seconds} s apart. If you pressed once, this pedal can turn two pages.",
+  "@settingsDoublePressFound": {
+    "description": "Box at the top of Settings › Page turners and shortcuts: the same key came twice very quickly.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "↓"
+      },
+      "seconds": {
+        "type": "String",
+        "example": "0.08"
+      }
+    }
+  },
+  "settingsDoublePressTurnOn": "Ignore double presses ({seconds} s)",
+  "@settingsDoublePressTurnOn": {
+    "description": "Button with settingsDoublePressFound: turns on settingsDoublePress with this time.",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "0.2"
+      }
+    }
+  },
+  "settingsDoublePressIgnored": "Second press ignored. {key} came again after {seconds} s.",
+  "@settingsDoublePressIgnored": {
+    "description": "Same box: a press that settingsDoublePress ignored.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "↓"
+      },
+      "seconds": {
+        "type": "String",
+        "example": "0.08"
+      }
+    }
+  },
+  "settingsBindPress": "Press a pedal or key…",
+  "@settingsBindPress": {
+    "description": "Chip in Settings › Page turners and shortcuts while waiting for a pedal (keyboard or MIDI) or key to bind. Keep short."
   },
   "settingsBind": "Bind…",
   "@settingsBind": {

@@ -155,7 +155,6 @@
   "settingsMidiDevices": "Appareils MIDI",
   "settingsMidiNoneConnected": "Aucun connecté",
   "settingsMidiConnectedCount": "{count, plural, =1{1 connecté} other{{count} connectés}}",
-  "settingsBindWaiting": "Appuyez sur une touche…",
   "settingsBind": "Associer…",
   "settingsPresetDefaultName": "Mon profil",
   "settingsGroupName": "NOM",

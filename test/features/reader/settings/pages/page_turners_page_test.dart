@@ -118,7 +118,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Bind…'));
     await tester.pump();
-    expect(find.text('Press a key…'), findsOneWidget);
+    expect(find.text('Press a pedal or key…'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
     await tester.pump();
     final keys = InputBindings.shared.keys;

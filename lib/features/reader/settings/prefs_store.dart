@@ -16,13 +16,14 @@ import '../practice/instrument_key.dart';
 import '../reader_models.dart';
 import '../widgets/reader_tools.dart';
 import 'app_prefs.dart';
+import 'double_press.dart';
 import 'general_settings.dart';
 import 'prefs_json.dart';
 
 export 'prefs_json.dart';
 
 /// Saving and loading every preference (`prefs.json`): reader gestures,
-/// key bindings, face gestures, restrictions, stylus, language, the
+/// key bindings, ignored double presses, face gestures, restrictions, stylus, language, the
 /// player's instrument key, setting presets, general settings, pinned tools, recent list values, drawing
 /// pens, shared layers, the display options, and per-score reading memory (the page
 /// each score was left on).
@@ -39,6 +40,7 @@ abstract final class PrefsStore {
     for (final l in <Listenable>[
       GeneralSettings.shared,
       InputBindings.shared,
+      DoublePress.shared,
       FaceSettings.shared,
       Restrictions.shared,
       StylusPrefs.shared,
@@ -78,6 +80,7 @@ abstract final class PrefsStore {
       for (final e in InputBindings.shared.keys.entries)
         e.key.name: [for (final k in e.value) k.keyId],
     },
+    'ignoreDoublePresses': DoublePress.shared.milliseconds,
     'face': FaceSettings.shared.toJson(),
     'restrictions': {
       'passcode': Restrictions.shared.passcode,
@@ -120,6 +123,7 @@ abstract final class PrefsStore {
     GeneralSettings.shared.fromJson(map(j['general']));
     stylusFromJson(StylusPrefs.shared, map(j['stylus']));
     InputBindings.shared.applySaved(map(j['keys']));
+    DoublePress.shared.milliseconds = j['ignoreDoublePresses'] as int? ?? 0;
     FaceSettings.shared.fromJson(map(j['face']));
     final r = map(j['restrictions']);
     Restrictions.shared
@@ -274,4 +278,5 @@ extension ProfileActions on Profiles {
 void resetReaderPrefs() {
   readerFromJson(ReaderPrefs.shared, readerToJson(ReaderPrefs()));
   InputBindings.shared.restoreDefaults();
+  DoublePress.shared.milliseconds = 0;
 }

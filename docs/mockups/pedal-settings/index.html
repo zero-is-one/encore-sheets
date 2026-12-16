@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedal settings: three designs</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="mock.css">
+</head>
+<body class="file">
+<main>
+<h1>Pedal settings: three designs</h1>
+<p style="margin-bottom:16px">Pick a design, then press the pretend pedals or jump to a state. A real pedal or keyboard works too.<span class="own"> Each on its own: <a href="1-in-the-box.html">1</a>, <a href="2-pedal-picture.html">2</a>, <a href="3-step-by-step.html">3</a>.</span></p>
+<div id="app"></div>
+<h2>Side by side</h2>
+<div class="wide"><table>
+<tr><th></th><th>1. In the box</th><th>2. Pedal picture</th><th>3. Step by step</th></tr>
+<tr><th>Setup</th><td>Takes over the box</td><td>On the drawing</td><td>Its own page, three steps</td></tr>
+<tr><th>MIDI press</th><td>In the box</td><td>Lights a side, with details below</td><td>In the box</td></tr>
+<tr><th>Ignore double presses</th><td>A row: tap to change the time</td><td>Four buttons</td><td>Its own page with a test, or answer “No, it turns two” in setup</td></tr>
+<tr><th>Third and fourth pedal</th><td>Press it once setup is done</td><td>The same, and it gets its own pad</td><td>Press it on the last step</td></tr>
+<tr><th>Work to build</th><td>Least</td><td>Middle</td><td>Most</td></tr>
+</table></div>
+<h2>The same in all three</h2>
+<ul class="notes">
+<li>Nothing is saved until both pedals have been heard. Cancel and Escape change nothing. Undo puts the old keys back.</li>
+<li>Setup only moves the two keys it heard. The others keep working, so a pedal switched to another mode still turns pages.</li>
+<li>After setting up a Space / Enter pedal, Space on an attached keyboard goes back too. The app can't tell the two apart.</li>
+<li>Many four-switch pedals send ↑ ↓ ← →. All four already turn pages, so after setup you press the third and fourth to give them something else.</li>
+<li>When Restrictions lock connections, MIDI pedals keep working and show a lock in place of Change and Remove.</li>
+<li>If a pedal bounces, the box says so and offers to ignore double presses. It stays off until you choose it.</li>
+</ul>
+<h2>Left out: face gestures in the box</h2>
+<p>An earlier idea that was never confirmed: a “Try a face gesture” button in the box. The camera would start only after tapping it, never when Settings opens. It could be added to any of the three.</p>
+</main>
+<script src="icons.js"></script>
+<script src="data.js"></script>
+<script src="designs.js"></script>
+<script src="bench.js"></script>
+</body>
+</html>

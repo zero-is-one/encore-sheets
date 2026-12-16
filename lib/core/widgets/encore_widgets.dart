@@ -327,12 +327,16 @@ class SoftButton extends StatelessWidget {
               if (icon != null) AppIcon(icon!, size: fontSize - 0.5, color: fg),
               if (icon != null && label != null) const SizedBox(width: 8),
               if (label != null)
-                Text(
-                  label!,
-                  style: EncoreText.sans(
-                    size: fontSize,
-                    weight: FontWeight.w500,
-                    color: fg,
+                Flexible(
+                  child: Text(
+                    label!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: EncoreText.sans(
+                      size: fontSize,
+                      weight: FontWeight.w500,
+                      color: fg,
+                    ),
                   ),
                 ),
             ],

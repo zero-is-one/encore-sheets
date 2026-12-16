@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../reader/settings/double_press.dart';
 import '../ensemble_peer.dart';
 import '../ensemble_session.dart';
 import 'arrow_pad.dart';
@@ -83,7 +84,11 @@ class _RemoteScreenState extends State<RemoteScreen> {
     };
     if (c == null) return KeyEventResult.ignored;
     // Held down, it sends once; the repeats would move the focus.
-    if (event is KeyDownEvent) _send(c);
+    final presses = DoublePress.shared;
+    if (event is KeyDownEvent &&
+        presses.tooSoon(c, presses.timeOf(event)) == null) {
+      _send(c);
+    }
     return KeyEventResult.handled;
   }
 

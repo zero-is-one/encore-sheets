@@ -155,7 +155,6 @@
   "settingsMidiDevices": "MIDI-apparaten",
   "settingsMidiNoneConnected": "Geen verbonden",
   "settingsMidiConnectedCount": "{count, plural, other{{count} verbonden}}",
-  "settingsBindWaiting": "Druk op een toets…",
   "settingsBind": "Koppel…",
   "settingsPresetDefaultName": "Mijn profiel",
   "settingsGroupName": "NAAM",

@@ -155,7 +155,6 @@
   "settingsMidiDevices": "MIDI-enheter",
   "settingsMidiNoneConnected": "Ingen ansluten",
   "settingsMidiConnectedCount": "{count, plural, other{{count} anslutna}}",
-  "settingsBindWaiting": "Tryck på en tangent…",
   "settingsBind": "Koppla…",
   "settingsPresetDefaultName": "Min förinställning",
   "settingsGroupName": "NAMN",
