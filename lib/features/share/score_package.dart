@@ -34,11 +34,20 @@ Future<Uint8List> scorePdfBytes(Score s) async {
 }
 
 /// Files for one score inside a package, under [prefix].
-Future<void> _addScore(Archive a, Score s, String prefix) async {
+/// Practice notes are the player's own, so only a copy they keep
+/// ([notes]) has them, not a file for someone else.
+Future<void> _addScore(
+  Archive a,
+  Score s,
+  String prefix, {
+  bool notes = false,
+}) async {
   final pdf = await scorePdfBytes(s);
   final meta = utf8.encode(jsonEncode(s.toJson()));
   final ink = utf8.encode(jsonEncode(ScoreInk.of(s.id).toPackage()));
-  final marks = utf8.encode(jsonEncode(marksToJson(ScoreMarks.of(s.id))));
+  final kept = marksToJson(ScoreMarks.of(s.id));
+  if (!notes) kept.remove('notes');
+  final marks = utf8.encode(jsonEncode(kept));
   a
     ..addFile(ArchiveFile('${prefix}score.json', meta.length, meta))
     ..addFile(ArchiveFile('${prefix}score.pdf', pdf.length, pdf))
@@ -47,10 +56,10 @@ Future<void> _addScore(Archive a, Score s, String prefix) async {
 }
 
 /// An Encore file: a score's PDF, details, ink and marks in one zip
-/// (`.encorescore`).
-Future<Uint8List> scorePackage(Score s) async {
+/// (`.encorescore`). [notes]: its practice notes too.
+Future<Uint8List> scorePackage(Score s, {bool notes = false}) async {
   final a = Archive();
-  await _addScore(a, s, '');
+  await _addScore(a, s, '', notes: notes);
   final info = utf8.encode(jsonEncode({'format': 'encorescore', 'version': 1}));
   a.addFile(ArchiveFile('package.json', info.length, info));
   return Uint8List.fromList(ZipEncoder().encode(a));

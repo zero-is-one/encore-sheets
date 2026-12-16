@@ -1,6 +1,6 @@
 ## Practice tools
 
-**Practice** in the top bar holds the metronome, tuner, tone generator, and audio: tracks to play along with and recordings of your own. A tool keeps running when you switch to another, with a dot beside it. The piano keyboard is in **Tools** › **Piano**, and the [Logbook](#logbook) keeps track of your practice time.
+**Practice** in the top bar holds the metronome, tuner, tone generator, and audio: tracks to play along with and recordings of your own. It also keeps your practice notes. A tool keeps running when you switch to another, with a dot beside it. The piano keyboard is in **Tools** › **Piano**, and the [Logbook](#logbook) keeps track of your practice time.
 
 ### Metronome
 
@@ -44,3 +44,13 @@ To repeat a passage of the audio track while it plays, tap the **Loop** button (
 - **Stay on this score**: while audio plays, turns and scrolling stay inside this piece. Choosing another piece from the title menu, seek bar or page grid stops the audio and opens your selection.
 - **Turn pages with the audio**: learns when you turn pages as you play along, then turns them for you.
 - **Keep playing across scores**: the track plays on when another score opens. That score's Audio tool shows **Still playing** with the track's name and **Stop**. The track no longer turns pages, and playing or recording that score's own audio stops it. Closing the reader stops it too.
+
+### Notes
+
+**Notes**, the last tool under **Practice**, keeps stickies about what to work on. They stay in the list and never cover the music.
+
+- Write a note and tap **Add**. **This page** keeps it with the open page, **Whole score** with the piece. With two pages side by side the choice reads **These pages**, and the note goes with the left one.
+- The open page's notes come first, then the whole score's. Under **Other pages**, each page with notes is one line: tap it to read them, and **Go to page** to turn there.
+- Tap a note to change its words or color, move it between its page and the whole score, or delete it. What you type is saved as you go.
+
+Notes follow their pages when you move pages around, and sync with the score. A copy you make with **Duplicate** has them too, but a score or setlist you share doesn't.

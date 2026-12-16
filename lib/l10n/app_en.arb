@@ -5410,6 +5410,68 @@
   "@practiceToolAudio": {
     "description": "Practice tools popover (reader): name of the Audio tool, which plays the score's tracks and your recorded takes, records new takes and adds tracks. Shown in capitals as the panel heading. Keep short."
   },
+  "practiceToolNotes": "Notes",
+  "@practiceToolNotes": {
+    "description": "Practice tools popover (reader): name of the tool that keeps sticky notes about practicing the score; shown in capitals as the panel heading. Also the action that opens it, in Settings, and a row of the merge dialog. Keep short."
+  },
+  "notesWrite": "Write a note",
+  "@notesWrite": {
+    "description": "Practice tools popover (reader) › Notes: hint in the field for a new sticky note."
+  },
+  "notesThisPage": "This page",
+  "@notesThisPage": {
+    "description": "Practice tools popover (reader) › Notes: choice for where a note belongs (the other is notesWholeScore), and the heading over the open page’s notes. Keep short."
+  },
+  "notesThesePages": "These pages",
+  "@notesThesePages": {
+    "description": "Practice tools popover (reader) › Notes: as notesThisPage, when two pages show side by side. Keep short."
+  },
+  "notesWholeScore": "Whole score",
+  "@notesWholeScore": {
+    "description": "Practice tools popover (reader) › Notes: choice for where a note belongs (the other is notesThisPage), and the heading over the notes about the score as a whole. Keep short."
+  },
+  "notesPage": "Page {page}",
+  "@notesPage": {
+    "description": "Practice tools popover (reader) › Notes: line that opens the notes of another page, and a choice for where a note belongs. Keep short.",
+    "placeholders": {"page": {"type": "int", "example": "4"}}
+  },
+  "notesOtherPages": "Other pages",
+  "@notesOtherPages": {
+    "description": "Practice tools popover (reader) › Notes: heading over the list of other pages that have notes."
+  },
+  "notesGoToPage": "Go to page",
+  "@notesGoToPage": {
+    "description": "Practice tools popover (reader) › Notes: button under another page’s notes; turns the score to that page. Keep short."
+  },
+  "notesNoneHere": "{pages, plural, =1{No notes on this page.} other{No notes on these pages.}}",
+  "@notesNoneHere": {
+    "description": "Practice tools popover (reader) › Notes: shown when the open page, or the two open pages, have no notes.",
+    "placeholders": {"pages": {"type": "int"}}
+  },
+  "notesDelete": "Delete note",
+  "@notesDelete": {
+    "description": "Practice tools popover (reader) › Notes: button that deletes the sticky note being edited."
+  },
+  "notesDeleted": "Note deleted",
+  "@notesDeleted": {
+    "description": "Message with an Undo button after deleting a practice note."
+  },
+  "notesColorYellow": "Yellow",
+  "@notesColorYellow": {
+    "description": "Practice tools popover (reader) › Notes: color of a sticky note."
+  },
+  "notesColorPink": "Pink",
+  "@notesColorPink": {
+    "description": "Practice tools popover (reader) › Notes: color of a sticky note."
+  },
+  "notesColorBlue": "Blue",
+  "@notesColorBlue": {
+    "description": "Practice tools popover (reader) › Notes: color of a sticky note."
+  },
+  "notesColorGreen": "Green",
+  "@notesColorGreen": {
+    "description": "Practice tools popover (reader) › Notes: color of a sticky note."
+  },
   "audioOnThisScore": "On this score",
   "@audioOnThisScore": {
     "description": "Audio tool (reader practice tools): small capitals heading over the list of tracks and takes on the open score."
@@ -12163,6 +12225,11 @@
   "syncMergeButtonCount": "{count, plural, =1{1 button} other{{count} buttons}}",
   "@syncMergeButtonCount": {
     "description": "Merge dialog table: how many action buttons.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "@syncMergeNoteCount": {
+    "description": "Merge dialog table: how many practice notes.",
     "placeholders": {"count": {"type": "int"}}
   },
   "syncMergeMessageCount": "{count, plural, =1{1 message} other{{count} messages}}",

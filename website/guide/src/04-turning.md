@@ -31,7 +31,7 @@ If gestures go off by accident, make them bigger or hold them longer. The **Came
 
 Touch gestures, pedals, keys, MIDI and face gestures all choose from the same list of actions. Two lines in it open to show more:
 
-- **Open a tool:** Tuner, Tone, Metronome, Audio, Piano, Search, Find in score, Crop, Buttons, Share, Present and Ensemble. The first time opens the tool over your music; the same action again closes it. Closing Crop this way drops changes you haven't saved with **Done**.
+- **Open a tool:** Tuner, Tone, Metronome, Audio, Notes, Piano, Search, Find in score, Crop, Buttons, Share, Present and Ensemble. The first time opens the tool over your music; the same action again closes it. Closing Crop this way drops changes you haven't saved with **Done**.
 - **Record a take**, in the same group, starts recording straight away. Do it again to stop and keep the take.
 - **Tabs:** Next tab, Previous tab, New tab and Close tab. After the last tab, Next tab goes back to the first.
 

@@ -18,9 +18,12 @@ import 'tuner_panel.dart';
 /// switches tools (and the button with them), with an amber dot on any
 /// other tool that's running.
 class PracticePopover extends StatefulWidget {
-  const PracticePopover({required this.tools, super.key});
+  const PracticePopover({required this.tools, required this.notes, super.key});
 
   final PracticeTools tools;
+
+  /// The Notes tool's panel: it needs the score's marks and open page.
+  final Widget notes;
 
   @override
   State<PracticePopover> createState() => _PracticePopoverState();
@@ -103,6 +106,7 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
           PracticeTool.tuner => TunerPanel(tools: t),
           PracticeTool.tone => TonePanel(tools: t),
           PracticeTool.audio => AudioPanel(tools: t),
+          PracticeTool.notes => widget.notes,
         },
       ],
     );

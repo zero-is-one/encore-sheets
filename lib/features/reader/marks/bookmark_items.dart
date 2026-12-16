@@ -90,6 +90,8 @@ Score _makeItem(Score score, Bookmark b, ScoreMarks marks) {
   final copy = ScoreMarks.of(item.id)..copyFrom(marks);
   // The book's own bookmarks stay with the book.
   copy.bookmarks.removeWhere((x) => x.ownItem || x.item.isNotEmpty);
+  // So do its notes about the whole score.
+  copy.notes.removeWhere((n) => n.page == null);
   copy.remapPages(order);
   return Library.shared.byId(item.id);
 }

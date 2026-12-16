@@ -1,0 +1,80 @@
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/theme/sticky_colors.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks_json.dart';
+import 'package:encore_sheets/features/windows/window_edits.dart';
+import 'package:flutter/painting.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late int id;
+  setUp(() {
+    Library.shared = Library.sample();
+    ScoreMarks.clearCache();
+    ScoreInk.clearCache();
+    id = Library.shared.scores.first.id;
+  });
+
+  List<(String, int?)> shown(ScoreMarks m) => [
+    for (final n in m.notes) (n.text, n.page),
+  ];
+
+  test('notes are saved with the marks, and leave no trace when empty', () {
+    final m = ScoreMarks.empty(id);
+    expect(marksToJson(m), isNot(contains('notes')));
+    m.notes.addAll([
+      PracticeNote(text: 'Page', page: 2, color: StickyColors.blue),
+      PracticeNote(text: 'Score'),
+    ]);
+    final back = marksFromJson(id, marksToJson(m));
+    expect(shown(back), [('Page', 2), ('Score', null)]);
+    expect(back.notes.first.color, StickyColors.blue);
+  });
+
+  test('notes follow their pages', () {
+    final m = ScoreMarks.of(id)
+      ..notes.addAll([
+        PracticeNote(text: 'Stays', page: 0),
+        PracticeNote(text: 'Deleted', page: 1),
+        PracticeNote(text: 'Moved', page: 2),
+        PracticeNote(text: 'Score'),
+      ])
+      ..remapPages([2, null, 0]);
+    expect(shown(m), [('Stays', 2), ('Moved', 0), ('Score', null)]);
+  });
+
+  test('a piece made from a bookmark takes only its pages’ notes', () {
+    final m = ScoreMarks.of(id)
+      ..bookmarks.clear()
+      ..notes.addAll([
+        PracticeNote(text: 'In it', page: 1),
+        PracticeNote(text: 'The book'),
+      ])
+      ..bookmarks.add(
+        Bookmark(
+          title: 'Misty',
+          start: 1,
+          color: const Color(0xFFF59E0B),
+          ownItem: true,
+        ),
+      )
+      ..changed();
+    final item = Library.shared.scoreByUid(m.bookmarks.single.item)!;
+    expect(shown(ScoreMarks.of(item.id)), [('In it', 0)]);
+    expect(m.notes, hasLength(2));
+  });
+
+  test('a score window’s notes are saved by the main app', () {
+    final window = ScoreMarks.empty(id)
+      ..notes.add(PracticeNote(text: 'From the window', page: 3));
+    final uid = Library.shared.byId(id).uid;
+    final saved = applyWindowEdit(notesEdit(window, uid));
+    expect(shown(ScoreMarks.of(id)), [('From the window', 3)]);
+    final open = window.notes.single;
+    window.adoptNotes([PracticeNote(text: 'Saved', page: 3)]);
+    expect(window.notes.single, same(open));
+    expect(open.text, 'Saved');
+    expect(saved?['type'], WindowEdit.notes);
+  });
+}
