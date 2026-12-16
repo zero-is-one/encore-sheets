@@ -155,7 +155,6 @@
   "settingsMidiDevices": "Urządzenia MIDI",
   "settingsMidiNoneConnected": "Brak połączonych",
   "settingsMidiConnectedCount": "{count, plural, one{{count} połączone} few{{count} połączone} many{{count} połączonych} other{{count} połączonego}}",
-  "settingsBindWaiting": "Naciśnij klawisz…",
   "settingsBind": "Przypisz…",
   "settingsPresetDefaultName": "Mój zestaw",
   "settingsGroupName": "NAZWA",

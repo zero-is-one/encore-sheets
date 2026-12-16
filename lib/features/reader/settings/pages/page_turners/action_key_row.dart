@@ -3,6 +3,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/l10n/l10n.dart';
+import '../../../../../core/midi/midi_message.dart';
 import '../../../../../core/theme/encore_colors.dart';
 import '../../../../../core/theme/encore_theme.dart';
 import '../../../../../core/widgets/encore_widgets.dart';
@@ -11,14 +12,16 @@ import '../../app_prefs.dart';
 import 'key_chip.dart';
 
 /// One reader action on the Page turners page. Closed, it is a single line:
-/// the label and up to [_shown] of its keys and face gestures, then "+n"
-/// for the rest. Tapped open, it lists every key and face gesture (tap one
-/// to remove it), Bind…, which waits for the next key or pedal press, and
-/// Face gesture…, which lists the gestures to choose from.
+/// the label and up to [_shown] of its keys, MIDI messages and face
+/// gestures, then "+n" for the rest. Tapped open, it lists them all (tap
+/// one to remove it), Bind…, which waits for the next key, pedal or MIDI
+/// press, and Face gesture…, which lists the gestures to choose from.
 class ActionKeyRow extends StatelessWidget {
   const ActionKeyRow({
     required this.action,
     required this.keys,
+    required this.midi,
+    required this.midiLocked,
     required this.faces,
     required this.faceSupported,
     required this.open,
@@ -28,6 +31,7 @@ class ActionKeyRow extends StatelessWidget {
     required this.onTap,
     required this.onCapture,
     required this.onUnbind,
+    required this.onUnbindMidi,
     required this.onPickFace,
     required this.onAddFace,
     required this.onRemoveFace,
@@ -36,6 +40,10 @@ class ActionKeyRow extends StatelessWidget {
 
   final ReaderAction action;
   final List<LogicalKeyboardKey> keys;
+  final List<MidiMessage> midi;
+
+  /// Restrictions lock MIDI setup: [midi] shows but can't be removed.
+  final bool midiLocked;
 
   /// The face gestures set to run [action].
   final List<FaceGesture> faces;
@@ -58,6 +66,7 @@ class ActionKeyRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onCapture;
   final ValueChanged<LogicalKeyboardKey> onUnbind;
+  final ValueChanged<MidiMessage> onUnbindMidi;
   final VoidCallback onPickFace;
   final ValueChanged<FaceGesture> onAddFace;
   final ValueChanged<FaceGesture> onRemoveFace;
@@ -129,6 +138,13 @@ class ActionKeyRow extends StatelessWidget {
                 removable: true,
                 onTap: () => onUnbind(k),
               ),
+            for (final m in midi)
+              KeyChip(
+                label: m.triggerLabel(l10n),
+                icon: midiLocked ? TablerIcons.lock : TablerIcons.piano,
+                removable: !midiLocked,
+                onTap: midiLocked ? null : () => onUnbindMidi(m),
+              ),
             for (final g in faces)
               KeyChip(
                 label: g.label(l10n),
@@ -137,7 +153,7 @@ class ActionKeyRow extends StatelessWidget {
                 onTap: () => onRemoveFace(g),
               ),
             KeyChip(
-              label: capturing ? l10n.settingsBindWaiting : l10n.settingsBind,
+              label: capturing ? l10n.settingsBindPress : l10n.settingsBind,
               amber: true,
               onTap: onCapture,
             ),
@@ -187,6 +203,7 @@ class ActionKeyRow extends StatelessWidget {
   List<Widget> _summary(AppLocalizations l10n) {
     final caps = <Widget>[
       for (final k in keys) KeyCap(keyName(k, l10n)),
+      for (final m in midi) KeyCap(m.triggerLabel(l10n), midi: true),
       for (final g in faces) KeyCap.face(g.label(l10n), g.icon),
     ];
     if (caps.isEmpty) {

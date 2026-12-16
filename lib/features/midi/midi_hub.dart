@@ -6,6 +6,7 @@ import '../../core/midi/midi_backend.dart';
 import '../../core/midi/midi_message.dart';
 import '../../core/storage/app_storage.dart';
 import '../reader/settings/app_prefs.dart';
+import '../reader/settings/double_press.dart';
 import 'midi_error.dart';
 
 export 'midi_error.dart';
@@ -29,8 +30,9 @@ class ScoreMidi {
 /// MIDI for the whole app: the devices (connect, disconnect, Bluetooth
 /// scan, reconnecting remembered ones at start), messages bound to reader
 /// actions, each score's [ScoreMidi], and Learn. Incoming presses go, in
-/// order, to Learn, to a score's open trigger ([scoreRequests]), then to
-/// a bound action ([actions]). Saved in `midi.json`.
+/// order, to Learn, to [onPress], to a score's open trigger
+/// ([scoreRequests]), then to a bound action ([actions]), unless that
+/// comes too soon after the last ([DoublePress]). Saved in `midi.json`.
 ///
 /// Restrictions' "External connections and automation" lock ([locked])
 /// keeps bound pedals working, like keyboard pedals, but blocks changing
@@ -68,6 +70,10 @@ class MidiHub extends ChangeNotifier {
   Timer? _scanTimer;
   final _actions = StreamController<ReaderAction>.broadcast();
   final _scoreRequests = StreamController<int>.broadcast();
+
+  /// Takes every press while set, so none runs anything: Settings › Page
+  /// turners shows what they do instead. [device] is the device's name.
+  void Function(MidiMessage message, String? device)? onPress;
 
   Stream<ReaderAction> get actions => _actions.stream;
 
@@ -212,19 +218,37 @@ class MidiHub extends ChangeNotifier {
       c.complete(locked ? null : m);
       return notifyListeners();
     }
-    final key = triggerKey(m);
-    // A trigger that opens a score is automation: while locked, presses
-    // only run their bound actions.
-    if (!locked) {
-      for (final MapEntry(key: id, value: s) in scores.entries) {
-        if (s.trigger case final t? when triggerKey(t) == key) {
-          return _scoreRequests.add(id);
-        }
+    if (onPress case final take?) {
+      String? name;
+      for (final d in devices) {
+        if (d.id == input.device) name = d.name;
       }
+      return take(m, name);
     }
+    if (scoreFor(m) case final id?) return _scoreRequests.add(id);
+    if (actionFor(m) case final a?) {
+      if (DoublePress.shared.tooSoon(a) == null) _actions.add(a);
+    }
+  }
+
+  /// The score [m] opens. None while [locked]: that's automation, and
+  /// presses then only run their bound actions.
+  int? scoreFor(MidiMessage m) {
+    if (locked) return null;
+    final key = triggerKey(m);
+    for (final MapEntry(key: id, value: s) in scores.entries) {
+      if (s.trigger case final t? when triggerKey(t) == key) return id;
+    }
+    return null;
+  }
+
+  /// The action [m] runs, whatever its velocity or value.
+  ReaderAction? actionFor(MidiMessage m) {
+    final key = triggerKey(m);
     for (final MapEntry(key: a, value: list) in bindings.entries) {
-      if (list.any((b) => triggerKey(b) == key)) return _actions.add(a);
+      if (list.any((b) => triggerKey(b) == key)) return a;
     }
+    return null;
   }
 
   /// Binds [m] to [action], taking it from any other action. Not while
@@ -240,7 +264,16 @@ class MidiHub extends ChangeNotifier {
 
   void unbind(ReaderAction action, MidiMessage m) {
     if (locked) return;
-    bindings[action]!.remove(m);
+    bindings[action]!.removeWhere((b) => triggerKey(b) == triggerKey(m));
+    changed();
+  }
+
+  /// Puts [saved] (a copy of [bindings]) back. Not while [locked].
+  void restoreBindings(Map<ReaderAction, List<MidiMessage>> saved) {
+    if (locked) return;
+    for (final e in saved.entries) {
+      bindings[e.key] = [...e.value];
+    }
     changed();
   }
 

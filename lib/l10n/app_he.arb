@@ -155,7 +155,6 @@
   "settingsMidiDevices": "מכשירי MIDI",
   "settingsMidiNoneConnected": "אין מכשיר מחובר",
   "settingsMidiConnectedCount": "{count, plural, other{{count} מחוברים}}",
-  "settingsBindWaiting": "לחיצה על מקש…",
   "settingsBind": "שיוך…",
   "settingsPresetDefaultName": "ההגדרות שלי",
   "settingsGroupName": "שם",

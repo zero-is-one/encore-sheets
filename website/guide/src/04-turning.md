@@ -3,8 +3,8 @@
 Every way of turning works everywhere in the app:
 
 - **Touch:** tap the edges or swipe. See **Taps and holds** below to change what they do.
-- **Pedal and keyboard:** Bluetooth page-turn pedals and the arrow, Page Up/Down, Space and Enter keys. Pair a pedal in your device's Bluetooth settings, then open **Settings** › **Page turners and shortcuts** and press it to see what it does, or to change it. Tap an action in the list there to add or remove its keys. Home and End go to the top and bottom of the page. See **Pedals** below.
-- **MIDI:** connect a MIDI device in **Settings** › **MIDI**, tap **Learn…** beside an action, then press the pedal, key or button that should run it. USB devices appear when plugged in; on tablets and Macs, **Scan** finds Bluetooth MIDI devices (Windows has USB MIDI only).
+- **Pedal and keyboard:** Bluetooth page-turn pedals and the arrow, Page Up/Down, Space and Enter keys. Pair a pedal in your device's Bluetooth settings, then open **Settings** › **Page turners and shortcuts** and press it to see what it does, or to change it. Tap an action in the list there to add or remove its pedals and keys. Home and End go to the top and bottom of the page. See **Pedals** below.
+- **MIDI:** connect a MIDI device in **Settings** › **MIDI**, tap **Learn…** beside an action, then press the pedal, key or button that should run it. Once it's connected, you can also press it in **Page turners and shortcuts**, like any other pedal. USB devices appear when plugged in; on tablets and Macs, **Scan** finds Bluetooth MIDI devices (Windows has USB MIDI only).
 - **Mouse:** click the edges, or turn the wheel.
 - **Face gestures** (Android and iPad): turn pages with a wink, a smile or a turn of the head.
 
@@ -13,10 +13,21 @@ Every way of turning works everywhere in the app:
 Most Bluetooth pedals act as a keyboard, and many have several modes. Any that sends keys works:
 
 - **Arrow keys**, or **Page Up and Page Down:** one pedal turns on, the other back.
-- **Space and Enter:** both pedals turn on at first. Open **Settings** › **Page turners and shortcuts**, press the pedal that should go back, tap **Change** and choose **Previous page**.
-- **MIDI:** set it up in **Settings** › **MIDI** instead.
+- **Space and Enter:** both pedals turn on at first, so set them up as below.
+- **MIDI:** connect it in **Settings** › **MIDI** first, then set it up as below.
+
+To set up a left and a right pedal:
+
+1. Open **Settings** › **Page turners and shortcuts** and tap **Set up left and right pedals**.
+2. Press your left pedal, then your right. The left becomes **Previous page** and the right **Next page**. Nothing changes until both are heard, and **Cancel** leaves everything as it was.
+3. Press them to try: the small page turns. With more than two pedals, press another one and tap **Set** or **Change** to choose what it does.
+4. Tap **Done**, or **Undo** to go back to how it was.
+
+If both pedals send the same key, change the mode on the pedal and start again. With a single pedal, tap **Use it for Next page only**. After setting up a Space and Enter pedal, Space on a keyboard goes back too, because the app can't tell them apart.
 
 Each press counts once, however long you hold the pedal: one page, not several. A MIDI pedal that sends how far down it is also counts once, and is ready again when it's all the way up.
+
+Some pedals bounce and turn two pages at one press. **Ignore double presses**, on the same page, ignores the same action for a short time after it ran: tap it to choose 0.2, 0.3 or 0.5 seconds. It's off at first, because two quick turns on purpose then count as one too. Use the shortest time that works. A quick **Previous page** after a wrong **Next page** still works, and touches and face gestures aren't affected.
 
 If a pedal does nothing, it may be asleep: the first press may only wake it, so press it once before you play. [Help](help.html) has more to check, and what to do when the on-screen keyboard is missing on an iPad.
 

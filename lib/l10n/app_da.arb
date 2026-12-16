@@ -155,7 +155,6 @@
   "settingsMidiDevices": "MIDI-enheder",
   "settingsMidiNoneConnected": "Ingen forbundet",
   "settingsMidiConnectedCount": "{count, plural, other{{count} forbundet}}",
-  "settingsBindWaiting": "Tryk på en tast…",
   "settingsBind": "Tildel…",
   "settingsPresetDefaultName": "Min profil",
   "settingsGroupName": "NAVN",

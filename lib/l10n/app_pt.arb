@@ -155,7 +155,6 @@
   "settingsMidiDevices": "Dispositivos MIDI",
   "settingsMidiNoneConnected": "Nenhum conectado",
   "settingsMidiConnectedCount": "{count, plural, other{{count} conectados}}",
-  "settingsBindWaiting": "Pressione uma tecla…",
   "settingsBind": "Atribuir…",
   "settingsPresetDefaultName": "Minha predefinição",
   "settingsGroupName": "NOME",

@@ -155,7 +155,6 @@
   "settingsMidiDevices": "Dispozitive MIDI",
   "settingsMidiNoneConnected": "Niciunul conectat",
   "settingsMidiConnectedCount": "{count, plural, one{{count} conectat} few{{count} conectate} other{{count} de conectate}}",
-  "settingsBindWaiting": "Apasă o tastă…",
   "settingsBind": "Asociază…",
   "settingsPresetDefaultName": "Presetarea mea",
   "settingsGroupName": "NUME",

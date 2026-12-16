@@ -155,7 +155,6 @@
   "settingsMidiDevices": "MIDI-eszközök",
   "settingsMidiNoneConnected": "Nincs csatlakoztatva",
   "settingsMidiConnectedCount": "{count, plural, other{{count} csatlakoztatva}}",
-  "settingsBindWaiting": "Nyomj meg egy billentyűt…",
   "settingsBind": "Hozzárendelés…",
   "settingsPresetDefaultName": "Saját profil",
   "settingsGroupName": "NÉV",

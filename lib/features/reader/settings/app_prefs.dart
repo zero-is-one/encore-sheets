@@ -160,6 +160,22 @@ class InputBindings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The action [key] runs.
+  ReaderAction? actionFor(LogicalKeyboardKey key) {
+    for (final MapEntry(key: action, value: list) in keys.entries) {
+      if (list.contains(key)) return action;
+    }
+    return null;
+  }
+
+  /// Puts [saved] (a copy of [keys]) back.
+  void restore(Map<ReaderAction, List<LogicalKeyboardKey>> saved) {
+    for (final e in saved.entries) {
+      keys[e.key] = [...e.value];
+    }
+    notifyListeners();
+  }
+
   /// Back to the first-run bindings.
   void restoreDefaults() {
     for (final e in InputBindings().keys.entries) {

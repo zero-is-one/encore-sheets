@@ -9,6 +9,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
+import '../reader/settings/double_press.dart';
 import 'ensemble_peer.dart';
 import 'ensemble_protocol.dart';
 import 'ensemble_session.dart';
@@ -101,7 +102,11 @@ class _MirrorScreenState extends State<MirrorScreen> {
     };
     if (dir == 0) return KeyEventResult.ignored;
     // Held down, it turns once; the repeats would move the focus.
-    if (event is KeyDownEvent) _turn(dir);
+    final presses = DoublePress.shared;
+    if (event is KeyDownEvent &&
+        presses.tooSoon((#mirror, dir), presses.timeOf(event)) == null) {
+      _turn(dir);
+    }
     return KeyEventResult.handled;
   }
 

@@ -155,7 +155,6 @@
   "settingsMidiDevices": "MIDI-пристрої",
   "settingsMidiNoneConnected": "Не підключено",
   "settingsMidiConnectedCount": "{count, plural, one{{count} підключено} few{{count} підключено} many{{count} підключено} other{{count} підключено}}",
-  "settingsBindWaiting": "Натисніть клавішу…",
   "settingsBind": "Призначити…",
   "settingsPresetDefaultName": "Мій пресет",
   "settingsGroupName": "НАЗВА",

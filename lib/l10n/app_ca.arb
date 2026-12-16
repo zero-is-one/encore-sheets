@@ -155,7 +155,6 @@
   "settingsMidiDevices": "Dispositius MIDI",
   "settingsMidiNoneConnected": "Cap connectat",
   "settingsMidiConnectedCount": "{count, plural, other{{count} connectats}}",
-  "settingsBindWaiting": "Prem una tecla…",
   "settingsBind": "Assigna…",
   "settingsPresetDefaultName": "El meu perfil",
   "settingsGroupName": "NOM",

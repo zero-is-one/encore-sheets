@@ -155,7 +155,6 @@
   "settingsMidiDevices": "MIDI デバイス",
   "settingsMidiNoneConnected": "未接続",
   "settingsMidiConnectedCount": "{count, plural, other{{count} 台接続中}}",
-  "settingsBindWaiting": "キーを押してください…",
   "settingsBind": "割り当て…",
   "settingsPresetDefaultName": "マイプリセット",
   "settingsGroupName": "名前",

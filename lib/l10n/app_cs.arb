@@ -155,7 +155,6 @@
   "settingsMidiDevices": "Zařízení MIDI",
   "settingsMidiNoneConnected": "Nic nepřipojeno",
   "settingsMidiConnectedCount": "{count, plural, one{{count} připojeno} few{{count} připojena} many{{count} připojeno} other{{count} připojeno}}",
-  "settingsBindWaiting": "Stiskni klávesu…",
   "settingsBind": "Přiřadit…",
   "settingsPresetDefaultName": "Moje předvolba",
   "settingsGroupName": "NÁZEV",

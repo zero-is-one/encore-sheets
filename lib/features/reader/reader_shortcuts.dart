@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/enter_key.dart';
 import 'settings/app_prefs.dart';
+import 'settings/double_press.dart';
 
 /// Keyboard bindings for the reader, from [InputBindings] (pedals send keys
 /// too): each bound key runs [onAction] with its action; Escape closes
@@ -28,7 +29,7 @@ Map<ShortcutActivator, VoidCallback> readerShortcuts({
     if (pageTurns || action == closes)
       for (final k in keys)
         if ((pageTurns && !typing) || !typesText(k))
-          PressOnce(k): () => onAction(action),
+          PressOnce(k, action): () => onAction(action),
   const SingleActivator(LogicalKeyboardKey.escape): onEscape,
   if (onFind != null) ...{
     const SingleActivator(LogicalKeyboardKey.keyF, control: true): onFind,
@@ -37,9 +38,12 @@ Map<ShortcutActivator, VoidCallback> readerShortcuts({
 };
 
 /// A bound key or pedal. [ReaderKeys] runs it when it goes down, not when
-/// it repeats. Enter goes to a focused button or text field instead.
+/// it repeats, nor when it comes too soon after [action] last ran
+/// ([DoublePress]). Enter goes to a focused button or text field instead.
 class PressOnce extends SingleActivator {
-  const PressOnce(super.trigger);
+  const PressOnce(super.trigger, this.action);
+
+  final ReaderAction action;
 
   @override
   bool accepts(KeyEvent event, HardwareKeyboard state) =>
@@ -79,6 +83,10 @@ class _ReaderKeysState extends State<ReaderKeys> {
       if (activator is PressOnce) {
         if (event is KeyRepeatEvent) continue;
         _held.add(event.physicalKey);
+        final presses = DoublePress.shared;
+        if (presses.tooSoon(activator.action, presses.timeOf(event)) != null) {
+          continue;
+        }
       }
       run();
     }

@@ -155,7 +155,6 @@
   "settingsMidiDevices": "Συσκευές MIDI",
   "settingsMidiNoneConnected": "Καμία συνδεδεμένη",
   "settingsMidiConnectedCount": "{count, plural, other{{count} συνδεδεμένες}}",
-  "settingsBindWaiting": "Πατήστε ένα πλήκτρο…",
   "settingsBind": "Αντιστοίχιση…",
   "settingsPresetDefaultName": "Η προρρύθμισή μου",
   "settingsGroupName": "ΟΝΟΜΑ",
