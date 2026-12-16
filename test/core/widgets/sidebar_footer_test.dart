@@ -1,17 +1,12 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:encore_sheets/core/storage/app_storage.dart';
-import 'package:encore_sheets/core/storage/auto_backup.dart';
-import 'package:encore_sheets/core/storage/disk_space.dart';
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/core/theme/encore_colors.dart';
-import 'package:encore_sheets/core/widgets/sidebar_backup_status.dart';
 import 'package:encore_sheets/core/widgets/sidebar_parts.dart';
 import 'package:encore_sheets/features/backup/backup_card.dart';
-import 'package:encore_sheets/features/backup/cloud/cloud_backup.dart';
-import 'package:encore_sheets/features/backup/cloud/widgets/cloud_sidebar_status.dart';
-import 'package:encore_sheets/features/backup/widgets/local_backup_view.dart';
-import 'package:flutter/foundation.dart';
+import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/widgets/backup_sidebar_status.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,10 +15,25 @@ import '../../helpers/localized_app.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-  setUp(() => AutoBackup.shared.reset());
-  tearDown(() => AutoBackup.shared.reset());
+  late CloudAccount account;
 
-  Future<void> pump(WidgetTester tester, {VoidCallback? onBackup}) async {
+  setUp(() async {
+    SecretStore.fake = {};
+    account = await CloudAccounts.shared.add(
+      service: CloudService.dropbox,
+      name: 'me',
+    );
+    BackupPlaces.shared = BackupPlaces();
+  });
+  tearDown(() async {
+    BackupPlaces.shared = BackupPlaces();
+    await CloudAccounts.shared.remove(account);
+    SecretStore.fake = null;
+  });
+
+  var opened = 0;
+  Future<void> pump(WidgetTester tester) async {
+    opened = 0;
     await tester.pumpWidget(
       LocalizedApp(
         home: Scaffold(
@@ -32,7 +42,10 @@ void main() {
             child: SidebarFooter(
               onSettings: () {},
               onSupport: () {},
-              backup: BackupSidebarStatus(onTap: onBackup),
+              backup: BackupSidebarStatus(
+                key: UniqueKey(),
+                onTap: () => opened++,
+              ),
             ),
           ),
         ),
@@ -41,138 +54,88 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('no backup status while automatic backups are off', (
+  /// Dropbox among the places (nothing is written: there's no library
+  /// folder), as [f] says it stands.
+  void cloud(void Function(BackupPlace p) f) {
+    final p = BackupPlaces.shared.add((kind: PlaceKind.cloud, ref: account.id));
+    BackupPlaces.shared.stop();
+    f(p);
+  }
+
+  void here(DateTime? last) => BackupPlaces.shared.byId('device')!.last = last;
+
+  Color color(WidgetTester tester) =>
+      tester.widget<SidebarStatusRow>(find.byType(SidebarStatusRow)).color;
+
+  testWidgets('before the first backup, then on this device only', (
     tester,
   ) async {
-    AutoBackup.shared.on = false;
     await pump(tester);
-    expect(find.byType(SidebarBackupStatus), findsNothing);
-    expect(find.text('Settings'), findsOneWidget);
-  });
-
-  testWidgets('after Not now, one quiet line opens Backup', (tester) async {
-    addTearDown(CloudBackup.shared.reset);
-    AutoBackup.shared.on = false;
-    var opened = 0;
-    await pump(tester, onBackup: () => opened++);
-    expect(find.text('No cloud backup yet'), findsNothing);
-    CloudBackup.shared.answerPrompt();
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('No cloud backup yet'));
-    expect(opened, 1);
-    // Backup files on this device have a line of their own.
-    AutoBackup.shared.on = true;
-    await tester.pumpAndSettle();
-    expect(find.text('No cloud backup yet'), findsNothing);
-  });
-
-  testWidgets('shows the backup status once automatic backups are on, '
-      'and tapping it opens Backup', (tester) async {
-    var opened = 0;
-    await pump(tester, onBackup: () => opened++);
-    AutoBackup.shared.on = true;
-    await tester.pumpAndSettle();
     expect(find.text('No backup yet'), findsOneWidget);
-    await tester.tap(find.byType(SidebarBackupStatus));
+    here(DateTime.now());
+    await pump(tester);
+    expect(find.text('Backed up on this device only'), findsOneWidget);
+    expect(color(tester), EncoreColors.amber);
+    await tester.tap(find.byType(SidebarStatusRow));
     expect(opened, 1);
-    AutoBackup.shared.on = false;
-    await tester.pumpAndSettle();
-    expect(find.byType(SidebarBackupStatus), findsNothing);
   });
 
-  group('backup files', () {
-    late Directory tmp;
+  testWidgets('one line however many places', (tester) async {
+    here(DateTime.now());
+    cloud((p) => p.last = DateTime.now());
+    await pump(tester);
+    expect(find.text('Backed up in 2 places'), findsOneWidget);
+    expect(color(tester), EncoreColors.emerald);
+  });
 
-    setUp(() async {
-      tmp = await Directory.systemTemp.createTemp('sidebar');
-      await AppStorage.locate(dir: tmp);
-    });
+  testWidgets('a place with a problem is named, and Backup opens at it', (
+    tester,
+  ) async {
+    here(DateTime.now());
+    cloud(
+      (p) => p
+        ..last = DateTime.now().subtract(const Duration(days: 9))
+        ..problem = PlaceProblem.full,
+    );
+    await pump(tester);
+    expect(find.text('Dropbox is full'), findsOneWidget);
+    expect(find.text('Not backed up there for 9 days'), findsOneWidget);
+    expect(color(tester), EncoreColors.rose);
+    await tester.tap(find.byType(SidebarStatusRow));
+    expect(opened, 1);
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(body: BackupCard(onClose: () {})),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Dropbox'), findsOneWidget);
+    expect(find.text('Schedule'), findsOneWidget);
+  });
 
-    tearDown(() async {
-      AppStorage.reset();
-      DiskSpace.fake = null;
-      await tmp.delete(recursive: true);
-    });
+  testWidgets('waiting for Wi-Fi is no alarm', (tester) async {
+    here(DateTime.now());
+    cloud(
+      (p) => p
+        ..last = DateTime.now()
+        ..problem = PlaceProblem.needsWifi,
+    );
+    await pump(tester);
+    expect(find.textContaining('waiting for Wi'), findsOneWidget);
+    expect(color(tester), EncoreColors.amber);
+  });
 
-    void made({String? folder}) {
-      final at = DateTime.now().subtract(const Duration(hours: 2));
-      File('${tmp.path}/backups.json').writeAsStringSync(
-        jsonEncode({'lastAutomatic': at.toIso8601String(), 'folder': ?folder}),
-      );
-      AutoBackup.shared.load();
-    }
+  testWidgets('no place at all is an alarm', (tester) async {
+    BackupPlaces.shared.remove('device');
+    await pump(tester);
+    expect(find.text('Not backed up'), findsOneWidget);
+    expect(color(tester), EncoreColors.rose);
+  });
 
-    Color color(WidgetTester tester) =>
-        tester.widget<SidebarStatusRow>(find.byType(SidebarStatusRow)).color;
-
-    testWidgets('are on this device only, in gray, and lead to cloud backup', (
-      tester,
-    ) async {
-      made();
-      var opened = 0;
-      await pump(tester, onBackup: () => opened++);
-      final line = find.textContaining('Backed up on this device only · ');
-      expect(line, findsOneWidget);
-      expect(color(tester), EncoreColors.textTertiary);
-      await tester.tap(line);
-      expect(opened, 1);
-      // What it opens: the services to back up to.
-      await tester.pumpWidget(
-        LocalizedApp(
-          home: Scaffold(body: BackupCard(onClose: () {})),
-        ),
-      );
-      await tester.pump();
-      expect(find.text('Back up to your cloud'), findsOneWidget);
-    });
-
-    testWidgets('in a folder of the user’s own, no claim is made of where', (
-      tester,
-    ) async {
-      made(folder: r'\\nas\music');
-      await pump(tester);
-      expect(
-        find.textContaining('Backed up to your folder · '),
-        findsOneWidget,
-      );
-      expect(find.textContaining('this device'), findsNothing);
-      expect(color(tester), EncoreColors.textTertiary);
-    });
-
-    for (final (platform, own, says) in [
-      (TargetPlatform.android, false, true),
-      (TargetPlatform.android, true, false),
-      (TargetPlatform.windows, false, false),
-    ]) {
-      testWidgets('uninstalling is mentioned on $platform, own folder $own: '
-          '$says', (tester) async {
-        debugDefaultTargetPlatformOverride = platform;
-        made(folder: own ? '${tmp.path}/mine' : null);
-        await tester.pumpWidget(
-          LocalizedApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: LocalBackupView(
-                  auto: AutoBackup.shared,
-                  wide: false,
-                  bytes: 1,
-                  onBusy: (_) {},
-                ),
-              ),
-            ),
-          ),
-        );
-        await tester.pump();
-        expect(
-          find.textContaining('Uninstalling Encore deletes them too'),
-          says ? findsOneWidget : findsNothing,
-        );
-        expect(
-          find.textContaining('lost if this device is lost'),
-          own ? findsNothing : findsOneWidget,
-        );
-        debugDefaultTargetPlatformOverride = null;
-      });
-    }
+  testWidgets('an empty library has nothing to back up', (tester) async {
+    Library.shared = Library.fromJson({'scores': <Object?>[]});
+    addTearDown(() => Library.shared = Library.sample());
+    await pump(tester);
+    expect(find.text('No scores to back up'), findsOneWidget);
   });
 }

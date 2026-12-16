@@ -10,7 +10,6 @@ import '../error_log.dart';
 import '../library/library.dart';
 import '../models/score.dart';
 import 'app_storage.dart';
-import 'auto_backup.dart';
 import 'backup.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
@@ -34,14 +33,13 @@ class LibraryFailure {
 /// What made a copy of the library ([RecoveryCopy]).
 enum RecoveryKind { daily, beforeSync, beforeRestore, automatic, manual }
 
-/// A copy of the library to go back to: a snapshot (with its number of
-/// [scores]) or a backup in the backups folder (with its size).
+/// A copy of the library to go back to, a snapshot or a backup: [open]
+/// gives it as a backup file.
 typedef RecoveryCopy = ({
-  File file,
   DateTime made,
   RecoveryKind kind,
-  int? scores,
-  int? bytes,
+  int scores,
+  Future<File> Function() open,
 });
 
 /// The library after a recovery: its scores, and how many of them were
@@ -133,13 +131,17 @@ abstract final class LibraryRecovery {
     AppStorage.closeDatabase();
   }
 
+  /// Lists the backups in the places this device reaches without the
+  /// library open (set at launch by the backup feature).
+  static Future<List<RecoveryCopy>> Function()? backups;
+
   /// The copies on this device that hold any scores, newest first.
   static Future<List<RecoveryCopy>> copies() async {
     final out = <RecoveryCopy>[
       for (final s in await Backups.snapshots())
         if (s.scores > 0)
           (
-            file: s.file,
+            open: () async => s.file,
             made: s.taken,
             kind: switch (s.reason) {
               Backups.daily => RecoveryKind.daily,
@@ -147,22 +149,11 @@ abstract final class LibraryRecovery {
               _ => RecoveryKind.beforeRestore,
             },
             scores: s.scores,
-            bytes: null,
           ),
     ];
     try {
-      AutoBackup.shared.load();
-      for (final b in await AutoBackup.shared.list()) {
-        out.add((
-          file: b.file,
-          made: b.made,
-          kind: b.automatic ? RecoveryKind.automatic : RecoveryKind.manual,
-          scores: null,
-          bytes: b.bytes,
-        ));
-      }
+      out.addAll(await backups?.call() ?? const []);
     } on Object catch (e, stack) {
-      // The folder may be on a drive that isn't there: the snapshots are.
       ErrorLog.record('listing backups', e, stack);
     }
     return out..sort((a, b) => b.made.compareTo(a.made));

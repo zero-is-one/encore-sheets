@@ -6,100 +6,92 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/storage/app_storage.dart';
-import '../../core/storage/auto_backup.dart';
-import '../../core/theme/encore_colors.dart';
-import '../../core/theme/encore_theme.dart';
 import '../reader/widgets/reader_dialogs.dart';
+import '../sync/ui/backup_panel.dart';
 import 'backup_actions.dart';
-import 'cloud/cloud_backup.dart';
-import 'cloud/widgets/cloud_backup_view.dart';
-import 'cloud/widgets/cloud_restore_flow.dart';
-import 'cloud/widgets/cloud_service_list.dart';
-import 'widgets/local_backup_view.dart';
+import 'backup_nav.dart';
+import 'pages/backup_home_page.dart';
+import 'pages/place_page.dart';
+import 'places/backup_places.dart';
+import 'places/backup_upload.dart';
+import 'places/copy_groups.dart';
 
-/// Backup panel: cloud backup ([CloudBackupView]) first, and from it the
-/// pages to change the account, restore a cloud backup, and the backup
-/// files kept on this device ([LocalBackupView]).
+/// The Backup card: how the library is backed up and where
+/// ([BackupHomePage]), and from it a page for each place, for what a
+/// backup holds, and for restoring one.
 class BackupCard extends StatefulWidget {
   const BackupCard({
     required this.onClose,
     this.onToast,
     this.onOpenMerge,
-    this.auto,
     super.key,
   });
 
   final VoidCallback onClose;
   final ValueChanged<String>? onToast;
 
-  /// Opens Tools › Sync at Merge from a backup (from Restore's link to
-  /// it); the link is plain text when null.
+  /// Opens Tools › Sync at Merge from a backup.
   final VoidCallback? onOpenMerge;
 
-  /// The automatic backups to show (tests); [AutoBackup.shared] if null.
-  final AutoBackup? auto;
+  static bool _atRestore = false;
+  static String? _atPlace;
 
-  /// Window width from which the panel shows two columns.
-  static const twoColumns = 1000.0;
+  /// Opens the next card at Restore.
+  static void showRestore() => _atRestore = true;
 
-  static bool _atFiles = false;
-
-  /// Opens the next card at the backup files on this device.
-  static void showFiles() => _atFiles = true;
+  /// Opens the next card at the place [id].
+  static void showPlace(String id) => _atPlace = id;
 
   @override
   State<BackupCard> createState() => _BackupCardState();
 }
 
-enum _Page { cloud, account, restore, files }
-
-class _BackupCardState extends State<BackupCard> {
-  late final AutoBackup _auto = widget.auto ?? AutoBackup.shared;
-  late _Page _page;
-
-  /// The library is being replaced: a blocking overlay says so, and
-  /// nothing closes the card.
+class _BackupCardState extends State<BackupCard> implements BackupNav {
+  /// The pages open over the first one.
+  final _steps = <BackupStep>[];
+  late int _tab;
   bool _busy = false;
 
-  /// How big the library, and the recordings in it, are; null until
-  /// measured.
-  int? _bytes;
-  int? _audioBytes;
+  @override
+  late final CopyFinder finder = CopyFinder(BackupPlaces.shared);
+  @override
+  int? libraryBytes;
+  @override
+  int? audioBytes;
 
   @override
   void initState() {
     super.initState();
-    _page = BackupCard._atFiles ? _Page.files : _Page.cloud;
-    BackupCard._atFiles = false;
-    _auto.addListener(_changed);
+    _tab = BackupCard._atRestore ? 1 : 0;
+    if (BackupPlaces.shared.byId(BackupCard._atPlace) case final p?) {
+      _steps.add(placeStep(this, p.id));
+    }
+    BackupCard._atRestore = false;
+    BackupCard._atPlace = null;
     unawaited(_measure());
+    unawaited(finder.look());
   }
 
   @override
   void dispose() {
-    _auto.removeListener(_changed);
+    finder.dispose();
     super.dispose();
-  }
-
-  void _changed() {
-    if (mounted) setState(() {});
   }
 
   /// Adds up the sizes of the library's files in a background isolate.
   Future<void> _measure() async {
     final root = AppStorage.root;
     if (root == null) {
-      _bytes = _audioBytes = 0;
+      libraryBytes = audioBytes = 0;
       return;
     }
     try {
       final (all, audio) = await _sizesIn(root.path);
-      if (mounted) {
-        setState(() {
-          _bytes = all;
-          _audioBytes = audio;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        libraryBytes = all;
+        audioBytes = audio;
+      });
     } on Object catch (e) {
       debugPrint('Could not measure the library: $e');
     }
@@ -115,120 +107,78 @@ class _BackupCardState extends State<BackupCard> {
     var audio = 0;
     for (final e in root.listSync(recursive: true)) {
       if (e is! File) continue;
-      final size = e.lengthSync();
-      all += size;
       final rel = e.path
           .substring(path.length + 1)
           .replaceAll(Platform.pathSeparator, '/');
-      if (CloudBackup.isAudio(rel)) audio += size;
+      if (rel.startsWith('thumbs/')) continue;
+      final size = e.lengthSync();
+      all += size;
+      if (isAudioFile(rel)) audio += size;
     }
     return (all, audio);
   }
 
-  void _go(_Page page) => setState(() => _page = page);
+  @override
+  void push(BackupStep step) => setState(() => _steps.add(step));
+
+  @override
+  void pop() {
+    if (mounted && _steps.isNotEmpty) setState(_steps.removeLast);
+  }
+
+  @override
+  void home() => setState(_steps.clear);
+
+  @override
+  void close() => widget.onClose();
+
+  @override
+  void toast(String message) => widget.onToast?.call(message);
+
+  @override
+  set busy(bool value) {
+    if (mounted) setState(() => _busy = value);
+  }
+
+  @override
+  Future<void> reload() async {
+    if (mounted) await reloadAfterRestore(context);
+  }
+
+  @override
+  void merge(File file, String label) {
+    if (!mounted) return;
+    BackupPanel.openWith(file, label);
+    widget.onOpenMerge?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final wide = MediaQuery.sizeOf(context).width >= BackupCard.twoColumns;
-    final (title, page) = switch (_page) {
-      _Page.cloud => (
-        l10n.backupTitle,
-        CloudBackupView(
-          auto: _auto,
-          wide: wide,
-          libraryBytes: _bytes,
-          audioBytes: _audioBytes,
-          onHide: widget.onClose,
-          onAccount: () => _go(_Page.account),
-          onRestore: () => _go(_Page.restore),
-          onFiles: () => _go(_Page.files),
-        ),
-      ),
-      _Page.account => (
-        l10n.cloudBackupChangeAccount,
-        CloudServiceList(
-          title: l10n.cloudBackupWhere,
-          current: CloudBackup.shared.account,
-          onAccount: (a) {
-            unawaited(CloudBackup.shared.switchTo(a));
-            _go(_Page.cloud);
-          },
-        ),
-      ),
-      _Page.restore => (
-        l10n.cloudRestoreTitle,
-        CloudRestoreFlow(
-          from: CloudBackup.shared.account,
-          onCancel: () => _go(_Page.cloud),
-          onFile: () => _go(_Page.files),
-          onOpen: () => unawaited(reloadAfterRestore(context)),
-          onBusy: (busy) => setState(() => _busy = busy),
-        ),
-      ),
-      _Page.files => (
-        _auto.ownFolder
-            ? l10n.backupOwnFolderTitle
-            : l10n.cloudBackupLocalTitle,
-        LocalBackupView(
-          auto: _auto,
-          wide: wide,
-          bytes: _bytes,
-          onBusy: (busy) => setState(() => _busy = busy),
-          onToast: widget.onToast,
-          onOpenMerge: widget.onOpenMerge,
-        ),
-      ),
-    };
-    // Cloud backup set up, or its account gone, while this is open: the
-    // card changes width.
-    final dialog = ListenableBuilder(
-      listenable: CloudBackup.shared,
+    final step = _steps.lastOrNull;
+    return ListenableBuilder(
+      // A place's name, in the title, can change with the others.
+      listenable: Listenable.merge([BackupPlaces.shared, finder]),
       builder: (context, _) => ReaderDialog(
-        eyebrow: l10n.backupLibraryEyebrow,
-        title: title,
-        width: switch (_page) {
-          _Page.files when wide => 920,
-          _Page.cloud when wide && CloudBackup.shared.setUp => 920,
-          _ => 500,
-        },
-        onBack: _page == _Page.cloud || _busy ? null : () => _go(_Page.cloud),
+        title: step?.title(l10n) ?? l10n.backupTitle,
+        width: 500,
+        onBack: step == null || _busy ? null : pop,
         onClose: _busy ? () {} : widget.onClose,
-        children: [page],
-      ),
-    );
-    if (!_busy || _page != _Page.files) return dialog;
-    // Restoring replaces the library: nothing else may be touched until
-    // it's done.
-    return Stack(
-      children: [
-        dialog,
-        Positioned.fill(
-          child: AbsorbPointer(
-            child: ColoredBox(
-              color: EncoreColors.scrim,
-              child: Center(
-                child: Semantics(
-                  liveRegion: true,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const CircularProgressIndicator(
-                        color: EncoreColors.amber,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        l10n.backupRestoring,
-                        style: EncoreText.sans(size: TextSize.subhead),
-                      ),
-                    ],
-                  ),
+        children: [
+          // Each page keeps what's chosen on it to itself, and is built
+          // again when a place changes.
+          KeyedSubtree(
+            key: ValueKey((_steps.length, step?.page.runtimeType)),
+            child:
+                step?.page ??
+                BackupHomePage(
+                  nav: this,
+                  tab: _tab,
+                  onTab: (i) => setState(() => _tab = i),
                 ),
-              ),
-            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

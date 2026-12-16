@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/device_id.dart';
 import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/app_storage.dart';
-import '../../../core/storage/auto_backup.dart';
 import '../../../core/storage/disk_space.dart';
 import '../../../core/storage/save_trouble.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -13,6 +13,9 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/widgets/reader_dialogs.dart';
 import '../backup_actions.dart';
+import '../places/backup_folder.dart';
+import '../places/backup_places.dart';
+import '../places/place_drives.dart';
 import 'inline_confirm.dart';
 
 bool _open = false;
@@ -37,15 +40,16 @@ Future<void> showFreeUpSpace(BuildContext context) async {
 }
 
 typedef _Found = ({
-  List<SavedBackup> all,
-  List<SavedBackup> older,
+  BackupFolder folder,
+  List<BackupCopy> all,
+  List<BackupCopy> older,
   int? free,
   bool here,
 });
 
-/// What the app can free on a full device: its older automatic backups.
-/// Shows how much the backups take, and deletes all the automatic ones but
-/// the newest after asking. Backups made by hand are left alone.
+/// What the app can free on a full device: the checkpoints among the
+/// backups kept on it. Shows how much the backups take, and deletes those
+/// after asking. The latest copy, and ones the user kept, are left alone.
 class FreeUpSpace extends StatefulWidget {
   const FreeUpSpace({required this.onClose, super.key});
 
@@ -56,7 +60,7 @@ class FreeUpSpace extends StatefulWidget {
 }
 
 class _FreeUpSpaceState extends State<FreeUpSpace> {
-  final _auto = AutoBackup.shared;
+  final _places = BackupPlaces.shared;
   _Found? _found;
   Object? _error;
   bool _asking = false;
@@ -70,13 +74,24 @@ class _FreeUpSpaceState extends State<FreeUpSpace> {
 
   Future<void> _look() async {
     try {
-      final folder = (await _auto.folder()).path;
-      final here = AppStorage.root?.path ?? folder;
+      final place = _places.places
+          .where((p) => p.kind == PlaceKind.device)
+          .firstOrNull;
+      final where = place?.where ?? (kind: PlaceKind.device, ref: '');
+      final at = (await PlaceDrives.deviceFolder(where.ref)).path;
+      final here = AppStorage.root?.path ?? at;
+      final folder = await _places.openFolder(where);
+      final all = await folder.list();
+      final mine = [
+        for (final c in all)
+          if (!c.kept && c.deviceId == DeviceId.current) c,
+      ];
       final found = (
-        all: await _auto.list(),
-        older: await _auto.older(),
+        folder: folder,
+        all: all,
+        older: mine.skip(1).toList(),
         free: await DiskSpace.freeAt(here),
-        here: DiskSpace.sameDrive(folder, here),
+        here: DiskSpace.sameDrive(at, here),
       );
       if (mounted) setState(() => _found = found);
     } on Object catch (e) {
@@ -85,20 +100,32 @@ class _FreeUpSpaceState extends State<FreeUpSpace> {
     }
   }
 
-  Future<void> _delete(List<SavedBackup> older) async {
+  Future<void> _delete(_Found found) async {
     setState(() {
       _asking = false;
       _deleting = true;
     });
-    // Saving first: a backup that was due may take the room next.
-    await _auto.delete(older, then: SaveTrouble.shared.retryNow);
+    try {
+      await _places.hold(
+        () => found.folder.remove(found.older),
+        changed: false,
+      );
+    } on Object catch (e) {
+      debugPrint('Could not delete backups: $e');
+    }
+    await SaveTrouble.shared.retryNow();
     unawaited(SaveTrouble.shared.lookForRoom());
     await _look();
     if (mounted) setState(() => _deleting = false);
   }
 
-  static int _bytes(List<SavedBackup> of) =>
-      of.fold(0, (sum, b) => sum + b.bytes);
+  /// How much deleting the older ones gives back: what they alone hold.
+  static int _spare(_Found found) =>
+      BackupFolder.sizeOf(found.all) -
+      BackupFolder.sizeOf([
+        for (final c in found.all)
+          if (!found.older.contains(c)) c,
+      ]);
 
   @override
   Widget build(BuildContext context) => ReaderDialog(
@@ -134,7 +161,10 @@ class _FreeUpSpaceState extends State<FreeUpSpace> {
       _text(
         [
           if (found.here)
-            l10n.freeUpBackups(found.all.length, size(_bytes(found.all))),
+            l10n.freeUpBackups(
+              found.all.length,
+              size(BackupFolder.sizeOf(found.all)),
+            ),
           if (free != null) l10n.freeUpFree(size(free)),
         ].join(' '),
       ),
@@ -149,21 +179,22 @@ class _FreeUpSpaceState extends State<FreeUpSpace> {
             message: l10n.freeUpConfirm(older.length),
             confirmLabel: l10n.commonDelete,
             destructive: true,
-            onConfirm: () => unawaited(_delete(older)),
+            onConfirm: () => unawaited(_delete(found)),
             onCancel: () => setState(() => _asking = false),
           )
         else
           AmberButton(
-            label: l10n.freeUpDelete(older.length, size(_bytes(older))),
+            label: l10n.freeUpDelete(older.length, size(_spare(found))),
             height: 44,
             radius: 12,
             expand: true,
-            // Not while one is being made: it deletes older ones itself.
-            onTap: _deleting || _auto.running
+            // Not while something is being saved: that deletes older ones
+            // itself.
+            onTap: _deleting || _places.running != null
                 ? null
                 : () => setState(() => _asking = true),
           ),
-        if (found.all.any((b) => !b.automatic)) ...[
+        if (found.all.any((c) => c.kept)) ...[
           const SizedBox(height: 10),
           _text(l10n.freeUpManualKept, quiet: true),
         ],

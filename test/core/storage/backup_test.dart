@@ -1,0 +1,151 @@
+import 'dart:io';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/core/storage/backup_parts.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Writes each document.
+void _put(Map<String, Map<String, Object?>> docs) {
+  for (final MapEntry(:key, :value) in docs.entries) {
+    AppStorage.write(key, value);
+  }
+}
+
+void main() {
+  late Directory tmp;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('encore_backup');
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    await Library.replaceWith(Library.sample());
+  });
+
+  tearDown(() async {
+    await Library.close();
+    AppStorage.reset();
+    await tmp.delete(recursive: true);
+  });
+
+  test('a full backup restores the library and its PDFs', () async {
+    final count = Library.shared.scores.length;
+    await AppStorage.file('scores/1.pdf').create(recursive: true);
+    await AppStorage.file('scores/1.pdf').writeAsString('pdf');
+    final zip = await Backups.create(full: true);
+
+    // Lose a score and the PDF, then restore.
+    await Library.replaceWith(Library.fromJson({'scores': <Object?>[]}));
+    AppStorage.file('scores/1.pdf').deleteSync();
+    await Backups.restore(zip);
+
+    expect(Library.shared.scores, hasLength(count));
+    expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'pdf');
+    // Restoring took a snapshot first.
+    expect(await Backups.snapshots(), isNotEmpty);
+  });
+
+  test('a backup written to a file restores, and can leave settings '
+      'out', () async {
+    AppStorage.write('prefs', {'theme': 'mine'});
+    await AppStorage.file('scores/1.pdf').create(recursive: true);
+    await AppStorage.file('scores/1.pdf').writeAsString('pdf');
+    final out = File('${tmp.path}/b.zip');
+    final bytes = await Backups.writeFull(out, settings: false);
+    expect(bytes, out.lengthSync());
+
+    AppStorage.write('prefs', {'theme': 'now'});
+    AppStorage.file('scores/1.pdf').deleteSync();
+    await Backups.restoreFile(out);
+
+    expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'pdf');
+    // The backup had no settings, so this device's stayed.
+    expect(AppStorage.read('prefs')?['theme'], 'now');
+  });
+
+  test('app settings and bindings each go in, or stay, on their own; '
+      'per-score MIDI stays with the library', () async {
+    _put({
+      'prefs': {
+        'theme': 'old',
+        'keys': {'next': 'old'},
+      },
+      'midi': {
+        'bindings': {'next': 'old'},
+        'scores': {
+          '1': {'output': 'old'},
+        },
+      },
+      'ai': {'servers': 'old'},
+      'device': {'id': 'this-one'},
+    });
+    final out = File('${tmp.path}/b.zip');
+    await Backups.writeFull(out, settings: false);
+    expect((await Backups.infoOf(out)).parts, {BackupPart.bindings});
+
+    _put({
+      'prefs': {
+        'theme': 'now',
+        'keys': {'next': 'now'},
+      },
+      'midi': {
+        'bindings': {'next': 'now'},
+        'scores': {
+          '1': {'output': 'now'},
+        },
+      },
+      'ai': {'servers': 'now'},
+      'device': {'id': 'other'},
+    });
+    await Backups.restoreFile(out);
+
+    // Not in the backup: this device's settings stay.
+    expect(AppStorage.read('prefs')?['theme'], 'now');
+    expect(AppStorage.read('ai')?['servers'], 'now');
+    // In it: the bindings, the keyboard keys among them.
+    expect(AppStorage.read('prefs')?['keys'], {'next': 'old'});
+    expect(AppStorage.read('midi')?['bindings'], {'next': 'old'});
+    expect((AppStorage.read('midi')?['scores'] as Map?)?['1'], {
+      'output': 'old',
+    });
+    // The device's identity is never replaced.
+    expect(AppStorage.read('device')?['id'], 'other');
+
+    // Leaving the bindings out keeps this device's, but the library's
+    // per-score MIDI still comes back.
+    await Backups.writeFull(out);
+    expect((await Backups.infoOf(out)).parts, BackupPart.values.toSet());
+    _put({
+      'prefs': {
+        'theme': 'later',
+        'keys': {'next': 'later'},
+      },
+      'midi': {
+        'bindings': {'next': 'later'},
+        'scores': {
+          '1': {'output': 'later'},
+        },
+      },
+    });
+    await Backups.restoreFile(out, bindings: false);
+    expect(AppStorage.read('prefs')?['theme'], 'now');
+    expect(AppStorage.read('prefs')?['keys'], {'next': 'later'});
+    expect(AppStorage.read('midi')?['bindings'], {'next': 'later'});
+    expect((AppStorage.read('midi')?['scores'] as Map?)?['1'], {
+      'output': 'old',
+    });
+  });
+
+  test('older backups: settings true or false, bindings always', () {
+    expect(BackupContents.fromInfo({'settings': true}), {
+      BackupPart.settings,
+      BackupPart.bindings,
+    });
+    expect(BackupContents.fromInfo({'settings': false}), {BackupPart.bindings});
+    expect(
+      BackupContents.fromInfo({'settings': false, 'bindings': false}),
+      isEmpty,
+    );
+  });
+}

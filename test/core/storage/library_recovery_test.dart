@@ -5,11 +5,13 @@ import 'dart:typed_data';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
-import 'package:encore_sheets/core/storage/auto_backup.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/core/storage/daily_snapshot.dart';
 import 'package:encore_sheets/core/storage/library_check.dart';
 import 'package:encore_sheets/core/storage/library_recovery.dart';
+import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/copy_zip.dart';
+import 'package:encore_sheets/features/backup/places/place_drives.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String _name(int id) => 'Recovered score $id';
@@ -60,14 +62,9 @@ void main() {
     tmp = await Directory.systemTemp.createTemp('encore_recovery');
     expect(await LibraryRecovery.open(dir: tmp), isNull);
     db = AppStorage.file('library.db');
-    // Backups made by the tests stay in the test's folder.
-    AutoBackup.shared
-      ..reset()
-      ..folderPath = '${tmp.path}/backups';
   });
 
   tearDown(() async {
-    AutoBackup.shared.reset();
     await Library.close();
     AppStorage.reset();
     await tmp.delete(recursive: true);
@@ -91,7 +88,10 @@ void main() {
     final copy = (await LibraryRecovery.copies()).single;
     expect((copy.kind, copy.scores), (RecoveryKind.daily, 2));
 
-    final done = await LibraryRecovery.restore(copy.file, nameFor: _name);
+    final done = await LibraryRecovery.restore(
+      await copy.open(),
+      nameFor: _name,
+    );
     expect(done, (scores: 3, fromPdfs: 1));
     expect(Library.shared.byId(1).title, 'Study 1');
     expect(Library.shared.byId(3).title, 'Recovered score 3');
@@ -212,18 +212,28 @@ void main() {
     );
   });
 
-  test('automatic backups are on unless turned off, and skip an empty '
-      'library', () async {
-    final auto = AutoBackup.shared;
-    expect(auto.on, isTrue);
-    await auto.runIfDue();
-    expect(await auto.list(), isEmpty);
-    await fill(1);
-    await auto.runIfDue();
-    expect(await auto.list(), hasLength(1));
-    auto.on = false;
-    auto.reset();
-    auto.load();
-    expect(auto.on, isFalse);
+  test('a library that won’t open comes back from the backup on this '
+      'device, with its PDFs', () async {
+    await fill(2);
+    PlaceDrives.debugDeviceFolder = Directory('${tmp.path}/backups');
+    LibraryRecovery.backups = recoveryCopies;
+    addTearDown(() {
+      PlaceDrives.debugDeviceFolder = null;
+      LibraryRecovery.backups = null;
+      BackupPlaces.shared = BackupPlaces();
+    });
+    expect(await BackupPlaces.shared.save('device'), isTrue);
+    AppStorage.file('scores/1.pdf').deleteSync();
+    await quit();
+    wreck();
+    expect(await LibraryRecovery.open(dir: tmp), isNotNull);
+    final copy = (await LibraryRecovery.copies()).single;
+    expect((copy.kind, copy.scores), (RecoveryKind.automatic, 2));
+    final done = await LibraryRecovery.restore(
+      await copy.open(),
+      nameFor: _name,
+    );
+    expect(done, (scores: 2, fromPdfs: 0));
+    expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'pdf 1');
   });
 }

@@ -637,13 +637,21 @@
   "@settingsActionPageBottom": {
     "description": "Bindable reader action: scrolls to the bottom edge of the page showing, without turning it. Does nothing when already there."
   },
-  "@readerPieceStart": {"description": "Reader navigation or find scope label for a setlist."},
+  "@readerPieceStart": {
+    "description": "Reader navigation or find scope label for a setlist."
+  },
   "readerPieceStart": "Beginning of piece",
-  "@readerPieceEnd": {"description": "Reader navigation or find scope label for a setlist."},
+  "@readerPieceEnd": {
+    "description": "Reader navigation or find scope label for a setlist."
+  },
   "readerPieceEnd": "End of piece",
-  "@findEntireSetlist": {"description": "Reader navigation or find scope label for a setlist."},
+  "@findEntireSetlist": {
+    "description": "Reader navigation or find scope label for a setlist."
+  },
   "findEntireSetlist": "Entire setlist",
-  "@findCurrentPiece": {"description": "Reader navigation or find scope label for a setlist."},
+  "@findCurrentPiece": {
+    "description": "Reader navigation or find scope label for a setlist."
+  },
   "findCurrentPiece": "Current piece",
   "settingsActionScoreStart": "Go to the first page",
   "@settingsActionScoreStart": {
@@ -1063,15 +1071,24 @@
   "@settingsMidiRemove": {
     "description": "Settings › MIDI: tooltip and screen-reader name of a bound message chip; tapping it removes the message.",
     "placeholders": {
-      "trigger": {"type": "String", "example": "Note 60"}
+      "trigger": {
+        "type": "String",
+        "example": "Note 60"
+      }
     }
   },
   "settingsMidiRemoved": "{trigger} no longer runs {action}",
   "@settingsMidiRemoved": {
     "description": "Settings › MIDI: toast after removing a message from an action; has an Undo button.",
     "placeholders": {
-      "trigger": {"type": "String", "example": "Note 60"},
-      "action": {"type": "String", "example": "Next page"}
+      "trigger": {
+        "type": "String",
+        "example": "Note 60"
+      },
+      "action": {
+        "type": "String",
+        "example": "Next page"
+      }
     }
   },
   "settingsMidiConnectToLearn": "Connect a device above to choose which of its pedals or buttons runs each action.",
@@ -5673,7 +5690,12 @@
   "notesPage": "Page {page}",
   "@notesPage": {
     "description": "Practice tools popover (reader) › Notes: line that opens the notes of another page, and a choice for where a note belongs. Keep short.",
-    "placeholders": {"page": {"type": "int", "example": "4"}}
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "4"
+      }
+    }
   },
   "notesOtherPages": "Other pages",
   "@notesOtherPages": {
@@ -5686,7 +5708,11 @@
   "notesNoneHere": "{pages, plural, =1{No notes on this page.} other{No notes on these pages.}}",
   "@notesNoneHere": {
     "description": "Practice tools popover (reader) › Notes: shown when the open page, or the two open pages, have no notes.",
-    "placeholders": {"pages": {"type": "int"}}
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      }
+    }
   },
   "notesDelete": "Delete note",
   "@notesDelete": {
@@ -7174,31 +7200,752 @@
   "@syncLocked": {
     "description": "Sync dialog: toast when the app's Restrictions forbid network connections."
   },
-  "backupLibraryEyebrow": "LIBRARY",
-  "@backupLibraryEyebrow": {
-    "description": "Small all-caps label above the Backup dialog's title."
-  },
   "backupTitle": "Backup",
   "@backupTitle": {
     "description": "Title of the Backup dialog."
   },
-  "backupLast": "Last backup",
-  "@backupLast": {
-    "description": "Backup dialog: label before when the last backup was made."
+  "backupTabBackUp": "Back up",
+  "@backupTabBackUp": {
+    "description": "Backup dialog: the first of its two tabs. The other is backupRestore."
   },
-  "backupLastValue": "{time} · {size}",
-  "@backupLastValue": {
-    "description": "Backup dialog: when the last backup was made and its size.",
+  "backupAlsoIn": "{count, plural, =1{In 1 place.} other{In {count} places.}} Last change saved: {time}",
+  "@backupAlsoIn": {
+    "description": "Backup dialog, under cloudBackupDone: in how many places the library is backed up, and when a change was last saved.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "time": {
+        "type": "String",
+        "example": "2m ago"
+      }
+    }
+  },
+  "backupInSome": "In {good} of {total} places.",
+  "@backupInSome": {
+    "description": "Backup dialog, under cloudBackupDone, when some places have a problem. backupNeedLook follows.",
+    "placeholders": {
+      "good": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "backupNeedLook": "{count, plural, =1{{places} needs a look.} other{{places} need a look.}}",
+  "@backupNeedLook": {
+    "description": "Backup dialog, after backupInSome. places names the places with a problem, separated by commas.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "places": {
+        "type": "String",
+        "example": "Nextcloud"
+      }
+    }
+  },
+  "backupOnlyHere": "Your library is only on this device",
+  "@backupOnlyHere": {
+    "description": "Backup dialog: heading when no place away from this device is set up."
+  },
+  "backupOnlyHereBody": "{count, plural, =1{Add a place in the cloud, so your score comes back if the device is lost.} other{Add a place in the cloud, so your {count} scores come back if the device is lost.}}",
+  "@backupOnlyHereBody": {
+    "description": "Backup dialog, under backupOnlyHere.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "312"
+      }
+    }
+  },
+  "backupNowhere": "Your library isn’t backed up",
+  "@backupNowhere": {
+    "description": "Backup dialog: heading when there is no place to back up to."
+  },
+  "backupNowhereBody": "{count, plural, =1{If this device is lost, your score is lost with it.} other{If this device is lost, your {count} scores are lost with it.}}",
+  "@backupNowhereBody": {
+    "description": "Backup dialog, under backupNowhere.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "312"
+      }
+    }
+  },
+  "backupFirstTo": "Backing up to {place}",
+  "@backupFirstTo": {
+    "description": "Backup dialog: heading while the first backup to a place is made.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "backupFirstToBody": "The first time takes a while. After that, only changes go up.",
+  "@backupFirstToBody": {
+    "description": "Backup dialog, under backupFirstTo."
+  },
+  "backupWaitingWifi": "Changes are waiting for Wi‑Fi",
+  "@backupWaitingWifi": {
+    "description": "Backup dialog heading, and a line in the Tools menu: changes are not backed up yet because the device has no Wi-Fi."
+  },
+  "backupWaitingWifiBody": "They’re saved on this device for now. Everything before that is backed up.",
+  "@backupWaitingWifiBody": {
+    "description": "Backup dialog, under backupWaitingWifi."
+  },
+  "backupWaiting": "Changes are waiting",
+  "@backupWaiting": {
+    "description": "Backup dialog heading, and a line in the Tools menu: a place can’t be reached at the moment."
+  },
+  "backupWaitingBody": "{place} can’t be reached just now. Encore tries again by itself.",
+  "@backupWaitingBody": {
+    "description": "Backup dialog, under backupWaiting.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "backupSeeProblem": "See what’s wrong",
+  "@backupSeeProblem": {
+    "description": "Backup dialog: button that opens the page of the place with a problem."
+  },
+  "backupKeepCopy": "Keep a copy of today",
+  "@backupKeepCopy": {
+    "description": "Backup dialog: button that keeps a copy of the library as it is now until the user deletes it."
+  },
+  "backupKeepingCopy": "Keeping a copy…",
+  "@backupKeepingCopy": {
+    "description": "Backup dialog: the button backupKeepCopy while the copy is made."
+  },
+  "backupCopyKept": "Today’s copy is kept until you delete it",
+  "@backupCopyKept": {
+    "description": "Short note after backupKeepCopy."
+  },
+  "backupCopyKeptSome": "Today’s copy is kept in {count} of {total} places",
+  "@backupCopyKeptSome": {
+    "description": "Short note after backupKeepCopy when some places couldn’t be reached.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "backupCopyNotKept": "No copy was made. Check your places, then try again.",
+  "@backupCopyNotKept": {
+    "description": "Short note after backupKeepCopy when it failed."
+  },
+  "backupPlaces": "PLACES",
+  "@backupPlaces": {
+    "description": "Backup dialog: small all-caps heading over the places the library is backed up to."
+  },
+  "backupAddPlace": "Add a place",
+  "@backupAddPlace": {
+    "description": "Backup dialog: button, and the title of the page it opens, to back up to one more cloud account, drive or folder."
+  },
+  "backupThisDevice": "This device",
+  "@backupThisDevice": {
+    "description": "Backup dialog: the place for backups that is on the device itself."
+  },
+  "backupFolderPlace": "USB or network folder",
+  "@backupFolderPlace": {
+    "description": "Backup dialog: a place for backups: a folder on a USB drive or a network."
+  },
+  "backupFolderPlaceNote": "A drive you plug in, or a shared folder",
+  "@backupFolderPlaceNote": {
+    "description": "Backup dialog, under backupFolderPlace."
+  },
+  "backupThisDeviceNote": "Lost if the device is lost",
+  "@backupThisDeviceNote": {
+    "description": "Backup dialog, under backupThisDevice on the Add a place page."
+  },
+  "backupPercent": "{percent}%",
+  "@backupPercent": {
+    "description": "Backup dialog: how far the first backup to a place is.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "34"
+      }
+    }
+  },
+  "backupDisconnected": "Disconnected account",
+  "@backupDisconnected": {
+    "description": "Backup dialog: a cloud place whose account was disconnected."
+  },
+  "backupInCloud": "IN THE CLOUD",
+  "@backupInCloud": {
+    "description": "Add a place page: small all-caps heading over the cloud services."
+  },
+  "backupNotInCloud": "ELSEWHERE",
+  "@backupNotInCloud": {
+    "description": "Add a place page: small all-caps heading over the places that aren’t cloud services."
+  },
+  "backupSecondAccount": "Add a second account",
+  "@backupSecondAccount": {
+    "description": "Add a place page, under a service the library is backed up to already."
+  },
+  "backupPlaceOk": "Up to date",
+  "@backupPlaceOk": {
+    "description": "Backup dialog: how a place stands, and the heading of its page: it has every change."
+  },
+  "backupPlaceFirst": "First backup",
+  "@backupPlaceFirst": {
+    "description": "Backup dialog: how a place stands, and the heading of its page: its first backup is being made."
+  },
+  "backupPlaceFirstBody": "Only changes go up after this.",
+  "@backupPlaceFirstBody": {
+    "description": "Page of a place, under backupPlaceFirst."
+  },
+  "backupPlaceWifiBody": "They go up as soon as you’re on Wi‑Fi.",
+  "@backupPlaceWifiBody": {
+    "description": "Page of a place, under backupWaitingWifi."
+  },
+  "backupPlaceOffline": "Can’t be reached just now",
+  "@backupPlaceOffline": {
+    "description": "Backup dialog: how a cloud place stands, and the heading of its page."
+  },
+  "backupPlaceOfflineBody": "Encore tries again by itself.",
+  "@backupPlaceOfflineBody": {
+    "description": "Page of a place, under backupPlaceOffline."
+  },
+  "backupPlaceUnplugged": "Not connected",
+  "@backupPlaceUnplugged": {
+    "description": "Backup dialog: how a USB drive or network folder stands, and the heading of its page."
+  },
+  "backupPlaceUnpluggedBody": "Changes are saved there once it’s back.",
+  "@backupPlaceUnpluggedBody": {
+    "description": "Page of a place, under backupPlaceUnplugged."
+  },
+  "backupPlaceLast": "Last change saved: {time}",
+  "@backupPlaceLast": {
+    "description": "Page of a place, under backupPlaceOk.",
     "placeholders": {
       "time": {
         "type": "String",
-        "example": "2h ago"
+        "example": "2m ago"
+      }
+    }
+  },
+  "backupPlaceDeviceNote": "Lost if this device is lost.",
+  "@backupPlaceDeviceNote": {
+    "description": "Page of the place This device, after backupPlaceLast."
+  },
+  "backupPlaceFailed": "The last save here didn’t finish",
+  "@backupPlaceFailed": {
+    "description": "Page of a place, and how it stands: heading when something went wrong less than a day ago."
+  },
+  "backupPlaceFailedDays": "{days, plural, =1{Not backed up here for 1 day} other{Not backed up here for {days} days}}",
+  "@backupPlaceFailedDays": {
+    "description": "Page of a place, and how it stands: heading when it needs the user.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "backupPlaceDeviceFull": "This device is full. Free up space, or keep fewer older copies under Schedule.",
+  "@backupPlaceDeviceFull": {
+    "description": "Page of the place This device: why nothing can be saved. Schedule is backupSchedule."
+  },
+  "backupPlaceFolderFull": "This drive is full. Free up space on it, or use another folder.",
+  "@backupPlaceFolderFull": {
+    "description": "Page of a folder place: why nothing can be saved."
+  },
+  "backupPlaceGone": "This account isn’t connected any more.",
+  "@backupPlaceGone": {
+    "description": "Page of a cloud place whose account was disconnected."
+  },
+  "backupOthersFine": "Your other places are up to date.",
+  "@backupOthersFine": {
+    "description": "Page of a place with a problem, after what is wrong."
+  },
+  "backupCellularNow": "Use cellular data now",
+  "@backupCellularNow": {
+    "description": "Page of a place waiting for Wi-Fi: button that saves over mobile data this once."
+  },
+  "backupProgressLine": "{percent}% of {size} · you can close this and keep playing",
+  "@backupProgressLine": {
+    "description": "Backup dialog: under a progress bar while the first backup is made.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "34"
       },
       "size": {
         "type": "String",
-        "example": "24.3 MB"
+        "example": "1.4 GB"
       }
     }
+  },
+  "backupSchedule": "Schedule",
+  "@backupSchedule": {
+    "description": "Page of a place: row, and the title of the page it opens, for how many older copies are kept."
+  },
+  "backupScheduleOlder": "{count, plural, =1{1 older copy} other{{count} older copies}}, {every, select, day{every day} week{every week} twoWeeks{every 2 weeks} other{every month}}",
+  "@backupScheduleOlder": {
+    "description": "Page of a place, under backupSchedule: one older copy is kept for every day, week, 2 weeks or month.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      },
+      "every": {
+        "type": "String"
+      }
+    }
+  },
+  "backupScheduleLatest": "Latest copy only",
+  "@backupScheduleLatest": {
+    "description": "Page of a place, under backupSchedule, when no older copies are kept."
+  },
+  "backupGoesIn": "What goes in",
+  "@backupGoesIn": {
+    "description": "Page of a place: row, and the title of the page it opens, for what its backups hold."
+  },
+  "backupEverything": "Everything",
+  "@backupEverything": {
+    "description": "Page of a place, under backupGoesIn."
+  },
+  "backupAllBut": "All but {parts}",
+  "@backupAllBut": {
+    "description": "Page of a place, under backupGoesIn. parts lists backupPartRecordings and the like, separated by commas.",
+    "placeholders": {
+      "parts": {
+        "type": "String",
+        "example": "recordings, app settings"
+      }
+    }
+  },
+  "backupWithout": "Without {parts}",
+  "@backupWithout": {
+    "description": "Restoring a backup, under a place it can be taken from: what that copy lacks. parts lists backupPartRecordings and the like, separated by commas.",
+    "placeholders": {
+      "parts": {
+        "type": "String",
+        "example": "recordings"
+      }
+    }
+  },
+  "backupPartRecordings": "recordings",
+  "@backupPartRecordings": {
+    "description": "In backupAllBut and backupWithout: recordings and practice tracks."
+  },
+  "backupPartSettings": "app settings",
+  "@backupPartSettings": {
+    "description": "In backupAllBut and backupWithout."
+  },
+  "backupPartBindings": "pedal bindings",
+  "@backupPartBindings": {
+    "description": "In backupAllBut and backupWithout: pedal and MIDI bindings."
+  },
+  "backupAlwaysIn": "Scores, markings and setlists are always in.",
+  "@backupAlwaysIn": {
+    "description": "What goes in page: line above the switches for the rest."
+  },
+  "backupCopiesHere": "Backups here",
+  "@backupCopiesHere": {
+    "description": "Page of a place: row, and the title of the page it opens, listing the copies kept there."
+  },
+  "backupCopiesCount": "{count, plural, =0{Latest} other{Latest and {count}}}",
+  "@backupCopiesCount": {
+    "description": "Page of a place, under backupCopiesHere: the latest copy, and how many others.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "backupNoCopies": "None yet",
+  "@backupNoCopies": {
+    "description": "Backup dialog: there are no backups yet."
+  },
+  "backupCellularNote": "Otherwise waits for Wi‑Fi",
+  "@backupCellularNote": {
+    "description": "Page of a place, under cloudBackupCellular."
+  },
+  "backupRemovePlace": "Remove this place",
+  "@backupRemovePlace": {
+    "description": "Page of a place: row that stops backing up there."
+  },
+  "backupRemoveNote": "Backups already there are kept",
+  "@backupRemoveNote": {
+    "description": "Page of a place, under backupRemovePlace."
+  },
+  "backupRemoveTitle": "Remove {place}?",
+  "@backupRemoveTitle": {
+    "description": "Title of the page that asks before a place is removed.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "backupRemoveBody": "Encore stops backing up here. Backups already there are kept.",
+  "@backupRemoveBody": {
+    "description": "Under backupRemoveTitle."
+  },
+  "backupRemoveOnlyHere": "This leaves your library only on this device.",
+  "@backupRemoveOnlyHere": {
+    "description": "Warning before the last place away from this device is removed."
+  },
+  "backupRemoveNone": "This leaves your library without any backup.",
+  "@backupRemoveNone": {
+    "description": "Warning before the last place is removed."
+  },
+  "backupLatestCopy": "Latest copy",
+  "@backupLatestCopy": {
+    "description": "Schedule page: the copy that is always current."
+  },
+  "backupLatestCopyNote": "Always up to date. Saved a moment after each change.",
+  "@backupLatestCopyNote": {
+    "description": "Schedule page, under backupLatestCopy."
+  },
+  "backupCheckpoints": "CHECKPOINTS",
+  "@backupCheckpoints": {
+    "description": "Small all-caps heading over older copies of the library, one for every day, week or month."
+  },
+  "backupOlder": "Keep older copies too",
+  "@backupOlder": {
+    "description": "Schedule page: switch."
+  },
+  "backupOlderNote": "In case you need something you deleted or changed",
+  "@backupOlderNote": {
+    "description": "Schedule page, under backupOlder."
+  },
+  "backupOneEvery": "Keep one from every",
+  "@backupOneEvery": {
+    "description": "Schedule page: heading of the choice backupEveryDay, backupEveryWeek, backupEveryTwoWeeks, backupEveryMonth."
+  },
+  "backupEveryDay": "Day",
+  "@backupEveryDay": {
+    "description": "Schedule page: choice under backupOneEvery."
+  },
+  "backupEveryWeek": "Week",
+  "@backupEveryWeek": {
+    "description": "Schedule page: choice under backupOneEvery."
+  },
+  "backupEveryTwoWeeks": "2 weeks",
+  "@backupEveryTwoWeeks": {
+    "description": "Schedule page: choice under backupOneEvery."
+  },
+  "backupEveryMonth": "Month",
+  "@backupEveryMonth": {
+    "description": "Schedule page: choice under backupOneEvery."
+  },
+  "backupHowMany": "How many to keep",
+  "@backupHowMany": {
+    "description": "Schedule page: label of a number with − and + buttons."
+  },
+  "backupHowManyNote": "When there’s a new one, the oldest goes",
+  "@backupHowManyNote": {
+    "description": "Schedule page, under backupHowMany."
+  },
+  "backupReachDays": "{count, plural, =1{You can go back 1 day.} other{You can go back {count} days.}}",
+  "@backupReachDays": {
+    "description": "Schedule page: how far back the older copies go.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "backupReachWeeks": "{count, plural, =1{You can go back 1 week.} other{You can go back {count} weeks.}}",
+  "@backupReachWeeks": {
+    "description": "Schedule page: how far back the older copies go.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "backupReachMonths": "{count, plural, =1{You can go back 1 month.} other{You can go back {count} months.}}",
+  "@backupReachMonths": {
+    "description": "Schedule page: how far back the older copies go.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "backupLatestOnlyNote": "Only the latest copy is kept. If you delete something by mistake, it goes from the backup too. You can still use “Keep a copy of today” yourself.",
+  "@backupLatestOnlyNote": {
+    "description": "Schedule page, when backupOlder is off. The words in quotes are backupKeepCopy."
+  },
+  "backupLatest": "Latest",
+  "@backupLatest": {
+    "description": "Lists of backups: the copy that is always current."
+  },
+  "backupKeptByYou": "KEPT BY YOU",
+  "@backupKeptByYou": {
+    "description": "Lists of backups: small all-caps heading over the copies made with backupKeepCopy."
+  },
+  "backupSavedAt": "Saved {time} · {scores}",
+  "@backupSavedAt": {
+    "description": "Lists of backups, under backupLatest. time may be “2m ago” or “Yesterday”.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2m ago"
+      },
+      "scores": {
+        "type": "String",
+        "example": "312 scores"
+      }
+    }
+  },
+  "backupOfDevice": "{device} · {line}",
+  "@backupOfDevice": {
+    "description": "Lists of backups: second line of a copy of another device’s library.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Anna’s iPad"
+      },
+      "line": {
+        "type": "String",
+        "example": "312 scores"
+      }
+    }
+  },
+  "backupPlaceUnread": "Backups in {place} couldn’t be listed",
+  "@backupPlaceUnread": {
+    "description": "Lists of backups: one place couldn’t be reached.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "backupNothingToRestore": "No backups yet. Your places will show their copies here.",
+  "@backupNothingToRestore": {
+    "description": "Restore tab when there are no backups."
+  },
+  "backupElsewhere": "Somewhere else…",
+  "@backupElsewhere": {
+    "description": "Restore tab: row that opens the page backupElsewhereTitle."
+  },
+  "backupElsewhereTitle": "Somewhere else",
+  "@backupElsewhereTitle": {
+    "description": "Title of the page to restore from an account, folder or file that isn’t one of the places."
+  },
+  "backupElsewhereNote": "Another account, or a backup file",
+  "@backupElsewhereNote": {
+    "description": "Restore tab, under backupElsewhere."
+  },
+  "backupElsewhereFolder": "A folder on a drive or network",
+  "@backupElsewhereFolder": {
+    "description": "Somewhere else page: row that asks for a folder with backups in it."
+  },
+  "backupElsewhereNone": "There are no Encore Sheets backups here.",
+  "@backupElsewhereNone": {
+    "description": "Somewhere else page: none were found in the account or folder."
+  },
+  "backupScoresSetlists": "{scores}, {setlists}",
+  "@backupScoresSetlists": {
+    "description": "Restoring a backup: heading with what it holds.",
+    "placeholders": {
+      "scores": {
+        "type": "String",
+        "example": "312 scores"
+      },
+      "setlists": {
+        "type": "String",
+        "example": "14 setlists"
+      }
+    }
+  },
+  "backupBeforeLast": "{count, plural, =1{Made before your last score was added.} other{Made before your last {count} scores were added.}}",
+  "@backupBeforeLast": {
+    "description": "Restoring a backup: it holds fewer scores than the library does now.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "backupHasAll": "Has as many scores as you have now, or more.",
+  "@backupHasAll": {
+    "description": "Restoring a backup: it holds no fewer scores than the library does now."
+  },
+  "backupTakeFrom": "TAKE IT FROM",
+  "@backupTakeFrom": {
+    "description": "Restoring a backup that is in several places: small all-caps heading over the places to choose from."
+  },
+  "backupNoDownload": "Nothing to download",
+  "@backupNoDownload": {
+    "description": "Restoring a backup, under a place on this device."
+  },
+  "backupWhatHappens": "WHAT SHOULD HAPPEN?",
+  "@backupWhatHappens": {
+    "description": "Restoring a backup: small all-caps heading over backupReplace and backupMerge."
+  },
+  "backupReplace": "Replace this library",
+  "@backupReplace": {
+    "description": "Restoring a backup: choice."
+  },
+  "backupReplaceNote": "It goes back to how it was. A snapshot of your markings and setlists is kept first.",
+  "@backupReplaceNote": {
+    "description": "Restoring a backup, under backupReplace."
+  },
+  "backupMerge": "Add to this library",
+  "@backupMerge": {
+    "description": "Restoring a backup: choice."
+  },
+  "backupMergeNote": "Brings in what’s missing or newer. You see every change first.",
+  "@backupMergeNote": {
+    "description": "Restoring a backup, under backupMerge."
+  },
+  "backupMergeGo": "See what changes",
+  "@backupMergeGo": {
+    "description": "Restoring a backup: button when backupMerge is chosen."
+  },
+  "backupGetting": "Getting the backup…",
+  "@backupGetting": {
+    "description": "Restoring a backup: shown while it is downloaded, before its changes are listed."
+  },
+  "backupDeleteCopy": "Delete this copy",
+  "@backupDeleteCopy": {
+    "description": "Restoring a copy made with backupKeepCopy: link that deletes it."
+  },
+  "backupDeleteCopyAsk": "Delete this copy? This can’t be undone.",
+  "@backupDeleteCopyAsk": {
+    "description": "Asked after backupDeleteCopy."
+  },
+  "backupCopyDeleted": "Copy deleted",
+  "@backupCopyDeleted": {
+    "description": "Short note after a copy was deleted."
+  },
+  "backupCopyDeleteFailed": "The copy couldn’t be deleted everywhere",
+  "@backupCopyDeleteFailed": {
+    "description": "Short note when a place couldn’t be reached to delete a copy."
+  },
+  "backupSaveFile": "Save a backup file…",
+  "@backupSaveFile": {
+    "description": "Backup dialog: row that opens the page backupSaveFileTitle."
+  },
+  "backupSaveFileNote": "One file to copy or send",
+  "@backupSaveFileNote": {
+    "description": "Backup dialog, under backupSaveFile."
+  },
+  "backupSaveFileTitle": "Save a backup file",
+  "@backupSaveFileTitle": {
+    "description": "Title of the page that saves the whole library as one file."
+  },
+  "backupSaveFileBody": "Your whole library in one file, as it is now. Encore doesn’t update it or delete it.",
+  "@backupSaveFileBody": {
+    "description": "Under backupSaveFileTitle."
+  },
+  "backupFileGoesIn": "WHAT GOES IN, BESIDES SCORES, MARKINGS AND SETLISTS",
+  "@backupFileGoesIn": {
+    "description": "Save a backup file page: small all-caps heading over the switches."
+  },
+  "backupSaveFileGo": "Save file · {size}",
+  "@backupSaveFileGo": {
+    "description": "Save a backup file page: button, with the file’s size.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "1.4 GB"
+      }
+    }
+  },
+  "backupMakingFile": "Making the file…",
+  "@backupMakingFile": {
+    "description": "Save a backup file page: while the file is made."
+  },
+  "backupSidebarPlaces": "{count, plural, =1{Backed up} other{Backed up in {count} places}}",
+  "@backupSidebarPlaces": {
+    "description": "Tools menu: how backups stand.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "backupSidebarHere": "Backed up on this device only",
+  "@backupSidebarHere": {
+    "description": "Tools menu: how backups stand."
+  },
+  "backupSidebarFirst": "Backing up to {place} · {percent}%",
+  "@backupSidebarFirst": {
+    "description": "Tools menu: the first backup to a place is being made.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      },
+      "percent": {
+        "type": "int",
+        "example": "34"
+      }
+    }
+  },
+  "backupSidebarFull": "{place} is full",
+  "@backupSidebarFull": {
+    "description": "Tools menu: a place has no room left.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "backupSidebarSignedOut": "Signed out of {place}",
+  "@backupSidebarSignedOut": {
+    "description": "Tools menu: a place needs the user to sign in again.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "backupSidebarFailed": "{place} needs a look",
+  "@backupSidebarFailed": {
+    "description": "Tools menu: saving to a place failed.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "backupSidebarDays": "{days, plural, =0{Tap to fix} =1{Not backed up there for 1 day} other{Not backed up there for {days} days}}",
+  "@backupSidebarDays": {
+    "description": "Tools menu, under backupSidebarFull and the like.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "backupSidebarNone": "Not backed up",
+  "@backupSidebarNone": {
+    "description": "Tools menu: there is no place to back up to."
   },
   "backupIncludeAppSettings": "App settings",
   "@backupIncludeAppSettings": {
@@ -7208,10 +7955,6 @@
   "@backupIncludeBindings": {
     "description": "Backup dialog, Create panel: switch; when on, backups hold which pedal keys and MIDI messages do what. Applies to every backup, manual and automatic."
   },
-  "backupPartsNote": "These apply to every backup, manual and automatic.",
-  "@backupPartsNote": {
-    "description": "Backup dialog, Create panel: small note under the App settings and Pedal & MIDI bindings switches."
-  },
   "backupRestoreAppSettings": "Restore app settings",
   "@backupRestoreAppSettings": {
     "description": "Backup dialog, Restore group: switch; when off, restoring a backup keeps this device's app settings. Shown only when the backup holds them."
@@ -7219,62 +7962,6 @@
   "backupRestoreBindings": "Restore pedal & MIDI bindings",
   "@backupRestoreBindings": {
     "description": "Backup dialog, Restore group: switch; when off, restoring a backup keeps this device's pedal and MIDI bindings. Shown only when the backup holds them."
-  },
-  "backupRestoreMergeLink": "To merge a backup into this library instead, use Sync › Merge from a backup",
-  "@backupRestoreMergeLink": {
-    "description": "Backup dialog, Restore group: line under the restore rows; tapping it opens Tools › Sync in its Merge from a backup mode. 'Sync' and 'Merge from a backup' are names in the app (syncTitle, syncModeMerge)."
-  },
-  "backupCreate": "Create backup",
-  "@backupCreate": {
-    "description": "Backup dialog: main button that makes a backup file."
-  },
-  "backupIntro": "A full backup holds everything in your library: scores and their PDFs, markings, setlists and recordings. About {size}.",
-  "@backupIntro": {
-    "description": "Backup dialog: what a backup holds and about how big it is.",
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "1.4 GB"
-      }
-    }
-  },
-  "backupAutoHeader": "AUTOMATIC BACKUPS",
-  "@backupAutoHeader": {
-    "description": "Backup dialog: all-caps header of the automatic backup settings."
-  },
-  "backupAutoToggle": "Back up automatically",
-  "@backupAutoToggle": {
-    "description": "Backup dialog: switch that turns automatic backups on."
-  },
-  "backupEvery": "How often",
-  "@backupEvery": {
-    "description": "Backup dialog: label above the Daily / Weekly / Monthly choice."
-  },
-  "backupEveryDay": "Daily",
-  "@backupEveryDay": {
-    "description": "Backup dialog: automatic backups once a day. Keep short."
-  },
-  "backupEveryWeek": "Weekly",
-  "@backupEveryWeek": {
-    "description": "Backup dialog: automatic backups once a week. Keep short."
-  },
-  "backupEveryMonth": "Monthly",
-  "@backupEveryMonth": {
-    "description": "Backup dialog: automatic backups once a month. Keep short."
-  },
-  "backupKeep": "Keep",
-  "@backupKeep": {
-    "description": "Backup dialog: label of the row that sets how many automatic backups to keep."
-  },
-  "backupKeepCount": "{count, plural, =1{Last 1} other{Last {count}}}",
-  "@backupKeepCount": {
-    "description": "Backup dialog: how many automatic backups are kept, between the - and + buttons. Keep short.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      }
-    }
   },
   "backupKeepFewer": "Keep fewer",
   "@backupKeepFewer": {
@@ -7287,52 +7974,6 @@
   "backupSaveTo": "Save to",
   "@backupSaveTo": {
     "description": "Backup dialog: label of the row showing the folder automatic backups go to."
-  },
-  "backupAutoNext": "Next backup {date}, once Encore is open.",
-  "@backupAutoNext": {
-    "description": "Backup dialog: when the next automatic backup is due. date is a short date such as Sun, Dec 14.",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "Sun, Dec 14"
-      }
-    }
-  },
-  "backupAutoKeeps": "{count, plural, =1{Only the newest is kept: about {size}.} other{The newest {count} are kept: about {size} in all.}}",
-  "@backupAutoKeeps": {
-    "description": "Backup dialog: how many automatic backups are kept and about how much space they take.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "size": {
-        "type": "String",
-        "example": "1.4 GB"
-      }
-    }
-  },
-  "backupAutoRunning": "Backing up now…",
-  "@backupAutoRunning": {
-    "description": "Backup dialog: an automatic backup is being made."
-  },
-  "backupAutoFailed": "The last automatic backup failed. {error}",
-  "@backupAutoFailed": {
-    "description": "Backup dialog: the last automatic backup could not be made. The placeholder is a plain sentence saying what went wrong and what to do next.",
-    "placeholders": {
-      "error": {
-        "type": "String",
-        "example": "No space left on device"
-      }
-    }
-  },
-  "backupKindAutomatic": "Automatic",
-  "@backupKindAutomatic": {
-    "description": "Backup dialog: a saved backup made automatically."
-  },
-  "backupKindManual": "Manual",
-  "@backupKindManual": {
-    "description": "Backup dialog: a saved backup made with Create backup."
   },
   "backupSavedLine": "{kind} · {size}",
   "@backupSavedLine": {
@@ -7347,20 +7988,6 @@
         "example": "1.4 GB"
       }
     }
-  },
-  "backupRestoreSavedConfirm": "Replace this library with the backup from {when}?",
-  "@backupRestoreSavedConfirm": {
-    "description": "Backup dialog: question before restoring a saved backup. when is backupToday / backupYesterday / backupOnDate.",
-    "placeholders": {
-      "when": {
-        "type": "String",
-        "example": "Yesterday, 21:04"
-      }
-    }
-  },
-  "backupCreating": "Creating backup…",
-  "@backupCreating": {
-    "description": "Backup dialog: shown next to the progress bar while a backup is made."
   },
   "backupCreated": "Backup created · {size}",
   "@backupCreated": {
@@ -7399,22 +8026,6 @@
         "example": "Not a backup file"
       }
     }
-  },
-  "backupRestoreHeader": "RESTORE",
-  "@backupRestoreHeader": {
-    "description": "Backup dialog: all-caps header of the restore section."
-  },
-  "backupRestoreConfirm": "Replace this library with a backup? A snapshot of it is kept first.",
-  "@backupRestoreConfirm": {
-    "description": "Backup dialog: question asked before choosing a backup file to restore."
-  },
-  "backupChooseFile": "Choose file",
-  "@backupChooseFile": {
-    "description": "Backup dialog: confirm button that opens the file picker for a backup. Keep short."
-  },
-  "backupRestoreFromFile": "Restore from file…",
-  "@backupRestoreFromFile": {
-    "description": "Backup dialog: row that restores the library from a backup file."
   },
   "backupRestore": "Restore",
   "@backupRestore": {
@@ -8839,97 +9450,9 @@
   "@freeUpOtherDrive": {
     "description": "Free up space window on a Windows computer, when the folder the user chose for backups is on another drive."
   },
-  "backupNoRoomKept": "There isn’t enough space for a new backup: it needs about {needs}, and {free} is free. Your last one is kept.",
-  "@backupNoRoomKept": {
-    "description": "Backup dialog, under the automatic backup settings: the backup that was due wasn't made because the storage is nearly full. An earlier one is still there.",
-    "placeholders": {
-      "needs": {
-        "type": "String",
-        "example": "1.2 GB"
-      },
-      "free": {
-        "type": "String",
-        "example": "300 MB"
-      }
-    }
-  },
-  "backupNoRoom": "There isn’t enough space for a backup: it needs about {needs}, and {free} is free.",
-  "@backupNoRoom": {
-    "description": "As backupNoRoomKept, when there is no earlier backup.",
-    "placeholders": {
-      "needs": {
-        "type": "String",
-        "example": "1.2 GB"
-      },
-      "free": {
-        "type": "String",
-        "example": "300 MB"
-      }
-    }
-  },
-  "backupShort": "Space is short, so only the newest is kept.",
-  "@backupShort": {
-    "description": "Backup dialog, after when the next automatic backup is due: fewer backups are kept than the user asked for, because the storage is nearly full."
-  },
   "backupUninstallNote": "Uninstalling Encore deletes them too.",
   "@backupUninstallNote": {
     "description": "Backup dialog on Android, after cloudBackupLocalNote ('These files are lost if this device is lost…'): the backup files are in the app's own folder."
-  },
-  "backupOwnFolderTitle": "Backup files",
-  "@backupOwnFolderTitle": {
-    "description": "Replaces cloudBackupLocalFiles and cloudBackupLocalTitle when the user chose the backups folder: it may be on another drive or a network, so it doesn't say 'on this device'."
-  },
-  "coreSidebarBackedUpHere": "Backed up on this device only · {time}",
-  "@coreSidebarBackedUpHere": {
-    "description": "Tools menu footer, while cloud backup isn't set up: when the last automatic backup file was made on this device (a relative time). Tapping it opens Backup, to set up cloud backup.",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "2 min ago"
-      }
-    }
-  },
-  "coreSidebarBackedUpFolder": "Backed up to your folder · {time}",
-  "@coreSidebarBackedUpFolder": {
-    "description": "As coreSidebarBackedUpHere, when the user chose the folder the backup files go to (it may be on another drive or a network).",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "2 min ago"
-      }
-    }
-  },
-  "coreSidebarNoRoom": "No space for a new backup",
-  "@coreSidebarNoRoom": {
-    "description": "Tools menu footer: the automatic backup that was due wasn't made because the storage is nearly full. Tapping it opens Backup."
-  },
-  "coreSidebarLastBackup": "Last one {time}",
-  "@coreSidebarLastBackup": {
-    "description": "Tools menu footer, second line under coreSidebarNoRoom: when the last backup was made (a relative time).",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "2 weeks ago"
-      }
-    }
-  },
-  "coreSidebarBackedUp": "Backed up · {time}",
-  "@coreSidebarBackedUp": {
-    "description": "Tools menu footer, once cloud backup is set up: when the last cloud backup was made (a relative time). Tapping it opens Backup.",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "2 min ago"
-      }
-    }
-  },
-  "coreSidebarBackingUp": "Backing up…",
-  "@coreSidebarBackingUp": {
-    "description": "Tools menu footer: an automatic backup is being made now."
-  },
-  "coreSidebarBackupFailed": "Backup failed · Tap to fix",
-  "@coreSidebarBackupFailed": {
-    "description": "Tools menu footer: the last automatic backup failed. Tapping it opens Backup, which shows why."
   },
   "coreSidebarNoBackupYet": "No backup yet",
   "@coreSidebarNoBackupYet": {
@@ -12759,74 +13282,133 @@
   "@syncMergeListed": {
     "description": "Merge dialog table: a count followed by the first few names, e.g. “3 tags: Piano, Recital, Jazz”.",
     "placeholders": {
-      "count": {"type": "String", "example": "3 tags"},
-      "names": {"type": "String", "example": "Piano, Recital, Jazz"}
+      "count": {
+        "type": "String",
+        "example": "3 tags"
+      },
+      "names": {
+        "type": "String",
+        "example": "Piano, Recital, Jazz"
+      }
     }
   },
   "syncMergeTagCount": "{count, plural, =1{1 tag} other{{count} tags}}",
   "@syncMergeTagCount": {
     "description": "Merge dialog table: how many tags.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeValueCount": "{count, plural, =1{1 value} other{{count} values}}",
   "@syncMergeValueCount": {
     "description": "Merge dialog table: how many category values.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeLibraryCount": "{count, plural, =1{1 library} other{{count} libraries}}",
   "@syncMergeLibraryCount": {
     "description": "Merge dialog table: how many libraries the score is in.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeBookmarkCount": "{count, plural, =1{1 bookmark} other{{count} bookmarks}}",
   "@syncMergeBookmarkCount": {
     "description": "Merge dialog table: how many bookmarks.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeLinkCount": "{count, plural, =1{1 link} other{{count} links}}",
   "@syncMergeLinkCount": {
     "description": "Merge dialog table: how many links.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeButtonCount": "{count, plural, =1{1 button} other{{count} buttons}}",
   "@syncMergeButtonCount": {
     "description": "Merge dialog table: how many action buttons.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
   "@syncMergeNoteCount": {
     "description": "Merge dialog table: how many practice notes.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeMessageCount": "{count, plural, =1{1 message} other{{count} messages}}",
   "@syncMergeMessageCount": {
     "description": "Merge dialog table: how many MIDI messages.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeCueCount": "{count, plural, =1{1 cue} other{{count} cues}}",
   "@syncMergeCueCount": {
     "description": "Merge dialog table: how many page cues.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeSettingCount": "{count, plural, =1{1 setting of its own} other{{count} settings of its own}}",
   "@syncMergeSettingCount": {
     "description": "Merge dialog table: how many display options the score sets for itself.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeStars": "{count, plural, =1{1 star} other{{count} stars}}",
   "@syncMergeStars": {
     "description": "Merge dialog table: the score’s rating.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeDifficulty": "{level} of 3",
   "@syncMergeDifficulty": {
     "description": "Merge dialog table: the score’s difficulty (1–3).",
-    "placeholders": {"level": {"type": "int"}}
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
   },
   "syncMergeFileSize": "{size} MB",
   "@syncMergeFileSize": {
     "description": "Merge dialog table: a file’s size in megabytes.",
-    "placeholders": {"size": {"type": "String", "example": "2.4"}}
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "2.4"
+      }
+    }
   },
   "syncWhichTitle": "Which score is this?",
   "@syncWhichTitle": {
@@ -13438,83 +14020,13 @@
   "@recoveryOpenLibrary": {
     "description": "Recovery screen (shown at launch when the library does not open): button that starts the app once the library is recovered."
   },
-  "cloudBackupTitle": "Back up to your cloud",
-  "@cloudBackupTitle": {
-    "description": "Backup card, before cloud backup is set up: heading of the box that offers it."
-  },
-  "cloudBackupIntro": "If this device is lost or replaced, sign in on the new one and your whole library comes back. About {size}.",
-  "@cloudBackupIntro": {
-    "description": "Backup card, under cloudBackupTitle. size is how big the library is.",
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "1.4 GB"
-      }
-    }
-  },
-  "cloudBackupWhere": "WHERE TO BACK UP",
-  "@cloudBackupWhere": {
-    "description": "Backup card: label over the list of cloud services (uppercase)."
-  },
-  "cloudBackupOnDevice": "ON THIS DEVICE",
-  "@cloudBackupOnDevice": {
-    "description": "Backup card: label over the row that opens the backup files kept on this device (uppercase)."
-  },
-  "cloudBackupLocalFiles": "Backup files on this device",
-  "@cloudBackupLocalFiles": {
-    "description": "Backup card: row that opens the page for backup files (automatic ones, Create backup, restore from a file)."
-  },
-  "cloudBackupLocalTitle": "Files on this device",
-  "@cloudBackupLocalTitle": {
-    "description": "Title of the page for backup files kept on this device."
-  },
-  "cloudBackupLocalNote": "These files are lost if this device is lost. A cloud backup isn’t.",
-  "@cloudBackupLocalNote": {
-    "description": "Under the title of the page for backup files kept on this device."
-  },
-  "cloudBackupOff": "Off",
-  "@cloudBackupOff": {
-    "description": "Backup card: automatic backup files on this device are off (value of cloudBackupLocalFiles)."
-  },
-  "cloudBackupRunning": "Backing up to {service}",
-  "@cloudBackupRunning": {
-    "description": "Backup card heading while a cloud backup uploads.",
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Google Drive"
-      }
-    }
-  },
-  "cloudBackupRunningBody": "You can close this and keep playing.",
-  "@cloudBackupRunningBody": {
-    "description": "Backup card, under cloudBackupRunning."
-  },
   "cloudBackupPreparing": "Looking for what’s new…",
   "@cloudBackupPreparing": {
     "description": "Backup card: a cloud backup is working out which files to upload."
   },
-  "cloudBackupProgress": "{done} of {total}",
-  "@cloudBackupProgress": {
-    "description": "How much of a cloud backup is uploaded, or of a restore downloaded.",
-    "placeholders": {
-      "done": {
-        "type": "String",
-        "example": "480 MB"
-      },
-      "total": {
-        "type": "String",
-        "example": "1.4 GB"
-      }
-    }
-  },
   "cloudBackupPause": "Pause",
   "@cloudBackupPause": {
     "description": "Button that pauses the cloud backup being uploaded."
-  },
-  "cloudBackupHide": "Hide",
-  "@cloudBackupHide": {
-    "description": "Button that closes the Backup card while the upload goes on."
   },
   "cloudBackupPaused": "Backup paused",
   "@cloudBackupPaused": {
@@ -13532,26 +14044,6 @@
   "@cloudBackupDone": {
     "description": "Backup card heading: the last cloud backup worked."
   },
-  "cloudBackupDoneSkipped": "{count, plural, =1{Backed up, 1 file couldn’t be read} other{Backed up, {count} files couldn’t be read}}",
-  "@cloudBackupDoneSkipped": {
-    "description": "Backup card heading, in place of cloudBackupDone: the last cloud backup worked, but some of the library’s files could not be read and are not in it.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "cloudBackupSkippedBody": "{count, plural, =1{That file isn’t in this backup. The next one tries it again.} other{Those files aren’t in this backup. The next one tries them again.}}",
-  "@cloudBackupSkippedBody": {
-    "description": "Backup card, under cloudBackupDoneSkipped.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "cloudBackupEmpty": "No scores to back up",
   "@cloudBackupEmpty": {
     "description": "Backup card heading and Tools menu footer: cloud backup is set up but the library has no scores, so no backup is made."
@@ -13559,30 +14051,6 @@
   "cloudBackupEmptyBody": "Backups start once you add a score.",
   "@cloudBackupEmptyBody": {
     "description": "Backup card, under cloudBackupEmpty, when no backup was ever made."
-  },
-  "cloudBackupEmptyKept": "Backups start again once you add a score. The ones in {service} are kept.",
-  "@cloudBackupEmptyKept": {
-    "description": "Backup card, under cloudBackupEmpty, when there are earlier backups.",
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Google Drive"
-      }
-    }
-  },
-  "cloudBackupLast": "{when} · {service}",
-  "@cloudBackupLast": {
-    "description": "Backup card, under cloudBackupDone: when the last backup was made and where it is. when is like “Today, 02:10”.",
-    "placeholders": {
-      "when": {
-        "type": "String",
-        "example": "Today, 02:10"
-      },
-      "service": {
-        "type": "String",
-        "example": "Google Drive"
-      }
-    }
   },
   "cloudBackupHolds": "{scores} · {size}",
   "@cloudBackupHolds": {
@@ -13597,14 +14065,6 @@
         "example": "1.4 GB"
       }
     }
-  },
-  "cloudBackupNone": "Not backed up yet",
-  "@cloudBackupNone": {
-    "description": "Backup card heading: cloud backup is set up but none has been made."
-  },
-  "cloudBackupNow": "Back up now",
-  "@cloudBackupNow": {
-    "description": "Button that makes a cloud backup now."
   },
   "cloudBackupFailed": "The last backup didn’t finish",
   "@cloudBackupFailed": {
@@ -13658,10 +14118,6 @@
   "@cloudBackupProblemOther": {
     "description": "Why the last cloud backup failed, when it isn’t known."
   },
-  "cloudBackupProblemLate": "Backups haven’t been finishing. Try again, and keep Encore open until it’s done.",
-  "@cloudBackupProblemLate": {
-    "description": "Why there is no recent cloud backup, when no problem was noticed (for example, the app was closed each time before one finished)."
-  },
   "cloudBackupSignIn": "Sign in again",
   "@cloudBackupSignIn": {
     "description": "Button that signs in to the cloud account used for backups again."
@@ -13670,41 +14126,13 @@
   "@cloudBackupChangeAccount": {
     "description": "Button that chooses another cloud account for backups."
   },
-  "cloudBackupHeader": "CLOUD BACKUP",
-  "@cloudBackupHeader": {
-    "description": "Backup card: label over the cloud backup settings (uppercase)."
-  },
-  "cloudBackupAccount": "Account",
-  "@cloudBackupAccount": {
-    "description": "Backup card: row with the cloud account backups go to; opens the list of services."
-  },
   "cloudBackupCellular": "Use cellular data",
   "@cloudBackupCellular": {
     "description": "Backup card: switch that lets cloud backups use mobile data."
   },
-  "cloudBackupWhenAndroid": "Also runs in the background, when Android allows it. A missed backup runs when you next open Encore.",
-  "@cloudBackupWhenAndroid": {
-    "description": "Note under the cloud backup settings on Android: when automatic backups run."
-  },
-  "cloudBackupWhenOpen": "Runs while Encore is open. A missed backup runs when you next open it.",
-  "@cloudBackupWhenOpen": {
-    "description": "Note under the cloud backup settings on iPad and computers: when automatic backups run."
-  },
-  "cloudBackupInclude": "INCLUDE",
-  "@cloudBackupInclude": {
-    "description": "Backup card: label over the switches for what goes in a cloud backup (uppercase)."
-  },
   "cloudBackupAudio": "Recordings & practice tracks",
   "@cloudBackupAudio": {
     "description": "Backup card: switch for whether audio files go in cloud backups."
-  },
-  "cloudBackupMore": "MORE",
-  "@cloudBackupMore": {
-    "description": "Backup card: label over the rows that restore a backup and open the backup files (uppercase)."
-  },
-  "cloudBackupRestoreRow": "Restore a backup…",
-  "@cloudBackupRestoreRow": {
-    "description": "Backup card: row that opens the list of cloud backups to restore."
   },
   "cloudRestoreTitle": "Restore your library",
   "@cloudRestoreTitle": {
@@ -13748,20 +14176,6 @@
   "@cloudRestoreFound": {
     "description": "Restoring: heading over the newest backup."
   },
-  "cloudRestoreHolds": "{scores}, {setlists}",
-  "@cloudRestoreHolds": {
-    "description": "What a backup holds. scores is like “312 scores”, setlists like “14 setlists”.",
-    "placeholders": {
-      "scores": {
-        "type": "String",
-        "example": "312 scores"
-      },
-      "setlists": {
-        "type": "String",
-        "example": "14 setlists"
-      }
-    }
-  },
   "cloudRestoreSetlists": "{count, plural, =0{no setlists} =1{1 setlist} other{{count} setlists}}",
   "@cloudRestoreSetlists": {
     "description": "How many setlists a backup holds, inside cloudRestoreHolds.",
@@ -13775,10 +14189,6 @@
   "cloudRestoreAnother": "Choose another backup",
   "@cloudRestoreAnother": {
     "description": "Link that lists every backup found: earlier dates and other devices."
-  },
-  "cloudRestoreReplaces": "This replaces the library on this device. A snapshot of your markings and setlists is kept first.",
-  "@cloudRestoreReplaces": {
-    "description": "Restoring on a device that already has scores: warning over the buttons."
   },
   "cloudRestoreReplace": "Replace library",
   "@cloudRestoreReplace": {
@@ -13856,20 +14266,6 @@
   "@cloudPromptSetUp": {
     "description": "Button that opens Backup to choose a cloud service."
   },
-  "cloudSidebarNone": "No cloud backup yet",
-  "@cloudSidebarNone": {
-    "description": "Tools menu footer: the user hasn’t set up cloud backup. Tapping it opens Backup."
-  },
-  "cloudSidebarRunning": "Backing up · {percent}%",
-  "@cloudSidebarRunning": {
-    "description": "Tools menu footer: a cloud backup is being uploaded.",
-    "placeholders": {
-      "percent": {
-        "type": "int",
-        "example": "34"
-      }
-    }
-  },
   "cloudSidebarRestoring": "Restoring · {percent}%",
   "@cloudSidebarRestoring": {
     "description": "Tools menu footer: a restored library’s PDFs are downloading.",
@@ -13879,44 +14275,6 @@
         "example": "58"
       }
     }
-  },
-  "cloudSidebarFull": "{service} is full · Tap to fix",
-  "@cloudSidebarFull": {
-    "description": "Tools menu footer, under a cloud backup problem: the cloud storage is full.",
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Google Drive"
-      }
-    }
-  },
-  "cloudSidebarSignedOut": "Signed out of {service} · Tap to fix",
-  "@cloudSidebarSignedOut": {
-    "description": "Tools menu footer, under a cloud backup problem: the account must sign in again.",
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Google Drive"
-      }
-    }
-  },
-  "cloudSidebarWifi": "Waiting for Wi‑Fi · Tap to fix",
-  "@cloudSidebarWifi": {
-    "description": "Tools menu footer, under cloudBackupFailedDays: backups wait because only mobile data is available."
-  },
-  "cloudSidebarOffline": "{service} couldn’t be reached · Tap to fix",
-  "@cloudSidebarOffline": {
-    "description": "Tools menu footer, under cloudBackupFailedDays.",
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Google Drive"
-      }
-    }
-  },
-  "cloudSidebarPaused": "Backup paused · Tap to resume",
-  "@cloudSidebarPaused": {
-    "description": "Tools menu footer, under cloudBackupFailedDays: the user paused the backup days ago. Tapping opens Backup, which has Resume."
   },
   "cloudSidebarSkipped": "{count, plural, =1{1 file couldn’t be read} other{{count} files couldn’t be read}}",
   "@cloudSidebarSkipped": {

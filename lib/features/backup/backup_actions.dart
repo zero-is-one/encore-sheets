@@ -7,7 +7,6 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../app.dart';
 import '../../core/library/library.dart';
-import '../../core/storage/auto_backup.dart';
 import '../../core/storage/backup.dart';
 import '../ai/ai_store.dart';
 import '../import/cloud/cloud_accounts.dart';
@@ -19,6 +18,8 @@ import '../reader/annotation/stamps/stamps.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/settings/prefs_store.dart';
 import '../share/share_export.dart';
+import 'places/backup_places.dart';
+import 'places/backup_upload.dart';
 
 const _zip = XTypeGroup(
   label: 'Encore backup',
@@ -28,14 +29,17 @@ const _zip = XTypeGroup(
 );
 
 /// Makes a full backup and saves it where the user chooses: a save dialog
-/// on desktop, the share sheet (Files, Drive…) on tablets. App settings
-/// go in when [settings], pedal and MIDI bindings when [bindings]. Returns
-/// its size, or null when cancelled.
+/// on desktop, the share sheet (Files, Drive…) on tablets. Recordings and
+/// practice tracks go in when [audio], app settings when [settings], pedal
+/// and MIDI bindings when [bindings]. Returns its size, or null when
+/// cancelled.
 Future<int?> createBackup({
+  required bool audio,
   required bool settings,
   required bool bindings,
 }) async {
-  final name = AutoBackup.fileName(DateTime.now());
+  bool include(String path) => audio || !isAudioFile(path);
+  final name = Backups.fileName(DateTime.now());
   if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
     final at = await getSaveLocation(
       suggestedName: name,
@@ -46,6 +50,7 @@ Future<int?> createBackup({
       File(at.path),
       settings: settings,
       bindings: bindings,
+      include: include,
     );
   }
   // Written to a file first, so a large library never sits in memory.
@@ -59,6 +64,7 @@ Future<int?> createBackup({
     out,
     settings: settings,
     bindings: bindings,
+    include: include,
   );
   await shareFile(out.path, name, 'application/zip');
   return bytes;
@@ -69,6 +75,16 @@ Future<File?> pickBackup() async {
   final f = await openFile(acceptedTypeGroups: const [_zip]);
   return f == null ? null : File(f.path);
 }
+
+/// Puts the backup file [file] in place of this library. Reload what's
+/// read from storage afterwards ([reloadAfterRestore]).
+Future<void> restoreBackupFile(
+  File file, {
+  bool settings = true,
+  bool bindings = true,
+}) => BackupPlaces.shared.hold(
+  () => Backups.restoreFile(file, settings: settings, bindings: bindings),
+);
 
 /// Reloads the library, marks, ink, preferences and pedal and MIDI
 /// bindings from disk after a restore, and reopens the home screen on them.

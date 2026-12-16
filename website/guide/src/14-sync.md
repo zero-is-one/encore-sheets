@@ -1,6 +1,6 @@
 ## Sync, backup and Trash
 
-**Sync** keeps several devices the same. **Backup** keeps a copy in case a device is lost. **Trash** holds what you delete. All three are in the **Tools** menu.
+**Sync** keeps several devices the same. **Backup** keeps copies in case a device is lost. **Trash** holds what you delete. All three are in the **Tools** menu.
 
 ### Sync your devices
 
@@ -30,21 +30,48 @@ If updating only one side would replace newer markings, or a sync would delete m
 
 ### Back up your library
 
-- **Backup** keeps a copy of your library in your own cloud storage, so it comes back if this device is lost. Open **Tools › Backup** and pick a service: Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server. The first backup starts once you've signed in, and only new or changed files are uploaded after that.
-  Choose **Daily**, **Weekly** or **Monthly**, and what goes in: **Recordings & practice tracks**, **App settings** and **Pedal & MIDI bindings**. Backups wait for Wi‑Fi unless **Use cellular data** is on. They run while the app is open; on Android they can also run in the background. One that was missed runs when you next open the app.
-  For each device Encore keeps the newest 3 backups, plus the last one of each of the 4 weeks and 6 months before. So if something goes wrong in your library you can go back to a copy from before it, and what you delete stays in your cloud until the last backup holding it goes. A library with no scores isn't backed up, so it never takes the place of a good copy.
-  Backups are ordinary files in a folder named Encore Sheets Backup and aren't encrypted, so anyone who can open that cloud account can read them.
-  Once your library has more than 3 scores the app offers, once, to set this up. The bottom of the **Tools** menu shows how backups stand, and turns red when they stop working, or when a backup is more than 3 days late: tap it to see why. If some files couldn't be read, the rest is still backed up and the line says how many were left out.
-- **Restore a backup…** lists the backups in your cloud, from this device and your others, with the date and how many scores and setlists each one holds. On a new device, pick **Restore my library** on the welcome screen and sign in to the same account. Your titles, setlists and markings come first, and you can play while the PDFs download: a score you open goes first. Restoring replaces the library on this device, and a snapshot of it is kept first.
-- **Backup files on this device**, also in Backup, saves your whole library to one file. Automatic ones are on from the start: one a week while Encore is open, keeping the newest three. Change how often, how many to keep or where they go, or turn them off, under **Automatic backups**. These files are lost if the device is, so until you set up cloud backup the **Tools** menu says **Backed up on this device only**; tap it to choose a service. On Android, uninstalling Encore deletes them too, unless you saved a copy elsewhere.
-  When the device is short of space, only the newest automatic backup is kept. If a new one still doesn't fit, it's skipped and the one you have stays; **Backup** and the **Tools** menu say so, and the backup is made once there's room. Backups you made yourself are never deleted automatically.
-  Two switches choose whether backups also hold your **App settings** (preferences, assistant connections, search history, import options) and your **Pedal & MIDI bindings** (the keys and MIDI messages that turn pages and run actions). They apply to every backup, manual and automatic. A score's own MIDI messages are part of the library and always go in.
-  **Restore** replaces the whole library with the backup (a snapshot of it is kept first). To merge a backup into this library instead, use **Sync › Merge from a backup**; each screen links to the other.
-  When you restore, **Restore app settings** and **Restore pedal & MIDI bindings** choose whether those come back too; turned off, this device keeps its own. Only the parts the backup holds are offered.
+**Tools › Backup** keeps copies of your library in the places you choose, so it comes back if this device is lost. One place is there from the start: **This device**. That copy is lost if the device is, so add at least one more.
+
+- **Add a place:** pick a service (Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server) and sign in. On Windows you can also choose a **USB or network folder**. You can add as many places as you like, also two accounts of the same service. The first backup starts right away; after that only new and changed files are saved.
+- **You don't need to do anything after that.** Each place has a **Latest copy** that is kept up to date: changes are saved shortly after you make them while the app is open, and when you put it away. Cloud places get them at most every few minutes. On Android the app can also save in the background. If a place can't be reached, the changes wait until it can.
+- **Keep a copy of today** saves a copy that stays until you delete it, in all your places. Use it before a big tidy-up.
+- **The top of Backup**, and the line at the bottom of the **Tools** menu, say how your library stands. Tap the line to see what's wrong when it turns red. If some files couldn't be read, the rest is still backed up and the app says how many were left out.
+
+Tap a place to change how it works. Each place has its own settings:
+
+- **Schedule:** **Keep older copies too** keeps checkpoints beside the latest copy, so you can go back to something you deleted or changed. Choose one from every **Day**, **Week**, **2 weeks** or **Month**, and **How many to keep**, up to 12. When there's a new one, the oldest goes. New places keep 5, one from every week. With the switch off only the latest copy is kept.
+- **What goes in:** scores, markings and setlists are always in. **Recordings & practice tracks**, **App settings** (preferences, assistant connections, search history, import options) and **Pedal & MIDI bindings** can be left out.
+- **Backups here:** the copies in this place.
+- **Change account** and **Use cellular data**, for a cloud place. Without cellular data, changes wait for Wi‑Fi. On Windows, **Save to** changes the folder of the other kinds.
+- **Remove this place** stops backing up there. The backups already there are kept.
+
+Good to know:
+
+- Backups in a cloud account or on a drive are files in a folder named Encore Sheets Backup. They aren't encrypted, so anyone who can open that account or drive can read them. Don't change them by hand.
+- A library with no scores isn't backed up, so it never takes the place of a good copy.
+- On Android, uninstalling Encore deletes the backups on this device too.
+- Once your library has more than 3 scores the app offers, once, to add a place in the cloud.
+
+### Restore a backup
+
+Open **Tools › Backup** and choose **Restore**. The list shows every copy in your places: the **Latest** one, the ones **Kept by you** and the **Checkpoints**, with icons for the places that have them. Copies from your other devices are listed with the device's name. Tap one, then choose what should happen:
+
+- **Replace this library:** your library goes back to how it was in that copy. A snapshot of your markings and setlists is kept first, and the last copy from before the restore stays in your places for 30 days. **Restore app settings** and **Restore pedal & MIDI bindings** choose whether those come back too.
+- **Add to this library:** brings in what's missing or newer. You see every change first. This is the same as **Sync › Merge from a backup**.
+
+If a copy is in several places, **Take it from** lets you choose one. A copy on this device needs no download. A copy you kept yourself can be deleted here.
+
+**Somewhere else…** looks in another account, in a folder, or in a backup file.
+
+On a new device, pick **Restore my library** on the welcome screen and sign in to the same account. Your titles, setlists and markings come first, and you can play while the PDFs download: a score you open goes first.
+
+### Save a backup file
+
+**Save a backup file…**, at the bottom of **Tools › Backup**, puts your whole library in one file that you can copy or send. Choose what goes in besides scores, markings and setlists, then tap **Save file**. The app doesn't update or delete this file. To open it again, use **Restore › Somewhere else… › A backup file**.
 
 ### If something goes wrong
 
-- **If your changes can't be saved**, a bar along the bottom says so and stays until they are. Encore keeps trying by itself, so keep it open. When the device is full, tap **Free up space** to see how much your backups take and delete the older automatic ones, or delete apps or files you don't need. Encore sets a little space aside for this, so the changes you've just made can usually still be saved. While the page is locked you only see a small warning sign in the corner.
+- **If your changes can't be saved**, a bar along the bottom says so and stays until they are. Encore keeps trying by itself, so keep it open. When the device is full, tap **Free up space** to see how much the backups on this device take and delete the older ones, or delete apps or files you don't need. Encore sets a little space aside for this, so the changes you've just made can usually still be saved. While the page is locked you only see a small warning sign in the corner.
 - Encore also checks your library once a day and keeps a small **daily snapshot** of it on the device: scores' details, markings and setlists, without PDFs or recordings. The newest seven are kept.
 - **If your library doesn't open**, Encore says so when it starts and lists the snapshots and backups on the device, newest first. Tap **Open** on one to go back to it, or choose a backup file. Scores added since then come back from their PDFs, without their markings. If there is no copy, **Start again from the PDFs** makes a new library from the PDFs on the device. The damaged file is never deleted, and you can save it, or share the error log, for support.
 - **Tools › Support › Share diagnostics** sends details of your device and a short log of errors, and only when you share it. The log leaves out file names and score titles.

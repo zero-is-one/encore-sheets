@@ -39,7 +39,7 @@ abstract final class BackupContents {
   static const keysPref = 'keys';
 
   /// Files of this device alone, never backed up or restored: its identity,
-  /// its record of the last backup, and what it remembers of its last syncs
+  /// and what it remembers of its last syncs
   /// (`PeerMemory`).
   static const deviceOnly = {
     'device.json',

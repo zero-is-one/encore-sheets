@@ -1,0 +1,456 @@
+import 'dart:io';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/pending_files.dart';
+import 'package:encore_sheets/core/storage/secret_store.dart';
+import 'package:encore_sheets/features/backup/places/backup_folder.dart';
+import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/checkpoints.dart';
+import 'package:encore_sheets/features/backup/places/library_restore.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/reader/settings/general_settings.dart';
+import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
+import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'memory_drive.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory tmp;
+  late MemoryDrive drive;
+  late MemoryDrive here;
+  late BackupWhere cloud;
+  late String id;
+  late CloudAccount account;
+  late BackupPlaces backup;
+  late LibraryRestore restore;
+
+  BackupPlaces fresh({bool mobile = false}) => BackupPlaces(
+    open: (where) async => where.kind == PlaceKind.device ? here : drive,
+    metered: () async => mobile,
+  );
+
+  /// As it is now: a save reads the places again.
+  BackupPlace place() => backup.byId(id)!;
+
+  Future<bool> save() => backup.save(id);
+
+  Future<BackupPlace> again() async => (fresh()..load()).byId(id)!;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('encore_cloud_backup');
+    SecretStore.fake = {};
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    await Library.replaceWith(Library.sample());
+    drive = MemoryDrive();
+    here = MemoryDrive();
+    account = await CloudAccounts.shared.add(
+      service: CloudService.webDav,
+      name: 'me',
+    );
+    cloud = (kind: PlaceKind.cloud, ref: account.id);
+    backup = fresh();
+    id = backup.add(cloud).id;
+    // Nothing yet: the tests ask for each save.
+    backup.stop();
+    restore = LibraryRestore(places: backup);
+  });
+
+  tearDown(() async {
+    backup.stop();
+    await backup.settled();
+    restore.reset();
+    await CloudAccounts.shared.remove(account);
+    await Library.close();
+    AppStorage.reset();
+    SecretStore.fake = null;
+    await tmp.delete(recursive: true);
+  });
+
+  Future<void> put(String path, String text) async {
+    final f = AppStorage.file(path);
+    await f.parent.create(recursive: true);
+    await f.writeAsString(text);
+  }
+
+  Future<BackupCopy> newest() async =>
+      (await (await backup.openFolder(cloud)).list()).first;
+
+  Future<void> downloaded() async {
+    for (var i = 0; i < 200 && restore.active; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+  }
+
+  test('uploads each file once, then only what changed', () async {
+    await put('scores/1.pdf', 'one');
+    await put('scores/2.pdf', 'two');
+    await put('thumbs/x.png', 'picture');
+    await save();
+    expect(place().problem, isNull);
+    expect(place().last, isNotNull);
+    final info = await newest();
+    expect(info.scores, Library.shared.scores.length);
+    final paths = [for (final f in info.files) f.path];
+    expect(paths, containsAll(['scores/1.pdf', 'scores/2.pdf', 'library.db']));
+    expect(paths, isNot(contains('thumbs/x.png')));
+
+    await put('scores/3.pdf', 'three');
+    drive.uploads.clear();
+    await save();
+    final three = (await newest()).files.firstWhere(
+      (f) => f.path == 'scores/3.pdf',
+    );
+    expect(drive.uploads, contains(BackupFolder.fileAt(three.hash)));
+    for (final f in info.files.where((f) => f.path.endsWith('.pdf'))) {
+      expect(drive.uploads, isNot(contains(BackupFolder.fileAt(f.hash))));
+    }
+  });
+
+  test('a failed upload leaves no backup behind, and the next one goes '
+      'on from it', () async {
+    await put('scores/1.pdf', 'one');
+    await put('scores/2.pdf', 'two');
+    drive.failAfter = 1;
+    await save();
+    expect(place().problem, PlaceProblem.full);
+    expect(BackupPlaces.stateOf(place()), PlaceState.failing);
+    expect(drive.files.keys.where((p) => p.startsWith('backups/')), isEmpty);
+    expect(drive.files, hasLength(1));
+    drive.failAfter = null;
+    await save();
+    expect(place().problem, isNull);
+    expect(await newest(), isNotNull);
+  });
+
+  test('one copy is kept current, and what only the last one had goes: '
+      'its library at once, the rest after a week', () async {
+    await put('scores/1.pdf', 'first');
+    await save();
+    final first = await newest();
+    String at(BackupCopy c, String p) =>
+        BackupFolder.fileAt(c.files.firstWhere((f) => f.path == p).hash);
+    // Another device's unfinished upload, and one long abandoned.
+    drive
+      ..put('files/fresh', 'x', DateTime.now())
+      ..put('files/old', 'x', DateTime(2020));
+    await put('scores/1.pdf', 'second edition');
+    Library.shared.add(const Score(id: 900, title: 'New', composer: ''));
+    expect(await save(), isTrue);
+    expect(
+      drive.files.keys.where((p) => p.startsWith('backups/')),
+      hasLength(1),
+    );
+    expect((await newest()).scores, first.scores + 1);
+    expect(drive.files, contains('files/fresh'));
+    expect(drive.files, isNot(contains('files/old')));
+    // Unused, but newer than the grace period.
+    expect(drive.files, contains(at(first, 'scores/1.pdf')));
+    expect(drive.files, isNot(contains(at(first, 'library.db'))));
+  });
+
+  test('nothing is written when nothing changed', () async {
+    await put('scores/1.pdf', 'one');
+    await save();
+    expect(place().changed, isFalse);
+    drive.uploads.clear();
+    expect(await save(), isTrue);
+    expect(drive.uploads, isEmpty);
+  });
+
+  test('a copy that was asked for stays, in every place', () async {
+    await save();
+    await backup.save('device');
+    expect(await backup.keepCopy(), 2);
+    expect(backup.lastKept, isNotNull);
+    backup.change(id, (p) => p.older = false);
+    await put('scores/1.pdf', 'one');
+    await save();
+    final all = await (await backup.openFolder(cloud)).list();
+    expect([for (final c in all) c.kept], [false, true]);
+    expect(all.last.files.map((f) => f.path), isNot(contains('scores/1.pdf')));
+    final device = await (await backup.openFolder((
+      kind: PlaceKind.device,
+      ref: '',
+    ))).list();
+    // Of the same moment, so it's one copy to the user.
+    expect(device.where((c) => c.kept).single.made, all.last.made);
+  });
+
+  test('a problem in one place leaves the others alone', () async {
+    drive.error = const DriveError(DriveProblem.full);
+    final (bad, good) = await (save(), backup.save('device')).wait;
+    expect((bad, good), (false, true));
+    expect(BackupPlaces.stateOf(place()), PlaceState.failing);
+    expect(BackupPlaces.stateOf(backup.byId('device')!), PlaceState.ok);
+  });
+
+  test('removing a place keeps what is there', () async {
+    await save();
+    final files = drive.files.length;
+    backup.remove(id);
+    expect(backup.places.map((p) => p.id), ['device']);
+    expect(drive.files, hasLength(files));
+    // Added again, it goes on from it.
+    id = backup.add(cloud).id;
+    drive.uploads.clear();
+    await save();
+    expect(place().last, isNotNull);
+    expect(drive.files, hasLength(files));
+  });
+
+  test('moved to another account, it starts anew there', () async {
+    await save();
+    final other = MemoryDrive();
+    final old = drive;
+    drive = other;
+    backup.move(id, (kind: PlaceKind.cloud, ref: 'other'));
+    expect(place().last, isNull);
+    await save();
+    expect(other.files, isNotEmpty);
+    expect(old.files, isNotEmpty);
+  });
+
+  test('an unreadable backup keeps every file: they may be its own', () async {
+    drive
+      ..put('backups/other/2020.json', 'broken', DateTime(2020))
+      ..put('files/old', 'x', DateTime(2020));
+    for (var i = 0; i < 4; i++) {
+      await save();
+    }
+    expect(drive.files, contains('files/old'));
+    expect(drive.files, contains('backups/other/2020.json'));
+  });
+
+  test('waits for Wi-Fi unless mobile data is allowed', () async {
+    backup = fresh(mobile: true)..load();
+    await save();
+    expect(place().problem, PlaceProblem.needsWifi);
+    expect(BackupPlaces.stateOf(place()), PlaceState.wifi);
+    expect(drive.files, isEmpty);
+    // This once.
+    expect(await backup.resume(id, cellular: true), isTrue);
+    await put('scores/1.pdf', 'one');
+    expect(await save(), isFalse);
+    backup.change(id, (p) => p.cellular = true);
+    expect(await save(), isTrue);
+    expect(place().problem, isNull);
+  });
+
+  test('leaves recordings out when asked', () async {
+    await put('audio/1/take_1.m4a', 'sound');
+    backup.change(id, (p) => p.audio = false);
+
+    await save();
+    final info = await newest();
+    expect(info.audio, isFalse);
+    expect(
+      info.files.map((f) => f.path),
+      isNot(contains('audio/1/take_1.m4a')),
+    );
+  });
+
+  test('each place keeps settings of its own after a restart', () async {
+    backup
+      ..change(id, (p) {
+        p
+          ..every = CheckpointEvery.month
+          ..keep = 3
+          ..cellular = true;
+      })
+      ..change('device', (p) => p.older = false);
+    await save();
+    final p = await again();
+    expect(p.where, cloud);
+    expect((p.every, p.keep, p.cellular), (CheckpointEvery.month, 3, true));
+    expect(p.last, place().last);
+    final device = (fresh()..load()).byId('device')!;
+    expect((device.older, device.every), (false, CheckpointEvery.week));
+    expect((fresh()..load()).prompted, isTrue);
+  });
+
+  test('restores over another library: its PDFs never show under the '
+      'restored titles', () async {
+    final count = Library.shared.scores.length;
+    await put('scores/1.pdf', 'one');
+    await put('scores/2.pdf', 'two');
+    final flip = GeneralSettings.shared.flip;
+    addTearDown(() => GeneralSettings.shared.flip = flip);
+    GeneralSettings.shared.flip = FlipScores.library;
+    PrefsStore.save();
+    await save();
+    final info = await newest();
+
+    await Library.replaceWith(Library.fromJson({'scores': <Object?>[]}));
+    await put('scores/1.pdf', 'different music');
+    await put('scores/9.pdf', 'not in the backup');
+    drive.hold = true;
+    await AppStorage.flush();
+    GeneralSettings.shared.flip = FlipScores.off;
+    await restore.start(cloud, info);
+    // The backup's settings are the ones in use, not saved over.
+    expect(GeneralSettings.shared.flip, FlipScores.library);
+
+    // The library is back while its PDFs are still on their way.
+    expect(Library.shared.scores, hasLength(count));
+    expect(AppStorage.file('scores/1.pdf').existsSync(), isFalse);
+    expect(AppStorage.file('scores/9.pdf').existsSync(), isFalse);
+    // Unchanged: not downloaded again.
+    expect(AppStorage.file('scores/2.pdf').readAsStringSync(), 'two');
+    expect(PendingFiles.shared.contains('scores/1.pdf'), isTrue);
+    expect(restore.totalFiles, 2);
+    expect(restore.doneFiles, 1);
+
+    // No backup meanwhile: it would lack them.
+    final backups = drive.files.length;
+    await save();
+    expect(drive.files, hasLength(backups));
+
+    drive.release();
+    await downloaded();
+    expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'one');
+    expect(PendingFiles.shared.isEmpty, isTrue);
+    expect(place().last, isNotNull);
+  });
+
+  test('the copy from just before a restore stays, so it can be '
+      'undone', () async {
+    await save();
+    await backup.keepCopy(ids: [id]);
+    final old = await newest();
+    expect(old.kept, isTrue);
+    Library.shared.add(const Score(id: 900, title: 'New', composer: ''));
+    await save();
+    final count = Library.shared.scores.length;
+    await restore.start(cloud, old);
+    await downloaded();
+    for (var i = 0; i < 3; i++) {
+      await put('scores/$i.pdf', 'edit $i');
+      expect(await save(), isTrue);
+    }
+    final all = await (await backup.openFolder(cloud)).list();
+    expect(
+      [
+        for (final c in all)
+          if (!c.kept) c.scores,
+      ],
+      [count - 1, count],
+    );
+  });
+
+  test('goes on downloading after a restart', () async {
+    await put('scores/1.pdf', 'one');
+    await save();
+    final info = await newest();
+    AppStorage.file('scores/1.pdf').deleteSync();
+    drive.hold = true;
+    await restore.start(cloud, info);
+    restore.reset();
+    expect(PendingFiles.shared.isEmpty, isTrue);
+
+    drive.release();
+    restore.load();
+    expect(restore.active, isTrue);
+    await restore.resume();
+    await downloaded();
+    expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'one');
+    expect(File('${tmp.path}/backup-restore.json').existsSync(), isFalse);
+  });
+
+  test('a file lost from the cloud is skipped, and one that is not what '
+      'the backup says is never used', () async {
+    await put('scores/1.pdf', 'one');
+    await put('scores/2.pdf', 'two');
+    await save();
+    final info = await newest();
+    String at(String p) =>
+        BackupFolder.fileAt(info.files.firstWhere((f) => f.path == p).hash);
+    drive.files.remove(at('scores/1.pdf'));
+    drive.put(at('scores/2.pdf'), 'bad', DateTime.now());
+    AppStorage.file('scores/1.pdf').deleteSync();
+    AppStorage.file('scores/2.pdf').deleteSync();
+    await restore.start(cloud, info);
+    await downloaded();
+    expect(restore.lost, 2);
+    expect(AppStorage.file('scores/1.pdf').existsSync(), isFalse);
+    expect(AppStorage.file('scores/2.pdf').existsSync(), isFalse);
+  });
+
+  test('a failed start changes nothing here', () async {
+    await put('scores/1.pdf', 'one');
+    await save();
+    final info = await newest();
+    await put('scores/1.pdf', 'kept');
+    drive.files.remove(
+      BackupFolder.fileAt(
+        info.files.firstWhere((f) => f.path == 'library.db').hash,
+      ),
+    );
+    await expectLater(
+      restore.start(cloud, info),
+      throwsA(isA<BackupFileLost>()),
+    );
+    expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'kept');
+    expect(restore.active, isFalse);
+  });
+
+  test(
+    'a newer app version\'s backup is refused; signing out is noted',
+    () async {
+      await save();
+      final i = await newest();
+      final newer = BackupCopy(
+        deviceId: i.deviceId,
+        deviceName: i.deviceName,
+        made: i.made,
+        scores: i.scores,
+        setlists: i.setlists,
+        files: i.files,
+        schema: 9999,
+      );
+      await expectLater(
+        restore.start(cloud, newer),
+        throwsA(isA<BackupTooNew>()),
+      );
+      drive.error = const DriveError(DriveProblem.auth);
+      await save();
+      expect(place().problem, PlaceProblem.signedOut);
+      expect(CloudAccounts.shared.byId(account.id)!.signedOut, isTrue);
+    },
+  );
+
+  test('the background engine, which saves nothing in the library, can make '
+      'one; settings changed meanwhile stay', () async {
+    await put('scores/1.pdf', 'one');
+    AppStorage.write('prefs', {'theme': 'mine'});
+    await AppStorage.flush();
+    await Library.close();
+    AppStorage.reset();
+    AppStorage.readOnly = true;
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    var asked = false;
+    final background = BackupPlaces(
+      open: (where) async {
+        if (where.kind == PlaceKind.device) return here;
+        // The app, meanwhile.
+        if (!asked) backup.change(id, (p) => p.keep = 9);
+        asked = true;
+        return drive;
+      },
+      metered: () async => false,
+    );
+    await background.saveChanged();
+    expect((await newest()).scores, Library.shared.scores.length);
+    backup.load();
+    final p = place();
+    expect(p.last, isNotNull);
+    expect(p.keep, 9);
+  });
+}

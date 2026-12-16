@@ -5,15 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
-import '../../core/storage/backup.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/app_toast.dart';
 import '../backup/backup_actions.dart';
-import '../backup/cloud/cloud_backup.dart';
-import '../backup/cloud/cloud_backup_folder.dart';
 import '../backup/cloud/icloud_drive.dart';
-import '../backup/cloud/widgets/cloud_restore_flow.dart';
+import '../backup/places/backup_folder.dart';
+import '../backup/places/backup_places.dart';
+import '../backup/widgets/welcome_restore.dart';
 import '../reader/open_reader.dart';
 import '../reader/practice/metronome.dart';
 import '../reader/reader_models.dart';
@@ -56,8 +55,13 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
   /// The Import button, in the screen's coordinates, once laid out.
   Rect? _target;
 
+  static final BackupWhere _iCloud = (
+    kind: PlaceKind.cloud,
+    ref: ICloud.account.id,
+  );
+
   /// The newest backup in the device's iCloud, once one is found.
-  CloudBackupInfo? _found;
+  BackupCopy? _found;
 
   @override
   void initState() {
@@ -68,7 +72,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
   Future<void> _lookInICloud() async {
     try {
       if (!await ICloud.signedIn()) return;
-      final folder = await CloudBackup.shared.openFolder(ICloud.account);
+      final folder = await BackupPlaces.shared.openFolder(_iCloud);
       final found = (await folder.list()).firstOrNull;
       if (mounted && found != null) setState(() => _found = found);
     } on Object catch (e) {
@@ -112,7 +116,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
       final file = await pickBackup();
       if (file == null || !mounted) return;
       setState(() => _busy = _fromFile = true);
-      await Backups.restoreFile(file);
+      await restoreBackupFile(file);
       if (!mounted) return;
       showAppToast(context, l10n.backupRestored);
       await reloadAfterRestore(context);
@@ -171,8 +175,8 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
                     ),
                   )
                 else
-                  CloudRestoreFlow(
-                    from: _found == null ? null : ICloud.account,
+                  WelcomeRestore(
+                    from: _found == null ? null : _iCloud,
                     onCancel: welcome,
                     onFile: () => unawaited(_restoreFile()),
                     onOpen: () => unawaited(reloadAfterRestore(context)),

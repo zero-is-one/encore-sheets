@@ -9,7 +9,6 @@ import 'core/device_name.dart';
 import 'core/error_log.dart';
 import 'core/library/library.dart';
 import 'core/pdf/page_renders.dart';
-import 'core/storage/auto_backup.dart';
 import 'core/storage/daily_snapshot.dart';
 import 'core/storage/library_recovery.dart';
 import 'core/storage/save_reserve.dart';
@@ -17,9 +16,10 @@ import 'core/theme/encore_colors.dart';
 import 'core/theme/font_licenses.dart';
 import 'features/ai/ai_store.dart';
 import 'features/ai/mcp_server.dart';
-import 'features/backup/cloud/cloud_background.dart';
-import 'features/backup/cloud/cloud_backup.dart';
-import 'features/backup/cloud/cloud_restore.dart';
+import 'features/backup/places/backup_background.dart';
+import 'features/backup/places/backup_places.dart';
+import 'features/backup/places/copy_zip.dart';
+import 'features/backup/places/library_restore.dart';
 import 'features/ensemble/shared/shared_scores.dart';
 import 'features/home_widget/setlist_widget.dart';
 import 'features/midi/midi_hub.dart';
@@ -63,6 +63,7 @@ Future<void> main() async {
       ),
     ),
   );
+  LibraryRecovery.backups = recoveryCopies;
   final (failure, _, _, _) = await (
     LibraryRecovery.open(),
     _guard('starting PDFium', pdfrxFlutterInitialize),
@@ -91,10 +92,9 @@ Future<void> _guard(String what, FutureOr<void> Function() step) async {
 /// Starts the app, once the library is open.
 Future<void> _startApp() async {
   await _guard('reading preferences', PrefsStore.load);
-  await _guard('reading the backup settings', AutoBackup.shared.load);
-  await _guard('reading the cloud backup settings', CloudBackup.shared.load);
+  await _guard('reading the backup settings', BackupPlaces.shared.load);
   // PDFs still to come from a restore: their scores say so.
-  await _guard('reading what a restore has left', CloudRestore.shared.load);
+  await _guard('reading what a restore has left', LibraryRestore.shared.load);
   // Dates each part of a score as it's saved, for sync.
   SectionStamper.install();
   registerBravuraLicense();
@@ -132,13 +132,11 @@ void _startServices() {
   // Reads the printed text of scores into the search index, in the
   // background.
   PageTextIndex.start();
-  // Automatic backups, unless turned off: one a minute after launch if it's
-  // due, then checks while the app stays open.
-  unawaited(AutoBackup.shared.start());
   // A snapshot a day, after checking the library for damage.
   DailySnapshot.start();
-  // Cloud backups, and what a restore still has to download.
-  CloudBackup.shared.start();
-  unawaited(CloudBackground.start());
-  unawaited(CloudRestore.shared.resume());
+  // Saves changes to each backup place, and what a restore still has to
+  // download.
+  BackupPlaces.shared.start();
+  unawaited(BackupBackground.start());
+  unawaited(LibraryRestore.shared.resume());
 }

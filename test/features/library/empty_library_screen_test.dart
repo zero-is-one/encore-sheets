@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
-import 'package:encore_sheets/features/backup/cloud/cloud_backup.dart';
-import 'package:encore_sheets/features/backup/cloud/cloud_backup_folder.dart';
 import 'package:encore_sheets/features/backup/cloud/icloud_drive.dart';
+import 'package:encore_sheets/features/backup/places/backup_folder.dart';
+import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/import/widgets/import_menu.dart';
 import 'package:encore_sheets/features/library/empty_library_screen.dart';
 import 'package:encore_sheets/features/library/widgets/spotlight.dart';
@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/localized_app.dart';
-import '../backup/cloud/memory_drive.dart';
+import '../backup/places/memory_drive.dart';
 
 void main() {
   late Directory tmp;
@@ -118,7 +118,7 @@ void main() {
       ),
     );
     final drive = MemoryDrive();
-    final made = CloudBackupInfo(
+    final made = BackupCopy(
       deviceId: 'a',
       deviceName: 'Studio iPad',
       made: DateTime.now(),
@@ -126,12 +126,12 @@ void main() {
       setlists: 14,
       files: const [],
     );
-    drive.files[CloudBackupFolder.backupAt('a', made.made)] = (
+    drive.files[BackupFolder.copyAt('a', made.made)] = (
       bytes: made.encode(),
       at: made.made,
     );
-    CloudBackup.shared = CloudBackup(open: (_) async => drive);
-    addTearDown(() => CloudBackup.shared = CloudBackup());
+    BackupPlaces.shared = BackupPlaces(open: (_) async => drive);
+    addTearDown(() => BackupPlaces.shared = BackupPlaces());
     await pump(tester, const Size(1180, 820));
     expect(find.textContaining('Welcome'), findsOneWidget);
     expect(find.text('Restore 312 scores'), findsOneWidget);

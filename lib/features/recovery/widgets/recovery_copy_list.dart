@@ -6,7 +6,6 @@ import '../../../core/storage/library_recovery.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../backup/backup_actions.dart';
 import '../../backup/backup_labels.dart';
 import '../../reader/settings/settings_rows.dart';
 
@@ -67,10 +66,6 @@ class _RecoveryCopyListState extends State<RecoveryCopyList> {
       RecoveryKind.automatic => l10n.recoveryKindAutomatic,
       RecoveryKind.manual => l10n.recoveryKindManual,
     };
-    final size = switch (c.scores) {
-      final scores? => l10n.supportStatScores(scores),
-      null => formatBytes(c.bytes ?? 0, l10n.localeName),
-    };
     void open() => widget.onOpen(c);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 10, 10),
@@ -85,7 +80,7 @@ class _RecoveryCopyListState extends State<RecoveryCopyList> {
                   style: EncoreText.sans(size: TextSize.subhead),
                 ),
                 Text(
-                  l10n.backupSavedLine(kind, size),
+                  l10n.backupSavedLine(kind, l10n.supportStatScores(c.scores)),
                   style: EncoreText.sans(
                     size: TextSize.footnote,
                     color: EncoreColors.textTertiary,

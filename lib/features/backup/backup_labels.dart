@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../core/l10n/l10n.dart';
@@ -23,7 +21,7 @@ String backupTime(AppLocalizations l10n, DateTime t, {DateTime? now}) {
 }
 
 /// A folder by its last two names ("Documents › Encore Backups").
-String folderLabel(Directory dir) {
-  final parts = dir.uri.pathSegments.where((s) => s.isNotEmpty).toList();
+String folderLabel(String path) {
+  final parts = path.split(RegExp(r'[/\\]')).where((s) => s.isNotEmpty);
   return parts.skip(parts.length < 2 ? 0 : parts.length - 2).join(' › ');
 }

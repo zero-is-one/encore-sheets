@@ -1,0 +1,239 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/secret_store.dart';
+import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/save_timing.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'memory_drive.dart';
+
+BackupPlace _place(
+  PlaceKind kind, {
+  int? days = 0,
+  int since = 0,
+  PlaceProblem? problem,
+  bool changed = true,
+}) {
+  DateTime ago(int d) => DateTime.now().subtract(Duration(days: d));
+  return BackupPlace(id: 'p', where: (kind: kind, ref: 'x'), since: ago(since))
+    ..last = days == null ? null : ago(days)
+    ..problem = problem
+    ..changed = changed;
+}
+
+/// What a place says about itself when all isn't well, and when changes
+/// go to it.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('a place', () {
+    test('whose problem passes on its own warns after three days', () {
+      for (final (problem, state) in [
+        (PlaceProblem.needsWifi, PlaceState.wifi),
+        (PlaceProblem.offline, PlaceState.offline),
+      ]) {
+        PlaceState at(int days) =>
+            _place(PlaceKind.cloud, days: days, problem: problem).state;
+        expect(at(1), state);
+        expect(at(5), PlaceState.failing);
+      }
+    });
+
+    test('that needs the user warns at once', () {
+      for (final problem in [
+        PlaceProblem.full,
+        PlaceProblem.signedOut,
+        PlaceProblem.failed,
+      ]) {
+        final p = _place(PlaceKind.cloud, problem: problem);
+        expect(p.state, PlaceState.failing);
+      }
+    });
+
+    test('never reached warns from when it was added', () {
+      final p = _place(
+        PlaceKind.cloud,
+        days: null,
+        since: 9,
+        problem: PlaceProblem.offline,
+      );
+      expect(p.state, PlaceState.failing);
+      expect(p.daysWithout, 9);
+    });
+
+    test('that is a drive kept in a drawer never warns', () {
+      final p = _place(
+        PlaceKind.folder,
+        days: 60,
+        problem: PlaceProblem.offline,
+      );
+      expect(p.state, PlaceState.offline);
+    });
+
+    test('with nothing new to save is up to date, reached or not', () {
+      final p = _place(
+        PlaceKind.cloud,
+        days: 60,
+        problem: PlaceProblem.offline,
+        changed: false,
+      );
+      expect(p.state, PlaceState.ok);
+    });
+  });
+
+  group('a change is saved', () {
+    test('to a place not tried yet, once things are quiet', () {
+      final t = SaveTiming();
+      expect(t.look(3), isTrue);
+      expect(t.look(3), isFalse);
+      final p = _place(PlaceKind.device);
+      expect(t.due(p), isFalse);
+      // Put away: there may be no later.
+      expect(t.due(p, away: true), isTrue);
+    });
+
+    test('not again right after the last one', () {
+      final t = SaveTiming()..tried('p');
+      final p = _place(PlaceKind.device);
+      expect(t.due(p), isFalse);
+      expect(t.due(p, away: true), isFalse);
+    });
+
+    test('and what the save itself wrote is no change', () {
+      final t = SaveTiming()
+        ..look(3)
+        ..read(5);
+      expect(t.look(5), isFalse);
+      expect(t.look(6), isTrue);
+    });
+  });
+
+  group('the library', () {
+    late Directory tmp;
+    late MemoryDrive drive;
+    late CloudAccount account;
+    late BackupPlaces backup;
+    late String id;
+
+    /// As it is now: a save reads the places again.
+    BackupPlace place() => backup.byId(id)!;
+
+    setUp(() async {
+      tmp = await Directory.systemTemp.createTemp('encore_backup_health');
+      SecretStore.fake = {};
+      await AppStorage.init(dir: tmp);
+      await Library.load();
+      await Library.replaceWith(Library.sample());
+      drive = MemoryDrive();
+      account = await CloudAccounts.shared.add(
+        service: CloudService.webDav,
+        name: 'me',
+      );
+      backup = BackupPlaces(
+        open: (_) async => drive,
+        metered: () async => false,
+      );
+      id = backup.add((kind: PlaceKind.cloud, ref: account.id)).id;
+      backup
+        ..remove('device')
+        ..stop();
+    });
+
+    tearDown(() async {
+      backup.stop();
+      await backup.settled();
+      await CloudAccounts.shared.remove(account);
+      await Library.close();
+      AppStorage.reset();
+      SecretStore.fake = null;
+      await tmp.delete(recursive: true);
+    });
+
+    Future<File> put(String path, String text) async {
+      final f = AppStorage.file(path);
+      await f.parent.create(recursive: true);
+      return f.writeAsString(text);
+    }
+
+    test('without scores never replaces the good copy', () async {
+      final count = Library.shared.scores.length;
+      await backup.save(id);
+      final last = place().last;
+      await Library.replaceWith(Library.fromJson({'scores': <Object?>[]}));
+      expect(await backup.save(id), isFalse);
+      expect(place().problem, isNull);
+      expect(place().last, last);
+      final kept = await (await backup.openFolder(place().where)).list();
+      expect([for (final b in kept) b.scores], [count]);
+    });
+
+    test('stopped part way is paused until resumed', () async {
+      await put('scores/1.pdf', 'one');
+      void pause() {
+        if (backup.running != null) backup.pause(id);
+      }
+
+      backup.addListener(pause);
+      expect(await backup.save(id), isFalse);
+      backup.removeListener(pause);
+      expect(BackupPlaces.stateOf(place()), PlaceState.paused);
+      expect(await backup.resume(id), isTrue);
+      expect(BackupPlaces.stateOf(place()), PlaceState.ok);
+    });
+
+    test('signed out of its account says so until signed in again', () async {
+      drive.error = const DriveError(DriveProblem.auth);
+      await backup.save(id);
+      expect(CloudAccounts.shared.byId(account.id)!.signedOut, isTrue);
+      expect(BackupPlaces.stateOf(place()), PlaceState.failing);
+      drive.error = null;
+      CloudAccounts.shared.setSignedOut(account.id, false);
+      expect(await backup.resume(id), isTrue);
+      expect(BackupPlaces.stateOf(place()), PlaceState.ok);
+    });
+
+    test('counts files that can’t be read, until they can be', () async {
+      await put('scores/1.pdf', 'one');
+      await put('scores/2.pdf', 'two');
+      await put('thumbs/x.png', 'picture');
+      // Gone between being listed (in another isolate) and being read.
+      await IOOverrides.runZoned(
+        () => backup.save(id),
+        createFile: (p) =>
+            Zone.root.run(() => File(p.endsWith('2.pdf') ? '$p.gone' : p)),
+      );
+      expect(place().problem, isNull);
+      expect(place().skipped, 1);
+      final b = (await (await backup.openFolder(place().where)).list()).single;
+      final paths = [for (final f in b.files) f.path];
+      expect(paths, contains('scores/1.pdf'));
+      expect(paths, isNot(contains('scores/2.pdf')));
+
+      await backup.save(id);
+      expect(place().skipped, 0);
+    });
+
+    test(
+      'is backed up without a file another app holds',
+      () async {
+        await put('scores/1.pdf', 'one');
+        final two = await put('scores/2.pdf', 'two');
+        final held = await two.open(mode: FileMode.append);
+        await held.lock(FileLock.exclusive, 0, 100);
+        await backup.save(id);
+        await held.close();
+        expect(place().problem, isNull);
+        expect(place().last, isNotNull);
+        expect(place().skipped, 1);
+      },
+      // Elsewhere a lock doesn't keep others from reading.
+      skip: !Platform.isWindows,
+    );
+  });
+}

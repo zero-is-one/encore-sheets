@@ -1,0 +1,122 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:encore_sheets/core/device_id.dart';
+import 'package:encore_sheets/features/backup/places/backup_folder.dart';
+import 'package:encore_sheets/features/backup/places/backup_place.dart';
+import 'package:encore_sheets/features/backup/places/copy_groups.dart';
+import 'package:encore_sheets/features/backup/places/folder_drive.dart';
+import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  BackupPlace place(PlaceKind kind, String ref) => BackupPlace(
+    id: ref,
+    where: (kind: kind, ref: ref),
+    since: DateTime(2026),
+  );
+
+  BackupCopy copy(DateTime made, {bool kept = false, String? device}) =>
+      BackupCopy(
+        deviceId: device ?? DeviceId.current,
+        deviceName: device ?? 'Here',
+        made: made,
+        scores: 1,
+        setlists: 0,
+        files: const [],
+        kept: kept,
+      );
+
+  test('one copy in several places is one row', () {
+    final drive = place(PlaceKind.cloud, 'drive');
+    final here = place(PlaceKind.device, '');
+    final groups = groupCopies({
+      drive: [
+        copy(DateTime(2026, 12, 16, 10)),
+        copy(DateTime(2026, 12, 13, 18)),
+        copy(DateTime(2026, 11, 2), kept: true),
+      ],
+      here: [
+        copy(DateTime(2026, 12, 16, 10, 2)),
+        copy(DateTime(2026, 12, 13, 18, 5)),
+        copy(DateTime(2026, 12, 6, 18)),
+        copy(DateTime(2026, 11, 2), kept: true),
+      ],
+    });
+    expect(
+      [for (final g in groups) (g.kind, g.at.length)],
+      [
+        (CopyKind.latest, 2),
+        (CopyKind.kept, 2),
+        (CopyKind.checkpoint, 2),
+        (CopyKind.checkpoint, 1),
+      ],
+    );
+    // The one that needs no download.
+    expect(groups.first.nearest.place.kind, PlaceKind.device);
+    expect(groups.first.copy.made, DateTime(2026, 12, 16, 10, 2));
+  });
+
+  test('a place that fell behind has no latest; another device has its '
+      'own, after this one’s', () {
+    final groups = groupCopies({
+      place(PlaceKind.cloud, 'a'): [
+        copy(DateTime(2026, 12, 16)),
+        copy(DateTime(2026, 12, 17), device: 'other'),
+      ],
+      place(PlaceKind.cloud, 'b'): [copy(DateTime(2026, 12, 2))],
+    });
+    expect(
+      [for (final g in groups) (g.kind, g.ofThisDevice)],
+      [
+        (CopyKind.latest, true),
+        (CopyKind.latest, false),
+        (CopyKind.checkpoint, true),
+      ],
+    );
+  });
+
+  group('a folder on a disk', () {
+    late Directory tmp;
+    setUp(() async => tmp = await Directory.systemTemp.createTemp('folder'));
+    tearDown(() => tmp.delete(recursive: true));
+
+    test('holds backups like a cloud does', () async {
+      final folder = BackupFolder(FolderDrive(Directory('${tmp.path}/b')));
+      await folder.open();
+      expect(await folder.list(), isEmpty);
+      final source = File('${tmp.path}/1.pdf')..writeAsStringSync('music');
+      await folder.drive.upload('files/abc', source);
+      await folder.drive.write('files/def', Uint8List(3));
+      await folder.add(copy(DateTime(2026, 12, 1)));
+      final again = BackupFolder(FolderDrive(Directory('${tmp.path}/b')));
+      await again.open();
+      expect(await again.list(), hasLength(1));
+      expect(again.has((path: '', hash: 'abc', size: 5)), isTrue);
+      expect(again.has((path: '', hash: 'def', size: 4)), isFalse);
+      final out = File('${tmp.path}/out');
+      await again.drive.download('files/abc', out);
+      expect(out.readAsStringSync(), 'music');
+      await again.remove(await again.list());
+      expect(await again.list(), isEmpty);
+    });
+
+    test('on a drive that isn’t plugged in can’t be reached', () async {
+      final chosen = Directory('${tmp.path}/gone');
+      final drive = FolderDrive(Directory('${chosen.path}/b'), inside: chosen);
+      await expectLater(
+        BackupFolder(drive).open(),
+        throwsA(
+          isA<DriveError>().having(
+            (e) => e.problem,
+            'problem',
+            DriveProblem.unreachable,
+          ),
+        ),
+      );
+      expect(chosen.existsSync(), isFalse);
+    });
+  });
+}
