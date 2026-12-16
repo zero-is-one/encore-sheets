@@ -11,6 +11,7 @@ import '../../core/widgets/encore_widgets.dart';
 import 'ensemble_peer.dart';
 import 'ensemble_protocol.dart';
 import 'ensemble_session.dart';
+import 'widgets/connection_notice.dart';
 
 /// Two-device spread, on the follower: the page beside the leader's, as
 /// the leader draws it (markings included), filling the screen. A tap on
@@ -62,7 +63,24 @@ class _MirrorScreenState extends State<MirrorScreen> {
     final hit = hitMark([for (final m in f.marks) m.at], at, f.aspect);
     if (hit != null) return _e.tapSpread(f.page, at);
     final w = context.size?.width ?? 1;
-    _e.turnSpread(local.dx < w / 3 ? -1 : 1);
+    _turn(local.dx < w / 3 ? -1 : 1);
+  }
+
+  /// Turns both tablets. With the leader out of reach this one goes on
+  /// alone: back to the score itself, if it's here, on the page turned to
+  /// ([Ensemble.spreadPaused] brings the spread back later).
+  void _turn(int dir) {
+    if (_e.turnSpread(dir)) return;
+    final st = _e.state;
+    final page = _e.mirror?.page;
+    if (st == null || page == null || _e.leaderScore == null) return;
+    _e.spreadPaused = true;
+    Navigator.of(context).pop();
+    _e.onLeaderMoved?.call((
+      title: st.title,
+      uid: st.uid,
+      page: page + dir < 0 ? 0 : page + dir,
+    ));
   }
 
   KeyEventResult _key(FocusNode _, KeyEvent event) {
@@ -78,7 +96,7 @@ class _MirrorScreenState extends State<MirrorScreen> {
       _ => 0,
     };
     if (dir == 0) return KeyEventResult.ignored;
-    _e.turnSpread(dir);
+    _turn(dir);
     return KeyEventResult.handled;
   }
 
@@ -94,6 +112,11 @@ class _MirrorScreenState extends State<MirrorScreen> {
           builder: (context, _) => Stack(
             children: [
               Positioned.fill(child: _page(context.l10n)),
+              Positioned(
+                top: MediaQuery.paddingOf(context).top + 10,
+                left: 12,
+                child: const ConnectionNotice(quiet: false),
+              ),
               Positioned(
                 top: MediaQuery.paddingOf(context).top + 8,
                 right: 8,
@@ -117,9 +140,8 @@ class _MirrorScreenState extends State<MirrorScreen> {
     if (f == null) {
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapUp: (d) => _e.turnSpread(
-          d.localPosition.dx < (context.size?.width ?? 1) / 3 ? -1 : 1,
-        ),
+        onTapUp: (d) =>
+            _turn(d.localPosition.dx < (context.size?.width ?? 1) / 3 ? -1 : 1),
         child: Center(
           child: Text(
             _e.state == null
@@ -150,7 +172,7 @@ class _MirrorScreenState extends State<MirrorScreen> {
           onTapUp: (d) => _tap(d.localPosition, page, f),
           onHorizontalDragEnd: (d) {
             final v = d.primaryVelocity ?? 0;
-            if (v.abs() > 200) _e.turnSpread(v < 0 ? 1 : -1);
+            if (v.abs() > 200) _turn(v < 0 ? 1 : -1);
           },
           child: Stack(
             children: [

@@ -75,7 +75,8 @@ abstract final class ScoreThumbnails {
 
   static Future<Uint8List?> _load(Score score) async {
     final key = await _readKey(score);
-    final file = AppStorage.persistent
+    // (A score shared for a session, below 0, leaves nothing behind.)
+    final file = AppStorage.persistent && score.id >= 0
         ? AppStorage.file('thumbs/$key.png')
         : null;
     try {

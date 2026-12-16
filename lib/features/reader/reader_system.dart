@@ -121,6 +121,8 @@ extension _System on _ReaderScreenState {
   /// Adds the time since the last call to today's Logbook (only while the
   /// app is in front), with an open when [view].
   void _logPractice({bool view = false, bool defer = false}) {
+    // The Logbook is about the library's scores.
+    if (SharedScores.has(_score)) return;
     final now = DateTime.now();
     final front =
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;

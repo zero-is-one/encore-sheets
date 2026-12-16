@@ -27,6 +27,10 @@ import '../ensemble/ensemble_card.dart';
 import '../ensemble/ensemble_peer.dart';
 import '../ensemble/ensemble_protocol.dart';
 import '../ensemble/ensemble_session.dart';
+import '../ensemble/mirror_screen.dart';
+import '../ensemble/shared/shared_scores.dart';
+import '../ensemble/widgets/connection_notice.dart';
+import '../ensemble/widgets/shared_notices.dart';
 import '../face/face_settings.dart';
 import '../face/face_source.dart';
 import '../face/face_turner.dart';
@@ -261,6 +265,12 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// What [_System._publishPage] last sent, and whether a send waits for
   /// the end of the frame.
   Object? _published;
+
+  /// What [_EnsembleReader._sayLeaderOn] said last.
+  Object? _toldLeaderOn;
+
+  /// On its way to the library's copy of a shared score that was kept.
+  bool _onToKept = false;
   bool _publishQueued = false;
 
   /// The tab showing this reader (set after the first frame).

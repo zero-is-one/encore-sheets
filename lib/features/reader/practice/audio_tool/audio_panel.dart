@@ -177,7 +177,8 @@ class AudioPanel extends StatelessWidget {
         Row(
           spacing: 6,
           children: [
-            Expanded(child: _RecordButton(audio: a)),
+            // A take would go with a score shared for a session (Ensemble).
+            if ((a.scoreId ?? 0) >= 0) Expanded(child: _RecordButton(audio: a)),
             Expanded(
               child: PopOut(
                 end: true,

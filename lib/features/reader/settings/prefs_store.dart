@@ -105,7 +105,9 @@ abstract final class PrefsStore {
     'pinnedTools': pinnedToolsToJson(),
     'guideSeen': ReaderOnboarding.gestureGuideSeen,
     'lastPage': {
-      for (final e in ReaderMemory.lastPage.entries) '${e.key}': e.value,
+      // (Scores shared for a session are below 0.)
+      for (final e in ReaderMemory.lastPage.entries)
+        if (e.key >= 0) '${e.key}': e.value,
     },
     // Paper and auto-advance's timing, for every display mode.
     'displayDefault': displayToJson(DisplayModes.live),

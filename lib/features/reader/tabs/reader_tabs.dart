@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
+import '../../ensemble/shared/shared_scores.dart';
 import '../open_reader.dart';
 import '../reader_models.dart';
 
@@ -26,7 +27,10 @@ class ReaderTab {
   /// "New tab" and shows the search panel.
   bool blank;
 
-  Score? get score => Library.shared.tryById(scoreId);
+  Score? get score =>
+      Library.shared.tryById(scoreId) ??
+      // One a leader shared for a session (Ensemble).
+      SharedScores.shared.scoreById(scoreId);
   Setlist? get setlist => switch (setlistId) {
     final id? => Library.shared.setlistById(id),
     null => null,
@@ -130,6 +134,18 @@ class ReaderTabs extends ChangeNotifier {
     _active = _active.clamp(0, tabs.length - 1);
     notifyListeners();
     return wasCurrent;
+  }
+
+  /// Score [id] is gone for good (one shared for a session): closes the
+  /// tabs it was left in. The current tab stays, as the reader is on its
+  /// way to another score.
+  void forget(int id) {
+    final was = current;
+    final before = tabs.length;
+    tabs.removeWhere((t) => t != was && t.scoreId == id);
+    if (was == null || tabs.length == before) return;
+    _active = tabs.indexOf(was);
+    notifyListeners();
   }
 
   /// Moves tab [from] to [to] (indexes before the move).

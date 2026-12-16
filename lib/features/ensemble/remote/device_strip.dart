@@ -31,7 +31,11 @@ class DeviceStrip extends StatelessWidget {
   Widget _device(BuildContext context, EnsemblePeer p) {
     final l10n = context.l10n;
     final s = p.status;
-    final colour = p.watched ? EncoreColors.amber : EncoreColors.textSecondary;
+    final colour = !p.connected
+        ? EncoreColors.textMuted
+        : p.watched
+        ? EncoreColors.amber
+        : EncoreColors.textSecondary;
     return Semantics(
       button: true,
       selected: p.watched,
@@ -74,7 +78,13 @@ class DeviceStrip extends StatelessWidget {
                 ),
               ),
               Text(
-                s.pages == 0 ? '–' : l10n.ensembleFollowerPage(s.page + 1),
+                !p.connected
+                    ? l10n.ensembleReconnecting
+                    : s.pages == 0
+                    ? '–'
+                    : l10n.ensembleFollowerPage(s.page + 1),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
                   size: TextSize.caption,
                   color: EncoreColors.textMuted,

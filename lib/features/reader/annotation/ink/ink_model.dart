@@ -82,6 +82,13 @@ class ScoreInk extends ChangeNotifier {
     _covers.clear();
   }
 
+  /// Forgets score [id]'s loaded ink: the score is gone, or its ink was
+  /// written behind this.
+  static void forget(int id) {
+    _all.remove(id);
+    _covers.remove(id);
+  }
+
   final int id;
 
   /// Each page's width over height (0-based), once the score is open.

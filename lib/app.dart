@@ -43,6 +43,8 @@ class _EncoreAppState extends State<EncoreApp> {
     onPause: AppStorage.flush,
     onHide: AppStorage.flush,
     onDetach: AppStorage.flush,
+    // Playing together: the connection may have died while the app was away.
+    onResume: Ensemble.shared.resumed,
   );
 
   // Picked once: a language switch must not swap the open screen.

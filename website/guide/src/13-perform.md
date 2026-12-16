@@ -29,8 +29,32 @@ When a screen is mirrored, **Clean page** shows only the music, without markings
 
 Open **Tools › Ensemble** and pick what this tablet will do:
 
-- **Lead from this score**: others turn pages when you turn. The card shows the session code and a QR code to join with, who is following and on which page, and **Send copy** for anyone who doesn't have the score.
+- **Lead from this score**: others turn pages when you turn. First pick what everyone reads (below), then tap **Start session**. The card shows the session code and a QR code to join with, and how far each player is.
 - **Join someone**: **Scan code**, or type the 4-character code from the leader's screen and tap **Join**.
 - **Be the remote**: this tablet shows no score; it turns pages and picks scores for every follower. Tap a device at the bottom to see its screen. The score list shows only scores every device has.
 
 The devices must be on the same Wi-Fi network. While following, the card lets you choose what this tablet takes from the leader: **Turn pages with the leader** and **Open the leader’s scores**. Turn on **Be the other page** to set this tablet beside the leader's: together they show two pages, with the leader's markings. Pick **I’m on the left** or **I’m on the right**, then **Show my page**.
+
+### What everyone reads in Ensemble
+
+- **My version**: your score is sent to every player, so nobody needs the file. From a setlist, all its scores are sent ahead, the one you're playing first; someone who joins late gets them too. The list shows **Ready**, or how many scores a player has so far. The music is then on each player's tablet, so a lost connection never takes it away.
+- **Their own part**: each player opens their own copy. Pages turn together only where a player has the same PDF as you; your list shows **Different version** for the others.
+
+Two switches go with the scores you send. In **Their own part** they apply to copies players ask for.
+
+- **Include my markings** sends your ink as it is when the score is sent; ink you add later isn't sent. Links, buttons and bookmarks always go along.
+- **Let players keep the scores** decides what happens at the end. Off, the shared scores are removed from the players' tablets when the session ends or they leave; one that's being read goes once the player leaves it. On, each player is asked whether to keep them in their library. It's a courtesy setting, not copy protection.
+
+Only send music you have the right to share with the others.
+
+### Reading the leader's scores
+
+Shared scores open like any other, but they aren't in your library, search, backups or sync, and can't be shared, printed or rearranged. You can write on them: your markings stay on your tablet. If the scores are removed at the end, your own markings are kept and come back when the same music is shared with you again. If you keep the scores, a score you already have isn't added twice and your own copy isn't changed.
+
+If your own copy is another version than the leader's, its pages don't turn by themselves. Tap **Read leader’s** to read theirs for this session, or **Follow pages anyway** if the pages match; that's remembered for this score. If you don't have the score at all, **Ask for a copy** in the card, and the leader can tap **Send copy**.
+
+### If an Ensemble connection drops
+
+You stay in the session and keep the page. The reader says **Reconnecting…**, then **Lost the leader**: turn pages yourself, and you'll rejoin by yourself at the leader's page. While performing, only a small icon shows.
+
+If joining doesn't work, check that both tablets are on the same Wi-Fi. Guest networks often keep devices from reaching each other; a phone's hotspot works instead. Use the latest version of Encore Sheets on every tablet: older ones can still turn pages together, but can't get shared scores.

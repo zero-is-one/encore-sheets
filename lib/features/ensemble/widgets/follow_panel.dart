@@ -28,6 +28,7 @@ class FollowPanel extends StatelessWidget {
     required this.onAskForCopy,
     required this.onLeave,
     this.missingTitle,
+    this.status,
     super.key,
   });
 
@@ -38,6 +39,9 @@ class FollowPanel extends StatelessWidget {
   final bool spread;
   final bool rightPage;
   final String? missingTitle;
+
+  /// How the leader's scores are coming along (`SharingStatus`).
+  final Widget? status;
   final VoidCallback onPages;
   final VoidCallback onScores;
   final VoidCallback onSpread;
@@ -52,6 +56,7 @@ class FollowPanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ?status,
         if (missingTitle case final title?) ...[
           const SizedBox(height: 16),
           Text(
