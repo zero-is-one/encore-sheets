@@ -53,13 +53,18 @@ extension _PieceSwitch on _ReaderScreenState {
         _marks.changed();
       }
     }
-    _annotation.update(() {
-      _annotation
-        ..selection = null
-        ..copied = null
-        ..inkPage = null
-        ..inkSelection = {};
-    });
+    if (_annotation.selection != null ||
+        _annotation.copied != null ||
+        _annotation.inkPage != null ||
+        _annotation.inkSelection.isNotEmpty) {
+      _annotation.update(() {
+        _annotation
+          ..selection = null
+          ..copied = null
+          ..inkPage = null
+          ..inkSelection = {};
+      });
+    }
     _marks.removeListener(_libraryChanged);
     // A metronome counting (and turning pages) keeps going in the next
     // piece, at that piece's own tempo.
@@ -166,13 +171,16 @@ extension _PieceSwitch on _ReaderScreenState {
       _restartPageTimer();
       _startTicking();
     }
-    // Named at once, so quick swipes through pieces show each in turn.
-    _announceArrival();
+    // The switch already rebuilds the chrome. Show the title in that
+    // frame and announce only the piece that actually landed.
+    _pieceTimer?.cancel();
+    _piecePill = true;
 
     // Arrive, as opening it would.
     final revision = _pieceRevision;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _pieceRevision != revision) return;
+      _announceArrival(alreadyShown: true);
       MidiHub.shared.scoreOpened(next.id);
       _logPractice(view: true);
       // Saving the library rebuilds the whole reader: once, and not while

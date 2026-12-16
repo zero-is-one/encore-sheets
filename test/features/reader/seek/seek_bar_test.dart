@@ -13,6 +13,7 @@ Future<List<int>> _pump(
   WidgetTester tester, {
   required int page,
   bool magnifier = true,
+  List<SeekSection> Function()? gridSections,
 }) async {
   final seeks = <int>[];
   await tester.pumpWidget(
@@ -22,6 +23,7 @@ Future<List<int>> _pump(
           child: SeekBar(
             pages: SeekPages(
               count: 40,
+              gridSections: gridSections,
               page: page,
               pageAt: (i) => (document: null, page: i, score: 0),
               onSeek: seeks.add,
@@ -40,6 +42,23 @@ Future<List<int>> _pump(
 
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  testWidgets('turning pages leaves the grid headings unevaluated', (
+    tester,
+  ) async {
+    var calls = 0;
+    List<SeekSection> headings() {
+      calls++;
+      return [(start: 0, title: 'First')];
+    }
+
+    await _pump(tester, page: 0, gridSections: headings);
+    await _pump(tester, page: 1, gridSections: headings);
+    expect(calls, 0);
+    final pages = tester.widget<SeekBar>(find.byType(SeekBar)).pages;
+    expect(pages.gridSections!().single.title, 'First');
+    expect(calls, 1);
+  });
 
   testWidgets('screen readers step the track as a slider', (tester) async {
     final handle = tester.ensureSemantics();

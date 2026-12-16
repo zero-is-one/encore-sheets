@@ -219,7 +219,7 @@ mixin _SetlistPages on State<ReaderScreen> {
     return SeekPages(
       count: pieces.pageCount,
       page: start + page,
-      sections: [
+      gridSections: () => [
         for (final (i, s) in pieces.scores.indexed)
           if (!pieces.failed(i)) (start: pieces.startOf(i), title: s.title),
       ],

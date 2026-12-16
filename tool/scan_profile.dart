@@ -31,10 +31,9 @@ Future<void> profileScan(PdfDocument original) async {
       final key = (document: doc, page: page, width: i.isEven ? 1600 : 2400);
       final done = Completer<void>();
       final timer = Stopwatch()..start();
-      final sub = renders.watch(key, PageRenderDemand.visible, (image) {
-        final width = image.width;
+      final sub = renders.watch(key, PageRenderDemand.visible, (image, actual) {
         image.dispose();
-        renders.giveBack((document: doc, page: page, width: width));
+        renders.giveBack(actual);
         times.add(timer.elapsedMilliseconds);
         done.complete();
       }, onFailure: () => done.completeError(StateError('Scan page $page')));

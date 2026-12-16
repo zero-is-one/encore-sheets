@@ -125,7 +125,7 @@ class _PageGridCardState extends State<PageGridCard> {
     final layout = PageGridLayout(
       width: box.maxWidth,
       count: pages.count,
-      sections: pages.sections,
+      sections: pages.gridSections?.call() ?? const [],
     );
     // Open with the current page's row a little below the top.
     final start = layout.offsetOf(pages.page) - layout.rowHeight * 0.4;

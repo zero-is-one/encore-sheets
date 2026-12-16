@@ -88,7 +88,7 @@ double toolbarPillWidth(BuildContext context, String label) {
 /// A toolbar button: a 40×40 icon, or an icon and a [label] on a soft pill.
 /// [tooltip] names an icon-only button on hover and long-press. While its
 /// popover is [active] it turns amber.
-class ToolbarButton extends StatelessWidget {
+class ToolbarButton extends StatefulWidget {
   const ToolbarButton({
     required this.icon,
     required this.tooltip,
@@ -120,7 +120,14 @@ class ToolbarButton extends StatelessWidget {
   final bool filled;
 
   @override
-  Widget build(BuildContext context) {
+  State<ToolbarButton> createState() => _ToolbarButtonState();
+
+  // Score changes replace the callbacks, but usually leave the tooltip,
+  // focus handling, press target and icon exactly as they were.
+  Object get _appearance =>
+      (icon, tooltip, label, active, kind, size, filled, instant);
+
+  Widget _surface(VoidCallback onTap) {
     final fg = active ? EncoreColors.amber : EncoreColors.textPrimary;
     final glyph = AppIcon(icon, size: size * toolbarIconScale, color: fg);
     final text = label;
@@ -156,6 +163,23 @@ class ToolbarButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ToolbarButtonState extends State<ToolbarButton> {
+  Widget? _surface;
+
+  // Read the current callback even when the surface was built for a
+  // previous score.
+  void _tap() => widget.onTap();
+
+  @override
+  void didUpdateWidget(ToolbarButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget._appearance != widget._appearance) _surface = null;
+  }
+
+  @override
+  Widget build(BuildContext context) => _surface ??= widget._surface(_tap);
 }
 
 /// The pill shape of a labeled toolbar button: [leading], then [label].

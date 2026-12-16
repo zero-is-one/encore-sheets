@@ -66,7 +66,9 @@ extension _Chrome on _ReaderScreenState {
             !_session.performing,
         from: const Offset(0, -1),
         top: 0,
-        child: _opts.reflow
+        // Keep the outgoing bar for its slide, then stop building its
+        // buttons and title on each piece change until it is visible.
+        builder: (_) => _opts.reflow
             ? _reflowBar()
             : ReaderTopBar(
                 score: _score,

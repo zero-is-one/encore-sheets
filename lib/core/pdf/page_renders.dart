@@ -12,7 +12,12 @@ import 'render_budget.dart';
 /// is painted ([CachedPageView]), so a drawing serves every tone.
 typedef PageRenderKey = ({PdfDocument document, int page, int width});
 
-enum PageRenderDemand { visible, incoming, nearby }
+enum PageRenderDemand { visible, incoming, refinement, nearby }
+
+typedef PageRenderCallback = void Function(
+  ui.Image image,
+  PageRenderKey actual,
+);
 
 /// Finished page drawings, shared by every page on screen, so turning or
 /// sliding to a page shows an image already drawn rather than drawing the
@@ -76,8 +81,7 @@ class PageRenders with WidgetsBindingObserver {
   /// spread's window at tablet sharpness; the window gives way before it.
   int get budgetBytes => _budget.bytes;
   final _attempts = <PageRenderKey, int>{};
-  final _failures =
-      <PageRenderKey, Map<ValueChanged<ui.Image>, VoidCallback>>{};
+  final _failures = <PageRenderKey, Map<PageRenderCallback, VoidCallback>>{};
 
   /// Bytes of the drawings in the cache.
   int _bytes = 0;
@@ -123,7 +127,7 @@ class PageRenders with WidgetsBindingObserver {
       <Object, List<PageRenderKey> Function(int ahead, int behind)>{};
   var _near = <PageRenderKey>{};
   final _consumers =
-      <PageRenderKey, Map<ValueChanged<ui.Image>, PageRenderDemand>>{};
+      <PageRenderKey, Map<PageRenderCallback, PageRenderDemand>>{};
   final _pending = <PageRenderKey>{};
   bool _pumpScheduled = false;
 
@@ -185,28 +189,33 @@ class PageRenders with WidgetsBindingObserver {
       );
 
   /// Subscribe to the completed render. The consumer owns its image (and
-  /// gives [key] back when it disposes it) and can change the request's
+  /// gives the supplied actual key back when it disposes it) and can change the request's
   /// priority without restarting it.
   ({VoidCallback release, ValueChanged<PageRenderDemand> prioritize}) watch(
     PageRenderKey key,
     PageRenderDemand demand,
-    ValueChanged<ui.Image> onImage, {
+    PageRenderCallback onImage, {
     bool hasPreview = false,
     required VoidCallback onFailure,
   }) {
     final consumers = _consumers[key] ??= {};
     (_failures[key] ??= {})[onImage] = onFailure;
     void updateDemand(PageRenderDemand priority) {
-      consumers[onImage] = priority;
+      consumers[onImage] = hasPreview && priority == PageRenderDemand.visible
+          ? PageRenderDemand.refinement
+          : priority;
       final job = _running;
       if (hasPreview ||
-          priority != PageRenderDemand.visible ||
+          priority.index > PageRenderDemand.incoming.index ||
           job == null ||
-          job.key == key ||
+          (job.key.document == key.document &&
+              job.key.page == key.page &&
+              RenderBudget.retryWidth(job.key.width, _attempts[job.key] ?? 0) >=
+                  key.width) ||
           !_pending.contains(key)) {
         return;
       }
-      if (!(_consumers[job.key]?.containsValue(PageRenderDemand.visible) ??
+      if (!(_consumers[job.key]?.values.any((d) => d.index <= priority.index) ??
           false)) {
         job.token.cancel();
       }
@@ -406,13 +415,23 @@ class PageRenders with WidgetsBindingObserver {
       return image;
     });
     if (!identical(cached, image)) image.dispose();
-    // A retry may also satisfy another widget waiting at that exact size.
-    for (final request in {key, actual}) {
+    // A large drawing also satisfies smaller queued requests. Deliver the
+    // actual key so every clone is returned against the right allocation.
+    final satisfied = _pending
+        .where(
+          (k) =>
+              k.document == actual.document &&
+              k.page == actual.page &&
+              k.width <= actual.width,
+        )
+        .toList();
+    _pending.removeAll(satisfied);
+    for (final request in {key, ...satisfied}) {
       _attempts.remove(request);
       final listeners = _consumers[request];
       if (listeners == null) continue;
       for (final consumer in listeners.keys.toList()) {
-        consumer(_handOut(actual, cached));
+        consumer(_handOut(actual, cached), actual);
       }
     }
     _trim();

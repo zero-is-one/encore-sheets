@@ -29,14 +29,22 @@ extension _Neighbours on _ReaderScreenState {
 
   /// The open piece [dir] steps from this one (+1 next, -1 previous), as
   /// the score view shows it beside this score's ends.
-  ScoreNeighbour? _neighbour(int dir) {
+  ScoreNeighbour? _neighbour(int dir, int currentCount) {
     final pieces = _pieces;
     final i = _pieceIndex;
     if (pieces == null || i < 0) return null;
-    _focusPieces();
-    // Built with these pieces: a piece opening elsewhere in the setlist
-    // needn't build the page view again ([_piecesOpened]).
-    if (dir < 0) _piecesSeen = _piecesShown();
+    if (dir < 0) {
+      _focusPieces();
+      _piecesSeen = _piecesShown();
+    }
+    // The scroll run resolves its own pages. In single-page mode only
+    // an edge can show another piece. Further pages warm after layout.
+    if (_scrollMode ||
+        (!_twoUp &&
+            !Ensemble.shared.leadsSpread &&
+            (dir < 0 ? _page > 0 : _page < currentCount - 1))) {
+      return null;
+    }
     // Settings › Flip between scores › Off: the ends stay ends.
     if (GeneralSettings.shared.flip == FlipScores.off) return null;
     if (_audioHoldsScore || _opts.reflow) return null;
@@ -69,7 +77,7 @@ extension _Neighbours on _ReaderScreenState {
     );
   }
 
-  List<ScoreNeighbour> _renderNeighbours(int dir) {
+  List<ScoreNeighbour> _renderNeighbours(int dir, int pages) {
     final pieces = _pieces;
     if (pieces == null ||
         _pieceIndex < 0 ||
@@ -80,7 +88,7 @@ extension _Neighbours on _ReaderScreenState {
     }
     final result = <ScoreNeighbour>[];
     var i = _pieceIndex;
-    for (var total = 0; total < 8;) {
+    for (var total = 0; total < pages;) {
       i = _adjacent(i, dir);
       final doc = pieces.documentAt(i);
       if (doc == null || doc.pages.isEmpty) break;

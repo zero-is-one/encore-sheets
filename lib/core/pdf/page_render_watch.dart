@@ -82,12 +82,7 @@ mixin PageRenderWatch<T extends StatefulWidget> on State<T> {
     final watch = _renders.watch(
       key,
       demand,
-      (image) {
-        final actual = (
-          document: key.document,
-          page: key.page,
-          width: image.width < key.width ? image.width : key.width,
-        );
+      (image, actual) {
         if ((_image?.width ?? 0) >= image.width) {
           image.dispose();
           _renders.giveBack(actual);

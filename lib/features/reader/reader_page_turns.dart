@@ -93,13 +93,14 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// After a turn into this piece: name it for a moment, so the performer
   /// knows they've landed in the right piece. Nothing else appears over
   /// the music.
-  void _announceArrival() {
+  void _announceArrival({bool alreadyShown = false}) {
     const shown = Duration(milliseconds: 1800);
     _pieceTimer?.cancel();
-    _setChrome(() => _piecePill = true);
+    if (!alreadyShown) _setChrome(() => _piecePill = true);
     // Screen readers hear it too: the page label alone only says the
     // count started again.
-    if (widget.setlist case final l?) {
+    if (widget.setlist case final l?
+        when SemanticsBinding.instance.semanticsEnabled) {
       final where = context.l10n.readerSetlistPosition(
         _pieceSlot + 1,
         l.scoreIds.length,

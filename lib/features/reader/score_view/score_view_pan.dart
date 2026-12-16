@@ -81,7 +81,7 @@ extension _VerticalPan on ScoreViewState {
         alternate: widget.layout.alternate,
         offset: widget.alternateOffset,
       );
-      final aspects = [for (final p in pages) _scorePage(p).aspect];
+      final aspects = [for (final p in pages) _aspectAt(p)];
       // A last page alone is sized as if beside a twin ([spreadBlankAt]).
       if (pages.length == 1 && _pageCount > 1) aspects.add(aspects.first);
       height = spreadHeight(
@@ -90,10 +90,7 @@ extension _VerticalPan on ScoreViewState {
         _spreadGap,
       );
     } else {
-      height = math.min(
-        size.height,
-        size.width / _scorePage(widget.page).aspect,
-      );
+      height = math.min(size.height, size.width / _aspectAt(widget.page));
     }
     final alignment = GeneralSettings.shared.pageAlign.alignment.y;
     final top =

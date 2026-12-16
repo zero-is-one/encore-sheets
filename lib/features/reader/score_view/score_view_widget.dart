@@ -74,7 +74,8 @@ class ScoreView extends StatefulWidget {
   /// first or last page pulls them in beside it, as more pages of the same
   /// score, and letting go there calls [onSwipedPast] with the direction.
   final int? pieceRevision;
-  final List<ScoreNeighbour> Function(int)? renderNeighbours;
+  final List<ScoreNeighbour> Function(int direction, int pages)?
+  renderNeighbours;
   final ScoreNeighbour? Function(int)? slidePiece;
   final bool Function(int)? canCross;
   final bool alternateOffset;
