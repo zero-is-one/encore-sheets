@@ -1,6 +1,7 @@
 package com.encoresheets.encore_sheets
 
 import android.content.Intent
+import android.os.Bundle
 import android.view.MotionEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -18,6 +19,12 @@ class MainActivity : FlutterActivity() {
     /** Marking up: a hovering pen moving away from the glass. */
     private var penHover: PenHover? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Files dragged from an app beside this one.
+        IncomingDrop.attach(this)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         present?.dispose()
@@ -31,7 +38,7 @@ class MainActivity : FlutterActivity() {
         drive?.dispose()
         drive = DrivePicker(this, flutterEngine.dartExecutor.binaryMessenger)
         penHover = PenHover(flutterEngine.dartExecutor.binaryMessenger)
-        // Files opened with or shared to the app.
+        // Files opened with, shared to or dropped on the app.
         IncomingFiles.attach(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 

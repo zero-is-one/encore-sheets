@@ -14,10 +14,11 @@ import java.util.UUID
 import java.util.concurrent.Executors
 
 /**
- * Files other apps open with or share to this one ("encore/incoming_files",
- * see incoming_files.dart). [IncomingFilesActivity] receives them; they are
- * copied to the cache, as the right to read them goes with that activity,
- * and kept here until the app takes them, which may be before it runs.
+ * Files other apps open with, share to or drop on this one
+ * ("encore/incoming_files", see incoming_files.dart).
+ * [IncomingFilesActivity] and [IncomingDrop] receive them; they are copied
+ * to the cache, as the right to read them doesn't last, and kept here until
+ * the app takes them, which may be before it runs.
  * All state is touched on the main thread only.
  */
 object IncomingFiles {
@@ -81,6 +82,11 @@ object IncomingFiles {
                 copied()
             }
         }
+    }
+
+    /** Files are dragged over the window, or no longer. */
+    fun setDragging(dragging: Boolean) {
+        channel?.invokeMethod("dragging", dragging)
     }
 
     private fun inbox(context: Context) = File(context.cacheDir, "incoming")

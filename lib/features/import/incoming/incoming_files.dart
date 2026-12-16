@@ -13,7 +13,8 @@ typedef IncomingBatch = ({List<XFile> files, int failed});
 /// keeps what arrives until it's taken, so nothing is lost while the app
 /// starts:
 ///
-/// - Android: `IncomingFilesActivity.kt` (VIEW, SEND, SEND_MULTIPLE)
+/// - Android: `IncomingFilesActivity.kt` (VIEW, SEND, SEND_MULTIPLE) and
+///   `IncomingDrop.kt`
 /// - iPad: `ios/Runner/IncomingFiles.swift`, and the share extension
 /// - macOS: `macos/Runner/IncomingFiles.swift`
 /// - Windows: `incoming_files.cpp`
@@ -27,7 +28,7 @@ class IncomingFiles {
 
   static const _channel = MethodChannel('encore/incoming_files');
 
-  /// Files are being dragged over the window (desktop).
+  /// Files are being dragged over the window from another app.
   final ValueNotifier<bool> dragging = ValueNotifier(false);
 
   /// Calls [onArrived] whenever there is something to [take].

@@ -10480,7 +10480,7 @@
   },
   "importDropHere": "Drop to import",
   "@importDropHere": {
-    "description": "Large text over the whole window while files are dragged over it from the computer's file manager: letting go imports them."
+    "description": "Large text over the whole window while files are dragged over it from another app, such as a file manager: letting go imports them."
   },
   "importIncomingUnreadable": "{count, plural, =1{That file couldn’t be read} other{{count} files couldn’t be read}}",
   "@importIncomingUnreadable": {
