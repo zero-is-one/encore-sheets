@@ -52,7 +52,7 @@ extension _ActionButtons on _ReaderScreenState {
     final fy = back ? l.at.dy : l.landing.dy;
     final from = _page;
     _pauseScrollBriefly();
-    _goTo(to, jump: true);
+    _goTo(to);
     _view.currentState?.showPoint(to, fy, jump: true);
     if (!back) _flashMark(l);
     _showBack(from);

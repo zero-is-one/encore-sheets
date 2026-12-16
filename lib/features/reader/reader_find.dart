@@ -69,7 +69,7 @@ extension _ReaderFind on _ReaderScreenState {
   void _showMatch(FindHit hit) {
     final i = hit.piece;
     if (i == null || i == _pieceIndex) {
-      _goTo(hit.page, jump: true);
+      _goTo(hit.page);
     } else {
       _openPiece(
         i,

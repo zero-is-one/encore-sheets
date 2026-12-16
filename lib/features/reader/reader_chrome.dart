@@ -12,7 +12,7 @@ extension _Chrome on _ReaderScreenState {
           document: document,
           scoreId: _ink.id,
           page: _page,
-          onSeek: (page) => _goTo(page, jump: true),
+          onSeek: _goTo,
           bookmarkAt: _marks.bookmarkAt,
         );
     return Center(
@@ -201,7 +201,7 @@ extension _Chrome on _ReaderScreenState {
                     direction: piece > _pieceIndex ? 1 : -1,
                   );
                 }
-                _goTo(back, jump: true);
+                _goTo(back);
               },
             ),
           ),
@@ -373,7 +373,7 @@ extension _Chrome on _ReaderScreenState {
           _pop = null;
           _details = s;
         }),
-        onGoTo: (page) => _goTo(page, jump: true),
+        onGoTo: _goTo,
         onShowPage: (page) => _goTo(page, keepPop: true),
         // The Tools menu and search: the tool goes first among search's
         // recents.
