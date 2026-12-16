@@ -5,6 +5,7 @@ Tap the **Import** button (the music note with a plus) in the top bar. With no s
 - **From Files:** PDFs, images, Word documents (.docx) and ABC tunes. Each ABC tune becomes its own engraved score.
 - **Scan with camera:** photograph pages one after another; the camera finds each page for you.
 - **Cloud:** browse Google Drive, Dropbox, OneDrive, Nextcloud or any WebDAV server after signing in.
+- **Google Drive** (Android, with the Drive app installed): opens the file picker in your Drive, with no sign-in. Hold a file to select several. If the picker opens somewhere else, choose **Drive** in its side menu.
 - **Blank paper:** make a new score of empty music paper, with as many pages as you want.
 - **IMSLP:** search free public-domain scores and import them with their details filled in.
 - **From another app:** open a MobileSheets (.msb) or forScore (.4sb) backup and choose what comes over.
