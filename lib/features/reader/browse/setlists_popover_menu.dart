@@ -16,13 +16,10 @@ enum SetlistsMenuKind {
 
   /// A folder's ⋯ menu.
   folderActions,
-
-  /// The + button's: a new setlist or folder.
-  create,
 }
 
 /// A menu open in the Setlists popover, anchored to the button that opened
-/// it (screen rect): about a [setlist], a [folder] (its path), or neither.
+/// it (screen rect): about a [setlist] or a [folder] (its path).
 typedef SetlistsMenu = ({
   Rect anchor,
   SetlistsMenuKind kind,
@@ -103,7 +100,6 @@ extension _SetlistMenu on _SetlistsPopoverState {
         SetlistFolderMenu.size,
         _folderMenu(menu),
       ),
-      SetlistsMenuKind.create => (SetlistCreateMenu.size, _createMenu()),
     };
     return rowMenuLayer(
       anchor: menu.anchor,
