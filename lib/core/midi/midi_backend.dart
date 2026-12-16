@@ -13,7 +13,7 @@ typedef MidiDeviceInfo = ({
   bool bluetooth,
 });
 
-/// One message received from [device] (its name).
+/// One message received from [device] (its id: two alike share a name).
 typedef MidiInput = ({List<int> bytes, String device});
 
 /// What [MidiHub] needs from the platform: devices, connecting, sending
@@ -120,7 +120,7 @@ class PluginMidiBackend implements MidiBackend {
   @override
   Stream<MidiInput> get input =>
       (_midi.onMidiPacketReceived ?? const Stream<MidiPacket>.empty()).map(
-        (p) => (bytes: p.data.toList(), device: p.device.name),
+        (p) => (bytes: p.data.toList(), device: p.device.id),
       );
 
   @override

@@ -69,6 +69,94 @@ void main() {
     expect(got, [ReaderAction.next]);
   });
 
+  group('a pedal that sends a run of values', () {
+    final got = <ReaderAction>[];
+    const sweep = [0, 20, 45, 70, 100, 127, 90, 60, 30, 0];
+
+    void send(List<int> values, {String from = 'u1', int status = 0xB0}) {
+      for (final v in values) {
+        fake.press([status, 64, v], from: from);
+      }
+    }
+
+    setUp(() {
+      got.clear();
+      hub
+        ..actions.listen(got.add)
+        ..bind(ReaderAction.next, MidiMessage.fromBytes([0xB0, 64, 127]));
+    });
+
+    test('runs its action once each time it goes down', () async {
+      send(sweep);
+      await pumpEventQueue();
+      expect(got, hasLength(1));
+      send(sweep);
+      await pumpEventQueue();
+      expect(got, hasLength(2));
+    });
+
+    test('switches and pedals with no release work as before', () async {
+      send([127, 0, 127, 0]);
+      await pumpEventQueue();
+      expect(got, hasLength(2));
+      send([127, 127, 127]);
+      await pumpEventQueue();
+      expect(got, hasLength(5));
+    });
+
+    test('keeps devices and channels apart', () async {
+      hub.bind(ReaderAction.previous, MidiMessage.fromBytes([0xB1, 64, 127]));
+      send([60]);
+      send([80], from: 'b1');
+      send([90], status: 0xB1);
+      await pumpEventQueue();
+      expect(got, [
+        ReaderAction.next,
+        ReaderAction.next,
+        ReaderAction.previous,
+      ]);
+    });
+
+    test('starts over when the device disconnects', () async {
+      await hub.connect(hub.devices.first);
+      send([60]);
+      // Refreshed with the device still there: the same press.
+      await hub.refresh();
+      send([90]);
+      await pumpEventQueue();
+      expect(got, hasLength(1));
+      // Out of reach mid-press, then back.
+      fake.disconnect('u1');
+      await hub.refresh();
+      send([70]);
+      await pumpEventQueue();
+      expect(got, hasLength(2));
+    });
+
+    test('opens a score once', () async {
+      final opened = <int>[];
+      hub
+        ..scoreRequests.listen(opened.add)
+        ..of(7).trigger = MidiMessage.fromBytes([0xB0, 64, 1]);
+      send(sweep);
+      await pumpEventQueue();
+      expect(opened, [7]);
+      expect(got, isEmpty);
+    });
+
+    test("the rest of the press Learn takes doesn't run anything", () async {
+      final learned = hub.learn();
+      send([20]);
+      hub.bind(ReaderAction.markup, (await learned)!);
+      send([45, 70, 100, 127, 60, 0]);
+      await pumpEventQueue();
+      expect(got, isEmpty);
+      send([30]);
+      await pumpEventQueue();
+      expect(got, [ReaderAction.markup]);
+    });
+  });
+
   test(
     'locked by Restrictions: pedals work; setup, automation are off',
     () async {

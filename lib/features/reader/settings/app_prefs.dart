@@ -108,6 +108,7 @@ class InputBindings extends ChangeNotifier {
       LogicalKeyboardKey.arrowDown,
       LogicalKeyboardKey.pageDown,
       LogicalKeyboardKey.space,
+      LogicalKeyboardKey.enter,
     ],
     ReaderAction.previous: [
       LogicalKeyboardKey.arrowLeft,
@@ -125,14 +126,16 @@ class InputBindings extends ChangeNotifier {
 
   /// Restores saved bindings ([keys]: action name to key ids). An action
   /// newer than the save keeps its first-run keys, less any the save binds
-  /// to something else (Home, say).
+  /// to something else (Home, say). A key Flutter doesn't know (some
+  /// pedals send one) is kept by its id, as Flutter reports it.
   void applySaved(Map<String, Object?> saved) {
     final restored = {
       for (final a in ReaderAction.values)
         if (saved[a.name] case final List<Object?> ids)
           a: [
             for (final id in ids)
-              ?LogicalKeyboardKey.findKeyByKeyId(id! as int),
+              LogicalKeyboardKey.findKeyByKeyId(id! as int) ??
+                  LogicalKeyboardKey(id as int),
           ],
     };
     keys.addAll(restored);
@@ -166,8 +169,9 @@ class InputBindings extends ChangeNotifier {
   }
 }
 
-/// Short name for a bound key: arrows as ←→↑↓, "PgDn", "Space", "F13".
-String keyName(LogicalKeyboardKey key) => switch (key) {
+/// Short name for a bound key: arrows as ←→↑↓, "PgDn", "Space", "F13", or
+/// "Key 66" (its number) for one that has no name.
+String keyName(LogicalKeyboardKey key, AppLocalizations l10n) => switch (key) {
   LogicalKeyboardKey.arrowRight => '→',
   LogicalKeyboardKey.arrowLeft => '←',
   LogicalKeyboardKey.arrowUp => '↑',
@@ -175,8 +179,15 @@ String keyName(LogicalKeyboardKey key) => switch (key) {
   LogicalKeyboardKey.pageDown => 'PgDn',
   LogicalKeyboardKey.pageUp => 'PgUp',
   LogicalKeyboardKey.space => 'Space',
-  _ => key.keyLabel.isEmpty ? (key.debugName ?? '?') : key.keyLabel,
+  _ when _unnamed(key.keyLabel) => l10n.settingsKeyUnknown(
+    '${key.keyId & LogicalKeyboardKey.valueMask}',
+  ),
+  _ => key.keyLabel,
 };
+
+/// Nothing to read: no label, a blank, or a control character.
+bool _unnamed(String label) =>
+    label.trim().isEmpty || LogicalKeyboardKey.isControlCharacter(label);
 
 /// What a shared-device passcode locks.
 enum Restriction {

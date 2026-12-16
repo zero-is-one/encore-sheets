@@ -3,10 +3,22 @@
 Every way of turning works everywhere in the app:
 
 - **Touch:** tap the edges or swipe. See **Taps and holds** below to change what they do.
-- **Pedal and keyboard:** Bluetooth page-turn pedals and the arrow, Page Up/Down and space keys. Pair a pedal in your device's Bluetooth settings, then open **Settings** › **Page turners and shortcuts** and press it to see what it does, or to change it. Tap an action in the list there to add or remove its keys. Home and End go to the top and bottom of the page.
+- **Pedal and keyboard:** Bluetooth page-turn pedals and the arrow, Page Up/Down, Space and Enter keys. Pair a pedal in your device's Bluetooth settings, then open **Settings** › **Page turners and shortcuts** and press it to see what it does, or to change it. Tap an action in the list there to add or remove its keys. Home and End go to the top and bottom of the page. See **Pedals** below.
 - **MIDI:** connect a MIDI device in **Settings** › **MIDI**, tap **Learn…** beside an action, then press the pedal, key or button that should run it. USB devices appear when plugged in; on tablets and Macs, **Scan** finds Bluetooth MIDI devices (Windows has USB MIDI only).
 - **Mouse:** click the edges, or turn the wheel.
 - **Face gestures** (Android and iPad): turn pages with a wink, a smile or a turn of the head.
+
+### Pedals
+
+Most Bluetooth pedals act as a keyboard, and many have several modes. Any that sends keys works:
+
+- **Arrow keys**, or **Page Up and Page Down:** one pedal turns on, the other back.
+- **Space and Enter:** both pedals turn on at first. Open **Settings** › **Page turners and shortcuts**, press the pedal that should go back, tap **Change** and choose **Previous page**.
+- **MIDI:** set it up in **Settings** › **MIDI** instead.
+
+Each press counts once, however long you hold the pedal: one page, not several. A MIDI pedal that sends how far down it is also counts once, and is ready again when it's all the way up.
+
+If a pedal does nothing, it may be asleep: the first press may only wake it, so press it once before you play. [Help](help.html) has more to check, and what to do when the on-screen keyboard is missing on an iPad.
 
 ### Taps and holds
 

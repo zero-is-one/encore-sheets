@@ -64,17 +64,4 @@ void main() {
     bound.values.first();
     expect(ran, [ReaderAction.openShare]);
   });
-
-  test('a held key repeats turns, not opening and closing', () {
-    final b = InputBindings.shared;
-    addTearDown(b.restoreDefaults);
-    b.bind(ReaderAction.openTuner, LogicalKeyboardKey.f8);
-    final bound = readerShortcuts(onAction: (_) {}, onEscape: () {});
-    bool repeats(LogicalKeyboardKey key) => bound.keys
-        .cast<SingleActivator>()
-        .firstWhere((k) => k.trigger == key)
-        .includeRepeats;
-    expect(repeats(LogicalKeyboardKey.f8), isFalse);
-    expect(repeats(LogicalKeyboardKey.pageDown), isTrue);
-  });
 }

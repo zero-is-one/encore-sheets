@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/enter_key.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -66,13 +67,14 @@ class _RemoteScreenState extends State<RemoteScreen> {
   }
 
   KeyEventResult _key(FocusNode _, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+    if (event is KeyUpEvent || enterIsForFocus(event.logicalKey)) {
       return KeyEventResult.ignored;
     }
     final c = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowRight ||
       LogicalKeyboardKey.pageDown ||
-      LogicalKeyboardKey.space => RemoteCommand.next,
+      LogicalKeyboardKey.space ||
+      LogicalKeyboardKey.enter => RemoteCommand.next,
       LogicalKeyboardKey.arrowLeft ||
       LogicalKeyboardKey.pageUp => RemoteCommand.previous,
       LogicalKeyboardKey.arrowUp => RemoteCommand.up,
@@ -80,7 +82,8 @@ class _RemoteScreenState extends State<RemoteScreen> {
       _ => null,
     };
     if (c == null) return KeyEventResult.ignored;
-    _send(c);
+    // Held down, it sends once; the repeats would move the focus.
+    if (event is KeyDownEvent) _send(c);
     return KeyEventResult.handled;
   }
 

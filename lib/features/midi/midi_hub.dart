@@ -61,6 +61,9 @@ class MidiHub extends ChangeNotifier {
   final Set<String> remembered = {};
   final Map<int, ScoreMidi> scores = {};
 
+  /// The last value of each controller that has left 0 and not returned.
+  final Map<({String device, int status, int controller}), int> _down = {};
+
   Completer<MidiMessage?>? _learning;
   Timer? _scanTimer;
   final _actions = StreamController<ReaderAction>.broadcast();
@@ -109,6 +112,8 @@ class MidiHub extends ChangeNotifier {
     } on Object {
       devices = [];
     }
+    final here = {for (final d in connected) d.id};
+    _down.removeWhere((c, _) => !here.contains(c.device));
     notifyListeners();
   }
 
@@ -126,6 +131,7 @@ class MidiHub extends ChangeNotifier {
 
   Future<void> disconnect(MidiDeviceInfo d) async {
     _backend?.disconnect(d.id);
+    _down.removeWhere((c, _) => c.device == d.id);
     remembered.remove(d.name);
     changed();
     await refresh();
@@ -179,9 +185,26 @@ class MidiHub extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether [input] is the start of a press. A continuous pedal sends a
+  /// run of controller values on its way down and up: the first one off 0
+  /// counts, then none until it's back at 0. Except the same value again:
+  /// that's a pedal that never sends its release.
+  bool _startsPress(MidiInput input) {
+    final b = input.bytes;
+    if (b.length < 3 || b[0] & 0xF0 != 0xB0) return countsAsPress(b);
+    final c = (device: input.device, status: b[0], controller: b[1]);
+    if (b[2] == 0) {
+      _down.remove(c);
+      return false;
+    }
+    final last = _down[c];
+    _down[c] = b[2];
+    return last == null || last == b[2];
+  }
+
   /// Handles one incoming message (public for tests).
   void receive(MidiInput input) {
-    if (!countsAsPress(input.bytes)) return;
+    if (!_startsPress(input)) return;
     final m = MidiMessage.fromBytes(input.bytes);
     if (_learning case final c?) {
       _learning = null;

@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/enter_key.dart';
 import 'settings/app_prefs.dart';
-import 'settings/reader_action_groups.dart';
 
 /// Keyboard bindings for the reader, from [InputBindings] (pedals send keys
 /// too): each bound key runs [onAction] with its action; Escape closes
@@ -10,11 +10,11 @@ import 'settings/reader_action_groups.dart';
 /// Without [pageTurns] (a card or Find in score is open) only Escape and
 /// Ctrl+F are bound, so typing and caret keys reach its field, plus the
 /// keys of [closes] (the action that shuts the open card) that don't type.
-/// Held down, a key repeats its action, but not one that opens and closes
-/// a tool or switches tabs. While
-/// [typing] (a text note on the page, or a popover with a search field),
-/// bound keys that don't type or move the caret (Page Up and Down, and the
-/// like pedals often send) still work; the rest reach the text.
+/// However long a key is held, its action runs once ([PressOnce], which
+/// needs [ReaderKeys]). While [typing] (a text note on the page, or a
+/// popover with a search field), bound keys that don't type or move the
+/// caret (Page Up and Down, and the like pedals often send) still work;
+/// the rest reach the text.
 Map<ShortcutActivator, VoidCallback> readerShortcuts({
   required ValueChanged<ReaderAction> onAction,
   required VoidCallback onEscape,
@@ -28,14 +28,71 @@ Map<ShortcutActivator, VoidCallback> readerShortcuts({
     if (pageTurns || action == closes)
       for (final k in keys)
         if ((pageTurns && !typing) || !typesText(k))
-          SingleActivator(k, includeRepeats: action.group == null): () =>
-              onAction(action),
+          PressOnce(k): () => onAction(action),
   const SingleActivator(LogicalKeyboardKey.escape): onEscape,
   if (onFind != null) ...{
     const SingleActivator(LogicalKeyboardKey.keyF, control: true): onFind,
     const SingleActivator(LogicalKeyboardKey.keyF, meta: true): onFind,
   },
 };
+
+/// A bound key or pedal. [ReaderKeys] runs it when it goes down, not when
+/// it repeats. Enter goes to a focused button or text field instead.
+class PressOnce extends SingleActivator {
+  const PressOnce(super.trigger);
+
+  @override
+  bool accepts(KeyEvent event, HardwareKeyboard state) =>
+      super.accepts(event, state) && !enterIsForFocus(event.logicalKey);
+}
+
+/// [CallbackShortcuts] for the reader. A [PressOnce] key runs once per
+/// press: while it's held, its repeats are taken and do nothing. Left
+/// alone they would move the focus or scroll (the app's default
+/// shortcuts), or type into a field the press just opened.
+class ReaderKeys extends StatefulWidget {
+  const ReaderKeys({required this.bindings, required this.child, super.key});
+
+  final Map<ShortcutActivator, VoidCallback> bindings;
+  final Widget child;
+
+  @override
+  State<ReaderKeys> createState() => _ReaderKeysState();
+}
+
+class _ReaderKeysState extends State<ReaderKeys> {
+  /// Keys down now whose press ran an action. The action may have changed
+  /// what's bound (it opened a card), so the bindings can't tell.
+  final _held = <PhysicalKeyboardKey>{};
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    if (event is KeyRepeatEvent) {
+      if (_held.contains(event.physicalKey)) return KeyEventResult.handled;
+    } else {
+      _held.remove(event.physicalKey);
+    }
+    var result = KeyEventResult.ignored;
+    for (final MapEntry(key: activator, value: run)
+        in widget.bindings.entries) {
+      if (!activator.accepts(event, HardwareKeyboard.instance)) continue;
+      result = KeyEventResult.handled;
+      if (activator is PressOnce) {
+        if (event is KeyRepeatEvent) continue;
+        _held.add(event.physicalKey);
+      }
+      run();
+    }
+    return result;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: _onKey,
+    child: widget.child,
+  );
+}
 
 /// Whether [key] types or edits text, or moves the caret.
 bool typesText(LogicalKeyboardKey key) =>
