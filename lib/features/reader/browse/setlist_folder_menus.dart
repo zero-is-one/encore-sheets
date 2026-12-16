@@ -9,40 +9,6 @@ import '../../../core/widgets/encore_widgets.dart';
 import 'row_menu_parts.dart';
 import 'setlist_tree.dart';
 
-/// The Setlists list's **+**: a new setlist or a new folder.
-class SetlistCreateMenu extends StatelessWidget {
-  const SetlistCreateMenu({
-    required this.onSetlist,
-    required this.onFolder,
-    super.key,
-  });
-
-  static const size = Size(220, 104);
-
-  final VoidCallback onSetlist;
-  final VoidCallback onFolder;
-
-  @override
-  Widget build(BuildContext context) => FrostedPanel(
-    width: size.width,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RowMenuItem(
-          icon: TablerIcons.playlist,
-          label: context.l10n.setlistNew,
-          onTap: onSetlist,
-        ),
-        RowMenuItem(
-          icon: TablerIcons.folder_plus,
-          label: context.l10n.setlistFolderNew,
-          onTap: onFolder,
-        ),
-      ],
-    ),
-  );
-}
-
 /// A folder's ⋯ menu.
 class SetlistFolderMenu extends StatelessWidget {
   const SetlistFolderMenu({

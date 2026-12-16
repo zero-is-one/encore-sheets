@@ -245,17 +245,8 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
           onSelectNone: () => setState(() => selected?.clear()),
           trailing: [
             PopoverCreateButton(
-              label: WindowMode.scoreWindow
-                  ? l10n.setlistNew
-                  : l10n.setlistNewOrFolder,
-              onTap: (r) => WindowMode.scoreWindow
-                  ? widget.onEdit?.call(null)
-                  : _setMenu((
-                      anchor: r,
-                      kind: SetlistsMenuKind.create,
-                      setlist: null,
-                      folder: null,
-                    )),
+              label: l10n.setlistNew,
+              onTap: (_) => widget.onEdit?.call(null),
             ),
           ],
         ),

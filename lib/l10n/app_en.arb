@@ -8807,13 +8807,9 @@
   "@setlistLabelHint": {
     "description": "Placeholder of the setlist editor's Label field: a short label shown under the setlist's name."
   },
-  "setlistNewOrFolder": "New setlist or folder",
-  "@setlistNewOrFolder": {
-    "description": "Tooltip of the + button at the top of the Setlists popover, which opens a menu with New setlist and New folder."
-  },
   "setlistFolderNew": "New folder",
   "@setlistFolderNew": {
-    "description": "Menu item in the Setlists popover that makes a folder for setlists; also the title of the dialog asking for its name. Keep short."
+    "description": "Title of the dialog asking for the name of a new folder for setlists. Keep short."
   },
   "setlistFolderNewEllipsis": "New folder…",
   "@setlistFolderNewEllipsis": {
