@@ -3,7 +3,7 @@
 The user guide at `/guide/` is built from these files:
 
 - `NN-<id>.md`: one section each, in file name order. `<id>` is the
-  section's anchor (`03-markup.md` → `/guide/#markup`), so keep it when
+  section's anchor (`05-markup.md` → `/guide/#markup`), so keep it when
   renaming a section; other pages and older guides link to it.
 - `page.html`: the page around the sections (header, intro, table of
   contents, footer).
@@ -26,6 +26,19 @@ build rather than rendering oddly.
 - Inline: `**bold**`, `*emphasis*`, `` `code` ``, `[text](url)`.
 - Write links relative to the site root (`privacy.html#ai`), or `#id` for
   another section of the guide. No raw HTML: `<` and `&` are shown as typed.
+
+## Mockups
+
+A mockup is a block of its own, `![Caption](figures/name.html)`. The build
+copies the file into the page and sets the caption under it.
+
+- `figures/name.html` is a piece of HTML or SVG with no script, no images and
+  no ids. Draw only what the text is about, not a whole screen of the app.
+- `figures/figures.css` holds the styles. Start every class with `fig`, and
+  check the mockup at phone width too.
+- `figures/symbols.svg` holds the drawings they share: pages of made-up music
+  and icons. Use one with `<use href="#fig-page-1"/>`.
+- Say everything in the text as well: screen readers skip mockups.
 
 ## Writing
 

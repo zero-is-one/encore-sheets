@@ -133,7 +133,7 @@ void main() {
     }
   });
 
-  testWidgets('Android: Google Drive opens the Drive app’s picker; no iCloud', (
+  testWidgets('Android: Google Drive opens the file picker; no iCloud', (
     tester,
   ) async {
     await _on(TargetPlatform.android, () async {
@@ -142,7 +142,7 @@ void main() {
       final picked = <ImportSource>[];
       await _pump(tester, onSource: picked.add);
       expect(find.text('iCloud Drive'), findsNothing);
-      expect(find.text('Opens the file picker'), findsOneWidget);
+      expect(find.text('Hold a file to select several'), findsOneWidget);
       await tester.tap(find.text('Google Drive'));
       expect(picked, [ImportSource.googleDrive]);
 
@@ -159,7 +159,7 @@ void main() {
       GoogleDriveApp.installed.value = false;
       await _pump(tester);
       expect(find.text('Google Drive'), findsNothing);
-      expect(find.text('Opens the file picker'), findsNothing);
+      expect(find.text('Hold a file to select several'), findsNothing);
     });
   });
 
