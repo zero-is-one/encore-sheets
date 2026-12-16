@@ -19,7 +19,8 @@ import 'seek_preview.dart';
 ///
 /// Short scores show a numbered pill per page and no count. Long scores
 /// show "47 / 212" and a plain line, and holding the finger still while
-/// scrubbing opens a magnifier of numbered pills for the nearby pages.
+/// scrubbing opens a magnifier of numbered pills for the nearby pages,
+/// unless it's turned off in Settings ([magnifier]).
 /// [SeekScrub] describes the behavior in full. While scrubbing, a page
 /// preview with its label (bookmark, or piece in a setlist) floats above
 /// the target. Releasing jumps there. In a setlist, [pages] runs through
@@ -30,6 +31,7 @@ class SeekBar extends StatefulWidget {
     required this.twoUp,
     required this.paper,
     this.snapSpreads = true,
+    this.magnifier = true,
     this.onScrubbing,
     this.onGrid,
     super.key,
@@ -46,6 +48,10 @@ class SeekBar extends StatefulWidget {
   /// setlist: [pages] runs through every piece, and a piece's spreads
   /// can start on any page of it.
   final bool snapSpreads;
+
+  /// Holding still while scrubbing a long score opens the magnifier
+  /// ([ReaderPrefs.seekMagnifier]).
+  final bool magnifier;
 
   /// A finger went down on the track (true) or lifted (false).
   final ValueChanged<bool>? onScrubbing;
@@ -100,6 +106,7 @@ class _SeekBarState extends State<SeekBar> {
   void _startHold(double x) {
     _restX = x;
     _hold?.cancel();
+    if (!widget.magnifier) return;
     _hold = Timer(SeekScrub.holdDelay, () {
       if (!mounted) return;
       if (_scrub.magnify(_lastX, _trackWidth)) {

@@ -409,6 +409,10 @@
   "@settingsAlwaysShowSeek": {
     "description": "Switch row in Settings › Display: keep the page seek bar visible."
   },
+  "settingsSeekMagnifier": "Hold seek bar to zoom in",
+  "@settingsSeekMagnifier": {
+    "description": "Switch row in Settings › Display: in a long score, holding still while dragging along the page seek bar zooms the bar in to numbered buttons for the pages nearby. Off: the bar never zooms."
+  },
   "settingsAlwaysShowTabs": "Always show tab bar",
   "@settingsAlwaysShowTabs": {
     "description": "Switch row in Settings › Display: show the reader's tab bar even when only one tab is open (it is hidden then by default)."
