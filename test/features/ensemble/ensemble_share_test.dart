@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
@@ -79,6 +81,47 @@ void main() {
     // Not in the library.
     expect(Library.shared.scores, hasLength(3));
     await until(() => leader.peers.single.hasAll, 'the leader knows');
+  });
+
+  test(
+    'a changed PDF arrives even with identical details and markings',
+    () async {
+      await lead();
+      final s = set.first;
+      play(s);
+      await joinVia(follower, leader, wifi.port);
+      await all(follower, 3);
+      final old = follower.sharedScore(s.uid)!;
+      follower.store.reading(old.id, shown: true);
+      final replacement = pdfOf(6000, 123);
+      File(Library.pathOf(s)!).writeAsBytesSync(replacement);
+      Library.bumpRevision(s.id);
+      play(s);
+      await until(() => follower.sharedScore(s.uid)?.id != old.id, 'new PDF');
+      expect(bytesOf(follower.sharedScore(s.uid)!), replacement);
+      expect(bytesOf(old), isNot(replacement));
+      follower.store.reading(old.id, shown: false);
+      expect(bytesOf(follower.sharedScore(s.uid)!), replacement);
+    },
+  );
+
+  test('updated markings keep the shared PDF until the session ends', () async {
+    await lead();
+    final s = set.first;
+    play(s);
+    await joinVia(follower, leader, wifi.port);
+    await all(follower, 3);
+    final old = follower.sharedScore(s.uid)!;
+    final file = SharedScores.pdfFile((await PdfKey.of(s))!);
+    draw(s);
+    Library.bumpRevision(s.id);
+    play(s);
+    await until(() => follower.sharedScore(s.uid)?.id != old.id, 'new ink');
+    final updated = follower.sharedScore(s.uid)!;
+    expect(ScoreInk.of(updated.id).on(1), hasLength(1));
+    expect(bytesOf(updated), bytesOf(s));
+    await follower.leave();
+    expect(file.existsSync(), isFalse);
   });
 
   test('someone who joins late gets everything too', () async {
