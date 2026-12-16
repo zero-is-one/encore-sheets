@@ -9,7 +9,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
 
-Future<List<int>> _pump(WidgetTester tester, {required int page}) async {
+Future<List<int>> _pump(
+  WidgetTester tester, {
+  required int page,
+  bool magnifier = true,
+}) async {
   final seeks = <int>[];
   await tester.pumpWidget(
     LocalizedApp(
@@ -19,11 +23,12 @@ Future<List<int>> _pump(WidgetTester tester, {required int page}) async {
             pages: SeekPages(
               count: 40,
               page: page,
-              pageAt: (_) => throw UnimplementedError(),
+              pageAt: (i) => (document: null, page: i, score: 0),
               onSeek: seeks.add,
             ),
             twoUp: false,
             paper: Paper.white,
+            magnifier: magnifier,
             onGrid: () {},
           ),
         ),
@@ -71,6 +76,21 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     expect(seeks, [5, 3]);
   });
+
+  for (final magnifier in [true, false]) {
+    testWidgets('holding still zooms in: $magnifier', (tester) async {
+      await _pump(tester, page: 4, magnifier: magnifier);
+      SeekTrack track() => tester.widget(find.byType(SeekTrack));
+      expect(track().scrub.magnified, isFalse);
+      final g = await tester.startGesture(
+        tester.getCenter(find.byType(SeekTrack)),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(track().scrub.magnified, magnifier);
+      await g.up();
+      await tester.pump();
+    });
+  }
 
   testWidgets('the grid button is at least 44 x 44', (tester) async {
     await _pump(tester, page: 0);

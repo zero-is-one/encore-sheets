@@ -27,6 +27,7 @@ extension _Chrome on _ReaderScreenState {
                 twoUp: _twoUp,
                 snapSpreads: setlistSeek == null,
                 paper: _opts.paper,
+                magnifier: _prefs.seekMagnifier,
                 onScrubbing: (on) => _scrubbing = on,
                 onGrid: () => _update(() => _grid = seek),
               ),

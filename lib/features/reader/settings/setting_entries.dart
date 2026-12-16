@@ -103,6 +103,11 @@ enum SettingEntry {
     SettingsCategory.display,
     SettingKind.toggle,
   ),
+  seekMagnifier(
+    TablerIcons.zoom_in,
+    SettingsCategory.display,
+    SettingKind.toggle,
+  ),
   alwaysShowTabs(
     TablerIcons.layout_navbar,
     SettingsCategory.display,
@@ -169,6 +174,7 @@ enum SettingEntry {
     paper => l10n.settingsPaper,
     statusBar => l10n.settingsShowStatusBar,
     alwaysShowSeek => l10n.settingsAlwaysShowSeek,
+    seekMagnifier => l10n.settingsSeekMagnifier,
     alwaysShowTabs => l10n.settingsAlwaysShowTabs,
     autoHide => l10n.settingsAutoHideControls,
     zoomOut => l10n.settingsZoomOut,
@@ -194,6 +200,7 @@ enum SettingEntry {
     statusBar => _g.statusBar,
     zoomOut => _g.zoomOut,
     alwaysShowSeek => _p.alwaysShowSeek,
+    seekMagnifier => _p.seekMagnifier,
     alwaysShowTabs => _p.alwaysShowTabs,
     autoHide => _p.autoHide,
     selectAfterCreate => _t.selectAfterCreate,
@@ -233,6 +240,8 @@ enum SettingEntry {
         _g.update(() => _g.zoomOut = !_g.zoomOut);
       case alwaysShowSeek:
         _p.alwaysShowSeek = !_p.alwaysShowSeek;
+      case seekMagnifier:
+        _p.seekMagnifier = !_p.seekMagnifier;
       case alwaysShowTabs:
         _p.alwaysShowTabs = !_p.alwaysShowTabs;
         ReaderTabs.shared.prefsChanged();

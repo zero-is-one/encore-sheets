@@ -20,6 +20,7 @@ Open **Settings** at the bottom of the **Tools** menu. **Search** in the top bar
 - **Display modes** and **Paper** are covered in [Display options](#display).
 - **Show status bar** keeps the clock and battery in view.
 - **Always show seek bar** and **Always show tab bar** keep them on screen.
+- **Hold seek bar to zoom in** shows numbers for the pages nearby when you hold still on the seek bar of a long score. Turn it off if it gets in your way.
 - **Auto-hide controls on open** starts each score with just the music.
 - **Zoom out past fit** lets you pinch a page smaller than the screen, and **Page alignment** puts a page that leaves room at the **Center**, **Top** or **Bottom**.
 - **Theme** sets the color around the page. **Black** suits a dark stage; **Warm** and **Slate** are gentler in a dim room than **Graphite**.
