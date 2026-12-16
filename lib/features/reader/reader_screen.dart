@@ -16,6 +16,7 @@ import '../../core/pdf/page_shape.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/encore_widgets.dart';
+import '../../core/widgets/save_warning.dart';
 import '../../core/widgets/score_document.dart';
 import '../../core/widgets/score_thumbnails.dart';
 import '../../core/window_mode.dart';
@@ -332,6 +333,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   void dispose() {
     PageTextIndex.performing(this, false);
+    SaveWarningFrame.lock(this, false);
     ReaderMemory.lastPage[_current.id] = _page;
     _keepTabPage();
     ReaderTabs.shared.removeListener(_tabsChanged);
@@ -500,6 +502,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   Widget build(BuildContext context) {
     PageTextIndex.performing(this, _session.performing);
+    SaveWarningFrame.lock(this, _session.performing);
     // The camera stops while marking up (it only queues a change).
     FaceTurner.shared.readerPaused = _annotating;
     return _readerScaffold();

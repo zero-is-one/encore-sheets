@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'db/docs_db.dart';
 import 'db/library_db.dart' show LibraryDb;
 import 'docs_writes.dart';
+import 'save_trouble.dart';
 
 export 'docs_writes.dart' show DocsRunner;
 
@@ -24,7 +25,8 @@ abstract final class AppStorage {
   static Directory? _root;
   static final Map<String, Timer> _pending = {};
 
-  /// Each document's newest unsaved version: a map, or [PendingParts].
+  /// Each document's newest unsaved version: a map, [PendingParts], or
+  /// null when its rows are still to be deleted (that failed at first).
   static final Map<String, Object?> _latest = {};
 
   /// Documents being written now (still read from here until they land),
@@ -97,6 +99,7 @@ abstract final class AppStorage {
     _saving.clear();
     _queue.clear();
     _removing.clear();
+    SaveTrouble.shared.reset();
     beforeFlush.clear();
     flushers.clear();
     _batcher = null;
@@ -178,8 +181,10 @@ abstract final class AppStorage {
   /// some, and those with ink still waiting to be saved.
   static Set<int> scoresWithInkOn(int layer) => {
     ...?_docs?.scoresWithInkOn(layer),
-    for (final name in [..._latest.keys, ..._saving.keys])
-      if (name.startsWith('ink/')) ?int.tryParse(name.substring(4)),
+    for (final m in [_latest, _saving])
+      for (final MapEntry(key: name, :value) in m.entries)
+        if (value != null && name.startsWith('ink/'))
+          ?int.tryParse(name.substring(4)),
   };
 
   static Map<String, Object?>? _readFile(String name) {
@@ -213,8 +218,14 @@ abstract final class AppStorage {
       whole,
       part,
       DocsDb.savesParts(name) ? {...keys} : null,
-    ).after(_latest[name]),
+    ).after(_unsaved(name)),
   );
+
+  /// The newest unsaved version of [name], an empty one while its rows
+  /// are still to be deleted; null when there's none.
+  static Object? _unsaved(String name) => _latest.containsKey(name)
+      ? _latest[name] ?? const <String, Object?>{}
+      : null;
 
   static void _put(String name, Object pending) {
     if (_root == null || readOnly) return;
@@ -223,6 +234,10 @@ abstract final class AppStorage {
       w(name);
     }
     _latest[name] = pending;
+    _later(name);
+  }
+
+  static void _later(String name) {
     _pending[name]?.cancel();
     _pending[name] = Timer(
       const Duration(milliseconds: 400),
@@ -258,7 +273,8 @@ abstract final class AppStorage {
   static final List<void Function()> beforeFlush = [];
 
   /// Writes every pending document now (those in the database in one
-  /// transaction), and waits for writes already under way.
+  /// transaction), and waits for writes already under way. What couldn't
+  /// be saved, just now or before, is tried once more.
   static Future<void> flush() async {
     for (final f in beforeFlush) {
       f();
@@ -271,23 +287,50 @@ abstract final class AppStorage {
     for (final f in [...flushers]) {
       await f();
     }
+    if (SaveTrouble.shared.unsaved) await SaveTrouble.shared.retryNow();
   }
 
   /// Queues a write of [name]'s latest version after any write of it
   /// already under way.
   static Future<void> _flush(String name) {
-    _pending.remove(name);
-    return _enqueue(name, () => _write(name));
+    _pending.remove(name)?.cancel();
+    if (_docs == null && DocsDb.handles(name) && _latest.containsKey(name)) {
+      // The database is being replaced (a restore): saved once it's open
+      // again, or dropped with it ([discardPending]).
+      _later(name);
+      return Future.value();
+    }
+    return _enqueue(name, () async {
+      try {
+        await _write(name);
+        SaveTrouble.shared.saved(_key(name));
+      } on Object catch (e, stack) {
+        _failed(name, e, stack);
+      }
+    });
   }
 
-  /// Runs [task] after the queued writes of [name]. A failure is logged,
-  /// and the document is written again with the next save or [flush].
+  /// [name] as [SaveTrouble] knows it.
+  static Object _key(String name) => (AppStorage, name);
+
+  /// Saving or deleting [name] failed: tried until it works, with the
+  /// newest version there is by then.
+  static void _failed(String name, Object e, StackTrace stack) =>
+      SaveTrouble.shared.failed(
+        _key(name),
+        'saving ${name.split('/').first}',
+        e,
+        stack,
+        () => _flush(name),
+      );
+
+  /// Runs [task] after the queued writes of [name].
   static Future<void> _enqueue(String name, Future<void> Function() task) {
     final done = (_queue[name] ?? Future<void>.value()).then((_) async {
       try {
         await task();
       } on Object catch (e) {
-        debugPrint('Could not save $name.json: $e');
+        debugPrint('Could not write $name: $e');
       }
     });
     _queue[name] = done;
@@ -317,6 +360,14 @@ abstract final class AppStorage {
     try {
       // Kept in the database (whole, or but for what goes to the file).
       Map<String, Object?>? out;
+      if (docs == null && DocsDb.handles(name)) {
+        // Closed just now: never to a file instead.
+        throw StateError('The database is closed');
+      }
+      if (pending == null) {
+        if (docs != null) await _run(docs, docs.planRemove(name));
+        return;
+      }
       if (docs != null && DocsDb.handles(name)) {
         // Planned now, before any wait, so saves flushed together run in
         // one transaction.
@@ -340,12 +391,14 @@ abstract final class AppStorage {
       await tmp.rename(f.path);
     } on Object {
       docs?.forget();
+      // Dropped meanwhile ([remove], [discardPending]): not brought back.
+      if (!_saving.containsKey(name)) return;
       // Kept for the next write (with what a newer version changes).
       final newer = _latest[name];
       if (!_latest.containsKey(name)) {
         _latest[name] = pending;
       } else if (newer is PendingParts) {
-        _latest[name] = newer.after(pending);
+        _latest[name] = newer.after(pending ?? const <String, Object?>{});
       }
       rethrow;
     } finally {
@@ -359,9 +412,13 @@ abstract final class AppStorage {
       t.cancel();
     }
     _pending.clear();
+    final dropped = {..._latest.keys, ..._saving.keys};
     _latest.clear();
     _saving.clear();
     _removing.clear();
+    for (final name in dropped) {
+      SaveTrouble.shared.saved(_key(name));
+    }
   }
 
   /// Deletes document [name].
@@ -370,6 +427,7 @@ abstract final class AppStorage {
     _pending.remove(name)?.cancel();
     _latest.remove(name);
     _saving.remove(name);
+    SaveTrouble.shared.saved(_key(name));
     final root = _root;
     if (root == null) return;
     final f = File('${root.path}/$name.json');
@@ -387,9 +445,17 @@ abstract final class AppStorage {
       unawaited(
         b
             .submit(docs.planRemove(name))
-            .catchError((Object e) {
+            .catchError((Object e, StackTrace stack) {
               docs.forget();
-              debugPrint('Could not delete $name: $e');
+              if (_docs != docs) return;
+              // What's written anew meanwhile replaces it whole.
+              final newer = _latest[name];
+              if (newer is PendingParts) {
+                _latest[name] = newer.after(const <String, Object?>{});
+              } else {
+                _latest.putIfAbsent(name, () => null);
+              }
+              _failed(name, e, stack);
             })
             .whenComplete(() {
               final n = (_removing[name] ?? 1) - 1;

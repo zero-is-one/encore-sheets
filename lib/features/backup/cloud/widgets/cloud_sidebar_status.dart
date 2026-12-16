@@ -45,7 +45,8 @@ class BackupSidebarStatus extends StatelessWidget {
           )
         else if (cloud.setUp)
           _cloud(l10n, cloud),
-        if (local.on && (!cloud.setUp || local.error != null))
+        if (local.on &&
+            (!cloud.setUp || local.error != null || local.noRoom != null))
           SidebarBackupStatus(auto: local, onTap: onTap),
         if (!cloud.setUp && !local.on && cloud.prompted)
           SidebarStatusRow(

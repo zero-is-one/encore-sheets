@@ -6,6 +6,7 @@ import 'app_storage.dart';
 import 'backup.dart';
 import 'db/library_db.dart' show LibraryDb;
 import 'library_check.dart';
+import 'save_trouble.dart';
 
 /// One snapshot of the library a day (no PDFs or recordings, so it's
 /// small), to go back to if the library is ever damaged. The library is
@@ -32,6 +33,8 @@ abstract final class DailySnapshot {
     if (_running || !AppStorage.persistent || AppStorage.readOnly) return;
     // Nothing to keep, and it would push out a snapshot that holds some.
     if (Library.shared.scores.isEmpty) return;
+    // A full device: what room there is goes to saving.
+    if (SaveTrouble.shared.active) return;
     _running = true;
     try {
       final t = now ?? DateTime.now();

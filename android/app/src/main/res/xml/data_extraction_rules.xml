@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same as backup_rules.xml, from Android 12. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="save-reserve" />
+        <exclude domain="file" path="save-reserve.tmp" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="save-reserve" />
+        <exclude domain="file" path="save-reserve.tmp" />
+    </device-transfer>
+</data-extraction-rules>
