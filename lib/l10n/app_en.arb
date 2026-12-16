@@ -108,10 +108,6 @@
       }
     }
   },
-  "commonOk": "OK",
-  "@commonOk": {
-    "description": "Button that acknowledges a message. Keep short."
-  },
   "commonRetry": "Try again",
   "@commonRetry": {
     "description": "Button that retries a failed action. Keep short."
@@ -140,10 +136,6 @@
   "@commonSearch": {
     "description": "Placeholder or button for a search field. Keep short."
   },
-  "commonAll": "All",
-  "@commonAll": {
-    "description": "Filter chip or option meaning every item. Keep short."
-  },
   "commonNone": "None",
   "@commonNone": {
     "description": "Option meaning no item is chosen. Keep short."
@@ -168,15 +160,6 @@
   "commonPageCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "@commonPageCount": {
     "description": "Number of pages of a score.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "commonSetlistCount": "{count, plural, =0{No setlists} =1{1 setlist} other{{count} setlists}}",
-  "@commonSetlistCount": {
-    "description": "Number of setlists (ordered lists of scores to play at a concert).",
     "placeholders": {
       "count": {
         "type": "int"
@@ -817,15 +800,6 @@
       "transition": {
         "type": "String",
         "example": "slide"
-      }
-    }
-  },
-  "settingsAiConnectedCount": "{count, plural, other{{count} connected}}",
-  "@settingsAiConnectedCount": {
-    "description": "Value on the Connect an AI row: number of paired AI assistants. Keep short.",
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -3705,10 +3679,6 @@
   "@annotationPressure": {
     "description": "Toggle in the pen's options: a stylus's pressure varies the line's width."
   },
-  "annotationPressureHint": "Press harder for a wider line",
-  "@annotationPressureHint": {
-    "description": "Hint under the Pressure switch in the pen options: with a stylus, pressing harder draws a wider line."
-  },
   "annotationDashed": "Dashed",
   "@annotationDashed": {
     "description": "Toggle in the pen's options: draws dashed lines (shapes too)."
@@ -4302,20 +4272,6 @@
   "penName": "Pen name",
   "@penName": {
     "description": "Hint in the empty name field of a saved pen's options in the markup toolbar."
-  },
-  "layersTooltip": "Layers (page {page}, {layer})",
-  "@layersTooltip": {
-    "description": "Tooltip of the Layers button in the markup toolbar. A layer is a separately shown/hidden set of markup.",
-    "placeholders": {
-      "page": {
-        "type": "int",
-        "example": "3"
-      },
-      "layer": {
-        "type": "String",
-        "example": "Teacher"
-      }
-    }
   },
   "layersDeleted": "Deleted layer “{name}”",
   "@layersDeleted": {
@@ -5402,17 +5358,9 @@
   "@practiceToolTuner": {
     "description": "Practice tools popover (reader): name of the tuner tool, shown in capitals as the panel heading. Keep short."
   },
-  "practiceToolRecord": "Record",
-  "@practiceToolRecord": {
-    "description": "Practice tools popover (reader): name of the audio recorder tool, shown in capitals as the panel heading. Keep short."
-  },
   "practiceToolPiano": "Piano",
   "@practiceToolPiano": {
     "description": "Practice tools popover (reader): name of the on-screen piano keyboard, a tool in the reader's Tools menu that docks a keyboard under the score. Keep short."
-  },
-  "practiceToolTrack": "Track",
-  "@practiceToolTrack": {
-    "description": "Practice tools popover (reader): name of the tool that plays a linked recording or backing track, shown in capitals as the panel heading. Keep short."
   },
   "practiceToolAudio": "Audio",
   "@practiceToolAudio": {
@@ -5978,10 +5926,6 @@
   "@pianoResize": {
     "description": "Piano tool (reader): tooltip of the handle at the left of the piano toolbar; dragging it makes the keyboard taller or shorter."
   },
-  "practiceRecorderTapToRecord": "Tap to record",
-  "@practiceRecorderTapToRecord": {
-    "description": "Recorder practice tool: hint under the big record button while not recording."
-  },
   "practiceRecorderMicDenied": "The microphone is off for Encore: allow it in the system settings to record.",
   "@practiceRecorderMicDenied": {
     "description": "Recorder practice tool: warning when the app may not use the microphone. Encore is the app's short name."
@@ -6199,63 +6143,9 @@
   "@tunerMicOff": {
     "description": "Tuner: shown in gray under the note, in place of the cents, when the microphone is not listening."
   },
-  "trackNoneTitle": "No track linked",
-  "@trackNoneTitle": {
-    "description": "Track practice tool: title when the score has no recording linked to it."
-  },
-  "trackNoneBody": "Play along with a recording or backing track.",
-  "@trackNoneBody": {
-    "description": "Track practice tool: explanation under 'No track linked'."
-  },
-  "trackLink": "Link a recording…",
-  "@trackLink": {
-    "description": "Track practice tool: button that opens a file picker to choose an audio file for the score."
-  },
   "trackAudioFileType": "Audio",
   "@trackAudioFileType": {
     "description": "Name of the file type filter in the system file picker when linking a recording (audio files)."
-  },
-  "trackTime": "{position} / {length}",
-  "@trackTime": {
-    "description": "Track practice tool: play head position and total length of the recording.",
-    "placeholders": {
-      "position": {
-        "type": "String",
-        "example": "0:48"
-      },
-      "length": {
-        "type": "String",
-        "example": "3:05"
-      }
-    }
-  },
-  "trackSpeed": "Speed",
-  "@trackSpeed": {
-    "description": "Track practice tool: label over the playback speed stepper. Keep short."
-  },
-  "trackSpeedValue": "{speed}×",
-  "@trackSpeedValue": {
-    "description": "Track practice tool: playback speed as a multiplier (1.00× is normal speed).",
-    "placeholders": {
-      "speed": {
-        "type": "String",
-        "example": "0.85"
-      }
-    }
-  },
-  "trackPitch": "Pitch",
-  "@trackPitch": {
-    "description": "Track practice tool: label over the pitch shift stepper. Keep short."
-  },
-  "trackPitchValue": "{semitones} st",
-  "@trackPitchValue": {
-    "description": "Track practice tool: pitch shift in semitones (st = semitones), with sign. Keep very short.",
-    "placeholders": {
-      "semitones": {
-        "type": "String",
-        "example": "+2"
-      }
-    }
   },
   "trackKeepPlaying": "Keep playing across scores",
   "@trackKeepPlaying": {
@@ -6264,64 +6154,6 @@
   "trackKeepPlayingDetail": "Don’t stop when another score opens",
   "@trackKeepPlayingDetail": {
     "description": "Track practice tool: detail under 'Keep playing across scores'."
-  },
-  "trackSetA": "Set A",
-  "@trackSetA": {
-    "description": "Track practice tool: chip that sets the start (point A) of an A–B loop. A and B are the loop's two points. Keep short."
-  },
-  "trackSetB": "Set B",
-  "@trackSetB": {
-    "description": "Track practice tool: chip that sets the end (point B) of an A–B loop. Keep short."
-  },
-  "trackLoopA": "A {time}",
-  "@trackLoopA": {
-    "description": "Track practice tool: chip showing where the loop's start point A is set. Keep short.",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "0:48"
-      }
-    }
-  },
-  "trackLoopB": "B {time}",
-  "@trackLoopB": {
-    "description": "Track practice tool: chip showing where the loop's end point B is set. Keep short.",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "1:12"
-      }
-    }
-  },
-  "trackRecordCues": "Record page cues",
-  "@trackRecordCues": {
-    "description": "Track practice tool: switch row title; while on, page turns are recorded against the recording's time so they can be replayed."
-  },
-  "trackRecordCuesActive": "Turn pages as the music plays",
-  "@trackRecordCuesActive": {
-    "description": "Track practice tool: detail under 'Record page cues' while recording cues."
-  },
-  "trackCueCount": "{count, plural, =1{1 cue} other{{count} cues}}",
-  "@trackCueCount": {
-    "description": "Track practice tool: detail under 'Record page cues': number of recorded page-turn cues.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "trackCueChip": "p.{page}  {time}",
-  "@trackCueChip": {
-    "description": "Track practice tool: chip for one page cue: page number (p. = page) and the time in the recording. Keep very short.",
-    "placeholders": {
-      "page": {
-        "type": "int"
-      },
-      "time": {
-        "type": "String",
-        "example": "0:48"
-      }
-    }
   },
   "logbookTitle": "Logbook",
   "@logbookTitle": {
@@ -6906,10 +6738,6 @@
         "type": "int"
       }
     }
-  },
-  "aiServerTitle": "SERVER",
-  "@aiServerTitle": {
-    "description": "Section header (all caps) in Connect an AI, above the switch for the assistant server."
   },
   "aiServerLocked": "Restrictions lock external connections.",
   "@aiServerLocked": {
@@ -7689,16 +7517,6 @@
       }
     }
   },
-  "ensembleNoSession": "No session {code} on this network",
-  "@ensembleNoSession": {
-    "description": "Toast when no device on this Wi-Fi leads a session with the typed code.",
-    "placeholders": {
-      "code": {
-        "type": "String",
-        "example": "K7QM"
-      }
-    }
-  },
   "ensembleNoCodeInPhoto": "No session code in that photo",
   "@ensembleNoCodeInPhoto": {
     "description": "Toast when the photo taken with Scan code has no Ensemble QR code."
@@ -7722,10 +7540,6 @@
   "ensembleScanCode": "Scan code",
   "@ensembleScanCode": {
     "description": "Ensemble card (joining): button that opens the camera to scan the leader's QR code."
-  },
-  "ensembleLeave": "Leave",
-  "@ensembleLeave": {
-    "description": "Ensemble card: button that stops following the session. Keep short: small button."
   },
   "ensembleSessionCodeHeading": "SESSION CODE",
   "@ensembleSessionCodeHeading": {
@@ -9858,10 +9672,6 @@
   "@importCloudPick": {
     "description": "Import menu, cloud services list: small text under the 'Cloud' heading."
   },
-  "importCloudComingSoon": "Coming soon",
-  "@importCloudComingSoon": {
-    "description": "Import menu, cloud services list: small label beside a service that can't be connected yet."
-  },
   "importCloudConnected": "Connected",
   "@importCloudConnected": {
     "description": "Import menu, cloud services list: small heading over the cloud accounts already connected."
@@ -10831,14 +10641,6 @@
   "importOptionsLibraries": "Libraries",
   "@importOptionsLibraries": {
     "description": "Import Settings dialog, under 'Add the new scores to': label of the field for picking libraries (shown when there are several)."
-  },
-  "importOptionsValuesHint": "Type to add",
-  "@importOptionsValuesHint": {
-    "description": "Import Settings dialog: hint inside an empty field (composers, tags…) where values are typed or picked from suggestions."
-  },
-  "importOptionsPickHint": "Type to find",
-  "@importOptionsPickHint": {
-    "description": "Import Settings dialog: hint inside an empty field where existing setlists or libraries are found by typing."
   },
   "importOptionsRemoveValue": "Remove {value}",
   "@importOptionsRemoveValue": {
@@ -12537,16 +12339,6 @@
       }
     }
   },
-  "syncMergeEdited": "Changed {when}",
-  "@syncMergeEdited": {
-    "description": "Merge dialog: when this side’s version last changed.",
-    "placeholders": {
-      "when": {
-        "type": "String",
-        "example": "4 Dec 2026 19:42"
-      }
-    }
-  },
   "syncMergeDeletedOn": "Deleted {when}",
   "@syncMergeDeletedOn": {
     "description": "Merge dialog: when this side deleted it.",
@@ -12557,17 +12349,9 @@
       }
     }
   },
-  "syncMergeHas": "Has it",
-  "@syncMergeHas": {
-    "description": "Merge dialog: this side has the score or group."
-  },
   "syncMergeDoesntHave": "Doesn’t have it",
   "@syncMergeDoesntHave": {
     "description": "Merge dialog: this side doesn’t have the score or group."
-  },
-  "syncMergeEmpty": "(none)",
-  "@syncMergeEmpty": {
-    "description": "Merge dialog: this side’s part is empty (no ink, no MIDI…)."
   },
   "syncMergePages": "{count, plural, =1{1 page} other{{count} pages}}",
   "@syncMergePages": {
