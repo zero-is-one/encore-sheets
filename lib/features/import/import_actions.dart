@@ -125,9 +125,9 @@ Future<Imported> importFromFiles(
   return importFiles(context, files);
 }
 
-/// Picks files in the Google Drive app's own picker (Android), then
-/// imports them as [importFiles] does; the standard picker when this
-/// Drive app has none for other apps. Nothing when cancelled.
+/// Picks files in Android's file picker, opened in Google Drive, then
+/// imports them as [importFiles] does; the usual picker when that one
+/// can't be opened. Nothing when cancelled.
 Future<Imported> importFromGoogleDriveApp(BuildContext context) async {
   final List<XFile>? files;
   try {

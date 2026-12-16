@@ -2,14 +2,37 @@
 
 Tap the **Import** button (the music note with a plus) in the top bar. With no scores yet, the app opens on a welcome screen: **Start a new library** opens the same menu, and **Restore my library** brings back a [backup](#sync).
 
-- **From Files:** PDFs, images, Word documents (.docx) and ABC tunes. Each ABC tune becomes its own engraved score.
-- **Scan with camera:** photograph pages one after another; the camera finds each page for you.
-- **Cloud:** browse Google Drive, Dropbox, OneDrive, Nextcloud or any WebDAV server after signing in.
+- **From Files:** PDFs, images, Word documents (.docx), text and ChordPro song sheets, and music notation: MusicXML, MuseScore, LilyPond and ABC. Notation files are engraved into pages; each tune in an ABC file becomes its own score. Files shared from Encore Sheets open here too.
+- **Scan with camera:** photograph pages one after another; the camera finds each page for you. See **Scan paper music** below.
+- **Cloud:** browse Google Drive, Dropbox, OneDrive, Nextcloud or any WebDAV server after signing in. From Google Drive, the app sees only the files you pick for it. On iPad and Mac, **iCloud Drive** opens the file picker.
+- **Google Drive** (Android, with the Drive app installed): opens the file picker in your Drive, with no sign-in. Hold a file to select several. If the picker opens somewhere else, choose **Drive** in its side menu.
 - **Blank paper:** make a new score of empty music paper, with as many pages as you want.
-- **IMSLP:** search free public-domain scores and import them with their details filled in.
+- **IMSLP:** search a large library of free scores, most in the public domain, and import them with their details filled in. Each file shows its license; some editions are still under copyright in some countries, and the app says so.
 - **From another app:** open a MobileSheets (.msb) or forScore (.4sb) backup and choose what comes over.
 
-Import settings decide what new scores are called and which setlists, tags and categories they join. With **Use the PDF’s own title** on, a PDF's title field shows the title saved inside it, if it has one; a title you type is kept either way. Scores you've already imported are recognized and skipped.
+### Import settings
+
+Before files come in, **Import settings** asks how to treat them, and remembers most of your answers.
+
+- **Titles from file names:** **Smart** tidies them ("clair_de_lune - debussy" becomes the title Clair De Lune by Debussy); **Exact** leaves them as they are.
+- **Join numbered images** makes one score from photos such as song_1 and song_2.
+- **Trim page margins automatically** crops every page to its music.
+- **Bookmarks from the PDF’s contents** adds the PDF's own outline as bookmarks.
+- **Already in the library** chooses whether to skip a file you've imported before or add it again.
+- The **Add to** tab puts the new scores in setlists, libraries, tags and categories.
+
+With **Use the PDF’s own title** on, a PDF's title field shows the title saved inside it, if it has one; a title you type is kept either way.
+
+If a file can't be imported, the results say why, and **Retry failed** tries again. A PDF with a password has to have it removed first.
+
+### Scan paper music
+
+1. Choose **Scan with camera** and point the camera at a page. An outline shows the page it found.
+2. Tap the shutter, or turn on **Auto-capture** and hold still: each page is taken by itself.
+3. Tap **Done** to review. Drag the corners if the outline is off, rotate a page, hold one and drag it to reorder, and set **Contrast** or **Black & white**.
+4. Name the score and tap **Save PDF**.
+
+**Add photos** uses pictures you've already taken. On a computer, that's how scanning works.
 
 ### Blank paper
 

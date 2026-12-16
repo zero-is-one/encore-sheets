@@ -65,8 +65,8 @@ enum CloudService {
 
   /// Listed in the system file picker, so the Import menu offers it as a
   /// source that opens the picker: iCloud Drive where [opensFilePicker],
-  /// and Google Drive on Android when its app is installed (it picks with
-  /// the Drive app's own picker). Google Drive can still be connected with
+  /// and Google Drive on Android when its app is installed (the
+  /// picker opens in Drive). Google Drive can still be connected with
   /// a sign-in as well.
   bool get inFilePicker =>
       opensFilePicker ||

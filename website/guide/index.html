@@ -8,6 +8,138 @@
   <meta name="description" content="How to read, mark up, import and organize sheet music in Encore Sheets.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 146.12 135.43'%3E%3Cpath fill='%23F5B841' transform='translate(-29.59 -25.36)' d='M168.42 25.36c-.16 0-.3.3-.75 1.13-1.78 3.29-3.58 4.89-7.94 7.04-16.83 8.3-43.32 8.8-55.65 9.57-9.12.57-17.4 6.6-19.27 15.48l-7.68 36.69C85.88 81.6 92.14 79.23 110.8 78.7l50.98-1.43c10.98-.5 15.48-23.02 13.46-35.7-.93-5.84-4.06-13.54-6.49-15.96q-.21-.25-.33-.26m-92 39.31c-2.77 0-10.44 1.3-12.26 10L46.14 160.8l54.63-.04 49.45-.03c4.65 0 7.08-3.03 8.27-6.63l7.43-22.36c.34-1.3.43-2.18-1.77-2.18H85.76c-16.07 0-24.56 14.16-24.21 12.47L77.43 64.8c.02-.06-.36-.14-1-.14M56.9 82.91c-4.94-.3-11.74 1.8-13.25 9.26L29.6 160.71h11.38zm33.45 8.54c-10.11 0-13.9 7.36-16.24 18.53-.35 1.29-3.87 17.56-4.17 20.02 7.64-8.45 12.7-11.62 25.27-11.62h52.96c4.16 0 6.15-4.24 6.8-6.22l6.3-19.36c.32-.95-.37-1.35-1.8-1.35z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../style.css">
+  <style>
+/* Guide mockups. Copied into the page by the build, so a frozen version
+   keeps the look it had. The app's dark colors in light and dark mode
+   alike (lib/core/theme/encore_colors.dart). Everything starts with .fig. */
+.fig { margin: 20px 0 24px; container-type: inline-size; }
+.fig figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.fig-art { font: 500 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.fig-art svg { display: block; width: 100%; height: auto; }
+.fig-art .staff { fill: none; stroke: #8a8a8a; stroke-width: .35; }
+.fig-art .bar { fill: none; stroke: #2a2a2a; stroke-width: .5; }
+.fig-art .stem { fill: none; stroke: #2a2a2a; stroke-width: .5; }
+.fig-art text { font-weight: 600; text-anchor: middle; }
+#fig-page-1 ellipse, #fig-page-2 ellipse, #fig-page-3 ellipse { fill: #2a2a2a; }
+.staff { fill: none; stroke: #8a8a8a; stroke-width: .35; }
+.bar, .stem { fill: none; stroke: #2a2a2a; stroke-width: .5; }
+
+/* The reader: top bar, page, seek bar. */
+.fig-app { background: #24252b; border: 1px solid #3a3b42; border-radius: 14px; overflow: hidden; color: #f4f4f5; }
+.fig-bar { display: flex; align-items: center; gap: 8px; padding: 22px 10px 8px; background: #15161b; }
+.fig-group { position: relative; display: flex; gap: 4px; }
+.fig-btn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 17px; background: rgba(255, 255, 255, .08); }
+.fig-btn svg, .fig-play svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fig-title .fig-pin { top: -20px; }
+.fig-title { position: relative; flex: 1; min-width: 0; text-align: center; line-height: 1.25; }
+.fig-title small { display: block; font-weight: 400; font-size: 11px; color: #a3a5ae; }
+.fig-stage { padding: 14px 0; }
+.fig-stage svg { width: 46%; margin: 0 auto; border-radius: 2px; }
+.fig-seek { display: flex; align-items: center; gap: 8px; padding: 22px 10px 10px; background: #15161b; }
+.fig-track { position: relative; flex: 1; display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 0 12px; border-radius: 17px; background: rgba(255, 255, 255, .08); font-size: 12px; color: #a3a5ae; }
+.fig-track b { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: #f5b841; color: #15161b; }
+.fig-play { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 19px; background: rgba(255, 255, 255, .08); }
+.fig-pin { position: absolute; top: -18px; left: 50%; display: grid; place-items: center; width: 20px; height: 20px; margin-left: -10px; border-radius: 10px; background: #f5b841; color: #15161b; font-size: 12px; font-style: normal; font-weight: 700; }
+@container (max-width: 480px) {
+  .fig-bar { gap: 4px; padding-inline: 6px; }
+  .fig-group { gap: 2px; }
+  .fig-btn { width: 27px; height: 27px; }
+  .fig-btn svg { width: 15px; }
+  .fig-title { font-size: 11px; }
+  .fig-title small { display: none; }
+  .fig-stage svg { width: 62%; }
+}
+
+/* Small screens side by side, each with its name under it. */
+.fig-row { display: grid; gap: 14px; grid-template-columns: repeat(var(--fig-columns, 2), 1fr); }
+.fig-row > div { text-align: center; color: var(--text); }
+.fig-row > div > svg { margin-bottom: 6px; border: 1px solid var(--line); border-radius: 10px; background: #24252b; }
+@container (max-width: 480px) {
+  .fig-row { gap: 8px; grid-template-columns: repeat(var(--fig-columns-phone, 2), 1fr); font-size: 12px; }
+}
+
+/* The markup rail. */
+.fig-desk { padding: 26px 8px 0; }
+.fig-rail { display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; margin: 0 auto 14px; padding: 5px 10px; border: 1px solid #3a3b42; border-radius: 24px; background: #15161b; }
+.fig-rail .fig-group { align-items: center; height: 38px; }
+.fig-rail .fig-pin { top: -27px; }
+.fig-cut { padding-left: 8px; border-left: 1px solid #3a3b42; }
+.fig-grip svg { width: 16px; fill: none; stroke: #a3a5ae; stroke-width: 2; }
+.fig-pen { width: 28px; height: 38px; opacity: .75; }
+.fig-pen svg { width: 14px; margin: 0 auto; }
+.fig-held { opacity: 1; transform: translateY(6px); }
+.fig-rail .fig-btn { background: none; }
+.fig-rail .fig-amber, .fig-amber { background: #f5b841; color: #15161b; }
+.fig-flat { font-size: 20px; }
+.fig-art .fig-sheet { width: 74%; margin: 0 auto; }
+@container (max-width: 480px) {
+  .fig-desk { padding-inline: 4px; }
+  .fig-rail { gap: 3px; padding: 4px 6px; }
+  .fig-rail .fig-group { gap: 0; }
+  .fig-rail .fig-pin { top: -26px; }
+  .fig-cut { padding-left: 3px; }
+  .fig-grip svg { width: 12px; }
+  .fig-pen { width: 18px; height: 34px; }
+  .fig-pen svg { width: 12px; }
+  .fig-rail .fig-btn { width: 22px; height: 26px; }
+  .fig-flat { font-size: 17px; }
+}
+
+/* The setlist editor: the order, and the Scores list beside it. */
+.fig-low { padding-top: 26px; }
+.fig-bare { background: none; }
+.fig-grow { flex: 1; }
+.fig-words { min-width: 0; line-height: 1.25; }
+.fig-words small { display: block; font-weight: 400; font-size: 11px; color: #a3a5ae; }
+.fig-add { position: relative; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 17px; background: rgba(255, 255, 255, .08); white-space: nowrap; }
+.fig-add svg { width: 16px; fill: none; stroke: #f5b841; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fig-done { background: #f5b841; color: #15161b; }
+.fig-done svg { stroke: currentColor; }
+.fig-panes { display: grid; grid-template-columns: 1fr 42%; gap: 14px; align-items: start; padding: 24px 12px 14px; }
+.fig-item { display: flex; align-items: center; gap: 10px; padding: 7px 4px; }
+.fig-item .fig-words { flex: 1; }
+.fig-item em { width: 14px; font-style: normal; text-align: center; color: #a3a5ae; }
+.fig-item b { color: #f5b841; font-size: 12px; }
+.fig-item > svg, .fig-here svg { flex: none; width: 18px; fill: none; stroke: #a3a5ae; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fig-item > .fig-cover { width: 27px; border-radius: 3px; stroke: none; }
+.fig-here { position: relative; display: flex; align-items: center; gap: 6px; padding: 6px 4px; color: #f5b841; font-size: 12px; white-space: nowrap; }
+.fig-here hr { flex: 1; min-width: 8px; height: 2px; margin: 0; border: 0; border-radius: 1px; background: #f5b841; }
+.fig-here svg { stroke: #f5b841; width: 16px; }
+.fig-here .fig-pin { top: -12px; }
+.fig-block { display: block; }
+.fig-pin-end { top: -8px; left: auto; right: 3px; }
+.fig-list { position: relative; padding: 8px; border: 1px solid #3a3b42; border-radius: 12px; background: #15161b; }
+@container (max-width: 480px) {
+  .fig-wide, .fig-order .fig-cover { display: none; }
+  .fig-add { height: 27px; padding: 0 8px; }
+  .fig-panes { gap: 8px; padding-inline: 6px; font-size: 12px; }
+  .fig-item { gap: 6px; }
+}
+
+/* Sync: two sides, with what crosses between them. */
+.fig-sides { display: grid; grid-template-columns: 150px 1fr 150px; }
+.fig-side { grid-row: 1; padding: 18px 14px; background: #17181d; }
+.fig-side svg { width: 28px; margin-bottom: 8px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.fig-side strong { display: block; font-size: 16px; }
+.fig-side small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: #a3a5ae; }
+.fig-far { grid-column: 3; text-align: right; }
+.fig-far svg { margin-left: auto; stroke: #38bdf8; }
+.fig-lanes { grid-column: 2; grid-row: 1; padding: 10px 14px; }
+.fig-lane { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 7px 0; }
+.fig-flow { display: flex; align-items: center; gap: 6px; color: #a3a5ae; }
+.fig-flow:first-child { justify-content: flex-end; }
+.fig-flow b { font-size: 16px; }
+.fig-flow svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fig-kind { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 168px; padding: 6px 10px; border-radius: 15px; background: rgba(255, 255, 255, .08); }
+.fig-kind u { width: 8px; height: 8px; border-radius: 4px; }
+.fig-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; background: #15161b; }
+@container (max-width: 560px) {
+  .fig-sides { grid-template-columns: 1fr 1fr; }
+  .fig-side { padding: 12px; }
+  .fig-far { grid-column: 2; }
+  .fig-lanes { grid-column: 1 / -1; grid-row: 2; }
+}
+  </style>
   <script src="./versions.js" defer></script>
   <script src="./guide.js" defer></script>
 </head>
@@ -41,34 +173,137 @@
 
       <nav class="toc" aria-label="On this page">
         <ul>
+          <li><a href="#start">Getting started</a></li>
           <li><a href="#reading">Reading a score</a></li>
+          <li><a href="#display">Display options</a></li>
           <li><a href="#turning">Turning pages</a></li>
           <li><a href="#markup">Marking up</a></li>
+          <li><a href="#buttons">Buttons on the page</a></li>
+          <li><a href="#pages">Pages, printing and sharing</a></li>
           <li><a href="#import">Importing music</a></li>
           <li><a href="#library">Your library</a></li>
           <li><a href="#setlists">Setlists</a></li>
           <li><a href="#practice">Practice tools</a></li>
+          <li><a href="#logbook">Logbook</a></li>
           <li><a href="#perform">Performing</a></li>
           <li><a href="#sync">Sync, backup and Trash</a></li>
+          <li><a href="#settings">Settings</a></li>
           <li><a href="#ai">Connect an AI</a></li>
         </ul>
       </nav>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="fig-page-1" viewBox="0 0 120 160"><rect width="120" height="160" fill="#fdfcf8"/><path d="M38 13h44" stroke="#2a2a2a" stroke-width="3"/><path d="M88 20h22" stroke="#999" stroke-width="1.5"/><path class="staff" d="M10 30h100M10 32.5h100M10 35h100M10 37.5h100M10 40h100"/><path class="bar" d="M10 30v10M43 30v10M76 30v10M110 30v10"/><ellipse cx="16" cy="32.5" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 32.5v7"/><ellipse cx="22.5" cy="33.75" rx="1.6" ry="1.2"/><path class="stem" d="M21.1 33.75v7"/><ellipse cx="29" cy="35" rx="1.6" ry="1.2"/><path class="stem" d="M27.6 35v7"/><ellipse cx="35.5" cy="33.75" rx="1.6" ry="1.2"/><path class="stem" d="M34.1 33.75v7"/><ellipse cx="49" cy="35" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 35v7"/><ellipse cx="57.7" cy="33.75" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 33.75v7"/><ellipse cx="66.3" cy="32.5" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 32.5v7"/><ellipse cx="82" cy="31.25" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 31.25v7"/><ellipse cx="90.7" cy="30" rx="1.6" ry="1.2"/><path class="stem" d="M89.3 30v7"/><ellipse cx="99.3" cy="30" rx="1.6" ry="1.2"/><path class="stem" d="M97.9 30v7"/><path class="staff" d="M10 55h100M10 57.5h100M10 60h100M10 62.5h100M10 65h100"/><path class="bar" d="M10 55v10M43 55v10M76 55v10M110 55v10"/><ellipse cx="16" cy="61.25" rx="1.6" ry="1.2"/><path class="stem" d="M17.4 61.25v-7"/><ellipse cx="22.5" cy="60" rx="1.6" ry="1.2"/><path class="stem" d="M21.1 60v7"/><ellipse cx="29" cy="58.75" rx="1.6" ry="1.2"/><path class="stem" d="M27.6 58.75v7"/><ellipse cx="35.5" cy="61.25" rx="1.6" ry="1.2"/><path class="stem" d="M36.9 61.25v-7"/><ellipse cx="49" cy="61.25" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 61.25v-7"/><ellipse cx="57.7" cy="58.75" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 58.75v7"/><ellipse cx="66.3" cy="57.5" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 57.5v7"/><ellipse cx="82" cy="57.5" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 57.5v7"/><ellipse cx="88.5" cy="55" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 55v7"/><ellipse cx="95" cy="55" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 55v7"/><ellipse cx="101.5" cy="55" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 55v7"/><path class="staff" d="M10 80h100M10 82.5h100M10 85h100M10 87.5h100M10 90h100"/><path class="bar" d="M10 80v10M43 80v10M76 80v10M110 80v10"/><ellipse cx="16" cy="82.5" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 82.5v7"/><ellipse cx="24.7" cy="80" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 80v7"/><ellipse cx="33.3" cy="81.25" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 81.25v7"/><ellipse cx="49" cy="80" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 80v7"/><ellipse cx="55.5" cy="81.25" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 81.25v7"/><ellipse cx="62" cy="82.5" rx="1.6" ry="1.2"/><path class="stem" d="M60.6 82.5v7"/><ellipse cx="68.5" cy="83.75" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 83.75v7"/><ellipse cx="82" cy="85" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 85v7"/><ellipse cx="88.5" cy="82.5" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 82.5v7"/><ellipse cx="95" cy="82.5" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 82.5v7"/><ellipse cx="101.5" cy="81.25" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 81.25v7"/><path class="staff" d="M10 105h100M10 107.5h100M10 110h100M10 112.5h100M10 115h100"/><path class="bar" d="M10 105v10M43 105v10M76 105v10M110 105v10"/><ellipse cx="16" cy="112.5" rx="1.6" ry="1.2"/><path class="stem" d="M17.4 112.5v-7"/><ellipse cx="24.7" cy="113.75" rx="1.6" ry="1.2"/><path class="stem" d="M26.1 113.75v-7"/><ellipse cx="33.3" cy="113.75" rx="1.6" ry="1.2"/><path class="stem" d="M34.7 113.75v-7"/><ellipse cx="49" cy="113.75" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 113.75v-7"/><ellipse cx="57.7" cy="115" rx="1.6" ry="1.2"/><path class="stem" d="M59.1 115v-7"/><ellipse cx="66.3" cy="112.5" rx="1.6" ry="1.2"/><path class="stem" d="M67.7 112.5v-7"/><ellipse cx="82" cy="113.75" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 113.75v-7"/><ellipse cx="88.5" cy="115" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 115v-7"/><ellipse cx="95" cy="113.75" rx="1.6" ry="1.2"/><path class="stem" d="M96.4 113.75v-7"/><ellipse cx="101.5" cy="111.25" rx="1.6" ry="1.2"/><path class="stem" d="M102.9 111.25v-7"/><path class="staff" d="M10 130h100M10 132.5h100M10 135h100M10 137.5h100M10 140h100"/><path class="bar" d="M10 130v10M43 130v10M76 130v10M110 130v10"/><ellipse cx="16" cy="136.25" rx="1.6" ry="1.2"/><path class="stem" d="M17.4 136.25v-7"/><ellipse cx="24.7" cy="136.25" rx="1.6" ry="1.2"/><path class="stem" d="M26.1 136.25v-7"/><ellipse cx="33.3" cy="137.5" rx="1.6" ry="1.2"/><path class="stem" d="M34.7 137.5v-7"/><ellipse cx="49" cy="137.5" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 137.5v-7"/><ellipse cx="55.5" cy="138.75" rx="1.6" ry="1.2"/><path class="stem" d="M56.9 138.75v-7"/><ellipse cx="62" cy="138.75" rx="1.6" ry="1.2"/><path class="stem" d="M63.4 138.75v-7"/><ellipse cx="68.5" cy="138.75" rx="1.6" ry="1.2"/><path class="stem" d="M69.9 138.75v-7"/><ellipse cx="82" cy="136.25" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 136.25v-7"/><ellipse cx="88.5" cy="136.25" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 136.25v-7"/><ellipse cx="95" cy="135" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 135v7"/><ellipse cx="101.5" cy="133.75" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 133.75v7"/></symbol>
+<symbol id="fig-page-2" viewBox="0 0 120 160"><rect width="120" height="160" fill="#fdfcf8"/><path class="staff" d="M10 14h100M10 16.5h100M10 19h100M10 21.5h100M10 24h100"/><path class="bar" d="M10 14v10M43 14v10M76 14v10M110 14v10"/><ellipse cx="16" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 19v7"/><ellipse cx="24.7" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 19v7"/><ellipse cx="33.3" cy="17.75" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 17.75v7"/><ellipse cx="49" cy="17.75" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 17.75v7"/><ellipse cx="57.7" cy="16.5" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 16.5v7"/><ellipse cx="66.3" cy="17.75" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 17.75v7"/><ellipse cx="82" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 19v7"/><ellipse cx="90.7" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M92.1 20.25v-7"/><ellipse cx="99.3" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M100.7 20.25v-7"/><path class="staff" d="M10 38.5h100M10 41h100M10 43.5h100M10 46h100M10 48.5h100"/><path class="bar" d="M10 38.5v10M43 38.5v10M76 38.5v10M110 38.5v10"/><ellipse cx="16" cy="41" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 41v7"/><ellipse cx="24.7" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 43.5v7"/><ellipse cx="33.3" cy="42.25" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 42.25v7"/><ellipse cx="49" cy="42.25" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 42.25v7"/><ellipse cx="55.5" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 43.5v7"/><ellipse cx="62" cy="46" rx="1.6" ry="1.2"/><path class="stem" d="M63.4 46v-7"/><ellipse cx="68.5" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 43.5v7"/><ellipse cx="82" cy="42.25" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 42.25v7"/><ellipse cx="88.5" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 43.5v7"/><ellipse cx="95" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 43.5v7"/><ellipse cx="101.5" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 43.5v7"/><path class="staff" d="M10 63h100M10 65.5h100M10 68h100M10 70.5h100M10 73h100"/><path class="bar" d="M10 63v10M43 63v10M76 63v10M110 63v10"/><ellipse cx="16" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 65.5v7"/><ellipse cx="22.5" cy="63" rx="1.6" ry="1.2"/><path class="stem" d="M21.1 63v7"/><ellipse cx="29" cy="63" rx="1.6" ry="1.2"/><path class="stem" d="M27.6 63v7"/><ellipse cx="35.5" cy="63" rx="1.6" ry="1.2"/><path class="stem" d="M34.1 63v7"/><ellipse cx="49" cy="63" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 63v7"/><ellipse cx="57.7" cy="64.25" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 64.25v7"/><ellipse cx="66.3" cy="66.75" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 66.75v7"/><ellipse cx="82" cy="69.25" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 69.25v-7"/><ellipse cx="88.5" cy="71.75" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 71.75v-7"/><ellipse cx="95" cy="71.75" rx="1.6" ry="1.2"/><path class="stem" d="M96.4 71.75v-7"/><ellipse cx="101.5" cy="73" rx="1.6" ry="1.2"/><path class="stem" d="M102.9 73v-7"/><path class="staff" d="M10 87.5h100M10 90h100M10 92.5h100M10 95h100M10 97.5h100"/><path class="bar" d="M10 87.5v10M43 87.5v10M76 87.5v10M110 87.5v10"/><ellipse cx="16" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 92.5v7"/><ellipse cx="24.7" cy="91.25" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 91.25v7"/><ellipse cx="33.3" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 92.5v7"/><ellipse cx="49" cy="93.75" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 93.75v-7"/><ellipse cx="57.7" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M59.1 95v-7"/><ellipse cx="66.3" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 92.5v7"/><ellipse cx="82" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 92.5v7"/><ellipse cx="88.5" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 95v-7"/><ellipse cx="95" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 92.5v7"/><ellipse cx="101.5" cy="91.25" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 91.25v7"/><path class="staff" d="M10 112h100M10 114.5h100M10 117h100M10 119.5h100M10 122h100"/><path class="bar" d="M10 112v10M43 112v10M76 112v10M110 112v10"/><ellipse cx="16" cy="119.5" rx="1.6" ry="1.2"/><path class="stem" d="M17.4 119.5v-7"/><ellipse cx="24.7" cy="117" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 117v7"/><ellipse cx="33.3" cy="118.25" rx="1.6" ry="1.2"/><path class="stem" d="M34.7 118.25v-7"/><ellipse cx="49" cy="118.25" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 118.25v-7"/><ellipse cx="57.7" cy="117" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 117v7"/><ellipse cx="66.3" cy="118.25" rx="1.6" ry="1.2"/><path class="stem" d="M67.7 118.25v-7"/><ellipse cx="82" cy="119.5" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 119.5v-7"/><ellipse cx="88.5" cy="119.5" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 119.5v-7"/><ellipse cx="95" cy="122" rx="1.6" ry="1.2"/><path class="stem" d="M96.4 122v-7"/><ellipse cx="101.5" cy="120.75" rx="1.6" ry="1.2"/><path class="stem" d="M102.9 120.75v-7"/><path class="staff" d="M10 136.5h100M10 139h100M10 141.5h100M10 144h100M10 146.5h100"/><path class="bar" d="M10 136.5v10M43 136.5v10M76 136.5v10M110 136.5v10"/><ellipse cx="16" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 140.25v7"/><ellipse cx="24.7" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 140.25v7"/><ellipse cx="33.3" cy="142.75" rx="1.6" ry="1.2"/><path class="stem" d="M34.7 142.75v-7"/><ellipse cx="49" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 140.25v7"/><ellipse cx="55.5" cy="141.5" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 141.5v7"/><ellipse cx="62" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M60.6 140.25v7"/><ellipse cx="68.5" cy="137.75" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 137.75v7"/><ellipse cx="82" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 136.5v7"/><ellipse cx="88.5" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 136.5v7"/><ellipse cx="95" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 136.5v7"/><ellipse cx="101.5" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 136.5v7"/></symbol>
+<symbol id="fig-page-3" viewBox="0 0 120 160"><rect width="120" height="160" fill="#fdfcf8"/><path class="staff" d="M10 14h100M10 16.5h100M10 19h100M10 21.5h100M10 24h100"/><path class="bar" d="M10 14v10M43 14v10M76 14v10M110 14v10"/><ellipse cx="16" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 19v7"/><ellipse cx="24.7" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M26.1 20.25v-7"/><ellipse cx="33.3" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 19v7"/><ellipse cx="49" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 19v7"/><ellipse cx="57.7" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M59.1 20.25v-7"/><ellipse cx="66.3" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M67.7 20.25v-7"/><ellipse cx="82" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 20.25v-7"/><ellipse cx="90.7" cy="21.5" rx="1.6" ry="1.2"/><path class="stem" d="M92.1 21.5v-7"/><ellipse cx="99.3" cy="21.5" rx="1.6" ry="1.2"/><path class="stem" d="M100.7 21.5v-7"/><path class="staff" d="M10 38.5h100M10 41h100M10 43.5h100M10 46h100M10 48.5h100"/><path class="bar" d="M10 38.5v10M43 38.5v10M76 38.5v10M110 38.5v10"/><ellipse cx="16" cy="44.75" rx="1.6" ry="1.2"/><path class="stem" d="M17.4 44.75v-7"/><ellipse cx="24.7" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 43.5v7"/><ellipse cx="33.3" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 43.5v7"/><ellipse cx="49" cy="44.75" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 44.75v-7"/><ellipse cx="55.5" cy="42.25" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 42.25v7"/><ellipse cx="62" cy="39.75" rx="1.6" ry="1.2"/><path class="stem" d="M60.6 39.75v7"/><ellipse cx="68.5" cy="38.5" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 38.5v7"/><ellipse cx="82" cy="38.5" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 38.5v7"/><ellipse cx="90.7" cy="39.75" rx="1.6" ry="1.2"/><path class="stem" d="M89.3 39.75v7"/><ellipse cx="99.3" cy="38.5" rx="1.6" ry="1.2"/><path class="stem" d="M97.9 38.5v7"/><path class="staff" d="M10 63h100M10 65.5h100M10 68h100M10 70.5h100M10 73h100"/><path class="bar" d="M10 63v10M43 63v10M76 63v10M110 63v10"/><ellipse cx="16" cy="68" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 68v7"/><ellipse cx="22.5" cy="68" rx="1.6" ry="1.2"/><path class="stem" d="M21.1 68v7"/><ellipse cx="29" cy="66.75" rx="1.6" ry="1.2"/><path class="stem" d="M27.6 66.75v7"/><ellipse cx="35.5" cy="64.25" rx="1.6" ry="1.2"/><path class="stem" d="M34.1 64.25v7"/><ellipse cx="49" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 65.5v7"/><ellipse cx="55.5" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 65.5v7"/><ellipse cx="62" cy="66.75" rx="1.6" ry="1.2"/><path class="stem" d="M60.6 66.75v7"/><ellipse cx="68.5" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 65.5v7"/><ellipse cx="82" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 65.5v7"/><ellipse cx="90.7" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M89.3 65.5v7"/><ellipse cx="99.3" cy="64.25" rx="1.6" ry="1.2"/><path class="stem" d="M97.9 64.25v7"/><path class="staff" d="M10 87.5h100M10 90h100M10 92.5h100M10 95h100M10 97.5h100"/><path class="bar" d="M10 87.5v10M43 87.5v10M76 87.5v10M110 87.5v10"/><ellipse cx="16" cy="91.25" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 91.25v7"/><ellipse cx="22.5" cy="93.75" rx="1.6" ry="1.2"/><path class="stem" d="M23.9 93.75v-7"/><ellipse cx="29" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M30.4 95v-7"/><ellipse cx="35.5" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M36.9 95v-7"/><ellipse cx="49" cy="93.75" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 93.75v-7"/><ellipse cx="55.5" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M56.9 95v-7"/><ellipse cx="62" cy="96.25" rx="1.6" ry="1.2"/><path class="stem" d="M63.4 96.25v-7"/><ellipse cx="68.5" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M69.9 95v-7"/><ellipse cx="82" cy="97.5" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 97.5v-7"/><ellipse cx="88.5" cy="96.25" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 96.25v-7"/><ellipse cx="95" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M96.4 95v-7"/><ellipse cx="101.5" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 92.5v7"/><path class="staff" d="M10 112h100M10 114.5h100M10 117h100M10 119.5h100M10 122h100"/><path class="bar" d="M10 112v10M43 112v10M76 112v10M110 112v10"/><ellipse cx="16" cy="115.75" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 115.75v7"/><ellipse cx="24.7" cy="113.25" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 113.25v7"/><ellipse cx="33.3" cy="115.75" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 115.75v7"/><ellipse cx="49" cy="115.75" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 115.75v7"/><ellipse cx="57.7" cy="114.5" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 114.5v7"/><ellipse cx="66.3" cy="112" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 112v7"/><ellipse cx="82" cy="113.25" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 113.25v7"/><ellipse cx="88.5" cy="115.75" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 115.75v7"/><ellipse cx="95" cy="118.25" rx="1.6" ry="1.2"/><path class="stem" d="M96.4 118.25v-7"/><ellipse cx="101.5" cy="120.75" rx="1.6" ry="1.2"/><path class="stem" d="M102.9 120.75v-7"/><path class="staff" d="M10 136.5h100M10 139h100M10 141.5h100M10 144h100M10 146.5h100"/><path class="bar" d="M10 136.5v10M43 136.5v10M76 136.5v10M110 136.5v10"/><ellipse cx="16" cy="141.5" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 141.5v7"/><ellipse cx="22.5" cy="139" rx="1.6" ry="1.2"/><path class="stem" d="M21.1 139v7"/><ellipse cx="29" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M27.6 140.25v7"/><ellipse cx="35.5" cy="141.5" rx="1.6" ry="1.2"/><path class="stem" d="M34.1 141.5v7"/><ellipse cx="49" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 140.25v7"/><ellipse cx="55.5" cy="141.5" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 141.5v7"/><ellipse cx="62" cy="141.5" rx="1.6" ry="1.2"/><path class="stem" d="M60.6 141.5v7"/><ellipse cx="68.5" cy="139" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 139v7"/><ellipse cx="82" cy="137.75" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 137.75v7"/><ellipse cx="88.5" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 136.5v7"/><ellipse cx="95" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 136.5v7"/><ellipse cx="101.5" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 136.5v7"/></symbol>
+<!-- Icons: Tabler Icons, MIT License, Copyright (c) 2020-2024 Paweł Kuna -->
+<symbol id="fig-i-scores" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M11 16m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 16l0 -5l2 1" /></symbol>
+<symbol id="fig-i-setlists" viewBox="0 0 24 24"><path d="M14 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M17 17v-13h4" /><path d="M13 5h-10" /><path d="M3 9l10 0" /><path d="M9 13h-6" /></symbol>
+<symbol id="fig-i-search" viewBox="0 0 24 24"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></symbol>
+<symbol id="fig-i-import" viewBox="0 0 24 24"><path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M9 17v-13h10v8" /><path d="M9 8h10" /><path d="M16 19h6" /><path d="M19 16v6" /></symbol>
+<symbol id="fig-i-annotate" viewBox="0 0 24 24"><path d="M3 21v-4a4 4 0 1 1 4 4h-4" /><path d="M21 3a16 16 0 0 0 -12.8 10.2" /><path d="M21 3a16 16 0 0 1 -10.2 12.8" /><path d="M10.6 9a9 9 0 0 1 4.4 4.4" /></symbol>
+<symbol id="fig-i-bookmarks" viewBox="0 0 24 24"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4z" /></symbol>
+<symbol id="fig-i-practice" viewBox="0 0 24 24"><path d="M14.153 8.188l-.72 -3.236a2.493 2.493 0 0 0 -4.867 0l-3.025 13.614a2 2 0 0 0 1.952 2.434h7.014a2 2 0 0 0 1.952 -2.434l-.524 -2.357m-4.935 1.791l9 -13" /><path d="M20 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+<symbol id="fig-i-more" viewBox="0 0 24 24"><path d="M3 21h4l13 -13a1.5 1.5 0 0 0 -4 -4l-13 13v4" /><path d="M14.5 5.5l4 4" /><path d="M12 8l-5 -5l-4 4l5 5" /><path d="M7 8l-1.5 1.5" /><path d="M16 12l5 5l-4 4l-5 -5" /><path d="M16 17l-1.5 1.5" /></symbol>
+<symbol id="fig-i-grid" viewBox="0 0 24 24"><path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M14 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /></symbol>
+<symbol id="fig-i-play" viewBox="0 0 24 24"><path d="M12 7v5l2 2" /><path d="M17 22l5 -3l-5 -3z" /><path d="M13.017 20.943a9 9 0 1 1 7.831 -7.292" /></symbol>
+<symbol id="fig-i-grip" viewBox="0 0 24 24"><path d="M9 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M9 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M9 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M15 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M15 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M15 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+<symbol id="fig-i-eraser" viewBox="0 0 24 24"><path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3" /><path d="M18 13.3l-6.3 -6.3" /></symbol>
+<symbol id="fig-i-shapes" viewBox="0 0 24 24"><path d="M3 5m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /></symbol>
+<symbol id="fig-i-text" viewBox="0 0 24 24"><path d="M4 20l3 0" /><path d="M14 20l7 0" /><path d="M6.9 15l6.9 0" /><path d="M10.2 6.3l5.8 13.7" /><path d="M5 20l6 -16l2 0l7 16" /></symbol>
+<symbol id="fig-i-select" viewBox="0 0 24 24"><path d="M4 6v-1a1 1 0 0 1 1 -1h1m5 0h2m5 0h1a1 1 0 0 1 1 1v1m0 5v2m0 5v1a1 1 0 0 1 -1 1h-1m-5 0h-2m-5 0h-1a1 1 0 0 1 -1 -1v-1m0 -5v-2" /></symbol>
+<symbol id="fig-i-undo" viewBox="0 0 24 24"><path d="M9 14l-4 -4l4 -4" /><path d="M5 10h11a4 4 0 1 1 0 8h-1" /></symbol>
+<symbol id="fig-i-redo" viewBox="0 0 24 24"><path d="M15 14l4 -4l-4 -4" /><path d="M19 10h-11a4 4 0 1 0 0 8h1" /></symbol>
+<symbol id="fig-i-dots" viewBox="0 0 24 24"><path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+<symbol id="fig-i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10" /></symbol>
+<symbol id="fig-i-plus" viewBox="0 0 24 24"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></symbol>
+<symbol id="fig-i-share" viewBox="0 0 24 24"><path d="M6 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M18 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M18 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M8.7 10.7l6.6 -3.4" /><path d="M8.7 13.3l6.6 3.4" /></symbol>
+<symbol id="fig-i-left" viewBox="0 0 24 24"><path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" /></symbol>
+<symbol id="fig-i-right" viewBox="0 0 24 24"><path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" /></symbol>
+<symbol id="fig-i-both" viewBox="0 0 24 24"><path d="M21 17l-18 0" /><path d="M6 10l-3 -3l3 -3" /><path d="M3 7l18 0" /><path d="M18 20l3 -3l-3 -3" /></symbol>
+<symbol id="fig-i-top" viewBox="0 0 24 24"><path d="M12 10l0 10" /><path d="M12 10l4 4" /><path d="M12 10l-4 4" /><path d="M4 4l16 0" /></symbol>
+<symbol id="fig-i-bottom" viewBox="0 0 24 24"><path d="M4 20l16 0" /><path d="M12 14l0 -10" /><path d="M12 14l4 -4" /><path d="M12 14l-4 -4" /></symbol>
+<symbol id="fig-i-tablet" viewBox="0 0 24 24"><path d="M5 4a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1v-16z" /><path d="M11 17a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /></symbol>
+<symbol id="fig-i-cloud" viewBox="0 0 24 24"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" /></symbol>
+<symbol id="fig-i-sync" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></symbol>
+<symbol id="fig-i-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6" /></symbol>
+<symbol id="fig-i-options" viewBox="0 0 24 24"><path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M6 4v4" /><path d="M6 12v8" /><path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M12 4v10" /><path d="M12 18v2" /><path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M18 4v1" /><path d="M18 9v11" /></symbol>
+<symbol id="fig-i-start" viewBox="0 0 24 24"><path d="M7 4v16l13 -8z" /></symbol>
+</svg>
+      <h2 id="start">Getting started</h2>
+      <p>Encore Sheets runs on Android tablets, iPad, Mac and Windows. It works without an account, and your scores stay on your device.</p>
+      <h3>First launch</h3>
+      <ol>
+        <li>On the welcome screen, tap <strong>Start a new library</strong> to import your first scores, or <strong>Restore my library</strong> to bring one back from a <a href="#sync">backup</a>.</li>
+        <li>Pick where the music comes from: files, the camera, a cloud account, IMSLP or another app's backup. See <a href="#import">Importing music</a>.</li>
+        <li>A single new score opens straight away. Tap the right edge of the page to turn it, and the middle to show the controls.</li>
+      </ol>
+      <h3>Finding your way around</h3>
+      <p>The controls sit over the music and hide while you read. Tap the middle of the page to show them.</p>
+      <figure class="fig">
+<div class="fig-art" aria-hidden="true">
+<div class="fig-app">
+  <div class="fig-bar">
+    <div class="fig-group"><i class="fig-pin">1</i><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-scores"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-setlists"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-search"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-import"/></svg></span></div>
+    <div class="fig-title"><i class="fig-pin">2</i>Evening Waltz<small>3 pages</small></div>
+    <div class="fig-group"><i class="fig-pin">3</i><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-annotate"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-bookmarks"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-practice"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-more"/></svg></span></div>
+  </div>
+  <div class="fig-stage"><svg viewBox="0 0 120 100"><use href="#fig-page-1" width="120" height="160"/></svg></div>
+  <div class="fig-seek">
+    <span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-grid"/></svg></span>
+    <div class="fig-track"><i class="fig-pin">4</i><b>1</b><span>2</span><span>3</span></div>
+    <span class="fig-play"><i class="fig-pin">5</i><svg viewBox="0 0 24 24"><use href="#fig-i-play"/></svg></span>
+  </div>
+</div>
+</div>
+<figcaption>The reader with its controls showing. The numbers match the list below.</figcaption>
+      </figure>
+      <ol>
+        <li><strong>Top bar, left:</strong> <strong>Scores</strong>, <strong>Setlists</strong>, <strong>Search</strong> and <strong>Import</strong>.</li>
+        <li><strong>Top bar, middle:</strong> the title. Tap it for the score's details and the setlists it's in or, while you play a setlist, for the running order.</li>
+        <li><strong>Top bar, right:</strong> <strong>Annotate</strong> (the brush), <strong>Bookmarks</strong>, <strong>Practice</strong> and <strong>More</strong>. On a narrow screen the buttons are icons without names, and <strong>Search</strong> and <strong>Import</strong> may move into <strong>More</strong>.</li>
+        <li><strong>Seek bar.</strong> Drag along it to look ahead and let go to jump there. The grid button at its left end shows every page as a thumbnail.</li>
+        <li><strong>Round button:</strong> opens <a href="#perform">auto-turn and the page lock</a>.</li>
+      </ol>
+      <p><strong>More</strong> opens the <strong>Tools</strong> menu. Where this guide says <strong>Tools</strong> ›, start there. <strong>Settings</strong> and <strong>Support</strong> are at the bottom of it.</p>
+      <h3>Make it yours</h3>
+      <ul>
+        <li>In <strong>Tools</strong>, hold a tool to pin it to the top of the menu. Hold a pin to drag it to a new place, or down onto the tools below to unpin it.</li>
+        <li><a href="#settings">Settings</a> changes what taps, pedals and keys do, how pages look and the app's language.</li>
+      </ul>
+      <h3>Get help</h3>
+      <p><strong>Tools</strong> › <strong>Support</strong> has this guide, the <strong>Touch gestures</strong> introduction you saw on first launch, the release notes, and <strong>Feedback and support</strong>, which starts a message with your app version and device details filled in.</p>
+
       <h2 id="reading">Reading a score</h2>
       <ul>
-        <li><strong>Tap the left or right edge</strong> to turn back or forward.</li>
+        <li><strong>Tap the left or right edge</strong> to turn back or forward, or swipe.</li>
         <li><strong>Tap the middle</strong> to show or hide the controls.</li>
-        <li>In <strong>View › Pages › Fit › Fit width</strong>, drag two fingers up or down to read a tall page. Both edges stay visible unless you pinch to zoom in.</li>
-        <li><strong>Touch and hold</strong> to open the display options: page, scroll or reflow, and what a turn moves by (a page, half a page, page splits or a scroll step). <strong>Settings</strong> › <strong>Gestures</strong> can give holding another action. The options belong to the <strong>display mode</strong> in use, named at the top of the card, and every score shares them.</li>
-        <li>The first time a score opens in <strong>Reflow</strong>, the app finds the lines of music on each page, starting with the page you're on so you can begin playing straight away. The Reflow bar counts the pages until it's done; this happens only once for each score.</li>
-        <li>There are three display modes: <strong>Portrait</strong>, <strong>Landscape</strong> and <strong>Big screen</strong> (a desktop monitor). The one that fits your screen turns on by itself, so turning a tablet sideways can switch from one page to two. Tap the mode's name on the card to pick another by hand; it stays until you pick <strong>Automatic</strong>. <strong>Edit display modes…</strong> at the end of that menu opens the modes in Settings.</li>
-        <li><strong>Settings</strong> › <strong>Display</strong> › <strong>Display modes</strong> changes each mode, makes modes of your own (one for setlists, say), and sets their order: the first mode whose <strong>Turns on</strong> matches is used. <strong>Settings</strong> › <strong>Display</strong> › <strong>Paper</strong> sets White, Sepia or Night for every mode.</li>
-        <li>Scores and setlists open in <strong>tabs</strong>, like a browser. Tap <strong>+</strong> for a new tab. A score or setlist can also open in a window of its own, so on a tablet you can have two scores side by side. That window is for reading: its bookmarks and display options are saved through the main window, so keep the main window open while you change them.</li>
-        <li><strong>Bookmarks</strong> in the top bar jump to a page; add one for the page you're on, or import them from the PDF's outline or from a spreadsheet index (see <strong>Import a songbook's index</strong> below).</li>
-        <li><strong>Tools</strong> holds everything else for the score: Find in score, Buttons, Rearrange, Crop, Print and more. Hold a tool to pin it to the top bar.</li>
-        <li><strong>Tools</strong> › <strong>Rearrange</strong> shows every page of the score. Hold a page and drag it to move it. Tap pages to select them, then rotate, duplicate or delete them, or make a new score from them with <strong>Extract to new score</strong>. <strong>Insert pages</strong> adds pages from another score or a file, or blank ones. <strong>Done</strong> saves the changes, and ink and marks follow their pages. Tap <strong>Undo</strong> right after to take it all back. Later, the version from before is in <a href="#sync">Trash</a>.</li>
-        <li><strong>Tools</strong> › <strong>Crop</strong> trims a page's margins: drag the corners, and use <strong>Straighten</strong> to level a crooked scan. Choose <strong>This page</strong>, <strong>All pages</strong> or <strong>Auto all</strong>, then tap <strong>Done</strong>. With two pages showing, crop starts on the left page; tap the right page, or pick it at the top of the crop bar, to crop that one instead. Each page keeps its own box, and <strong>Done</strong> saves every page you changed (<strong>These pages</strong>).</li>
-        <li><strong>Tools</strong> › <strong>Print</strong> asks first whether to <strong>Include markings</strong>, and remembers your answer. In a setlist it also asks whether to print <strong>This score</strong> or the <strong>Whole setlist</strong>.</li>
+        <li><strong>Pinch</strong> to zoom. With one page showing, each page keeps the zoom you left it at. With a mouse, hold Ctrl (Cmd on a Mac) and turn the wheel.</li>
+        <li><strong>Touch and hold</strong> to open the <a href="#display">display options</a>: one page, two pages, scroll or reflow.</li>
+        <li><strong>Links in the PDF</strong> work: tap a line of a contents page to go there, or a web address to open it.</li>
+      </ul>
+      <h3>Jump to a page</h3>
+      <ul>
+        <li>Drag along the seek bar at the bottom. A preview shows the page you'd land on. In a long score, hold still for a moment to get a closer look at the pages nearby.</li>
+        <li>Tap the grid button at the left end of the seek bar to see every page, then tap one.</li>
+        <li>In a setlist, both run through the whole setlist. After a jump from a button or link, a <strong>Back to</strong> button takes you back.</li>
+      </ul>
+      <h3>Find words in a score</h3>
+      <p><strong>Tools</strong> › <strong>Find in score</strong> (Ctrl+F, or Cmd+F on a Mac) searches the words printed in the PDF, the text you've typed on it and its bookmarks. Step through the matches with the arrows, or Enter and Shift+Enter. A scanned score has no printed words to search, so only your text and bookmarks are found.</p>
+      <h3>Tabs and windows</h3>
+      <ul>
+        <li>Scores and setlists open in <strong>tabs</strong>, like a browser. Choose <strong>Open in tab</strong> in the <strong>⋯</strong> menu of a score or setlist, or tap <strong>+</strong> in the tab bar. The bar shows once two tabs are open; <strong>Settings</strong> › <strong>Display</strong> › <strong>Always show tab bar</strong> keeps it there.</li>
+        <li><strong>Open in window</strong> in the same menu opens a score or setlist in a window of its own, so you can have two scores side by side.</li>
+        <li>That window is for reading: its bookmarks and display options are saved through the main window, so keep the main window open while you change them.</li>
+      </ul>
+      <h3>Bookmarks</h3>
+      <p><strong>Bookmarks</strong> in the top bar lists the places marked in the score. Tap one to go there.</p>
+      <ul>
+        <li><strong>Bookmark this page</strong> adds one for the page you're on.</li>
+        <li>Edit a bookmark to change its title, its start and end page and its color.</li>
+        <li>Turn on <strong>Separate piece</strong> to show a bookmark in your library and setlists as a score of its own. It's made for songbooks: each song can have its own details and its own place in a setlist.</li>
+        <li>Search the list by title, composer or page, and sort it by page, by title or by what you opened last.</li>
+        <li><strong>Import</strong> › <strong>Import from PDF outline…</strong> makes bookmarks from the contents saved inside the PDF, if it has them.</li>
       </ul>
       <h3>Import a songbook's index</h3>
       <p>If you have a spreadsheet that lists the pieces in a songbook, save it as a CSV file and Encore makes a bookmark for each piece. Each one is also a piece of its own in your library.</p>
@@ -81,26 +316,105 @@
         <li>Tap <strong>Import</strong>, which says how many pieces will come in, or <strong>Cancel</strong> to add nothing.</li>
       </ol>
       <p>A piece with no end page runs to the page before the next piece, and the last one to the end of the PDF. The table shows the end pages Encore worked out in amber. To change one afterwards, edit its bookmark.</p>
-      <h3>Buttons on the page</h3>
-      <p>Buttons sit on the music and do something when you tap them: jump back for a repeat, D.S. or D.C., on to the coda, set the metronome, play the practice track, open the next piece, show a note and more.</p>
+
+      <h2 id="display">Display options</h2>
+      <p>Touch and hold the page, or open <strong>Tools</strong> › <strong>Display</strong>. Changes apply to every score you read in the display mode named at the top of the card.</p>
+      <h3>View</h3>
+      <figure class="fig">
+<div class="fig-art" aria-hidden="true">
+<div class="fig-row" style="--fig-columns: 4">
+  <div><svg viewBox="0 0 160 120"><use href="#fig-page-1" x="39" y="5" width="82.5" height="110"/></svg>Pages</div>
+  <div><svg viewBox="0 0 160 120"><use href="#fig-page-1" x="2" y="9" width="77" height="102.66666666666667"/><use href="#fig-page-2" x="81" y="9" width="77" height="102.66666666666667"/></svg>Two pages</div>
+  <div><svg viewBox="0 0 160 120"><use href="#fig-page-1" x="25" y="-92" width="110" height="146.66666666666666"/><use href="#fig-page-2" x="25" y="59" width="110" height="146.66666666666666"/></svg>Scroll</div>
+  <div><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#fdfcf8"/><svg x="5" y="8" width="150" height="26" viewBox="10 24 60 20" preserveAspectRatio="xMidYMid slice"><use href="#fig-page-1" width="120" height="160"/></svg><svg x="5" y="47" width="150" height="26" viewBox="43 24 60 20" preserveAspectRatio="xMidYMid slice"><use href="#fig-page-1" width="120" height="160"/></svg><svg x="5" y="86" width="150" height="26" viewBox="10 49 60 20" preserveAspectRatio="xMidYMid slice"><use href="#fig-page-1" width="120" height="160"/></svg></svg>Reflow</div>
+</div>
+</div>
+<figcaption>The same score in each view.</figcaption>
+      </figure>
       <ul>
-        <li>Open <strong>Tools</strong> › <strong>Buttons</strong>, then tap the music where a button goes. A menu opens right there: <strong>What happens when you tap here?</strong> Pick under <strong>GO SOMEWHERE</strong> for a jump, or under <strong>DO SOMETHING</strong> for anything else.</li>
-        <li>A jump then asks where it lands: tap the spot, using the strip of pages to get there. <strong>D.C.</strong> lands at the top of page 1 by itself.</li>
-        <li>Tap a button to open its card: its label, <strong>Change</strong> for what it does (a jump can become a tempo button and back), its setting, how long it waits, color and size, and delete. Drag a button or its landing to move it.</li>
-        <li><strong>All</strong> lists every button in the score by page; the <strong>⋯</strong> button sets the order the pedal follows jumps in and how jumps look. Tap <strong>Done</strong> to finish.</li>
-        <li><strong>Note</strong> keeps a reminder out of the way of the music. Pick it under <strong>DO SOMETHING</strong>, then write as much as you like under <strong>SETTING</strong>; the button's label becomes the note's title. While reading, tap the button to open the note beside it, and tap anywhere else to close it. A long note scrolls. The pencil opens the button's card to change the text.</li>
-        <li><strong>WAIT FIRST</strong> gives your hand time to get back to the instrument. It's on the card of any button that starts something: the metronome, a tempo, a pitch, the track, autoscroll or MIDI. Set a number of <strong>Seconds</strong> or <strong>Bars</strong>; bars follow the button's own tempo, or else the metronome's, and the metronome's beats per bar. After a tap the button counts down the seconds or beats left, and a second tap cancels. With a pedal or key, press again to cancel. Turning pages keeps the countdown going; opening another piece or leaving the score cancels it, and tapping another button that waits replaces it. A metronome count-in comes after the wait. Stopping the metronome, track or autoscroll never waits.</li>
-        <li>While reading, hold a button to change it.</li>
+        <li><strong>Pages</strong> shows one page at a time.</li>
+        <li><strong>Two pages</strong> shows a spread, like an open book.</li>
+        <li><strong>Scroll</strong> runs the pages one under another.</li>
+        <li><strong>Reflow</strong> cuts the page into lines of music and lays them out larger, so you can read a small score on a small screen.</li>
+      </ul>
+      <h3>Fit and zoom</h3>
+      <p>In <strong>Pages</strong>, <strong>Fit screen</strong> shows the whole page and <strong>Fit width</strong> makes it as wide as the screen. In <strong>Fit width</strong>, drag two fingers up or down to read a tall page; both edges stay visible unless you pinch to zoom in.</p>
+      <h3>What a turn moves by</h3>
+      <p><strong>Turn by</strong> depends on the view:</p>
+      <ul>
+        <li><strong>Pages:</strong> <strong>Next page</strong>, <strong>Half page</strong> or <strong>Page splits</strong>. With half-page turns, the top of the next page shows above the bottom of this one, so you can read on before you've finished. If a page is taller than the screen, <strong>Whole screen</strong> takes the place of <strong>Next page</strong> and moves down it first.</li>
+        <li><strong>Two pages:</strong> <strong>Both pages</strong>, <strong>Single page</strong> or <strong>Alternate sides</strong>, which changes one side while the other stays.</li>
+        <li><strong>Scroll:</strong> <strong>Line by line</strong>, where the next whole line lands at the top, or a share of the screen from a quarter to all of it. <strong>Stop at splits</strong> also stops at each page's split line.</li>
+      </ul>
+      <figure class="fig">
+<div class="fig-art" aria-hidden="true">
+<div class="fig-row" style="--fig-columns: 3; --fig-columns-phone: 3">
+  <div><svg viewBox="0 0 120 160"><svg y="0" width="120" height="160" viewBox="0 0 120 160"><use href="#fig-page-2" width="120" height="160"/></svg><path d="M0 79h120" stroke="#b77a06" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="5" cy="79" r="4" fill="#b77a06"/><circle cx="5" cy="79" r="1.5" fill="#fff"/><rect x="108" y="74.5" width="12" height="9" rx="3" fill="#f5b841"/><path d="M111 78h6M111 80h6" stroke="#15161b" stroke-width=".8"/><rect x="35" y="33" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="41.6" font-size="7" fill="#f5b841">This page</text><rect x="35" y="114" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="122.6" font-size="7" fill="#f5b841">This page</text></svg>You start here</div>
+  <div><svg viewBox="0 0 120 160"><svg y="0" width="120" height="79" viewBox="0 0 120 79"><use href="#fig-page-3" width="120" height="160"/></svg><svg y="79" width="120" height="81" viewBox="0 79 120 81"><use href="#fig-page-2" width="120" height="160"/></svg><path d="M0 79h120" stroke="#b77a06" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="5" cy="79" r="4" fill="#b77a06"/><circle cx="5" cy="79" r="1.5" fill="#fff"/><rect x="108" y="74.5" width="12" height="9" rx="3" fill="#f5b841"/><path d="M111 78h6M111 80h6" stroke="#15161b" stroke-width=".8"/><rect x="35" y="33" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="41.6" font-size="7" fill="#f5b841">Next page</text><rect x="35" y="114" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="122.6" font-size="7" fill="#f5b841">This page</text></svg>After one turn</div>
+  <div><svg viewBox="0 0 120 160"><svg y="0" width="120" height="160" viewBox="0 0 120 160"><use href="#fig-page-3" width="120" height="160"/></svg><path d="M0 79h120" stroke="#b77a06" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="5" cy="79" r="4" fill="#b77a06"/><circle cx="5" cy="79" r="1.5" fill="#fff"/><rect x="108" y="74.5" width="12" height="9" rx="3" fill="#f5b841"/><path d="M111 78h6M111 80h6" stroke="#15161b" stroke-width=".8"/><rect x="35" y="33" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="41.6" font-size="7" fill="#f5b841">Next page</text><rect x="35" y="114" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="122.6" font-size="7" fill="#f5b841">Next page</text></svg>After two turns</div>
+</div>
+</div>
+<figcaption>Turning by half a page: the top changes first, so you can finish the bottom.</figcaption>
+      </figure>
+      <p>With <strong>Page splits</strong> or <strong>Stop at splits</strong>, a dashed amber line shows where each page splits. Drag its tab to move it. Tap the gear dot at the line's left end to snap it to the gap between two lines of music, use the same split on every page, or let that page turn whole.</p>
+      <h3>Reflow</h3>
+      <ul>
+        <li>The first time a score opens in <strong>Reflow</strong>, the app finds the lines of music on each page, starting with the page you're on so you can begin playing straight away. The bar counts the pages until it's done; this happens only once for each score.</li>
+        <li>The bar at the top has the zoom, from 1× to 3×, and a switch between <strong>Page</strong> and <strong>Scroll</strong>. <strong>Scroll</strong> moves on by itself: tap the middle to pause, or an edge to go slower or faster.</li>
+        <li>If a line was cut in the wrong place, tap <strong>Edit</strong>. Tap a zone to resize it, and again to delete it; drag its green handle down to split it in two. <strong>Add zone</strong> makes a new one, and <strong>Reset</strong> finds the lines again.</li>
+        <li>Tap the button at the left end of the bar to leave Reflow.</li>
+      </ul>
+      <h3>Display modes</h3>
+      <ul>
+        <li>There are three display modes: <strong>Portrait</strong>, <strong>Landscape</strong> and <strong>Big screen</strong> (a desktop monitor). The one that fits your screen turns on by itself, so turning a tablet sideways can switch from one page to two.</li>
+        <li>Tap the mode's name on the card to pick another by hand; it stays until you pick <strong>Automatic</strong>. <strong>Edit display modes…</strong> at the end of that menu opens the modes in Settings.</li>
+        <li><strong>Settings</strong> › <strong>Display</strong> › <strong>Display modes</strong> changes each mode, makes modes of your own (one for setlists, say), and sets their order: the first mode whose <strong>Turns on</strong> matches is used.</li>
+        <li><strong>Settings</strong> › <strong>Display</strong> › <strong>Paper</strong> sets <strong>White</strong>, <strong>Sepia</strong> or <strong>Night</strong> for every mode.</li>
       </ul>
 
       <h2 id="turning">Turning pages</h2>
       <p>Every way of turning works everywhere in the app:</p>
       <ul>
-        <li><strong>Touch:</strong> tap the edges or swipe. <strong>Settings</strong> › <strong>Gestures</strong> sets what each edge does, and what a tap with two or three fingers, or a hold with one, two or three, does: open the next or previous score, start the metronome, open the tuner and more.</li>
-        <li><strong>Pedal and keyboard:</strong> Bluetooth page-turn pedals and the arrow, Page Up/Down and space keys. In Settings › Page turners, press a key to see what it does and change it. The list there has every action; tap <strong>Open a tool</strong> or <strong>Tabs</strong> to see the ones inside.</li>
-        <li><strong>MIDI:</strong> connect a MIDI device in Settings › MIDI and give its notes or controls an action. USB devices appear when plugged in; on tablets and Macs, <strong>Scan</strong> finds Bluetooth MIDI devices (Windows has USB MIDI only).</li>
-        <li><strong>Face gestures</strong> (Android and iPad): Tools › Face gestures turns pages when you wink, smile, or turn or tilt your head. The camera is read on your device and nothing is recorded.</li>
+        <li><strong>Touch:</strong> tap the edges or swipe. See <strong>Taps and holds</strong> below to change what they do.</li>
+        <li><strong>Pedal and keyboard:</strong> Bluetooth page-turn pedals and the arrow, Page Up/Down and space keys. Pair a pedal in your device's Bluetooth settings, then open <strong>Settings</strong> › <strong>Page turners and shortcuts</strong> and press it to see what it does, or to change it. Tap an action in the list there to add or remove its keys. Home and End go to the top and bottom of the page.</li>
+        <li><strong>MIDI:</strong> connect a MIDI device in <strong>Settings</strong> › <strong>MIDI</strong>, tap <strong>Learn…</strong> beside an action, then press the pedal, key or button that should run it. USB devices appear when plugged in; on tablets and Macs, <strong>Scan</strong> finds Bluetooth MIDI devices (Windows has USB MIDI only).</li>
+        <li><strong>Mouse:</strong> click the edges, or turn the wheel.</li>
+        <li><strong>Face gestures</strong> (Android and iPad): turn pages with a wink, a smile or a turn of the head.</li>
       </ul>
+      <h3>Taps and holds</h3>
+      <p><strong>Settings</strong> › <strong>Gestures</strong> changes what touches do.</p>
+      <figure class="fig">
+<div class="fig-art" aria-hidden="true">
+<svg viewBox="0 0 320 200">
+  <rect width="320" height="200" rx="10" fill="#24252b"/>
+  <use href="#fig-page-1" x="85" y="0" width="150" height="200"/>
+  <path d="M80 0H10A10 10 0 0 0 0 10v180a10 10 0 0 0 10 10h70z" fill="#f5b841" opacity=".28"/>
+  <path d="M240 0h70a10 10 0 0 1 10 10v180a10 10 0 0 1-10 10h-70z" fill="#f5b841" opacity=".28"/>
+  <path d="M80 0v200M240 0v200" stroke="#f5b841" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <g font-size="11" fill="#fff">
+    <path d="M46 78 34 88l12 10M274 78l12 10-12 10" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="40" y="116">Previous</text><text x="40" y="129">page</text>
+    <text x="280" y="116">Next</text><text x="280" y="129">page</text>
+    <rect x="112" y="84" width="96" height="36" rx="18" fill="#15161b"/>
+    <text x="160" y="99">Show or hide</text><text x="160" y="112">the controls</text>
+  </g>
+</svg>
+</div>
+<figcaption>The tap zones as they are at first. Drag the amber lines in Settings to move them.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>Tap zones:</strong> tap an edge in the picture to choose what it does, and drag the amber lines to make a zone wider. The middle always shows and hides the controls.</li>
+        <li><strong>Swipe to turn</strong> and <strong>Tap zones turn pages</strong> can each be turned off.</li>
+        <li><strong>Corner shortcuts</strong> lets the two top corners open <strong>Scores</strong> or repeat the last tool while the controls are hidden.</li>
+        <li>A tap with two or three fingers, or a hold with one, two or three, can run any action: open the next or previous score, start the metronome, open the tuner and more.</li>
+      </ul>
+      <h3>Face gestures</h3>
+      <ol>
+        <li>Open <strong>Tools</strong> › <strong>Face gestures</strong> and turn them on. Allow the camera when asked.</li>
+        <li>Pick a gesture, such as <strong>Wink right eye</strong>, and choose what it <strong>Does</strong>. There are eleven, from a smile to raised eyebrows.</li>
+        <li>Set <strong>How big</strong> it must be and how long to hold it (<strong>Hold for</strong>), then try it: the bar shows when it counts. Nothing runs while the panel is open.</li>
+      </ol>
+      <p>If gestures go off by accident, make them bigger or hold them longer. The <strong>Camera</strong> tab has the picture quality and how often to check, which trade speed for battery. The camera runs only while a score is open and you're not marking up; pictures stay on your device and are never saved.</p>
       <h3>Open a tool or change tab</h3>
       <p>Touch gestures, pedals, keys, MIDI and face gestures all choose from the same list of actions. Two lines in it open to show more:</p>
       <ul>
@@ -111,6 +425,32 @@
       <p>A tool locked by <strong>Restrictions</strong> stays closed, and the reader says it's locked. Tools and tabs also stay put while you mark up or the page is locked for performing; <strong>Record a take</strong> still works then.</p>
 
       <h2 id="markup">Marking up</h2>
+      <figure class="fig">
+<div class="fig-art" aria-hidden="true">
+<div class="fig-app">
+  <div class="fig-desk">
+    <div class="fig-rail">
+      <div class="fig-group fig-grip"><i class="fig-pin">1</i><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg></div>
+      <div class="fig-group fig-cut"><i class="fig-pin">2</i><span class="fig-pen"><svg viewBox="0 0 14 36"><rect x="3" width="8" height="3" rx="1.5" fill="#ebd3a6"/><path d="M3 1.4h8V19H3z" fill="#4a4b52"/><path d="M3 19h8L8.4 29H5.6z" fill="#ebd3a6"/><path d="M5.6 29h2.8L7 35.5z" fill="#4a4b52"/></svg></span><span class="fig-pen fig-held"><svg viewBox="0 0 14 36"><rect x="3" width="8" height="3" rx="1.5" fill="#ebd3a6"/><path d="M3 1.4h8V19H3z" fill="#e5484d"/><path d="M3 19h8L8.4 29H5.6z" fill="#ebd3a6"/><path d="M5.6 29h2.8L7 35.5z" fill="#e5484d"/></svg></span><span class="fig-pen"><svg viewBox="0 0 14 36"><rect x="1.5" width="11" height="23" rx="2.5" fill="#f7d94c"/><path d="M1.5 15.5h11v8h-11z" fill="#000" opacity=".25"/><path d="M3 23.5h8l-1 4H4z" fill="#e4e1d9"/><path d="M4 27.5h6v4.5l-6 3.5z" fill="#f7d94c"/></svg></span><span class="fig-pen"><svg viewBox="0 0 14 36"><rect x="3" width="8" height="3" rx="1.5" fill="#ebd3a6"/><path d="M3 1.4h8V19H3z" fill="#3b82f6"/><path d="M3 19h8L8.4 29H5.6z" fill="#ebd3a6"/><path d="M5.6 29h2.8L7 35.5z" fill="#3b82f6"/></svg></span></div>
+      <div class="fig-group"><i class="fig-pin">3</i><span class="fig-pen"><svg viewBox="0 0 14 36"><path d="M3 1h8v18L7 33 3 19z" fill="none" stroke="#a3a5ae" stroke-dasharray="2.5 2"/><path d="M7 7v6M4.5 10h5" stroke="#f4f4f5" stroke-width="1.3"/></svg></span></div>
+      <div class="fig-group fig-cut"><i class="fig-pin">4</i><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-eraser"/></svg></span><span class="fig-btn fig-flat">♭</span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-shapes"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-text"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-select"/></svg></span></div>
+      <div class="fig-group fig-cut"><i class="fig-pin">5</i><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-undo"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-redo"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-dots"/></svg></span></div>
+      <div class="fig-group fig-cut"><i class="fig-pin">6</i><span class="fig-btn fig-amber"><svg viewBox="0 0 24 24"><use href="#fig-i-check"/></svg></span></div>
+    </div>
+    <svg class="fig-sheet" viewBox="0 0 120 52"><use href="#fig-page-2" width="120" height="160"/><path d="M47 29c6-4 20-4 26-1s4 13-5 15-24 1-26-5 3-9 9-10" fill="none" stroke="#e5484d" stroke-width="1" stroke-linecap="round"/></svg>
+  </div>
+</div>
+</div>
+<figcaption>The rail along the top of the page</figcaption>
+      </figure>
+      <ol>
+        <li>Drag the grip to move the rail.</li>
+        <li>Your saved pens. The one you're using is brighter and sits lower.</li>
+        <li>Make a new pen.</li>
+        <li>Eraser, stamps, shapes, text and select.</li>
+        <li>Undo, redo and <strong>More</strong>.</li>
+        <li>Finish marking up.</li>
+      </ol>
       <ul>
         <li><strong>Tap with two fingers</strong> (or touch the page with a stylus) to start marking up; tap with two fingers again, or tap the check at the end of the rail, to finish. Tap with three fingers to undo. <strong>Settings</strong> › <strong>Gestures</strong> changes both taps: finish, undo, redo, or switch between pen and eraser.</li>
         <li>The <strong>rail</strong> holds your saved pens, the eraser, shapes, stamps, text and select. It starts along the top of the screen. Drag it anywhere by its grip (the dots). Drop it at an edge of the screen and it turns to suit: upright at the sides, flat along the top or bottom. Or tap the grip and choose <strong>Left</strong>, <strong>Right</strong>, <strong>Top</strong> or <strong>Bottom</strong>.</li>
@@ -119,8 +459,39 @@
         <li>For straight lines, show the <strong>Ruler</strong>, under <strong>More</strong> on the rail. Drag it with one finger, or turn it with two: it turns between your fingers and shows its angle there. Start a line near an edge to draw along it; a line that starts farther away stops when it meets the ruler.</li>
         <li><strong>See where you'll draw</strong>: on a tablet that senses its pen just above the glass, or with a mouse, the page shows where the mark will land before you touch it. You see a dot for a pen, a ring for the eraser, or a faint copy of the stamp.</li>
         <li>With an <strong>Apple Pencil</strong> that senses it, double-tap to switch between pen and eraser, or squeeze to show your pens, while you mark up. At first both do what the iPad's own Apple Pencil settings say; <strong>Settings</strong> › <strong>Stylus</strong> changes each one, and what a stylus's <strong>Side button</strong> does: eraser, first or last flat pen, or undo.</li>
-        <li><strong>Select</strong> or lasso ink to move, recolor or delete it. Double-tap a note, stamp or stroke to pick it up.</li>
-        <li>Undo and redo are always on the rail.</li>
+        <li>Undo and redo are always on the rail. With a keyboard, use Ctrl+Z and Ctrl+Y (Cmd+Z and Cmd+Shift+Z on a Mac).</li>
+        <li><strong>More</strong> on the rail has the ruler, layers, <strong>Clear page</strong>, and <strong>Customize toolbar</strong>, which chooses the tools the rail shows.</li>
+      </ul>
+      <h3>Pens and highlighters</h3>
+      <p>Tap the dashed pen at the end of the rack to add a pen, or <strong>Edit pens</strong> to change the ones you have.</p>
+      <ul>
+        <li><strong>Stroke ends</strong> makes it a pen (<strong>Round</strong>) or a highlighter (<strong>Flat</strong>), whose see-through ink lies under the music.</li>
+        <li><strong>Draws</strong> sets what a drag makes: <strong>Freehand</strong>, a <strong>Box</strong> or a straight <strong>Line</strong>. Freehand strokes can be <strong>Dashed</strong>.</li>
+        <li><strong>Smoothing</strong> evens out a wobbly line, and <strong>Pressure</strong> makes it wider as you press harder.</li>
+        <li>The last color swatch opens more colors: a grid, a spectrum, sliders or a hex code. Keep the ones you like under <strong>My colors</strong>, or use <strong>Pick from page</strong> to match a marking.</li>
+      </ul>
+      <h3>Eraser</h3>
+      <p>Tap the eraser again to choose how it works: <strong>Drag across</strong> rubs out what it passes over, <strong>Draw a box</strong> removes everything the box touches, and <strong>Tap</strong> removes one marking. It only erases markings, never the printed music.</p>
+      <h3>Shapes</h3>
+      <p><strong>Shapes</strong> has lines, arrows, boxes and ellipses, and musical ones: hairpins, slurs, brackets and voltas. Pick one, then drag it onto the page.</p>
+      <h3>Stamps</h3>
+      <p>Tap <strong>Stamps</strong>, pick a sign and tap the page to place it. Search for one, or browse dynamics, accidentals, articulation, ornaments, fingering and more. Tap a stamp you've placed to move, resize, recolor or delete it.</p>
+      <p>Make your own with <strong>New stamp</strong>: type it, draw it, or use a picture, whose white paper is removed. You can also select some ink and tap <strong>Save as stamp</strong>.</p>
+      <h3>Text</h3>
+      <p>Tap <strong>Text</strong>, then tap the page and type. Turn off <strong>Auto-size</strong> to drag out a box for the text to wrap in. The bar above the text sets its font, size, color, alignment, fill and border, and can save a style to use again.</p>
+      <h3>Select, copy and move</h3>
+      <ul>
+        <li>With <strong>Select</strong> on <strong>Ink</strong>, draw a <strong>Box</strong> or a <strong>Lasso</strong> around markings. Drag them to move them, or copy, cut, recolor or delete them. After copying, turn to any page and tap where to paste.</li>
+        <li>Switch <strong>Select</strong> to <strong>Printed music</strong> to copy a piece of the page itself, such as a repeated passage, and paste it somewhere else in the score.</li>
+        <li>Double-tap a note, stamp or stroke to pick it up.</li>
+      </ul>
+      <h3>Drawing with a stylus</h3>
+      <p><strong>Settings</strong> › <strong>Stylus</strong> has the rest:</p>
+      <ul>
+        <li><strong>Start markup when the stylus touches</strong> the page, and <strong>Return to reading when it lifts</strong> after a few seconds.</li>
+        <li><strong>Finger draws too.</strong> With it off, fingers scroll and turn pages while the stylus draws.</li>
+        <li><strong>Tilt shades like a pencil</strong>, for a stylus that senses tilt.</li>
+        <li><strong>Left-handed</strong>, so the magnifier for placing stamps stays clear of your hand.</li>
       </ul>
       <h3>Layers</h3>
       <p>Layers keep teacher, fingering and performance markings apart. Open the list with <strong>Layers</strong>, under <strong>More</strong> on the rail. It has two groups:</p>
@@ -138,17 +509,99 @@
         <li>The <strong>⋯</strong> menu also has <strong>Rename</strong>, <strong>Duplicate</strong>, <strong>Share</strong> and <strong>Delete</strong>. <strong>Import…</strong> adds a layer someone shared with you to <strong>This score</strong>.</li>
       </ul>
 
+      <h2 id="buttons">Buttons on the page</h2>
+      <p>Buttons sit on the music and do something when you tap them: jump back for a repeat, D.S. or D.C., on to the coda, set the metronome, play the practice track, open the next piece, show a note and more.</p>
+      <figure class="fig">
+<div class="fig-art" aria-hidden="true">
+<div class="fig-app"><svg viewBox="0 0 300 152">
+  <svg x="20" y="30" width="120" height="108" viewBox="0 0 120 108"><use href="#fig-page-1" width="120" height="160"/></svg>
+  <svg x="160" y="30" width="120" height="108" viewBox="0 0 120 108"><use href="#fig-page-2" width="120" height="160"/></svg>
+  <path d="M274 112C276 -8 58 -20 29 78" fill="none" stroke="#f5b841" stroke-width="1.4" stroke-dasharray="4 3"/><path d="M26.5 72l2.3 7 5-5.4" fill="none" stroke="#f5b841" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="27" cy="90" r="7" fill="#f5b841" fill-opacity="0.23" stroke="#9f782a" stroke-width="1"/><text x="27" y="92.6" font-size="7.5" fill="#33260a">1</text><circle cx="274" cy="122" r="7" fill="#f5b841" fill-opacity="0.45" stroke="#9f782a" stroke-width="1"/><text x="274" y="124.6" font-size="7.5" fill="#33260a">1</text>
+  <rect x="38" y="97" width="48" height="13" rx="6.5" fill="#15161b"/><text x="62" y="106.2" font-size="7.5" fill="#f5b841">Lands here</text><rect x="215" y="127" width="42" height="13" rx="6.5" fill="#15161b"/><text x="236" y="136.2" font-size="7.5" fill="#f5b841">Tap here</text>
+  <text x="80" y="147.5" font-size="7" fill="#a3a5ae">Page 1</text><text x="220" y="147.5" font-size="7" fill="#a3a5ae">Page 2</text>
+</svg></div>
+</div>
+<figcaption>A repeat: tap the button on page 2 to jump back to page 1</figcaption>
+      </figure>
+      <ul>
+        <li>Open <strong>Tools</strong> › <strong>Buttons</strong>, then tap the music where a button goes. A menu opens right there: <strong>What happens when you tap here?</strong> Pick under <strong>GO SOMEWHERE</strong> for a jump, or under <strong>DO SOMETHING</strong> for anything else.</li>
+        <li>A jump then asks where it lands: tap the spot, using the strip of pages to get there. <strong>D.C.</strong> lands at the top of page 1 by itself.</li>
+        <li>Tap a button to open its card: its label, <strong>Change</strong> for what it does (a jump can become a tempo button and back), its setting, how long it waits, color and size, and delete. Drag a button or its landing to move it.</li>
+        <li><strong>All</strong> lists every button in the score by page; the <strong>⋯</strong> button sets the order the pedal follows jumps in and how jumps look. Tap <strong>Done</strong> to finish.</li>
+        <li><strong>Note</strong> keeps a reminder out of the way of the music. Pick it under <strong>DO SOMETHING</strong>, then write as much as you like under <strong>SETTING</strong>; the button's label becomes the note's title. While reading, tap the button to open the note beside it, and tap anywhere else to close it. A long note scrolls. The pencil opens the button's card to change the text.</li>
+        <li><strong>WAIT FIRST</strong> gives your hand time to get back to the instrument. It's on the card of any button that starts something: the metronome, a tempo, a pitch, the track, autoscroll or MIDI. Set a number of <strong>Seconds</strong> or <strong>Bars</strong>; bars follow the button's own tempo, or else the metronome's, and the metronome's beats per bar. After a tap the button counts down the seconds or beats left, and a second tap cancels. With a pedal or key, press again to cancel. Turning pages keeps the countdown going; opening another piece or leaving the score cancels it, and tapping another button that waits replaces it. A metronome count-in comes after the wait. Stopping the metronome, track or autoscroll never waits.</li>
+        <li>While reading, hold a button to change it.</li>
+      </ul>
+      <h3>What a button can do</h3>
+      <ul>
+        <li><strong>Jumps</strong>, under <strong>GO SOMEWHERE</strong>: <strong>Repeat back</strong>, <strong>D.S.</strong>, <strong>D.C.</strong>, <strong>To Coda</strong>, or <strong>Go to</strong> any spot in the score.</li>
+        <li><strong>Metronome and pitch:</strong> start or stop the metronome, set its tempo, or play a pitch.</li>
+        <li><strong>Track:</strong> play, pause or resume the practice track, start it from a set time, or show the player.</li>
+        <li><strong>Pages:</strong> go to a page, to the first or last page, or half a page on or back; start or stop autoscroll.</li>
+        <li><strong>Setlist:</strong> go to the next or previous piece, or to the beginning or end of this one.</li>
+        <li><strong>Open and send:</strong> open another score, the score's details, a website or a file, send a MIDI message, or show a note.</li>
+      </ul>
+      <p>To work buttons and jumps from a pedal, give it <strong>Next on-page button</strong> or <strong>Next link, or turn the page</strong> in <a href="#turning">Settings › Page turners and shortcuts</a>.</p>
+
+      <h2 id="pages">Pages, printing and sharing</h2>
+      <h3>Rearrange pages</h3>
+      <p><strong>Tools</strong> › <strong>Rearrange</strong> shows every page of the score.</p>
+      <ul>
+        <li>Hold a page and drag it to move it.</li>
+        <li>Tap pages to select them, then rotate, duplicate or delete them, or make a new score from them with <strong>Extract to new score</strong>.</li>
+        <li><strong>Insert pages</strong> adds pages from another score or a file, or blank ones.</li>
+        <li><strong>Done</strong> saves the changes, and ink and marks follow their pages. Tap <strong>Undo</strong> right after to take it all back. Later, the version from before is in <a href="#sync">Trash</a>.</li>
+      </ul>
+      <h3>Crop and straighten</h3>
+      <p><strong>Tools</strong> › <strong>Crop</strong> trims a page's margins so the music fills more of the screen.</p>
+      <ol>
+        <li>Drag the corners to where the page should end, and use <strong>Straighten</strong> to level a crooked scan.</li>
+        <li>Choose <strong>This page</strong> or <strong>All pages</strong>, or let <strong>Auto all</strong> find the music on every page.</li>
+        <li>Tap <strong>Done</strong>. <strong>Reset</strong> goes back to the whole page.</li>
+      </ol>
+      <p>With two pages showing, crop starts on the left page; tap the right page, or pick it at the top of the crop bar, to crop that one instead. Each page keeps its own box, and <strong>Done</strong> saves every page you changed (<strong>These pages</strong>).</p>
+      <h3>Print</h3>
+      <p><strong>Tools</strong> › <strong>Print</strong> asks first whether to <strong>Include markings</strong>, and remembers your answer. In a setlist it also asks whether to print <strong>This score</strong> or the <strong>Whole setlist</strong>.</p>
+      <h3>Share</h3>
+      <p><strong>Tools</strong> › <strong>Share</strong> makes a file and hands it to your device's share menu. In a setlist, choose <strong>This score</strong> or <strong>Setlist</strong> at the top.</p>
+      <ul>
+        <li>A score goes out as a <strong>PDF with markings</strong>, a <strong>Clean PDF</strong>, or an <strong>Encore file</strong>, which keeps the markings editable for someone else with Encore Sheets.</li>
+        <li>A setlist goes out as a <strong>Text list</strong> of its titles, one <strong>Combined PDF</strong> in running order, or a <strong>Package</strong> another Encore Sheets user can import.</li>
+        <li>To send several scores at once, open <strong>Scores</strong>, select them and tap <strong>Share</strong>.</li>
+      </ul>
+
       <h2 id="import">Importing music</h2>
       <p>Tap the <strong>Import</strong> button (the music note with a plus) in the top bar. With no scores yet, the app opens on a welcome screen: <strong>Start a new library</strong> opens the same menu, and <strong>Restore my library</strong> brings back a <a href="#sync">backup</a>.</p>
       <ul>
-        <li><strong>From Files:</strong> PDFs, images, Word documents (.docx) and ABC tunes. Each ABC tune becomes its own engraved score.</li>
-        <li><strong>Scan with camera:</strong> photograph pages one after another; the camera finds each page for you.</li>
-        <li><strong>Cloud:</strong> browse Google Drive, Dropbox, OneDrive, Nextcloud or any WebDAV server after signing in.</li>
+        <li><strong>From Files:</strong> PDFs, images, Word documents (.docx), text and ChordPro song sheets, and music notation: MusicXML, MuseScore, LilyPond and ABC. Notation files are engraved into pages; each tune in an ABC file becomes its own score. Files shared from Encore Sheets open here too.</li>
+        <li><strong>Scan with camera:</strong> photograph pages one after another; the camera finds each page for you. See <strong>Scan paper music</strong> below.</li>
+        <li><strong>Cloud:</strong> browse Google Drive, Dropbox, OneDrive, Nextcloud or any WebDAV server after signing in. From Google Drive, the app sees only the files you pick for it. On iPad and Mac, <strong>iCloud Drive</strong> opens the file picker.</li>
+        <li><strong>Google Drive</strong> (Android, with the Drive app installed): opens the file picker in your Drive, with no sign-in. Hold a file to select several. If the picker opens somewhere else, choose <strong>Drive</strong> in its side menu.</li>
         <li><strong>Blank paper:</strong> make a new score of empty music paper, with as many pages as you want.</li>
-        <li><strong>IMSLP:</strong> search free public-domain scores and import them with their details filled in.</li>
+        <li><strong>IMSLP:</strong> search a large library of free scores, most in the public domain, and import them with their details filled in. Each file shows its license; some editions are still under copyright in some countries, and the app says so.</li>
         <li><strong>From another app:</strong> open a MobileSheets (.msb) or forScore (.4sb) backup and choose what comes over.</li>
       </ul>
-      <p>Import settings decide what new scores are called and which setlists, tags and categories they join. With <strong>Use the PDF’s own title</strong> on, a PDF's title field shows the title saved inside it, if it has one; a title you type is kept either way. Scores you've already imported are recognized and skipped.</p>
+      <h3>Import settings</h3>
+      <p>Before files come in, <strong>Import settings</strong> asks how to treat them, and remembers most of your answers.</p>
+      <ul>
+        <li><strong>Titles from file names:</strong> <strong>Smart</strong> tidies them ("clair_de_lune - debussy" becomes the title Clair De Lune by Debussy); <strong>Exact</strong> leaves them as they are.</li>
+        <li><strong>Join numbered images</strong> makes one score from photos such as song_1 and song_2.</li>
+        <li><strong>Trim page margins automatically</strong> crops every page to its music.</li>
+        <li><strong>Bookmarks from the PDF’s contents</strong> adds the PDF's own outline as bookmarks.</li>
+        <li><strong>Already in the library</strong> chooses whether to skip a file you've imported before or add it again.</li>
+        <li>The <strong>Add to</strong> tab puts the new scores in setlists, libraries, tags and categories.</li>
+      </ul>
+      <p>With <strong>Use the PDF’s own title</strong> on, a PDF's title field shows the title saved inside it, if it has one; a title you type is kept either way.</p>
+      <p>If a file can't be imported, the results say why, and <strong>Retry failed</strong> tries again. A PDF with a password has to have it removed first.</p>
+      <h3>Scan paper music</h3>
+      <ol>
+        <li>Choose <strong>Scan with camera</strong> and point the camera at a page. An outline shows the page it found.</li>
+        <li>Tap the shutter, or turn on <strong>Auto-capture</strong> and hold still: each page is taken by itself.</li>
+        <li>Tap <strong>Done</strong> to review. Drag the corners if the outline is off, rotate a page, hold one and drag it to reorder, and set <strong>Contrast</strong> or <strong>Black &amp; white</strong>.</li>
+        <li>Name the score and tap <strong>Save PDF</strong>.</li>
+      </ol>
+      <p><strong>Add photos</strong> uses pictures you've already taken. On a computer, that's how scanning works.</p>
       <h3>Blank paper</h3>
       <p><strong>Import</strong> › <strong>Blank paper</strong> shows the papers as pictures: <strong>Staff paper</strong>, <strong>Grand staff</strong>, <strong>Guitar tab</strong> and <strong>Lead sheet</strong>. Pick one, give the score a title, set how many <strong>Pages</strong> it has, and tap <strong>Make score</strong>. The window opens on the paper you used last.</p>
       <ul>
@@ -172,27 +625,86 @@
       <p>To bring over only markings and the like, untick <strong>Scores and their files</strong>. They then go onto the matching scores in your library, and scores your library doesn't have are skipped and listed when the import finishes. If your copy of a score has a different number of pages from the backup's, its markings and bookmarks are skipped too, so nothing lands on the wrong page.</p>
 
       <h2 id="library">Your library</h2>
+      <h3>The Scores list</h3>
+      <p><strong>Scores</strong> in the top bar lists everything you have.</p>
       <ul>
-        <li><strong>Scores</strong> in the top bar lists everything. Sort it, filter by tags, categories, pages or date added, and switch between libraries.</li>
-        <li><strong>Search</strong> finds titles, composers and tags, and the words printed inside your scores, as well as tools and settings.</li>
-        <li><strong>Score details</strong> hold the title, composers, genres, key, tags, categories and the setlists and libraries a score is in.</li>
-        <li><strong>Categories</strong> (like Instrument or Book) each get their own section in Filters. Manage them in the Categories popup.</li>
-        <li>The ⋯ menu on any row previews its pages and opens, shares or deletes it.</li>
+        <li>Sort it by title, composer, date added or edited, rating, difficulty or key, in either direction. Drag along the letters at the edge to jump through a long list.</li>
+        <li>Type in the search field to narrow the list by title, composer, genre or tag.</li>
+        <li><strong>Filters</strong> narrows it by genre, tags, categories, pages, difficulty, rating and the date a score was added. Filters of different kinds work together; two choices of the same kind show scores with either.</li>
+        <li>The <strong>⋯</strong> menu on a row previews the score's pages and has the rest: open it in a tab or window, edit its details, add it to a setlist, duplicate it, share it or delete it. Deleted scores go to <a href="#sync">Trash</a>.</li>
       </ul>
+      <h3>Change several scores at once</h3>
+      <p>Choose <strong>Select multiple</strong> in a row's <strong>⋯</strong> menu, then tick the scores. The bar at the bottom can edit their details, add them to a setlist, share them or delete them. When you edit details, the fields you leave alone keep each score's own value.</p>
+      <h3>Search everything</h3>
+      <p><strong>Search</strong> in the top bar finds scores and setlists, the words printed inside your scores, and tools and settings too. Before you type, it shows what you used lately. With a keyboard, the up and down arrows move through the results and Enter opens one.</p>
+      <p>Words inside scores need at least three letters, and scans have no words to find. <strong>Settings</strong> › <strong>General</strong> › <strong>Search</strong> chooses which fields count and clears the search history.</p>
+      <h3>Score details</h3>
+      <p>Tap the title in the top bar, then the pencil, or choose <strong>Edit details</strong> in a score's <strong>⋯</strong> menu. Everything is saved as you type.</p>
+      <ul>
+        <li><strong>Properties:</strong> title, composers, genres, tags, rating, difficulty, duration, key and your categories. As you type, the app suggests values you already use.</li>
+        <li><strong>Setlists</strong> and <strong>Libraries:</strong> tick the ones the score belongs to. <strong>Libraries</strong> shows once you have more than one.</li>
+        <li><strong>MIDI:</strong> choose messages to send each time the score opens, such as a program change for your keyboard, or teach it a message that opens this score.</li>
+      </ul>
+      <h3>Categories</h3>
+      <p>A category is a field of your own, like Instrument or Book. Each one appears in score details and gets its own section in <strong>Filters</strong>.</p>
+      <ul>
+        <li>Open <strong>Edit categories…</strong> from <strong>Filters</strong> or from a score's details, then <strong>New category</strong>.</li>
+        <li>Give it a color, and choose whether a score can have <strong>One value</strong> or <strong>Several values</strong>.</li>
+        <li>Drag values into the order you want in <strong>Filters</strong>. A value's menu can merge it into another, which fixes spellings that differ.</li>
+      </ul>
+      <h3>More than one library</h3>
+      <p>Keep separate collections, such as one for each band or ensemble. Tap the library's name above the list, then <strong>New library…</strong>. A score can be in several libraries, and <strong>All Libraries</strong> shows everything. Deleting a library keeps its scores and setlists.</p>
 
       <h2 id="setlists">Setlists</h2>
+      <p>A setlist is a running order of scores that plays like one long score.</p>
+      <h3>Make and edit a setlist</h3>
+      <figure class="fig">
+<div class="fig-art" aria-hidden="true">
+<div class="fig-app">
+  <div class="fig-bar fig-low"><span class="fig-btn fig-bare"><svg viewBox="0 0 24 24"><use href="#fig-i-left"/></svg></span><div class="fig-words fig-grow">Spring Concert<small>Concerts</small></div>
+    <div class="fig-group"><span class="fig-add"><i class="fig-pin">1</i><svg viewBox="0 0 24 24"><use href="#fig-i-plus"/></svg><span class="fig-wide">Add scores</span><svg viewBox="0 0 24 24"><use href="#fig-i-down"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-share"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-start"/></svg></span><span class="fig-add fig-done"><svg viewBox="0 0 24 24"><use href="#fig-i-check"/></svg><span class="fig-wide">Done</span></span></div></div>
+  <div class="fig-panes">
+    <div class="fig-order">
+      <div class="fig-group fig-block"><div class="fig-item"><em>1</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Evening Waltz<small>A. Marsh</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg></div><i class="fig-pin fig-pin-end">4</i></div>
+      <div class="fig-item"><em>2</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Harbor Lights<small>J. Field</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg></div>
+      <div class="fig-here"><i class="fig-pin">3</i><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg><span>Adding here</span><hr><svg viewBox="0 0 24 24"><use href="#fig-i-top"/></svg><svg viewBox="0 0 24 24"><use href="#fig-i-bottom"/></svg></div>
+      <div class="fig-item"><em>3</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Slow Air<small>Traditional</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg></div>
+    </div>
+    <div class="fig-list"><i class="fig-pin">2</i>
+      <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Evening Waltz<small>A. Marsh</small></span><b>#1</b></div>
+      <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Harbor Lights<small>J. Field</small></span><b>#2</b></div>
+      <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Morning March<small>L. Stone</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-plus"/></svg></div>
+      <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Slow Air<small>Traditional</small></span><b>#3</b></div>
+    </div>
+  </div>
+</div>
+</div>
+<figcaption>The setlist editor with the Scores list open</figcaption>
+      </figure>
+      <ol>
+        <li><strong>Add scores</strong> opens and closes the list of your scores.</li>
+        <li>Tap a score to add it. A number shows its place in the setlist.</li>
+        <li>New scores go in at the <strong>Adding here</strong> line.</li>
+        <li>Drag a piece by its dots to move it.</li>
+      </ol>
       <ul>
         <li>Make a setlist from <strong>Setlists</strong> in the top bar, or with <strong>New setlist with this</strong> from a score.</li>
         <li>The setlist editor shows the running order. Tap <strong>Add scores</strong> to drop down your scores, then tap each one you want, or drag it into place; tap its number to take it out again. The list stays open until you tap <strong>Add scores</strong> again.</li>
         <li>New scores go in at the <strong>Adding here</strong> line. Drag the line, or use its two buttons to jump it to the top or bottom. In a narrow window the list covers the running order, and the same two buttons are at the top of the list.</li>
         <li>Drag a piece by its dots to move it, or use <strong>Sort</strong> to arrange them by title, least recently played or at random. Tap the line under the setlist's name for its label, folder and notes. Tap <strong>Play</strong> to start, or <strong>Done</strong> to close; the setlist is saved either way.</li>
         <li>A piece marked <strong>Score not here yet</strong> hasn't synced to this device. It keeps its place until the score arrives.</li>
+      </ul>
+      <h3>Play a setlist</h3>
+      <ul>
         <li>In <strong>Two pages</strong>, picking a piece from the title menu puts its first page on the left. Turn forward or back from there to keep the pages paired. Even a one-page piece can share a spread with the next piece.</li>
         <li>Assign <strong>Go to the first page</strong> and <strong>Go to the last page</strong> to jump across the whole setlist. <strong>Beginning of piece</strong> and <strong>End of piece</strong> stay within the current piece. <strong>Previous setlist piece</strong> always takes you to the start of the preceding piece. <strong>Next setlist piece</strong> takes you to the start of the next one.</li>
         <li>Open <strong>Find in score</strong> and enter a word. <strong>Entire setlist</strong> searches every occurrence in running order. Choose <strong>Current piece</strong> to narrow the search. Results appear as pieces are read. Use Next and Previous to move between matches. You can keep the search open while turning pages.</li>
         <li>When timed turns are running, turning by hand gives the new page a full countdown. Rapid presses can shorten animations without losing turns. A page that is still loading may show a cached preview or a placeholder.</li>
-        <li>Playing a setlist turns straight from the last page of one piece into the next, just as you turn the pages of one score. With turns by half a page or page splits, the next piece's first page shows above the split first, so you can read on before the bottom of the last page is gone. With <strong>Two pages</strong>, a last page that would show alone shares its spread with the next piece's first page, and the spreads run on as if the setlist were one score; with <strong>Alternate sides</strong>, the next piece's first page takes one side while the last page stays on the other. The same spread shows on a second screen and across two devices in an Ensemble spread. In <strong>Continuous</strong>, the whole setlist scrolls as one long score: the pieces sit one under another, and scrolling, a fling, turns and Line by line run straight on from one into the next with no stop. A piece still opening shows as grey pages of its real size, so nothing moves when it arrives. The title changes to whichever piece you are reading. Turning back always lands where the previous piece ends, in <strong>Reflow</strong> too. Timed page turns and auto-scroll go straight on into the next piece when <strong>Continue to next setlist piece</strong> is on.</li>
+        <li>Playing a setlist turns straight from the last page of one piece into the next, just as you turn the pages of one score. With turns by half a page or page splits, the next piece's first page shows above the split first, so you can read on before the bottom of the last page is gone. With <strong>Two pages</strong>, a last page that would show alone shares its spread with the next piece's first page, and the spreads run on as if the setlist were one score; with <strong>Alternate sides</strong>, the next piece's first page takes one side while the last page stays on the other. The same spread shows on a second screen and across two devices in an Ensemble spread. In <strong>Scroll</strong>, the whole setlist scrolls as one long score: the pieces sit one under another, and scrolling, a fling, turns and Line by line run straight on from one into the next with no stop. A piece still opening shows as grey pages of its real size, so nothing moves when it arrives. The title changes to whichever piece you are reading. Turning back always lands where the previous piece ends, in <strong>Reflow</strong> too. Timed page turns and auto-scroll go straight on into the next piece when <strong>Continue into next piece</strong> is on.</li>
         <li>The controls, markup, Buttons, crop, Display options and a running metronome stay on as you move into the next piece, and a <strong>Back to</strong> button stays too. A button that opens another piece in the setlist shows one, which returns you to where you were. The links and buttons on the next piece's page work where it shows beside this one: tapping one moves on into that piece first. A piece whose PDF won't open is passed over.</li>
+      </ul>
+      <h3>The setlist while you play</h3>
+      <ul>
         <li>While you read a setlist, tap the title in the top bar to open the setlist. It opens at the piece you are on. Each piece shows its key, length, rating, difficulty and tags under its name; tap a piece to go to it, or use <strong>Next</strong> at the bottom. Search and <strong>Filters</strong> narrow a long setlist.</li>
         <li>The amber buttons at the top are for the whole setlist: share it, edit it, or tap <strong>⋯</strong> to add scores, open it in a tab or window, duplicate it or delete it. The <strong>⋯</strong> on a piece is for that score: share it, edit its details, or take it out of the setlist. <strong>Select</strong> lets you drag pieces into a new order, or move and remove several at once.</li>
         <li>Share a setlist as a list, a single PDF, or a package another Encore Sheets user can import.</li>
@@ -216,17 +728,11 @@
       </ul>
 
       <h2 id="practice">Practice tools</h2>
-      <p>The <strong>Practice tools</strong> button holds the metronome, tuner, tone generator, piano keyboard, recorder, a linked audio track with page cues, so the music follows the page, and your practice notes. The <strong>Logbook</strong> keeps time spent on each score, with goals and PDF reports.</p>
-      <h3>Notes</h3>
-      <p><strong>Notes</strong>, the last tool under <strong>Practice tools</strong>, keeps stickies about what to work on. They stay in the list and never cover the music.</p>
-      <ul>
-        <li>Write a note and tap <strong>Add</strong>. <strong>This page</strong> keeps it with the open page, <strong>Whole score</strong> with the piece. With two pages side by side the choice reads <strong>These pages</strong>, and the note goes with the left one.</li>
-        <li>The open page's notes come first, then the whole score's. Under <strong>Other pages</strong>, each page with notes is one line: tap it to read them, and <strong>Go to page</strong> to turn there.</li>
-        <li>Tap a note to change its words or color, move it between its page and the whole score, or delete it. What you type is saved as you go.</li>
-      </ul>
-      <p>Notes follow their pages when you move pages around, and sync with the score. A copy you make with <strong>Duplicate</strong> has them too, but a score or setlist you share doesn't.</p>
+      <p><strong>Practice</strong> in the top bar holds the metronome, tuner, tone generator, and audio: tracks to play along with and recordings of your own. It also keeps your practice notes. A tool keeps running when you switch to another, with a dot beside it. The piano keyboard is in <strong>Tools</strong> › <strong>Piano</strong>, and the <a href="#logbook">Logbook</a> keeps track of your practice time.</p>
       <h3>Metronome</h3>
       <ul>
+        <li>Set the tempo with − and +, the slider or <strong>Tap tempo</strong>, from 30 to 240 beats a minute, and pick a time signature.</li>
+        <li><strong>Click sound</strong> and <strong>Flash page border</strong> choose how it keeps time. Use the flash alone to practice in silence.</li>
         <li><strong>Count in</strong> clicks the set number of bars before the music when you tap <strong>Start</strong>, then keeps going. While it counts in, the beat lights turn blue and show which bar it's on. A metronome that carries on into the next setlist piece doesn't count in again.</li>
         <li><strong>Autoturn</strong> turns to the next page every set number of beats, counted from the end of the count-in. Its − and + move a whole bar at a time.</li>
       </ul>
@@ -235,7 +741,19 @@
       <p><strong>Start tuner</strong> turns the microphone on. Until it hears a note, the tuner stays gray and says <strong>Listening…</strong> (or <strong>Microphone off</strong>). Then the needle shows how sharp or flat the note is, and the cents turn green when it's in tune. It adjusts to the room by itself: soft notes count where it's quiet, and background noise is ignored where it's not. It can't tell you from another player who is as loud at the microphone, so in a group keep the device close to your instrument.</p>
       <p>If you play a transposing instrument, set <strong>Instrument in</strong> to its key with − and + under the tuner or the tone: B♭ for a B♭ clarinet or trumpet, E♭ for an alto sax, F for a horn. Both then name notes as your music writes them, with the sounding note in small text. In B♭, a sounding C4 reads D4, and picking D in <strong>Tone</strong> plays a C. The setting stays the same for every score.</p>
       <p>The written note is always shown above the sounding one, by less than an octave. If your instrument sounds more than an octave lower than written (tenor or baritone sax), or higher (E♭ clarinet), the note name is right but its octave number differs from your music. The piano keyboard and page buttons' pitches keep naming the sounding note.</p>
+      <h3>Tone</h3>
+      <p><strong>Tone</strong> plays a steady note to tune against. Pick the note and the octave, then tap <strong>Play tone</strong>. It keeps playing while you use another tool.</p>
+      <h3>Piano</h3>
+      <p><strong>Tools</strong> › <strong>Piano</strong> opens a keyboard under the score. Slide across the keys to play a run. Drag the small keyboard in its toolbar to move up or down, and drag the toolbar itself to make the keys taller. The toolbar also has a <strong>Sustain pedal</strong>, and its settings have note names, zoom and the tuning.</p>
       <h3>Audio</h3>
+      <p><strong>Audio</strong> in the practice tools holds each score's tracks and takes.</p>
+      <ul>
+        <li><strong>Add a track</strong> picks an audio file, or one from your audio library, where every track you've added is kept for use with other scores.</li>
+        <li><strong>Record a take</strong> records you playing. Tap it again to stop; the take joins the list.</li>
+        <li><strong>Pitch and speed</strong> slows a track to 25% or speeds it up to 200% without changing its pitch, and moves the pitch up to 12 semitones each way.</li>
+        <li><strong>Volume</strong> changes only this audio.</li>
+        <li>The <strong>⋯</strong> on a track or take renames it, shares the file, uses it with other scores, or removes it from this one. Removing a take you haven't saved to the library deletes it for good.</li>
+      </ul>
       <p>To repeat a passage of the audio track while it plays, tap the <strong>Loop</strong> button (the repeat arrows) where the passage starts, then again where it ends: playing jumps back to the start each time it reaches the end. After that the button switches the loop on and off and keeps its points. To nudge the start or end a second at a time, or to clear them, open the <strong>Loop</strong> setting under the player.</p>
       <p><strong>While playing</strong> holds three switches for a track or take:</p>
       <ul>
@@ -243,37 +761,174 @@
         <li><strong>Turn pages with the audio</strong>: learns when you turn pages as you play along, then turns them for you.</li>
         <li><strong>Keep playing across scores</strong>: the track plays on when another score opens. That score's Audio tool shows <strong>Still playing</strong> with the track's name and <strong>Stop</strong>. The track no longer turns pages, and playing or recording that score's own audio stops it. Closing the reader stops it too.</li>
       </ul>
+      <h3>Notes</h3>
+      <p><strong>Notes</strong>, the last tool under <strong>Practice</strong>, keeps stickies about what to work on. They stay in the list and never cover the music.</p>
+      <ul>
+        <li>Write a note and tap <strong>Add</strong>. <strong>This page</strong> keeps it with the open page, <strong>Whole score</strong> with the piece. With two pages side by side the choice reads <strong>These pages</strong>, and the note goes with the left one.</li>
+        <li>The open page's notes come first, then the whole score's. Under <strong>Other pages</strong>, each page with notes is one line: tap it to read them, and <strong>Go to page</strong> to turn there.</li>
+        <li>Tap a note to change its words or color, move it between its page and the whole score, or delete it. What you type is saved as you go.</li>
+      </ul>
+      <p>Notes follow their pages when you move pages around, and sync with the score. A copy you make with <strong>Duplicate</strong> has them too, but a score or setlist you share doesn't.</p>
+
+      <h2 id="logbook">Logbook</h2>
+      <p><strong>Tools</strong> › <strong>Logbook</strong> shows what you've played and for how long. It records nothing until you turn on <strong>Keep a practice log</strong> at the top.</p>
+      <ul>
+        <li><strong>Analytics</strong> charts the last 90 days by time or by how often you opened something. Tap a day to see what you played, and tap one of those to chart it alone.</li>
+        <li><strong>Goals</strong> set an amount of practice for each day, week or month, or for all time, for everything or for one score or setlist. A ring fills as you get there. Tap a goal to change it or see its past results, and tap a result to share it as a picture.</li>
+        <li><strong>Reports</strong> add up your practice by day, week or month. Open one and tap <strong>Share PDF</strong> to send it to a teacher.</li>
+      </ul>
+      <p>The log stays on your device with the rest of your library. An <a href="#ai">AI assistant</a> can read it only if you allow that.</p>
 
       <h2 id="perform">Performing</h2>
+      <p>To get a tablet ready for the stage, <a href="#settings">setting presets</a> switch several settings at once, and <a href="#settings">Restrictions</a> lock tools for students or a shared tablet. With connections locked, MIDI pedals already set up still turn pages, but MIDI setup can’t be changed and scores don’t send or answer MIDI messages.</p>
+      <h3>Auto-turn and auto-scroll</h3>
+      <p>Tap the round button beside the seek bar. It turns pages by itself, or scrolls in the <strong>Scroll</strong> view.</p>
       <ul>
-        <li><strong>Present</strong> shows a clean page on a second screen or projector.</li>
-        <li><strong>Ensemble</strong> turns pages together across devices on the same network.</li>
-        <li><strong>Restrictions</strong> (in Settings) lock chosen tools and outside connections, for the stage or for students; a teacher unlocks them there. With connections locked, MIDI pedals already set up still turn pages, but MIDI setup can’t be changed and scores don’t send or answer MIDI messages.</li>
+        <li><strong>Slower</strong> and <strong>Faster</strong> change the seconds for each page, or for each screen when scrolling.</li>
+        <li><strong>+5 s</strong> gives only this page more time. Turning by hand starts the countdown again.</li>
+        <li>When scrolling, <strong>EACH MOVE</strong> chooses between <strong>Smooth</strong> and moving a part of the screen at a time.</li>
+        <li>In a setlist, <strong>Continue into next piece</strong> goes on past the end of each piece.</li>
       </ul>
+      <h3>Lock the page</h3>
+      <p><strong>Lock the page</strong>, on the same card, keeps stray touches from opening anything while you perform. Only the edges, swipes and pedals turn pages. Hold two fingers on the page to unlock it.</p>
+      <h3>Present on a second screen</h3>
+      <p>Open <strong>Tools</strong> › <strong>Present</strong> to show the score on a TV or projector.</p>
+      <ul>
+        <li><strong>Android:</strong> connect the screen with a cable, or cast to it. It shows the music full screen by itself, while your tablet keeps its controls and markings.</li>
+        <li><strong>iPad:</strong> start screen mirroring first, then present.</li>
+        <li><strong>Mac and Windows:</strong> mirror your desktop, or drag the window onto the other screen.</li>
+      </ul>
+      <p>When a screen is mirrored, <strong>Clean page</strong> shows only the music, without markings or controls, and <strong>Mirror</strong> shows exactly what you see.</p>
       <h3>Ensemble</h3>
       <p>Open <strong>Tools › Ensemble</strong> and pick what this tablet will do:</p>
       <ul>
         <li><strong>Lead from this score</strong>: others turn pages when you turn. The card shows the session code and a QR code to join with, who is following and on which page, and <strong>Send copy</strong> for anyone who doesn't have the score.</li>
         <li><strong>Join someone</strong>: <strong>Scan code</strong>, or type the 4-character code from the leader's screen and tap <strong>Join</strong>.</li>
-        <li><strong>Be the remote</strong>: this tablet shows no score; it turns pages and picks scores for every follower.</li>
+        <li><strong>Be the remote</strong>: this tablet shows no score; it turns pages and picks scores for every follower. Tap a device at the bottom to see its screen. The score list shows only scores every device has.</li>
       </ul>
-      <p>While following, the card lets you choose what this tablet takes from the leader: <strong>Turn pages with the leader</strong> and <strong>Open the leader’s scores</strong>. Turn on <strong>Be the other page</strong> to set this tablet beside the leader's: together they show two pages, with the leader's markings. Pick <strong>I’m on the left</strong> or <strong>I’m on the right</strong>, then <strong>Show my page</strong>.</p>
+      <p>The devices must be on the same Wi-Fi network. While following, the card lets you choose what this tablet takes from the leader: <strong>Turn pages with the leader</strong> and <strong>Open the leader’s scores</strong>. Turn on <strong>Be the other page</strong> to set this tablet beside the leader's: together they show two pages, with the leader's markings. Pick <strong>I’m on the left</strong> or <strong>I’m on the right</strong>, then <strong>Show my page</strong>.</p>
 
       <h2 id="sync">Sync, backup and Trash</h2>
+      <p><strong>Sync</strong> keeps several devices the same. <strong>Backup</strong> keeps a copy in case a device is lost. <strong>Trash</strong> holds what you delete. All three are in the <strong>Tools</strong> menu.</p>
+      <h3>Sync your devices</h3>
+      <p>Open <strong>Tools</strong> › <strong>Sync</strong> and choose what to sync with:</p>
       <ul>
-        <li><strong>Sync</strong> keeps your library the same on your devices through a folder in Google Drive, Dropbox, OneDrive or a WebDAV server. Its <strong>Merge from a backup</strong> mode brings scores, setlists and changes from a backup file or a snapshot into this library, with the options you choose, instead of replacing it.</li>
+        <li><strong>Another device:</strong> both devices need Encore Sheets open on the same Wi-Fi; two Android devices can use <strong>Bluetooth</strong> instead. On one, choose <strong>Host</strong> and <strong>Start hosting</strong>. On the other, choose <strong>Join</strong> and pick the first. Check that both show the same code, then tap <strong>Accept</strong>. If the device isn't listed, use <strong>Connect by IP address</strong>.</li>
+        <li><strong>Cloud folder:</strong> every device that syncs with the same folder gets the same library. Choose an account, such as Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server, and a new, empty folder. Don't change the files in it by hand.</li>
+        <li><strong>Merge from a backup:</strong> brings scores, setlists and changes from a backup file or a snapshot into this library, with the options you choose, instead of replacing it.</li>
+      </ul>
+      <p>Sync runs when you start it. Before anything changes you see what would move each way, sorted into kinds such as <strong>New scores</strong>, <strong>Details</strong> and <strong>Annotations</strong>. Tap a kind's name to leave it out, or tap what crosses to leave out single scores. Then tap the <strong>Sync</strong> button.</p>
+      <figure class="fig">
+<div class="fig-art" aria-hidden="true">
+<div class="fig-app">
+  <div class="fig-sides">
+    <div class="fig-side"><svg viewBox="0 0 24 24"><use href="#fig-i-tablet"/></svg><strong>Tablet</strong><small>42 scores · 3 setlists</small><small>Gets 7 changes</small></div>
+    <div class="fig-side fig-far"><svg viewBox="0 0 24 24"><use href="#fig-i-cloud"/></svg><strong>Cloud folder</strong><small>43 scores · 2 setlists</small><small>Gets 10 changes</small></div>
+    <div class="fig-lanes">
+      <div class="fig-lane"><span class="fig-flow" style="color:#34d399"><svg viewBox="0 0 24 24"><use href="#fig-i-left"/></svg><b>4</b></span><span class="fig-kind"><u style="background:#34d399"></u>New scores</span><span class="fig-flow" style="color:#34d399"><b>3</b><svg viewBox="0 0 24 24"><use href="#fig-i-right"/></svg></span></div>
+      <div class="fig-lane"><span class="fig-flow" style="color:#f5b841"><svg viewBox="0 0 24 24"><use href="#fig-i-left"/></svg><b>2</b></span><span class="fig-kind"><u style="background:#f5b841"></u>Details</span><span class="fig-flow" style="color:#f5b841"><b>1</b><svg viewBox="0 0 24 24"><use href="#fig-i-right"/></svg></span></div>
+      <div class="fig-lane"><span class="fig-flow" style="color:#f5b841"><svg viewBox="0 0 24 24"><use href="#fig-i-left"/></svg><b>1</b></span><span class="fig-kind"><u style="background:#f5b841"></u>Annotations</span><span class="fig-flow" style="color:#f5b841"><b>5</b><svg viewBox="0 0 24 24"><use href="#fig-i-right"/></svg></span></div>
+      <div class="fig-lane"><span class="fig-flow">–</span><span class="fig-kind"><u style="background:#f5b841"></u>Setlists and libraries</span><span class="fig-flow" style="color:#f5b841"><b>1</b><svg viewBox="0 0 24 24"><use href="#fig-i-right"/></svg></span></div>
+    </div>
+  </div>
+  <div class="fig-foot"><span class="fig-add"><svg viewBox="0 0 24 24"><use href="#fig-i-options"/></svg>Options</span><span class="fig-add fig-done"><svg viewBox="0 0 24 24"><use href="#fig-i-sync"/></svg>Sync 17 changes</span></div>
+</div>
+</div>
+<figcaption>What crosses each way: to this device on the left, to the other side on the right</figcaption>
+      </figure>
+      <p><strong>Options</strong> sets the rest:</p>
+      <ul>
+        <li><strong>Direction:</strong> <strong>Both ways</strong>, or update only one side.</li>
+        <li><strong>When both changed:</strong> <strong>Newest change wins</strong> is the usual choice. <strong>Ask me</strong> shows both versions and lets you pick, and other choices always use one side or only add what's new.</li>
+        <li><strong>What syncs:</strong> new scores, deletions, details, annotations, MIDI, setlists and libraries, and whether audio files go along. Scores deleted by a sync go to Trash.</li>
+      </ul>
+      <p>When two devices sync directly, the host's options count.</p>
+      <h3>Back up your library</h3>
+      <ul>
         <li><strong>Backup</strong> keeps a copy of your library in your own cloud storage, so it comes back if this device is lost. Open <strong>Tools › Backup</strong> and pick a service: Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server. The first backup starts once you've signed in, and only new or changed files are uploaded after that. Choose <strong>Daily</strong>, <strong>Weekly</strong> or <strong>Monthly</strong>, and what goes in: <strong>Recordings &amp; practice tracks</strong>, <strong>App settings</strong> and <strong>Pedal &amp; MIDI bindings</strong>. Backups wait for Wi‑Fi unless <strong>Use cellular data</strong> is on. They run while the app is open; on Android they can also run in the background. One that was missed runs when you next open the app. For each device Encore keeps the newest 3 backups, plus the last one of each of the 4 weeks and 6 months before. So if something goes wrong in your library you can go back to a copy from before it, and what you delete stays in your cloud until the last backup holding it goes. A library with no scores isn't backed up, so it never takes the place of a good copy. Backups are ordinary files in a folder named Encore Sheets Backup and aren't encrypted, so anyone who can open that cloud account can read them. Once your library has more than 3 scores the app offers, once, to set this up. The bottom of the <strong>Tools</strong> menu shows how backups stand, and turns red when they stop working, or when a backup is more than 3 days late: tap it to see why. If some files couldn't be read, the rest is still backed up and the line says how many were left out.</li>
         <li><strong>Restore a backup…</strong> lists the backups in your cloud, from this device and your others, with the date and how many scores and setlists each one holds. On a new device, pick <strong>Restore my library</strong> on the welcome screen and sign in to the same account. Your titles, setlists and markings come first, and you can play while the PDFs download: a score you open goes first. Restoring replaces the library on this device, and a snapshot of it is kept first.</li>
-        <li><strong>Backup files on this device</strong>, also in Backup, saves your whole library to one file. Automatic ones are on from the start: one a week while Encore is open, keeping the newest three. Change how often, how many to keep or where they go, or turn them off, under <strong>Automatic backups</strong>. These files are lost if the device is. Two switches choose whether backups also hold your <strong>App settings</strong> (preferences, assistant connections, search history, import options) and your <strong>Pedal &amp; MIDI bindings</strong> (the keys and MIDI messages that turn pages and run actions). They apply to every backup, manual and automatic. A score's own MIDI messages are part of the library and always go in. <strong>Restore</strong> replaces the whole library with the backup (a snapshot of it is kept first). To merge a backup into this library instead, use <strong>Sync › Merge from a backup</strong> instead; each screen links to the other. When you restore, <strong>Restore app settings</strong> and <strong>Restore pedal &amp; MIDI bindings</strong> choose whether those come back too; turned off, this device keeps its own. Only the parts the backup holds are offered.</li>
+        <li><strong>Backup files on this device</strong>, also in Backup, saves your whole library to one file. Automatic ones are on from the start: one a week while Encore is open, keeping the newest three. Change how often, how many to keep or where they go, or turn them off, under <strong>Automatic backups</strong>. These files are lost if the device is. Two switches choose whether backups also hold your <strong>App settings</strong> (preferences, assistant connections, search history, import options) and your <strong>Pedal &amp; MIDI bindings</strong> (the keys and MIDI messages that turn pages and run actions). They apply to every backup, manual and automatic. A score's own MIDI messages are part of the library and always go in. <strong>Restore</strong> replaces the whole library with the backup (a snapshot of it is kept first). To merge a backup into this library instead, use <strong>Sync › Merge from a backup</strong>; each screen links to the other. When you restore, <strong>Restore app settings</strong> and <strong>Restore pedal &amp; MIDI bindings</strong> choose whether those come back too; turned off, this device keeps its own. Only the parts the backup holds are offered.</li>
+      </ul>
+      <h3>If something goes wrong</h3>
+      <ul>
         <li>Encore also checks your library once a day and keeps a small <strong>daily snapshot</strong> of it on the device: scores' details, markings and setlists, without PDFs or recordings. The newest seven are kept.</li>
         <li><strong>If your library doesn't open</strong>, Encore says so when it starts and lists the snapshots and backups on the device, newest first. Tap <strong>Open</strong> on one to go back to it, or choose a backup file. Scores added since then come back from their PDFs, without their markings. If there is no copy, <strong>Start again from the PDFs</strong> makes a new library from the PDFs on the device. The damaged file is never deleted, and you can save it, or share the error log, for support.</li>
         <li><strong>Tools › Support › Share diagnostics</strong> sends details of your device and a short log of errors, and only when you share it. The log leaves out file names and score titles.</li>
+      </ul>
+      <h3>Trash</h3>
+      <ul>
         <li>Deleted scores wait in <strong>Trash</strong> for 30 days, with their markings, bookmarks and setlist places. Tap <strong>Recover</strong> to bring one back.</li>
         <li><strong>Trash</strong> also keeps a score as it was before you changed its pages, marked <strong>Earlier version</strong> with its page count and when it was changed. It holds the PDF with the ink, buttons, links and bookmarks it had then. <strong>Restore</strong> puts that version back in the score. The version it replaces goes to Trash in its turn, with any markings made since, so you can switch back. <strong>Open as a separate score</strong> makes a new score from it and leaves the current one alone. <strong>Delete</strong> erases it. Earlier versions are erased after 30 days too. Encore keeps the newest 5 of each score; if they all take more than 1 GB together, the oldest go first, but each score keeps its newest one. They stay on this device and aren't part of sync or backups. When a sync replaces a score's pages with ones changed on another device, the version that was here goes to Trash as well. If you delete the score itself, its earlier versions stay in Trash. Recover the score to restore one, or open one as a separate score. They are erased for good along with the score.</li>
       </ul>
 
+      <h2 id="settings">Settings</h2>
+      <p>Open <strong>Settings</strong> at the bottom of the <strong>Tools</strong> menu. <strong>Search</strong> in the top bar finds settings by name too.</p>
+      <h3>General</h3>
+      <ul>
+        <li><strong>Auto-lock</strong> lets the screen sleep while you read. It's off at first, so the screen stays on.</li>
+        <li><strong>Language</strong> follows your device, or pick one of the app's languages.</li>
+        <li><strong>App icon</strong> changes the icon on the home screen (tablets only).</li>
+        <li><strong>Reset</strong> puts every setting back to how it was on first run. Scores, setlists and markings stay.</li>
+      </ul>
+      <h3>Page turning</h3>
+      <ul>
+        <li><strong>Gestures</strong>, <strong>Page turners and shortcuts</strong> and <strong>MIDI</strong> are covered in <a href="#turning">Turning pages</a>.</li>
+        <li><strong>Page transitions:</strong> <strong>Slide</strong>, <strong>Fade</strong>, <strong>Curl</strong> or <strong>Off</strong>.</li>
+        <li><strong>Flip between scores:</strong> what a turn past the last page does. <strong>Setlists</strong> goes on to the next piece of the setlist, <strong>Library</strong> goes on to the next score in your library too, and <strong>Off</strong> stops.</li>
+      </ul>
+      <h3>Display</h3>
+      <ul>
+        <li><strong>Display modes</strong> and <strong>Paper</strong> are covered in <a href="#display">Display options</a>.</li>
+        <li><strong>Show status bar</strong> keeps the clock and battery in view.</li>
+        <li><strong>Always show seek bar</strong> and <strong>Always show tab bar</strong> keep them on screen.</li>
+        <li><strong>Auto-hide controls on open</strong> starts each score with just the music.</li>
+        <li><strong>Zoom out past fit</strong> lets you pinch a page smaller than the screen, and <strong>Page alignment</strong> puts a page that leaves room at the <strong>Center</strong>, <strong>Top</strong> or <strong>Bottom</strong>.</li>
+        <li><strong>Theme</strong> sets the color around the page. <strong>Black</strong> suits a dark stage; <strong>Warm</strong> and <strong>Slate</strong> are gentler in a dim room than <strong>Graphite</strong>.</li>
+      </ul>
+      <h3>Annotation</h3>
+      <ul>
+        <li><strong>Stylus</strong> is covered in <a href="#markup">Marking up</a>.</li>
+        <li><strong>Variable width</strong> sets how much pressing harder widens a line.</li>
+        <li>The other switches choose whether a new stamp or text is selected once you place it, and whether <strong>Stamps</strong> and <strong>Shapes</strong> open their picker straight away.</li>
+      </ul>
+      <h3>Setting presets</h3>
+      <p>A preset is a set of reader, page turning, display and drawing settings you can switch to in one go. <strong>Concert</strong>, <strong>Practice</strong> and <strong>Teaching</strong> are there from the start. Open one and tap <strong>Apply</strong>.</p>
+      <p>To make your own, tap <strong>Save current settings as…</strong>. Applying a preset replaces the settings you have now, so save those first if you want them back.</p>
+      <h3>Accessibility</h3>
+      <p><strong>Larger text and controls</strong> scales the whole app, <strong>Higher contrast</strong> brightens quiet text and lines, and <strong>Reduce motion</strong> turns pages and opens panels without animation. Your device's own contrast and motion settings are followed too.</p>
+      <h3>Restrictions</h3>
+      <p>Restrictions lock parts of the app on a shared tablet. Set a 4-digit passcode, then choose what to lock:</p>
+      <ul>
+        <li><strong>Annotations and on-page edits:</strong> marking up, cropping, rearranging and editing buttons.</li>
+        <li><strong>PDF imports and sharing.</strong></li>
+        <li><strong>External connections and automation:</strong> Sync, Present, Ensemble, MIDI setup and AI assistants. MIDI pedals already set up still turn pages.</li>
+      </ul>
+      <p>Locked tools show a lock in the <strong>Tools</strong> menu. The passcode is needed to change the restrictions or turn them off.</p>
+      <h3>Storage</h3>
+      <p><strong>Cache</strong> shows the space taken by page images and sounds the app can make again. <strong>Clear</strong> frees it without touching your scores.</p>
+
       <h2 id="ai">Connect an AI</h2>
-      <p>Tools › Connect an AI runs a small server on your device that an AI assistant on the same network can pair with, using a one-time code. Once paired, it can find scores, build and change setlists and edit score details. You choose per assistant what else it may see, such as pages or the practice log, and you can revoke it at any time. See <a href="../privacy.html#ai">Privacy</a> for what that means for your data.</p>
+      <p>An AI assistant that supports MCP servers can work with your library: find scores, build setlists and tidy up details. Encore Sheets runs a small server on your device that the assistant connects to over your network.</p>
+      <h3>Connect an assistant</h3>
+      <ol>
+        <li>Make sure the assistant runs on the same network as your device.</li>
+        <li>Open <strong>Tools</strong> › <strong>Connect an AI</strong> and turn on <strong>Assistant server</strong>.</li>
+        <li>Copy the sentence under <strong>TELL YOUR ASSISTANT</strong> and paste it into the assistant's chat.</li>
+        <li>When it asks for a code, type the one shown. It works once and lasts 10 minutes; tap <strong>New code</strong> for another.</li>
+      </ol>
+      <p>The server runs only while Encore Sheets is open and in front.</p>
+      <h3>What it can do</h3>
+      <ul>
+        <li>Find scores by their details or the words printed in them, and look at pictures of their pages, without your markings.</li>
+        <li>Make, change, duplicate and delete setlists.</li>
+        <li>Edit score details, categories, bookmarks and practice settings.</li>
+        <li>Move scores to <a href="#sync">Trash</a>, and recover them.</li>
+        <li>Back up your library.</li>
+        <li>Read and add to your practice log and goals, if you turn on <strong>Can read and add to the practice log</strong> for that assistant. It's off at first.</li>
+      </ul>
+      <p>It's asked to suggest a backup before it changes things, and a note appears in the app when it has changed something.</p>
+      <h3>Disconnect</h3>
+      <p>Tap <strong>Revoke</strong> beside an assistant to stop it working at once, or turn the server off. What an assistant reads may be passed to the company that runs it: see <a href="../privacy.html#ai">Privacy</a>.</p>
 
       <p>Still stuck? See <a href="../help.html">Help</a>.</p>
     </main>

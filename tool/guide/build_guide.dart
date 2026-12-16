@@ -11,6 +11,10 @@
 // Every run also rewrites website/guide/versions.js from the snapshot
 // folders, which the version picker on every guide page reads.
 //
+// Mockups in src/figures are copied into the page, with their styles
+// (figures.css) and shared drawings (symbols.svg), so a frozen version keeps
+// the ones it was made with.
+//
 // Only dart: imports, so CI can run it with a bare Dart SDK.
 import 'dart:io';
 
@@ -96,9 +100,19 @@ String _buildPage(String src, String? snapshot) {
       id: id,
       root: root,
       source: file.path,
+      figure: (path) {
+        final figure = File('$src/$path');
+        return figure.existsSync() ? _readText(figure) : null;
+      },
     );
     toc.writeln('          <li><a href="#$id">${section.title}</a></li>');
     body.write(section.html);
+  }
+
+  // Guides from before there were mockups have none of these.
+  String shared(String name) {
+    final f = File('$src/figures/$name');
+    return f.existsSync() ? _readText(f) : '';
   }
 
   final template = _readText(File('$src/page.html'));
@@ -110,6 +124,8 @@ String _buildPage(String src, String? snapshot) {
         '{{version_label}}',
         snapshot == null ? 'Latest version' : 'Version $snapshot',
       )
+      .replaceAll('{{figures_css}}\n', shared('figures.css'))
+      .replaceAll('{{figures_symbols}}\n', shared('symbols.svg'))
       .replaceAll('{{toc}}\n', toc.toString())
       .replaceAll('{{sections}}\n', body.toString());
 }

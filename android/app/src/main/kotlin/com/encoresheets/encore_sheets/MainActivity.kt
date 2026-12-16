@@ -13,7 +13,7 @@ class MainActivity : FlutterActivity() {
     /** Library sync over Bluetooth. */
     private var bluetooth: BluetoothSync? = null
 
-    /** Import › Google Drive: the Drive app's own picker. */
+    /** Import › Google Drive: Android's file picker, opened in Drive. */
     private var drive: DrivePicker? = null
 
     /** Marking up: a hovering pen moving away from the glass. */

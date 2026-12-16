@@ -19,6 +19,7 @@ Section renderSection(
   required String id,
   required String root,
   required String source,
+  required String? Function(String path) figure,
 }) {
   final blocks = markdown.trim().split(RegExp(r'\n\s*\n'));
   final heading = blocks.first.trim();
@@ -36,6 +37,8 @@ Section renderSection(
       out.writeln('      <h3>${_inline(first.substring(4).trim(), root)}</h3>');
     } else if (first.startsWith('## ') || first.startsWith('# ')) {
       _fail(source, 'one "## Heading" per file; use "###" inside it');
+    } else if (first.startsWith('![')) {
+      out.write(_figure(block, root, source, figure));
     } else if (first.startsWith('- ')) {
       out.write(_list(lines, 'ul', RegExp(r'^- '), root, source));
     } else if (RegExp(r'^\d+\. ').hasMatch(first)) {
@@ -47,6 +50,28 @@ Section renderSection(
   }
   out.writeln();
   return Section(title, out.toString());
+}
+
+/// `![Caption](figures/name.html)` on its own: the mockup in that file, with
+/// the caption under it. Hidden from screen readers, as the text around it
+/// says the same.
+String _figure(
+  String block,
+  String root,
+  String source,
+  String? Function(String path) read,
+) {
+  final m = RegExp(r'^!\[([^\]]+)\]\((figures/[\w-]+\.html)\)$')
+      .firstMatch(block.trim());
+  if (m == null) {
+    _fail(source, 'a mockup is ![Caption](figures/name.html) on its own: '
+        '"$block"');
+  }
+  final art = read(m[2]!) ?? _fail(source, 'no such file: ${m[2]}');
+  return '      <figure class="fig">\n'
+      '<div class="fig-art" aria-hidden="true">\n${art.trim()}\n</div>\n'
+      '<figcaption>${_inline(m[1]!, root)}</figcaption>\n'
+      '      </figure>\n';
 }
 
 String _list(
