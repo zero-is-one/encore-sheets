@@ -28,13 +28,7 @@ extension _Actions on _ReaderScreenState {
         _openActionButtons();
       case ReaderTool.crop:
         _update(() {
-          _crop = CropDraft(
-            page: _page,
-            saved: (p) => (
-              rect: _marks.crops[p] ?? CropDraft.initial,
-              angle: _marks.angles[p] ?? 0,
-            ),
-          );
+          _crop = _cropDraft();
           _controls = false;
         });
       case ReaderTool.rearrange:
@@ -336,17 +330,40 @@ extension _Actions on _ReaderScreenState {
     _showToast(context.l10n.readerPerformanceOff);
   }
 
+  /// Crop on this piece, starting on the page showing.
+  CropDraft _cropDraft() {
+    final m = _marks;
+    return CropDraft(
+      page: _page,
+      saved: (p) =>
+          (rect: m.crops[p] ?? CropDraft.initial, angle: m.angles[p] ?? 0),
+    );
+  }
+
+  /// Moving on to another piece with Crop open: the pages whose box or
+  /// angle was changed here are saved, as their own score's.
+  void _saveCropEdits(CropDraft c) {
+    final edited = c.edited;
+    if (edited.isEmpty) return;
+    for (final p in edited) {
+      _saveCrop(_marks, p, c.boxes[p]!);
+    }
+    _marks.changed();
+  }
+
+  void _saveCrop(ScoreMarks m, int p, CropBox b) {
+    b.rect == const Rect.fromLTRB(0, 0, 1, 1)
+        ? m.crops.remove(p)
+        : m.crops[p] = b.rect;
+    b.angle == 0 ? m.angles.remove(p) : m.angles[p] = b.angle;
+  }
+
   /// Crop Done: saves the box and angle of each page worked on, or the
   /// one being edited for all pages, or (Auto all) fits each page to its
   /// printed area.
   Future<void> _applyCrop(CropDraft c, PdfDocument document) async {
     final m = _marks;
-    void save(int p, CropBox b) {
-      b.rect == const Rect.fromLTRB(0, 0, 1, 1)
-          ? m.crops.remove(p)
-          : m.crops[p] = b.rect;
-      b.angle == 0 ? m.angles.remove(p) : m.angles[p] = b.angle;
-    }
+    void save(int p, CropBox b) => _saveCrop(m, p, b);
 
     switch (c.scope) {
       case 0:
@@ -373,7 +390,10 @@ extension _Actions on _ReaderScreenState {
         if (mounted) _showToast(context.l10n.readerCropAutoFitted);
     }
     m.changed();
-    if (mounted) _update(() => _crop = null);
+    // Moved on to another piece while the pages were being fitted: that
+    // one's crop stays open, and this one is let go there.
+    if (!mounted || !identical(_crop, c)) return;
+    _update(() => _crop = null);
     c.dispose();
   }
 }

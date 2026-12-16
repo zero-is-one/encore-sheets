@@ -273,6 +273,15 @@ class PracticeTools extends ChangeNotifier {
   /// Saves everything with the score (none without one).
   VoidCallback? _save;
 
+  /// Takes in what was saved for the score behind these tools (sync), so
+  /// their next save doesn't put the old settings back.
+  void reload() {
+    if (scoreId case final id? when AppStorage.persistent) {
+      PracticeStore.reload(id, this);
+      notifyListeners();
+    }
+  }
+
   /// "A4" for the reference tone, as the player's music writes it.
   String get toneName => '${noteNames[toneNote]}$toneOctave';
 
@@ -378,6 +387,17 @@ class PracticeTools extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (audio.keepRecording() case final take?) {
+      final other = _open[scoreId];
+      if (other == null || other == this) {
+        _save?.call();
+      } else {
+        // The score is open again already, in the reader replacing this
+        // one: the take is that one's to keep.
+        other.audio.takes.insert(0, take);
+        other._save?.call();
+      }
+    }
     if (_open[scoreId] == this) _open.remove(scoreId);
     instrumentKey.removeListener(_instrumentChanged);
     metronome.dispose();

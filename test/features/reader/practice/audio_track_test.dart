@@ -173,4 +173,20 @@ void main() {
     expect(t.linked, isTrue);
     expect(t.cues, hasLength(3));
   });
+
+  test('moving or clearing the loop is saved', () {
+    var saves = 0;
+    final t = track()
+      ..seek(const Duration(seconds: 10))
+      ..setLoopA()
+      ..seek(const Duration(seconds: 20))
+      ..setLoopB()
+      ..onSaved = () => saves++;
+    t.setLoopStart(const Duration(seconds: 5));
+    expect(saves, 1);
+    t.setLoopEnd(const Duration(seconds: 25));
+    expect(saves, 2);
+    t.clearLoop();
+    expect(saves, 3);
+  });
 }

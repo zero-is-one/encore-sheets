@@ -114,7 +114,8 @@ class ScoreAudio extends ChangeNotifier {
             length: s.length,
             cues: cueMap[s.key] ?? const [],
           )
-          .then((_) {
+          .then((loaded) {
+            if (!loaded) return;
             if (id != null && player.length > Duration.zero) {
               library.setLength(id, player.length);
             }
@@ -206,6 +207,24 @@ class ScoreAudio extends ChangeNotifier {
       }
     }
     return true;
+  }
+
+  /// The recorder is yet to be stopped ([keepRecording]).
+  bool _stillRecording = false;
+
+  /// Ends a recording under way because the score is closing, and keeps
+  /// the take (returned; null when nothing was being recorded).
+  Take? keepRecording() {
+    final length = recording;
+    final path = _recordingTo;
+    recording = null;
+    _recordingTo = null;
+    _clock?.cancel();
+    if (length == null || path == null) return null;
+    _stillRecording = true;
+    final take = (name: nextTakeName(takes), length: length, path: path);
+    takes.insert(0, take);
+    return take;
   }
 
   /// Renames [s] (for a library track, everywhere it's used).
@@ -313,9 +332,13 @@ class ScoreAudio extends ChangeNotifier {
     library.removeListener(_libraryChanged);
     if (!_released) player.dispose();
     _clock?.cancel();
-    if (recording != null) unawaited(_recorder.stop());
     _recordingTo = null;
-    unawaited(_recorder.dispose());
+    // Stopped first, so a take under way is finished off in its file.
+    unawaited(
+      _stillRecording
+          ? _recorder.stop().whenComplete(_recorder.dispose)
+          : _recorder.dispose(),
+    );
     super.dispose();
   }
 }

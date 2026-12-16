@@ -10,6 +10,7 @@ import '../reader/annotation/ink/ink_model.dart';
 import '../reader/marks/score_marks.dart';
 import '../trash/earlier_version_actions.dart';
 import 'page_editor_model.dart';
+import 'turn_marks.dart';
 
 /// PDF files picked with Insert › From a file, by source key.
 typedef PickedPdfs = Map<String, Uint8List>;
@@ -23,6 +24,9 @@ Future<EarlierVersion> savePageEdits(
   PickedPdfs files,
 ) async {
   final now = Library.shared.liveScore(score.id) ?? score;
+  final turns = [for (final p in model.picks) p.quarterTurns % 4];
+  final turned = turns.any((t) => t != 0);
+  final aspects = turned ? await pageAspects(now) : const <double>[];
   final bytes = await assemblePdf(now, model.picks, files: files);
   final before = await keepEarlierVersion(
     now,
@@ -33,6 +37,10 @@ Future<EarlierVersion> savePageEdits(
   final order = model.order;
   ScoreInk.of(score.id).remapPages(order);
   ScoreMarks.of(score.id).remapPages(order);
+  if (turned) {
+    turnScoreInk(ScoreInk.of(score.id), order, turns, aspects);
+    turnScoreMarks(ScoreMarks.of(score.id), turns);
+  }
   return before;
 }
 

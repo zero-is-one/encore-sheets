@@ -18,14 +18,8 @@ abstract final class PracticeStore {
   static void load(int id, PracticeTools t) {
     final j = AppStorage.read(_doc(id));
     final a = t.audio;
-    final lib = a.library;
     if (j != null) {
-      if (j['metronome'] case final Map<Object?, Object?> m) {
-        t.metronome.restore(m.cast());
-      }
-      if (j['tuner'] case final Map<Object?, Object?> m) {
-        t.restoreTuner(m.cast());
-      }
+      _loadTools(j, t);
       for (final take in (j['takes'] as List?) ?? const []) {
         final m = (take as Map).cast<String, Object?>();
         final path = m['path'] as String?;
@@ -46,7 +40,36 @@ abstract final class PracticeStore {
     final player = (j?['player'] as Map?)?.cast<String, Object?>();
     if ((track ?? player) case final s?) _restoreSettings(t.track, s);
 
-    // A linked track (from before the library, or from sync) joins it.
+    _joinTrack(id, track, a);
+    a.ensureCurrent(preferred: player?['current'] as String?);
+    final loopA = player?['loopA'] as int?;
+    final loopB = player?['loopB'] as int?;
+    if (loopA != null) t.track.loopA = Duration(milliseconds: loopA);
+    if (loopB != null) t.track.loopB = Duration(milliseconds: loopB);
+  }
+
+  /// Takes in the settings and track sync wrote for score [id], open in
+  /// [t]. What plays goes on.
+  static void reload(int id, PracticeTools t) {
+    final j = AppStorage.read(_doc(id));
+    if (j == null) return;
+    _loadTools(j, t);
+    _joinTrack(id, (j['track'] as Map?)?.cast(), t.audio);
+    t.audio.ensureCurrent();
+  }
+
+  static void _loadTools(Map<String, Object?> j, PracticeTools t) {
+    if (j['metronome'] case final Map<Object?, Object?> m) {
+      t.metronome.restore(m.cast());
+    }
+    if (j['tuner'] case final Map<Object?, Object?> m) {
+      t.restoreTuner(m.cast());
+    }
+  }
+
+  /// A linked [track] (from before the library, or from sync) joins it.
+  static void _joinTrack(int id, Map<String, Object?>? track, ScoreAudio a) {
+    final lib = a.library;
     if (track?['path'] case final String file) {
       final name = track!['name'] as String? ?? 'Recording';
       final item =
@@ -58,14 +81,10 @@ abstract final class PracticeStore {
           );
       if (item.name != name) lib.rename(item.id, name);
       lib.attach(item.id, id);
-      if (track['cues'] != null) a.cueMap['lib:${item.id}'] = _cues(track['cues']);
+      if (track['cues'] case final cues?) {
+        a.cueMap['lib:${item.id}'] = _cues(cues);
+      }
     }
-
-    a.ensureCurrent(preferred: player?['current'] as String?);
-    final loopA = player?['loopA'] as int?;
-    final loopB = player?['loopB'] as int?;
-    if (loopA != null) t.track.loopA = Duration(milliseconds: loopA);
-    if (loopB != null) t.track.loopB = Duration(milliseconds: loopB);
   }
 
   static List<PageCue> _cues(Object? list) => [
@@ -115,10 +134,12 @@ abstract final class PracticeStore {
       'turnPages': p.turnPages,
       'loopOn': p.loopOn,
     };
-    final first = a.library
-        .onScore(id)
-        .where((i) => i.file != null)
-        .firstOrNull;
+    // The track sync carries stays the same one while it's on the score.
+    final carried = (AppStorage.read(_doc(id))?['track'] as Map?)?['path'];
+    final tracks = a.library.onScore(id).where((i) => i.file != null);
+    final first =
+        tracks.where((i) => i.file == carried).firstOrNull ??
+        tracks.firstOrNull;
     AppStorage.write(_doc(id), {
       'metronome': t.metronome.toJson(),
       'tuner': t.tunerJson(),
@@ -181,7 +202,16 @@ abstract final class PracticeStore {
       acceptedTypeGroups: [
         XTypeGroup(
           label: fileTypeLabel,
-          extensions: ['mp3', 'm4a', 'aac', 'wav', 'aif', 'aiff', 'flac', 'ogg'],
+          extensions: [
+            'mp3',
+            'm4a',
+            'aac',
+            'wav',
+            'aif',
+            'aiff',
+            'flac',
+            'ogg',
+          ],
           mimeTypes: ['audio/*'],
           uniformTypeIdentifiers: ['public.audio'],
         ),

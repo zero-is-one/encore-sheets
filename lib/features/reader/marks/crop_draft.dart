@@ -25,6 +25,12 @@ class CropDraft extends ChangeNotifier {
   /// keeps its crop.
   final Set<int> changed = {};
 
+  /// The pages whose box or angle differs from the saved one.
+  List<int> get edited => [
+    for (final p in changed)
+      if (boxes[p] != saved(p)) p,
+  ]..sort();
+
   int _page;
 
   /// The page being edited (0-based).

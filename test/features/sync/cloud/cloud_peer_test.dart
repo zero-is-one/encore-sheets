@@ -1,13 +1,17 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/sync/cloud/cloud_folder.dart';
 import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
 import 'package:encore_sheets/features/sync/local/fingerprints.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_event.dart';
+import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,7 +82,7 @@ void main() {
 
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  SidePlan addPlan() => SidePlan()
+  SidePlan addPlan([String? pdf]) => SidePlan()
     ..ops.add(
       PutScore(
         SideScore(
@@ -89,7 +93,7 @@ void main() {
               at: DateTime.utc(2026),
               data: {
                 'pages': 1,
-                'pdf': FileRef(hash: hash, size: 5).toJson(),
+                'pdf': FileRef(hash: pdf ?? hash, size: 5).toJson(),
               },
             ),
           },
@@ -215,4 +219,65 @@ void main() {
       expect(drive.files.keys.where((f) => f.endsWith('.pdf')), hasLength(1));
     },
   );
+
+  test('a changed PDF is uploaded over the old one, and stays', () async {
+    final drive = FakeDrive();
+    Future<void> put(String hash, File file) async {
+      final peer = CloudPeer(drive, id: 'f', name: 'Folder');
+      await peer.snapshot(noLog, (_, _) {});
+      await peer.apply(
+        addPlan(hash),
+        (h) => h == hash ? file : null,
+        noLog,
+        (_, _) {},
+      );
+    }
+
+    await put(hash, pdfFile);
+    final changed = File('${tmp.path}/b.pdf')
+      ..writeAsBytesSync([9, 8, 7, 6, 5]);
+    await put(await hashFile(changed), changed);
+    const path = 'scores/Clair de Lune (3f2a91c0).pdf';
+    expect(drive.files[path]?.bytes, [9, 8, 7, 6, 5]);
+  });
+
+  test('a file dropped in the folder is imported once, even when the sync '
+      'stops there', () async {
+    await AppStorage.init(dir: Directory('${tmp.path}/lib')..createSync());
+    await Library.load();
+    addTearDown(() async {
+      await AppStorage.flush();
+      await Library.close();
+      AppStorage.reset();
+    });
+    final drive = FakeDrive();
+    final first = CloudPeer(drive, id: 'f', name: 'Folder');
+    await first.snapshot(noLog, (_, _) {});
+    await first.apply(SidePlan(), (_) => null, noLog, (_, _) {});
+    drive.files['scores/Dropped.pdf'] = (
+      bytes: Uint8List.fromList([4, 4, 4]),
+      rev: 'x',
+    );
+    var imported = 0;
+    Future<String?> importer(File f, String name) async {
+      imported++;
+      final lib = Library.shared;
+      final id = lib.nextScoreId;
+      lib.add(Score(id: id, title: name));
+      return lib.byId(id).uid;
+    }
+
+    for (var i = 0; i < 2; i++) {
+      // Looked at, then left before anything was written.
+      final peer = CloudPeer(
+        drive,
+        id: 'f',
+        name: 'Folder',
+        options: () => const SyncOptions(searchNew: true),
+        importer: importer,
+      )..running = true;
+      await peer.snapshot(noLog, (_, _) {});
+    }
+    expect(imported, 1);
+  });
 }

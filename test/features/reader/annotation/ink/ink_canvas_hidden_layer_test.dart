@@ -97,4 +97,30 @@ void main() {
     expect(ink.on(0), hasLength(1));
     expect(find.text(_toast), findsNothing);
   });
+
+  testWidgets('the stylus writes beside a resting palm', (tester) async {
+    InkCanvas.stylusSeen = true;
+    final ink = ScoreInk.of(3);
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Center(
+          child: SizedBox(
+            width: 400,
+            height: 500,
+            child: InkCanvas(
+              session: AnnotationSession()..tool = AnnotationTool.pencil,
+              ink: ink,
+              page: 0,
+            ),
+          ),
+        ),
+      ),
+    );
+    final at = tester.getBottomRight(find.byType(InkCanvas));
+    final palm = await tester.startGesture(at - const Offset(20, 20));
+    await _stroke(tester, const Duration(seconds: 100));
+    expect(ink.on(0), hasLength(1));
+    await palm.up();
+    await tester.pump(const Duration(seconds: 1));
+  });
 }

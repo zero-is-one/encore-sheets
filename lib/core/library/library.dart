@@ -259,9 +259,12 @@ class Library extends ChangeNotifier {
     return id;
   }
 
+  /// Never one an erased score had: files, links and loaded markings may
+  /// still be kept under it.
   int get nextScoreId => _nextId ??=
       [
         _lastReservedId,
+        LibraryTrash._lastErasedId,
         for (final s in _scores) s.id,
         for (final t in _trash) t.score.id,
       ].reduce((a, b) => a > b ? a : b) +

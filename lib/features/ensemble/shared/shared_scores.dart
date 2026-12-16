@@ -186,6 +186,16 @@ class SharedScores extends ChangeNotifier {
       ink: _normalInk(theirs.ink),
       marks: _normalMarks(marksFromLeader(marks)),
     );
+    // A copy still open, or waiting for the player's answer, has markings
+    // of theirs not set aside yet.
+    for (final old in [
+      for (final o in sessions)
+        for (final e in o.entries)
+          if (e.key == key && e.keptAs == null && !e.passedOn) e,
+    ]) {
+      _stashOwn(old);
+      old.passedOn = true;
+    }
     final own = _readJson(_ownFile(key));
     _writeJson(_file('base/$id.json'), {'ink': base.ink, 'marks': base.marks});
     AppStorage.write(
@@ -292,7 +302,7 @@ class SharedScores extends ChangeNotifier {
   /// Removes [e], keeping the player's own markings on it (unless they went
   /// into the library with it).
   void _drop(SharedSession s, SharedEntry e, {String? replacingHash}) {
-    if (e.keptAs == null) _stashOwn(e);
+    if (e.keptAs == null && !e.passedOn) _stashOwn(e);
     s.entries.remove(e);
     for (final doc in ['ink', 'marks', 'practice']) {
       AppStorage.remove('$doc/${e.id}');

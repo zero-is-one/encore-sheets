@@ -341,6 +341,13 @@ class CloudBackup extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Takes back a [pause] that wasn't the user's.
+  void unpause() {
+    if (!_paused) return;
+    _paused = false;
+    notifyListeners();
+  }
+
   /// Makes an automatic backup if one is due.
   Future<void> runIfDue() async {
     // The background backup may have made one.

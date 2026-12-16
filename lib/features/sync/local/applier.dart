@@ -17,6 +17,7 @@ import '../../reader/annotation/ink/ink_model.dart';
 import '../../reader/annotation/layers/annotation_layer.dart';
 import '../../reader/annotation/layers/shared_layers.dart';
 import '../../reader/marks/score_marks.dart';
+import '../../reader/practice/practice_tools.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../trash/earlier_version_actions.dart';
 import '../model/snapshot.dart';
@@ -46,10 +47,20 @@ class LocalApplier {
   final StampMapper _stamps = StampMapper();
   bool _midiChanged = false;
 
+  /// Scores whose practice settings or track were written.
+  final _practice = <int>{};
+
+  /// The files this plan puts somewhere (received or here), by hash, and those of them that were in
+  /// the library but had to make way for another (see [_setAside]).
+  Set<String> _needed = const {};
+  final _aside = <String, File>{};
+  Directory? _asideDir;
+
   /// Applies [plan]. Returns how many scores, setlists, libraries and
   /// papers changed.
   Future<int> apply(SidePlan plan) async {
     if (plan.isEmpty) return 0;
+    _needed = _filesIn(plan);
     await AppStorage.flush();
     await Backups.snapshot(Backups.beforeSync);
     return SectionStamper.quietly(() async {
@@ -100,12 +111,23 @@ class LocalApplier {
       if (SharedLayers.adopt(plan.layers)) PrefsStore.save();
       ScoreMarks.clearCache();
       ScoreInk.clearCache();
+      for (final id in _practice) {
+        PracticeTools.openFor(id)?.reload();
+      }
       lib.syncApplied();
       await fingerprints.save();
       // Every document written above lands in one transaction, on the
       // library's background connection.
       await AppStorage.flush();
       return changed;
+    }).whenComplete(() async {
+      _aside.clear();
+      try {
+        await _asideDir?.delete(recursive: true);
+      } on FileSystemException {
+        // A temporary folder: the system clears it.
+      }
+      _asideDir = null;
     });
   }
 }

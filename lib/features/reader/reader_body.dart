@@ -202,7 +202,11 @@ extension _Body on _ReaderScreenState {
                   },
                   renderNeighbours: _pieceIndex < 0 ? null : _renderNeighbours,
                   alternateOffset: _alternateOffset,
-                  slidePiece: _pieceIndex >= 0 && _twoUp && !_scrollMode
+                  leadsSpread: Ensemble.shared.leadsSpread,
+                  slidePiece:
+                      _pieceIndex >= 0 &&
+                          (_twoUp || Ensemble.shared.leadsSpread) &&
+                          !_scrollMode
                       ? _slidePiece
                       : null,
                   canCross: _pieceIndex < 0

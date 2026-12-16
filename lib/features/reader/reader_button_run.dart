@@ -113,7 +113,7 @@ extension _ActButtons on _ReaderScreenState {
       }
       return;
     }
-    replaceReader(context, score, page: at.page);
+    replaceReader(context, score, page: at.page, perform: _session.performing);
   }
 
   /// Opens a file in the app that handles it: the system's on a desktop,

@@ -157,24 +157,23 @@ Future<void> shareFormat(
   Score? score,
   Setlist? setlist,
 }) async {
-  String safe(String name) => name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '-');
   switch (format) {
     case ShareFormat.markedPdf:
       await shareBytes(
         await markedPdf(score!),
-        '${safe(score.title)}.pdf',
+        '${safeFileName(score.title)}.pdf',
         'application/pdf',
       );
     case ShareFormat.cleanPdf:
       await shareBytes(
         await scorePdfBytes(score!),
-        '${safe(score.title)}.pdf',
+        '${safeFileName(score.title)}.pdf',
         'application/pdf',
       );
     case ShareFormat.encoreFile:
       await shareBytes(
         await scorePackage(score!),
-        '${safe(score.title)}.encorescore',
+        '${safeFileName(score.title)}.encorescore',
         'application/zip',
       );
     case ShareFormat.textList:
@@ -186,13 +185,13 @@ Future<void> shareFormat(
     case ShareFormat.combinedPdf:
       await shareBytes(
         await combinedPdf(setlist!),
-        '${safe(setlist.name)}.pdf',
+        '${safeFileName(setlist.name)}.pdf',
         'application/pdf',
       );
     case ShareFormat.package:
       await shareBytes(
         await setlistPackage(setlist!),
-        '${safe(setlist.name)}.encoresetlist',
+        '${safeFileName(setlist.name)}.encoresetlist',
         'application/zip',
       );
   }
@@ -268,3 +267,7 @@ Future<void> _paintPrintedMarks(
     clip.dispose();
   }
 }
+
+/// [name] as a file can be called on every system.
+String safeFileName(String name) =>
+    name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '-');

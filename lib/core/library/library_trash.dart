@@ -76,18 +76,7 @@ extension LibraryTrash on Library {
     final gone = [..._trash];
     final removed = {for (final t in gone) t.score.id};
     _trash.clear();
-    _setlists = [
-      for (final l in _setlists)
-        if (l.scoreIds.any(removed.contains))
-          _changes.lists[l.id] = l.copyWith(
-            scoreIds: [
-              for (final id in l.scoreIds)
-                if (!removed.contains(id)) id,
-            ],
-          )
-        else
-          l,
-    ];
+    _leaveSetlists(removed.contains);
     for (final t in gone) {
       _changes.trash.remove(t.score.id);
       _changes.erased[t.score.id] = t;
@@ -96,8 +85,25 @@ extension LibraryTrash on Library {
     _changed(reconcile: false);
   }
 
+  /// Takes the scores that are [gone] for good out of every setlist.
+  void _leaveSetlists(bool Function(int id) gone) {
+    _setlists = [
+      for (final l in _setlists)
+        if (l.scoreIds.any(gone))
+          _changes.lists[l.id] = l.copyWith(
+            scoreIds: [
+              for (final id in l.scoreIds)
+                if (!gone(id)) id,
+            ],
+          )
+        else
+          l,
+    ];
+  }
+
   /// Erases scores trashed more than [Library.keepDays] ago, and forgets
-  /// tombstones older than [Library.keepTombstoneDays].
+  /// tombstones older than [Library.keepTombstoneDays]. Setlists lose the
+  /// erased scores, and any erased before that still had a place in one.
   void purgeExpired() {
     final now = DateTime.now();
     final cutoff = now.subtract(const Duration(days: Library.keepDays));
@@ -109,8 +115,15 @@ extension LibraryTrash on Library {
     _goneScores.removeWhere((_, at) => at.isBefore(stoneCutoff));
     _goneSetlists.removeWhere((_, at) => at.isBefore(stoneCutoff));
     final forgot = stones != _goneScores.length + _goneSetlists.length;
-    if (old.isEmpty && !forgot) return;
     _trash.removeWhere(old.contains);
+    final here = {
+      for (final s in _scores) s.id,
+      for (final t in _trash) t.score.id,
+    };
+    bool gone(int id) => !here.contains(id);
+    final listed = _setlists.any((l) => l.scoreIds.any(gone));
+    if (old.isEmpty && !forgot && !listed) return;
+    if (listed) _leaveSetlists(gone);
     for (final t in old) {
       _erase(t);
     }
@@ -119,11 +132,20 @@ extension LibraryTrash on Library {
 
   void _erase(TrashedScore t) {
     _nextId = null;
+    if (t.score.id > _lastErasedId) {
+      AppStorage.write(_idsDoc, {'erased': t.score.id});
+    }
     _goneScores[t.score.uid] = t.deletedAt;
     _Files.invalidate(t.score.file);
     EarlierVersions.shared.removeFor(t.score.uid);
     _deleteFiles(t.score);
   }
+
+  static const _idsDoc = 'score_ids';
+
+  /// The highest id an erased score had.
+  static int get _lastErasedId =>
+      AppStorage.read(_idsDoc)?['erased'] as int? ?? 0;
 
   void _deleteFiles(Score s) {
     if (!AppStorage.persistent) return;

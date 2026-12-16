@@ -216,6 +216,12 @@ class ReflowStripState extends State<ReflowStrip> {
     });
   }
 
+  /// Straight to the start of [page].
+  void showPage(int page) {
+    if (!_scroll.hasClients || _layout == null) return;
+    _scroll.jumpTo(_clamp(_layout!.xOfPage(page)));
+  }
+
   bool _onScroll(ScrollMetrics m) {
     final l = _layout;
     if (l == null || l.isEmpty) return false;

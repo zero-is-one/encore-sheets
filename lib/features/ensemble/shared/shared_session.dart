@@ -81,6 +81,7 @@ class SharedEntry {
           myLayer: j['mine'] as int?,
         )
         ..leaving = j['leaving'] == true
+        ..passedOn = j['passed'] == true
         ..keptAs = j['kept'] as int?;
 
   /// As the reader opens it: a negative id, and the leader's uid.
@@ -103,6 +104,10 @@ class SharedEntry {
   /// To be removed as soon as no reader shows it.
   bool leaving = false;
 
+  /// The player's own markings on it went on to a newer copy of it: that
+  /// one's are kept, not these.
+  bool passedOn = false;
+
   /// The library's id for it, once the player kept it.
   int? keptAs;
 
@@ -114,6 +119,7 @@ class SharedEntry {
     'layers': [...leaderLayers],
     'mine': ?myLayer,
     'leaving': leaving,
+    if (passedOn) 'passed': true,
     'kept': ?keptAs,
   };
 }

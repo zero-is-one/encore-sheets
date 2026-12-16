@@ -262,6 +262,25 @@ void main() {
     await until(() => ended.isNotEmpty);
     expect(store.pending, isNull);
   });
+
+  test("the player's own markings come along when the question at the end "
+      'went unanswered', () async {
+    draw(set.first);
+    await share(keep: true);
+    final s = follower.leaderScore!;
+    draw(s, layer: store.sessions.single.entryFor(s.uid)!.myLayer!, y: 0.2);
+    await leader.leave();
+    await until(() => follower.role == EnsembleRole.none);
+
+    store = await restarted();
+    follower = player();
+    await share(keep: true);
+    final again = follower.leaderScore!;
+    expect(again.id, isNot(s.id));
+    expect([
+      for (final i in ScoreInk.of(again.id).on(1)) i.points.first.dy,
+    ], unorderedEquals([0.5, 0.2]));
+  });
 }
 
 final _hash = <String, String>{};

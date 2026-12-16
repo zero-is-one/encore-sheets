@@ -9,6 +9,7 @@ import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/share/score_package.dart';
+import 'package:encore_sheets/features/share/share_score_pdfs.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -86,5 +87,21 @@ void main() {
       expect(saved.scoreIds, [id, id]);
       expect(saved.placeholders, list.placeholders);
     }
+  });
+
+  test('a duplicate keeps its categories', () async {
+    final lib = Library.shared;
+    final s = await lib.importPdf(pdf, fileName: 'Minuet.pdf', pages: 1);
+    lib.update(
+      s.copyWith(
+        categories: {
+          'inst': ['Piano'],
+        },
+      ),
+    );
+    final copy = await duplicateScore(lib.byId(s.id), title: 'Minuet copy');
+    expect(lib.byId(copy.id).categories, {
+      'inst': ['Piano'],
+    });
   });
 }

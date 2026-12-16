@@ -72,6 +72,8 @@ extension _PieceSwitch on _ReaderScreenState {
     _practice.dispose();
     final from = _pieceIndex;
     final editing = _editor != null;
+    final cropping = _crop;
+    if (cropping != null) _saveCropEdits(cropping);
     final offsetChanges =
         turn &&
         _alternate &&
@@ -84,8 +86,8 @@ extension _PieceSwitch on _ReaderScreenState {
       _pieceIndex = index;
       _pieceRevision++;
       _marks = ScoreMarks.of(next.id);
-      _ink.removeListener(_inkChanged);
-      _ink = ScoreInk.of(next.id)..addListener(_inkChanged);
+      _ink.removeListener(_inkListener);
+      _ink = ScoreInk.of(next.id)..addListener(_inkListener);
       _annotation.ink = _ink;
       // Marking up goes on in this piece: Discard changes goes back to
       // where it arrived.
@@ -131,6 +133,7 @@ extension _PieceSwitch on _ReaderScreenState {
         _closeEditor();
         _editor = ActionButtonsEditor(_marks);
       }
+      if (cropping != null) _crop = _cropDraft();
       // A card (page turns are off under one) or Find was about the last
       // piece.
       _toolCard = null;
@@ -142,6 +145,10 @@ extension _PieceSwitch on _ReaderScreenState {
       if (_backTo != null) _backPiece ??= from;
       _zonesFor = null;
     });
+    // The crop bar and handles still listen to it until this frame is built.
+    if (cropping != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => cropping.dispose());
+    }
     _marks.addListener(_libraryChanged);
     // Already counting: no count-in.
     if (ticking) _practice.metronome.toggle(withCountIn: false);
@@ -185,6 +192,34 @@ extension _PieceSwitch on _ReaderScreenState {
         });
       });
     });
+  }
+
+  /// This piece's marks and ink were read again from storage (sync brought
+  /// in another device's): on with those. Kept, the old ones would be saved
+  /// over them by the next edit.
+  void _takeInMarks() {
+    if (!mounted) return;
+    final marks = ScoreMarks.of(_current.id);
+    final ink = ScoreInk.of(_current.id);
+    if (identical(marks, _marks) && identical(ink, _ink)) return;
+    _marks.removeListener(_libraryChanged);
+    _ink.removeListener(_inkListener);
+    ink.aspectOf ??= _ink.aspectOf;
+    _update(() {
+      _marks = marks;
+      _ink = ink;
+      _annotation.inkReplaced(ink);
+      if (_editor != null) {
+        _closeEditor();
+        _editor = ActionButtonsEditor(marks);
+      }
+      _linkRun.reset();
+      _buttonCursor = -1;
+      _note = null;
+      _zonesFor = null;
+    });
+    _marks.addListener(_libraryChanged);
+    _ink.addListener(_inkListener);
   }
 
   /// Runs [run] once no page is sliding ([pageSliding]), or after a second

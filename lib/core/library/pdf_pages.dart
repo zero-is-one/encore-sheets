@@ -56,13 +56,20 @@ Future<Uint8List> assemblePdf(
 }
 
 /// Page count of a PDF in memory (1 if it can't be read).
-Future<int> pdfPageCount(Uint8List bytes) async {
+Future<int> pdfPageCount(Uint8List bytes) async =>
+    (await checkPdf(bytes)).pages ?? 1;
+
+/// Opens a PDF in memory: its page count, or null when it can't be read
+/// ([locked]: it asks for a password).
+Future<({int? pages, bool locked})> checkPdf(Uint8List bytes) async {
   try {
     final d = await PdfDocument.openData(bytes);
     final n = d.pages.length;
     await d.dispose();
-    return n;
+    return (pages: n == 0 ? null : n, locked: false);
+  } on PdfPasswordException {
+    return (pages: null, locked: true);
   } on Object {
-    return 1;
+    return (pages: null, locked: false);
   }
 }

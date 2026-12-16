@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -16,6 +17,7 @@ import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/shared_layers.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -410,5 +412,51 @@ void main() {
       openMobileSheetsBackup(f.path, name: 'not', temp: _dir),
       throwsA(isA<MsbFormatException>()),
     );
+  });
+
+  test('pictures, tune books and PDFs that don’t open', () async {
+    final f = MsbFixture(await _dir.createTemp('fx'));
+    final photo = f.song('Photo');
+    f
+      ..file(
+        photo,
+        'photo.png',
+        type: MsFileType.image.code,
+        bytes: img.encodePng(img.Image(width: 900, height: 1200)),
+      )
+      // In the picture's pixels: from its middle to its right edge.
+      ..draw(f.mark(photo, 0, 1, [1, 4, 2, 450, 600, 900, 600]));
+    final tune = f.song('Tune');
+    f.file(
+      tune,
+      'tune.abc',
+      type: MsFileType.abc.code,
+      bytes: utf8.encode('X:1\nT:Tune\nM:4/4\nK:C\nC2 E2 G2 c2|]\n'),
+    );
+    final locked = f.song('Locked');
+    f.file(locked, 'locked.pdf', bytes: lockedPdf());
+    final damaged = f.song('Damaged');
+    f.file(damaged, 'damaged.pdf', bytes: utf8.encode('%PDF-1.4 no more'));
+
+    final library = Library.shared;
+    final had = {for (final s in library.scores) s.id};
+    final b = await openMobileSheetsBackup(f.write(), name: 'x', temp: _dir);
+    final result = await b.source!.run(
+      OtherAppChoices(parts: OtherAppPart.values.toSet()),
+      progress: (_) {},
+      cancelled: () => false,
+    );
+    final made = [
+      for (final s in library.scores)
+        if (!had.contains(s.id)) s,
+    ];
+    expect(made.map((s) => s.title), unorderedEquals(['Photo', 'Tune']));
+    expect(result.notes[OtherAppNote.locked], 1);
+    expect(result.notes[OtherAppNote.unreadFiles], 1);
+    final id = made.firstWhere((s) => s.title == 'Photo').id;
+    final line = ScoreInk.of(id).on(0).single;
+    expect(line.points.first.dx, closeTo(0.5, 0.01));
+    expect(line.points.first.dy, closeTo(0.5, 0.01));
+    expect(line.points.last.dx, closeTo(1, 0.01));
   });
 }

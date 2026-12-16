@@ -180,11 +180,11 @@ class MsbImportJob {
           plan,
           (s) => readMsbBlob(source.path, s.blob),
         );
-        if (built == null || built.pages != pages) return null;
+        if (built.pages != pages) return null;
         return (
           scoreId: id,
           layout: built.layout,
-          sizes: await pageSizes(built.pdf),
+          sizes: await markSizes(built),
         );
       case MsMissing() || null:
         return null;
@@ -242,8 +242,13 @@ class MsbImportJob {
           plan,
           (s) => readMsbBlob(source.path, s.blob),
         );
-        result.note(OtherAppNote.unreadFiles, (built?.unread ?? 0) - locked);
-        if (built == null) return null;
+        result
+          ..note(OtherAppNote.locked, built.locked)
+          ..note(
+            OtherAppNote.unreadFiles,
+            built.unread - built.locked - locked,
+          );
+        if (built.pages == 0) return null;
         final score = await library.importPdf(
           built.pdf,
           fileName: '${song.title}.pdf',
@@ -254,7 +259,7 @@ class MsbImportJob {
         return (
           scoreId: score.id,
           layout: built.layout,
-          sizes: await pageSizes(built.pdf),
+          sizes: await markSizes(built),
         );
       case MsMissing() || null:
         return null;

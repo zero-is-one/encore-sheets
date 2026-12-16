@@ -50,7 +50,7 @@ extension on LocalApplier {
   /// any of its parts are replaced.
   Future<void> _keepVersion(Score s, SectionValue? doc) async {
     final pdf = FileRef.inData(doc?.data, 'pdf');
-    if (pdf == null || s.isItem || files(pdf.hash) == null) return;
+    if (pdf == null || s.isItem || _source(pdf.hash) == null) return;
     final rel = 'scores/${s.id}.pdf';
     if (s.file != rel || !AppStorage.file(rel).existsSync()) return;
     if ((await fingerprints.of(rel))?.hash == pdf.hash) return;
@@ -64,7 +64,7 @@ extension on LocalApplier {
     if (d is! Map) return false;
     if (d['item'] != null || d['asset'] != null) return true;
     final pdf = FileRef.inData(d, 'pdf');
-    return pdf != null && files(pdf.hash) != null;
+    return pdf != null && _source(pdf.hash) != null;
   }
 
   Future<Score> _document(Score s, SectionValue v) async {
@@ -95,15 +95,50 @@ extension on LocalApplier {
     if (target.existsSync() && (await fingerprints.of(rel))?.hash == ref.hash) {
       return true;
     }
-    final source = files(ref.hash);
+    final source = _source(ref.hash);
     if (source == null) return false;
     await target.parent.create(recursive: true);
     final tmp = File('${target.path}.sync');
     await source.copy(tmp.path);
+    await _setAside(rel, target);
     if (target.existsSync()) await target.delete();
     await tmp.rename(target.path);
     fingerprints.record(rel, ref.hash);
     return true;
+  }
+
+  /// The hash of every file [plan] puts somewhere: also the ones it lists
+  /// no transfer for, as the library has them.
+  Set<String> _filesIn(SidePlan plan) => {
+    for (final op in plan.ops) ...[
+      if (op is PutScore) ...[
+        ?FileRef.inData(
+          op.score.sections[ScoreSection.document]?.data,
+          'pdf',
+        )?.hash,
+        ?FileRef.inData(
+          op.score.sections[ScoreSection.audio]?.data,
+          'file',
+        )?.hash,
+      ],
+      if (op is PutGroup) ?op.group.pdf?.hash,
+    ],
+  };
+
+  /// The file with [hash]: one this sync replaced, received or here.
+  File? _source(String hash) => _aside[hash] ?? files(hash);
+
+  /// Keeps a copy of [target] (library path [rel]), about to be replaced,
+  /// when another change of this sync needs what it holds.
+  Future<void> _setAside(String rel, File target) async {
+    final was = (await fingerprints.of(rel))?.hash;
+    if (was == null || !_needed.contains(was) || _aside.containsKey(was)) {
+      return;
+    }
+    final dir = _asideDir ??= await Directory.systemTemp.createTemp(
+      'encore-sync-aside-',
+    );
+    _aside[was] = await target.copy('${dir.path}/$was');
   }
 
   /// Puts blank paper [g] in the library. False when its PDF isn't
@@ -129,7 +164,9 @@ extension on LocalApplier {
     final fields = {...d}
       ..remove('marks')
       ..remove('practice');
-    final out = Score.fromJson({...s.toJson(), ...fields});
+    // Left out when there are none: the ones here go then.
+    final here = s.toJson()..remove('categories');
+    final out = Score.fromJson({...here, ...fields});
     final marks = (d['marks'] as Map?)?.cast<String, Object?>() ?? const {};
     if (marks.isEmpty) {
       AppStorage.remove('marks/${s.id}');
@@ -213,7 +250,8 @@ extension on LocalApplier {
       var path = old?['path'] as String?;
       if (FileRef.inData(d, 'file') case final ref?) {
         final rel = 'audio/${s.id}/track.${ref.ext.isEmpty ? 'm4a' : ref.ext}';
-        if (await _place(ref, rel)) path = rel;
+        path =
+            await _trackOf(s.id, ref) ?? (await _place(ref, rel) ? rel : path);
       }
       final track = {
         for (final e in d.entries)
@@ -225,11 +263,30 @@ extension on LocalApplier {
         doc.remove('track');
       }
     }
+    // The reader lists a score's tracks from the audio library: one
+    // removed or replaced on the other side leaves the score there too.
+    final was = old?['path'] as String?;
+    if (was != null && was != (doc['track'] as Map?)?['path']) {
+      final audio = AudioLibrary.shared;
+      if (audio.byFile(was) case final item?) audio.detach(item.id, s.id);
+    }
     _writePractice(s.id, doc);
     return s;
   }
 
+  /// The file of the track with [ref]'s content that's on score [id]
+  /// already, if there is one.
+  Future<String?> _trackOf(int id, FileRef ref) async {
+    for (final a in AudioLibrary.shared.onScore(id)) {
+      if (a.file case final file?) {
+        if ((await fingerprints.of(file))?.hash == ref.hash) return file;
+      }
+    }
+    return null;
+  }
+
   void _writePractice(int id, Map<String, Object?> doc) {
+    _practice.add(id);
     if (doc.isEmpty) {
       AppStorage.remove('practice/$id');
     } else {
