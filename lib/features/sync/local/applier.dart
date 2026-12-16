@@ -18,6 +18,7 @@ import '../../reader/annotation/layers/annotation_layer.dart';
 import '../../reader/annotation/layers/shared_layers.dart';
 import '../../reader/marks/score_marks.dart';
 import '../../reader/settings/prefs_store.dart';
+import '../../trash/earlier_version_actions.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';

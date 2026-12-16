@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:encore_sheets/core/library/earlier_versions.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/trash/trash.dart';
 import 'package:encore_sheets/features/trash/trash_card.dart';
@@ -47,4 +50,87 @@ void main() {
     expect(find.text('Trash is empty'), findsOneWidget);
     expect(Trash.shared.items, isEmpty);
   });
+
+  for (final size in const [Size(420, 900), Size(820, 1180), Size(1180, 820)]) {
+    testWidgets('an earlier version: Restore asks first, Open as a separate '
+        'score, Delete, at $size', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final versions = EarlierVersions.shared;
+      addTearDown(versions.clear);
+      final score = Library.shared.scores.first;
+      Future<void> keep() => versions.keep(
+        score,
+        pdf: Uint8List(8),
+        ink: const {},
+        marks: const {},
+      );
+      await keep();
+      final toasts = <String>[];
+      final opened = <Score>[];
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Scaffold(
+            body: TrashCard(
+              onClose: () {},
+              onToast: toasts.add,
+              onOpen: opened.add,
+            ),
+          ),
+        ),
+      );
+      Future<void> tap(String text) async {
+        await tester.ensureVisible(find.text(text).first);
+        await tester.tap(find.text(text).first);
+        await tester.pumpAndSettle();
+      }
+
+      // Real work (opening PDFs) between frames.
+      Future<void> until(bool Function() done) async {
+        for (var i = 0; i < 200 && !done(); i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+      }
+
+      expect(
+        find.text('Earlier version · ${score.pages} pages'),
+        findsOneWidget,
+      );
+      // Beside the deleted scores, which keep their own button.
+      expect(find.text('Recover'), findsNWidgets(2));
+
+      await tap('Restore');
+      expect(find.textContaining('Markings made since'), findsOneWidget);
+      expect(toasts, isEmpty);
+      await tap('Restore');
+      await until(() => toasts.isNotEmpty);
+      expect(toasts.single, startsWith('Restored the earlier version of'));
+      expect(versions.all, hasLength(1), reason: 'the one it replaced');
+
+      await tap('Open as a separate score');
+      await until(() => opened.isNotEmpty);
+      expect(opened.single.title, '${score.title} (earlier version)');
+
+      await tap('Delete');
+      expect(versions.all, hasLength(1));
+      await tap('Delete');
+      expect(versions.all, isEmpty);
+
+      // Its score deleted: no Restore, but it still opens by itself.
+      await keep();
+      Library.shared.trashScores([score.id]);
+      await tester.pumpAndSettle();
+      expect(find.text('Restore'), findsNothing);
+      expect(find.textContaining('Recover it first'), findsOneWidget);
+
+      await tap('Empty Trash');
+      expect(find.textContaining('and 1 earlier version'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

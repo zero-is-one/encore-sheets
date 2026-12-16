@@ -6,7 +6,7 @@ import '../../../core/theme/encore_theme.dart';
 import 'incoming_files.dart';
 
 /// Says "Drop to import" over the whole window while files are dragged
-/// over it (desktop). [child] keeps its state and its touches.
+/// over it from another app. [child] keeps its state and its touches.
 class IncomingDropOverlay extends StatelessWidget {
   const IncomingDropOverlay({required this.child, super.key});
 

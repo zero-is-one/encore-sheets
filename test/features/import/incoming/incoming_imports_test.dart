@@ -207,4 +207,63 @@ void main() {
     await tester.pump();
     expect(find.text('Drop to import'), findsNothing);
   });
+
+  testWidgets('dropped files are one import; unreadable ones are counted', (
+    tester,
+  ) async {
+    final native = _Native(tester);
+    addTearDown(() => IncomingFiles.shared.dragging.value = false);
+    await start(tester, adds: 0);
+    await call(tester, 'dragging', true);
+    await tester.pump();
+    await call(tester, 'dragging', false);
+    native.waiting.addAll([file('a.pdf'), file('b.jpg')]);
+    native.failed = 1;
+    await call(tester, 'arrived');
+    await settle(tester);
+    expect(find.text('Drop to import'), findsNothing);
+    expect(imports, [
+      ['a.pdf', 'b.jpg'],
+    ]);
+    expect(find.text('That file couldn’t be read'), findsOneWidget);
+    expect(native.done, hasLength(2));
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('drags inside the app show no overlay, and it lets them by', (
+    tester,
+  ) async {
+    addTearDown(() => IncomingFiles.shared.dragging.value = false);
+    int? dropped;
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Column(
+          children: [
+            const Draggable<int>(
+              data: 7,
+              feedback: SizedBox.square(dimension: 20),
+              child: Text('piece'),
+            ),
+            const SizedBox(height: 100),
+            DragTarget<int>(
+              onAcceptWithDetails: (d) => dropped = d.data,
+              builder: (_, _, _) => const Text('order'),
+            ),
+          ],
+        ),
+        builder: (_, child) => IncomingDropOverlay(child: child!),
+      ),
+    );
+    final drag = await tester.startGesture(
+      tester.getCenter(find.text('piece')),
+    );
+    await drag.moveTo(tester.getCenter(find.text('order')));
+    await tester.pump();
+    expect(find.text('Drop to import'), findsNothing);
+    IncomingFiles.shared.dragging.value = true;
+    await tester.pump();
+    await drag.up();
+    await tester.pump();
+    expect(dropped, 7);
+  });
 }

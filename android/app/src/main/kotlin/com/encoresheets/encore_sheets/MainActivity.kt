@@ -27,6 +27,8 @@ class MainActivity : FlutterActivity() {
             intent = Intent(this, MainActivity::class.java)
         }
         super.onCreate(savedInstanceState)
+        // Files dragged from an app beside this one.
+        IncomingDrop.attach(this)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -44,7 +46,7 @@ class MainActivity : FlutterActivity() {
         // The home screen widget, Today's setlist.
         SetlistWidget.register(this, flutterEngine.dartExecutor.binaryMessenger)
         penHover = PenHover(flutterEngine.dartExecutor.binaryMessenger)
-        // Files opened with or shared to the app.
+        // Files opened with, shared to or dropped on the app.
         IncomingFiles.attach(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 

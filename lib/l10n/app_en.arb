@@ -9066,6 +9066,118 @@
       }
     }
   },
+  "trashVersionsIntro": "When you change a score's pages, the version from before comes here too, up to {max} for each score.",
+  "@trashVersionsIntro": {
+    "description": "Second explanation at the top of the Trash dialog: earlier versions of scores, from before their pages were reordered, rotated, inserted or deleted.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmptyConfirmVersions": "{versions, plural, =1{Delete 1 earlier version for good? This can't be undone.} other{Delete {versions} earlier versions for good? This can't be undone.}}",
+  "@trashEmptyConfirmVersions": {
+    "description": "Confirmation before emptying the Trash when it holds only earlier versions of scores.",
+    "placeholders": {
+      "versions": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmptyConfirmBoth": "Delete {scores, plural, =1{1 score} other{{scores} scores}} and {versions, plural, =1{1 earlier version} other{{versions} earlier versions}} for good? This can't be undone.",
+  "@trashEmptyConfirmBoth": {
+    "description": "Confirmation before emptying the Trash when it holds both deleted scores and earlier versions of scores.",
+    "placeholders": {
+      "scores": {
+        "type": "int"
+      },
+      "versions": {
+        "type": "int"
+      }
+    }
+  },
+  "trashVersionPages": "{pages, plural, =1{Earlier version · 1 page} other{Earlier version · {pages} pages}}",
+  "@trashVersionPages": {
+    "description": "First line under the title of an earlier version in the Trash: what it is (not a deleted score, but the score from before its pages were changed), and how many pages it had.",
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "trashVersionChanged": "Changed {when} · {daysLeft, plural, =1{1 day left} other{{daysLeft} days left}}",
+  "@trashVersionChanged": {
+    "description": "Second line of an earlier version in the Trash: when the score's pages were changed, and the days left before this version is erased for good.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Dec 15, 2:05 PM"
+      },
+      "daysLeft": {
+        "type": "int"
+      }
+    }
+  },
+  "trashVersionRestore": "Restore",
+  "@trashVersionRestore": {
+    "description": "Button on an earlier version in the Trash (also the confirm button): puts it back in its score. Keep short."
+  },
+  "trashVersionSeparate": "Open as a separate score",
+  "@trashVersionSeparate": {
+    "description": "Button on an earlier version in the Trash: makes a new score from it and opens it, leaving the current score alone."
+  },
+  "trashVersionRestoreConfirm": "Put this version back in {title}? Markings made since the pages were changed will go with the version it replaces, which moves to Trash.",
+  "@trashVersionRestoreConfirm": {
+    "description": "Confirmation before an earlier version is put back in its score. The current version, with the ink, buttons, links and bookmarks added since, goes to the Trash and can be restored too.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Gnossienne No. 1"
+      }
+    }
+  },
+  "trashVersionRestored": "Restored the earlier version of {title}. The one it replaced is in Trash.",
+  "@trashVersionRestored": {
+    "description": "Toast after an earlier version was put back in its score.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Gnossienne No. 1"
+      }
+    }
+  },
+  "trashVersionDeleteConfirm": "Delete this earlier version for good? This can't be undone.",
+  "@trashVersionDeleteConfirm": {
+    "description": "Confirmation before one earlier version is erased from the Trash."
+  },
+  "trashVersionScoreTrashed": "This score is in Trash too. Recover it first to restore this version.",
+  "@trashVersionScoreTrashed": {
+    "description": "Note on an earlier version in the Trash whose score was deleted, in place of its Restore button."
+  },
+  "trashVersionScoreGone": "This score is no longer in your library, but you can open this version as a separate score.",
+  "@trashVersionScoreGone": {
+    "description": "Note on an earlier version in the Trash whose score isn't in the library any more (after another library was restored), in place of its Restore button."
+  },
+  "trashVersionName": "{title} (earlier version)",
+  "@trashVersionName": {
+    "description": "Title given to the new score made from an earlier version.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Gnossienne No. 1"
+      }
+    }
+  },
+  "trashVersionFailed": "Could not use this version. {error}",
+  "@trashVersionFailed": {
+    "description": "Toast when an earlier version couldn't be restored or opened as a separate score, with the reason.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "There is no room left on this device"
+      }
+    }
+  },
   "pagesEditorTitle": "Rearrange pages",
   "@pagesEditorTitle": {
     "description": "Title of the page editor screen, where the pages of a score are reordered, rotated, inserted and deleted."
@@ -9183,6 +9295,16 @@
   "pagesChangesSaved": "Page changes saved",
   "@pagesChangesSaved": {
     "description": "Toast after leaving the page editor saves its changes; has an Undo button."
+  },
+  "pagesUndoFailed": "Could not undo the page changes. {error}",
+  "@pagesUndoFailed": {
+    "description": "Toast when Undo, after page changes were saved, didn't work, with the reason.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "There is no room left on this device"
+      }
+    }
   },
   "pagesSaveFailed": "Could not save the pages. {error}",
   "@pagesSaveFailed": {
@@ -10480,7 +10602,7 @@
   },
   "importDropHere": "Drop to import",
   "@importDropHere": {
-    "description": "Large text over the whole window while files are dragged over it from the computer's file manager: letting go imports them."
+    "description": "Large text over the whole window while files are dragged over it from another app, such as a file manager: letting go imports them."
   },
   "importIncomingUnreadable": "{count, plural, =1{That file couldn’t be read} other{{count} files couldn’t be read}}",
   "@importIncomingUnreadable": {

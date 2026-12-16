@@ -27,6 +27,8 @@ class SceneDelegate: FlutterSceneDelegate {
     // What the share extension left meanwhile.
     IncomingFiles.shared.collectShared()
     PencilGestures.shared.attach(to: window?.rootViewController?.view)
+    // Only here: as on the desktop, score windows take no drops.
+    IncomingDrop.shared.attach(to: window?.rootViewController?.view)
   }
 }
 

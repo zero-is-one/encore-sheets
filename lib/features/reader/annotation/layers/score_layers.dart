@@ -84,6 +84,23 @@ extension ScoreLayers on ScoreInk {
     ],
   };
 
+  /// Puts this score's ink back as [json] ([toPackage]) has it. A shared
+  /// layer that was deleted since comes back as this score's own, so the
+  /// ink on it shows.
+  void restorePackage(Map<String, Object?> json) {
+    restore({...json}..remove('shared'));
+    final ids = <int, int>{};
+    for (final l in AnnotationLayer.listFromJson(json['shared'])) {
+      if (layerById(l.id) != null) continue;
+      final mine = l.copy();
+      addOwnLayer(mine, at: ownLayers.length);
+      ids[l.id] = mine.id;
+    }
+    if (ids.isEmpty) return;
+    relabel(ids);
+    saveLayers();
+  }
+
   /// Takes in the ink and layers of [json] ([toPackage]) on this new
   /// score, and saves them. The layers become this score's own, under new
   /// ids; but a shared layer that's also one here (the same id and name)

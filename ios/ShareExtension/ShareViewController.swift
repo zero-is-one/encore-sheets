@@ -67,7 +67,7 @@ final class ShareViewController: UIViewController {
         do {
           let dir = batch.appendingPathComponent(String(i), isDirectory: true)
           try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-          let name = Self.name(provider.suggestedName, url: url, type: type)
+          let name = ShareInbox.name(provider.suggestedName, url: url, type: type)
           try FileManager.default.copyItem(at: url, to: dir.appendingPathComponent(name))
           lock.lock()
           saved += 1
@@ -95,20 +95,6 @@ final class ShareViewController: UIViewController {
       guard let type = UTType($0) else { return false }
       return type.conforms(to: .data) && !type.conforms(to: .url)
     }
-  }
-
-  /// The importer goes by the extension, so the name always has one.
-  private static func name(_ suggested: String?, url: URL, type: String) -> String {
-    let fallback = url.lastPathComponent
-    var name = (suggested ?? fallback).replacingOccurrences(of: "/", with: "_")
-    if name.isEmpty || name.hasPrefix(".") { name = fallback }
-    let ext =
-      url.pathExtension.isEmpty
-      ? (UTType(type)?.preferredFilenameExtension ?? "") : url.pathExtension
-    if !ext.isEmpty, (name as NSString).pathExtension.lowercased() != ext.lowercased() {
-      name += "." + ext
-    }
-    return name
   }
 
   private func finished(saved: Int, of total: Int) {

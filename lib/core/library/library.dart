@@ -24,6 +24,7 @@ import '../storage/db/sort_keys.dart';
 import '../storage/pending_files.dart';
 import '../theme/category_colors.dart';
 import '../values/value_match.dart';
+import 'earlier_versions.dart';
 
 part 'library_changes.dart';
 part 'library_arriving.dart';
