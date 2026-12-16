@@ -224,6 +224,19 @@ class _ShoresViewState extends State<ShoresView> {
             ),
           ),
         ),
+      if (!reading && plan.keptInk.isNotEmpty)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              l10n.syncKeptInkPreview(plan.keptInk.length),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.amber,
+              ),
+            ),
+          ),
+        ),
       const SliverToBoxAdapter(child: SizedBox(height: 12)),
       if (_s.phase == SyncPhase.failed && plan == null)
         SliverFillRemaining(child: _log())
@@ -401,7 +414,7 @@ class _ShoresViewState extends State<ShoresView> {
         alignment: WrapAlignment.end,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          if (_s.report case final r? when _s.phase == SyncPhase.done)
+          if (_s.report case final r? when _s.phase == SyncPhase.done) ...[
             Text(
               l10n.syncDoneSummary(r.here, r.there),
               style: EncoreText.sans(
@@ -409,6 +422,15 @@ class _ShoresViewState extends State<ShoresView> {
                 color: EncoreColors.emerald,
               ),
             ),
+            if (r.kept > 0)
+              Text(
+                l10n.syncLogKeptInk(r.kept),
+                style: EncoreText.sans(
+                  size: TextSize.body,
+                  color: EncoreColors.amber,
+                ),
+              ),
+          ],
           AmberButton(
             label: l10n.syncAgain,
             icon: TablerIcons.refresh,

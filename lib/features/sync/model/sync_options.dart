@@ -12,7 +12,9 @@ enum SyncDirection {
 
 /// How a difference between the two sides is settled.
 enum MergeRule {
-  /// The side changed most recently wins.
+  /// The side that changed since the last sync wins; if both did, the one
+  /// changed most recently. Two-way, markings are merged page by page and
+  /// the other version is kept on a hidden layer.
   newest,
 
   /// A dialog asks about each difference.
@@ -55,8 +57,8 @@ enum SyncMode { device, cloud, backup }
 /// wherever they're shown or used.
 class SyncOptions {
   const SyncOptions({
-    this.direction = SyncDirection.toOther,
-    this.rule = MergeRule.alwaysThis,
+    this.direction = SyncDirection.twoWay,
+    this.rule = MergeRule.newest,
     this.addNew = true,
     this.delete = true,
     this.details = true,
@@ -212,7 +214,8 @@ abstract final class SyncRules {
     SyncMode.cloud => searchNewAllowed(o) ? o : o.copyWith(searchNew: false),
   };
 
-  /// The defaults for [mode].
+  /// The defaults for [mode]: both ways with another device or a folder. A
+  /// mode with options saved keeps those (`SyncPrefs`).
   static SyncOptions defaults(SyncMode mode) => switch (mode) {
     SyncMode.backup => const SyncOptions(
       direction: SyncDirection.toThis,

@@ -11857,6 +11857,26 @@
       }
     }
   },
+  "syncLogKeptInk": "{count, plural, =1{Both devices marked 1 score.} other{Both devices marked {count} scores.}} The other version is in a hidden layer.",
+  "@syncLogKeptInk": {
+    "description": "Sync status log and the report after a sync: both devices changed the markings on the same pages of some scores. The newer version shows; the other one was kept on a hidden layer of each score.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "syncKeptInkPreview": "{count, plural, =1{Both devices marked 1 score. The older version goes in a hidden layer.} other{Both devices marked {count} scores. The older versions go in hidden layers.}}",
+  "@syncKeptInkPreview": {
+    "description": "Sync screen, above the lanes, before syncing: both devices changed the markings on the same pages of some scores. The newer version will show; the other one will be kept on a hidden layer of each score.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "syncLogFinished": "Sync completed successfully",
   "@syncLogFinished": {
     "description": "Status log line at the end."
@@ -11889,6 +11909,16 @@
       }
     }
   },
+  "syncWarnEmptyNoTrash": "{side} will be cleared: this device has no scores, so the scores there are deleted. A cloud folder has no Trash.",
+  "@syncWarnEmptyNoTrash": {
+    "description": "Warning before syncing an empty library over a cloud folder that has scores. A cloud folder has no Trash, so its scores can't be brought back there.",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
   "syncWarnMassDelete": "{count, plural, =1{1 score goes to the Trash on {side}.} other{{count} scores go to the Trash on {side}.}}",
   "@syncWarnMassDelete": {
     "description": "Warning before many deletions.",
@@ -11900,6 +11930,34 @@
       "side": {
         "type": "String",
         "example": "this device"
+      }
+    }
+  },
+  "syncWarnMassDeleteNoTrash": "{count, plural, =1{1 score is deleted from {side}.} other{{count} scores are deleted from {side}.}} A cloud folder has no Trash.",
+  "@syncWarnMassDeleteNoTrash": {
+    "description": "Warning before a sync deletes many scores from a cloud folder, which has no Trash to bring them back from.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "side": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
+  "syncWarnReplacedInk": "{count, plural, =1{This replaces newer markings on 1 score on {side}.} other{This replaces newer markings on {count} scores on {side}.}}",
+  "@syncWarnReplacedInk": {
+    "description": "Warning before a sync that makes one side match the other: the side being changed has markings (ink, text, stamps) made since the last sync, which are replaced. Followed by Cancel and Continue.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "side": {
+        "type": "String",
+        "example": "Studio iPad"
       }
     }
   },

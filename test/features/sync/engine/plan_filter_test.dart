@@ -63,14 +63,22 @@ void main() {
       at: 5,
       parts: {
         ScoreSection.details: {'rating': 5},
-        ScoreSection.annotations: {'0': <Object?>[]},
+        ScoreSection.annotations: {
+          '0': [
+            {'k': 'pen', 'l': 0},
+          ],
+        },
       },
     );
     final there = score(
       'a',
       parts: {
         ScoreSection.details: {'rating': 1},
-        ScoreSection.annotations: {'1': <Object?>[]},
+        ScoreSection.annotations: {
+          '1': [
+            {'k': 'pen', 'l': 0},
+          ],
+        },
       },
     );
     final plan = await Planner(snap([here]), snap([there]), twoWay).run();

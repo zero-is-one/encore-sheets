@@ -8,7 +8,9 @@ import '../../../core/device_name.dart';
 import '../local/applier.dart';
 import '../local/local_side.dart';
 import '../model/sync_event.dart';
+import '../model/sync_memory.dart';
 import '../model/sync_plan.dart';
+import '../run/peer_memory.dart';
 import '../run/peer_records.dart';
 import '../run/staging.dart';
 import 'connection.dart';
@@ -35,6 +37,7 @@ class DeviceJoiner extends ChangeNotifier {
   /// The host connected to, and the code both screens show.
   String hostName = '';
   String hostDevice = '';
+  String get _peerId => 'device-$hostDevice';
   String code = '';
 
   /// What the host is asking its owner about (null: nothing).
@@ -165,12 +168,7 @@ class DeviceJoiner extends ChangeNotifier {
         phase = ok ? JoinPhase.done : JoinPhase.failed;
         if (ok) {
           progress = 1;
-          PeerRecords.synced(
-            'device-$hostDevice',
-            name: hostName,
-            scores: 0,
-            twoWay: false,
-          );
+          PeerRecords.synced(_peerId, name: hostName, scores: 0, twoWay: false);
         }
         unawaited(_close());
     }
@@ -181,21 +179,37 @@ class DeviceJoiner extends ChangeNotifier {
     switch (m['t']) {
       case 'snapshot':
         final snap = await local.snapshot();
-        return {'t': 'snapshot', 's': snap.toJson()};
+        return {
+          't': 'snapshot',
+          's': snap.toJson(),
+          'mark': ?PeerMemory.of(_peerId)?.mark,
+        };
       case 'apply':
         final plan = SidePlan.fromJson(
           ((m['plan'] as Map?) ?? const {}).cast(),
         );
         changed = await _apply(plan);
         notifyListeners();
-        return {'t': 'applied', 'changes': changed};
+        final now = await local.saved(only: plan.touched);
+        return {
+          't': 'applied',
+          'changes': changed,
+          'has': fingerprintsOf(now).toJson(),
+        };
+      case 'remember':
+        await PeerMemory.save(
+          _peerId,
+          mark: m['mark']! as String,
+          memory: SyncMemory.fromJson((m['memory']! as Map).cast()),
+        );
+        return {'t': 'remembered'};
     }
     return {'t': 'error', 'message': 'Unknown request'};
   }
 
   Future<int> _apply(SidePlan plan) async {
     final conn = _conn!;
-    final staging = Staging('device-$hostDevice');
+    final staging = Staging(_peerId);
     final staged = <String, File>{};
     for (final ref in plan.files.values) {
       if (local.file(ref.hash) != null) continue;

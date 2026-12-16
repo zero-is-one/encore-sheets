@@ -1,6 +1,9 @@
 ## Sync, backup and Trash
 
-- **Sync** keeps your library the same on your devices through a folder in Google Drive, Dropbox, OneDrive or a WebDAV server.
+- **Sync** keeps your library the same on your devices, either directly between two devices or through a folder in Google Drive, Dropbox, OneDrive or a WebDAV server. It works **Both ways** unless you choose otherwise in its options: what you change on one device reaches the others, and a score you delete goes to the Trash on them too.
+  Encore remembers what both sides had after the last sync, so the side you changed since then wins, even if a device's clock is wrong.
+  **Markings** are put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. Before you sync, and again afterwards, Encore says how many scores this happened to.
+  To make one side match the other instead, change the direction in the options. If that would replace newer markings, or delete many scores, Encore asks first.
   Its **Merge from a backup** mode brings scores, setlists and changes from a backup file or a snapshot into this library, with the options you choose, instead of replacing it.
 - **Backup** keeps a copy of your library in your own cloud storage, so it comes back if this device is lost. Open **Tools › Backup** and pick a service: Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server. The first backup starts once you've signed in, and only new or changed files are uploaded after that.
   Choose **Daily**, **Weekly** or **Monthly**, and what goes in: **Recordings & practice tracks**, **App settings** and **Pedal & MIDI bindings**. Backups wait for Wi‑Fi unless **Use cellular data** is on. They run while the app is open; on Android they can also run in the background. One that was missed runs when you next open the app.

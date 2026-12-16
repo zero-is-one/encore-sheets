@@ -48,7 +48,7 @@ class DeviceHost extends ChangeNotifier {
   int _sent = 0;
 
   /// The options the sync uses (the host's).
-  SyncOptions Function() options = SyncOptions.new;
+  SyncOptions Function() options = () => SyncRules.defaults(SyncMode.device);
 
   /// Starts listening and announcing.
   Future<void> start() async {

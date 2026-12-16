@@ -1,0 +1,455 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/models/score_section.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/annotation_layer.dart';
+import 'package:encore_sheets/features/sync/cloud/cloud_folder.dart';
+import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
+import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
+import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
+import 'package:encore_sheets/features/sync/local/section_stamper.dart';
+import 'package:encore_sheets/features/sync/model/snapshot.dart';
+import 'package:encore_sheets/features/sync/model/sync_event.dart';
+import 'package:encore_sheets/features/sync/model/sync_options.dart';
+import 'package:encore_sheets/features/sync/model/sync_plan.dart';
+import 'package:encore_sheets/features/sync/run/peer_memory.dart';
+import 'package:encore_sheets/features/sync/run/sync_peer.dart';
+import 'package:encore_sheets/features/sync/run/sync_session.dart';
+import 'package:encore_sheets/features/sync/ui/sync_prefs.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../cloud/cloud_peer_test.dart' show FakeDrive;
+
+class Prompter implements SyncPrompter {
+  Prompter({this.ok = true});
+
+  final bool ok;
+  final warned = <SyncWarning>[];
+
+  @override
+  Future<bool> confirm(SyncWarning w) async {
+    warned.add(w);
+    return ok || w.kind == SyncWarningKind.newFolder;
+  }
+
+  @override
+  Future<MergeAnswer> ask(MergeQuestion q) => throw UnimplementedError();
+
+  @override
+  Future<String?> whichScore(
+    SideScore score,
+    SyncSide side,
+    List<SideScore> candidates,
+  ) async => null;
+}
+
+/// A folder that fails, or is written by someone else, at a chosen moment.
+class MovingDrive extends FakeDrive {
+  /// Run before the library is written next.
+  Future<void> Function()? beforeLibrary;
+
+  @override
+  Future<String> write(String path, Uint8List bytes, {String? ifRev}) async {
+    if (path == CloudFolder.library) {
+      final f = beforeLibrary;
+      beforeLibrary = null;
+      await f?.call();
+    }
+    return super.write(path, bytes, ifRev: ifRev);
+  }
+}
+
+Map<String, Object?> pen(double x) => {
+  'k': 'pen',
+  'l': 0,
+  'c': 4278190080,
+  'w': 2.0,
+  'p': [x, x, x + .05, x],
+};
+
+void main() {
+  late Directory tmp;
+
+  setUp(() => tmp = Directory.systemTemp.createTempSync('encore-session-'));
+
+  tearDown(() async {
+    await AppStorage.flush();
+    await Library.close();
+    AppStorage.reset();
+    tmp.deleteSync(recursive: true);
+  });
+
+  /// This process becomes device [name].
+  Future<void> on(String name) async {
+    await AppStorage.flush();
+    AppStorage.reset();
+    await AppStorage.init(dir: Directory('${tmp.path}/$name')..createSync());
+    await Library.load();
+    SectionStamper.install();
+  }
+
+  Future<void> import([int seed = 251]) => Library.shared.importPdf(
+    Uint8List.fromList(List.generate(2000, (i) => i % seed)),
+    fileName: 'Piece $seed.pdf',
+    pages: 3,
+  );
+
+  int id() => Library.shared.scores.single.id;
+
+  Future<void> draw(Map<String, Object?> ink) async {
+    AppStorage.write('ink/${id()}', {
+      ...?AppStorage.read('ink/${id()}'),
+      ...ink,
+    });
+    await AppStorage.flush();
+  }
+
+  /// Dates this device's markings [day] December, as a wrong clock might.
+  Future<void> dated(int day) async {
+    Library.shared.stampSections(id(), {
+      ScoreSection.annotations,
+    }, DateTime.utc(2026, 12, day));
+    await AppStorage.flush();
+  }
+
+  /// How many marks page [p] has, by whether they're on a kept layer.
+  (int, int) marks(int p) {
+    final ink = AppStorage.read('ink/${id()}') ?? const {};
+    final items = (ink['$p'] as List?) ?? const [];
+    final kept = items
+        .where((i) => AnnotationLayer.isKept((i as Map)['l'] as int))
+        .length;
+    return (items.length - kept, kept);
+  }
+
+  CloudPeer cloud(SyncDrive drive) =>
+      CloudPeer(drive, id: 'folder', name: 'Folder');
+
+  Future<SyncSession> sync(
+    SyncPeer peer, {
+    Prompter? prompter,
+    SyncOptions? options,
+  }) async {
+    final s = SyncSession(peer, options ?? SyncRules.defaults(SyncMode.cloud));
+    addTearDown(s.dispose);
+    await s.prepare();
+    expect(s.failure, isNull);
+    await s.run(prompter ?? Prompter());
+    return s;
+  }
+
+  Future<int> left(SyncDrive drive) async {
+    final s = SyncSession(cloud(drive), SyncRules.defaults(SyncMode.cloud));
+    addTearDown(s.dispose);
+    await s.prepare();
+    return s.preview!.changes;
+  }
+
+  test('three devices through one cloud folder keep every mark', () async {
+    final drive = FakeDrive();
+    await on('a');
+    await import();
+    await draw({
+      '0': [pen(.1)],
+      '1': [pen(.2)],
+    });
+    expect((await sync(cloud(drive))).phase, SyncPhase.done);
+    for (final d in ['b', 'c']) {
+      await on(d);
+      await sync(cloud(drive));
+      expect(marks(0), (1, 0));
+    }
+
+    // All three mark; b's clock is far behind.
+    await on('a');
+    await draw({
+      '0': [pen(.1), pen(.3)],
+    });
+    await on('b');
+    await draw({
+      '0': [pen(.1), pen(.4)],
+    });
+    await dated(1);
+    await on('c');
+    await draw({
+      '1': [pen(.2), pen(.5)],
+    });
+
+    await on('a');
+    expect((await sync(cloud(drive))).report!.kept, 0);
+    await on('b');
+    final s = await sync(cloud(drive));
+    expect(s.report!.kept, 1);
+    expect(s.log.singleWhere((e) => e.kind == SyncEventKind.keptInk).count, 1);
+    expect(marks(0), (2, 2));
+    // The layer starts out hidden.
+    final layers = AnnotationLayer.listFromJson(AppStorage.readInkLayers(id()));
+    expect(layers.single.visible, isFalse);
+    expect(await left(drive), 0);
+    await on('c');
+    expect((await sync(cloud(drive))).report!.kept, 0);
+    for (final d in ['a', 'b', 'c']) {
+      await on(d);
+      await sync(cloud(drive));
+      expect(marks(0), (2, 2), reason: d);
+      expect(marks(1), (2, 0), reason: d);
+      expect(await left(drive), 0);
+    }
+  });
+
+  test('a wrong clock doesn\'t bring old marks back', () async {
+    final drive = FakeDrive();
+    await on('a');
+    await import();
+    await draw({
+      '0': [pen(.1)],
+    });
+    await dated(30);
+    await sync(cloud(drive));
+    await on('b');
+    await sync(cloud(drive));
+    await draw({'0': <Object?>[]});
+    await dated(2);
+    await sync(cloud(drive));
+    await on('a');
+    final s = await sync(cloud(drive));
+    expect(s.report!.kept, 0);
+    expect(marks(0), (0, 0));
+  });
+
+  test('the folder changed while syncing: merged again, one layer', () async {
+    final drive = MovingDrive();
+    await on('a');
+    await import();
+    await draw({
+      '0': [pen(.1)],
+    });
+    await sync(cloud(drive));
+    await on('b');
+    await sync(cloud(drive));
+    await draw({
+      '0': [pen(.1), pen(.4)],
+    });
+    await on('a');
+    await draw({
+      '0': [pen(.1), pen(.3)],
+    });
+    await sync(cloud(drive));
+
+    await on('b');
+    drive.beforeLibrary = () async {
+      // Another device writes it just then.
+      final other = cloud(drive);
+      await other.snapshot((_) {}, (_, _) {});
+      await other.apply(SidePlan(), (_) => null, (_) {}, (_, _) {});
+    };
+    final s = await sync(cloud(drive));
+    expect(s.phase, SyncPhase.done);
+    expect(s.log.map((e) => e.kind), contains(SyncEventKind.retrying));
+    expect(marks(0), (2, 2));
+    expect(await left(drive), 0);
+  });
+
+  test('a sync that fails halfway remembers nothing new', () async {
+    final drive = MovingDrive();
+    await on('a');
+    await import();
+    await draw({
+      '0': [pen(.1)],
+    });
+    await sync(cloud(drive));
+    final before = PeerMemory.of('folder')!;
+    await draw({
+      '0': [pen(.1), pen(.3)],
+    });
+    drive.beforeLibrary = () async => throw const SocketException('gone');
+    expect((await sync(cloud(drive))).phase, SyncPhase.failed);
+    final after = PeerMemory.of('folder')!;
+    expect(after.mark, before.mark);
+    expect(after.memory.sameAs(before.memory), isTrue);
+    expect((await sync(cloud(drive))).phase, SyncPhase.done);
+    await on('b');
+    await sync(cloud(drive));
+    expect(marks(0), (2, 0));
+  });
+
+  test('a library put back from before is not taken for edits', () async {
+    final drive = FakeDrive();
+    await on('a');
+    await import();
+    await draw({
+      '0': [pen(.1)],
+    });
+    await sync(cloud(drive));
+    await on('b');
+    await sync(cloud(drive));
+    await on('a');
+    await Library.close();
+    AppStorage.reset();
+    void copy(String from, String to) {
+      for (final f in Directory(
+        '${tmp.path}/$from',
+      ).listSync(recursive: true)) {
+        if (f is! File) continue;
+        final dest = File(
+          f.path.replaceFirst('${tmp.path}/$from', '${tmp.path}/$to'),
+        );
+        dest.parent.createSync(recursive: true);
+        f.copySync(dest.path);
+      }
+    }
+
+    copy('a', 'backup');
+    await on('a');
+    // Two more marks, synced.
+    await draw({
+      '0': [pen(.1), pen(.3), pen(.5)],
+    });
+    await sync(cloud(drive));
+    expect(PeerMemory.of('folder'), isNotNull);
+
+    // The old library comes back; what's remembered stays this device's.
+    await Library.close();
+    AppStorage.reset();
+    final record = File('${tmp.path}/a/library/sync_memory.json');
+    final kept = record.readAsBytesSync();
+    Directory('${tmp.path}/a').deleteSync(recursive: true);
+    copy('backup', 'a');
+    record.writeAsBytesSync(kept);
+    await on('a');
+    expect(marks(0), (1, 0));
+    expect(PeerMemory.of('folder'), isNull);
+    await sync(cloud(drive));
+    expect(marks(0), (3, 0));
+    await on('b');
+    await sync(cloud(drive));
+    expect(marks(0), (3, 0));
+  });
+
+  test('restoring a backup from before the last sync forgets it', () async {
+    final drive = FakeDrive();
+    await on('a');
+    await import();
+    await draw({
+      '0': [pen(.1)],
+    });
+    await sync(cloud(drive));
+    final before = await Backups.create(full: true);
+    await draw({
+      '0': [pen(.1), pen(.3)],
+    });
+    await sync(cloud(drive));
+    final after = await Backups.create(full: true);
+
+    Future<void> restore(Uint8List zip) async {
+      await Backups.restore(zip);
+      await Library.load();
+    }
+
+    // Made after the last sync: the library still comes from it.
+    await restore(after);
+    expect(PeerMemory.of('folder'), isNotNull);
+    await restore(before);
+    expect(marks(0), (1, 0));
+    expect(PeerMemory.of('folder'), isNull);
+    await sync(cloud(drive));
+    expect(marks(0), (2, 0));
+    expect(await left(drive), 0);
+  });
+
+  test('a folder put back, or written by an older app, forgets', () async {
+    final drive = FakeDrive();
+    await on('a');
+    await import();
+    await draw({
+      '0': [pen(.1)],
+    });
+    await sync(cloud(drive));
+    final old = {...drive.files};
+    await draw({
+      '0': [pen(.1), pen(.3)],
+    });
+    await sync(cloud(drive));
+    final peer = cloud(drive);
+    final mark = PeerMemory.of('folder')!.mark;
+    await peer.snapshot((_) {}, (_, _) {});
+    expect(peer.follows(mark), isTrue);
+
+    drive.files
+      ..clear()
+      ..addAll(old);
+    await peer.snapshot((_) {}, (_, _) {});
+    expect(peer.follows(mark), isFalse);
+    await sync(cloud(drive));
+    expect(marks(0), (2, 0));
+    expect(await left(drive), 0);
+  });
+
+  group('one-way', () {
+    const toOther = SyncOptions(
+      direction: SyncDirection.toOther,
+      rule: MergeRule.alwaysThis,
+    );
+
+    test('asks once before newer markings are replaced', () async {
+      final drive = FakeDrive();
+      await on('a');
+      await import();
+      await draw({
+        '0': [pen(.1)],
+      });
+      await sync(cloud(drive));
+      await on('b');
+      await sync(cloud(drive));
+      await draw({
+        '0': [pen(.1), pen(.4)],
+      });
+      await sync(cloud(drive));
+
+      await on('a');
+      final no = Prompter(ok: false);
+      final s = await sync(cloud(drive), prompter: no, options: toOther);
+      expect(s.phase, SyncPhase.cancelled);
+      final w = no.warned.single;
+      expect(w.kind, SyncWarningKind.replacedInk);
+      expect((w.side, w.count), (SyncSide.there, 1));
+      await on('b');
+      expect(await left(drive), 0);
+
+      await on('a');
+      final yes = Prompter();
+      final t = await sync(cloud(drive), prompter: yes, options: toOther);
+      expect(t.phase, SyncPhase.done);
+      expect(yes.warned, hasLength(1));
+      // Remembered, so a two-way sync has nothing to do.
+      expect(await left(drive), 0);
+    });
+  });
+
+  test('saved sync settings stay as they were', () async {
+    await on('a');
+    expect(
+      SyncPrefs.load().options(SyncMode.device).direction,
+      SyncDirection.twoWay,
+    );
+    expect(SyncPrefs.load().options(SyncMode.cloud).rule, MergeRule.newest);
+    // Saved by an earlier version, untouched: its one-way default.
+    const old = SyncOptions(
+      direction: SyncDirection.toOther,
+      rule: MergeRule.alwaysThis,
+    );
+    AppStorage.write('sync_options', {
+      'device': old.toJson(),
+      'cloud': old.toJson(),
+    });
+    final prefs = SyncPrefs.load();
+    for (final m in [SyncMode.device, SyncMode.cloud]) {
+      expect(prefs.options(m).direction, SyncDirection.toOther);
+      expect(prefs.options(m).rule, MergeRule.alwaysThis);
+    }
+  });
+}
