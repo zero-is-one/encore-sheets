@@ -93,6 +93,7 @@ extension LibrarySync on Library {
   /// that uid). Items made from it follow.
   void renameScoreUid(String from, String to) {
     if (from == to) return;
+    EarlierVersions.shared.renameUid(from, to);
     _scores = [
       for (final s in _scores)
         if (s.uid == from)

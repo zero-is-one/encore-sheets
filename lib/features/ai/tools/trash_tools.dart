@@ -1,3 +1,4 @@
+import '../../../core/library/earlier_versions.dart';
 import '../../../core/library/library.dart';
 import '../ai_models.dart';
 import '../ai_store.dart';
@@ -37,7 +38,9 @@ abstract final class TrashTools {
       title: 'List the Trash',
       description:
           'Scores in the Trash, most recently deleted first: id, title, '
-          'composer, when deleted and days left before they are erased.',
+          'composer, when deleted and days left before they are erased. '
+          'earlier_versions lists scores as they were before their pages '
+          'were changed; only the user can restore those, in Tools › Trash.',
       readOnly: true,
       run: (_, _) => _list(),
     ),
@@ -86,6 +89,11 @@ abstract final class TrashTools {
   static Map<String, Object?> _list() {
     final now = DateTime.now();
     final trash = Library.shared.trash;
+    int left(DateTime since) =>
+        (Library.keepDays - now.difference(since).inDays).clamp(
+          0,
+          Library.keepDays,
+        );
     return {
       'count': trash.length,
       'scores': [
@@ -95,8 +103,17 @@ abstract final class TrashTools {
             'title': t.score.title,
             if (t.score.composer.isNotEmpty) 'composer': t.score.composer,
             'deleted': day(t.deletedAt),
-            'days_left': (Library.keepDays - now.difference(t.deletedAt).inDays)
-                .clamp(0, Library.keepDays),
+            'days_left': left(t.deletedAt),
+          },
+      ],
+      'earlier_versions': [
+        for (final v in EarlierVersions.shared.all)
+          {
+            'score_id': ?Library.shared.scoreByUid(v.uid)?.id,
+            'title': v.title,
+            'changed': day(v.changedAt),
+            'pages': v.pages,
+            'days_left': left(v.changedAt),
           },
       ],
     };

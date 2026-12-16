@@ -6,6 +6,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/library/earlier_versions.dart';
 import '../../core/models/score.dart';
 import '../../core/pdf/measured_pages.dart';
 import '../../core/pdf/page_shape.dart';
@@ -14,6 +15,7 @@ import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/score_document.dart';
 import '../import/paper/widgets/paper_dialog.dart';
 import '../reader/marks/page_markings.dart';
+import '../trash/earlier_version_actions.dart';
 import 'page_editor_actions.dart';
 import 'page_editor_model.dart';
 import 'widgets/floating_toast.dart';
@@ -188,17 +190,31 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       return;
     }
     await _run(() async {
-      final score = widget.score;
       final before = widget.writes
-          ? await pageEditsBefore(score, widget.pageCount)
+          ? await savePageEdits(widget.score, _model, _files)
           : null;
-      if (widget.writes) await savePageEdits(score, _model, _files);
       if (!mounted) return;
-      showUndoToast(context, context.l10n.pagesChangesSaved, () {
-        if (before != null) unawaited(restorePageEdits(score, before));
+      final l10n = context.l10n;
+      final overlay = Overlay.of(context, rootOverlay: true);
+      showUndoToast(context, l10n.pagesChangesSaved, () {
+        if (before != null) unawaited(_undo(before, overlay, l10n));
       });
       Navigator.of(context).pop();
     });
+  }
+
+  /// Undo on the toast, after the editor has closed.
+  static Future<void> _undo(
+    EarlierVersion before,
+    OverlayState overlay,
+    AppLocalizations l10n,
+  ) async {
+    try {
+      await undoToEarlierVersion(before);
+    } on Object catch (e) {
+      if (!overlay.mounted) return;
+      showAppToastIn(overlay, l10n.pagesUndoFailed(friendlyError(l10n, e)));
+    }
   }
 
   /// Escape closes the insert menu first, then leaves like Back.
