@@ -102,6 +102,10 @@ enum Paper {
 class ReaderPrefs {
   bool alwaysShowSeek = false;
 
+  /// Holding still on the seek bar of a long score zooms it in to the
+  /// pages nearby.
+  bool seekMagnifier = true;
+
   /// The tab bar shows even with only one tab open.
   bool alwaysShowTabs = false;
   bool autoHide = true;
