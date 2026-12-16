@@ -66,6 +66,13 @@ class _BrowseHeaderState extends State<BrowseHeader> {
     if (!_searching) widget.onSearch('');
   }
 
+  /// The matches show from the first one, wherever the list was scrolled.
+  void _search(String query) {
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position != null && position.pixels > 0) position.jumpTo(0);
+    widget.onSearch(query);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -105,7 +112,7 @@ class _BrowseHeaderState extends State<BrowseHeader> {
           const SizedBox(height: 14),
           PopoverSearchField(
             hint: widget.searchHint,
-            onSearch: widget.onSearch,
+            onSearch: _search,
             autofocus: true,
           ),
         ],
