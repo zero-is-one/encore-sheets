@@ -841,7 +841,7 @@
   "@supportDiagnosticsSubject": {
     "description": "Subject of the shared diagnostics message (e.g. email subject). 'Encore Sheets' is the app name: don't translate it."
   },
-  "settingsAiAbout": "Turn on the server and an AI assistant on the same network can see your scores’ and setlists’ titles and composers, make setlists, and back up your library. It never sees your PDFs, markings or recordings, and is asked to suggest a backup before it changes anything. Encore Sheets itself sends nothing to the cloud.",
+  "settingsAiAbout": "Turn on the server and an AI assistant you pair on the same network can find your scores, look at pictures of their pages, change score details, bookmarks and practice settings, make, change and delete setlists, move scores to the Trash, and back up your library. It can use your practice log only if you allow it. It never sees your markings or hears your recordings, and is asked to suggest a backup before it changes your scores or setlists. Encore Sheets itself sends nothing to the cloud, but an assistant may pass what it reads to the company that runs it.",
   "@settingsAiAbout": {
     "description": "Full explanation in Tools › Connect an AI, shown after tapping More. 'Encore Sheets' is the app name."
   },
@@ -3349,7 +3349,7 @@
   "@privacyChosen": {
     "description": "Support › Privacy policy text (shown in the app when the online policy can't open), paragraph 2."
   },
-  "privacyAssistants": "Connect an AI runs a server on your network only while it’s on and the app is open. Paired assistants see only what you allow, and may pass what they read to the company that runs them.",
+  "privacyAssistants": "Connect an AI runs a server on your network only while it’s on and the app is open. Paired assistants can read score details and pages, without your markings, and change your library. They can use your practice log only if you allow it. They may pass what they read to the company that runs them.",
   "@privacyAssistants": {
     "description": "Support › Privacy policy text (shown in the app when the online policy can't open), paragraph 3. 'Connect an AI' is the name of a tool in the app."
   },
@@ -6927,7 +6927,7 @@
   "@aiNoAssistants": {
     "description": "Connect an AI: row shown when no assistant is paired."
   },
-  "aiIntroSummary": "Assistants on your network can read titles, make setlists and back up.",
+  "aiIntroSummary": "Assistants you pair can read scores and pages, and change your library.",
   "@aiIntroSummary": {
     "description": "One-line intro at the top of Tools › Connect an AI, followed by a More link. Keep short."
   },
@@ -8807,13 +8807,9 @@
   "@setlistLabelHint": {
     "description": "Placeholder of the setlist editor's Label field: a short label shown under the setlist's name."
   },
-  "setlistNewOrFolder": "New setlist or folder",
-  "@setlistNewOrFolder": {
-    "description": "Tooltip of the + button at the top of the Setlists popover, which opens a menu with New setlist and New folder."
-  },
   "setlistFolderNew": "New folder",
   "@setlistFolderNew": {
-    "description": "Menu item in the Setlists popover that makes a folder for setlists; also the title of the dialog asking for its name. Keep short."
+    "description": "Title of the dialog asking for the name of a new folder for setlists. Keep short."
   },
   "setlistFolderNewEllipsis": "New folder…",
   "@setlistFolderNewEllipsis": {
