@@ -168,7 +168,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// Goes to [page] (0-based), with a Back pill for a few seconds.
   void _jumpTo(int page) {
     final from = _page;
-    _goTo(page);
+    _goTo(page, jump: true);
     _showBack(from);
   }
 

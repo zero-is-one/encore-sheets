@@ -63,12 +63,15 @@ extension _Scroll on ScoreViewState {
     return layout.halfTurns ? layout.stopOf(page) : null;
   }
 
-  void _showPoint(int page, double fy) {
+  void _showPoint(int page, double fy, {bool jump = false}) {
     if (widget.scrollMode) {
       if (widget.reflow != null || !_scroll.hasClients) return;
       if (page < 0 || page >= _pages.count) return;
       _scrollPage = page;
-      _scrollTo(_pageTop(page) + landingOffset(fy, _pages.heights[page]));
+      _scrollTo(
+        _pageTop(page) + landingOffset(fy, _pages.heights[page]),
+        jump: jump,
+      );
       return;
     }
     final size = _viewSize;
@@ -196,7 +199,7 @@ extension _Scroll on ScoreViewState {
     paper: widget.paper.color,
     zoom: widget.reflowZoom,
     page: widget.page,
-    seeked: widget.seeked,
+    jumped: widget.jumped,
     enabled: widget.enabled,
     onPageChanged: widget.onPageChanged,
     onZoom: (z) => widget.onReflowZoom?.call(z),

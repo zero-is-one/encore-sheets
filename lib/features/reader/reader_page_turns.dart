@@ -17,9 +17,9 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// Direction of the last turn (for the page animation).
   int _direction = 0;
 
-  /// The last page change came from the seek bar or page grid: scrolling
-  /// pages jump there ([ScoreView.seeked]).
-  bool _seeked = false;
+  /// The last page change was a jump (seek bar, page grid, bookmark, link,
+  /// search, Back pill), not a turn ([ScoreView.jumped]).
+  bool _jumped = false;
   String? _toast;
   Timer? _toastTimer;
 
