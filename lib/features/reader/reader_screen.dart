@@ -445,7 +445,8 @@ class _ReaderScreenState extends State<ReaderScreen>
   );
 
   @override
-  void _goTo(int page, {bool keepPop = false}) {
+  void _goTo(int page, {bool keepPop = false, bool seek = false}) {
+    _seeked = seek;
     _pendingTurn = null;
     _waitingTurns.clear();
     _view.currentState?.cancelPageSlide();
