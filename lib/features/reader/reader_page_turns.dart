@@ -3,7 +3,7 @@ part of 'reader_screen.dart';
 /// Page position and turning for [ReaderScreen]: the first/last page
 /// toast, the piece pill and, in a setlist, turning past the end straight
 /// into the neighbouring piece.
-mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
+mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   /// The open score as the library has it now (its details may have been
   /// edited since it opened).
   Score get _score => Library.shared.tryById(_current.id) ?? _current;
@@ -401,8 +401,10 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   }
 
   /// Opens the score before or after this one in the library, A–Z by
-  /// title, on [page] if given. False when there's none.
+  /// title, on [page] if given. False when there's none. Nothing opens
+  /// with another screen in front (a MIDI pedal pressed there).
   bool _openInLibrary(int dir, {int? page, bool perform = false}) {
+    if (!_inFront) return true;
     final all = [...Library.shared.visibleScores]
       ..sort((a, b) => a.title.compareTo(b.title));
     final here = all.indexWhere((s) => s.id == _current.id);

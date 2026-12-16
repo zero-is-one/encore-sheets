@@ -41,10 +41,7 @@ extension _WaitingButtons on _ReaderScreenState {
   /// covers the reader, or if what it starts was started another way (it
   /// would stop it).
   void _waited(PageButton b) {
-    if (!mounted ||
-        !_marks.buttons.contains(b) ||
-        _stops(b) ||
-        !(ModalRoute.of(context)?.isCurrent ?? true)) {
+    if (!mounted || !_marks.buttons.contains(b) || _stops(b) || !_inFront) {
       return;
     }
     _actButton(b);

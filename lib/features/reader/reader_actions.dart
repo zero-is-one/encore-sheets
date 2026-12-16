@@ -122,12 +122,15 @@ extension _Actions on _ReaderScreenState {
   /// The setlist being read was changed (its running order, from the title
   /// dropdown or the editor): a new reader reads it as saved now, on the
   /// same piece and page. Nothing to do if the order is unchanged, or the
-  /// open piece is no longer in it.
+  /// open piece is no longer in it. With another screen in front (the
+  /// setlist editor), it waits: [replaceReader] would put the new reader in
+  /// that screen's place and leave this one alive under it.
   void _readEditedSetlist() {
+    if (!mounted || !_inFront) return;
     final slot = _setlistEditedSlot;
     _setlistEditedSlot = null;
     final was = widget.setlist;
-    if (!mounted || was == null) return;
+    if (was == null) return;
     final now = Library.shared.setlistById(was.id);
     if (now == null || now.sameOrderAs(was)) return;
     final at =
@@ -260,8 +263,10 @@ extension _Actions on _ReaderScreenState {
   }
 
   /// A MIDI message set to open score [id] arrived (Score details › MIDI).
+  /// Not with another screen in front, nor once back from it: opening a
+  /// score minutes later would only surprise.
   void _openFromMidi(int id) {
-    if (id == _current.id || !mounted) return;
+    if (!mounted || !_inFront || id == _current.id) return;
     final score = Library.shared.tryById(id);
     if (score == null) return;
     final l = widget.setlist;

@@ -33,7 +33,7 @@ Open **Tools › Ensemble** and pick what this tablet will do:
 - **Join someone**: **Scan code**, or type the 4-character code from the leader's screen and tap **Join**.
 - **Be the remote**: this tablet shows no score; it turns pages and picks scores for every follower. Tap a device at the bottom to see its screen. The score list shows only scores every device has.
 
-The devices must be on the same Wi-Fi network. While following, the card lets you choose what this tablet takes from the leader: **Turn pages with the leader** and **Open the leader’s scores**. Turn on **Be the other page** to set this tablet beside the leader's: together they show two pages, with the leader's markings. Pick **I’m on the left** or **I’m on the right**, then **Show my page**.
+The devices must be on the same Wi-Fi network. While following, the card lets you choose what this tablet takes from the leader: **Turn pages with the leader** and **Open the leader’s scores**. With something else open, such as the setlist editor or the Logbook, the leader's score waits and opens when you come back. Turn on **Be the other page** to set this tablet beside the leader's: together they show two pages, with the leader's markings. Pick **I’m on the left** or **I’m on the right**, then **Show my page**.
 
 ### What everyone reads in Ensemble
 

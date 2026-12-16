@@ -107,7 +107,7 @@ extension _ToolActions on _ReaderScreenState {
 
   /// Next, previous, new and close tab, as the tab bar does them.
   void _tabAction(ReaderAction a) {
-    if (_pageBusy) return;
+    if (_pageBusy || !_inFront) return;
     final tabs = ReaderTabs.shared;
     switch (a) {
       case ReaderAction.nextTab:
