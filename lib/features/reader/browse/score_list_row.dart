@@ -10,8 +10,8 @@ import '../../../core/widgets/open_pill.dart';
 import 'score_tags.dart';
 import 'select_check.dart';
 
-/// Score row in the Scores popover, on one line (two with [info]): title with its status
-/// annotated mark and OPEN pill, then composer, tags, pages
+/// Score row in the Scores popover, on one line (two with [info]): title
+/// with its OPEN pill, then composer, tags, pages
 /// and one ⋯ button for the row's actions. The row ends in a single quiet
 /// button rather than a toggle and a button on every row.
 class ScoreListRow extends StatelessWidget {
@@ -169,22 +169,11 @@ class ScoreListRow extends StatelessWidget {
     child: OpenPill(compact: true),
   );
 
-  /// Small annotated mark after the title (status only; the actions are
-  /// in the ⋯ menu).
-  List<Widget> _marks() => [
-    if (score.annotated)
-      const Padding(
-        padding: EdgeInsetsDirectional.only(start: 6),
-        child: AppIcon(TablerIcons.brush, size: 11, color: EncoreColors.amber),
-      ),
-  ];
-
-  /// Title, marks and open pill: the title gives way first.
+  /// Title and open pill: the title gives way first.
   Widget _titleLine() => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       Flexible(child: _title()),
-      ..._marks(),
       if (open) _openPill(),
     ],
   );
