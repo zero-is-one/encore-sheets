@@ -29,7 +29,7 @@ class ReflowStrip extends StatefulWidget {
     required this.enabled,
     required this.onPageChanged,
     required this.onZoom,
-    this.seeked = false,
+    this.jumped = false,
     this.fromEnd = false,
     this.finding = false,
     super.key,
@@ -43,9 +43,9 @@ class ReflowStrip extends StatefulWidget {
   /// 0-based page to show.
   final int page;
 
-  /// [page] was picked on the seek bar or page grid: the strip jumps
+  /// [page] was jumped to ([ScoreView.jumped]): the strip goes straight
   /// there instead of running past the music in between.
-  final bool seeked;
+  final bool jumped;
 
   /// Opened at its very end, not at [page]'s start: turned back into
   /// this setlist piece from the next.
@@ -116,7 +116,7 @@ class ReflowStripState extends State<ReflowStrip> {
     super.didUpdateWidget(oldWidget);
     if (widget.page != _reported && _scroll.hasClients && _layout != null) {
       _reported = widget.page;
-      if (widget.seeked) {
+      if (widget.jumped) {
         // After layout, so its scroll notification can update the reader.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || !_scroll.hasClients) return;

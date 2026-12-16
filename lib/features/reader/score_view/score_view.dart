@@ -264,7 +264,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     }
     if (widget.scrollMode && widget.page != _scrollPage && _scroll.hasClients) {
       _scrollPage = widget.page;
-      _scrollTo(_pageTop(widget.page), jump: widget.seeked);
+      _scrollTo(_pageTop(widget.page), jump: widget.jumped);
     }
     if (widget.scrollMode &&
         widget.reflow == null &&
@@ -409,11 +409,11 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
 
   /// After a jump to [page]: brings the point [fy] of the way down it near
   /// the top of the screen, once the page shows. Scrolling pages scroll
-  /// there and a tall page moves down to it; other views show the whole
-  /// page already.
-  void showPoint(int page, double fy) =>
+  /// there (straight there with [jump]) and a tall page moves down to it;
+  /// other views show the whole page already.
+  void showPoint(int page, double fy, {bool jump = false}) =>
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _showPoint(page, fy);
+        if (mounted) _showPoint(page, fy, jump: jump);
       });
 
   /// Music never flips: in a right-to-left app (Arabic, Hebrew) the score

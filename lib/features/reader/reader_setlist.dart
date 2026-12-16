@@ -241,7 +241,7 @@ mixin _SetlistPages on State<ReaderScreen> {
       },
       onSeek: (i) {
         final at = pieces.locate(i);
-        if (at.piece == here) return _goTo(at.page, seek: true);
+        if (at.piece == here) return _goTo(at.page);
         _openPiece(
           at.piece,
           page: at.page,
@@ -253,5 +253,5 @@ mixin _SetlistPages on State<ReaderScreen> {
     );
   }
 
-  void _goTo(int page, {bool seek});
+  void _goTo(int page);
 }

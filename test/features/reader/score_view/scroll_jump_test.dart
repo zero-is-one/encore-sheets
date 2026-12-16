@@ -44,19 +44,22 @@ void main() {
   for (final reflow in [false, true]) {
     final name = reflow ? 'Reflow' : 'Scroll';
 
-    /// The scroll offsets one frame after page 81 is asked for, and once
+    /// The scroll offsets just after page 81 is asked for, and once
     /// everything has settled.
     Future<(double, double)> goFar(
       WidgetTester tester, {
-      required bool seeked,
+      required bool jumped,
+      double? landing,
     }) async {
+      final key = GlobalKey<ScoreViewState>();
       final pages = <int>[];
       Widget view(int page) => LocalizedApp(
         home: ScoreView(
+          key: key,
           document: document,
           page: page,
           direction: 1,
-          seeked: seeked,
+          jumped: jumped,
           twoUp: false,
           scrollMode: true,
           reflow: reflow ? zones : null,
@@ -77,24 +80,44 @@ void main() {
 
       await tester.pumpWidget(view(0));
       await tester.pump();
+      if (landing != null) {
+        key.currentState!.showPoint(80, landing, jump: jumped);
+      }
       await tester.pumpWidget(view(80));
+      await tester.pump();
       await tester.pump();
       final first = offset();
       await tester.pump(const Duration(seconds: 1));
       await tester.pump();
       // A jump passes no page on its way.
-      if (seeked) expect(pages.where((p) => p != 80), isEmpty);
+      if (jumped) expect(pages.where((p) => p != 80), isEmpty);
       return (first, offset());
     }
 
-    testWidgets('$name: a seek jumps straight to its page', (tester) async {
-      final (first, settled) = await goFar(tester, seeked: true);
+    testWidgets('$name: a jump goes straight to its page', (tester) async {
+      final (first, settled) = await goFar(tester, jumped: true);
       expect(first, greaterThan(1000));
       expect(first, settled);
     });
 
+    if (!reflow) {
+      testWidgets('$name: a link jumps straight to its landing', (
+        tester,
+      ) async {
+        final (top, _) = await goFar(tester, jumped: true);
+        await tester.pumpWidget(const SizedBox());
+        final (first, settled) = await goFar(
+          tester,
+          jumped: true,
+          landing: 0.5,
+        );
+        expect(first, greaterThan(top));
+        expect(first, settled);
+      });
+    }
+
     testWidgets('$name: other page changes still glide', (tester) async {
-      final (first, settled) = await goFar(tester, seeked: false);
+      final (first, settled) = await goFar(tester, jumped: false);
       expect(first, lessThan(settled));
     });
   }

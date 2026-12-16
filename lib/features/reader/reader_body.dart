@@ -177,7 +177,7 @@ extension _Body on _ReaderScreenState {
                   pieceRevision: revision,
                   page: _page,
                   direction: _direction,
-                  seeked: _seeked,
+                  jumped: _jumped,
                   twoUp: _twoUp,
                   scrollMode: _scrollMode,
                   layout: _layout(_marks),
