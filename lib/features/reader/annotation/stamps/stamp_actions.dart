@@ -45,7 +45,7 @@ class StampActions extends StatelessWidget {
       for (final n in sel)
         if (n < items.length) items[n],
     ];
-    final colour = chosen.isEmpty ? null : chosen.first.color;
+    final colour = chosen.isEmpty ? null : chosen.first.shownColor;
     return FrostedPanel(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Column(

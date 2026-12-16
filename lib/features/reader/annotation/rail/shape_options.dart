@@ -4,143 +4,84 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/theme/ink_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../color/color_picker.dart';
-import '../drawing_presets.dart';
-import '../toolbar_parts.dart';
-import 'option_controls.dart';
 import 'option_parts.dart';
 import 'rail_prefs.dart';
-import 'shape_glyph.dart';
+import 'shape_grid.dart';
+import 'shape_look.dart';
+import 'shape_sample.dart';
+import 'shape_style_controls.dart';
 import 'tool_settings.dart';
 
-/// The Shapes tool's options: the chosen shape's name with the sliders
-/// button (top right) that shows or hides the tray, a palette of shapes
-/// under Lines, Outlines and Music, then the tray: the shapes' own stroke
-/// size, opacity and color. The last color swatch opens the color picker
-/// beside the options, as the pen's does.
-class ShapeOptions extends StatelessWidget {
+/// The Shapes tool's options: a sample of the chosen shape over a grid of
+/// them all. Tapping the sample turns the panel over to that shape's own
+/// style: its outline, and a closed shape's fill. The last swatch of a
+/// color row opens the color picker beside the options, as the pen's does.
+class ShapeOptions extends StatefulWidget {
   const ShapeOptions({required this.session, super.key});
 
   final AnnotationSession session;
 
-  /// As wide as the stamps card.
+  @override
+  State<ShapeOptions> createState() => _ShapeOptionsState();
+}
+
+class _ShapeOptionsState extends State<ShapeOptions> {
   static const _width = 340.0;
   static const _gap = 10.0;
 
-  /// [v] to the half point, without a trailing ".0".
-  static String _size(double v) {
-    final r = (v * 2).round() / 2;
-    return r == r.roundToDouble() ? '${r.round()}' : r.toStringAsFixed(1);
+  /// Showing the chosen shape's style rather than the shapes.
+  bool _styling = false;
+
+  /// The color picker is for the fill, not the outline.
+  bool _pickingFill = false;
+
+  AnnotationSession get _s => widget.session;
+  ShapeLook get _look => _s.shapeLook;
+
+  void _change(ShapeLook look) {
+    final t = ToolSettings.shared;
+    t.set(() => t.shapeLooks = {...t.shapeLooks, _s.shape: look});
   }
+
+  void _turn({required bool styling}) {
+    if (_s.colorPickerOpen) {
+      _s.update(() {
+        _s.colorPickerOpen = false;
+        _s.onPickColor = null;
+      });
+    }
+    setState(() => _styling = styling);
+  }
+
+  /// Opens the color picker for the fill or the outline; closes it when
+  /// it's open for that already.
+  void _togglePicker({required bool fill}) => _s.update(() {
+    _s.colorPickerOpen = !(_s.colorPickerOpen && _pickingFill == fill);
+    _s.onPickColor = null;
+    _pickingFill = fill;
+  });
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final s = session;
-    final t = ToolSettings.shared;
-
     final options = OptionsPanel(
       width: _width - 24,
-      children: [
-        SizedBox(
-          height: 40,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  s.shape.label(l10n),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(
-                    size: TextSize.subhead,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              ToolbarButton(
-                icon: TablerIcons.adjustments_horizontal,
-                tooltip: l10n.annotationShapeSettings,
-                selected: t.shapeTrayOpen,
-                onTap: () {
-                  // Closing the tray also closes its color picker.
-                  if (s.colorPickerOpen) {
-                    s.update(() {
-                      s.colorPickerOpen = false;
-                      s.onPickColor = null;
-                    });
-                  }
-                  t.set(() => t.shapeTrayOpen = !t.shapeTrayOpen);
-                },
-              ),
-            ],
-          ),
-        ),
-        for (final g in ShapeGroup.values) ...[
-          OptionLabel(g.label(l10n)),
-          Wrap(
-            spacing: 5,
-            runSpacing: 5,
-            children: [
-              for (final k in ShapeKind.values)
-                if (k.group == g)
-                  ShapeTile(
-                    kind: k,
-                    label: k.label(l10n),
-                    selected: s.shape == k,
-                    // Picked, the panel closes for drawing it.
-                    onTap: () => s.update(() {
-                      s.shape = k;
-                      s.optionsOpen = false;
-                    }),
-                  ),
-            ],
-          ),
-        ],
-        if (t.shapeTrayOpen)
-          OptionTray(
-            children: [
-              OptionStepSlider(
-                label: l10n.annotationOptionSize,
-                value: t.shapeSize,
-                min: ToolSettings.shapeSizes.min,
-                max: ToolSettings.shapeSizes.max,
-                step: 0.5,
-                shown: _size(t.shapeSize),
-                onChanged: (v) => t.set(() => t.shapeSize = v),
-              ),
-              OptionStepSlider(
-                label: l10n.annotationOptionOpacity,
-                value: t.shapeOpacity,
-                min: ToolSettings.shapeOpacities.min,
-                max: ToolSettings.shapeOpacities.max,
-                step: 0.1,
-                shown: '${(t.shapeOpacity * 100).round()}%',
-                onChanged: (v) => t.set(() => t.shapeOpacity = v),
-              ),
-              OptionColorLine(
-                label: l10n.annotationOptionColor,
-                colors: penColors,
-                selected: t.shapeColor,
-                onPick: (c) => t.set(() => t.shapeColor = c ?? t.shapeColor),
-                custom: l10n.colorPickerOpen,
-                customOpen: s.colorPickerOpen,
-                onCustom: () => s.update(() {
-                  s.colorPickerOpen = !s.colorPickerOpen;
-                  s.onPickColor = null;
-                }),
-              ),
-            ],
-          ),
-      ],
+      children: _styling ? _style(context) : _shapes(),
     );
-    if (!s.colorPickerOpen) return options;
+    if (!_styling || !_s.colorPickerOpen) return options;
 
+    final fill = _pickingFill && _s.shape.closed;
     final picker = ColorPickerPanel(
-      color: t.shapeColor,
-      onChanged: (c) => t.set(() => t.shapeColor = c),
-      session: s,
+      // The outline and the fill each start from their own color.
+      key: ValueKey(fill),
+      color: (fill ? _look.fill : _look.color) ?? InkColors.yellow,
+      onChanged: (c) => _change(
+        fill ? _look.copyWith(fill: () => c) : _look.copyWith(color: () => c),
+      ),
+      session: _s,
     );
     final right = RailPrefs.shared.right;
     return LayoutBuilder(
@@ -168,72 +109,157 @@ class ShapeOptions extends StatelessWidget {
       },
     );
   }
+
+  List<Widget> _shapes() => [
+    const SizedBox(height: 4),
+    _SampleButton(
+      kind: _s.shape,
+      look: _look,
+      onTap: () => _turn(styling: true),
+    ),
+    const SizedBox(height: 8),
+    ShapeGrid(
+      selected: _s.shape,
+      look: ToolSettings.shared.shapeLook,
+      // Picked, the panel closes for drawing it.
+      onPick: (k) => _s.update(() {
+        _s.shape = k;
+        _s.optionsOpen = false;
+      }),
+    ),
+  ];
+
+  List<Widget> _style(BuildContext context) => [
+    _StyleHeader(
+      title: _s.shape.label(context.l10n),
+      onBack: () => _turn(styling: false),
+    ),
+    ShapeSample(kind: _s.shape, look: _look, size: const Size(_width - 24, 60)),
+    const SizedBox(height: 6),
+    ShapeStyleControls(
+      kind: _s.shape,
+      look: _look,
+      onChanged: _change,
+      onColorPicker: () => _togglePicker(fill: false),
+      onFillPicker: () => _togglePicker(fill: true),
+      colorPickerOpen: _s.colorPickerOpen && !_pickingFill,
+      fillPickerOpen: _s.colorPickerOpen && _pickingFill,
+    ),
+  ];
 }
 
-/// One shape in the palette: its drawing over its name, lit amber when
-/// [selected].
-class ShapeTile extends StatelessWidget {
-  const ShapeTile({
+/// The chosen shape as it will be drawn, its name and Change style.
+class _SampleButton extends StatelessWidget {
+  const _SampleButton({
     required this.kind,
-    required this.label,
-    required this.selected,
+    required this.look,
     required this.onTap,
-    super.key,
   });
 
   final ShapeKind kind;
-  final String label;
-  final bool selected;
+  final ShapeLook look;
   final VoidCallback onTap;
-
-  /// Four to a row in the options' 316-wide column.
-  static const _size = Size(75, 56);
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? EncoreColors.amber : Colors.white;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      child: SizedBox.fromSize(
-        size: _size,
-        child: Tap(
-          onTap: onTap,
-          radius: 10,
-          color: selected
-              ? EncoreColors.amber.withValues(alpha: 0.16)
-              : EncoreColors.fill,
-          border: Border.all(
-            color: selected
-                ? EncoreColors.amber.withValues(alpha: 0.55)
-                : Colors.transparent,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ShapeGlyph(kind: kind, color: fg),
-                const SizedBox(height: 4),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: EncoreText.sans(
-                      size: TextSize.caption,
-                      weight: FontWeight.w500,
-                      color: fg,
+    final l10n = context.l10n;
+    Widget line(String text, double size, Color color) => Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: EncoreText.sans(size: size, weight: FontWeight.w600, color: color),
+    );
+    return MergeSemantics(
+      child: Tap(
+        onTap: onTap,
+        radius: 12,
+        color: EncoreColors.fillRaised,
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: Row(
+            children: [
+              ShapeSample(kind: kind, look: look, size: const Size(132, 54)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    line(kind.label(l10n), TextSize.subhead, Colors.white),
+                    line(
+                      l10n.annotationShapeChangeStyle,
+                      TextSize.footnote,
+                      EncoreColors.amber,
                     ),
+                  ],
+                ),
+              ),
+              AppIcon(
+                TablerIcons.chevron_right,
+                size: 16,
+                color: EncoreColors.textTertiary,
+                directional: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Over a shape's style: the way back to the shapes, and which shape it is.
+class _StyleHeader extends StatelessWidget {
+  const _StyleHeader({required this.title, required this.onBack});
+
+  final String title;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 44,
+    child: Row(
+      children: [
+        Tap(
+          onTap: onBack,
+          radius: 8,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 2,
+              children: [
+                const AppIcon(
+                  TablerIcons.chevron_left,
+                  size: 16,
+                  color: EncoreColors.amber,
+                  directional: true,
+                ),
+                Text(
+                  context.l10n.annotationToolShapes,
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    weight: FontWeight.w600,
+                    color: EncoreColors.amber,
                   ),
                 ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.end,
+            style: EncoreText.sans(
+              size: TextSize.subhead,
+              weight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

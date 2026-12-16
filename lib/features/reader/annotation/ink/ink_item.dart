@@ -52,6 +52,14 @@ class InkItem {
 
   bool get isStroke => kind == InkKind.pen || kind == InkKind.highlighter;
 
+  /// A closed shape with color inside. Without an outline its [color] is
+  /// fully clear.
+  bool get isFilledShape => isStroke && style.fill != null && points.length > 2;
+
+  /// The color it's seen in: its own, or a shape with no outline's fill.
+  Color get shownColor =>
+      isFilledShape && color.a == 0 ? style.fill!.withValues(alpha: 1) : color;
+
   /// Rough bounds in fractions of a Letter-shaped page: the frame saved
   /// stamps are kept in ([boundsOn] for a page of another shape).
   Rect get bounds => boundsOn(letterAspect);
@@ -97,17 +105,20 @@ class InkItem {
     style: style,
   );
 
+  /// In [c]. A shape with no outline changes its fill, just as see-through.
   InkItem recoloured(Color c) => InkItem(
     kind: kind,
     layer: layer,
-    color: c,
+    color: isFilledShape && color.a == 0 ? c.withValues(alpha: 0) : c,
     width: width,
     opacity: opacity,
     points: points,
     pressures: pressures,
     tilts: tilts,
     text: text,
-    style: style,
+    style: isFilledShape && color.a == 0
+        ? style.copyWith(fill: () => c.withValues(alpha: style.fill!.a))
+        : style,
   );
 
   InkItem withOpacity(double o) => InkItem(
@@ -120,7 +131,14 @@ class InkItem {
     pressures: pressures,
     tilts: tilts,
     text: text,
-    style: style,
+    // A shape's fill keeps its share of the outline's opacity.
+    style: isFilledShape && opacity > 0
+        ? style.copyWith(
+            fill: () => style.fill!.withValues(
+              alpha: (style.fill!.a * o / opacity).clamp(0, 1),
+            ),
+          )
+        : style,
   );
 
   /// Grown by [factor] around [about] (page fractions): its points spread

@@ -326,6 +326,16 @@ void paintItem(
         );
         return;
       }
+      if (i.isFilledShape) {
+        // See-through like a highlighter, so the notes inside stay readable.
+        canvas.drawPath(
+          strokePath([for (final p in pts) at(p)], i.style),
+          Paint()
+            ..color = i.style.fill!
+            ..blendMode = blend ?? BlendMode.multiply,
+        );
+        if (color.a == 0) return;
+      }
       paintParts(canvas, strokeParts(i, size, k, amount), paint, color);
   }
 }

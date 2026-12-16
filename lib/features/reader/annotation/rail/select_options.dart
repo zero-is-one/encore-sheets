@@ -168,7 +168,7 @@ class _SelectOptionsState extends State<SelectOptions> {
       ToolbarButton(
         tooltip: l10n.annotationSelectionRecolor,
         selected: _swatches,
-        glyph: (_) => _Swatch(chosen.first.color, size: 20),
+        glyph: (_) => _Swatch(chosen.first.shownColor, size: 20),
         onTap: () => setState(() => _swatches = !_swatches),
       ),
     ];
@@ -183,7 +183,7 @@ class _SelectOptionsState extends State<SelectOptions> {
           .where((c) => !quick.contains(c.toARGB32()))
           .take(5),
     ];
-    final now = chosen.first.color.toARGB32();
+    final now = chosen.first.shownColor.toARGB32();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(

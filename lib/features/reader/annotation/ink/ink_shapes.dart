@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/encore_colors.dart';
 import '../annotation_session.dart';
+import 'ink_lasso.dart';
 import 'ink_model.dart';
 import 'ink_text_metrics.dart';
 
@@ -22,13 +23,28 @@ import 'ink_text_metrics.dart';
   return (wing(0.5), wing(-0.5));
 }
 
+/// A shape's curve from [a] to [b], bowed by a fifth of its length, and the
+/// point it bends towards. Left to right it arches up, right to left down.
+(List<Offset>, Offset) _arc(Offset a, Offset b) {
+  final d = b - a;
+  final control = (a + b) / 2 + Offset(d.dy, -d.dx) * 0.4;
+  return (
+    [for (var i = 0; i <= 32; i++) _bend(a, control, b, i / 32)],
+    control,
+  );
+}
+
+/// [t] of the way along the quadratic curve from [a] to [b].
+Offset _bend(Offset a, Offset control, Offset b, double t) =>
+    a * ((1 - t) * (1 - t)) + control * (2 * t * (1 - t)) + b * (t * t);
+
 /// The outline of [shape] dragged from [a] to [b], as one stroke's points
 /// (page fractions). Hairpins open towards [b] (crescendo) or close. A
 /// slur dragged left to right arches up, right to left it hangs down.
 List<Offset> shapePoints(ShapeKind shape, Offset a, Offset b) {
   final box = Rect.fromPoints(a, b);
   switch (shape) {
-    case ShapeKind.line || ShapeKind.dashed:
+    case ShapeKind.line:
       return [a, b];
     case ShapeKind.arrow:
       if (a == b) return [a, b];
@@ -39,6 +55,11 @@ List<Offset> shapePoints(ShapeKind shape, Offset a, Offset b) {
       final (a1, a2) = _wings(b, a);
       final (b1, b2) = _wings(a, b);
       return [a1, a, a2, a, b, b1, b, b2];
+    case ShapeKind.curvedArrow:
+      if (a == b) return [a, b];
+      final (pts, control) = _arc(a, b);
+      final (w1, w2) = _wings(control, b);
+      return [...pts, w1, b, w2];
     case ShapeKind.rectangle:
       return [a, Offset(b.dx, a.dy), b, Offset(a.dx, b.dy), a];
     case ShapeKind.rounded:
@@ -64,13 +85,57 @@ List<Offset> shapePoints(ShapeKind shape, Offset a, Offset b) {
         box.topRight,
       ];
     case ShapeKind.slur:
-      final d = b - a;
-      // Square to the drag, arching by a fifth of its length.
-      final lift = Offset(d.dy, -d.dx) * 0.4;
-      final control = (a + b) / 2 + lift;
-      Offset at(double t) =>
-          a * ((1 - t) * (1 - t)) + control * (2 * t * (1 - t)) + b * (t * t);
-      return [for (var i = 0; i <= 32; i++) at(i / 32)];
+      return _arc(a, b).$1;
+    case ShapeKind.star:
+      return [
+        for (var i = 0; i <= 10; i++)
+          box.center +
+              Offset(
+                    box.width / 2 * math.sin(i % 10 * math.pi / 5),
+                    box.height / -2 * math.cos(i % 10 * math.pi / 5),
+                  ) *
+                  (i.isEven ? 1 : 0.4),
+      ];
+    case ShapeKind.cross:
+      // Out and back along each arm, so it's one stroke.
+      final c = box.center;
+      return [
+        box.topLeft,
+        c,
+        box.bottomRight,
+        c,
+        box.topRight,
+        c,
+        box.bottomLeft,
+      ];
+    case ShapeKind.brace:
+      // Points back to where the drag started, as a bracket's back does.
+      final arm = math.max(box.width, 0.012) * (a.dx <= b.dx ? 1 : -1);
+      final tip = a.dx + arm;
+      final spine = a.dx + arm / 2;
+      final q = math.min(0.015, box.height / 4);
+      final mid = box.center.dy;
+      Iterable<Offset> turn(Offset from, Offset corner, Offset to) => [
+        for (var i = 0; i <= 8; i++) _bend(from, corner, to, i / 8),
+      ];
+      return [
+        ...turn(
+          Offset(tip, box.top),
+          Offset(spine, box.top),
+          Offset(spine, box.top + q),
+        ),
+        ...turn(Offset(spine, mid - q), Offset(spine, mid), Offset(a.dx, mid)),
+        ...turn(
+          Offset(a.dx, mid),
+          Offset(spine, mid),
+          Offset(spine, mid + q),
+        ).skip(1),
+        ...turn(
+          Offset(spine, box.bottom - q),
+          Offset(spine, box.bottom),
+          Offset(tip, box.bottom),
+        ),
+      ];
     case ShapeKind.bracket:
       // Opens away from where the drag started.
       final arm = math.max(box.width, 0.006);
@@ -159,6 +224,7 @@ bool inkTouches(InkItem i, Offset at, double reach, double aspect) {
     return i.boundsOn(aspect).inflate(reach).contains(at);
   }
   final pts = i.points;
+  if (i.isFilledShape && insideLoop(at, pts)) return true;
   for (var n = 0; n < pts.length; n++) {
     final a = pts[n];
     final b = n + 1 < pts.length ? pts[n + 1] : a;

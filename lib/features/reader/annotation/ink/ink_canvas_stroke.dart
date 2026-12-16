@@ -42,7 +42,7 @@ extension _Stroke on _InkCanvasState {
   double _inkWidth(AnnotationTool? tool, NamedPreset pen) => switch (tool) {
     AnnotationTool.pencil when pen.flat && pen.draws == PenDraws.box => 0,
     AnnotationTool.pencil => pen.width,
-    AnnotationTool.shapes => _s.shapePen.width,
+    AnnotationTool.shapes => _s.shapeLook.lineWidth,
     _ => 0,
   };
 
@@ -142,17 +142,11 @@ extension _Stroke on _InkCanvasState {
         );
       case AnnotationTool.shapes:
         if (_points.length < 2) return null;
-        final ink = _s.shapePen;
-        return InkItem(
-          kind: InkKind.pen,
+        return _s.shapeLook.ink(
+          _s.shape,
+          _points.first,
+          _points.last,
           layer: layer,
-          color: ink.color,
-          width: ink.width,
-          opacity: ink.opacity,
-          points: shapePoints(_s.shape, _points.first, _points.last),
-          // Dashes are a shape of their own, not the pen's setting. Shapes
-          // keep their corners sharp: arrowheads, boxes, hairpins.
-          style: InkStyle(dashed: _s.shape == ShapeKind.dashed, straight: true),
         );
       default:
         return null;
@@ -258,7 +252,7 @@ extension _Stroke on _InkCanvasState {
     for (final n in widget.ink.drawOrder(items).reversed) {
       final i = items[n];
       if (!inkTouches(i, at, 0.015, _aspect)) continue;
-      pick(i.color);
+      pick(i.shownColor);
       _s.update(() => _s.onPickColor = null);
       return;
     }
@@ -271,7 +265,7 @@ extension _Stroke on _InkCanvasState {
     final items = widget.ink.on(widget.page);
     bool hit(InkItem i) {
       if (!widget.ink.showsLayer(i.layer)) return false;
-      if (!i.isStroke || i.style.box) {
+      if (!i.isStroke || i.style.box || i.isFilledShape) {
         return box.overlaps(i.boundsOn(_aspect));
       }
       return i.points.any(box.contains);
