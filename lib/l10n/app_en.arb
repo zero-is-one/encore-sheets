@@ -8420,7 +8420,7 @@
   "@browseSortPlayed": {
     "description": "Sort option of the Setlists popover: most recently played first, never played last. Shown in a chip-sized dropdown."
   },
-  "browseSortMine": "My order",
+  "browseSortMine": "Manual",
   "@browseSortMine": {
     "description": "Sort option of the Setlists popover: the order the user dragged their setlists and folders into. Shown in a chip-sized dropdown."
   },

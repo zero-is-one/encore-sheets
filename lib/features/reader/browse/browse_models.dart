@@ -32,15 +32,15 @@ enum ScoreSort {
 /// Sort order of the Setlists popover; [SetlistBrowse.ascending] flips it
 /// (but not [mine], the user's own order).
 enum SetlistSort {
-  mine,
   name,
+  mine,
   played,
   added,
   edited;
 
   String label(AppLocalizations l10n) => switch (this) {
-    mine => l10n.browseSortMine,
     name => l10n.browseSortName,
+    mine => l10n.browseSortMine,
     played => l10n.browseSortPlayed,
     added => l10n.browseSortAdded,
     edited => l10n.browseSortEdited,
@@ -85,14 +85,14 @@ class SetlistBrowse {
   SetlistBrowse();
 
   SetlistBrowse._saved(Map<String, Object?> j) {
-    sort = SetlistSort.values.asNameMap()[j['sort']] ?? SetlistSort.mine;
+    sort = SetlistSort.values.asNameMap()[j['sort']] ?? SetlistSort.name;
     ascending = j['ascending'] as bool? ?? sort.startsAscending;
     open.addAll([...?(j['open'] as List?)?.whereType<String>()]);
   }
 
   static const _doc = 'setlist-browse';
 
-  SetlistSort sort = SetlistSort.mine;
+  SetlistSort sort = SetlistSort.name;
 
   /// A to Z, oldest first; false: Z to A, newest first.
   bool ascending = true;
