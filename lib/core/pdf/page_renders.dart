@@ -247,6 +247,23 @@ class PageRenders with WidgetsBindingObserver {
     _refreshWindow();
   }
 
+  /// Pages kept drawn for a reader tab that isn't showing, by tab.
+  final _kept = <Object, List<PageRenderKey>>{};
+
+  /// Keeps the drawings now on screen of [document]'s [pages] (1-based)
+  /// for [holder], after every reader's window, until [letGo].
+  void keep(Object holder, PdfDocument document, Set<int> pages) {
+    _kept[holder] = [
+      for (final key in _held.keys)
+        if (key.document == document && pages.contains(key.page)) key,
+    ];
+    _refreshWindow();
+  }
+
+  void letGo(Object holder) {
+    if (_kept.remove(holder) != null) _refreshWindow();
+  }
+
   void clearWindow(Object reader) {
     if (_windowsByReader.remove(reader) != null) _refreshWindow();
   }
@@ -254,6 +271,7 @@ class PageRenders with WidgetsBindingObserver {
   void _refreshWindow() {
     _near = {
       for (final plan in _windowsByReader.values) ...plan(ahead, behind),
+      for (final keys in _kept.values) ...keys,
     };
     _ahead
       ..clear()

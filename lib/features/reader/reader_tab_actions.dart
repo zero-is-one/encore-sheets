@@ -35,24 +35,69 @@ extension _TabActions on _ReaderScreenState {
     if (tab != null && tab.scoreId == _current.id) tab.page = _page;
   }
 
+  /// Leaving this tab for another: its page is remembered, and kept ready
+  /// for coming back ([TabDocuments]).
+  void _leaveTab() {
+    _keepTabPage();
+    final tab = _tab;
+    final document = _shownDocument;
+    if (tab == null || document == null || tab.scoreId != _current.id) return;
+    TabDocuments.shared.keep(tab, _current, document, {
+      _page + 1,
+      if (_twoUp) _page + 2,
+    });
+  }
+
+  /// Runs [go] once [tab]'s PDF is open, this tab showing meanwhile.
+  void _whenTabReady(ReaderTab tab, VoidCallback go) {
+    final score = tab.score;
+    if (score == null) return go();
+    TabDocuments.shared.ready(score, () {
+      if (mounted) go();
+    });
+  }
+
   void _selectTab(int index) {
     final tabs = ReaderTabs.shared;
-    if (index == tabs.active) return;
-    _keepTabPage();
-    tabs.select(index);
-    showTab(context, tabs.current!);
+    final tab = tabs.tabs[index];
+    _whenTabReady(tab, () {
+      // The tabs may have changed while it opened.
+      final at = tabs.tabs.indexOf(tab);
+      if (at < 0 || at == tabs.active) return;
+      _leaveTab();
+      tabs.select(at);
+      showTab(context, tab);
+    });
   }
 
   void _closeTab(int index) {
-    _keepTabPage();
     final tabs = ReaderTabs.shared;
-    if (tabs.close(index)) showTab(context, tabs.current!);
+    if (index != tabs.active || tabs.tabs.length < 2) {
+      _keepTabPage();
+      tabs.close(index);
+      return;
+    }
+    final tab = tabs.tabs[index];
+    final next = index + 1 < tabs.tabs.length ? index + 1 : index - 1;
+    _whenTabReady(tabs.tabs[next], () {
+      if (!identical(tabs.current, tab)) return;
+      _keepTabPage();
+      if (tabs.close(tabs.active)) showTab(context, tabs.current!);
+    });
   }
+
+  /// Opens [score] in a new tab once its PDF is open.
+  void _openTab(Score score, {Setlist? setlist, int? slot, int? page}) =>
+      TabDocuments.shared.ready(score, () {
+        if (!mounted) return;
+        _leaveTab();
+        openInNewTab(context, score, setlist: setlist, slot: slot, page: page);
+      });
 
   /// The tab bar's +: a blank tab, named "New tab", with the search panel
   /// open below it to pick what goes in it (this score shows meanwhile).
   void _addTab() {
-    _keepTabPage();
+    _leaveTab();
     openInNewTab(
       context,
       _current,
@@ -65,21 +110,12 @@ extension _TabActions on _ReaderScreenState {
 
   /// Opens [score] in a new tab, on its own (never in this tab's
   /// setlist): the open score on this page, any other where it was left.
-  void _newTab(Score score) {
-    _keepTabPage();
-    openInNewTab(
-      context,
-      score,
-      page: score.id == _current.id ? _page : null,
-    );
-  }
+  void _newTab(Score score) =>
+      _openTab(score, page: score.id == _current.id ? _page : null);
 
   /// Opens [score] in a new tab on its first page (a Scores row's ⋯ ›
   /// Open in tab).
-  void _newTabFromStart(Score score) {
-    _keepTabPage();
-    openInNewTab(context, score, page: 0);
-  }
+  void _newTabFromStart(Score score) => _openTab(score, page: 0);
 
   /// Opens [setlist] in a new tab on its first score (a Setlists row's ⋯ ›
   /// Open in tab).
@@ -87,13 +123,6 @@ extension _TabActions on _ReaderScreenState {
     final entries = setlist.availableEntries;
     if (entries.isEmpty) return;
     final first = entries.first;
-    _keepTabPage();
-    openInNewTab(
-      context,
-      first.score,
-      setlist: setlist,
-      slot: first.slot,
-      page: 0,
-    );
+    _openTab(first.score, setlist: setlist, slot: first.slot, page: 0);
   }
 }

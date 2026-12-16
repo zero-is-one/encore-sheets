@@ -10,7 +10,7 @@ import 'reader_tabs.dart';
 /// The reader's tab bar, above the toolbar: a tab per open score (its
 /// title, and × to close it), sharing the width like a browser's tabs and
 /// scrolling once they no longer fit, then + for a new tab.
-class ReaderTabBar extends StatelessWidget {
+class ReaderTabBar extends StatefulWidget {
   const ReaderTabBar({
     required this.tabs,
     required this.onSelect,
@@ -30,24 +30,44 @@ class ReaderTabBar extends StatelessWidget {
   final VoidCallback onAdd;
 
   @override
+  State<ReaderTabBar> createState() => _ReaderTabBarState();
+}
+
+class _ReaderTabBarState extends State<ReaderTabBar> {
+  late final ScrollController _scroll = ScrollController(
+    initialScrollOffset: widget.tabs.barOffset,
+  )..addListener(() => widget.tabs.barOffset = _scroll.offset);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: tabs,
+    listenable: widget.tabs,
     builder: (context, _) => _bar(context),
   );
 
   Widget _bar(BuildContext context) {
     final l10n = context.l10n;
+    final tabs = widget.tabs;
     final list = tabs.tabs;
     return SizedBox(
-      height: height,
+      height: ReaderTabBar.height,
       child: LayoutBuilder(
         builder: (context, box) {
-          final room = box.maxWidth - _add - 4;
-          final width = (room / list.length).clamp(_minTab, _maxTab);
+          final room = box.maxWidth - ReaderTabBar._add - 4;
+          final width = (room / list.length).clamp(
+            ReaderTabBar._minTab,
+            ReaderTabBar._maxTab,
+          );
           return Row(
             children: [
               Flexible(
                 child: SingleChildScrollView(
+                  controller: _scroll,
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
@@ -63,8 +83,8 @@ class ReaderTabBar extends StatelessWidget {
                             active: i == tabs.active,
                             closable: list.length > 1,
                             closeLabel: l10n.tabsClose,
-                            onTap: () => onSelect(i),
-                            onClose: () => onClose(i),
+                            onTap: () => widget.onSelect(i),
+                            onClose: () => widget.onClose(i),
                           ),
                         ),
                     ],
@@ -79,7 +99,7 @@ class ReaderTabBar extends StatelessWidget {
                 iconSize: 14,
                 background: EncoreColors.fill,
                 foreground: EncoreColors.textPrimary,
-                onTap: onAdd,
+                onTap: widget.onAdd,
               ),
             ],
           );

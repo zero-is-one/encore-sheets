@@ -99,6 +99,7 @@ extension on LocalApplier {
     if (source == null) return false;
     await target.parent.create(recursive: true);
     final tmp = File('${target.path}.sync');
+    Library.filesReplacing?.call();
     await source.copy(tmp.path);
     await _setAside(rel, target);
     if (target.existsSync()) await target.delete();

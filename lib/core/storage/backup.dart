@@ -372,6 +372,7 @@ abstract final class Backups {
     await snapshot(beforeRestore);
     // The database file is replaced: closed while that happens, opened
     // again after (on what was restored, or on what's left on failure).
+    Library.filesReplacing?.call();
     await Library.close();
     AppStorage.closeDatabase();
     try {

@@ -112,6 +112,7 @@ import 'settings/setting_entries.dart';
 import 'settings/stylus_actions.dart';
 import 'tabs/reader_tab_bar.dart';
 import 'tabs/reader_tabs.dart';
+import 'tabs/tab_documents.dart';
 import 'widgets/autoscroll_button.dart';
 import 'widgets/autoscroll_transport.dart';
 import 'widgets/card_scope.dart';
@@ -279,12 +280,16 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// Whether the tab bar showed when the tabs last changed.
   bool _tabBarWas = ReaderTabs.shared.barShown;
 
+  /// Readers alive: two for a moment as one replaces another.
+  static int _readers = 0;
+
   /// setState for the reader's part-file extensions.
   void _update(VoidCallback change) => setState(change);
 
   @override
   void initState() {
     super.initState();
+    _readers++;
     if (widget.perform) _session.performing = true;
     if (widget.details) _details = widget.score;
     _pop = widget.pop;
@@ -317,6 +322,8 @@ class _ReaderScreenState extends State<ReaderScreen>
         // Opened on a popover (a blank tab's search): nothing picked yet.
         keepBlank: widget.pop != null,
       );
+      // This reader has its PDF open itself now.
+      TabDocuments.shared.release(_tab!);
       // Patch changes and the like, on every open (setlist moves too).
       MidiHub.shared.scoreOpened(_current.id);
       // One save and (at most) one rebuild for the lot.
@@ -354,8 +361,12 @@ class _ReaderScreenState extends State<ReaderScreen>
     Library.shared.removeListener(_libraryContentChanged);
     _marks.removeListener(_libraryChanged);
     Presenter.shared.removeListener(_libraryChanged);
-    unawaited(WakelockPlus.disable().catchError((Object _) {}));
-    GeneralSettings.shared.applySystemBars();
+    // Not when another reader has replaced this one: it has set them for
+    // itself already, and the bars coming and going would move the page.
+    if (--_readers == 0) {
+      unawaited(WakelockPlus.disable().catchError((Object _) {}));
+      GeneralSettings.shared.applySystemBars();
+    }
     for (final s in _midiSubs) {
       unawaited(s.cancel());
     }

@@ -51,7 +51,11 @@ part 'score_view_zoom.dart';
 
 class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   final _zoom = TransformationController();
-  final _scroll = ScrollController();
+  late final ScrollController _scroll = _PageScrollController(
+    () => widget.page > 0 && widget.reflow == null && _scrollSize != null
+        ? _pageTop(widget.page)
+        : 0,
+  );
   var _strip = GlobalKey<ReflowStripState>();
   final _ring = HoldRingController();
   final _unlock = UnlockRingController();
@@ -430,4 +434,14 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return Directionality(textDirection: TextDirection.ltr, child: _gestures());
   }
+}
+
+/// Starts the list on the open page, so its first frame isn't another's.
+class _PageScrollController extends ScrollController {
+  _PageScrollController(this._start);
+
+  final double Function() _start;
+
+  @override
+  double get initialScrollOffset => _start();
 }
