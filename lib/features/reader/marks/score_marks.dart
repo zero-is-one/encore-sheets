@@ -353,7 +353,14 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
       }
     }
     remapNotes(to);
-    pastes.clear();
+    final keptPastes = [
+      for (final p in pastes)
+        if ((to[p.from], to[p.page]) case (final from?, final page?))
+          PastedMusic(from: from, rect: p.rect, page: page, at: p.at),
+    ];
+    pastes
+      ..clear()
+      ..addAll(keptPastes);
     final keptCuts = [
       for (final c in cuts)
         if (to[c.page] case final p?) (page: p, rect: c.rect),

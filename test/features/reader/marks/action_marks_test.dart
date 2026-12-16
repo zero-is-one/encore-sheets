@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show Rect;
 
 import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/features/reader/marks/action_buttons_editor.dart';
@@ -7,6 +8,23 @@ import 'package:encore_sheets/features/reader/marks/score_marks_json.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('page edits keep pasted music only when both pages survive', () {
+    const rect = Rect.fromLTWH(0.1, 0.2, 0.3, 0.4);
+    const at = Offset(0.3, 0.5);
+    final m = ScoreMarks.empty(1)
+      ..cuts.add((page: 0, rect: rect))
+      ..pastes.addAll([
+        PastedMusic(from: 0, rect: rect, page: 2, at: at),
+        PastedMusic(from: 1, rect: rect, page: 2, at: at),
+        PastedMusic(from: 0, rect: rect, page: 1, at: at),
+      ])
+      ..remapPages([2, null, 0, 2]);
+    final back = marksFromJson(1, marksToJson(m));
+    final p = back.pastes.single;
+    expect((p.from, p.page, p.rect, p.at), (2, 0, rect, at));
+    expect(back.cuts.single, (page: 2, rect: rect));
+  });
+
   test('links keep their colour and size, buttons their size and MIDI', () {
     final m = ScoreMarks.empty(1)
       ..links.add(

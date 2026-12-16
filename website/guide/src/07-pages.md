@@ -7,6 +7,7 @@
 - Hold a page and drag it to move it.
 - Tap pages to select them, then rotate, duplicate or delete them, or make a new score from them with **Extract to new score**.
 - **Insert pages** adds pages from another score or a file, or blank ones.
+- Pasted music follows the pages you rearrange. Deleting either the original page or the page you pasted onto removes the paste.
 - **Done** saves the changes, and ink and marks follow their pages. Tap **Undo** right after to take it all back. Later, the version from before is in [Trash](#sync).
 
 ### Crop and straighten
@@ -29,4 +30,5 @@ With two pages showing, crop starts on the left page; tap the right page, or pic
 
 - A score goes out as a **PDF with markings**, a **Clean PDF**, or an **Encore file**, which keeps the markings editable for someone else with Encore Sheets.
 - A setlist goes out as a **Text list** of its titles, one **Combined PDF** in running order, or a **Package** another Encore Sheets user can import.
+- A **Package** keeps empty slots and their notes. If a score appears more than once, the recipient gets one library copy and every repeat in the setlist.
 - To send several scores at once, open **Scores**, select them and tap **Share**.

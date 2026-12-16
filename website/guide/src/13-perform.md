@@ -7,7 +7,7 @@ To get a tablet ready for the stage, [setting presets](#settings) switch several
 Tap the round button beside the seek bar. It turns pages by itself, or scrolls in the **Scroll** view.
 
 - **Slower** and **Faster** change the seconds for each page, or for each screen when scrolling.
-- **+5 s** gives only this page more time. Turning by hand starts the countdown again.
+- While pages turn, the card counts down to the next page. **+5 s**, beside the countdown, gives only this page more time. Turning by hand starts the countdown again.
 - When scrolling, **EACH MOVE** chooses between **Smooth** and moving a part of the screen at a time.
 - In a setlist, **Continue into next piece** goes on past the end of each piece.
 
