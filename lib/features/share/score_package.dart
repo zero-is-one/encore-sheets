@@ -68,7 +68,9 @@ Future<Uint8List> scorePackage(Score s, {bool notes = false}) async {
 /// A setlist with every score in it (`.encoresetlist`).
 Future<Uint8List> setlistPackage(Setlist l) async {
   final a = Archive();
+  final included = <int>{};
   for (final (i, s) in l.scores.indexed) {
+    if (!included.add(s.id)) continue;
     await _addScore(a, s, 'scores/$i/');
   }
   final info = utf8.encode(
@@ -114,6 +116,8 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
     final pdf = a.findFile('${p}score.pdf');
     if (pdf == null) continue;
     final meta = Score.fromJson({'id': 0, ...json('${p}score.json')});
+    // Older packages stored a PDF for every occurrence in the setlist.
+    if (idMap.containsKey(meta.id)) continue;
     final made = await Library.shared.importPdf(
       Uint8List.fromList(pdf.content as List<int>),
       fileName: '${meta.title}.pdf',
@@ -150,7 +154,6 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
       s.copyWith(
         id: 'new',
         scoreIds: [for (final id in s.scoreIds) ?idMap[id]],
-        placeholders: const [],
       ),
     );
   }

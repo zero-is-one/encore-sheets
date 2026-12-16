@@ -111,15 +111,13 @@ class LocalApplier {
 }
 
 /// Scores sync puts in the library, kept here until [flush] so each put
-/// doesn't copy the library: they're found by uid ([byUid]) and new ones
-/// numbered ([nextId]) as if they were already in.
+/// doesn't copy the library. They're found by uid ([byUid]).
 class _ScorePuts {
   _ScorePuts(this.lib);
 
   final Library lib;
   final _pending = <int, Score>{};
   Map<String, Score>? _byUid;
-  int? _next;
 
   Map<String, Score> get _index {
     if (_byUid case final m?) return m;
@@ -137,13 +135,9 @@ class _ScorePuts {
 
   Score? byUid(String uid) => _index[uid];
 
-  /// The id the next new score gets (taken once it's [put]).
-  int nextId() => _next ??= lib.nextScoreId;
-
   void put(Score s) {
     _pending[s.id] = s;
     _index[s.uid] = s;
-    if (s.id >= nextId()) _next = s.id + 1;
   }
 
   /// Puts the scores waiting into the library.
@@ -152,7 +146,6 @@ class _ScorePuts {
     lib.putSyncedScores([..._pending.values]);
     _pending.clear();
     _byUid = null;
-    _next = null;
   }
 }
 
