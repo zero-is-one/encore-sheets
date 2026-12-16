@@ -153,7 +153,8 @@ class RailPrefs extends ChangeNotifier {
 
 /// How each tool shows on the rail and in menus.
 extension AnnotationToolLook on AnnotationTool {
-  /// Null for Stamps, which shows a flat sign instead.
+  /// Null for Stamps, which shows the stamp it places on the rail and a
+  /// flat sign in menus.
   IconData? get icon => switch (this) {
     AnnotationTool.pencil => TablerIcons.pencil,
     AnnotationTool.eraser => TablerIcons.eraser,

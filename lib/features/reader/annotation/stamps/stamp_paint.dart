@@ -1,5 +1,9 @@
+import 'dart:math' as math;
+
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/encore_widgets.dart';
 import '../ink/ink_model.dart';
 import '../ink/ink_painter.dart';
 import 'stamp_draw.dart';
@@ -48,6 +52,56 @@ class StampPreview extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The stamp with [id] as an icon on the rail, all in [color]: as large as
+/// fits the button, except that tiny marks stay small. A rubber stamp once
+/// that stamp has been deleted.
+class StampGlyph extends StatelessWidget {
+  const StampGlyph({required this.id, required this.color, super.key});
+
+  final String id;
+  final Color color;
+
+  static const _size = Size(28, 20);
+
+  /// The largest font size, for marks such as a breath mark or a dot.
+  static const _maxFont = 48.0;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: CustomStamps.shared,
+    builder: (context, _) => switch (stampById(id)) {
+      null => AppIcon(TablerIcons.rubber_stamp, size: 16, color: color),
+      MyStamp() => CustomPaint(
+        size: _size,
+        painter: _InkFitPainter(
+          CustomStamps.shared.byId(id)?.items ?? const [],
+          color,
+        ),
+      ),
+      TextStamp(:final text) => SizedBox.fromSize(
+        size: _size,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(text, maxLines: 1, style: textStampStyle(15, color)),
+        ),
+      ),
+      _ => CustomPaint(
+        size: _size,
+        painter: _StampPainter(id, _fontSize, color),
+      ),
+    },
+  );
+
+  double get _fontSize {
+    final e = stampExtent(id, 1) ?? const Size.square(1);
+    return [
+      _size.width / e.width,
+      _size.height / e.height,
+      _maxFont,
+    ].reduce(math.min);
   }
 }
 
