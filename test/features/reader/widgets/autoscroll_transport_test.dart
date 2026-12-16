@@ -1,3 +1,4 @@
+import 'package:encore_sheets/core/widgets/encore_widgets.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/widgets/autoscroll_transport.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,9 +47,8 @@ void main() {
     tester,
   ) async {
     final calls = await pump(tester, setlist: true);
-    expect(find.text('18 s'), findsOneWidget);
-    expect(find.text('a screen'), findsOneWidget);
-    expect(find.text('This page only'), findsNothing);
+    expect(find.text('18 s a screen'), findsOneWidget);
+    expect(find.textContaining('Next page in'), findsNothing);
     await tester.tap(find.byTooltip('Start scrolling'));
     await tester.tap(find.text('Slower'));
     await tester.tap(find.text('Faster'));
@@ -68,9 +68,8 @@ void main() {
     tester,
   ) async {
     final calls = await pump(tester, paged: true, running: true);
-    expect(find.text('12 s'), findsOneWidget);
-    expect(find.text('a page'), findsOneWidget);
-    expect(find.text('This page only'), findsOneWidget);
+    expect(find.text('12 s a page'), findsOneWidget);
+    expect(find.text('Next page in 6 s'), findsOneWidget);
     expect(find.bySemanticsLabel('6 seconds to the next page'), findsOneWidget);
     await tester.tap(find.byTooltip('+5 s this page'));
     expect(calls, ['add']);
@@ -111,6 +110,22 @@ void main() {
     expect(find.text('Smooth'), findsOneWidget);
     await tester.tap(find.text('½'));
     expect(picked, ScrollMove.half);
+  });
+
+  testWidgets('Slower and Faster share a row of their own, half each', (
+    tester,
+  ) async {
+    await pump(tester, paged: true, running: true);
+    Rect button(String label) => tester.getRect(
+      find.ancestor(of: find.text(label), matching: find.byType(Tap)).first,
+    );
+    final slower = button('Slower');
+    final faster = button('Faster');
+    expect(slower.width, faster.width);
+    // Room for the longest label ("Langsommere") with its icon and padding.
+    expect(slower.width, greaterThanOrEqualTo(135));
+    expect(slower.top, faster.top);
+    expect(slower.top, greaterThan(tester.getRect(find.text('+5 s')).bottom));
   });
 
   testWidgets('paged transport hides +5 s until it runs', (tester) async {

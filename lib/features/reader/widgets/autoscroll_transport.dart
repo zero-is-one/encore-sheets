@@ -17,13 +17,14 @@ typedef TurnCountdown = ({double progress, int left});
 
 /// The play card opened from the button beside the seek bar, in two parts.
 ///
-/// Auto-turn (or Auto-scroll): play or pause, then "Slower", the seconds,
-/// "Faster". The buttons are named in words: a − and + beside a number of
-/// seconds read backwards (+ made the number smaller). While timing pages
-/// a ring around play counts down to the next turn, and "+5 s" for this
-/// page sits on a row of its own; in a setlist, "Continue into next piece". When it turns
-/// pages ([paged]) the speed is seconds a page; when it scrolls, seconds a
-/// screen.
+/// Auto-turn (or Auto-scroll): play or pause beside the speed, then "Slower"
+/// and "Faster" on a row of their own, half each, so the words fit in every
+/// language. They are words because a − and + beside a number of seconds
+/// read backwards (+ made the number smaller). While timing pages a ring
+/// around play and a line under the speed count down to the next turn, with
+/// "+5 s" for this page beside them; in a setlist, "Continue into next
+/// piece". When it turns pages ([paged]) the speed is seconds a page; when
+/// it scrolls, seconds a screen.
 ///
 /// Perform: "Lock the page" ([onLock]) turns on performance mode.
 ///
@@ -136,39 +137,66 @@ class AutoscrollTransport extends StatelessWidget {
                   play,
                 const SizedBox(width: 8),
                 Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        paged
+                            ? l10n.autoscrollPerPage(seconds)
+                            : l10n.autoscrollPerScreen(seconds),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: EncoreText.sans(
+                          size: TextSize.subhead,
+                          weight: FontWeight.w500,
+                        ),
+                      ),
+                      // The ring around play already says this aloud.
+                      if (timed)
+                        ExcludeSemantics(
+                          child: ValueListenableBuilder(
+                            valueListenable: countdown,
+                            builder: (context, c, _) => Text(
+                              l10n.autoscrollNextPageIn(c.left),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: EncoreText.sans(
+                                size: TextSize.caption,
+                                color: EncoreColors.textTertiary,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                // Beside the countdown, away from the speed: this "+" adds
+                // time.
+                if (timed) ...[
+                  const SizedBox(width: 8),
+                  _PillButton(
+                    icon: TablerIcons.clock_plus,
+                    label: l10n.autoscrollAddFive,
+                    tooltip: l10n.autoscrollAddTime,
+                    onTap: onAddTime,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 8, 0),
+            child: Row(
+              children: [
+                Expanded(
                   child: _PillButton(
                     icon: TablerIcons.chevron_left,
                     label: l10n.autoscrollSlower,
                     onTap: onSlower,
                   ),
                 ),
-                SizedBox(
-                  width: 64,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.autoscrollSeconds(seconds),
-                        maxLines: 1,
-                        style: EncoreText.sans(
-                          size: TextSize.subhead,
-                          weight: FontWeight.w500,
-                        ),
-                      ),
-                      Text(
-                        paged
-                            ? l10n.autoscrollUnitPage
-                            : l10n.autoscrollUnitScreen,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: EncoreText.sans(
-                          size: TextSize.caption,
-                          color: EncoreColors.textTertiary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: _PillButton(
                     icon: TablerIcons.chevrons_right,
@@ -180,30 +208,6 @@ class AutoscrollTransport extends StatelessWidget {
               ],
             ),
           ),
-          // Its own row, away from the speed: this "+" adds time.
-          if (timed)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 8, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.autoscrollThisPageOnly,
-                      style: EncoreText.sans(
-                        size: TextSize.body,
-                        color: EncoreColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                  _PillButton(
-                    icon: TablerIcons.clock_plus,
-                    label: l10n.autoscrollAddFive,
-                    tooltip: l10n.autoscrollAddTime,
-                    onTap: onAddTime,
-                  ),
-                ],
-              ),
-            ),
           if ((move, onMove) case (final move?, final pick?)) ...[
             Padding(
               padding: const EdgeInsets.only(top: 14, bottom: 8),
