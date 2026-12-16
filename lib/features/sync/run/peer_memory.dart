@@ -1,0 +1,69 @@
+import '../../../core/models/item_uid.dart';
+import '../../../core/storage/app_storage.dart';
+import '../model/sync_memory.dart';
+
+/// What this device remembers of its last sync with a peer: the
+/// fingerprints both sides had ([SyncMemory]), and the [mark] that tells
+/// whether the other side still comes from that sync (`SyncPeer.follows`).
+typedef Remembered = ({String mark, SyncMemory memory});
+
+/// Keeps a [Remembered] per peer, in `sync_memory.json`: never backed up,
+/// restored or synced.
+///
+/// It's only right for a library that comes from that sync, so each record
+/// carries a stamp that's also kept in the library's database
+/// (`sync_lineage`), a new one every time. A library restored from before
+/// the sync, or started over, has another stamp or none: what's remembered
+/// is then ignored, and the sync goes on as if it were the first.
+abstract final class PeerMemory {
+  static const _doc = 'sync_memory';
+  static const _lineage = 'sync_lineage';
+
+  /// How many peers are remembered, the latest synced.
+  static const _keep = 12;
+
+  static Map<String, Object?> _peers(String doc) =>
+      ((AppStorage.read(doc)?['peers'] as Map?) ?? const {})
+          .cast<String, Object?>();
+
+  /// What's remembered of [peerId], if it's about the library as it is.
+  static Remembered? of(String peerId) {
+    try {
+      final r = (_peers(_doc)[peerId] as Map?)?.cast<String, Object?>();
+      final stamp = (_peers(_lineage)[peerId] as Map?)?['stamp'];
+      if (r == null || stamp is! String || r['stamp'] != stamp) return null;
+      return (
+        mark: r['mark']! as String,
+        memory: SyncMemory.fromJson((r['memory']! as Map).cast()),
+      );
+    } on Object {
+      // Unreadable: nothing is remembered.
+      return null;
+    }
+  }
+
+  /// Remembers [memory] of [peerId], and waits until it's saved.
+  static Future<void> save(
+    String peerId, {
+    required String mark,
+    required SyncMemory memory,
+  }) async {
+    final stamp = newUid();
+    Map<String, Object?> put(String doc, Map<String, Object?> record) {
+      final all = {..._peers(doc)}..remove(peerId);
+      while (all.length >= _keep) {
+        all.remove(all.keys.first);
+      }
+      return {
+        'peers': {...all, peerId: record},
+      };
+    }
+
+    AppStorage.write(
+      _doc,
+      put(_doc, {'stamp': stamp, 'mark': mark, 'memory': memory.toJson()}),
+    );
+    AppStorage.write(_lineage, put(_lineage, {'stamp': stamp}));
+    await AppStorage.flush();
+  }
+}

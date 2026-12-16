@@ -49,6 +49,7 @@ extension on Planner {
     } else {
       uid = hereUid.compareTo(thereUid) <= 0 ? hereUid : thereUid;
     }
+    _paired.add(uid);
     for (final (side, old) in [
       (SyncSide.here, hereUid),
       (SyncSide.there, thereUid),

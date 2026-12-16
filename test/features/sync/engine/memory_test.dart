@@ -1,0 +1,188 @@
+import 'package:encore_sheets/core/models/score_section.dart';
+import 'package:encore_sheets/features/sync/engine/remember.dart';
+import 'package:encore_sheets/features/sync/model/ink_parts.dart';
+import 'package:encore_sheets/features/sync/model/snapshot.dart';
+import 'package:encore_sheets/features/sync/model/sync_memory.dart';
+import 'package:encore_sheets/features/sync/model/sync_options.dart';
+import 'package:encore_sheets/features/sync/model/sync_plan.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'ink_fixtures.dart';
+import 'planner_test.dart' show score, snap, t, twoWayNewest;
+
+void main() {
+  const base = inkBase;
+
+  test('other parts go by what changed too', () async {
+    SideScore rated(int n, int day) => score(
+      'a',
+      parts: {
+        ScoreSection.details: {'rating': n},
+      },
+      times: {ScoreSection.details: day},
+    );
+    final memory = (await sync(
+      snap([rated(1, 1)]),
+      snap([rated(1, 1)]),
+    )).memory;
+    final p = await plan(
+      snap([rated(1, 9)]),
+      snap([rated(5, 2)]),
+      memory: memory,
+    );
+    expect(p.there.ops, isEmpty);
+    expect((p.here.ops.single as PutScore).sections, {ScoreSection.details});
+    // Both changed: the newer.
+    final both = await plan(
+      snap([rated(2, 9)]),
+      snap([rated(5, 2)]),
+      memory: memory,
+    );
+    expect(both.here.ops, isEmpty);
+    expect(both.byClock, hasLength(1));
+  });
+
+  test('a deletion wins over a score unchanged since', () async {
+    final memory = await synced();
+    // Its clock dates the deletion before the marks.
+    final gone = snap([], gone: {'a': t(2)});
+    final p = await plan(snap([marked(base, at: 9)]), gone, memory: memory);
+    expect(p.here.ops.single, isA<TrashScore>());
+    final edited = await plan(
+      snap([
+        marked({
+          ...base,
+          '0': [pen(.9)],
+        }, at: 9),
+      ]),
+      gone,
+      memory: memory,
+    );
+    expect(edited.here.ops, isEmpty);
+    expect(edited.there.ops.single, isA<PutScore>());
+  });
+
+  test('three devices through one folder', () async {
+    Snapshot dev(Map<String, Object?> ink, int at) =>
+        snap([marked(ink, at: at)]);
+    var folder = dev(base, 1);
+    var (a, b, c) = (dev(base, 1), dev(base, 1), dev(base, 1));
+    final m = await synced();
+    var (ma, mb, mc) = (m, m, m);
+
+    // Each marks page 1 with a clock of its own.
+    a = dev({
+      ...base,
+      '0': [pen(.1), pen(.3)],
+    }, 9);
+    b = dev({
+      ...base,
+      '0': [pen(.1), pen(.4)],
+    }, 2);
+    c = dev({
+      ...base,
+      '1': [pen(.2), pen(.5)],
+    }, 5);
+    Future<void> round() async {
+      final ra = await sync(a, folder, memory: ma);
+      (a, folder, ma) = (ra.here, ra.there, ra.memory);
+      final rb = await sync(b, folder, memory: mb);
+      (b, folder, mb) = (rb.here, rb.there, rb.memory);
+      final rc = await sync(c, folder, memory: mc);
+      (c, folder, mc) = (rc.here, rc.there, rc.memory);
+    }
+
+    await round();
+    await round();
+    for (final s in [a, b, c, folder]) {
+      expect(marksOn(s, '0'), marksOf([pen(.1), pen(.3), pen(.4)]));
+      expect(marksOn(s, '1'), marksOf([pen(.2), pen(.5)]));
+      expect(keptOf(s), hasLength(1));
+    }
+    expect((await plan(a, folder, memory: ma)).changes, 0);
+    expect((await plan(b, folder, memory: mb)).changes, 0);
+    expect((await plan(c, folder, memory: mc)).changes, 0);
+  });
+
+  group('what is remembered', () {
+    test('not a part that still differs', () async {
+      final before = await synced();
+      final here = snap([
+        marked({
+          ...base,
+          '0': [pen(.5)],
+        }),
+      ]);
+      final there = snap([marked(base)]);
+      // Nothing landed, or it was left out.
+      final m = remembered(
+        before: before,
+        here: fingerprintsOf(here),
+        there: fingerprintsOf(there),
+        options: twoWayNewest,
+        plan: SyncPlan(),
+      );
+      expect(m.sameAs(before), isTrue);
+      final first = remembered(
+        before: null,
+        here: fingerprintsOf(here),
+        there: fingerprintsOf(there),
+        options: twoWayNewest,
+        plan: SyncPlan(),
+      );
+      expect(first.inkWas('a', '0'), isNull);
+      expect(first.inkWas('a', '1'), isNotNull);
+      expect(first.inkWas('a', '5'), '');
+    });
+
+    test('not a part the options leave out', () async {
+      final s = snap([marked(base)]);
+      final m = remembered(
+        before: null,
+        here: fingerprintsOf(s),
+        there: fingerprintsOf(s),
+        options: twoWayNewest.copyWith(annotations: false, groups: false),
+        plan: SyncPlan(),
+      );
+      expect(m.knowsInk('a'), isFalse);
+      expect(m.part('a', 'details'), isNotNull);
+    });
+
+    test('one-way: only what was written', () async {
+      final s = snap([marked(base)]);
+      const toOther = SyncOptions(
+        direction: SyncDirection.toOther,
+        rule: MergeRule.alwaysThis,
+      );
+      expect((await sync(s, s, options: toOther)).memory.scores, isEmpty);
+      final r = await sync(
+        snap([
+          marked({
+            ...base,
+            '0': [pen(.5)],
+          }),
+        ]),
+        s,
+        options: toOther,
+      );
+      expect(r.memory.knowsInk('a'), isTrue);
+      expect(r.memory.part('a', 'details'), isNull);
+    });
+
+    test('scores that are gone are dropped', () async {
+      final m = remembered(
+        before: await synced(),
+        here: fingerprintsOf(snap([])),
+        there: fingerprintsOf(snap([marked(base)])),
+        options: twoWayNewest,
+        plan: SyncPlan(),
+      );
+      expect(m.scores, isEmpty);
+    });
+
+    test('it survives being saved', () async {
+      final m = await synced();
+      expect(SyncMemory.fromJson(m.toJson()).sameAs(m), isTrue);
+    });
+  });
+}

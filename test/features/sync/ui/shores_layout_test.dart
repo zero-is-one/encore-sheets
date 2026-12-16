@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
+import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
+import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
@@ -11,6 +13,8 @@ import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:encore_sheets/features/sync/ui/shores_view.dart';
 import 'package:encore_sheets/features/sync/ui/sync_prefs.dart';
 import 'package:encore_sheets/features/sync/ui/sync_prompter.dart';
+import 'package:encore_sheets/features/sync/ui/sync_texts.dart';
+import 'package:encore_sheets/l10n/app_localizations.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,6 +71,29 @@ class TestPeer extends SyncPeer {
   ) async {}
 }
 
+/// A device with one score, marked on its first page.
+class MarkedDevice extends LocalSide {
+  static SideScore score(double x, int day) => SideScore(
+    uid: 'both',
+    title: 'Both',
+    sections: {
+      ScoreSection.annotations: v({
+        '0': [
+          {
+            'k': 'pen',
+            'l': 0,
+            'p': [x, x],
+          },
+        ],
+      }, day),
+    },
+  );
+
+  @override
+  Future<Snapshot> snapshot({void Function(int, int)? onScore}) async =>
+      Snapshot(scores: {'both': score(.1, 5)});
+}
+
 Future<void> settle(WidgetTester tester) async {
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 80)),
@@ -82,12 +109,13 @@ Future<SyncSession> pump(
     rule: MergeRule.newest,
   ),
   TestPeer? peer,
+  LocalSide? local,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final prefs = SyncPrefs.load()..setOptions(SyncMode.device, options);
-  final session = SyncSession(peer ?? TestPeer(), options);
+  final session = SyncSession(peer ?? TestPeer(), options, local: local);
   await tester.pumpWidget(
     LocalizedApp(
       home: Scaffold(
@@ -130,6 +158,60 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final size in const [Size(1194, 834), Size(390, 844), Size(1024, 560)]) {
+    testWidgets(
+      'pages both devices marked are announced at ${size.width.toInt()}',
+      (tester) async {
+        final s = await pump(
+          tester,
+          size,
+          local: MarkedDevice(),
+          peer: TestPeer(count: 0, changed: MarkedDevice.score(.6, 2)),
+        );
+        expect(s.preview!.keptInk, {'both'});
+        expect(
+          find.text(
+            'Both devices marked 1 score. '
+            'The older version goes in a hidden layer.',
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  test('what the warnings and the log say', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    expect(
+      l10n.warningText(
+        const SyncWarning(
+          SyncWarningKind.replacedInk,
+          side: SyncSide.there,
+          count: 14,
+        ),
+        'Studio',
+      ),
+      'This replaces newer markings on 14 scores on Studio.',
+    );
+    expect(
+      l10n.warningText(
+        const SyncWarning(
+          SyncWarningKind.massDelete,
+          side: SyncSide.there,
+          count: 12,
+          trash: false,
+        ),
+        'Folder',
+      ),
+      '12 scores are deleted from Folder. A cloud folder has no Trash.',
+    );
+    expect(
+      l10n.eventText(SyncEvent(SyncEventKind.keptInk, count: 3), ''),
+      'Both devices marked 3 scores. The other version is in a hidden layer.',
+    );
+  });
 
   testWidgets('a lane lists everything; search and leave some out', (
     tester,

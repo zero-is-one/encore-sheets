@@ -88,6 +88,7 @@ extension SyncTexts on AppLocalizations {
       SyncEventKind.applying => syncLogApplying(side),
       SyncEventKind.imported => syncLogImported(e.name),
       SyncEventKind.skipped => syncLogSkipped(e.name),
+      SyncEventKind.keptInk => syncLogKeptInk(e.count),
       SyncEventKind.finished => syncLogFinished,
       SyncEventKind.failed => syncLogFailed(e.name),
       SyncEventKind.cancelled => syncLogCancelled,
@@ -95,10 +96,16 @@ extension SyncTexts on AppLocalizations {
   }
 
   String warningText(SyncWarning w, String other) => switch (w.kind) {
-    SyncWarningKind.emptySource => syncWarnEmpty(
-      sideName(w.side ?? SyncSide.here, other),
-    ),
-    SyncWarningKind.massDelete => syncWarnMassDelete(
+    SyncWarningKind.emptySource =>
+      (w.trash ? syncWarnEmpty : syncWarnEmptyNoTrash)(
+        sideName(w.side ?? SyncSide.here, other),
+      ),
+    SyncWarningKind.massDelete =>
+      (w.trash ? syncWarnMassDelete : syncWarnMassDeleteNoTrash)(
+        w.count,
+        sideName(w.side ?? SyncSide.here, other),
+      ),
+    SyncWarningKind.replacedInk => syncWarnReplacedInk(
       w.count,
       sideName(w.side ?? SyncSide.here, other),
     ),

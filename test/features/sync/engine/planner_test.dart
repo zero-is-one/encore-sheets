@@ -125,7 +125,11 @@ void main() {
 
     test('search for new files is two-way only', () {
       final o = SyncRules.effective(
-        const SyncOptions(searchNew: true),
+        const SyncOptions(
+          direction: SyncDirection.toOther,
+          rule: MergeRule.alwaysThis,
+          searchNew: true,
+        ),
         SyncMode.cloud,
       );
       expect(o.searchNew, isFalse);
@@ -159,14 +163,24 @@ void main() {
       final p = await plan(
         snap([older]),
         snap([newer]),
-        const SyncOptions(rule: MergeRule.newest),
+        const SyncOptions(
+          direction: SyncDirection.toOther,
+          rule: MergeRule.newest,
+        ),
       );
       expect(p.here.ops, isEmpty);
       expect(p.there.ops, isEmpty);
     });
 
     test('always this side, one-way to the other', () async {
-      final p = await plan(snap([older]), snap([newer]), const SyncOptions());
+      final p = await plan(
+        snap([older]),
+        snap([newer]),
+        const SyncOptions(
+          direction: SyncDirection.toOther,
+          rule: MergeRule.alwaysThis,
+        ),
+      );
       expect((p.there.ops.single as PutScore).score.sections.keys, [
         ScoreSection.details,
       ]);
@@ -197,7 +211,11 @@ void main() {
       final here = score(
         'a',
         parts: {
-          ScoreSection.annotations: {'0': <Object?>[]},
+          ScoreSection.annotations: {
+            '0': [
+              {'k': 'pen', 'l': 0},
+            ],
+          },
         },
         times: {ScoreSection.annotations: 5},
       );

@@ -198,6 +198,7 @@ class _StatusLogState extends State<StatusLog> {
     SyncEventKind.receiving || SyncEventKind.sending => const Color(0xFF7DD3FC),
     SyncEventKind.retrying ||
     SyncEventKind.keptParent ||
+    SyncEventKind.keptInk ||
     SyncEventKind.noPdf => EncoreColors.amber,
     _ => EncoreColors.textPrimary,
   };

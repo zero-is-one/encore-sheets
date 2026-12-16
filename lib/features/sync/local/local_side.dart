@@ -6,6 +6,7 @@ import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../model/snapshot.dart';
+import '../model/sync_plan.dart';
 import 'fingerprints.dart';
 import 'library_snapshot.dart';
 import 'score_sections.dart';
@@ -42,13 +43,48 @@ class LocalSide {
     return r.snapshot;
   }
 
-  Future<Snapshot> _readHere(void Function(int, int)? onScore) async {
+  /// [before] as the library is now that [plan]'s changes were made here:
+  /// the scores they touched, and everything that isn't a score, read again
+  /// from what was saved.
+  Future<Snapshot> after(Snapshot before, SidePlan plan) async {
+    final touched = plan.touched;
+    final now = await saved(only: touched);
+    if (touched == null) return now;
+    now.scores.addAll({
+      for (final e in before.scores.entries)
+        if (!touched.contains(e.key)) e.key: e.value,
+    });
+    for (final op in plan.ops) {
+      if (op is TrashScore) now.scores.remove(op.uid);
+    }
+    return now;
+  }
+
+  /// The library as it's saved now, with only the scores in [only] (null:
+  /// all of them). Files found by [snapshot] stay known.
+  Future<Snapshot> saved({Set<String>? only}) async {
+    await AppStorage.flush();
+    final root = AppStorage.root;
+    if (root == null) return _readHere(null, only: only);
+    final r = await _readInBackground(root.parent.path, null, only: only);
+    return r.snapshot;
+  }
+
+  Future<Snapshot> _readHere(
+    void Function(int, int)? onScore, {
+    Set<String>? only,
+  }) async {
     final reader = SectionReader(const StorageDocs(), (rel) async {
       final ref = await fingerprints.of(rel);
       if (ref != null) _paths.putIfAbsent(ref.hash, () => rel);
       return ref;
     }, StampMapper());
-    final snap = await snapshotOf(Library.shared, reader, onScore: onScore);
+    final snap = await snapshotOf(
+      Library.shared,
+      reader,
+      onScore: onScore,
+      only: only,
+    );
     await fingerprints.save();
     return snap;
   }
@@ -71,8 +107,9 @@ typedef _Read = ({
 
 Future<_Read> _readInBackground(
   String base,
-  void Function(int done, int total)? onScore,
-) async {
+  void Function(int done, int total)? onScore, {
+  Set<String>? only,
+}) async {
   final port = ReceivePort();
   final done = Completer<_Read>();
   port.listen((m) {
@@ -94,14 +131,15 @@ Future<_Read> _readInBackground(
   await Isolate.spawn(_readLibrary, (
     port.sendPort,
     base,
+    only,
   ), onError: port.sendPort);
   return done.future;
 }
 
 /// Runs in the background isolate: opens the library folder read-only and
-/// builds its snapshot.
-Future<void> _readLibrary((SendPort, String) args) async {
-  final (out, base) = args;
+/// builds its snapshot (of the scores given, or all of them).
+Future<void> _readLibrary((SendPort, String, Set<String>?) args) async {
+  final (out, base, only) = args;
   try {
     AppStorage.readOnly = true;
     await AppStorage.init(dir: Directory(base));
@@ -117,6 +155,7 @@ Future<void> _readLibrary((SendPort, String) args) async {
     final snap = await snapshotOf(
       lib,
       reader,
+      only: only,
       onScore: (d, t) {
         final now = DateTime.now();
         if (d == t || now.difference(last).inMilliseconds > 100) {

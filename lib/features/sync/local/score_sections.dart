@@ -70,7 +70,8 @@ class SectionReader {
       ScoreSection.annotations: v(
         ScoreSection.annotations,
         _ink(docs.read('ink/$id')),
-      ),
+        // Worked out now, off the screen's isolate.
+      )..inkKeys,
       ScoreSection.audio: v(
         ScoreSection.audio,
         await _track((practice['track'] as Map?)?.cast()),

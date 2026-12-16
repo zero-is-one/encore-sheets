@@ -181,6 +181,15 @@ class SidePlan {
 
   bool get isEmpty => ops.isEmpty;
 
+  /// The scores its changes touch; null when that can't be told one by one
+  /// (a score's uid changes, and others name it).
+  Set<String>? get touched => ops.any((o) => o is ReUid)
+      ? null
+      : {
+          for (final o in ops)
+            if (o is PutScore) o.score.uid,
+        };
+
   /// How many changes the sync screen counts: one per score, setlist,
   /// library or paper touched.
   int get changes => ops.where((o) => o is! ReUid).length;
@@ -236,6 +245,20 @@ class SyncPlan {
   /// Differences still waiting for an answer (a preview made without
   /// asking).
   int unanswered = 0;
+
+  /// Scores both sides marked since the last sync: the version that isn't
+  /// shown goes on a hidden layer.
+  final Set<String> keptInk = {};
+
+  /// Scores on each side whose markings, newer than what they get, would be
+  /// replaced.
+  final Map<SyncSide, Set<String>> replacedInk = {
+    for (final s in SyncSide.values) s: {},
+  };
+
+  /// What was settled by comparing the two sides' dates, so by their
+  /// clocks.
+  final Set<({Lane lane, String uid})> byClock = {};
 
   /// Lines for the status log, in order.
   final List<SyncEvent> log = [];

@@ -22,6 +22,12 @@ Sync runs when you start it. Before anything changes you see what would move eac
 
 When two devices sync directly, the host's options count.
 
+Sync works both ways unless you choose otherwise: what you change on one device reaches the others, and a score you delete goes to Trash on them too. Encore remembers what both sides had after the last sync, so with **Newest change wins** the side you changed since then wins, even if a device's clock is wrong.
+
+**Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. Before you sync, and again afterwards, Encore says how many scores this happened to.
+
+If updating only one side would replace newer markings, or a sync would delete many scores, Encore asks first.
+
 ### Back up your library
 
 - **Backup** keeps a copy of your library in your own cloud storage, so it comes back if this device is lost. Open **Tools › Backup** and pick a service: Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server. The first backup starts once you've signed in, and only new or changed files are uploaded after that.

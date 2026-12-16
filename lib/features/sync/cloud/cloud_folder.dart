@@ -6,7 +6,7 @@ import '../model/snapshot.dart';
 ///   last and when;
 /// - `library.json`: the library ([Snapshot]) and the index of its files
 ///   ([FolderIndex]), written in one go, only if no other device wrote it
-///   since it was read;
+///   since it was read, and an id for each of its last writes ([writes]);
 /// - the scores' files, named after them: `scores/<title> (<id>).pdf`,
 ///   `audio/<title> (<id>).<ext>`; and the blank papers',
 ///   `papers/<name> (<id>).pdf`.
@@ -14,6 +14,15 @@ abstract final class CloudFolder {
   static const manifest = 'encore-sync.json';
   static const library = 'library.json';
   static const format = 'encore-sync-folder';
+
+  /// The key in [library] of its last writes' ids, oldest first. A device
+  /// that remembers one of them knows the folder still comes from what it
+  /// wrote or read then. Apps from before these drop the list, so what
+  /// they wrote isn't taken for an edit of it.
+  static const writes = 'writes';
+
+  /// How many of its [writes] the folder lists.
+  static const keepWrites = 400;
 
   /// Files sync writes itself, never imported or deleted as scores' files.
   static const own = {manifest, library};
