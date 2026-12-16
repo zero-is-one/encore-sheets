@@ -172,6 +172,10 @@ class ScoreMarks extends ChangeNotifier {
   /// Forgets loaded marks (after a restore).
   static void clearCache() => _all.clear();
 
+  /// Forgets score [id]'s loaded marks: the score is gone, or they were
+  /// written behind this.
+  static void forget(int id) => _all.remove(id);
+
   int revision = 0;
   final int id;
   final List<Bookmark> bookmarks = [];

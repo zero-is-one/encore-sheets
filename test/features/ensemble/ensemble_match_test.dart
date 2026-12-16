@@ -1,0 +1,157 @@
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/features/ensemble/ensemble_protocol.dart';
+import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
+import 'package:encore_sheets/features/ensemble/shared/shared_scores.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'ensemble_helpers.dart';
+import 'shared_helpers.dart';
+
+/// Their own part: whose pages turn with the leader's.
+void main() {
+  late Ensemble leader;
+  late Ensemble follower;
+  late Score score;
+
+  Ensemble player() => Ensemble.separate(
+    timing: quick,
+    finder: nowhere,
+    store: storeOf('player', -1),
+  );
+
+  setUp(() async {
+    await openLibrary();
+    score = addScore('Prelude');
+    leader = Ensemble.separate(timing: quick, finder: nowhere);
+    follower = player();
+  });
+
+  tearDown(() async {
+    await follower.leave();
+    await leader.leave();
+    await closeLibrary();
+  });
+
+  void play(Score s, [int page = 0]) => leader
+    ..share(s)
+    ..publish((title: s.title, uid: s.uid, page: page));
+
+  Future<void> start({bool keep = false}) async {
+    await leader.lead(keep: keep);
+    play(score);
+    await joinVia(follower, leader, leader.port!);
+    await until(() => follower.state != null);
+  }
+
+  Future<PageMatch> settled(Score s) async {
+    await until(() => follower.matchOf(s) != PageMatch.checking, 'compared');
+    return follower.matchOf(s);
+  }
+
+  test('the same PDF follows, whatever its uid', () async {
+    final mine = addScore('Prelude', seed: score.id);
+    await start();
+    expect(follower.isLeaderScore(mine), isTrue);
+    expect(await settled(mine), PageMatch.follows);
+  });
+
+  test("the same title with another PDF doesn't turn", () async {
+    final mine = addScore('Prelude', seed: 99);
+    await start();
+    expect(follower.isLeaderScore(mine), isTrue);
+    expect(await settled(mine), PageMatch.different);
+    expect(follower.received, (0, 0));
+    expect(follower.coming, isFalse);
+  });
+
+  test(
+    'the same uid with another PDF (pages edited) does not either',
+    () async {
+      final edited = addScore('x', seed: 5);
+      final mine = Score(
+        id: edited.id,
+        title: 'Prelude',
+        uid: score.uid,
+        file: edited.file,
+      );
+      await start();
+      expect(await settled(mine), PageMatch.different);
+    },
+  );
+
+  test('a piece in a book matches on its pages too', () async {
+    final book = addScore('Book', pages: 40);
+    Score piece(int from, int to) => Score(
+      id: 100 + from,
+      title: 'Waltz',
+      file: book.file,
+      parent: book.uid,
+      from: from,
+      to: to,
+    );
+    score = piece(3, 6);
+    await start();
+    expect(await settled(piece(3, 6)), PageMatch.follows);
+    expect(await settled(piece(4, 7)), PageMatch.different);
+    expect(await settled(book), PageMatch.different);
+  });
+
+  test('Follow pages anyway is remembered for that pair', () async {
+    final mine = addScore('Prelude', seed: 99);
+    await start();
+    expect(await settled(mine), PageMatch.different);
+    follower.followAnyway(mine);
+    expect(follower.matchOf(mine), PageMatch.follows);
+    await follower.leave();
+    follower = player();
+    await joinVia(follower, leader, leader.port!);
+    await until(() => follower.state != null);
+    expect(await settled(mine), PageMatch.follows);
+    // Only for that pair.
+    final other = addScore('Prelude', seed: 98);
+    expect(await settled(other), PageMatch.different);
+  });
+
+  test("Read leader's brings their version for the session", () async {
+    final mine = addScore('Prelude', seed: 99);
+    await start();
+    expect(await settled(mine), PageMatch.different);
+    follower.readLeaders();
+    expect(follower.coming, isTrue);
+    await until(() => follower.received == (1, 1));
+    final s = follower.leaderScore!;
+    expect(SharedScores.has(s), isTrue);
+    expect(bytesOf(s), bytesOf(score));
+    expect(follower.matchOf(s), PageMatch.follows);
+    await follower.leave();
+    expect(follower.store.pending?.removed, 1);
+    expect(Library.shared.scores, hasLength(2));
+  });
+
+  test('a copy asked for obeys the same rule', () async {
+    for (final keep in [false, true]) {
+      await start(keep: keep);
+      follower.askForCopy();
+      await until(() => leader.peers.single.wants != null);
+      expect(await leader.sendCopy(leader.peers.single), isTrue);
+      await until(() => follower.received == (1, 1));
+      await leader.leave();
+      await until(() => follower.store.pending != null);
+      final s = follower.store.pending!;
+      expect(s.entries, hasLength(keep ? 1 : 0));
+      expect(s.removed, keep ? 0 : 1);
+      keep ? follower.store.removeAll(s) : follower.store.acknowledge(s);
+    }
+  });
+
+  test('the remote control turns every page, as before', () async {
+    final mine = addScore('Prelude', seed: 99);
+    await leader.lead(asRemote: true);
+    leader.openScore(LibraryEntry(uid: score.uid, title: score.title));
+    await joinVia(follower, leader, leader.port!);
+    await until(() => follower.state != null);
+    expect(follower.matchOf(mine), PageMatch.follows);
+    expect(follower.matchOf(score), PageMatch.follows);
+  });
+}

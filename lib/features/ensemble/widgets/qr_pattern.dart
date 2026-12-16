@@ -4,15 +4,13 @@ import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:zxing2/qrcode.dart';
 
+import '../net/ensemble_invite.dart';
+
 /// The link a session's QR code holds.
-String ensembleLink(String code) => 'encore://ensemble/$code';
+String ensembleLink(String code) => EnsembleInvite(code).link;
 
 /// The session code in a scanned [text] (the link or the bare code).
-String? ensembleCodeIn(String text) {
-  final m = RegExp(r'^(?:ENCORE://ENSEMBLE/)?([A-Z0-9]{4})$')
-      .firstMatch(text.trim().toUpperCase());
-  return m?[1];
-}
+String? ensembleCodeIn(String text) => EnsembleInvite.parse(text)?.code;
 
 /// A QR code of [data], dark on white.
 class QrPattern extends StatelessWidget {

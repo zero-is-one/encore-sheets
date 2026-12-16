@@ -56,6 +56,7 @@ extension _Chrome on _ReaderScreenState {
     final l10n = context.l10n;
 
     return [
+      _connectionNotice(safe),
       SlideInControls(
         visible:
             (_controls || _reflowPaused) &&
@@ -161,6 +162,8 @@ extension _Chrome on _ReaderScreenState {
           ],
         ),
       ),
+      if (!_session.performing && !_annotating && !editing && !listOpen)
+        _sharedNotices(safe, aboveSeek: showSeek),
       if (_backupSpeaks && showSeek)
         Positioned(
           left: 12,

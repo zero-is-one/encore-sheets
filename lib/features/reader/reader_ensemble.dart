@@ -13,15 +13,25 @@ extension _EnsembleReader on _ReaderScreenState {
       ..onFollowerTurn = _followerTurned
       ..onFollowerTap = _followerTapped
       ..onCopyWanted = _copyWanted
-      ..drawPage = _drawForSpread;
+      ..onEnded = _leaderEnded
+      ..drawPage = _drawForSpread
+      ..addListener(_ensembleChanged);
     // Following into this score: start where the leader is.
-    final st = e.state;
-    if (e.role == EnsembleRole.follow &&
-        st != null &&
-        sameScore(st.uid, st.title, _current.uid, _current.title)) {
-      _page = st.page;
-    }
+    if (_followsHere) _page = e.state!.page;
     _ink.addListener(_inkChanged);
+    // One shared for a session isn't taken away while it's read.
+    SharedScores.shared
+      ..reading(widget.score.id, shown: true)
+      ..addListener(_sharedChanged);
+  }
+
+  /// This reader shows the score the leader is on, and its pages turn with
+  /// the leader's.
+  bool get _followsHere {
+    final e = Ensemble.shared;
+    return e.role == EnsembleRole.follow &&
+        e.isLeaderScore(_score) &&
+        e.matchOf(_score) == PageMatch.follows;
   }
 
   void _leaveEnsemble() {
@@ -33,9 +43,81 @@ extension _EnsembleReader on _ReaderScreenState {
         ..onFollowerTurn = null
         ..onFollowerTap = null
         ..onCopyWanted = null
+        ..onEnded = null
         ..drawPage = null;
     }
+    e.removeListener(_ensembleChanged);
     _ink.removeListener(_inkChanged);
+    final shared = SharedScores.shared..removeListener(_sharedChanged);
+    final id = widget.score.id;
+    // Not while the widgets are being taken down: others listen too.
+    scheduleMicrotask(() => shared.reading(id, shown: false));
+  }
+
+  /// Something about the session changed: what's sent may have too, also
+  /// while the Ensemble card is open and nothing else here builds.
+  void _ensembleChanged() {
+    if (!mounted || _publishKey == _published) return;
+    _publishPage();
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  /// The shared score open here was kept: on with the library's.
+  void _sharedChanged() {
+    final to = SharedScores.shared.keptAs(_current.id);
+    final score = to == null ? null : Library.shared.tryById(to);
+    if (!mounted || score == null || _onToKept) return;
+    _onToKept = true;
+    replaceReader(
+      context,
+      score,
+      page: _page,
+      instant: true,
+      controls: _controls,
+    );
+  }
+
+  void _leaderEnded(String leader) {
+    if (mounted) _showToast(context.l10n.ensembleLeaderEnded(leader));
+  }
+
+  /// The leader is gone for the moment. Under everything else, and it
+  /// takes no taps.
+  Widget _connectionNotice(EdgeInsets safe) => Positioned(
+    top:
+        safe.top +
+        (_session.performing
+            ? 10
+            : _controls
+            ? 62 + _tabsHeight
+            : 12),
+    left: 12,
+    right: 12,
+    child: Align(
+      alignment: AlignmentDirectional.topEnd,
+      child: ConnectionNotice(quiet: _session.performing),
+    ),
+  );
+
+  /// What the player must know or decide about the leader's scores.
+  Widget _sharedNotices(EdgeInsets safe, {required bool aboveSeek}) =>
+      Positioned(
+        left: 12,
+        right: 12,
+        bottom: 16 + safe.bottom + (aboveSeek ? 60 : 0),
+        child: Center(
+          heightFactor: 1,
+          child: SharedNotices(score: _score, onToast: _showToast),
+        ),
+      );
+
+  /// Whether [s] may not be shared on, changed as a file or put in the
+  /// library's lists, because a leader shared it for a session. Says so.
+  bool _sharedOnly(Score s) {
+    if (!SharedScores.has(s)) return false;
+    final leader = SharedScores.shared.leaderOf(s.id) ?? '';
+    _showToast(context.l10n.ensembleSharedOnly(leader));
+    return true;
   }
 
   /// The ink changed: spread followers get the pages drawn again.
@@ -49,29 +131,56 @@ extension _EnsembleReader on _ReaderScreenState {
   void _leaderMoved(EnsembleState st) {
     final e = Ensemble.shared;
     if (!mounted) return;
-    if (!sameScore(st.uid, st.title, _score.uid, _score.title)) {
-      if (!e.followsScores) return;
-      final match = e.leaderScore;
-      if (match == null) {
-        return _showToast(context.l10n.readerLeaderOn(st.title));
+    // Back with the leader: this tablet is the other page again.
+    if (e.spreadPaused && e.spread && !e.away) {
+      e.spreadPaused = false;
+      unawaited(MirrorScreen.open(context));
+      return;
+    }
+    if (!e.isLeaderScore(_score)) {
+      // Another version of the piece open here isn't another piece.
+      if (!e.followsScores &&
+          !sameScore(st.uid, st.title, _score.uid, _score.title)) {
+        return;
       }
+      final match = e.leaderScore;
+      if (match == null) return _sayLeaderOn(st, coming: e.coming);
+      if (match.id == _score.id) return;
+      // Its own pages (another version), or not compared yet: where it was
+      // left. Once they prove the same, on to the leader's page.
+      final page = e.followsPages && e.matchOf(match) == PageMatch.follows
+          ? st.page
+          : ReaderMemory.lastPage[match.id] ?? 0;
       // A piece of the setlist this reader is playing: on to it in place,
       // the setlist going on, as a turn into it would.
       final index = _pieces?.indexOf(match) ?? -1;
       if (index >= 0) {
         return _openPiece(
           index,
-          page: e.followsPages ? st.page : 0,
+          page: page,
           direction: index > _pieceIndex ? 1 : -1,
           controls: _controls,
           turn: true,
         );
       }
-      return replaceReader(context, match, continuing: true);
+      return replaceReader(context, match, continuing: true, page: page);
     }
-    if (!e.followsPages) return;
+    if (!e.followsPages || !_followsHere) return;
     final target = st.page.clamp(0, _pageCount - 1);
     if (target != _page) _goTo(target);
+  }
+
+  /// The leader is on a score that isn't here (yet): says so, once for each.
+  void _sayLeaderOn(EnsembleState st, {required bool coming}) {
+    final now = (st.uid, st.title, coming);
+    if (now == _toldLeaderOn) return;
+    _toldLeaderOn = now;
+    final l10n = context.l10n;
+    _showToast(
+      coming
+          ? l10n.ensembleGettingScore(st.title)
+          : l10n.readerLeaderOn(st.title),
+    );
   }
 
   /// Following: a remote control button.
@@ -222,16 +331,29 @@ extension _EnsembleReader on _ReaderScreenState {
     _opts.paper,
     _portrait,
     _halfView,
+    // A page edit makes another PDF of it.
+    Library.revisionOf(_score.id),
     Ensemble.shared.role,
+    Ensemble.shared.sessionId,
+    _differs,
     Presenter.shared.screens.length,
     // The next setlist piece opened, to share the last page's spread.
     _bridgesOn(_pieceIndex),
   );
 
+  /// Following with another version than the leader's.
+  bool get _differs {
+    final e = Ensemble.shared;
+    return e.role == EnsembleRole.follow &&
+        e.isLeaderScore(_score) &&
+        e.matchOf(_score) == PageMatch.different;
+  }
+
   void _sendPage() {
     WindowMode.onPage?.call(_score, _page);
     final e = Ensemble.shared;
     if (e.role == EnsembleRole.lead) {
+      e.share(_score, widget.setlist?.scores ?? const []);
       e.publish((title: _score.title, uid: _score.uid, page: _page));
     } else if (e.role == EnsembleRole.follow) {
       e.report(
@@ -243,6 +365,7 @@ extension _EnsembleReader on _ReaderScreenState {
           page: _page,
           pages: _pageCount,
           halfTurns: _halfView,
+          different: _differs,
         ),
       );
     }

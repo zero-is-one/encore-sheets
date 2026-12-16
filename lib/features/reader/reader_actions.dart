@@ -9,6 +9,14 @@ extension _Actions on _ReaderScreenState {
     if (t.locked) return _showToast(l10n.readerToolLocked(t.label(l10n)));
     _lastTool = t;
     _update(() => _pop = null);
+    if (const {
+          ReaderTool.rearrange,
+          ReaderTool.share,
+          ReaderTool.print,
+        }.contains(t) &&
+        _sharedOnly(_score)) {
+      return;
+    }
     switch (t) {
       case ReaderTool.annotate:
         _startAnnotating();

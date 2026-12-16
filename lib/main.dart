@@ -19,6 +19,7 @@ import 'features/ai/mcp_server.dart';
 import 'features/backup/cloud/cloud_background.dart';
 import 'features/backup/cloud/cloud_backup.dart';
 import 'features/backup/cloud/cloud_restore.dart';
+import 'features/ensemble/shared/shared_scores.dart';
 import 'features/home_widget/setlist_widget.dart';
 import 'features/midi/midi_hub.dart';
 import 'features/present/presenter.dart';
@@ -28,6 +29,7 @@ import 'features/reader/annotation/stylus/pencil_gestures.dart';
 import 'features/reader/search/page_text_index.dart';
 import 'features/reader/settings/general_settings.dart';
 import 'features/reader/settings/prefs_store.dart';
+import 'features/reader/tabs/reader_tabs.dart';
 import 'features/recovery/recovery_app.dart';
 import 'features/sync/local/section_stamper.dart';
 import 'features/windows/score_window_link.dart';
@@ -106,6 +108,8 @@ Future<void> _startApp() async {
 
 void _startServices() {
   unawaited(DeviceName.load());
+  // Scores a leader shared, if the app was closed before the session ended.
+  unawaited((SharedScores.shared..onGone = ReaderTabs.shared.forget).load());
   unawaited(Library.warmFiles(Library.shared.scores));
   // The assistant (MCP) server, if the user turned it on.
   unawaited(AiServer.shared.startIfEnabled());

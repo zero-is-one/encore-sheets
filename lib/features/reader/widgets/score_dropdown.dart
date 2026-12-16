@@ -6,6 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../ensemble/shared/shared_scores.dart';
 import '../browse/list_popover_panel.dart';
 import '../open_reader.dart';
 import 'score_menus.dart';
@@ -62,9 +63,24 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ScoreSummary(score: s, onEdit: widget.onEdit),
+          ScoreSummary(
+            score: s,
+            onEdit: SharedScores.has(s) ? null : widget.onEdit,
+          ),
           const SizedBox(height: 14),
-          ..._setlistLinks(s),
+          // One shared for an Ensemble session isn't the library's.
+          if (SharedScores.has(s))
+            Text(
+              context.l10n.ensembleSharedOnly(
+                SharedScores.shared.leaderOf(s.id) ?? '',
+              ),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textTertiary,
+              ),
+            )
+          else
+            ..._setlistLinks(s),
         ],
       ),
     );

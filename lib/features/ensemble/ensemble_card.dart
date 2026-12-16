@@ -8,20 +8,26 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_settings.dart';
 import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/models/score.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
 import '../reader/settings/app_prefs.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import 'ensemble_peer.dart';
+import 'ensemble_protocol.dart';
 import 'ensemble_session.dart';
 import 'mirror_screen.dart';
 import 'remote/remote_screen.dart';
+import 'widgets/card_notice.dart';
+import 'widgets/connection_notice.dart';
 import 'widgets/doors_panel.dart';
 import 'widgets/follow_panel.dart';
 import 'widgets/join_panel.dart';
 import 'widgets/lead_panel.dart';
 import 'widgets/qr_pattern.dart';
+import 'widgets/sharing_status.dart';
+import 'widgets/start_panel.dart';
 
 /// Ensemble (from Tools), one screen per state. Not in a session: what
 /// will this device do? Lead from this score, Join someone (scan or type
@@ -30,7 +36,17 @@ import 'widgets/qr_pattern.dart';
 /// page of its spread, Leave. Devices find each other on the same Wi-Fi
 /// network ([Ensemble]).
 class EnsembleCard extends StatefulWidget {
-  const EnsembleCard({required this.onClose, this.onToast, super.key});
+  const EnsembleCard({
+    required this.onClose,
+    this.score,
+    this.inSetlist = false,
+    this.onToast,
+    super.key,
+  });
+
+  /// The score open in the reader, and whether it's read from a setlist.
+  final Score? score;
+  final bool inSetlist;
 
   final VoidCallback onClose;
   final ValueChanged<String>? onToast;
@@ -39,11 +55,17 @@ class EnsembleCard extends StatefulWidget {
   State<EnsembleCard> createState() => _EnsembleCardState();
 }
 
+enum _Step { doors, start, join }
+
 class _EnsembleCardState extends State<EnsembleCard> {
   final _e = Ensemble.shared;
-  /// Not in a session: the Join someone step is open (else the doors).
-  bool _joinStep = false;
+
+  /// Not in a session: the step behind a door that's open.
+  _Step _step = _Step.doors;
   bool _busy = false;
+
+  /// Why the last try to join didn't work, shown under the code.
+  EnsembleJoin? _failed;
 
   /// Scan code was refused the camera: a notice says how to allow it.
   bool _cameraOff = false;
@@ -65,10 +87,21 @@ class _EnsembleCardState extends State<EnsembleCard> {
     }
   }
 
-  Future<void> _join(String code) => _run(() async {
+  /// [invite] is from a typed code or a scanned link, which may say where to
+  /// connect directly.
+  Future<void> _join(EnsembleInvite invite) => _run(() async {
     final l10n = context.l10n;
-    final ok = await _e.join(code);
-    _toast(ok ? l10n.ensembleFollowing(code) : l10n.ensembleNoSession(code));
+    final went = await _e.join(
+      invite.code,
+      addresses: invite.addresses,
+      port: invite.port,
+    );
+    if (mounted) {
+      setState(() => _failed = went == EnsembleJoin.joined ? null : went);
+    }
+    if (went == EnsembleJoin.joined) {
+      _toast(l10n.ensembleFollowing(invite.code));
+    }
   });
 
   Future<void> _scan() async {
@@ -83,10 +116,10 @@ class _EnsembleCardState extends State<EnsembleCard> {
     if (_cameraOff && mounted) setState(() => _cameraOff = false);
     if (shot == null) return;
     final text = readQr(await shot.readAsBytes());
-    final code = text == null ? null : ensembleCodeIn(text);
+    final invite = text == null ? null : EnsembleInvite.parse(text);
     if (!mounted) return;
-    if (code == null) return _toast(context.l10n.ensembleNoCodeInPhoto);
-    await _join(code);
+    if (invite == null) return _toast(context.l10n.ensembleNoCodeInPhoto);
+    await _join(invite);
   }
 
   /// The camera was refused ("camera_access_denied" and the like).
@@ -96,6 +129,18 @@ class _EnsembleCardState extends State<EnsembleCard> {
         code.contains('permission') ||
         code.contains('restricted');
   }
+
+  void _askToLead() {
+    if (_locked) return _toast(context.l10n.ensembleLockedByRestrictions);
+    setState(() => _step = _Step.start);
+  }
+
+  Future<void> _lead() => _run(() async {
+    final p = _e.prefs;
+    await _e.lead(reads: p.reads, markings: p.markings, keep: p.keep);
+    // After End session: the doors again.
+    _step = _Step.doors;
+  });
 
   void _remote() {
     if (_locked) return _toast(context.l10n.ensembleLockedByRestrictions);
@@ -136,23 +181,28 @@ class _EnsembleCardState extends State<EnsembleCard> {
   Widget _card(AppLocalizations l10n) {
     final leading = _e.role == EnsembleRole.lead;
     final following = _e.role == EnsembleRole.follow;
-    final joinStep = _joinStep && !leading && !following;
+    final idle = !leading && !following;
+    final joinStep = _step == _Step.join && idle;
+    final startStep = _step == _Step.start && idle;
     final (eyebrow, title) = leading
         ? (l10n.ensembleYouLead, l10n.ensembleSessionTitle(_e.code ?? '····'))
         : following
         ? (l10n.ensembleYouFollow, _e.leaderName ?? _e.code ?? '')
         : joinStep
         ? (l10n.ensembleEyebrow, l10n.ensembleJoinDoor)
+        : startStep
+        ? (l10n.ensembleLeadDoor.toUpperCase(), l10n.ensembleStartTitle)
         : (l10n.ensembleEyebrow, l10n.ensembleTitle);
     return ReaderDialog(
       eyebrow: eyebrow,
       title: title,
       width: 480,
       onClose: widget.onClose,
-      onBack: joinStep && !_busy
+      onBack: (joinStep || startStep) && !_busy
           ? () => setState(() {
-              _joinStep = false;
+              _step = _Step.doors;
               _cameraOff = false;
+              _failed = null;
             })
           : null,
       children: [
@@ -176,27 +226,67 @@ class _EnsembleCardState extends State<EnsembleCard> {
           LeadPanel(
             code: _e.code ?? '····',
             followers: _e.peers,
+            reads: _e.reads,
+            mayKeep: _e.mayKeep,
+            invite: _e.invite,
             onSendCopy: (p) => unawaited(_sendCopy(p)),
             onEnd: () {
               unawaited(_e.leave());
               _toast(l10n.ensembleSessionEnded);
             },
           )
-        else if (following)
-          _followPanel()
+        else if (following) ...[
+          if (_e.away) ...[
+            const Center(child: ConnectionNotice(quiet: false)),
+            const SizedBox(height: 4),
+          ],
+          if (_e.leaderVersion < EnsembleVersion.current)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                l10n.ensembleOlderLeader(_e.leaderName ?? ''),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  color: EncoreColors.textTertiary,
+                ),
+              ),
+            ),
+          _followPanel(),
+        ] else if (startStep)
+          StartPanel(
+            prefs: _e.prefs,
+            inSetlist: widget.inSetlist,
+            onStart: () => unawaited(_lead()),
+          )
         else if (joinStep) ...[
           JoinPanel(
             onScan: () => unawaited(_scan()),
-            onJoin: (code) => unawaited(_join(code)),
+            onJoin: (code) => unawaited(_join(EnsembleInvite(code))),
           ),
+          if (_failed case final why?) ...[
+            const SizedBox(height: 12),
+            JoinFailedNotice(update: why == EnsembleJoin.update),
+          ],
           if (_cameraOff) ...[
             const SizedBox(height: 12),
-            _CameraOffNotice(l10n),
+            // Allow the camera, or type the code instead.
+            CardNotice(
+              icon: TablerIcons.camera_off,
+              title: l10n.ensembleCameraOffTitle,
+              body: l10n.ensembleCameraOff,
+              action: SoftButton(
+                label: l10n.ensembleOpenSystemSettings,
+                icon: TablerIcons.external_link,
+                height: 40,
+                radius: 12,
+                onTap: () => unawaited(openAppSettings()),
+              ),
+            ),
           ],
         ] else
           DoorsPanel(
-            onLead: () => unawaited(_run(_e.lead)),
-            onJoin: () => setState(() => _joinStep = true),
+            onLead: _askToLead,
+            onJoin: () => setState(() => _step = _Step.join),
             onRemote: _remote,
           ),
       ],
@@ -211,7 +301,14 @@ class _EnsembleCardState extends State<EnsembleCard> {
       scores: _e.followsScores,
       spread: _e.spread,
       rightPage: _e.rightPage,
-      missingTitle: st != null && _e.leaderScore == null ? st.title : null,
+      missingTitle:
+          st != null && !_e.coming && !_e.noSpace && _e.leaderScore == null
+          ? st.title
+          : null,
+      status: switch (widget.score) {
+        final s? => SharingStatus(session: _e, score: s),
+        null => null,
+      },
       onPages: () => _e.update(() => _e.followsPages = !_e.followsPages),
       onScores: () => _e.update(() => _e.followsScores = !_e.followsScores),
       onSpread: _toggleSpread,
@@ -221,67 +318,9 @@ class _EnsembleCardState extends State<EnsembleCard> {
       onShowPage: _showSpread,
       onAskForCopy: _askForCopy,
       onLeave: () {
-        _joinStep = false;
+        _step = _Step.doors;
         unawaited(_e.leave());
       },
     );
   }
-}
-
-/// Shown after Scan code was refused the camera: how to allow it, and
-/// that the code can be typed instead.
-class _CameraOffNotice extends StatelessWidget {
-  const _CameraOffNotice(this.l10n);
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: EncoreColors.rose.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: EncoreColors.rose.withValues(alpha: 0.3)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const AppIcon(
-              TablerIcons.camera_off,
-              size: 16,
-              color: EncoreColors.rose,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                l10n.ensembleCameraOffTitle,
-                style: EncoreText.sans(
-                  size: TextSize.body,
-                  weight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          l10n.ensembleCameraOff,
-          style: EncoreText.sans(
-            size: TextSize.callout,
-            color: EncoreColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 10),
-        SoftButton(
-          label: l10n.ensembleOpenSystemSettings,
-          icon: TablerIcons.external_link,
-          height: 40,
-          radius: 12,
-          onTap: () => unawaited(openAppSettings()),
-        ),
-      ],
-    ),
-  );
 }

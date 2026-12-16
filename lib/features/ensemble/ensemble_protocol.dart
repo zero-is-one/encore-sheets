@@ -3,9 +3,22 @@ import 'dart:ui';
 /// What an Ensemble session sends, one JSON object per line, each with a
 /// type `t`:
 ///
+/// Both ways:
+/// - `ping` still here, every couple of seconds. Nothing from the other
+///   side for a while means the connection is lost (`EnsembleTiming`).
+///
 /// Leader to followers:
-/// - `welcome` the leader's name, answering `hello`.
-/// - `state` the score (title, uid) and 0-based page now leading.
+/// - `welcome` the leader's name and protocol version, the session's id and
+///   what everyone reads in it, answering `hello`.
+/// - `refused` the answer to a `hello` it can't take, and `why`
+///   ([EnsembleRefusal]).
+/// - `end` the leader ended the session (a connection that only drops
+///   says nothing, and the follower comes back).
+/// - `offer` the scores it sends this follower (uid, title), in the order
+///   they'll be wanted, and `item` the files of one of them
+///   (`OutgoingScore`).
+/// - `state` the score (title, uid) and 0-based page now leading, and
+///   which PDF it is (`PdfKey`; empty until it's known).
 /// - `cmd` a remote control command ([RemoteCommand], and `page`).
 /// - `watch` start (`on`) or stop sending screen frames.
 /// - `libq` asks for the follower's library ([LibraryEntry] list).
@@ -14,15 +27,32 @@ import 'dart:ui';
 ///   base64), and its links and buttons ([MirrorMark]).
 ///
 /// Followers to the leader:
-/// - `hello` the device's name.
+/// - `hello` the device's name, permanent id, protocol version and the
+///   code it was given.
+/// - `bye` it left.
 /// - `status` where it is and how it's held ([PeerStatus]).
 /// - `lib` its library, answering `libq`.
 /// - `need` it has no copy of the leader's score (uid, title).
+/// - `want` it wants the leader's version of the score being played (uid).
+/// - `progress` how many of the offered scores it has (`ready` of `total`),
+///   and whether it's out of space (`full`).
 /// - `frame` its screen (PNG, base64) while watched.
 /// - `turn` a spread follower turned (`dir`).
 /// - `tap` a spread follower tapped its mirrored page at (`x`, `y`), in
 ///   page fractions.
+///
+/// A connection that starts with `file` instead of `hello` fetches one file
+/// (`FileFetch`).
 abstract final class EnsembleMsg {
+  static const ping = 'ping';
+  static const offer = 'offer';
+  static const item = 'item';
+  static const progress = 'progress';
+  static const want = 'want';
+  static const file = 'file';
+  static const refused = 'refused';
+  static const end = 'end';
+  static const bye = 'bye';
   static const welcome = 'welcome';
   static const state = 'state';
   static const command = 'cmd';
@@ -37,6 +67,40 @@ abstract final class EnsembleMsg {
   static const frame = 'frame';
   static const turn = 'turn';
   static const tap = 'tap';
+}
+
+/// The version of what Ensemble sends. Versions before 2 sent no version:
+/// they can follow and lead, but never answer a ping, so their silence
+/// means nothing.
+abstract final class EnsembleVersion {
+  static const current = 2;
+
+  /// The oldest version this one can play with. Sent along, so either side
+  /// can tell that the other needs an update.
+  static const oldest = 1;
+
+  /// The version (and oldest version) in a `hello` or `welcome`.
+  static int of(Map<Object?, Object?> m) => (m['v'] as num?)?.toInt() ?? 1;
+
+  static bool fits(Map<Object?, Object?> m) =>
+      of(m) >= oldest && ((m['min'] as num?)?.toInt() ?? 1) <= current;
+
+  static Map<String, Object?> get json => {'v': current, 'min': oldest};
+}
+
+/// Why a leader doesn't take a `hello`.
+enum EnsembleRefusal {
+  /// Another session's code.
+  code,
+
+  /// One of the two needs a newer version of the app.
+  update,
+
+  /// The session has ended.
+  ended;
+
+  static EnsembleRefusal of(Map<Object?, Object?> m) =>
+      values.asNameMap()[m['why']] ?? code;
 }
 
 /// What the leader shares: the score it's on (title and library uid) and
@@ -74,6 +138,7 @@ class PeerStatus {
     this.halfTurns = false,
     this.spread = false,
     this.right = true,
+    this.different = false,
   });
 
   factory PeerStatus.fromJson(String name, Map<Object?, Object?> m) =>
@@ -87,7 +152,11 @@ class PeerStatus {
         halfTurns: m['half'] == true,
         spread: m['spread'] == true,
         right: m['right'] != false,
+        different: m['diff'] == true,
       );
+
+  /// The same, called [name].
+  PeerStatus named(String name) => PeerStatus.fromJson(name, toJson());
 
   final String name;
 
@@ -109,6 +178,10 @@ class PeerStatus {
   /// In a spread: shows the right-hand page (else the left).
   final bool right;
 
+  /// The score showing is another version of the leader's: its pages don't
+  /// turn with it.
+  final bool different;
+
   Map<String, Object?> toJson() => {
     't': EnsembleMsg.status,
     'portrait': portrait,
@@ -119,6 +192,7 @@ class PeerStatus {
     'half': halfTurns,
     'spread': spread,
     'right': right,
+    if (different) 'diff': true,
   };
 }
 

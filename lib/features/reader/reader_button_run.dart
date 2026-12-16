@@ -59,7 +59,7 @@ extension _ActButtons on _ReaderScreenState {
       case ButtonAction.openScore:
         _openScoreAt(b.value);
       case ButtonAction.details:
-        _update(() => _details = _score);
+        if (!_sharedOnly(_score)) _update(() => _details = _score);
       case ButtonAction.midi:
         if (b.midi.isEmpty) return _showToast(l10n.marksMidiNothingToSend);
         if (MidiHub.shared.sendAll(b.midi) == 0) {

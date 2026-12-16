@@ -105,6 +105,23 @@ abstract final class AppStorage {
     readOnly = false;
   }
 
+  /// The folder beside the library's for scores another device shares while
+  /// playing together (see `SharedScores`), as a path from [root]: not part
+  /// of the library, so not in its backups or sync either.
+  static const sharedFolder = '../ensemble';
+
+  static final _sharedDoc = RegExp(r'^\w+/-\d+$');
+
+  /// Document [name] is about a shared score (they have negative ids):
+  /// kept in [sharedFolder], never in the library's database, and not a
+  /// change to the library.
+  static bool _isShared(String name) => _sharedDoc.hasMatch(name);
+
+  static bool _inDb(String name) => !_isShared(name) && DocsDb.handles(name);
+
+  static File _jsonFile(String name) =>
+      file(_isShared(name) ? '$sharedFolder/docs/$name.json' : '$name.json');
+
   /// [relative] ("scores/3.pdf") inside the library folder.
   static File file(String relative) {
     final root = _root;
@@ -127,7 +144,7 @@ abstract final class AppStorage {
     final root = _root;
     if (root == null || _removing.containsKey(name)) return null;
     final docs = _docs;
-    if (docs != null && DocsDb.handles(name)) {
+    if (docs != null && _inDb(name)) {
       try {
         return docs.read(name, DocsDb.hasFile(name) ? _readFile(name) : null);
       } on Object catch (e) {
@@ -162,6 +179,7 @@ abstract final class AppStorage {
         _ => null,
       };
     }
+    if (_isShared(name)) return read(name)?[key] as List<Object?>?;
     final docs = _docs;
     if (_root == null || docs == null || _removing.containsKey(name)) {
       return null;
@@ -183,7 +201,7 @@ abstract final class AppStorage {
   };
 
   static Map<String, Object?>? _readFile(String name) {
-    final f = file('$name.json');
+    final f = _jsonFile(name);
     if (!f.existsSync()) return null;
     try {
       return (jsonDecode(f.readAsStringSync()) as Map).cast<String, Object?>();
@@ -212,15 +230,17 @@ abstract final class AppStorage {
     PendingParts(
       whole,
       part,
-      DocsDb.savesParts(name) ? {...keys} : null,
+      _inDb(name) && DocsDb.savesParts(name) ? {...keys} : null,
     ).after(_latest[name]),
   );
 
   static void _put(String name, Object pending) {
     if (_root == null || readOnly) return;
-    if (!name.startsWith('sync')) _revision++;
-    for (final w in onWrite) {
-      w(name);
+    if (!_isShared(name)) {
+      if (!name.startsWith('sync')) _revision++;
+      for (final w in onWrite) {
+        w(name);
+      }
     }
     _latest[name] = pending;
     _pending[name]?.cancel();
@@ -317,7 +337,7 @@ abstract final class AppStorage {
     try {
       // Kept in the database (whole, or but for what goes to the file).
       Map<String, Object?>? out;
-      if (docs != null && DocsDb.handles(name)) {
+      if (docs != null && _inDb(name)) {
         // Planned now, before any wait, so saves flushed together run in
         // one transaction.
         final plan = switch (pending) {
@@ -333,7 +353,7 @@ abstract final class AppStorage {
       } else {
         out = _whole(pending);
       }
-      final f = File('${root.path}/$name.json');
+      final f = _jsonFile(name);
       await f.parent.create(recursive: true);
       final tmp = File('${f.path}.tmp');
       await tmp.writeAsString(jsonEncode(out));
@@ -372,11 +392,11 @@ abstract final class AppStorage {
     _saving.remove(name);
     final root = _root;
     if (root == null) return;
-    final f = File('${root.path}/$name.json');
+    final f = _jsonFile(name);
     void delete() {
       if (f.existsSync()) f.deleteSync();
       final docs = _docs;
-      if (docs == null || !DocsDb.handles(name)) return;
+      if (docs == null || !_inDb(name)) return;
       final b = _batcher;
       if (b == null) {
         docs.remove(name);

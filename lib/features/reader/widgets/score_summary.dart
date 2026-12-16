@@ -14,7 +14,9 @@ class ScoreSummary extends StatelessWidget {
   const ScoreSummary({required this.score, required this.onEdit, super.key});
 
   final Score score;
-  final VoidCallback onEdit;
+
+  /// Null: it can't be edited, and there's no button.
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -56,8 +58,10 @@ class ScoreSummary extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            EditDetailsButton(onTap: onEdit),
+            if (onEdit case final edit?) ...[
+              const SizedBox(width: 12),
+              EditDetailsButton(onTap: edit),
+            ],
           ],
         ),
         if (tags.isNotEmpty) ...[

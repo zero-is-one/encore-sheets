@@ -7861,6 +7861,280 @@
   "@ensembleEndSession": {
     "description": "Ensemble card (leading): button that ends the session."
   },
+  "ensembleReconnecting": "Reconnecting…",
+  "@ensembleReconnecting": {
+    "description": "Ensemble, shown while a lost connection is being made again: on a follower over the score, and on the leader beside the player who dropped out. Keep short."
+  },
+  "ensembleLostTitle": "Lost the leader",
+  "@ensembleLostTitle": {
+    "description": "Notice over the score, title: the connection to the leader's tablet has been gone for a while."
+  },
+  "ensembleLostBody": "Turn pages yourself. You’ll rejoin automatically.",
+  "@ensembleLostBody": {
+    "description": "Notice over the score, under ensembleLostTitle."
+  },
+  "ensembleJoinFailedHint": "Guest Wi-Fi often keeps tablets from reaching each other. Check that both are on the same Wi-Fi, or turn on a phone’s hotspot and connect every tablet to it.",
+  "@ensembleJoinFailedHint": {
+    "description": "Join someone, under the notice that no session was found: what to try."
+  },
+  "ensembleJoinFailedTitle": "No session found",
+  "@ensembleJoinFailedTitle": {
+    "description": "Join someone: title of the notice when no leader answered the code."
+  },
+  "ensembleUpdateTitle": "Update Encore Sheets",
+  "@ensembleUpdateTitle": {
+    "description": "Join someone: title of the notice when the two tablets' app versions can't play together."
+  },
+  "ensembleUpdateBody": "This tablet and the leader’s have versions that can’t play together. Install the latest version on both.",
+  "@ensembleUpdateBody": {
+    "description": "Join someone: body under ensembleUpdateTitle."
+  },
+  "ensembleOlderLeader": "{leader} has an older version of Encore Sheets. Until it’s updated, a lost connection can go unnoticed and scores can’t be shared.",
+  "@ensembleOlderLeader": {
+    "description": "Ensemble card while following: the leader's app is older than this one.",
+    "placeholders": {
+      "leader": {
+        "type": "String",
+        "example": "Luke’s iPad"
+      }
+    }
+  },
+  "ensembleOlderFollower": "Needs an update",
+  "@ensembleOlderFollower": {
+    "description": "Ensemble card while leading, beside a player: their app is too old to get the leader's scores. Keep short."
+  },
+  "ensembleLeaderEnded": "{leader} ended the session",
+  "@ensembleLeaderEnded": {
+    "description": "Notice over the score: the leader ended the Ensemble session.",
+    "placeholders": {
+      "leader": {
+        "type": "String",
+        "example": "Luke’s iPad"
+      }
+    }
+  },
+  "ensembleStartTitle": "What does everyone read?",
+  "@ensembleStartTitle": {
+    "description": "Ensemble: title of the step before leading a session."
+  },
+  "ensembleMyVersion": "My version",
+  "@ensembleMyVersion": {
+    "description": "Ensemble: choice, everyone reads the leader's scores."
+  },
+  "ensembleMyVersionHint": "Your score is sent to them. Nobody needs the file.",
+  "@ensembleMyVersionHint": {
+    "description": "Ensemble: under My version."
+  },
+  "ensembleMyVersionSetlistHint": "Your setlist’s scores are sent to them. Nobody needs the files.",
+  "@ensembleMyVersionSetlistHint": {
+    "description": "Ensemble: under My version, when leading from a setlist."
+  },
+  "ensembleOwnPart": "Their own part",
+  "@ensembleOwnPart": {
+    "description": "Ensemble: choice, each player reads the copy in their own library."
+  },
+  "ensembleOwnPartHint": "Each player opens their own copy. Pages turn together where it’s the same PDF.",
+  "@ensembleOwnPartHint": {
+    "description": "Ensemble: under Their own part."
+  },
+  "ensembleCopiesHeading": "COPIES PLAYERS ASK FOR",
+  "@ensembleCopiesHeading": {
+    "description": "Ensemble: heading over the two switches when everyone reads their own part; they're about copies of the leader's scores players ask for."
+  },
+  "ensembleSendingHeading": "THE SCORES YOU SEND",
+  "@ensembleSendingHeading": {
+    "description": "Ensemble: heading over the two switches when everyone reads the leader's version."
+  },
+  "ensembleIncludeMarkings": "Include my markings",
+  "@ensembleIncludeMarkings": {
+    "description": "Ensemble: switch, sends the leader's ink with the scores."
+  },
+  "ensembleIncludeMarkingsHint": "As they are now. Ones you add later aren’t sent.",
+  "@ensembleIncludeMarkingsHint": {
+    "description": "Ensemble: under Include my markings."
+  },
+  "ensembleKeepScores": "Let players keep the scores",
+  "@ensembleKeepScores": {
+    "description": "Ensemble: switch, players may keep the leader's scores after the session."
+  },
+  "ensembleKeepScoresOff": "Off: removed when the session ends",
+  "@ensembleKeepScoresOff": {
+    "description": "Ensemble: under Let players keep the scores, when off."
+  },
+  "ensembleKeepScoresOn": "On: they’re asked when the session ends",
+  "@ensembleKeepScoresOn": {
+    "description": "Ensemble: under Let players keep the scores, when on."
+  },
+  "ensembleStartSession": "Start session",
+  "@ensembleStartSession": {
+    "description": "Ensemble: button that starts leading."
+  },
+  "ensembleReadingHeading": "{count} READING YOUR VERSION",
+  "@ensembleReadingHeading": {
+    "description": "Ensemble: heading of the leader's list of players, when they read the leader's scores.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "ensembleReady": "Ready",
+  "@ensembleReady": {
+    "description": "Ensemble: a player has all the leader's scores."
+  },
+  "ensembleSomeReady": "{ready} of {total} scores",
+  "@ensembleSomeReady": {
+    "description": "Ensemble: how many of the leader's scores a player has so far.",
+    "placeholders": {
+      "ready": {
+        "type": "int",
+        "example": "8"
+      },
+      "total": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "ensembleNoSpaceThere": "Not enough space",
+  "@ensembleNoSpaceThere": {
+    "description": "Ensemble: a player's tablet is too full for the leader's scores."
+  },
+  "ensembleDifferentVersion": "Different version",
+  "@ensembleDifferentVersion": {
+    "description": "Ensemble: a player reads another PDF than the leader, so their pages don't turn by themselves."
+  },
+  "ensembleDifferentTitle": "Different version from the leader’s",
+  "@ensembleDifferentTitle": {
+    "description": "Ensemble: notice over a player's score."
+  },
+  "ensembleDifferentBody": "Pages won’t turn by themselves.",
+  "@ensembleDifferentBody": {
+    "description": "Ensemble: under Different version from the leader's."
+  },
+  "ensembleReadLeaders": "Read leader’s",
+  "@ensembleReadLeaders": {
+    "description": "Ensemble: button, reads the leader's version of the score for this session."
+  },
+  "ensembleFollowAnyway": "Follow pages anyway",
+  "@ensembleFollowAnyway": {
+    "description": "Ensemble: button, turns this version's pages with the leader's all the same."
+  },
+  "ensembleGettingScore": "Getting {title}…",
+  "@ensembleGettingScore": {
+    "description": "Ensemble: the score the leader is on is being sent to this tablet.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "ensembleScoresHere": "{ready} of {total} of the leader’s scores are on this tablet",
+  "@ensembleScoresHere": {
+    "description": "Ensemble: how many of the leader's scores have arrived.",
+    "placeholders": {
+      "ready": {
+        "type": "int",
+        "example": "8"
+      },
+      "total": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "ensembleAllScoresHere": "{count, plural, one{The leader’s score is on this tablet} other{All {count} of the leader’s scores are on this tablet}}",
+  "@ensembleAllScoresHere": {
+    "description": "Ensemble: everything the leader sends has arrived.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "ensembleNoSpaceTitle": "Not enough space",
+  "@ensembleNoSpaceTitle": {
+    "description": "Ensemble: notice that the leader's scores can't be saved on this tablet."
+  },
+  "ensembleNoSpaceBody": "The leader’s scores don’t all fit on this tablet. Free up some space and the rest will follow.",
+  "@ensembleNoSpaceBody": {
+    "description": "Ensemble: under Not enough space."
+  },
+  "ensembleYouLeft": "You left {leader}’s session",
+  "@ensembleYouLeft": {
+    "description": "Ensemble: title of the question or notice after leaving a session.",
+    "placeholders": {
+      "leader": {
+        "type": "String",
+        "example": "Luke"
+      }
+    }
+  },
+  "ensembleKeepQuestion": "{count, plural, one{Keep the score in your library, with your markings?} other{Keep the {count} scores in your library, with your markings?}}",
+  "@ensembleKeepQuestion": {
+    "description": "Ensemble: asked at the end of a session when the leader lets players keep the scores.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "ensembleKeep": "{count, plural, one{Keep score} other{Keep scores}}",
+  "@ensembleKeep": {
+    "description": "Ensemble: button, puts the shared scores in the library.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "ensembleRemoveShared": "Remove",
+  "@ensembleRemoveShared": {
+    "description": "Ensemble: button, removes the shared scores."
+  },
+  "ensembleKeepFailed": "Not all scores could be kept. Check that there’s enough space, then try again.",
+  "@ensembleKeepFailed": {
+    "description": "Ensemble: shown when keeping the shared scores failed."
+  },
+  "ensembleScoresRemoved": "{count, plural, one{The shared score was removed.} other{The shared scores were removed.}}",
+  "@ensembleScoresRemoved": {
+    "description": "Ensemble: notice at the end of a session when scores may not be kept.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "ensembleMarkingsKept": "Your markings come back if {leader} shares them again.",
+  "@ensembleMarkingsKept": {
+    "description": "Ensemble: after The shared scores were removed, when the player had markings on them.",
+    "placeholders": {
+      "leader": {
+        "type": "String",
+        "example": "Luke"
+      }
+    }
+  },
+  "ensembleOk": "OK",
+  "@ensembleOk": {
+    "description": "Ensemble: closes the notice that shared scores were removed."
+  },
+  "ensembleSharedOnly": "{leader} shared this score for the session. It isn’t in your library.",
+  "@ensembleSharedOnly": {
+    "description": "Ensemble: why a shared score can't be shared, printed, rearranged or added to a setlist.",
+    "placeholders": {
+      "leader": {
+        "type": "String",
+        "example": "Luke"
+      }
+    }
+  },
   "midiKindProgramChange": "Program change",
   "@midiKindProgramChange": {
     "description": "MIDI message type (standard MIDI term, often left in English), offered under a score's details › MIDI › Add message."

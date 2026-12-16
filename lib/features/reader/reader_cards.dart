@@ -83,7 +83,6 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// (it goes over the music), so cards stop above it themselves.
   double get _keyboard => MediaQuery.viewInsetsOf(context).bottom;
 
-  /// Stack children for the open card, if any.
   /// Score details or a Scores row's menu › New window: [score] in a window
   /// of its own, on [page] if given, else on the reader's page if it is the
   /// open score. The reader stays as it is.
@@ -209,7 +208,12 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
           setState(() => _toolCard = ToolCard.backup);
         },
       ),
-      ToolCard.ensemble => EnsembleCard(onClose: close, onToast: _showToast),
+      ToolCard.ensemble => EnsembleCard(
+        score: _score,
+        inSetlist: widget.setlist != null,
+        onClose: close,
+        onToast: _showToast,
+      ),
       ToolCard.trash => TrashCard(
         onClose: close,
         onToast: _showToast,

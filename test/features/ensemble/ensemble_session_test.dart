@@ -3,14 +3,7 @@ import 'package:encore_sheets/features/ensemble/ensemble_protocol.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Waits (in real time) until [done] holds.
-Future<void> until(bool Function() done) async {
-  final end = DateTime.now().add(const Duration(seconds: 5));
-  while (!done()) {
-    if (DateTime.now().isAfter(end)) fail('Timed out');
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-  }
-}
+import 'ensemble_helpers.dart';
 
 void main() {
   late Ensemble leader;
@@ -21,7 +14,7 @@ void main() {
     follower = Ensemble.separate();
     await leader.lead();
     final joined = await follower.join(leader.code!);
-    expect(joined, isTrue);
+    expect(joined, EnsembleJoin.joined);
     await until(() => leader.peers.length == 1);
   });
 
