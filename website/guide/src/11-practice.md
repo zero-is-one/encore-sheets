@@ -1,9 +1,11 @@
 ## Practice tools
 
-The **Practice tools** button holds the metronome, tuner, tone generator, piano keyboard, recorder and a linked audio track with page cues, so the music follows the page. The **Logbook** keeps time spent on each score, with goals and PDF reports.
+**Practice** in the top bar holds the metronome, tuner, tone generator, and audio: tracks to play along with and recordings of your own. A tool keeps running when you switch to another, with a dot beside it. The piano keyboard is in **Tools** › **Piano**, and the [Logbook](#logbook) keeps track of your practice time.
 
 ### Metronome
 
+- Set the tempo with − and +, the slider or **Tap tempo**, from 30 to 240 beats a minute, and pick a time signature.
+- **Click sound** and **Flash page border** choose how it keeps time. Use the flash alone to practice in silence.
 - **Count in** clicks the set number of bars before the music when you tap **Start**, then keeps going. While it counts in, the beat lights turn blue and show which bar it's on. A metronome that carries on into the next setlist piece doesn't count in again.
 - **Autoturn** turns to the next page every set number of beats, counted from the end of the count-in. Its − and + move a whole bar at a time.
 
@@ -17,7 +19,23 @@ If you play a transposing instrument, set **Instrument in** to its key with − 
 
 The written note is always shown above the sounding one, by less than an octave. If your instrument sounds more than an octave lower than written (tenor or baritone sax), or higher (E♭ clarinet), the note name is right but its octave number differs from your music. The piano keyboard and page buttons' pitches keep naming the sounding note.
 
+### Tone
+
+**Tone** plays a steady note to tune against. Pick the note and the octave, then tap **Play tone**. It keeps playing while you use another tool.
+
+### Piano
+
+**Tools** › **Piano** opens a keyboard under the score. Slide across the keys to play a run. Drag the small keyboard in its toolbar to move up or down, and drag the toolbar itself to make the keys taller. The toolbar also has a **Sustain pedal**, and its settings have note names, zoom and the tuning.
+
 ### Audio
+
+**Audio** in the practice tools holds each score's tracks and takes.
+
+- **Add a track** picks an audio file, or one from your audio library, where every track you've added is kept for use with other scores.
+- **Record a take** records you playing. Tap it again to stop; the take joins the list.
+- **Pitch and speed** slows a track to 25% or speeds it up to 200% without changing its pitch, and moves the pitch up to 12 semitones each way.
+- **Volume** changes only this audio.
+- The **⋯** on a track or take renames it, shares the file, uses it with other scores, or removes it from this one. Removing a take you haven't saved to the library deletes it for good.
 
 To repeat a passage of the audio track while it plays, tap the **Loop** button (the repeat arrows) where the passage starts, then again where it ends: playing jumps back to the start each time it reaches the end. After that the button switches the loop on and off and keeps its points. To nudge the start or end a second at a time, or to clear them, open the **Loop** setting under the player.
 

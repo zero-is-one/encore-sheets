@@ -1,0 +1,55 @@
+## Settings
+
+Open **Settings** at the bottom of the **Tools** menu. **Search** in the top bar finds settings by name too.
+
+### General
+
+- **Auto-lock** lets the screen sleep while you read. It's off at first, so the screen stays on.
+- **Language** follows your device, or pick one of the app's languages.
+- **App icon** changes the icon on the home screen (tablets only).
+- **Reset** puts every setting back to how it was on first run. Scores, setlists and markings stay.
+
+### Page turning
+
+- **Gestures**, **Page turners and shortcuts** and **MIDI** are covered in [Turning pages](#turning).
+- **Page transitions:** **Slide**, **Fade**, **Curl** or **Off**.
+- **Flip between scores:** what a turn past the last page does. **Setlists** goes on to the next piece of the setlist, **Library** goes on to the next score in your library too, and **Off** stops.
+
+### Display
+
+- **Display modes** and **Paper** are covered in [Display options](#display).
+- **Show status bar** keeps the clock and battery in view.
+- **Always show seek bar** and **Always show tab bar** keep them on screen.
+- **Auto-hide controls on open** starts each score with just the music.
+- **Zoom out past fit** lets you pinch a page smaller than the screen, and **Page alignment** puts a page that leaves room at the **Center**, **Top** or **Bottom**.
+- **Theme** sets the color around the page. **Black** suits a dark stage; **Warm** and **Slate** are gentler in a dim room than **Graphite**.
+
+### Annotation
+
+- **Stylus** is covered in [Marking up](#markup).
+- **Variable width** sets how much pressing harder widens a line.
+- The other switches choose whether a new stamp or text is selected once you place it, and whether **Stamps** and **Shapes** open their picker straight away.
+
+### Setting presets
+
+A preset is a set of reader, page turning, display and drawing settings you can switch to in one go. **Concert**, **Practice** and **Teaching** are there from the start. Open one and tap **Apply**.
+
+To make your own, tap **Save current settings as…**. Applying a preset replaces the settings you have now, so save those first if you want them back.
+
+### Accessibility
+
+**Larger text and controls** scales the whole app, **Higher contrast** brightens quiet text and lines, and **Reduce motion** turns pages and opens panels without animation. Your device's own contrast and motion settings are followed too.
+
+### Restrictions
+
+Restrictions lock parts of the app on a shared tablet. Set a 4-digit passcode, then choose what to lock:
+
+- **Annotations and on-page edits:** marking up, cropping, rearranging and editing buttons.
+- **PDF imports and sharing.**
+- **External connections and automation:** Sync, Present, Ensemble, MIDI setup and AI assistants. MIDI pedals already set up still turn pages.
+
+Locked tools show a lock in the **Tools** menu. The passcode is needed to change the restrictions or turn them off.
+
+### Storage
+
+**Cache** shows the space taken by page images and sounds the app can make again. **Clear** frees it without touching your scores.
