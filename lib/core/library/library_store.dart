@@ -50,6 +50,9 @@ class LibraryStore {
   Library? _pending;
   Future<void> _writing = Future.value();
 
+  /// Goes up with each save begun.
+  int _turn = 0;
+
   /// Saves [l] shortly (changes within 400 ms collapse into one save).
   void schedule(Library l) {
     if (AppStorage.readOnly) return;
@@ -72,6 +75,7 @@ class LibraryStore {
     final taken = incremental ? null : _take(l);
     final state = taken?.state ?? _state(l);
     _owner = l;
+    final turn = ++_turn;
     return _writing = _writing.then((_) async {
       try {
         await base.transaction(() {
@@ -79,11 +83,13 @@ class LibraryStore {
           if (_full) return _save(_take(l));
           return _saveChanges(changes, state);
         });
-      } on Object catch (e) {
-        debugPrint('Could not save the library: $e');
+        SaveTrouble.shared.saved(this);
+      } on Object catch (e, stack) {
         _full = true;
-        // Tried again with the next change.
-        _pending ??= l;
+        // Tried until it works, unless a newer save is queued already:
+        // that one writes everything.
+        if (turn == _turn) _pending ??= l;
+        SaveTrouble.shared.failed(this, 'saving the library', e, stack, flush);
       }
     });
   }
@@ -94,8 +100,9 @@ class LibraryStore {
   /// Drops the pending save and closes the database.
   Future<void> close() async {
     _timer?.cancel();
-    _pending = null;
     await _writing;
+    _pending = null;
+    SaveTrouble.shared.saved(this);
     await base.close();
   }
 

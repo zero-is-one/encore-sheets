@@ -8375,9 +8375,167 @@
   "@facePrivacyNote": {
     "description": "Privacy note at the bottom of Face gestures › Camera."
   },
+  "saveWarningFullTablet": "Your latest changes aren’t saved. This tablet is full.",
+  "@saveWarningFullTablet": {
+    "description": "Bar along the bottom of any screen on a tablet, until the changes are saved: the storage is full. The button saveWarningFreeUp is beside it. Keep short."
+  },
+  "saveWarningFullComputer": "Your latest changes aren’t saved. This computer’s disk is full.",
+  "@saveWarningFullComputer": {
+    "description": "As saveWarningFullTablet, on a Mac or Windows computer. Keep short."
+  },
+  "saveWarningOther": "Your latest changes aren’t saved yet. Keep Encore open: it goes on trying.",
+  "@saveWarningOther": {
+    "description": "Bar along the bottom of any screen, until the changes are saved: saving failed for a reason other than full storage. Keep short."
+  },
+  "saveWarningLowTablet": "This tablet is full. Your next changes may not be saved.",
+  "@saveWarningLowTablet": {
+    "description": "Bar along the bottom of any screen on a tablet: the latest changes are saved after all, but the storage is still full. The button saveWarningFreeUp is beside it. Keep short."
+  },
+  "saveWarningLowComputer": "This computer’s disk is full. Your next changes may not be saved.",
+  "@saveWarningLowComputer": {
+    "description": "As saveWarningLowTablet, on a Mac or Windows computer. Keep short."
+  },
+  "saveWarningFreeUp": "Free up space",
+  "@saveWarningFreeUp": {
+    "description": "Button on the bar that says changes aren't saved because the storage is full, and the title of the window it opens, where older backups can be deleted."
+  },
+  "freeUpBackups": "{count, plural, =0{There are no backups on this device.} =1{1 backup on this device takes {size}.} other{{count} backups on this device take {size}.}}",
+  "@freeUpBackups": {
+    "description": "Free up space window: how many backup files there are and how much space they take in all.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "size": {
+        "type": "String",
+        "example": "2.3 GB"
+      }
+    }
+  },
+  "freeUpFree": "{size} is free.",
+  "@freeUpFree": {
+    "description": "Free up space window: how much free storage the device has.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "120 MB"
+      }
+    }
+  },
+  "freeUpDelete": "{count, plural, =1{Delete the older backup ({size})} other{Delete {count} older backups ({size})}}",
+  "@freeUpDelete": {
+    "description": "Free up space window: button that deletes every automatic backup but the newest, with how much space that frees.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "size": {
+        "type": "String",
+        "example": "1.5 GB"
+      }
+    }
+  },
+  "freeUpConfirm": "{count, plural, =1{Delete the older backup? This can’t be undone. The newest one is kept.} other{Delete {count} older backups? This can’t be undone. The newest one is kept.}}",
+  "@freeUpConfirm": {
+    "description": "Free up space window: question before deleting the older automatic backups.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "freeUpManualKept": "Backups you made yourself are left alone.",
+  "@freeUpManualKept": {
+    "description": "Free up space window: small note, shown when some of the backups were made by hand; only automatic ones are deleted here."
+  },
+  "freeUpNothing": "There are no older backups to delete. To make room, delete apps, photos or other files you don’t need from this device.",
+  "@freeUpNothing": {
+    "description": "Free up space window: shown when there's nothing here the app can delete."
+  },
+  "freeUpOtherDrive": "Your backups are on another drive, so deleting them wouldn’t help. To make room, delete files you don’t need from this computer’s disk.",
+  "@freeUpOtherDrive": {
+    "description": "Free up space window on a Windows computer, when the folder the user chose for backups is on another drive."
+  },
+  "backupNoRoomKept": "There isn’t enough space for a new backup: it needs about {needs}, and {free} is free. Your last one is kept.",
+  "@backupNoRoomKept": {
+    "description": "Backup dialog, under the automatic backup settings: the backup that was due wasn't made because the storage is nearly full. An earlier one is still there.",
+    "placeholders": {
+      "needs": {
+        "type": "String",
+        "example": "1.2 GB"
+      },
+      "free": {
+        "type": "String",
+        "example": "300 MB"
+      }
+    }
+  },
+  "backupNoRoom": "There isn’t enough space for a backup: it needs about {needs}, and {free} is free.",
+  "@backupNoRoom": {
+    "description": "As backupNoRoomKept, when there is no earlier backup.",
+    "placeholders": {
+      "needs": {
+        "type": "String",
+        "example": "1.2 GB"
+      },
+      "free": {
+        "type": "String",
+        "example": "300 MB"
+      }
+    }
+  },
+  "backupShort": "Space is short, so only the newest is kept.",
+  "@backupShort": {
+    "description": "Backup dialog, after when the next automatic backup is due: fewer backups are kept than the user asked for, because the storage is nearly full."
+  },
+  "backupUninstallNote": "Uninstalling Encore deletes them too.",
+  "@backupUninstallNote": {
+    "description": "Backup dialog on Android, after cloudBackupLocalNote ('These files are lost if this device is lost…'): the backup files are in the app's own folder."
+  },
+  "backupOwnFolderTitle": "Backup files",
+  "@backupOwnFolderTitle": {
+    "description": "Replaces cloudBackupLocalFiles and cloudBackupLocalTitle when the user chose the backups folder: it may be on another drive or a network, so it doesn't say 'on this device'."
+  },
+  "coreSidebarBackedUpHere": "Backed up on this device only · {time}",
+  "@coreSidebarBackedUpHere": {
+    "description": "Tools menu footer, while cloud backup isn't set up: when the last automatic backup file was made on this device (a relative time). Tapping it opens Backup, to set up cloud backup.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 min ago"
+      }
+    }
+  },
+  "coreSidebarBackedUpFolder": "Backed up to your folder · {time}",
+  "@coreSidebarBackedUpFolder": {
+    "description": "As coreSidebarBackedUpHere, when the user chose the folder the backup files go to (it may be on another drive or a network).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 min ago"
+      }
+    }
+  },
+  "coreSidebarNoRoom": "No space for a new backup",
+  "@coreSidebarNoRoom": {
+    "description": "Tools menu footer: the automatic backup that was due wasn't made because the storage is nearly full. Tapping it opens Backup."
+  },
+  "coreSidebarLastBackup": "Last one {time}",
+  "@coreSidebarLastBackup": {
+    "description": "Tools menu footer, second line under coreSidebarNoRoom: when the last backup was made (a relative time).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 weeks ago"
+      }
+    }
+  },
   "coreSidebarBackedUp": "Backed up · {time}",
   "@coreSidebarBackedUp": {
-    "description": "Tools menu footer, shown only while automatic backups are on: when the last automatic backup was made (a relative time). Tapping it opens Backup.",
+    "description": "Tools menu footer, once cloud backup is set up: when the last cloud backup was made (a relative time). Tapping it opens Backup.",
     "placeholders": {
       "time": {
         "type": "String",

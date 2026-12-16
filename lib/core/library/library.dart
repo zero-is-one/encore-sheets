@@ -22,6 +22,7 @@ import '../storage/db/library_db.dart' as db;
 import '../storage/db/search_db.dart' show SearchDb;
 import '../storage/db/sort_keys.dart';
 import '../storage/pending_files.dart';
+import '../storage/save_trouble.dart';
 import '../theme/category_colors.dart';
 import '../values/value_match.dart';
 import 'earlier_versions.dart';

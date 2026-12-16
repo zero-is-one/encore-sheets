@@ -81,6 +81,9 @@ dependencies:
   # it isn't). BSD-3-Clause.
   connectivity_plus: ^7.3.1
   drift: ^2.36.0
+  # Asks the system for the free space (lib/core/storage/disk_space.dart).
+  # BSD-3-Clause.
+  ffi: ^2.2.0
   sqlite3: ^3.9.3
   crisp_notation_core: ^0.14.0
   # IMSLP downloads: its own download page in a web view, where the user

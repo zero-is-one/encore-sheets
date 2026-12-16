@@ -44,6 +44,28 @@ void main() {
     expect(text, contains('SqliteException(11): malformed'));
   });
 
+  test('entries that cannot be written are kept, and written once they '
+      'can', () {
+    ErrorLog.openIn(tmp);
+    final file = File('${tmp.path}/${ErrorLog.fileName}');
+    ErrorLog.record('a', StateError('one'));
+    final written = file.readAsStringSync();
+    // A folder in its place: it can't be written.
+    file.deleteSync();
+    Directory(file.path).createSync();
+    ErrorLog.record('b', StateError('two'));
+    ErrorLog.record('c', StateError('three'));
+    expect(ErrorLog.entries(), contains('two'));
+    expect(ErrorLog.report(), contains('three'));
+    Directory(file.path).deleteSync();
+    file.writeAsStringSync(written);
+    ErrorLog.writeHeld();
+    final after = file.readAsStringSync();
+    expect(after, startsWith(written));
+    expect(after.indexOf('two'), lessThan(after.indexOf('three')));
+    expect('three'.allMatches(ErrorLog.entries()), hasLength(1));
+  });
+
   test('logs a repeated error once, and stays small', () {
     ErrorLog.openIn(tmp);
     ErrorLog.record('a', StateError('same'));

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/friendly_error.dart';
@@ -200,14 +201,21 @@ class _LocalBackupViewState extends State<LocalBackupView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 12),
-        Text(
-          l10n.cloudBackupLocalNote,
-          style: EncoreText.sans(
-            size: TextSize.callout,
-            color: EncoreColors.textTertiary,
+        // A folder of the user's own may be on another drive, or a network.
+        if (!_auto.ownFolder) ...[
+          const SizedBox(height: 12),
+          Text(
+            [
+              l10n.cloudBackupLocalNote,
+              if (defaultTargetPlatform == TargetPlatform.android)
+                l10n.backupUninstallNote,
+            ].join(' '),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textTertiary,
+            ),
           ),
-        ),
+        ],
         if (widget.wide)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
