@@ -51,8 +51,22 @@ void main() {
     expect(r.degrees, -17);
   });
 
-  test('moves by drags', () {
-    final r = level()..moveBy(const Offset(10, -20));
-    expect(r.centre, const Offset(510, 480));
+  test("a wide stroke's ink, not its middle, meets the edge", () {
+    final r = level();
+    final along = RulerLock.start(r, const Offset(100, 500 - half - 5));
+    expect(
+      along.apply(const Offset(300, 480), reach: 6),
+      const Offset(300, 500 - half - 6),
+    );
+    final open = RulerLock.start(r, const Offset(100, 700));
+    expect(open.onEdge, isFalse);
+    expect(
+      open.apply(const Offset(200, 500 + half + 2), reach: 6),
+      const Offset(200, 500 + half + 6),
+    );
+    expect(
+      open.apply(const Offset(200, 500 + half + 8), reach: 6),
+      const Offset(200, 500 + half + 8),
+    );
   });
 }

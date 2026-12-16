@@ -18,12 +18,45 @@ extension _Stroke on _InkCanvasState {
   }
 
   /// Where [e] lands on the page (fractions), after the ruler.
-  Offset _point(PointerEvent e, Size size) => _pointOn(_lock, e, size);
+  Offset _point(PointerEvent e, Size size) {
+    final lock = _lock;
+    if (lock == null) return _frac(e.localPosition, size);
+    final pen = _strokePen ?? _s.pen;
+    var width = _inkWidth(_active, pen);
+    // As drawn at this pressure and tilt (see `segmentLook`); lines, boxes
+    // and shapes ignore both, dashes too.
+    if (_active == AnnotationTool.pencil &&
+        pen.draws == PenDraws.freehand &&
+        (pen.flat || !pen.dashes)) {
+      final amount = GeneralSettings.shared.variableWidth.amount;
+      if (_stylus && pen.pressure && amount > 0) {
+        width *= 1 - amount + amount * stylusPressure(e) * 1.4;
+      }
+      if (!pen.flat) width *= tiltWidthFactor(stylusTilt(e) ?? 0);
+    }
+    return _pointOn(lock, e, size, width);
+  }
 
-  Offset _pointOn(RulerLock? lock, PointerEvent e, Size size) {
+  /// How wide [tool] draws a line with [pen], in design points: 0 for what
+  /// sits on the ruler by its own point (stamps, text, a filled box).
+  double _inkWidth(AnnotationTool? tool, NamedPreset pen) => switch (tool) {
+    AnnotationTool.pencil when pen.flat && pen.draws == PenDraws.box => 0,
+    AnnotationTool.pencil => pen.width,
+    AnnotationTool.shapes => _s.shapePen.width,
+    _ => 0,
+  };
+
+  /// Where [e] lands when [lock] holds ink [width] design points wide
+  /// against the ruler.
+  Offset _pointOn(RulerLock lock, PointerEvent e, Size size, double width) {
     final box = context.findRenderObject() as RenderBox?;
-    if (lock == null || box == null) return _frac(e.localPosition, size);
-    return _frac(box.globalToLocal(lock.apply(e.position)), size);
+    if (box == null) return _frac(e.localPosition, size);
+    // The ruler is in screen pixels; the page may be zoomed.
+    final page =
+        box.localToGlobal(Offset(size.width, 0)) -
+        box.localToGlobal(Offset.zero);
+    final reach = width / 2 * page.distance / 800;
+    return _frac(box.globalToLocal(lock.apply(e.position, reach: reach)), size);
   }
 
   /// Drops what the first finger just started, as if it never touched:

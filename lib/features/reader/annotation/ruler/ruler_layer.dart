@@ -8,8 +8,9 @@ import 'ruler_guide.dart';
 
 /// The ruler over the page while marking up: a semi-transparent straight
 /// band with tick marks. Drag it to move it; turn two fingers to rotate
-/// it (it settles on level, 45° and upright). Only the band itself takes
-/// touches, so drawing beside it goes to the page.
+/// it about the point between them (it settles on level, 45° and upright),
+/// with the angle shown there. Only the band itself takes touches, so
+/// drawing beside it goes to the page.
 class RulerLayer extends StatefulWidget {
   const RulerLayer({required this.ruler, super.key});
 
@@ -20,13 +21,31 @@ class RulerLayer extends StatefulWidget {
 }
 
 class _RulerLayerState extends State<RulerLayer> {
-  double _startAngle = 0;
-  final _drag = RulerDrag();
+  late RulerDrag _drag = RulerDrag(_r);
 
   /// Two fingers are turning it: the angle shows.
   bool _turning = false;
 
+  /// How far along the ruler from its middle the angle shows: between the
+  /// fingers.
+  double _labelAlong = 0;
+
   RulerGuide get _r => widget.ruler;
+
+  @override
+  void didUpdateWidget(RulerLayer old) {
+    super.didUpdateWidget(old);
+    if (old.ruler != widget.ruler) _drag = RulerDrag(_r);
+  }
+
+  void _showAngle(Offset focal) {
+    final d = focal - _r.centre!;
+    final along = d.dx * _r.direction.dx + d.dy * _r.direction.dy;
+    setState(() {
+      _turning = true;
+      _labelAlong = along;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,34 +90,37 @@ class _RulerLayerState extends State<RulerLayer> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onScaleStart: (d) {
-                _startAngle = _r.angle;
                 _drag.start(d.focalPoint, d.pointerCount);
-                setState(() => _turning = d.pointerCount > 1);
+                if (d.pointerCount > 1) _showAngle(d.focalPoint);
               },
               onScaleUpdate: (d) {
                 // Screen coordinates: focalPointDelta is in the band's
                 // turned frame, so it ran against the finger once turned.
-                _r.moveBy(_drag.step(d.focalPoint, d.pointerCount));
-                if (d.pointerCount > 1) {
-                  if (!_turning) setState(() => _turning = true);
-                  _r.turnTo(_startAngle + d.rotation);
-                }
+                _drag.update(
+                  d.focalPoint,
+                  d.pointerCount,
+                  rotation: d.rotation,
+                );
+                if (d.pointerCount > 1) _showAngle(d.focalPoint);
               },
               onScaleEnd: (_) => setState(() => _turning = false),
               child: CustomPaint(
                 painter: _RulerPainter(),
-                child: Center(
-                  child: AnimatedOpacity(
-                    opacity: _turning ? 1 : 0,
-                    duration: const Duration(milliseconds: 150),
-                    child: Transform.rotate(
-                      angle: RulerGuide.labelTurn(_r.angle),
-                      child: Text(
-                        '${_r.degrees}°',
-                        style: EncoreText.sans(
-                          size: TextSize.subhead,
-                          weight: FontWeight.w700,
-                          color: EncoreColors.ink,
+                child: Transform.translate(
+                  offset: Offset(_labelAlong, 0),
+                  child: Center(
+                    child: AnimatedOpacity(
+                      opacity: _turning ? 1 : 0,
+                      duration: const Duration(milliseconds: 150),
+                      child: Transform.rotate(
+                        angle: RulerGuide.labelTurn(_r.angle),
+                        child: Text(
+                          '${_r.degrees}°',
+                          style: EncoreText.sans(
+                            size: TextSize.subhead,
+                            weight: FontWeight.w700,
+                            color: EncoreColors.ink,
+                          ),
                         ),
                       ),
                     ),

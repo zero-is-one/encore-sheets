@@ -28,7 +28,9 @@ extension _Hover on _InkCanvasState {
     if (!(Offset.zero & size).contains(local)) return null;
     final hand = _handFor(e);
     final lock = _lockFor(hand.tool, e.position);
-    final at = lock == null ? _frac(local, size) : _pointOn(lock, e, size);
+    final at = lock == null
+        ? _frac(local, size)
+        : _pointOn(lock, e, size, _inkWidth(hand.tool, hand.pen ?? _s.pen));
     final across =
         box.localToGlobal(const Offset(1, 0)) - box.localToGlobal(Offset.zero);
     if (across.distance == 0) return null;

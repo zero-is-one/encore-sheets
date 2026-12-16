@@ -22,7 +22,7 @@ class RulerGuide extends ChangeNotifier {
   static const snap = 28.0;
 
   /// Angles it settles on when turned close to them (level, 45°, upright).
-  static const _stops = [0.0, math.pi / 4, math.pi / 2, 3 * math.pi / 4];
+  static const _stopEvery = math.pi / 4;
   static const _stopReach = 2.5 * math.pi / 180;
 
   Offset get direction => Offset(math.cos(angle), math.sin(angle));
@@ -40,18 +40,21 @@ class RulerGuide extends ChangeNotifier {
   Offset across(Offset p, double distance) =>
       p - normal * (offsetOf(p) - distance);
 
-  void moveBy(Offset delta) {
-    centre = (centre ?? Offset.zero) + delta;
-    notifyListeners();
+  /// [radians], or the stop it settles on when close to one. Not wrapped,
+  /// so it says how far the ruler really turned.
+  static double settled(double radians) {
+    final stop = (radians / _stopEvery).round() * _stopEvery;
+    return (radians - stop).abs() < _stopReach ? stop : radians;
   }
 
   /// Turns to [radians], settling on a stop when close to one.
-  void turnTo(double radians) {
-    var a = radians % math.pi;
-    for (final s in [..._stops, math.pi]) {
-      if ((a - s).abs() < _stopReach) a = s % math.pi;
-    }
-    angle = a;
+  void turnTo(double radians) => _put(centre, radians);
+
+  void _put(Offset? middle, double radians) {
+    centre = middle;
+    // Half a turn looks the same. Rounding may leave just under one.
+    final a = settled(radians) % math.pi;
+    angle = math.pi - a < 1e-9 ? 0 : a;
     notifyListeners();
   }
 
@@ -75,28 +78,51 @@ class RulerGuide extends ChangeNotifier {
   }
 }
 
-/// Follows one drag of the ruler in screen coordinates, so the ruler moves
-/// with the fingers whatever its angle. (The band's gesture detector sits
-/// inside its rotation, so its own deltas are in the turned frame.)
+/// Follows one drag of the ruler in screen coordinates: the spot under the
+/// middle of the fingers stays under it, however they move and turn. (The
+/// band's gesture detector sits inside its rotation, so its own deltas are
+/// in the turned frame.)
 class RulerDrag {
-  Offset? _last;
+  RulerDrag(this._ruler);
+
+  final RulerGuide _ruler;
+
+  Offset _focal = Offset.zero;
+  Offset _centre = Offset.zero;
+  double _angle = 0;
+  double _rotation = 0;
   int _count = 0;
 
-  /// How far the ruler moves now that the fingers' middle is at [focal]
-  /// (global), with [count] fingers down. A finger landing or lifting
-  /// moves the middle without the hand moving, so that step is skipped.
-  Offset step(Offset focal, int count) {
-    final last = _last;
-    final same = count == _count;
-    _last = focal;
+  /// A new drag starts from [focal] (global) with [count] fingers.
+  void start(Offset focal, int count, {double rotation = 0}) {
+    _focal = focal;
+    _centre = _ruler.centre ?? focal;
+    _angle = _ruler.angle;
+    _rotation = rotation;
     _count = count;
-    return last == null || !same ? Offset.zero : focal - last;
   }
 
-  /// A new drag starts from [focal] with [count] fingers.
-  void start(Offset focal, int count) {
-    _last = focal;
-    _count = count;
+  /// The fingers' middle is now at [focal], and they've turned by
+  /// [rotation] (clockwise, radians) since the drag began. A finger landing
+  /// or lifting moves the middle without the hand moving, so the drag goes
+  /// on from there.
+  void update(Offset focal, int count, {double rotation = 0}) {
+    if (count != _count) {
+      start(focal, count, rotation: rotation);
+      return;
+    }
+    final turned = count > 1
+        ? RulerGuide.settled(_angle + rotation - _rotation)
+        : _angle;
+    // Worked out from where the drag began, so nothing adds up to a drift,
+    // and from the settled turn, so settling pivots between the fingers.
+    final by = turned - _angle;
+    final d = _centre - _focal;
+    final (c, s) = (math.cos(by), math.sin(by));
+    _ruler._put(
+      focal + Offset(d.dx * c - d.dy * s, d.dx * s + d.dy * c),
+      turned,
+    );
   }
 }
 
@@ -105,6 +131,8 @@ class RulerDrag {
 ///   edge, so the line is perfectly straight along it
 /// - started in the open, points that would cross onto the ruler stop at
 ///   its near edge
+/// Either way it's the ink's own edge that meets the ruler, as a pen's side
+/// does: the stroke's middle stays half its width away.
 class RulerLock {
   RulerLock._(this._ruler, this._target, {required this.onEdge});
 
@@ -125,12 +153,14 @@ class RulerLock {
   /// The stroke runs along the edge (otherwise it's only fenced off).
   final bool onEdge;
 
-  /// Where point [p] of the stroke lands.
-  Offset apply(Offset p) {
-    if (onEdge) return _ruler.across(p, _target);
+  /// Where point [p] of the stroke lands, with ink reaching [reach] (screen
+  /// pixels) to either side of it.
+  Offset apply(Offset p, {double reach = 0}) {
+    final target = _target > 0 ? _target + reach : _target - reach;
+    if (onEdge) return _ruler.across(p, target);
     final d = _ruler.offsetOf(p);
     // Fenced: it may come up to the edge on its own side, no further.
-    final over = _target > 0 ? d < _target : d > _target;
-    return over ? _ruler.across(p, _target) : p;
+    final over = target > 0 ? d < target : d > target;
+    return over ? _ruler.across(p, target) : p;
   }
 }
