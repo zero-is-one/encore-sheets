@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
 import 'rail/annotation_rail.dart';
+import 'rail/options_handle.dart';
 import 'rail/pen_manager.dart';
 import 'rail/rail_dock.dart';
 import 'rail/rail_layout.dart';
@@ -169,6 +170,16 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
     );
   }
 
+  /// The rail's ends that don't scroll: the grip, and the check with its
+  /// rule. A flat rail runs the reading way.
+  static ({double start, double end}) _ends(BuildContext context, Axis axis) {
+    const grip = 37.0, check = 58.0;
+    final turned =
+        axis == Axis.horizontal &&
+        Directionality.of(context) == TextDirection.rtl;
+    return turned ? (start: check, end: grip) : (start: grip, end: check);
+  }
+
   /// The layer is built only while annotating, so this runs however
   /// annotating ends (the rail's check, a page action, leaving the score): the
   /// popovers close with it and start closed next time.
@@ -195,6 +206,7 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
         builder: (context, box) {
           _area = box.biggest;
           final prefs = RailPrefs.shared;
+          final opener = AnnotationRail.openerOf(_session);
           // The stamp magnifier stays below a rail along the top.
           _session.topInset =
               widget.topInset + (prefs.edge == RailEdge.top ? _flatRail : 0);
@@ -210,6 +222,10 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
                     axis: prefs.axis,
                     insets: _insets,
                     anchor: _anchor,
+                    toPage: prefs.toPage,
+                    held: (opener, _session.tool, AnnotationSession.penIndex),
+                    ends: _ends(context, prefs.axis),
+                    relayout: _scroll,
                   ),
                   children: [
                     LayoutId(
@@ -242,6 +258,17 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
                         ),
                       ),
                     ),
+                    // While a note is typed its options can't open.
+                    if (opener == null && _session.textEdit == null)
+                      LayoutId(
+                        id: RailLayout.handle,
+                        child: FadeTransition(
+                          opacity: _turned,
+                          child: OptionsHandle(
+                            onTap: () => _session.tapTool(_session.tool),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

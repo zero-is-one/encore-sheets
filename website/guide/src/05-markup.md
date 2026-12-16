@@ -3,7 +3,7 @@
 ![The rail along the top of the page](figures/markup-rail.html)
 
 1. Drag the grip to move the rail.
-2. Your saved pens. The one you're using is brighter and sits lower.
+2. Your saved pens. The one you're using is lit, and the arrow below it opens its options.
 3. Make a new pen.
 4. Eraser, stamps, shapes, text and select.
 5. Undo, redo and **More**.
@@ -11,7 +11,8 @@
 
 - **Tap with two fingers** (or touch the page with a stylus) to start marking up; tap with two fingers again, or tap the check at the end of the rail, to finish. Tap with three fingers to undo. **Settings** › **Gestures** changes both taps: finish, undo, redo, or switch between pen and eraser.
 - The **rail** holds your saved pens, the eraser, shapes, stamps, text and select. It starts along the top of the screen. Drag it anywhere by its grip (the dots). Drop it at an edge of the screen and it turns to suit: upright at the sides, flat along the top or bottom. Or tap the grip and choose **Left**, **Right**, **Top** or **Bottom**.
-- Tap a pen again for its options: color, size, opacity, pressure and stroke ends. Each pen keeps its own settings.
+- The tool you're using has a small handle with an arrow at the side of the rail. Tap the handle, or the tool again, for its options.
+- A pen's options are color, size, opacity, pressure and stroke ends. Each pen keeps its own settings.
 - To begin with the same pen every time, tap **Edit pens** in a pen's options and turn on **Start with this pen**. A small dot marks it on the rail. Only one pen can have it; with none, markup starts with the pen you used last.
 - For straight lines, show the **Ruler**, under **More** on the rail. Drag it with one finger, or turn it with two: it turns between your fingers and shows its angle there. Start a line near an edge to draw along it; a line that starts farther away stops when it meets the ruler.
 - **See where you'll draw**: on a tablet that senses its pen just above the glass, or with a mouse, the page shows where the mark will land before you touch it. You see a dot for a pen, a ring for the eraser, or a faint copy of the stamp.

@@ -8,6 +8,7 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../toolbar_parts.dart';
 import 'eraser_glyph.dart';
+import 'options_handle.dart';
 import 'pen_rack.dart';
 import 'rail_layout.dart';
 import 'rail_prefs.dart';
@@ -20,13 +21,15 @@ import 'tool_settings.dart';
 /// the tools chosen in Customize toolbar (Pens as the [PenRack] of saved
 /// pens), any [RailExtra]s ticked there, then undo, redo and
 /// More, and last the check that finishes annotating. Tapping the chosen
-/// tool or pen again shows its options ([AnnotationSession.tapTool]).
+/// tool or pen again shows its options ([AnnotationSession.tapTool]), as
+/// does the [OptionsHandle] [RailLayout] puts beside it.
 ///
 /// Where the rail doesn't fit, what's between the grip and the check
 /// scrolls.
 ///
 /// The control whose panel is open carries [anchor], so [RailLayout] can
-/// set the panel level with it.
+/// set the panel level with it; with none open, the tool in hand does, for
+/// its handle.
 class AnnotationRail extends StatelessWidget {
   const AnnotationRail({
     required this.session,
@@ -44,7 +47,8 @@ class AnnotationRail extends StatelessWidget {
   /// Finishes annotating.
   final VoidCallback onDone;
 
-  /// Put on the control whose panel is open beside the rail.
+  /// Put on the control whose panel is open beside the rail, or else on
+  /// the tool in hand.
   final RailAnchorLink? anchor;
 
   /// Scrolls the tools where the rail doesn't fit.
@@ -57,7 +61,7 @@ class AnnotationRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final s = session;
-    final opener = _opener(s);
+    final opener = openerOf(s) ?? s.tool;
     // Wrapped whether or not it's the opener: closing the map as the grip
     // is dragged mustn't rebuild the grip and lose the drag.
     Widget anchored(Object of, Widget child) =>
@@ -70,11 +74,17 @@ class AnnotationRail extends StatelessWidget {
         });
     final axis = RailPrefs.shared.axis;
     final flat = axis == Axis.horizontal;
+    // Across the rail the scroll view has the padding, so it doesn't cut
+    // the highlight that runs over it.
+    final across = EdgeInsets.symmetric(
+      horizontal: flat ? 0 : RailHighlight.reach,
+      vertical: flat ? RailHighlight.reach : 0,
+    );
     return FrostedPanel(
       radius: 24,
       padding: EdgeInsets.symmetric(
-        horizontal: flat ? 4 : 6,
-        vertical: flat ? 6 : 4,
+        horizontal: flat ? 4 : 0,
+        vertical: flat ? 0 : 4,
       ),
       child: Flex(
         direction: axis,
@@ -96,6 +106,7 @@ class AnnotationRail extends StatelessWidget {
             child: SingleChildScrollView(
               controller: scroll,
               scrollDirection: axis,
+              padding: across,
               child: Flex(
                 direction: axis,
                 mainAxisSize: MainAxisSize.min,
@@ -163,14 +174,14 @@ class AnnotationRail extends StatelessWidget {
     );
   }
 
-  /// Stand for the More button and the grip in [_opener].
+  /// Stand for the More button and the grip in [openerOf].
   static const _more = #more;
   static const _grip = #grip;
 
   /// What on the rail opened the panel beside it, as [ToolbarPanels]
   /// picks the panel: a [RailExtra], a tool, [_more] or [_grip]; null
   /// while nothing is open.
-  static Object? _opener(AnnotationSession s) {
+  static Object? openerOf(AnnotationSession s) {
     if (s.placing) return _grip;
     if (s.layersOpen) {
       return RailPrefs.shared.extras.contains(RailExtra.layers)
@@ -239,7 +250,7 @@ class RailToolButton extends StatelessWidget {
       },
       tooltip: chosen ? l10n.annotationToolOptions(name) : name,
       selected: chosen,
-      hasOptions: chosen,
+      optionsOpen: chosen ? session.optionsOpen : null,
       onTap: () => session.tapTool(tool),
     );
   }

@@ -3,6 +3,8 @@ import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart
 import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/more_menu.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/options_handle.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/rail_dock.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/rail_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
@@ -63,23 +65,52 @@ void main() {
       ..addAll(startingPresets());
   });
 
-  testWidgets('only the chosen tool or pen carries the options cue', (
+  testWidgets(
+    'the handle is level with the tool in hand until its options open',
+    (tester) async {
+      final s = await _pump(tester);
+      final handle = find.byType(OptionsHandle);
+      // The pen in hand: the rail is along the top, so it hangs below.
+      final pen = find.byTooltip(
+        '${AnnotationSession.presets[AnnotationSession.penIndex].name} · tap again for options',
+      );
+      expect(tester.getCenter(handle).dx, tester.getCenter(pen).dx);
+      expect(tester.getRect(handle).top, tester.getRect(pen).bottom + 7);
+
+      await tester.tap(find.byTooltip('Eraser'));
+      await tester.pumpAndSettle();
+      final eraser = find.byTooltip('Eraser · tap again for options');
+      expect(tester.getCenter(handle).dx, tester.getCenter(eraser).dx);
+      expect(find.byType(RailHighlight), findsOneWidget);
+
+      await tester.tap(handle);
+      await tester.pumpAndSettle();
+      expect(s.optionsOpen, isTrue);
+      expect(handle, findsNothing);
+
+      await tester.tap(eraser);
+      await tester.pumpAndSettle();
+      expect(handle, findsOneWidget);
+    },
+  );
+
+  testWidgets('the handle goes with its tool as a short rail scrolls', (
     tester,
   ) async {
+    RailPrefs.shared.dock(RailEdge.left, 0.5);
     await _pump(tester);
-    // The pen in hand.
-    expect(find.byType(OptionsCue), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Eraser'));
+    tester.view.physicalSize = const Size(1200, 300);
     await tester.pumpAndSettle();
-    expect(find.byType(OptionsCue), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byTooltip('Eraser · tap again for options'),
-        matching: find.byType(OptionsCue),
-      ),
-      findsOneWidget,
+    final handle = find.byType(OptionsHandle);
+    final pen = find.byTooltip(
+      '${AnnotationSession.presets[AnnotationSession.penIndex].name} · tap again for options',
     );
+    expect(tester.getCenter(handle).dy, tester.getCenter(pen).dy);
+    expect(tester.getRect(handle).left, tester.getRect(pen).right + 7);
+    await tester.drag(pen, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(handle), Size.zero);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('undo and redo are gray until there is a step to take', (

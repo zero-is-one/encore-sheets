@@ -11,6 +11,9 @@ import 'package:flutter/widgets.dart';
 /// [at] is the rail's place as fractions of the room it can move in (the
 /// area less [insets] and the rail's own size), so (0, 0) puts it in the
 /// top-left corner and (1, 1) in the bottom-right.
+///
+/// The [handle] (the tool in hand's `OptionsHandle`) sticks out of the
+/// rail [toPage], level with the [anchor].
 class RailLayout extends MultiChildLayoutDelegate {
   RailLayout({
     required this.at,
@@ -18,10 +21,15 @@ class RailLayout extends MultiChildLayoutDelegate {
     this.axis = Axis.vertical,
     this.anchor,
     this.gap = 10,
+    this.toPage = AxisDirection.right,
+    this.held,
+    this.ends = (start: 0, end: 0),
+    super.relayout,
   });
 
   static const rail = 'rail';
   static const panels = 'panels';
+  static const handle = 'handle';
 
   final Offset at;
   final EdgeInsets insets;
@@ -32,6 +40,16 @@ class RailLayout extends MultiChildLayoutDelegate {
 
   /// Joined to the [RailAnchor] on the control the panels open from.
   final RailAnchorLink? anchor;
+
+  /// The side of the rail the [handle] is on.
+  final AxisDirection toPage;
+
+  /// Stands for the control with the [anchor]: a new one lays out again.
+  final Object? held;
+
+  /// How much of the rail's left (top) and right (bottom) ends doesn't
+  /// scroll: a tool scrolled behind them has no [handle].
+  final ({double start, double end}) ends;
 
   /// The room the rail's corner moves in, for a rail of [railSize].
   static Size room(Size area, EdgeInsets insets, Size railSize) => Size(
@@ -48,6 +66,7 @@ class RailLayout extends MultiChildLayoutDelegate {
     final left = insets.left + space.width * at.dx;
     final top = insets.top + space.height * at.dy;
     positionChild(rail, Offset(left, top));
+    if (hasChild(handle)) _handle(Offset(left, top) & r);
     if (!hasChild(panels)) return;
     final middle = anchor?._middle() ?? r.center(Offset.zero);
     if (axis == Axis.horizontal) {
@@ -76,6 +95,32 @@ class RailLayout extends MultiChildLayoutDelegate {
         _fit(y, insets.top, size.height - insets.bottom - p.height),
       ),
     );
+  }
+
+  void _handle(Rect r) {
+    final middle = anchor?._middle();
+    final flat = axis == Axis.horizontal;
+    final along = flat ? middle?.dx : middle?.dy;
+    final length = flat ? r.width : r.height;
+    final shown =
+        along != null && along >= ends.start && along <= length - ends.end;
+    final h = layoutChild(
+      handle,
+      shown ? const BoxConstraints() : BoxConstraints.tight(Size.zero),
+    );
+    if (!shown) return positionChild(handle, r.center);
+    positionChild(handle, switch (toPage) {
+      AxisDirection.left => Offset(
+        r.left - h.width,
+        r.top + along - h.height / 2,
+      ),
+      AxisDirection.right => Offset(r.right, r.top + along - h.height / 2),
+      AxisDirection.up => Offset(
+        r.left + along - h.width / 2,
+        r.top - h.height,
+      ),
+      AxisDirection.down => Offset(r.left + along - h.width / 2, r.bottom),
+    });
   }
 
   /// The panels above or below a flat rail at [r], whichever has more
@@ -112,6 +157,9 @@ class RailLayout extends MultiChildLayoutDelegate {
       old.insets != insets ||
       old.axis != axis ||
       old.gap != gap ||
+      old.toPage != toPage ||
+      old.held != held ||
+      old.ends != ends ||
       old.anchor != anchor;
 }
 
@@ -144,8 +192,8 @@ class RailAnchorLink {
   }
 }
 
-/// Marks the rail control that opened the panels, so [RailLayout] can set
-/// them level with it. With no [link] it marks nothing.
+/// Marks the rail control that opened the panels (or the tool in hand), so
+/// [RailLayout] can set them, or its handle, level with it. With no [link] it marks nothing.
 class RailAnchor extends SingleChildRenderObjectWidget {
   const RailAnchor({required this.link, super.child, super.key});
 

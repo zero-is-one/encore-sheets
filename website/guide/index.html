@@ -67,7 +67,11 @@
 .fig-grip svg { width: 16px; fill: none; stroke: #a3a5ae; stroke-width: 2; }
 .fig-pen { width: 28px; height: 38px; opacity: .75; }
 .fig-pen svg { width: 14px; margin: 0 auto; }
-.fig-held { opacity: 1; transform: translateY(6px); }
+/* The pen in hand: lit to the rail's edge, with its options handle below. */
+.fig-held { position: relative; opacity: 1; }
+.fig-held svg { position: relative; transform: translateY(6px); }
+.fig-held::before { content: ""; position: absolute; inset: 0 0 -5px; border-radius: 8px 8px 0 0; background: #f5b8413d; }
+.fig-held::after { content: ""; position: absolute; top: calc(100% + 6px); left: 50%; width: 22px; height: 12px; margin-left: -11px; border-radius: 0 0 7px 7px; background: #15161b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6-6'/%3E%3C/svg%3E") center / 9px no-repeat; }
 .fig-rail .fig-btn { background: none; }
 .fig-rail .fig-amber, .fig-amber { background: #f5b841; color: #15161b; }
 .fig-flat { font-size: 20px; }
@@ -445,7 +449,7 @@
       </figure>
       <ol>
         <li>Drag the grip to move the rail.</li>
-        <li>Your saved pens. The one you're using is brighter and sits lower.</li>
+        <li>Your saved pens. The one you're using is lit, and the arrow below it opens its options.</li>
         <li>Make a new pen.</li>
         <li>Eraser, stamps, shapes, text and select.</li>
         <li>Undo, redo and <strong>More</strong>.</li>
@@ -454,7 +458,8 @@
       <ul>
         <li><strong>Tap with two fingers</strong> (or touch the page with a stylus) to start marking up; tap with two fingers again, or tap the check at the end of the rail, to finish. Tap with three fingers to undo. <strong>Settings</strong> › <strong>Gestures</strong> changes both taps: finish, undo, redo, or switch between pen and eraser.</li>
         <li>The <strong>rail</strong> holds your saved pens, the eraser, shapes, stamps, text and select. It starts along the top of the screen. Drag it anywhere by its grip (the dots). Drop it at an edge of the screen and it turns to suit: upright at the sides, flat along the top or bottom. Or tap the grip and choose <strong>Left</strong>, <strong>Right</strong>, <strong>Top</strong> or <strong>Bottom</strong>.</li>
-        <li>Tap a pen again for its options: color, size, opacity, pressure and stroke ends. Each pen keeps its own settings.</li>
+        <li>The tool you're using has a small handle with an arrow at the side of the rail. Tap the handle, or the tool again, for its options.</li>
+        <li>A pen's options are color, size, opacity, pressure and stroke ends. Each pen keeps its own settings.</li>
         <li>To begin with the same pen every time, tap <strong>Edit pens</strong> in a pen's options and turn on <strong>Start with this pen</strong>. A small dot marks it on the rail. Only one pen can have it; with none, markup starts with the pen you used last.</li>
         <li>For straight lines, show the <strong>Ruler</strong>, under <strong>More</strong> on the rail. Drag it with one finger, or turn it with two: it turns between your fingers and shows its angle there. Start a line near an edge to draw along it; a line that starts farther away stops when it meets the ruler.</li>
         <li><strong>See where you'll draw</strong>: on a tablet that senses its pen just above the glass, or with a mouse, the page shows where the mark will land before you touch it. You see a dot for a pen, a ring for the eraser, or a faint copy of the stamp.</li>
