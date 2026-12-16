@@ -43,6 +43,13 @@ enum EraseMode {
     box => l10n.annotationEraseBox,
     tap => l10n.annotationEraseTap,
   };
+
+  /// What it does, in a few words.
+  String hint(AppLocalizations l10n) => switch (this) {
+    drag => l10n.annotationEraseDragHint,
+    box => l10n.annotationEraseBoxHint,
+    tap => l10n.annotationEraseTapHint,
+  };
 }
 
 /// How wide the eraser rubs when dragged across.

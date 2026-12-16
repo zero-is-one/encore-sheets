@@ -263,6 +263,8 @@ class _InkCanvasState extends State<InkCanvas> {
         if (_grab(at)) return;
       // A tap places text there; with Auto-size off a drag sets its box.
       case AnnotationTool.eraser:
+        // Erasing puts the eraser's options away.
+        if (_s.optionsOpen) _s.update(() => _s.optionsOpen = false);
         switch (ToolSettings.shared.erase) {
           case EraseMode.drag:
             // The trail shows in red; lifting rubs it out (see `_up`).

@@ -326,10 +326,10 @@ void main() {
       'Drag across',
       'Draw a box',
       'Tap',
-      'Erases out what it passes over.',
-      'Size',
+      'Rubs out what it passes over',
+      'Everything the box touches goes',
+      'Takes the whole marking',
       'Clear page',
-      'Undo brings it back.',
     ]) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
@@ -344,7 +344,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Tap'));
     await tester.pump();
     expect(ToolSettings.shared.erase, EraseMode.tap);
-    expect(find.text('Size'), findsNothing);
+    expect(find.bySemanticsLabel('Large'), findsNothing);
     ToolSettings.shared
       ..erase = EraseMode.drag
       ..eraserSize = EraserSize.medium;

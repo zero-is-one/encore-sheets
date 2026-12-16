@@ -31,7 +31,7 @@ Tap the dashed pen at the end of the rack to add a pen, or **Edit pens** to chan
 
 ### Eraser
 
-Tap the eraser again to choose how it works: **Drag across** rubs out what it passes over, **Draw a box** removes everything the box touches, and **Tap** removes one marking. It only erases markings, never the printed music.
+Tap the eraser again to choose how it works: **Drag across** rubs out what it passes over, **Draw a box** removes everything the box touches, and **Tap** removes one marking. **Drag across** comes in four sizes. The options close when you start erasing, and the eraser's icon shows which way you chose. **Clear page** removes every marking on the page. It only erases markings, never the printed music.
 
 ### Shapes
 

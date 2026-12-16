@@ -68,7 +68,6 @@ class ToolbarPanels extends StatelessWidget {
         onClearPage: pageHasInk(s, page)
             ? () => clearInkPage(context, s, page)
             : null,
-        onPicked: () => s.update(() => s.optionsOpen = false),
       ),
       AnnotationTool.shapes => ShapeOptions(session: s),
       AnnotationTool.stamps => StampCard(session: s),
