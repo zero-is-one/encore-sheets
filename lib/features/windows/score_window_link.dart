@@ -16,7 +16,7 @@ import 'window_edits.dart';
 const mainPortName = 'encore.main';
 
 /// How score windows hand the main app the edits they can't save
-/// themselves (bookmarks, and the Display card: see [WindowEdit]).
+/// themselves (bookmarks, practice notes, and the Display card: see [WindowEdit]).
 ///
 /// Every score window's engine runs in the main app's process, and so in
 /// its Dart VM: the main app registers a port by name ([mainPortName],
@@ -91,7 +91,7 @@ abstract final class ScoreWindowLink {
   static int _seq = 0;
   static final _pending = <int, Completer<bool>>{};
 
-  /// The last edit sent of each kind (per score for bookmarks): an older
+  /// The last edit sent of each kind (per score for bookmarks and notes): an older
   /// one's answer isn't taken, as a newer change is on its way.
   static final _latest = <String, int>{};
 
@@ -110,6 +110,10 @@ abstract final class ScoreWindowLink {
       if (uid == null) return;
       unawaited(send(bookmarksEdit(marks, uid, songbook: songbook)));
     };
+    ScoreNotes.relay = (marks) {
+      final uid = Library.shared.tryById((marks as ScoreMarks).id)?.uid;
+      if (uid != null) unawaited(send(notesEdit(marks, uid)));
+    };
     DisplayModes.relay = () => unawaited(send(displayEdit()));
     _mainPort?.send({'type': 'hello', 'inbox': inbox.sendPort});
   }
@@ -122,6 +126,7 @@ abstract final class ScoreWindowLink {
     inbox.close();
     _inbox = null;
     ScoreMarks.relay = null;
+    ScoreNotes.relay = null;
     DisplayModes.relay = null;
     for (final p in _pending.values) {
       p.complete(false);
@@ -133,7 +138,7 @@ abstract final class ScoreWindowLink {
       IsolateNameServer.lookupPortByName(mainPortName);
 
   static String _kind(Map<Object?, Object?> m) =>
-      m['type'] == WindowEdit.bookmarks ? 'bookmarks ${m['uid']}' : 'display';
+      m['type'] == WindowEdit.display ? 'display' : '${m['type']} ${m['uid']}';
 
   /// Hands [edit] to the main app. True once it's saved; false, with a
   /// toast, if the main app can't be reached or can't save it.

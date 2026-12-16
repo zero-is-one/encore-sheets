@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+import '../storage/disk_space.dart';
 import 'l10n.dart';
 
 /// [e] in plain words, with what to do next: for messages that would
@@ -11,6 +12,7 @@ import 'l10n.dart';
 /// line; [technicalError] keeps the raw text for a "Technical details"
 /// disclosure.
 String friendlyError(AppLocalizations l10n, Object e) => switch (e) {
+  _ when isStorageFull(e) => l10n.errorDiskFull,
   PathNotFoundException() => l10n.errorFileMissing,
   PathAccessException() => l10n.errorFileNoAccess,
   FileSystemException() => _fileProblem(l10n, e),
@@ -40,7 +42,6 @@ String _fileProblem(AppLocalizations l10n, FileSystemException e) {
       2 || 3 => l10n.errorFileMissing,
       5 => l10n.errorFileNoAccess,
       32 || 33 => l10n.errorFileInUse,
-      39 || 112 => l10n.errorDiskFull,
       // The ERROR_CLOUD_FILE_* range: a OneDrive (etc.) placeholder that
       // couldn't be fetched.
       final c? when c >= 358 && c <= 400 || c == 426 => l10n.errorFileInCloud,
@@ -51,7 +52,6 @@ String _fileProblem(AppLocalizations l10n, FileSystemException e) {
     2 => l10n.errorFileMissing,
     1 || 13 => l10n.errorFileNoAccess,
     16 || 26 => l10n.errorFileInUse,
-    28 || 69 => l10n.errorDiskFull,
     // EDEADLK on Apple: an iCloud file that isn't downloaded yet.
     11 when Platform.isMacOS || Platform.isIOS => l10n.errorFileInCloud,
     _ => l10n.errorFileOther,

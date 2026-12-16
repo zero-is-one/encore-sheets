@@ -1,0 +1,90 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/models/setlist.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/share/score_package.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+void main() {
+  late Directory tmp;
+  late Uint8List pdf;
+
+  setUpAll(() async {
+    await pdfrxInitialize();
+    pdf = File('assets/test_scores/minuet_in_g.pdf').readAsBytesSync();
+  });
+
+  setUp(() async {
+    tmp = Directory.systemTemp.createTempSync('encore-package-');
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+  });
+
+  tearDown(() async {
+    await AppStorage.flush();
+    await Library.close();
+    AppStorage.reset();
+    ScoreInk.clearCache();
+    ScoreMarks.clearCache();
+    tmp.deleteSync(recursive: true);
+  });
+
+  test('overlapping imports keep separate files and library entries', () async {
+    final lib = Library.shared;
+    final inputs = [
+      pdf,
+      Uint8List.fromList([...pdf, 10]),
+    ];
+    final scores = await Future.wait([
+      for (final (i, bytes) in inputs.indexed)
+        lib.importPdf(bytes, fileName: 'piece$i.pdf', pages: 1),
+    ]);
+    expect(scores.first.id, isNot(scores.last.id));
+    for (final (i, score) in scores.indexed) {
+      expect(lib.byId(score.id).title, 'piece$i');
+      expect(await scorePdfBytes(score), inputs[i]);
+    }
+  });
+
+  test('packages preserve repeats and named empty slots', () async {
+    final lib = Library.shared;
+    final score = await lib.importPdf(pdf, fileName: 'piece.pdf');
+    final list = Setlist(
+      id: 'new',
+      name: 'Concert',
+      meta: '',
+      scoreIds: [score.id, score.id],
+      placeholders: const [
+        (index: 1, note: 'Solo'),
+        (index: 3, note: 'Encore'),
+      ],
+    );
+    final bytes = await setlistPackage(list);
+    final archive = ZipDecoder().decodeBytes(bytes);
+    expect(archive.files.where((f) => f.name.endsWith('.pdf')), hasLength(1));
+
+    // Also exercise the old format with one directory per occurrence.
+    for (final f in archive.files.toList()) {
+      if (f.name.startsWith('scores/0/')) {
+        archive.addFile(
+          ArchiveFile(f.name.replaceFirst('0/', '1/'), f.size, f.content),
+        );
+      }
+    }
+    final legacy = Uint8List.fromList(ZipEncoder().encode(archive));
+    for (final package in [bytes, legacy]) {
+      final added = await importPackage(package);
+      final id = added.single.id;
+      final saved = lib.setlists.singleWhere((l) => l.scoreIds.contains(id));
+      expect(saved.scoreIds, [id, id]);
+      expect(saved.placeholders, list.placeholders);
+    }
+  });
+}

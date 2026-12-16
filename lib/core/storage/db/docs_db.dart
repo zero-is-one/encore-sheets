@@ -325,8 +325,10 @@ CREATE TABLE IF NOT EXISTS docs (
       }
       _db.execute('COMMIT');
     } on Object {
-      _db.execute('ROLLBACK');
       forget();
+      // A full disk has rolled it back already: asking again would throw,
+      // and hide why.
+      if (!_db.autocommit) _db.execute('ROLLBACK');
       rethrow;
     }
   }

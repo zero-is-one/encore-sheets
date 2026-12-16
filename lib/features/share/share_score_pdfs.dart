@@ -40,10 +40,10 @@ Future<void> shareScorePdfs(BuildContext context, List<Score> scores) async {
   }
 }
 
-/// Makes a copy of [s] called [title]: its PDF, details, ink and marks,
-/// in the same libraries. Setlists keep the original. Returns the copy.
+/// Makes a copy of [s] called [title]: its PDF, details, ink, marks and
+/// notes, in the same libraries. Setlists keep the original. Returns the copy.
 Future<Score> duplicateScore(Score s, {required String title}) async {
-  final [made, ...] = await importPackage(await scorePackage(s));
+  final [made, ...] = await importPackage(await scorePackage(s, notes: true));
   final copy = made.copyWith(
     title: title,
     // In no library: where a new score goes, as the import put it.

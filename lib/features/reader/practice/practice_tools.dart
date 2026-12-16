@@ -83,11 +83,14 @@ class PracticeTools extends ChangeNotifier {
   AudioTrack get track => audio.player;
 
   /// The tool picked in the popover's rail.
-  PracticeTool selected = PracticeTool.metronome;
+  PracticeTool get selected => selection.value;
+
+  /// [selected], for what follows only that.
+  final selection = ValueNotifier(PracticeTool.metronome);
 
   void select(PracticeTool tool) {
     if (tool == selected) return;
-    selected = tool;
+    selection.value = tool;
     notifyListeners();
   }
 
@@ -98,6 +101,7 @@ class PracticeTools extends ChangeNotifier {
     PracticeTool.tuner => listening,
     PracticeTool.tone => tonePlaying,
     PracticeTool.audio => audio.recording != null || trackPlaying,
+    PracticeTool.notes => false,
   };
 
   /// Running tools, in the order they started.
@@ -377,6 +381,7 @@ class PracticeTools extends ChangeNotifier {
     if (_open[scoreId] == this) _open.remove(scoreId);
     instrumentKey.removeListener(_instrumentChanged);
     metronome.dispose();
+    selection.dispose();
     // Replaced by another score's reader: a track that keeps playing
     // across scores goes on in its tools; closing the reader stops it.
     if (_newest == this) _newest = null;

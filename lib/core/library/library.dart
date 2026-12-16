@@ -22,6 +22,7 @@ import '../storage/db/library_db.dart' as db;
 import '../storage/db/search_db.dart' show SearchDb;
 import '../storage/db/sort_keys.dart';
 import '../storage/pending_files.dart';
+import '../storage/save_trouble.dart';
 import '../theme/category_colors.dart';
 import '../values/value_match.dart';
 import 'earlier_versions.dart';
@@ -247,9 +248,20 @@ class Library extends ChangeNotifier {
       _setlists.where((l) => l.id == id).firstOrNull;
 
   int? _nextId;
+  int _lastReservedId = 0;
+
+  /// Claim an id before asynchronous file writes. Rebuilding the score
+  /// index must not make an in-flight import's id available again.
+  int reserveScoreId() {
+    final id = nextScoreId;
+    _lastReservedId = id;
+    _nextId = id + 1;
+    return id;
+  }
+
   int get nextScoreId => _nextId ??=
       [
-        0,
+        _lastReservedId,
         for (final s in _scores) s.id,
         for (final t in _trash) t.score.id,
       ].reduce((a, b) => a > b ? a : b) +

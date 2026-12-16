@@ -1,11 +1,13 @@
 package com.encoresheets.encore_sheets
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
@@ -14,9 +16,10 @@ import java.util.concurrent.Executors
 
 /**
  * Import › Google Drive on Android: whether the Google Drive app is
- * installed and enabled, and picking files in the Drive app's own picker
- * (so the picker opens in Drive, not in recent files). The picked files
- * are copied to the cache and their paths sent back.
+ * installed and enabled, and picking files in Android's file picker,
+ * opened in Drive. (The Drive app's own picker takes one file at a time,
+ * whatever it's asked.) The picked files are copied to the cache and
+ * their paths sent back.
  */
 class DrivePicker(private val activity: Activity, messenger: BinaryMessenger) {
     private val channel = MethodChannel(messenger, "encore/google_drive_app")
@@ -40,18 +43,15 @@ class DrivePicker(private val activity: Activity, messenger: BinaryMessenger) {
         false
     }
 
-    /** Drive's own picker; "unavailable" when this Drive has none. */
+    /** Android's file picker, in Drive; "unavailable" when there is none. */
     private fun pick(result: MethodChannel.Result) {
         if (pending != null) return result.error("busy", null, null)
-        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-            setPackage(DRIVE)
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             type = "*/*"
             putExtra(Intent.EXTRA_MIME_TYPES, MIME_TYPES)
             putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            putExtra(DocumentsContract.EXTRA_INITIAL_URI, driveRoot())
             addCategory(Intent.CATEGORY_OPENABLE)
-        }
-        if (intent.resolveActivity(activity.packageManager) == null) {
-            return result.error("unavailable", null, null)
         }
         pending = result
         try {
@@ -62,6 +62,27 @@ class DrivePicker(private val activity: Activity, messenger: BinaryMessenger) {
             result.error("unavailable", e.message, null)
         }
     }
+
+    /**
+     * Where the picker opens: the top of Drive, in the account last picked
+     * from. Drive numbers its accounts from 1, which isn't documented: if
+     * that ever changes, the picker opens where it was last used instead.
+     */
+    private fun driveRoot(): Uri = DocumentsContract.buildRootUri(
+        DRIVE_FILES,
+        prefs().getString(ACCOUNT, null) ?: "1",
+    )
+
+    /** Keeps the Drive account [uris] came from, for [driveRoot]. */
+    private fun rememberAccount(uris: List<Uri>) {
+        val uri = uris.firstOrNull { it.authority == DRIVE_FILES } ?: return
+        if (!DocumentsContract.isDocumentUri(activity, uri)) return
+        // A Drive file's id starts with its account: "acc=1;…".
+        val account = ACCOUNT_IN_ID.find(DocumentsContract.getDocumentId(uri)) ?: return
+        prefs().edit().putString(ACCOUNT, account.groupValues[1]).apply()
+    }
+
+    private fun prefs() = activity.getSharedPreferences("drive_picker", Context.MODE_PRIVATE)
 
     /** True if [requestCode] was this picker's. */
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
@@ -80,6 +101,7 @@ class DrivePicker(private val activity: Activity, messenger: BinaryMessenger) {
                 data.data?.let { add(it) }
             }
         }
+        rememberAccount(uris)
         // Drive downloads a file when it's read: off the main thread.
         io.execute {
             val paths = try {
@@ -128,11 +150,23 @@ class DrivePicker(private val activity: Activity, messenger: BinaryMessenger) {
         private const val DRIVE = "com.google.android.apps.docs"
         private const val REQUEST = 7321
 
-        /** What the importer reads (the Dart side filters by name too). */
+        /** Drive's files, as Android's picker lists them. */
+        private const val DRIVE_FILES = "com.google.android.apps.docs.storage"
+        private const val ACCOUNT = "account"
+        private val ACCOUNT_IN_ID = Regex("^acc=(\\d+);")
+
+        /**
+         * What the importer reads (the Dart side filters by name too). The
+         * picker grays out everything else.
+         */
         private val MIME_TYPES = arrayOf(
             "application/pdf",
             "image/*",
-            "text/plain",
+            "text/*",
+            "application/xml",
+            "application/vnd.recordare.musicxml",
+            "application/vnd.recordare.musicxml+xml",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "application/zip",
             "application/octet-stream",
         )

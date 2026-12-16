@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice notes: five ways to keep stickies in the practice tools</title>
+<style>
+/* Fonts the app bundles (SIL OFL), read from the repo. */
+@font-face { font-family: 'Work Sans'; font-weight: 400; src: url('../../../assets/fonts/worksans/WorkSans-Regular.ttf'); }
+@font-face { font-family: 'Work Sans'; font-weight: 500; src: url('../../../assets/fonts/worksans/WorkSans-Medium.ttf'); }
+@font-face { font-family: 'Work Sans'; font-weight: 600; src: url('../../../assets/fonts/worksans/WorkSans-SemiBold.ttf'); }
+@font-face { font-family: 'EB Garamond'; font-weight: 600; src: url('../../../assets/fonts/ebgaramond/EBGaramond-SemiBold.ttf'); }
+@font-face { font-family: 'Caveat'; font-weight: 500; src: url('../../../assets/fonts/notes/caveat/Caveat-Medium.ttf'); }
+/* EncoreColors (lib/core/theme/encore_colors.dart) */
+:root {
+  color-scheme: dark;
+  --amber: #F5B841; --ink: #15161B; --night: #0F1014; --stage: #24252B; --paper: #FDFCF8;
+  --t1: rgba(255,255,255,.85); --t2: rgba(255,255,255,.7); --t3: rgba(255,255,255,.6); --label: rgba(255,255,255,.55); --muted: rgba(255,255,255,.5);
+  --fill: rgba(255,255,255,.06); --raised: rgba(255,255,255,.08); --active: rgba(255,255,255,.12); --strong: rgba(255,255,255,.18);
+  --divider: rgba(255,255,255,.08); --line: rgba(255,255,255,.12);
+  --sans: 'Work Sans', system-ui, sans-serif; --serif: 'EB Garamond', Georgia, serif; --hand: 'Caveat', 'Segoe Print', cursive;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--night); color: var(--t1); font: 400 14px/1.5 var(--sans); }
+main { max-width: 1240px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 10px; color: #fff; }
+h2 { font: 600 26px/1.2 var(--serif); margin: 0; color: #fff; }
+.lede { color: var(--t2); font-size: 15px; max-width: 800px; margin: 0; }
+section { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--divider); }
+.sec-head { display: flex; gap: 12px; align-items: center; }
+.num { width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; background: var(--amber); color: var(--ink); font-weight: 600; flex: none; }
+.row { display: grid; grid-template-columns: minmax(0, 800px) minmax(240px, 1fr); gap: 28px; margin-top: 18px; align-items: start; }
+.about { color: var(--t2); }
+.about p { margin: 0 0 12px; } .about b, .lede b { color: #fff; font-weight: 600; }
+@media (max-width: 1000px) { .row { grid-template-columns: minmax(0, 1fr); } }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none; }
+
+/* The reader: top bar, page, popover. */
+.reader { position: relative; height: 680px; background: var(--stage); border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
+.bar { position: relative; z-index: 1; height: 52px; background: var(--ink); display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--divider); }
+.bar .ttl { font: 600 17px var(--serif); color: #fff; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .pill { height: 40px; border-radius: 20px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-weight: 500; background: var(--fill); }
+.bar .pill.on { background: rgba(245,184,65,.16); color: var(--amber); }
+.sheet { position: absolute; left: 24px; top: 72px; width: 452px; height: 584px; background: var(--paper); color: #222; border-radius: 3px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+.sheet svg.music { width: 100%; height: 100%; display: block; }
+.turn { position: absolute; z-index: 1; left: 24px; width: 340px; bottom: 34px; display: flex; justify-content: center; pointer-events: none; }
+.turn > div { display: flex; align-items: center; gap: 4px; background: rgba(21,22,27,.94); border-radius: 20px; font-size: 13px; pointer-events: auto; }
+.turn button { width: 40px; height: 40px; display: grid; place-items: center; } .turn button:disabled { color: rgba(255,255,255,.35); cursor: default; }
+.pop { position: absolute; z-index: 5; right: 12px; top: 60px; width: 384px; max-width: calc(100% - 24px); max-height: 606px; display: flex; padding: 12px; background: rgba(21,22,27,.97); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 16px 50px rgba(0,0,0,.5); }
+.rail { display: flex; flex-direction: column; gap: 6px; padding-right: 10px; margin-right: 10px; border-right: 1px solid var(--divider); flex: none; }
+.rail button { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--t2); }
+.rail button:hover { background: var(--fill); } .rail button.on { background: rgba(245,184,65,.16); color: var(--amber); }
+.panel { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 320px; }
+.cap { font: 600 11px/1.4 var(--sans); letter-spacing: .6px; color: var(--label); text-transform: uppercase; }
+.panel > .cap { margin-bottom: 10px; }
+.list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 10px -6px 0 -2px; padding: 2px 6px 4px 2px; flex: 1; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--strong) transparent; }
+.list > * { flex: none; }
+.empty { color: var(--muted); padding: 24px 12px; text-align: center; font-size: 13px; }
+.stub { color: var(--muted); font-size: 13px; padding: 30px 10px; text-align: center; }
+.group { margin: 8px 0 0; display: flex; justify-content: space-between; align-items: center; }
+.group:first-child { margin-top: 0; }
+
+/* Writing a note. */
+textarea { font: 400 14px/1.4 var(--sans); color: inherit; background: none; border: 0; resize: none; width: 100%; display: block; padding: 0; outline: none; field-sizing: content; }
+.compose { border-radius: 12px; background: var(--raised); padding: 11px 6px 6px 12px; border: 1px solid transparent; flex: none; }
+.compose:focus-within { border-color: rgba(255,255,255,.35); }
+.compose textarea { min-height: 20px; max-height: 110px; } .compose textarea::placeholder { color: var(--muted); }
+.tools { display: flex; align-items: center; gap: 2px; margin-top: 4px; }
+.compose .tools { margin-left: -7px; } .compose .tools .seg, .compose .tools .chip { margin-left: 3px; }
+.sp { flex: 1; }
+.dot { width: 30px; height: 36px; display: grid; place-items: center; border-radius: 8px; }
+.dot::before { content: ''; width: 17px; height: 17px; border-radius: 9px; background: var(--c); border: 1px solid rgba(0,0,0,.25); }
+.dot.on::before { box-shadow: 0 0 0 2px var(--ring, #28292e), 0 0 0 4px currentColor; }
+.add { height: 36px; border-radius: 10px; padding: 0 14px; font-weight: 600; font-size: 13px; background: var(--amber); color: var(--ink); }
+.add:disabled { background: rgba(255,255,255,.08); color: rgba(255,255,255,.35); cursor: default; }
+.ib { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; flex: none; color: inherit; }
+.ib:hover { background: rgba(128,128,128,.18); }
+.seg { display: flex; background: var(--fill); border-radius: 10px; padding: 2px; }
+.seg button { height: 32px; padding: 0 9px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--t2); white-space: nowrap; } .seg button.on { background: #fff; color: var(--ink); }
+
+/* Paper stickies. */
+.note { border-radius: 3px 3px 12px 3px; background: var(--c); color: #26221a; padding: 11px 12px; text-align: left; width: 100%; position: relative; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.note .txt { white-space: pre-wrap; overflow-wrap: anywhere; display: block; }
+.note .meta { display: block; font-size: 12px; color: rgba(38,34,26,.75); margin-top: 4px; }
+.note.editing { padding-bottom: 4px; }
+.note.editing .tools { margin-left: -6px; margin-right: -6px; }
+.note.editing .dot { --ring: transparent; }
+.note .ok { height: 36px; padding: 0 12px; border-radius: 10px; font-weight: 600; font-size: 13px; background: #26221a; color: #fff; }
+.hand .note .txt, .hand .note textarea { font: 500 21px/1.15 var(--hand); }
+.note.split { display: flex; padding: 0; } .split > .body { flex: 1; min-width: 0; text-align: left; padding: 11px 4px 11px 12px; } .split > .ib { margin: 2px; }
+.note.diary { padding: 0; } .diary > .body { display: block; width: 100%; text-align: left; padding: 11px 12px 9px; }
+.foot { display: flex; padding: 0 12px 9px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border-radius: 16px; background: rgba(38,34,26,.12); font-size: 12px; font-weight: 600; }
+.chip svg.i { width: 14px; height: 14px; }
+.compose .chip { background: var(--active); } .compose .chip.off { background: none; outline: 1px dashed rgba(255,255,255,.25); color: var(--t3); }
+
+/* Checklist. */
+.check { display: flex; align-items: flex-start; border-radius: 10px; background: var(--fill); }
+.check .box { width: 42px; height: 44px; display: grid; place-items: center; flex: none; }
+.check .box i { width: 22px; height: 22px; border-radius: 6px; background: var(--c); display: grid; place-items: center; color: #26221a; }
+.check .body { flex: 1; min-width: 0; text-align: left; padding: 12px 10px 12px 0; line-height: 20px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.check.done { background: none; } .check.done .body { color: var(--muted); text-decoration: line-through; } .check.done .box i { background: var(--strong); color: #fff; }
+.fold { display: flex; align-items: center; gap: 6px; height: 40px; color: var(--t2); font-size: 13px; flex: 1; }
+.fold.open svg { transform: rotate(90deg); }
+.link { color: var(--amber); font-size: 13px; font-weight: 500; height: 40px; padding: 0 6px; }
+
+/* Page tabs, pinned sticky, undo. */
+.tabs { position: absolute; left: -16px; top: 70px; display: grid; gap: 8px; z-index: 2; }
+.tabs button { width: 34px; height: 40px; border-radius: 8px 3px 3px 8px; background: var(--c); color: #26221a; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.note.pinned { position: absolute; z-index: 3; width: 196px; padding: 0; touch-action: none; cursor: grab; user-select: none; }
+.pinned .txt { padding: 0 12px 14px; font: 500 22px/1.15 var(--hand); }
+.pinned .hd { display: flex; justify-content: flex-end; }
+.undo { position: absolute; z-index: 9; left: 50%; bottom: 14px; transform: translateX(-50%); background: #2d2f38; border-radius: 12px; padding: 2px 8px 2px 16px; display: flex; gap: 10px; align-items: center; font-size: 13px; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.scroll { overflow-x: auto; }
+.compare { width: 100%; border-collapse: collapse; margin: 12px 0 18px; } .compare th, .compare td { text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--divider); vertical-align: top; } .compare th { font-weight: 600; color: #fff; }
+</style>
+</head>
+<body>
+<main>
+<h1>Practice notes: five ways to keep stickies</h1>
+<p class="lede">Each option adds <b>Notes</b> as a fifth tool in the Practice popover, under Audio. Notes belong to the open score. All five work: write one, tap one to change it, turn the page, or close the popover with the Practice button.</p>
+<div id="options"></div>
+<section>
+<h2>Which one</h2>
+<div class="scroll"><table class="compare">
+<tr><th>Option</th><th>Best when</th><th>What it costs</th></tr>
+<tr><td>1 Paper stack</td><td>You want a few reminders and nothing to learn</td><td>Long lists take scrolling</td></tr>
+<tr><td>2 Checklist</td><td>Notes are things to fix, then finish</td><td>Looks least like stickies</td></tr>
+<tr><td>3 By page</td><td>Long scores, where each note is about one spot</td><td>One more choice when writing, and notes have to follow when pages are moved</td></tr>
+<tr><td>4 Practice diary</td><td>You track tempo from day to day</td><td>Old entries pile up</td></tr>
+<tr><td>5 Pin one to the music</td><td>You need the reminder while playing</td><td>Covers a bit of the page</td></tr>
+</table></div>
+<p class="lede"><b>Recommended: option 5.</b> It is the plain list from option 1, and the note you are working on can stay in sight after the popover closes. If you don’t want anything over the music, option 1 is the same list without the pin.</p>
+</section>
+</main>
+<script>
+const I = { // Tabler icons (MIT), the set the app uses
+  metronome:'M14.153 8.188l-.72 -3.236a2.493 2.493 0 0 0 -4.867 0l-3.025 13.614a2 2 0 0 0 1.952 2.434h7.014a2 2 0 0 0 1.952 -2.434l-.524 -2.357m-4.935 1.791l9 -13M19 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
+  tuner:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13.41 10.59l2.59 -2.59M7 12a5 5 0 0 1 5 -5',
+  tone:'M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2',
+  audio:'M4 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2zM15 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2zM4 15v-3a8 8 0 0 1 16 0v3',
+  notes:'M13 20l7 -7M13 20v-6a1 1 0 0 1 1 -1h6v-7a2 2 0 0 0 -2 -2h-12a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7',
+  pin:'M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4M9 15l-4.5 4.5M14.5 4l5.5 5.5',
+  trash:'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3',
+  check:'M5 12l5 5l10 -10', x:'M18 6l-12 12M6 6l12 12', right:'M9 6l6 6l-6 6', left:'M15 6l-6 6l6 6' };
+const TOOLS = [['metronome','Metronome'],['tuner','Tuner'],['tone','Tone'],['audio','Audio'],['notes','Notes']];
+const C = { yellow:'#F8E08E', pink:'#F7BFC9', blue:'#B5DAF5', green:'#C3E5B5' };
+const PAGES = 4, TODAY = 'Today';
+
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'c') e.style.setProperty('--c', C[v]);
+    else if (k === 'value') e.value = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...kids.flat().filter(k => k));
+  return e;
+}
+function icon(n, size) {
+  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true');
+  if (size) s.style.width = s.style.height = size + 'px';
+  p.setAttribute('d', I[n]); s.append(p);
+  return s;
+}
+const ib = (n, label, onclick) => h('button', { class:'ib', title:label, 'aria-label':label, onclick }, icon(n));
+
+// Placeholder music, different on each page.
+function music(page) {
+  let s = '<svg class="music" viewBox="0 0 452 584" aria-hidden="true">', seed = page * 97;
+  const rnd = n => (seed = (seed * 73 + 41) % 1009) % n;
+  if (page === 1) s += '<text x="226" y="42" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-weight="600" font-size="22" fill="#222">Study in G</text>';
+  for (let r = 0; r < 7; r++) {
+    const y = 72 + r * 68;
+    for (let l = 0; l < 5; l++) s += `<path d="M34 ${y + l * 6}H418" stroke="#555" stroke-width=".7"/>`;
+    for (let b = 0; b <= 4; b++) s += `<path d="M${34 + b * 96} ${y}v24" stroke="#333"/>`;
+    for (let b = 0; b < 4; b++) for (let n = 0; n < 4; n++) {
+      const x = 50 + b * 96 + n * 20, ny = y + 3 + rnd(8) * 3, up = ny > y + 12;
+      s += `<ellipse cx="${x}" cy="${ny}" rx="4" ry="2.9" transform="rotate(-20 ${x} ${ny})" fill="#222"/><path d="M${up ? x + 3.6 : x - 3.6} ${ny}v${up ? -19 : 19}" stroke="#222"/>`;
+    }
+  }
+  return s + '</svg>';
+}
+
+const OPTIONS = [
+  { kind:'stack', name:'Paper stack', hand:true,
+    about:['The plainest version. Colored paper stickies in handwriting, newest on top.', 'Tap a sticky to change its words or color, or to delete it. The writing box stays at the top, away from the on-screen keyboard.'],
+    notes:[['Relax the left hand before the shift','yellow'],['Teacher: sing the top line first, then play it','pink'],['New strings before the recital','blue']] },
+  { kind:'check', name:'Checklist',
+    about:['Each note is something to fix. The colored square ticks it off, and it moves down into <b>Done</b>.', 'Short notes take one line each, so more fit without scrolling. <b>Clear</b> empties the done ones.'],
+    notes:[['Even out the sixteenths','yellow'],['Memorize the last line','yellow'],['Fix the fingering, second ending','pink'],['Try it without pedal','green'],['Mark the breaths','blue',{done:true}],['Learn the left hand alone','yellow',{done:true}]] },
+  { kind:'page', name:'By page',
+    about:['A note sits on the page you are on, or on the <b>whole score</b>. The current page comes first, and <b>Go to page</b> turns to another note’s page.', 'A page with notes shows small colored tabs at its edge. Tap a tab to open that note. Try turning the page.'],
+    notes:[['Breathe before the high note','pink',{page:2}],['Count the rests out loud','yellow',{page:2}],['Keep the tempo steady, I always rush','blue',{page:0}],['Softer than feels natural','yellow',{page:1}],['Slow practice, hands apart','green',{page:4}]] },
+  { kind:'diary', name:'Practice diary',
+    about:['Notes are grouped by day, so you can see where you left off.', 'A new note saves the metronome’s tempo with it. Tap <b>84 bpm</b> on a note to set the metronome back to it. Tap the tempo in the writing box to leave it out.'],
+    notes:[['Clean up to the repeat. Start from the second line tomorrow','yellow',{day:TODAY,bpm:84}],['Shift still late at this speed','pink',{day:'Yesterday',bpm:76}],['Hands together for the first time','green',{day:'Yesterday',bpm:60}],['Read through, marked the hard bars','blue',{day:'Friday, December 11'}]] },
+  { kind:'pin', name:'Pin one to the music', hand:true,
+    about:['The same stack as option 1, plus a pin on each sticky. The pinned one stays on the music after the popover closes.', 'Drag it anywhere. Its × takes it off the music but keeps it in the list. Pinning another swaps them, so only one ever covers the page.'],
+    notes:[['Drop the shoulders!','yellow',{pinned:true}],['Listen for the bass line','green'],['Less bow in the soft parts','pink']] },
+];
+
+let uid = 1;
+OPTIONS.forEach((o, n) => {
+  const s = { open:true, tool:'notes', page:2, bpm:92, draft:'', color:'yellow', where:'page', stamp:true, edit:null, showDone:false, undo:null, pos:{ x:40, y:300 },
+    notes:o.notes.map(([text, color, more]) => ({ id:uid++, text, color, ...more })) };
+  const reader = h('div', { class:'reader' });
+  document.getElementById('options').append(h('section', {},
+    h('div', { class:'sec-head' }, h('span', { class:'num' }, String(n + 1)), h('h2', {}, o.name)),
+    h('div', { class:'row' }, reader, h('div', { class:'about' }, o.about.map(t => { const p = h('p'); p.innerHTML = t; return p; })))));
+
+  const list = () => reader.querySelector('.list');
+  const set = (patch, focus) => {
+    const top = list()?.scrollTop ?? 0;
+    Object.assign(s, patch); draw();
+    if (list()) list().scrollTop = top;
+    const t = focus && reader.querySelector(focus);
+    if (t) { t.focus({ preventScroll:true }); t.selectionStart = t.value.length; const e = t.closest('.note'), l = list(); if (e && l) { const a = e.getBoundingClientRect(), b = l.getBoundingClientRect(); if (a.bottom > b.bottom) l.scrollTop += a.bottom - b.bottom + 4; if (a.top < b.top) l.scrollTop -= b.top - a.top + 4; } }
+  };
+  const compose = '.compose textarea', editing = '.note.editing textarea';
+  const remove = note => {
+    const at = s.notes.indexOf(note); s.notes.splice(at, 1);
+    if (!note.text.trim()) note.text = note.was;
+    clearTimeout(s.timer); s.timer = setTimeout(() => { s.undo = null; reader.querySelector('.undo')?.remove(); }, 6000);
+    set({ edit:null, undo:{ note, at } });
+  };
+  // An emptied note is deleted, with Undo.
+  const finish = note => note.text.trim() ? set({ edit:null }) : remove(note);
+  const startEdit = note => { note.was = note.text; set({ edit:note.id, tool:'notes', open:true }, editing); };
+  const add = () => {
+    const text = s.draft.trim(); if (!text) return;
+    s.notes.unshift({ id:uid++, text, color:s.color, page:s.where === 'page' ? s.page : 0, day:TODAY, bpm:s.stamp ? s.bpm : null });
+    set({ draft:'' }, compose); list().scrollTop = 0;
+  };
+  const dots = (cur, pick) => Object.keys(C).map(c => h('button', { class:'dot' + (c === cur ? ' on' : ''), c, title:c, 'aria-label':c, 'aria-pressed':String(c === cur), onclick:() => pick(c) }));
+  const enter = fn => e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); fn(); } };
+
+  function composer() {
+    const addBtn = h('button', { class:'add', disabled:!s.draft.trim(), onclick:add }, 'Add');
+    return h('div', { class:'compose' },
+      h('textarea', { rows:1, placeholder:o.kind === 'diary' ? 'How did it go?' : 'Write a note', 'aria-label':'New note', value:s.draft, onkeydown:enter(add), oninput:e => { s.draft = e.target.value; addBtn.disabled = !s.draft.trim(); } }),
+      h('div', { class:'tools' },
+        o.kind === 'page' ? h('div', { class:'seg' }, [['page', 'Page ' + s.page], ['score', 'Whole score']].map(([k, l]) => h('button', { class:s.where === k ? 'on' : '', 'aria-pressed':String(s.where === k), onclick:() => set({ where:k }, compose) }, l)))
+        : o.kind === 'diary' ? h('button', { class:'chip' + (s.stamp ? '' : ' off'), 'aria-pressed':String(s.stamp), onclick:() => set({ stamp:!s.stamp }, compose) }, icon('metronome'), s.stamp ? s.bpm + ' bpm' : 'No tempo')
+        : dots(s.color, c => set({ color:c }, compose)),
+        h('span', { class:'sp' }), addBtn));
+  }
+  const editor = note => h('div', { class:'note editing', c:note.color },
+    h('textarea', { rows:1, 'aria-label':'Edit note', value:note.text, oninput:e => { note.text = e.target.value; },
+      onkeydown:e => { if (e.key === 'Escape') { note.text = note.was; set({ edit:null }); } else enter(() => finish(note))(e); } }),
+    h('div', { class:'tools' }, dots(note.color, c => { note.color = c; set({}, editing); }), h('span', { class:'sp' }),
+      ib('trash', 'Delete note', () => remove(note)), h('button', { class:'ok', onclick:() => finish(note) }, 'Done')));
+  const txt = note => h('span', { class:'txt' }, note.text);
+  const cap = (t, extra) => h('div', { class:'group' }, h('span', { class:'cap' }, t), extra);
+  const VIEW = {
+    stack: note => h('button', { class:'note', c:note.color, onclick:() => startEdit(note) }, txt(note)),
+    page: note => VIEW.stack(note),
+    check: note => h('div', { class:'check' + (note.done ? ' done' : ''), c:note.color },
+      h('button', { class:'box', role:'checkbox', 'aria-checked':String(!!note.done), 'aria-label':'Done: ' + note.text, onclick:() => { note.done = !note.done; set({}); } }, h('i', {}, note.done && icon('check', 16))),
+      h('button', { class:'body', onclick:() => startEdit(note) }, note.text)),
+    diary: note => h('div', { class:'note diary', c:note.color },
+      h('button', { class:'body', onclick:() => startEdit(note) }, txt(note)),
+      note.bpm && h('div', { class:'foot' }, h('button', { class:'chip', title:'Set the metronome to ' + note.bpm, onclick:() => set({ bpm:note.bpm }) }, icon('metronome'), note.bpm + ' bpm', note.bpm === s.bpm && icon('check')))),
+    pin: note => h('div', { class:'note split', c:note.color },
+      h('button', { class:'body', onclick:() => startEdit(note) }, txt(note), note.pinned && h('span', { class:'meta' }, 'On the music')),
+      ib(note.pinned ? 'x' : 'pin', note.pinned ? 'Take off the music' : 'Pin to the music', () => { const on = !note.pinned; s.notes.forEach(x => { x.pinned = false; }); note.pinned = on; set({}); })),
+  };
+  const view = note => s.edit === note.id ? editor(note) : VIEW[o.kind](note);
+
+  function rows() {
+    const all = s.notes;
+    if (!all.length) return [h('div', { class:'empty' }, 'No notes on this score yet.')];
+    if (o.kind === 'check') {
+      const done = all.filter(x => x.done);
+      return [...all.filter(x => !x.done).map(view),
+        done.length && h('div', { style:'display:flex' }, h('button', { class:'fold' + (s.showDone ? ' open' : ''), 'aria-expanded':String(s.showDone), onclick:() => set({ showDone:!s.showDone }) }, icon('right', 16), `Done (${done.length})`),
+          s.showDone && h('button', { class:'link', onclick:() => set({ notes:all.filter(x => !x.done) }) }, 'Clear')),
+        ...(s.showDone ? done.map(view) : [])];
+    }
+    if (o.kind === 'page') {
+      const on = p => all.filter(x => (x.page || 0) === p), here = on(s.page);
+      const out = [cap('This page'), ...(here.length ? here.map(view) : [h('div', { class:'empty', style:'padding:4px 0;text-align:left' }, 'Nothing here yet.')])];
+      if (on(0).length) out.push(cap('Whole score'), ...on(0).map(view));
+      for (let p = 1; p <= PAGES; p++) if (p !== s.page && on(p).length) out.push(cap('Page ' + p, h('button', { class:'link', onclick:() => { set({ page:p, edit:null }); list().scrollTop = 0; } }, 'Go to page')), ...on(p).map(view));
+      return out;
+    }
+    if (o.kind === 'diary') return [...new Set(all.map(x => x.day))].flatMap(d => [cap(d), ...all.filter(x => x.day === d).map(view)]);
+    return all.map(view);
+  }
+
+  function pinned(note) {
+    const e = h('div', { class:'note pinned', c:note.color, style:`left:${s.pos.x}px;top:${s.pos.y}px` },
+      h('div', { class:'hd' }, ib('x', 'Take off the music', () => { note.pinned = false; set({}); })), txt(note));
+    e.style.setProperty('--c', C[note.color]);
+    e.addEventListener('pointerdown', d => {
+      if (d.target.closest('button')) return;
+      const x = d.clientX - s.pos.x, y = d.clientY - s.pos.y; e.setPointerCapture(d.pointerId);
+      e.onpointermove = m => {
+        s.pos.x = Math.max(4, Math.min(reader.clientWidth - e.offsetWidth - 4, m.clientX - x));
+        s.pos.y = Math.max(56, Math.min(reader.clientHeight - e.offsetHeight - 4, m.clientY - y));
+        e.style.left = s.pos.x + 'px'; e.style.top = s.pos.y + 'px';
+      };
+      e.onpointerup = e.onpointercancel = () => { e.onpointermove = null; };
+    });
+    return e;
+  }
+
+  function draw() {
+    // Left half-edited and empty: keep the old words.
+    s.notes.forEach(x => { if (x.id !== s.edit && !x.text.trim()) x.text = x.was; });
+    const sheet = h('div', { class:'sheet' }); sheet.innerHTML = music(s.page);
+    if (o.kind === 'page') sheet.append(h('div', { class:'tabs' }, s.notes.filter(x => x.page === s.page).map(x => h('button', { c:x.color, title:x.text, 'aria-label':'Open note: ' + x.text, onclick:() => startEdit(x) }, icon('notes', 16)))));
+    const pin = o.kind === 'pin' && s.notes.find(x => x.pinned);
+    const go = (d, label, name) => h('button', { 'aria-label':label, disabled:s.page + d < 1 || s.page + d > PAGES, onclick:() => set({ page:s.page + d }) }, icon(name));
+    reader.replaceChildren(...[
+      h('div', { class:'bar' }, h('span', { class:'ttl' }, 'Study in G'), h('button', { class:'pill' + (s.open ? ' on' : ''), 'aria-expanded':String(s.open), onclick:() => set({ open:!s.open, edit:null }) }, icon(s.tool), 'Practice')),
+      sheet, pin && pinned(pin),
+      h('div', { class:'turn' }, h('div', {}, go(-1, 'Previous page', 'left'), `${s.page} of ${PAGES}`, go(1, 'Next page', 'right'))),
+      s.open && h('div', { class:'pop' + (o.hand ? ' hand' : '') },
+        h('div', { class:'rail' }, TOOLS.map(([k, l]) => h('button', { class:k === s.tool ? 'on' : '', title:l, 'aria-label':l, onclick:() => set({ tool:k, edit:null }) }, icon(k)))),
+        h('div', { class:'panel' }, h('div', { class:'cap' }, TOOLS.find(t => t[0] === s.tool)[1]),
+          s.tool === 'notes' ? [composer(), h('div', { class:'list' }, rows())]
+            : h('div', { class:'stub' }, s.tool === 'metronome' ? `Same as today. Tempo is ${s.bpm} bpm.` : 'Same as today.'))),
+      s.undo && h('div', { class:'undo', role:'status' }, 'Note deleted', h('button', { class:'link', onclick:() => { s.notes.splice(s.undo.at, 0, s.undo.note); clearTimeout(s.timer); set({ undo:null }); } }, 'Undo')),
+    ].filter(Boolean));
+  }
+  draw();
+});
+</script>
+</body>
+</html>

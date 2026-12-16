@@ -40,13 +40,20 @@ class AutoBackupGroup extends StatelessWidget {
     if (auto.error case final e?) {
       return l10n.backupAutoFailed(friendlyError(l10n, e));
     }
+    if (auto.noRoom case final r?) {
+      final needs = formatBytes(r.needs, l10n.localeName);
+      final free = formatBytes(r.free, l10n.localeName);
+      return r.kept
+          ? l10n.backupNoRoomKept(needs, free)
+          : l10n.backupNoRoom(needs, free);
+    }
     final next = auto.nextDue ?? DateTime.now();
     final bytes = backupBytes;
     final size = bytes == null
         ? backupSizePending
         : formatBytes(bytes * auto.keep, l10n.localeName);
     return '${l10n.backupAutoNext(DateFormat.MMMEd(l10n.localeName).format(next))} '
-        '${l10n.backupAutoKeeps(auto.keep, size)}';
+        '${auto.short ? l10n.backupShort : l10n.backupAutoKeeps(auto.keep, size)}';
   }
 
   @override
@@ -164,6 +171,8 @@ class AutoBackupGroup extends StatelessWidget {
                 size: TextSize.footnote,
                 color: auto.error != null
                     ? EncoreColors.rose
+                    : auto.noRoom != null
+                    ? EncoreColors.amber
                     : EncoreColors.textTertiary,
               ),
             ),

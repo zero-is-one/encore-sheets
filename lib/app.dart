@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/l10n.dart';
@@ -7,7 +9,9 @@ import 'core/storage/app_storage.dart';
 import 'core/theme/encore_theme.dart';
 import 'core/theme/high_contrast_scope.dart';
 import 'core/widgets/build_badge.dart';
+import 'core/widgets/save_warning.dart';
 import 'features/ai/ai_host.dart';
+import 'features/backup/widgets/free_up_space.dart';
 import 'features/ensemble/ensemble_session.dart';
 import 'features/import/incoming/incoming_drop_overlay.dart';
 import 'features/import/incoming/incoming_imports.dart';
@@ -98,7 +102,17 @@ class _EncoreAppState extends State<EncoreApp> {
               builder: (context, _) => MediaQuery(
                 data: GeneralSettings.shared.applyTo(MediaQuery.of(context)),
                 child: HighContrastScope(
-                  child: MotionScope(child: IncomingDropOverlay(child: child!)),
+                  child: MotionScope(
+                    // Changes that couldn't be saved, on every screen.
+                    child: SaveWarningFrame(
+                      onFreeUp: () {
+                        final context = _navigator.currentContext;
+                        if (context == null) return;
+                        unawaited(showFreeUpSpace(context));
+                      },
+                      child: IncomingDropOverlay(child: child!),
+                    ),
+                  ),
                 ),
               ),
             ),

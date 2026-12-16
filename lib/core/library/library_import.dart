@@ -27,8 +27,8 @@ extension LibraryImport on Library {
     List<String> tags = const [],
     List<String> libraries = const [],
   }) async {
-    final id = nextScoreId;
     pages ??= await _countPages(bytes);
+    final id = reserveScoreId();
     final file = 'scores/$id.pdf';
     if (AppStorage.persistent) {
       final f = AppStorage.file(file);

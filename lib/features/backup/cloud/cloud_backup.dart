@@ -10,6 +10,7 @@ import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/auto_backup.dart';
 import '../../../core/storage/pending_files.dart';
+import '../../../core/storage/save_trouble.dart';
 import '../../import/cloud/cloud_accounts.dart';
 import '../../import/cloud/cloud_service.dart';
 import '../../sync/cloud/sync_drive.dart';
@@ -185,7 +186,8 @@ class CloudBackup extends ChangeNotifier {
   /// Reads what's saved on this device (again when the background backup
   /// may have changed it).
   void load() {
-    if (!_running) _read();
+    // Changes that aren't in the file yet stay.
+    if (!_running && !SaveTrouble.shared.holds(_file?.path ?? '')) _read();
   }
 
   void _read() {
@@ -221,27 +223,24 @@ class CloudBackup extends ChangeNotifier {
     notifyListeners();
     final f = _file;
     if (f == null) return;
-    try {
-      f.writeAsStringSync(
-        jsonEncode({
-          'account': ?_account,
-          'on': _on,
-          'every': _every.name,
-          'cellular': _cellular,
-          'audio': _audio,
-          'last': ?_last?.toIso8601String(),
-          'lastScores': _lastScores,
-          'lastBytes': _lastBytes,
-          'lastSkipped': _lastSkipped,
-          'since': ?_since?.toIso8601String(),
-          'problem': ?_problem?.name,
-          'prompted': _prompted,
-        }),
-        flush: true,
-      );
-    } on Object catch (e) {
-      debugPrint('Could not save cloud-backup.json: $e');
-    }
+    saveJsonFile(
+      f,
+      'saving the cloud backup settings',
+      () => {
+        'account': ?_account,
+        'on': _on,
+        'every': _every.name,
+        'cellular': _cellular,
+        'audio': _audio,
+        'last': ?_last?.toIso8601String(),
+        'lastScores': _lastScores,
+        'lastBytes': _lastBytes,
+        'lastSkipped': _lastSkipped,
+        'since': ?_since?.toIso8601String(),
+        'problem': ?_problem?.name,
+        'prompted': _prompted,
+      },
+    );
   }
 
   set on(bool value) {

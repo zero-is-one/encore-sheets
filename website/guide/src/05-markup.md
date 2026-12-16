@@ -1,5 +1,14 @@
 ## Marking up
 
+![The rail along the top of the page](figures/markup-rail.html)
+
+1. Drag the grip to move the rail.
+2. Your saved pens. The one you're using is brighter and sits lower.
+3. Make a new pen.
+4. Eraser, stamps, shapes, text and select.
+5. Undo, redo and **More**.
+6. Finish marking up.
+
 - **Tap with two fingers** (or touch the page with a stylus) to start marking up; tap with two fingers again, or tap the check at the end of the rail, to finish. Tap with three fingers to undo. **Settings** › **Gestures** changes both taps: finish, undo, redo, or switch between pen and eraser.
 - The **rail** holds your saved pens, the eraser, shapes, stamps, text and select. It starts along the top of the screen. Drag it anywhere by its grip (the dots). Drop it at an edge of the screen and it turns to suit: upright at the sides, flat along the top or bottom. Or tap the grip and choose **Left**, **Right**, **Top** or **Bottom**.
 - Tap a pen again for its options: color, size, opacity, pressure and stroke ends. Each pen keeps its own settings.
@@ -7,8 +16,50 @@
 - For straight lines, show the **Ruler**, under **More** on the rail. Drag it with one finger, or turn it with two: it turns between your fingers and shows its angle there. Start a line near an edge to draw along it; a line that starts farther away stops when it meets the ruler.
 - **See where you'll draw**: on a tablet that senses its pen just above the glass, or with a mouse, the page shows where the mark will land before you touch it. You see a dot for a pen, a ring for the eraser, or a faint copy of the stamp.
 - With an **Apple Pencil** that senses it, double-tap to switch between pen and eraser, or squeeze to show your pens, while you mark up. At first both do what the iPad's own Apple Pencil settings say; **Settings** › **Stylus** changes each one, and what a stylus's **Side button** does: eraser, first or last flat pen, or undo.
-- **Select** or lasso ink to move, recolor or delete it. Double-tap a note, stamp or stroke to pick it up.
-- Undo and redo are always on the rail.
+- Undo and redo are always on the rail. With a keyboard, use Ctrl+Z and Ctrl+Y (Cmd+Z and Cmd+Shift+Z on a Mac).
+- **More** on the rail has the ruler, layers, **Clear page**, and **Customize toolbar**, which chooses the tools the rail shows.
+
+### Pens and highlighters
+
+Tap the dashed pen at the end of the rack to add a pen, or **Edit pens** to change the ones you have.
+
+- **Stroke ends** makes it a pen (**Round**) or a highlighter (**Flat**), whose see-through ink lies under the music.
+- **Draws** sets what a drag makes: **Freehand**, a **Box** or a straight **Line**. Freehand strokes can be **Dashed**.
+- **Smoothing** evens out a wobbly line, and **Pressure** makes it wider as you press harder.
+- The last color swatch opens more colors: a grid, a spectrum, sliders or a hex code. Keep the ones you like under **My colors**, or use **Pick from page** to match a marking.
+
+### Eraser
+
+Tap the eraser again to choose how it works: **Drag across** rubs out what it passes over, **Draw a box** removes everything the box touches, and **Tap** removes one marking. It only erases markings, never the printed music.
+
+### Shapes
+
+**Shapes** has lines, arrows, boxes and ellipses, and musical ones: hairpins, slurs, brackets and voltas. Pick one, then drag it onto the page.
+
+### Stamps
+
+Tap **Stamps**, pick a sign and tap the page to place it. Search for one, or browse dynamics, accidentals, articulation, ornaments, fingering and more. Tap a stamp you've placed to move, resize, recolor or delete it.
+
+Make your own with **New stamp**: type it, draw it, or use a picture, whose white paper is removed. You can also select some ink and tap **Save as stamp**.
+
+### Text
+
+Tap **Text**, then tap the page and type. Turn off **Auto-size** to drag out a box for the text to wrap in. The bar above the text sets its font, size, color, alignment, fill and border, and can save a style to use again.
+
+### Select, copy and move
+
+- With **Select** on **Ink**, draw a **Box** or a **Lasso** around markings. Drag them to move them, or copy, cut, recolor or delete them. After copying, turn to any page and tap where to paste.
+- Switch **Select** to **Printed music** to copy a piece of the page itself, such as a repeated passage, and paste it somewhere else in the score.
+- Double-tap a note, stamp or stroke to pick it up.
+
+### Drawing with a stylus
+
+**Settings** › **Stylus** has the rest:
+
+- **Start markup when the stylus touches** the page, and **Return to reading when it lifts** after a few seconds.
+- **Finger draws too.** With it off, fingers scroll and turn pages while the stylus draws.
+- **Tilt shades like a pencil**, for a stylus that senses tilt.
+- **Left-handed**, so the magnifier for placing stamps stays clear of your hand.
 
 ### Layers
 
