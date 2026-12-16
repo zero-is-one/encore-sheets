@@ -105,7 +105,6 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       query: _query,
       sort: view.sort,
       ascending: view.ascending,
-      from: () => _edits.visible(Library.shared.visibleScores),
     );
   }
 

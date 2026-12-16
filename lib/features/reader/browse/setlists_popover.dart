@@ -173,6 +173,9 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
   /// Setlists that pass the filters and whose name or description contains
   /// the search text, in the chosen order.
   List<Setlist> get _visible {
+    // The tree already orders its rows. Count and Select all only need
+    // membership, including setlists inside collapsed folders.
+    if (_inFolders) return _library.visibleSetlists;
     final q = _query.toLowerCase();
     final now = DateTime.now();
     final all = _view.sort == SetlistSort.mine
@@ -182,7 +185,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
       [
         for (final l in all)
           if (_filters.matches(l, now: now) &&
-              '${l.name} ${l.meta}'.toLowerCase().contains(q))
+              (q.isEmpty || '${l.name} ${l.meta}'.toLowerCase().contains(q)))
             l,
       ],
       sort: _view.sort,
@@ -295,11 +298,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
               filters: _filters,
               onChange: _setFilters,
             ),
-            active: setlistActiveFilters(
-              l10n: l10n,
-              filters: _filters,
-              onChange: _setFilters,
-            ),
+            active: active,
             showLabel: l10n.setlistFilterShow(setlists.length),
             onReset: _filters.isEmpty
                 ? null

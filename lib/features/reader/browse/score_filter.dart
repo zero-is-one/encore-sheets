@@ -19,10 +19,10 @@ List<Score> filterScores({
   List<Score>? from,
   DateTime? now,
 }) {
-  var list = [...from ?? Library.shared.visibleScores];
+  Iterable<Score> matches = from ?? Library.shared.visibleScores;
   if (!filters.isEmpty) {
     final at = now ?? DateTime.now();
-    list = list.where((s) => filters.matches(s, now: at)).toList();
+    matches = matches.where((s) => filters.matches(s, now: at));
   }
   // Every word must be there, in any order: "bach prelude" finds
   // "Prelude in C — J.S. Bach".
@@ -31,11 +31,12 @@ List<Score> filterScores({
       .where((w) => w.isNotEmpty)
       .toList();
   if (words.isNotEmpty) {
-    list = list.where((s) {
+    matches = matches.where((s) {
       final text = searchText(s);
       return words.every(text.contains);
-    }).toList();
+    });
   }
+  final list = matches.toList();
   sortScores(list, sort, ascending: ascending);
   return list;
 }
@@ -104,9 +105,9 @@ int searchFieldsKey() {
 /// search over a big library doesn't fold every score again.
 String searchText(Score s) {
   final f = GeneralSettings.shared.searchIn;
-  final fields = SearchField.values.where(f.contains).toList();
+  final fields = searchFieldsKey();
   final kept = _searchTexts[s];
-  if (kept != null && _sameFields(kept.fields, fields)) return kept.text;
+  if (kept != null && kept.fields == fields) return kept.text;
   final text = [
     if (f.contains(SearchField.title)) s.title,
     if (f.contains(SearchField.composer)) s.composer,
@@ -125,7 +126,4 @@ String foldedTitle(Score s) => _titles[s] ??= foldValue(s.title);
 
 final _titles = Expando<String>();
 
-final _searchTexts = Expando<({List<SearchField> fields, String text})>();
-
-bool _sameFields(List<SearchField> a, List<SearchField> b) =>
-    a.length == b.length && a.indexed.every((e) => b[e.$1] == e.$2);
+final _searchTexts = Expando<({int fields, String text})>();

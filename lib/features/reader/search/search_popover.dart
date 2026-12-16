@@ -45,6 +45,7 @@ class SearchPopover extends StatefulWidget {
     required this.onDismiss,
     this.onTool,
     this.onSetting,
+    this.searchPages,
     super.key,
   });
 
@@ -58,6 +59,9 @@ class SearchPopover extends StatefulWidget {
 
   /// Opens Settings at a setting.
   final ValueChanged<SettingEntry>? onSetting;
+
+  /// Overrides the library's page index, e.g. for an in-memory search.
+  final Future<List<PageHit>> Function(String)? searchPages;
 
   /// Narrower than this, recent scores and setlists stack.
   static const narrow = 560.0;
@@ -83,12 +87,12 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
   String _query = '';
 
   /// Pages whose printed text matches [_query], once the index answers.
-  List<SearchItem> _pages = const [];
+  List<PageHit> _pages = const [];
   Timer? _pageSearch;
 
   /// The row picked with ↑ ↓; null until then (while searching, the first
   /// row is tinted instead).
-  int? _selected;
+  ({int index, SearchItem item})? _selected;
 
   /// Height while the edge is being dragged.
   double? _dragging;
@@ -156,6 +160,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
     setState(() {
       _query = q;
       _selected = null;
+      _pages = const [];
     });
     _findPages(q);
   }
@@ -164,29 +169,22 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
   /// stops.
   void _findPages(String q) {
     _pageSearch?.cancel();
-    final db = Library.database;
-    if (q.trim().length < 3 || db == null) {
-      if (_pages.isNotEmpty) setState(() => _pages = const []);
-      return;
-    }
+    final search = widget.searchPages ?? Library.database?.searchPages;
+    if (q.trim().length < 3 || search == null) return;
     _pageSearch = Timer(const Duration(milliseconds: 200), () async {
+      final request = _pageSearch;
       final List<PageHit> hits;
       try {
-        hits = await db.searchPages(q);
+        hits = await search(q);
       } on Object catch (e) {
         debugPrint('Page search failed: $e');
         return;
       }
-      if (!mounted || q != _query) return;
-      final lib = Library.shared;
-      setState(
-        () => _pages = [
-          for (final h in hits)
-            if (lib.tryById(h.scoreId) case final s?
-                when !lib.isTrashed(s.id) && lib.inCurrent(s))
-              pageItem(s, (page: h.page, snippet: h.snippet)),
-        ],
-      );
+      if (!mounted || q != _query || request != _pageSearch || hits.isEmpty) {
+        return;
+      }
+      _pages = hits;
+      rebuildWhenShown();
     });
   }
 
@@ -248,8 +246,8 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
     if (p.setting case final e?) _useSetting(e);
   }
 
-  /// ↑ ↓ step through [count] rows from the tinted one ([at]).
-  KeyEventResult _key(KeyEvent event, int count, int? at) {
+  /// Keep the picked item when late page hits shift the rows below them.
+  KeyEventResult _key(KeyEvent event, List<SearchItem> items, int? at) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
@@ -258,13 +256,25 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
       LogicalKeyboardKey.arrowUp => -1,
       _ => 0,
     };
-    if (step == 0 || count == 0) return KeyEventResult.ignored;
-    setState(
-      () => _selected = at == null
-          ? (step > 0 ? 0 : count - 1)
-          : (at + step).clamp(0, count - 1),
-    );
+    if (step == 0 || items.isEmpty) return KeyEventResult.ignored;
+    final last = items.length - 1;
+    final next = at == null
+        ? (step > 0 ? 0 : last)
+        : (at + step).clamp(0, last);
+    setState(() => _selected = (index: next, item: items[next]));
     return KeyEventResult.handled;
+  }
+
+  int? _selection(List<SearchItem> items, bool searching) {
+    if (_selected case final pick?) {
+      if (pick.index < items.length && items[pick.index] == pick.item) {
+        return pick.index;
+      }
+      final index = items.indexOf(pick.item);
+      _selected = index < 0 ? null : (index: index, item: pick.item);
+      if (index >= 0) return index;
+    }
+    return searching && items.isNotEmpty ? 0 : null;
   }
 
   @override
@@ -280,9 +290,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
       recentTick: _recentTick,
       pages: _pages,
     );
-    final at = _selected != null && _selected! < items.length
-        ? _selected
-        : (searching && items.isNotEmpty ? 0 : null);
+    final at = _selection(items, searching);
     final selected = at == null ? null : items[at];
     // Nothing typed: the searches, tools and settings used lately. While
     // typing: the past searches that match.
@@ -322,7 +330,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                     Focus(
                       canRequestFocus: false,
                       skipTraversal: true,
-                      onKeyEvent: (_, e) => _key(e, items.length, at),
+                      onKeyEvent: (_, e) => _key(e, items, at),
                       child: _fieldRow(context, selected),
                     ),
                     if (pills.isNotEmpty)

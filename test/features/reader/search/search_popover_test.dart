@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/storage/db/search_db.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/search/recent_searches.dart';
 import 'package:encore_sheets/features/reader/search/search_parts.dart';
@@ -18,7 +19,11 @@ import '../../../helpers/localized_app.dart';
 final _tools = <ReaderTool>[];
 final _settings = <SettingEntry>[];
 
-Future<void> _pump(WidgetTester tester, Size size) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Size size, {
+  Future<List<PageHit>> Function(String)? searchPages,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -36,6 +41,7 @@ Future<void> _pump(WidgetTester tester, Size size) async {
             onDismiss: () {},
             onTool: _tools.add,
             onSetting: _settings.add,
+            searchPages: searchPages,
           ),
         ),
       ),
@@ -91,9 +97,7 @@ void main() {
     expect(setlists.dy, greaterThan(scores.dy));
   });
 
-  testWidgets('recent setlists: only those opened lately', (
-    tester,
-  ) async {
+  testWidgets('recent setlists: only those opened lately', (tester) async {
     final setlists = Library.shared.visibleSetlists;
     final opened = setlists.firstWhere((l) => !l.active);
     final never = setlists.lastWhere((l) => !l.active && l != opened);
@@ -103,9 +107,7 @@ void main() {
     expect(_row(never.name), findsNothing);
   });
 
-  testWidgets('typing lists the best match first', (
-    tester,
-  ) async {
+  testWidgets('typing lists the best match first', (tester) async {
     await _pump(tester, const Size(1280, 800));
     await _type(tester, 'elise');
     expect(find.text('BEST MATCH'), findsOneWidget);
@@ -155,6 +157,55 @@ void main() {
     // Best match: Page turners and shortcuts; one down: Page transitions,
     // a choice, which opens Settings.
     expect(_settings, [SettingEntry.transitions]);
+  });
+
+  testWidgets('late page hits keep the keyboard pick and clear on typing', (
+    tester,
+  ) async {
+    final score = Library.shared.scores.first;
+    await _pump(
+      tester,
+      const Size(1280, 800),
+      searchPages: (q) async => [(scoreId: score.id, page: 0, snippet: q)],
+    );
+    await tester.enterText(find.byType(TextField), 'page');
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
+    final rows = tester.widgetList<SearchItemRow>(find.byType(SearchItemRow));
+    expect(rows.any((r) => r.item.hit != null), isTrue);
+    expect(
+      rows.singleWhere((r) => r.selected).item.setting,
+      SettingEntry.transitions,
+    );
+    await tester.enterText(find.byType(TextField), 'unrelated');
+    await tester.pump();
+    expect(find.byType(SearchItemRow), findsNothing);
+    await _type(tester, '');
+  });
+
+  testWidgets('page hits follow the current library and Trash', (tester) async {
+    final lib = Library.shared;
+    final score = lib.scores.first;
+    await _pump(
+      tester,
+      const Size(390, 844),
+      searchPages: (q) async => [(scoreId: score.id, page: 0, snippet: q)],
+    );
+    await tester.enterText(find.byType(TextField), 'zzzz');
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchItemRow), findsOneWidget);
+    lib.addLibrary('Empty');
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchItemRow), findsNothing);
+    lib.switchLibrary('');
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchItemRow), findsOneWidget);
+    lib.trashScores([score.id]);
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchItemRow), findsNothing);
   });
 
   testWidgets('a past search pill fills the field', (tester) async {
