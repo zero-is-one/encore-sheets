@@ -23,6 +23,7 @@ import 'features/home_widget/setlist_widget.dart';
 import 'features/midi/midi_hub.dart';
 import 'features/present/presenter.dart';
 import 'features/reader/annotation/stamps/stamps.dart';
+import 'features/reader/annotation/stylus/pen_hover.dart';
 import 'features/reader/annotation/stylus/pencil_gestures.dart';
 import 'features/reader/search/page_text_index.dart';
 import 'features/reader/settings/general_settings.dart';
@@ -116,6 +117,7 @@ void _startServices() {
   unawaited(ScoreWindows.shared.init());
   // The Apple Pencil's double-tap and squeeze.
   unawaited(PencilGestures.shared.init());
+  PenHover.shared.init();
   // Saves the bookmark and display edits score windows hand over.
   ScoreWindowLink.listen();
   // The home screen widget, Today's setlist.

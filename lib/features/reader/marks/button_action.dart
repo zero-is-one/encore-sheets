@@ -43,6 +43,25 @@ enum ButtonAction {
   /// The setting this action needs.
   final ActionValue value;
 
+  /// It starts something, so its button can wait first
+  /// ([PageButton.wait]). Moving, opening and pausing happen at once.
+  bool get canWait => switch (this) {
+    metronome || tempo || pitch => true,
+    audio || audioResume || audioFrom => true,
+    autoscroll || midi => true,
+    _ => false,
+  };
+
+  /// [other] works the same thing (the metronome, the track), so using one
+  /// button calls off another's wait to start it.
+  bool worksWith(ButtonAction other) => _works == other._works;
+
+  ButtonAction get _works => switch (this) {
+    tempo => metronome,
+    audioPause || audioResume || audioFrom => audio,
+    _ => this,
+  };
+
   String label(AppLocalizations l10n) => switch (this) {
     metronome => l10n.marksActionMetronome,
     tempo => l10n.marksActionTempo,
@@ -139,6 +158,21 @@ enum ButtonSize {
     small => l10n.marksSizeSmall,
     medium => l10n.marksSizeMedium,
     large => l10n.marksSizeLarge,
+  };
+}
+
+/// What a button's wait ([PageButton.wait]) is counted in, and the longest
+/// one. Saved by [name].
+enum WaitUnit {
+  seconds(60),
+  bars(16);
+
+  const WaitUnit(this.most);
+  final int most;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    seconds => l10n.marksWaitUnitSeconds,
+    bars => l10n.marksWaitUnitBars,
   };
 }
 

@@ -1,15 +1,19 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import 'action_buttons_editor.dart';
+import 'button_wait.dart';
 import 'link_look.dart';
 import 'link_marker.dart';
 import 'mark_chip.dart';
 import 'score_marks.dart';
 import 'split_line.dart';
 import 'split_menu.dart';
+import 'wait_disc.dart';
 
 /// A mark that flashes for a moment ([PageMarksLayer.flash]): a link's
 /// landing after a jump, or a button a pedal ran. [tick] counts flashes.
@@ -41,6 +45,7 @@ class PageMarksLayer extends StatelessWidget {
     this.pageCount = 1,
     this.lines,
     this.onSplitsOff,
+    this.waiting,
     super.key,
   });
 
@@ -57,6 +62,9 @@ class PageMarksLayer extends StatelessWidget {
 
   /// Turns Stop at splits off for the score, from the split menu.
   final VoidCallback? onSplitsOff;
+
+  /// The button waiting to act, if any: it shows its countdown.
+  final ButtonCountdown? waiting;
 
   final ScoreMarks marks;
 
@@ -77,7 +85,7 @@ class PageMarksLayer extends StatelessWidget {
     return ListenableBuilder(
       // Not the zoom: a pinch or pan would build every mark again each frame.
       // Only the circles follow it, keeping their size ([_CounterScale]).
-      listenable: Listenable.merge([marks, look, ?editor, ?chrome]),
+      listenable: Listenable.merge([marks, look, ?editor, ?chrome, ?waiting]),
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
           final size = box.biggest;
@@ -91,7 +99,10 @@ class PageMarksLayer extends StatelessWidget {
                 if (l.from == page) _link(size, l, i, look),
               ],
               for (final b in marks.buttons)
-                if (b.page == page) _button(context, size, b, k),
+                if (b.page == page)
+                  editor == null && identical(waiting?.button, b)
+                      ? _countdown(size, b)
+                      : _button(context, size, b, k),
               // The empty spot the editor's menu is asking about.
               if (editor?.spot case final s? when s.page == page)
                 _at(size, s.at, const IgnorePointer(child: _SpotRing())),
@@ -189,6 +200,33 @@ class PageMarksLayer extends StatelessWidget {
       e == null && landing ? IgnorePointer(child: marker) : marker,
     );
   }
+
+  /// [b] while it waits: its countdown, the same size on screen at any zoom
+  /// and kept whole on the page when the button sits at its edge.
+  Widget _countdown(Size size, PageButton b) => ListenableBuilder(
+    listenable: Listenable.merge([zoom]),
+    builder: (context, _) {
+      final d = WaitDisc.sizeFor(b.size);
+      final scale = _scaleOf(zoom);
+      final r = d / scale / 2;
+      double inside(double at, double span) =>
+          (at * span).clamp(r, math.max(r, span - r));
+      return Positioned(
+        left: inside(b.at.dx, size.width) - d / 2,
+        top: inside(b.at.dy, size.height) - d / 2,
+        child: Transform.scale(
+          scale: 1 / scale,
+          child: WaitDisc(
+            key: ObjectKey(b),
+            waiting: waiting!,
+            button: b,
+            onTap: () => onButton(b),
+            onLongPress: onHold == null ? null : () => onHold!(b),
+          ),
+        ),
+      );
+    },
+  );
 
   Widget _button(BuildContext context, Size size, PageButton b, double k) {
     final e = editor;

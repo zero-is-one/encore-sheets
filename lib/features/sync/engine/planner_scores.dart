@@ -258,6 +258,11 @@ extension on Planner {
       final source = _snap(side.other);
       final layers = <String>{};
       for (final o in p.ops) {
+        if (o case PutGroup(kind: GroupKind.paper, :final group)) {
+          if (group.pdf case final f? when !has.containsKey(f.hash)) {
+            p.files[f.hash] = f;
+          }
+        }
         if (o is! PutScore) continue;
         for (final f in [
           o.score.pdf,

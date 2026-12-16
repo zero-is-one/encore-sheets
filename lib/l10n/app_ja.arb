@@ -800,8 +800,6 @@
   "importFromFilesTitle": "ファイルから",
   "importScanTitle": "カメラでスキャン",
   "importScanDetail": "自動トリミングと傾き補正",
-  "importTemplatesTitle": "テンプレート",
-  "importTemplatesPick": "白紙の楽譜を選択",
   "importTemplateStaff": "五線紙",
   "importTemplateStaffDetail": "1 ページ 12 段",
   "importTemplateGrand": "大譜表",

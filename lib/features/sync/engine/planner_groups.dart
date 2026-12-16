@@ -1,13 +1,7 @@
 part of 'planner.dart';
 
-/// Settling setlists and libraries.
+/// Settling setlists, libraries and blank papers.
 extension on Planner {
-  Map<String, SideGroup> _groupsOf(Snapshot s, GroupKind k) =>
-      k == GroupKind.setlist ? s.setlists : s.libraries;
-
-  Map<String, DateTime> _goneOf(Snapshot s, GroupKind k) =>
-      k == GroupKind.setlist ? s.goneSetlists : s.goneLibraries;
-
   /// [g] as compared: without its notes when notes don't sync.
   String _keyOf(SideGroup g) {
     if (options.notes) return g.key;
@@ -30,8 +24,8 @@ extension on Planner {
   };
 
   Future<void> _groups(GroupKind kind) async {
-    final a = _groupsOf(here, kind);
-    final b = _groupsOf(there, kind);
+    final a = groupsOf(here, kind);
+    final b = groupsOf(there, kind);
     for (final uid in {...a.keys, ...b.keys}) {
       final ga = a[uid];
       final gb = b[uid];
@@ -39,6 +33,10 @@ extension on Planner {
         if (options.rule == MergeRule.onlyNew) continue;
         if (kind == GroupKind.library) {
           await _library(ga, gb);
+          continue;
+        }
+        if (kind == GroupKind.paper) {
+          await _paper(ga, gb);
           continue;
         }
         if (_keyOf(ga) == _keyOf(gb)) continue;
@@ -65,7 +63,7 @@ extension on Planner {
           side,
           kind,
           g,
-          _goneOf(_snap(side.other), kind)[uid],
+          goneOf(_snap(side.other), kind)[uid],
         );
       }
     }
@@ -119,6 +117,46 @@ extension on Planner {
         ),
         isNew: false,
       );
+    }
+  }
+
+  /// Settles paper [ga] here and [gb] there: renamed (or its PDF replaced)
+  /// on one of them, as any group. A side missing its PDF gets the other's
+  /// without asking.
+  Future<void> _paper(SideGroup ga, SideGroup gb) async {
+    SideGroup whole(SideGroup g, SideGroup other) =>
+        g.pdf != null || other.pdf == null
+        ? g
+        : SideGroup(
+            uid: g.uid,
+            name: g.name,
+            at: g.at,
+            data: {...g.data, 'pdf': other.pdf!.toJson()},
+          );
+    final (a, b) = (whole(ga, gb), whole(gb, ga));
+    SyncSide? winner;
+    if (a.key != b.key) {
+      winner = await _decide(
+        MergeQuestion(
+          kind: QuestionKind.group,
+          uid: ga.uid,
+          title: ga.name,
+          groupKind: GroupKind.paper,
+          here: a,
+          there: b,
+          hereAt: ga.at,
+          thereAt: gb.at,
+        ),
+      );
+    }
+    for (final side in SyncSide.values) {
+      if (!writable(side)) continue;
+      final (has, mine, theirs) = side == SyncSide.here
+          ? (ga, a, b)
+          : (gb, b, a);
+      final want = winner == side.other ? theirs : mine;
+      if (want.key == has.key) continue;
+      _putGroup(side, GroupKind.paper, want, isNew: false);
     }
   }
 
@@ -183,8 +221,11 @@ extension on Planner {
     } else {
       keep = writable(other);
     }
+    // A paper is nothing without its PDF.
+    if (keep == true && kind == GroupKind.paper && g.pdf == null) return;
     if (keep == true && writable(other) && SyncRules.adds(options)) {
-      _putGroup(other, kind, options.notes ? g : _blankNotes(g), isNew: true);
+      final whole = options.notes || kind == GroupKind.paper;
+      _putGroup(other, kind, whole ? g : _blankNotes(g), isNew: true);
     } else if (keep == false &&
         writable(side) &&
         (options.rule.asks || SyncRules.deletes(options))) {

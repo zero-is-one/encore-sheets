@@ -8,20 +8,22 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../other_apps/other_app.dart';
 import 'import_menu_row.dart';
 
-/// The Import menu's quiet shelf of rarely used ways in: a blank template,
+/// The Import menu's quiet shelf of rarely used ways in: blank paper,
 /// free scores from IMSLP and other apps' backups. Beside the main list when the menu is wide
 /// ([side]), under it when narrow.
 class ImportMenuShelf extends StatelessWidget {
   const ImportMenuShelf({
     required this.side,
-    required this.onTemplates,
+    required this.onBlankPaper,
     this.onImslp,
     this.onOtherApp,
     super.key,
   });
 
   final bool side;
-  final VoidCallback onTemplates;
+
+  /// Opens the Blank paper window.
+  final VoidCallback onBlankPaper;
 
   /// Opens the IMSLP popup; null (offline): the row is dimmed.
   final VoidCallback? onImslp;
@@ -47,10 +49,10 @@ class ImportMenuShelf extends StatelessWidget {
           children: [
             ImportMenuHeading(l10n.importSectionAlso),
             ImportMenuMini(
-              icon: TablerIcons.template,
+              icon: TablerIcons.file_music,
               label: l10n.importShelfTemplate,
               chevron: true,
-              onTap: onTemplates,
+              onTap: onBlankPaper,
             ),
             ImportMenuMini(
               icon: TablerIcons.books,
@@ -97,7 +99,7 @@ class ImportMenuMini extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
 
-  /// Opens a list in place.
+  /// Opens a window to choose in.
   final bool chevron;
 
   @override

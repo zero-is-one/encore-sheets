@@ -6,7 +6,6 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../cloud/cloud_service.dart';
 import '../other_apps/other_app.dart';
-import '../templates.dart';
 import 'import_menu_cloud.dart';
 import 'import_menu_row.dart';
 import 'import_menu_shelf.dart';
@@ -17,19 +16,19 @@ import 'import_menu_shelf.dart';
 enum ImportSource { files, scan, iCloud, googleDrive }
 
 /// What the Import menu shows.
-enum _View { main, cloud, templates }
+enum _View { main, cloud }
 
 /// Dropdown beside the Scores popover's Import button: every way to add
 /// scores. This device (files, scan) first, then the services the file
 /// picker reaches ([CloudService.inFilePicker]), connected cloud accounts
 /// and a way to connect one. A quiet shelf holds the rarely used ways in:
-/// blank templates, IMSLP and other apps' backups. It sits beside the list on a
-/// wide screen and under it on a narrow one. Cloud services and templates
-/// open their lists in place; the cloud list also disconnects accounts.
+/// blank paper, IMSLP and other apps' backups. It sits beside the list on a
+/// wide screen and under it on a narrow one. Cloud services open their list
+/// in place, which also disconnects accounts.
 class ImportMenu extends StatefulWidget {
   const ImportMenu({
     required this.onSource,
-    required this.onTemplate,
+    required this.onBlankPaper,
     this.accounts = const [],
     this.offline = false,
     this.onAccount,
@@ -43,7 +42,9 @@ class ImportMenu extends StatefulWidget {
   });
 
   final ValueChanged<ImportSource> onSource;
-  final ValueChanged<ScoreTemplate> onTemplate;
+
+  /// Opens the Blank paper window.
+  final VoidCallback onBlankPaper;
 
   /// Connected cloud accounts, each shown as a source.
   final List<CloudAccount> accounts;
@@ -100,7 +101,7 @@ class _ImportMenuState extends State<ImportMenu> {
     );
     final shelf = ImportMenuShelf(
       side: side,
-      onTemplates: () => _show(_View.templates),
+      onBlankPaper: widget.onBlankPaper,
       onImslp: widget.offline ? null : widget.onImslp,
       onOtherApp: widget.onOtherApp,
     );
@@ -125,7 +126,7 @@ class _ImportMenuState extends State<ImportMenu> {
     );
   }
 
-  /// The cloud list or the templates, in place of the main view.
+  /// The cloud list, in place of the main view.
   Widget _subView(BuildContext context) => switch (_view) {
     _View.main => const SizedBox.shrink(),
     _View.cloud => ImportCloudList(
@@ -137,11 +138,6 @@ class _ImportMenuState extends State<ImportMenu> {
       onDisconnect: widget.onDisconnect,
       onReconnect: widget.onReconnect,
       onPickGoogle: widget.onPickGoogle,
-    ),
-    _View.templates => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: _templates(context),
     ),
   };
 
@@ -246,24 +242,4 @@ class _ImportMenuState extends State<ImportMenu> {
     color: EncoreColors.textTertiary,
     directional: icon == TablerIcons.chevron_right,
   );
-
-  List<Widget> _templates(BuildContext context) {
-    final l10n = context.l10n;
-    return [
-      ImportMenuRow(
-        icon: TablerIcons.chevron_left,
-        directionalIcon: true,
-        title: l10n.importTemplatesTitle,
-        detail: l10n.importTemplatesPick,
-        onTap: () => _show(_View.main),
-      ),
-      for (final t in ScoreTemplate.values)
-        ImportMenuRow(
-          icon: TablerIcons.file_music,
-          title: t.label(l10n),
-          detail: t.detail(l10n),
-          onTap: () => widget.onTemplate(t),
-        ),
-    ];
-  }
 }

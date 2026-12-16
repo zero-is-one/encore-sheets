@@ -4451,6 +4451,142 @@
   "@marksButtonWhenTapped": {
     "description": "Small all-caps section heading in the on-page buttons editor: what the button does when tapped while reading."
   },
+  "marksButtonWait": "WAIT FIRST",
+  "@marksButtonWait": {
+    "description": "Small all-caps section heading in the on-page buttons editor: how long the button waits after a tap before it acts, so a hand can get back to the instrument."
+  },
+  "marksWaitUnitSeconds": "Seconds",
+  "@marksWaitUnitSeconds": {
+    "description": "On-page buttons editor, under Wait first: count the wait in seconds. One of two choices with Bars."
+  },
+  "marksWaitUnitBars": "Bars",
+  "@marksWaitUnitBars": {
+    "description": "On-page buttons editor, under Wait first: count the wait in bars of music. One of two choices with Seconds."
+  },
+  "marksWaitShorter": "Shorter wait",
+  "@marksWaitShorter": {
+    "description": "On-page buttons editor: tooltip of the minus button beside the wait."
+  },
+  "marksWaitLonger": "Longer wait",
+  "@marksWaitLonger": {
+    "description": "On-page buttons editor: tooltip of the plus button beside the wait."
+  },
+  "marksWaitShortSeconds": "{count} s",
+  "@marksWaitShortSeconds": {
+    "description": "On-page buttons editor: the wait between the minus and plus buttons. 's' is the abbreviation for seconds. Keep very short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "marksWaitBars": "{count, plural, =1{1 bar} other{{count} bars}}",
+  "@marksWaitBars": {
+    "description": "A wait in bars of music: in the on-page buttons editor, and as the time in messages such as “Metronome in 2 bars · tap to cancel”.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "marksWaitSeconds": "{count, plural, =1{1 second} other{{count} seconds}}",
+  "@marksWaitSeconds": {
+    "description": "A wait in seconds, as the time in messages such as “Metronome in 2 seconds · tap to cancel”.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "marksWaitMetronome": "Metronome in {time} · tap to cancel",
+  "@marksWaitMetronome": {
+    "description": "Short message after tapping an on-page button that waits first: after this time the metronome starts; tapping the button again cancels. The time is one of marksWaitSeconds or marksWaitBars.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 seconds"
+      }
+    }
+  },
+  "marksWaitTempo": "♩ = {bpm} in {time} · tap to cancel",
+  "@marksWaitTempo": {
+    "description": "Short message after tapping an on-page button that waits first: after this time the metronome starts at this tempo; tapping the button again cancels. The time is one of marksWaitSeconds or marksWaitBars.",
+    "placeholders": {
+      "bpm": {
+        "type": "int",
+        "example": "96"
+      },
+      "time": {
+        "type": "String",
+        "example": "2 seconds"
+      }
+    }
+  },
+  "marksWaitPitch": "{note} in {time} · tap to cancel",
+  "@marksWaitPitch": {
+    "description": "Short message after tapping an on-page button that waits first: after this time this note plays; tapping the button again cancels. The time is one of marksWaitSeconds or marksWaitBars.",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "A4"
+      },
+      "time": {
+        "type": "String",
+        "example": "2 seconds"
+      }
+    }
+  },
+  "marksWaitTrack": "Track in {time} · tap to cancel",
+  "@marksWaitTrack": {
+    "description": "Short message after tapping an on-page button that waits first: after this time the audio track plays; tapping the button again cancels. The time is one of marksWaitSeconds or marksWaitBars.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 seconds"
+      }
+    }
+  },
+  "marksWaitAutoscroll": "Autoscroll in {time} · tap to cancel",
+  "@marksWaitAutoscroll": {
+    "description": "Short message after tapping an on-page button that waits first: after this time automatic scrolling or page turns start; tapping the button again cancels. The time is one of marksWaitSeconds or marksWaitBars.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 seconds"
+      }
+    }
+  },
+  "marksWaitMidi": "MIDI in {time} · tap to cancel",
+  "@marksWaitMidi": {
+    "description": "Short message after tapping an on-page button that waits first: after this time MIDI messages are sent; tapping the button again cancels. The time is one of marksWaitSeconds or marksWaitBars.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 seconds"
+      }
+    }
+  },
+  "marksWaitCancelled": "Canceled",
+  "@marksWaitCancelled": {
+    "description": "Short message after tapping an on-page button that was counting down: it won’t act."
+  },
+  "marksWaitLeft": "{name}, counting down, {left} left. Tap to cancel",
+  "@marksWaitLeft": {
+    "description": "Screen-reader name of an on-page button while it counts down before acting; left is a number of seconds or beats.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Start / stop metronome"
+      },
+      "left": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "marksButtonDelete": "Delete button",
   "@marksButtonDelete": {
     "description": "Button in the on-page buttons editor: deletes the selected on-page button."
@@ -9027,6 +9163,10 @@
       }
     }
   },
+  "pagesInsertBlank": "Blank pages…",
+  "@pagesInsertBlank": {
+    "description": "Page editor, Insert pages menu: opens the Blank paper window to insert empty pages of music paper."
+  },
   "pagesInserted": "Inserted {count, plural, =1{1 page} other{{count} pages}} from {source}",
   "@pagesInserted": {
     "description": "Page editor: toast after pages were inserted from another score or a file.",
@@ -9222,7 +9362,7 @@
   "@importSectionAlso": {
     "description": "Import menu: small heading over the quiet shelf of less used ways in (a blank template, other apps' backups). Shown in capitals."
   },
-  "importShelfTemplate": "Templates…",
+  "importShelfTemplate": "Blank paper…",
   "@importShelfTemplate": {
     "description": "Import menu shelf: compact row that opens the list of blank manuscript templates (staff paper, tab…)."
   },
@@ -10195,45 +10335,148 @@
   "@importFileTypeWord": {
     "description": "Name of a file type group in the system file picker: Microsoft Word (.docx) files, which import as scores."
   },
-  "importTemplatesTitle": "Templates",
-  "@importTemplatesTitle": {
-    "description": "Import menu item, and heading of its sub-list, for blank manuscript templates a new score can start from."
+  "blankPaperTitle": "Blank paper",
+  "@blankPaperTitle": {
+    "description": "Blank paper window (makes a new score of empty music paper): its title."
   },
-  "importTemplatesPick": "Pick a blank score",
-  "@importTemplatesPick": {
-    "description": "Import menu, Templates list: small text under the 'Templates' heading."
+  "blankPaperInsertTitle": "Insert blank pages",
+  "@blankPaperInsertTitle": {
+    "description": "Blank paper window, opened from the page editor's Insert pages menu: its title."
+  },
+  "blankPaperBuiltIn": "Built in",
+  "@blankPaperBuiltIn": {
+    "description": "Blank paper window: heading over the papers that come with the app."
+  },
+  "blankPaperYours": "Yours",
+  "@blankPaperYours": {
+    "description": "Blank paper window: heading over the PDFs the user added as paper."
+  },
+  "blankPaperAdded": "Added {date}",
+  "@blankPaperAdded": {
+    "description": "Blank paper window: small text under one of the user's own papers.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 15"
+      }
+    }
+  },
+  "blankPaperOptions": "Options for {name}",
+  "@blankPaperOptions": {
+    "description": "Blank paper window: tooltip of the ⋯ button on one of the user's own papers (Rename, Remove).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Studio lesson sheet"
+      }
+    }
+  },
+  "blankPaperAdd": "Add your PDF",
+  "@blankPaperAdd": {
+    "description": "Blank paper window: tile that picks a PDF file to keep as paper."
+  },
+  "blankPaperAddDetail": "Use it as paper",
+  "@blankPaperAddDetail": {
+    "description": "Blank paper window: small text under 'Add your PDF'."
+  },
+  "blankPaperNowYours": "“{name}” is now one of your papers",
+  "@blankPaperNowYours": {
+    "description": "Blank paper window: message after a PDF was added as paper.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Studio lesson sheet"
+      }
+    }
+  },
+  "blankPaperNameTitle": "Name this paper",
+  "@blankPaperNameTitle": {
+    "description": "Title of the dialog that renames one of the user's own papers."
+  },
+  "blankPaperNameHint": "Paper name",
+  "@blankPaperNameHint": {
+    "description": "Hint in the empty field of the dialog that renames a paper."
+  },
+  "blankPaperRemoved": "Removed “{name}”. Scores made from it stay.",
+  "@blankPaperRemoved": {
+    "description": "Message (with Undo) after removing one of the user's own papers.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Studio lesson sheet"
+      }
+    }
+  },
+  "blankPaperScoreTitle": "Title",
+  "@blankPaperScoreTitle": {
+    "description": "Blank paper window: label of the new score's title field."
+  },
+  "blankPaperPages": "Pages",
+  "@blankPaperPages": {
+    "description": "Blank paper window: label of the number of pages."
+  },
+  "blankPaperFewer": "One page fewer",
+  "@blankPaperFewer": {
+    "description": "Blank paper window: tooltip of the minus button."
+  },
+  "blankPaperMore": "One page more",
+  "@blankPaperMore": {
+    "description": "Blank paper window: tooltip of the plus button."
+  },
+  "blankPaperMake": "Make score",
+  "@blankPaperMake": {
+    "description": "Blank paper window: button that makes the new score and opens it."
+  },
+  "blankPaperInsert": "{count, plural, =1{Insert 1 page} other{Insert {count} pages}}",
+  "@blankPaperInsert": {
+    "description": "Blank paper window, opened from the page editor: button that inserts the pages.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "blankPaperFailed": "Couldn’t make the pages: {error}",
+  "@blankPaperFailed": {
+    "description": "Message when blank pages could not be made.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "The file is missing."
+      }
+    }
   },
   "importTemplateStaff": "Staff paper",
   "@importTemplateStaff": {
-    "description": "Import menu, Templates list: blank manuscript paper with plain staves."
+    "description": "Blank paper window: blank manuscript paper with plain staves."
   },
   "importTemplateStaffDetail": "12 staves a page",
   "@importTemplateStaffDetail": {
-    "description": "Import menu, Templates list: small text under 'Staff paper'."
+    "description": "Blank paper window: small text under 'Staff paper'."
   },
   "importTemplateGrand": "Grand staff",
   "@importTemplateGrand": {
-    "description": "Import menu, Templates list: blank piano manuscript paper (treble and bass staves braced together)."
+    "description": "Blank paper window: blank piano manuscript paper (treble and bass staves braced together)."
   },
   "importTemplateGrandDetail": "Piano: 6 braced systems",
   "@importTemplateGrandDetail": {
-    "description": "Import menu, Templates list: small text under 'Grand staff'."
+    "description": "Blank paper window: small text under 'Grand staff'."
   },
   "importTemplateTab": "Guitar tab",
   "@importTemplateTab": {
-    "description": "Import menu, Templates list: blank guitar tablature paper."
+    "description": "Blank paper window: blank guitar tablature paper."
   },
   "importTemplateTabDetail": "6-line tablature",
   "@importTemplateTabDetail": {
-    "description": "Import menu, Templates list: small text under 'Guitar tab'."
+    "description": "Blank paper window: small text under 'Guitar tab'."
   },
   "importTemplateLead": "Lead sheet",
   "@importTemplateLead": {
-    "description": "Import menu, Templates list: blank lead sheet (melody with chord symbols)."
+    "description": "Blank paper window: blank lead sheet (melody with chord symbols)."
   },
   "importTemplateLeadDetail": "Title, chords and 8 staves",
   "@importTemplateLeadDetail": {
-    "description": "Import menu, Templates list: small text under 'Lead sheet'."
+    "description": "Blank paper window: small text under 'Lead sheet'."
   },
   "importDropHere": "Drop to import",
   "@importDropHere": {
@@ -11132,7 +11375,7 @@
   },
   "syncLaneGroups": "Setlists and libraries",
   "@syncLaneGroups": {
-    "description": "Sync screen lane: setlists, libraries, and which libraries each score is in."
+    "description": "Sync screen lane: setlists, libraries, the user's own blank papers, and which libraries each score is in."
   },
   "syncLaneDisplay": "Display",
   "@syncLaneDisplay": {
@@ -11256,7 +11499,7 @@
   },
   "syncOptGroups": "Setlists and libraries",
   "@syncOptGroups": {
-    "description": "Sync option."
+    "description": "Sync option. Also syncs the user's own blank papers."
   },
   "syncOptNotes": "Notes",
   "@syncOptNotes": {
@@ -11599,6 +11842,16 @@
       "name": {
         "type": "String",
         "example": "Quartet"
+      }
+    }
+  },
+  "syncMergePaperTitle": "Blank paper {name}",
+  "@syncMergePaperTitle": {
+    "description": "Merge dialog title: one of the user's own blank music papers differs on the two sides.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Studio lesson sheet"
       }
     }
   },
