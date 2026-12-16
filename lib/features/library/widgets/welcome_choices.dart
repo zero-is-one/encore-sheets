@@ -7,7 +7,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../backup/backup_labels.dart';
-import '../../backup/cloud/cloud_backup_folder.dart';
+import '../../backup/places/backup_folder.dart';
 
 /// First launch: "How would you like to begin?", with two boxes, side by
 /// side where there's room and one above the other where there isn't.
@@ -24,7 +24,7 @@ class WelcomeChoices extends StatelessWidget {
 
   /// The newest backup in the device's own iCloud, which needs no sign-in
   /// to look in: the second box offers it by name.
-  final CloudBackupInfo? found;
+  final BackupCopy? found;
 
   @override
   Widget build(BuildContext context) {

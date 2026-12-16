@@ -1,0 +1,191 @@
+import 'dart:async';
+
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../core/library/library.dart';
+import '../../../core/storage/app_storage.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
+import '../../import/cloud/cloud_accounts.dart';
+import '../places/backup_places.dart';
+import '../places/library_restore.dart';
+import 'backup_hero.dart';
+
+/// What backup has to say over the score: how far a restore's downloads
+/// are, or, once, that the library is only on this device. Nothing
+/// otherwise. The reader leaves it out while the music is being played or
+/// something else is open.
+class BackupNotice extends StatelessWidget {
+  const BackupNotice({required this.onSetUp, super.key});
+
+  /// Opens Backup.
+  final VoidCallback onSetUp;
+
+  /// The library asks to be backed up once it has more scores than this.
+  static const fewScores = 3;
+
+  /// Whether to ask now. Not where the library isn't saved at all.
+  static bool get _asks =>
+      !BackupPlaces.shared.prompted &&
+      !BackupPlaces.shared.places.any((p) => p.away) &&
+      AppStorage.root != null &&
+      Library.shared.scores.length > fewScores;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      BackupPlaces.shared,
+      LibraryRestore.shared,
+      CloudAccounts.shared,
+    ]),
+    builder: (context, _) {
+      final card = LibraryRestore.shared.active
+          ? _restoring(context)
+          : _asks
+          ? _ask(context)
+          : null;
+      if (card == null) return const SizedBox.shrink();
+      return ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: FrostedPanel(
+          radius: 18,
+          padding: const EdgeInsets.all(16),
+          child: card,
+        ),
+      );
+    },
+  );
+
+  Widget _ask(BuildContext context) {
+    final l10n = context.l10n;
+    final backup = BackupPlaces.shared;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Line(
+          icon: TablerIcons.cloud_upload,
+          title: l10n.cloudPromptTitle(Library.shared.scores.length),
+          body: l10n.cloudPromptBody,
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            SoftButton(
+              label: l10n.cloudPromptLater,
+              height: 44,
+              radius: 12,
+              onTap: backup.answerPrompt,
+            ),
+            AmberButton(
+              label: l10n.cloudPromptSetUp,
+              height: 44,
+              radius: 12,
+              onTap: () {
+                backup.answerPrompt();
+                onSetUp();
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static bool _signedOut(BackupWhere? from) =>
+      from?.kind == PlaceKind.cloud &&
+      (BackupPlaces.accountOf(from!)?.signedOut ?? true);
+
+  Widget _restoring(BuildContext context) {
+    final l10n = context.l10n;
+    final restore = LibraryRestore.shared;
+    final stopped = restore.error != null;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Line(
+          icon: TablerIcons.cloud_download,
+          title: l10n.cloudRestoreOngoing,
+          body: stopped
+              ? l10n.cloudRestoreStopped
+              : l10n.cloudRestoreOngoingBody,
+        ),
+        const SizedBox(height: 12),
+        BackupProgress(
+          value: restore.progress,
+          text: l10n.cloudRestoreProgress(
+            restore.doneFiles,
+            restore.totalFiles,
+          ),
+        ),
+        if (stopped)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: SoftButton(
+              label: l10n.commonRetry,
+              height: 40,
+              radius: 12,
+              // Signed out: Backup has Sign in again.
+              onTap: _signedOut(restore.from)
+                  ? onSetUp
+                  : () => unawaited(restore.resume()),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({required this.icon, required this.title, required this.body});
+
+  final IconData icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    liveRegion: true,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: AppIcon(icon, size: 20, color: EncoreColors.amber),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 3,
+            children: [
+              Text(
+                title,
+                style: EncoreText.sans(
+                  size: TextSize.subhead,
+                  weight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                body,
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  height: 1.4,
+                  color: EncoreColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}

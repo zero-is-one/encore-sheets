@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
-import 'package:encore_sheets/core/storage/auto_backup.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/core/storage/library_recovery.dart';
 import 'package:encore_sheets/features/recovery/recovery_screen.dart';
@@ -25,9 +24,6 @@ void main() {
       await tester.runAsync(() async {
         tmp = await Directory.systemTemp.createTemp('encore_recovery_ui');
         await LibraryRecovery.open(dir: tmp);
-        AutoBackup.shared
-          ..reset()
-          ..folderPath = '${tmp.path}/backups';
         Library.shared.add(const Score(id: 1, title: 'Study', composer: ''));
         AppStorage.file('scores/1.pdf').createSync(recursive: true);
         await Backups.snapshot(Backups.daily);
@@ -79,7 +75,6 @@ void main() {
 
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(() async {
-        AutoBackup.shared.reset();
         await Library.close();
         AppStorage.reset();
         await tmp.delete(recursive: true);

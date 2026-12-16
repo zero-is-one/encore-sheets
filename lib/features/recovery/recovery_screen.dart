@@ -99,11 +99,11 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         _problem = context.l10n.recoveryStillClosed;
       });
 
-  Future<void> _restore(File copy) {
+  Future<void> _restore(Future<File> Function() open) {
     final l10n = context.l10n;
     return _run(l10n.backupRestoring, () async {
       _done = await LibraryRecovery.restore(
-        copy,
+        await open(),
         nameFor: l10n.recoveryScoreName,
       );
     });
@@ -113,7 +113,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
     final l10n = context.l10n;
     try {
       final f = await pickBackup();
-      if (f != null && mounted) await _restore(f);
+      if (f != null && mounted) await _restore(() async => f);
     } on Object catch (e, stack) {
       ErrorLog.record('choosing a backup', e, stack);
       if (mounted) setState(() => _problem = friendlyError(l10n, e));
@@ -220,7 +220,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       if (copies != null)
         RecoveryCopyList(
           copies: copies,
-          onOpen: (c) => unawaited(_restore(c.file)),
+          onOpen: (c) => unawaited(_restore(c.open)),
           onBrowse: () => unawaited(_browse()),
         ),
       SettingsGroup(

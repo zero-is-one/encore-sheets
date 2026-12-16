@@ -1,10 +1,14 @@
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:encore_sheets/core/device_id.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
-import 'package:encore_sheets/core/storage/auto_backup.dart';
-import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/core/storage/disk_space.dart';
+import 'package:encore_sheets/features/backup/places/backup_folder.dart';
+import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/folder_drive.dart';
+import 'package:encore_sheets/features/backup/places/place_drives.dart';
 import 'package:encore_sheets/features/backup/widgets/free_up_space.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -21,27 +25,44 @@ void main() {
     tmp = await Directory.systemTemp.createTemp('free_up');
     await AppStorage.init(dir: tmp);
     await Library.load();
-    AutoBackup.shared
-      ..reset()
-      ..folderPath = '${tmp.path}/backups';
-    Directory('${tmp.path}/backups').createSync();
+    PlaceDrives.debugDeviceFolder = Directory('${tmp.path}/backups');
+    BackupPlaces.shared = BackupPlaces();
   });
 
   tearDown(() async {
-    AutoBackup.shared.reset();
+    PlaceDrives.debugDeviceFolder = null;
+    BackupPlaces.shared = BackupPlaces();
     await Library.close();
     AppStorage.reset();
     DiskSpace.fake = null;
     await tmp.delete(recursive: true);
   });
 
-  Future<void> put(int day, {bool automatic = true}) async {
-    final t = DateTime(2026, 1, day);
-    final f = File(
-      '${tmp.path}/backups/${AutoBackup.fileName(t, automatic: automatic)}',
+  Future<BackupFolder> folder() async {
+    final f = BackupFolder(
+      FolderDrive(Directory('${tmp.path}/backups')),
+      shared: false,
     );
-    await Backups.writeFull(f);
-    f.setLastModifiedSync(t);
+    await f.open();
+    return f;
+  }
+
+  /// A copy made on the [day]th, with a file of its own.
+  Future<void> put(int day, {bool kept = false}) async {
+    final f = await folder();
+    final file = (path: 'scores/$day.pdf', hash: 'h$day', size: 1024 * 1024);
+    await f.drive.write(BackupFolder.fileAt(file.hash), Uint8List(file.size));
+    await f.add(
+      BackupCopy(
+        deviceId: DeviceId.current,
+        deviceName: 'Tablet',
+        made: DateTime(2026, 1, day),
+        scores: 1,
+        setlists: 0,
+        kept: kept,
+        files: [file],
+      ),
+    );
   }
 
   Future<void> settle(WidgetTester tester) async {
@@ -62,14 +83,12 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('deletes the older automatic backups, after asking', (
-    tester,
-  ) async {
+  testWidgets('deletes the older copies, after asking', (tester) async {
     await tester.runAsync(() async {
       await put(1);
       await put(2);
       await put(3);
-      await put(4, automatic: false);
+      await put(4, kept: true);
     });
     await open(tester);
     expect(
@@ -81,16 +100,16 @@ void main() {
       find.text('Backups you made yourself are left alone.'),
       findsOneWidget,
     );
-    await tester.tap(find.textContaining('Delete 2 older backups'));
+    await tester.tap(find.text('Delete 2 older backups (2.0 MB)'));
     await tester.pump();
-    Directory folder() => Directory('${tmp.path}/backups');
-    expect(folder().listSync(), hasLength(4));
+    Future<List<int>> days() async => [
+      for (final c in await (await folder()).list()) c.made.day,
+    ];
+    expect(await tester.runAsync(days), hasLength(4));
     await tester.tap(find.text('Delete'));
     await settle(tester);
-    final left = [for (final f in folder().listSync()) f.path];
-    expect(left, hasLength(2));
-    expect(left.where((p) => p.contains('2026-01-03')), hasLength(1));
-    expect(left.where((p) => p.contains('2026-01-04')), hasLength(1));
+    expect(await tester.runAsync(days), [4, 3]);
+    expect(Directory('${tmp.path}/backups/files').listSync(), hasLength(2));
     expect(find.textContaining('no older backups to delete'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
   });

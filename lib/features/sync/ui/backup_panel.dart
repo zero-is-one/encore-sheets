@@ -33,6 +33,12 @@ class BackupPanel extends StatefulWidget {
   /// null.
   final VoidCallback? onReplace;
 
+  static (File, String)? _next;
+
+  /// Makes the next panel open on the backup [file], called [label]
+  /// (Backup › Restore › Add to this library).
+  static void openWith(File file, String label) => _next = (file, label);
+
   @override
   State<BackupPanel> createState() => _BackupPanelState();
 }
@@ -49,6 +55,15 @@ class _BackupPanelState extends State<BackupPanel> {
     ],
   );
 
+  @override
+  void initState() {
+    super.initState();
+    if (BackupPanel._next case (final file, final label)?) {
+      BackupPanel._next = null;
+      _session = _merging(file, label);
+    }
+  }
+
   static const _types = XTypeGroup(
     label: 'Encore backup',
     extensions: ['zip', 'encorebackup'],
@@ -61,12 +76,13 @@ class _BackupPanelState extends State<BackupPanel> {
     _use(File(f.path), f.name);
   }
 
-  void _use(File file, String label) => setState(() {
-    _session = SyncSession(
-      BackupPeer(file, label: label),
-      widget.prefs.options(SyncMode.backup),
-    );
-  });
+  SyncSession _merging(File file, String label) => SyncSession(
+    BackupPeer(file, label: label),
+    widget.prefs.options(SyncMode.backup),
+  );
+
+  void _use(File file, String label) =>
+      setState(() => _session = _merging(file, label));
 
   @override
   Widget build(BuildContext context) {

@@ -22,7 +22,7 @@ import '../../core/widgets/score_thumbnails.dart';
 import '../../core/window_mode.dart';
 import '../ai/widgets/ai_connections_page.dart';
 import '../backup/backup_card.dart';
-import '../backup/cloud/widgets/backup_notice.dart';
+import '../backup/widgets/backup_notice.dart';
 import '../ensemble/ensemble_card.dart';
 import '../ensemble/ensemble_peer.dart';
 import '../ensemble/ensemble_protocol.dart';

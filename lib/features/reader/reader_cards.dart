@@ -202,9 +202,9 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ToolCard.sync => SyncCard(
         onClose: close,
         onToast: _showToast,
-        // Sync points to restoring a backup file.
+        // Sync points to restoring a backup.
         onOpenBackup: () {
-          BackupCard.showFiles();
+          BackupCard.showRestore();
           setState(() => _toolCard = ToolCard.backup);
         },
       ),

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When to back up</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+html{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:"Work Sans",system-ui,sans-serif;font-size:14px;line-height:1.45;color:var(--foreground,CanvasText)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:start;cursor:pointer}
+button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+p{margin:0}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1180px;margin:0 auto}
+/* Review controls, not part of the app */
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.pills b{width:76px;font-size:13px;font-weight:600}
+.pills button{padding:7px 12px;border-radius:99px;border:1px solid var(--border,#8885);font-size:13px}
+.pills [aria-pressed=true]{background:var(--foreground,CanvasText);color:var(--background,Canvas);border-color:transparent}
+.note{margin:10px 0 14px;font-size:13.5px;max-width:78ch}
+.note span{opacity:.75}
+/* The app */
+.app{--t1:#ffffffd9;--t2:#ffffffb3;--t3:#ffffff99;--fill:#ffffff0f;--line:#ffffff14;--amber:#f5b841;--em:#34d399;--rose:#fb7185;
+ color:var(--t1);background:#24252b;border-radius:16px;overflow:hidden;position:relative;min-height:760px;display:flex;flex-direction:column;container-type:inline-size;color-scheme:dark}
+.bar{height:54px;background:#15161b;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:var(--t2)}
+.bar b{font:600 18px "EB Garamond",serif;color:var(--t1)}
+.body{flex:1;position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px 14px}
+.page{position:absolute;inset:18px 11% 0;background:#fdfcf8;border-radius:3px 3px 0 0;padding:34px 8%;overflow:hidden}
+.page i{display:block;height:33px;margin-bottom:44px;background:repeating-linear-gradient(#8f8d86 0 1px,#0000 1px 8px)}
+.page h4{font:600 24px "EB Garamond",serif;color:#222;text-align:center;margin:0 0 30px}
+.scrim{position:absolute;inset:0;background:#0009}
+.dlg{position:relative;width:min(var(--w,480px),100%);background:#15161b;border:1px solid #ffffff1f;border-radius:20px;padding:20px;box-shadow:0 20px 50px #0008}
+.dh{display:flex;align-items:center;gap:4px;margin-bottom:16px;min-height:44px}
+.dh h3{flex:1;font:600 23px/1.2 "EB Garamond",serif;margin:0}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--t2);flex:none}
+.ib:hover{background:#ffffff14}.dh .ib:last-child{margin-right:-10px}.dh .bk{margin-left:-12px}
+.grp,.card{background:var(--fill);border-radius:14px}
+.grp{overflow:hidden}.card{padding:16px}
+.grp>*+*{border-top:1px solid var(--line)}
+.gap{height:14px}
+.lab{font-size:13px;font-weight:600;color:var(--t2);margin:18px 4px 8px}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:7px 14px;width:100%}
+button.row:hover{background:#ffffff0a}
+.m{flex:1}
+small{display:block;font-size:12.5px;color:var(--t3)}
+.v{color:var(--t3);font-size:13px;text-align:end;max-width:55%}
+svg.c{width:14px;height:14px;opacity:.5}
+.sw{width:42px;height:25px;border-radius:99px;background:#ffffff2e;position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+[aria-checked=true]>.sw{background:var(--amber)}[aria-checked=true]>.sw:after{transform:translateX(17px)}
+.radio{width:20px;height:20px;border:2px solid #ffffff59;border-radius:50%;flex:none}
+[aria-checked=true]>.radio{border:6px solid var(--amber)}
+.field{padding:11px 14px;display:grid;gap:8px}
+.seg{display:flex;background:#ffffff14;border-radius:11px;padding:3px}
+.seg button{flex:1;text-align:center;border-radius:8px;min-height:40px;font-size:13.5px;color:var(--t2)}
+.seg [aria-pressed=true]{background:#ffffff2e;color:#fff;font-weight:500}
+.step{display:flex;align-items:center;gap:6px}.step .ib{background:#ffffff14;height:38px}.step .ib:disabled{opacity:.35}
+.step span{width:56px;text-align:center}
+.btn{min-height:46px;border-radius:12px;padding:8px 18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#ffffff14;text-align:center}
+.btn:hover{background:#ffffff21}.btn.a{background:var(--amber);color:#15161b}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.btns .btn{flex:1 1 130px}
+.link{min-height:44px;color:var(--t2);text-decoration:underline;text-underline-offset:3px}
+.prog{height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden;margin:14px 0 8px}.prog i{display:block;height:100%;background:var(--amber);border-radius:3px}
+.ok{color:var(--em)}.am{color:var(--amber)}.bad{color:var(--rose)}
+.orb{width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,currentColor 15%,#0000);display:grid;place-items:center;flex:none}
+.hero{display:flex;gap:14px;align-items:flex-start}.hero b{font-size:16px;font-weight:600}.hero p,.p{color:var(--t2);font-size:14px;margin-top:3px}
+.p.ok{color:var(--em)}.p.am{color:var(--amber)}.p.bad{color:var(--rose)}
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#34353d;border-radius:12px;padding:12px 18px;width:max-content;max-width:calc(100% - 28px);box-shadow:0 8px 24px #0008}
+/* Two tabs */
+.acc{padding:0 14px 14px}.acc .grp,.card .grp{background:#ffffff0a}
+.turn{transform:rotate(90deg)}
+.q{margin:18px 4px 8px;font-weight:600;font-size:14.5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab{border-radius:14px;padding:13px 14px;border:1.5px solid #ffffff1f;display:flex;gap:11px;align-items:center;color:var(--t2)}
+.tab b{display:block;font-size:15.5px;font-weight:600}.tab[aria-pressed=true]{background:#ffffff1a;border-color:#ffffff73;color:#fff}
+.tab small.ok{color:var(--em)}.tab small.am{color:var(--amber)}.tab small.bad{color:var(--rose)}
+.dots{display:flex;gap:5px;margin:0 4px 14px}.dots i{flex:1;height:4px;border-radius:2px;background:#ffffff24}.dots i.on{background:var(--amber)}
+.big{font:500 25px/1.2 "EB Garamond",serif;margin:18px 4px 12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--fill);border:1.5px solid #0000;border-radius:14px;padding:13px 14px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.tile span{font-size:13px;color:var(--t3);display:flex;gap:8px;align-items:center}.tile b{font-size:15.5px;font-weight:600;line-height:1.25}
+.tile:hover{background:#ffffff1a}.tile[aria-expanded=true]{border-color:#ffffff73;background:#ffffff1a}
+.foot{margin:18px -20px -20px;padding:14px 20px;border-top:1px solid var(--line)}.foot .btn{width:100%}.foot .btns{margin:0}
+.foot .prog{margin-top:2px}
+.fold+.fold{margin-top:10px}.fold{background:#ffffff0a;border:1px solid #ffffff14;border-radius:16px;overflow:hidden}
+.fold>.row{min-height:66px;padding:10px 16px}.fold>.row b{font-size:16px;font-weight:600}.fold .in{padding:2px 14px 14px}
+.stat{display:flex;gap:10px;align-items:center;margin:0 4px 12px;font-size:14px}
+@container(max-width:480px){.page{inset:18px 4% 0}.dlg{padding:16px}.foot{margin:16px -16px -16px;padding:14px 16px}.tab{padding:11px}.tab>svg{display:none}}
+.tl{display:grid;gap:14px}.side{display:none}
+.pl[aria-checked=true],.pl[aria-expanded=true]{background:#ffffff14}
+.row .st{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--t3)}.row .st svg{width:15px;height:15px}.row .st.bad{color:var(--rose)}.row .st.ok{color:var(--em)}.row .st.am{color:var(--amber)}
+.ics{display:flex;gap:7px;color:var(--t3)}.ics svg{width:16px;height:16px}
+.msg{margin:0 0 10px;font-size:13.5px;color:var(--rose)}
+@container(min-width:660px){.tl{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.side{display:block}.inl{display:none}}
+
+/* This file */
+.line2{position:relative;height:52px;margin:4px 8px 0}
+.line2:before{content:"";position:absolute;left:0;right:0;top:16px;height:2px;background:#ffffff2e}
+.line2 i{position:absolute;top:10px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--amber);border:2px solid #202127}
+.line2 span{position:absolute;top:30px;font-size:12.5px;color:var(--t3)}.line2 span:last-child{right:0}
+.sum{font-size:14px;color:var(--t2);margin:0}
+.pair{display:grid;gap:14px;padding:14px}.pair>div>span{display:block;margin-bottom:8px}
+.calm{text-align:center;padding:6px 10px 0}.calm .orb{width:64px;height:64px;margin:0 auto 14px}.calm .orb svg{width:30px;height:30px}
+.calm h2{font:500 25px/1.25 "EB Garamond",serif;margin:0 0 6px;text-wrap:balance}
+.wk{display:grid;grid-template-columns:auto repeat(7,1fr);gap:8px 4px;align-items:center;padding:14px;font-size:12.5px;color:var(--t3);text-align:center}
+.wk>:nth-child(8n+1){text-align:start;padding-right:8px}.wk b{font-weight:500;color:var(--t1)}
+.wk .d{display:flex;gap:3px;justify-content:center;min-height:12px;flex-wrap:wrap}.wk .d i{width:11px;height:11px;border-radius:50%;background:var(--amber)}
+.ask{font:500 23px/1.25 "EB Garamond",serif;margin:0 4px 14px;text-wrap:balance}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.days button{min-height:48px;border-radius:12px;background:#ffffff14;text-align:center;font-weight:600;color:var(--t2)}
+.days [aria-pressed=true]{background:var(--amber);color:#15161b}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--amber);cursor:pointer}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--t3)}
+.val{font-size:19px;font-weight:600}.val+p{color:var(--t2);margin-top:3px}
+.step.w span{width:92px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="pills" id="vs" role="group" aria-label="Design"></div>
+ <div class="pills" id="ps" role="group" aria-label="Place"></div>
+ <p class="note" id="note" aria-live="polite"></p>
+ <div class="app" id="app"></div>
+</div>
+<script>
+const P={dots:'<path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3"/>',cloud:'<path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 10.200 4 4 0 0 1 17.500 18Z"/>',
+up:'<path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 10.200 4 4 0 0 1 17.500 18"/><path d="M12 20v-8m-3 3 3-3 3 3"/>',
+check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16v.2"/>',
+tablet:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 17.500h2"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',
+right:'<path d="m9 5 7 7-7 7"/>',left:'<path d="m15 5-7 7 7 7"/>',back:'<path d="M4 5v5h5"/><path d="M4.600 14.500A8 8 0 1 0 6 7L4 10"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',signal:'<path d="M5 19v-3M10 19v-7M15 19V8M20 19V4"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+gear:'<circle cx="8" cy="7" r="2.500"/><circle cx="16" cy="17" r="2.500"/><path d="M10.500 7H20M4 7h1.500M4 17h9.500M18.500 17H20"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5"/>',
+folder:'<path d="M3 18V6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>',
+pedal:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 10v4M16 10v4"/>',
+minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',box:'<path d="M4 8v11h16V8M3 4h18v4H3zM10 12h4"/>'};
+const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+
+// f: how often (3 = only when asked). k: cloud, 0 = up to 6 months, 1 = the last 3; device, how many files
+const fresh=()=>({gd:{n:'Google Drive',c:1,f:0,k:0,cell:false,rec:true,set:true,ped:true},dev:{n:'This device',f:1,k:3,rec:true,set:true,ped:true},nc:{n:'Nextcloud',c:1,f:1,k:0,bad:1,cell:false,rec:false,set:true,ped:true}});
+const S={c:{m:1,l:1,g:1,d:[0,0,1,0,0,0,1],t:22,n:10,ask:false},v:0,p:'gd',pg:'sched',tab:0,open:false,more:false,run:'',pct:0,toast:'',X:fresh()};
+const x=()=>S.X[S.p];
+// The dates kept: the app's own rule (newest 3, the last of each of 4 weeks and 6 months before)
+const DAY=864e5,NOW=Date.UTC(2026,11,16);
+const week=d=>Math.floor((d/DAY+3)/7),month=d=>{const t=new Date(d);return t.getUTCFullYear()*12+t.getUTCMonth()};
+function kept(f,k,cloud,end=NOW){const all=[];
+ for(let i=0;i<400;i++){const d=end-i*DAY,t=new Date(d);if(f==0||f==1&&t.getUTCDay()==0||f==2&&t.getUTCDate()==1)all.push(d)}
+ if(!cloud||k==1)return all.slice(0,cloud?3:k);
+ const out=new Set(all.slice(0,3));
+ for(const[key,n]of[[week,4],[month,6]]){let last=key(all[0]),c=0;for(const d of all){if(key(d)==last)continue;last=key(d);if(++c>n)break;out.add(d)}}
+ return [...out].sort((a,b)=>b-a)}
+const fmt=d=>{const n=(NOW-d)/DAY;return n==0?'Today':n==1?'Yesterday':new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'})};
+const low=t=>t.replace(/^[TYJ]/,c=>/^(T|Y)/.test(t)?c.toLowerCase():c);
+const HIST={gd:kept(0,0,1),dev:kept(1,3,0),nc:kept(1,0,1,Date.UTC(2026,11,7))};
+const hist=()=>S.X[S.p].done?[NOW+1,...HIST[S.p]]:HIST[S.p];
+const name=d=>d>NOW?'Just now':fmt(d);
+const scores=d=>{const n=(NOW-d)/DAY;return n<2?312:n<8?309:n<17?305:298-Math.round((n-17)/12)};
+const schedT=()=>V[S.v][4]();
+// Parts
+const set=(k,v)=>'data-s="'+k+':'+v+'"',go=p=>'data-go="'+p+'"',say=t=>'data-say="'+t+'"';
+const row=(ic,l,v='',a='',sub='')=>'<'+(a?'button':'div')+' class="row" '+a+'>'+I(ic)+'<span class="m">'+l+(sub?'<small>'+sub+'</small>':'')+'</span>'+(v?'<span class="v">'+v+'</span>':'')+(a?I('right','c'):'')+'</'+(a?'button':'div')+'>';
+const tog=(k,ic,l,sub='')=>'<button class="row" role="switch" aria-checked="'+x()[k]+'" data-t="'+k+'">'+I(ic)+'<span class="m">'+l+(sub?'<small>'+sub+'</small>':'')+'</span><span class="sw"></span></button>';
+const seg=(k,o)=>'<div class="seg">'+o.map(([v,t])=>'<button aria-pressed="'+(x()[k]==v)+'" '+set(k,v)+'>'+t+'</button>').join('')+'</div>';
+const grp=(...c)=>'<div class="grp">'+c.join('')+'</div>',lab=t=>'<div class="lab">'+t+'</div>',gap='<div class="gap"></div>';
+const btn=(t,a,am,ic)=>'<button class="btn '+(am?'a':'')+'" '+a+'>'+(ic?I(ic):'')+t+'</button>',btns=(...b)=>'<div class="btns">'+b.join('')+'</div>';
+const dlg=(title,c,o={})=>'<div class="dlg" style="--w:480px" role="dialog" aria-label="'+title+'"><div class="dh"><button class="ib bk" aria-label="Back" '+(o.back?go(o.back):say('Back to the list of places'))+'>'+I('left')+'</button><h3>'+title+'</h3>'+(o.more?'<button class="ib" aria-label="More" '+go('more')+'>'+I('dots')+'</button>':'')+'<button class="ib" aria-label="Close" '+say('Closes the popup')+'>'+I('x')+'</button></div>'+c+'</div>';
+const prog=()=>'<div class="prog"><i style="width:'+S.pct+'%"></i></div><small class="pct">'+S.pct+'% · you can close this and keep playing</small>';
+const now=(t='Back up now')=>btn(t,'data-run="1"',1);
+const state=()=>{const a=x();if(S.run==S.p)return ['am','up','Backing up','1.4 GB'];
+ if(a.bad)return ['bad','alert','Not backed up here for 10 days','Nextcloud is full. Free up space there, or use another account.'];
+ const l=name(hist()[0]);return ['ok','check','Last backup: '+(a.done?'just now':low(l)+(a.c?', 02:10':', 19:40')),V[S.v][5]()]};
+const acts=()=>S.run==S.p?prog():x().bad?btns(btn('Change account',say('Opens the Nextcloud sign-in')),now('Try again')):btns(now());
+const hero=()=>{const[c,i,t,p]=state();return '<div class="card"><div class="hero"><span class="orb '+c+'">'+I(i)+'</span><div class="m"><b>'+t+'</b><p>'+p+'</p></div></div>'+acts()+'</div>'};
+const incT=()=>{const a=x(),o=[!a.rec&&'recordings',!a.set&&'settings',!a.ped&&'bindings'].filter(Boolean);return o.length?'All but '+o.join(', ').replace(/, ([^,]*)$/,' and $1'):'Everything'};
+const inc=()=>grp(tog('rec','mic','Recordings &amp; practice tracks','180 MB'),tog('set','gear','App settings'),tog('ped','pedal','Pedal &amp; MIDI bindings'));
+const list=n=>{const l=hist(),s=S.more||!n?l:l.slice(0,n);return grp(...s.map(d=>'<button class="row" '+say('Opens Restore this backup, as before')+'><span class="m">'+name(d)+'<small>'+scores(d)+' scores</small></span><span class="v">Restore…</span></button>'),l.length>s.length?'<button class="row" data-more="1"><span class="m" style="color:var(--t2)">Show '+(l.length-s.length)+' older</span></button>':'')};
+const cell=()=>x().c?tog('cell','signal','Use cellular data','Otherwise waits for Wi‑Fi'):'';
+const acct=()=>x().c?row('user','Account',x().n,say('Opens the sign-in')):row('folder','Save to','Encore Backups',say('Opens the folder picker'));
+const rem=()=>'<button class="row" '+say('Removes this place. Backups already there are kept.')+'>'+I('x')+'<span class="m">Remove this place<small>Backups already there are kept</small></span></button>';
+const incRow=()=>row('box','What goes in',incT(),go('inc')),bkRow=()=>row('back','Backups here',String(hist().length),go('list'));
+// Small pages the designs open
+const PG={
+ inc:()=>dlg('What goes in','<p class="p" style="margin:0 0 12px">Scores, markings and setlists are always in.</p>'+inc(),{back:'home'}),
+ list:()=>dlg('Backups here',list(0),{back:'home'}),
+ more:()=>dlg('More',grp(acct(),cell())+gap+grp(rem()),{back:'home'}),
+ sched:()=>V[S.v][1]()};
+
+// The place page: four lines, as chosen
+const home=()=>dlg(x().n,hero()+gap+grp(row('clock','When to back up',schedT(),go('sched')),incRow(),bkRow(),row(x().c?'user':'folder',x().c?'Account':'Folder','',go('more'))));
+
+// A made-up week, the same for every design: what changed, and when backups would have run
+const WD=['Wed','Thu','Fri','Sat','Sun','Mon','Tue'],CH=[4,0,12,0,31,2,0];
+const SOON=[1,0,2,0,3,1,0],LEAVE=[1,0,1,0,1,1,0],OPEN=[0,0,1,1,0,1,0],NONE=[0,0,0,0,0,0,0],WEEK=[0,0,0,0,1,0,0];
+const wk=b=>lab('A week with this setting')+grp('<div class="wk"><span></span>'+WD.map(d=>'<b>'+d+'</b>').join('')+'<span>Changes</span>'+CH.map(n=>'<span>'+(n||'–')+'</span>').join('')+'<span>Backups</span>'+b.map(n=>'<span class="d">'+'<i></i>'.repeat(n)+'</span>').join('')+'</div>');
+const keepNote=()=>'<p class="p" style="margin:10px 4px 0">'+(x().c?'You can go back up to 6 months. Older backups thin out by themselves.':'The 3 newest files stay here, about 4.2 GB.')+'</p>';
+const page=(q,c,b,note=keepNote())=>dlg('When to back up','<p class="ask">'+q+'</p>'+c+wk(b)+note+(x().c?gap+grp(cell()):''),{back:'home'});
+const C=S.c,cs=(k,v)=>'data-c="'+k+':'+v+'"';
+const rads=(k,o)=>grp(...o.map(([t,s],i)=>'<button class="row" role="radio" aria-checked="'+(C[k]==i)+'" '+cs(k,i)+'><span class="m">'+t+'<small>'+s+'</small></span><span class="radio"></span></button>'));
+const slide=(k,max,l,r,label)=>'<input type="range" id="r-'+k+'" data-r="'+k+'" min="0" max="'+max+'" value="'+C[k]+'" aria-label="'+label+'"><div class="ends"><span>'+l+'</span><span>'+r+'</span></div>';
+
+// 1. Pick the moment
+const M=[['Soon after a change','A few minutes after you stop'],['When I leave Encore','One backup per sitting'],['When I next open Encore','Saves what you did last time'],['Only when I ask','Nothing runs by itself']];
+const s1=()=>page('When should Encore back up?',rads('m',M),[SOON,LEAVE,OPEN,NONE][C.m]);
+
+// 2. What could you lose
+const L=[['The last few minutes','Backs up soon after every change.'],['One practice session','Backs up each time you leave Encore.'],['About a week of work','Backs up on Sundays, if anything changed.'],['Everything since I last asked','Nothing runs by itself.']];
+const s2=()=>page('If this device broke today, what could you bear to lose?','<div class="card"><div class="val">'+L[C.l][0]+'</div><p>'+L[C.l][1]+'</p>'+slide('l',3,'Almost nothing','More','How much you could lose')+'</div>',[SOON,LEAVE,WEEK,NONE][C.l]);
+
+// 3. Give it room
+const G=[2,5,10,20],R=['about 2 months','about 8 months','over a year','several years'];
+const s3=()=>{const n=Math.floor(G[C.g]/1.4);return page('How much space may backups use here?','<div class="card"><div class="val">Up to '+G[C.g]+' GB</div><p>'+(x().c?'Room to go back '+R[C.g]+', at the rate your library grows.':'Room for '+(n==1?'the newest backup':'the newest '+n+' backups')+', 1.4 GB each.')+'</p>'+slide('g',3,'2 GB','20 GB','Space for backups')+'</div>',LEAVE,'<p class="p" style="margin:10px 4px 0">Encore backs up whenever there’s something new. When the space is full, the oldest backup makes room.</p>')};
+
+// 4. Your days
+const DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],time=()=>String(C.t).padStart(2,'0')+':00';
+const onDays=()=>{let left=0;return CH.map((n,i)=>{left+=n;if(C.d[(i+2)%7]&&left){left=0;return 1}return 0})};
+const s4=()=>page('Which days suit you?','<div class="card"><div class="days">'+DN.map((d,i)=>'<button aria-label="'+d+'" aria-pressed="'+!!C.d[i]+'" data-day="'+i+'">'+d.slice(0,2)+'</button>').join('')+'</div><div class="row" style="padding:12px 0 0"><span class="m">At</span><span class="step w"><button class="ib" aria-label="Earlier" data-step="t:-1">'+I('minus')+'</button><span>'+time()+'</span><button class="ib" aria-label="Later" data-step="t:1">'+I('plus')+'</button></span></div></div><p class="p" style="margin:10px 4px 0">If Encore is closed then, it backs up when you next open it. Days with nothing new are skipped.</p>',onDays());
+
+// 5. Count the changes
+const N=[1,5,10,25,50];
+const onCount=()=>{let left=0;return CH.map(n=>{left+=n;const k=Math.floor(left/C.n);left%=C.n;return Math.min(3,k)})};
+const pend=()=>x().done?0:Math.min(7,C.n-1);
+const s5=()=>page('Back up after how many changes?','<div class="card"><div class="row" style="padding:0"><span class="m"><b>'+(C.n==1?'Every change':'Every '+C.n+' changes')+'</b><small>A marking, an edit, a new score</small></span><span class="step"><button class="ib" aria-label="Fewer" data-step="n:-1">'+I('minus')+'</button><button class="ib" aria-label="More" data-step="n:1">'+I('plus')+'</button></span></div><div class="prog"><i style="width:'+pend()/C.n*100+'%"></i></div><small>'+pend()+' since the last backup</small></div>'+gap+grp('<button class="row" role="switch" aria-checked="'+C.ask+'" data-ask="1">'+I('alert')+'<span class="m">Ask me first<small>“'+C.n+(C.n==1?' change':' changes')+' to back up. Back up now?”</small></span><span class="sw"></span></button>'),onCount());
+
+const dayT=()=>{const d=DN.filter((_,i)=>C.d[i]).map(t=>t.slice(0,3));return !d.length?'Only when I ask':d.length==7?'Every day, '+time():d.join(', ')+', '+time()};
+const V=[['1. Pick the moment',s1,'Backups follow what you do, not the calendar. Choose a moment and Encore backs up then, only if something changed.','“soon after a change” means many small uploads.',()=>M[C.m][0],()=>['Next one after you change something.','Next one when you leave Encore.','Next one when you open Encore again.','Runs only when you ask.'][C.m]],
+['2. What could you lose?',s2,'One slider asks what matters to you. Encore works out how often that means.','it makes you think about losing things.',()=>['Lose only minutes','Lose one session at most','Lose a week at most','Only when I ask'][C.l],()=>C.l>2?'Runs only when you ask.':'You’d lose '+['a few minutes','one practice session','about a week'][C.l]+' at most.'],
+['3. Give it room',s3,'No schedule at all. You say how much space backups may use; Encore backs up whenever there’s something new and drops the oldest when it’s full.','how far back you can go is an estimate.',()=>'Up to '+G[C.g]+' GB',()=>'Next one when there’s something new.'],
+['4. Your days',s4,'Tap the days you want, such as the evening before rehearsal, and set a time.','still a calendar, and Encore has to be open to run on time.',dayT,()=>C.d.some(Boolean)?'Next one on '+[2,3,4,5,6,0,1].filter(i=>C.d[i]).map(i=>DN[i])[0]+' at '+time()+'.':'Runs only when you ask.'],
+['5. Count the changes',s5,'Backs up once enough has changed. A quiet month makes none, a busy evening makes several. It can ask first.','hard to know what number is right.',()=>C.n==1?'Every change':'Every '+C.n+' changes',()=>(C.n-pend())+' more '+(C.n-pend()==1?'change':'changes')+' to the next one.']];
+const $=i=>document.getElementById(i);let tm,tt;
+function draw(){
+ $('vs').innerHTML='<b>Design</b>'+V.map((v,i)=>'<button data-v="'+i+'" aria-pressed="'+(S.v==i)+'">'+v[0]+'</button>').join('');
+ $('ps').innerHTML='<b>Place</b>'+[['gd','Google Drive'],['dev','This device']].map(([p,t])=>'<button data-place="'+p+'" aria-pressed="'+(S.p==p)+'">'+t+'</button>').join('');
+ $('note').innerHTML=V[S.v][2]+' <span>Trade-off: '+V[S.v][3]+'</span>';
+ $('app').innerHTML='<div class="bar"><b>Clair de lune</b>'+I('gear')+'</div><div class="body"><div class="page"><h4>Clair de lune</h4>'+'<i></i>'.repeat(16)+'</div><div class="scrim"></div>'+(S.pg=='home'?home():PG[S.pg]())+'</div>'+(S.toast?'<div class="toast" role="status">'+S.toast+'</div>':'')}
+function run(){const p=S.p;S.run=p;S.pct=4;clearInterval(tm);tm=setInterval(()=>{S.pct+=6;if(S.pct>=100){clearInterval(tm);S.run='';S.X[p].done=1;S.X[p].bad=0;draw();return}
+ const i=document.querySelector('#app .pct');if(i){i.previousElementSibling.firstChild.style.width=S.pct+'%';i.textContent=S.pct+'% · you can close this and keep playing'}},260)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,key=Object.entries(d)[0];if(!key)return;S.toast='';clearTimeout(tt);
+ const base={pg:'home',tab:0,open:false,more:false};
+ if(d.say){S.toast=d.say;tt=setTimeout(()=>{S.toast='';document.querySelector('.toast')?.remove()},3000)}
+ else if(d.v)Object.assign(S,base,{pg:S.pg=='home'?'home':'sched',v:+d.v});
+ else if(d.place){clearInterval(tm);Object.assign(S,base,{pg:S.pg=='home'?'home':'sched',p:d.place,run:'',X:fresh()})}
+ else if(d.run)run();
+ else if(d.s){const[k,v]=d.s.split(':');x()[k]=+v}
+ else if(d.plan){const[f,k]=d.plan.split(':');x().f=+f;x().k=+k}
+ else if(d.c){const[k,v]=d.c.split(':');C[k]=+v}
+ else if(d.day)C.d[+d.day]=C.d[+d.day]?0:1;
+ else if(d.ask)C.ask=!C.ask;
+ else if(d.step){const[k,v]=d.step.split(':');if(k=='t')C.t=(C.t+ +v+24)%24;else C.n=N[Math.max(0,Math.min(N.length-1,N.indexOf(C.n)+ +v))]}
+ else if(d.t)x()[d.t]=!x()[d.t];
+ else if(d.go)S.pg=d.go;
+ else if(d.tab)S.tab=+d.tab;
+ else if(d.open)S.open=!S.open;
+ else if(d.more)S.more=true;
+ draw();document.querySelector('[data-'+key[0]+'="'+CSS.escape(key[1])+'"]')?.focus({preventScroll:true})});
+document.addEventListener('input',e=>{const k=e.target.dataset.r;if(!k)return;C[k]=+e.target.value;const a=document.querySelector('.dlg'),t=document.createElement('div');t.innerHTML=PG.sched();
+ // Update around the slider, so dragging it isn't interrupted
+ const n=t.firstChild;for(const q of['.val','.val+p','.wk'])a.querySelector(q).innerHTML=n.querySelector(q).innerHTML});
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backup, the full popup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+html{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:"Work Sans",system-ui,sans-serif;font-size:14px;line-height:1.45;color:var(--foreground,CanvasText)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:start;cursor:pointer}
+button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+p{margin:0}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1180px;margin:0 auto}
+/* Review controls, not part of the app */
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.pills b{width:76px;font-size:13px;font-weight:600}
+.pills button{padding:7px 12px;border-radius:99px;border:1px solid var(--border,#8885);font-size:13px}
+.pills [aria-pressed=true]{background:var(--foreground,CanvasText);color:var(--background,Canvas);border-color:transparent}
+.note{margin:10px 0 14px;font-size:13.5px;max-width:78ch}
+.note span{opacity:.75}
+/* The app */
+.app{--t1:#ffffffd9;--t2:#ffffffb3;--t3:#ffffff99;--fill:#ffffff0f;--line:#ffffff14;--amber:#f5b841;--em:#34d399;--rose:#fb7185;
+ color:var(--t1);background:#24252b;border-radius:16px;overflow:hidden;position:relative;min-height:760px;display:flex;flex-direction:column;container-type:inline-size;color-scheme:dark}
+.bar{height:54px;background:#15161b;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:var(--t2)}
+.bar b{font:600 18px "EB Garamond",serif;color:var(--t1)}
+.body{flex:1;position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px 14px}
+.page{position:absolute;inset:18px 11% 0;background:#fdfcf8;border-radius:3px 3px 0 0;padding:34px 8%;overflow:hidden}
+.page i{display:block;height:33px;margin-bottom:44px;background:repeating-linear-gradient(#8f8d86 0 1px,#0000 1px 8px)}
+.page h4{font:600 24px "EB Garamond",serif;color:#222;text-align:center;margin:0 0 30px}
+.scrim{position:absolute;inset:0;background:#0009}
+.dlg{position:relative;width:min(var(--w,480px),100%);background:#15161b;border:1px solid #ffffff1f;border-radius:20px;padding:20px;box-shadow:0 20px 50px #0008}
+.dh{display:flex;align-items:center;gap:4px;margin-bottom:16px;min-height:44px}
+.dh h3{flex:1;font:600 23px/1.2 "EB Garamond",serif;margin:0}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--t2);flex:none}
+.ib:hover{background:#ffffff14}.dh .ib:last-child{margin-right:-10px}.dh .bk{margin-left:-12px}
+.grp,.card{background:var(--fill);border-radius:14px}
+.grp{overflow:hidden}.card{padding:16px}
+.grp>*+*{border-top:1px solid var(--line)}
+.gap{height:14px}
+.lab{font-size:13px;font-weight:600;color:var(--t2);margin:18px 4px 8px}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:7px 14px;width:100%}
+button.row:hover{background:#ffffff0a}
+.m{flex:1}
+small{display:block;font-size:12.5px;color:var(--t3)}
+.v{color:var(--t3);font-size:13px;text-align:end;max-width:55%}
+svg.c{width:14px;height:14px;opacity:.5}
+.sw{width:42px;height:25px;border-radius:99px;background:#ffffff2e;position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+[aria-checked=true]>.sw{background:var(--amber)}[aria-checked=true]>.sw:after{transform:translateX(17px)}
+.radio{width:20px;height:20px;border:2px solid #ffffff59;border-radius:50%;flex:none}
+[aria-checked=true]>.radio{border:6px solid var(--amber)}
+.field{padding:11px 14px;display:grid;gap:8px}
+.seg{display:flex;background:#ffffff14;border-radius:11px;padding:3px}
+.seg button{flex:1;text-align:center;border-radius:8px;min-height:40px;font-size:13.5px;color:var(--t2)}
+.seg [aria-pressed=true]{background:#ffffff2e;color:#fff;font-weight:500}
+.step{display:flex;align-items:center;gap:6px}.step .ib{background:#ffffff14;height:38px}.step .ib:disabled{opacity:.35}
+.step span{width:56px;text-align:center}
+.btn{min-height:46px;border-radius:12px;padding:8px 18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#ffffff14;text-align:center}
+.btn:hover{background:#ffffff21}.btn.a{background:var(--amber);color:#15161b}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.btns .btn{flex:1 1 130px}
+.link{min-height:44px;color:var(--t2);text-decoration:underline;text-underline-offset:3px}
+.prog{height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden;margin:14px 0 8px}.prog i{display:block;height:100%;background:var(--amber);border-radius:3px}
+.ok{color:var(--em)}.am{color:var(--amber)}.bad{color:var(--rose)}
+.orb{width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,currentColor 15%,#0000);display:grid;place-items:center;flex:none}
+.hero{display:flex;gap:14px;align-items:flex-start}.hero b{font-size:16px;font-weight:600}.hero p,.p{color:var(--t2);font-size:14px;margin-top:3px}
+.p.ok{color:var(--em)}.p.am{color:var(--amber)}.p.bad{color:var(--rose)}
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#34353d;border-radius:12px;padding:12px 18px;width:max-content;max-width:calc(100% - 28px);box-shadow:0 8px 24px #0008}
+/* Two tabs */
+.acc{padding:0 14px 14px}.acc .grp,.card .grp{background:#ffffff0a}
+.turn{transform:rotate(90deg)}
+.q{margin:18px 4px 8px;font-weight:600;font-size:14.5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab{border-radius:14px;padding:13px 14px;border:1.5px solid #ffffff1f;display:flex;gap:11px;align-items:center;color:var(--t2)}
+.tab b{display:block;font-size:15.5px;font-weight:600}.tab[aria-pressed=true]{background:#ffffff1a;border-color:#ffffff73;color:#fff}
+.tab small.ok{color:var(--em)}.tab small.am{color:var(--amber)}.tab small.bad{color:var(--rose)}
+.dots{display:flex;gap:5px;margin:0 4px 14px}.dots i{flex:1;height:4px;border-radius:2px;background:#ffffff24}.dots i.on{background:var(--amber)}
+.big{font:500 25px/1.2 "EB Garamond",serif;margin:18px 4px 12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--fill);border:1.5px solid #0000;border-radius:14px;padding:13px 14px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.tile span{font-size:13px;color:var(--t3);display:flex;gap:8px;align-items:center}.tile b{font-size:15.5px;font-weight:600;line-height:1.25}
+.tile:hover{background:#ffffff1a}.tile[aria-expanded=true]{border-color:#ffffff73;background:#ffffff1a}
+.foot{margin:18px -20px -20px;padding:14px 20px;border-top:1px solid var(--line)}.foot .btn{width:100%}.foot .btns{margin:0}
+.foot .prog{margin-top:2px}
+.fold+.fold{margin-top:10px}.fold{background:#ffffff0a;border:1px solid #ffffff14;border-radius:16px;overflow:hidden}
+.fold>.row{min-height:66px;padding:10px 16px}.fold>.row b{font-size:16px;font-weight:600}.fold .in{padding:2px 14px 14px}
+.stat{display:flex;gap:10px;align-items:center;margin:0 4px 12px;font-size:14px}
+@container(max-width:480px){.page{inset:18px 4% 0}.dlg{padding:16px}.foot{margin:16px -16px -16px;padding:14px 16px}.tab{padding:11px}.tab>svg{display:none}}
+.tl{display:grid;gap:14px}.side{display:none}
+.pl[aria-checked=true],.pl[aria-expanded=true]{background:#ffffff14}
+.row .st{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--t3)}.row .st svg{width:15px;height:15px}.row .st.bad{color:var(--rose)}.row .st.ok{color:var(--em)}.row .st.am{color:var(--amber)}
+.ics{display:flex;gap:7px;color:var(--t3)}.ics svg{width:16px;height:16px}
+.msg{margin:0 0 10px;font-size:13.5px;color:var(--rose)}
+@container(min-width:660px){.tl{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.side{display:block}.inl{display:none}}
+
+/* This file */
+.line2{position:relative;height:52px;margin:4px 8px 0}
+.line2:before{content:"";position:absolute;left:0;right:0;top:16px;height:2px;background:#ffffff2e}
+.line2 i{position:absolute;top:10px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--amber);border:2px solid #202127}
+.line2 span{position:absolute;top:30px;font-size:12.5px;color:var(--t3)}.line2 span:last-child{right:0}
+.sum{font-size:14px;color:var(--t2);margin:0}
+.pair{display:grid;gap:14px;padding:14px}.pair>div>span{display:block;margin-bottom:8px}
+.calm{text-align:center;padding:6px 10px 0}.calm .orb{width:64px;height:64px;margin:0 auto 14px}.calm .orb svg{width:30px;height:30px}
+.calm h2{font:500 25px/1.25 "EB Garamond",serif;margin:0 0 6px;text-wrap:balance}
+.wk{display:grid;grid-template-columns:auto repeat(7,1fr);gap:8px 4px;align-items:center;padding:14px;font-size:12.5px;color:var(--t3);text-align:center}
+.wk>:nth-child(8n+1){text-align:start;padding-right:8px}.wk b{font-weight:500;color:var(--t1)}
+.wk .d{display:flex;gap:3px;justify-content:center;min-height:12px;flex-wrap:wrap}.wk .d i{width:11px;height:11px;border-radius:50%;background:var(--amber)}
+.ask{font:500 23px/1.25 "EB Garamond",serif;margin:0 4px 14px;text-wrap:balance}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.days button{min-height:48px;border-radius:12px;background:#ffffff14;text-align:center;font-weight:600;color:var(--t2)}
+.days [aria-pressed=true]{background:var(--amber);color:#15161b}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--amber);cursor:pointer}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--t3)}
+.val{font-size:19px;font-weight:600}.val+p{color:var(--t2);margin-top:3px}
+.step.w span{width:92px;font-weight:600}
+.live{width:12px;height:12px;border-radius:50%;background:var(--em);box-shadow:0 0 0 5px #34d39933;flex:none;margin:0 3px}.live.off{background:var(--amber);box-shadow:0 0 0 5px #f5b84133}
+.trk{position:relative;height:86px;margin:6px 10px 0}
+.trk:before{content:"";position:absolute;left:0;right:0;top:40px;height:2px;background:#ffffff2e}
+.trk i{position:absolute;top:29px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:var(--amber)}
+.trk .live{position:absolute;right:-6px;top:35px;margin:0}
+.trk span{position:absolute;font-size:12.5px;color:var(--t3)}.trk .a{left:0;top:62px}.trk .z{right:0;top:62px}.trk .t{right:0;top:4px;color:var(--em)}.trk .t.off{color:var(--amber)}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{min-height:66px;border-radius:12px;padding:10px 12px;background:#ffffff0f;display:flex;flex-direction:column;justify-content:center;font-size:14px;font-weight:500}
+.slot.l{grid-column:1/-1;background:#34d3991f;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+.slot.add{border:1.5px dashed #ffffff40;background:none;color:var(--t2);align-items:center}.slot small{font-weight:400}
+.slot:last-of-type.x{position:relative}
+.say{font:500 26px/1.5 "EB Garamond",serif;margin:0 4px;text-wrap:pretty}
+.w{display:inline;font:inherit;line-height:1.2;color:var(--amber);border-bottom:2px dotted #f5b84199}.w[aria-expanded=true]{border-bottom-style:solid;background:#f5b84124}
+.mx{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;font-size:13.5px}.mx>span{color:var(--t3);padding-right:8px}.mx>.hd{text-align:center;padding:0}
+.mx button{min-height:48px;border-radius:11px;background:#ffffff12;text-align:center;color:var(--t2)}.mx [aria-pressed=true]{background:var(--amber);color:#15161b;font-weight:600}
+
+/* This file */
+.st{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--t3)}.st svg{width:15px;height:15px}.st.bad{color:var(--rose)}.st.ok{color:var(--em)}.st.am{color:var(--amber)}
+small.bad{color:var(--rose)}
+.ics{display:flex;gap:7px;color:var(--t3)}.ics svg{width:16px;height:16px}
+.menu{position:absolute;right:14px;top:0;width:min(320px,calc(100% - 28px));background:#15161b;border:1px solid #ffffff1f;border-radius:0 0 18px 18px;padding:10px;box-shadow:0 20px 50px #0008}
+.menu .stat{display:flex;margin:8px 0 0;border-radius:12px;background:#ffffff0a}.menu .stat.alert{background:#fb71851a;color:#fda4b2}
+.in1{width:100%;min-height:46px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff0f;color:#fff;font:inherit;font-size:16px;padding:0 14px}
+label.f{display:block;margin-top:12px;font-size:13px;color:var(--t2)}label.f input{margin-top:5px}
+.btn.d{background:#fb718533;color:#fecdd3}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="pills" id="sc" role="group" aria-label="Situation"></div>
+ <div class="pills" id="go" role="group" aria-label="Screen"></div>
+ <p class="note" id="note" aria-live="polite"></p>
+ <div class="app" id="app"></div>
+</div>
+<script>
+const P={dots:'<path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3"/>',cloud:'<path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 10.200 4 4 0 0 1 17.500 18Z"/>',
+up:'<path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 10.200 4 4 0 0 1 17.500 18"/><path d="M12 20v-8m-3 3 3-3 3 3"/>',
+check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16v.2"/>',
+tablet:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 17.500h2"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',
+right:'<path d="m9 5 7 7-7 7"/>',left:'<path d="m15 5-7 7 7 7"/>',back:'<path d="M4 5v5h5"/><path d="M4.600 14.500A8 8 0 1 0 6 7L4 10"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',signal:'<path d="M5 19v-3M10 19v-7M15 19V8M20 19V4"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+gear:'<circle cx="8" cy="7" r="2.500"/><circle cx="16" cy="17" r="2.500"/><path d="M10.500 7H20M4 7h1.500M4 17h9.500M18.500 17H20"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5"/>',
+folder:'<path d="M3 18V6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>',
+pedal:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 10v4M16 10v4"/>',
+minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',box:'<path d="M4 8v11h16V8M3 4h18v4H3zM10 12h4"/>'};
+const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+
+
+// A place: svc, n name, c in the cloud, acct account, st ok | first | full | wait, f how often, k how many older copies
+const SVC={gd:['Google Drive','cloud',1],db:['Dropbox','cloud',1],od:['OneDrive','cloud',1],nc:['Nextcloud','cloud',1],wd:['WebDAV','cloud',1],fo:['USB or network folder','folder',0],dev:['This device','tablet',0]};
+const mk=(id,o={})=>{const s=id.replace(/\d/,''),[n,ic,c]=SVC[s];return {id,s,n,ic,c,st:'ok',f:1,k:5,auto:true,cell:false,rec:true,set:true,ped:true,acct:'Personal',...o}};
+const SIT={
+ one:()=>[mk('dev')],
+ ok:()=>[mk('gd'),mk('nc',{rec:false,f:3,k:3}),mk('dev')],
+ first:()=>[mk('db',{st:'first'}),mk('dev')],
+ wait:()=>[mk('gd',{st:'wait'}),mk('nc',{st:'wait',rec:false,f:3,k:3}),mk('dev')],
+ full:()=>[mk('gd'),mk('nc',{st:'full',rec:false}),mk('dev')]};
+const S={sc:'ok',pl:SIT.ok(),nav:['main'],tab:0,sel:'gd',bk:null,from:'',how:0,rset:true,rped:true,svc:'gd',pct:34,more:false,fi:{rec:true,set:true,ped:true},mk:false,kept:[],toast:''};
+const KEPT=()=>[{t:'21 November, 15:20',d:Date.UTC(2026,10,21),on:S.pl.filter(p=>p.st!='first').map(p=>p.id)}];
+S.kept=KEPT();
+const at=()=>S.pl.find(p=>p.id==S.sel)||S.pl[0];
+const label=p=>p.n+(S.pl.filter(q=>q.s==p.s).length>1?' · '+p.acct:'');
+// Dates
+const DAY=864e5,NOW=Date.UTC(2026,11,16),BEHIND=Date.UTC(2026,11,6);
+const fmt=d=>{const n=(NOW-d)/DAY;return n==1?'Yesterday':new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'})};
+const scores=d=>{const n=(NOW-d)/DAY;return n<2?312:n<8?309:n<17?305:298-Math.round((n-17)/12)};
+const cps=p=>{const a=[];if(!p.auto||p.st=='first')return a;for(let i=0;a.length<p.k;i++){const d=p.f==3?Date.UTC(2026,11-i,1):[NOW-DAY*(1+i),NOW-DAY*(3+7*i),NOW-DAY*(3+14*i)][p.f];if(p.st=='full'&&d>BEHIND)continue;a.push(d)}return a};
+const EV=['Day','Week','2 weeks','Month'],EVERY=['every day','every week','every 2 weeks','every month'];
+const reach=p=>{const k=p.f==2?p.k*2:p.k;return k+' '+['day','week','week','month'][p.f]+(k==1?'':'s')};
+const cloud=()=>S.pl.filter(p=>p.c&&p.st!='first');
+const names=a=>a.join(', ').replace(/, ([^,]*)$/,' and $1');
+// Parts. data-a="command|argument"
+const a=(...c)=>'data-a="'+c.join('|')+'"',go=p=>a('go',p),say=t=>a('say',t);
+const tail=I('right','c');
+const row=(ic,l,v='',act='',sub='')=>'<'+(act?'button':'div')+' class="row" '+act+'>'+(ic?I(ic):'')+'<span class="m">'+l+(sub?'<small>'+sub+'</small>':'')+'</span>'+(v?'<span class="v">'+v+'</span>':'')+(act?tail:'')+'</'+(act?'button':'div')+'>';
+const sw=(on,act,ic,l,sub='')=>'<button class="row" role="switch" aria-checked="'+!!on+'" '+act+'>'+I(ic)+'<span class="m">'+l+(sub?'<small>'+sub+'</small>':'')+'</span><span class="sw"></span></button>';
+const rad=(on,act,ic,l,sub='')=>'<button class="row" role="radio" aria-checked="'+on+'" '+act+'>'+(ic?I(ic):'')+'<span class="m">'+l+(sub?'<small>'+sub+'</small>':'')+'</span><span class="radio"></span></button>';
+const grp=(...c)=>'<div class="grp">'+c.join('')+'</div>',lab=t=>'<div class="lab">'+t+'</div>',gap='<div class="gap"></div>',p1=t=>'<p class="p" style="margin:0 4px 12px">'+t+'</p>';
+const btn=(t,act,am)=>'<button class="btn '+(am==1?'a':am||'')+'" '+act+'>'+t+'</button>',btns=(...b)=>'<div class="btns">'+b.join('')+'</div>';
+const hero=(c,ic,t,p,x='')=>'<div class="card"><div class="hero"><span class="orb '+c+'">'+I(ic)+'</span><div class="m"><b>'+t+'</b><p>'+p+'</p></div></div>'+x+'</div>';
+const dlg=(t,c)=>'<div class="dlg" style="--w:500px" role="dialog" aria-label="'+t+'"><div class="dh">'+(S.nav.length>1?'<button class="ib bk" aria-label="Back" '+a('back')+'>'+I('left')+'</button>':'')+'<h3>'+t+'</h3><button class="ib" aria-label="Close" '+a('close')+'>'+I('x')+'</button></div>'+c+'</div>';
+const bar=()=>'<div class="prog"><i style="width:'+S.pct+'%"></i></div><small class="pct">'+S.pct+'% of 1.4 GB · you can close this and keep playing</small>';
+const FULL='Nextcloud is full. Free up space there, or use another account.';
+const keepBtn=()=>btns(btn('Keep a copy of today',a('keep'),1));
+
+// The main popup
+const mark=p=>{const s=(c,t,i)=>'<span class="st '+c+'">'+(i?I(i):'')+t+'</span>';return {ok:s('ok','','check'),first:s('am',S.pct+'%','up'),wait:s('am','','clock'),full:s('bad','','alert')}[p.st]};
+const under=p=>({ok:'Up to date',first:'First backup',wait:'3 changes waiting for Wi‑Fi',full:'Full. Not backed up here for 10 days'})[p.st];
+const placeRow=p=>'<div><button class="row" '+a('place',p.id)+'>'+I(p.ic)+'<span class="m">'+label(p)+'<small class="'+(p.st=='full'?'bad':'')+'">'+under(p)+'</small></span>'+mark(p)+tail+'</button>'+(p.st=='first'?'<div style="padding:0 14px 12px 44px">'+bar()+'</div>':'')+'</div>';
+const mainHero=()=>{const add=btn('Add a place',go('add'),1),first=S.pl.find(p=>p.st=='first'),n=S.pl.filter(p=>p.st!='first').length;
+ if(!S.pl.length)return hero('bad','alert','Your library isn’t backed up','If this device is lost, your 312 scores are lost with it.',btns(add));
+ if(first&&!cloud().length)return hero('am','up','Backing up to '+label(first),'The first time takes a while. After that, only changes go up.');
+ if(!cloud().length)return hero('am','tablet','Your library is only on this device','Add a place in the cloud, so your 312 scores come back if the device is lost.',btns(btn('Keep a copy of today',a('keep')),add));
+ if(cloud().every(p=>p.st=='full'))return hero('bad','alert','Not backed up for 10 days',FULL,btns(btn('See what’s wrong',a('place',cloud()[0].id),1)));
+ if(S.pl.some(p=>p.st=='wait'))return hero('am','clock','3 changes are waiting for Wi‑Fi','They’re saved on this device for now. Everything before that is backed up.',keepBtn());
+ const bad=S.pl.filter(p=>p.st=='full');
+ return hero('ok','check','Your library is backed up',bad.length?'In '+(n-bad.length)+' of '+n+' places. '+names(bad.map(label))+' needs a look.':(n==1?'In 1 place':'In '+n+' places')+' · last change saved 2 minutes ago',keepBtn())};
+const backups=()=>{const m=new Map();for(const p of S.pl)for(const d of cps(p))m.set(d,[...(m.get(d)||[]),p.id]);return [...m].sort((x,y)=>y[0]-x[0])};
+const ics=ids=>'<span class="ics">'+ids.map(i=>S.pl.find(p=>p.id==i)).filter(Boolean).map(p=>I(p.ic)).join('')+'</span>';
+const bkRow=(t,sub,ids,key)=>'<button class="row" '+a('bk',key)+'><span class="m">'+t+'<small>'+sub+'</small></span>'+ics(ids)+tail+'</button>';
+const latestOn=()=>S.pl.filter(p=>p.st=='ok').map(p=>p.id);
+const restoreTab=()=>{const l=backups(),s=S.more?l:l.slice(0,5);
+ return (latestOn().length?grp(bkRow('Latest','Saved 2 minutes ago · 312 scores',latestOn(),'latest')):'')
+ +(S.kept.length?lab('Kept by you')+grp(...S.kept.map((k,i)=>bkRow(k.t,scores(k.d)+' scores',k.on,'kept:'+i))):'')
+ +(s.length?lab('Checkpoints')+grp(...s.map(([d,ids])=>bkRow(fmt(d),scores(d)+' scores',ids,d)),l.length>s.length?'<button class="row" '+a('more')+'><span class="m" style="color:var(--t2)">Show '+(l.length-s.length)+' older</span></button>':''):'')
+ +gap+grp(row('file','Somewhere else…','',go('else'),'Another account, or a backup file'))};
+
+const PG={
+ main:()=>dlg('Backup','<div class="seg" style="margin-bottom:14px">'+['Back up','Restore'].map((t,i)=>'<button aria-pressed="'+(S.tab==i)+'" '+a('tab',i)+'>'+t+'</button>').join('')+'</div>'+(S.tab?restoreTab():mainHero()+(S.pl.length?lab('Places')+grp(...S.pl.map(placeRow),'<button class="row" '+go('add')+'>'+I('plus')+'<span class="m">Add a place</span></button>'):'')+gap+grp(row('file','Save a backup file…','',go('file'),'One file to copy or send')))),
+ // One file, apart from the places
+ file:()=>dlg('Save a backup file',p1('Your whole library in one file, as it is now. Encore doesn’t update it or delete it.')+lab('What goes in, besides scores, markings and setlists')+grp(sw(S.fi.rec,a('fi','rec'),'mic','Recordings &amp; practice tracks','180 MB'),sw(S.fi.set,a('fi','set'),'gear','App settings'),sw(S.fi.ped,a('fi','ped'),'pedal','Pedal &amp; MIDI bindings'))+(S.mk?'<div class="prog"><i style="width:60%"></i></div><small>Making the file…</small>':btns(btn('Save file · '+(S.fi.rec?'1.4':'1.2')+' GB',a('mkfile'),1)))),
+ // Adding
+ add:()=>{const r=s=>{const has=S.pl.some(p=>p.s==s);return row(SVC[s][1],SVC[s][0],'',a('svc',s),s=='fo'?'A drive you plug in, or a shared folder':s=='dev'?'Lost if the device is lost':has?'Add a second account':'')};
+  return dlg('Add a place',lab('In the cloud').replace('"lab"','"lab" style="margin-top:0"')+grp(...['gd','db','od','nc','wd'].map(r))+lab('Elsewhere')+grp(r('fo'),S.pl.some(p=>p.s=='dev')?'':r('dev')))},
+ sign:()=>{const n=SVC[S.svc][0],own=S.svc=='nc'||S.svc=='wd';return dlg('Sign in to '+n,(own?p1('Your library goes into a folder named Encore Sheets Backup.')+'<label class="f" for="i1">Server address<input class="in1" id="i1" placeholder="cloud.example.com"></label><label class="f" for="i2">Username<input class="in1" id="i2"></label><label class="f" for="i3">App password<input class="in1" id="i3" type="password"></label>':p1('Finish in the browser window that just opened. Your library goes into a folder named Encore Sheets Backup.'))+btns(btn('Cancel',a('back')),btn(own?'Sign in':'I’ve signed in',a('added'),1)))},
+ // One place
+ place:()=>{const p=at(),n=cps(p).length+S.kept.filter(k=>k.on.includes(p.id)).length;
+  const top={ok:()=>hero('ok','check','Up to date','Last change saved 2 minutes ago.'+(p.s=='dev'?' Lost if this device is lost.':''),btns(btn('Keep a copy of today',a('keep',p.id),1))),
+   first:()=>hero('am','up','First backup','Only changes go up after this.',bar()+btns(btn('Pause',say('Pauses. What’s already uploaded is kept.')))),
+   wait:()=>hero('am','clock','3 changes waiting','They go up as soon as you’re on Wi‑Fi.',btns(btn('Use cellular data now',a('now')))),
+   full:()=>hero('bad','alert','Not backed up here for 10 days',FULL+(cloud().length>1?' Your other places are up to date.':''),btns(btn('Change account',a('svcAcct')),btn('Try again',a('fix'),1)))}[p.st]();
+  return dlg(label(p),top+gap+grp(row('clock','Schedule',p.auto?p.k+(p.k==1?' older copy, ':' older copies, ')+EVERY[p.f]:'Latest copy only',go('sched')),row('box','What goes in',incT(p),go('inc')),row('back','Backups here',p.st=='first'?'None yet':n?'Latest and '+n:'Latest',p.st=='first'?'':go('list')))
+   +gap+grp(p.c?row('user','Change account','',a('svcAcct')):row('folder','Save to',p.s=='dev'?'Encore Backups':'Encore on USB',say('Opens the folder picker')),p.c?sw(p.cell,a('t','cell'),'signal','Use cellular data','Otherwise waits for Wi‑Fi'):'')
+   +gap+grp('<button class="row" '+go('rem')+'>'+I('x')+'<span class="m">Remove this place<small>Backups already there are kept</small></span></button>'))},
+ sched:()=>{const p=at();return dlg('Schedule',grp('<div class="row" style="min-height:66px"><span class="live '+(p.st=='ok'?'':'off')+'"></span><span class="m"><b>Latest copy</b><small>Always up to date. Saved a moment after each change.</small></span></div>')+lab('Checkpoints')
+  +grp(sw(p.auto,a('t','auto'),'back','Keep older copies too','In case you need something you deleted or changed'),p.auto?'<div class="field"><span>Keep one from every</span><div class="seg">'+EV.map((t,i)=>'<button aria-pressed="'+(p.f==i)+'" '+a('f',i)+'>'+t+'</button>').join('')+'</div></div><div class="row" style="border-top:1px solid var(--line)"><span class="m">How many to keep<small>When there’s a new one, the oldest goes</small></span><span class="step"><button class="ib" aria-label="Fewer" '+a('k',-1)+(p.k<2?' disabled':'')+'>'+I('minus')+'</button><span>'+p.k+'</span><button class="ib" aria-label="More" '+a('k',1)+(p.k>11?' disabled':'')+'>'+I('plus')+'</button></span></div>':'')
+  +'<p class="p" style="margin:12px 4px 0">'+(p.auto?'<span style="color:var(--t1);font-weight:500">You can go back '+reach(p)+'.</span>':'Only the latest copy is kept. If you delete something by mistake, it goes from the backup too. You can still use “Keep a copy of today” yourself.')+'</p>')},
+ inc:()=>{const p=at();return dlg('What goes in',p1('Scores, markings and setlists are always in.')+grp(sw(p.rec,a('t','rec'),'mic','Recordings &amp; practice tracks','180 MB'),sw(p.set,a('t','set'),'gear','App settings'),sw(p.ped,a('t','ped'),'pedal','Pedal &amp; MIDI bindings')))},
+ list:()=>{const p=at(),r=(t,s,k)=>row('',t,'',a('bk',k,p.id),s),kp=S.kept.map((k,i)=>[k,i]).filter(([k])=>k.on.includes(p.id)),c=cps(p);return dlg('Backups here',grp(r('Latest',(p.st=='full'?'6 December · 305':'Saved 2 minutes ago · 312')+' scores','latest'))+(kp.length?lab('Kept by you')+grp(...kp.map(([k,i])=>r(k.t,scores(k.d)+' scores','kept:'+i))):'')+(c.length?lab('Checkpoints')+grp(...c.map(d=>r(fmt(d),scores(d)+' scores',d))):''))},
+ rem:()=>{const p=at(),left=S.pl.filter(q=>q!=p&&q.c).length;return dlg('Remove '+(p.s=='dev'?'this device':label(p))+'?',p1('Encore stops backing up here. Backups already there are kept'+(p.c?' in your '+p.n+'.':'.'))+(left?'':'<p class="p am" style="margin:0 4px">'+(S.pl.length>1?'This leaves your library only on this device.':'This leaves your library without any backup.')+'</p>')+btns(btn('Cancel',a('back')),btn('Remove',a('remove'),'d')))},
+ // Restoring
+ else:()=>dlg('Somewhere else',grp(...['gd','db','od','nc','wd'].map(s=>row('cloud',SVC[s][0],'',say('Asks you to sign in, then lists the backups found there'))),row('file','A backup file…','',say('Opens the file picker, then goes to the next step')))),
+ bk:()=>{const b=info(),on=b.on.map(i=>S.pl.find(p=>p.id==i)).filter(Boolean),f=on.find(p=>p.id==S.from)||on.find(p=>!p.c)||on[0];
+  const lacks=p=>{const l=[!p.rec&&'recordings',!p.set&&'app settings',!p.ped&&'pedal bindings'].filter(Boolean);return l.length?'Without '+l.join(', ').replace(/, ([^,]*)$/,' or $1'):''};
+  const why=p=>[!p.c&&'Nothing to download',lacks(p)].filter(Boolean).join('. ');
+  return dlg(b.t,hero('am','back',b.n+' scores, '+b.l+' setlists',b.n<312?'Made before your last '+(312-b.n)+' scores were added.':'Has every score you have now.')
+   +(on.length>1?lab('Take it from')+grp(...on.map(p=>rad(p==f,a('from',p.id),p.ic,label(p),why(p)))):'')
+   +lab('What should happen?')+grp(rad(S.how==0,a('how',0),'','Replace this library','It goes back to how it was. A snapshot of your markings and setlists is kept first.'),rad(S.how==1,a('how',1),'','Add to this library','Brings in what’s missing or newer. You see every change first.'))
+   +(S.how==0&&(f.set||f.ped)?gap+grp(f.set?sw(S.rset,a('r','rset'),'gear','Restore app settings'):'',f.ped?sw(S.rped,a('r','rped'),'pedal','Restore pedal &amp; MIDI bindings'):''):'')
+   +btns(S.how?btn('See what changes',say('Opens Sync › Merge from a backup, with this backup already chosen'),1):btn('Replace library',a('restore'),1))
+   +(b.kept!=null?'<div style="text-align:center;margin-top:6px"><button class="link" '+a('del',b.kept)+'>Delete this copy</button></div>':''))},
+ ready:()=>dlg('Your library is ready',p1('PDFs are still downloading. The ones you open go first.')+'<div class="prog"><i style="width:58%"></i></div><small>181 of 312 files</small>'+btns(btn('Open library',a('close'),1)))};
+const incT=p=>{const o=[!p.rec&&'recordings',!p.set&&'settings',!p.ped&&'bindings'].filter(Boolean);return o.length?'All but '+names(o):'Everything'};
+const info=()=>{const k=String(S.bk);if(k=='latest'){const p=S.pl.find(p=>p.id==S.from);return p&&p.st=='full'?{t:'6 December',n:305,l:13,on:[p.id]}:{t:'Latest',n:312,l:14,on:S.from&&!latestOn().includes(S.from)?[S.from]:latestOn()}}
+ if(k[0]=='k'){const i=+k.slice(5),c=S.kept[i];return {t:c.t,n:scores(c.d),l:scores(c.d)>305?14:13,on:c.on,kept:i}}
+ const n=scores(+k);return {t:fmt(+k),n,l:n>305?14:13,on:(backups().find(b=>b[0]==+k)||[0,[S.sel]])[1]}};
+// The Tools menu line that opens the popup
+const tools=()=>{const bad=S.pl.find(p=>p.st=='full'),f=S.pl.find(p=>p.st=='first'),n=S.pl.length;
+ const[c,ic,t,s]=!n?['bad','alert','Not backed up','Tap to fix']:bad?['bad','alert',label(bad)+' is full','Not backed up there for 10 days']:f?['am','up','Backing up to '+label(f),S.pct+'%']:S.pl.some(p=>p.st=='wait')?['am','clock','3 changes waiting for Wi‑Fi','']:!cloud().length?['am','tablet','Backed up on this device only','']:['ok','check',n==1?'Backed up':'Backed up in '+n+' places',''];
+ return '<div class="menu">'+row('signal','Sync')+row('box','Backup','',a('open'))+row('x','Trash')+'<button class="row stat '+(c=='bad'?'alert':'')+'" '+a('open',bad?bad.id:'')+'><span class="'+c+'" style="display:flex">'+I(ic)+'</span><span class="m">'+t+(s?'<small>'+s+'</small>':'')+'</span>'+tail+'</button></div>'};
+PG.tools=tools;
+
+// Review controls
+const SC=[['one','Only this device'],['ok','Three places'],['first','First upload'],['wait','No Wi‑Fi'],['full','One place is full']];
+const SCR=[['tools','Tools menu',['tools']],['main','Back up',['main']],['restore','Restore',['main']],['add','Add a place',['main','add']],['file','Save a file',['main','file']],['place','A place',['main','place']],['sched','Schedule',['main','place','sched']],['inc','What goes in',['main','place','inc']],['list','Backups here',['main','place','list']],['bk','Restoring',['main','bk']]];
+const NOTE={tools:'The line at the bottom of the Tools menu says how backups stand. Tapping it opens the popup, or goes straight to the place with a problem.',main:'One status for the whole library, then every place with its own. One good copy in the cloud is enough to count as backed up.',restore:'Every copy from every place in one list. The icons show where each one is.',add:'Pick a service, sign in, and the first backup starts. The same service can be added twice.',file:'A copy you look after yourself: for a USB stick, an email or another person. Open it again from Restore › Somewhere else.',sign:'The last step before the first backup starts.',place:'Everything about one place.',sched:'One copy that’s always current, and older ones to go back to.',inc:'Set for each place, so a small account can skip recordings.',list:'Only the copies in this place.',rem:'Says what’s left when this place is gone.',else:'For a new device, or a file someone gave you.',bk:'Choose which copy to use, then replace this library or add to it.',ready:'You can play while the PDFs download.'};
+const $=i=>document.getElementById(i);let tm,tt;
+const top1=()=>S.nav[S.nav.length-1];
+function draw(){const t=top1(),cur=t=='main'&&S.tab?'restore':t;
+ $('sc').innerHTML='<b>Situation</b>'+SC.map(([k,l])=>'<button '+a('sit',k)+' aria-pressed="'+(S.sc==k)+'">'+l+'</button>').join('');
+ $('go').innerHTML='<b>Screen</b>'+SCR.map(([k,l])=>'<button '+a('jump',k)+' aria-pressed="'+(cur==k)+'">'+l+'</button>').join('');
+ $('note').textContent=NOTE[cur];
+ $('app').innerHTML='<div class="bar"><b>Clair de lune</b><button class="ib" aria-label="Tools" '+a('close')+'>'+I('gear')+'</button></div><div class="body"><div class="page"><h4>Clair de lune</h4>'+'<i></i>'.repeat(16)+'</div><div class="scrim"></div>'+PG[t]()+'</div>'+(S.toast?'<div class="toast" role="status">'+S.toast+'</div>':'')}
+const upload=()=>{S.pct=4;clearInterval(tm);tm=setInterval(()=>{S.pct+=4;if(S.pct>=100){clearInterval(tm);for(const p of S.pl)if(p.st=='first')p.st='ok';draw();return}
+ const i=document.querySelector('#app .pct'),m=document.querySelector('#app .st.am');if(i){i.previousElementSibling.firstChild.style.width=S.pct+'%';i.textContent=S.pct+'% of 1.4 GB · you can close this and keep playing'}if(m&&m.lastChild.nodeType==3)m.lastChild.data=S.pct+'%'},240)};
+const push=p=>S.nav.push(p),home=(tab=0)=>{S.nav=['main'];S.tab=tab};
+const A={
+ sit:k=>{clearInterval(tm);Object.assign(S,{sc:k,pl:SIT[k](),pct:34,more:false,how:0,from:'',bk:null});S.sel=(S.pl.find(p=>p.st=='full')||S.pl[0]).id;S.kept=KEPT();if(!['tools','main','add','file','place','sched','inc','list'].includes(top1()))home();if(k=='first'&&top1()=='list')home()},
+ jump:k=>{const s=SCR.find(x=>x[0]==k);S.nav=[...s[2]];S.tab=k=='restore'||k=='bk'?1:0;S.from='';S.how=0;if(!S.pl.length&&['place','sched','inc','list','bk'].includes(k))return home(k=='bk'?1:0);if(k=='list'&&at().st=='first')S.sel='dev';if(k=='bk')S.bk=backups()[0]?backups()[0][0]:'latest'},
+ go:push,back:()=>S.nav.pop(),tab:i=>{S.tab=+i;S.more=false},close:()=>{S.nav=['tools'];S.tab=0},
+ open:id=>{home();if(id){S.sel=id;push('place')}},
+ say:t=>toast(t),more:()=>{S.more=true},
+ place:id=>{S.sel=id;push('place')},
+ svc:s=>{S.svc=s;if(SVC[s][2])push('sign');else added(s)},
+ added:()=>{if(S.re){S.re=false;S.nav.pop();at().st='ok';toast('Account changed')}else added(S.svc)},
+ svcAcct:()=>{S.svc=at().s;S.re=true;push('sign')},
+ now:()=>{at().st='ok';at().cell=true;toast('3 changes backed up')},
+ fix:()=>{at().st='ok';toast('Backed up. '+label(at())+' is up to date.')},
+ t:k=>{at()[k]=!at()[k]},f:i=>{at().f=+i},k:d=>{at().k=Math.max(1,Math.min(12,at().k+ +d))},
+ keep:id=>{const on=(id?[id]:S.pl.filter(p=>p.st=='ok'||p.st=='wait').map(p=>p.id)),old=S.kept.find(k=>k.d==NOW);if(old)old.on=[...new Set([...old.on,...on])];else S.kept.unshift({t:'Today, 14:30',d:NOW,on});toast('Today’s copy is kept until you delete it')},
+ remove:()=>{S.pl=S.pl.filter(p=>p!=at());S.kept=S.kept.filter(k=>k.on.some(i=>S.pl.some(p=>p.id==i)));home()},
+ bk:(k,id)=>{S.bk=k;S.from=id||'';S.how=0;push('bk')},
+ fi:k=>{S.fi[k]=!S.fi[k]},mkfile:()=>{S.mk=true;setTimeout(()=>{S.mk=false;if(top1()=='file')S.nav.pop();toast('File ready. Opens the share sheet, or a Save window on a computer.');draw()},1400)},
+ from:id=>{S.from=id},how:i=>{S.how=+i},r:k=>{S[k]=!S[k]},restore:()=>{S.nav=['ready']},
+ del:i=>{S.kept.splice(+i,1);S.nav.pop();toast('Copy deleted')}};
+function added(s){let id=s;while(S.pl.some(p=>p.id==id))id=s+((+id.slice(s.length)||1)+1);const p=mk(id,{st:'first',acct:id==s?'Personal':id.endsWith('2')?'Band':'Account '+id.slice(s.length)});const i=S.pl.findIndex(q=>q.s=='dev');S.pl.splice(i<0?S.pl.length:i,0,p);S.sel=id;home();upload()}
+function toast(t){S.toast=t;clearTimeout(tt);tt=setTimeout(()=>{S.toast='';document.querySelector('.toast')?.remove()},3200)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.a)return;const d=b.dataset.a,[c,...r]=d.split('|');S.toast='';
+ if(c!='added'&&c!='svcAcct')S.re=false;
+ A[c](...r);draw();document.querySelector('[data-a="'+CSS.escape(d)+'"]')?.focus({preventScroll:true})});
+draw();
+</script>
+</body>
+</html>

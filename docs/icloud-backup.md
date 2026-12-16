@@ -31,7 +31,7 @@ under Settings › iCloud › Manage storage.
 On a device signed in to iCloud, with a library of a few real PDFs:
 
 1. A build without `ENCORE_ICLOUD` still builds, signs and runs.
-2. Tools › Backup lists iCloud Drive. Choosing it makes the first backup,
+2. Tools › Backup › Add a place lists iCloud Drive. Choosing it makes the first backup,
    and the card says it's done only after the uploads are.
 3. Pause during the first backup, then Resume: it finishes.
 4. Change one score and back up again: only a little is uploaded.
@@ -43,7 +43,7 @@ On a device signed in to iCloud, with a library of a few real PDFs:
    works.
 8. Airplane mode during a backup: it fails, then catches up later.
 9. Full iCloud storage: Backup says it's full.
-10. Back up from two devices: both are listed under Choose another backup.
+10. Back up from two devices: both are listed under Restore, the other with its device's name.
 
 When it works, add iCloud to the user guide (`website/guide/src/14-sync.md`)
 and the privacy page.

@@ -131,15 +131,18 @@ abstract final class Backups {
   /// Hands [use] what a full backup holds now (for a cloud backup, which
   /// uploads the files one by one): files by their path inside it, among
   /// them a copy of the library's database that lasts until [use] is
-  /// done, and files made for it.
+  /// done, and files made for it. [onRead] is called just before they're
+  /// read: a later change may not be in them.
   static Future<T> withContents<T>(
     Future<T> Function(Map<String, String> files, Map<String, List<int>> made)
     use, {
     required bool settings,
     required bool bindings,
     bool Function(String relative)? include,
+    void Function()? onRead,
   }) async {
     await AppStorage.flush();
+    onRead?.call();
     final c = await _files(
       full: true,
       parts: _parts(settings: settings, bindings: bindings),
@@ -181,11 +184,13 @@ abstract final class Backups {
     }),
   );
 
-  static void _record(int bytes) => AppStorage.write('backup', {
-    'last': DateTime.now().toIso8601String(),
-    'bytes': bytes,
-    'full': true,
-  });
+  /// A file name for a backup made at [t]: "Encore backup 2026-12-07
+  /// 21.04.zip".
+  static String fileName(DateTime t) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final day = '${t.year}-${two(t.month)}-${two(t.day)}';
+    return 'Encore backup $day ${two(t.hour)}.${two(t.minute)}.zip';
+  }
 
   /// The [BackupPart]s asked for by [settings] and [bindings].
   static Set<BackupPart> _parts({
@@ -203,7 +208,6 @@ abstract final class Backups {
     bool bindings = true,
     void Function(double)? onProgress,
     bool Function(String relative)? include,
-    bool record = true,
   }) async {
     await AppStorage.flush();
     final parts = _parts(settings: settings, bindings: bindings);
@@ -216,7 +220,6 @@ abstract final class Backups {
       return _zipInMemory(c.files, made);
     });
     onProgress?.call(1);
-    if (record && full) _record(zip.length);
     return zip;
   }
 
@@ -272,15 +275,17 @@ abstract final class Backups {
 
   /// Writes a full backup to [out], streaming it from the library's files
   /// in a background isolate, and returns its size. App settings go in
-  /// when [settings], pedal and MIDI bindings when [bindings].
+  /// when [settings], pedal and MIDI bindings when [bindings]; [include]
+  /// picks the other files (all if null).
   static Future<int> writeFull(
     File out, {
     bool settings = true,
     bool bindings = true,
+    bool Function(String relative)? include,
   }) async {
     await AppStorage.flush();
     final parts = _parts(settings: settings, bindings: bindings);
-    final c = await _files(full: true, parts: parts);
+    final c = await _files(full: true, parts: parts, include: include);
     final made = {...c.made, 'backup.json': _info(full: true, parts: parts)};
     final partial = File('${out.path}.partial');
     try {
@@ -294,21 +299,14 @@ abstract final class Backups {
     }
     if (out.existsSync()) out.deleteSync();
     final done = await partial.rename(out.path);
-    final bytes = await done.length();
-    _record(bytes);
-    return bytes;
+    return done.length();
   }
 
-  /// When the last backup was made and how big it was.
-  static ({DateTime at, int bytes, bool full})? get last {
-    final j = AppStorage.read('backup');
-    final at = DateTime.tryParse(j?['last'] as String? ?? '');
-    if (j == null || at == null) return null;
-    return (at: at, bytes: j['bytes'] as int? ?? 0, full: j['full'] == true);
-  }
-
-  /// The parts the backup file at [file] holds, from its `backup.json`.
-  static Future<Set<BackupPart>> partsIn(File file) {
+  /// What the backup file at [file] holds, from its `backup.json`: its
+  /// parts, its scores and when it was made (null when it doesn't say).
+  static Future<({Set<BackupPart> parts, int? scores, DateTime? made})> infoOf(
+    File file,
+  ) {
     final path = file.path;
     return Isolate.run(
       () => _BackupZip.open((bytes: null, path: path), (a) async {
@@ -316,8 +314,11 @@ abstract final class Backups {
         if (info == null) {
           throw const FormatException("That file isn't an Encore backup");
         }
-        return BackupContents.fromInfo(
-          jsonDecode(utf8.decode(info.content)) as Map,
+        final j = jsonDecode(utf8.decode(info.content)) as Map;
+        return (
+          parts: BackupContents.fromInfo(j),
+          scores: j['scores'] as int?,
+          made: DateTime.tryParse(j['created'] as String? ?? ''),
         );
       }),
     );

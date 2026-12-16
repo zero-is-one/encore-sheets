@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backup popup redesigns</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+html{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:"Work Sans",system-ui,sans-serif;font-size:14px;line-height:1.45;color:var(--foreground,CanvasText)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:start;cursor:pointer}
+button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+p{margin:0}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1180px;margin:0 auto}
+/* Review controls, not part of the app */
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.pills b{width:76px;font-size:13px;font-weight:600}
+.pills button{padding:7px 12px;border-radius:99px;border:1px solid var(--border,#8885);font-size:13px}
+.pills [aria-pressed=true]{background:var(--foreground,CanvasText);color:var(--background,Canvas);border-color:transparent}
+.note{margin:10px 0 14px;font-size:13.5px;max-width:78ch}
+.note span{opacity:.75}
+/* The app */
+.app{--t1:#ffffffd9;--t2:#ffffffb3;--t3:#ffffff99;--fill:#ffffff0f;--line:#ffffff14;--amber:#f5b841;--em:#34d399;--rose:#fb7185;
+ color:var(--t1);background:#24252b;border-radius:16px;overflow:hidden;position:relative;min-height:760px;display:flex;flex-direction:column;container-type:inline-size;color-scheme:dark}
+.bar{height:54px;background:#15161b;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:var(--t2)}
+.bar b{font:600 18px "EB Garamond",serif;color:var(--t1)}
+.body{flex:1;position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px 14px}
+.page{position:absolute;inset:18px 11% 0;background:#fdfcf8;border-radius:3px 3px 0 0;padding:34px 8%;overflow:hidden}
+.page i{display:block;height:33px;margin-bottom:44px;background:repeating-linear-gradient(#8f8d86 0 1px,#0000 1px 8px)}
+.page h4{font:600 24px "EB Garamond",serif;color:#222;text-align:center;margin:0 0 30px}
+.scrim{position:absolute;inset:0;background:#0009}
+.dlg{position:relative;width:min(var(--w,480px),100%);background:#15161b;border:1px solid #ffffff1f;border-radius:20px;padding:20px;box-shadow:0 20px 50px #0008}
+.dh{display:flex;align-items:center;gap:4px;margin-bottom:16px;min-height:44px}
+.dh h3{flex:1;font:600 23px/1.2 "EB Garamond",serif;margin:0}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--t2);flex:none}
+.ib:hover{background:#ffffff14}.dh .ib:last-child{margin-right:-10px}.dh .bk{margin-left:-12px}
+.grp,.card{background:var(--fill);border-radius:14px}
+.grp{overflow:hidden}.card{padding:16px}
+.grp>*+*{border-top:1px solid var(--line)}
+.gap{height:14px}
+.lab{font-size:13px;font-weight:600;color:var(--t2);margin:18px 4px 8px}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:7px 14px;width:100%}
+button.row:hover{background:#ffffff0a}
+.m{flex:1}
+small{display:block;font-size:12.5px;color:var(--t3)}
+.v{color:var(--t3);font-size:13px;text-align:end;max-width:55%}
+svg.c{width:14px;height:14px;opacity:.5}
+.sw{width:42px;height:25px;border-radius:99px;background:#ffffff2e;position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+[aria-checked=true]>.sw{background:var(--amber)}[aria-checked=true]>.sw:after{transform:translateX(17px)}
+.radio{width:20px;height:20px;border:2px solid #ffffff59;border-radius:50%;flex:none}
+[aria-checked=true]>.radio{border:6px solid var(--amber)}
+.field{padding:11px 14px;display:grid;gap:8px}
+.seg{display:flex;background:#ffffff14;border-radius:11px;padding:3px}
+.seg button{flex:1;text-align:center;border-radius:8px;min-height:40px;font-size:13.5px;color:var(--t2)}
+.seg [aria-pressed=true]{background:#ffffff2e;color:#fff;font-weight:500}
+.step{display:flex;align-items:center;gap:6px}.step .ib{background:#ffffff14;height:38px}.step .ib:disabled{opacity:.35}
+.step span{width:56px;text-align:center}
+.btn{min-height:46px;border-radius:12px;padding:8px 18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#ffffff14;text-align:center}
+.btn:hover{background:#ffffff21}.btn.a{background:var(--amber);color:#15161b}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.btns .btn{flex:1 1 130px}
+.link{min-height:44px;color:var(--t2);text-decoration:underline;text-underline-offset:3px}
+.prog{height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden;margin:14px 0 8px}.prog i{display:block;height:100%;background:var(--amber);border-radius:3px}
+.ok{color:var(--em)}.am{color:var(--amber)}.bad{color:var(--rose)}
+.orb{width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,currentColor 15%,#0000);display:grid;place-items:center;flex:none}
+.hero{display:flex;gap:14px;align-items:flex-start}.hero b{font-size:16px;font-weight:600}.hero p,.p{color:var(--t2);font-size:14px;margin-top:3px}
+.p.ok{color:var(--em)}.p.am{color:var(--amber)}.p.bad{color:var(--rose)}
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#34353d;border-radius:12px;padding:12px 18px;width:max-content;max-width:calc(100% - 28px);box-shadow:0 8px 24px #0008}
+/* 1 */
+.ans{text-align:center;padding:10px 0 4px}
+.ans .orb{width:92px;height:92px;margin:0 auto 18px}.ans .orb svg{width:42px;height:42px}
+.ans h2{font:500 29px/1.2 "EB Garamond",serif;margin:0 0 6px;text-wrap:balance}
+.ans .p{max-width:38ch;margin-inline:auto}
+/* 2 */
+.two{display:grid;gap:12px}
+.place{display:flex;flex-direction:column;gap:14px}.place .grp{background:#ffffff0a}.place>.btn,.place>.end{margin-top:auto}
+/* 3 */
+.tl{display:grid;gap:18px;margin-top:10px}
+.line{position:relative}
+.line:before{content:"";position:absolute;left:21px;top:24px;bottom:24px;width:2px;background:#ffffff24}
+.pt{border-radius:12px;position:relative}.pt[aria-checked=true]{background:#ffffff1a}
+.dot{width:16px;height:16px;border-radius:50%;background:#15161b;border:2px solid #ffffff80;flex:none}
+.pt[aria-checked=true] .dot{background:var(--amber);border-color:var(--amber)}
+.mon{margin:10px 0 2px 42px;font-size:13px;color:var(--t3)}
+.side{display:none}.in{margin:4px 0 10px 42px}
+.big{font:500 25px/1.2 "EB Garamond",serif}
+/* 4 */
+.acc{padding:0 14px 14px}.acc .grp{background:#ffffff0a}
+.turn{transform:rotate(90deg)}
+.q{margin:18px 4px 8px;font-weight:600;font-size:14.5px}
+/* 5 */
+.say{font:500 26px/1.55 "EB Garamond",serif;text-wrap:pretty}
+.w{display:inline;font:inherit;line-height:1.2;color:var(--amber);border-bottom:2px dotted #f5b84199}.w[aria-expanded=true]{border-bottom-style:solid;background:#f5b84124}
+.pickr{margin:12px 0 4px;background:var(--fill);border-radius:14px;overflow:hidden}
+.rule{border:0;border-top:1px solid var(--line);margin:18px 0}
+@container(min-width:660px){.two{grid-template-columns:1fr 1fr}.tl{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}.side{display:block}.in{display:none}}
+@container(max-width:480px){.page{inset:18px 4% 0}.dlg{padding:16px}.say{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="pills" id="vs" role="group" aria-label="Design"></div>
+ <div class="pills" id="sc" role="group" aria-label="Situation"></div>
+ <p class="note" id="note" aria-live="polite"></p>
+ <div class="app" id="app"></div>
+</div>
+<script>
+const P={cloud:'<path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 10.200 4 4 0 0 1 17.500 18Z"/>',
+up:'<path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 10.200 4 4 0 0 1 17.500 18"/><path d="M12 20v-8m-3 3 3-3 3 3"/>',
+check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16v.2"/>',
+tablet:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 17.500h2"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',
+right:'<path d="m9 5 7 7-7 7"/>',left:'<path d="m15 5-7 7 7 7"/>',back:'<path d="M4 5v5h5"/><path d="M4.600 14.500A8 8 0 1 0 6 7L4 10"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',signal:'<path d="M5 19v-3M10 19v-7M15 19V8M20 19V4"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+gear:'<circle cx="8" cy="7" r="2.500"/><circle cx="16" cy="17" r="2.500"/><path d="M10.500 7H20M4 7h1.500M4 17h9.500M18.500 17H20"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5"/>',
+folder:'<path d="M3 18V6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>',
+pedal:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 10v4M16 10v4"/>',
+minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',box:'<path d="M4 8v11h16V8M3 4h18v4H3zM10 12h4"/>'};
+const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const S={v:0,sc:'ok',pg:'home',svc:'Google Drive',auto:true,freq:0,local:true,lfreq:1,keep:3,cell:false,rec:true,set:true,ped:true,rset:true,rped:true,b:0,how:0,tab:0,open:'',menu:'',src:0,now:false,pct:34,toast:''};
+const FREQ=['Daily','Weekly','Monthly'],EV=['every day','every week','every month'];
+// Sample backups: when, in the cloud, scores, setlists
+const ALL=[['Today, 02:10',1,312,14],['Yesterday, 02:10',1,312,14],['14 December, 02:11',1,309,14],['13 December, 19:40',0,309,14],['7 December, 02:10',1,305,13],['6 December, 18:22',0,305,13],['30 November, 02:10',1,298,13],['29 November, 20:05',0,298,13]];
+const list=()=>{const l=ALL.filter((b,i)=>S.sc=='none'?!b[1]:S.sc=='bad'?i>2:true);return S.now&&S.sc=='ok'?[['Just now',1,312,14],...l]:l};
+const cur=()=>list()[S.b]||list()[0];
+const place=b=>b[1]?S.svc:'This device';
+const low=t=>t.replace(/^[TYJ]/,c=>c.toLowerCase());
+const lastT=()=>S.now?'Just now':'Today, 02:10';
+// Parts
+const go=p=>`data-set="pg:${p}"`;
+const row=(ic,l,v='',a='',sub='')=>`<${a?'button':'div'} class="row" ${a}>${I(ic)}<span class="m">${l}${sub?`<small>${sub}</small>`:''}</span>${v?`<span class="v">${v}</span>`:''}${a?I('right','c'):''}</${a?'button':'div'}>`;
+const tog=(k,ic,l,sub='')=>`<button class="row" role="switch" aria-checked="${S[k]}" data-tog="${k}">${I(ic)}<span class="m">${l}${sub?`<small>${sub}</small>`:''}</span><span class="sw"></span></button>`;
+const rad=(k,i,l,sub='')=>`<button class="row" role="radio" aria-checked="${S[k]===i}" data-set="${k}:${i}"><span class="m">${l}${sub?`<small>${sub}</small>`:''}</span><span class="radio"></span></button>`;
+const seg=(k,o)=>`<div class="seg">${o.map((t,i)=>`<button aria-pressed="${S[k]===i}" data-set="${k}:${i}">${t}</button>`).join('')}</div>`;
+const field=(l,k)=>`<div class="field"><span>${l}</span>${seg(k,FREQ)}</div>`;
+const grp=(...c)=>`<div class="grp">${c.join('')}</div>`;
+const lab=t=>`<div class="lab">${t}</div>`;
+const gap='<div class="gap"></div>';
+const btn=(t,a,amber,ic='')=>`<button class="btn ${amber?'a':''}" ${a}>${ic?I(ic):''}${t}</button>`;
+const btns=(...b)=>`<div class="btns">${b.join('')}</div>`;
+const prog=()=>`<div class="prog"><i style="width:${S.pct}%"></i></div><small class="pct">${S.pct}% · you can close this and keep playing</small>`;
+const run='data-run="1"',fileBtn='data-say="Backup file created · 1.4 GB. The share sheet opens."',merge='data-say="Opens Sync › Merge from a backup, with this backup already chosen"';
+const keep=()=>`<div class="row">${I('box')}<span class="m">Keep</span><span class="step"><button class="ib" aria-label="Keep fewer" data-keep="-1" ${S.keep<2?'disabled':''}>${I('minus')}</button><span>Last ${S.keep}</span><button class="ib" aria-label="Keep more" data-keep="1">${I('plus')}</button></span></div>`;
+const inc=()=>tog('rec','mic','Recordings &amp; practice tracks','180 MB in cloud backups. Files on this device always hold them.')+tog('set','gear','App settings')+tog('ped','pedal','Pedal &amp; MIDI bindings');
+const cellR=()=>tog('cell','signal','Use cellular data','Otherwise waits for Wi‑Fi');
+const autoR=()=>tog('auto','clock','Back up automatically')+(S.auto?field('How often','freq'):'');
+const cloudSet=()=>autoR()+row('user','Account',S.svc,go('account'))+cellR();
+const devSet=()=>tog('local','clock','Back up automatically')+(S.local?field('How often','lfreq')+keep()+row('folder','Save to','Documents › Encore Backups','data-say="Opens the folder picker"'):'');
+const svcs=()=>grp(...['Google Drive','Dropbox','OneDrive','Nextcloud','WebDAV'].map(n=>`<button class="row" data-svc="${n}">${I('cloud')}<span class="m">${n}</span>${I('right','c')}</button>`));
+const dlg=(title,c,o={})=>`<div class="dlg" style="--w:${o.w||480}px" role="dialog" aria-label="${title}"><div class="dh">${o.back?`<button class="ib bk" aria-label="Back" ${go(o.back)}>${I('left')}</button>`:''}<h3>${title}</h3>${o.gear?`<button class="ib" aria-label="Backup settings" ${go('settings')}>${I('gear')}</button>`:''}<button class="ib" aria-label="Close" data-say="Closes the popup. A running backup carries on.">${I('x')}</button></div>${c}</div>`;
+const head=(c,ic,t,p)=>`<div class="hero"><span class="orb ${c}">${I(ic)}</span><div class="m"><b>${t}</b><p>${p}</p></div></div>`;
+const hero=(c,ic,t,p,x='')=>`<div class="card">${head(c,ic,t,p)}${x}</div>`;
+const full=()=>`${S.svc} is full. Free up space there, or use another account.`;
+const fix=()=>btns(btn('Change account',go('account')),btn('Try again',run,1));
+const pause=btn('Pause','data-say="Pauses. What’s already uploaded is kept."');
+const choice=()=>grp(rad('how',0,'Replace this library','It goes back to how it was. A snapshot of your markings and setlists is kept first.'),rad('how',1,'Add to this library','Brings in what’s missing or newer. You see every change first.'))+(S.how?'':gap+grp(tog('rset','gear','Restore app settings'),tog('rped','pedal','Restore pedal &amp; MIDI bindings')));
+const act=()=>btns(S.how?btn('See what changes',merge,1):btn('Replace library',go('restoring'),1));
+// Pages several designs share
+const PG={
+ settings:()=>dlg('Backup settings',(S.sc=='none'?'':lab('In your cloud')+grp(cloudSet()))+lab('On this device')+grp(devSet(),row('file','Create a backup file now','',fileBtn))+lab('What else goes in')+grp(inc()),{back:'home'}),
+ account:()=>dlg(S.sc=='none'?'Set up cloud backup':'Change account','<p class="p" style="margin:0 0 12px">Pick where your cloud backups go.</p>'+svcs(),{back:'home'}),
+ restore:()=>dlg('Restore a backup',grp(...list().map((b,i)=>`<button class="row" data-set="b:${i}" data-go="confirm">${I(b[1]?'cloud':'tablet')}<span class="m">${b[0]}<small>${place(b)} · ${b[2]} scores</small></span>${I('right','c')}</button>`),row('file','Choose a backup file…','','data-say="Opens the file picker, then the same next step"'))+(S.sc=='none'?btns(btn('Look in a cloud account','data-say="Asks you to sign in, then lists the backups found there"',0,'cloud')):''),{back:'home'}),
+ confirm:()=>{const b=cur();return dlg('Restore this backup',head('am',b[1]?'cloud':'tablet',b[0],`${place(b)} · ${b[2]} scores, ${b[3]} setlists`)+gap+choice()+act(),{back:S.v==0||S.v==1?'restore':'home'})},
+ restoring:()=>dlg('Your library is ready',`<p class="p" style="margin:0">${cur()[1]?'PDFs are still downloading. The ones you open go first.':`It’s back to how it was: ${low(cur()[0])}.`}</p>${cur()[1]?'<div class="prog"><i style="width:58%"></i></div><small>181 of 312 files</small>':''}${btns(btn('Open library',go('home'),1))}`)};
+
+// 1. One answer
+const v1=()=>{const dev=row('tablet','This device',S.local?'13 December':'Off'),rs=btn('Restore…',go('restore'),0,'back');
+ const a=(c,ic,t,p,x)=>dlg('Backup',`<div class="ans"><span class="orb ${c}">${I(ic)}</span><h2>${t}</h2><p class="p">${p}</p></div>${x}`,{gear:1,w:460});
+ return {none:()=>a('am','tablet','Your library is only on this device','Pick a cloud service. If this device is lost, sign in on a new one and all 312 scores come back.',gap+svcs()+btns(rs)),
+ ok:()=>a('ok','check','Your library is backed up','312 scores, 14 setlists, 1.4 GB',gap+grp(row('cloud',S.svc,lastT()),dev)+btns(rs,btn('Back up now',run,1))),
+ run:()=>a('am','up',`Backing up to ${S.svc}`,'312 scores, 14 setlists',prog()+btns(pause)),
+ bad:()=>a('bad','alert','Not backed up for 9 days',full(),gap+grp(row('cloud',S.svc,'7 December'),dev)+fix()+`<div style="text-align:center;margin-top:8px"><button class="link" ${go('restore')}>Restore a backup</button></div>`)}[S.sc]()};
+
+// 2. Two places
+const v2=()=>{const c={none:()=>head('am','up','In your cloud','Not set up. This copy survives losing the device.')+svcs(),
+ ok:()=>head('ok','check','In your cloud',`${S.svc} · ${low(lastT())}`)+grp(cloudSet())+btn('Back up now',run,1),
+ run:()=>head('am','up','In your cloud',`Backing up to ${S.svc}`)+`<div>${prog()}</div>`+grp(cloudSet())+pause,
+ bad:()=>head('bad','alert','In your cloud','Not backed up for 9 days. '+full())+grp(cloudSet())+`<div class="end">${fix()}</div>`}[S.sc]();
+ return dlg('Backup',`<div class="two"><div class="card place">${c}</div><div class="card place">${head('','tablet','On this device',S.local?'13 December. Lost if the device is lost.':'Automatic backups are off.')}${grp(devSet())}${btn('Create backup file',fileBtn)}</div></div>${lab('What else goes in, besides scores, markings and setlists')}${grp(inc())}${gap}${grp(row('back','Restore a backup…','',go('restore')))}`,{w:880})};
+
+// 3. Timeline
+const v3=()=>{const b=cur(),less=312-b[2];
+ const det=`<div class="card"><div class="big">${b[0]}</div><p class="p">${place(b)}</p>${gap}${grp(row('file','Scores',String(b[2])),row('box','Setlists',String(b[3])),row('gear','Settings and pedal bindings','Included'))}<p class="p" style="margin-top:12px">${less?`Made before your last ${less} scores were added.`:'Has every score you have now.'}</p>${btns(btn('Add to library…',merge),btn('Restore…',go('confirm'),1))}</div>`;
+ const top={none:()=>hero('am','up','Only on this device','Add a cloud service so your backups survive losing it.',btns(btn('Set up cloud backup',go('account'),1))),
+ ok:()=>`<div class="row" style="padding:0 0 0 7px"><span class="orb ok" style="width:30px;height:30px">${I('check')}</span><span class="m"><b>Your library is backed up</b><small>${S.auto?['Next one tomorrow','Next one next week','Next one next month'][S.freq]:'Automatic backups are off'}</small></span>${btn('Back up now',run,0)}</div>`,
+ run:()=>hero('am','up',`Backing up to ${S.svc}`,'It joins the top of the list when it’s done.',prog()),
+ bad:()=>hero('bad','alert','Not backed up for 9 days',full(),fix())}[S.sc]();
+ let mon='';
+ const pts=list().map((x,i)=>{const m=/November/.test(x[0])?'November':'December',h=m!=mon?`<div class="mon">${m}</div>`:'';mon=m;
+  return h+`<button class="row pt" role="radio" aria-checked="${S.b==i}" data-set="b:${i}"><span class="dot"></span><span class="m">${x[0]}<small>${x[2]} scores</small></span>${I(x[1]?'cloud':'tablet')}</button>${S.b==i?`<div class="in">${det}</div>`:''}`}).join('');
+ return dlg('Backup',top+`<div class="tl"><div><div class="line">${pts}</div>${row('file','Use a backup file…','','data-say="Opens the file picker, then shows the file here"')}</div><div class="side">${det}</div></div>`,{w:860,gear:1})};
+
+// 4. Two tabs
+const v4=()=>{const acc=(k,ic,l,v,c)=>`<div><button class="row" aria-expanded="${S.open==k}" data-open="${k}">${I(ic)}<span class="m">${l}</span><span class="v">${v}</span>${I('right','c '+(S.open==k?'turn':''))}</button>${S.open==k?`<div class="acc">${c}</div>`:''}</div>`;
+ const bk=()=>{const what=[S.rec&&'Recordings',S.set&&'settings',S.ped&&'bindings'].filter(Boolean).join(', ')||'Nothing else';
+  const top={none:()=>hero('am','up','Back up to your cloud','If this device is lost, your whole library comes back on a new one. About 1.4 GB.')+gap+svcs(),
+  ok:()=>hero('ok','check','Your library is backed up',`${lastT()} · 312 scores · 1.4 GB`,btns(btn('Back up now',run,1))),
+  run:()=>hero('am','up',`Backing up to ${S.svc}`,'312 scores · 1.4 GB',prog()+btns(pause)),
+  bad:()=>hero('bad','alert','Not backed up for 9 days',full(),fix())}[S.sc]();
+  const cl=S.sc=='none'?[]:[acc('where','cloud','Where',S.svc,svcs()),acc('when','clock','When',S.auto?FREQ[S.freq]+(S.cell?'':', on Wi‑Fi'):'Only by hand',grp(autoR()+cellR()))];
+  return top+gap+grp(...cl,acc('what','box','What else goes in',what,grp(inc())),acc('dev','tablet','Files on this device',S.local?`${FREQ[S.lfreq]}, last ${S.keep}`:'Off',grp(devSet(),row('file','Create a backup file now','',fileBtn))))};
+ const rs=()=>{const src=cur()[1]?0:1,l=list().map((b,i)=>[b,i]).filter(([b])=>b[1]!=src);
+  return `<div class="q" style="margin-top:4px">Where is it?</div><div class="seg"><button aria-pressed="${!src}" data-src="1">${S.sc=='none'?'Cloud':S.svc}</button><button aria-pressed="${!!src}" data-src="0">This device</button><button data-say="Opens the file picker">A file…</button></div><div class="q">Which one?</div>${grp(...l.map(([b,i])=>rad('b',i,b[0],`${b[2]} scores, ${b[3]} setlists`)))}<div class="q">What should happen?</div>${choice()}${act()}`};
+ return dlg('Backup',seg('tab',['Back up','Restore'])+gap+(S.tab?rs():bk()),{w:500})};
+
+// 5. Plain sentences
+const v5=()=>{const w=(k,t)=>`<button class="w" aria-expanded="${S.menu==k}" data-menu="${k}">${t}</button>`,b=cur();
+ const ex=[S.rec&&'recordings',S.set&&'app settings',S.ped&&'pedal bindings'].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' and $1')||'nothing extra';
+ const M={freq:()=>autoR()+cellR(),svc:svcs,inc,dev:devSet,when:()=>list().map((b,i)=>rad('b',i,b[0],`${place(b)} · ${b[2]} scores`)).join('')+row('file','A backup file…','','data-say="Opens the file picker"'),how:choice};
+ const pk=(...k)=>k.includes(S.menu)?`<div class="pickr">${M[S.menu]()}</div>`:'';
+ const st={none:()=>'<p class="p am">Your library is only on this device for now.</p>',ok:()=>`<p class="p ok">Last backup: ${low(lastT())} · 312 scores</p>`,run:prog,bad:()=>`<p class="p bad">Not backed up for 9 days. ${full()}</p>`}[S.sc]();
+ const main=S.sc=='none'?`Back up my library to ${w('svc','a cloud service')}.`:`Back up my library ${w('freq',S.auto?EV[S.freq]:'only when I ask')} to ${w('svc',S.svc)}, with ${w('inc',ex)}.`;
+ const dev=S.local?`Also keep ${w('dev',S.keep>1?`the last ${S.keep} on this device`:'the last one on this device')}, made ${EV[S.lfreq]}.`:`Keep ${w('dev','no copies on this device')}.`;
+ return dlg('Backup',`<p class="say">${main}</p>${st}${pk('freq','svc','inc')}${S.sc=='bad'?fix():S.sc=='ok'?btns(btn('Back up now',run,1)):''}<hr class="rule"><p class="say">${dev}</p>${pk('dev')}<button class="link" ${fileBtn}>Create a backup file now</button><hr class="rule"><p class="say">Go back to ${w('when',low(b[0]))} and ${w('how',S.how?'add it to this library':'replace this library')}.</p>${pk('when','how')}${btns(S.how?btn('See what changes',merge):btn('Restore…',go('confirm'),0,'back'))}`,{w:560})};
+
+const V=[['1. One answer',v1,'The popup only answers “is my library safe?”. Two lines show where the copies are, with one button to back up and one to restore. All settings move behind the sliders icon.','changing how often takes one more tap.'],
+['2. Two places',v2,'Cloud and device sit side by side as equals, each with its own status, schedule and button. No hidden “Files on this device” page.','the fullest of the five, and long in portrait.'],
+['3. Timeline',v3,'The popup is your list of backups, cloud and device together. Tap a date to see what it holds, then restore it or add it to this library.','best when something went wrong, more than you need on a normal day.'],
+['4. Two tabs',v4,'Back up and Restore are separate jobs. Settings are four lines that read as a summary and open in place. Restore asks three questions: where, which, and replace or add.','Restore takes up half the popup, though it’s rarely used.'],
+['5. Plain sentences',v5,'Settings read as sentences. Tap an amber phrase to change it, and the sentence rewrites itself.','harder to translate, and unlike the rest of the app.']];
+const SC=[['none','Not set up'],['ok','Backed up'],['run','Backing up'],['bad','Problem']];
+const $=i=>document.getElementById(i);let tm,tt;
+function draw(){
+ $('vs').innerHTML='<b>Design</b>'+V.map((v,i)=>`<button data-set="v:${i}" aria-pressed="${S.v==i}">${v[0]}</button>`).join('');
+ $('sc').innerHTML='<b>Situation</b>'+SC.map(s=>`<button data-set="sc:${s[0]}" aria-pressed="${S.sc==s[0]}">${s[1]}</button>`).join('');
+ $('note').innerHTML=`${V[S.v][2]} <span>Trade-off: ${V[S.v][3]}</span>`;
+ $('app').innerHTML=`<div class="bar"><b>Clair de lune</b>${I('gear')}</div><div class="body"><div class="page"><h4>Clair de lune</h4>${'<i></i>'.repeat(16)}</div><div class="scrim"></div>${S.pg=='home'?V[S.v][1]():PG[S.pg]()}</div>${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}`}
+function start(){Object.assign(S,{sc:'run',pg:'home',pct:4,b:0,menu:'',open:''});clearInterval(tm);
+ tm=setInterval(()=>{S.pct+=6;if(S.pct>=100){clearInterval(tm);Object.assign(S,{sc:'ok',now:true,pct:34});draw();return}
+  const i=document.querySelector('#app .pct');if(i){i.previousElementSibling.firstChild.style.width=S.pct+'%';i.textContent=S.pct+'% · you can close this and keep playing'}},260)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,key=Object.entries(d)[0];if(!key)return;
+ S.toast='';clearTimeout(tt);
+ const say=t=>{S.toast=t;tt=setTimeout(()=>{S.toast='';document.querySelector('.toast')?.remove()},3200)};
+ if(d.say)say(d.say);
+ else if(d.run)start();
+ else if(d.svc){S.svc=d.svc;start()}
+ else if(d.tog)S[d.tog]=!S[d.tog];
+ else if(d.keep)S.keep=Math.max(1,Math.min(10,S.keep+ +d.keep));
+ else if(d.open)S.open=S.open==d.open?'':d.open;
+ else if(d.menu)S.menu=S.menu==d.menu?'':d.menu;
+ else if(d.src){const i=list().findIndex(x=>x[1]==+d.src);if(i<0)say('Asks you to sign in, then lists the backups found there');else S.b=i}
+ else if(d.set){const[k,v]=d.set.split(':');S[k]=/^\d+$/.test(v)?+v:v;
+  if(k=='sc'||k=='v'){clearInterval(tm);Object.assign(S,{pg:'home',b:0,tab:0,menu:'',open:'',pct:34});if(k=='sc')S.now=false}
+  if(d.go)S.pg=d.go}
+ draw();document.querySelector(`[data-${key[0]}="${CSS.escape(key[1])}"]`)?.focus({preventScroll:true})});
+draw();
+</script>
+</body>
+</html>

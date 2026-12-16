@@ -59,7 +59,7 @@ const _literalsLeft = <String, int>{
   'core/widgets/dashed_box.dart': 1,
   'core/widgets/encore_widgets.dart': 1,
   'core/widgets/score_cover.dart': 2,
-  'core/widgets/sidebar_backup_status.dart': 1,
+  'features/backup/widgets/backup_sidebar_status.dart': 1,
   'features/ensemble/widgets/qr_pattern.dart': 1,
   'features/import/cloud/widgets/cloud_entry_row.dart': 1,
   'features/import/imslp/widgets/imslp_download_view.dart': 1,
