@@ -9,6 +9,8 @@ import '../../app.dart';
 import '../../core/library/library.dart';
 import '../../core/storage/auto_backup.dart';
 import '../../core/storage/backup.dart';
+import '../ai/ai_store.dart';
+import '../import/cloud/cloud_accounts.dart';
 import '../import/paper/own_papers.dart';
 import '../logbook/practice_log.dart';
 import '../midi/midi_hub.dart';
@@ -73,6 +75,9 @@ Future<File?> pickBackup() async {
 Future<void> reloadAfterRestore(BuildContext context) async {
   ScoreMarks.clearCache();
   ScoreInk.clearCache();
+  // This device's accounts stay connected, whichever the backup had.
+  CloudAccounts.shared.mergeRestored();
+  AiStore.shared.load();
   CustomStamps.shared.reload();
   OwnPapers.shared.reload();
   await Library.load();

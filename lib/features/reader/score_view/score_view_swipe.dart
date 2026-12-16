@@ -13,11 +13,12 @@ extension _Swipe on ScoreViewState {
 
   /// Pages per turn, as [ScoreView.onTurn] counts them.
   int get _swipeStep =>
-      widget.twoUp &&
-          switch (widget.layout.advance) {
-            PageAdvance.single || PageAdvance.alternate => false,
-            _ => true,
-          }
+      widget.leadsSpread ||
+          widget.twoUp &&
+              switch (widget.layout.advance) {
+                PageAdvance.single || PageAdvance.alternate => false,
+                _ => true,
+              }
       ? 2
       : 1;
 

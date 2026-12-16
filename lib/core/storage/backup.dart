@@ -10,6 +10,8 @@ import 'app_storage.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
 
+part 'backup_zip.dart';
+
 /// A local snapshot: when it was taken, why, and how many scores it holds.
 typedef Snapshot = ({File file, DateTime taken, String reason, int scores});
 
@@ -309,7 +311,7 @@ abstract final class Backups {
   static Future<Set<BackupPart>> partsIn(File file) {
     final path = file.path;
     return Isolate.run(
-      () => _open((bytes: null, path: path), (a) async {
+      () => _BackupZip.open((bytes: null, path: path), (a) async {
         final info = a.findFile('backup.json');
         if (info == null) {
           throw const FormatException("That file isn't an Encore backup");
@@ -356,7 +358,7 @@ abstract final class Backups {
   }) async {
     final root = AppStorage.root!;
     final rootPath = root.path;
-    final found = await Isolate.run(() => _inspect(zip, rootPath));
+    final found = await Isolate.run(() => _BackupZip.inspect(zip, rootPath));
     final full = found.info['full'] == true;
     // Only the parts asked for that the backup holds come back.
     final restoring = parts.intersection(BackupContents.fromInfo(found.info));
@@ -374,7 +376,13 @@ abstract final class Backups {
     AppStorage.closeDatabase();
     try {
       await Isolate.run(
-        () => _putBack(zip, rootPath, full: full, parts: restoring, kept: kept),
+        () => _BackupZip.putBack(
+          zip,
+          rootPath,
+          full: full,
+          parts: restoring,
+          kept: kept,
+        ),
       );
     } finally {
       AppStorage.discardPending();
@@ -382,95 +390,6 @@ abstract final class Backups {
       await Library.load();
     }
   }
-
-  /// [zip] opened ([use] gets it), its input closed after.
-  static Future<T> _open<T>(_Zip zip, Future<T> Function(Archive a) use) async {
-    if (zip.bytes case final bytes?) {
-      return use(ZipDecoder().decodeBytes(bytes));
-    }
-    final input = InputFileStream(zip.path!);
-    try {
-      return await use(ZipDecoder().decodeStream(input));
-    } finally {
-      await input.close();
-    }
-  }
-
-  /// What [zip] says of itself (`backup.json`), its files, and the files
-  /// in the library folder at [root] (paths inside it).
-  static Future<
-    ({Map<Object?, Object?> info, List<String> names, List<String> here})
-  >
-  _inspect(_Zip zip, String root) => _open(zip, (a) async {
-    final info = a.findFile('backup.json');
-    if (info == null) {
-      throw const FormatException("That file isn't an Encore backup");
-    }
-    return (
-      info: jsonDecode(utf8.decode(info.content)) as Map,
-      names: [
-        for (final f in a.files)
-          if (f.isFile) f.name,
-      ],
-      here: [
-        for (final e in Directory(root).listSync(recursive: true))
-          if (e is File)
-            e.path
-                .substring(root.length + 1)
-                .replaceAll(Platform.pathSeparator, '/'),
-      ],
-    );
-  });
-
-  static Future<void> _putBack(
-    _Zip zip,
-    String root, {
-    required bool full,
-    required Set<BackupPart> parts,
-    required Set<String> kept,
-  }) => _open(zip, (a) async {
-    // Left as they are: this device's own files, and the parts not
-    // restored. (prefs.json is put together below.)
-    bool stays(String relative) {
-      if (BackupContents.deviceOnly.contains(relative)) return true;
-      if (relative == BackupContents.prefsFile) return true;
-      final part = BackupContents.partOf(relative);
-      return part != null && !parts.contains(part);
-    }
-
-    for (final e in Directory(root).listSync(recursive: true)) {
-      if (e is! File) continue;
-      final name = e.path.toLowerCase();
-      final relative = e.path
-          .substring(root.length + 1)
-          .replaceAll(Platform.pathSeparator, '/');
-      if (kept.contains(relative) || stays(relative)) continue;
-      if (!full && name.endsWith('.pdf')) continue;
-      e.deleteSync();
-    }
-    for (final f in a.files) {
-      if (!f.isFile || kept.contains(f.name)) continue;
-      if (f.name == BackupContents.prefsFile) {
-        final here = File('$root/${f.name}');
-        final merged = BackupContents.mergePrefs(
-          here.existsSync() ? here.readAsBytesSync() : null,
-          f.content,
-          parts,
-        );
-        if (merged != null) here.writeAsBytesSync(merged);
-        continue;
-      }
-      if (stays(f.name)) continue;
-      final out = File('$root/${f.name}');
-      await out.parent.create(recursive: true);
-      final stream = OutputFileStream(out.path);
-      try {
-        f.writeContent(stream);
-      } finally {
-        await stream.close();
-      }
-    }
-  });
 
   static Directory? get _snapshotDir {
     final root = AppStorage.root;
@@ -531,6 +450,3 @@ abstract final class Backups {
     return out;
   }
 }
-
-/// A backup to read: in memory, or the file at [path].
-typedef _Zip = ({Uint8List? bytes, String? path});

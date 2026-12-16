@@ -31,11 +31,15 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
       if (_twoUp) _page -= _page % 2;
       _alternateOffset = false;
       _half = false;
+    } else if (_modeShown == null && _twoUp && _spreadTurns) {
+      // Opened on the page it was left on, perhaps one at a time.
+      _page -= _page % 2;
     }
     _modeShown = mode;
   }
 
   /// Performance mode and auto-advance, for this reader only.
+  @override
   final _session = ReaderSession();
 
   /// The display options card is open.

@@ -96,7 +96,8 @@ class MsbSource implements OtherAppSource {
       final s = (
         blob: blob,
         sha: sha,
-        pages: pdf ? await pdfPageCount(bytes) : 0,
+        // One that doesn't open has none.
+        pages: pdf ? (await checkPdf(bytes)).pages ?? 0 : 0,
       );
       byBlob[blob.offset] = stored[id] = s;
       if (pdf) {

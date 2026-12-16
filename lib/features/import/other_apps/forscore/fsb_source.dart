@@ -97,6 +97,13 @@ class FsbSource implements OtherAppSource {
   /// damaged data.
   var unread = 0;
 
+  /// PDFs that ask for a password.
+  var locked = 0;
+
+  /// PDFs the backup holds that don't open ([locked], or damaged), by
+  /// lower-case file name: not [missing].
+  final _unusable = <String>{};
+
   /// Scores the library list names whose PDF the backup doesn't hold.
   var missing = 0;
 
@@ -144,7 +151,13 @@ class FsbSource implements OtherAppSource {
         final sha = sha1.convert(bytes).toString();
         // The same file twice comes in once.
         if (!seen.add(sha)) continue;
-        final pdf = FsPdf(r, file, sha, await pdfPageCount(bytes));
+        final (:pages, locked: asks) = await checkPdf(bytes);
+        if (pages == null) {
+          _unusable.add(file.toLowerCase());
+          asks ? locked++ : unread++;
+          continue;
+        }
+        final pdf = FsPdf(r, file, sha, pages);
         pdf.existing = await fingerprints.find(sha, pdf: bytes);
         pdfs.add(pdf);
       } on Object catch (e) {
@@ -181,7 +194,7 @@ class FsbSource implements OtherAppSource {
         units.add(item);
       }
     }
-    final held = {for (final p in pdfs) p.file.toLowerCase()};
+    final held = {for (final p in pdfs) p.file.toLowerCase(), ..._unusable};
     missing = scores.values
         .where(
           (s) =>

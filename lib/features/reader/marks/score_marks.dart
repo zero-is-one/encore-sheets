@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
@@ -336,8 +337,16 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
     }
     bookmarks.removeWhere((b) => to[b.start] == null);
     for (final b in bookmarks) {
-      b.start = to[b.start]!;
-      if (b.end case final e?) b.end = to[e] ?? b.start;
+      final from = b.start;
+      b.start = to[from]!;
+      if (b.end case final e?) {
+        // Its last page deleted: it ends on the last one left.
+        var last = e;
+        while (last > from && to[last] == null) {
+          last--;
+        }
+        b.end = math.max(b.start, to[last] ?? b.start);
+      }
     }
     links.removeWhere((l) => to[l.from] == null || to[l.to] == null);
     for (final l in links) {
@@ -403,6 +412,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
     noStops
       ..clear()
       ..addAll(ns);
+    _noSystems.clear();
     changed();
   }
 

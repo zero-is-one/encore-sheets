@@ -143,7 +143,9 @@ List<ReportRow> reportRows(
     ));
     start = termStart(
       term,
-      start.subtract(const Duration(days: 1)),
+      // By the calendar: the day before isn't 24 hours long when the
+      // clocks change.
+      DateTime(start.year, start.month, start.day - 1),
       firstWeekday: week,
     );
   }

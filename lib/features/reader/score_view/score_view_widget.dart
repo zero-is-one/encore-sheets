@@ -54,6 +54,7 @@ class ScoreView extends StatefulWidget {
     this.slidePiece,
     this.canCross,
     this.alternateOffset = false,
+    this.leadsSpread = false,
     this.previousPiece,
     this.nextPiece,
     this.onSwipedPast,
@@ -77,6 +78,10 @@ class ScoreView extends StatefulWidget {
   final ScoreNeighbour? Function(int)? slidePiece;
   final bool Function(int)? canCross;
   final bool alternateOffset;
+
+  /// Another device shows the facing page (Ensemble spread): turns go two
+  /// pages at a time, here too with one page showing.
+  final bool leadsSpread;
   final ScoreNeighbour? previousPiece;
   final ScoreNeighbour? nextPiece;
   final ValueChanged<int>? onSwipedPast;

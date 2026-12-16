@@ -10,6 +10,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/models/relative_time.dart';
 import '../../../core/storage/auto_backup.dart';
 import '../../../core/storage/backup.dart';
+import '../../../core/storage/pending_files.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../backup_actions.dart';
@@ -117,6 +118,10 @@ class _LocalBackupViewState extends State<LocalBackupView> {
 
   Future<void> _create() async {
     final l10n = context.l10n;
+    // It would lack the PDFs a restore from the cloud is still fetching.
+    if (PendingFiles.shared.isNotEmpty) {
+      return _toast(l10n.backupFailed(l10n.cloudRestoreReadyBody));
+    }
     setState(() => _creating = true);
     try {
       final bytes = await createBackup(

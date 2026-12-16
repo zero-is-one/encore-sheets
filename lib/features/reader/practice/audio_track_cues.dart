@@ -23,7 +23,7 @@ extension AudioTrackLoopAndCues on AudioTrack {
     final a = _clamp(at);
     loopA = a;
     if (loopB case final b? when b <= a) loopB = null;
-    _notify();
+    _changed();
   }
 
   /// Puts the loop's end at [at], if that's after the start. A new loop
@@ -36,12 +36,12 @@ extension AudioTrackLoopAndCues on AudioTrack {
     loopA ??= Duration.zero;
     loopB = b;
     if (isNew && !loopOn) return setLoopOn(true);
-    _notify();
+    _changed();
   }
 
   void clearLoop() {
     loopA = loopB = null;
-    _notify();
+    _changed();
   }
 
   void setLoopOn(bool on) {

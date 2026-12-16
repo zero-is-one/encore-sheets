@@ -10,6 +10,8 @@ import 'package:encore_sheets/features/backup/cloud/cloud_backup_folder.dart';
 import 'package:encore_sheets/features/backup/cloud/cloud_restore.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/reader/settings/general_settings.dart';
+import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -192,6 +194,10 @@ void main() {
     final count = Library.shared.scores.length;
     await put('scores/1.pdf', 'one');
     await put('scores/2.pdf', 'two');
+    final flip = GeneralSettings.shared.flip;
+    addTearDown(() => GeneralSettings.shared.flip = flip);
+    GeneralSettings.shared.flip = FlipScores.library;
+    PrefsStore.save();
     await backup.run();
     final info = await newest();
 
@@ -199,7 +205,11 @@ void main() {
     await put('scores/1.pdf', 'different music');
     await put('scores/9.pdf', 'not in the backup');
     drive.hold = true;
+    await AppStorage.flush();
+    GeneralSettings.shared.flip = FlipScores.off;
     await restore.start(account, info);
+    // The backup's settings are the ones in use, not saved over.
+    expect(GeneralSettings.shared.flip, FlipScores.library);
 
     // The library is back while its PDFs are still on their way.
     expect(Library.shared.scores, hasLength(count));

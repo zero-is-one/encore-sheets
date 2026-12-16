@@ -104,4 +104,23 @@ void main() {
     await _press(tester, LogicalKeyboardKey.keyZ, control: true);
     expect(ink.on(0), hasLength(1));
   });
+
+  test('undo keeps the same mark chosen when another one goes or returns', () {
+    InkItem dot(double x) => InkItem(
+      kind: InkKind.pen,
+      layer: 0,
+      color: const Color(0xFF000000),
+      width: 2,
+      points: [Offset(x, 0.5)],
+    );
+    final ink = ScoreInk.of(77)..setPage(0, [dot(0.1), dot(0.2), dot(0.3)]);
+    ink.setPage(0, [ink.on(0)[1], ink.on(0)[2]]);
+    final s = AnnotationSession()
+      ..ink = ink
+      ..inkPage = 0
+      ..inkSelection = {0};
+    addTearDown(s.dispose);
+    s.undo();
+    expect(ink.on(0)[s.inkSelection.single].points.single.dx, 0.2);
+  });
 }

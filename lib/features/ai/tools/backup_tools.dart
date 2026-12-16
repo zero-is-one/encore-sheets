@@ -3,6 +3,7 @@ import 'dart:io';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/auto_backup.dart';
 import '../../../core/storage/backup.dart';
+import '../../../core/storage/pending_files.dart';
 import '../ai_models.dart';
 import '../ai_store.dart';
 import 'tool_kit.dart';
@@ -109,6 +110,12 @@ abstract final class BackupTools {
   static Future<Map<String, Object?>> _create(AiAssistant by) async {
     if (AppStorage.root == null) {
       throw ToolError('Backups aren’t available here');
+    }
+    if (PendingFiles.shared.isNotEmpty) {
+      throw ToolError(
+        'No backup was made: the library is being restored from the cloud, '
+        'and some of its PDFs are still downloading. Try again later.',
+      );
     }
     final last = _last;
     if (last != null && DateTime.now().difference(last.at) < _reuse) {

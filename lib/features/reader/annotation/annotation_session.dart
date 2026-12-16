@@ -150,6 +150,21 @@ class AnnotationSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The score's ink was read again from storage: on with [now], leaving
+  /// what was picked up or being typed on the old.
+  void inkReplaced(ScoreInk now) => update(() {
+    if (textEdit case final e?) {
+      textEdit = null;
+      keyboardLift.value = 0;
+      WidgetsBinding.instance.addPostFrameCallback((_) => e.dispose());
+    }
+    ink = now;
+    startedAt = now.checkpoint();
+    selection = null;
+    inkPage = null;
+    inkSelection = {};
+  });
+
   /// Picks up just-placed ink [placed] on [page] with Select, ready to
   /// move or resize.
   void selectPlaced(int page, Set<int> placed) => update(() {
@@ -192,7 +207,10 @@ class AnnotationSession extends ChangeNotifier {
   void _step(VoidCallback step) {
     final e = textEdit;
     finishText(select: false);
+    final on = inkPage;
+    final before = on == null ? null : this.ink?.on(on);
     step();
+    if (on != null && before != null) _keepSelection(on, before);
     final page = e?.page;
     final was = e?.original;
     final ink = this.ink;
@@ -200,6 +218,25 @@ class AnnotationSession extends ChangeNotifier {
     final items = ink.on(page);
     final at = items.indexWhere((i) => identical(i, was));
     if (at >= 0) startText(TextEdit.open(ink, page, items[at]));
+  }
+
+  /// Keeps the same ink chosen after a step changed page [page], whose ink
+  /// was [before]: what came or went moves the rest along the list. Moved
+  /// or recolored, it keeps its place there.
+  void _keepSelection(int page, List<InkItem> before) {
+    final now = ink?.on(page) ?? const <InkItem>[];
+    if (inkSelection.isEmpty || now.length == before.length) return;
+    final chosen = Set<InkItem>.identity()
+      ..addAll([
+        for (final n in inkSelection)
+          if (n < before.length) before[n],
+      ]);
+    update(
+      () => inkSelection = {
+        for (final (n, i) in now.indexed)
+          if (chosen.contains(i)) n,
+      },
+    );
   }
 
   /// The saved pen in hand: what the Pens draw with.

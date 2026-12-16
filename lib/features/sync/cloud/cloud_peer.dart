@@ -17,6 +17,7 @@ import '../model/sync_plan.dart';
 import '../run/sync_peer.dart';
 import 'cloud_folder.dart';
 import 'cloud_import.dart';
+import 'folder_imports.dart';
 import 'sync_drive.dart';
 
 /// Why a folder can't be synced with.
@@ -139,7 +140,12 @@ class CloudPeer extends SyncPeer {
     for (final (i, e) in entries.indexed) {
       progress(i, entries.length);
       final now = await drive.stat(e.value.path);
-      if (now == null || now.rev.isEmpty || now.rev == e.value.rev) continue;
+      if (now == null) {
+        // Gone from the folder: sent again by a device that has it.
+        _index.files.remove(e.key);
+        continue;
+      }
+      if (now.rev.isEmpty || now.rev == e.value.rev) continue;
       final ref = await _fingerprint(e.value.path, now);
       _index.files.remove(e.key);
       _index.files[ref.hash] = IndexEntry(
@@ -214,8 +220,13 @@ class CloudPeer extends SyncPeer {
       try {
         await drive.download(item.path, tmp);
         final hash = await hashFile(tmp);
-        final uid = await importer(tmp, item.name);
-        if (uid == null) continue;
+        // Imported by a sync that stopped before the folder's index was
+        // saved: not again.
+        if (!FolderImports.has(id, hash)) {
+          final uid = await importer(tmp, item.name);
+          if (uid == null) continue;
+          FolderImports.add(id, hash, uid);
+        }
         _index.files[hash] = IndexEntry(
           path: item.path,
           size: item.size,
@@ -314,14 +325,17 @@ class CloudPeer extends SyncPeer {
     // Files nothing uses any more.
     for (final e in [..._index.files.entries]) {
       if (want.containsKey(e.key) || e.value.source) continue;
+      _index.files.remove(e.key);
+      // A changed file went up over the old one: the path is in use still.
+      if (_index.files.values.any((f) => f.path == e.value.path)) continue;
       try {
         await drive.delete(e.value.path);
       } on Object {
         // Already gone.
       }
-      _index.files.remove(e.key);
     }
     await _writeLibrary(snap);
+    FolderImports.saved(id);
   }
 
   Future<void> _writeLibrary(Snapshot snap) async {

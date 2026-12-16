@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import 'fsb_fixture.dart';
-import 'msb_fixture.dart' show fixturePdf;
+import 'msb_fixture.dart' show fixturePdf, lockedPdf;
 
 late Directory _dir;
 
@@ -212,5 +212,21 @@ void main() {
     );
     expect(result.cancelled, isTrue);
     expect(result.scores, 1);
+  });
+
+  test('PDFs that don’t open are left out, and said so', () async {
+    final f = FsbFixture()
+      ..add('Waltz.pdf', await fixturePdf(1, label: 'Opens'))
+      ..add('Damaged.pdf', utf8.encode('%PDF-1.4 nothing more'))
+      ..add('Locked.pdf', lockedPdf());
+    final library = Library.fromJson(const {'scores': <Object?>[]});
+    final b = await openForScoreBackup(
+      await _write(f),
+      name: 'x',
+      library: library,
+    );
+    final source = b.source as FsbSource;
+    expect(source.units.map((u) => u.title), ['Waltz']);
+    expect((source.unread, source.locked, source.missing), (1, 1, 0));
   });
 }

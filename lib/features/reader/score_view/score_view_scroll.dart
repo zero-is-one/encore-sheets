@@ -46,6 +46,7 @@ extension _Scroll on ScoreViewState {
         splitShift: _barsHidden ? _scrollTopPad : 0,
       ),
       dir: dir,
+      covered: _scrollTopPad,
       lines: () => _scrollLines(offset, p.viewportDimension),
     );
     if (target == null) return widget.onPastEnd(dir);
@@ -85,6 +86,13 @@ extension _Scroll on ScoreViewState {
     ).clamp(0.0, math.max(0.0, shown - size.height)).toDouble();
     _stopTallStep();
     _setTallY(-y);
+  }
+
+  /// Back to the top of [page], the page being read: a jump there when the
+  /// pages scroll (it changes nothing the widget would hear of).
+  void _showTop(int page) {
+    if (widget.reflow != null) return _strip.currentState?.showPage(page);
+    if (widget.scrollMode) _showPoint(page, 0, jump: true);
   }
 
   /// The list back on [ScoreView.page]'s top; just [arrived] in this

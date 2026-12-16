@@ -55,6 +55,8 @@ dependencies:
   http: ^1.6.0
   # WebDAV folder listings (PROPFIND answers) for cloud import. MIT.
   xml: ^7.1.0
+  # Steady time for the metronome's count, faked in tests. Apache 2.0.
+  clock: ^1.1.2
   crypto: ^3.0.8
   flutter_midi_command: ^1.4.0
   flutter_midi_command_ble: ^1.4.0

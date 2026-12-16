@@ -48,6 +48,7 @@ class FsbImportJob {
     result
       ..missing = source.missing
       ..note(OtherAppNote.unreadFiles, source.unread)
+      ..note(OtherAppNote.locked, source.locked)
       ..note(OtherAppNote.damaged, source.index.damaged ? 1 : 0)
       ..note(OtherAppNote.markedPages, _markedPages());
     for (final (i, u) in units.indexed) {

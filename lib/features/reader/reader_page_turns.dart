@@ -55,6 +55,9 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// The score's marks: which pages stop at their split.
   ScoreMarks get _marks;
 
+  /// Performance mode goes on in the score a turn opens.
+  ReaderSession get _session;
+
   /// Ticks when a turn changed the page and only the page view needs
   /// building again ([_showTurn]).
   final _turnTick = ValueNotifier<int>(0);
@@ -291,7 +294,8 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
       }
       final full = _turnShowsElsewhere;
       _page = t.page;
-      _half = t.half;
+      // Half-way only through a page that fits the screen.
+      _half = t.half && _halfView;
       _direction = dir;
       _showTurn(full);
       return _pageTurned();
@@ -300,10 +304,15 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     // or alternate sides. With another device showing the facing page
     // (Ensemble spread), two pages at a time, like a book.
     final step = _spreadTurns ? 2 : 1;
-    final target = _page + dir * step;
+    var target = _page + dir * step;
+    // Spreads that start on the second page: the first still comes before
+    // the score (or setlist) has run out.
+    if (target < 0 && _page > 0 && _destination(dir) == null) target = 0;
     if (target < 0 || target > _turnLimit(count)) return _turnPastEnd(dir);
     final full = _turnShowsElsewhere;
     _page = target;
+    // Left half-way by a page that fits: not this one's.
+    _half = false;
     _direction = dir;
     _showTurn(full);
     _pageTurned();
@@ -327,7 +336,9 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     if (l == null) {
       // Flip through the library, A–Z by title.
       if (flip != FlipScores.library) return _showToast(edge, edge: true);
-      if (!_openInLibrary(dir)) _showToast(edge, edge: true);
+      if (!_openInLibrary(dir, perform: _session.performing)) {
+        _showToast(edge, edge: true);
+      }
       return;
     }
     if (_pieceIndex < 0) return _showToast(edge, edge: true);

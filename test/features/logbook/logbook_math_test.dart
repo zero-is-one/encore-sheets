@@ -99,4 +99,21 @@ void main() {
     expect(rows.map((r) => r.minutes), [90, 70, 0]);
     expect(rows.first.label, 'Week of Nov 10');
   });
+
+  test('a daily report has every day, also when the clocks change', () {
+    const report = ReportTemplate(
+      name: 'r',
+      period: ReportPeriod.day,
+      span: 365,
+    );
+    final rows = reportRows(_l10n, report, [
+      for (var d = 0; d < 365; d++)
+        DayLog(
+          date: DateTime(2025, 1, 1 + d),
+          items: [_e('s1', 1)],
+          setlists: const [],
+        ),
+    ], firstWeekday: DateTime.monday);
+    expect(rows.map((r) => r.minutes), everyElement(1));
+  });
 }

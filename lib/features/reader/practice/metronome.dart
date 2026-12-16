@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/audio/audio_engine.dart';
@@ -157,7 +158,7 @@ class Metronome extends ChangeNotifier {
         if (h != null) _clicks.add(h);
       }
       // The counter starts with the first click.
-      _tick = Timer(_lead, _startTicking);
+      _tick = Timer(_lead, () => _startTicking(from: start));
     } else {
       _startTicking();
     }
@@ -247,12 +248,37 @@ class Metronome extends ChangeNotifier {
     setAutoturn(beats: whole.clamp(1, most) * bar);
   }
 
-  void _startTicking() {
+  /// Counts the beats after the one at [from] on the engine's clock (now,
+  /// on the app's own, without the click). Each is timed from there, not
+  /// from the beat before: timers run to whole milliseconds, and what each
+  /// one loses would add up until the count runs ahead of the click.
+  void _startTicking({Duration? from}) {
     _tick?.cancel();
-    _tick = Timer.periodic(
-      Duration(microseconds: 60e6 ~/ bpm),
-      (_) => _onBeat(),
-    );
+    final length = Duration(microseconds: 60e6 ~/ bpm);
+    final app = clock.stopwatch()..start();
+    Duration now() => from == null ? app.elapsed : AudioEngine.shared.now;
+    final start = from ?? Duration.zero;
+    var n = 0;
+    void next() {
+      n++;
+      var wait = start + length * n - now();
+      // Held up (the app was away): the beats missed are passed over, and
+      // the count goes on with the click.
+      if (wait < -length) {
+        final missed = -wait.inMicroseconds ~/ length.inMicroseconds;
+        n += missed;
+        beat = (beat + missed) % beatsPerBar;
+        beatsCounted += missed;
+        wait += length * missed;
+      }
+      if (wait > length * 2) wait = length;
+      _tick = Timer(wait.isNegative ? Duration.zero : wait, () {
+        next();
+        _onBeat();
+      });
+    }
+
+    next();
   }
 
   void _onBeat() {

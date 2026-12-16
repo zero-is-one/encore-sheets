@@ -254,6 +254,33 @@ Future<Uint8List> fixturePdf(int pages, {String label = 'Page'}) {
   return doc.save();
 }
 
+/// A PDF that asks for a password: its key matches none, not even an
+/// empty one.
+Uint8List lockedPdf() {
+  final key = 'A' * 32;
+  final out = StringBuffer('%PDF-1.4\n');
+  final at = <int>[];
+  for (final (i, body) in [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>',
+    '<< /Filter /Standard /V 1 /R 2 /O ($key) /U ($key) /P -4 >>',
+  ].indexed) {
+    at.add(out.length);
+    out.write('${i + 1} 0 obj\n$body\nendobj\n');
+  }
+  final xref = out.length;
+  out.write('xref\n0 5\n0000000000 65535 f \n');
+  for (final o in at) {
+    out.write('${'$o'.padLeft(10, '0')} 00000 n \n');
+  }
+  out.write(
+    'trailer\n<< /Size 5 /Root 1 0 R /Encrypt 4 0 R '
+    '/ID [($key) ($key)] >>\nstartxref\n$xref\n%%EOF\n',
+  );
+  return Uint8List.fromList(out.toString().codeUnits);
+}
+
 const _schema = '''
 CREATE TABLE Songs (Id INTEGER PRIMARY KEY, Title TEXT, Keywords TEXT,
   Stars INTEGER, Difficulty INTEGER, Duration INTEGER);

@@ -387,6 +387,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// moves on a piece (only its position changes, which the reader keeps
   /// itself): the popovers that show it listen on their own.
   void _libraryContentChanged() {
+    _takeInMarks();
     final library = Library.shared;
     final look = (library, library.contentKey);
     if (look == _libraryLook) return;
@@ -454,6 +455,10 @@ class _ReaderScreenState extends State<ReaderScreen>
     scrolled: scrolled,
   );
 
+  /// [_inkChanged] as one object: an extension's method is a new one each
+  /// time it's named, which removeListener wouldn't find.
+  late final VoidCallback _inkListener = _inkChanged;
+
   @override
   void _goTo(int page, {bool keepPop = false, bool glide = false}) {
     _jumped = !glide || (page - _page).abs() > 1;
@@ -462,6 +467,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _view.currentState?.cancelPageSlide();
     final full = _turnShowsElsewhere;
     _direction = page >= _page ? 1 : -1;
+    final here = page == _page;
     _page = _alignSpread(page);
     _half = false;
     if (_pop != null) {
@@ -472,6 +478,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     }
     _showTurn(full);
     _pageTurned();
+    // Scrolled away from the top of the page it's on already: back there.
+    if (here && !glide) _view.currentState?.showTop(_page);
   }
 
   /// The controls, seek bar, popovers, transport and back pill show the

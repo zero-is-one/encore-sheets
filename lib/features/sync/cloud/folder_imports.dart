@@ -1,0 +1,31 @@
+import '../../../core/library/library.dart';
+import '../../../core/storage/app_storage.dart';
+
+/// Files dropped into a sync folder that were made into scores here, but
+/// that the folder's own index may not list yet: it's written at the end
+/// of a sync, which can be cancelled or fail before that. Kept by folder,
+/// as content hash → the score's uid.
+abstract final class FolderImports {
+  static const _doc = 'cloud_imports';
+
+  /// The file with [hash] in [folder] is a score here already.
+  static bool has(String folder, String hash) {
+    final uid = _of(folder)[hash];
+    return uid is String && Library.shared.scoreByUid(uid) != null;
+  }
+
+  static void add(String folder, String hash, String uid) =>
+      AppStorage.write(_doc, {
+        ...?AppStorage.read(_doc),
+        folder: {..._of(folder), hash: uid},
+      });
+
+  /// [folder]'s index was written: it lists them now.
+  static void saved(String folder) {
+    if (_of(folder).isEmpty) return;
+    AppStorage.write(_doc, {...?AppStorage.read(_doc)}..remove(folder));
+  }
+
+  static Map<String, Object?> _of(String folder) =>
+      ((AppStorage.read(_doc)?[folder] as Map?) ?? const {}).cast();
+}

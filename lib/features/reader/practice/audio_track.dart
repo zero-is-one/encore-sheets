@@ -115,6 +115,7 @@ class AudioTrack extends ChangeNotifier {
   /// Loads [title] (the audio file at [file], or a timed stand-in without
   /// one) with its [cues], keeping the speed, pitch, volume and other
   /// settings. False if the file can't be played.
+  /// Loading another track before this one is ready leaves it: false too.
   Future<bool> load({
     String? file,
     required String title,
@@ -122,6 +123,7 @@ class AudioTrack extends ChangeNotifier {
     List<PageCue> cues = const [],
   }) async {
     pause();
+    final turn = ++_loads;
     unawaited(_sound.stop());
     path = file;
     name = title;
@@ -136,12 +138,16 @@ class AudioTrack extends ChangeNotifier {
     if (p == null) return true;
     try {
       final d = await p.setFilePath(file!);
+      if (turn != _loads) return false;
       if (d != null) this.length = d;
       await p.setSpeed(speed);
       await p.setVolume(volume);
+      if (turn != _loads) return false;
       _applyPitch();
       _listen(p);
     } on Object {
+      // Interrupted by the next track's: that one's is the path now.
+      if (turn != _loads) return false;
       // The file is gone or unplayable: keep it listed so it can go.
       path = null;
       notifyListeners();
@@ -151,12 +157,21 @@ class AudioTrack extends ChangeNotifier {
     return true;
   }
 
+  /// Counts the tracks loaded, so one overtaken by the next stops there.
+  int _loads = 0;
+
   void _listen(AudioPlayer p) {
     _positions?.cancel();
     _states?.cancel();
     _positions = p.positionStream.listen(_heard);
     _states = p.playerStateStream.listen((s) {
       if (s.processingState == ProcessingState.completed && playing) {
+        // A loop up to the very end: round again.
+        if (looping) {
+          position = loopA!;
+          unawaited(p.seek(loopA).then((_) => playing ? p.play() : null));
+          return;
+        }
         playing = false;
         unawaited(p.pause());
         notifyListeners();
@@ -167,6 +182,7 @@ class AudioTrack extends ChangeNotifier {
   /// Unloads whatever is loaded.
   void unlink() {
     pause();
+    _loads++;
     name = null;
     path = null;
     position = Duration.zero;
@@ -292,8 +308,6 @@ class AudioTrack extends ChangeNotifier {
   /// The frequency ratio for [semitones] plus [cents].
   static double pitchFactor(int semitones, int cents) =>
       math.pow(2, (semitones + cents / 100) / 12).toDouble();
-
-  void _notify() => notifyListeners();
 
   void _changed() {
     onSaved?.call();

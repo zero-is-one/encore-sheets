@@ -9,7 +9,8 @@ extension _Steps on ScoreViewState {
   /// scrolling content's pixels), or null at the end. [lines] gives the
   /// lines of music near it, or null when they aren't known; Line by line
   /// then takes the default step. [min] is the smallest offset: below 0
-  /// with the setlist's earlier pieces over this one.
+  /// with the setlist's earlier pieces over this one. [covered] is how far
+  /// down the screen [offset] is: the lines above it aren't whole.
   double? _turnTarget({
     required double offset,
     required double viewport,
@@ -18,6 +19,7 @@ extension _Steps on ScoreViewState {
     required int dir,
     required List<({double top, double bottom})>? Function() lines,
     double min = 0,
+    double covered = 0,
   }) {
     final step = widget.layout.scrollStep;
     if (step == ScrollStep.line) {
@@ -25,7 +27,7 @@ extension _Steps on ScoreViewState {
       if (near != null) {
         final target = lineTurnTarget(
           offset: offset,
-          viewport: viewport,
+          viewport: viewport - covered,
           min: min,
           max: max,
           lines: near,
@@ -146,8 +148,12 @@ extension _Steps on ScoreViewState {
       if (pages.count == 0) return;
       final top = run.pageTop(at.slot, at.page);
       final height = pages.heights[at.page];
-      final target = (dir < 0 ? top : math.max(top, top + height - viewport))
-          .clamp(p.minScrollExtent, p.maxScrollExtent);
+      final target =
+          (dir < 0
+                  ? top
+                  // The list's offsets count from under the top bar.
+                  : math.max(top, top + height - (viewport - _scrollTopPad)))
+              .clamp(p.minScrollExtent, p.maxScrollExtent);
       if ((target - offset).abs() < 1) return;
       final screens = (target - offset).abs() / viewport;
       return _scrollTo(

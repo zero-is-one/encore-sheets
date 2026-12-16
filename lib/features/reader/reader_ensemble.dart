@@ -18,7 +18,7 @@ extension _EnsembleReader on _ReaderScreenState {
       ..addListener(_ensembleChanged);
     // Following into this score: start where the leader is.
     if (_followsHere) _page = e.state!.page;
-    _ink.addListener(_inkChanged);
+    _ink.addListener(_inkListener);
     // One shared for a session isn't taken away while it's read.
     SharedScores.shared
       ..reading(widget.score.id, shown: true)
@@ -47,7 +47,7 @@ extension _EnsembleReader on _ReaderScreenState {
         ..drawPage = null;
     }
     e.removeListener(_ensembleChanged);
-    _ink.removeListener(_inkChanged);
+    _ink.removeListener(_inkListener);
     final shared = SharedScores.shared..removeListener(_sharedChanged);
     final id = widget.score.id;
     // Not while the widgets are being taken down: others listen too.
@@ -163,7 +163,13 @@ extension _EnsembleReader on _ReaderScreenState {
           turn: true,
         );
       }
-      return replaceReader(context, match, continuing: true, page: page);
+      return replaceReader(
+        context,
+        match,
+        continuing: true,
+        page: page,
+        perform: _session.performing,
+      );
     }
     if (!e.followsPages || !_followsHere) return;
     final target = st.page.clamp(0, _pageCount - 1);

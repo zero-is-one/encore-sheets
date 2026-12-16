@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
+import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/models/setlist_folders.dart';
@@ -283,5 +284,99 @@ void main() {
     expect(lib.folderTree.folders, unorderedEquals(['Empty', 'Weddings']));
     expect(lib.folderPlaces, {SetlistNode.setlistKey(gig.uid): 0.0});
     expect((await toThis()).changes, 0);
+  });
+
+  /// Device A's library brought to device B, which has been there before.
+  Future<void> bring(Snapshot from, Map<String, File> files) async {
+    final side = LocalSide();
+    final plan = await Planner(
+      await side.snapshot(),
+      from,
+      SyncRules.withDirection(const SyncOptions(), SyncDirection.toThis),
+    ).run();
+    await LocalApplier(
+      files: (h) => files[h] ?? side.file(h),
+      fingerprints: side.fingerprints,
+    ).apply(plan.here);
+  }
+
+  Future<(Snapshot, Map<String, File>)> taken() async {
+    await AppStorage.flush();
+    final side = LocalSide();
+    final snap = await side.snapshot();
+    return (
+      snap,
+      {for (final f in snap.files.values) f.hash: side.file(f.hash)!},
+    );
+  }
+
+  Future<Score> imported(String title, int seed) => Library.shared.importPdf(
+    Uint8List.fromList(List.generate(2000, (i) => (i * seed) % 251)),
+    fileName: '$title.pdf',
+    pages: 1,
+  );
+
+  test('a score taken out of its last category leaves it on the other '
+      'device', () async {
+    final a = Directory('${tmp.path}/a')..createSync();
+    final b = Directory('${tmp.path}/b')..createSync();
+    await useFolder(a);
+    var lib = Library.shared;
+    final c = lib.addCategory(MusicLibrary.starterUid, 'Instrument')!;
+    lib.addCategoryValue(MusicLibrary.starterUid, c.uid, 'Piano');
+    final s = await imported('Waltz', 1);
+    lib.update(
+      lib
+          .byId(s.id)
+          .copyWith(
+            categories: {
+              c.uid: ['Piano'],
+            },
+          ),
+    );
+    final (first, files) = await taken();
+    await useFolder(b);
+    await bring(first, files);
+    expect(Library.shared.scores.single.categories, {
+      c.uid: ['Piano'],
+    });
+
+    await useFolder(a);
+    lib = Library.shared;
+    lib.update(lib.byId(s.id).copyWith(categories: const {}));
+    final (second, _) = await taken();
+    await useFolder(b);
+    await bring(second, files);
+    expect(Library.shared.scores.single.categories, isEmpty);
+  });
+
+  test('two scores that swapped PDFs each get the right one', () async {
+    final a = Directory('${tmp.path}/a')..createSync();
+    final b = Directory('${tmp.path}/b')..createSync();
+    Map<String, List<int>> music() => {
+      for (final s in Library.shared.scores)
+        s.title: File(Library.pathOf(s)!).readAsBytesSync(),
+    };
+    await useFolder(a);
+    final one = await imported('One', 1);
+    final two = await imported('Two', 3);
+    final (first, files) = await taken();
+    await useFolder(b);
+    await bring(first, files);
+    final before = music();
+
+    await useFolder(a);
+    final lib = Library.shared;
+    final (pdf1, pdf2) = (
+      File(Library.pathOf(lib.byId(one.id))!).readAsBytesSync(),
+      File(Library.pathOf(lib.byId(two.id))!).readAsBytesSync(),
+    );
+    await lib.replacePdf(lib.byId(one.id), pdf2);
+    await lib.replacePdf(lib.byId(two.id), pdf1);
+    final (second, _) = await taken();
+    await useFolder(b);
+    // Nothing comes over: B has both files already, in each other's place.
+    await bring(second, const {});
+    expect(music(), {'One': before['Two'], 'Two': before['One']});
   });
 }

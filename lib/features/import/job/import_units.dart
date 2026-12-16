@@ -80,6 +80,7 @@ enum ImportKind {
     'encorescore',
     'encoresetlist',
     'msb',
+    '4sb',
   };
 }
 

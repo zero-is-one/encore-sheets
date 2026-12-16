@@ -1,0 +1,51 @@
+import 'dart:io';
+
+import 'package:archive/archive.dart';
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('restoring a damaged backup leaves the library as it is', () async {
+    final tmp = await Directory.systemTemp.createTemp('encore-damaged-');
+    await AppStorage.init(dir: Directory('${tmp.path}/lib')..createSync());
+    await Library.load();
+    addTearDown(() async {
+      await Library.close();
+      AppStorage.reset();
+      await tmp.delete(recursive: true);
+    });
+    final lib = Library.shared;
+    final id = lib.nextScoreId;
+    lib.add(Score(id: id, title: 'Waltz', file: 'scores/$id.pdf'));
+    final pdf = AppStorage.file('scores/$id.pdf');
+    await pdf.parent.create(recursive: true);
+    final music = [for (var i = 0; i < 60000; i++) (i * i ~/ 7) % 11];
+    await pdf.writeAsBytes(music);
+    await AppStorage.flush();
+    final zip = File('${tmp.path}/backup.zip');
+    await Backups.writeFull(zip);
+
+    // With its PDF compressed, and broken in the middle.
+    final from = ZipDecoder().decodeBytes(await zip.readAsBytes());
+    final packed = Archive();
+    for (final f in from.files) {
+      packed.add(ArchiveFile.bytes(f.name, f.content));
+    }
+    final bytes = ZipEncoder().encodeBytes(packed);
+    final name = 'scores/$id.pdf'.codeUnits;
+    var at = 0;
+    while (!Iterable<int>.generate(name.length)
+        .every((i) => bytes[at + i] == name[i])) {
+      at++;
+    }
+    bytes.fillRange(at + name.length + 200, at + name.length + 600, 0xFF);
+    await zip.writeAsBytes(bytes);
+
+    await expectLater(Backups.restoreFile(zip), throwsA(anything));
+    expect(Library.shared.byId(id).title, 'Waltz');
+    expect(await pdf.readAsBytes(), music);
+  });
+}

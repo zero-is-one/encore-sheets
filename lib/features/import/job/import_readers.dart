@@ -97,7 +97,7 @@ Future<ReadUnit> _read(
         original: true,
       );
     case ImportKind.image:
-      final pngs = [for (final b in bytes) await _readableImage(b)];
+      final pngs = [for (final b in bytes) ...await _readableImages(b)];
       return ReadUnit(pdf: await imagesToPdf(pngs), fingerprint: fingerprint);
     case ImportKind.text || ImportKind.chordPro:
       final text = utf8.decode(bytes.single, allowMalformed: true);
@@ -152,17 +152,37 @@ bool _looksLikePdf(Uint8List b) {
 }
 
 /// [bytes] as JPEG or PNG: those as they are, other images (TIFF, GIF,
-/// BMP, WebP) decoded and saved as PNG, off the UI thread.
-Future<Uint8List> _readableImage(Uint8List bytes) async {
+/// BMP, WebP) decoded and saved as PNG, off the UI thread. A TIFF gives
+/// one for each of its pages.
+Future<List<Uint8List>> _readableImages(Uint8List bytes) async {
   final isJpeg = bytes.length > 2 && bytes[0] == 0xFF && bytes[1] == 0xD8;
   final isPng = bytes.length > 4 && bytes[0] == 0x89 && bytes[1] == 0x50;
-  if (isJpeg || isPng) return bytes;
-  final png = await Isolate.run(() {
-    final image = img.decodeImage(bytes);
-    return image == null ? null : img.encodePng(image);
+  if (isJpeg || isPng) return [bytes];
+  final pngs = await Isolate.run(() {
+    Uint8List? png(img.Image? image) =>
+        image == null ? null : img.encodePng(image, singleFrame: true);
+    if (img.findDecoderForData(bytes) case final img.TiffDecoder tiff) {
+      final info = tiff.startDecode(bytes);
+      if (info == null) return const <Uint8List>[];
+      return [
+        for (final page in tiffPages(info))
+          ?png(tiff.decodeFrame(info.images.indexOf(page))),
+      ];
+    }
+    return [?png(img.decodeImage(bytes))];
   });
-  if (png == null) throw const ImportFailure(ImportProblem.unreadable);
-  return png;
+  if (pngs.isEmpty) throw const ImportFailure(ImportProblem.unreadable);
+  return pngs;
+}
+
+/// The pages of a TIFF, without the small copies (thumbnails) some files
+/// keep of them.
+List<img.TiffImage> tiffPages(img.TiffInfo info) {
+  const subfileType = 254;
+  return [
+    for (final i in info.images)
+      if ((i.tags[subfileType]?.read()?.toInt() ?? 0) & 1 == 0) i,
+  ];
 }
 
 /// What an import learns by opening a PDF.

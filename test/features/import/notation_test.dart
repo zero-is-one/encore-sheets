@@ -10,6 +10,7 @@ import 'package:encore_sheets/features/import/job/notation/abc.dart';
 import 'package:encore_sheets/features/import/job/notation/notation_pdf.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 const _book = '''
 %abc-2.1
@@ -264,6 +265,25 @@ void main() {
       );
     });
   });
+
+  test('every page of a TIFF comes in, without its thumbnails', () async {
+    final reads = await readUnits(
+      ImportUnit(ImportKind.image, [
+        XFile.fromData(
+          _tiff([(30, 40, false), (3, 4, true), (40, 30, false)]),
+          path: 'scan.tif',
+        ),
+      ]),
+    );
+    await pdfrxInitialize();
+    final doc = await PdfDocument.openData(reads.single.pdf);
+    addTearDown(doc.dispose);
+    expect([for (final p in doc.pages) p.width > p.height], [false, true]);
+  });
+
+  test('every kind of file that can be imported can be picked', () {
+    expect(ImportKind.importable, containsAll(['msb', '4sb']));
+  });
 }
 
 /// [pdf]'s page drawing, its Flate streams unpacked, as text.
@@ -279,4 +299,45 @@ String _pageText(Uint8List pdf) {
     }
   }
   return out.toString();
+}
+
+/// An uncompressed gray TIFF of [pages]: width, height, and whether it's a
+/// small copy of another.
+Uint8List _tiff(List<(int, int, bool)> pages) {
+  final out = BytesBuilder();
+  void u16(int v) => out.add([v & 255, v >> 8]);
+  void u32(int v) {
+    u16(v & 0xFFFF);
+    u16(v >> 16);
+  }
+
+  out.add('II'.codeUnits);
+  u16(42);
+  u32(8);
+  for (final (i, (w, h, small)) in pages.indexed) {
+    final tags = {
+      254: small ? 1 : 0,
+      256: w,
+      257: h,
+      258: 8,
+      259: 1,
+      262: 1,
+      273: 0,
+      277: 1,
+      278: h,
+      279: w * h,
+    };
+    final pixels = out.length + 2 + tags.length * 12 + 4;
+    tags[273] = pixels;
+    u16(tags.length);
+    for (final MapEntry(key: tag, :value) in tags.entries) {
+      u16(tag);
+      u16(4);
+      u32(1);
+      u32(value);
+    }
+    u32(i == pages.length - 1 ? 0 : pixels + w * h);
+    out.add(List.filled(w * h, 200));
+  }
+  return out.toBytes();
 }

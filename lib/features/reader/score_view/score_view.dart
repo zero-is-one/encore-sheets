@@ -416,6 +416,12 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
         if (mounted) _showPoint(page, fy, jump: jump);
       });
 
+  /// Scrolled part-way down [page] (or along it, in Reflow): back to its
+  /// start. Nothing to do in the views that show it whole.
+  void showTop(int page) => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) _showTop(page);
+  });
+
   /// Music never flips: in a right-to-left app (Arabic, Hebrew) the score
   /// still reads left to right. The two-up Row, the page animations and
   /// everything drawn on a page stay left-to-right, and tap zones and

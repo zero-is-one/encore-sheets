@@ -11,6 +11,7 @@ import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/pending_files.dart';
 import '../../import/cloud/cloud_accounts.dart';
 import '../../import/cloud/cloud_service.dart';
+import '../../reader/settings/prefs_store.dart';
 import '../../sync/cloud/sync_drive.dart';
 import '../../sync/local/fingerprints.dart';
 import 'cloud_backup.dart';
@@ -100,6 +101,7 @@ class CloudRestore extends ChangeNotifier {
     _stopDownloading();
     notifyListeners();
     // A backup under way reads the files this replaces.
+    final held = _backup.running && !_backup.paused;
     _backup.pause();
     while (_backup.running) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -149,6 +151,9 @@ class CloudRestore extends ChangeNotifier {
             here.contains(p) || (!info.audio && CloudBackup.isAudio(p)),
       );
       _clearOthers(here);
+      // Before anything saves: what's in memory is the replaced library's
+      // (on a new device, the defaults).
+      PrefsStore.load();
       CloudAccounts.shared.mergeRestored();
       _backup.restored(account, info);
 
@@ -163,6 +168,8 @@ class CloudRestore extends ChangeNotifier {
       Library.invalidateFiles();
     } finally {
       _starting = false;
+      // It didn't come to a restore: the backup goes on when next due.
+      if (held) _backup.unpause();
       if (staging.existsSync()) staging.deleteSync(recursive: true);
       notifyListeners();
       unawaited(_download());

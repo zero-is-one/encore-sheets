@@ -207,7 +207,13 @@ class _InkCanvasState extends State<InkCanvas> {
       if (!_stylus && e.timeStamp - _downAt < _together) _abandon();
       return;
     }
-    if (_touches.length > 1 || !_accepts(e)) return;
+    if (!_accepts(e)) return;
+    // Several fingers pinch or tap. A palm resting while "Finger draws" is
+    // off is no finger: the stylus writes beside it.
+    if (_touches.length > 1 &&
+        (e.kind == PointerDeviceKind.touch || StylusPrefs.shared.fingerDraws)) {
+      return;
+    }
     // Picking a color from the page, also for the note being typed.
     if (_s.onPickColor case final pick?) {
       _pickColor(_frac(e.localPosition, size), pick);

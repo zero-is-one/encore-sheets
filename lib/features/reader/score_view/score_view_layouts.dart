@@ -106,7 +106,12 @@ extension _Layouts on ScoreViewState {
     required ScoreLayout layout,
   }) {
     final pages = twoUp
-        ? spreadPages(first, count, alternate: layout.alternate)
+        ? spreadPages(
+            first,
+            count,
+            alternate: layout.alternate,
+            offset: widget.alternateOffset,
+          )
         : [first];
     return twoUp
         ? Padding(
