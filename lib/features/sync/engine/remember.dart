@@ -1,0 +1,107 @@
+import '../../../core/models/score_section.dart';
+import '../model/sync_memory.dart';
+import '../model/sync_options.dart';
+import '../model/sync_plan.dart';
+import 'planner.dart' show comparedSections;
+
+/// What to remember after [plan] was carried out with [options]: [before]
+/// (what was remembered), and over it every part that was compared and is
+/// now the same on both sides. [here] and [there] are the fingerprints as
+/// the two sides have them after the changes.
+///
+/// A part that still differs (it was left out, skipped, or a change didn't
+/// land) keeps what was remembered of it, which is still what both sides
+/// came from. One-way syncs, and "only add new", add only what they wrote.
+/// Scores and groups that aren't on both sides any more are dropped.
+SyncMemory remembered({
+  required SyncMemory? before,
+  required SyncMemory here,
+  required SyncMemory there,
+  required SyncOptions options,
+  required SyncPlan plan,
+}) {
+  final out = SyncMemory();
+  final onlyWritten =
+      options.direction != SyncDirection.twoWay ||
+      options.rule == MergeRule.onlyNew;
+  final ops = [...plan.here.ops, ...plan.there.ops];
+  final written = {
+    for (final o in ops)
+      if (o is PutScore) o.score.uid: o.score.sections.keys.toSet(),
+  };
+  final writtenGroups = {
+    for (final o in ops)
+      if (o is PutGroup) SyncMemory.groupPart(o.kind, o.group.uid),
+  };
+  // Matched only now: what's remembered is about another pair.
+  final paired = {
+    for (final o in ops)
+      if (o is ReUid) o.to,
+  };
+  final compared = comparedSections(options);
+  for (final MapEntry(key: uid, value: a) in here.scores.entries) {
+    final b = there.scores[uid];
+    if (b == null) continue;
+    final old = paired.contains(uid) ? null : before?.scores[uid];
+    final next = <String, String?>{...?old};
+    for (final section in compared) {
+      if (onlyWritten && !(written[uid]?.contains(section) ?? false)) continue;
+      if (section == ScoreSection.annotations) {
+        _rememberInk(next, old, a, b);
+        continue;
+      }
+      for (final name in {
+        SyncMemory.partName(section, options.audio),
+        // The same with its file is the same without.
+        if (section == ScoreSection.audio) SyncMemory.audioSettings,
+      }) {
+        final key = a[name];
+        if (key != null && key == b[name]) next[name] = key;
+      }
+    }
+    if (next.isNotEmpty) out.scores[uid] = next;
+  }
+  for (final MapEntry(key: name, value: key) in here.groups.entries) {
+    final theirs = there.groups[name];
+    if (theirs == null) continue;
+    final settled =
+        options.groups &&
+        (options.notes || !name.startsWith('${GroupKind.setlist.name}/')) &&
+        (!onlyWritten || writtenGroups.contains(name));
+    final value = settled && key == theirs ? key : before?.groups[name];
+    if (value != null) out.groups[name] = value;
+  }
+  return out;
+}
+
+/// Puts the annotations of one score in [next], page by page: what [a] and
+/// [b] both have, and where they differ what was remembered ([old]), or
+/// that it isn't known.
+void _rememberInk(
+  Map<String, String?> next,
+  Map<String, String?>? old,
+  Map<String, String?> a,
+  Map<String, String?> b,
+) {
+  const ink = SyncMemory.ink;
+  if (!a.containsKey(ink) || !b.containsKey(ink)) return;
+  final known = old != null && old.containsKey(ink);
+  final names = {
+    for (final m in [a, b, if (known) old])
+      for (final name in m.keys)
+        if (name.startsWith('$ink/')) name,
+  };
+  next
+    ..removeWhere((name, _) => name == ink || name.startsWith('$ink/'))
+    ..[ink] = '';
+  for (final name in names) {
+    final key = a[name] ?? '';
+    if (key == (b[name] ?? '')) {
+      if (key.isNotEmpty) next[name] = key;
+    } else if (!known) {
+      next[name] = null;
+    } else if (old.containsKey(name)) {
+      next[name] = old[name];
+    }
+  }
+}

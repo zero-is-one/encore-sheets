@@ -264,7 +264,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     }
     if (widget.scrollMode && widget.page != _scrollPage && _scroll.hasClients) {
       _scrollPage = widget.page;
-      _scrollTo(_pageTop(widget.page));
+      _scrollTo(_pageTop(widget.page), jump: widget.seeked);
     }
     if (widget.scrollMode &&
         widget.reflow == null &&

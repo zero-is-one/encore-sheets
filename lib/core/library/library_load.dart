@@ -34,13 +34,17 @@ Future<void> _load() async {
     _seenMark = await store.savedMark();
   } else {
     // Documents (marks, ink…) save through this connection too: off the
-    // UI isolate, those flushed together in one transaction.
+    // UI isolate, those flushed together in one transaction. (One asked
+    // for here: the batch's own hides a full disk behind its failed
+    // rollback.)
     await AppStorage.useRunner(
-      (statements) => store.base.batch((b) {
-        for (final (sql, args) in statements) {
-          b.customStatement(sql, args);
-        }
-      }),
+      (statements) => store.base.transaction(
+        () => store.base.batch((b) {
+          for (final (sql, args) in statements) {
+            b.customStatement(sql, args);
+          }
+        }),
+      ),
     );
   }
   if (saved != null) {

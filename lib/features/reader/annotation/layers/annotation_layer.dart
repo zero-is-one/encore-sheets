@@ -31,6 +31,18 @@ class AnnotationLayer {
       ((1 << 20) + _random.nextInt(1 << 20)) * (1 << 32) +
       _random.nextInt(1 << 32);
 
+  /// The id of the layer sync keeps another device's version of some pages
+  /// on: made from a fingerprint of them ([hash], hex), so every device
+  /// gives it the same. Below all of [newId]'s, above the old small numbers.
+  static int keptId(String hash) =>
+      _keptIds + int.parse(hash.substring(0, 12), radix: 16);
+
+  /// Whether layer [id] holds another device's version ([keptId]): such a
+  /// layer starts out hidden.
+  static bool isKept(int id) => id >= _keptIds && id < _keptIds * 2;
+
+  static const _keptIds = 1 << 51;
+
   /// This layer again, as a layer of its own.
   AnnotationLayer copy({String? name}) =>
       AnnotationLayer(name ?? this.name, visible: visible);

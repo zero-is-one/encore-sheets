@@ -7,20 +7,19 @@ extension on LocalApplier {
   Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
     final existing = puts.byUid(incoming.uid);
-    final id = existing?.id ?? puts.nextId();
-    var s =
-        existing ??
-        Score(
-          id: id,
-          title: incoming.title,
-          uid: incoming.uid,
-          addedAt: DateTime.now(),
-        );
     final parts = incoming.sections;
     if (existing == null && !_canShow(parts[ScoreSection.document])) {
       onEvent?.call(SyncEvent(SyncEventKind.noPdf, name: incoming.title));
       return false;
     }
+    var s =
+        existing ??
+        Score(
+          id: puts.lib.reserveScoreId(),
+          title: incoming.title,
+          uid: incoming.uid,
+          addedAt: DateTime.now(),
+        );
     if (existing != null) {
       await _keepVersion(existing, parts[ScoreSection.document]);
     }
@@ -179,19 +178,22 @@ extension on LocalApplier {
     }
     final ink = ((_stamps.toLocal(d, plan.stamps) as Map?) ?? const {})
         .cast<String, Object?>();
-    // Layers hidden here stay hidden.
-    final hidden = {
+    // Layers stay shown or hidden as they are here; a new one that holds
+    // another device's version starts out hidden.
+    final shown = {
       for (final l in AnnotationLayer.listFromJson(
         AppStorage.readInkLayers(s.id),
       ))
-        if (!l.visible) l.id,
+        l.id: l.visible,
     };
+    bool visible(Object? id) =>
+        shown[id] ?? !(id is int && AnnotationLayer.isKept(id));
     AppStorage.write('ink/${s.id}', {
       ...ink,
       if (ink['layers'] case final List<Object?> layers)
         'layers': [
           for (final l in layers)
-            if (l is Map) {...l, 'visible': !hidden.contains(l['id'])} else l,
+            if (l is Map) {...l, 'visible': visible(l['id'])} else l,
         ],
     });
     return s.copyWith(

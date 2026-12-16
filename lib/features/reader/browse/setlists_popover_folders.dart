@@ -137,14 +137,6 @@ extension _SetlistFolders on _SetlistsPopoverState {
     _refresh(() => _view.reveal(into));
   }
 
-  Widget _createMenu() => SetlistCreateMenu(
-    onSetlist: () {
-      _closeMenu();
-      widget.onEdit?.call(null);
-    },
-    onFolder: () => _newFolder(''),
-  );
-
   Widget _folderMenu(SetlistsMenu menu) {
     final path = menu.folder!;
     return SetlistFolderMenu(

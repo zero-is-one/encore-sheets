@@ -1,0 +1,32 @@
+## Getting started
+
+Encore Sheets runs on Android tablets, iPad, Mac and Windows. It works without an account, and your scores stay on your device.
+
+### First launch
+
+1. On the welcome screen, tap **Start a new library** to import your first scores, or **Restore my library** to bring one back from a [backup](#sync).
+2. Pick where the music comes from: files, the camera, a cloud account, IMSLP or another app's backup. See [Importing music](#import).
+3. A single new score opens straight away. Tap the right edge of the page to turn it, and the middle to show the controls.
+
+### Finding your way around
+
+The controls sit over the music and hide while you read. Tap the middle of the page to show them.
+
+![The reader with its controls showing. The numbers match the list below.](figures/reader-screen.html)
+
+1. **Top bar, left:** **Scores**, **Setlists**, **Search** and **Import**.
+2. **Top bar, middle:** the title. Tap it for the score's details and the setlists it's in or, while you play a setlist, for the running order.
+3. **Top bar, right:** **Annotate** (the brush), **Bookmarks**, **Practice** and **More**. On a narrow screen the buttons are icons without names, and **Search** and **Import** may move into **More**.
+4. **Seek bar.** Drag along it to look ahead and let go to jump there. The grid button at its left end shows every page as a thumbnail.
+5. **Round button:** opens [auto-turn and the page lock](#perform).
+
+**More** opens the **Tools** menu. Where this guide says **Tools** ›, start there. **Settings** and **Support** are at the bottom of it.
+
+### Make it yours
+
+- In **Tools**, hold a tool to pin it to the top of the menu. Hold a pin to drag it to a new place, or down onto the tools below to unpin it.
+- [Settings](#settings) changes what taps, pedals and keys do, how pages look and the app's language.
+
+### Get help
+
+**Tools** › **Support** has this guide, the **Touch gestures** introduction you saw on first launch, the release notes, and **Feedback and support**, which starts a message with your app version and device details filled in.

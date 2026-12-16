@@ -167,7 +167,9 @@ class _BackupCardState extends State<BackupCard> {
         ),
       ),
       _Page.files => (
-        l10n.cloudBackupLocalTitle,
+        _auto.ownFolder
+            ? l10n.backupOwnFolderTitle
+            : l10n.cloudBackupLocalTitle,
         LocalBackupView(
           auto: _auto,
           wide: wide,

@@ -8,8 +8,9 @@ import '../theme/encore_colors.dart';
 import '../theme/encore_theme.dart';
 import 'encore_widgets.dart';
 
-/// One quiet row on how automatic backups stand: when the last one was
-/// made, that one is being made, or that the last one failed.
+/// One quiet row on how the backup files stand: when the last one was
+/// made, that one is being made, that there was no room for one, or that
+/// the last one failed. Never green: they're lost with the device.
 class SidebarBackupStatus extends StatelessWidget {
   const SidebarBackupStatus({required this.auto, this.onTap, super.key});
 
@@ -20,6 +21,8 @@ class SidebarBackupStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final failed = !auto.running && auto.error != null;
+    final noRoom = !auto.running && !failed && auto.noRoom != null;
+    final last = auto.lastAutomatic;
     final (icon, iconColor, text) = auto.running
         ? (TablerIcons.refresh, EncoreColors.amber, l10n.coreSidebarBackingUp)
         : failed
@@ -28,7 +31,9 @@ class SidebarBackupStatus extends StatelessWidget {
             EncoreColors.rose,
             l10n.coreSidebarBackupFailed,
           )
-        : auto.lastAutomatic == null
+        : noRoom
+        ? (TablerIcons.alert_circle, EncoreColors.amber, l10n.coreSidebarNoRoom)
+        : last == null
         ? (
             TablerIcons.clock,
             EncoreColors.textTertiary,
@@ -36,13 +41,20 @@ class SidebarBackupStatus extends StatelessWidget {
           )
         : (
             TablerIcons.circle_check,
-            EncoreColors.emerald,
-            l10n.coreSidebarBackedUp(relativeTime(l10n, auto.lastAutomatic)),
+            EncoreColors.textTertiary,
+            auto.ownFolder
+                ? l10n.coreSidebarBackedUpFolder(relativeTime(l10n, last))
+                : l10n.coreSidebarBackedUpHere(relativeTime(l10n, last)),
           );
     return SidebarStatusRow(
       icon: icon,
       color: iconColor,
       text: text,
+      detail: noRoom && last != null && auto.noRoom!.kept
+          ? l10n.coreSidebarLastBackup(relativeTime(l10n, last))
+          : null,
+      // It says where the backup is first, and that mustn't be cut off.
+      lines: 2,
       alert: failed,
       opens: !auto.running,
       onTap: onTap,
@@ -58,6 +70,7 @@ class SidebarStatusRow extends StatelessWidget {
     required this.color,
     required this.text,
     this.detail,
+    this.lines = 1,
     this.alert = false,
     this.opens = true,
     this.onTap,
@@ -70,6 +83,9 @@ class SidebarStatusRow extends StatelessWidget {
   final Color color;
   final String text;
   final String? detail;
+
+  /// The most lines [text] takes.
+  final int lines;
   final bool alert;
 
   /// Shows a chevron: tapping opens more.
@@ -104,7 +120,7 @@ class SidebarStatusRow extends StatelessWidget {
                   children: [
                     Text(
                       text,
-                      maxLines: 1,
+                      maxLines: lines,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(size: TextSize.callout, color: fg),
                     ),

@@ -39,7 +39,10 @@ abstract final class SharedLayers {
     for (final MapEntry(key: k, value: name) in names.entries) {
       final id = int.tryParse(k);
       if (id == null || byId(id) != null || deleted.contains(id)) continue;
-      addNew(AnnotationLayer(name, id: id), at: added++);
+      addNew(
+        AnnotationLayer(name, id: id, visible: !AnnotationLayer.isKept(id)),
+        at: added++,
+      );
     }
     return added > 0;
   }

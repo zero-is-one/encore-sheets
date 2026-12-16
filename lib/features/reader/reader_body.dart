@@ -28,12 +28,13 @@ extension _Body on _ReaderScreenState {
     );
   }
 
-  /// The open popover has a text field (a list with its search, or Search):
+  /// The open popover has a text field (a list with its search, Search, or Notes):
   /// keys that type or move the caret go to it, not to the reader.
   bool get _popTypes => switch (_pop) {
     ReaderPop.scores || ReaderPop.setlists || ReaderPop.search => true,
     // In a setlist the title dropdown is a list popover too.
     ReaderPop.info => widget.setlist != null,
+    ReaderPop.practice => _practice.selected == PracticeTool.notes,
     _ => false,
   };
 
@@ -62,7 +63,12 @@ extension _Body on _ReaderScreenState {
     // which a list popover shares with its search field, listen for that
     // too.
     return ListenableBuilder(
-      listenable: Listenable.merge([_chromeTick, _annotation, ?_editor]),
+      listenable: Listenable.merge([
+        _chromeTick,
+        _annotation,
+        _practice.selection,
+        ?_editor,
+      ]),
       builder: (context, child) => CallbackShortcuts(
         bindings: {
           // Undo, redo and Delete for the ink, unless a field is open.
@@ -171,6 +177,7 @@ extension _Body on _ReaderScreenState {
                   pieceRevision: revision,
                   page: _page,
                   direction: _direction,
+                  seeked: _seeked,
                   twoUp: _twoUp,
                   scrollMode: _scrollMode,
                   layout: _layout(_marks),

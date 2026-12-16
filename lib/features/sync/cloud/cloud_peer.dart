@@ -1,14 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 import 'dart:typed_data';
 
 import '../../../core/device_name.dart';
+import '../../../core/models/item_uid.dart';
 import '../engine/snapshot_ops.dart';
 import '../local/applier.dart';
 import '../local/fingerprints.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
+import '../model/sync_memory.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
 import '../run/sync_peer.dart';
@@ -61,7 +64,7 @@ class CloudPeer extends SyncPeer {
   /// The sync's options, read when it runs (they may change meanwhile).
   final SyncOptions Function() options;
 
-  static SyncOptions _defaults() => const SyncOptions();
+  static SyncOptions _defaults() => SyncRules.defaults(SyncMode.cloud);
 
   /// Imports a dropped file; returns the new score's uid.
   final Future<String?> Function(File file, String name) importer;
@@ -70,6 +73,21 @@ class CloudPeer extends SyncPeer {
   FolderIndex _index = FolderIndex();
   String _rev = '';
   bool _new = false;
+
+  /// The folder's last writes, oldest first ([CloudFolder.writes]).
+  List<String> _writes = const [];
+
+  /// The folder still comes from write [mark]. One put back to an older
+  /// state, made anew, or written by an app that doesn't list its writes
+  /// hasn't got it.
+  @override
+  bool follows(String mark) => _writes.contains(mark);
+
+  @override
+  Future<String?> remember(SyncMemory memory) async => _writes.lastOrNull;
+
+  @override
+  bool get hasTrash => false;
 
   @override
   bool get isNew => _new;
@@ -88,6 +106,7 @@ class CloudPeer extends SyncPeer {
       _new = true;
       _rev = '';
       _index = FolderIndex();
+      _writes = const [];
       return _snap = Snapshot();
     }
     _new = false;
@@ -97,6 +116,7 @@ class CloudPeer extends SyncPeer {
     final parsed = await Isolate.run(() => _parseLibrary(bytes));
     var snap = parsed.snapshot;
     _index = parsed.index;
+    _writes = parsed.writes;
     if (checkChanged && drive.seesAllFiles) {
       snap = await _changedFiles(snap, log, progress);
     }
@@ -305,6 +325,10 @@ class CloudPeer extends SyncPeer {
   }
 
   Future<void> _writeLibrary(Snapshot snap) async {
+    final writes = [
+      ..._writes.skip(max(0, _writes.length - CloudFolder.keepWrites + 1)),
+      newUid(),
+    ];
     final body = Uint8List.fromList(
       utf8.encode(
         jsonEncode({
@@ -312,6 +336,7 @@ class CloudPeer extends SyncPeer {
           'version': Snapshot.version,
           'library': snap.toJson(),
           'index': _index.toJson(),
+          CloudFolder.writes: writes,
         }),
       ),
     );
@@ -320,6 +345,7 @@ class CloudPeer extends SyncPeer {
     } on DriveConflict {
       throw const SyncConflict();
     }
+    _writes = writes;
     final manifest = Uint8List.fromList(
       utf8.encode(
         jsonEncode({
@@ -340,7 +366,9 @@ class CloudPeer extends SyncPeer {
 
 /// The folder's `library.json`: its library and file index. Throws a
 /// [FolderError] when it isn't one this app can read.
-({Snapshot snapshot, FolderIndex index}) _parseLibrary(Uint8List bytes) {
+({Snapshot snapshot, FolderIndex index, List<String> writes}) _parseLibrary(
+  Uint8List bytes,
+) {
   final j = (jsonDecode(utf8.decode(bytes)) as Map).cast<String, Object?>();
   if (j['format'] != CloudFolder.format) {
     throw const FolderError(FolderProblem.notSyncFolder);
@@ -351,5 +379,8 @@ class CloudPeer extends SyncPeer {
   return (
     snapshot: Snapshot.fromJson(((j['library'] as Map?) ?? const {}).cast()),
     index: FolderIndex.fromJson(((j['index'] as Map?) ?? const {}).cast()),
+    writes: [
+      ...((j[CloudFolder.writes] as List?) ?? const []).whereType<String>(),
+    ],
   );
 }

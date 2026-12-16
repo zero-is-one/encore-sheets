@@ -2,13 +2,16 @@ import '../../../core/models/score_section.dart';
 import '../model/canonical.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
+import '../model/sync_memory.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
+import 'ink_merge.dart';
 import 'merge_asker.dart';
 import 'snapshot_ops.dart';
 
 part 'planner_groups.dart';
 part 'planner_match.dart';
+part 'planner_parts.dart';
 part 'planner_scores.dart';
 
 /// Works out what a sync changes on each side ([SyncPlan]) from the two
@@ -17,20 +20,44 @@ part 'planner_scores.dart';
 ///
 /// Scores are matched by uid, then by identical PDF; each part of a score
 /// both sides have is settled on its own (newest, always one side, or
-/// asking); a score one side lacks is added there, or deleted where it is,
+/// asking), and with two-way "newest" annotations are merged page by page
+/// ([InkMerge]); a score one side lacks is added there, or deleted where it is,
 /// as the direction and the deletion records say. Items bring their parent
 /// along, and a parent that items still use is never deleted. Setlists and
 /// libraries are settled the same way, and so are the user's blank papers.
 ///
+/// [memory] is what both sides had after their last sync (null: nothing is
+/// remembered). "Newest" takes the side that changed since; only when both
+/// did, or it isn't known, do the dates decide.
+///
 /// With [asker] null (a preview), differences that would be asked about
 /// are counted in [SyncPlan.unanswered] and left out.
 class Planner {
-  Planner(this.here, this.there, this.options, {this.asker});
+  Planner(
+    this.here,
+    this.there,
+    this.options, {
+    this.asker,
+    this.memory,
+    this.hereName = '',
+    this.thereName = '',
+    DateTime? now,
+  }) : now = now ?? DateTime.now();
 
   final Snapshot here;
   final Snapshot there;
   final SyncOptions options;
   final MergeAsker? asker;
+  final SyncMemory? memory;
+
+  /// What the layer with a side's version of some markings is named after.
+  final String hereName;
+  final String thereName;
+  final DateTime now;
+
+  /// Scores the sides had under different uids until now: what's remembered
+  /// under those isn't about this pair.
+  final Set<String> _paired = {};
 
   final SyncPlan plan = SyncPlan();
 
@@ -70,9 +97,25 @@ class Planner {
     SyncEvent(kind, name: name, uid: uid, side: side, lane: lane),
   );
 
+  /// What [memory] has of part [name] of score [uid].
+  String? _was(String uid, String name) =>
+      _paired.contains(uid) ? null : memory?.part(uid, name);
+
+  /// What [memory] has of a page (or the layers) of score [uid]'s ink.
+  String? Function(String key) _inkWas(String uid) =>
+      (key) => _paired.contains(uid) ? null : memory?.inkWas(uid, key);
+
+  /// The one side that isn't as it [was] after the last sync; null when
+  /// both changed or that isn't known.
+  static SyncSide? _onlyChanged(String? was, String here, String there) {
+    if (was == null || (here == was) == (there == was)) return null;
+    return here == was ? SyncSide.there : SyncSide.here;
+  }
+
   /// Which side wins a difference ([q]), by the merge rule; null to leave
-  /// both as they are.
-  Future<SyncSide?> _decide(MergeQuestion q) async {
+  /// both as they are. [changed] is the one side that changed since the last
+  /// sync, when that's known.
+  Future<SyncSide?> _decide(MergeQuestion q, {SyncSide? changed}) async {
     switch (options.rule) {
       case MergeRule.alwaysThis:
         return SyncSide.here;
@@ -81,6 +124,8 @@ class Planner {
       case MergeRule.onlyNew:
         return null;
       case MergeRule.newest:
+        if (changed != null) return changed;
+        plan.byClock.add((lane: q.lane, uid: q.uid));
         final a = q.hereAt ?? DateTime.utc(1970);
         final b = q.thereAt ?? DateTime.utc(1970);
         if (a.isAfter(b)) return SyncSide.here;

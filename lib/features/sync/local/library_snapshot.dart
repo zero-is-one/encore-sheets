@@ -16,14 +16,20 @@ const localSetlistFields = {
 };
 
 /// [lib] as sync sees it, its parts read by [reader]. [onScore] hears of
-/// each score read (for progress).
+/// each score read (for progress). With [only], just those scores are in it.
 Future<Snapshot> snapshotOf(
   Library lib,
   SectionReader reader, {
   void Function(int done, int total)? onScore,
+  Set<String>? only,
 }) async {
   final snap = Snapshot();
-  final scores = lib.scores;
+  final scores = only == null
+      ? lib.scores
+      : [
+          for (final s in lib.scores)
+            if (only.contains(s.uid)) s,
+        ];
   for (final (i, s) in scores.indexed) {
     snap.scores[s.uid] = SideScore(
       uid: s.uid,

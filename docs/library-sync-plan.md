@@ -94,9 +94,12 @@ Replaces `mergeLibraries`. Lives in `lib/features/sync/engine/`.
 3. **Matching**: by uid first. For scores still unmatched, by PDF hash.
    Several candidates → the `ask` callback ("Which score is this?"). Matches
    are remembered for the whole run.
-4. **Winner**: `winner(a, b, section)` applies the merge behaviour, then the
-   direction gate (a one-way sync never writes to the protected side).
-   Equal times fall back to the content key, so both sides agree.
+4. **Winner**: the merge behaviour, then the direction gate (a one-way sync
+   never writes to the protected side). In "newest", the side that changed
+   since the last sync wins, whatever the clocks say; the dates decide only
+   when both changed or nothing is remembered. Equal times fall back to the
+   content key, so both sides agree. Two-way "newest" merges annotations
+   page by page instead. See "Markings are never replaced silently".
 5. **Plan builder**: produces operations for each side:
    - add, update section, trash, restore, put/delete setlist, put/delete
      library, plus file transfers
@@ -109,12 +112,12 @@ Replaces `mergeLibraries`. Lives in `lib/features/sync/engine/`.
    - "only add new" skips everything both sides have
 6. **Ask**: an async `MergeAsker` interface with "apply to all remaining".
    The engine waits for each answer.
-7. **Per-peer memory**: `SyncState` keyed by peer (device id, or
-   service + folder path). Two-way runs update it; one-way runs update only
-   what was written; backups keep none. Used for "changed since last time"
-   log lines and a warning on mass deletions.
+7. **Per-peer memory**: what both sides had after their last sync, keyed by
+   peer (device id, or service + folder path). Two-way runs update it;
+   one-way runs update only what was written; backups keep none. See
+   "Markings are never replaced silently".
 8. **Clock check**: takes the measured offset; over 2 minutes, raises a
-   warning that the caller shows.
+   warning that the caller shows, if the dates decide anything in this run.
 
 Tests (most of the coverage): the option rules; every merge behaviour ×
 every direction; matching; items and parents; slots; deletion timing;
@@ -243,7 +246,8 @@ Tests: `SyncLink` contract tests; manual test on two Android devices.
 - **Folder layout**:
   - `encore-sync.json`: format version, app version, last writer device
     and time
-  - `library.json`: the snapshot, with file paths inside the folder
+  - `library.json`: the snapshot, with file paths inside the folder, and
+    the ids of its last writes (`writes`)
   - `index.json`: for each file its path, hash, size and etag/modified time
   - `scores/<Title> (<uid8>).pdf`, `audio/<Title> (<uid8>).<ext>` and
     `stamps/<id>.json`
@@ -301,6 +305,91 @@ request/response code with recorded answers.
 
 ---
 
+## Markings are never replaced silently (2026-12-16)
+
+Annotations used to be settled as one part per score, by date: the losing
+side's whole ink was replaced. Now:
+
+**Who changed.** After a finished sync, both sides' fingerprints are
+remembered per peer (`SyncMemory`, in `sync_memory.json`): each compared
+part of each score, annotations page by page (and the score's own layers),
+and each setlist, library and paper. Next time in "newest":
+
+- one side differs from what's remembered: that side wins, whatever the
+  dates say. What it writes over a later date is dated just after it, so
+  app versions that go by dates agree;
+- both differ: a real conflict. Annotations are merged; other parts go by
+  date;
+- nothing remembered: other parts go by date, and pages that differ count as
+  changed on both sides;
+- a score deleted on one side and unchanged on the other since is deleted,
+  whatever the dates say.
+
+Setlists are only remembered by syncs that include notes. The order of
+setlist folders still goes by its own date.
+
+**What's remembered is only what's true** (`remembered`, `rememberSync`). A
+part is remembered if it was compared and is the same on both sides after
+the run: the changed scores are read again here, and a joining device says
+what it has after applying. Anything else (left out, skipped, not compared,
+failed) keeps its older fingerprint, which is still what both came from. A
+run that fails remembers nothing. Scores that are gone are dropped. Being up
+to date counts as a sync.
+
+**A record is ignored unless both sides still come from that sync**
+(`PeerMemory`); the sync then goes as a first one, which loses nothing:
+
+- *This library*: the record and the library's database (`sync_lineage`)
+  carry the same random stamp. `sync_memory.json` is never backed up or
+  restored, the stamp goes with the library, so a library restored from
+  before the sync, or started over, doesn't match.
+- *Another device*: both keep the record under the same mark, which the
+  joining device sends with its library.
+- *A cloud folder*: the mark is the id of the folder's last write.
+  `library.json` lists the last 400 (`writes`), so changes by a third device
+  still match, and a folder put back to an older state doesn't. Apps from
+  before this drop the list when they write: nothing is remembered until a
+  newer app has written again. The folder's format version is unchanged.
+
+**Merging annotations** (`InkMerge`, two-way "newest" only):
+
+- a page changed on one side is taken from it;
+- of a page changed on both (clearing it counts), the newer version shows,
+  and the other goes on one hidden layer per score and sync, "From Anna's
+  iPad, Dec 16". No layer if the newer version has all its marks;
+- layer lists changed on both are joined; text, stamps and shared layers go
+  along with the marks;
+- the layer's id is made from its content, and marks are compared whatever
+  layer they're on, so merging again (a retry, a third device, a run that
+  stopped halfway) adds nothing. New layers with such an id start hidden on
+  every device; an app from before this shows them as ordinary layers;
+- pages are matched by number. If the two sides have a different number of
+  pages (or an item another page range), they don't line up: the marks of
+  the side whose PDF is kept show as they are, and the other side's changed
+  pages go on the hidden layer at the same page numbers (past the end: the
+  last page). The replaced PDF goes to the Trash as an earlier version.
+
+The preview, the log and the report say how many scores got such a layer.
+Asking rules still ask about a score's annotations as a whole, and "always"
+rules still mirror.
+
+**Defaults**: device and cloud sync start as two-way, "newest". Saved options
+stay as they are, also those that are the old default.
+
+**Warnings** (`warningsFor`), each once per run, before anything changes:
+
+- markings a mirroring sync would replace that its target got since the last
+  sync (nothing remembered: that are newer than the source's);
+- deleting more than 10 scores, or more than a quarter of that side's
+  library (from 3 scores up), and whether they go to a Trash: a cloud folder
+  has none;
+- clocks that differ, only if a date decides something.
+
+Device protocol 5: the joiner sends its mark, says what it has after
+applying, and remembers the sync. Devices with protocol 4 are told to update.
+
+---
+
 ## Needs from you
 
 - **Dropbox**: create an app in the Dropbox developer console and send its
@@ -336,7 +425,7 @@ request/response code with recorded answers.
 7. Each section has its own edit time, stamped at save.
 8. "Sync MIDI commands" covers `ScoreMidi`, including the output (falling
    back to all devices).
-9. Last-sync memory per peer.
+9. Last-sync memory per peer (what both sides had, since 2026-12-16).
 10. Classic Bluetooth on Android, built now.
 11. Bonjour/mDNS host list plus Connect by IP; matching code and Accept.
 12. New binary protocol, with no compatibility with the old one.
@@ -346,7 +435,7 @@ request/response code with recorded answers.
 16. Backups read as a stream; scores missing from backups without PDFs
     are skipped; snapshots usable as a source.
 17. Interrupted runs change nothing; retries reuse staged files.
-18. Clock offset over ~2 minutes → warning.
+18. Clock offset over ~2 minutes → warning, if the dates decide anything.
 19. "Ask me" dialogs on the host only.
 20. Two-way follows deletions; sync deletions go to the Trash.
 21. English first, translations batched; entry point stays in Tools.

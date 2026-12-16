@@ -841,7 +841,7 @@
   "@supportDiagnosticsSubject": {
     "description": "Subject of the shared diagnostics message (e.g. email subject). 'Encore Sheets' is the app name: don't translate it."
   },
-  "settingsAiAbout": "Turn on the server and an AI assistant on the same network can see your scores’ and setlists’ titles and composers, make setlists, and back up your library. It never sees your PDFs, markings or recordings, and is asked to suggest a backup before it changes anything. Encore Sheets itself sends nothing to the cloud.",
+  "settingsAiAbout": "Turn on the server and an AI assistant you pair on the same network can find your scores, look at pictures of their pages, change score details, bookmarks and practice settings, make, change and delete setlists, move scores to the Trash, and back up your library. It can use your practice log only if you allow it. It never sees your markings or hears your recordings, and is asked to suggest a backup before it changes your scores or setlists. Encore Sheets itself sends nothing to the cloud, but an assistant may pass what it reads to the company that runs it.",
   "@settingsAiAbout": {
     "description": "Full explanation in Tools › Connect an AI, shown after tapping More. 'Encore Sheets' is the app name."
   },
@@ -2129,15 +2129,15 @@
   },
   "autoscrollSlower": "Slower",
   "@autoscrollSlower": {
-    "description": "Label of the button in the reader's play card that makes auto-advance slower (more seconds on each page or screen). Keep short: it shares a row with the speed and 'Faster'."
+    "description": "Label of the button in the reader's play card that makes auto-advance slower (more seconds on each page or screen). Keep short: it fills half the card, beside 'Faster'."
   },
   "autoscrollFaster": "Faster",
   "@autoscrollFaster": {
-    "description": "Label of the button in the reader's play card that makes auto-advance faster (fewer seconds on each page or screen). Keep short: it shares a row with the speed and 'Slower'."
+    "description": "Label of the button in the reader's play card that makes auto-advance faster (fewer seconds on each page or screen). Keep short: it fills half the card, beside 'Slower'."
   },
-  "autoscrollSeconds": "{seconds} s",
-  "@autoscrollSeconds": {
-    "description": "Speed shown between the Slower and Faster buttons in the reader's play card: how many seconds each page (or screenful) stays. 's' is the abbreviation for seconds. Keep very short.",
+  "autoscrollPerPage": "{seconds} s a page",
+  "@autoscrollPerPage": {
+    "description": "Speed shown beside the play button in the reader's play card when pages turn on a timer: how many seconds each page stays. 's' is the abbreviation for seconds. Keep short.",
     "placeholders": {
       "seconds": {
         "type": "int",
@@ -2145,17 +2145,25 @@
       }
     }
   },
-  "autoscrollUnitPage": "a page",
-  "@autoscrollUnitPage": {
-    "description": "Small text under the seconds in the reader's play card when pages turn on a timer, so '20 s' reads as '20 seconds a page'. Keep very short."
+  "autoscrollPerScreen": "{seconds} s a screen",
+  "@autoscrollPerScreen": {
+    "description": "Speed shown beside the play button in the reader's play card when the score scrolls: how many seconds each screenful takes. 's' is the abbreviation for seconds. Keep short.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "20"
+      }
+    }
   },
-  "autoscrollUnitScreen": "a screen",
-  "@autoscrollUnitScreen": {
-    "description": "Small text under the seconds in the reader's play card while the score scrolls, so '20 s' reads as '20 seconds a screenful'. Keep very short."
-  },
-  "autoscrollThisPageOnly": "This page only",
-  "@autoscrollThisPageOnly": {
-    "description": "Label of the row in the reader's play card, while pages turn on a timer, with the button that gives just the current page five more seconds."
+  "autoscrollNextPageIn": "Next page in {seconds} s",
+  "@autoscrollNextPageIn": {
+    "description": "Small countdown under the speed in the reader's play card while pages turn on a timer. 's' is the abbreviation for seconds. Keep short: the '+5 s' button is beside it.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "20"
+      }
+    }
   },
   "autoscrollAddFive": "+5 s",
   "@autoscrollAddFive": {
@@ -3349,7 +3357,7 @@
   "@privacyChosen": {
     "description": "Support › Privacy policy text (shown in the app when the online policy can't open), paragraph 2."
   },
-  "privacyAssistants": "Connect an AI runs a server on your network only while it’s on and the app is open. Paired assistants see only what you allow, and may pass what they read to the company that runs them.",
+  "privacyAssistants": "Connect an AI runs a server on your network only while it’s on and the app is open. Paired assistants can read score details and pages, without your markings, and change your library. They can use your practice log only if you allow it. They may pass what they read to the company that runs them.",
   "@privacyAssistants": {
     "description": "Support › Privacy policy text (shown in the app when the online policy can't open), paragraph 3. 'Connect an AI' is the name of a tool in the app."
   },
@@ -5410,6 +5418,68 @@
   "@practiceToolAudio": {
     "description": "Practice tools popover (reader): name of the Audio tool, which plays the score's tracks and your recorded takes, records new takes and adds tracks. Shown in capitals as the panel heading. Keep short."
   },
+  "practiceToolNotes": "Notes",
+  "@practiceToolNotes": {
+    "description": "Practice tools popover (reader): name of the tool that keeps sticky notes about practicing the score; shown in capitals as the panel heading. Also the action that opens it, in Settings, and a row of the merge dialog. Keep short."
+  },
+  "notesWrite": "Write a note",
+  "@notesWrite": {
+    "description": "Practice tools popover (reader) › Notes: hint in the field for a new sticky note."
+  },
+  "notesThisPage": "This page",
+  "@notesThisPage": {
+    "description": "Practice tools popover (reader) › Notes: choice for where a note belongs (the other is notesWholeScore), and the heading over the open page’s notes. Keep short."
+  },
+  "notesThesePages": "These pages",
+  "@notesThesePages": {
+    "description": "Practice tools popover (reader) › Notes: as notesThisPage, when two pages show side by side. Keep short."
+  },
+  "notesWholeScore": "Whole score",
+  "@notesWholeScore": {
+    "description": "Practice tools popover (reader) › Notes: choice for where a note belongs (the other is notesThisPage), and the heading over the notes about the score as a whole. Keep short."
+  },
+  "notesPage": "Page {page}",
+  "@notesPage": {
+    "description": "Practice tools popover (reader) › Notes: line that opens the notes of another page, and a choice for where a note belongs. Keep short.",
+    "placeholders": {"page": {"type": "int", "example": "4"}}
+  },
+  "notesOtherPages": "Other pages",
+  "@notesOtherPages": {
+    "description": "Practice tools popover (reader) › Notes: heading over the list of other pages that have notes."
+  },
+  "notesGoToPage": "Go to page",
+  "@notesGoToPage": {
+    "description": "Practice tools popover (reader) › Notes: button under another page’s notes; turns the score to that page. Keep short."
+  },
+  "notesNoneHere": "{pages, plural, =1{No notes on this page.} other{No notes on these pages.}}",
+  "@notesNoneHere": {
+    "description": "Practice tools popover (reader) › Notes: shown when the open page, or the two open pages, have no notes.",
+    "placeholders": {"pages": {"type": "int"}}
+  },
+  "notesDelete": "Delete note",
+  "@notesDelete": {
+    "description": "Practice tools popover (reader) › Notes: button that deletes the sticky note being edited."
+  },
+  "notesDeleted": "Note deleted",
+  "@notesDeleted": {
+    "description": "Message with an Undo button after deleting a practice note."
+  },
+  "notesColorYellow": "Yellow",
+  "@notesColorYellow": {
+    "description": "Practice tools popover (reader) › Notes: color of a sticky note."
+  },
+  "notesColorPink": "Pink",
+  "@notesColorPink": {
+    "description": "Practice tools popover (reader) › Notes: color of a sticky note."
+  },
+  "notesColorBlue": "Blue",
+  "@notesColorBlue": {
+    "description": "Practice tools popover (reader) › Notes: color of a sticky note."
+  },
+  "notesColorGreen": "Green",
+  "@notesColorGreen": {
+    "description": "Practice tools popover (reader) › Notes: color of a sticky note."
+  },
   "audioOnThisScore": "On this score",
   "@audioOnThisScore": {
     "description": "Audio tool (reader practice tools): small capitals heading over the list of tracks and takes on the open score."
@@ -6927,7 +6997,7 @@
   "@aiNoAssistants": {
     "description": "Connect an AI: row shown when no assistant is paired."
   },
-  "aiIntroSummary": "Assistants on your network can read titles, make setlists and back up.",
+  "aiIntroSummary": "Assistants you pair can read scores and pages, and change your library.",
   "@aiIntroSummary": {
     "description": "One-line intro at the top of Tools › Connect an AI, followed by a More link. Keep short."
   },
@@ -8587,9 +8657,167 @@
   "@facePrivacyNote": {
     "description": "Privacy note at the bottom of Face gestures › Camera."
   },
+  "saveWarningFullTablet": "Your latest changes aren’t saved. This tablet is full.",
+  "@saveWarningFullTablet": {
+    "description": "Bar along the bottom of any screen on a tablet, until the changes are saved: the storage is full. The button saveWarningFreeUp is beside it. Keep short."
+  },
+  "saveWarningFullComputer": "Your latest changes aren’t saved. This computer’s disk is full.",
+  "@saveWarningFullComputer": {
+    "description": "As saveWarningFullTablet, on a Mac or Windows computer. Keep short."
+  },
+  "saveWarningOther": "Your latest changes aren’t saved yet. Keep Encore open: it goes on trying.",
+  "@saveWarningOther": {
+    "description": "Bar along the bottom of any screen, until the changes are saved: saving failed for a reason other than full storage. Keep short."
+  },
+  "saveWarningLowTablet": "This tablet is full. Your next changes may not be saved.",
+  "@saveWarningLowTablet": {
+    "description": "Bar along the bottom of any screen on a tablet: the latest changes are saved after all, but the storage is still full. The button saveWarningFreeUp is beside it. Keep short."
+  },
+  "saveWarningLowComputer": "This computer’s disk is full. Your next changes may not be saved.",
+  "@saveWarningLowComputer": {
+    "description": "As saveWarningLowTablet, on a Mac or Windows computer. Keep short."
+  },
+  "saveWarningFreeUp": "Free up space",
+  "@saveWarningFreeUp": {
+    "description": "Button on the bar that says changes aren't saved because the storage is full, and the title of the window it opens, where older backups can be deleted."
+  },
+  "freeUpBackups": "{count, plural, =0{There are no backups on this device.} =1{1 backup on this device takes {size}.} other{{count} backups on this device take {size}.}}",
+  "@freeUpBackups": {
+    "description": "Free up space window: how many backup files there are and how much space they take in all.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "size": {
+        "type": "String",
+        "example": "2.3 GB"
+      }
+    }
+  },
+  "freeUpFree": "{size} is free.",
+  "@freeUpFree": {
+    "description": "Free up space window: how much free storage the device has.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "120 MB"
+      }
+    }
+  },
+  "freeUpDelete": "{count, plural, =1{Delete the older backup ({size})} other{Delete {count} older backups ({size})}}",
+  "@freeUpDelete": {
+    "description": "Free up space window: button that deletes every automatic backup but the newest, with how much space that frees.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "size": {
+        "type": "String",
+        "example": "1.5 GB"
+      }
+    }
+  },
+  "freeUpConfirm": "{count, plural, =1{Delete the older backup? This can’t be undone. The newest one is kept.} other{Delete {count} older backups? This can’t be undone. The newest one is kept.}}",
+  "@freeUpConfirm": {
+    "description": "Free up space window: question before deleting the older automatic backups.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "freeUpManualKept": "Backups you made yourself are left alone.",
+  "@freeUpManualKept": {
+    "description": "Free up space window: small note, shown when some of the backups were made by hand; only automatic ones are deleted here."
+  },
+  "freeUpNothing": "There are no older backups to delete. To make room, delete apps, photos or other files you don’t need from this device.",
+  "@freeUpNothing": {
+    "description": "Free up space window: shown when there's nothing here the app can delete."
+  },
+  "freeUpOtherDrive": "Your backups are on another drive, so deleting them wouldn’t help. To make room, delete files you don’t need from this computer’s disk.",
+  "@freeUpOtherDrive": {
+    "description": "Free up space window on a Windows computer, when the folder the user chose for backups is on another drive."
+  },
+  "backupNoRoomKept": "There isn’t enough space for a new backup: it needs about {needs}, and {free} is free. Your last one is kept.",
+  "@backupNoRoomKept": {
+    "description": "Backup dialog, under the automatic backup settings: the backup that was due wasn't made because the storage is nearly full. An earlier one is still there.",
+    "placeholders": {
+      "needs": {
+        "type": "String",
+        "example": "1.2 GB"
+      },
+      "free": {
+        "type": "String",
+        "example": "300 MB"
+      }
+    }
+  },
+  "backupNoRoom": "There isn’t enough space for a backup: it needs about {needs}, and {free} is free.",
+  "@backupNoRoom": {
+    "description": "As backupNoRoomKept, when there is no earlier backup.",
+    "placeholders": {
+      "needs": {
+        "type": "String",
+        "example": "1.2 GB"
+      },
+      "free": {
+        "type": "String",
+        "example": "300 MB"
+      }
+    }
+  },
+  "backupShort": "Space is short, so only the newest is kept.",
+  "@backupShort": {
+    "description": "Backup dialog, after when the next automatic backup is due: fewer backups are kept than the user asked for, because the storage is nearly full."
+  },
+  "backupUninstallNote": "Uninstalling Encore deletes them too.",
+  "@backupUninstallNote": {
+    "description": "Backup dialog on Android, after cloudBackupLocalNote ('These files are lost if this device is lost…'): the backup files are in the app's own folder."
+  },
+  "backupOwnFolderTitle": "Backup files",
+  "@backupOwnFolderTitle": {
+    "description": "Replaces cloudBackupLocalFiles and cloudBackupLocalTitle when the user chose the backups folder: it may be on another drive or a network, so it doesn't say 'on this device'."
+  },
+  "coreSidebarBackedUpHere": "Backed up on this device only · {time}",
+  "@coreSidebarBackedUpHere": {
+    "description": "Tools menu footer, while cloud backup isn't set up: when the last automatic backup file was made on this device (a relative time). Tapping it opens Backup, to set up cloud backup.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 min ago"
+      }
+    }
+  },
+  "coreSidebarBackedUpFolder": "Backed up to your folder · {time}",
+  "@coreSidebarBackedUpFolder": {
+    "description": "As coreSidebarBackedUpHere, when the user chose the folder the backup files go to (it may be on another drive or a network).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 min ago"
+      }
+    }
+  },
+  "coreSidebarNoRoom": "No space for a new backup",
+  "@coreSidebarNoRoom": {
+    "description": "Tools menu footer: the automatic backup that was due wasn't made because the storage is nearly full. Tapping it opens Backup."
+  },
+  "coreSidebarLastBackup": "Last one {time}",
+  "@coreSidebarLastBackup": {
+    "description": "Tools menu footer, second line under coreSidebarNoRoom: when the last backup was made (a relative time).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 weeks ago"
+      }
+    }
+  },
   "coreSidebarBackedUp": "Backed up · {time}",
   "@coreSidebarBackedUp": {
-    "description": "Tools menu footer, shown only while automatic backups are on: when the last automatic backup was made (a relative time). Tapping it opens Backup.",
+    "description": "Tools menu footer, once cloud backup is set up: when the last cloud backup was made (a relative time). Tapping it opens Backup.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -9081,13 +9309,9 @@
   "@setlistLabelHint": {
     "description": "Placeholder of the setlist editor's Label field: a short label shown under the setlist's name."
   },
-  "setlistNewOrFolder": "New setlist or folder",
-  "@setlistNewOrFolder": {
-    "description": "Tooltip of the + button at the top of the Setlists popover, which opens a menu with New setlist and New folder."
-  },
   "setlistFolderNew": "New folder",
   "@setlistFolderNew": {
-    "description": "Menu item in the Setlists popover that makes a folder for setlists; also the title of the dialog asking for its name. Keep short."
+    "description": "Title of the dialog asking for the name of a new folder for setlists. Keep short."
   },
   "setlistFolderNewEllipsis": "New folder…",
   "@setlistFolderNewEllipsis": {
@@ -9700,7 +9924,11 @@
   },
   "importCloudFilePickerDetail": "Opens the file picker",
   "@importCloudFilePickerDetail": {
-    "description": "Import menu, Cloud section: small line under a service reached through the system file picker (iCloud Drive on iPad, Mac and Windows; Google Drive on Android). Tapping opens the picker, where the service is listed."
+    "description": "Import menu, Cloud section: small line under a service reached through the system file picker (iCloud Drive on iPad, Mac and Windows). Tapping opens the picker, where the service is listed."
+  },
+  "importCloudDrivePickerDetail": "Hold a file to select several",
+  "@importCloudDrivePickerDetail": {
+    "description": "Import menu on Android: small line under Google Drive. Tapping opens Android's file picker in Google Drive, where holding a finger on a file starts selecting more than one."
   },
   "importCloudSignedOut": "Signed out · tap to sign in",
   "@importCloudSignedOut": {
@@ -12135,6 +12363,26 @@
       }
     }
   },
+  "syncLogKeptInk": "{count, plural, =1{Both devices marked 1 score.} other{Both devices marked {count} scores.}} The other version is in a hidden layer.",
+  "@syncLogKeptInk": {
+    "description": "Sync status log and the report after a sync: both devices changed the markings on the same pages of some scores. The newer version shows; the other one was kept on a hidden layer of each score.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "syncKeptInkPreview": "{count, plural, =1{Both devices marked 1 score. The older version goes in a hidden layer.} other{Both devices marked {count} scores. The older versions go in hidden layers.}}",
+  "@syncKeptInkPreview": {
+    "description": "Sync screen, above the lanes, before syncing: both devices changed the markings on the same pages of some scores. The newer version will show; the other one will be kept on a hidden layer of each score.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "syncLogFinished": "Sync completed successfully",
   "@syncLogFinished": {
     "description": "Status log line at the end."
@@ -12167,6 +12415,16 @@
       }
     }
   },
+  "syncWarnEmptyNoTrash": "{side} will be cleared: this device has no scores, so the scores there are deleted. A cloud folder has no Trash.",
+  "@syncWarnEmptyNoTrash": {
+    "description": "Warning before syncing an empty library over a cloud folder that has scores. A cloud folder has no Trash, so its scores can't be brought back there.",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
   "syncWarnMassDelete": "{count, plural, =1{1 score goes to the Trash on {side}.} other{{count} scores go to the Trash on {side}.}}",
   "@syncWarnMassDelete": {
     "description": "Warning before many deletions.",
@@ -12178,6 +12436,34 @@
       "side": {
         "type": "String",
         "example": "this device"
+      }
+    }
+  },
+  "syncWarnMassDeleteNoTrash": "{count, plural, =1{1 score is deleted from {side}.} other{{count} scores are deleted from {side}.}} A cloud folder has no Trash.",
+  "@syncWarnMassDeleteNoTrash": {
+    "description": "Warning before a sync deletes many scores from a cloud folder, which has no Trash to bring them back from.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "side": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
+  "syncWarnReplacedInk": "{count, plural, =1{This replaces newer markings on 1 score on {side}.} other{This replaces newer markings on {count} scores on {side}.}}",
+  "@syncWarnReplacedInk": {
+    "description": "Warning before a sync that makes one side match the other: the side being changed has markings (ink, text, stamps) made since the last sync, which are replaced. Followed by Cancel and Continue.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "side": {
+        "type": "String",
+        "example": "Studio iPad"
       }
     }
   },
@@ -12437,6 +12723,11 @@
   "syncMergeButtonCount": "{count, plural, =1{1 button} other{{count} buttons}}",
   "@syncMergeButtonCount": {
     "description": "Merge dialog table: how many action buttons.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "@syncMergeNoteCount": {
+    "description": "Merge dialog table: how many practice notes.",
     "placeholders": {"count": {"type": "int"}}
   },
   "syncMergeMessageCount": "{count, plural, =1{1 message} other{{count} messages}}",

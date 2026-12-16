@@ -1,0 +1,132 @@
+import '../../../core/models/score_section.dart';
+import 'canonical.dart';
+import 'snapshot.dart';
+import 'sync_options.dart';
+import 'sync_plan.dart';
+
+/// What both sides had when they last synced, as fingerprints: for each
+/// score its parts by name ([partName], annotations page by page), and for
+/// each setlist, library and paper one. The next sync with the same peer
+/// tells from it which side changed since, whatever their clocks say.
+///
+/// Also used for one side's fingerprints as they are now ([fingerprintsOf]).
+class SyncMemory {
+  SyncMemory({
+    Map<String, Map<String, String?>>? scores,
+    Map<String, String>? groups,
+  }) : scores = scores ?? {},
+       groups = groups ?? {};
+
+  factory SyncMemory.fromJson(Map<String, Object?> j) => SyncMemory(
+    scores: {
+      for (final e in ((j['scores'] as Map?) ?? const {}).entries)
+        e.key as String: (e.value as Map).cast<String, String?>(),
+    },
+    groups: ((j['groups'] as Map?) ?? const {}).cast<String, String>(),
+  );
+
+  /// Score uid → part → fingerprint ('' : empty). With [ink] there, the
+  /// annotations are known: each page and the score's layers have a part of
+  /// their own ([inkPart]), one that's missing is empty, and a null one
+  /// isn't known.
+  final Map<String, Map<String, String?>> scores;
+
+  /// [groupPart] → fingerprint.
+  final Map<String, String> groups;
+
+  static const ink = 'ink';
+
+  /// The linked track without its file, as compared when files aren't sent.
+  static const audioSettings = 'audioSettings';
+
+  static String inkPart(String key) => '$ink/$key';
+
+  static String groupPart(GroupKind kind, String uid) => '${kind.name}/$uid';
+
+  /// What [section] is remembered as ([ink] has parts of its own).
+  static String partName(ScoreSection section, AudioMode audio) =>
+      section == ScoreSection.audio && audio == AudioMode.noTransfer
+      ? audioSettings
+      : section.name;
+
+  /// The fingerprint part [name] of score [uid] had; null when it isn't
+  /// known.
+  String? part(String uid, String name) => scores[uid]?[name];
+
+  /// The fingerprint page (or layers) [key] of score [uid]'s annotations
+  /// had ('' : empty); null when it isn't known.
+  String? inkWas(String uid, String key) {
+    final s = scores[uid];
+    if (s == null || !s.containsKey(ink)) return null;
+    final name = inkPart(key);
+    return s.containsKey(name) ? s[name] : '';
+  }
+
+  bool knowsInk(String uid) => scores[uid]?.containsKey(ink) ?? false;
+
+  Map<String, Object?> toJson() => {'scores': scores, 'groups': groups};
+
+  bool sameAs(SyncMemory other) =>
+      contentKey(toJson()) == contentKey(other.toJson());
+}
+
+/// The linked track [v] without its file: what's compared when files
+/// aren't sent (each device keeps its own).
+SectionValue audioWithoutFile(SectionValue v) => v.data is! Map
+    ? v
+    : SectionValue(
+        at: v.at,
+        data: {...(v.data! as Map).cast<String, Object?>()}..remove('file'),
+      );
+
+/// The fingerprint of group [g] as sync compares it: a library's setlist
+/// folders are settled apart, so they don't count.
+String groupKeyOf(GroupKind kind, SideGroup g) => shortKey(
+  kind == GroupKind.library
+      ? contentKey({...g.data}..remove(libraryFoldersKey))
+      : g.key,
+);
+
+/// The fingerprints of everything in [s]. Annotations that are the same in
+/// [like] take their pages' fingerprints from there.
+SyncMemory fingerprintsOf(Snapshot s, {Snapshot? like}) => SyncMemory(
+  scores: {
+    for (final e in s.scores.entries)
+      e.key: _partsOf(e.value, like?.scores[e.key]),
+  },
+  groups: {
+    for (final (kind, groups) in [
+      (GroupKind.setlist, s.setlists),
+      (GroupKind.library, s.libraries),
+      (GroupKind.paper, s.papers),
+    ])
+      for (final g in groups.values)
+        SyncMemory.groupPart(kind, g.uid): groupKeyOf(kind, g),
+  },
+);
+
+Map<String, String?> _partsOf(SideScore s, SideScore? like) {
+  final out = <String, String?>{};
+  for (final MapEntry(key: section, value: v) in s.sections.entries) {
+    switch (section) {
+      // No longer compared.
+      case ScoreSection.display:
+        break;
+      case ScoreSection.annotations:
+        final twin = like?.sections[section];
+        final keys = twin != null && twin.key == v.key
+            ? twin.inkKeys
+            : v.inkKeys;
+        out[SyncMemory.ink] = '';
+        for (final e in keys.entries) {
+          out[SyncMemory.inkPart(e.key)] = e.value;
+        }
+      case ScoreSection.audio:
+        out[section.name] = v.shortKey;
+        out[SyncMemory.audioSettings] = audioWithoutFile(v).shortKey;
+      default:
+        out[section.name] = v.shortKey;
+    }
+  }
+  return out;
+}

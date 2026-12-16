@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import '../../job/import_units.dart';
 
 /// The Google Drive app on Android (android/…/DrivePicker.kt): whether
-/// it's installed and enabled, and its own file picker, which opens in
-/// Drive (Android's standard picker can't be told to).
+/// it's installed and enabled, and picking its files in Android's file
+/// picker, opened in Drive.
 class GoogleDriveApp {
   GoogleDriveApp._();
 
@@ -18,9 +18,9 @@ class GoogleDriveApp {
   /// (the check starts on first read) and off Android.
   static final ValueNotifier<bool> installed = _Installed();
 
-  /// Picks files in Drive's picker. The importable ones, copied to this
+  /// Picks files, several at a time. The importable ones, copied to this
   /// device; null if cancelled. Throws [GoogleDriveAppUnavailable] when
-  /// this Drive has no picker for other apps (use the standard one).
+  /// the picker can't be opened in Drive (use the usual one).
   static Future<List<XFile>?> pick() async {
     try {
       final paths = await _channel.invokeListMethod<String>('pick');
@@ -38,7 +38,7 @@ class GoogleDriveApp {
   }
 }
 
-/// This Google Drive app has no file picker for other apps.
+/// The file picker can't be opened in Google Drive.
 class GoogleDriveAppUnavailable implements Exception {
   const GoogleDriveAppUnavailable();
 }

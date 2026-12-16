@@ -29,6 +29,7 @@ class ReflowStrip extends StatefulWidget {
     required this.enabled,
     required this.onPageChanged,
     required this.onZoom,
+    this.seeked = false,
     this.fromEnd = false,
     this.finding = false,
     super.key,
@@ -41,6 +42,10 @@ class ReflowStrip extends StatefulWidget {
 
   /// 0-based page to show.
   final int page;
+
+  /// [page] was picked on the seek bar or page grid: the strip jumps
+  /// there instead of running past the music in between.
+  final bool seeked;
 
   /// Opened at its very end, not at [page]'s start: turned back into
   /// this setlist piece from the next.
@@ -66,7 +71,9 @@ class ReflowStripState extends State<ReflowStrip> {
   /// Space before the first zone and after the last.
   static const _pad = 24.0;
 
-  late int _reported = widget.page;
+  /// The page last reported or gone to. Set in [initState]: read first in
+  /// [didUpdateWidget], it would already be the new page.
+  late int _reported;
   ReflowLayout? _layout;
   ({double zoom, double side, List<ReflowZone> zones})? _built;
 
@@ -91,6 +98,7 @@ class ReflowStripState extends State<ReflowStrip> {
   @override
   void initState() {
     super.initState();
+    _reported = widget.page;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _scroll.hasClients && _layout != null) {
         final p = _scroll.position;
@@ -108,6 +116,14 @@ class ReflowStripState extends State<ReflowStrip> {
     super.didUpdateWidget(oldWidget);
     if (widget.page != _reported && _scroll.hasClients && _layout != null) {
       _reported = widget.page;
+      if (widget.seeked) {
+        // After layout, so its scroll notification can update the reader.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_scroll.hasClients) return;
+          _scroll.jumpTo(_clamp(_layout!.xOfPage(widget.page)));
+        });
+        return;
+      }
       _scroll.animateTo(
         _clamp(_layout!.xOfPage(widget.page)),
         duration: const Duration(milliseconds: 280),

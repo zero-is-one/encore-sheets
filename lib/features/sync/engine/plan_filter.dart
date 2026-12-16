@@ -80,6 +80,23 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
         if (layers.contains(e.key)) e.key: e.value,
     });
   }
+  for (final side in SyncSide.values) {
+    final marked = {
+      for (final o in result.of(side).ops)
+        if (o is PutScore &&
+            o.score.sections.containsKey(ScoreSection.annotations))
+          o.score.uid,
+    };
+    result.keptInk.addAll(plan.keptInk.intersection(marked));
+    result.replacedInk[side]!.addAll(
+      plan.replacedInk[side]!.intersection(marked),
+    );
+  }
+  result.byClock.addAll(
+    plan.byClock.where(
+      (c) => !SyncSide.values.any((s) => left(s, c.lane, c.uid)),
+    ),
+  );
   for (final e in plan.log) {
     final lane = _laneOf(e);
     final side = e.side;

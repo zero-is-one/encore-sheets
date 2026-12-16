@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import '../../../core/models/item_uid.dart';
 import '../local/applier.dart';
 import '../model/snapshot.dart';
+import '../model/sync_memory.dart';
 import '../model/sync_plan.dart';
 import '../run/sync_peer.dart';
 import 'connection.dart';
@@ -30,9 +32,32 @@ class RemoteDevicePeer extends SyncPeer {
   @override
   String get id => 'device-$device';
 
+  /// The mark the joining device has of its last sync with this one.
+  String? _mark;
+
+  SyncMemory? _applied;
+
+  @override
+  bool follows(String mark) => mark == _mark;
+
+  @override
+  SyncMemory? get applied => _applied;
+
+  @override
+  Future<String?> remember(SyncMemory memory) async {
+    final mark = newUid();
+    await conn.request({
+      't': 'remember',
+      'mark': mark,
+      'memory': memory.toJson(),
+    });
+    return _mark = mark;
+  }
+
   @override
   Future<Snapshot> snapshot(SyncLog log, SyncProgress progress) async {
     final r = await conn.request({'t': 'snapshot'});
+    _mark = r['mark'] as String?;
     progress(1, 1);
     return Snapshot.fromJson(((r['s'] as Map?) ?? const {}).cast());
   }
@@ -48,7 +73,9 @@ class RemoteDevicePeer extends SyncPeer {
     SyncProgress progress,
   ) async {
     conn.onFile = (hash) async => local(hash);
-    await conn.request({'t': 'apply', 'plan': plan.toJson()});
+    final r = await conn.request({'t': 'apply', 'plan': plan.toJson()});
+    // Nothing said: nothing is known to have landed.
+    _applied = SyncMemory.fromJson(((r['has'] as Map?) ?? const {}).cast());
     progress(1, 1);
   }
 }

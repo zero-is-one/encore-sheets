@@ -29,7 +29,10 @@ void main() {
         home: Scaffold(
           body: Align(
             alignment: Alignment.topCenter,
-            child: PracticePopover(tools: tools),
+            child: PracticePopover(
+              tools: tools,
+              notes: const Text('The notes'),
+            ),
           ),
         ),
       ),

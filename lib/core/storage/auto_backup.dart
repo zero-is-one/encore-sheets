@@ -8,7 +8,10 @@ import 'package:path_provider/path_provider.dart';
 import '../library/library.dart';
 import 'app_storage.dart';
 import 'backup.dart';
+import 'backup_space.dart';
+import 'disk_space.dart';
 import 'pending_files.dart';
+import 'save_trouble.dart';
 
 /// How often automatic backups are made.
 enum BackupEvery {
@@ -56,6 +59,8 @@ class AutoBackup extends ChangeNotifier {
   DateTime? _lastAutomatic;
   bool _running = false;
   Object? _error;
+  NoRoom? _noRoom;
+  bool _short = false;
   Directory? _defaultFolder;
   Timer? _timer;
 
@@ -78,6 +83,18 @@ class AutoBackup extends ChangeNotifier {
 
   /// Why the last automatic backup failed; null when it worked.
   Object? get error => _error;
+
+  /// Set when there wasn't room for the last automatic backup that was
+  /// due, so none was made. It's made once there is.
+  NoRoom? get noRoom => _noRoom;
+
+  /// Room was short at the last automatic backup: only the newest one is
+  /// kept, whatever [keep] says.
+  bool get short => _short;
+
+  /// The user chose the folder: it may be on another drive, or a network
+  /// one, so nothing is said of where its backups are.
+  bool get ownFolder => _folder != null;
 
   /// Whether another folder can be chosen. (Tablets and the sandboxed
   /// macOS app keep backups in the app's own folder.)
@@ -112,27 +129,25 @@ class AutoBackup extends ChangeNotifier {
     notifyListeners();
     final f = _file;
     if (f == null) return;
-    try {
-      f.writeAsStringSync(
-        jsonEncode({
-          'on': _on,
-          'every': _every.name,
-          'keep': _keep,
-          'settings': _settings,
-          'bindings': _bindings,
-          'folder': ?_folder,
-          if (_lastAutomatic case final t?)
-            'lastAutomatic': t.toIso8601String(),
-        }),
-      );
-    } on Object catch (e) {
-      debugPrint('Could not save backups.json: $e');
-    }
+    saveJsonFile(
+      f,
+      'saving the backup settings',
+      () => {
+        'on': _on,
+        'every': _every.name,
+        'keep': _keep,
+        'settings': _settings,
+        'bindings': _bindings,
+        'folder': ?_folder,
+        if (_lastAutomatic case final t?) 'lastAutomatic': t.toIso8601String(),
+      },
+    );
   }
 
   set on(bool value) {
     _on = value;
     _error = null;
+    _noRoom = null;
     _save();
     if (value) unawaited(runIfDue());
   }
@@ -162,6 +177,8 @@ class AutoBackup extends ChangeNotifier {
   /// Keeps backups in [path], or back in the default folder when null.
   set folderPath(String? path) {
     _folder = path;
+    _noRoom = null;
+    _short = false;
     _save();
   }
 
@@ -212,6 +229,26 @@ class AutoBackup extends ChangeNotifier {
     return out;
   }
 
+  /// Whether [name] is an automatic backup that's still being written, or
+  /// was when the app was closed.
+  static bool isHalf(String name) =>
+      name.startsWith(_prefix) && name.endsWith('$_automaticTag.zip.partial');
+
+  /// The automatic backups that can go: all but the newest good one.
+  Future<List<SavedBackup>> older() async => BackupSpace.olderIn(await list());
+
+  /// Deletes [backups], when the user asks to. Once [then] is done (it has
+  /// the first use of the room), makes a backup there was none for.
+  Future<void> delete(
+    List<SavedBackup> backups, {
+    Future<void> Function()? then,
+  }) async {
+    BackupSpace.delete(backups);
+    notifyListeners();
+    await then?.call();
+    if (_noRoom != null) unawaited(runIfDue());
+  }
+
   /// A file name for a backup made at [t]: "Encore backup 2026-12-07
   /// 21.04.zip", tagged when automatic.
   static String fileName(DateTime t, {bool automatic = false}) {
@@ -230,7 +267,33 @@ class AutoBackup extends ChangeNotifier {
     if (Library.shared.scores.isEmpty) return;
     // Files are still downloading from a restore: it would lack them.
     if (PendingFiles.shared.isNotEmpty) return;
+    // Changes that aren't saved would be missing from it, and the room
+    // it takes may be what they lack.
+    if (SaveTrouble.shared.unsaved) return;
     await _run();
+  }
+
+  /// Whether there's room in [dir] for one more backup; unknown counts as
+  /// room. When it's short, only the newest one is kept to make some.
+  Future<bool> _makeRoom(Directory dir) async {
+    _short = false;
+    _noRoom = null;
+    final needs = await BackupSpace.needed();
+    var free = await DiskSpace.freeAt(dir.path);
+    if (needs == null || free == null || free >= needs) return true;
+    _short = true;
+    final spare = await older();
+    if (spare.isNotEmpty) {
+      BackupSpace.delete(spare);
+      free = await DiskSpace.freeAt(dir.path) ?? needs;
+      if (free >= needs) return true;
+    }
+    _noRoom = (
+      needs: needs,
+      free: free,
+      kept: (await list()).any((b) => b.automatic),
+    );
+    return false;
   }
 
   Future<void> _run() async {
@@ -240,6 +303,8 @@ class AutoBackup extends ChangeNotifier {
     try {
       final dir = await folder();
       await dir.create(recursive: true);
+      BackupSpace.clearHalves(dir);
+      if (!await _makeRoom(dir)) return;
       final made = DateTime.now();
       await Backups.writeFull(
         File(
@@ -250,13 +315,14 @@ class AutoBackup extends ChangeNotifier {
         bindings: _bindings,
       );
       _lastAutomatic = made;
-      final automatic = (await list()).where((b) => b.automatic);
-      for (final old in automatic.skip(_keep)) {
-        try {
-          old.file.deleteSync();
-        } on Object catch (e) {
-          debugPrint('Could not delete ${old.file.path}: $e');
-        }
+      final automatic = [
+        for (final b in await list())
+          if (b.automatic) b,
+      ];
+      // Others only go once the new one is known to be whole.
+      final over = automatic.skip(_short ? 1 : _keep).toList();
+      if (over.isNotEmpty && await BackupSpace.isGood(automatic.first)) {
+        BackupSpace.delete(over);
       }
     } on Object catch (e) {
       _error = e;
@@ -297,6 +363,8 @@ class AutoBackup extends ChangeNotifier {
     _lastAutomatic = null;
     _running = false;
     _error = null;
+    _noRoom = null;
+    _short = false;
     _defaultFolder = null;
   }
 }

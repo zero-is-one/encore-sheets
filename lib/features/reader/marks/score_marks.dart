@@ -15,10 +15,12 @@ import 'bookmark_import.dart';
 import 'bookmark_items.dart';
 import 'button_action.dart';
 import 'page_analysis.dart';
+import 'practice_notes.dart';
 import 'score_marks_json.dart';
 
 export 'bookmark.dart';
 export 'button_action.dart';
+export 'practice_notes.dart';
 
 /// A repeat or coda jump: tapping its start marker on page [from] at [at]
 /// (page fractions) jumps to page [to], with [landing] near the top of
@@ -127,9 +129,9 @@ const markColors = [
   Color(0xFFA78BFA),
 ];
 
-/// Bookmarks, jump links, on-page buttons and half-page splits of one
-/// score ([of]), saved to `marks/<id>.json` on every [changed].
-class ScoreMarks extends ChangeNotifier {
+/// Bookmarks, jump links, on-page buttons, half-page splits and practice
+/// notes of one score ([of]), saved to `marks/<id>.json` on every [changed].
+class ScoreMarks extends ChangeNotifier with ScoreNotes {
   ScoreMarks._(this.id);
 
   /// No marks yet (for loading).
@@ -354,7 +356,15 @@ class ScoreMarks extends ChangeNotifier {
         }
       }
     }
-    pastes.clear();
+    remapNotes(to);
+    final keptPastes = [
+      for (final p in pastes)
+        if ((to[p.from], to[p.page]) case (final from?, final page?))
+          PastedMusic(from: from, rect: p.rect, page: page, at: p.at),
+    ];
+    pastes
+      ..clear()
+      ..addAll(keptPastes);
     final keptCuts = [
       for (final c in cuts)
         if (to[c.page] case final p?) (page: p, rect: c.rect),
@@ -408,9 +418,12 @@ class ScoreMarks extends ChangeNotifier {
     _zoomSave?.cancel();
     _zoomSave = Timer(const Duration(milliseconds: 600), () {
       _zoomSave = null;
-      AppStorage.write('marks/$id', marksToJson(this));
+      saveMarks();
     });
   }
+
+  @override
+  void saveMarks() => AppStorage.write('marks/$id', marksToJson(this));
 
   Timer? _zoomSave;
 
@@ -422,7 +435,7 @@ class ScoreMarks extends ChangeNotifier {
     _zoomSave?.cancel();
     _zoomSave = null;
     revision++;
-    AppStorage.write('marks/$id', marksToJson(this));
+    saveMarks();
     if (!WindowMode.scoreWindow) syncBookmarkItems(this);
     notifyListeners();
   }

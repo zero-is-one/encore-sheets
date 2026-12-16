@@ -31,7 +31,9 @@ typedef DocsPlan = ({
 ///   page only, and the score's own layers (a row in `score_docs`);
 /// - the `scores` of `midi` and the `displayByScore` of `prefs`: a row
 ///   per score (`doc_entries`); the rest of those stays in their files;
-/// - `logbook`: a row per day, and one for the rest.
+/// - `logbook`: a row per day, and one for the rest;
+/// - `sync_lineage`: a row per peer synced with. It's here so it always
+///   goes with the library it's about, into backups and back (`PeerMemory`).
 ///
 /// Reads are synchronous, on this isolate: a few small rows by key (WAL
 /// lets them read while another connection writes). A save is planned
@@ -93,10 +95,11 @@ CREATE TABLE IF NOT EXISTS docs (
     'midi': (doc: 'midi', key: 'scores'),
     'prefs': (doc: 'prefs', key: 'displayByScore'),
     'logbook': (doc: 'logbook', key: 'days'),
+    'sync_lineage': (doc: 'sync_lineage', key: 'peers'),
   };
 
   /// Documents whose other keys are kept here too.
-  static const _inDb = {'logbook'};
+  static const _inDb = {'logbook', 'sync_lineage'};
 
   /// Whether document [name] is kept here, whole or in part.
   static bool handles(String name) =>
@@ -322,8 +325,10 @@ CREATE TABLE IF NOT EXISTS docs (
       }
       _db.execute('COMMIT');
     } on Object {
-      _db.execute('ROLLBACK');
       forget();
+      // A full disk has rolled it back already: asking again would throw,
+      // and hide why.
+      if (!_db.autocommit) _db.execute('ROLLBACK');
       rethrow;
     }
   }

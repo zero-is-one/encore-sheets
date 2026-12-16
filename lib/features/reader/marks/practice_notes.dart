@@ -1,0 +1,104 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/sticky_colors.dart';
+
+/// A sticky in the practice tools' Notes: about one 0-based [page] of the
+/// score, or the whole score (null). It never shows on the music.
+class PracticeNote {
+  PracticeNote({
+    required this.text,
+    this.page,
+    this.color = StickyColors.yellow,
+  });
+
+  factory PracticeNote.fromJson(Map<String, Object?> j) => PracticeNote(
+    text: j['text'] as String? ?? '',
+    page: j['page'] as int?,
+    color: Color(j['color'] as int? ?? StickyColors.yellow.toARGB32()),
+  );
+
+  String text;
+  int? page;
+  Color color;
+
+  Map<String, Object?> toJson() => {
+    'text': text,
+    'page': ?page,
+    'color': color.toARGB32(),
+  };
+}
+
+/// A score's practice notes, kept with its marks (`ScoreMarks`) so they
+/// follow their pages through page edits.
+mixin ScoreNotes on ChangeNotifier {
+  /// Newest first.
+  final List<PracticeNote> notes = [];
+
+  /// What's typed for a new note and not added yet (not saved).
+  String noteDraft = '';
+
+  /// Writes the score's marks, notes included, to storage.
+  @protected
+  void saveMarks();
+
+  /// Where a score window hands its notes, for the main app to save
+  /// (`ScoreWindowLink`); null in the main app.
+  static void Function(ScoreNotes marks)? relay;
+
+  Timer? _typed;
+
+  /// Call after changing [notes]: saves and notifies. Nothing drawn on the
+  /// page depends on them, so it's no new revision of the marks.
+  void notesChanged() {
+    _typed?.cancel();
+    _typed = null;
+    saveMarks();
+    notifyListeners();
+    relay?.call(this);
+  }
+
+  /// A note's words are being typed: [notesChanged] once they pause.
+  void noteTyped() {
+    _typed?.cancel();
+    _typed = Timer(const Duration(milliseconds: 600), notesChanged);
+  }
+
+  /// Takes [list] as the notes, without saving: the main app's copy, once
+  /// it has saved them (or another window changed them). Updated in place,
+  /// so a note being edited stays on screen. Not while one is being typed:
+  /// newer words are about to be sent.
+  void adoptNotes(List<PracticeNote> list) {
+    if (_typed != null) return;
+    _merge(list);
+    notifyListeners();
+  }
+
+  /// Saves [list], from a score window, as the notes.
+  void takeNotes(List<PracticeNote> list) {
+    _merge(list);
+    notesChanged();
+  }
+
+  void _merge(List<PracticeNote> list) {
+    for (var i = 0; i < list.length && i < notes.length; i++) {
+      notes[i]
+        ..text = list[i].text
+        ..page = list[i].page
+        ..color = list[i].color;
+    }
+    if (notes.length > list.length) notes.length = list.length;
+    notes.addAll(list.skip(notes.length).toList());
+  }
+
+  /// Moves the notes along with their pages ([to]: new page by old one);
+  /// those on deleted pages go.
+  @protected
+  void remapNotes(Map<int, int> to) {
+    notes.removeWhere((n) => n.page != null && to[n.page] == null);
+    for (final n in notes) {
+      if (n.page case final p?) n.page = to[p];
+    }
+  }
+}

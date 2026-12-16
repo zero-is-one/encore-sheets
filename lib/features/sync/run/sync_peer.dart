@@ -3,6 +3,7 @@ import 'dart:io';
 import '../local/applier.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
+import '../model/sync_memory.dart';
 import '../model/sync_plan.dart';
 
 /// Reports a line for the status log.
@@ -34,6 +35,9 @@ abstract class SyncPeer {
   /// reading is recent (a cloud folder that imports dropped-in files).
   bool get rereadForRun => false;
 
+  /// Deleted scores go to a Trash there (not in a cloud folder).
+  bool get hasTrash => true;
+
   /// The other side's clock minus this one's, when it can be measured.
   Duration? get clockOffset => null;
 
@@ -52,6 +56,21 @@ abstract class SyncPeer {
     SyncLog log,
     SyncProgress progress,
   );
+
+  /// Whether the other side, as last read, comes from the sync [mark] was
+  /// given for ([remember]). If not (it was restored, replaced, or written
+  /// by an app that doesn't keep marks), what's remembered says nothing
+  /// about it.
+  bool follows(String mark) => false;
+
+  /// What the other side says it has after [apply], for the scores that
+  /// changed and every group; null when [apply] wrote exactly the plan.
+  SyncMemory? get applied => null;
+
+  /// A sync is over and both sides have [memory]: has the other side
+  /// remember it too, and returns a mark for it ([follows]). Null when it
+  /// can't be told later whether the other side still comes from here.
+  Future<String?> remember(SyncMemory memory) async => null;
 
   /// Called once the sync is over (successfully or not).
   Future<void> close() async {}

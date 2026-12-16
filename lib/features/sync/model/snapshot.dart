@@ -1,5 +1,7 @@
 import '../../../core/models/score_section.dart';
-import 'canonical.dart';
+import 'canonical.dart' as canon;
+import 'canonical.dart' show contentKey;
+import 'ink_parts.dart';
 
 /// A file a score uses (its PDF, its linked audio), known by content.
 class FileRef {
@@ -31,7 +33,7 @@ class FileRef {
 /// One part of a score as one side has it: its content ([data]), a
 /// fingerprint of that content ([key]) and when it last changed ([at]).
 class SectionValue {
-  SectionValue({required this.at, required this.data, String? key})
+  SectionValue({required this.at, required this.data, String? key, this.by})
     : key = key ?? contentKey(data);
 
   factory SectionValue.fromJson(Map<String, Object?> j) => SectionValue(
@@ -40,11 +42,23 @@ class SectionValue {
         DateTime.utc(1970),
     data: j['d'],
     key: j['k'] as String?,
+    by: j['by'] as String?,
   );
 
   final DateTime at;
   final Object? data;
   final String key;
+
+  /// The device that put it in a cloud folder, to name the version by (only
+  /// for annotations; null when it isn't known).
+  final String? by;
+
+  /// [key] as remembered between syncs ('' when empty).
+  String get shortKey => isEmpty ? '' : canon.shortKey(key);
+
+  /// For annotations: a fingerprint per page, and of the score's own layers
+  /// ([inkKeysOf]).
+  late final Map<String, String> inkKeys = inkKeysOf(data);
 
   /// No content: the part is empty on this side (no ink, no MIDI…).
   bool get isEmpty => data == null;
@@ -53,6 +67,7 @@ class SectionValue {
     'at': at.toUtc().toIso8601String(),
     'k': key,
     'd': data,
+    'by': ?by,
   };
 }
 

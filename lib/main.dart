@@ -12,6 +12,7 @@ import 'core/pdf/page_renders.dart';
 import 'core/storage/auto_backup.dart';
 import 'core/storage/daily_snapshot.dart';
 import 'core/storage/library_recovery.dart';
+import 'core/storage/save_reserve.dart';
 import 'core/theme/encore_colors.dart';
 import 'core/theme/font_licenses.dart';
 import 'features/ai/ai_store.dart';
@@ -107,6 +108,8 @@ Future<void> _startApp() async {
 }
 
 void _startServices() {
+  // Room set aside for saving, should the device fill up.
+  unawaited(SaveReserve.make());
   unawaited(DeviceName.load());
   // Scores a leader shared, if the app was closed before the session ended.
   unawaited((SharedScores.shared..onGone = ReaderTabs.shared.forget).load());

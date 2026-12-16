@@ -23,6 +23,30 @@ extension on Planner {
       ],
   };
 
+  /// The one side that changed group [a] (here) or [b] (there) since the
+  /// last sync, when that's known. Without notes, setlists aren't
+  /// remembered: the dates decide.
+  SyncSide? _changedGroup(GroupKind kind, SideGroup a, SideGroup b) {
+    if (kind == GroupKind.setlist && !options.notes) return null;
+    return Planner._onlyChanged(
+      memory?.groups[SyncMemory.groupPart(kind, a.uid)],
+      groupKeyOf(kind, a),
+      groupKeyOf(kind, b),
+    );
+  }
+
+  /// [from] as written over [into]: dated after it, as [_outdating].
+  SideGroup _outdatingGroup(SideGroup from, SideGroup into) =>
+      options.rule != MergeRule.newest || from.at.isAfter(into.at)
+      ? from
+      : SideGroup(
+          uid: from.uid,
+          name: from.name,
+          at: into.at.add(const Duration(milliseconds: 1)),
+          data: from.data,
+          key: from.key,
+        );
+
   Future<void> _groups(GroupKind kind) async {
     final a = groupsOf(here, kind);
     final b = groupsOf(there, kind);
@@ -51,11 +75,17 @@ extension on Planner {
             hereAt: ga.at,
             thereAt: gb.at,
           ),
+          changed: _changedGroup(kind, ga, gb),
         );
         if (winner == null || !writable(winner.other)) continue;
         final from = winner == SyncSide.here ? ga : gb;
         final into = winner == SyncSide.here ? gb : ga;
-        _putGroup(winner.other, kind, _notesKept(from, into), isNew: false);
+        _putGroup(
+          winner.other,
+          kind,
+          _notesKept(_outdatingGroup(from, into), into),
+          isNew: false,
+        );
       } else {
         final side = ga != null ? SyncSide.here : SyncSide.there;
         final g = (ga ?? gb)!;
@@ -89,6 +119,7 @@ extension on Planner {
           hereAt: ga.at,
           thereAt: gb.at,
         ),
+        changed: _changedGroup(GroupKind.library, ga, gb),
       );
     }
     final (fa, fb) = (ga.data[libraryFoldersKey], gb.data[libraryFoldersKey]);
@@ -99,11 +130,14 @@ extension on Planner {
             MergeRule.alwaysOther => SyncSide.there,
             _ => _newerFolders(fa, fb),
           };
+    if (ordered != null && options.rule == MergeRule.newest) {
+      plan.byClock.add((lane: Lane.groups, uid: ga.uid));
+    }
     for (final side in SyncSide.values) {
       if (!writable(side)) continue;
       final (mine, theirs) = side == SyncSide.here ? (ga, gb) : (gb, ga);
       if (winner != side.other && ordered != side.other) continue;
-      final from = winner == side.other ? theirs : mine;
+      final from = winner == side.other ? _outdatingGroup(theirs, mine) : mine;
       final folders =
           (ordered == side.other ? theirs : mine).data[libraryFoldersKey];
       _putGroup(
@@ -147,6 +181,7 @@ extension on Planner {
           hereAt: ga.at,
           thereAt: gb.at,
         ),
+        changed: _changedGroup(GroupKind.paper, a, b),
       );
     }
     for (final side in SyncSide.values) {
@@ -154,7 +189,7 @@ extension on Planner {
       final (has, mine, theirs) = side == SyncSide.here
           ? (ga, a, b)
           : (gb, b, a);
-      final want = winner == side.other ? theirs : mine;
+      final want = winner == side.other ? _outdatingGroup(theirs, mine) : mine;
       if (want.key == has.key) continue;
       _putGroup(side, GroupKind.paper, want, isNew: false);
     }
@@ -237,7 +272,7 @@ extension on Planner {
               kind,
               uid: g.uid,
               name: g.name,
-              at: goneAt ?? DateTime.now().toUtc(),
+              at: goneAt ?? now.toUtc(),
             ),
           );
       _log(SyncEventKind.deletingGroup, name: g.name, uid: g.uid, side: side);

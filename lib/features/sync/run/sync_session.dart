@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../core/device_name.dart';
 import '../../../core/storage/app_storage.dart';
 import '../engine/answers.dart';
 import '../engine/merge_asker.dart';
@@ -13,35 +14,17 @@ import '../local/applier.dart';
 import '../local/local_side.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
+import '../model/sync_memory.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
+import 'peer_memory.dart';
 import 'peer_records.dart';
 import 'staging.dart';
+import 'sync_learning.dart';
 import 'sync_peer.dart';
+import 'sync_warnings.dart';
 
-/// Something the user confirms before a sync goes on.
-enum SyncWarningKind {
-  /// The side being updated has scores; the source has none.
-  emptySource,
-
-  /// Many scores would go to the Trash on one side.
-  massDelete,
-
-  /// The two clocks disagree: "newest wins" may pick wrongly.
-  clockSkew,
-
-  /// The cloud folder has no library yet: upload this one?
-  newFolder,
-}
-
-class SyncWarning {
-  const SyncWarning(this.kind, {this.side, this.count = 0, this.offset});
-
-  final SyncWarningKind kind;
-  final SyncSide? side;
-  final int count;
-  final Duration? offset;
-}
+export 'sync_warnings.dart' show SyncWarning, SyncWarningKind;
 
 /// Asks the user: merge questions, and warnings to confirm.
 abstract class SyncPrompter implements MergeAsker {
@@ -51,8 +34,9 @@ abstract class SyncPrompter implements MergeAsker {
 /// Where a sync is.
 enum SyncPhase { idle, reading, ready, running, done, failed, cancelled }
 
-/// What a finished sync did.
-typedef SyncReport = ({int here, int there});
+/// What a finished sync did: the changes on each side, and how many scores
+/// both sides had marked, with the other version now on a hidden layer.
+typedef SyncReport = ({int here, int there, int kept});
 
 /// One sync with one peer: read both sides and preview what would change
 /// ([prepare]), then make the changes ([run]), with progress and a status
@@ -80,6 +64,10 @@ class SyncSession extends ChangeNotifier {
   SyncPlan? full;
   Snapshot? _here;
   Snapshot? _there;
+
+  /// What both sides had after their last sync; null when nothing is
+  /// remembered, or either side doesn't come from it any more.
+  SyncMemory? _memory;
 
   /// [AppStorage.revision] when this device was read: a later change
   /// here means reading it again before syncing.
@@ -129,6 +117,7 @@ class SyncSession extends ChangeNotifier {
     try {
       await _read();
       await replan();
+      await _rememberSame();
       phase = SyncPhase.ready;
     } on Object catch (e) {
       failure = e;
@@ -143,17 +132,54 @@ class SyncSession extends ChangeNotifier {
     final here = _here, there = _there;
     if (here == null || there == null) return;
     final asker = PreviewAsker(answers);
-    final plan = await Planner(
-      here.copy(),
-      there.copy(),
-      options,
-      asker: asker,
-    ).run();
+    final plan = await _planner(here, there, asker).run();
     plan.unanswered = asker.pending.length + asker.unmatched;
     pending = asker.pending;
     full = plan;
     preview = withoutLeftOut(plan, leftOut);
     notifyListeners();
+  }
+
+  Planner _planner(Snapshot here, Snapshot there, MergeAsker asker) => Planner(
+    here.copy(),
+    there.copy(),
+    options,
+    asker: asker,
+    memory: _memory,
+    hereName: DeviceName.current,
+    thereName: peer.name,
+  );
+
+  /// Remembers that both sides have the same when there's nothing to sync:
+  /// no run follows to do it.
+  Future<void> _rememberSame() async {
+    final plan = full;
+    if (plan == null ||
+        plan.changes > 0 ||
+        plan.unanswered > 0 ||
+        options.direction != SyncDirection.twoWay) {
+      return;
+    }
+    await _remember(plan, _here!, _there!);
+  }
+
+  /// Remembers what both sides have now that [plan]'s changes were made.
+  /// Failing that the sync is still done: the next one goes by what was
+  /// remembered before.
+  Future<void> _remember(SyncPlan plan, Snapshot here, Snapshot there) async {
+    try {
+      await rememberSync(
+        peer: peer,
+        local: local,
+        options: options,
+        plan: plan,
+        here: here,
+        there: there,
+        before: _memory,
+      );
+    } on Object catch (e) {
+      debugPrint('Could not remember the sync: $e');
+    }
   }
 
   /// Leaves the changes in [items] out of the sync, or puts them back.
@@ -200,6 +226,8 @@ class SyncSession extends ChangeNotifier {
       onScore: (d, t) => _progress(0.1 + 0.1 * d / (t == 0 ? 1 : t)),
     );
     _readAt = AppStorage.revision;
+    final known = PeerMemory.of(peer.id);
+    _memory = known != null && peer.follows(known.mark) ? known.memory : null;
     _check();
   }
 
@@ -259,12 +287,7 @@ class SyncSession extends ChangeNotifier {
   Future<SyncReport> _once(SyncPrompter prompter) async {
     final here = _here!, there = _there!;
     final plan = withoutLeftOut(
-      await Planner(
-        here.copy(),
-        there.copy(),
-        options,
-        asker: AnsweringAsker(answers, prompter),
-      ).run(),
+      await _planner(here, there, AnsweringAsker(answers, prompter)).run(),
       leftOut,
     );
     _check();
@@ -274,8 +297,14 @@ class SyncSession extends ChangeNotifier {
         )
         .forEach(log.add);
     notifyListeners();
-    if (!await _warnings(plan, prompter, here, there)) {
-      throw const SyncCancelled();
+    for (final w in warningsFor(
+      plan,
+      peer: peer,
+      options: options,
+      here: here,
+      there: there,
+    )) {
+      if (!await prompter.confirm(w)) throw const SyncCancelled();
     }
     final staging = Staging(peer.id);
     final staged = await _receive(plan.here, staging);
@@ -298,6 +327,9 @@ class SyncSession extends ChangeNotifier {
       onEvent: _event,
     ).apply(plan.here);
     await staging.clear();
+    final kept = plan.keptInk.length;
+    if (kept > 0) _event(SyncEvent(SyncEventKind.keptInk, count: kept));
+    await _remember(plan, here, there);
     PeerRecords.synced(
       peer.id,
       name: peer.name,
@@ -306,7 +338,11 @@ class SyncSession extends ChangeNotifier {
     );
     _here = null;
     _there = null;
-    return (here: changedHere, there: peer.readOnly ? 0 : plan.there.changes);
+    return (
+      here: changedHere,
+      there: peer.readOnly ? 0 : plan.there.changes,
+      kept: kept,
+    );
   }
 
   /// Receives the files this side needs, reusing ones already staged.
@@ -338,50 +374,5 @@ class SyncSession extends ChangeNotifier {
       _progress(0.2 + 0.4 * (i + 1) / need.length);
     }
     return out;
-  }
-
-  Future<bool> _warnings(
-    SyncPlan plan,
-    SyncPrompter prompter,
-    Snapshot here,
-    Snapshot there,
-  ) async {
-    if (peer.isNew &&
-        !await prompter.confirm(const SyncWarning(SyncWarningKind.newFolder))) {
-      return false;
-    }
-    final offset = peer.clockOffset;
-    if (offset != null &&
-        offset.abs() > const Duration(minutes: 2) &&
-        options.rule == MergeRule.newest &&
-        !await prompter.confirm(
-          SyncWarning(SyncWarningKind.clockSkew, offset: offset),
-        )) {
-      return false;
-    }
-    for (final (side, target, source) in [
-      (SyncSide.here, here, there),
-      (SyncSide.there, there, peer.readOnly ? null : here),
-    ]) {
-      if (source == null) continue;
-      if (options.direction != SyncDirection.twoWay &&
-          !target.isEmpty &&
-          source.isEmpty &&
-          !plan.of(side).isEmpty &&
-          !await prompter.confirm(
-            SyncWarning(SyncWarningKind.emptySource, side: side),
-          )) {
-        return false;
-      }
-      final trashed = plan.of(side).ops.whereType<TrashScore>().length;
-      if (trashed > 10 &&
-          trashed > target.scores.length / 4 &&
-          !await prompter.confirm(
-            SyncWarning(SyncWarningKind.massDelete, side: side, count: trashed),
-          )) {
-        return false;
-      }
-    }
-    return true;
   }
 }

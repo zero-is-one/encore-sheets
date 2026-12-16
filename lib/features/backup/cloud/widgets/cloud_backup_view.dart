@@ -102,13 +102,18 @@ class CloudBackupView extends StatelessWidget {
         title: l10n.cloudBackupWhere,
         onAccount: (a) => unawaited(CloudBackup.shared.switchTo(a)),
       ),
-      SettingsGroup(title: l10n.cloudBackupOnDevice, rows: [_filesRow(l10n)]),
+      SettingsGroup(
+        title: auto.ownFolder ? l10n.cloudBackupMore : l10n.cloudBackupOnDevice,
+        rows: [_filesRow(l10n)],
+      ),
     ];
   }
 
   Widget _filesRow(AppLocalizations l10n) => SettingsRow(
     icon: TablerIcons.file_zip,
-    label: l10n.cloudBackupLocalFiles,
+    label: auto.ownFolder
+        ? l10n.backupOwnFolderTitle
+        : l10n.cloudBackupLocalFiles,
     value: !auto.on
         ? l10n.cloudBackupOff
         : switch (auto.every) {

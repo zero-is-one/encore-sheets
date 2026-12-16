@@ -52,6 +52,10 @@ enum SyncEventKind {
   /// Something was skipped ([SyncEvent.name] says what).
   skipped,
 
+  /// Both sides marked [SyncEvent.count] scores: the other version is on a
+  /// hidden layer.
+  keptInk,
+
   finished,
   failed,
   cancelled,
@@ -95,6 +99,7 @@ class SyncEvent {
     SyncEventKind.noPdf ||
     SyncEventKind.imported ||
     SyncEventKind.skipped ||
+    SyncEventKind.keptInk ||
     SyncEventKind.finished ||
     SyncEventKind.failed ||
     SyncEventKind.retrying => true,

@@ -106,13 +106,14 @@ extension _Scroll on ScoreViewState {
   void _scrollTo(
     double offset, {
     Duration duration = const Duration(milliseconds: 280),
+    bool jump = false,
   }) {
     // Down to the head over the first page, in a setlist.
     final p = _scroll.position;
     final target = offset.clamp(p.minScrollExtent, p.maxScrollExtent);
     final revision = ++_scrollRevision;
     _scrollTarget = target;
-    if (GeneralSettings.shared.reduceMotion || Motion.reduced) {
+    if (jump || GeneralSettings.shared.reduceMotion || Motion.reduced) {
       // A seek can call this during didUpdateWidget. Publish the jump
       // after layout so its scroll notification can update the reader.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -195,6 +196,7 @@ extension _Scroll on ScoreViewState {
     paper: widget.paper.color,
     zoom: widget.reflowZoom,
     page: widget.page,
+    seeked: widget.seeked,
     enabled: widget.enabled,
     onPageChanged: widget.onPageChanged,
     onZoom: (z) => widget.onReflowZoom?.call(z),

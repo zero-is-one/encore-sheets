@@ -12,6 +12,7 @@ Future<void> _pump(
   WidgetTester tester, {
   Size size = const Size(1200, 1000),
   Setlist? setlist,
+  ValueChanged<Setlist?>? onEdit,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -23,7 +24,7 @@ Future<void> _pump(
           setlist: setlist,
           top: 0,
           onDismiss: () {},
-          onEdit: (_) {},
+          onEdit: onEdit ?? (_) {},
           onNewTab: (_) {},
         ),
       ),
@@ -167,15 +168,24 @@ void main() {
     expect(folder('Other'), '');
   });
 
-  testWidgets('+ makes a folder; its menu renames and deletes it', (
-    tester,
-  ) async {
+  testWidgets('+ starts a new setlist at once', (tester) async {
+    final edited = <Setlist?>[];
+    await _pump(tester, onEdit: edited.add);
+    await _tap(tester, find.byTooltip('New setlist'));
+    expect(edited, [null]);
+  });
+
+  testWidgets('Move to folder makes a folder; its menu renames and deletes '
+      'it', (tester) async {
     await _pump(tester, size: const Size(500, 900));
-    await _tap(tester, find.byTooltip('New setlist or folder'));
-    await _tap(tester, find.text('New folder'));
+    await tester.longPress(find.text('Loose'));
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Move to folder…'));
+    await _tap(tester, find.text('New folder…'));
     await tester.enterText(find.byType(TextField).last, 'Church');
     await _tap(tester, find.text('Add'));
     expect(find.text('Church'), findsOneWidget);
+    expect(folder('Loose'), 'Church');
 
     await tester.longPress(find.text('Weddings'));
     await tester.pumpAndSettle();

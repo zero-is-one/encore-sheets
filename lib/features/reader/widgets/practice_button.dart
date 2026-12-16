@@ -143,6 +143,14 @@ class PracticeButton extends StatelessWidget {
       );
     }
     return switch (tool) {
+      // Notes never run.
+      PracticeTool.notes => (
+        icon: tool.icon,
+        text: null,
+        mark: _Mark.none,
+        color: _idle,
+        tooltip: l10n.toolbarPracticeTools,
+      ),
       PracticeTool.metronome => (
         icon: tool.icon,
         text: '${m.bpm}',

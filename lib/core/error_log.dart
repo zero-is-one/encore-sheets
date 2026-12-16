@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show CouldNotRollBackException;
 import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
@@ -19,8 +20,10 @@ abstract final class ErrorLog {
 
   static File? _file;
 
-  /// Entries from before [openIn] named the folder.
-  static final List<String> _early = [];
+  /// Entries not in the file yet: from before [openIn] named the folder,
+  /// or while it couldn't be written (a full disk).
+  static final List<String> _held = [];
+  static const _maxHeld = 50;
 
   /// The last error, so one thrown on every frame is logged once.
   static String? _last;
@@ -42,15 +45,19 @@ abstract final class ErrorLog {
   /// Keeps the log in [base], with what was recorded before.
   static void openIn(Directory base) {
     _file = File('${base.path}${Platform.pathSeparator}$fileName');
-    final early = _early.join();
-    _early.clear();
-    if (early.isNotEmpty) _append(early);
+    writeHeld();
   }
 
   /// Logs [e], caught while doing [where] (a few words, in English).
   static void record(String where, Object e, [StackTrace? stack]) {
     debugPrint('$where: $e');
     _log(where, e, stack);
+  }
+
+  /// [record], even when it's the same error as the last one logged.
+  static void recordAgain(String where, Object e, [StackTrace? stack]) {
+    _last = null;
+    record(where, e, stack);
   }
 
   static void _log(String where, Object e, StackTrace? stack) {
@@ -64,26 +71,55 @@ abstract final class ErrorLog {
   }
 
   static void _append(String text) {
+    if (_held.length < _maxHeld) _held.add(text);
+    writeHeld();
+  }
+
+  /// Writes what couldn't be written before, if it can be now.
+  static void writeHeld() {
     final f = _file;
-    if (f == null) {
-      if (_early.length < 50) _early.add(text);
+    if (f == null || _held.isEmpty) return;
+    int? before;
+    try {
+      before = f.existsSync() ? f.lengthSync() : 0;
+      f.writeAsStringSync(_held.join(), mode: FileMode.append);
+      _held.clear();
+    } on Object catch (e) {
+      // Logging must never be what fails.
+      debugPrint('Could not write the error log: $e');
+      if (before != null) _cut(f, before);
       return;
     }
     try {
-      f.writeAsStringSync(text, mode: FileMode.append);
       if (f.lengthSync() > maxBytes) {
         final all = f.readAsStringSync();
         f.writeAsStringSync(all.substring(all.length ~/ 2));
       }
     } on Object catch (e) {
-      // Logging must never be what fails.
-      debugPrint('Could not write the error log: $e');
+      debugPrint('Could not shorten the error log: $e');
+    }
+  }
+
+  /// Drops what a failed write left after [length]: those entries are
+  /// still held, and will be written whole.
+  static void _cut(File f, int length) {
+    try {
+      if (!f.existsSync() || f.lengthSync() <= length) return;
+      final open = f.openSync(mode: FileMode.append);
+      try {
+        open.truncateSync(length);
+      } finally {
+        open.closeSync();
+      }
+    } on Object catch (e) {
+      debugPrint('Could not repair the error log: $e');
     }
   }
 
   /// [e] without anything of the user's: no paths, titles or values.
   static String describe(Object e) => switch (e) {
     DriftRemoteException(:final remoteCause) => describe(remoteCause),
+    CouldNotRollBackException(:final cause) => describe(cause),
     SqliteException(:final extendedResultCode, :final message) =>
       'SqliteException($extendedResultCode): $message',
     FileSystemException(:final message, :final osError) =>
@@ -102,13 +138,14 @@ abstract final class ErrorLog {
   /// The newest entries, up to [limit] characters: share sheets refuse
   /// very long text.
   static String entries({int limit = 20000}) {
-    var all = _early.join();
+    var all = '';
     final f = _file;
     try {
       if (f != null && f.existsSync()) all = f.readAsStringSync();
     } on Object catch (e) {
       debugPrint('Could not read the error log: $e');
     }
+    all += _held.join();
     if (all.isEmpty) return 'No errors recorded.';
     return all.length <= limit ? all : all.substring(all.length - limit);
   }
@@ -117,7 +154,7 @@ abstract final class ErrorLog {
   @visibleForTesting
   static void reset() {
     _file = null;
-    _early.clear();
+    _held.clear();
     _last = null;
   }
 }

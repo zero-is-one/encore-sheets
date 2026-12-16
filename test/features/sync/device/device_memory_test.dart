@@ -1,0 +1,179 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/sync/device/connection.dart';
+import 'package:encore_sheets/features/sync/device/device_joiner.dart';
+import 'package:encore_sheets/features/sync/device/protocol.dart';
+import 'package:encore_sheets/features/sync/device/remote_peer.dart';
+import 'package:encore_sheets/features/sync/engine/snapshot_ops.dart';
+import 'package:encore_sheets/features/sync/local/section_stamper.dart';
+import 'package:encore_sheets/features/sync/model/snapshot.dart';
+import 'package:encore_sheets/features/sync/model/sync_memory.dart';
+import 'package:encore_sheets/features/sync/model/sync_options.dart';
+import 'package:encore_sheets/features/sync/model/sync_plan.dart';
+import 'package:encore_sheets/features/sync/run/peer_memory.dart';
+import 'package:encore_sheets/features/sync/run/sync_session.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../run/sync_session_test.dart' show Prompter, pen;
+import 'connection_test.dart' show pipe;
+
+/// A joining device held in memory, over a real connection.
+class FakeJoiner {
+  Snapshot library = Snapshot();
+  String? mark;
+  SyncMemory? memory;
+
+  /// Says nothing landed (an app that stopped halfway).
+  bool drops = false;
+
+  DeviceConnection connect() {
+    final (a, b) = pipe();
+    final conn = DeviceConnection(b)
+      ..onRequest = (m) async {
+        switch (m['t']) {
+          case 'snapshot':
+            return {'s': library.toJson(), 'mark': ?mark};
+          case 'apply':
+            final plan = SidePlan.fromJson((m['plan']! as Map).cast());
+            if (!drops) applyToSnapshot(library, plan);
+            return {'has': fingerprintsOf(library).toJson()};
+          case 'remember':
+            mark = m['mark']! as String;
+            memory = SyncMemory.fromJson((m['memory']! as Map).cast());
+        }
+        return {};
+      };
+    addTearDown(conn.close);
+    return DeviceConnection(a);
+  }
+}
+
+void main() {
+  late Directory tmp;
+
+  setUp(() async {
+    tmp = Directory.systemTemp.createTempSync('encore-device-');
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    SectionStamper.install();
+    await Library.shared.importPdf(
+      Uint8List.fromList(List.generate(2000, (i) => i % 251)),
+      fileName: 'Piece.pdf',
+      pages: 3,
+    );
+    await draw([pen(.1)]);
+  });
+
+  tearDown(() async {
+    await AppStorage.flush();
+    await Library.close();
+    AppStorage.reset();
+    tmp.deleteSync(recursive: true);
+  });
+
+  Future<SyncSession> sync(FakeJoiner other) async {
+    final s = SyncSession(
+      RemoteDevicePeer(other.connect(), name: 'Anna', device: 'anna'),
+      SyncRules.defaults(SyncMode.device),
+    );
+    addTearDown(s.dispose);
+    await s.prepare();
+    await s.run(Prompter());
+    expect(s.failure, isNull);
+    return s;
+  }
+
+  test('both devices remember the sync', () async {
+    final other = FakeJoiner();
+    await sync(other);
+    final mine = PeerMemory.of('device-anna')!;
+    expect(other.mark, mine.mark);
+    expect(other.memory!.sameAs(mine.memory), isTrue);
+    expect(
+      mine.memory.inkWas(Library.shared.scores.single.uid, '0'),
+      isNotNull,
+    );
+
+    // The other device lost its record: nothing is taken as known.
+    final lost = RemoteDevicePeer(
+      (FakeJoiner()..library = other.library).connect(),
+      name: 'Anna',
+      device: 'anna',
+    );
+    await lost.snapshot((_) {}, (_, _) {});
+    expect(lost.follows(mine.mark), isFalse);
+    await lost.conn.close();
+  });
+
+  test('what the other device didn\'t save isn\'t remembered', () async {
+    final other = FakeJoiner();
+    await sync(other);
+    final uid = Library.shared.scores.single.uid;
+    final was = PeerMemory.of('device-anna')!.memory.inkWas(uid, '0');
+    await draw([pen(.1), pen(.4)]);
+    other.drops = true;
+    await sync(other);
+    expect(PeerMemory.of('device-anna')!.memory.inkWas(uid, '0'), was);
+  });
+
+  test('joining: gives its mark, says what it has, remembers', () async {
+    final (a, b) = pipe();
+    final host = DeviceConnection(a);
+    final hello = Completer<Map<String, Object?>>();
+    host.onRequest = (m) async {
+      hello.complete(m);
+      return {'t': 'pair', 'code': '1234', 'name': 'Studio', 'device': 'st'};
+    };
+    final joiner = DeviceJoiner();
+    await joiner.join(b);
+    expect((await hello.future)['v'], DeviceProtocol.version);
+    expect(DeviceProtocol.version, 5);
+
+    final uid = Library.shared.scores.single.uid;
+    final first = await host.request({'t': 'snapshot'});
+    expect(first['mark'], isNull);
+    final snap = Snapshot.fromJson((first['s']! as Map).cast());
+    final score = snap.scores[uid]!;
+    final plan = SidePlan()
+      ..ops.add(
+        PutScore(
+          SideScore(
+            uid: uid,
+            title: score.title,
+            sections: {
+              for (final e in score.sections.entries)
+                if (e.value.inkKeys.isNotEmpty)
+                  e.key: SectionValue(
+                    at: DateTime.utc(2027),
+                    data: {
+                      '0': [pen(.7)],
+                    },
+                  ),
+            },
+          ),
+          isNew: false,
+        ),
+      );
+    final r = await host.request({'t': 'apply', 'plan': plan.toJson()});
+    final has = SyncMemory.fromJson((r['has']! as Map).cast());
+    applyToSnapshot(snap, plan);
+    expect(has.scores[uid], fingerprintsOf(snap).scores[uid]);
+
+    await host.request({'t': 'remember', 'mark': 'm1', 'memory': has.toJson()});
+    expect((await host.request({'t': 'snapshot'}))['mark'], 'm1');
+    expect(PeerMemory.of('device-st')!.memory.sameAs(has), isTrue);
+    await joiner.cancel();
+    joiner.dispose();
+    await host.close();
+  });
+}
+
+Future<void> draw(List<Object?> page) async {
+  AppStorage.write('ink/${Library.shared.scores.single.id}', {'0': page});
+  await AppStorage.flush();
+}

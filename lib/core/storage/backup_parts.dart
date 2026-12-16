@@ -38,9 +38,10 @@ abstract final class BackupContents {
   /// [BackupPart.bindings], not the rest of the preferences.
   static const keysPref = 'keys';
 
-  /// Files of this device alone, never backed up or restored: its identity
-  /// and its record of the last backup.
-  static const deviceOnly = {'device.json', 'backup.json'};
+  /// Files of this device alone, never backed up or restored: its identity,
+  /// its record of the last backup, and what it remembers of its last syncs
+  /// (`PeerMemory`).
+  static const deviceOnly = {'device.json', 'backup.json', 'sync_memory.json'};
 
   /// The keys of `prefs` that go with the library whatever the parts: the
   /// layers all scores share, which its ink is on.
