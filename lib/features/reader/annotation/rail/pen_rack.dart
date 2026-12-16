@@ -7,7 +7,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../drawing_presets.dart';
-import '../toolbar_parts.dart';
+import 'options_handle.dart';
 import 'pen_silhouette_painter.dart';
 import 'rail_layout.dart';
 import 'rail_prefs.dart';
@@ -40,6 +40,7 @@ class PenRack extends StatelessWidget {
       label: i == inHand ? l10n.annotationToolOptions(name(p)) : name(p),
       selected: i == inHand,
       starts: p.starts,
+      open: s.optionsOpen,
       onTap: () => s.tapPen(i),
       child: RotatedBox(
         quarterTurns: switch (to) {
@@ -87,6 +88,7 @@ class _Slot extends StatelessWidget {
     required this.child,
     this.selected = false,
     this.starts = false,
+    this.open = false,
   });
 
   final String label;
@@ -96,6 +98,12 @@ class _Slot extends StatelessWidget {
   final bool starts;
   final VoidCallback onTap;
   final Widget child;
+
+  /// The options of the pen in hand are open.
+  final bool open;
+
+  Widget _lit(Widget slot) =>
+      selected ? RailHighlight(open: open, radius: 9, child: slot) : slot;
 
   @override
   Widget build(BuildContext context) {
@@ -113,19 +121,16 @@ class _Slot extends StatelessWidget {
           child: SizedBox(
             width: flat ? 32 : 40,
             height: flat ? 40 : 32,
-            child: Tap(
-              onTap: onTap,
-              radius: 9,
-              color: selected
-                  ? EncoreColors.amber.withValues(alpha: 0.16)
-                  : Colors.transparent,
-              child: Stack(
-                children: [
-                  Center(child: child),
-                  // The pen in hand opens its options when tapped again.
-                  if (selected) const OptionsCue(color: EncoreColors.amber),
-                  if (starts) const StartingPenDot(),
-                ],
+            child: _lit(
+              Tap(
+                onTap: onTap,
+                radius: 9,
+                child: Stack(
+                  children: [
+                    Center(child: child),
+                    if (starts) const StartingPenDot(),
+                  ],
+                ),
               ),
             ),
           ),
@@ -136,7 +141,7 @@ class _Slot extends StatelessWidget {
 }
 
 /// The small amber dot on the pen markup starts with, in the corner of its
-/// place on the rack away from the [OptionsCue].
+/// place on the rack away from the page.
 class StartingPenDot extends StatelessWidget {
   const StartingPenDot({super.key});
 

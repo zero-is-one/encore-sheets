@@ -56,7 +56,11 @@
 .fig-grip svg { width: 16px; fill: none; stroke: #a3a5ae; stroke-width: 2; }
 .fig-pen { width: 28px; height: 38px; opacity: .75; }
 .fig-pen svg { width: 14px; margin: 0 auto; }
-.fig-held { opacity: 1; transform: translateY(6px); }
+/* The pen in hand: lit to the rail's edge, with its options handle below. */
+.fig-held { position: relative; opacity: 1; }
+.fig-held svg { position: relative; transform: translateY(6px); }
+.fig-held::before { content: ""; position: absolute; inset: 0 0 -5px; border-radius: 8px 8px 0 0; background: #f5b8413d; }
+.fig-held::after { content: ""; position: absolute; top: calc(100% + 6px); left: 50%; width: 22px; height: 12px; margin-left: -11px; border-radius: 0 0 7px 7px; background: #15161b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6-6'/%3E%3C/svg%3E") center / 9px no-repeat; }
 .fig-rail .fig-btn { background: none; }
 .fig-rail .fig-amber, .fig-amber { background: #f5b841; color: #15161b; }
 .fig-flat { font-size: 20px; }
