@@ -49,6 +49,9 @@ class ReaderTabs extends ChangeNotifier {
   final List<ReaderTab> tabs = [];
   int _active = 0;
 
+  /// How far along the tab bar is scrolled: each reader builds its own.
+  double barOffset = 0;
+
   int get active => _active;
   ReaderTab? get current => tabs.isEmpty ? null : tabs[_active];
 

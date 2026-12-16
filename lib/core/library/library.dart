@@ -354,6 +354,10 @@ class Library extends ChangeNotifier {
 
   static void Function(int? id)? documentChanged;
 
+  /// PDFs in the library folder are about to be replaced or deleted (sync,
+  /// a restore): what only keeps them open for later lets go of them.
+  static void Function()? filesReplacing;
+
   void _changed({bool reconcile = true}) {
     if (reconcile) _changes.reconcile = true;
     _revision++;
