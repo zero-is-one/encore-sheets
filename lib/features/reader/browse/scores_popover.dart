@@ -19,6 +19,7 @@ import 'duplicate_score_action.dart';
 import 'filters/filter_drawer.dart';
 import 'filters/score_filter_drawer.dart';
 import 'filters/score_filters.dart';
+import 'floating_header.dart';
 import 'list_popover_panel.dart';
 import 'no_matches.dart';
 import 'score_filter.dart';
@@ -134,6 +135,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
   final _edits = ScoreEdits();
 
   final _scroll = ScrollController();
+  final _header = FloatingHeaderController();
 
   /// One key per list section, so the index rail can find where each starts.
   final List<GlobalKey> _sectionKeys = [];
@@ -165,8 +167,10 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
         .getOffsetToReveal(sliver, 0)
         .offset
         .clamp(0.0, position.maxScrollExtent);
-    if ((target - position.pixels).abs() < 0.5) return;
-    position.jumpTo(target);
+    final there = (target - position.pixels).abs() < 0.5;
+    if (!there) position.jumpTo(target);
+    _header.hide();
+    if (there) return;
     // Rows not built yet were estimated; once they are, jump again to land
     // exactly.
     if (settle) {
@@ -221,6 +225,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
     return ListPopoverPanel(
       top: widget.top,
       controller: _scroll,
+      headerController: _header,
       railWidth: ScoreIndexRail.width,
       rail: indexed
           ? ScoreIndexRail(

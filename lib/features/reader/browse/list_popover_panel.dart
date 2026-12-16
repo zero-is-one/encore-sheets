@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'below_header.dart';
+import 'floating_header.dart';
 
 /// Frosted, scrolling panel used by the reader's Scores and Setlists
 /// popovers: a [header] above a [list] sliver, with [overlays] (menus)
@@ -14,8 +15,9 @@ import 'below_header.dart';
 /// takes [sizeOf]'s width at the left, and the space beside it lets menus
 /// open to the panel's right and still receive taps. An optional [footer]
 /// (e.g. the select bar) is pinned to the panel's bottom edge, under the
-/// overlays. With [pinHeader] the header stays put too, and only the list
-/// between it and the footer scrolls.
+/// overlays. The header scrolls away with the list and slides back in on
+/// any scroll up ([FloatingHeader]); with [pinHeader] it stays put, and
+/// only the list between it and the footer scrolls.
 class ListPopoverPanel extends StatefulWidget {
   const ListPopoverPanel({
     required this.top,
@@ -24,6 +26,7 @@ class ListPopoverPanel extends StatefulWidget {
     this.footer,
     this.overlays = const [],
     this.controller,
+    this.headerController,
     this.rail,
     this.railWidth = 0,
     this.pinHeader = false,
@@ -44,6 +47,9 @@ class ListPopoverPanel extends StatefulWidget {
   /// Room the list leaves below its last row for the [footer].
   static const footerSpace = 76.0;
   final ScrollController? controller;
+
+  /// Puts the header away after a jump (see [FloatingHeaderController]).
+  final FloatingHeaderController? headerController;
   final Widget? rail;
   final double railWidth;
 
@@ -137,14 +143,20 @@ class _ListPopoverPanelState extends State<ListPopoverPanel> {
                   ],
                 )
               : scroll([
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(
-                      pad,
-                      _headerTop,
-                      pad,
-                      16,
+                  FloatingHeader(
+                    controller: widget.headerController,
+                    child: ColoredBox(
+                      color: EncoreColors.ink,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          pad,
+                          _headerTop,
+                          pad,
+                          16,
+                        ),
+                        child: header,
+                      ),
                     ),
-                    sliver: SliverToBoxAdapter(child: header),
                   ),
                   widget.list,
                 ]),

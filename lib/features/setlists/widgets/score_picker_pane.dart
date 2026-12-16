@@ -18,6 +18,7 @@ import '../../reader/browse/filters/filter_drawer.dart';
 import '../../reader/browse/filters/filter_header_controls.dart';
 import '../../reader/browse/filters/score_filter_drawer.dart';
 import '../../reader/browse/filters/score_filters.dart';
+import '../../reader/browse/floating_header.dart';
 import '../../reader/browse/list_popover_panel.dart';
 import '../../reader/browse/no_matches.dart';
 import '../../reader/browse/score_filter.dart';
@@ -60,6 +61,7 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
   String _query = '';
   bool _filtersOpen = false;
   final _scroll = ScrollController();
+  final _headerAway = FloatingHeaderController();
 
   /// Bumped to clear the search: the header starts afresh, its field shut.
   int _searchGeneration = 0;
@@ -107,8 +109,10 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
         .getOffsetToReveal(sliver, 0)
         .offset
         .clamp(0.0, position.maxScrollExtent);
-    if ((target - position.pixels).abs() < 0.5) return;
-    position.jumpTo(target);
+    final there = (target - position.pixels).abs() < 0.5;
+    if (!there) position.jumpTo(target);
+    _headerAway.hide();
+    if (there) return;
     // Rows not built yet were estimated; once they are, jump again to land
     // exactly.
     if (settle) {
@@ -151,6 +155,7 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
     return ListPopoverPanel(
       top: 0,
       controller: _scroll,
+      headerController: _headerAway,
       railWidth: ScoreIndexRail.width,
       rail: indexed
           ? ScoreIndexRail(

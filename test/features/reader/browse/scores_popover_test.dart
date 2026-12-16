@@ -108,6 +108,51 @@ void main() {
     expect(tester.getTopLeft(_header('G')).dy, closeTo(0, 2));
   });
 
+  testWidgets('a letter jump hides a header that had come back', (
+    tester,
+  ) async {
+    await _pump(tester, height: 400);
+    await _tapRail(tester, 'S');
+    final list = find.byType(CustomScrollView).first;
+    await tester.timedDrag(
+      list,
+      const Offset(0, 100),
+      const Duration(seconds: 1),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Sort by').hitTestable(), findsOneWidget);
+
+    await _tapRail(tester, 'G');
+    expect(find.byTooltip('Sort by').hitTestable(), findsNothing);
+    expect(tester.getTopLeft(_header('G')).dy, closeTo(0, 2));
+  });
+
+  testWidgets('searching from far down keeps the field and shows the first '
+      'match', (tester) async {
+    await _pump(tester, height: 400);
+    await _tapRail(tester, 'S');
+    final list = find.byType(CustomScrollView).first;
+    await tester.timedDrag(
+      list,
+      const Offset(0, 100),
+      const Duration(seconds: 1),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'a');
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(of: list, matching: find.byType(Scrollable)).first,
+        )
+        .position;
+    expect(position.pixels, 0);
+  });
+
   testWidgets('the order button flips the list and its rail', (tester) async {
     await _pump(tester);
     double top(String label) => tester.getTopLeft(_header(label)).dy;
