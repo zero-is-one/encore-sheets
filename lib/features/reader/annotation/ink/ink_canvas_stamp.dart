@@ -193,14 +193,17 @@ extension _Stamp on _InkCanvasState {
     }
   }
 
+  /// [local] is on the selection's grip, which shows.
+  bool _onGrip(Offset local, Size size) {
+    if (!_handleShown) return false;
+    final grip = ResizeHandlePainter.at(_selectionBounds(), size);
+    return (local - grip).distance <= ResizeHandlePainter.radius + 16;
+  }
+
   /// A press on the selection's grip starts resizing it.
   bool _startResize(Offset local, Size size) {
-    if (!_handleShown) return false;
+    if (!_onGrip(local, size)) return false;
     final b = _selectionBounds();
-    final grip = ResizeHandlePainter.at(b, size);
-    if ((local - grip).distance > ResizeHandlePainter.radius + 16) {
-      return false;
-    }
     final c = Offset(b.center.dx * size.width, b.center.dy * size.height);
     _set(
       () => _resize = (

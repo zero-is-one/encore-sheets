@@ -107,6 +107,24 @@ extension on LocalApplier {
     return true;
   }
 
+  /// Puts blank paper [g] in the library. False when its PDF isn't
+  /// available.
+  Future<bool> _putPaper(SideGroup g) async {
+    final pdf = g.pdf;
+    if (pdf == null || !await _place(pdf, OwnPaper.fileOf(g.uid))) {
+      onEvent?.call(SyncEvent(SyncEventKind.noPdf, name: g.name));
+      return false;
+    }
+    final paper = OwnPaper.fromJson({
+      ...g.data,
+      'uid': g.uid,
+      'name': g.name,
+      'updated': g.at.toIso8601String(),
+    });
+    if (paper != null) OwnPapers.shared.put(paper);
+    return paper != null;
+  }
+
   Score _details(Score s, SectionValue v) {
     final d = ((v.data as Map?) ?? const {}).cast<String, Object?>();
     final fields = {...d}

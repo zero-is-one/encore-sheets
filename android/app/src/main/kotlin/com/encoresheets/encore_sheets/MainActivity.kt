@@ -1,6 +1,7 @@
 package com.encoresheets.encore_sheets
 
 import android.content.Intent
+import android.view.MotionEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -14,6 +15,9 @@ class MainActivity : FlutterActivity() {
     /** Import › Google Drive: the Drive app's own picker. */
     private var drive: DrivePicker? = null
 
+    /** Marking up: a hovering pen moving away from the glass. */
+    private var penHover: PenHover? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         present?.dispose()
@@ -26,8 +30,14 @@ class MainActivity : FlutterActivity() {
         bluetooth = BluetoothSync(this, flutterEngine.dartExecutor.binaryMessenger)
         drive?.dispose()
         drive = DrivePicker(this, flutterEngine.dartExecutor.binaryMessenger)
+        penHover = PenHover(flutterEngine.dartExecutor.binaryMessenger)
         // Files opened with or shared to the app.
         IncomingFiles.attach(this, flutterEngine.dartExecutor.binaryMessenger)
+    }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        penHover?.watch(event)
+        return super.dispatchGenericMotionEvent(event)
     }
 
     override fun onRequestPermissionsResult(
@@ -54,6 +64,7 @@ class MainActivity : FlutterActivity() {
         bluetooth = null
         drive?.dispose()
         drive = null
+        penHover = null
         IncomingFiles.detach(flutterEngine?.dartExecutor?.binaryMessenger)
         super.onDestroy()
     }

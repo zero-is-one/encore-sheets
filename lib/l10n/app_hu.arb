@@ -800,8 +800,6 @@
   "importFromFilesTitle": "Fájlokból",
   "importScanTitle": "Szkennelés kamerával",
   "importScanDetail": "Automatikus vágás és kiegyenesítés",
-  "importTemplatesTitle": "Sablonok",
-  "importTemplatesPick": "Válassz egy üres kottát",
   "importTemplateStaff": "Kottapapír",
   "importTemplateStaffDetail": "12 kottasor oldalanként",
   "importTemplateGrand": "Zongorakotta",

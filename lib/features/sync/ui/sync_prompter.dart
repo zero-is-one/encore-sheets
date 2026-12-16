@@ -175,10 +175,11 @@ class _MergeDialogState extends State<MergeDialog> {
         q.title,
         l10n.sectionName(q.section ?? ScoreSection.details).toLowerCase(),
       ),
-      QuestionKind.group || QuestionKind.groupOnlyOne =>
-        q.groupKind == GroupKind.library
-            ? l10n.syncMergeLibraryTitle(q.title)
-            : l10n.syncMergeSetlistTitle(q.title),
+      QuestionKind.group || QuestionKind.groupOnlyOne => switch (q.groupKind) {
+        GroupKind.library => l10n.syncMergeLibraryTitle(q.title),
+        GroupKind.paper => l10n.syncMergePaperTitle(q.title),
+        _ => l10n.syncMergeSetlistTitle(q.title),
+      },
       _ => q.title,
     };
   }

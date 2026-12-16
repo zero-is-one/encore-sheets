@@ -6,6 +6,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../settings/pages/settings_controls.dart';
 import 'action_buttons_editor.dart';
 import 'button_value_field.dart';
+import 'button_wait_field.dart';
 import 'panel_parts.dart';
 import 'score_marks.dart';
 
@@ -67,6 +68,10 @@ class _ButtonDetailsState extends State<ButtonDetails> {
             onRecordedChange: _edit,
             autofocus: _e.writing,
           ),
+        ],
+        if (_b.action.canWait) ...[
+          PanelLabel(l10n.marksButtonWait),
+          ButtonWaitField(button: _b, onChange: _edit),
         ],
         PanelLabel(l10n.marksButtonColour),
         Swatches(

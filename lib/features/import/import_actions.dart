@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library_import.dart';
+import '../../core/library/pick_pdf.dart';
 import '../../core/sample_data/sample_library.dart';
 import 'cloud/google/google_drive_app.dart';
 import 'import_options.dart';
@@ -10,7 +11,7 @@ import 'job/import_job.dart';
 import 'job/import_units.dart';
 import 'other_apps/other_app.dart';
 import 'other_apps/other_app_actions.dart';
-import 'templates.dart';
+import 'paper/widgets/paper_dialog.dart';
 import 'widgets/import_options_dialog.dart';
 import 'widgets/import_run_dialog.dart';
 
@@ -19,13 +20,6 @@ import 'widgets/import_run_dialog.dart';
 typedef Imported = ({List<Score> scores, AfterImport after});
 
 const _none = (scores: <Score>[], after: AfterImport.stay);
-
-const _pdf = XTypeGroup(
-  label: 'PDF',
-  extensions: ['pdf'],
-  mimeTypes: ['application/pdf'],
-  uniformTypeIdentifiers: ['com.adobe.pdf'],
-);
 
 XTypeGroup _packages(AppLocalizations l10n) => XTypeGroup(
   label: l10n.importFileTypePackages,
@@ -118,7 +112,7 @@ Future<Imported> importFromFiles(
   final files = await openFiles(
     initialDirectory: initialDirectory,
     acceptedTypeGroups: [
-      _pdf,
+      pdfFileType,
       _images(l10n),
       _songSheets(l10n),
       _notation(l10n),
@@ -183,6 +177,16 @@ Future<Imported> importFiles(BuildContext context, List<XFile> files) async {
   );
 }
 
-/// Makes a new score from blank template [t].
-Future<Score> createFromTemplate(ScoreTemplate t) async => Library.shared
-    .importPdf(await templatePdf(t), fileName: '${t.defaultTitle}.pdf');
+/// Asks which blank paper and how many pages, and makes a score of them.
+/// Nothing when the popup is closed.
+Future<Imported> createFromPaper(BuildContext context) async {
+  final made = await askBlankPages(context);
+  if (made == null) return _none;
+  final score = await Library.shared.importPdf(
+    made.pdf,
+    fileName: '${made.title}.pdf',
+    title: made.title,
+    pages: made.pages,
+  );
+  return (scores: [score], after: AfterImport.open);
+}
