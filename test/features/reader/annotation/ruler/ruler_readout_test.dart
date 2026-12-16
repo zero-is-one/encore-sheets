@@ -49,19 +49,45 @@ void main() {
 
   group('dragging', () {
     test('moves by how far the fingers moved on screen', () {
-      final d = RulerDrag()..start(const Offset(100, 100), 1);
-      expect(d.step(const Offset(100, 60), 1), const Offset(0, -40));
-      expect(d.step(const Offset(130, 50), 1), const Offset(30, -10));
+      final r = RulerGuide()..placeAt(const Offset(500, 500));
+      final d = RulerDrag(r)..start(const Offset(100, 100), 1);
+      d.update(const Offset(100, 60), 1);
+      expect(r.centre, const Offset(500, 460));
+      d.update(const Offset(130, 50), 1);
+      expect(r.centre, const Offset(530, 450));
     });
 
     test('skips the jump when a finger lands or lifts', () {
-      final d = RulerDrag()..start(const Offset(100, 100), 1);
+      final r = RulerGuide()..placeAt(const Offset(500, 500));
+      final d = RulerDrag(r)..start(const Offset(100, 100), 1);
       // A second finger at (200, 100) moves the middle to (150, 100).
-      expect(d.step(const Offset(150, 100), 2), Offset.zero);
-      expect(d.step(const Offset(150, 80), 2), const Offset(0, -20));
+      d.update(const Offset(150, 100), 2);
+      expect(r.centre, const Offset(500, 500));
+      d.update(const Offset(150, 80), 2);
+      expect(r.centre, const Offset(500, 480));
       // It lifts: the middle jumps back to the first finger.
-      expect(d.step(const Offset(100, 80), 1), Offset.zero);
-      expect(d.step(const Offset(100, 90), 1), const Offset(0, 10));
+      d.update(const Offset(100, 80), 1);
+      expect(r.centre, const Offset(500, 480));
+      d.update(const Offset(100, 90), 1);
+      expect(r.centre, const Offset(500, 490));
+    });
+
+    test('turns about the fingers, settling and past half a turn too', () {
+      final r = RulerGuide()..placeAt(const Offset(500, 500));
+      const focal = Offset(800, 510);
+      final d = RulerDrag(r)..start(focal, 2);
+      for (final turn in <double>[10, 44, 46, 100, 179, 190, -20]) {
+        d.update(focal, 2, rotation: _rad(turn));
+        // Still as far from the middle line and the middle.
+        expect(r.offsetOf(focal).abs(), closeTo(10, 1e-6), reason: '$turn');
+        expect(
+          (r.centre! - focal).distance,
+          closeTo(const Offset(300, 10).distance, 1e-6),
+          reason: '$turn',
+        );
+      }
+      d.update(focal, 2);
+      expect((r.centre! - const Offset(500, 500)).distance, lessThan(1e-6));
     });
   });
 }

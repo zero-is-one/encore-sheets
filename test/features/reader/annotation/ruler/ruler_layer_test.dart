@@ -78,4 +78,29 @@ void main() {
       expect(y.dy, closeTo(1, 1e-6));
     });
   }
+
+  testWidgets('two fingers turn it between them, with the angle there', (
+    tester,
+  ) async {
+    final ruler = await _pump(tester, 0);
+    const middle = Offset(900, 450);
+    Offset finger(double degrees, double reach) =>
+        middle + Offset.fromDirection(degrees * math.pi / 180, reach);
+    final a = await tester.startGesture(finger(0, -100), pointer: 1);
+    final b = await tester.startGesture(finger(0, 100), pointer: 2);
+    await a.moveTo(finger(1, -100));
+    await b.moveTo(finger(1, 100));
+    for (final turn in [10.0, 20.0, 30.0]) {
+      await a.moveTo(finger(turn, -100));
+      await b.moveTo(finger(turn, 100));
+      await tester.pump();
+      // Both fingers are still on its middle line.
+      expect(ruler.offsetOf(finger(turn, -100)).abs(), lessThan(2));
+      expect(ruler.offsetOf(finger(turn, 100)).abs(), lessThan(2));
+      final label = tester.getCenter(find.text('${ruler.degrees}°'));
+      expect((label - middle).distance, lessThan(2));
+    }
+    await a.up();
+    await b.up();
+  });
 }

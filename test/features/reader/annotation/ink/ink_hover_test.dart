@@ -233,7 +233,9 @@ void main() {
     _s.rulerGuide.placeAt(spot - const Offset(0, 54));
     final p = await _hover(tester, spot);
     final mark = _mark!;
-    expect(mark.at.dy, closeTo((spot.dy - 10 - 50) / 500, 1e-6));
+    // The dot's top touches it: its middle is half the pen's width below.
+    final reach = _s.pen.width / 2 * 400 / 800;
+    expect(mark.at.dy, closeTo((spot.dy - 10 + reach - 50) / 500, 1e-6));
     await _press(tester, p, spot);
     final landed = _ink.on(0).single.points.first;
     expect((landed - mark.at).distance, lessThan(1e-6));
