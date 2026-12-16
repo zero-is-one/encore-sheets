@@ -19,7 +19,7 @@ NodeOrder byNodeName({bool ascending = true}) => (a, b) {
   return ascending ? by : -by;
 };
 
-/// "My order": those with a place ([SetlistFolders.places]) by it, then
+/// "Manual" order: those with a place ([SetlistFolders.places]) by it, then
 /// the rest as [byNodeName].
 NodeOrder byPlace(Map<String, double> places) {
   final byName = byNodeName();

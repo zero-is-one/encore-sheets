@@ -3,7 +3,7 @@ import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/browse/setlist_tree.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The list as My order shows it, every folder open: names, each two
+/// The list as Manual order shows it, every folder open: names, each two
 /// spaces in per folder, folders ending in "/".
 List<String> _shown(Library lib) => [
   for (final (:node, :depth) in setlistTreeRows(
