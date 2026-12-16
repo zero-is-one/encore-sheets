@@ -45,5 +45,5 @@ On a device signed in to iCloud, with a library of a few real PDFs:
 9. Full iCloud storage: Backup says it's full.
 10. Back up from two devices: both are listed under Choose another backup.
 
-When it works, add iCloud to the user guide (`website/guide/src/09-sync.md`)
+When it works, add iCloud to the user guide (`website/guide/src/14-sync.md`)
 and the privacy page.
