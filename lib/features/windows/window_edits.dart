@@ -12,6 +12,8 @@ import '../reader/settings/prefs_store.dart';
 /// - `bookmarks`: a score's whole bookmark list (`uid`, `bookmarks` as
 ///   saved), and for a songbook index the details of the items it adds
 ///   (`songbook`: rows, each with its bookmark's `index`).
+/// - `notes`: a score's whole list of practice notes (`uid`, `notes` as
+///   saved).
 /// - `display`: the display modes (`modes`, as saved) and the options
 ///   every mode shares (`live`: paper and auto-advance's timing). It names
 ///   no score: every score is read the same way.
@@ -21,6 +23,7 @@ import '../reader/settings/prefs_store.dart';
 /// ([adoptWindowEdit]), as do the other score windows open.
 abstract final class WindowEdit {
   static const bookmarks = 'bookmarks';
+  static const notes = 'notes';
   static const display = 'display';
 }
 
@@ -49,6 +52,18 @@ Map<String, Object?> bookmarksEdit(
         },
     ],
 };
+
+/// A message holding score [uid]'s practice notes ([marks]).
+Map<String, Object?> notesEdit(ScoreNotes marks, String uid) => {
+  'type': WindowEdit.notes,
+  'uid': uid,
+  'notes': [for (final n in marks.notes) n.toJson()],
+};
+
+List<PracticeNote> _notes(Map<String, Object?> m) => [
+  for (final n in (m['notes'] as List?) ?? const [])
+    PracticeNote.fromJson(_map(n)),
+];
 
 /// A message holding the display modes, and the options they share.
 Map<String, Object?> displayEdit() => {
@@ -91,6 +106,9 @@ Map<String, Object?>? applyWindowEdit(Map<Object?, Object?> message) {
           r['index']! as int: _row(r),
       });
       return bookmarksEdit(marks, score.uid);
+    case WindowEdit.notes:
+      final marks = ScoreMarks.of(score.id)..takeNotes(_notes(m));
+      return notesEdit(marks, score.uid);
   }
   return null;
 }
@@ -116,5 +134,7 @@ void adoptWindowEdit(Map<Object?, Object?> message) {
     case WindowEdit.bookmarks:
       final list = marksFromJson(score.id, {'bookmarks': m['bookmarks']});
       ScoreMarks.of(score.id).adoptBookmarks(list.bookmarks);
+    case WindowEdit.notes:
+      ScoreMarks.of(score.id).adoptNotes(_notes(m));
   }
 }

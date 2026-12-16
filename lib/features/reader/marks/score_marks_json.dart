@@ -84,6 +84,7 @@ Map<String, Object?> marksToJson(ScoreMarks m) => {
   'landscapeZooms': {
     for (final e in m.landscapeZooms.entries) '${e.key}': e.value.toJson(),
   },
+  if (m.notes.isNotEmpty) 'notes': [for (final n in m.notes) n.toJson()],
 };
 
 extension CopyMarks on ScoreMarks {
@@ -127,6 +128,9 @@ extension CopyMarks on ScoreMarks {
     landscapeZooms
       ..clear()
       ..addAll(m.landscapeZooms);
+    notes
+      ..clear()
+      ..addAll(m.notes);
   }
 }
 
@@ -199,6 +203,7 @@ ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
     for (final c in list('cuts'))
       (page: c['page'] as int? ?? 0, rect: _toRect(c['rect'])),
   ]);
+  m.notes.addAll(list('notes').map(PracticeNote.fromJson));
   for (final e in map('zones').entries) {
     m.zones[int.parse(e.key)] = [for (final r in e.value! as List) _toRect(r)];
   }

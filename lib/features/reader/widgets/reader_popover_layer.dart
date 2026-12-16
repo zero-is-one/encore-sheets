@@ -12,6 +12,7 @@ import '../bookmarks/bookmarks_popover.dart';
 import '../browse/scores_popover.dart';
 import '../browse/setlists_popover.dart';
 import '../marks/score_marks.dart';
+import '../practice/notes/notes_panel.dart';
 import '../practice/practice_popover.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
@@ -23,24 +24,28 @@ import 'reader_tools_menu.dart';
 import 'reader_top_bar.dart';
 import 'score_dropdown.dart';
 
-/// What the toolbar popovers need from the reader.
+/// What the toolbar popovers need from the reader. `lastPage` is the
+/// second page of a spread, else the same as `page`.
 typedef ReaderPopoverContext = ({
   Score score,
   Setlist? setlist,
   int setlistSlot,
   PdfDocument document,
   int page,
+  int lastPage,
   ScoreMarks marks,
   PracticeTools practice,
 });
 
-/// What the toolbar popovers can ask the reader to do.
+/// What the toolbar popovers can ask the reader to do. `onGoTo` turns to a
+/// page and shuts the popover; `onShowPage` leaves it open.
 typedef ReaderPopoverActions = ({
   VoidCallback onDismiss,
   ValueChanged<ReaderPop> onOpenPop,
   ValueChanged<int> onPickPiece,
   ValueChanged<Score> onEditMetadata,
   ValueChanged<int> onGoTo,
+  ValueChanged<int> onShowPage,
   ValueChanged<ReaderTool> onTool,
   ValueChanged<ReaderTool> onLocked,
   VoidCallback onSettings,
@@ -331,7 +336,16 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         onGoTo: does.onGoTo,
         onToast: does.onToast,
       ),
-      ReaderPop.practice => PracticePopover(tools: at.practice),
+      ReaderPop.practice => PracticePopover(
+        tools: at.practice,
+        notes: NotesPanel(
+          marks: at.marks,
+          page: at.page,
+          lastPage: at.lastPage,
+          top: top,
+          onShowPage: does.onShowPage,
+        ),
+      ),
       ReaderPop.tools => ReaderToolsMenu(
         onClose: does.onDismiss,
         onTool: does.onTool,

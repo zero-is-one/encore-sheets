@@ -31,6 +31,7 @@ extension GroupedReaderAction on ReaderAction {
     ReaderAction.openTone ||
     ReaderAction.openMetronome ||
     ReaderAction.openAudio ||
+    ReaderAction.openNotes ||
     ReaderAction.recordTake ||
     ReaderAction.openPiano ||
     ReaderAction.openSearch ||
@@ -66,6 +67,7 @@ extension GroupedReaderAction on ReaderAction {
     ReaderAction.openTone => PracticeTool.tone,
     ReaderAction.openMetronome => PracticeTool.metronome,
     ReaderAction.openAudio => PracticeTool.audio,
+    ReaderAction.openNotes => PracticeTool.notes,
     _ => null,
   };
 }

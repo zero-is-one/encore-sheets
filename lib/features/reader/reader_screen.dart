@@ -443,7 +443,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   );
 
   @override
-  void _goTo(int page) {
+  void _goTo(int page, {bool keepPop = false}) {
     _pendingTurn = null;
     _waitingTurns.clear();
     _view.currentState?.cancelPageSlide();
@@ -452,8 +452,9 @@ class _ReaderScreenState extends State<ReaderScreen>
     _page = _alignSpread(page);
     _half = false;
     if (_pop != null) {
-      // The popover that went here shuts: the controls build again.
-      _pop = null;
+      // The popover that went here shuts (or shows the new page): the
+      // controls build again.
+      if (!keepPop) _pop = null;
       _chromeTick.value++;
     }
     _showTurn(full);

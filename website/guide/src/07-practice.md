@@ -1,6 +1,16 @@
 ## Practice tools
 
-The **Practice tools** button holds the metronome, tuner, tone generator, piano keyboard, recorder and a linked audio track with page cues, so the music follows the page. The **Logbook** keeps time spent on each score, with goals and PDF reports.
+The **Practice tools** button holds the metronome, tuner, tone generator, piano keyboard, recorder, a linked audio track with page cues, so the music follows the page, and your practice notes. The **Logbook** keeps time spent on each score, with goals and PDF reports.
+
+### Notes
+
+**Notes**, the last tool under **Practice tools**, keeps stickies about what to work on. They stay in the list and never cover the music.
+
+- Write a note and tap **Add**. **This page** keeps it with the open page, **Whole score** with the piece. With two pages side by side the choice reads **These pages**, and the note goes with the left one.
+- The open page's notes come first, then the whole score's. Under **Other pages**, each page with notes is one line: tap it to read them, and **Go to page** to turn there.
+- Tap a note to change its words or color, move it between its page and the whole score, or delete it. What you type is saved as you go.
+
+Notes follow their pages when you move pages around, and sync with the score. A copy you make with **Duplicate** has them too, but a score or setlist you share doesn't.
 
 ### Metronome
 
