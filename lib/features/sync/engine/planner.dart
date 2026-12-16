@@ -20,7 +20,7 @@ part 'planner_scores.dart';
 /// asking); a score one side lacks is added there, or deleted where it is,
 /// as the direction and the deletion records say. Items bring their parent
 /// along, and a parent that items still use is never deleted. Setlists and
-/// libraries are settled the same way.
+/// libraries are settled the same way, and so are the user's blank papers.
 ///
 /// With [asker] null (a preview), differences that would be asked about
 /// are counted in [SyncPlan.unanswered] and left out.
@@ -54,6 +54,7 @@ class Planner {
     if (options.groups) {
       await _groups(GroupKind.library);
       await _groups(GroupKind.setlist);
+      await _groups(GroupKind.paper);
     }
     _filesAndStamps();
     return plan;

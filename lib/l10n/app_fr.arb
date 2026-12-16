@@ -800,8 +800,6 @@
   "importFromFilesTitle": "Depuis Fichiers",
   "importScanTitle": "Numériser avec la caméra",
   "importScanDetail": "Recadrage et redressement auto",
-  "importTemplatesTitle": "Modèles",
-  "importTemplatesPick": "Choisissez une partition vierge",
   "importTemplateStaff": "Papier à musique",
   "importTemplateStaffDetail": "12 portées par page",
   "importTemplateGrand": "Grande portée",

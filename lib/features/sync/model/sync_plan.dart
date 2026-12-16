@@ -14,11 +14,11 @@ enum SyncSide {
 /// The kinds of change the sync screen shows as lanes.
 enum Lane { newScores, details, annotations, midi, audio, groups, trash }
 
-/// One score, setlist or library in a lane.
+/// One score, setlist, library or paper in a lane.
 typedef LaneItem = ({String uid, String title});
 
-/// Setlists and libraries.
-enum GroupKind { setlist, library }
+/// Setlists, libraries and the user's own blank papers.
+enum GroupKind { setlist, library, paper }
 
 /// One change to make on one side.
 sealed class SyncOp {
@@ -105,7 +105,7 @@ class ReUid extends SyncOp {
   Map<String, Object?> toJson() => {'op': 'reuid', 'from': from, 'to': to};
 }
 
-/// Adds or replaces a setlist or library.
+/// Adds or replaces a setlist, library or paper.
 class PutGroup extends SyncOp {
   const PutGroup(this.kind, this.group, {required this.isNew});
 
@@ -123,7 +123,7 @@ class PutGroup extends SyncOp {
   };
 }
 
-/// Deletes a setlist or library (it was deleted [at]).
+/// Deletes a setlist, library or paper (it was deleted [at]).
 class DeleteGroup extends SyncOp {
   const DeleteGroup(
     this.kind, {
@@ -181,8 +181,8 @@ class SidePlan {
 
   bool get isEmpty => ops.isEmpty;
 
-  /// How many changes the sync screen counts: one per score, setlist or
-  /// library touched.
+  /// How many changes the sync screen counts: one per score, setlist,
+  /// library or paper touched.
   int get changes => ops.where((o) => o is! ReUid).length;
 
   /// What's in each lane, for the sync screen.

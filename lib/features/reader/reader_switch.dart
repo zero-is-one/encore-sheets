@@ -36,6 +36,7 @@ extension _PieceSwitch on _ReaderScreenState {
       return _goTo(page < 0 ? 0 : page);
     }
     _view.currentState?.preparePieceChange(keepSlide: swiped);
+    _cancelWait();
 
     // Leave this piece. A note being typed is done, and what's picked up
     // with Select was on its pages.

@@ -1,7 +1,6 @@
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
 import 'package:encore_sheets/features/import/cloud/google/google_drive_app.dart';
 import 'package:encore_sheets/features/import/other_apps/other_app.dart';
-import 'package:encore_sheets/features/import/templates.dart';
 import 'package:encore_sheets/features/import/widgets/import_menu.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +14,7 @@ Future<void> _pump(
   List<CloudAccount> accounts = const [],
   bool offline = false,
   ValueChanged<ImportSource>? onSource,
-  ValueChanged<ScoreTemplate>? onTemplate,
+  VoidCallback? onBlankPaper,
   ValueChanged<CloudAccount>? onAccount,
   ValueChanged<CloudService>? onConnect,
   ValueChanged<CloudAccount>? onDisconnect,
@@ -30,7 +29,7 @@ Future<void> _pump(
         child: SingleChildScrollView(
           child: ImportMenu(
             onSource: onSource ?? (_) {},
-            onTemplate: onTemplate ?? (_) {},
+            onBlankPaper: onBlankPaper ?? () {},
             accounts: accounts,
             offline: offline,
             onAccount: onAccount,
@@ -67,9 +66,7 @@ Future<void> _on(
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('offers this device, a cloud service and templates', (
-    tester,
-  ) async {
+  testWidgets('offers this device and a cloud service', (tester) async {
     final picked = <ImportSource>[];
     await _pump(tester, onSource: picked.add);
 
@@ -302,15 +299,11 @@ void main() {
     expect(picks, 1);
   });
 
-  testWidgets('opens the blank templates in place', (tester) async {
-    final picked = <ScoreTemplate>[];
-    await _pump(tester, onTemplate: picked.add);
-    await tester.tap(find.text('Templates…'));
-    await tester.pump();
-
-    expect(find.text('Pick a blank score'), findsOneWidget);
-    await tester.tap(find.text('Staff paper'));
-    expect(picked, [ScoreTemplate.values.first]);
+  testWidgets('the shelf opens the Blank paper window', (tester) async {
+    var opened = 0;
+    await _pump(tester, onBlankPaper: () => opened++);
+    await tester.tap(find.text('Blank paper…'));
+    expect(opened, 1);
   });
 
   testWidgets('the shelf sits beside the list on a wide screen', (

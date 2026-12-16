@@ -1,5 +1,6 @@
 import '../../../core/library/library.dart';
 import '../../../core/models/setlist.dart';
+import '../../import/paper/own_papers.dart';
 import '../model/snapshot.dart';
 import 'score_sections.dart';
 
@@ -62,6 +63,22 @@ Future<Snapshot> snapshotOf(
   snap.goneLibraries.addAll({
     for (final e in lib.deletedLibraries.entries) e.key: e.value.toUtc(),
   });
+  final papers = reader.docs.read(OwnPapers.doc) ?? const {};
+  for (final p in OwnPapers.papersIn(papers)) {
+    final pdf = await reader.files(p.file);
+    snap.papers[p.uid] = SideGroup(
+      uid: p.uid,
+      name: p.name,
+      at: p.updatedAt,
+      data: {
+        'name': p.name,
+        'added': p.addedAt.toIso8601String(),
+        'pages': p.pages,
+        if (pdf != null) 'pdf': pdf.toJson(),
+      },
+    );
+  }
+  snap.gonePapers.addAll(OwnPapers.goneIn(papers));
   snap.stamps.addAll(reader.stamps.used);
   snap.layers.addAll(reader.sharedLayers);
   return snap;

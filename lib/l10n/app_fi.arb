@@ -800,8 +800,6 @@
   "importFromFilesTitle": "Tiedostoista",
   "importScanTitle": "Skannaa kameralla",
   "importScanDetail": "Automaattinen rajaus ja suoristus",
-  "importTemplatesTitle": "Mallit",
-  "importTemplatesPick": "Valitse tyhjä nuotti",
   "importTemplateStaff": "Nuottipaperi",
   "importTemplateStaffDetail": "12 nuottiviivastoa sivulla",
   "importTemplateGrand": "Pianoviivasto",

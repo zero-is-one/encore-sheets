@@ -12,6 +12,7 @@ import '../../core/pdf/page_shape.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/score_document.dart';
+import '../import/paper/widgets/paper_dialog.dart';
 import '../reader/marks/page_markings.dart';
 import 'page_editor_actions.dart';
 import 'page_editor_model.dart';
@@ -24,7 +25,7 @@ import 'widgets/page_thumb.dart';
 
 /// Full-screen grid of a score's pages: drag to reorder; select to rotate,
 /// duplicate, delete or extract; insert pages from another score or a
-/// file. Done writes the pages back to the score's PDF, and its ink and
+/// file, or blank ones. Done writes the pages back to the score's PDF, and its ink and
 /// marks follow their pages.
 class PageEditorScreen extends StatelessWidget {
   const PageEditorScreen({
@@ -144,6 +145,15 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     if (f == null || !mounted) return;
     _files[f.key] = f.bytes;
     _insert(f.name, f.pages, f.key);
+  }
+
+  Future<void> _insertBlank() async {
+    setState(() => _insertOpen = false);
+    final made = await askBlankPages(context, insert: true);
+    if (made == null || !mounted) return;
+    final key = 'blank:${DateTime.now().microsecondsSinceEpoch}';
+    _files[key] = made.pdf;
+    _insert(made.paper, made.pages, key);
   }
 
   Future<void> _run(Future<void> Function() work) async {
@@ -276,6 +286,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                     currentScoreId: widget.score.id,
                     onScore: (s) => _insert(s.title, s.pages, 'score:${s.id}'),
                     onFile: _insertFile,
+                    onBlank: _insertBlank,
                   ),
                 ),
               ],

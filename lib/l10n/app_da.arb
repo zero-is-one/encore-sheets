@@ -800,8 +800,6 @@
   "importFromFilesTitle": "Fra Filer",
   "importScanTitle": "Scan med kamera",
   "importScanDetail": "Automatisk beskæring og opretning",
-  "importTemplatesTitle": "Skabeloner",
-  "importTemplatesPick": "Vælg et tomt partitur",
   "importTemplateStaff": "Nodepapir",
   "importTemplateStaffDetail": "12 nodesystemer pr. side",
   "importTemplateGrand": "Klaversystem",

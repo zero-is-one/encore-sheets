@@ -74,22 +74,28 @@ extension _Select on _InkCanvasState {
   /// [strokes] (the Text and Symbols tools) only text and symbols are
   /// picked up, so those tools still place over a stroke.
   bool _grab(Offset at, {bool strokes = false}) {
+    final n = _grabbable(at, strokes: strokes);
+    if (n == null) return false;
+    _s.update(() {
+      _s.inkPage = widget.page;
+      _s.inkSelection = {n};
+    });
+    _set(() {
+      _moveFrom = at;
+      _grabbed = n;
+    });
+    return true;
+  }
+
+  /// The item a press at [at] would pick up (see [_grab]).
+  int? _grabbable(Offset at, {bool strokes = false}) {
     final items = widget.ink.on(widget.page);
     for (final n in widget.ink.drawOrder(items).reversed) {
       final i = items[n];
       if (i.isStroke && !strokes) continue;
-      if (!inkTouches(i, at, 0.012, _aspect)) continue;
-      _s.update(() {
-        _s.inkPage = widget.page;
-        _s.inkSelection = {n};
-      });
-      _set(() {
-        _moveFrom = at;
-        _grabbed = n;
-      });
-      return true;
+      if (inkTouches(i, at, 0.012, _aspect)) return n;
     }
-    return false;
+    return null;
   }
 
   /// After a pick-up: Select keeps the item selected (for its actions),

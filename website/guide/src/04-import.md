@@ -5,11 +5,21 @@ Tap the **Import** button (the music note with a plus) in the top bar. With no s
 - **From Files:** PDFs, images, Word documents (.docx) and ABC tunes. Each ABC tune becomes its own engraved score.
 - **Scan with camera:** photograph pages one after another; the camera finds each page for you.
 - **Cloud:** browse Google Drive, Dropbox, OneDrive, Nextcloud or any WebDAV server after signing in.
-- **Templates:** start from blank staff paper.
+- **Blank paper:** make a new score of empty music paper, with as many pages as you want.
 - **IMSLP:** search free public-domain scores and import them with their details filled in.
 - **From another app:** open a MobileSheets (.msb) or forScore (.4sb) backup and choose what comes over.
 
 Import settings decide what new scores are called and which setlists, tags and categories they join. With **Use the PDF’s own title** on, a PDF's title field shows the title saved inside it, if it has one; a title you type is kept either way. Scores you've already imported are recognized and skipped.
+
+### Blank paper
+
+**Import** › **Blank paper** shows the papers as pictures: **Staff paper**, **Grand staff**, **Guitar tab** and **Lead sheet**. Pick one, give the score a title, set how many **Pages** it has, and tap **Make score**. The window opens on the paper you used last.
+
+- **Use your own paper:** tap **Add your PDF** and choose a file, such as a lesson sheet with your studio's name on it. It joins the others under **Yours**, ready for next time.
+- If your PDF has several pages, they repeat in order: six pages of a two-page sheet make three sets.
+- The **⋯** on one of your papers renames or removes it. Scores you made from it stay as they are.
+- Your papers are in your [backups and sync](#sync) with the rest of the library.
+- To add blank pages to a score you already have, open **Tools** › **Rearrange**, then **Insert pages** › **Blank pages**. They go after the page you selected, or at the end.
 
 ### From other apps
 

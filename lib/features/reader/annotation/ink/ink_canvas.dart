@@ -21,6 +21,7 @@ import '../stamps/resize_handle.dart';
 import '../stamps/stamps.dart';
 import 'ink_edit.dart';
 import 'ink_erase.dart';
+import 'ink_hover.dart';
 import 'ink_lasso.dart';
 import 'ink_live_stroke.dart';
 import 'ink_model.dart';
@@ -33,6 +34,7 @@ import 'stamp_loupe.dart';
 import 'text_edit.dart';
 import 'text_editor.dart';
 
+part 'ink_canvas_hover.dart';
 part 'ink_canvas_layer.dart';
 part 'ink_canvas_select.dart';
 part 'ink_canvas_stamp.dart';
@@ -120,8 +122,12 @@ class _InkCanvasState extends State<InkCanvas> {
   /// The freehand stroke being drawn, painted as it grows.
   LiveStroke? _liveStroke;
 
+  /// A pen or mouse held over the page, and what it would do there.
+  late final _hover = InkHover(_hoverMark);
+
   @override
   void dispose() {
+    _hover.dispose();
     _loupe.dispose();
     _drawn.dispose();
     // Dropped mid-resize: what was dragged so far lands, once the tree is
@@ -305,32 +311,6 @@ class _InkCanvasState extends State<InkCanvas> {
     }
   }
 
-  /// Fingers landing this close together are one touch.
-  static const _together = Duration(milliseconds: 250);
-
-  /// Drops what the first finger just started, as if it never touched:
-  /// its stroke, box or eraser trail. Not once it picked ink up, aimed a
-  /// stamp or began a resize.
-  void _abandon() {
-    if (_moveFrom != null ||
-        _aimDown != null ||
-        _resize != null ||
-        _textResize != null ||
-        _grabbed != null) {
-      return;
-    }
-    _finishOnUp = false;
-    _pointer = null;
-    setState(_clearStroke);
-  }
-
-  void _clearStroke() {
-    _points.clear();
-    _pressures.clear();
-    _tilts.clear();
-    _liveStroke = null;
-  }
-
   void _up(PointerEvent e) {
     _touches.remove(e.pointer);
     if (e.kind == PointerDeviceKind.stylus) _s.stylusDown = false;
@@ -406,10 +386,12 @@ class _InkCanvasState extends State<InkCanvas> {
               return;
             }
             _down(e, size);
+            _hover.pressed(e);
           },
+          onPointerHover: _hover.over,
           onPointerMove: (e) => _move(e, size),
-          onPointerUp: _up,
-          onPointerCancel: _up,
+          onPointerUp: _lifted,
+          onPointerCancel: _lifted,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -468,6 +450,7 @@ class _InkCanvasState extends State<InkCanvas> {
                     ),
                   ),
                 ),
+              HoverLayer(_hover.mark),
               ..._stampLayers(),
               ..._textLayers(size),
             ],
@@ -476,7 +459,7 @@ class _InkCanvasState extends State<InkCanvas> {
         return OverlayPortal(
           controller: _loupePortal,
           overlayChildBuilder: _loupeLayer,
-          child: listener,
+          child: HoverRegion(hover: _hover, child: listener),
         );
       },
     );

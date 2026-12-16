@@ -5,7 +5,7 @@ import '../model/sync_plan.dart';
 import 'planner.dart' show sharedLayerIdsIn, stampIdsIn;
 
 /// A change the user left out: what [side] would get in [lane] for the
-/// score, setlist or library [uid].
+/// score, setlist, library or paper [uid].
 typedef LeftOut = ({SyncSide side, Lane lane, String uid});
 
 /// [plan] without the changes in [out]. A score left out of "New scores"
@@ -58,6 +58,9 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
     final stamps = <String>{};
     final layers = <String>{};
     for (final op in to.ops) {
+      if (op case PutGroup(kind: GroupKind.paper, :final group)) {
+        used.addAll([?group.pdf?.hash]);
+      }
       if (op is! PutScore) continue;
       used.addAll([?op.score.pdf?.hash, ?op.score.audio?.hash]);
       final ink = op.score.sections[ScoreSection.annotations]?.data;
