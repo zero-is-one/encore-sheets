@@ -12,7 +12,7 @@ extension _Chrome on _ReaderScreenState {
           document: document,
           scoreId: _ink.id,
           page: _page,
-          onSeek: _goTo,
+          onSeek: (page) => _goTo(page, seek: true),
           bookmarkAt: _marks.bookmarkAt,
         );
     return Center(

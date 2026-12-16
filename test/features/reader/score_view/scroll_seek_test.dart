@@ -1,0 +1,101 @@
+import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/score_view/reflow_layout.dart';
+import 'package:encore_sheets/features/reader/score_view/score_view.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+import '../../../helpers/localized_app.dart';
+
+class _Document extends Fake implements PdfDocument {
+  @override
+  final List<PdfPage> pages = List.generate(100, (_) => _Page());
+}
+
+class _Token implements PdfPageRenderCancellationToken {
+  @override
+  bool isCanceled = false;
+  @override
+  void cancel() => isCanceled = true;
+}
+
+/// A portrait page (3:4) that never finishes drawing.
+class _Page extends Fake implements PdfPage {
+  @override
+  double get width => 600;
+  @override
+  double get height => 800;
+  @override
+  PdfPageRenderCancellationToken createCancellationToken() => _Token();
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #render) return Future<PdfImage?>.value();
+    return super.noSuchMethod(invocation);
+  }
+}
+
+void main() {
+  final document = _Document();
+  final zones = <ReflowZone>[
+    for (var i = 0; i < 100; i++)
+      (page: i, rect: const Rect.fromLTRB(0, 0.1, 1, 0.3)),
+  ];
+
+  for (final reflow in [false, true]) {
+    final name = reflow ? 'Reflow' : 'Scroll';
+
+    /// The scroll offsets one frame after page 81 is asked for, and once
+    /// everything has settled.
+    Future<(double, double)> goFar(
+      WidgetTester tester, {
+      required bool seeked,
+    }) async {
+      final pages = <int>[];
+      Widget view(int page) => LocalizedApp(
+        home: ScoreView(
+          document: document,
+          page: page,
+          direction: 1,
+          seeked: seeked,
+          twoUp: false,
+          scrollMode: true,
+          reflow: reflow ? zones : null,
+          paper: Paper.white,
+          prefs: ReaderPrefs(),
+          enabled: true,
+          onTurn: (_) {},
+          onPastEnd: (_) {},
+          onPageChanged: pages.add,
+          onToggleControls: () {},
+          onAnnotate: () {},
+        ),
+      );
+      double offset() => tester
+          .stateList<ScrollableState>(find.byType(Scrollable))
+          .map((s) => s.position.pixels)
+          .reduce((a, b) => a > b ? a : b);
+
+      await tester.pumpWidget(view(0));
+      await tester.pump();
+      await tester.pumpWidget(view(80));
+      await tester.pump();
+      final first = offset();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      // A jump passes no page on its way.
+      if (seeked) expect(pages.where((p) => p != 80), isEmpty);
+      return (first, offset());
+    }
+
+    testWidgets('$name: a seek jumps straight to its page', (tester) async {
+      final (first, settled) = await goFar(tester, seeked: true);
+      expect(first, greaterThan(1000));
+      expect(first, settled);
+    });
+
+    testWidgets('$name: other page changes still glide', (tester) async {
+      final (first, settled) = await goFar(tester, seeked: false);
+      expect(first, lessThan(settled));
+    });
+  }
+}
