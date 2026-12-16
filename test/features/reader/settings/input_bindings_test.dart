@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +13,36 @@ void main() {
     final b = InputBindings();
     expect(b.keys[ReaderAction.pageTop], [home]);
     expect(b.keys[ReaderAction.pageBottom], [end]);
+  });
+
+  test('Enter turns the page, unless a save from before says otherwise', () {
+    const enter = LogicalKeyboardKey.enter;
+    final b = InputBindings();
+    expect(b.keys[ReaderAction.next], contains(enter));
+    b.applySaved({
+      'next': [LogicalKeyboardKey.pageDown.keyId],
+    });
+    expect(b.keys[ReaderAction.next], [LogicalKeyboardKey.pageDown]);
+    b.restoreDefaults();
+    expect(b.keys[ReaderAction.next], contains(enter));
+  });
+
+  test("a key Flutter doesn't know is saved, and has a name", () {
+    const odd = LogicalKeyboardKey(LogicalKeyboardKey.androidPlane | 1234);
+    expect(LogicalKeyboardKey.findKeyByKeyId(odd.keyId), isNull);
+    final b = InputBindings()..bind(ReaderAction.next, odd);
+    final saved = {
+      for (final e in b.keys.entries)
+        e.key.name: [for (final k in e.value) k.keyId],
+    };
+    final again = InputBindings()..applySaved(saved);
+    expect(again.keys[ReaderAction.next], contains(odd));
+
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(keyName(odd, en), 'Key 1234');
+    expect(keyName(const LogicalKeyboardKey(0x01), en), 'Key 1');
+    expect(keyName(LogicalKeyboardKey.enter, en), 'Enter');
+    expect(keyName(LogicalKeyboardKey.f13, en), 'F13');
   });
 
   test('a save from before the new actions gives them Home and End', () {

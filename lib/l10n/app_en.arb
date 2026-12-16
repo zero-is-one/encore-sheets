@@ -1149,6 +1149,16 @@
   "@settingsKeySet": {
     "description": "Chip in Settings › Page turners: choose an action for a pressed key that has none. Keep short."
   },
+  "settingsKeyUnknown": "Key {number}",
+  "@settingsKeyUnknown": {
+    "description": "Settings › Page turners: name of a key or pedal that has no name of its own, by its number. Shown on a small key cap: keep short.",
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "example": "66"
+      }
+    }
+  },
   "settingsKeyPick": "What should {key} do?",
   "@settingsKeyPick": {
     "description": "Settings › Page turners: above the list of actions to choose from for the pressed key.",

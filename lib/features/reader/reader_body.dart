@@ -69,7 +69,7 @@ extension _Body on _ReaderScreenState {
         _practice.selection,
         ?_editor,
       ]),
-      builder: (context, child) => CallbackShortcuts(
+      builder: (context, child) => ReaderKeys(
         bindings: {
           // Undo, redo and Delete for the ink, unless a field is open.
           // First, so they win over a page-turn key bound to the same.

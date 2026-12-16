@@ -125,7 +125,7 @@ class ActionKeyRow extends StatelessWidget {
           children: [
             for (final k in keys)
               KeyChip(
-                label: keyName(k),
+                label: keyName(k, l10n),
                 removable: true,
                 onTap: () => onUnbind(k),
               ),
@@ -186,7 +186,7 @@ class ActionKeyRow extends StatelessWidget {
 
   List<Widget> _summary(AppLocalizations l10n) {
     final caps = <Widget>[
-      for (final k in keys) KeyCap(keyName(k)),
+      for (final k in keys) KeyCap(keyName(k, l10n)),
       for (final g in faces) KeyCap.face(g.label(l10n), g.icon),
     ];
     if (caps.isEmpty) {

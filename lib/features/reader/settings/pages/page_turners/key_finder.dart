@@ -107,7 +107,7 @@ class KeyFinder extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        KeyCap(keyName(key)),
+        KeyCap(keyName(key, l10n)),
         AppIcon(
           TablerIcons.arrow_right,
           size: 12,
@@ -136,7 +136,7 @@ class KeyFinder extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
-        l10n.settingsKeyPick(keyName(hit!)),
+        l10n.settingsKeyPick(keyName(hit!, l10n)),
         textAlign: TextAlign.center,
         style: EncoreText.sans(
           size: TextSize.footnote,

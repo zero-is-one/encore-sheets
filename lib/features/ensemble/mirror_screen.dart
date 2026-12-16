@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/enter_key.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
@@ -84,19 +85,23 @@ class _MirrorScreenState extends State<MirrorScreen> {
   }
 
   KeyEventResult _key(FocusNode _, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event is KeyUpEvent || enterIsForFocus(event.logicalKey)) {
+      return KeyEventResult.ignored;
+    }
     final dir = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowRight ||
       LogicalKeyboardKey.arrowDown ||
       LogicalKeyboardKey.pageDown ||
-      LogicalKeyboardKey.space => 1,
+      LogicalKeyboardKey.space ||
+      LogicalKeyboardKey.enter => 1,
       LogicalKeyboardKey.arrowLeft ||
       LogicalKeyboardKey.arrowUp ||
       LogicalKeyboardKey.pageUp => -1,
       _ => 0,
     };
     if (dir == 0) return KeyEventResult.ignored;
-    _turn(dir);
+    // Held down, it turns once; the repeats would move the focus.
+    if (event is KeyDownEvent) _turn(dir);
     return KeyEventResult.handled;
   }
 

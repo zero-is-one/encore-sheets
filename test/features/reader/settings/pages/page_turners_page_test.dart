@@ -31,8 +31,8 @@ void main() {
   ) async {
     await open(tester);
     expect(find.text('Press a pedal or key'), findsOneWidget);
-    // Next page has →, ↓, PgDn and Space: the first two, then +2.
-    expect(find.text('+2'), findsOneWidget);
+    // Next page has →, ↓, PgDn, Space and Enter: the first two, then +3.
+    expect(find.text('+3'), findsOneWidget);
     expect(find.text('PgDn'), findsNothing);
     expect(find.text('+1'), findsOneWidget);
   });

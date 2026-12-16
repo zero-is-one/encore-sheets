@@ -38,7 +38,8 @@ class FakeMidiBackend implements MidiBackend {
   ];
 
   /// A message from a device, as the platform would deliver it.
-  void press(List<int> bytes) => _input.add((bytes: bytes, device: 'FP-30X'));
+  void press(List<int> bytes, {String from = 'u1'}) =>
+      _input.add((bytes: bytes, device: from));
 
   @override
   Future<List<MidiDeviceInfo>> devices() async => list;
