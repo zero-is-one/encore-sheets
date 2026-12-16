@@ -173,11 +173,11 @@ class SharedScores extends ChangeNotifier {
     required Map<String, Object?> ink,
     required Map<String, Object?> marks,
   }) {
-    // The leader changed the PDF since: the old one makes way.
+    // The replacement may reuse the PDF when only the markings changed.
     for (final old in [...s.entries]) {
       if (old.uid == uid) {
         old.leaving = true;
-        if (!_open.containsKey(old.id)) _drop(s, old);
+        if (!_open.containsKey(old.id)) _drop(s, old, replacingHash: hash);
       }
     }
     final id = _next--;
@@ -291,13 +291,8 @@ class SharedScores extends ChangeNotifier {
 
   /// Removes [e], keeping the player's own markings on it (unless they went
   /// into the library with it).
-  void _drop(SharedSession s, SharedEntry e) {
+  void _drop(SharedSession s, SharedEntry e, {String? replacingHash}) {
     if (e.keptAs == null) _stashOwn(e);
-    _forget(s, e);
-    onGone?.call(e.id);
-  }
-
-  void _forget(SharedSession s, SharedEntry e) {
     s.entries.remove(e);
     for (final doc in ['ink', 'marks', 'practice']) {
       AppStorage.remove('$doc/${e.id}');
@@ -305,8 +300,11 @@ class SharedScores extends ChangeNotifier {
     ScoreInk.forget(e.id);
     ScoreMarks.forget(e.id);
     _delete(_file('base/${e.id}.json'));
-    final used = sessions.any((s) => s.entries.any((o) => o.hash == e.hash));
+    final used =
+        replacingHash == e.hash ||
+        sessions.any((s) => s.entries.any((o) => o.hash == e.hash));
     if (!used) _delete(pdfFile(e.hash));
+    onGone?.call(e.id);
   }
 
   ({Map<String, Object?> ink, Map<String, Object?> marks}) _own(SharedEntry e) {

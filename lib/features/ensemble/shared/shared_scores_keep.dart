@@ -59,7 +59,7 @@ extension KeepShared on SharedScores {
 
   Future<int> _moveIn(SharedEntry e) async {
     final library = Library.shared;
-    final id = library.nextScoreId;
+    final id = library.reserveScoreId();
     final file = 'scores/$id.pdf';
     final to = AppStorage.file(file);
     await to.parent.create(recursive: true);

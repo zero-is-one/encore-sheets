@@ -77,8 +77,10 @@ extension EnsembleReceive on Ensemble {
     _pump();
   }
 
-  bool _has(IncomingScore i) =>
-      _sharedSession?.entryFor(i.uid)?.extraHash == i.extra;
+  bool _has(IncomingScore i) {
+    final entry = _sharedSession?.entryFor(i.uid);
+    return entry != null && entry.hash == i.pdf && entry.extraHash == i.extra;
+  }
 
   /// Starts on the next score to fetch. The one the leader is on goes
   /// before one already under way.

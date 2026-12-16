@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
@@ -153,6 +154,27 @@ void main() {
     expect(bytesOf(kept), pdf);
     expect(ScoreInk.of(kept.id).on(1), hasLength(2));
     expect({for (final s in Library.shared.scores) s.title}, {'One', 'Two'});
+  });
+
+  test('keeping a score and importing a PDF use distinct files', () async {
+    await share(keep: true);
+    final shared = follower.leaderScore!;
+    final original = bytesOf(shared);
+    onlyTheLeaderHas();
+    await follower.leave();
+    final keeping = store.keepAll(store.pending!);
+    // Let the duplicate check finish while the file copy is still pending.
+    await Future<void>.microtask(() {});
+    final other = pdfOf(6000, 123);
+    final imported = await Library.shared.importPdf(
+      other,
+      fileName: 'Other.pdf',
+      pages: 1,
+    );
+    final kept = Library.shared.byId((await keeping)[shared.id]!);
+    expect(kept.id, isNot(imported.id));
+    expect(bytesOf(kept), original);
+    expect(bytesOf(imported), other);
   });
 
   test('keeping on: Remove removes them', () async {
