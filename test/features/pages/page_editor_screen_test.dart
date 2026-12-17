@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/widgets/encore_widgets.dart';
 import 'package:encore_sheets/features/pages/page_editor_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,7 @@ import '../../helpers/localized_app.dart';
 Future<void> _pump(
   WidgetTester tester, {
   Size size = const Size(1200, 900),
+  int pages = 4,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -20,13 +22,36 @@ Future<void> _pump(
     LocalizedApp(
       home: PageEditorScreen(
         score: sampleScores.first,
-        pageCount: 4,
+        pageCount: pages,
         thumbBuilder: (context, page) =>
             Center(child: Text('pdf $page', key: ValueKey('pdf-$page'))),
       ),
     ),
   );
   await tester.pumpAndSettle();
+}
+
+Finder _page(int page) => find.byKey(ValueKey('pdf-$page'));
+
+/// Holds [page] until it lifts.
+Future<TestGesture> _lift(WidgetTester tester, int page) async {
+  final g = await tester.startGesture(tester.getCenter(_page(page)));
+  await tester.pump(const Duration(milliseconds: 400));
+  return g;
+}
+
+/// The pages laid out now, in reading order.
+List<int> _order(WidgetTester tester, int pages) {
+  final at = {
+    for (var p = 1; p <= pages; p++)
+      if (_page(p).evaluate().isNotEmpty) p: tester.getCenter(_page(p)),
+  };
+  return at.keys.toList()..sort((a, b) {
+    final (x, y) = (at[a]!, at[b]!);
+    return (y.dy - x.dy).abs() > 50
+        ? x.dy.compareTo(y.dy)
+        : x.dx.compareTo(y.dx);
+  });
 }
 
 void main() {
@@ -119,6 +144,146 @@ void main() {
         tester.getCenter(find.byKey(ValueKey('pdf-$p'))).dx,
     ];
     expect(x[3] < x[0], isTrue, reason: 'page 4 now comes first');
+  });
+
+  testWidgets('dragging a selected page moves the whole selection', (
+    tester,
+  ) async {
+    await _pump(tester, pages: 5);
+    for (final p in [2, 4, 5]) {
+      await tester.tap(_page(p));
+    }
+    await tester.pumpAndSettle();
+    final target = tester.getRect(_page(1)).centerLeft + const Offset(4, 0);
+    final g = await _lift(tester, 4);
+    expect(find.text('3 pages'), findsOneWidget);
+    await g.moveTo(target);
+    await tester.pump();
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(find.text('3 pages'), findsNothing);
+    expect(_order(tester, 5), [2, 4, 5, 1, 3]);
+    expect(find.text('3 selected'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(_order(tester, 5), [1, 2, 3, 4, 5]);
+  });
+
+  testWidgets('every page being dragged looks lifted', (tester) async {
+    await _pump(tester, pages: 5);
+    for (final p in [1, 2, 3, 4, 5]) {
+      if (p != 3) await tester.tap(_page(p));
+    }
+    await tester.pumpAndSettle();
+    final g = await _lift(tester, 1);
+    double dim(int p) => tester
+        .widget<Opacity>(
+          find
+              .descendant(
+                of: find.byKey(ValueKey(p)),
+                matching: find.byType(Opacity),
+              )
+              .first,
+        )
+        .opacity;
+    expect([for (var p = 1; p <= 5; p++) dim(p)], [0.3, 0.3, 1, 0.3, 0.3]);
+    // Let go outside the grid: nothing moves.
+    await g.moveTo(const Offset(600, 20));
+    await tester.pump();
+    await g.up();
+    await tester.pumpAndSettle();
+    expect([for (var p = 1; p <= 5; p++) dim(p)], everyElement(1));
+    expect(_order(tester, 5), [1, 2, 3, 4, 5]);
+  });
+
+  testWidgets('an unselected page moves alone', (tester) async {
+    await _pump(tester);
+    await tester.tap(_page(1));
+    await tester.tap(_page(2));
+    await tester.pumpAndSettle();
+    final target = tester.getRect(_page(1)).centerLeft + const Offset(4, 0);
+    final g = await _lift(tester, 4);
+    expect(find.textContaining(RegExp(r'^\d+ pages$')), findsNothing);
+    await g.moveTo(target);
+    await tester.pump();
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(_order(tester, 4), [4, 1, 2, 3]);
+  });
+
+  testWidgets('a drag held at the edge scrolls, then drops under the finger', (
+    tester,
+  ) async {
+    const pages = 60;
+    await _pump(tester, size: const Size(800, 900), pages: pages);
+    await tester.tap(_page(1));
+    await tester.tap(_page(2));
+    await tester.pumpAndSettle();
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(GridView),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+
+    final g = await _lift(tester, 1);
+    // Over where the action bar was; the finger then holds still.
+    await g.moveTo(const Offset(400, 890));
+    for (var i = 0; i < 600; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(position.pixels, position.maxScrollExtent);
+    expect(find.text('Move to end'), findsOneWidget);
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(_order(tester, pages).reversed.take(3), [2, 1, 60]);
+
+    // And back up, over the header too.
+    final up = await _lift(tester, 60);
+    await up.moveTo(const Offset(40, 30));
+    for (var i = 0; i < 600; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(position.pixels, 0);
+    await up.moveTo(const Offset(30, 200));
+    await tester.pump();
+    await up.up();
+    await tester.pumpAndSettle();
+    expect(_order(tester, pages).take(2), [60, 3]);
+  });
+
+  testWidgets('Undo is gray until there is a change; Ctrl+Z and Cmd+Z undo', (
+    tester,
+  ) async {
+    await _pump(tester);
+    bool enabled() =>
+        tester
+            .widget<SoftButton>(find.widgetWithText(SoftButton, 'Undo'))
+            .onTap !=
+        null;
+    expect(enabled(), isFalse);
+    for (final key in [
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.metaLeft,
+    ]) {
+      await tester.tap(_page(2));
+      await tester.pump();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(_page(2), findsNothing);
+      expect(enabled(), isTrue);
+      await tester.sendKeyDownEvent(key);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await tester.sendKeyUpEvent(key);
+      await tester.pumpAndSettle();
+      expect(_order(tester, 4), [1, 2, 3, 4]);
+      expect(enabled(), isFalse);
+      await tester.tap(_page(2));
+      await tester.pump();
+    }
   });
 
   testWidgets('short of room, Delete then the others become icons', (
