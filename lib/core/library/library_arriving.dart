@@ -13,6 +13,12 @@ abstract final class ArrivingScores {
     if (_fileOf(s) case final f?) PendingFiles.shared.request(f);
   }
 
-  /// The file at [path] (in the library folder) has just come.
-  static void arrived(String path) => _Files.invalidate(path);
+  /// The file at [path] (in the library folder) has just come: its text
+  /// can be read for search.
+  static void arrived(String path) {
+    _Files.invalidate(path);
+    for (final s in Library.shared.scores) {
+      if (_fileOf(s) == path) Library.documentChanged?.call(s.id);
+    }
+  }
 }

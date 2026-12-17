@@ -1,19 +1,26 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/db/search_db.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/checkpoints.dart';
+import 'package:encore_sheets/features/backup/places/copy_zip.dart';
+import 'package:encore_sheets/features/backup/places/library_pack.dart';
 import 'package:encore_sheets/features/backup/places/library_restore.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
+import 'package:encore_sheets/features/sync/local/fingerprints.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'memory_drive.dart';
@@ -98,7 +105,10 @@ void main() {
     final info = await newest();
     expect(info.scores, Library.shared.scores.length);
     final paths = [for (final f in info.files) f.path];
-    expect(paths, containsAll(['scores/1.pdf', 'scores/2.pdf', 'library.db']));
+    expect(
+      paths,
+      containsAll(['scores/1.pdf', 'scores/2.pdf', 'library.db.gz']),
+    );
     expect(paths, isNot(contains('thumbs/x.png')));
 
     await put('scores/3.pdf', 'three');
@@ -152,7 +162,7 @@ void main() {
     expect(drive.files, isNot(contains('files/old')));
     // Unused, but newer than the grace period.
     expect(drive.files, contains(at(first, 'scores/1.pdf')));
-    expect(drive.files, isNot(contains(at(first, 'library.db'))));
+    expect(drive.files, isNot(contains(at(first, 'library.db.gz'))));
   });
 
   test('nothing is written when nothing changed', () async {
@@ -181,6 +191,77 @@ void main() {
     ))).list();
     // Of the same moment, so it's one copy to the user.
     expect(device.where((c) => c.kept).single.made, all.last.made);
+  });
+
+  test('the library goes up packed, without the text of its PDFs, which '
+      'is read again after a restore', () async {
+    final score = Library.shared.scores.first;
+    final db = Library.database!;
+    await db.putPageText(score.id, 'now', ['Lacrimosa dies illa']);
+    AppStorage.write('ink/${score.id}', {
+      '0': [
+        {'k': 'text', 't': 'breathe'},
+      ],
+    });
+    await save();
+    // What's here is as it was.
+    expect(await db.searchPages('lacrimosa'), hasLength(1));
+    final info = await newest();
+    final f = info.files.firstWhere((f) => f.path == LibraryPack.path);
+    expect(info.files.map((f) => f.path), isNot(contains('library.db')));
+    final raw = gzip.decode(drive.files[BackupFolder.fileAt(f.hash)]!.bytes);
+    expect(f.size, lessThan(raw.length ~/ 2));
+    expect(String.fromCharCodes(raw), isNot(contains('Lacrimosa')));
+    // More text read is no change to back up.
+    await db.putPageText(score.id, 'later', ['Dona eis requiem']);
+    drive.uploads.clear();
+    await save();
+    expect(drive.uploads, isEmpty);
+
+    final count = Library.shared.scores.length;
+    await Library.replaceWith(Library.fromJson({'scores': <Object?>[]}));
+    await restore.start(cloud, info);
+    expect(Library.shared.scores, hasLength(count));
+    expect('${AppStorage.read('ink/${score.id}')}', contains('breathe'));
+    final restored = Library.database!;
+    expect(await restored.pageTextState(), isEmpty);
+    expect(await restored.searchPages('lacrimosa'), isEmpty);
+    await restored.putPageText(score.id, 'now', ['Lacrimosa dies illa']);
+    expect(await restored.searchPages('lacrimosa'), hasLength(1));
+  });
+
+  test('a backup from before the library was packed still restores, and '
+      'one file of either holds the library itself', () async {
+    await save();
+    final count = Library.shared.scores.length;
+    final info = await newest();
+    final f = info.files.firstWhere((f) => f.path == LibraryPack.path);
+    final raw = gzip.decode(drive.files[BackupFolder.fileAt(f.hash)]!.bytes);
+    final hash = hashBytes(raw);
+    await drive.write(BackupFolder.fileAt(hash), Uint8List.fromList(raw));
+    final json = jsonDecode(utf8.decode(info.encode())) as Map;
+    json['format'] = 'encore-backup';
+    for (final e in (json['files'] as List).cast<Map<Object?, Object?>>()) {
+      if (e['p'] != LibraryPack.path) continue;
+      e
+        ..['p'] = 'library.db'
+        ..['h'] = hash
+        ..['s'] = raw.length;
+    }
+    final old = BackupCopy.decode(utf8.encode(jsonEncode(json)));
+
+    final folder = await backup.openFolder(cloud);
+    for (final c in [info, old]) {
+      final out = File('${tmp.path}/one.zip');
+      await zipCopy(folder, c, out);
+      final zip = ZipDecoder().decodeBytes(out.readAsBytesSync());
+      expect(zip.findFile('library.db')!.content, raw);
+      expect(zip.findFile(LibraryPack.path), isNull);
+    }
+
+    await Library.replaceWith(Library.fromJson({'scores': <Object?>[]}));
+    await restore.start(cloud, old);
+    expect(Library.shared.scores, hasLength(count));
   });
 
   test('a problem in one place leaves the others alone', () async {
@@ -389,7 +470,7 @@ void main() {
     await put('scores/1.pdf', 'kept');
     drive.files.remove(
       BackupFolder.fileAt(
-        info.files.firstWhere((f) => f.path == 'library.db').hash,
+        info.files.firstWhere((f) => f.path == 'library.db.gz').hash,
       ),
     );
     await expectLater(

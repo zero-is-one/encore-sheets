@@ -47,7 +47,9 @@ abstract final class PageTextIndex {
     } else {
       _pending.add(id);
     }
-    if (!_running && _performers.isEmpty) _next(_soon);
+    // Not put off by each change: files can come for hours after a restore.
+    final coming = _wait == _soon && (_timer?.isActive ?? false);
+    if (!_running && _performers.isEmpty && !coming) _next(_soon);
   }
 
   /// The pause between turns while there are scores left to read.
@@ -66,7 +68,11 @@ abstract final class PageTextIndex {
     _next(_first);
   }
 
+  /// What [_timer] was set for.
+  static Duration? _wait;
+
   static void _next(Duration after) {
+    _wait = after;
     _timer?.cancel();
     _timer = Timer(after, () async {
       if (_performers.isNotEmpty) return;

@@ -63,7 +63,7 @@ If a copy is in several places, **Take it from** lets you choose one. A copy on 
 
 **Somewhere else…** looks in another account, in a folder, or in a backup file.
 
-On a new device, pick **Restore my library** on the welcome screen and sign in to the same account. Your titles, setlists and markings come first, and you can play while the PDFs download: a score you open goes first.
+On a new device, pick **Restore my library** on the welcome screen and sign in to the same account. Your titles, setlists and markings come first, and you can play while the PDFs download: a score you open goes first. Search finds titles and composers at once, and the words printed inside your scores little by little, as the app reads the PDFs again.
 
 ### Save a backup file
 

@@ -5,11 +5,13 @@ import 'package:path_provider/path_provider.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/storage/backup_parts.dart';
+import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../../core/storage/library_recovery.dart';
 import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
 import 'backup_places.dart';
 import 'folder_drive.dart';
+import 'library_pack.dart';
 import 'library_restore.dart';
 
 /// Makes one backup file at [out] of [copy] in [folder], for what reads
@@ -43,6 +45,11 @@ Future<void> zipCopy(
         final to = File('${staging.path}${Platform.pathSeparator}$i');
         await LibraryRestore.fetch(drive, f, to);
         files[f.path] = to.path;
+      }
+      if (files.remove(LibraryPack.path) case final packed?) {
+        final db = File('${staging.path}${Platform.pathSeparator}$i.db');
+        await LibraryPack.unpack(File(packed), db);
+        files[LibraryDb.fileName] = db.path;
       }
       done += f.size;
       if (total > 0) onProgress?.call(done / total);
