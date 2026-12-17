@@ -7,11 +7,11 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../score_details/details_properties.dart' show formatLength;
-import 'score_tags.dart';
 
-/// What a score's details say about it, on one line: key, length, stars,
-/// difficulty dots, then its genre, category values and tags. What isn't
-/// set is left out, and what doesn't fit isn't shown.
+/// What a score's details say about it, on one line: composer, key, length,
+/// stars and difficulty dots, with a "·" between them. What isn't set is
+/// left out, and what doesn't fit isn't shown. A long composer is cut at
+/// half the line when anything follows it.
 class ScoreInfoLine extends StatelessWidget {
   const ScoreInfoLine({required this.score, super.key});
 
@@ -21,6 +21,7 @@ class ScoreInfoLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final s = score;
+    final composer = s.composer.trim();
     final key = s.keySignature.trim();
     // The same for every score, so the rows are all as tall.
     final height = MediaQuery.textScalerOf(context).scale(20);
@@ -54,22 +55,39 @@ class ScoreInfoLine extends StatelessWidget {
             children: [for (var i = 1; i <= 3; i++) _dot(i <= s.difficulty)],
           ),
         ),
-      for (final (text, dot) in scoreTags(s)) ScoreTag(text: text, dot: dot),
     ];
     return SizedBox(
       height: height,
       // Whole items only: one that doesn't fit goes to a second line,
       // which is clipped.
-      child: Wrap(
-        clipBehavior: Clip.hardEdge,
-        spacing: 10,
-        children: [
-          for (final item in items)
-            SizedBox(
-              height: height,
-              child: Center(widthFactor: 1, child: item),
-            ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) => Wrap(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            for (final (i, item) in [
+              if (composer.isNotEmpty)
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: items.isEmpty ? box.maxWidth : box.maxWidth / 2,
+                  ),
+                  child: _text(composer),
+                ),
+              ...items,
+            ].indexed)
+              SizedBox(
+                height: height,
+                // The dot stays with the item after it, so a line never
+                // ends in one.
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (i > 0) _separator(),
+                    Flexible(child: item),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -81,6 +99,19 @@ class ScoreInfoLine extends StatelessWidget {
     style: EncoreText.sans(
       size: TextSize.caption,
       color: EncoreColors.textSecondary,
+    ),
+  );
+
+  Widget _separator() => ExcludeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Text(
+        '·',
+        style: EncoreText.sans(
+          size: TextSize.caption,
+          color: EncoreColors.textMuted,
+        ),
+      ),
     ),
   );
 

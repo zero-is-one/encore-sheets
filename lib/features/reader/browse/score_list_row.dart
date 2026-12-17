@@ -42,8 +42,8 @@ class ScoreListRow extends StatelessWidget {
   /// Dims the title: a piece already played in a setlist's running order.
   final bool played;
 
-  /// A second line under the title and composer ([ScoreInfoLine]), in
-  /// place of the tags and pages columns.
+  /// A second line under the title ([ScoreInfoLine]), in place of the
+  /// composer, tags and pages columns.
   final Widget? info;
 
   /// Shown before the title (after the checkbox), e.g. the piece's number
@@ -98,7 +98,7 @@ class ScoreListRow extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: 3,
-                        children: [_text(), info],
+                        children: [_titleLine(), info],
                       ),
                     ),
             ),
