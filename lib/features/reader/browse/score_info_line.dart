@@ -26,7 +26,7 @@ class ScoreInfoLine extends StatelessWidget {
     final height = MediaQuery.textScalerOf(context).scale(20);
     final items = [
       if (key.isNotEmpty) _text(key),
-      _text(formatLength(s.lengthSeconds)),
+      if (s.seconds case final seconds?) _text(formatLength(seconds)),
       if (s.rating > 0)
         Semantics(
           label: l10n.scoreInfoRating(s.rating),

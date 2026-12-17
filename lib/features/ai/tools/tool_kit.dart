@@ -256,8 +256,6 @@ Map<String, Object?> scoreJson(Score s) {
     if (s.era.isNotEmpty) 'genre': s.era,
     if (s.keySignature.isNotEmpty) 'key': s.keySignature,
     'pages': pagesOf(s),
-    // Only a length set by hand: a guess from the page count would be
-    // passed on to the user as if it were known.
     if (s.seconds != null) 'length_seconds': s.seconds,
     if (s.tags.isNotEmpty) 'tags': s.tags,
     if (cats.isNotEmpty) 'categories': cats,
@@ -288,8 +286,7 @@ Map<String, Object?> setlistJson(Setlist l) => {
   if (l.meta.isNotEmpty) 'label': l.meta,
   if (l.folder.isNotEmpty) 'folder': l.folder,
   'score_count': l.scores.length,
-  if (l.scores.isNotEmpty && l.scores.every((s) => s.seconds != null))
-    'length_minutes': l.minutes,
+  'length_minutes': ?l.minutes,
   if (l.playedAt != null) 'last_played': day(l.playedAt),
   if (l.addedAt != null) 'added': day(l.addedAt),
 };

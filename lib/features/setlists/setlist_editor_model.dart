@@ -144,8 +144,7 @@ class SetlistEditorModel extends ChangeNotifier {
   int get pieces => entries.where((e) => !e.isPlaceholder).length;
 
   /// Length of the whole order in seconds, only when every score in it has
-  /// a duration set by hand (null otherwise: page-count guesses aren't
-  /// worth showing).
+  /// a duration set (null otherwise).
   int? get seconds {
     final scores = [for (final e in entries) ?e.score];
     if (scores.isEmpty || scores.any((s) => s.seconds == null)) return null;
