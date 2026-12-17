@@ -175,18 +175,26 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// The Back pill, to page [from] of this piece, or of setlist piece
   /// [piece] when the jump left it.
   void _showBack(int from, {int? piece}) {
-    _backTimer?.cancel();
     setState(() {
       _backTo = from;
       _backPiece = piece;
     });
-    _backTimer = Timer(
-      const Duration(seconds: 5),
-      () => setState(() {
+    _hideBackLater();
+  }
+
+  /// A finger is on the seek bar: the controls don't hide under it.
+  bool _scrubbing = false;
+
+  void _hideBackLater() {
+    _backTimer?.cancel();
+    _backTimer = Timer(const Duration(seconds: 5), () {
+      // The seek bar may grow when the pill goes: not under a finger.
+      if (_scrubbing) return _hideBackLater();
+      setState(() {
         _backTo = null;
         _backPiece = null;
-      }),
-    );
+      });
+    });
   }
 
   void _flashMark(Object mark) =>

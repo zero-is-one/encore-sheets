@@ -10,7 +10,7 @@
 
 - Drag along the seek bar at the bottom. A preview shows the page you'd land on. In a long score, hold still for a moment to get a closer look at the pages nearby. To stop the bar zooming in, turn off **Hold seek bar to zoom in** in **Settings › Display**.
 - Tap the grid button at the left end of the seek bar to see every page, then tap one. In a setlist, all the scores share one grid, with each title under the score's first page.
-- In a setlist, both run through the whole setlist. After a jump from a button or link, a **Back to** button takes you back.
+- In a setlist, both run through the whole setlist. After a jump from a button or link, a button with a back arrow shows beside the seek bar for a few seconds. It names the page or score you came from; tap it to go back there.
 
 ### Find words in a score
 

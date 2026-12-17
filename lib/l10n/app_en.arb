@@ -1822,7 +1822,7 @@
   },
   "readerBackToPage": "Back to p. {page}",
   "@readerBackToPage": {
-    "description": "Button shown for a few seconds after following a jump link: returns to the page you came from. 'p.' abbreviates page. Keep short.",
+    "description": "Tooltip of the button beside the seek bar for a few seconds after following a jump link: returns to the page you came from. 'p.' abbreviates page. Keep short.",
     "placeholders": {
       "page": {
         "type": "int"
@@ -1831,7 +1831,7 @@
   },
   "readerBackToScore": "Back to {title}",
   "@readerBackToScore": {
-    "description": "Button shown for a few seconds after a button opened another score in the setlist being played: returns to the score (title) and page you came from. Keep short.",
+    "description": "Tooltip of the button beside the seek bar for a few seconds after a button opened another score in the setlist being played: returns to the score (title) and page you came from. Keep short.",
     "placeholders": {
       "title": {
         "type": "String",
@@ -5482,7 +5482,7 @@
   },
   "bookmarkPage": "p. {page}",
   "@bookmarkPage": {
-    "description": "Page of a bookmark, in the bookmarks list. 'p.' abbreviates 'page'. Keep short.",
+    "description": "Page of a bookmark, in the bookmarks list; also on the button that goes back to the page a jump link left. 'p.' abbreviates 'page'. Keep short.",
     "placeholders": {
       "page": {
         "type": "int",

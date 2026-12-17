@@ -15,33 +15,59 @@ extension _Chrome on _ReaderScreenState {
           onSeek: _goTo,
           bookmarkAt: _marks.bookmarkAt,
         );
-    return Center(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: SeekBar(
-                pages: seek,
-                twoUp: _twoUp,
-                snapSpreads: setlistSeek == null,
-                paper: _opts.paper,
-                magnifier: _prefs.seekMagnifier,
-                onScrubbing: (on) => _scrubbing = on,
-                onGrid: () => _update(() => _grid = seek),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          AutoscrollButton(
-            paged: _autoTurns,
-            running: _session.scrolling,
-            open: _transport,
-            onTap: () => _update(() => _transport = !_transport),
-          ),
-        ],
+    return SeekControlsRow(
+      back: _backPill(),
+      seek: Directionality(
+        textDirection: TextDirection.ltr,
+        child: SeekBar(
+          pages: seek,
+          twoUp: _twoUp,
+          snapSpreads: setlistSeek == null,
+          paper: _opts.paper,
+          magnifier: _prefs.seekMagnifier,
+          onScrubbing: (on) => _scrubbing = on,
+          onGrid: () => _update(() => _grid = seek),
+        ),
       ),
+      play: AutoscrollButton(
+        paged: _autoTurns,
+        running: _session.scrolling,
+        open: _transport,
+        onTap: () => _update(() => _transport = !_transport),
+      ),
+    );
+  }
+
+  /// The Back pill after a jump ([_showBack]), else null.
+  Widget? _backPill() {
+    final back = _backTo;
+    if (back == null) return null;
+    final l10n = context.l10n;
+    final piece = _backPiece;
+    // Back into the piece a button left.
+    final title = piece != null && piece != _pieceIndex
+        ? _pieces!.scores[piece].title
+        : null;
+    return BackPill(
+      label: title ?? l10n.bookmarkPage(back + 1),
+      tooltip: title == null
+          ? l10n.readerBackToPage(back + 1)
+          : l10n.readerBackToScore(title),
+      onTap: () {
+        final piece = _backPiece;
+        _update(() {
+          _backTo = null;
+          _backPiece = null;
+        });
+        if (piece != null && piece != _pieceIndex) {
+          return _openPiece(
+            piece,
+            page: back,
+            direction: piece > _pieceIndex ? 1 : -1,
+          );
+        }
+        _goTo(back);
+      },
     );
   }
 
@@ -178,40 +204,17 @@ extension _Chrome on _ReaderScreenState {
             ),
           ),
         ),
-      if (_backTo case final back?)
-        PositionedDirectional(
-          start: 16,
-          bottom: 16 + safe.bottom,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 320),
-            child: AmberButton(
-              icon: TablerIcons.arrow_back_up,
-              label: switch (_backPiece) {
-                // Back into the piece a button left.
-                final piece? when piece != _pieceIndex =>
-                  l10n.readerBackToScore(_pieces!.scores[piece].title),
-                _ => l10n.readerBackToPage(back + 1),
-              },
-              height: 40,
-              radius: 20,
-              onTap: () {
-                final piece = _backPiece;
-                _update(() {
-                  _backTo = null;
-                  _backPiece = null;
-                });
-                if (piece != null && piece != _pieceIndex) {
-                  return _openPiece(
-                    piece,
-                    page: back,
-                    direction: piece > _pieceIndex ? 1 : -1,
-                  );
-                }
-                _goTo(back);
-              },
+      // With the seek bar, it's beside it ([_seekControls]).
+      if (!showSeek || _session.performing)
+        if (_backPill() case final back?)
+          PositionedDirectional(
+            start: 12,
+            bottom: 16 + safe.bottom,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: back,
             ),
           ),
-        ),
       // The Buttons editor: its bar, and the menu or card beside a tap.
       // While a tap places a jump's landing they fold into the placing bar
       // at the top, out of the page's way, and come back once it's placed.
