@@ -4,7 +4,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../../core/models/score.dart';
 import '../../../core/widgets/score_document.dart';
 
-/// A run of pages headed by a title: one setlist piece in the page grid.
+/// A run of pages with a title: one setlist piece in the page grid.
 typedef SeekSection = ({int start, String title});
 
 /// What the seek bar seeks through: one score's pages, or every page of a
@@ -71,7 +71,7 @@ class SeekPages {
   final ValueChanged<int> onSeek;
 
   /// Where each setlist piece starts, in order (empty for one score). The
-  /// page grid heads each with its title.
+  /// page grid puts its title under its first page.
   // Only the grid needs the full list, never a normal page turn.
   final List<SeekSection> Function()? gridSections;
 }

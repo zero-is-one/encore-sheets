@@ -4,14 +4,15 @@ import 'seek_pages.dart';
 
 /// Geometry of the page grid: how many thumbnails fit across, how tall a
 /// row is, and where a page's row starts, so the grid can open scrolled to
-/// the current page without building every thumbnail before it.
+/// the current page without building every thumbnail before it. Pages run
+/// on without breaks, also from one setlist piece to the next.
 class PageGridLayout {
   PageGridLayout({
     required double width,
-    required this.count,
-    List<SeekSection> sections = const [],
+    this.sections = const [],
+    double textScale = 1,
   }) : columns = math.max(2, (width + spacing) ~/ (minCell + spacing)),
-       sections = sections.isEmpty ? [(start: 0, title: '')] : sections {
+       labelHeight = (sections.isEmpty ? 26 : 42) * textScale {
     final cell = (width - (columns - 1) * spacing) / columns;
     rowHeight = cell / cellAspect + labelHeight;
   }
@@ -20,54 +21,41 @@ class PageGridLayout {
   static const minCell = 120.0;
   static const spacing = 12.0;
 
-  /// The page number under each thumbnail.
-  static const labelHeight = 26.0;
-
-  /// A setlist piece's title above its pages.
-  static const headerHeight = 40.0;
-
   /// Every cell's shape, US Letter: each page fits inside at its own.
   static const cellAspect = 8.5 / 11;
 
-  final int count;
   final int columns;
 
-  /// The runs of pages, each under its title; one untitled run for a
-  /// single score.
+  /// Where each setlist piece starts, in order; empty for a single score.
   final List<SeekSection> sections;
+
+  /// The line under each thumbnail: a page number, or in a setlist room
+  /// for a piece's title on two lines.
+  final double labelHeight;
   late final double rowHeight;
 
-  /// Whether sections get a title row (only in a setlist).
-  bool get titled => sections.length > 1 || sections.first.title.isNotEmpty;
-
-  /// The pages from section [i] on: its start to the next one's.
-  ({int start, int end}) rangeOf(int i) => (
-    start: sections[i].start,
-    end: i + 1 < sections.length ? sections[i + 1].start : count,
-  );
-
-  int _rows(int pages) => (pages + columns - 1) ~/ columns;
-
-  double _sectionHeight(int i) {
-    final r = rangeOf(i);
-    final rows = _rows(r.end - r.start);
-    return (titled ? headerHeight : 0) +
-        rows * rowHeight +
-        math.max(0, rows - 1) * spacing +
-        spacing;
-  }
-
   /// Scroll offset of the row holding [page].
-  double offsetOf(int page) {
-    var y = 0.0;
-    for (var i = 0; i < sections.length; i++) {
-      final r = rangeOf(i);
-      if (page < r.end || i == sections.length - 1) {
-        final row = (page - r.start).clamp(0, count) ~/ columns;
-        return y + (titled ? headerHeight : 0) + row * (rowHeight + spacing);
+  double offsetOf(int page) => page ~/ columns * (rowHeight + spacing);
+
+  /// What goes under [page]: its number within its piece (or score), and
+  /// the piece's title if it is the piece's first page.
+  ({int number, String? title}) labelOf(int page) {
+    // The last section starting at or before the page.
+    var low = 0;
+    var high = sections.length;
+    while (low < high) {
+      final mid = (low + high) ~/ 2;
+      if (sections[mid].start <= page) {
+        low = mid + 1;
+      } else {
+        high = mid;
       }
-      y += _sectionHeight(i);
     }
-    return y;
+    if (low == 0) return (number: page + 1, title: null);
+    final section = sections[low - 1];
+    return (
+      number: page - section.start + 1,
+      title: page == section.start ? section.title : null,
+    );
   }
 }

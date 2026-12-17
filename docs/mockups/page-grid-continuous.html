@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page grid: versions of option 2</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:var(--font-sans,system-ui,sans-serif);color:var(--foreground);margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:24px;font-size:13px}
+.seg{display:flex;border:1px solid var(--border,#8886);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;color:inherit;background:none;border:0;padding:8px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--foreground,#222);color:var(--background,#fff)}
+section{margin-bottom:36px}
+h2{font-size:17px;margin:0 0 4px}
+section>p{margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--muted-foreground,#777)}
+.panel{background:#15161B;color:#ffffffd9;border:1px solid #ffffff1f;border-radius:24px;padding:20px 20px 0;height:500px;display:flex;flex-direction:column;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:start;margin-bottom:12px}
+.count{font-size:11px;letter-spacing:.08em;font-weight:600;color:#ffffff8c}
+.name{font:22px Georgia,serif;margin-top:2px}
+.x,.back{width:36px;height:36px;border-radius:18px;border:0;background:#ffffff14;color:#ffffffd9;font-size:15px;cursor:pointer}
+.back{margin-right:12px}
+.scroll{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#fff3 transparent;position:relative}
+.g{display:grid;gap:12px;align-content:start;padding-bottom:20px}
+.t{font-size:13px;font-weight:600;color:#F5B841;line-height:17px}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.two{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.today .t{height:40px;padding-top:13px}
+.pg{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;min-width:0;display:block;width:100%;text-align:center}
+.sheet{display:block;width:100%;aspect-ratio:8.5/11;background:#FDFCF8;border-radius:4px;border:1px solid #ffffff1f;overflow:hidden;position:relative}
+.sheet svg{width:100%;height:100%;display:block}
+.cur .sheet{border:3px solid #F5B841}
+.lab{display:block;height:26px;line-height:26px;font-size:12px;color:#fff9;font-weight:500}
+.cur .lab{color:#F5B841;font-weight:700}
+.cap{display:block;padding-top:6px;height:42px;font-size:12px;line-height:16px;text-align:left}
+.cap .two{color:#F5B841;font-weight:600}
+.cap.n{text-align:center;color:#fff9}
+.blk{min-width:0}
+.blk .tt{height:42px;display:flex;align-items:flex-end;padding-bottom:5px;margin-bottom:7px;border-bottom:1px solid #f5b84159}
+.stack .sheet{box-shadow:4px -4px 0 -1px #cfccc4,8px -8px 0 -2px #9f9d97}
+.cover{padding-top:9px}
+.badge{position:absolute;right:5px;bottom:5px;background:#15161Be6;color:#fff;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:600}
+.card{display:flex;gap:12px;background:#ffffff0a;border-radius:12px;padding:10px;min-width:0;align-items:center}
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.strip .pg{width:72px;flex:none}
+.card .tx{flex:1 1 96px;min-width:96px}
+.card .three{-webkit-line-clamp:3}
+.sub{font-size:12px;color:#fff9;margin-top:3px}
+.stat{font-size:13px;margin-top:8px;text-align:center;color:var(--muted-foreground,#777)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.seg2{min-width:0}.seg2 .segt{height:28px;padding-top:7px}.dim{color:#fff9;font-weight:500}
+.band{position:relative}.band:before{content:"";position:absolute;inset:-4px -5px;background:#ffffff1c}
+.band.st:before{border-radius:10px 0 0 10px}.band.en:before{border-radius:0 10px 10px 0}.band.st.en:before{border-radius:10px}.band>*{position:relative}
+.later .sheet{opacity:.8}.later.cur .sheet{opacity:1}
+.no{position:absolute;left:5px;top:5px;min-width:24px;height:24px;border-radius:12px;background:#15161B;color:#F5B841;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.pn{position:absolute;right:5px;bottom:5px;background:#15161Bd9;color:#fff;border-radius:9px;font-size:11px;font-weight:600;padding:1px 7px}
+.ov{position:absolute;left:0;right:0;bottom:0;background:#15161Beb;color:#F5B841;font-size:12px;line-height:15px;font-weight:600;text-align:left;padding:5px 7px}
+.more{background:#ffffff14;color:#ffffffd9;display:grid;place-items:center;font-size:24px;font-weight:600}
+</style>
+</head><body>
+<div class="bar"><div class="seg" id="set"><button data-v="short" aria-pressed="false">20 one-page scores</button><button data-v="mix" aria-pressed="true">Mixed lengths</button></div>
+<div class="seg" id="size"><button data-v="full" aria-pressed="true">Tablet</button><button data-v="360" aria-pressed="false">Narrow window</button></div></div>
+<div id="out"></div>
+<script>
+const names=["Greensleeves","Simple Gifts","Danny Boy","Scarborough Fair","Amazing Grace","The Water Is Wide","Shenandoah","House of the Rising Sun","Down by the Salley Gardens","Auld Lang Syne","Wayfaring Stranger","Red River Valley","Loch Lomond","Home on the Range","When the Saints Go Marching In","Swing Low, Sweet Chariot","My Bonnie Lies over the Ocean","Oh! Susanna","Star of the County Down","Silent Night"];
+const mixN=[1,1,3,6,2,1,1,9,1,1,2,4,1,1,1,2,1,1,1,1];
+let kind="mix",size="full",cur="2.0",open=null;
+const opts=[
+["flow","2. As before","The plain version, for comparison: every page in one grid, titles under first pages."],
+["join","2a. Pages held together","Pages of one score nearly touch, with a wider gap before the next score. The title can run under all of them, and repeats dimmed when a score continues on the next line."],
+["band","2b. Shaded behind longer scores","A soft band runs behind every score with more than one page. Its edge stays square where the score carries on to the next line."],
+["nums","2c. Setlist numbers","The first page carries the score's place in the setlist. Later pages are dimmed a little, so the starts stand out."],
+["over","2d. Title on the page","The title sits on the thumbnail itself, so nothing is needed underneath and the lines move closer together."],
+["fold","2e. Long scores folded","Scores over three pages show two, then a tile with how many are left. Tap it to open the score in place."]];
+const unfolded=new Set();
+function sheet(s,p,extra=""){let r=s*97+p*31+7;const R=()=>(r=(r*1103515245+12345)%2147483648)/2147483648;let o="";const top=p?8:20;
+if(!p)o+=`<rect x="${42-names[s].length}" y="8" width="${names[s].length*2}" height="3.5" fill="#333"/>`;
+for(let y=top;y<100;y+=13){for(let i=0;i<5;i++)o+=`<path d="M7 ${y+i*1.5}H78" stroke="#777" stroke-width=".3"/>`;
+for(const x of[7,30,54,78])o+=`<path d="M${x} ${y}v6" stroke="#555" stroke-width=".4"/>`;
+for(let x=12;x<76;x+=3.5+R()*4){const n=y+R()*6;o+=`<ellipse cx="${x}" cy="${n}" rx="1.1" ry=".8" fill="#222"/><path d="M${x+1} ${n}v-5" stroke="#222" stroke-width=".4"/>`}}
+return `<span class="sheet"><svg viewBox="0 0 85 110" aria-hidden="true">${o}</svg>${extra}</span>`}
+const pg=(s,p,lab,o={})=>`<button class="pg ${o.cls||""} ${cur==s+"."+p||(o.any&&cur.split(".")[0]==s)?"cur":""}" data-s="${s}" data-p="${p}" ${o.drill?"data-drill=1":""} aria-label="${names[s]}, page ${p+1}">${sheet(s,p,o.extra)}${lab}</button>`;
+const num=p=>`<span class="lab">${p+1}</span>`;
+const range=n=>[...Array(n).keys()];
+function body(id,S,C,w){
+const grid=(h,st="")=>`<div class="g" style="grid-template-columns:repeat(${C},minmax(0,1fr));${st}">${h}</div>`;
+const cap=s=>`<span class="cap"><span class="two">${names[s]}</span></span>`,cn=p=>`<span class="cap n">${p+1}</span>`;
+const each=f=>S.map((n,s)=>range(n).map(p=>f(s,p,n)).join("")).join("");
+if(id=="flow")return grid(each((s,p)=>pg(s,p,p?cn(p):cap(s))));
+if(id=="nums")return grid(each((s,p)=>pg(s,p,p?cn(p):cap(s),p?{cls:"later"}:{extra:`<span class="no">${s+1}</span>`})));
+if(id=="over")return grid(each((s,p)=>pg(s,p,"",{extra:p?`<span class="pn">${p+1}</span>`:`<span class="ov"><span class="two">${names[s]}</span></span>`})));
+if(id=="fold")return grid(S.map((n,s)=>{const f=n>3,o=!f||unfolded.has(s),k=o?n:2;
+return range(k).map(p=>pg(s,p,p?cn(p):cap(s))).join("")+(f?`<button class="pg" data-fold="${s}" aria-label="${o?"Show fewer":"Show "+(n-2)+" more"} pages of ${names[s]}"><span class="sheet more">${o?"‹":"+"+(n-2)}</span><span class="cap n">${o?"Show fewer":"more pages"}</span></button>`:"")}).join(""));
+// Split each score where the line ends.
+let col=0,h="";const cell=(w-(C-1)*12)/C;
+S.forEach((n,s)=>{let p=0;while(p<n){const k=Math.min(n-p,C-col),first=!p,last=p+k==n;
+const t=`<div class="segt t one ${first?"":"dim"}">${names[s]}${first?"":", continued"}</div>`;
+const pages=range(k).map(i=>pg(s,p+i,n>1&&id=="band"?num(p+i):"",id=="join"&&n>1?{extra:`<span class="pn">${p+i+1}</span>`}:{})).join("");
+const inner=id=="join"?`grid-template-columns:repeat(${k},${cell}px);gap:2px`:`grid-template-columns:repeat(${k},minmax(0,1fr));gap:12px`;
+h+=`<div class="seg2 ${id=="band"&&n>1?"band":""} ${first?"st":""} ${last?"en":""}" style="grid-column:span ${k}">${id=="band"?t:""}<div style="display:grid;${inner}">${pages}</div>${id=="join"?t:""}</div>`;
+p+=k;col=(col+k)%C}});
+return grid(h,id=="band"?"padding:4px 6px 20px":"")}
+function draw(){const keep={};document.querySelectorAll(".scroll").forEach(e=>keep[e.dataset.id]=e.scrollTop);
+const S=kind=="short"?Array(20).fill(1):mixN,tot=S.reduce((a,b)=>a+b),W=size=="full"?Math.min(960,document.body.clientWidth):Math.min(360,document.body.clientWidth);
+const w=W-42-10,C=Math.max(2,Math.floor((w+12)/132));
+out.innerHTML=opts.map(([id,t,d])=>{const dr=id=="covers"&&open!=null&&S[open]>1;return `<section><h2>${t}</h2><p>${d}</p><div class="panel" style="width:${W}px"><div class="head"><div style="display:flex">${dr?'<button class="back" aria-label="Back">←</button>':""}<div><div class="count">${dr?S[open]:tot} PAGES</div><div class="name">${dr?names[open]:"Sunday session"}</div></div></div><span class="x" style="display:grid;place-items:center">✕</span></div><div class="scroll" data-id="${id}" tabindex="-1">${body(id,S,C,w)}</div></div><div class="stat"></div></section>`}).join("");
+document.querySelectorAll(".scroll").forEach(e=>{if(keep[e.dataset.id])e.scrollTop=keep[e.dataset.id];const n=e.scrollHeight/e.clientHeight;
+e.closest("section").querySelector(".stat").textContent=n<=1.02?"Fits without scrolling":`${n.toFixed(1)} screens of scrolling, top to bottom`})}
+document.onclick=e=>{const b=e.target.closest("button");if(!b)return;const g=b.closest(".seg");
+if(g){g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));if(g.id=="set")kind=b.dataset.v;else size=b.dataset.v;open=null;document.querySelectorAll(".scroll").forEach(x=>x.scrollTop=0)}
+else if(b.className=="back")open=null;else if(b.dataset.fold){const f=+b.dataset.fold;unfolded.has(f)?unfolded.delete(f):unfolded.add(f)}else if(b.dataset.drill)open=+b.dataset.s;else if(b.dataset.s)cur=b.dataset.s+"."+b.dataset.p;draw()};
+let lw=0;new ResizeObserver(()=>{if(document.body.clientWidth!=lw){lw=document.body.clientWidth;draw()}}).observe(document.body);
+</script></body></html>
