@@ -164,7 +164,9 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   }
 
   void _advance(double dt) {
-    if (_pendingTurn != null ||
+    // Cropping holds the page still.
+    if (_cropping ||
+        _pendingTurn != null ||
         _view.currentState == null ||
         (_pieces != null && _pieces.documentAt(_pieceIndex) == null)) {
       return;

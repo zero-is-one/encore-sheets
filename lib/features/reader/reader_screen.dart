@@ -63,6 +63,8 @@ import 'find/score_search.dart';
 import 'marks/action_buttons_editor.dart';
 import 'marks/button_wait.dart';
 import 'marks/buttons_editor_layer.dart';
+import 'marks/crop_bar.dart';
+import 'marks/crop_layout.dart';
 import 'marks/crop_overlay.dart';
 import 'marks/landing_picker.dart';
 import 'marks/link_details.dart';

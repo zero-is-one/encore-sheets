@@ -49,13 +49,14 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
   /// page's top shows over this page's bottom first.
   @override
   bool get _halfView =>
-      _opts.halfTurns && !_twoUp && !_scrollMode && !_tallPage;
+      _opts.halfTurns && !_cropping && !_twoUp && !_scrollMode && !_tallPage;
 
   @override
   bool get _atSplits => _opts.turnBy == TurnBy.splits;
 
   /// Pages scroll vertically: the Scroll and Reflow views, and only those.
-  bool get _scrollMode => _opts.reflow || _opts.continuous;
+  /// Cropping shows whole pages whatever the view.
+  bool get _scrollMode => !_cropping && (_opts.reflow || _opts.continuous);
 
   /// One page at a time drawn as wide as the screen and taller than it:
   /// Fit width on a screen wider than the page's shape (sideways). Turns
@@ -72,6 +73,9 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
 
   bool get _editingCrop;
 
+  /// Crop is open.
+  bool get _cropping;
+
   /// Page [page]'s width over height as it shows in [document].
   double _aspectOf(
     PdfDocument? document,
@@ -86,7 +90,8 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
         );
 
   bool _isTallPage(DisplayOptions opts, double aspect) {
-    if (opts.twoUp ||
+    if (_cropping ||
+        opts.twoUp ||
         opts.reflow ||
         opts.continuous ||
         opts.fit != FitMode.width) {
@@ -110,7 +115,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
     final scroll = opts.reflow || opts.continuous;
     return ScoreLayout(
       fit: opts.fit,
-      halfView: opts.halfTurns && !opts.twoUp && !scroll && !tall,
+      halfView: opts.halfTurns && !_cropping && !opts.twoUp && !scroll && !tall,
       half: half,
       alternate: opts.twoUp && opts.advance == PageAdvance.alternate,
       halfTurns: opts.halfTurns && (scroll || tall) && !opts.reflow,
