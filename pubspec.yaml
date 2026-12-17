@@ -175,6 +175,10 @@ flutter:
     - family: TablerIconsFilled
       fonts:
         - asset: assets/fonts/tabler/tabler-icons-filled.ttf
+    # Outline ones (see lib/core/widgets/tabler_extra_icons.dart).
+    - family: TablerIconsExtra
+      fonts:
+        - asset: assets/fonts/tabler/tabler-icons-extra.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

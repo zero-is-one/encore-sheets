@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/widgets/tabler_extra_icons.dart';
 import 'google/google_drive_app.dart';
 import 'oauth/oauth.dart';
 
@@ -74,10 +75,16 @@ enum CloudService {
           defaultTargetPlatform == TargetPlatform.android &&
           GoogleDriveApp.installed.value);
 
-  /// A plain icon, not the service's logo.
-  IconData get icon => this == webDav || this == nextcloud
-      ? TablerIcons.server
-      : TablerIcons.cloud;
+  /// Tabler's icon for the service. It has none for iCloud, whose own mark
+  /// is a cloud, and WebDAV is any server.
+  IconData get icon => switch (this) {
+    googleDrive => TablerIcons.brand_google_drive,
+    dropbox => TablerExtraIcons.brandDropbox,
+    oneDrive => TablerIcons.brand_onedrive,
+    iCloudDrive => TablerIcons.cloud,
+    nextcloud => TablerIcons.brand_nextcloud,
+    webDav => TablerIcons.server,
+  };
 
   /// Tints each connected account's icon so several tell apart.
   Color get tint => switch (this) {
