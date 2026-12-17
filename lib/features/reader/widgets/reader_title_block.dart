@@ -70,9 +70,12 @@ class ReaderTitleBlock extends StatelessWidget {
     );
   }
 
-  /// Outside a setlist: composer and page count.
+  /// Outside a setlist: composer and page count, or only the page count when
+  /// there is no composer.
   Widget _byline(BuildContext context) => Text(
-    context.l10n.toolbarComposerPages(score.composer, score.pages),
+    score.composer.trim().isEmpty
+        ? context.l10n.commonPageCount(score.pages)
+        : context.l10n.toolbarComposerPages(score.composer, score.pages),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     style: EncoreText.sans(
