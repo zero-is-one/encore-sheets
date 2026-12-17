@@ -182,9 +182,7 @@ class _ImportMenuState extends State<ImportMenu> {
             icon: s.icon,
             tint: s.tint,
             title: s.label(l10n),
-            detail: s == CloudService.googleDrive
-                ? l10n.importCloudDrivePickerDetail
-                : l10n.importCloudFilePickerDetail,
+            detail: l10n.importCloudFilePickerDetail,
             onTap: () => widget.onSource(
               s == CloudService.iCloudDrive
                   ? ImportSource.iCloud

@@ -121,11 +121,11 @@ void main() {
         final connected = <CloudService>[];
         await _pump(tester, onSource: picked.add, onConnect: connected.add);
 
-        expect(find.text('Opens the file picker'), findsOneWidget);
+        expect(find.text('Via the file picker'), findsOneWidget);
         await tester.tap(find.text('iCloud Drive'));
         await tester.tap(find.text('Connect a cloud service'));
         await tester.pump();
-        expect(find.text('Opens the file picker · no sign-in'), findsOneWidget);
+        expect(find.text('Via the file picker · no sign-in'), findsOneWidget);
         await tester.tap(find.text('iCloud Drive'));
         expect(picked, [ImportSource.iCloud, ImportSource.iCloud]);
         expect(connected, isEmpty);
@@ -142,7 +142,7 @@ void main() {
       final picked = <ImportSource>[];
       await _pump(tester, onSource: picked.add);
       expect(find.text('iCloud Drive'), findsNothing);
-      expect(find.text('Hold a file to select several'), findsOneWidget);
+      expect(find.text('Via the file picker'), findsOneWidget);
       await tester.tap(find.text('Google Drive'));
       expect(picked, [ImportSource.googleDrive]);
 
@@ -159,7 +159,7 @@ void main() {
       GoogleDriveApp.installed.value = false;
       await _pump(tester);
       expect(find.text('Google Drive'), findsNothing);
-      expect(find.text('Hold a file to select several'), findsNothing);
+      expect(find.text('Via the file picker'), findsNothing);
     });
   });
 
