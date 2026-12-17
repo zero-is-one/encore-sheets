@@ -85,11 +85,17 @@ class FrostedPanel extends StatelessWidget {
       child: ClipRRect(
         borderRadius: shape,
         child: Container(
-          padding: padding,
+          // Room for the edge: a foreground border takes none itself.
+          padding: padding.add(const EdgeInsets.all(1)),
           decoration: BoxDecoration(
             color: EncoreColors.ink.withValues(alpha: 1 - (1 - opacity) / 2),
             borderRadius: shape,
-            border: Border.all(color: borderColor ?? EncoreColors.border),
+          ),
+          // Over the child: a filled child (a list's header) is square and
+          // would paint over the edge where it curves at the corners.
+          foregroundDecoration: BoxDecoration(
+            borderRadius: shape,
+            border:Border.all(color: borderColor ?? EncoreColors.border),
           ),
           child: child,
         ),
