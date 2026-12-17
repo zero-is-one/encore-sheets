@@ -179,6 +179,7 @@ extension LibraryFolders on Library {
         if (cleanFolder(l.folder) case final f when folderHolds(from, f))
           l.id: folderMoved(f, from, to),
     }, keep: false);
+    _moveTrashed(from, to);
     _moveKept(from, to);
     // The folder it left, and it, stay even when empty.
     _editFolders(_folderHome(to), (kept, _) {

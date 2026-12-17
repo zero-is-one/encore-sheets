@@ -732,7 +732,6 @@
   "libraryImportFailed": "Sikertelen importálás: {error}",
   "trashEyebrow": "KÖNYVTÁR",
   "trashTitle": "Kuka",
-  "trashIntro": "Ha törölsz egy kottát, ide kerül ahelyett, hogy azonnal eltűnne. {days, plural, =1{1 napig} other{{days} napig}} marad itt, utána végleg törlődik. A Visszaállítás visszateszi a jelöléseivel, könyvjelzőivel és setlista-helyeivel együtt.",
   "trashEmptyConfirm": "{count, plural, =1{Véglegesen törlöd 1 kottát? Ez nem vonható vissza.} other{Véglegesen törölsz {count} kottát? Ez nem vonható vissza.}}",
   "trashEmpty": "Kuka ürítése",
   "trashEmptied": "A Kuka kiürítve",

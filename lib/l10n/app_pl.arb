@@ -732,7 +732,6 @@
   "libraryImportFailed": "Import nie powiódł się: {error}",
   "trashEyebrow": "BIBLIOTEKA",
   "trashTitle": "Kosz",
-  "trashIntro": "Usunięta partytura trafia tutaj, zamiast zniknąć. Zostaje tu przez {days, plural, one{{days} dzień} few{{days} dni} many{{days} dni} other{{days} dnia}}, a potem jest usuwana na zawsze. Przywróć zwraca ją razem z adnotacjami, zakładkami i miejscami w setlistach.",
   "trashEmptyConfirm": "{count, plural, one{Usunąć {count} partyturę na zawsze? Tego nie można cofnąć.} few{Usunąć {count} partytury na zawsze? Tego nie można cofnąć.} many{Usunąć {count} partytur na zawsze? Tego nie można cofnąć.} other{Usunąć {count} partytury na zawsze? Tego nie można cofnąć.}}",
   "trashEmpty": "Opróżnij Kosz",
   "trashEmptied": "Opróżniono Kosz",

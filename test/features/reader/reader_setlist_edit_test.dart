@@ -8,6 +8,7 @@ import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/setlist_dropdown/setlist_dropdown.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
 import 'package:encore_sheets/features/setlists/setlist_editor_screen.dart';
+import 'package:encore_sheets/features/trash/trash_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,9 +74,9 @@ void main() {
     }
   }
 
-  /// Opens the setlist's second piece on page 8, reverses the order with
-  /// the title dropdown open, and taps its Edit setlist.
-  Future<void> reorderThenEdit(WidgetTester tester) async {
+  /// Opens the setlist's second piece on page 8, with the title dropdown
+  /// open.
+  Future<void> openDropdown(WidgetTester tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
     tester.view.physicalSize = const Size(1200, 1600);
     tester.view.devicePixelRatio = 1;
@@ -116,6 +117,11 @@ void main() {
     await tester.tap(find.text(pieces[1].title).first);
     await settle(tester);
     expect(find.byType(SetlistDropdown), findsOneWidget);
+  }
+
+  /// [openDropdown], then reverses the order and taps Edit setlist.
+  Future<void> reorderThenEdit(WidgetTester tester) async {
+    await openDropdown(tester);
     Library.shared.saveSetlist(
       setlist.copyWith(scoreIds: setlist.scoreIds.reversed.toList()),
     );
@@ -134,6 +140,30 @@ void main() {
     await reorderThenEdit(tester);
     expect(find.byType(SetlistEditorScreen), findsOneWidget);
     expect(readers(tester), hasLength(1));
+    await close(tester);
+  });
+
+  testWidgets('Delete in the dropdown moves the setlist to the Trash, which '
+      'the toast opens', (tester) async {
+    await openDropdown(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SetlistDropdown),
+        matching: find.byTooltip('More for this setlist'),
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Delete setlist'));
+    await settle(tester);
+    expect(find.text('Moved 1 setlist to Trash'), findsOneWidget);
+    expect(Library.shared.isSetlistTrashed(setlist.id), isTrue);
+
+    await tester.tap(find.text('Open Trash'));
+    await settle(tester);
+    expect(find.byType(TrashCard), findsOneWidget);
+    await tester.tap(find.text('Recover').first);
+    await settle(tester);
+    expect(Library.shared.setlistById(setlist.id), isNotNull);
     await close(tester);
   });
 

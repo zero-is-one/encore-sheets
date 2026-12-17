@@ -827,7 +827,7 @@
   "@supportDiagnosticsSubject": {
     "description": "Subject of the shared diagnostics message (e.g. email subject). 'Encore Sheets' is the app name: don't translate it."
   },
-  "settingsAiAbout": "Turn on the server and an AI assistant you pair on the same network can find your scores, look at pictures of their pages, see and change your markings, get your recordings and audio tracks, edit pages, score details, bookmarks and practice settings, make, change and delete setlists, categories and libraries, move scores to the Trash, and back up your library. It can also turn on and use your practice log, unless you turn that off for it. It’s asked to suggest a backup before it changes what’s already there. Encore Sheets itself sends nothing to the cloud, but an assistant may pass what it reads to the company that runs it.",
+  "settingsAiAbout": "Turn on the server and an AI assistant you pair on the same network can find your scores, look at pictures of their pages, see and change your markings, get your recordings and audio tracks, edit pages, score details, bookmarks and practice settings, make and change setlists, make, change and delete categories and libraries, move scores and setlists to the Trash, and back up your library. It can also turn on and use your practice log, unless you turn that off for it. It’s asked to suggest a backup before it changes what’s already there. Encore Sheets itself sends nothing to the cloud, but an assistant may pass what it reads to the company that runs it.",
   "@settingsAiAbout": {
     "description": "Full explanation in Tools › Connect an AI, shown after tapping More. 'Encore Sheets' is the app name."
   },
@@ -3660,7 +3660,7 @@
   "@helpPracticeTools": {
     "description": "Support › User guide text (shown in the app when the online guide can't open), paragraph 5 (practice tools)."
   },
-  "helpKeepSafe": "Safety: Tools › Sync keeps your devices the same, Tools › Backup saves your library to a file, and deleted scores wait {days} days in Trash.",
+  "helpKeepSafe": "Safety: Tools › Sync keeps your devices the same, Tools › Backup saves your library to a file, and deleted scores and setlists wait {days} days in Trash.",
   "@helpKeepSafe": {
     "description": "Support › User guide text (shown in the app when the online guide can't open), paragraph 6 (sync, backups and Trash). 'Tools › Sync', 'Tools › Backup' and 'Trash' are names in the app.",
     "placeholders": {
@@ -6988,9 +6988,9 @@
   "@aiPracticeLogAccess": {
     "description": "Switch row under a connected AI assistant in Tools › Connect an AI: lets that assistant read the practice log (time spent on each score), add to it, correct and delete entries, and set practice goals. On by default."
   },
-  "aiDeletedSetlist": "{assistant} deleted the setlist “{name}”",
-  "@aiDeletedSetlist": {
-    "description": "Short note shown over any screen when an AI assistant deletes a setlist.",
+  "aiTrashedSetlist": "{assistant} moved the setlist “{name}” to the Trash",
+  "@aiTrashedSetlist": {
+    "description": "Short note shown over any screen when an AI assistant deletes a setlist (it can still be recovered from the Trash).",
     "placeholders": {
       "assistant": {
         "type": "String",
@@ -6998,7 +6998,21 @@
       },
       "name": {
         "type": "String",
-        "example": "Sunday recital"
+        "example": "Sunday service"
+      }
+    }
+  },
+  "aiRestoredSetlist": "{assistant} recovered the setlist “{name}” from the Trash",
+  "@aiRestoredSetlist": {
+    "description": "Short note shown over any screen when an AI assistant brings a setlist back from the Trash.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      },
+      "name": {
+        "type": "String",
+        "example": "Sunday service"
       }
     }
   },
@@ -10013,7 +10027,7 @@
   },
   "browseMovedToTrash": "{count, plural, =1{Moved 1 score to Trash} other{Moved {count} scores to Trash}}",
   "@browseMovedToTrash": {
-    "description": "Toast after tapping Delete with scores selected, next to an Undo button. The scores went to the Trash, where they can also be recovered later. Short, one line.",
+    "description": "Toast after tapping Delete with scores selected, next to Undo and Open Trash buttons. The scores went to the Trash, where they can also be recovered later. Short, one line.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -10054,9 +10068,9 @@
   "@setlistsTitle": {
     "description": "Heading of the Setlists popover in the reader. A setlist is an ordered list of scores to play at a concert or rehearsal. The number of setlists follows it."
   },
-  "setlistsDeleted": "{count, plural, =1{Deleted 1 setlist} other{Deleted {count} setlists}}",
-  "@setlistsDeleted": {
-    "description": "Toast after deleting setlists, next to an Undo button that brings them back. Their scores stay in the library. Short, one line.",
+  "setlistsMovedToTrash": "{count, plural, =1{Moved 1 setlist to Trash} other{Moved {count} setlists to Trash}}",
+  "@setlistsMovedToTrash": {
+    "description": "Toast after deleting setlists, next to Undo and Open Trash buttons. The setlists went to the Trash, where they can also be recovered later; their scores stay in the library. Short, one line.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -10401,10 +10415,10 @@
   },
   "trashTitle": "Trash",
   "@trashTitle": {
-    "description": "Title of the Trash dialog (Tools › Trash), which holds deleted scores."
+    "description": "Title of the Trash dialog (Tools › Trash), which holds deleted scores and setlists."
   },
-  "trashIntro": "When you delete a score it comes here instead of being erased. It stays for {days, plural, =1{1 day} other{{days} days}}, then it's deleted for good. Recover puts it back with its markings, bookmarks and setlist places.",
-  "@trashIntro": {
+  "trashAbout": "Scores and setlists you delete come here instead of being erased. They stay for {days, plural, =1{1 day} other{{days} days}}, then they're deleted for good. Recover puts a score back with its markings, bookmarks and setlist places, and a setlist with its running order and notes.",
+  "@trashAbout": {
     "description": "Explanation at the top of the Trash dialog.",
     "placeholders": {
       "days": {
@@ -10423,7 +10437,7 @@
   },
   "trashEmpty": "Empty Trash",
   "@trashEmpty": {
-    "description": "Red button that erases every score in the Trash for good (also the confirm button). Keep short."
+    "description": "Red button that erases everything in the Trash for good (also the confirm button). Keep short."
   },
   "trashEmptied": "Trash emptied",
   "@trashEmptied": {
@@ -10431,11 +10445,11 @@
   },
   "trashRecover": "Recover",
   "@trashRecover": {
-    "description": "Button on a deleted score in the Trash: puts it back in the library. Keep short."
+    "description": "Button on a deleted score or setlist in the Trash: puts it back in the library. Keep short."
   },
   "trashRecovered": "Recovered {title}",
   "@trashRecovered": {
-    "description": "Toast after a score was recovered from the Trash.",
+    "description": "Toast after a score or setlist was recovered from the Trash.",
     "placeholders": {
       "title": {
         "type": "String",
@@ -10445,7 +10459,7 @@
   },
   "trashIsEmpty": "Trash is empty",
   "@trashIsEmpty": {
-    "description": "Shown in the Trash dialog when it holds no scores."
+    "description": "Shown in the Trash dialog when it holds nothing."
   },
   "trashDeletedToday": "deleted today",
   "@trashDeletedToday": {
@@ -10504,6 +10518,71 @@
     "description": "Confirmation before emptying the Trash when it holds both deleted scores and earlier versions of scores.",
     "placeholders": {
       "scores": {
+        "type": "int"
+      },
+      "versions": {
+        "type": "int"
+      }
+    }
+  },
+  "trashOpen": "Open Trash",
+  "@trashOpen": {
+    "description": "Button on the toast after deleting scores or setlists, after Undo: opens Tools › Trash. Keep short."
+  },
+  "trashSetlistSubtitle": "Setlist · {deleted} · {daysLeft, plural, =1{1 day left} other{{daysLeft} days left}}",
+  "@trashSetlistSubtitle": {
+    "description": "Subtitle of a deleted setlist in the Trash: what it is, when it was deleted (e.g. 'deleted yesterday'), and how many days remain before it is erased for good.",
+    "placeholders": {
+      "deleted": {
+        "type": "String",
+        "example": "deleted yesterday"
+      },
+      "daysLeft": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmptyConfirmSetlists": "{setlists, plural, =1{Delete 1 setlist for good? This can't be undone.} other{Delete {setlists} setlists for good? This can't be undone.}}",
+  "@trashEmptyConfirmSetlists": {
+    "description": "Confirmation before emptying the Trash when it holds only setlists.",
+    "placeholders": {
+      "setlists": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmptyConfirmScoresSetlists": "Delete {scores, plural, =1{1 score} other{{scores} scores}} and {setlists, plural, =1{1 setlist} other{{setlists} setlists}} for good? This can't be undone.",
+  "@trashEmptyConfirmScoresSetlists": {
+    "description": "Confirmation before emptying the Trash when it holds deleted scores and setlists.",
+    "placeholders": {
+      "scores": {
+        "type": "int"
+      },
+      "setlists": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmptyConfirmSetlistsVersions": "Delete {setlists, plural, =1{1 setlist} other{{setlists} setlists}} and {versions, plural, =1{1 earlier version} other{{versions} earlier versions}} for good? This can't be undone.",
+  "@trashEmptyConfirmSetlistsVersions": {
+    "description": "Confirmation before emptying the Trash when it holds deleted setlists and earlier versions of scores.",
+    "placeholders": {
+      "setlists": {
+        "type": "int"
+      },
+      "versions": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmptyConfirmAll": "Delete {scores, plural, =1{1 score} other{{scores} scores}}, {setlists, plural, =1{1 setlist} other{{setlists} setlists}} and {versions, plural, =1{1 earlier version} other{{versions} earlier versions}} for good? This can't be undone.",
+  "@trashEmptyConfirmAll": {
+    "description": "Confirmation before emptying the Trash when it holds deleted scores, deleted setlists and earlier versions of scores.",
+    "placeholders": {
+      "scores": {
+        "type": "int"
+      },
+      "setlists": {
         "type": "int"
       },
       "versions": {

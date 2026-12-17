@@ -732,7 +732,6 @@
   "libraryImportFailed": "Import fehlgeschlagen: {error}",
   "trashEyebrow": "BIBLIOTHEK",
   "trashTitle": "Papierkorb",
-  "trashIntro": "Wenn du eine Partitur löschst, landet sie hier, statt gelöscht zu werden. Sie bleibt {days, plural, =1{1 Tag} other{{days} Tage}} hier und wird dann endgültig gelöscht. „Wiederherstellen“ holt sie mit ihren Markierungen, Lesezeichen und Setlist-Plätzen zurück.",
   "trashEmptyConfirm": "{count, plural, =1{1 Partitur endgültig löschen? Das lässt sich nicht rückgängig machen.} other{{count} Partituren endgültig löschen? Das lässt sich nicht rückgängig machen.}}",
   "trashEmpty": "Papierkorb leeren",
   "trashEmptied": "Papierkorb geleert",

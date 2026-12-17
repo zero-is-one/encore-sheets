@@ -49,7 +49,8 @@ Future<Snapshot> snapshotOf(
     snap.setlists[l.uid] = setlistGroup(l, lib);
   }
   snap.goneSetlists.addAll({
-    for (final e in lib.deletedSetlists.entries) e.key: e.value.toUtc(),
+    for (final e in lib.erasedSetlists.entries) e.key: e.value.toUtc(),
+    for (final t in lib.trashedSetlists) t.setlist.uid: t.deletedAt.toUtc(),
   });
   for (final l in lib.libraries) {
     snap.libraries[l.uid] = SideGroup(

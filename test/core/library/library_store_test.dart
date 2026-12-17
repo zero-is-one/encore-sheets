@@ -178,6 +178,36 @@ void main() {
     await savedAndBack();
   });
 
+  test('setlists in the Trash come back whole, newest first', () async {
+    await savedAndBack();
+    final [a, b, c, ...] = lib.setlists;
+    lib.saveSetlist(
+      a.copyWith(
+        scoreIds: [...a.scoreIds, a.scoreIds.first],
+        placeholders: const [(index: 1, note: 'Hymn TBC')],
+        notes: 'Bring the capo',
+      ),
+    );
+    lib.deleteSetlist(a.id);
+    await savedAndBack();
+    lib.deleteSetlists([b.id, c.id]);
+    await savedAndBack();
+    expect(
+      [for (final t in lib.trashedSetlists) t.setlist.id],
+      [b.id, c.id, a.id],
+    );
+    lib.recoverSetlist(a.id);
+    await savedAndBack();
+    // An edit of one that was deleted brings it back.
+    lib.saveSetlist(b.copyWith(name: 'Edited'));
+    await savedAndBack();
+    expect(lib.isSetlistTrashed(b.id), isFalse);
+    // Erased ones are gone from the database too.
+    lib.emptyTrash();
+    await savedAndBack();
+    expect(lib.erasedSetlists.keys, [c.uid]);
+  });
+
   test('a copy from before setlist folders is brought up to date', () async {
     final dir = Directory.systemTemp.createTempSync('encore-old-db-');
     addTearDown(() => dir.deleteSync(recursive: true));
@@ -188,11 +218,14 @@ void main() {
     await old.customStatement(
       'ALTER TABLE music_libraries DROP COLUMN folders',
     );
+    await old.customStatement('ALTER TABLE setlists DROP COLUMN trashed_at');
     await old.customStatement('PRAGMA user_version = 3');
     await old.close();
 
     final back = await Library.readFrom(file, copy: true);
     expect(back.scores.length, lib.scores.length);
     expect(back.libraries.single.folders.isEmpty, isTrue);
+    expect(back.setlists.length, lib.setlists.length);
+    expect(back.trashedSetlists, isEmpty);
   });
 }

@@ -65,7 +65,7 @@ class LibraryDb extends _$LibraryDb {
   static const fileName = 'library.db';
 
   /// The version of its tables.
-  static const version = 4;
+  static const version = 5;
 
   @override
   int get schemaVersion => version;
@@ -90,6 +90,8 @@ class LibraryDb extends _$LibraryDb {
       if (from == 2) await resetPageText();
       // 4: setlist folders.
       if (from < 4) await m.addColumn(musicLibraries, musicLibraries.folders);
+      // 5: setlists in the Trash.
+      if (from < 5) await m.addColumn(setlists, setlists.trashedAt);
     },
   );
 

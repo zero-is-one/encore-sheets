@@ -732,7 +732,6 @@
   "libraryImportFailed": "Import selhal: {error}",
   "trashEyebrow": "KNIHOVNA",
   "trashTitle": "Koš",
-  "trashIntro": "Smazaná partitura se místo vymazání přesune sem. Zůstane tu {days, plural, one{{days} den} few{{days} dny} many{{days} dne} other{{days} dní}} a pak se smaže natrvalo. Obnovit ji vrátí i s anotacemi, záložkami a místy v setlistech.",
   "trashEmptyConfirm": "{count, plural, one{Smazat {count} partituru natrvalo? Nelze to vrátit.} few{Smazat {count} partitury natrvalo? Nelze to vrátit.} many{Smazat {count} partitury natrvalo? Nelze to vrátit.} other{Smazat {count} partitur natrvalo? Nelze to vrátit.}}",
   "trashEmpty": "Vysypat Koš",
   "trashEmptied": "Koš vysypán",

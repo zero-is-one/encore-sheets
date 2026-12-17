@@ -12,8 +12,8 @@ import '../reader/widgets/reader_dialogs.dart';
 import 'trash.dart';
 import 'widgets/earlier_version_row.dart';
 
-/// Tools › Trash: what the Trash is, then the deleted scores with Recover
-/// and the scores as they were before a page change
+/// Tools › Trash: what the Trash is, then the deleted scores and setlists
+/// with Recover and the scores as they were before a page change
 /// ([EarlierVersionRow]), and Empty Trash (which asks first and erases
 /// their files).
 class TrashCard extends StatefulWidget {
@@ -60,7 +60,7 @@ class _TrashCardState extends State<TrashCard> {
         children: [
           const SizedBox(height: 12),
           Text(
-            l10n.trashIntro(Trash.keepDays),
+            l10n.trashAbout(Trash.keepDays),
             style: muted.copyWith(height: 1.45),
           ),
           const SizedBox(height: 8),
@@ -99,6 +99,7 @@ class _TrashCardState extends State<TrashCard> {
                       onOpen: widget.onOpen,
                     ),
                     final TrashItem t => _deleted(l10n, t),
+                    final TrashSetlist t => _setlist(l10n, t),
                     _ => const SizedBox.shrink(),
                   },
                 ],
@@ -127,15 +128,32 @@ class _TrashCardState extends State<TrashCard> {
         ],
       );
 
-  String _emptyMessage(AppLocalizations l10n) =>
-      switch ((_trash.items.length, _trash.versions.length)) {
-        (final scores, 0) => l10n.trashEmptyConfirm(scores),
-        (0, final versions) => l10n.trashEmptyConfirmVersions(versions),
-        (final scores, final versions) => l10n.trashEmptyConfirmBoth(
-          scores,
-          versions,
-        ),
-      };
+  String _emptyMessage(AppLocalizations l10n) => switch ((
+    _trash.items.length,
+    _trash.setlists.length,
+    _trash.versions.length,
+  )) {
+    (final scores, 0, 0) => l10n.trashEmptyConfirm(scores),
+    (0, final lists, 0) => l10n.trashEmptyConfirmSetlists(lists),
+    (0, 0, final versions) => l10n.trashEmptyConfirmVersions(versions),
+    (final scores, final lists, 0) => l10n.trashEmptyConfirmScoresSetlists(
+      scores,
+      lists,
+    ),
+    (final scores, 0, final versions) => l10n.trashEmptyConfirmBoth(
+      scores,
+      versions,
+    ),
+    (0, final lists, final versions) => l10n.trashEmptyConfirmSetlistsVersions(
+      lists,
+      versions,
+    ),
+    (final scores, final lists, final versions) => l10n.trashEmptyConfirmAll(
+      scores,
+      lists,
+      versions,
+    ),
+  };
 
   Widget _deleted(AppLocalizations l10n, TrashItem t) => BackupListRow(
     icon: TablerIcons.file_music,
@@ -149,6 +167,20 @@ class _TrashCardState extends State<TrashCard> {
     onAction: () {
       _trash.recover(t.score);
       widget.onToast?.call(l10n.trashRecovered(t.score.title));
+    },
+  );
+
+  Widget _setlist(AppLocalizations l10n, TrashSetlist t) => BackupListRow(
+    icon: TablerIcons.playlist,
+    title: t.setlist.name,
+    subtitle: l10n.trashSetlistSubtitle(
+      _when(l10n, t.daysAgo),
+      Trash.keepDays - t.daysAgo,
+    ),
+    action: l10n.trashRecover,
+    onAction: () {
+      _trash.recoverSetlist(t.setlist);
+      widget.onToast?.call(l10n.trashRecovered(t.setlist.name));
     },
   );
 

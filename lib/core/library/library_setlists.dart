@@ -12,6 +12,8 @@ extension LibrarySetlists on Library {
   /// id ('new') gets one, and a new uid. Saving is an edit (updatedAt).
   Setlist saveSetlist(Setlist l) {
     final fresh = l.id == 'new' || l.id.isEmpty;
+    // Deleted elsewhere (a sync, an assistant) while it was being edited.
+    if (!fresh) _takeBack(l.id, _setlists.length);
     // Editors may rebuild a setlist without its uid: keep the saved one.
     final uid = fresh
         ? newUid()
@@ -22,7 +24,7 @@ extension LibrarySetlists on Library {
     if (fresh) {
       // Unique even when the clock hasn't moved on (quick duplicates).
       id = 'set${DateTime.now().microsecondsSinceEpoch}';
-      while (setlistById(id) != null) {
+      while (_setlistIdTaken(id)) {
         id = '${id}x';
       }
     }
@@ -124,51 +126,6 @@ extension LibrarySetlists on Library {
     }
     if (!changed) return l;
     return l.copyWith(scoreIds: ids, placeholders: slots, waiting: waiting);
-  }
-
-  void deleteSetlist(String id) {
-    if (setlistById(id) case final l?) {
-      _keepFolderOf(l);
-      _goneSetlists[l.uid] = DateTime.now();
-    }
-    _setlists = [
-      for (final l in _setlists)
-        if (l.id != id) l,
-    ];
-    if (activeSetlistId == id) activeSetlistId = null;
-    _changed();
-  }
-
-  /// Deletes the setlists [ids] and returns what [restoreSetlists] needs
-  /// to put them back.
-  DeletedSetlists deleteSetlists(Iterable<String> ids) {
-    final active = activeSetlistId;
-    final gone = [
-      for (final (i, l) in _setlists.indexed)
-        if (ids.contains(l.id)) (i, l),
-    ];
-    for (final (_, l) in gone) {
-      deleteSetlist(l.id);
-    }
-    return (setlists: gone, active: active);
-  }
-
-  /// Puts back setlists removed by [deleteSetlists] (undo), each at its old
-  /// place. It's an edit, so it wins over the deletion on other devices.
-  void restoreSetlists(DeletedSetlists deleted) {
-    final now = DateTime.now();
-    _setlists = [..._setlists];
-    for (final (i, l) in deleted.setlists) {
-      if (setlistById(l.id) != null) continue;
-      _goneSetlists.remove(l.uid);
-      final back = l.copyWith(updatedAt: now);
-      _setlists.insert(i.clamp(0, _setlists.length), back);
-    }
-    final active = deleted.active;
-    if (activeSetlistId == null && active != null) {
-      if (setlistById(active) != null) activeSetlistId = active;
-    }
-    _changed();
   }
 
   Setlist duplicateSetlist(Setlist l) =>

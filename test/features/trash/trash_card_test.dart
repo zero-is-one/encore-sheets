@@ -51,6 +51,48 @@ void main() {
     expect(Trash.shared.items, isEmpty);
   });
 
+  testWidgets('lists deleted setlists among the scores, newest first', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final lib = Library.shared;
+    final l = lib.setlists.first;
+    lib.deleteSetlist(l.id);
+    final toasts = <String>[];
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: TrashCard(onClose: () {}, onToast: toasts.add),
+        ),
+      ),
+    );
+    expect(find.text('Setlist · deleted today · 30 days left'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text(l.name)).dy,
+      lessThan(tester.getTopLeft(find.text('Gnossienne No. 1')).dy),
+    );
+    await tester.tap(find.text('Empty Trash'));
+    await tester.pump();
+    expect(
+      find.textContaining('Delete 2 scores and 1 setlist for good?'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+
+    await tester.tap(find.text('Recover').first);
+    await tester.pump();
+    expect(toasts, ['Recovered ${l.name}']);
+    expect(lib.setlistById(l.id), isNotNull);
+
+    lib.deleteSetlist(l.id);
+    Trash.shared.empty();
+    expect(lib.trashedSetlists, isEmpty);
+    expect(lib.setlistById(l.id), isNull);
+  });
+
   for (final size in const [Size(420, 900), Size(820, 1180), Size(1180, 820)]) {
     testWidgets('an earlier version: Restore asks first, Open as a separate '
         'score, Delete, at $size', (tester) async {

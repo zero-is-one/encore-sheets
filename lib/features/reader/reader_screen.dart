@@ -45,6 +45,7 @@ import '../share/share_card.dart';
 import '../share/share_export.dart';
 import '../share/widgets/print_choice_dialog.dart';
 import '../sync/ui/sync_card.dart';
+import '../trash/trash.dart';
 import '../trash/trash_card.dart';
 import '../windows/score_windows.dart';
 import 'annotation/annotation_canvas.dart';
@@ -282,6 +283,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// Whether the tab bar showed when the tabs last changed.
   bool _tabBarWas = ReaderTabs.shared.barShown;
 
+  /// [_openTrash], as one listener to add and remove.
+  late final VoidCallback _trashAsked = _openTrash;
+
   /// Readers alive: two for a moment as one replaces another.
   static int _readers = 0;
 
@@ -312,6 +316,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _marks.addListener(_libraryChanged);
     Presenter.shared.addListener(_libraryChanged);
     ReaderTabs.shared.addListener(_tabsChanged);
+    Trash.openAsked.addListener(_trashAsked);
     _listenForTurns();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -356,6 +361,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     ReaderMemory.lastPage[_current.id] = _page;
     _keepTabPage();
     ReaderTabs.shared.removeListener(_tabsChanged);
+    Trash.openAsked.removeListener(_trashAsked);
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
     DisplayModes.changed.removeListener(_displayReceived);

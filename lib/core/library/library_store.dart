@@ -11,6 +11,7 @@ class _Saved {
   Map<int, double> scoreKeys = {};
   Map<int, double> trashKeys = {};
   Map<String, Setlist> setlists = {};
+  Map<String, TrashedSetlist> setlistTrash = {};
   List<String> setlistOrder = [];
   Map<String, double> setlistKeys = {};
   List<MusicLibrary> libraries = [];
@@ -24,6 +25,7 @@ typedef _Taken = ({
   List<Score> scores,
   List<TrashedScore> trash,
   List<Setlist> setlists,
+  List<TrashedSetlist> setlistTrash,
   List<MusicLibrary> libraries,
   Map<String, Map<String, DateTime>> stones,
   String state,
@@ -110,6 +112,7 @@ class LibraryStore {
     scores: l._scores,
     trash: [...l._trash],
     setlists: [...l._setlists],
+    setlistTrash: [...l._setlistTrash],
     libraries: [...l._libraries],
     stones: {
       'scores': {...l._goneScores},
@@ -181,10 +184,11 @@ class LibraryStore {
     now.setlistKeys = _sameOrder(now.setlistOrder, was.setlistOrder)
         ? was.setlistKeys
         : sortKeys(now.setlistOrder, was.setlistKeys);
-    final goneLists = {...was.setlists.keys}..removeAll(now.setlistOrder);
-    for (final l in t.setlists) {
-      now.setlists[l.id] = l;
-    }
+    now.setlists = {for (final l in t.setlists) l.id: l};
+    now.setlistTrash = {for (final x in t.setlistTrash) x.setlist.id: x};
+    final goneLists = {...was.setlists.keys, ...was.setlistTrash.keys}
+      ..removeAll(now.setlists.keys)
+      ..removeAll(now.setlistTrash.keys);
 
     // Every value the rows below point to gets its id first.
     await _ensureValues([
@@ -227,6 +231,15 @@ class LibraryStore {
           continue;
         }
         _putSetlist(b, l, key, old);
+      }
+      for (final (i, x) in t.setlistTrash.indexed) {
+        final l = x.setlist;
+        final old = was.setlistTrash[l.id];
+        if (identical(old?.setlist, l) && old?.deletedAt == x.deletedAt) {
+          continue;
+        }
+        // Read back by date; the key orders those deleted together.
+        _putSetlist(b, l, i.toDouble(), null, trashedAt: x.deletedAt);
       }
       _saveStones(b, t.stones, full ? const {} : was.stones);
       // Tells score windows the library changed (not just a document or

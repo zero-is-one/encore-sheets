@@ -49,7 +49,9 @@ void main() {
     expect(lib.setlistById(first.id), isNull);
     expect(find.byType(SelectCheck), findsNothing);
 
-    expect(find.text('Deleted 2 setlists'), findsOneWidget);
+    expect(find.text('Moved 2 setlists to Trash'), findsOneWidget);
+    expect(find.text('Open Trash'), findsOneWidget);
+    expect(lib.isSetlistTrashed(first.id), isTrue);
     await _tap(tester, find.text('Undo'));
     expect(lib.setlists.length, count);
     expect(find.text(first.name), findsOneWidget);

@@ -139,7 +139,7 @@ one-way protection; apply to all.
 - **Fingerprints**: generalise `SyncState.pdfOf` to any file (PDF, audio,
   stamp image). Keep SHA-1 (already a dependency); the spec's xxHash isn't
   needed. Cached by size and time.
-- Deletions go to the Trash (`trashSyncedScore`), never permanently.
+- Deletions go to the Trash (`trashSyncedScore`, `trashSyncedSetlist`), never permanently.
 - **`SyncRun`**: logs (timestamped lines with an "only differences" filter;
   long-press copies), progress (holds at 99% until done), cancellation.
 

@@ -70,27 +70,26 @@ void main() {
     final l = lib.setlists.first;
     lib
       ..trashScores([s.id])
-      ..emptyTrash()
-      ..deleteSetlist(l.id);
+      ..deleteSetlist(l.id)
+      ..emptyTrash();
     final back = Library.fromJson(lib.toJson());
     expect(back.erasedScores.keys, contains(s.uid));
-    expect(back.deletedSetlists.keys, [l.uid]);
+    expect(back.erasedSetlists.keys, [l.uid]);
   });
 
-  test('undoing a setlist delete puts it back in place, without its '
-      'tombstone, as an edit', () {
+  test('undoing a setlist delete puts it back in place, as an edit', () {
     final lib = Library.shared;
     final order = [for (final l in lib.setlists) l.id];
     final l = lib.setlists[1];
     lib.activeSetlistId = l.id;
     final deleted = lib.deleteSetlists([l.id]);
     expect(lib.setlistById(l.id), isNull);
-    expect(lib.deletedSetlists.keys, [l.uid]);
+    expect(lib.isSetlistTrashed(l.id), isTrue);
     expect(lib.activeSetlistId, isNull);
 
     lib.restoreSetlists(deleted);
     expect([for (final x in lib.setlists) x.id], order);
-    expect(lib.deletedSetlists, isEmpty);
+    expect(lib.trashedSetlists, isEmpty);
     expect(lib.activeSetlistId, l.id);
     expect(lib.setlistById(l.id)!.updatedAt, isNotNull);
   });

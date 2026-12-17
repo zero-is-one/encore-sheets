@@ -3,10 +3,11 @@ import '../../../core/library/library.dart';
 import '../ai_models.dart';
 import '../ai_store.dart';
 import 'backup_tools.dart';
+import 'setlist_tools.dart';
 import 'tool_kit.dart';
 
 /// The Trash: moving scores there, seeing what's in it, and bringing
-/// scores back. Nothing here empties it: erasing for good stays the
+/// scores and setlists back (delete_setlist moves setlists there). Nothing here empties it: erasing for good stays the
 /// user's to do (or happens [Library.keepDays] days after deleting).
 abstract final class TrashTools {
   static const maxScores = 500;
@@ -37,8 +38,9 @@ abstract final class TrashTools {
       name: 'list_trash',
       title: 'List the Trash',
       description:
-          'Scores in the Trash, most recently deleted first: id, title, '
-          'composer, when deleted and days left before they are erased. '
+          'Scores and setlists in the Trash, most recently deleted first: '
+          'id, title or name, when deleted and days left before they are '
+          'erased. '
           'earlier_versions lists scores as they were before their pages '
           'were changed; only the user can restore those, in Tools › Trash.',
       readOnly: true,
@@ -60,6 +62,17 @@ abstract final class TrashTools {
       },
       required: ['ids'],
       run: _restore,
+    ),
+    McpTool(
+      name: 'restore_setlist',
+      title: 'Recover a setlist from the Trash',
+      description:
+          'Brings a setlist back from the Trash by its id in list_trash, '
+          'with its running order and notes. Its scores are not changed: '
+          'any in the Trash stay there (restore_scores).',
+      properties: {'id': Schema.string('Setlist id in list_trash')},
+      required: ['id'],
+      run: _restoreSetlist,
     ),
   ];
 
@@ -106,6 +119,16 @@ abstract final class TrashTools {
             'days_left': left(t.deletedAt),
           },
       ],
+      'setlists': [
+        for (final t in Library.shared.trashedSetlists)
+          {
+            'id': t.setlist.id,
+            'name': t.setlist.name,
+            'scores': t.setlist.scoreIds.length,
+            'deleted': day(t.deletedAt),
+            'days_left': left(t.deletedAt),
+          },
+      ],
       'earlier_versions': [
         for (final v in EarlierVersions.shared.all)
           {
@@ -117,6 +140,21 @@ abstract final class TrashTools {
           },
       ],
     };
+  }
+
+  static Map<String, Object?> _restoreSetlist(
+    Map<String, Object?> args,
+    AiAssistant by,
+  ) {
+    final library = Library.shared;
+    final id = args.text('id') ?? '';
+    if (!library.isSetlistTrashed(id)) {
+      throw ToolError('Not in the Trash: $id. Use list_trash.');
+    }
+    library.recoverSetlist(id);
+    final l = library.setlistById(id)!;
+    AiStore.shared.report(by, AiActivityKind.setlistRestored, name: l.name);
+    return SetlistTools.get(l);
   }
 
   static Map<String, Object?> _restore(

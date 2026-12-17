@@ -12,9 +12,9 @@ extension LibrarySync on Library {
   Setlist? setlistByUid(String uid) =>
       _setlists.where((l) => l.uid == uid).firstOrNull;
 
-  /// Erased scores and deleted setlists: uid → when.
+  /// Scores and setlists erased from the Trash: uid → when.
   Map<String, DateTime> get erasedScores => Map.unmodifiable(_goneScores);
-  Map<String, DateTime> get deletedSetlists => Map.unmodifiable(_goneSetlists);
+  Map<String, DateTime> get erasedSetlists => Map.unmodifiable(_goneSetlists);
 
   /// Puts [s] in the library (by its local id): replacing it, bringing it
   /// back from the Trash, or adding it.
@@ -59,7 +59,8 @@ extension LibrarySync on Library {
   }
 
   /// Puts [l] in the library by uid, keeping the local id of the one it
-  /// replaces (a new one gets a new id).
+  /// replaces, or of the one it brings back from the Trash (a new one gets
+  /// a new id).
   void putSyncedSetlist(Setlist l) {
     _goneSetlists.remove(l.uid);
     final old = setlistByUid(l.uid);
@@ -70,23 +71,27 @@ extension LibrarySync on Library {
       ];
       return;
     }
+    final t = _setlistTrash.where((t) => t.setlist.uid == l.uid).firstOrNull;
+    if (t != null) {
+      _setlistTrash.remove(t);
+      final was = t.setlist;
+      _setlists = [
+        ..._setlists,
+        l.copyWith(id: was.id, playedAt: was.playedAt),
+      ];
+      return;
+    }
     var id = 'set${DateTime.now().microsecondsSinceEpoch}';
-    while (setlistById(id) != null) {
+    while (_setlistIdTaken(id)) {
       id = '${id}x';
     }
     _setlists = [..._setlists, l.copyWith(id: id)];
   }
 
-  /// Removes setlist [uid], as deleted [at].
-  void deleteSyncedSetlist(String uid, DateTime at) {
+  /// Moves setlist [uid] to the Trash, as deleted [at].
+  void trashSyncedSetlist(String uid, DateTime at) {
     final l = setlistByUid(uid);
-    _goneSetlists[uid] = at.toLocal();
-    if (l == null) return;
-    _setlists = [
-      for (final x in _setlists)
-        if (x.uid != uid) x,
-    ];
-    if (activeSetlistId == l.id) activeSetlistId = null;
+    if (l != null) _toSetlistTrash([l], at.toLocal());
   }
 
   /// Score [from] takes uid [to] (the same piece the other side knows by
