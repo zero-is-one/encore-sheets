@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -56,8 +57,9 @@ class PageEntry {
   );
 }
 
-/// The page list being rearranged, plus the selection. The screen writes
-/// it back to the score's PDF when done ([picks], [order]).
+/// The page list being rearranged, plus the selection and the steps back
+/// ([undo]). The screen writes it back to the score's PDF when done
+/// ([picks], [order]).
 class PageEditorModel extends ChangeNotifier {
   PageEditorModel({required int pageCount, required this.scoreTitle})
     : _pages = [
@@ -70,12 +72,40 @@ class PageEditorModel extends ChangeNotifier {
   final int _original;
   final List<PageEntry> _pages;
   final Set<int> _selected = {};
+  final Set<int> _lifted = {};
+
+  /// The pages and the selection before each change, oldest first.
+  final List<({List<PageEntry> pages, Set<int> selected})> _past = [];
   int _nextId;
 
   List<PageEntry> get pages => List.unmodifiable(_pages);
   Set<int> get selected => Set.unmodifiable(_selected);
   int get selectedCount => _selected.length;
   bool isSelected(int id) => _selected.contains(id);
+
+  bool get canUndo => _past.isNotEmpty;
+
+  /// Takes back the last change to the pages, with the selection it was
+  /// made on.
+  void undo() {
+    if (_past.isEmpty) return;
+    final before = _past.removeLast();
+    _pages
+      ..clear()
+      ..addAll(before.pages);
+    _selected
+      ..clear()
+      ..addAll(before.selected);
+    _lifted.clear();
+    notifyListeners();
+  }
+
+  /// Call before changing [_pages]: remembers them for [undo]. Also ends
+  /// any drag, whose insertion spot may no longer mean the same place.
+  void _remember() {
+    _past.add((pages: [..._pages], selected: {..._selected}));
+    _lifted.clear();
+  }
 
   void toggle(int id) {
     if (!_selected.remove(id)) _selected.add(id);
@@ -89,6 +119,8 @@ class PageEditorModel extends ChangeNotifier {
 
   /// Rotates the selected pages by [delta] quarter turns (−1 left, 1 right).
   void rotateSelected(int delta) {
+    if (_selected.isEmpty) return;
+    _remember();
     for (final (i, p) in _pages.indexed) {
       if (_selected.contains(p.id)) {
         _pages[i] = p.copyWith(quarterTurns: (p.quarterTurns + delta) % 4);
@@ -99,6 +131,8 @@ class PageEditorModel extends ChangeNotifier {
 
   /// Puts a copy right after each selected page; the copies stay unselected.
   void duplicateSelected() {
+    if (_selected.isEmpty) return;
+    _remember();
     for (var i = _pages.length - 1; i >= 0; i--) {
       final p = _pages[i];
       if (_selected.contains(p.id)) {
@@ -109,6 +143,8 @@ class PageEditorModel extends ChangeNotifier {
   }
 
   void deleteSelected() {
+    if (_selected.isEmpty) return;
+    _remember();
     _pages.removeWhere((p) => _selected.contains(p.id));
     _selected.clear();
     notifyListeners();
@@ -167,20 +203,52 @@ class PageEditorModel extends ChangeNotifier {
     return message;
   }
 
-  /// Moves page [id] so it sits before the page now at [insertAt] (0..length).
-  void move(int id, int insertAt) {
-    final from = _pages.indexWhere((p) => p.id == id);
-    if (from < 0) return;
-    var to = insertAt.clamp(0, _pages.length);
-    if (from < to) to--;
-    if (from == to) return;
-    _pages.insert(to, _pages.removeAt(from));
+  /// Pages are being dragged.
+  bool get dragging => _lifted.isNotEmpty;
+  bool isLifted(int id) => _lifted.contains(id);
+
+  /// Starts dragging page [id]: the whole selection when it's part of it,
+  /// otherwise only that page.
+  void lift(int id) {
+    _lifted
+      ..clear()
+      ..addAll(isSelected(id) ? _selected : {id});
     notifyListeners();
+  }
+
+  /// Ends the drag: the lifted pages land before the page now at [insertAt]
+  /// (0..length), or stay where they were without it.
+  void drop([int? insertAt]) {
+    if (_lifted.isEmpty) return;
+    final ids = {..._lifted};
+    _lifted.clear();
+    if (insertAt != null) _move(ids, insertAt);
+    notifyListeners();
+  }
+
+  /// Puts pages [ids] together, in their current order, before the page now
+  /// at [insertAt]. Remembers nothing when that's where they already are.
+  void _move(Set<int> ids, int insertAt) {
+    final at = insertAt.clamp(0, _pages.length);
+    bool moves(PageEntry p) => ids.contains(p.id);
+    bool stays(PageEntry p) => !moves(p);
+    final after = [
+      ..._pages.take(at).where(stays),
+      ..._pages.where(moves),
+      ..._pages.skip(at).where(stays),
+    ];
+    if (listEquals(after, _pages)) return;
+    _remember();
+    _pages
+      ..clear()
+      ..addAll(after);
   }
 
   /// Inserts [count] placeholder pages from [sourceLabel], after the last
   /// selected page or at the end. Returns how many were added.
   int insertFrom(String sourceLabel, int count, {String source = 'other'}) {
+    if (count <= 0) return 0;
+    _remember();
     final positions = selectedPositions;
     var at = positions.isEmpty ? _pages.length : positions.last;
     for (var p = 1; p <= count; p++) {

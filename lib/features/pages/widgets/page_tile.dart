@@ -5,15 +5,15 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../page_editor_model.dart';
+import 'page_drag_stack.dart';
 import 'page_thumb.dart';
 
 /// Height of the position number under each page.
 const pageTileLabelHeight = 30.0;
 
 /// One page in the grid: tap to select, long-press (or mouse-hold) and drag
-/// onto another position to move it. While a page is dragged over this
-/// tile, [onHover] reports whether the pointer is past its middle.
-class PageTile extends StatelessWidget {
+/// to move it, with the rest of the selection when it's selected.
+class PageTile extends StatefulWidget {
   const PageTile({
     required this.entry,
     required this.position,
@@ -21,9 +21,12 @@ class PageTile extends StatelessWidget {
     required this.thumb,
     required this.width,
     this.aspectOf,
+    this.others = const [],
+    this.lifted = false,
+    this.canDrag = true,
     required this.onTap,
-    required this.onHover,
-    required this.onDrop,
+    required this.onDragStarted,
+    required this.onDragUpdate,
     required this.onDragEnd,
     this.barLeft = false,
     this.barRight = false,
@@ -40,9 +43,22 @@ class PageTile extends StatelessWidget {
 
   /// Tile width, for the drag feedback.
   final double width;
+
+  /// The pages that move along when this one is dragged.
+  final List<PageEntry> others;
+
+  /// Being dragged now, by this tile or along with another.
+  final bool lifted;
+
+  /// Off while another tile's drag is under way.
+  final bool canDrag;
   final VoidCallback onTap;
-  final ValueChanged<bool> onHover;
-  final ValueChanged<int> onDrop;
+  final VoidCallback onDragStarted;
+
+  /// Where the finger is now, on the screen.
+  final ValueChanged<Offset> onDragUpdate;
+
+  /// The drag is over, dropped or not.
   final VoidCallback onDragEnd;
 
   /// Amber insertion bar before / after this page.
@@ -50,39 +66,62 @@ class PageTile extends StatelessWidget {
   final bool barRight;
 
   @override
+  State<PageTile> createState() => _PageTileState();
+}
+
+class _PageTileState extends State<PageTile>
+    with AutomaticKeepAliveClientMixin {
+  /// The finger is holding this tile.
+  bool _held = false;
+
+  /// The held tile reports the drag, so it has to outlive being scrolled
+  /// out of view.
+  @override
+  bool get wantKeepAlive => _held;
+
+  void _hold(bool held) {
+    _held = held;
+    updateKeepAlive();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final page = _page();
-    return DragTarget<int>(
-      onWillAcceptWithDetails: (d) => true,
-      onMove: (d) {
-        final box = context.findRenderObject() as RenderBox?;
-        if (box == null) return;
-        final local = box.globalToLocal(d.offset);
-        onHover(local.dx > box.size.width / 2);
-      },
-      onAcceptWithDetails: (d) => onDrop(d.data),
-      builder: (context, candidates, rejected) => Stack(
-        clipBehavior: Clip.none,
-        children: [
-          LongPressDraggable<int>(
-            data: entry.id,
-            delay: const Duration(milliseconds: 250),
-            dragAnchorStrategy: pointerDragAnchorStrategy,
-            onDragEnd: (_) => onDragEnd(),
-            feedback: _feedback(),
-            childWhenDragging: Opacity(opacity: 0.3, child: page),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onTap,
-              child: page,
-            ),
+    super.build(context);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        LongPressDraggable<int>(
+          data: widget.entry.id,
+          delay: const Duration(milliseconds: 250),
+          maxSimultaneousDrags: widget.canDrag || _held ? 1 : 0,
+          dragAnchorStrategy: pointerDragAnchorStrategy,
+          onDragStarted: () {
+            _hold(true);
+            widget.onDragStarted();
+          },
+          onDragUpdate: (d) => widget.onDragUpdate(d.globalPosition),
+          onDragEnd: (_) {
+            _hold(false);
+            widget.onDragEnd();
+          },
+          feedback: PageDragStack(
+            held: widget.entry,
+            others: widget.others,
+            thumb: widget.thumb,
+            aspectOf: widget.aspectOf,
+            width: widget.width * 0.8,
           ),
-          if (barLeft)
-            const Positioned(left: -10, top: 0, bottom: 30, child: _Bar()),
-          if (barRight)
-            const Positioned(right: -10, top: 0, bottom: 30, child: _Bar()),
-        ],
-      ),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            child: Opacity(opacity: widget.lifted ? 0.3 : 1, child: _page()),
+          ),
+        ),
+        if (widget.barLeft)
+          const Positioned(left: -10, top: 0, bottom: 30, child: _Bar()),
+        if (widget.barRight)
+          const Positioned(right: -10, top: 0, bottom: 30, child: _Bar()),
+      ],
     );
   }
 
@@ -94,19 +133,24 @@ class PageTile extends StatelessWidget {
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            color: selected
+            color: widget.selected
                 ? EncoreColors.amber.withValues(alpha: 0.12)
                 : Colors.transparent,
             border: Border.all(
-              color: selected ? EncoreColors.amber : Colors.transparent,
+              color: widget.selected ? EncoreColors.amber : Colors.transparent,
               width: 2.5,
             ),
           ),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              PageThumb(entry: entry, thumb: thumb, aspectOf: aspectOf),
-              if (selected) const Positioned(top: 4, right: 4, child: _Check()),
+              PageThumb(
+                entry: widget.entry,
+                thumb: widget.thumb,
+                aspectOf: widget.aspectOf,
+              ),
+              if (widget.selected)
+                const Positioned(top: 4, right: 4, child: _Check()),
             ],
           ),
         ),
@@ -115,36 +159,19 @@ class PageTile extends StatelessWidget {
         height: pageTileLabelHeight,
         child: Center(
           child: Text(
-            '$position',
+            '${widget.position}',
             style: EncoreText.sans(
               size: TextSize.footnote,
               weight: FontWeight.w600,
-              color: selected ? EncoreColors.amber : EncoreColors.textTertiary,
+              color: widget.selected
+                  ? EncoreColors.amber
+                  : EncoreColors.textTertiary,
             ),
           ),
         ),
       ),
     ],
   );
-
-  /// The page lifted under the finger, centred on it.
-  Widget _feedback() {
-    final w = width * 0.8;
-    return FractionalTranslation(
-      translation: const Offset(-0.5, -0.5),
-      child: SizedBox(
-        width: w,
-        height: w / pageTileAspect,
-        child: Material(
-          color: Colors.transparent,
-          child: Transform.rotate(
-            angle: 0.04,
-            child: PageThumb(entry: entry, thumb: thumb, aspectOf: aspectOf),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _Bar extends StatelessWidget {

@@ -6,7 +6,8 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// Back, "Rearrange pages" over the score's title, "Insert pages" and Done.
+/// Back, "Rearrange pages" over the score's title, Undo, "Insert pages" and
+/// Done.
 /// 72 high like the Logbook's header.
 class PageEditorHeader extends StatelessWidget {
   const PageEditorHeader({
@@ -14,6 +15,7 @@ class PageEditorHeader extends StatelessWidget {
     required this.pageCount,
     required this.insertOpen,
     required this.onBack,
+    required this.onUndo,
     required this.onInsert,
     required this.onDone,
     super.key,
@@ -23,6 +25,9 @@ class PageEditorHeader extends StatelessWidget {
   final int pageCount;
   final bool insertOpen;
   final VoidCallback onBack;
+
+  /// Takes back the last change; null (grayed out) when there is none.
+  final VoidCallback? onUndo;
   final VoidCallback onInsert;
   final VoidCallback onDone;
 
@@ -39,6 +44,7 @@ class PageEditorHeader extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, c) {
           final compact = c.maxWidth < 560;
+          final undoLabel = c.maxWidth >= 720;
           return Row(
             children: [
               SizedBox.square(
@@ -80,6 +86,16 @@ class PageEditorHeader extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(width: 8),
+              SoftButton(
+                icon: TablerIcons.arrow_back_up,
+                label: undoLabel ? l10n.commonUndo : null,
+                tooltip: undoLabel ? null : l10n.commonUndo,
+                onTap: onUndo,
+                height: 44,
+                radius: 14,
+                horizontal: undoLabel ? 16 : 14,
               ),
               const SizedBox(width: 8),
               SoftButton(
