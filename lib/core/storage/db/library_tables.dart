@@ -130,7 +130,8 @@ class ScoreValues extends Table {
   Set<Column> get primaryKey => {scoreId, valueId};
 }
 
-/// Setlists. Running order in [SetlistEntries].
+/// Setlists, the Trash's included ([trashedAt] set). Running order in
+/// [SetlistEntries].
 @DataClassName('SetlistRow')
 class Setlists extends Table {
   TextColumn get id => text()();
@@ -149,6 +150,9 @@ class Setlists extends Table {
   TextColumn get playedAt => text().nullable()();
   TextColumn get addedAt => text().nullable()();
   TextColumn get updatedAt => text().nullable()();
+
+  /// In the Trash since then; null: in the library.
+  TextColumn get trashedAt => text().nullable()();
   RealColumn get sortKey => real()();
 
   @override
@@ -168,7 +172,7 @@ class SetlistEntries extends Table {
   Set<Column> get primaryKey => {setlistId, position};
 }
 
-/// Erased scores, deleted setlists and libraries: uid → when, so sync can
+/// Erased scores and setlists, deleted libraries: uid → when, so sync can
 /// tell a deletion from an item the other device never had.
 @DataClassName('TombstoneRow')
 class Tombstones extends Table {

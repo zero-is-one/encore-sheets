@@ -120,6 +120,25 @@ void main() {
     expect(Library.shared.isTrashed(s.id), isFalse);
   });
 
+  test('a deleted setlist is listed in the Trash and comes back', () async {
+    final token = await pair();
+    final l = Library.shared.setlists.first;
+    await client.tool('delete_setlist', token, {
+      'id': l.id,
+      'skip_backup': true,
+    });
+    final trash = await client.tool('list_trash', token);
+    final listed = (trash['setlists']! as List).cast<Map<String, Object?>>();
+    expect(listed.single['id'], l.id);
+    expect(listed.single['name'], l.name);
+    expect(listed.single['days_left'], Library.keepDays);
+
+    await client.tool('restore_setlist', token, {'id': l.id});
+    expect(Library.shared.setlistById(l.id)!.scoreIds, l.scoreIds);
+    final wrong = await client.tool('restore_setlist', token, {'id': l.id});
+    expect(wrong['error'], contains('Not in the Trash'));
+  });
+
   test('layers: renamed, hidden, shown and deleted', () async {
     final token = await pair();
     SharedLayers.reset();

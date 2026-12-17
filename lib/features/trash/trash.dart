@@ -6,7 +6,10 @@ import '../../core/sample_data/sample_library.dart';
 /// A trashed score and how many days ago it was deleted.
 typedef TrashItem = ({Score score, int daysAgo});
 
-/// The library's Trash: deleted scores, and the versions of scores from
+/// A trashed setlist and how many days ago it was deleted.
+typedef TrashSetlist = ({Setlist setlist, int daysAgo});
+
+/// The library's Trash: deleted scores and setlists, and the versions of scores from
 /// before their pages were changed, kept for [keepDays] before they're
 /// erased for good. A view of [Library.shared] and [EarlierVersions].
 class Trash extends ChangeNotifier {
@@ -15,6 +18,10 @@ class Trash extends ChangeNotifier {
   static final shared = Trash._();
 
   static const keepDays = Library.keepDays;
+
+  /// Moves on when something outside Tools › Trash (the toast after a
+  /// delete) asks to see it: the reader in front opens it.
+  static final openAsked = ValueNotifier(0);
 
   Library get _library => Library.shared;
 
@@ -30,20 +37,30 @@ class Trash extends ChangeNotifier {
     EarlierVersions.shared.removeListener(listener);
   }
 
+  static int _daysAgo(DateTime at) => DateTime.now().difference(at).inDays;
+
   List<TrashItem> get items => [
     for (final t in _library.trash)
-      (score: t.score, daysAgo: DateTime.now().difference(t.deletedAt).inDays),
+      (score: t.score, daysAgo: _daysAgo(t.deletedAt)),
+  ];
+
+  List<TrashSetlist> get setlists => [
+    for (final t in _library.trashedSetlists)
+      (setlist: t.setlist, daysAgo: _daysAgo(t.deletedAt)),
   ];
 
   /// Scores as they were before a page change, newest first.
   List<EarlierVersion> get versions => EarlierVersions.shared.all;
 
-  /// The deleted scores ([TrashItem]) and [versions] ([EarlierVersion])
-  /// together, newest first.
+  /// The deleted scores ([TrashItem]) and setlists ([TrashSetlist]) and
+  /// [versions] ([EarlierVersion]) together, newest first.
   List<Object> get entries {
     final deleted = items;
+    final lists = setlists;
     final all = <(DateTime, Object)>[
       for (final (i, t) in _library.trash.indexed) (t.deletedAt, deleted[i]),
+      for (final (i, t) in _library.trashedSetlists.indexed)
+        (t.deletedAt, lists[i]),
       for (final v in versions) (v.changedAt, v),
     ]..sort((a, b) => b.$1.compareTo(a.$1));
     return [for (final e in all) e.$2];
@@ -56,6 +73,8 @@ class Trash extends ChangeNotifier {
       _library.trashScores([for (final s in scores) s.id]);
 
   void recover(Score s) => _library.recover(s.id);
+
+  void recoverSetlist(Setlist l) => _library.recoverSetlist(l.id);
 
   void empty() {
     _library.emptyTrash();

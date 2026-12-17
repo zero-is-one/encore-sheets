@@ -3341,6 +3341,17 @@ class $SetlistsTable extends Setlists
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _trashedAtMeta = const VerificationMeta(
+    'trashedAt',
+  );
+  @override
+  late final GeneratedColumn<String> trashedAt = GeneratedColumn<String>(
+    'trashed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sortKeyMeta = const VerificationMeta(
     'sortKey',
   );
@@ -3368,6 +3379,7 @@ class $SetlistsTable extends Setlists
     playedAt,
     addedAt,
     updatedAt,
+    trashedAt,
     sortKey,
   ];
   @override
@@ -3472,6 +3484,12 @@ class $SetlistsTable extends Setlists
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('trashed_at')) {
+      context.handle(
+        _trashedAtMeta,
+        trashedAt.isAcceptableOrUnknown(data['trashed_at']!, _trashedAtMeta),
+      );
+    }
     if (data.containsKey('sort_key')) {
       context.handle(
         _sortKeyMeta,
@@ -3545,6 +3563,10 @@ class $SetlistsTable extends Setlists
         DriftSqlType.string,
         data['${effectivePrefix}updated_at'],
       ),
+      trashedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trashed_at'],
+      ),
       sortKey: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}sort_key'],
@@ -3575,6 +3597,9 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
   final String? playedAt;
   final String? addedAt;
   final String? updatedAt;
+
+  /// In the Trash since then; null: in the library.
+  final String? trashedAt;
   final double sortKey;
   const SetlistRow({
     required this.id,
@@ -3591,6 +3616,7 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
     this.playedAt,
     this.addedAt,
     this.updatedAt,
+    this.trashedAt,
     required this.sortKey,
   });
   @override
@@ -3615,6 +3641,9 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
     }
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<String>(updatedAt);
+    }
+    if (!nullToAbsent || trashedAt != null) {
+      map['trashed_at'] = Variable<String>(trashedAt);
     }
     map['sort_key'] = Variable<double>(sortKey);
     return map;
@@ -3642,6 +3671,9 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
+      trashedAt: trashedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trashedAt),
       sortKey: Value(sortKey),
     );
   }
@@ -3666,6 +3698,7 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
       playedAt: serializer.fromJson<String?>(json['playedAt']),
       addedAt: serializer.fromJson<String?>(json['addedAt']),
       updatedAt: serializer.fromJson<String?>(json['updatedAt']),
+      trashedAt: serializer.fromJson<String?>(json['trashedAt']),
       sortKey: serializer.fromJson<double>(json['sortKey']),
     );
   }
@@ -3687,6 +3720,7 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
       'playedAt': serializer.toJson<String?>(playedAt),
       'addedAt': serializer.toJson<String?>(addedAt),
       'updatedAt': serializer.toJson<String?>(updatedAt),
+      'trashedAt': serializer.toJson<String?>(trashedAt),
       'sortKey': serializer.toJson<double>(sortKey),
     };
   }
@@ -3706,6 +3740,7 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
     Value<String?> playedAt = const Value.absent(),
     Value<String?> addedAt = const Value.absent(),
     Value<String?> updatedAt = const Value.absent(),
+    Value<String?> trashedAt = const Value.absent(),
     double? sortKey,
   }) => SetlistRow(
     id: id ?? this.id,
@@ -3722,6 +3757,7 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
     playedAt: playedAt.present ? playedAt.value : this.playedAt,
     addedAt: addedAt.present ? addedAt.value : this.addedAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    trashedAt: trashedAt.present ? trashedAt.value : this.trashedAt,
     sortKey: sortKey ?? this.sortKey,
   );
   SetlistRow copyWithCompanion(SetlistsCompanion data) {
@@ -3742,6 +3778,7 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
       playedAt: data.playedAt.present ? data.playedAt.value : this.playedAt,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      trashedAt: data.trashedAt.present ? data.trashedAt.value : this.trashedAt,
       sortKey: data.sortKey.present ? data.sortKey.value : this.sortKey,
     );
   }
@@ -3763,6 +3800,7 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
           ..write('playedAt: $playedAt, ')
           ..write('addedAt: $addedAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('trashedAt: $trashedAt, ')
           ..write('sortKey: $sortKey')
           ..write(')'))
         .toString();
@@ -3784,6 +3822,7 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
     playedAt,
     addedAt,
     updatedAt,
+    trashedAt,
     sortKey,
   );
   @override
@@ -3804,6 +3843,7 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
           other.playedAt == this.playedAt &&
           other.addedAt == this.addedAt &&
           other.updatedAt == this.updatedAt &&
+          other.trashedAt == this.trashedAt &&
           other.sortKey == this.sortKey);
 }
 
@@ -3822,6 +3862,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
   final Value<String?> playedAt;
   final Value<String?> addedAt;
   final Value<String?> updatedAt;
+  final Value<String?> trashedAt;
   final Value<double> sortKey;
   final Value<int> rowid;
   const SetlistsCompanion({
@@ -3839,6 +3880,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
     this.playedAt = const Value.absent(),
     this.addedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.trashedAt = const Value.absent(),
     this.sortKey = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3857,6 +3899,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
     this.playedAt = const Value.absent(),
     this.addedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.trashedAt = const Value.absent(),
     required double sortKey,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3878,6 +3921,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
     Expression<String>? playedAt,
     Expression<String>? addedAt,
     Expression<String>? updatedAt,
+    Expression<String>? trashedAt,
     Expression<double>? sortKey,
     Expression<int>? rowid,
   }) {
@@ -3896,6 +3940,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
       if (playedAt != null) 'played_at': playedAt,
       if (addedAt != null) 'added_at': addedAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (trashedAt != null) 'trashed_at': trashedAt,
       if (sortKey != null) 'sort_key': sortKey,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3916,6 +3961,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
     Value<String?>? playedAt,
     Value<String?>? addedAt,
     Value<String?>? updatedAt,
+    Value<String?>? trashedAt,
     Value<double>? sortKey,
     Value<int>? rowid,
   }) {
@@ -3934,6 +3980,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
       playedAt: playedAt ?? this.playedAt,
       addedAt: addedAt ?? this.addedAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      trashedAt: trashedAt ?? this.trashedAt,
       sortKey: sortKey ?? this.sortKey,
       rowid: rowid ?? this.rowid,
     );
@@ -3984,6 +4031,9 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<String>(updatedAt.value);
     }
+    if (trashedAt.present) {
+      map['trashed_at'] = Variable<String>(trashedAt.value);
+    }
     if (sortKey.present) {
       map['sort_key'] = Variable<double>(sortKey.value);
     }
@@ -4010,6 +4060,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
           ..write('playedAt: $playedAt, ')
           ..write('addedAt: $addedAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('trashedAt: $trashedAt, ')
           ..write('sortKey: $sortKey, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -7049,6 +7100,7 @@ typedef $$SetlistsTableCreateCompanionBuilder = SetlistsCompanion Function({
   Value<String?> playedAt,
   Value<String?> addedAt,
   Value<String?> updatedAt,
+  Value<String?> trashedAt,
   required double sortKey,
   Value<int> rowid,
 });
@@ -7067,6 +7119,7 @@ typedef $$SetlistsTableUpdateCompanionBuilder = SetlistsCompanion Function({
   Value<String?> playedAt,
   Value<String?> addedAt,
   Value<String?> updatedAt,
+  Value<String?> trashedAt,
   Value<double> sortKey,
   Value<int> rowid,
 });
@@ -7170,6 +7223,11 @@ class $$SetlistsTableFilterComposer
 
   ColumnFilters<String> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trashedAt => $composableBuilder(
+    column: $table.trashedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7283,6 +7341,11 @@ class $$SetlistsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get trashedAt => $composableBuilder(
+    column: $table.trashedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get sortKey => $composableBuilder(
     column: $table.sortKey,
     builder: (column) => ColumnOrderings(column),
@@ -7341,6 +7404,9 @@ class $$SetlistsTableAnnotationComposer
 
   GeneratedColumn<String> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get trashedAt =>
+      $composableBuilder(column: $table.trashedAt, builder: (column) => column);
 
   GeneratedColumn<double> get sortKey =>
       $composableBuilder(column: $table.sortKey, builder: (column) => column);
@@ -7413,6 +7479,7 @@ class $$SetlistsTableTableManager
                 Value<String?> playedAt = const Value.absent(),
                 Value<String?> addedAt = const Value.absent(),
                 Value<String?> updatedAt = const Value.absent(),
+                Value<String?> trashedAt = const Value.absent(),
                 Value<double> sortKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion(
@@ -7430,6 +7497,7 @@ class $$SetlistsTableTableManager
                 playedAt: playedAt,
                 addedAt: addedAt,
                 updatedAt: updatedAt,
+                trashedAt: trashedAt,
                 sortKey: sortKey,
                 rowid: rowid,
               ),
@@ -7449,6 +7517,7 @@ class $$SetlistsTableTableManager
                 Value<String?> playedAt = const Value.absent(),
                 Value<String?> addedAt = const Value.absent(),
                 Value<String?> updatedAt = const Value.absent(),
+                Value<String?> trashedAt = const Value.absent(),
                 required double sortKey,
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion.insert(
@@ -7466,6 +7535,7 @@ class $$SetlistsTableTableManager
                 playedAt: playedAt,
                 addedAt: addedAt,
                 updatedAt: updatedAt,
+                trashedAt: trashedAt,
                 sortKey: sortKey,
                 rowid: rowid,
               ),

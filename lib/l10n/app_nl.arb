@@ -732,7 +732,6 @@
   "libraryImportFailed": "Importeren mislukt: {error}",
   "trashEyebrow": "BIBLIOTHEEK",
   "trashTitle": "Prullenmand",
-  "trashIntro": "Als je een partituur verwijdert, komt hij hier terecht in plaats van gewist te worden. Hij blijft {days, plural, =1{1 dag} other{{days} dagen}} en wordt daarna definitief verwijderd. Zet terug herstelt hem met zijn aantekeningen, bladwijzers en plaatsen in setlijsten.",
   "trashEmptyConfirm": "{count, plural, =1{1 partituur definitief verwijderen? Dit kan niet ongedaan worden gemaakt.} other{{count} partituren definitief verwijderen? Dit kan niet ongedaan worden gemaakt.}}",
   "trashEmpty": "Leeg Prullenmand",
   "trashEmptied": "Prullenmand geleegd",

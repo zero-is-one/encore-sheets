@@ -29,7 +29,7 @@ A setlist is a running order of scores that plays like one long score.
 ### The setlist while you play
 
 - While you read a setlist, tap the title in the top bar to open the setlist. It opens at the piece you are on. Each piece shows its key, length, rating, difficulty and tags under its name; tap a piece to go to it, or use **Next** at the bottom. Search and **Filters** narrow a long setlist.
-- The amber buttons at the top are for the whole setlist: share it, edit it, or tap **⋯** to add scores, open it in a tab or window, duplicate it or delete it. The **⋯** on a piece is for that score: share it, edit its details, or take it out of the setlist. **Select** lets you drag pieces into a new order, or move and remove several at once.
+- The amber buttons at the top are for the whole setlist: share it, edit it, or tap **⋯** to add scores, open it in a tab or window, duplicate it or delete it. Deleted setlists go to [Trash](#sync), where you can recover them for 30 days. The **⋯** on a piece is for that score: share it, edit its details, or take it out of the setlist. **Select** lets you drag pieces into a new order, or move and remove several at once.
 - Share a setlist as a list, a single PDF, or a package another Encore Sheets user can import.
 
 ### Today’s setlist on the home screen
@@ -45,7 +45,7 @@ On Android tablets and iPad, the **Today’s setlist** widget shows the setlist 
 
 - To make a folder, open a setlist’s ⋯ menu in **Setlists** and tap **Move to folder…**, then **New folder…**. The setlist goes into it. Tap a folder to open it right in the list, and again to close it. Folders can hold other folders.
 - The list starts sorted by **Name**: folders first, A to Z. For an order of your own, choose **Manual** in the sort menu, then drag a setlist or a folder by its dots to put it where you want it. Drop it on the middle of a folder to put it inside; hold it there a moment and the folder opens, so you can choose the spot. Setlists you haven’t placed come last, A to Z.
-- You can also open the ⋯ menu of a setlist or folder and tap **Move to folder…** to pick a folder you already have. A folder’s menu also has **Rename**, **New folder inside** and **Delete folder**. Deleting a folder keeps its setlists: they move up a level.
+- You can also open the ⋯ menu of a setlist or folder and tap **Move to folder…** to pick a folder you already have. A folder’s menu also has **Rename**, **New folder inside** and **Delete folder**. Deleting a folder keeps its setlists: they move up a level. To delete a setlist itself, tap **Delete** in its ⋯ menu, or touch and hold a setlist to select several. They wait in [Trash](#sync) for 30 days.
 - The sort menu also has **Recently played** and the other dates, which show every setlist in one list. Searching and filtering look inside closed folders too, and show which folder each setlist is in.
 - In the setlist editor, the **Folder** field takes a folder inside another as `Weddings › 2027`.
 - Folders and your order belong to the library, and sync with it.

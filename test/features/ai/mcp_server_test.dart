@@ -356,7 +356,7 @@ void main() {
     final gone = await client.tool('delete_setlist', token, {'id': id});
     expect(gone['deleted'], id);
     expect(Library.shared.setlistById(id), isNull);
-    expect(AiStore.shared.activity.value?.kind, AiActivityKind.setlistDeleted);
+    expect(AiStore.shared.activity.value?.kind, AiActivityKind.setlistTrashed);
   });
 
   test('categories can be made and filled, and the summary counts', () async {

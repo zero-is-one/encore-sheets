@@ -732,7 +732,6 @@
   "libraryImportFailed": "Import mislykkedes: {error}",
   "trashEyebrow": "BIBLIOTEK",
   "trashTitle": "Papirkurv",
-  "trashIntro": "Når du sletter et partitur, havner det her i stedet for at blive fjernet. Det bliver her i {days, plural, =1{1 dag} other{{days} dage}} og slettes derefter for altid. Gendan lægger det tilbage med dets markeringer, bogmærker og pladser i setlister.",
   "trashEmptyConfirm": "{count, plural, =1{Slet 1 partitur for altid? Det kan ikke fortrydes.} other{Slet {count} partiturer for altid? Det kan ikke fortrydes.}}",
   "trashEmpty": "Tøm Papirkurv",
   "trashEmptied": "Papirkurven er tømt",

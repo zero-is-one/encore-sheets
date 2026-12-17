@@ -53,7 +53,8 @@ class AiAssistant {
 enum AiActivityKind {
   setlistMade,
   setlistChanged,
-  setlistDeleted,
+  setlistTrashed,
+  setlistRestored,
   scoresChanged,
   categoriesChanged,
   backupMade,

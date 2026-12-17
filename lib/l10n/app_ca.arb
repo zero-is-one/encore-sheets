@@ -732,7 +732,6 @@
   "libraryImportFailed": "Ha fallat la importació: {error}",
   "trashEyebrow": "BIBLIOTECA",
   "trashTitle": "Paperera",
-  "trashIntro": "Quan suprimeixes una partitura, ve aquí en lloc d’esborrar-se. S’hi queda {days, plural, =1{1 dia} other{{days} dies}} i després se suprimeix definitivament. Recupera la torna al seu lloc amb les anotacions, els marcadors i els llocs als repertoris.",
   "trashEmptyConfirm": "{count, plural, =1{Vols suprimir 1 partitura definitivament? No es pot desfer.} other{Vols suprimir {count} partitures definitivament? No es pot desfer.}}",
   "trashEmpty": "Buida la Paperera",
   "trashEmptied": "S’ha buidat la Paperera",

@@ -732,7 +732,6 @@
   "libraryImportFailed": "Échec de l’import : {error}",
   "trashEyebrow": "BIBLIOTHÈQUE",
   "trashTitle": "Corbeille",
-  "trashIntro": "Quand vous supprimez une partition, elle arrive ici au lieu d’être effacée. Elle y reste {days, plural, =1{1 jour} other{{days} jours}}, puis elle est supprimée définitivement. Récupérer la remet en place avec ses annotations, ses signets et ses places dans les setlists.",
   "trashEmptyConfirm": "{count, plural, =1{Supprimer définitivement 1 partition ? Action irréversible.} other{Supprimer définitivement {count} partitions ? Action irréversible.}}",
   "trashEmpty": "Vider la Corbeille",
   "trashEmptied": "Corbeille vidée",

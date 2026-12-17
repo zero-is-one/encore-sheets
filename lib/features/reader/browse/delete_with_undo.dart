@@ -3,31 +3,50 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../trash/trash.dart';
 
-/// Moves the scores [ids] to the Trash at once, with an Undo toast that
-/// brings them back.
-void trashScoresWithUndo(BuildContext context, Iterable<int> ids) {
+/// Moves the scores [ids] to the Trash at once, with a toast to undo that
+/// or open the Trash. Not [openTrash] where there's no reader to show it.
+void trashScoresWithUndo(
+  BuildContext context,
+  Iterable<int> ids, {
+  bool openTrash = true,
+}) {
   final list = ids.toList();
   if (list.isEmpty) return;
   final library = Library.shared;
   library.trashScores(list);
-  showUndoToast(context, context.l10n.browseMovedToTrash(list.length), () {
+  _toast(context, context.l10n.browseMovedToTrash(list.length), () {
     for (final id in list) {
       if (library.isTrashed(id)) library.recover(id);
     }
-  });
+  }, openTrash: openTrash);
 }
 
-/// Deletes the setlists [ids] at once, with an Undo toast that puts them
-/// back.
+/// Moves the setlists [ids] to the Trash at once, with a toast to undo that
+/// or open the Trash.
 void deleteSetlistsWithUndo(BuildContext context, Iterable<String> ids) {
   final library = Library.shared;
-  final deleted = library.deleteSetlists(ids.toSet());
+  final deleted = library.deleteSetlists(ids);
   final n = deleted.setlists.length;
   if (n == 0) return;
-  showUndoToast(
+  _toast(
     context,
-    context.l10n.setlistsDeleted(n),
+    context.l10n.setlistsMovedToTrash(n),
     () => library.restoreSetlists(deleted),
   );
 }
+
+void _toast(
+  BuildContext context,
+  String message,
+  VoidCallback onUndo, {
+  bool openTrash = true,
+}) => showUndoToast(
+  context,
+  message,
+  onUndo,
+  more: openTrash
+      ? (label: context.l10n.trashOpen, onTap: () => Trash.openAsked.value++)
+      : null,
+);

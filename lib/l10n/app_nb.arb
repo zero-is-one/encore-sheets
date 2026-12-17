@@ -732,7 +732,6 @@
   "libraryImportFailed": "Importen mislyktes: {error}",
   "trashEyebrow": "BIBLIOTEK",
   "trashTitle": "Papirkurv",
-  "trashIntro": "Når du sletter et noteark, havner det her i stedet for å bli fjernet. Det blir liggende i {days, plural, =1{1 dag} other{{days} dager}} og slettes deretter for godt. Gjenopprett legger det tilbake med merknader, bokmerker og plasser i settlister.",
   "trashEmptyConfirm": "{count, plural, =1{Slette 1 noteark for godt? Dette kan ikke angres.} other{Slette {count} noteark for godt? Dette kan ikke angres.}}",
   "trashEmpty": "Tøm Papirkurv",
   "trashEmptied": "Papirkurven er tømt",
