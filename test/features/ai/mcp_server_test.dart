@@ -180,6 +180,21 @@ void main() {
         'list_backups',
         'create_category',
         'add_category_values',
+        'update_category',
+        'delete_category',
+        'create_library',
+        'change_score_libraries',
+        'edit_pages',
+        'crop_pages',
+        'list_markings',
+        'add_markings',
+        'update_layer',
+        'delete_layer',
+        'turn_on_practice_logging',
+        'get_audio',
+        'update_bookmarks',
+        'update_practice_log',
+        'delete_practice_log',
       ]),
     );
     final scores = await client.tool('list_scores', token);
@@ -391,13 +406,13 @@ void main() {
     expect(summary['missing'], isA<Map<String, Object?>>());
   });
 
-  test('the practice log stays closed until the user allows it', () async {
+  test('the practice log is open until the user turns it off', () async {
     final token = await pair();
-    final shut = await client.tool('get_practice', token);
-    expect(shut['error'], contains('Connect an AI'));
-    AiStore.shared.setPractice(AiStore.shared.assistantFor(token)!, on: true);
     final open = await client.tool('get_practice', token);
     expect(open['error'], isNull);
+    AiStore.shared.setPractice(AiStore.shared.assistantFor(token)!, on: false);
+    final shut = await client.tool('get_practice', token);
+    expect(shut['error'], contains('Connect an AI'));
   });
 
   test('revoking an assistant locks it out', () async {

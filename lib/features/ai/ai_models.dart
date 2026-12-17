@@ -26,8 +26,14 @@ class AiAssistant {
   final DateTime connectedAt;
   DateTime? lastSeen;
 
-  /// The user lets it read the practice log (off until they allow it).
+  /// The user lets it read and change the practice log: on for a newly
+  /// paired one ([AiStore.addAssistant]). One saved without it was paired
+  /// when it started off, and stays off.
   bool practice;
+
+  /// The address it last reached the server at ("http://192.168.1.20:47330"),
+  /// for links it can open. Not saved.
+  String? server;
 
   /// When the user, through it, chose to go on without a backup: changes
   /// aren't held up again for a while ([AiStore.backupWindow]). Not
@@ -57,6 +63,11 @@ enum AiActivityKind {
   practiceLogged,
   goalsChanged,
   practiceSettingsChanged,
+  practiceLogChanged,
+  practiceLoggingOn,
+  markingsChanged,
+  pagesChanged,
+  librariesChanged,
 }
 
 /// One thing an assistant did: [name] is the setlist's or score's (empty

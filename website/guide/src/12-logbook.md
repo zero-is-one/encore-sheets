@@ -1,9 +1,9 @@
 ## Logbook
 
-**Tools** › **Logbook** shows what you've played and for how long. It records nothing until you turn on **Keep a practice log** at the top.
+**Tools** › **Logbook** shows what you've played and for how long. It records nothing until **Keep a practice log** is turned on at the top.
 
 - **Analytics** charts the last 90 days by time or by how often you opened something. Tap a day to see what you played, and tap one of those to chart it alone.
 - **Goals** set an amount of practice for each day, week or month, or for all time, for everything or for one score or setlist. A ring fills as you get there. Tap a goal to change it or see its past results, and tap a result to share it as a picture.
 - **Reports** add up your practice by day, week or month. Open one and tap **Share PDF** to send it to a teacher.
 
-The log stays on your device with the rest of your library. An [AI assistant](#ai) can read it only if you allow that.
+The log stays on your device with the rest of your library. An [AI assistant](#ai) you connect can turn it on, read it and change it unless you turn that off.

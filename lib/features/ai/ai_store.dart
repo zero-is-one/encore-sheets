@@ -100,6 +100,7 @@ class AiStore extends ChangeNotifier {
       name: name.trim().isEmpty ? 'Assistant' : name.trim(),
       token: randomToken(),
       connectedAt: DateTime.now(),
+      practice: true,
     );
     assistants.add(a);
     _changed();
@@ -124,7 +125,7 @@ class AiStore extends ChangeNotifier {
     _changed();
   }
 
-  /// Lets [a] read the practice log, or not.
+  /// Lets [a] use the practice log, or not.
   void setPractice(AiAssistant a, {required bool on}) {
     a.practice = on;
     _changed();

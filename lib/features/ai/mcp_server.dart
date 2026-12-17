@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../reader/settings/app_prefs.dart';
 import 'ai_store.dart';
+import 'audio_links.dart';
 import 'mcp_http.dart';
 import 'mcp_oauth.dart';
 import 'mcp_rpc.dart';
@@ -148,6 +149,8 @@ class AiServer extends ChangeNotifier {
         await sendJson(req, 403, {'error': 'Connections are restricted'});
       } else if (await _oauth.handle(req, base)) {
         // Pairing.
+      } else if (await AudioLinks.handle(req)) {
+        // A recording.
       } else if (req.uri.path == '/mcp') {
         await _mcp(req, base);
       } else {
@@ -191,6 +194,7 @@ class AiServer extends ChangeNotifier {
       return sendEmpty(req, 405, headers: {'Allow': 'POST'});
     }
     AiStore.shared.seen(who);
+    who.server = base;
     final text = await readBody(req);
     Object? message;
     try {

@@ -15,26 +15,43 @@ import 'turn_marks.dart';
 /// PDF files picked with Insert › From a file, by source key.
 typedef PickedPdfs = Map<String, Uint8List>;
 
-/// Rewrites [score]'s PDF as the editor has it, and moves its ink and
-/// marks to follow their pages. The score as it was goes to the Trash:
-/// returns that version, for Undo ([undoToEarlierVersion]).
+/// Scores (ids) whose pages are being rearranged, in the editor or by an AI
+/// assistant: only one at a time may, as each works from the pages as they
+/// were when it started.
+final pagesInHand = <int>{};
+
+/// Rewrites [score]'s PDF as the editor has it: see [rewritePages].
 Future<EarlierVersion> savePageEdits(
   Score score,
   PageEditorModel model,
   PickedPdfs files,
-) async {
+) => rewritePages(
+  score,
+  model.picks,
+  files: files,
+  // Until Undo is gone.
+  settle: undoToastDuration + const Duration(seconds: 1),
+);
+
+/// Rewrites [score]'s PDF as [picks], and moves its ink and marks to follow
+/// their pages. The score as it was goes to the Trash: returns that
+/// version, for Undo ([undoToEarlierVersion]). See [EarlierVersions.keep]
+/// for [settle].
+Future<EarlierVersion> rewritePages(
+  Score score,
+  List<PagePick> picks, {
+  PickedPdfs files = const {},
+  Duration settle = Duration.zero,
+}) async {
   final now = Library.shared.liveScore(score.id) ?? score;
-  final turns = [for (final p in model.picks) p.quarterTurns % 4];
+  final turns = [for (final p in picks) p.quarterTurns % 4];
   final turned = turns.any((t) => t != 0);
   final aspects = turned ? await pageAspects(now) : const <double>[];
-  final bytes = await assemblePdf(now, model.picks, files: files);
-  final before = await keepEarlierVersion(
-    now,
-    // Until Undo is gone.
-    settle: undoToastDuration + const Duration(seconds: 1),
-  );
+  final bytes = await assemblePdf(now, picks, files: files);
+  final before = await keepEarlierVersion(now, settle: settle);
   await Library.shared.replacePdf(now, bytes);
-  final order = model.order;
+  // Inserted pages have no ink or marks of this score's.
+  final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
   ScoreInk.of(score.id).remapPages(order);
   ScoreMarks.of(score.id).remapPages(order);
   if (turned) {

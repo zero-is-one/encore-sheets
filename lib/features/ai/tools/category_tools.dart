@@ -8,7 +8,8 @@ import 'tool_kit.dart';
 /// Making categories and adding values to them. Both only add, so they
 /// don't wait for a backup; scores get values with update_scores.
 abstract final class CategoryTools {
-  static final _library = Schema.string(
+  /// The argument that names the library.
+  static final library = Schema.string(
     'Library name; needed only when there are several (list_libraries)',
   );
 
@@ -27,7 +28,7 @@ abstract final class CategoryTools {
           'type': 'boolean',
           'description': 'A score has one value at most (default: several)',
         },
-        'library': _library,
+        'library': library,
       },
       required: ['name'],
       run: _create,
@@ -40,7 +41,7 @@ abstract final class CategoryTools {
       properties: {
         'category': Schema.string('Category name'),
         'values': Schema.strings,
-        'library': _library,
+        'library': library,
       },
       required: ['category', 'values'],
       run: _addValues,
@@ -53,17 +54,28 @@ abstract final class CategoryTools {
     final library = Library.shared;
     final name = args.text('library');
     if (name != null && name.isNotEmpty) {
-      return library.libraries
-              .where((l) => sameValue(libraryName(l), name))
-              .firstOrNull
-              ?.uid ??
-          (throw ToolError('No library "$name". Use list_libraries.'));
+      return libraryNamed(name).uid;
     }
     return library.categoriesLibrary?.uid ??
         (throw ToolError('There are several libraries: give library.'));
   }
 
-  static Map<String, Object?> _json(String libraryUid, String uid) {
+  /// The category [args] names (under `category`), and its library's uid.
+  static (String, ScoreCategory) named(Map<String, Object?> args) {
+    final name = args.requiredText('category');
+    final lib = _libraryUid(args);
+    final c = Library.shared
+        .categoriesOf(lib)
+        .where((c) => sameValue(c.name, name))
+        .firstOrNull;
+    if (c == null) {
+      throw ToolError('No category "$name". Use list_categories.');
+    }
+    return (lib, c);
+  }
+
+  /// What the tools say about category [uid].
+  static Map<String, Object?> json(String libraryUid, String uid) {
     final c = Library.shared
         .categoriesOf(libraryUid)
         .firstWhere((c) => c.uid == uid);
@@ -95,23 +107,15 @@ abstract final class CategoryTools {
       }
     });
     AiStore.shared.report(by, AiActivityKind.categoriesChanged);
-    return _json(lib, made.uid);
+    return json(lib, made.uid);
   }
 
   static Map<String, Object?> _addValues(
     Map<String, Object?> args,
     AiAssistant by,
   ) {
-    final name = args.requiredText('category');
-    final lib = _libraryUid(args);
+    final (lib, c) = named(args);
     final library = Library.shared;
-    final c = library
-        .categoriesOf(lib)
-        .where((c) => sameValue(c.name, name))
-        .firstOrNull;
-    if (c == null) {
-      throw ToolError('No category "$name". Use list_categories.');
-    }
     final values = args.texts('values') ?? const [];
     if (values.isEmpty) throw ToolError('values must list at least one');
     library.batch(() {
@@ -120,6 +124,6 @@ abstract final class CategoryTools {
       }
     });
     AiStore.shared.report(by, AiActivityKind.categoriesChanged);
-    return _json(lib, c.uid);
+    return json(lib, c.uid);
   }
 }

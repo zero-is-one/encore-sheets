@@ -76,6 +76,14 @@ class _AiHostState extends State<AiHost> {
       a.assistant,
       a.count,
     ),
+    AiActivityKind.practiceLogChanged => l10n.aiChangedPracticeLog(a.assistant),
+    AiActivityKind.practiceLoggingOn => l10n.aiTurnedOnPracticeLog(a.assistant),
+    AiActivityKind.markingsChanged => l10n.aiChangedMarkings(
+      a.assistant,
+      a.name,
+    ),
+    AiActivityKind.pagesChanged => l10n.aiChangedPages(a.assistant, a.name),
+    AiActivityKind.librariesChanged => l10n.aiChangedLibraries(a.assistant),
   };
 
   void _arrived() {

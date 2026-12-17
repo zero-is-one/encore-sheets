@@ -86,16 +86,16 @@ void main() {
     expect(AiStore.shared.assistants, isEmpty);
   });
 
-  testWidgets('each assistant may read the practice log once allowed', (
+  testWidgets('each assistant may use the practice log until turned off', (
     tester,
   ) async {
     final a = AiStore.shared.addAssistant('Claude');
     await openPage(tester);
-    expect(a.practice, isFalse);
+    expect(a.practice, isTrue);
     await tester.tap(
-      find.widgetWithText(SettingsRow, 'Can read and add to the practice log'),
+      find.widgetWithText(SettingsRow, 'Can read and change the practice log'),
     );
     await tester.pump();
-    expect(a.practice, isTrue);
+    expect(a.practice, isFalse);
   });
 }

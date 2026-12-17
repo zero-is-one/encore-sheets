@@ -31,6 +31,25 @@ typedef PageRect = ({int page, Rect rect});
 class AnnotationSession extends ChangeNotifier {
   AnnotationSession() {
     _hand = before = (tool, pen);
+    _live.add(this);
+  }
+
+  static final _live = <AnnotationSession>{};
+
+  /// Score [id]'s ink was changed by something other than the page being
+  /// marked up (an AI assistant): what was picked up there is let go, as
+  /// it's known by its place among the page's ink.
+  static void inkEditedElsewhere(int id) {
+    for (final s in [..._live]) {
+      if (s.ink?.id != id || s.inkSelection.isEmpty) continue;
+      s.update(() => s.inkSelection = {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _live.remove(this);
+    super.dispose();
   }
 
   AnnotationTool tool = AnnotationTool.pencil;

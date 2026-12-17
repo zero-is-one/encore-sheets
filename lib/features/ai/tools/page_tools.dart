@@ -6,6 +6,8 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
 import '../../../core/widgets/score_document.dart';
+import '../../reader/annotation/ink/ink_model.dart';
+import '../../share/share_export.dart';
 import 'tool_kit.dart';
 
 /// Pictures of a score's pages, so an assistant that can see images can
@@ -21,8 +23,8 @@ abstract final class PageTools {
       name: 'get_page_image',
       title: 'Get page image',
       description:
-          'A picture (PNG) of one page of a score as printed, without the '
-          'user\'s markings. Use it to read details the PDF text doesn\'t '
+          'A picture (PNG) of one page of a score as printed, or with '
+          'markings true, with what the user marked on it. Use it to read details the PDF text doesn\'t '
           'give (scanned music has none): title, composer, key and time '
           'signatures, tempo, or a book\'s contents page to make '
           'bookmarks from. Pages are 1-based. Ask for few pages: each is '
@@ -35,6 +37,7 @@ abstract final class PageTools {
           min: minWidth,
           max: maxWidth,
         ),
+        'markings': Schema.flag,
       },
       required: ['score_id'],
       readOnly: true,
@@ -43,21 +46,24 @@ abstract final class PageTools {
         page: args.integer('page', min: 1) ?? 1,
         width:
             args.integer('width', min: minWidth, max: maxWidth) ?? defaultWidth,
+        markings: args.flag('markings'),
       ),
     ),
   ];
 
   /// Page [page] (1-based) of [s] drawn [width] pixels wide: the result
-  /// carries the PNG under [toolImage].
+  /// carries the PNG under [toolImage]. With [markings], as the reader
+  /// shows it: ink on shown layers, and music cut out or pasted in.
   static Future<Map<String, Object?>> image(
     Score s, {
     required int page,
     int width = defaultWidth,
+    bool markings = false,
   }) async {
     if (Library.isMissing(s)) {
       throw ToolError('The PDF of "${s.title}" is missing from the library');
     }
-    final drawn = await _draw(s, page, width);
+    final drawn = await _draw(s, page, width, markings: markings);
     if (drawn == null) {
       throw ToolError('Page $page of "${s.title}" couldn\'t be drawn');
     }
@@ -76,8 +82,9 @@ abstract final class PageTools {
   static Future<({Uint8List png, int count, int height})?> _draw(
     Score s,
     int number,
-    int width,
-  ) async {
+    int width, {
+    required bool markings,
+  }) async {
     try {
       return await Pdfrx.runAsBackgroundWork(() async {
         final doc = await openScoreDocument(s);
@@ -88,6 +95,15 @@ abstract final class PageTools {
           }
           final page = doc.pages[number - 1];
           final height = (width * page.height / page.width).round();
+          if (markings) {
+            final png = await pageWithInk(
+              page,
+              ScoreInk.of(s.id),
+              number - 1,
+              dpi: width / page.width * 72,
+            );
+            return (png: png, count: count, height: height);
+          }
           final image = await page.renderForDisplay(
             width: width,
             height: height,

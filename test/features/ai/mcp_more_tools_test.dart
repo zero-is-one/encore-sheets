@@ -5,11 +5,13 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/features/ai/ai_store.dart';
 import 'package:encore_sheets/features/ai/mcp_server.dart';
 import 'package:encore_sheets/features/logbook/practice_log.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'mcp_test_client.dart';
 
-/// Bookmarks, the Trash, writing to the practice log, practice settings
+/// Bookmarks, layers, the Trash, writing to the practice log, practice settings
 /// and resources.
 void main() {
   late AiServer server;
@@ -118,16 +120,66 @@ void main() {
     expect(Library.shared.isTrashed(s.id), isFalse);
   });
 
+  test('layers: renamed, hidden, shown and deleted', () async {
+    final token = await pair();
+    SharedLayers.reset();
+    addTearDown(SharedLayers.reset);
+    final s = Library.shared.scores.first;
+    final ink = ScoreInk.of(s.id);
+    final shared = SharedLayers.all.single;
+    final own = AnnotationLayer('Claude');
+    ink.addOwnLayer(own);
+    addTearDown(() => ink.ownLayers.remove(own));
+    Future<Map<String, Object?>> call(
+      String name,
+      AnnotationLayer l, [
+      Map<String, Object?> args = const {},
+    ]) =>
+        client.tool(name, token, {'score_id': s.id, 'layer_id': l.id, ...args});
+
+    // Hiding loses nothing, so it doesn't ask for a backup; renaming does.
+    final hidden = await call('update_layer', own, {'visible': false});
+    expect(own.visible, isFalse);
+    expect(hidden['layers'], [
+      {
+        'layer_id': own.id,
+        'name': 'Claude',
+        'on': 'this score',
+        'hidden': true,
+      },
+      {'layer_id': shared.id, 'name': shared.name, 'on': 'every score'},
+    ]);
+    await call('update_layer', own, {'visible': true});
+    expect(own.visible, isTrue);
+    final held = await call('update_layer', own, {'name': 'Bowings'});
+    expect(held['error'], contains('create_backup'));
+    final taken = await call('update_layer', own, {'name': shared.name});
+    expect(taken['error'], contains('already has a layer'));
+    await call('update_layer', own, {'name': 'Bowings', 'skip_backup': true});
+    expect(own.name, 'Bowings');
+
+    final every = await call('delete_layer', shared);
+    expect(every['error'], contains('every_score'));
+    expect(SharedLayers.all, [shared]);
+    final gone = await call('delete_layer', own);
+    expect(gone['deleted'], 'Bowings');
+    expect(ink.ownLayers, isEmpty);
+    final last = await call('delete_layer', shared, {'every_score': true});
+    expect(last['error'], contains('only layer'));
+  });
+
   test('practice can be logged and goals set, once allowed', () async {
     final token = await pair();
     final s = Library.shared.scores.first;
+    final by = AiStore.shared.assistantFor(token)!;
+    AiStore.shared.setPractice(by, on: false);
     final shut = await client.tool('log_practice', token, {
       'entries': [
         {'score_id': s.id, 'minutes': 20},
       ],
     });
     expect(shut['error'], contains('Connect an AI'));
-    AiStore.shared.setPractice(AiStore.shared.assistantFor(token)!, on: true);
+    AiStore.shared.setPractice(by, on: true);
 
     final log = PracticeLog.shared;
     final wasOn = log.enabled;
@@ -145,7 +197,13 @@ void main() {
       ],
     });
     expect(off['error'], contains('logging is off'));
-    log.enabled = true;
+    AiStore.shared.setPractice(by, on: false);
+    final kept = await client.tool('turn_on_practice_logging', token);
+    expect(kept['error'], contains('Connect an AI'));
+    expect(log.enabled, isFalse);
+    AiStore.shared.setPractice(by, on: true);
+    await client.tool('turn_on_practice_logging', token);
+    expect(log.enabled, isTrue);
     final future = await client.tool('log_practice', token, {
       'entries': [
         {'score_id': s.id, 'minutes': 20, 'date': '2999-01-01'},

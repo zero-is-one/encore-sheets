@@ -15,6 +15,17 @@ abstract final class PracticeLogTools {
   static const maxMinutes = 600;
 
   static final all = [
+    const McpTool(
+      name: 'turn_on_practice_logging',
+      title: 'Turn on practice logging',
+      description:
+          'Turns on "Keep a practice log" in the Logbook: from then on the '
+          'app records how long the user reads each score and setlist, and '
+          'how often they open them. Only when the user asks for it or '
+          'agrees to it. They can turn it off in the Logbook.',
+      properties: {},
+      run: _turnOn,
+    ),
     McpTool(
       name: 'log_practice',
       title: 'Log practice',
@@ -23,8 +34,9 @@ abstract final class PracticeLogTools {
           'a score away from the app. Each entry adds minutes and one open '
           'to a score on a day (today unless date is given, up to '
           '$maxDaysBack days back), and to a setlist if given. Only when '
-          'the user allows this assistant to use the practice log and has '
-          'turned logging on. Tell the user what you logged.',
+          'the user allows this assistant to use the practice log and '
+          'logging is on (see turn_on_practice_logging). Tell the user what '
+          'you logged.',
       properties: {
         'entries': {
           'type': 'array',
@@ -84,13 +96,27 @@ abstract final class PracticeLogTools {
     ),
   ];
 
+  static Map<String, Object?> _turnOn(
+    Map<String, Object?> args,
+    AiAssistant by,
+  ) {
+    PracticeTools.checkAllowed(by);
+    final log = PracticeLog.shared;
+    if (!log.enabled) {
+      log.enabled = true;
+      AiStore.shared.report(by, AiActivityKind.practiceLoggingOn);
+    }
+    return {'logging': true};
+  }
+
   static Map<String, Object?> _log(Map<String, Object?> args, AiAssistant by) {
     PracticeTools.checkAllowed(by);
     final log = PracticeLog.shared;
     if (!log.enabled) {
       throw ToolError(
-        'Practice logging is off, so nothing was logged. The user can turn '
-        'it on in the Logbook.',
+        'Practice logging is off, so nothing was logged. Ask the user '
+        'whether to turn it on: if yes, call turn_on_practice_logging and '
+        'then repeat this call.',
       );
     }
     final raw = args['entries'];
@@ -158,12 +184,15 @@ abstract final class PracticeLogTools {
     };
   }
 
-  /// The day [text] names ("2026-12-11"), [today] when null; within the
+  /// The day [text] names ("2026-12-11").
+  static DateTime parseDay(String text) =>
+      DateTime.tryParse(text) ?? (throw ToolError('date must be YYYY-MM-DD'));
+
+  /// The day [text] names, [today] when null; within the
   /// last [maxDaysBack] days.
   static DateTime _date(String? text, DateTime today) {
     if (text == null || text.isEmpty) return today;
-    final d = DateTime.tryParse(text);
-    if (d == null) throw ToolError('date must be YYYY-MM-DD');
+    final d = parseDay(text);
     // Midday, so the day stays the same whatever the clock does.
     final at = DateTime(d.year, d.month, d.day, 12);
     if (at.isAfter(today.add(const Duration(days: 1)))) {

@@ -117,6 +117,38 @@ class PracticeLog extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether [id] ('s12', 'lspring') was played on [date].
+  bool played(DateTime date, String id) =>
+      !_sample && (_days[_key(date)]?.containsKey(id) ?? false);
+
+  /// Corrects what's logged for [id] on [date]: its [minutes] or [views] in
+  /// all that day (null: as they are). Also while the log is off. Nothing
+  /// logged stays nothing. Call [changed] when done.
+  void correct(DateTime date, String id, {int? minutes, int? views}) {
+    if (_sample) return;
+    final t = _days[_key(date)]?[id];
+    if (t == null) return;
+    if (minutes != null) t.seconds = minutes * 60;
+    if (views != null) t.views = views;
+  }
+
+  /// Takes out what's logged on [date] (null: on any day) for [id] (null:
+  /// for everything). Returns how many entries went. Call [changed] when
+  /// done.
+  int erase({DateTime? date, String? id}) {
+    if (_sample) return 0;
+    var gone = 0;
+    for (final key in date == null ? [..._days.keys] : [_key(date)]) {
+      final day = _days[key];
+      if (day == null) continue;
+      final had = day.length;
+      id == null ? day.clear() : day.remove(id);
+      gone += had - day.length;
+      if (day.isEmpty) _days.remove(key);
+    }
+    return gone;
+  }
+
   /// The last [days] days, oldest first, ending today: by default every
   /// day since the first one logged (at least [logbookChartDays]).
   List<DayLog> days({int? days}) {
@@ -214,8 +246,7 @@ class PracticeLog extends ChangeNotifier {
     ]);
   }
 
-  static Map<String, Object?>? _dayJson(Map<String, _Tally>? day) =>
-      day == null
+  static Map<String, Object?>? _dayJson(Map<String, _Tally>? day) => day == null
       ? null
       : {
           for (final t in day.entries)
