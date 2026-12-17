@@ -1,7 +1,8 @@
 part of 'library.dart';
 
-/// The Trash: deleting, recovering and erasing scores. Erasing leaves a
-/// tombstone so sync knows the score was deleted.
+/// The Trash: deleting, recovering and erasing scores (setlists: see
+/// [LibrarySetlistTrash]). Erasing leaves a tombstone so sync knows the
+/// score was deleted.
 extension LibraryTrash on Library {
   bool isTrashed(int id) => _trash.any((t) => t.score.id == id);
 
@@ -71,37 +72,40 @@ extension LibraryTrash on Library {
     _changed();
   }
 
-  /// Erases the trashed scores and their files for good.
+  /// Erases the trashed scores, with their files, and setlists for good.
   void emptyTrash() {
     final gone = [..._trash];
     final removed = {for (final t in gone) t.score.id};
     _trash.clear();
+    final lists = _eraseSetlists();
     _leaveSetlists(removed.contains);
     for (final t in gone) {
       _changes.trash.remove(t.score.id);
       _changes.erased[t.score.id] = t;
       _erase(t);
     }
-    _changed(reconcile: false);
+    _changed(reconcile: lists);
   }
 
-  /// Takes the scores that are [gone] for good out of every setlist.
+  /// Takes the scores that are [gone] for good out of every setlist, the
+  /// Trash's included. Its empty slots stay.
   void _leaveSetlists(bool Function(int id) gone) {
+    Setlist without(Setlist l) => l.rearranged([
+      for (final (slot, id) in l.scoreIds.indexed)
+        if (!gone(id)) slot,
+    ]);
     _setlists = [
       for (final l in _setlists)
-        if (l.scoreIds.any(gone))
-          _changes.lists[l.id] = l.copyWith(
-            scoreIds: [
-              for (final id in l.scoreIds)
-                if (!gone(id)) id,
-            ],
-          )
-        else
-          l,
+        if (l.scoreIds.any(gone)) _changes.lists[l.id] = without(l) else l,
     ];
+    for (final (i, t) in _setlistTrash.indexed.toList()) {
+      if (!t.setlist.scoreIds.any(gone)) continue;
+      _setlistTrash[i] = (setlist: without(t.setlist), deletedAt: t.deletedAt);
+      _changes.reconcile = true;
+    }
   }
 
-  /// Erases scores trashed more than [Library.keepDays] ago, and forgets
+  /// Erases what was trashed more than [Library.keepDays] ago, and forgets
   /// tombstones older than [Library.keepTombstoneDays]. Setlists lose the
   /// erased scores, and any erased before that still had a place in one.
   void purgeExpired() {
@@ -116,13 +120,16 @@ extension LibraryTrash on Library {
     _goneSetlists.removeWhere((_, at) => at.isBefore(stoneCutoff));
     final forgot = stones != _goneScores.length + _goneSetlists.length;
     _trash.removeWhere(old.contains);
+    final oldLists = _eraseSetlists(cutoff);
     final here = {
       for (final s in _scores) s.id,
       for (final t in _trash) t.score.id,
     };
     bool gone(int id) => !here.contains(id);
-    final listed = _setlists.any((l) => l.scoreIds.any(gone));
-    if (old.isEmpty && !forgot && !listed) return;
+    final listed =
+        _setlists.any((l) => l.scoreIds.any(gone)) ||
+        _setlistTrash.any((t) => t.setlist.scoreIds.any(gone));
+    if (old.isEmpty && !oldLists && !forgot && !listed) return;
     if (listed) _leaveSetlists(gone);
     for (final t in old) {
       _erase(t);

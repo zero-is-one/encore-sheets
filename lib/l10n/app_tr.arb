@@ -728,7 +728,6 @@
   "libraryImportFailed": "İçe aktarma başarısız: {error}",
   "trashEyebrow": "KİTAPLIK",
   "trashTitle": "Çöp kutusu",
-  "trashIntro": "Bir notayı sildiğinizde tamamen silinmek yerine buraya gelir. Burada {days, plural, =1{1 gün} other{{days} gün}} kalır, sonra kalıcı olarak silinir. Kurtar, notayı işaretleri, yer imleri ve set listesindeki yerleriyle geri getirir.",
   "trashEmptyConfirm": "{count, plural, =1{1 nota kalıcı olarak silinsin mi? Bu geri alınamaz.} other{{count} nota kalıcı olarak silinsin mi? Bu geri alınamaz.}}",
   "trashEmpty": "Çöp kutusunu boşalt",
   "trashEmptied": "Çöp kutusu boşaltıldı",

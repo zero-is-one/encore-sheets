@@ -9,16 +9,24 @@ import 'app_icon/app_icon_choice.dart';
 
 /// How pages change on a turn.
 enum PageTransition {
-  off,
   slide,
   fade,
-  curl;
+  curl,
+  off;
 
   String label(AppLocalizations l10n) => switch (this) {
-    off => l10n.commonOff,
     slide => l10n.settingsTransitionSlide,
     fade => l10n.settingsTransitionFade,
     curl => l10n.settingsTransitionCurl,
+    off => l10n.commonOff,
+  };
+
+  /// A line under its name in the menu.
+  String hint(AppLocalizations l10n) => switch (this) {
+    slide => l10n.settingsTransitionSlideHint,
+    fade => l10n.settingsTransitionFadeHint,
+    curl => l10n.settingsTransitionCurlHint,
+    off => l10n.settingsTransitionOffHint,
   };
 }
 
@@ -32,6 +40,13 @@ enum FlipScores {
     setlists => l10n.settingsFlipSetlists,
     library => l10n.settingsFlipLibrary,
     off => l10n.commonOff,
+  };
+
+  /// A line under its name in the menu.
+  String hint(AppLocalizations l10n) => switch (this) {
+    setlists => l10n.settingsFlipSetlistsHint,
+    library => l10n.settingsFlipLibraryHint,
+    off => l10n.settingsFlipOffHint,
   };
 }
 
@@ -136,6 +151,14 @@ enum VariableWidth {
     medium => l10n.settingsVariableWidthMedium,
     high => l10n.settingsVariableWidthHigh,
     off => l10n.commonOff,
+  };
+
+  /// A line under its name in the menu.
+  String hint(AppLocalizations l10n) => switch (this) {
+    low => l10n.settingsVariableWidthLowHint,
+    medium => l10n.settingsVariableWidthMediumHint,
+    high => l10n.settingsVariableWidthHighHint,
+    off => l10n.settingsVariableWidthOffHint,
   };
 }
 

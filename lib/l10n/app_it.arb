@@ -728,7 +728,6 @@
   "libraryImportFailed": "Importazione non riuscita: {error}",
   "trashEyebrow": "LIBRERIA",
   "trashTitle": "Cestino",
-  "trashIntro": "Quando elimini uno spartito, finisce qui invece di essere cancellato. Resta per {days, plural, =1{1 giorno} other{{days} giorni}}, poi viene eliminato definitivamente. Recupera lo rimette al suo posto con annotazioni, segnalibri e posizioni nelle scalette.",
   "trashEmptyConfirm": "{count, plural, =1{Eliminare definitivamente 1 spartito? L’operazione non si può annullare.} other{Eliminare definitivamente {count} spartiti? L’operazione non si può annullare.}}",
   "trashEmpty": "Svuota cestino",
   "trashEmptied": "Cestino svuotato",

@@ -1,6 +1,8 @@
 ## Settings
 
-Open **Settings** at the bottom of the **Tools** menu. **Search** in the top bar finds settings by name too.
+Open **Settings** at the bottom of the **Tools** menu. **Search** in the top bar finds settings by name too, and you can change many of them right there.
+
+A setting with up and down arrows beside its value opens a menu of its choices, with a check on the one in use. Tap another to use it, or tap outside to leave it as it is.
 
 ### General
 

@@ -728,7 +728,6 @@
   "libraryImportFailed": "Falha na importação: {error}",
   "trashEyebrow": "BIBLIOTECA",
   "trashTitle": "Lixeira",
-  "trashIntro": "Quando você exclui uma partitura, ela vem para cá em vez de ser apagada. Ela fica aqui por {days, plural, =1{1 dia} other{{days} dias}} e depois é excluída para sempre. Recuperar a devolve com suas marcações, marcadores e lugares nas setlists.",
   "trashEmptyConfirm": "{count, plural, =1{Excluir 1 partitura para sempre? Isso não pode ser desfeito.} other{Excluir {count} partituras para sempre? Isso não pode ser desfeito.}}",
   "trashEmpty": "Esvaziar Lixeira",
   "trashEmptied": "Lixeira esvaziada",

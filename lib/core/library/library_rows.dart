@@ -86,30 +86,35 @@ Score _scoreOf(
   );
 }
 
-db.SetlistsCompanion _setlistRow(Setlist l, double sortKey) =>
-    db.SetlistsCompanion.insert(
-      id: l.id,
-      uid: l.uid,
-      name: l.name,
-      meta: drift.Value(l.meta),
-      folder: drift.Value(l.folder),
-      library: drift.Value(l.library),
-      notes: drift.Value(l.notes),
-      perform: drift.Value(l.perform),
-      playOrder: drift.Value(l.playOrder),
-      placeholders: drift.Value(
-        jsonEncode([
-          for (final p in l.placeholders) {'index': p.index, 'note': p.note},
-        ]),
-      ),
-      waiting: drift.Value(
-        jsonEncode({for (final e in l.waiting.entries) '${e.key}': e.value}),
-      ),
-      playedAt: drift.Value(_date(l.playedAt)),
-      addedAt: drift.Value(_date(l.addedAt)),
-      updatedAt: drift.Value(_date(l.updatedAt)),
-      sortKey: sortKey,
-    );
+/// [l]'s row, with [trashedAt] when it's in the Trash.
+db.SetlistsCompanion _setlistRow(
+  Setlist l,
+  double sortKey,
+  DateTime? trashedAt,
+) => db.SetlistsCompanion.insert(
+  id: l.id,
+  uid: l.uid,
+  name: l.name,
+  meta: drift.Value(l.meta),
+  folder: drift.Value(l.folder),
+  library: drift.Value(l.library),
+  notes: drift.Value(l.notes),
+  perform: drift.Value(l.perform),
+  playOrder: drift.Value(l.playOrder),
+  placeholders: drift.Value(
+    jsonEncode([
+      for (final p in l.placeholders) {'index': p.index, 'note': p.note},
+    ]),
+  ),
+  waiting: drift.Value(
+    jsonEncode({for (final e in l.waiting.entries) '${e.key}': e.value}),
+  ),
+  playedAt: drift.Value(_date(l.playedAt)),
+  addedAt: drift.Value(_date(l.addedAt)),
+  updatedAt: drift.Value(_date(l.updatedAt)),
+  trashedAt: drift.Value(_date(trashedAt)),
+  sortKey: sortKey,
+);
 
 /// The setlist in [r], playing [scoreIds] in that order.
 Setlist _setlistOf(db.SetlistRow r, List<int> scoreIds) => Setlist(

@@ -81,6 +81,13 @@ extension _Actions on _ReaderScreenState {
     _showToast(l10n.readerToolLocked(t.label(l10n)));
   }
 
+  /// Shows Tools › Trash, asked for from elsewhere ([Trash.openAsked]).
+  void _openTrash() {
+    if (!_inFront) return _whenBackInFront(#trash, _openTrash);
+    if (_cardOpen) _update(_closeCards);
+    _onTool(ReaderTool.trash);
+  }
+
   /// Asks how to print (with markings or clean; opened from a setlist,
   /// also this score or the whole setlist), then opens the system print
   /// dialog.

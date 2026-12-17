@@ -6,6 +6,7 @@ import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart' as drift;
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/item_uid.dart';
@@ -41,24 +42,21 @@ part 'library_rows.dart';
 part 'library_store.dart';
 part 'library_store_read.dart';
 part 'library_setlists.dart';
+part 'library_setlist_trash.dart';
 part 'library_sync.dart';
 part 'library_trash.dart';
 
 /// A score in the Trash and when it was deleted.
 typedef TrashedScore = ({Score score, DateTime deletedAt});
 
-/// Setlists just deleted, each with its old index, and the setlist that
-/// was playing then (see [LibrarySetlists.restoreSetlists]).
-typedef DeletedSetlists = ({List<(int, Setlist)> setlists, String? active});
-
-/// The library: every score, setlist and trashed score, which setlist is
+/// The library: every score and setlist, the Trash, which setlist is
 /// being played and which score is open. Saved to `library.db` whenever
 /// it changes (in memory only when storage isn't initialised, as in tests,
 /// where it starts with the sample library).
 ///
 /// Every score and setlist has a permanent `uid` shared across synced
-/// devices, and an `updatedAt` the library bumps on each edit. Erased
-/// scores and deleted setlists leave a tombstone (uid → when), so sync
+/// devices, and an `updatedAt` the library bumps on each edit. Scores and
+/// setlists erased from the Trash leave a tombstone (uid → when), so sync
 /// can tell a deletion from an item the other device never had.
 ///
 /// Scores and setlists can belong to libraries ([MusicLibrary], see
@@ -72,6 +70,7 @@ class Library extends ChangeNotifier {
     required List<Score> scores,
     required List<Setlist> setlists,
     List<TrashedScore> trash = const [],
+    List<TrashedSetlist> setlistTrash = const [],
     List<MusicLibrary> libraries = const [],
     Map<String, DateTime> goneScores = const {},
     Map<String, DateTime> goneSetlists = const {},
@@ -97,6 +96,7 @@ class Library extends ChangeNotifier {
          for (final l in setlists)
            l.uid.isEmpty ? l.copyWith(uid: newUid()) : l,
        ],
+       _setlistTrash = [...setlistTrash],
        _trash = [
          for (final t in trash)
            (score: _withUid(t.score), deletedAt: t.deletedAt),
@@ -169,6 +169,7 @@ class Library extends ChangeNotifier {
 
   List<Setlist> _setlists;
   final List<TrashedScore> _trash;
+  final List<TrashedSetlist> _setlistTrash;
   final Map<String, DateTime> _goneScores;
   final Map<String, DateTime> _goneSetlists;
   List<MusicLibrary> _libraries;
@@ -216,6 +217,7 @@ class Library extends ChangeNotifier {
     _setlists,
     _libraries,
     _trash.length,
+    _setlistTrash.length,
     _current,
     activeSetlistId,
     _touches,
@@ -412,6 +414,9 @@ class Library extends ChangeNotifier {
     _trash
       ..clear()
       ..addAll(fresh._trash);
+    _setlistTrash
+      ..clear()
+      ..addAll(fresh._setlistTrash);
     for (final (mine, theirs) in [
       (_goneScores, fresh._goneScores),
       (_goneSetlists, fresh._goneSetlists),

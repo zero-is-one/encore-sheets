@@ -96,9 +96,17 @@ extension _IncrementalStore on LibraryStore {
     }
   }
 
-  void _putSetlist(drift.Batch b, Setlist l, double key, Setlist? old) {
+  void _putSetlist(
+    drift.Batch b,
+    Setlist l,
+    double key,
+    Setlist? old, {
+    DateTime? trashedAt,
+  }) {
     // Not a replace: that would delete the setlist's entries too.
-    b.insertAllOnConflictUpdate(base.setlists, [_setlistRow(l, key)]);
+    b.insertAllOnConflictUpdate(base.setlists, [
+      _setlistRow(l, key, trashedAt),
+    ]);
     if (old == null || !_sameOrder(old.scoreIds, l.scoreIds)) {
       b
         ..deleteWhere(base.setlistEntries, (r) => r.setlistId.equals(l.id))

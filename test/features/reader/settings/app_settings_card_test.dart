@@ -1,20 +1,29 @@
+import 'package:encore_sheets/core/widgets/choice_menu.dart';
 import 'package:encore_sheets/features/reader/display_modes.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/search/recent_searches.dart';
 import 'package:encore_sheets/features/reader/settings/app_settings_card.dart';
+import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/settings/setting_entries.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
 
-Future<void> _pump(WidgetTester tester, {SettingEntry? open}) async {
-  tester.view.physicalSize = const Size(1200, 1600);
+Future<void> _pump(
+  WidgetTester tester, {
+  SettingEntry? open,
+  Size size = const Size(1200, 1600),
+  Locale locale = const Locale('en'),
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     LocalizedApp(
+      locale: locale,
       home: Scaffold(
         body: Stack(
           children: [
@@ -71,15 +80,127 @@ void main() {
     expect(find.text('Always show seek bar'), findsOneWidget);
   });
 
-  testWidgets('Display › Paper steps through its tones', (tester) async {
+  testWidgets('Display › Paper picks its tone from a menu', (tester) async {
     addTearDown(DisplayModes.reset);
+    RecentSearches.shared.clear();
     await _pump(tester, open: SettingEntry.paper);
     expect(find.text('White'), findsOneWidget);
     await tester.tap(find.text('Paper'));
-    await tester.pump();
-    expect(DisplayModes.live.paper, Paper.sepia);
+    await tester.pumpAndSettle();
+    // Opening it changes nothing.
+    expect(DisplayModes.live.paper, Paper.white);
     expect(find.text('Sepia'), findsOneWidget);
+    expect(find.text('Light notes on a dark page'), findsOneWidget);
+    await tester.tap(find.text('Night'));
+    await tester.pumpAndSettle();
+    expect(DisplayModes.live.paper, Paper.night);
+    expect(find.text('Night'), findsOneWidget);
+    expect(find.text('Sepia'), findsNothing);
+    expect(
+      RecentSearches.shared.picks.first,
+      const RecentPick.setting(SettingEntry.paper),
+    );
   });
+
+  testWidgets('Escape or a tap outside leaves a choice as it was', (
+    tester,
+  ) async {
+    final g = GeneralSettings.shared..reset();
+    RecentSearches.shared.clear();
+    await _pump(tester, open: SettingEntry.transitions);
+    for (final close in [
+      () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+      () => tester.tapAt(const Offset(5, 5)),
+    ]) {
+      await tester.tap(find.text('Page transitions'));
+      await tester.pumpAndSettle();
+      expect(find.text('Curl'), findsOneWidget);
+      await close();
+      await tester.pumpAndSettle();
+      expect(find.text('Curl'), findsNothing);
+      expect(find.text('Page transitions'), findsOneWidget);
+      expect(g.transition, PageTransition.slide);
+    }
+    expect(RecentSearches.shared.picks, isEmpty);
+  });
+
+  testWidgets('a choice works by keyboard', (tester) async {
+    final g = GeneralSettings.shared..reset();
+    addTearDown(g.reset);
+    await _pump(tester, open: SettingEntry.transitions);
+    Focus.of(tester.element(find.text('Page transitions'))).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(g.transition, PageTransition.fade);
+  });
+
+  testWidgets('screen readers hear a menu button and the choice in use', (
+    tester,
+  ) async {
+    GeneralSettings.shared.reset();
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, open: SettingEntry.transitions);
+    expect(
+      tester.getSemantics(find.text('Page transitions')),
+      isSemantics(
+        label: 'Page transitions\nSlide',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    await tester.tap(find.text('Page transitions'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.text('The next page pushes in')),
+      isSemantics(
+        label: 'Slide\nThe next page pushes in',
+        isSelected: true,
+        hasTapAction: true,
+      ),
+    );
+    semantics.dispose();
+  });
+
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    testWidgets('the menu stays on a narrow screen with large text ($locale)', (
+      tester,
+    ) async {
+      GeneralSettings.shared.reset();
+      const screen = Size(340, 420);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pump(
+        tester,
+        open: SettingEntry.flipScores,
+        size: screen,
+        locale: locale,
+      );
+      final row = find.byIcon(SettingEntry.flipScores.icon).last;
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      final items = find.byType(PopupMenuItem<MenuChoice>);
+      expect(items, findsNWidgets(3));
+      for (final e in items.evaluate()) {
+        final r = tester.getRect(find.byWidget(e.widget));
+        expect(r.left, greaterThanOrEqualTo(0));
+        expect(r.right, lessThanOrEqualTo(screen.width));
+      }
+      await tester.ensureVisible(items.last);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(items.last).bottom,
+        lessThanOrEqualTo(screen.height),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('Display › Display modes lists the built-in modes', (
     tester,

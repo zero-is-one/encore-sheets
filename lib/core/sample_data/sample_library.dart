@@ -12,6 +12,7 @@ export '../library/library.dart'
         LibraryFolders,
         LibraryItems,
         LibraryLibraries,
+        LibrarySetlistTrash,
         LibrarySetlists,
         LibraryTrash,
         TrashedScore;

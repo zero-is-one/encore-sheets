@@ -359,11 +359,11 @@
   },
   "settingsPageTransitions": "Page transitions",
   "@settingsPageTransitions": {
-    "description": "Row in Settings › Page turning; tapping cycles the animation used when a page turns (Off, Slide, Fade, Curl)."
+    "description": "Row in Settings › Page turning; tapping opens a menu of animations used when a page turns (Off, Slide, Fade, Curl)."
   },
   "settingsFlipScores": "Flip between scores",
   "@settingsFlipScores": {
-    "description": "Row in Settings › Page turning; tapping cycles where a turn past the last page goes (Setlists, Library, Off)."
+    "description": "Row in Settings › Page turning; tapping opens a menu of where a turn past the last page goes (Setlists, Library, Off)."
   },
   "settingsScrollStep": "Scroll step",
   "@settingsScrollStep": {
@@ -485,7 +485,7 @@
   },
   "settingsPageAlign": "Page alignment",
   "@settingsPageAlign": {
-    "description": "Row in Settings › Display; tapping cycles where a page sits when it leaves empty space above and below it (Center, Top, Bottom)."
+    "description": "Row in Settings › Display; tapping opens a menu of where a page sits when it leaves empty space above and below it (Center, Top, Bottom)."
   },
   "settingsAlignCenter": "Center",
   "@settingsAlignCenter": {
@@ -513,7 +513,7 @@
   },
   "settingsVariableWidth": "Variable width",
   "@settingsVariableWidth": {
-    "description": "Row in Settings › Annotation; tapping cycles how much stylus pressure changes line width (Low, Medium, High, Off). Each saved pen can also ignore pressure."
+    "description": "Row in Settings › Annotation; tapping opens a menu of how much stylus pressure changes line width (Low, Medium, High, Off). Each saved pen can also ignore pressure."
   },
   "settingsPresetsNote": "Save your current settings under a name, then switch back to them in one tap.",
   "@settingsPresetsNote": {
@@ -705,6 +705,22 @@
   "@settingsTransitionCurl": {
     "description": "Page transition value: the page curls over like paper. Keep short."
   },
+  "settingsTransitionSlideHint": "The next page pushes in",
+  "@settingsTransitionSlideHint": {
+    "description": "Line under Slide in the Page transitions menu. Keep short."
+  },
+  "settingsTransitionFadeHint": "One page melts into the next",
+  "@settingsTransitionFadeHint": {
+    "description": "Line under Fade in the Page transitions menu. Keep short."
+  },
+  "settingsTransitionCurlHint": "The corner lifts, like paper",
+  "@settingsTransitionCurlHint": {
+    "description": "Line under Curl in the Page transitions menu. Keep short."
+  },
+  "settingsTransitionOffHint": "The next page is just there",
+  "@settingsTransitionOffHint": {
+    "description": "Line under Off in the Page transitions menu: no animation. Keep short."
+  },
   "settingsFlipSetlists": "Setlists",
   "@settingsFlipSetlists": {
     "description": "Flip between scores value: a turn past the last page goes to the next score in the setlist. Keep short."
@@ -712,6 +728,18 @@
   "settingsFlipLibrary": "Library",
   "@settingsFlipLibrary": {
     "description": "Flip between scores value: a turn past the last page goes to the next score in the library. Keep short."
+  },
+  "settingsFlipSetlistsHint": "The last page goes on to the next piece of the setlist",
+  "@settingsFlipSetlistsHint": {
+    "description": "Line under Setlists in the Flip between scores menu."
+  },
+  "settingsFlipLibraryHint": "Outside a setlist too, to the next score in your library",
+  "@settingsFlipLibraryHint": {
+    "description": "Line under Library in the Flip between scores menu: what it does beyond the Setlists choice."
+  },
+  "settingsFlipOffHint": "Turning stops at the last page",
+  "@settingsFlipOffHint": {
+    "description": "Line under Off in the Flip between scores menu."
   },
   "settingsAdvanceSingle": "Single page",
   "@settingsAdvanceSingle": {
@@ -732,6 +760,22 @@
   "settingsVariableWidthHigh": "High",
   "@settingsVariableWidthHigh": {
     "description": "Variable width value: pen pressure changes line width a lot. Keep short."
+  },
+  "settingsVariableWidthLowHint": "Pressing harder widens the line a little",
+  "@settingsVariableWidthLowHint": {
+    "description": "Line under Low in the Variable width menu (pen pressure)."
+  },
+  "settingsVariableWidthMediumHint": "In between, the default",
+  "@settingsVariableWidthMediumHint": {
+    "description": "Line under Medium in the Variable width menu: between Low and High."
+  },
+  "settingsVariableWidthHighHint": "Pressing harder widens the line a lot",
+  "@settingsVariableWidthHighHint": {
+    "description": "Line under High in the Variable width menu (pen pressure)."
+  },
+  "settingsVariableWidthOffHint": "The same width however hard you press",
+  "@settingsVariableWidthOffHint": {
+    "description": "Line under Off in the Variable width menu (pen pressure)."
   },
   "settingsSearchFieldTitle": "Title",
   "@settingsSearchFieldTitle": {
@@ -827,7 +871,7 @@
   "@supportDiagnosticsSubject": {
     "description": "Subject of the shared diagnostics message (e.g. email subject). 'Encore Sheets' is the app name: don't translate it."
   },
-  "settingsAiAbout": "Turn on the server and an AI assistant you pair on the same network can find your scores, look at pictures of their pages, see and change your markings, get your recordings and audio tracks, edit pages, score details, bookmarks and practice settings, make, change and delete setlists, categories and libraries, move scores to the Trash, and back up your library. It can also turn on and use your practice log, unless you turn that off for it. It’s asked to suggest a backup before it changes what’s already there. Encore Sheets itself sends nothing to the cloud, but an assistant may pass what it reads to the company that runs it.",
+  "settingsAiAbout": "Turn on the server and an AI assistant you pair on the same network can find your scores, look at pictures of their pages, see and change your markings, get your recordings and audio tracks, edit pages, score details, bookmarks and practice settings, make and change setlists, make, change and delete categories and libraries, move scores and setlists to the Trash, and back up your library. It can also turn on and use your practice log, unless you turn that off for it. It’s asked to suggest a backup before it changes what’s already there. Encore Sheets itself sends nothing to the cloud, but an assistant may pass what it reads to the company that runs it.",
   "@settingsAiAbout": {
     "description": "Full explanation in Tools › Connect an AI, shown after tapping More. 'Encore Sheets' is the app name."
   },
@@ -1401,6 +1445,10 @@
         "example": "0.2"
       }
     }
+  },
+  "settingsDoublePressSuggestedHint": "Try this first",
+  "@settingsDoublePressSuggestedHint": {
+    "description": "Line under the shortest time in the Ignore double presses menu."
   },
   "settingsDoublePressNote": "For a pedal that turns two pages at one press. After a pedal or key runs an action, the same action is ignored for this long. Two quick turns on purpose also count as one, so use the shortest time that works. Previous page right after Next page still works. Pedals and keys only, not touch or face gestures.",
   "@settingsDoublePressNote": {
@@ -2672,6 +2720,14 @@
   "@displayPaperNight": {
     "description": "Label under the night (dark, inverted) paper swatch on the Display options card. Keep short (~8 characters)."
   },
+  "displayPaperSepiaHint": "Warm, softer on the eyes",
+  "@displayPaperSepiaHint": {
+    "description": "Line under Sepia in the Paper menu."
+  },
+  "displayPaperNightHint": "Light notes on a dark page",
+  "@displayPaperNightHint": {
+    "description": "Line under Night in the Paper menu."
+  },
   "displayHalfTurnsHint": "Turns stop at each page’s split line too",
   "@displayHalfTurnsHint": {
     "description": "Short note beside the Turn by heading on the Display options card while Page splits is chosen (or Stop at splits in Scroll view) and pages scroll: turns also stop at each page’s split line. One line."
@@ -3252,6 +3308,10 @@
   "@toolsPinHint": {
     "description": "Small hint at the bottom of the Tools menu list."
   },
+  "toolsMoreBelow": "More tools",
+  "@toolsMoreBelow": {
+    "description": "Small button over the bottom of the Tools menu list while more tools are hidden below. Tapping it scrolls down. Keep short."
+  },
   "toolsUnpin": "Unpin",
   "@toolsUnpin": {
     "description": "Label on the trash area that appears in the Tools menu while a pinned tool is dragged; dropping the tool there unpins it."
@@ -3688,7 +3748,7 @@
   "@helpPracticeTools": {
     "description": "Support › User guide text (shown in the app when the online guide can't open), paragraph 5 (practice tools)."
   },
-  "helpKeepSafe": "Safety: Tools › Sync keeps your devices the same, Tools › Backup saves your library to a file, and deleted scores wait {days} days in Trash.",
+  "helpKeepSafe": "Safety: Tools › Sync keeps your devices the same, Tools › Backup saves your library to a file, and deleted scores and setlists wait {days} days in Trash.",
   "@helpKeepSafe": {
     "description": "Support › User guide text (shown in the app when the online guide can't open), paragraph 6 (sync, backups and Trash). 'Tools › Sync', 'Tools › Backup' and 'Trash' are names in the app.",
     "placeholders": {
@@ -7016,9 +7076,9 @@
   "@aiPracticeLogAccess": {
     "description": "Switch row under a connected AI assistant in Tools › Connect an AI: lets that assistant read the practice log (time spent on each score), add to it, correct and delete entries, and set practice goals. On by default."
   },
-  "aiDeletedSetlist": "{assistant} deleted the setlist “{name}”",
-  "@aiDeletedSetlist": {
-    "description": "Short note shown over any screen when an AI assistant deletes a setlist.",
+  "aiTrashedSetlist": "{assistant} moved the setlist “{name}” to the Trash",
+  "@aiTrashedSetlist": {
+    "description": "Short note shown over any screen when an AI assistant deletes a setlist (it can still be recovered from the Trash).",
     "placeholders": {
       "assistant": {
         "type": "String",
@@ -7026,7 +7086,21 @@
       },
       "name": {
         "type": "String",
-        "example": "Sunday recital"
+        "example": "Sunday service"
+      }
+    }
+  },
+  "aiRestoredSetlist": "{assistant} recovered the setlist “{name}” from the Trash",
+  "@aiRestoredSetlist": {
+    "description": "Short note shown over any screen when an AI assistant brings a setlist back from the Trash.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      },
+      "name": {
+        "type": "String",
+        "example": "Sunday service"
       }
     }
   },
@@ -10033,7 +10107,7 @@
   },
   "browseMovedToTrash": "{count, plural, =1{Moved 1 score to Trash} other{Moved {count} scores to Trash}}",
   "@browseMovedToTrash": {
-    "description": "Toast after tapping Delete with scores selected, next to an Undo button. The scores went to the Trash, where they can also be recovered later. Short, one line.",
+    "description": "Toast after tapping Delete with scores selected, next to Undo and Open Trash buttons. The scores went to the Trash, where they can also be recovered later. Short, one line.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -10074,9 +10148,9 @@
   "@setlistsTitle": {
     "description": "Heading of the Setlists popover in the reader. A setlist is an ordered list of scores to play at a concert or rehearsal. The number of setlists follows it."
   },
-  "setlistsDeleted": "{count, plural, =1{Deleted 1 setlist} other{Deleted {count} setlists}}",
-  "@setlistsDeleted": {
-    "description": "Toast after deleting setlists, next to an Undo button that brings them back. Their scores stay in the library. Short, one line.",
+  "setlistsMovedToTrash": "{count, plural, =1{Moved 1 setlist to Trash} other{Moved {count} setlists to Trash}}",
+  "@setlistsMovedToTrash": {
+    "description": "Toast after deleting setlists, next to Undo and Open Trash buttons. The setlists went to the Trash, where they can also be recovered later; their scores stay in the library. Short, one line.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -10421,10 +10495,10 @@
   },
   "trashTitle": "Trash",
   "@trashTitle": {
-    "description": "Title of the Trash dialog (Tools › Trash), which holds deleted scores."
+    "description": "Title of the Trash dialog (Tools › Trash), which holds deleted scores and setlists."
   },
-  "trashIntro": "When you delete a score it comes here instead of being erased. It stays for {days, plural, =1{1 day} other{{days} days}}, then it's deleted for good. Recover puts it back with its markings, bookmarks and setlist places.",
-  "@trashIntro": {
+  "trashAbout": "Scores and setlists you delete come here instead of being erased. They stay for {days, plural, =1{1 day} other{{days} days}}, then they're deleted for good. Recover puts a score back with its markings, bookmarks and setlist places, and a setlist with its running order and notes.",
+  "@trashAbout": {
     "description": "Explanation at the top of the Trash dialog.",
     "placeholders": {
       "days": {
@@ -10443,7 +10517,7 @@
   },
   "trashEmpty": "Empty Trash",
   "@trashEmpty": {
-    "description": "Red button that erases every score in the Trash for good (also the confirm button). Keep short."
+    "description": "Red button that erases everything in the Trash for good (also the confirm button). Keep short."
   },
   "trashEmptied": "Trash emptied",
   "@trashEmptied": {
@@ -10451,11 +10525,11 @@
   },
   "trashRecover": "Recover",
   "@trashRecover": {
-    "description": "Button on a deleted score in the Trash: puts it back in the library. Keep short."
+    "description": "Button on a deleted score or setlist in the Trash: puts it back in the library. Keep short."
   },
   "trashRecovered": "Recovered {title}",
   "@trashRecovered": {
-    "description": "Toast after a score was recovered from the Trash.",
+    "description": "Toast after a score or setlist was recovered from the Trash.",
     "placeholders": {
       "title": {
         "type": "String",
@@ -10465,7 +10539,7 @@
   },
   "trashIsEmpty": "Trash is empty",
   "@trashIsEmpty": {
-    "description": "Shown in the Trash dialog when it holds no scores."
+    "description": "Shown in the Trash dialog when it holds nothing."
   },
   "trashDeletedToday": "deleted today",
   "@trashDeletedToday": {
@@ -10524,6 +10598,71 @@
     "description": "Confirmation before emptying the Trash when it holds both deleted scores and earlier versions of scores.",
     "placeholders": {
       "scores": {
+        "type": "int"
+      },
+      "versions": {
+        "type": "int"
+      }
+    }
+  },
+  "trashOpen": "Open Trash",
+  "@trashOpen": {
+    "description": "Button on the toast after deleting scores or setlists, after Undo: opens Tools › Trash. Keep short."
+  },
+  "trashSetlistSubtitle": "Setlist · {deleted} · {daysLeft, plural, =1{1 day left} other{{daysLeft} days left}}",
+  "@trashSetlistSubtitle": {
+    "description": "Subtitle of a deleted setlist in the Trash: what it is, when it was deleted (e.g. 'deleted yesterday'), and how many days remain before it is erased for good.",
+    "placeholders": {
+      "deleted": {
+        "type": "String",
+        "example": "deleted yesterday"
+      },
+      "daysLeft": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmptyConfirmSetlists": "{setlists, plural, =1{Delete 1 setlist for good? This can't be undone.} other{Delete {setlists} setlists for good? This can't be undone.}}",
+  "@trashEmptyConfirmSetlists": {
+    "description": "Confirmation before emptying the Trash when it holds only setlists.",
+    "placeholders": {
+      "setlists": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmptyConfirmScoresSetlists": "Delete {scores, plural, =1{1 score} other{{scores} scores}} and {setlists, plural, =1{1 setlist} other{{setlists} setlists}} for good? This can't be undone.",
+  "@trashEmptyConfirmScoresSetlists": {
+    "description": "Confirmation before emptying the Trash when it holds deleted scores and setlists.",
+    "placeholders": {
+      "scores": {
+        "type": "int"
+      },
+      "setlists": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmptyConfirmSetlistsVersions": "Delete {setlists, plural, =1{1 setlist} other{{setlists} setlists}} and {versions, plural, =1{1 earlier version} other{{versions} earlier versions}} for good? This can't be undone.",
+  "@trashEmptyConfirmSetlistsVersions": {
+    "description": "Confirmation before emptying the Trash when it holds deleted setlists and earlier versions of scores.",
+    "placeholders": {
+      "setlists": {
+        "type": "int"
+      },
+      "versions": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmptyConfirmAll": "Delete {scores, plural, =1{1 score} other{{scores} scores}}, {setlists, plural, =1{1 setlist} other{{setlists} setlists}} and {versions, plural, =1{1 earlier version} other{{versions} earlier versions}} for good? This can't be undone.",
+  "@trashEmptyConfirmAll": {
+    "description": "Confirmation before emptying the Trash when it holds deleted scores, deleted setlists and earlier versions of scores.",
+    "placeholders": {
+      "scores": {
+        "type": "int"
+      },
+      "setlists": {
         "type": "int"
       },
       "versions": {
@@ -11725,6 +11864,14 @@
   "@importOptionsNamingExact": {
     "description": "Import Settings dialog, naming choice: the file name without its extension, unchanged. Keep short."
   },
+  "importOptionsNamingSmartHint": "clair_de_lune becomes Clair De Lune",
+  "@importOptionsNamingSmartHint": {
+    "description": "Line under Smart in the Titles from file names menu: an example of a file name and the title made from it."
+  },
+  "importOptionsNamingExactHint": "The file name as it is",
+  "@importOptionsNamingExactHint": {
+    "description": "Line under Exact in the Titles from file names menu."
+  },
   "importOptionsPdfTitle": "Use the PDF’s own title",
   "@importOptionsPdfTitle": {
     "description": "Import Settings dialog, switch: when a PDF has a title stored in its document properties, use it instead of the file name."
@@ -11756,6 +11903,10 @@
   "importOptionsDuplicatesAgain": "Add again",
   "@importOptionsDuplicatesAgain": {
     "description": "Import Settings dialog, choice for a file already in the library: add it again as a new score."
+  },
+  "importOptionsDuplicatesAgainHint": "As a separate score",
+  "@importOptionsDuplicatesAgainHint": {
+    "description": "Line under Add again in the Already in the library menu."
   },
   "importOptionsSectionAddTo": "Add the new scores to",
   "@importOptionsSectionAddTo": {

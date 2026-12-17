@@ -25,6 +25,15 @@ Library _libraryFromJson(Map<String, Object?> j) {
               DateTime.now(),
         ),
     ],
+    setlistTrash: [
+      for (final t in (j['setlistTrash'] as List?) ?? const [])
+        (
+          setlist: Setlist.fromJson(((t as Map)['setlist'] as Map).cast()),
+          deletedAt:
+              DateTime.tryParse(t['deletedAt'] as String? ?? '') ??
+              DateTime.now(),
+        ),
+    ],
     libraries: [
       for (final l in (j['libraries'] as List?) ?? const [])
         MusicLibrary.fromJson((l as Map).cast()),
@@ -56,6 +65,13 @@ Map<String, Object?> _libraryToJson(Library l) => {
   'trash': [
     for (final t in l._trash)
       {'score': t.score.toJson(), 'deletedAt': t.deletedAt.toIso8601String()},
+  ],
+  'setlistTrash': [
+    for (final t in l._setlistTrash)
+      {
+        'setlist': t.setlist.toJson(),
+        'deletedAt': t.deletedAt.toIso8601String(),
+      },
   ],
   'libraries': [for (final x in l._libraries) x.toJson()],
   'tombstones': {

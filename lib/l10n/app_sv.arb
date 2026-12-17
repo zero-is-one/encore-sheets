@@ -728,7 +728,6 @@
   "libraryImportFailed": "Importen misslyckades: {error}",
   "trashEyebrow": "BIBLIOTEK",
   "trashTitle": "Papperskorg",
-  "trashIntro": "När du raderar ett notblad hamnar det här i stället för att tas bort. Det ligger kvar i {days, plural, =1{1 dag} other{{days} dagar}} och raderas sedan för gott. Återställ lägger tillbaka det med anteckningar, bokmärken och platser i setlistor.",
   "trashEmptyConfirm": "{count, plural, =1{Radera 1 notblad för gott? Det går inte att ångra.} other{Radera {count} notblad för gott? Det går inte att ångra.}}",
   "trashEmpty": "Töm Papperskorg",
   "trashEmptied": "Papperskorgen har tömts",

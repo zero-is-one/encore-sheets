@@ -728,7 +728,6 @@
   "libraryImportFailed": "Tuonti epäonnistui: {error}",
   "trashEyebrow": "KIRJASTO",
   "trashTitle": "Roskakori",
-  "trashIntro": "Kun poistat nuotin, se siirtyy tänne pysyvän poiston sijaan. Se säilyy täällä {days, plural, =1{1 päivän} other{{days} päivää}}, minkä jälkeen se poistetaan lopullisesti. Palauta tuo sen takaisin merkintöineen, kirjanmerkkeineen ja settilistapaikkoineen.",
   "trashEmptyConfirm": "{count, plural, =1{Poistetaanko 1 nuotti lopullisesti? Tätä ei voi kumota.} other{Poistetaanko {count} nuottia lopullisesti? Tätä ei voi kumota.}}",
   "trashEmpty": "Tyhjennä Roskakori",
   "trashEmptied": "Roskakori tyhjennetty",

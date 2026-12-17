@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/choice_menu.dart';
 import '../../annotation/stylus/pencil_gestures.dart';
 import '../app_prefs.dart';
 import '../settings_rows.dart';
@@ -120,10 +121,11 @@ class _StylusPageState extends State<StylusPage> {
                   icon: TablerIcons.clock,
                   label: l10n.settingsStylusReturnAfter,
                   value: l10n.settingsStylusReturnDelay(s.returnDelay),
-                  onCycle: () => s.update(
-                    () => s.returnDelay =
-                        _delays[(_delays.indexOf(s.returnDelay) + 1) %
-                            _delays.length],
+                  choices: MenuChoice.of(
+                    _delays,
+                    current: s.returnDelay,
+                    label: l10n.settingsStylusReturnDelay,
+                    onPick: (v) => s.update(() => s.returnDelay = v),
                   ),
                 ),
             ],

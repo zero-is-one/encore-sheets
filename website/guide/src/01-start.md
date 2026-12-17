@@ -20,7 +20,7 @@ The controls sit over the music and hide while you read. Tap the middle of the p
 4. **Seek bar.** Drag along it to look ahead and let go to jump there. The grid button at its left end shows every page as a thumbnail.
 5. **Round button:** opens [auto-turn and the page lock](#perform).
 
-**More** opens the **Tools** menu. Where this guide says **Tools** ›, start there. **Settings** and **Support** are at the bottom of it.
+**More** opens the **Tools** menu. Where this guide says **Tools** ›, start there. **Settings** and **Support** are at the bottom of it. When the list is longer than the screen, scroll it or tap **More tools** to see the rest.
 
 ### Make it yours
 

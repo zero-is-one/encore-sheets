@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
+import '../../../core/widgets/choice_menu.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/settings/settings_rows.dart';
 import '../../share/widgets/text_segmented.dart';
@@ -144,9 +145,6 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
     _fillTitle();
   });
 
-  T _next<T>(List<T> values, T v) =>
-      values[(values.indexOf(v) + 1) % values.length];
-
   void _import() =>
       Navigator.of(context)
           .pop(_o.copyWith(title: _titleEdited ? _title.text.trim() : ''));
@@ -218,8 +216,13 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
             icon: TablerIcons.forms,
             label: l10n.importOptionsNaming,
             value: _o.naming.label(l10n),
-            onCycle: () =>
-                _set(_o.copyWith(naming: _next(TitleRule.values, _o.naming))),
+            choices: MenuChoice.of(
+              TitleRule.values,
+              current: _o.naming,
+              label: (v) => v.label(l10n),
+              hint: (v) => v.hint(l10n),
+              onPick: (v) => _set(_o.copyWith(naming: v)),
+            ),
           ),
           if (single != null)
             ImportTitleField(
@@ -263,10 +266,12 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
             icon: TablerIcons.copy,
             label: l10n.importOptionsDuplicates,
             value: _o.duplicates.label(l10n),
-            onCycle: () => _set(
-              _o.copyWith(
-                duplicates: _next(DuplicateRule.values, _o.duplicates),
-              ),
+            choices: MenuChoice.of(
+              DuplicateRule.values,
+              current: _o.duplicates,
+              label: (v) => v.label(l10n),
+              hint: (v) => v.hint(l10n),
+              onPick: (v) => _set(_o.copyWith(duplicates: v)),
             ),
           ),
         ],
@@ -295,8 +300,12 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
               icon: TablerIcons.player_play,
               label: l10n.importOptionsAfterLabel,
               value: _o.after.label(l10n),
-              onCycle: () =>
-                  _set(_o.copyWith(after: _next(AfterImport.values, _o.after))),
+              choices: MenuChoice.of(
+                AfterImport.values,
+                current: _o.after,
+                label: (v) => v.label(l10n),
+                onPick: (v) => _set(_o.copyWith(after: v)),
+              ),
             ),
           ],
         ),

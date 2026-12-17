@@ -29,8 +29,8 @@ export 'tools/tool_kit.dart' show ToolAudio, ToolError, toolAudio, toolImage;
 /// metadata, pictures of their pages, what's marked on them and their
 /// audio (never the PDF files; the practice log only while the user allows
 /// it). They change setlists, scores' details, pages, markings, bookmarks
-/// and practice settings, categories and libraries, move scores to the
-/// Trash and back, and make backups. Changes to what's
+/// and practice settings, categories and libraries, move scores and
+/// setlists to the Trash and back, and make backups. Changes to what's
 /// already there wait for a recent backup, or for the user's word to go on
 /// without one ([BackupTools.guard]).
 abstract final class McpTools {

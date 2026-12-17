@@ -728,7 +728,6 @@
   "libraryImportFailed": "가져오기 실패: {error}",
   "trashEyebrow": "라이브러리",
   "trashTitle": "휴지통",
-  "trashIntro": "악보를 삭제하면 바로 지워지지 않고 여기로 와요. {days, plural, =1{1일} other{{days}일}} 동안 보관된 뒤 완전히 삭제돼요. 복구하면 필기, 북마크, 세트리스트 위치와 함께 되돌아가요.",
   "trashEmptyConfirm": "{count, plural, =1{악보 1개를 완전히 삭제할까요? 되돌릴 수 없어요.} other{악보 {count}개를 완전히 삭제할까요? 되돌릴 수 없어요.}}",
   "trashEmpty": "휴지통 비우기",
   "trashEmptied": "휴지통을 비웠어요",

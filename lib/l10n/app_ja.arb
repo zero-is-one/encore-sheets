@@ -728,7 +728,6 @@
   "libraryImportFailed": "読み込みに失敗しました：{error}",
   "trashEyebrow": "ライブラリ",
   "trashTitle": "ゴミ箱",
-  "trashIntro": "削除した楽譜はすぐに消去されず、ここに移ります。{days, plural, =1{1 日} other{{days} 日}}間保管された後、完全に削除されます。「復元」すると、書き込み、ブックマーク、セットリスト内の位置とともに元に戻ります。",
   "trashEmptyConfirm": "{count, plural, =1{楽譜 1 件を完全に削除しますか？元に戻せません。} other{楽譜 {count} 件を完全に削除しますか？元に戻せません。}}",
   "trashEmpty": "ゴミ箱を空にする",
   "trashEmptied": "ゴミ箱を空にしました",

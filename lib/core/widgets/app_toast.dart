@@ -9,6 +9,9 @@ import '../theme/encore_theme.dart';
 OverlayEntry? _entry;
 Timer? _timer;
 
+/// A button on a toast.
+typedef ToastAction = ({String label, VoidCallback onTap});
+
 /// How long a toast with a button stays: long enough to reach it on a tablet.
 const undoToastDuration = Duration(seconds: 7);
 
@@ -28,8 +31,14 @@ void showAppToastIn(
 
 /// Shows [message] ("Bookmark deleted") with an Undo button, for a delete
 /// that happened at once. Tapping Undo calls [onUndo] and hides the toast;
-/// the next toast, or the timeout, makes the delete final.
-void showUndoToast(BuildContext context, String message, VoidCallback onUndo) {
+/// the next toast, or the timeout, makes the delete final. [more] is a
+/// second button after it.
+void showUndoToast(
+  BuildContext context,
+  String message,
+  VoidCallback onUndo, {
+  ToastAction? more,
+}) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
   showActionToastIn(
@@ -37,28 +46,37 @@ void showUndoToast(BuildContext context, String message, VoidCallback onUndo) {
     message,
     action: context.l10n.commonUndo,
     onAction: onUndo,
+    more: more,
   );
 }
 
 /// Shows [message] in [overlay] with a button, long enough to reach it.
-/// Tapping the button hides the toast, then calls [onAction].
+/// Tapping the button hides the toast, then calls [onAction]. [more] is a
+/// second button after it.
 void showActionToastIn(
   OverlayState overlay,
   String message, {
   required String action,
   required VoidCallback onAction,
+  ToastAction? more,
 }) {
   late final OverlayEntry entry;
+  ToastAction hiding(String label, VoidCallback onTap) => (
+    label: label,
+    onTap: () {
+      _hide(entry);
+      onTap();
+    },
+  );
   entry = _show(
     overlay,
     undoToastDuration,
     _Pill(
       message: message,
-      action: action,
-      onAction: () {
-        _hide(entry);
-        onAction();
-      },
+      actions: [
+        hiding(action, onAction),
+        if (more != null) hiding(more.label, more.onTap),
+      ],
     ),
   );
 }
@@ -88,11 +106,10 @@ void _hide(OverlayEntry entry) {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.message, this.action, this.onAction});
+  const _Pill({required this.message, this.actions = const []});
 
   final String message;
-  final String? action;
-  final VoidCallback? onAction;
+  final List<ToastAction> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -106,37 +123,38 @@ class _Pill extends StatelessWidget {
       child: Container(
         padding: EdgeInsetsDirectional.fromSTEB(
           16,
-          action == null ? 9 : 4,
-          action == null ? 16 : 6,
-          action == null ? 9 : 4,
+          actions.isEmpty ? 9 : 4,
+          actions.isEmpty ? 16 : 6,
+          actions.isEmpty ? 9 : 4,
         ),
         decoration: BoxDecoration(
           color: EncoreColors.ink.withValues(alpha: 0.94),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: EncoreColors.border),
         ),
-        child: action == null
+        child: actions.isEmpty
             ? text
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(child: text),
                   const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: onAction,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(56, 40),
-                      foregroundColor: EncoreColors.amber,
-                    ),
-                    child: Text(
-                      action!,
-                      style: EncoreText.sans(
-                        size: TextSize.callout,
-                        weight: FontWeight.w600,
-                        color: EncoreColors.amber,
+                  for (final a in actions)
+                    TextButton(
+                      onPressed: a.onTap,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(56, 40),
+                        foregroundColor: EncoreColors.amber,
+                      ),
+                      child: Text(
+                        a.label,
+                        style: EncoreText.sans(
+                          size: TextSize.callout,
+                          weight: FontWeight.w600,
+                          color: EncoreColors.amber,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
       ),

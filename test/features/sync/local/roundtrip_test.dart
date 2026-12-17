@@ -286,6 +286,71 @@ void main() {
     expect((await toThis()).changes, 0);
   });
 
+  test('a setlist deleted on one device goes to the Trash on the other, and '
+      'recovering it there brings it back', () async {
+    final a = Directory('${tmp.path}/a')..createSync();
+    final b = Directory('${tmp.path}/b')..createSync();
+
+    /// Syncs the open device with [other], both ways; only the open one
+    /// is changed.
+    Future<void> sync(Snapshot other) async {
+      final side = LocalSide();
+      final plan = await Planner(
+        await side.snapshot(),
+        other,
+        const SyncOptions(
+          direction: SyncDirection.twoWay,
+          rule: MergeRule.newest,
+        ),
+      ).run();
+      await LocalApplier(
+        files: (_) => null,
+        fingerprints: side.fingerprints,
+      ).apply(plan.here);
+      await AppStorage.flush();
+    }
+
+    await useFolder(a);
+    final gig = Library.shared.saveSetlist(
+      const Setlist(
+        id: 'new',
+        name: 'Gig',
+        meta: '',
+        scoreIds: [],
+        notes: 'Capo',
+      ),
+    );
+    await AppStorage.flush();
+    final made = await LocalSide().snapshot();
+    await useFolder(b);
+    await sync(made);
+    final there = Library.shared.setlists.single;
+
+    await useFolder(a);
+    Library.shared.deleteSetlist(gig.id);
+    await AppStorage.flush();
+    // B still has it: it stays deleted here.
+    await sync(made);
+    expect(Library.shared.setlists, isEmpty);
+    final deleted = await LocalSide().snapshot();
+
+    await useFolder(b);
+    await sync(deleted);
+    expect(Library.shared.setlists, isEmpty);
+    expect(Library.shared.trashedSetlists.single.setlist.notes, 'Capo');
+    Library.shared.recoverSetlist(there.id);
+    await AppStorage.flush();
+    await sync(deleted);
+    expect(Library.shared.setlists.single.notes, 'Capo');
+    final recovered = await LocalSide().snapshot();
+
+    await useFolder(a);
+    expect(Library.shared.isSetlistTrashed(gig.id), isTrue);
+    await sync(recovered);
+    expect(Library.shared.setlists.single.id, gig.id);
+    expect(Library.shared.trashedSetlists, isEmpty);
+  });
+
   /// Device A's library brought to device B, which has been there before.
   Future<void> bring(Snapshot from, Map<String, File> files) async {
     final side = LocalSide();

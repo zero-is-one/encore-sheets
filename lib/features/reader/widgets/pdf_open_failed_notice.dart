@@ -53,7 +53,8 @@ class PdfOpenFailedNotice extends StatelessWidget {
       action: l10n.commonRemove,
     );
     if (!ok || !context.mounted) return;
-    trashScoresWithUndo(context, [score.id]);
+    // The library may be empty now, or the next PDF not open either.
+    trashScoresWithUndo(context, [score.id], openTrash: false);
     _openLibrary(context);
   }
 

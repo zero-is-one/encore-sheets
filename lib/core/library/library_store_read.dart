@@ -60,12 +60,19 @@ extension LibraryStoreRead on LibraryStore {
       (entries[r.setlistId] ??= []).add(r.scoreId);
     }
     final setlists = <Setlist>[];
+    final setlistTrash = <TrashedSetlist>[];
     for (final r in await (base.select(
       base.setlists,
     )..orderBy([(r) => drift.OrderingTerm(expression: r.sortKey)])).get()) {
-      setlists.add(_setlistOf(r, entries[r.id] ?? const []));
-      saved.setlistKeys[r.id] = r.sortKey;
+      final l = _setlistOf(r, entries[r.id] ?? const []);
+      if (_parse(r.trashedAt) case final at?) {
+        setlistTrash.add((setlist: l, deletedAt: at));
+      } else {
+        setlists.add(l);
+        saved.setlistKeys[r.id] = r.sortKey;
+      }
     }
+    LibrarySetlistTrash._newestFirst(setlistTrash);
     final stones = <String, Map<String, DateTime>>{
       'scores': {},
       'setlists': {},
@@ -80,6 +87,7 @@ extension LibraryStoreRead on LibraryStore {
       scores: scores,
       setlists: setlists,
       trash: trash,
+      setlistTrash: setlistTrash,
       libraries: await _readLibraries(valueById.values),
       goneScores: stones['scores']!,
       goneSetlists: stones['setlists']!,
@@ -103,6 +111,7 @@ extension LibraryStoreRead on LibraryStore {
       ..scoreOrder = [for (final s in taken.scores) s.id]
       ..trashOrder = [for (final x in taken.trash) x.score.id]
       ..setlists = {for (final l in taken.setlists) l.id: l}
+      ..setlistTrash = {for (final x in taken.setlistTrash) x.setlist.id: x}
       ..setlistOrder = [for (final l in taken.setlists) l.id]
       ..libraries = taken.libraries
       ..stones = taken.stones

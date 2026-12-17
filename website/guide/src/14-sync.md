@@ -18,11 +18,11 @@ Sync runs when you start it. Before anything changes you see what would move eac
 
 - **Direction:** **Both ways**, or update only one side.
 - **When both changed:** **Newest change wins** is the usual choice. **Ask me** shows both versions and lets you pick, and other choices always use one side or only add what's new.
-- **What syncs:** new scores, deletions, details, annotations, MIDI, setlists and libraries, and whether audio files go along. Scores deleted by a sync go to Trash.
+- **What syncs:** new scores, deletions, details, annotations, MIDI, setlists and libraries, and whether audio files go along. Scores and setlists deleted by a sync go to Trash.
 
 When two devices sync directly, the host's options count.
 
-Sync works both ways unless you choose otherwise: what you change on one device reaches the others, and a score you delete goes to Trash on them too. Encore remembers what both sides had after the last sync, so with **Newest change wins** the side you changed since then wins, even if a device's clock is wrong.
+Sync works both ways unless you choose otherwise: what you change on one device reaches the others, and a score or setlist you delete goes to Trash on them too. Recover it on one device and it comes back on the others. Encore remembers what both sides had after the last sync, so with **Newest change wins** the side you changed since then wins, even if a device's clock is wrong.
 
 **Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. Before you sync, and again afterwards, Encore says how many scores this happened to.
 
@@ -81,7 +81,9 @@ On a new device, pick **Restore my library** on the welcome screen and sign in t
 
 ### Trash
 
-- Deleted scores wait in **Trash** for 30 days, with their markings, bookmarks and setlist places. Tap **Recover** to bring one back.
+- Deleted scores and setlists wait in **Trash** for 30 days, then they are erased for good. Tap **Recover** to bring one back. After you delete something, the message at the bottom also has **Undo** and **Open Trash**.
+- A score comes back with its markings, bookmarks and setlist places.
+- A setlist comes back with its running order, empty slots, notes and details, in the folder it was in. If that folder is gone, it goes to the one above it. Scores of it that are still in Trash keep their places; scores erased since then are left out.
 - **Trash** also keeps a score as it was before you changed its pages, marked **Earlier version** with its page count and when it was changed. It holds the PDF with the ink, buttons, links and bookmarks it had then.
   **Restore** puts that version back in the score. The version it replaces goes to Trash in its turn, with any markings made since, so you can switch back. **Open as a separate score** makes a new score from it and leaves the current one alone. **Delete** erases it.
   Earlier versions are erased after 30 days too. Encore keeps the newest 5 of each score; if they all take more than 1 GB together, the oldest go first, but each score keeps its newest one. They stay on this device and aren't part of sync or backups. When a sync replaces a score's pages with ones changed on another device, the version that was here goes to Trash as well.

@@ -728,7 +728,6 @@
   "libraryImportFailed": "导入失败：{error}",
   "trashEyebrow": "曲库",
   "trashTitle": "回收站",
-  "trashIntro": "删除的乐谱会移到这里，而不是直接清除。它会保留 {days, plural, =1{1 天} other{{days} 天}}，之后将被永久删除。“恢复”会将它连同标记、书签和曲目单中的位置一起放回。",
   "trashEmptyConfirm": "{count, plural, =1{永久删除 1 份乐谱？此操作无法撤销。} other{永久删除 {count} 份乐谱？此操作无法撤销。}}",
   "trashEmpty": "清空回收站",
   "trashEmptied": "回收站已清空",

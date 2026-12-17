@@ -169,6 +169,8 @@ void main() {
       lib
           .byId(_setlist.scoreIds[1])
           .copyWith(
+            title: 'Angeline Baker',
+            composer: 'Paul Lizotte',
             keySignature: 'G major',
             seconds: 150,
             rating: 4,
@@ -184,6 +186,19 @@ void main() {
     for (final text in ['G major', '2:30', '4']) {
       expect(find.descendant(of: row, matching: find.text(text)), findsOne);
     }
+    final title = find.descendant(
+      of: row,
+      matching: find.text('Angeline Baker'),
+    );
+    final composer = find.descendant(
+      of: row,
+      matching: find.text('Paul Lizotte'),
+    );
+    expect(tester.getTopLeft(composer).dx, tester.getTopLeft(title).dx);
+    expect(
+      tester.getTopLeft(composer).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(title).dy),
+    );
     expect(_button('4 stars of 5'), findsOneWidget);
     expect(_button('Difficulty 2 of 3'), findsOneWidget);
   });

@@ -58,9 +58,11 @@ abstract final class SetlistEditTools {
       name: 'delete_setlist',
       title: 'Delete setlist',
       description:
-          'Deletes a setlist on every synced device (its scores stay in '
-          'the library). Confirm with the user first. Needs a recent '
-          'backup: see get_backup_status.',
+          'Moves a setlist to the Trash, on every synced device (its scores '
+          'stay in the library). The user can recover it for '
+          '${Library.keepDays} days (restore_setlist, or the Trash in the '
+          'app); after that it is erased. Confirm with the user first. Needs '
+          'a recent backup: see get_backup_status.',
       properties: {'id': _id, 'skip_backup': Schema.skipBackup},
       required: ['id'],
       destructive: true,
@@ -143,7 +145,13 @@ abstract final class SetlistEditTools {
     final l = args.setlist('id');
     BackupTools.guard(args, by);
     Library.shared.deleteSetlist(l.id);
-    AiStore.shared.report(by, AiActivityKind.setlistDeleted, name: l.name);
-    return {'deleted': l.id, 'name': l.name};
+    AiStore.shared.report(by, AiActivityKind.setlistTrashed, name: l.name);
+    return {
+      'deleted': l.id,
+      'name': l.name,
+      'message':
+          'Recoverable from the Trash for ${Library.keepDays} days '
+          '(restore_setlist).',
+    };
   }
 }

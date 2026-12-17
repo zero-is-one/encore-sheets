@@ -728,7 +728,6 @@
   "libraryImportFailed": "Error al importar: {error}",
   "trashEyebrow": "BIBLIOTECA",
   "trashTitle": "Papelera",
-  "trashIntro": "Cuando eliminas una partitura, viene aquí en lugar de borrarse. Se queda {days, plural, =1{1 día} other{{days} días}} y luego se elimina para siempre. Recuperar la devuelve con sus anotaciones, marcadores y lugares en los setlists.",
   "trashEmptyConfirm": "{count, plural, =1{¿Eliminar 1 partitura para siempre? No se puede deshacer.} other{¿Eliminar {count} partituras para siempre? No se puede deshacer.}}",
   "trashEmpty": "Vaciar Papelera",
   "trashEmptied": "Papelera vaciada",

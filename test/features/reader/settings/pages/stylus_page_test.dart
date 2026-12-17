@@ -65,6 +65,14 @@ void main() {
     expect(prefs.button, isNull);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
+  testWidgets('the return delay is picked from a menu', (tester) async {
+    prefs.returnOnLift = true;
+    await pump(tester, null);
+    await pick(tester, 'After', '1 s');
+    expect(prefs.returnDelay, 1);
+    expect(find.text('1 s'), findsOneWidget);
+  });
+
   testWidgets('each row says what it does and sets it', (tester) async {
     await pump(tester, {'doubleTap': 'eraser', 'squeeze': 'ignore'});
     expect(find.text('iPad setting: Pen / eraser'), findsOneWidget);

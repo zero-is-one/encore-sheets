@@ -728,7 +728,6 @@
   "libraryImportFailed": "Importul a eșuat: {error}",
   "trashEyebrow": "BIBLIOTECĂ",
   "trashTitle": "Coș",
-  "trashIntro": "Când ștergi o partitură, ajunge aici în loc să fie eliminată. Rămâne {days, plural, =1{1 zi} few{{days} zile} other{{days} de zile}}, apoi este ștearsă definitiv. Recuperează o pune la loc cu adnotările, marcajele și locurile din setlisturi.",
   "trashEmptyConfirm": "{count, plural, =1{Ștergi definitiv 1 partitură? Acțiunea nu poate fi anulată.} few{Ștergi definitiv {count} partituri? Acțiunea nu poate fi anulată.} other{Ștergi definitiv {count} de partituri? Acțiunea nu poate fi anulată.}}",
   "trashEmpty": "Golește coșul",
   "trashEmptied": "Coșul a fost golit",

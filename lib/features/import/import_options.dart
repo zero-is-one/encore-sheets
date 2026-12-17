@@ -15,6 +15,12 @@ enum TitleRule {
     smart => l10n.importOptionsNamingSmart,
     exact => l10n.importOptionsNamingExact,
   };
+
+  /// A line under its name in the menu.
+  String hint(AppLocalizations l10n) => switch (this) {
+    smart => l10n.importOptionsNamingSmartHint,
+    exact => l10n.importOptionsNamingExactHint,
+  };
 }
 
 /// What to do with a file that's already in the library.
@@ -27,6 +33,12 @@ enum DuplicateRule {
   String label(AppLocalizations l10n) => switch (this) {
     skip => l10n.importOptionsDuplicatesSkip,
     addAgain => l10n.importOptionsDuplicatesAgain,
+  };
+
+  /// A line under its name in the menu; null when it needs none.
+  String? hint(AppLocalizations l10n) => switch (this) {
+    skip => null,
+    addAgain => l10n.importOptionsDuplicatesAgainHint,
   };
 }
 

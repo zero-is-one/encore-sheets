@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/storage/db/search_db.dart';
+import 'package:encore_sheets/core/widgets/choice_menu.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/search/recent_searches.dart';
 import 'package:encore_sheets/features/reader/search/search_parts.dart';
@@ -155,8 +156,53 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
     // Best match: Page turners and shortcuts; one down: Page transitions,
-    // a choice, which opens Settings.
-    expect(_settings, [SettingEntry.transitions]);
+    // a choice, which offers its values.
+    expect(find.text('Curl'), findsOneWidget);
+    expect(GeneralSettings.shared.transition, PageTransition.slide);
+    await tester.tap(find.text('Fade'));
+    await tester.pumpAndSettle();
+    expect(GeneralSettings.shared.transition, PageTransition.fade);
+    expect(_settings, isEmpty);
+    // Back in the field.
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.focusNode!.hasFocus, isTrue);
+  });
+
+  testWidgets('a choice opens its menu at its row, and then at its pill', (
+    tester,
+  ) async {
+    addTearDown(GeneralSettings.shared.reset);
+    await _pump(tester, const Size(1280, 800));
+    await _type(tester, 'variable');
+    final row = tester.getRect(_row('Variable width'));
+    await tester.tap(_row('Variable width'));
+    await tester.pumpAndSettle();
+    final menu = find.byType(PopupMenuItem<MenuChoice>);
+    expect(menu, findsNWidgets(4));
+    expect(tester.getRect(menu.first).right, closeTo(row.right, 1));
+    // Dismissed: nothing changed, and it isn't a recent.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(GeneralSettings.shared.variableWidth, VariableWidth.medium);
+    expect(
+      RecentSearches.shared.picks,
+      isNot(contains(const RecentPick.setting(SettingEntry.variableWidth))),
+    );
+    await tester.tap(_row('Variable width'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('High'));
+    await tester.pumpAndSettle();
+    expect(GeneralSettings.shared.variableWidth, VariableWidth.high);
+    expect(find.text('High'), findsOneWidget);
+
+    await _type(tester, '');
+    await tester.tap(find.text('Variable width'));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(menu.first).left, greaterThanOrEqualTo(0));
+    await tester.tap(find.text('Low'));
+    await tester.pumpAndSettle();
+    expect(GeneralSettings.shared.variableWidth, VariableWidth.low);
+    expect(_settings, isEmpty);
   });
 
   testWidgets('late page hits keep the keyboard pick and clear on typing', (

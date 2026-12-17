@@ -101,7 +101,7 @@ class LocalApplier {
             lib.deleteSyncedLibrary(uid, at);
             changed++;
           case DeleteGroup(kind: GroupKind.setlist, :final uid, :final at):
-            lib.deleteSyncedSetlist(uid, at);
+            lib.trashSyncedSetlist(uid, at);
             changed++;
         }
       }

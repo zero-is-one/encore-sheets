@@ -28,8 +28,9 @@ import 'widgets/page_grid.dart';
 import 'widgets/page_thumb.dart';
 
 /// Full-screen grid of a score's pages: drag to reorder; select to rotate,
-/// duplicate, delete or extract; insert pages from another score or a
-/// file, or blank ones. Done writes the pages back to the score's PDF, and its ink and
+/// duplicate, delete, extract or drag several at once; insert pages from
+/// another score or a file, or blank ones. Undo steps back through it all.
+/// Done writes the pages back to the score's PDF, and its ink and
 /// marks follow their pages.
 class PageEditorScreen extends StatelessWidget {
   const PageEditorScreen({
@@ -252,6 +253,11 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     }
   }
 
+  /// The header's Undo and Ctrl+Z (Cmd+Z): takes back the last change.
+  void _stepBack() {
+    if (!_busy) _model.undo();
+  }
+
   /// Escape closes the insert menu first, then leaves like Back.
   void _escape() {
     if (_insertOpen) {
@@ -270,7 +276,12 @@ class _PageEditorBodyState extends State<PageEditorBody> {
         if (!didPop) unawaited(_done());
       },
       child: CallbackShortcuts(
-        bindings: {const SingleActivator(LogicalKeyboardKey.escape): _escape},
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): _escape,
+          const SingleActivator(LogicalKeyboardKey.keyZ, control: true):
+              _stepBack,
+          const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): _stepBack,
+        },
         child: Focus(autofocus: true, child: _body(context)),
       ),
     );
@@ -291,6 +302,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                     pageCount: _model.pages.length,
                     insertOpen: _insertOpen,
                     onBack: _done,
+                    onUndo: _model.canUndo ? _stepBack : null,
                     onInsert: () => setState(() => _insertOpen = !_insertOpen),
                     onDone: _done,
                   ),
@@ -310,15 +322,24 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                   left: 16,
                   right: 16,
                   bottom: 16,
-                  child: Center(
-                    child: PageActionBar(
-                      count: count,
-                      onRotateLeft: () => _model.rotateSelected(-1),
-                      onRotateRight: () => _model.rotateSelected(1),
-                      onDuplicate: _model.duplicateSelected,
-                      onDelete: _model.deleteSelected,
-                      onExtract: _busy ? () {} : _extract,
-                      onClear: _model.clearSelection,
+                  // Out of the way while dragging: pages can be dropped, and
+                  // the grid scrolls, down here.
+                  child: IgnorePointer(
+                    ignoring: _model.dragging,
+                    child: AnimatedOpacity(
+                      opacity: _model.dragging ? 0 : 1,
+                      duration: const Duration(milliseconds: 120),
+                      child: Center(
+                        child: PageActionBar(
+                          count: count,
+                          onRotateLeft: () => _model.rotateSelected(-1),
+                          onRotateRight: () => _model.rotateSelected(1),
+                          onDuplicate: _model.duplicateSelected,
+                          onDelete: _model.deleteSelected,
+                          onExtract: _busy ? () {} : _extract,
+                          onClear: _model.clearSelection,
+                        ),
+                      ),
                     ),
                   ),
                 ),
