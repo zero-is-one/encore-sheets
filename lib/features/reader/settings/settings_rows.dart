@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/choice_menu.dart';
 import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
@@ -64,7 +65,7 @@ class SettingsGroup extends StatelessWidget {
 }
 
 /// One settings row: icon and label, then (by what's given) a switch
-/// ([toggle]), a current [value] with ⌃⌄ to cycle it ([onCycle]) or a
+/// ([toggle]), a current [value] with ⌃⌄ that opens a menu of [choices] or a
 /// chevron to another page ([opens]), or an action label ([action]).
 class SettingsRow extends StatelessWidget {
   const SettingsRow({
@@ -73,7 +74,7 @@ class SettingsRow extends StatelessWidget {
     this.toggle,
     this.onToggle,
     this.value,
-    this.onCycle,
+    this.choices,
     this.opens = false,
     this.action,
     this.onTap,
@@ -85,10 +86,23 @@ class SettingsRow extends StatelessWidget {
   final bool? toggle;
   final VoidCallback? onToggle;
   final String? value;
-  final VoidCallback? onCycle;
+
+  /// What the row's menu offers, in order.
+  final List<MenuChoice>? choices;
   final bool opens;
   final String? action;
   final VoidCallback? onTap;
+
+  /// Opens the menu of [choices] under the row.
+  Future<void> _choose(BuildContext context) async {
+    final picked = await showChoiceMenu(
+      context,
+      title: label,
+      choices: choices!,
+    );
+    // Its page may have closed under the menu.
+    if (context.mounted) picked?.onPick();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +110,7 @@ class SettingsRow extends StatelessWidget {
       size: TextSize.callout,
       color: EncoreColors.textMuted,
     );
-    final tap = onTap ?? onCycle ?? onToggle;
+    final tap = onTap ?? (choices == null ? onToggle : () => _choose(context));
     final row = SizedBox(
       height: 46,
       child: Tap(
@@ -126,7 +140,7 @@ class SettingsRow extends StatelessWidget {
                       color: EncoreColors.amber,
                     ),
                   ),
-                if (onCycle != null) ...[
+                if (choices != null) ...[
                   const SizedBox(width: 6),
                   AppIcon(
                     TablerIcons.selector,
@@ -153,6 +167,10 @@ class SettingsRow extends StatelessWidget {
       return MergeSemantics(
         child: Semantics(toggled: on, child: row),
       );
+    }
+    // A menu row reads as one button: its label and current value.
+    if (choices != null) {
+      return MergeSemantics(child: Semantics(button: true, child: row));
     }
     return row;
   }

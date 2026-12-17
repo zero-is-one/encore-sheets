@@ -5,6 +5,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/db/search_db.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../browse/score_filter.dart' show searchFieldsKey;
+import '../settings/setting_entries.dart';
 import 'library_search.dart';
 import 'recent_searches.dart';
 import 'search_kind.dart';
@@ -136,6 +137,7 @@ class SearchResults extends StatelessWidget {
     required this.wide,
     required this.onItem,
     this.selected,
+    this.choiceRows = const {},
     super.key,
   });
 
@@ -146,6 +148,10 @@ class SearchResults extends StatelessWidget {
   /// A score, setlist, tool or setting row was picked.
   final ValueChanged<SearchItem> onItem;
   final SearchItem? selected;
+
+  /// A key for the row of each setting that opens a menu, so the menu can
+  /// open at it.
+  final Map<SettingEntry, GlobalKey> choiceRows;
 
   @override
   Widget build(BuildContext context) {
@@ -201,6 +207,7 @@ class SearchResults extends StatelessWidget {
                   itemBuilder: (context, j) {
                     final item = s.items[j];
                     return SearchItemRow(
+                      key: choiceRows[item.setting],
                       item: item,
                       selected: item == selected,
                       onTap: () => onItem(item),

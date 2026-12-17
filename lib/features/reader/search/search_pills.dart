@@ -16,7 +16,9 @@ class SearchPills extends StatefulWidget {
   const SearchPills({required this.picks, required this.onPick, super.key});
 
   final List<RecentPick> picks;
-  final ValueChanged<RecentPick> onPick;
+
+  /// A pill was tapped; the context is the pill's, for a menu to open at.
+  final void Function(BuildContext pill, RecentPick pick) onPick;
 
   @override
   State<SearchPills> createState() => _SearchPillsState();
@@ -70,7 +72,7 @@ class _SearchPillsState extends State<SearchPills> {
       pick: p,
       label: _label(l10n, p),
       dot: _dot(p),
-      onTap: () => widget.onPick(p),
+      onTap: (pill) => widget.onPick(pill, p),
     );
     if (_all) {
       return Wrap(
@@ -129,14 +131,14 @@ class _Pill extends StatelessWidget {
   final RecentPick pick;
   final String label;
   final bool dot;
-  final VoidCallback onTap;
+  final ValueChanged<BuildContext> onTap;
 
   @override
   Widget build(BuildContext context) {
     final search = pick.query != null;
     final icon = pick.tool?.icon ?? pick.setting?.icon ?? TablerIcons.history;
     return Tap(
-      onTap: onTap,
+      onTap: () => onTap(context),
       radius: _SearchPillsState._height / 2,
       color: search ? Colors.transparent : EncoreColors.fillRaised,
       border: Border.all(

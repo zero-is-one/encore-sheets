@@ -75,7 +75,8 @@ const progressBarPages = 3;
 /// [selected] (where Enter goes). A score says the page it was left on
 /// ("Page 3 of 8") and, past [progressBarPages] pages, shows it as a bar.
 /// A tool's row shows a lock when Restrictions lock it; a setting's row
-/// shows its switch, or its value and a chevron.
+/// shows its switch, or its value and an arrow: up and down for a menu,
+/// a chevron for a page.
 class SearchItemRow extends StatelessWidget {
   const SearchItemRow({
     required this.item,
@@ -177,13 +178,15 @@ class SearchItemRow extends StatelessWidget {
     return (null, s.title, sub, bar, false);
   }
 
-  /// The end of a setting's row: its switch, or its value and a chevron.
+  /// The end of a setting's row: its switch, or its value and what a
+  /// tap opens.
   static Widget _settingEnd(BuildContext context, SettingEntry e) {
     if (e.on case final on?) {
       // The row's tap flips it: the switch only shows the state.
       return EncoreSwitch(value: on, onTap: () {}, standalone: false);
     }
     final value = e.value(context);
+    final menu = e.kind == SettingKind.choice;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -202,9 +205,9 @@ class SearchItemRow extends StatelessWidget {
           ),
         const SizedBox(width: 4),
         AppIcon(
-          TablerIcons.chevron_right,
-          size: 14,
-          directional: true,
+          menu ? TablerIcons.selector : TablerIcons.chevron_right,
+          size: menu ? 11 : 14,
+          directional: !menu,
           color: EncoreColors.iconFaint,
         ),
       ],

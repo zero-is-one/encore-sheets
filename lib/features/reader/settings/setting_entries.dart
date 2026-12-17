@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/choice_menu.dart';
 import '../annotation/rail/tool_settings.dart';
 import '../display_modes.dart';
 import '../reader_models.dart';
@@ -43,7 +44,7 @@ enum SettingKind {
   /// A switch: flips in place.
   toggle,
 
-  /// Steps through its values on each tap.
+  /// Opens a menu of its values.
   choice,
 
   /// Opens a page of its own.
@@ -228,9 +229,8 @@ enum SettingEntry {
     };
   }
 
-  /// Flips a switch, or steps a choice to its next value, and saves.
-  /// Pages and categories have nothing to change here.
-  void change() {
+  /// Flips a switch and saves; every other kind has nothing to flip.
+  void flip() {
     switch (this) {
       case autoLock:
         _g.update(() => _g.autoLock = !_g.autoLock);
@@ -253,30 +253,72 @@ enum SettingEntry {
         _t.set(() => _t.stampsOpenPicker = !_t.stampsOpenPicker);
       case shapesOpenPicker:
         _t.set(() => _t.shapesOpenPicker = !_t.shapesOpenPicker);
-      case paper:
-        final live = DisplayModes.live;
-        live.paper = _next(Paper.values, live.paper);
-        DisplayModes.changed.value++;
-        DisplayModes.relay?.call();
-      case transitions:
-        _g.update(
-          () => _g.transition = _next(PageTransition.values, _g.transition),
-        );
-      case flipScores:
-        _g.update(() => _g.flip = _next(FlipScores.values, _g.flip));
-      case pageAlign:
-        _g.update(() => _g.pageAlign = _next(PageAlign.values, _g.pageAlign));
-      case variableWidth:
-        _g.update(
-          () =>
-              _g.variableWidth = _next(VariableWidth.values, _g.variableWidth),
-        );
       default:
         return;
     }
     PrefsStore.save();
   }
 
-  static T _next<T extends Enum>(List<T> values, T current) =>
-      values[(current.index + 1) % values.length];
+  /// What a choice's menu offers, the current value checked; empty for
+  /// every other kind. Picking one saves it, then runs [then].
+  List<MenuChoice> choices(AppLocalizations l10n, {VoidCallback? then}) {
+    List<MenuChoice> of<T>(
+      List<T> values,
+      T current,
+      String Function(T) label,
+      ValueChanged<T> set, {
+      String? Function(T)? hint,
+    }) => MenuChoice.of(
+      values,
+      current: current,
+      label: label,
+      hint: hint,
+      onPick: (v) {
+        set(v);
+        PrefsStore.save();
+        then?.call();
+      },
+    );
+    return switch (this) {
+      paper => of(
+        Paper.values,
+        DisplayModes.live.paper,
+        (v) => v.label(l10n),
+        hint: (v) => v.hint(l10n),
+        (v) {
+          DisplayModes.live.paper = v;
+          DisplayModes.changed.value++;
+          DisplayModes.relay?.call();
+        },
+      ),
+      transitions => of(
+        PageTransition.values,
+        _g.transition,
+        (v) => v.label(l10n),
+        hint: (v) => v.hint(l10n),
+        (v) => _g.update(() => _g.transition = v),
+      ),
+      flipScores => of(
+        FlipScores.values,
+        _g.flip,
+        (v) => v.label(l10n),
+        hint: (v) => v.hint(l10n),
+        (v) => _g.update(() => _g.flip = v),
+      ),
+      pageAlign => of(
+        PageAlign.values,
+        _g.pageAlign,
+        (v) => v.label(l10n),
+        (v) => _g.update(() => _g.pageAlign = v),
+      ),
+      variableWidth => of(
+        VariableWidth.values,
+        _g.variableWidth,
+        (v) => v.label(l10n),
+        hint: (v) => v.hint(l10n),
+        (v) => _g.update(() => _g.variableWidth = v),
+      ),
+      _ => const [],
+    };
+  }
 }

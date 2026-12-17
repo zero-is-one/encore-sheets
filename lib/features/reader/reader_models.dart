@@ -35,6 +35,13 @@ enum Paper {
     night => l10n.displayPaperNight,
   };
 
+  /// A line under its name in the menu; null when it needs none.
+  String? hint(AppLocalizations l10n) => switch (this) {
+    white => null,
+    sepia => l10n.displayPaperSepiaHint,
+    night => l10n.displayPaperNightHint,
+  };
+
   /// Filter applied to the rendered PDF page (null = untouched).
   ColorFilter? get filter => switch (matrix) {
     final m? => ColorFilter.matrix(m),

@@ -10,6 +10,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/db/search_db.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/choice_menu.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../open_reader.dart';
@@ -17,6 +18,7 @@ import '../settings/setting_entries.dart';
 import '../widgets/reader_tools.dart';
 import 'library_search.dart';
 import 'recent_searches.dart';
+import 'search_grip.dart';
 import 'search_pills.dart';
 import 'search_results.dart';
 
@@ -31,8 +33,9 @@ import 'search_results.dart';
 /// opens the tinted one.
 ///
 /// A score or setlist opens in the reader, a tool opens as from the Tools
-/// menu ([onTool]), a setting's switch flips in place, and any other
-/// setting opens Settings at it ([onSetting]).
+/// menu ([onTool]), a setting's switch flips in place, one with a few
+/// choices opens a menu of them, and any other setting opens Settings at
+/// it ([onSetting]).
 ///
 /// It reaches down to the keyboard (or the bottom of the screen), and its
 /// bottom edge drags up to keep more of the page in view; the height is
@@ -93,6 +96,14 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
   /// The row picked with ↑ ↓; null until then (while searching, the first
   /// row is tinted instead).
   ({int index, SearchItem item})? _selected;
+
+  /// The rows whose setting opens a menu, and the field: where the menu
+  /// opens.
+  final _choiceRows = {
+    for (final e in SettingEntry.values)
+      if (e.kind == SettingKind.choice) e: GlobalKey(),
+  };
+  final _fieldKey = GlobalKey();
 
   /// Height while the edge is being dragged.
   double? _dragging;
@@ -228,11 +239,16 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
     }
   }
 
-  /// Flips a switch here; opens Settings at anything else.
-  void _useSetting(SettingEntry e) {
+  /// Flips a switch or offers the choices here; opens Settings at
+  /// anything else. [pill] is the recents pill it was picked from.
+  void _useSetting(SettingEntry e, {BuildContext? pill}) {
+    if (e.kind == SettingKind.choice) {
+      unawaited(_choose(e, pill));
+      return;
+    }
     _recent.add(_query);
     if (e.kind == SettingKind.toggle) {
-      e.change();
+      e.flip();
       _recent.used(RecentPick.setting(e));
       return;
     }
@@ -240,10 +256,33 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
     widget.onSetting?.call(e);
   }
 
-  void _pick(RecentPick p) {
+  /// Opens [e]'s menu at its pill or row (at the field if Enter picked a
+  /// row that's scrolled away).
+  Future<void> _choose(SettingEntry e, BuildContext? pill) async {
+    final anchor =
+        pill ?? _choiceRows[e]?.currentContext ?? _fieldKey.currentContext;
+    if (anchor == null) return;
+    final typing = _focus.hasFocus;
+    final picked = await showChoiceMenu(
+      anchor,
+      title: e.label(context.l10n),
+      choices: e.choices(context.l10n),
+    );
+    if (!mounted) return;
+    if (picked != null) {
+      picked.onPick();
+      _recent
+        ..add(_query)
+        ..used(RecentPick.setting(e));
+      setState(() {});
+    }
+    if (typing) _focus.requestFocus();
+  }
+
+  void _pick(BuildContext pill, RecentPick p) {
     if (p.query case final q?) return _search(q);
     if (p.tool case final t?) return _open(toolItem(t));
-    if (p.setting case final e?) _useSetting(e);
+    if (p.setting case final e?) _useSetting(e, pill: pill);
   }
 
   /// Keep the picked item when late page hits shift the rows below them.
@@ -345,9 +384,28 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                         wide: width >= SearchPopover.narrow,
                         selected: selected,
                         onItem: _open,
+                        choiceRows: _choiceRows,
                       ),
                     ),
-                    _grip(context, height, room),
+                    SearchGrip(
+                      onStart: () => setState(() => _dragging = height),
+                      onDrag: (dy) => setState(
+                        () => _dragging = ((_dragging ?? height) + dy).clamp(
+                          SearchPopover.minHeight,
+                          room,
+                        ),
+                      ),
+                      onEnd: () {
+                        final h = _dragging;
+                        _dragging = null;
+                        // Dragged all the way down: reach down again next
+                        // time too.
+                        _recent.setHeight(
+                          h == null || h >= room - 1 ? null : h,
+                        );
+                      },
+                      onReset: () => _recent.setHeight(null),
+                    ),
                   ],
                 ),
               ),
@@ -373,6 +431,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
       child: Container(
+        key: _fieldKey,
         height: 44,
         padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
         decoration: BoxDecoration(
@@ -422,48 +481,6 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                 onTap: () => _search(''),
               ),
           ],
-        ),
-      ),
-    );
-  }
-
-  /// The bottom edge: drag to resize, double tap to reach down again.
-  Widget _grip(BuildContext context, double height, double room) {
-    return Semantics(
-      label: context.l10n.searchResize,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.resizeRow,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onVerticalDragStart: (_) => setState(() => _dragging = height),
-          onVerticalDragUpdate: (d) => setState(
-            () => _dragging = ((_dragging ?? height) + d.delta.dy).clamp(
-              SearchPopover.minHeight,
-              room,
-            ),
-          ),
-          onVerticalDragEnd: (_) {
-            final h = _dragging;
-            _dragging = null;
-            // Dragged all the way down: reach down again next time too.
-            _recent.setHeight(h == null || h >= room - 1 ? null : h);
-          },
-          onDoubleTap: () => _recent.setHeight(null),
-          child: Container(
-            height: 24,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: EncoreColors.divider)),
-            ),
-            child: Container(
-              width: 44,
-              height: 5,
-              decoration: BoxDecoration(
-                color: EncoreColors.iconFaint,
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-          ),
         ),
       ),
     );

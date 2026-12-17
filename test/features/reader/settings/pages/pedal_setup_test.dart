@@ -262,7 +262,13 @@ void main() {
     await press(tester, down);
     await press(tester, down, after: 80);
     expect(find.textContaining('Second press ignored.'), findsOneWidget);
+    // The row opens its times, the one in use checked.
     await tap(tester, 'Ignore double presses');
+    await tester.pumpAndSettle();
+    expect(find.text('0.5 s'), findsOneWidget);
+    await tester.tap(find.text('0.3 s'));
+    await tester.pumpAndSettle();
+    expect(DoublePress.shared.milliseconds, 300);
     expect(find.text('0.3 s'), findsOneWidget);
   });
 
