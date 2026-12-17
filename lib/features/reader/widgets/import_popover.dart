@@ -50,7 +50,7 @@ class ImportPopover extends StatelessWidget {
     onConnect: (s) => _connect(context, s),
     onDisconnect: (a) => _disconnect(context, a),
     onReconnect: (a) => _reconnect(context, a),
-    onPickGoogle: () => _pickGoogle(context),
+    onPickGoogle: (a) => _pickGoogle(context, a),
     onImslp: () => _imslp(context),
     onOtherApp: (app) => _otherApp(context, app),
   );
@@ -97,10 +97,12 @@ class ImportPopover extends StatelessWidget {
     onDismiss();
   }
 
-  /// Connects an account of [service], then browses it. Cancelling the
-  /// sign-in closes the menu.
+  /// Connects an account of [service], then browses it (Google Drive: in
+  /// its own picker, which signs in too). Cancelling the sign-in closes
+  /// the menu.
   Future<void> _connect(BuildContext context, CloudService service) async {
     if (_locked(context)) return;
+    if (service == CloudService.googleDrive) return _pickGoogle(context);
     final account = await connectCloud(context, service);
     if (!context.mounted) return;
     if (account == null) return onDismiss();
@@ -111,17 +113,25 @@ class ImportPopover extends StatelessWidget {
   /// the sign-in closes the menu.
   Future<void> _reconnect(BuildContext context, CloudAccount account) async {
     if (_locked(context)) return;
+    if (account.service == CloudService.googleDrive) {
+      return _pickGoogle(context, account);
+    }
     final back = await reconnectCloud(context, account);
     if (!context.mounted) return;
     if (back == null) return onDismiss();
     await _browse(context, back);
   }
 
-  /// Picks files in Google Drive's own picker and imports them.
-  /// Cancelling the picker closes the menu.
-  Future<void> _pickGoogle(BuildContext context) async {
+  /// Picks files in Google Drive's own picker (of [account], or one it
+  /// connects) and imports them. Our own browser would look empty: Google
+  /// shows the app only what was picked for it. Cancelling the picker
+  /// closes the menu.
+  Future<void> _pickGoogle(
+    BuildContext context, [
+    CloudAccount? account,
+  ]) async {
     if (_locked(context)) return;
-    final files = await pickFromGoogle(context);
+    final files = await pickFromGoogle(context, account: account);
     if (!context.mounted) return;
     if (files == null) return onDismiss();
     return _imported(context, importFiles(context, files));
@@ -131,6 +141,9 @@ class ImportPopover extends StatelessWidget {
   /// closes the menu too.
   Future<void> _browse(BuildContext context, CloudAccount account) async {
     if (_locked(context)) return;
+    if (account.service == CloudService.googleDrive) {
+      return _pickGoogle(context, account);
+    }
     final files = await browseCloud(context, account);
     if (!context.mounted) return;
     if (files == null) return onDismiss();

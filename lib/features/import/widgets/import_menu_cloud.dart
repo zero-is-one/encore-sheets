@@ -37,8 +37,8 @@ class ImportCloudList extends StatelessWidget {
   final ValueChanged<CloudAccount>? onDisconnect;
   final ValueChanged<CloudAccount>? onReconnect;
 
-  /// Opens Google Drive's own picker for more files.
-  final VoidCallback? onPickGoogle;
+  /// Opens Google Drive's own picker for more files of an account.
+  final ValueChanged<CloudAccount>? onPickGoogle;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +79,11 @@ class ImportCloudList extends StatelessWidget {
                     ),
             ),
             if (a.service == CloudService.googleDrive && !a.signedOut)
-              _GoogleNote(onPickMore: offline ? null : onPickGoogle),
+              _GoogleNote(
+                onPickMore: offline || onPickGoogle == null
+                    ? null
+                    : () => onPickGoogle!(a),
+              ),
           ],
           const ImportMenuDivider(),
         ],

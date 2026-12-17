@@ -19,7 +19,7 @@ Future<void> _pump(
   ValueChanged<CloudService>? onConnect,
   ValueChanged<CloudAccount>? onDisconnect,
   ValueChanged<CloudAccount>? onReconnect,
-  VoidCallback? onPickGoogle,
+  ValueChanged<CloudAccount>? onPickGoogle,
   ValueChanged<OtherApp>? onOtherApp,
   VoidCallback? onImslp,
 }) => tester.pumpWidget(
@@ -284,8 +284,8 @@ void main() {
       service: CloudService.googleDrive,
       name: 'band.library@gmail.com',
     );
-    var picks = 0;
-    await _pump(tester, accounts: [account], onPickGoogle: () => picks++);
+    final picks = <CloudAccount>[];
+    await _pump(tester, accounts: [account], onPickGoogle: picks.add);
     await tester.tap(find.text('Manage'));
     await tester.pump();
 
@@ -296,7 +296,7 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(find.text('Pick more…'));
-    expect(picks, 1);
+    expect(picks, [account]);
   });
 
   testWidgets('the shelf opens the Blank paper window', (tester) async {

@@ -62,8 +62,8 @@ class ImportMenu extends StatefulWidget {
   /// Sign a [CloudAccount.signedOut] account in again.
   final ValueChanged<CloudAccount>? onReconnect;
 
-  /// Pick more files in Google Drive's own picker.
-  final VoidCallback? onPickGoogle;
+  /// Pick more files of an account in Google Drive's own picker.
+  final ValueChanged<CloudAccount>? onPickGoogle;
 
   /// Opens the IMSLP popup (free scores); dimmed while offline.
   final VoidCallback? onImslp;
@@ -234,7 +234,12 @@ class _ImportMenuState extends State<ImportMenu> {
       title: a.service.label(l10n),
       detail: a.name,
       onTap: open == null || widget.offline ? null : () => open(a),
-      trailing: _chevron(TablerIcons.chevron_right),
+      // Google's files are picked on its own page, in the browser.
+      trailing: _chevron(
+        a.service == CloudService.googleDrive
+            ? TablerIcons.external_link
+            : TablerIcons.chevron_right,
+      ),
     );
   }
 

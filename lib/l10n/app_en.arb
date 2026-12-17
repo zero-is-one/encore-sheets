@@ -10591,9 +10591,9 @@
   "@googlePickTitle": {
     "description": "Title of the dialog shown while the user picks files in Google's own picker in the browser."
   },
-  "googlePickWaiting": "Pick the files in Google’s page in your browser, then come back.",
+  "googlePickWaiting": "Sign in and pick your files on Google’s page in your browser, then come back.",
   "@googlePickWaiting": {
-    "description": "Pick from Google Drive dialog: shown with a spinner while Google's picker is open in the browser."
+    "description": "Pick from Google Drive dialog: shown with a spinner while Google's sign-in and file picker are open in the browser."
   },
   "googlePickNone": "No files came back from Google Drive.",
   "@googlePickNone": {

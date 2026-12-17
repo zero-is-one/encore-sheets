@@ -13,32 +13,57 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../job/import_units.dart';
+import '../cloud_accounts.dart';
 import '../cloud_service.dart';
 import '../oauth/oauth.dart';
 import '../widgets/cloud_dialog.dart';
+import 'google_drive.dart';
 
 /// Sign-in with Google's own file picker (`trigger_onepick`): Google shows
 /// the picker in the browser and sends the picked files' ids back with the
 /// sign-in. Only `drive.file` may be asked for here, so the app can then
-/// read those files (and keeps seeing them).
+/// read those files (and keeps seeing them). [account] is the one Google
+/// suggests signing in with.
 /// https://developers.google.com/workspace/drive/picker/guides/desktop-mobile-picker
-OAuthConfig googlePickerConfig() => oauthConfigFor(CloudService.googleDrive)
-    .copyWith(
+OAuthConfig googlePickerConfig({CloudAccount? account}) =>
+    oauthConfigFor(CloudService.googleDrive).copyWith(
       scopes: const ['https://www.googleapis.com/auth/drive.file'],
-      extra: const {
+      extra: {
         'trigger_onepick': 'true',
         'allow_multiple': 'true',
         'prompt': 'consent',
+        if (account != null && account.name.contains('@'))
+          'login_hint': account.name,
       },
     );
 
 /// Picks files in Google Drive's own picker and downloads the importable
-/// ones. Null if cancelled or none came back.
-Future<List<XFile>?> pickFromGoogle(BuildContext context) =>
-    showCloudDialog<List<XFile>>(context, child: const GooglePickView());
+/// ones. Null if cancelled or none came back. Picking is also how a Google
+/// account is connected for importing: the one signed in with is kept.
+/// [account] is the connected one to pick from (null: any).
+Future<List<XFile>?> pickFromGoogle(
+  BuildContext context, {
+  CloudAccount? account,
+}) => showCloudDialog<List<XFile>>(
+  context,
+  child: GooglePickView(accounts: CloudAccounts.shared, account: account),
+);
+
+/// Why picking stopped: the sign-in failed, or it gave no files.
+enum _Problem { signIn, noFiles }
 
 class GooglePickView extends StatefulWidget {
-  const GooglePickView({this.authorize, this.client, super.key});
+  const GooglePickView({
+    required this.accounts,
+    this.account,
+    this.authorize,
+    this.client,
+    super.key,
+  });
+
+  /// Where the account signed in with is kept.
+  final CloudAccounts accounts;
+  final CloudAccount? account;
 
   /// Stands in for the browser sign-in (tests).
   final Future<({OAuthTokens tokens, Map<String, String> answer})> Function()?
@@ -52,7 +77,8 @@ class GooglePickView extends StatefulWidget {
 class _GooglePickViewState extends State<GooglePickView> {
   static const _api = 'https://www.googleapis.com/drive/v3';
 
-  bool _failed = false;
+  /// What went wrong, or null.
+  _Problem? _problem;
 
   /// While downloading: how many are done, of how many.
   (int, int)? _progress;
@@ -74,11 +100,17 @@ class _GooglePickViewState extends State<GooglePickView> {
 
   Future<void> _start() async {
     final run = ++_run;
-    if (_failed) setState(() => _failed = false);
+    if (_problem != null) setState(() => _problem = null);
+    var signedIn = false;
     try {
-      final (:tokens, :answer) =
-          await (widget.authorize ??
-              () => oauthAuthorize(googlePickerConfig()))();
+      final (
+        :tokens,
+        :answer,
+      ) = await (widget.authorize ??
+          () => oauthAuthorize(googlePickerConfig(account: widget.account)))();
+      if (run != _run) return;
+      signedIn = true;
+      await _keepAccount(tokens, run);
       if (run != _run) return;
       final ids = (answer['picked_file_ids'] ?? '')
           .split(',')
@@ -94,11 +126,28 @@ class _GooglePickViewState extends State<GooglePickView> {
       debugPrint('Google Drive picker: $e');
       if (mounted && run == _run) {
         setState(() {
-          _failed = true;
+          // Closing Google's page without allowing it is a "no", not a fault.
+          final refused = e is OAuthFailed && e.reason == 'access_denied';
+          _problem = signedIn || refused ? _Problem.noFiles : _Problem.signIn;
           _progress = null;
         });
       }
     }
+  }
+
+  /// Connects the account signed in with, even when nothing was picked.
+  Future<void> _keepAccount(OAuthTokens tokens, int run) async {
+    final fallback = context.l10n.cloudServiceGoogleDrive;
+    final name = await GoogleDrive.accountName(
+      tokens.access,
+      client: widget.client,
+    );
+    if (run != _run) return;
+    await widget.accounts.signedIn(
+      service: CloudService.googleDrive,
+      name: name.isEmpty ? fallback : name,
+      secret: jsonEncode(tokens.toJson()),
+    );
   }
 
   /// Each picked file the importer reads, downloaded.
@@ -150,8 +199,11 @@ class _GooglePickViewState extends State<GooglePickView> {
       spacing: 12,
       children: [
         CloudDialogTitle(l10n.googlePickTitle),
-        if (_failed)
-          CloudErrorText(l10n.googlePickNone)
+        if (_problem case final problem?)
+          CloudErrorText(switch (problem) {
+            _Problem.signIn => l10n.googleDriveConnectFailed,
+            _Problem.noFiles => l10n.googlePickNone,
+          })
         else
           Row(
             spacing: 12,
@@ -191,7 +243,7 @@ class _GooglePickViewState extends State<GooglePickView> {
               horizontal: 14,
               onTap: () => Navigator.of(context).pop(),
             ),
-            if (_failed)
+            if (_problem != null)
               AmberButton(
                 label: l10n.commonRetry,
                 icon: TablerIcons.refresh,
