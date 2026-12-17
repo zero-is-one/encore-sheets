@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual backup in the Schedule</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+html{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:"Work Sans",system-ui,sans-serif;font-size:14px;line-height:1.45;color:var(--foreground,CanvasText)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:start;cursor:pointer}
+button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+p{margin:0}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1180px;margin:0 auto}
+/* Review controls, not part of the app */
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.pills b{width:76px;font-size:13px;font-weight:600}
+.pills button{padding:7px 12px;border-radius:99px;border:1px solid var(--border,#8885);font-size:13px}
+.pills [aria-pressed=true]{background:var(--foreground,CanvasText);color:var(--background,Canvas);border-color:transparent}
+.note{margin:10px 0 14px;font-size:13.5px;max-width:78ch}
+.note span{opacity:.75}
+/* The app */
+.app{--t1:#ffffffd9;--t2:#ffffffb3;--t3:#ffffff99;--fill:#ffffff0f;--line:#ffffff14;--amber:#f5b841;--em:#34d399;--rose:#fb7185;
+ color:var(--t1);background:#24252b;border-radius:16px;overflow:hidden;position:relative;min-height:760px;display:flex;flex-direction:column;container-type:inline-size;color-scheme:dark}
+.bar{height:54px;background:#15161b;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:var(--t2)}
+.bar b{font:600 18px "EB Garamond",serif;color:var(--t1)}
+.body{flex:1;position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px 14px}
+.page{position:absolute;inset:18px 11% 0;background:#fdfcf8;border-radius:3px 3px 0 0;padding:34px 8%;overflow:hidden}
+.page i{display:block;height:33px;margin-bottom:44px;background:repeating-linear-gradient(#8f8d86 0 1px,#0000 1px 8px)}
+.page h4{font:600 24px "EB Garamond",serif;color:#222;text-align:center;margin:0 0 30px}
+.scrim{position:absolute;inset:0;background:#0009}
+.dlg{position:relative;width:min(var(--w,480px),100%);background:#15161b;border:1px solid #ffffff1f;border-radius:20px;padding:20px;box-shadow:0 20px 50px #0008}
+.dh{display:flex;align-items:center;gap:4px;margin-bottom:16px;min-height:44px}
+.dh h3{flex:1;font:600 23px/1.2 "EB Garamond",serif;margin:0}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--t2);flex:none}
+.ib:hover{background:#ffffff14}.dh .ib:last-child{margin-right:-10px}.dh .bk{margin-left:-12px}
+.grp,.card{background:var(--fill);border-radius:14px}
+.grp{overflow:hidden}.card{padding:16px}
+.grp>*+*{border-top:1px solid var(--line)}
+.gap{height:14px}
+.lab{font-size:13px;font-weight:600;color:var(--t2);margin:18px 4px 8px}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:7px 14px;width:100%}
+button.row:hover{background:#ffffff0a}
+.m{flex:1}
+small{display:block;font-size:12.5px;color:var(--t3)}
+.v{color:var(--t3);font-size:13px;text-align:end;max-width:55%}
+svg.c{width:14px;height:14px;opacity:.5}
+.sw{width:42px;height:25px;border-radius:99px;background:#ffffff2e;position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+[aria-checked=true]>.sw{background:var(--amber)}[aria-checked=true]>.sw:after{transform:translateX(17px)}
+.radio{width:20px;height:20px;border:2px solid #ffffff59;border-radius:50%;flex:none}
+[aria-checked=true]>.radio{border:6px solid var(--amber)}
+.field{padding:11px 14px;display:grid;gap:8px}
+.seg{display:flex;background:#ffffff14;border-radius:11px;padding:3px}
+.seg button{flex:1;text-align:center;border-radius:8px;min-height:40px;font-size:13.5px;color:var(--t2)}
+.seg [aria-pressed=true]{background:#ffffff2e;color:#fff;font-weight:500}
+.step{display:flex;align-items:center;gap:6px}.step .ib{background:#ffffff14;height:38px}.step .ib:disabled{opacity:.35}
+.step span{width:56px;text-align:center}
+.btn{min-height:46px;border-radius:12px;padding:8px 18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#ffffff14;text-align:center}
+.btn:hover{background:#ffffff21}.btn.a{background:var(--amber);color:#15161b}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.btns .btn{flex:1 1 130px}
+.link{min-height:44px;color:var(--t2);text-decoration:underline;text-underline-offset:3px}
+.prog{height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden;margin:14px 0 8px}.prog i{display:block;height:100%;background:var(--amber);border-radius:3px}
+.ok{color:var(--em)}.am{color:var(--amber)}.bad{color:var(--rose)}
+.orb{width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,currentColor 15%,#0000);display:grid;place-items:center;flex:none}
+.hero{display:flex;gap:14px;align-items:flex-start}.hero b{font-size:16px;font-weight:600}.hero p,.p{color:var(--t2);font-size:14px;margin-top:3px}
+.p.ok{color:var(--em)}.p.am{color:var(--amber)}.p.bad{color:var(--rose)}
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#34353d;border-radius:12px;padding:12px 18px;width:max-content;max-width:calc(100% - 28px);box-shadow:0 8px 24px #0008}
+/* Two tabs */
+.acc{padding:0 14px 14px}.acc .grp,.card .grp{background:#ffffff0a}
+.turn{transform:rotate(90deg)}
+.q{margin:18px 4px 8px;font-weight:600;font-size:14.5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab{border-radius:14px;padding:13px 14px;border:1.5px solid #ffffff1f;display:flex;gap:11px;align-items:center;color:var(--t2)}
+.tab b{display:block;font-size:15.5px;font-weight:600}.tab[aria-pressed=true]{background:#ffffff1a;border-color:#ffffff73;color:#fff}
+.tab small.ok{color:var(--em)}.tab small.am{color:var(--amber)}.tab small.bad{color:var(--rose)}
+.dots{display:flex;gap:5px;margin:0 4px 14px}.dots i{flex:1;height:4px;border-radius:2px;background:#ffffff24}.dots i.on{background:var(--amber)}
+.big{font:500 25px/1.2 "EB Garamond",serif;margin:18px 4px 12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--fill);border:1.5px solid #0000;border-radius:14px;padding:13px 14px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.tile span{font-size:13px;color:var(--t3);display:flex;gap:8px;align-items:center}.tile b{font-size:15.5px;font-weight:600;line-height:1.25}
+.tile:hover{background:#ffffff1a}.tile[aria-expanded=true]{border-color:#ffffff73;background:#ffffff1a}
+.foot{margin:18px -20px -20px;padding:14px 20px;border-top:1px solid var(--line)}.foot .btn{width:100%}.foot .btns{margin:0}
+.foot .prog{margin-top:2px}
+.fold+.fold{margin-top:10px}.fold{background:#ffffff0a;border:1px solid #ffffff14;border-radius:16px;overflow:hidden}
+.fold>.row{min-height:66px;padding:10px 16px}.fold>.row b{font-size:16px;font-weight:600}.fold .in{padding:2px 14px 14px}
+.stat{display:flex;gap:10px;align-items:center;margin:0 4px 12px;font-size:14px}
+@container(max-width:480px){.page{inset:18px 4% 0}.dlg{padding:16px}.foot{margin:16px -16px -16px;padding:14px 16px}.tab{padding:11px}.tab>svg{display:none}}
+.tl{display:grid;gap:14px}.side{display:none}
+.pl[aria-checked=true],.pl[aria-expanded=true]{background:#ffffff14}
+.row .st{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--t3)}.row .st svg{width:15px;height:15px}.row .st.bad{color:var(--rose)}.row .st.ok{color:var(--em)}.row .st.am{color:var(--amber)}
+.ics{display:flex;gap:7px;color:var(--t3)}.ics svg{width:16px;height:16px}
+.msg{margin:0 0 10px;font-size:13.5px;color:var(--rose)}
+@container(min-width:660px){.tl{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.side{display:block}.inl{display:none}}
+
+/* This file */
+.line2{position:relative;height:52px;margin:4px 8px 0}
+.line2:before{content:"";position:absolute;left:0;right:0;top:16px;height:2px;background:#ffffff2e}
+.line2 i{position:absolute;top:10px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--amber);border:2px solid #202127}
+.line2 span{position:absolute;top:30px;font-size:12.5px;color:var(--t3)}.line2 span:last-child{right:0}
+.sum{font-size:14px;color:var(--t2);margin:0}
+.pair{display:grid;gap:14px;padding:14px}.pair>div>span{display:block;margin-bottom:8px}
+.calm{text-align:center;padding:6px 10px 0}.calm .orb{width:64px;height:64px;margin:0 auto 14px}.calm .orb svg{width:30px;height:30px}
+.calm h2{font:500 25px/1.25 "EB Garamond",serif;margin:0 0 6px;text-wrap:balance}
+.wk{display:grid;grid-template-columns:auto repeat(7,1fr);gap:8px 4px;align-items:center;padding:14px;font-size:12.5px;color:var(--t3);text-align:center}
+.wk>:nth-child(8n+1){text-align:start;padding-right:8px}.wk b{font-weight:500;color:var(--t1)}
+.wk .d{display:flex;gap:3px;justify-content:center;min-height:12px;flex-wrap:wrap}.wk .d i{width:11px;height:11px;border-radius:50%;background:var(--amber)}
+.ask{font:500 23px/1.25 "EB Garamond",serif;margin:0 4px 14px;text-wrap:balance}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.days button{min-height:48px;border-radius:12px;background:#ffffff14;text-align:center;font-weight:600;color:var(--t2)}
+.days [aria-pressed=true]{background:var(--amber);color:#15161b}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--amber);cursor:pointer}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--t3)}
+.val{font-size:19px;font-weight:600}.val+p{color:var(--t2);margin-top:3px}
+.step.w span{width:92px;font-weight:600}
+.live{width:12px;height:12px;border-radius:50%;background:var(--em);box-shadow:0 0 0 5px #34d39933;flex:none;margin:0 3px}.live.off{background:var(--amber);box-shadow:0 0 0 5px #f5b84133}
+.trk{position:relative;height:86px;margin:6px 10px 0}
+.trk:before{content:"";position:absolute;left:0;right:0;top:40px;height:2px;background:#ffffff2e}
+.trk i{position:absolute;top:29px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:var(--amber)}
+.trk .live{position:absolute;right:-6px;top:35px;margin:0}
+.trk span{position:absolute;font-size:12.5px;color:var(--t3)}.trk .a{left:0;top:62px}.trk .z{right:0;top:62px}.trk .t{right:0;top:4px;color:var(--em)}.trk .t.off{color:var(--amber)}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{min-height:66px;border-radius:12px;padding:10px 12px;background:#ffffff0f;display:flex;flex-direction:column;justify-content:center;font-size:14px;font-weight:500}
+.slot.l{grid-column:1/-1;background:#34d3991f;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+.slot.add{border:1.5px dashed #ffffff40;background:none;color:var(--t2);align-items:center}.slot small{font-weight:400}
+.slot:last-of-type.x{position:relative}
+.say{font:500 26px/1.5 "EB Garamond",serif;margin:0 4px;text-wrap:pretty}
+.w{display:inline;font:inherit;line-height:1.2;color:var(--amber);border-bottom:2px dotted #f5b84199}.w[aria-expanded=true]{border-bottom-style:solid;background:#f5b84124}
+.mx{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;font-size:13.5px}.mx>span{color:var(--t3);padding-right:8px}.mx>.hd{text-align:center;padding:0}
+.mx button{min-height:48px;border-radius:11px;background:#ffffff12;text-align:center;color:var(--t2)}.mx [aria-pressed=true]{background:var(--amber);color:#15161b;font-weight:600}
+
+/* This file */
+.st{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--t3)}.st svg{width:15px;height:15px}.st.bad{color:var(--rose)}.st.ok{color:var(--em)}.st.am{color:var(--amber)}
+small.bad{color:var(--rose)}
+.ics{display:flex;gap:7px;color:var(--t3)}.ics svg{width:16px;height:16px}
+.menu{position:absolute;right:14px;top:0;width:min(320px,calc(100% - 28px));background:#15161b;border:1px solid #ffffff1f;border-radius:0 0 18px 18px;padding:10px;box-shadow:0 20px 50px #0008}
+.menu .stat{display:flex;margin:8px 0 0;border-radius:12px;background:#ffffff0a}.menu .stat.alert{background:#fb71851a;color:#fda4b2}
+.in1{width:100%;min-height:46px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff0f;color:#fff;font:inherit;font-size:16px;padding:0 14px}
+label.f{display:block;margin-top:12px;font-size:13px;color:var(--t2)}label.f input{margin-top:5px}
+.btn.d{background:#fb718533;color:#fecdd3}
+
+/* Manual backup */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px 16px;align-items:start;margin-bottom:36px}
+h2{font-size:17px;margin:0 0 4px}.two section>p{font-size:13.5px;margin-bottom:12px;opacity:.8}
+.app{min-height:0;background:none;overflow:visible;border-radius:20px}
+.dlg{width:100%;box-shadow:none;padding:16px}
+.calm1{color:var(--t2)}
+.foot2{background:#15161b;border:1px solid #ffffff1f;border-radius:14px;padding:12px;max-width:280px}
+.foot2 .row{border-radius:12px;font-size:13px;min-height:44px}.foot2 .q{margin:0 0 8px;min-height:32px;font-size:12px;font-weight:400;color:var(--t3);gap:10px;padding:4px 12px}.foot2 .q svg{width:16px;height:16px}
+</style></head><body><div class="wrap">
+<h2>The Schedule page, two ways</h2>
+<div class="two" style="margin-top:14px">
+<section><h2>1. Pick one</h2><p>Automatic and manual are two equal choices at the top.</p><div class="app" id="s1"></div></section>
+<section><h2>2. A switch</h2><p>The page stays as it is. Turning off the switch makes it manual.</p><div class="app" id="s2"></div></section>
+</div>
+<h2>What it changes elsewhere</h2>
+<p class="note" style="margin-top:4px">These follow the choice above. Tap “Back up now” to see a backup finish.</p>
+<div class="two">
+<section><h2>Google Drive’s page</h2><div class="app" id="pl"></div></section>
+<section><h2>Backup, first page</h2><div class="app" id="hm"></div>
+<h2 style="margin-top:24px">Bottom of the Tools menu</h2><div class="app" id="tm"></div></section>
+</div></div>
+<script>
+const P={dots:'<path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3"/>',cloud:'<path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 10.200 4 4 0 0 1 17.500 18Z"/>',
+up:'<path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 10.200 4 4 0 0 1 17.500 18"/><path d="M12 20v-8m-3 3 3-3 3 3"/>',
+check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16v.2"/>',
+tablet:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 17.500h2"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',
+right:'<path d="m9 5 7 7-7 7"/>',left:'<path d="m15 5-7 7 7 7"/>',back:'<path d="M4 5v5h5"/><path d="M4.600 14.500A8 8 0 1 0 6 7L4 10"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',signal:'<path d="M5 19v-3M10 19v-7M15 19V8M20 19V4"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+gear:'<circle cx="8" cy="7" r="2.500"/><circle cx="16" cy="17" r="2.500"/><path d="M10.500 7H20M4 7h1.500M4 17h9.500M18.500 17H20"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5"/>',
+folder:'<path d="M3 18V6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>',
+pedal:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 10v4M16 10v4"/>',
+minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',box:'<path d="M4 8v11h16V8M3 4h18v4H3zM10 12h4"/>'};
+const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+// man: manual. st: old (changed since the last backup), run, ok
+const S={man:true,older:true,f:1,k:5,st:'old',pct:0};
+const $=i=>document.getElementById(i),tail=I('right','c');
+const grp=(...c)=>`<div class="grp">${c.join('')}</div>`,lab=t=>`<div class="lab">${t}</div>`,gap='<div class="gap"></div>';
+const row=(ic,l,sub='',end=tail,x='')=>`<div class="row">${ic?I(ic):''}<span class="m">${l}${sub?`<small>${sub}</small>`:''}</span>${x}${end}</div>`;
+const sw=(on,k,ic,l,sub)=>`<button class="row" role="switch" aria-checked="${on}" data-a="${k}">${I(ic)}<span class="m">${l}<small>${sub}</small></span><span class="sw"></span></button>`;
+const rad=(on,k,ic,l,sub)=>`<button class="row" role="radio" aria-checked="${on}" data-a="${k}">${I(ic)}<span class="m">${l}<small>${sub}</small></span><span class="radio"></span></button>`;
+const dlg=(t,c,back=1)=>`<div class="dlg"><div class="dh">${back?`<span class="ib bk">${I('left')}</span>`:''}<h3>${t}</h3><span class="ib">${I('x')}</span></div>${c}</div>`;
+const hero=(c,ic,t,p,x='')=>`<div class="card"><div class="hero"><span class="orb ${c}">${I(ic)}</span><div class="m"><b>${t}</b><p>${p}</p></div></div>${x}</div>`;
+const btn=(t,k)=>`<div class="btns"><button class="btn a" data-a="${k}">${t}</button></div>`;
+const prog=()=>`<div class="prog"><i style="width:${S.pct}%"></i></div>`;
+const EV=['Day','Week','2 weeks','Month'],EVERY=['every day','every week','every 2 weeks','every month'];
+const n=(k,w)=>k+' '+w+(k==1?'':'s');
+const reach=()=>S.man?`You can go back to ${S.k==1?'the backup':`the ${S.k} backups`} before your latest.`:`You can go back ${n(S.f==2?S.k*2:S.k,['day','week','week','month'][S.f])}.`;
+const step=()=>`<div class="row"><span class="m">How many to keep<small>When there’s a new one, the oldest goes</small></span><span class="step"><button class="ib" aria-label="Keep fewer" data-a="less"${S.k<2?' disabled':''}>${I('minus')}</button><span style="width:28px">${S.k}</span><button class="ib" aria-label="Keep more" data-a="more"${S.k>11?' disabled':''}>${I('plus')}</button></span></div>`;
+const rest=()=>lab('Checkpoints')+grp(sw(S.older,'older','back','Keep older copies too','In case you need something you deleted or changed'),
+ S.older&&!S.man?`<div class="field"><span>Keep one from every</span><div class="seg">${EV.map((t,i)=>`<button aria-pressed="${S.f==i}" data-a="f${i}">${t}</button>`).join('')}</div></div>`:'',S.older?step():'')
+ +`<p class="p" style="margin:12px 4px 0">${S.older?`<span style="color:var(--t1)">${reach()}</span>`:S.man?'Only the latest copy is kept. Each backup replaces the one before.':'Only the latest copy is kept. If you delete something by mistake, it goes from the backup too.'}</p>`;
+const warn=()=>S.man?'<p class="p am" style="margin:10px 4px 0">Anything you change after a backup isn’t saved here until you back up again.</p>':'';
+const sched=()=>(S.man?'Manual, ':'')+(S.older?n(S.k,'older cop').replace(/cops?$/,S.k==1?'copy':'copies')+(S.man?'':', '+EVERY[S.f]):S.man?'latest copy only':'Latest copy only');
+function draw(){
+ const man=S.man,old=man&&S.st=='old',run=man&&S.st=='run',when=S.st=='ok'?'just now':'3 days ago';
+ $('s1').innerHTML=dlg('Schedule',lab('When to back up').replace('"lab"','"lab" style="margin-top:0"')+`<div role="radiogroup" aria-label="When to back up">${grp(rad(!man,'auto','clock','Automatically','A moment after each change'),rad(man,'man','up','Manually','Only when you tap “Back up now”'))}</div>`+warn()+rest());
+ $('s2').innerHTML=dlg('Schedule',grp(sw(!man,'flip','clock','Back up automatically',man?'Off. Only when you tap “Back up now”':'Always up to date. Saved a moment after each change.'))+warn()+rest());
+ $('pl').innerHTML=dlg('Google Drive',(run?hero('am','up','Backing up','You can close this and keep playing.',prog())
+  :old?hero('calm1','clock','Last backed up 3 days ago','You’ve made changes since then.',btn('Back up now','go'))
+  :man?hero('ok','check','Up to date','Last backed up just now.',btn('Back up now','go'))
+  :hero('ok','check','Up to date','Last change saved 2 minutes ago.',btn('Keep a copy of today','no')))
+  +gap+grp(row('clock','Schedule',sched()),row('box','What goes in','Everything'),row('back','Backups here',S.older?`Latest and ${S.k}`:'Latest')));
+ const mark=(c,i)=>`<span class="st ${c}">${I(i)}</span>`;
+ $('hm').innerHTML=dlg('Backup','<div class="seg" style="margin-bottom:14px"><button aria-pressed="true">Back up</button><button aria-pressed="false">Restore</button></div>'
+  +(run?hero('am','up','Backing up to Google Drive','You can close this and keep playing.',prog())
+  :old?hero('calm1','clock','Last backed up 3 days ago','You’ve made changes since then. They’re only on this device.',btn('Back up now','go'))
+  :hero('ok','check','Your library is backed up','In 2 places. Last change saved: '+(man?'just now':'2 minutes ago'),man?btn('Back up now','go'):btn('Keep a copy of today','no')))
+  +lab('Places')+grp(row('cloud','Google Drive',run?'Backing up':man?'Manual · backed up '+when:'Up to date',tail,run?mark('am','up'):old?'':mark('ok','check')),row('tablet','This device','Up to date',tail,mark('ok','check')),row('plus','Add a place')),0);
+ const[c,i,t]=run?['am','up','Saving changes…']:old?['','clock','Last backup 3 days ago']:['ok','check','Backed up · '+(man?'just now':'2 min ago')];
+ $('tm').innerHTML=`<div class="foot2"><div class="row q"><span class="${c}" style="display:flex">${I(i)}</span><span class="m">${t}</span></div>${row('gear','Settings','','')}</div>`;
+}
+let timer;
+document.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a,box=b.closest('.app').id;
+ if(k=='auto')S.man=false;if(k=='man')S.man=true;if(k=='flip')S.man=!S.man;
+ if(['auto','man','flip'].includes(k)){clearInterval(timer);S.st='old'}
+ if(k=='older')S.older=!S.older;if(k=='less')S.k--;if(k=='more')S.k++;if(/^f\d/.test(k))S.f=+k[1];
+ if(k=='go'){S.st='run';S.pct=0;clearInterval(timer);timer=setInterval(()=>{S.pct+=10;if(S.pct>100){clearInterval(timer);S.st='ok'}draw()},200)}
+ draw();document.querySelector(`#${box} [data-a="${k}"]`)?.focus({preventScroll:true})};
+draw();
+</script></body></html>

@@ -117,6 +117,18 @@ void main() {
     expect(find.text('Everything is backed up'), findsOneWidget);
   });
 
+  testWidgets('a backup made by hand says when, quietly', (tester) async {
+    here(DateTime.now());
+    cloud(
+      (p) => p
+        ..manual = true
+        ..last = DateTime.now().subtract(const Duration(days: 3)),
+    );
+    await pump(tester);
+    expect(find.text('Last backup: 3 days ago'), findsOneWidget);
+    expect(card, findsNothing);
+  });
+
   testWidgets('a place with a problem is named, and Backup opens at it', (
     tester,
   ) async {

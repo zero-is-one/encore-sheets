@@ -174,6 +174,46 @@ void main() {
     expect(drive.uploads, isEmpty);
   });
 
+  test('a manual place is saved to only when asked, and keeps the backups '
+      'just before', () async {
+    await save();
+    backup.change(id, (p) => p.manual = true, contents: false);
+    expect(BackupPlaces.stateOf(place()), PlaceState.ok);
+    backup.change(id, (p) => p.keep = 2, contents: false);
+    expect(place().changed, isFalse);
+
+    Library.shared.add(const Score(id: 900, title: 'New', composer: ''));
+    backup.change(id, (p) => p.audio = false);
+    expect(BackupPlaces.stateOf(place()), PlaceState.manual);
+    drive.uploads.clear();
+    await backup.saveChanged();
+    expect(drive.uploads, isEmpty);
+
+    // All on one day: each is a copy of its own.
+    for (var i = 0; i < 4; i++) {
+      await put('scores/1.pdf', 'edition $i');
+      expect(await backup.resume(id), isTrue);
+    }
+    expect(BackupPlaces.stateOf(place()), PlaceState.ok);
+    final all = await (await backup.openFolder(cloud)).list();
+    expect(all, hasLength(3));
+    expect((await again()).manual, isTrue);
+  });
+
+  test('a manual place that can’t be reached waits for the user, however '
+      'long', () async {
+    await save();
+    backup.change(id, (p) {
+      p
+        ..manual = true
+        ..last = DateTime.now().subtract(const Duration(days: 30))
+        ..problem = PlaceProblem.offline;
+    });
+    expect(BackupPlaces.stateOf(place()), PlaceState.manual);
+    place().problem = PlaceProblem.full;
+    expect(BackupPlaces.stateOf(place()), PlaceState.failing);
+  });
+
   test('a copy that was asked for stays, in every place', () async {
     await save();
     await backup.save('device');

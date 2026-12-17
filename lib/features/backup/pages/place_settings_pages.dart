@@ -15,15 +15,15 @@ import '../widgets/backup_rows.dart';
 import '../widgets/library_status.dart';
 import 'place_page.dart';
 
-/// Schedule: the copy that's always current, and whether older ones are
-/// kept too, how far apart and how many.
+/// Schedule: whether changes are saved by themselves or only when the user
+/// asks, and whether older copies are kept too, how far apart and how many.
 class SchedulePage extends StatelessWidget {
   const SchedulePage({required this.id, super.key});
 
   final String id;
 
   void _change(void Function(BackupPlace p) f) =>
-      BackupPlaces.shared.change(id, f);
+      BackupPlaces.shared.change(id, f, contents: false);
 
   @override
   Widget build(BuildContext context) => PlaceBuilder(
@@ -33,17 +33,31 @@ class SchedulePage extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BackupBox(
-            top: 16,
+          SettingsGroup(
+            title: l10n.backupWhen,
             rows: [
               BackupRow(
                 icon: TablerIcons.refresh,
-                tint: EncoreColors.emerald,
-                label: l10n.backupLatestCopy,
-                note: l10n.backupLatestCopyNote,
+                label: l10n.backupAutomatically,
+                note: l10n.backupAutomaticallyNote,
+                chosen: !place.manual,
+                onTap: () => _change((p) => p.manual = false),
+              ),
+              BackupRow(
+                icon: TablerIcons.cloud_upload,
+                label: l10n.backupManually,
+                note: l10n.backupManuallyNote,
+                chosen: place.manual,
+                onTap: () => _change((p) => p.manual = true),
               ),
             ],
           ),
+          if (place.manual)
+            BackupText(
+              l10n.backupManualWarning,
+              color: EncoreColors.amber,
+              top: 10,
+            ),
           SettingsGroup(
             title: l10n.backupCheckpoints,
             rows: [
@@ -55,7 +69,7 @@ class SchedulePage extends StatelessWidget {
                 onTap: () => _change((p) => p.older = !p.older),
               ),
               if (place.older) ...[
-                _every(l10n, place),
+                if (!place.manual) _every(l10n, place),
                 BackupRow(
                   label: l10n.backupHowMany,
                   note: l10n.backupHowManyNote,
@@ -68,7 +82,11 @@ class SchedulePage extends StatelessWidget {
             ],
           ),
           BackupText(
-            place.older ? placeReach(l10n, place) : l10n.backupLatestOnlyNote,
+            place.older
+                ? placeReach(l10n, place)
+                : place.manual
+                ? l10n.backupLatestOnlyManual
+                : l10n.backupLatestOnlyNote,
             color: place.older ? EncoreColors.textPrimary : null,
           ),
         ],

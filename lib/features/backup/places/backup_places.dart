@@ -40,7 +40,8 @@ typedef _Job = ({
 /// restoring a backup never changes them), and the saving itself. A place
 /// is brought up to date a moment after a change ([SaveTiming]), one place
 /// at a time, while the app is open; on Android also in the background
-/// (`backup_background.dart`).
+/// (`backup_background.dart`). One that's [BackupPlace.manual] waits until
+/// the user asks.
 class BackupPlaces extends ChangeNotifier {
   BackupPlaces({PlaceOpener? open, Future<bool> Function()? metered})
     : _open = open ?? PlaceDrives.open,
@@ -92,6 +93,11 @@ class BackupPlaces extends ChangeNotifier {
     if (p.kind == PlaceKind.cloud) {
       final account = accountOf(p.where);
       if (account == null || account.signedOut) return PlaceState.failing;
+    }
+    if (p.state == PlaceState.manual &&
+        p.last == null &&
+        shared.running == p.id) {
+      return PlaceState.first;
     }
     return p.state;
   }
@@ -211,12 +217,18 @@ class BackupPlaces extends ChangeNotifier {
   }
 
   /// Changes the settings of the place [id]. Whatever changes what goes
-  /// in is saved with the next change; [now] saves at once.
-  void change(String id, void Function(BackupPlace p) f, {bool now = false}) {
+  /// in is saved with the next change; [now] saves at once. [contents]
+  /// false: what goes in stays the same, so a manual place lacks nothing.
+  void change(
+    String id,
+    void Function(BackupPlace p) f, {
+    bool now = false,
+    bool contents = true,
+  }) {
     final p = byId(id);
     if (p == null) return;
     f(p);
-    p.changed = true;
+    if (contents || !p.manual) p.changed = true;
     _timing.touched();
     _save();
     if (now) unawaited(save(id));
@@ -510,7 +522,7 @@ class BackupPlaces extends ChangeNotifier {
     }
     if (_held > 0 || _running != null || !_ready) return;
     for (final p in _places) {
-      if (!p.changed || p.paused) continue;
+      if (!p.changed || p.paused || p.manual) continue;
       if (accountOf(p.where)?.signedOut ?? false) continue;
       if (_timing.due(p, away: away, retry: retry)) unawaited(save(p.id));
     }
@@ -522,7 +534,7 @@ class BackupPlaces extends ChangeNotifier {
     load();
     await Future.wait([
       for (final p in _places)
-        if (p.changed && !p.paused) save(p.id),
+        if (p.changed && !p.paused && !p.manual) save(p.id),
     ]);
   }
 

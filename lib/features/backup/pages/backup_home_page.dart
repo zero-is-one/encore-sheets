@@ -140,9 +140,16 @@ class _PlaceRow extends StatelessWidget {
     final l10n = context.l10n;
     final backup = BackupPlaces.shared;
     final state = BackupPlaces.stateOf(place);
-    final first = state == PlaceState.first && backup.running == place.id;
+    final first =
+        backup.running == place.id &&
+        (state == PlaceState.first || state == PlaceState.manual);
     final percent = first ? backup.progress : null;
     final (icon, color) = switch (state) {
+      PlaceState.manual when first => (
+        TablerIcons.cloud_upload,
+        EncoreColors.amber,
+      ),
+      PlaceState.manual => (TablerIcons.clock, EncoreColors.textTertiary),
       PlaceState.ok when place.skipped > 0 => (
         TablerIcons.alert_circle,
         EncoreColors.amber,

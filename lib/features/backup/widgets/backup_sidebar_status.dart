@@ -132,6 +132,9 @@ class BackupSidebarStatus extends StatelessWidget {
   /// No place away from this device is up to date, but [p] will be by
   /// itself, or once the user goes on with it.
   Widget _waiting(AppLocalizations l10n, BackupPlace p) {
+    if (p.manual && p.id == BackupPlaces.shared.running) {
+      return _line(TablerIcons.cloud_upload, l10n.backupMenuSaving, at: p);
+    }
     final until = placeUntil(l10n, p);
     return switch (BackupPlaces.stateOf(p)) {
       PlaceState.paused => _line(
@@ -152,6 +155,13 @@ class BackupSidebarStatus extends StatelessWidget {
       PlaceState.offline => _line(
         TablerIcons.cloud_off,
         l10n.backupMenuWhy(until, l10n.backupMenuOffline),
+        at: p,
+      ),
+      // As the user chose: nothing to warn of.
+      PlaceState.manual => _line(
+        TablerIcons.clock,
+        placeLast(l10n, p),
+        color: EncoreColors.textTertiary,
         at: p,
       ),
       _ => _line(TablerIcons.clock, until, at: p),
