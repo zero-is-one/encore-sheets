@@ -91,7 +91,7 @@ class Score {
   final int difficulty;
   final String keySignature;
 
-  /// Performance length set by hand (null: estimated from the pages).
+  /// Performance length (null: not set).
   final int? seconds;
 
   /// The PDF, relative to the library folder ("scores/12.pdf"), or an
@@ -158,12 +158,6 @@ class Score {
   /// "Now", "1h ago", "Yesterday"… in [l10n]'s language.
   String lastOpened(AppLocalizations l10n) =>
       open ? l10n.timeNow : relativeTime(l10n, openedAt);
-
-  /// Performance length in seconds: as set, or about 54 s a page.
-  int get lengthSeconds => seconds ?? ((pages * 0.9 + 0.6) * 60).round();
-
-  /// Rough performance length.
-  int get minutes => (lengthSeconds / 60).round();
 
   /// The first composer's surname, for sorting.
   String get composerSurname => switch (composers) {

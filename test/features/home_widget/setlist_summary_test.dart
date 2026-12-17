@@ -36,11 +36,18 @@ void main() {
     expect(s['message'], isNull);
     expect(pieces(), hasLength(widgetPieces));
     expect(pieces().first['title'], lib.byId(ids.first).title);
-    expect(pieces().first['length'], matches(r'^\d+:\d\d$'));
     final more = s['more']! as List;
     expect(more, hasLength(widgetPieces + 1));
     expect(more[3], '12 more');
     expect(more[widgetPieces], '3 more');
+  });
+
+  test('shows a length only once it is set', () {
+    opened([1, 2]);
+    lib
+      ..update(lib.byId(1).copyWith(seconds: 185))
+      ..update(lib.byId(2).copyWith(clearSeconds: true));
+    expect([for (final p in pieces()) p['length']], ['3:05', '']);
   });
 
   test('says nothing more once every piece shows', () {

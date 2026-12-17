@@ -57,7 +57,11 @@ Map<String, Object?> setlistSummary(Library library, AppLocalizations l10n) {
       if (score == null) continue;
       piece = {
         'title': score.title,
-        'length': formatLength(score.lengthSeconds),
+        // Not set: empty, as null is a slot with no score yet.
+        'length': switch (score.seconds) {
+          final seconds? => formatLength(seconds),
+          null => '',
+        },
         'link': '${SetlistLink(id, piece: score.uid, slot: at).uri}',
       };
     }

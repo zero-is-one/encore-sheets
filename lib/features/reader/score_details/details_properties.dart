@@ -92,7 +92,10 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
             DetailsTile(
               label: l10n.detailsFieldDuration,
               child: SavedField(
-                initial: formatLength(s.lengthSeconds),
+                initial: switch (s.seconds) {
+                  final seconds? => formatLength(seconds),
+                  null => '',
+                },
                 size: 17,
                 onSave: (v) => _save(
                   (s) => _seconds(v) == null
