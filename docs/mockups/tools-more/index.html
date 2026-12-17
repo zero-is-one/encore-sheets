@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tools menu: more tools below</title><style>
+*{box-sizing:border-box}
+.all{display:flex;flex-wrap:wrap;gap:30px 16px;justify-content:center}
+.opt{width:224px}.opt h3{font-size:14px;margin:0 0 4px;font-weight:600}.opt p{font-size:12.5px;line-height:1.4;margin:0 0 10px;min-height:72px;color:var(--muted-foreground)}
+.m{zoom:.8;width:280px;height:720px;background:#15161b;color:#ffffffb3;border:1px solid #ffffff1f;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;font:15px/1.25 Inter,system-ui,sans-serif;position:relative}
+.m button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
+.m button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.m svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.h{height:72px;flex:none;border-bottom:1px solid #ffffff14;padding:0 24px;display:flex;align-items:center;justify-content:space-between;font:22px Georgia,serif;color:#ffffffe0}
+.pins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 12px 0;flex:none}
+.pins button{height:68px;border-radius:10px;background:#ffffff14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#ffffffd9}
+.pins svg{width:21px;height:21px;color:#fff}
+.w{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.l{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 16px;scrollbar-width:none;position:relative}.l::-webkit-scrollbar{display:none}
+.g{font-size:13px;font-weight:600;color:#ffffff99;padding:0 12px 8px;display:block}.r+.g{margin-top:20px}
+.r{display:flex!important;width:100%;height:40px;align-items:center;gap:12px;padding:0 12px!important;border-radius:12px}.r:hover{background:#ffffff0f}
+.hint{font-size:12px;text-align:center;color:#ffffff80;margin-top:12px}
+.f{flex:none;border-top:1px solid #ffffff14;padding:12px}.b{font-size:12px;padding:0 12px 8px;display:flex;gap:8px;align-items:center;color:#ffffff99}.b svg{width:14px;height:14px}
+/*1*/.fade{position:absolute;inset:auto 0 0;height:88px;background:linear-gradient(#15161b00,#15161b 80%);pointer-events:none}
+.pill{position:absolute!important;bottom:8px;left:50%;transform:translateX(-50%);background:#313237!important;border:1px solid #ffffff1f!important;border-radius:16px;padding:7px 14px!important;font-size:13px!important;font-weight:600!important;color:#ffffffd9!important;display:flex;gap:6px;align-items:center;white-space:nowrap}.pill svg{width:15px;height:15px}
+[hidden]{display:none!important}
+/*2*/.below{flex:none;border-top:1px solid #ffffff1f;background:#1d1e24;box-shadow:0 -10px 18px #15161b}
+.below button{display:flex;width:100%;height:38px;align-items:center;gap:8px;padding:0 24px;font-size:13px;font-weight:600;color:#ffffffd9}.below button+button{border-top:1px solid #ffffff14}
+.below i{font-style:normal;font-weight:400;color:#ffffff80;flex:1}.below button:hover{background:#ffffff0f}.below svg{width:15px;height:15px}
+/*3*/.tabs{display:flex;flex:none;margin:12px 12px 0;border-bottom:1px solid #ffffff1f;justify-content:space-between}
+.tabs button{font-size:13px;padding:9px 5px;color:#ffffff99;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}.tabs .on{color:#fff;border-color:#f5b841;font-weight:600}
+/*4*/.fold{display:flex!important;width:100%;height:46px;align-items:center;gap:8px;padding:0 12px!important;font-size:15px!important;font-weight:600!important;color:#ffffffd9!important;border-top:1px solid #ffffff14!important}
+.fold i{font-style:normal;font-weight:400;font-size:12px;color:#ffffff80;flex:1}.fold svg{width:15px;height:15px;transition:transform .15s}.fold[aria-expanded=true] svg{transform:rotate(180deg)}
+/*5*/.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:8px}
+.grid button{height:64px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:9px;font-size:11.5px;line-height:1.1;text-align:center}.grid button:hover{background:#ffffff0f}.grid svg{width:20px;height:20px;color:#ffffffd9}
+.m.five .g{padding-bottom:2px}
+/*6*/.bar{position:absolute;right:4px;width:5px;border-radius:3px;background:#ffffff66;pointer-events:none}
+</style></head><body><div class="all" id="a"></div><script>
+const I={search:'<circle cx="10" cy="10" r="7"/><path d="m21 21-6-6"/>',share:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.7 10.7 6.6-3.4M8.7 13.3l6.6 3.4"/>',print:'<path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2M17 9V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4"/><rect x="7" y="13" width="10" height="8" rx="2"/>',crop:'<path d="M8 4v10a2 2 0 0 0 2 2h10M4 8h10a2 2 0 0 1 2 2v10"/>',stack:'<path d="m12 4-8 4 8 4 8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>',link:'<path d="m9 15 6-6M11 6l.5-.5a5 5 0 0 1 7 7L18 13M13 18l-.4.5a5 5 0 0 1-7-7L6 11"/>',cols:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16"/>',face:'<path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2M9 10h0M15 10h0M9.5 15a3.5 3.5 0 0 0 5 0"/>',cast:'<path d="M3 19h0M7 19a4 4 0 0 0-4-4M11 19a8 8 0 0 0-8-8M15 19h3a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H6a3 3 0 0 0-3 2"/>',users:'<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3a4 4 0 0 1 0 8M21 21v-2a4 4 0 0 0-3-4"/>',piano:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 19v-6M15 19v-6M8 5v8h2V5M14 5v8h2V5"/>',book:'<path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1M9 4v16M13 8h2M13 12h2"/>',cloud:'<path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7z"/>',hist:'<path d="M12 8v4l2 2M3 11a9 9 0 1 1 .5 4M3 20v-5h5"/>',ai:'<path d="M9 6c0 4 2 6 6 6-4 0-6 2-6 6 0-4-2-6-6-6 4 0 6-2 6-6zM18 4c0 1.5.5 2 2 2-1.500 0-2 .5-2 2 0-1.500-.5-2-2-2 1.500 0 2-.5 2-2zM18 16c0 1.5.5 2 2 2-1.500 0-2 .5-2 2 0-1.500-.5-2-2-2 1.500 0 2-.5 2-2z"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M12 17h0M12 13.500a1.500 1.500 0 0 1 1-1.500 2.600 2.600 0 1 0-3-4"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',down:'<path d="m6 9 6 6 6-6"/>',ok:'<path d="m5 12 5 5L20 7"/>'};
+const s=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const G=[['This score',[['search','Find in score'],['share','Share'],['print','Print'],['crop','Crop'],['stack','Rearrange'],['link','Buttons']]],['Perform',[['cols','Display'],['face','Face gestures'],['cast','Present'],['users','Ensemble']]],['Practice',[['piano','Piano'],['book','Logbook']]],['Library',[['cloud','Sync'],['hist','Backup'],['ai','Connect an AI'],['trash','Trash']]]];
+const row=([i,t])=>`<button class="r">${s(i)}${t}</button>`;
+const hint='<div class="hint">Hold a tool to pin it. Hold a pin to move it.</div>';
+const list=G.map(g=>`<span class="g">${g[0]}</span>${g[1].map(row).join('')}`).join('')+hint;
+const O=[
+['1. More tools button','Built now. The list fades at the bottom, and the button scrolls down. Gone at the end.',`<div class="l">${list}</div><div class="fade x"></div><button class="pill x">More tools ${s('down')}</button>`],
+['2. Names what’s below','Groups you haven’t reached wait at the bottom edge with their tool count. Tap one to go there. Each leaves as you reach it.',`<div class="l">${list}</div><div class="below"></div>`],
+['3. Group tabs','The four groups are always in sight above the list. Tap one to jump. The line follows as you scroll.',`<div class="tabs">${G.map((g,i)=>`<button class="${i?'':'on'}">${g[0]}</button>`).join('')}</div><div class="l">${list}</div>`],
+['4. Folding groups','One group is open at a time, so all four names fit. Tools in the others take one more tap.',`<div class="l">${G.map((g,i)=>`<button class="fold" aria-expanded="${!i}">${g[0]}<i>${g[1].length}</i>${s('down')}</button><div ${i?'hidden':''}>${g[1].map(row).join('')}</div>`).join('')}${hint}</div>`],
+['5. Everything fits','Icons in a grid instead of rows. No scrolling on a tablet, but the names get small, and long translations are tight.',`<div class="l">${G.map(g=>`<span class="g">${g[0]}</span><div class="grid">${g[1].map(([i,t])=>`<button>${s(i)}${t}</button>`).join('')}</div>`).join('')}${hint}</div>`],
+['6. Scrollbar and a cut row','The quietest. The scrollbar stays visible, and the last row is always cut in half. No button, no words.',`<div class="l">${list}</div><div class="bar"></div>`]];
+a.innerHTML=O.map(([t,d,b],i)=>`<section class="opt"><h3>${t}</h3><p>${d}</p><div class="m ${i==4?'five':''}"><div class="h">Tools${s('x')}</div><div class="pins"><button>${s('cols')}Display</button><button>${s('share')}Share</button><button>${s('hist')}Backup</button></div><div class="w">${b}</div><div class="f"><div class="b">${s('ok')}Backed up 5 min ago</div><button class="r">${s('gear')}Settings</button><button class="r">${s('help')}Support</button></div></div></section>`).join('');
+const W=[...document.querySelectorAll('.w')],L=W.map(w=>w.querySelector('.l'));
+const go=(l,y)=>l.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const left=l=>l.scrollHeight-l.clientHeight-l.scrollTop;
+function ends(i){const f=()=>W[i].querySelectorAll('.x').forEach(e=>e.hidden=left(L[i])<40);L[i].addEventListener('scroll',f);f()}
+ends(0);ends(5);W[0].querySelector('.pill').onclick=()=>go(L[0],L[0].scrollTop+L[0].clientHeight*.75);
+{const l=L[1],b=W[1].querySelector('.below'),h=[...l.querySelectorAll('.g')];b.innerHTML=G.map(g=>`<button>${g[0]}<i>${g[1].length}</i>${s('down')}</button>`).join('');const k=[...b.children];
+b.style.cssText='position:absolute;left:0;right:0;bottom:0';
+// A group leaves the edge once its name and first tool are in sight above it.
+const f=()=>{const end=left(l)<2;let room=l.clientHeight;for(let i=3;i>=0;i--){const hide=end||h[i].offsetTop+64-l.scrollTop<=room;k[i].hidden=hide;if(!hide)room-=38}b.hidden=k.every(e=>e.hidden)};
+l.addEventListener('scroll',f);f();k.forEach((e,i)=>e.onclick=()=>go(l,h[i].offsetTop-12))}
+{const l=L[2],h=[...l.querySelectorAll('.g')],k=[...W[2].querySelectorAll('.tabs button')];let lock=-1;const on=n=>k.forEach((e,i)=>e.classList.toggle('on',i==n));
+l.addEventListener('scroll',()=>{if(lock>=0)return on(lock);let n=0;h.forEach((e,i)=>{if(e.offsetTop-l.scrollTop<60)n=i});on(left(l)<2?3:n)});['wheel','pointerdown'].forEach(e=>l.addEventListener(e,()=>lock=-1));
+k.forEach((e,i)=>e.onclick=()=>{lock=i;on(i);go(l,h[i].offsetTop-12)})}
+{const k=[...W[3].querySelectorAll('.fold')];k.forEach(e=>e.onclick=()=>{const o=e.getAttribute('aria-expanded')!='true';k.forEach(q=>{const v=q==e&&o;q.setAttribute('aria-expanded',v);q.nextElementSibling.hidden=!v})})}
+{const l=L[5],b=W[5].querySelector('.bar');
+const r=[...l.querySelectorAll('.r')].filter(e=>e.offsetTop+20<l.clientHeight).pop();l.style.paddingTop=12+Math.max(0,l.clientHeight-r.offsetTop-20)+'px';
+const f=()=>{const q=l.clientHeight/l.scrollHeight;b.style.height=l.clientHeight*q-8+'px';b.style.top=4+l.scrollTop*q+'px'};l.addEventListener('scroll',f);f()}
+</script></body></html>
