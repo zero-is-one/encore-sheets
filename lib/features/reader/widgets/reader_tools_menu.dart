@@ -13,6 +13,7 @@ import '../../face/face_settings.dart';
 import '../../face/ui/face_on_dot.dart';
 import '../../present/presenter.dart';
 import '../settings/app_prefs.dart';
+import 'more_tools_below.dart';
 import 'pinned_tools_grid.dart';
 import 'reader_tools.dart';
 
@@ -24,7 +25,8 @@ export 'reader_tools.dart';
 /// [PinTrash] while a pin is dragged, to unpin it). Below the pins, every
 /// tool under its group (This score, Perform, Practice, Library).
 /// Long-press any row to pin or unpin it, or tap a row's amber pin to
-/// unpin it. Annotate has no row: the top bar's pen opens it.
+/// unpin it. Annotate has no row: the top bar's pen opens it. While some
+/// tools are out of sight below, [MoreToolsBelow] says so.
 /// Sync status, Settings and
 /// Support are pinned at the bottom. Tools locked by Restrictions show a
 /// lock and call [onLocked] instead. It slides in from the right edge.
@@ -60,6 +62,14 @@ class ReaderToolsMenu extends StatefulWidget {
 class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   /// A pinned tool is being dragged: the trash covers the tools below.
   bool _dragging = false;
+
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   void _open(ReaderTool t) =>
       t.locked ? widget.onLocked?.call(t) : widget.onTool(t);
@@ -122,9 +132,13 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                   // is one big trash: drop there to unpin.
                   child: Stack(
                     children: [
-                      ListView(
-                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-                        children: _browse(l10n),
+                      MoreToolsBelow(
+                        controller: _scroll,
+                        child: ListView(
+                          controller: _scroll,
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+                          children: _browse(l10n),
+                        ),
                       ),
                       if (_dragging)
                         const Positioned.fill(

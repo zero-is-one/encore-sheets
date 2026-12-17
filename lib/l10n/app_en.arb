@@ -3280,6 +3280,10 @@
   "@toolsPinHint": {
     "description": "Small hint at the bottom of the Tools menu list."
   },
+  "toolsMoreBelow": "More tools",
+  "@toolsMoreBelow": {
+    "description": "Small button over the bottom of the Tools menu list while more tools are hidden below. Tapping it scrolls down. Keep short."
+  },
   "toolsUnpin": "Unpin",
   "@toolsUnpin": {
     "description": "Label on the trash area that appears in the Tools menu while a pinned tool is dragged; dropping the tool there unpins it."

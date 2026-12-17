@@ -14,8 +14,9 @@ Future<void> _pump(
   WidgetTester tester, {
   ValueChanged<ReaderTool>? onTool,
   ValueChanged<ReaderTool>? onLocked,
+  double height = 1600,
 }) async {
-  tester.view.physicalSize = const Size(1200, 1600);
+  tester.view.physicalSize = Size(1200, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -149,6 +150,30 @@ void main() {
       ReaderTool.present,
       ReaderTool.ensemble,
     ]);
+  });
+
+  testWidgets('More tools shows until the end of the list', (tester) async {
+    await _pump(tester, height: 600);
+    final more = find.text('More tools');
+    expect(more, findsOneWidget);
+    for (var taps = 0; more.evaluate().isNotEmpty; taps++) {
+      expect(taps, lessThan(10));
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Trash').hitTestable(), findsOneWidget);
+    // Back up the list, it shows again, and dragging it scrolls too.
+    await tester.drag(find.byType(ListView), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(more, findsOneWidget);
+    await tester.drag(more, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(more, findsNothing);
+  });
+
+  testWidgets('no More tools when every tool fits', (tester) async {
+    await _pump(tester);
+    expect(find.text('More tools'), findsNothing);
   });
 
   testWidgets('no search, and Annotate has no row', (tester) async {
