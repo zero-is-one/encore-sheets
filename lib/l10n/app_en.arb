@@ -10527,7 +10527,7 @@
   "@importCloudHintSignIn": {
     "description": "Import menu, list of cloud services: small line under Dropbox and OneDrive saying what connecting does."
   },
-  "importCloudHintICloud": "Opens the file picker · no sign-in",
+  "importCloudHintICloud": "Via the file picker · no sign-in",
   "@importCloudHintICloud": {
     "description": "Import menu, list of cloud services: small line under iCloud Drive. Tapping it opens the system file picker, where iCloud Drive is listed; nothing to sign in to."
   },
@@ -10539,13 +10539,9 @@
   "@importCloudHintWebDav": {
     "description": "Import menu, list of cloud services: small line under 'Other WebDAV server' naming what the form asks for."
   },
-  "importCloudFilePickerDetail": "Opens the file picker",
+  "importCloudFilePickerDetail": "Via the file picker",
   "@importCloudFilePickerDetail": {
-    "description": "Import menu, Cloud section: small line under a service reached through the system file picker (iCloud Drive on iPad, Mac and Windows). Tapping opens the picker, where the service is listed."
-  },
-  "importCloudDrivePickerDetail": "Hold a file to select several",
-  "@importCloudDrivePickerDetail": {
-    "description": "Import menu on Android: small line under Google Drive. Tapping opens Android's file picker in Google Drive, where holding a finger on a file starts selecting more than one."
+    "description": "Import menu, Cloud section: small line under a service reached through the system file picker (iCloud Drive on iPad, Mac and Windows; Google Drive on Android). Tapping opens the picker, where the service is listed."
   },
   "importCloudSignedOut": "Signed out · tap to sign in",
   "@importCloudSignedOut": {
