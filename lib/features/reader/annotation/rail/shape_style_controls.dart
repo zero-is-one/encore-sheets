@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../annotation_session.dart';
 import '../drawing_presets.dart';
-import '../shape_kind.dart';
 import 'option_controls.dart';
 import 'shape_look.dart';
 
@@ -15,10 +15,7 @@ class ShapeStyleControls extends StatelessWidget {
     required this.kind,
     required this.look,
     required this.onChanged,
-    required this.onColorPicker,
-    required this.onFillPicker,
-    required this.colorPickerOpen,
-    required this.fillPickerOpen,
+    required this.session,
     super.key,
   });
 
@@ -26,11 +23,8 @@ class ShapeStyleControls extends StatelessWidget {
   final ShapeLook look;
   final ValueChanged<ShapeLook> onChanged;
 
-  /// Opens or closes the color picker for the outline, or the fill.
-  final VoidCallback onColorPicker;
-  final VoidCallback onFillPicker;
-  final bool colorPickerOpen;
-  final bool fillPickerOpen;
+  /// For the color pickers' Pick from page.
+  final AnnotationSession session;
 
   /// [v] to the half point, without a trailing ".0".
   static String _size(double v) {
@@ -63,9 +57,8 @@ class ShapeStyleControls extends StatelessWidget {
           selected: look.color,
           none: filled ? l10n.annotationShapeNoOutline : null,
           onPick: (c) => onChanged(look.copyWith(color: () => c)),
-          custom: l10n.colorPickerOpen,
-          customOpen: colorPickerOpen,
-          onCustom: onColorPicker,
+          onCustom: (c) => onChanged(look.copyWith(color: () => c)),
+          session: session,
         ),
         _Faded(
           faded: look.color == null,
@@ -126,9 +119,8 @@ class ShapeStyleControls extends StatelessWidget {
                     : null,
               ),
             ),
-            custom: l10n.colorPickerOpen,
-            customOpen: fillPickerOpen,
-            onCustom: onFillPicker,
+            onCustom: (c) => onChanged(look.copyWith(fill: () => c)),
+            session: session,
           ),
           if (filled)
             opacity(

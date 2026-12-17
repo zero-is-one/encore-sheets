@@ -6,6 +6,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
+import '../color/recolor_swatch.dart';
 import '../ink/ink_edit.dart';
 import '../toolbar_parts.dart';
 import 'stamp_prefs.dart';
@@ -83,11 +84,15 @@ class StampActions extends StatelessWidget {
                 ColorDot(
                   color: c,
                   selected: colour?.toARGB32() == c.toARGB32(),
-                  onTap: () => ink.setPage(page, [
-                    for (final (n, i) in items.indexed)
-                      sel.contains(n) ? i.recoloured(c) : i,
-                  ]),
+                  onTap: () => s.recolorInkSelection(c),
                 ),
+              RecolorSwatch(
+                session: s,
+                color: colour,
+                inRow: stampColors.any(
+                  (c) => c.toARGB32() == colour?.toARGB32(),
+                ),
+              ),
               const ToolbarDivider(),
               ToolbarPill(
                 label: l10n.commonDone,

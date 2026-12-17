@@ -1,9 +1,13 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/widgets/color_parts.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
+import 'package:encore_sheets/features/reader/annotation/color/color_picker.dart';
+import 'package:encore_sheets/features/reader/annotation/color/color_views.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/text_editor.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,13 +27,16 @@ Future<Rect> _pump(WidgetTester tester) async {
     ..tool = AnnotationTool.text;
   await tester.pumpWidget(
     LocalizedApp(
-      home: Center(
-        child: SizedBox(
-          width: _w,
-          height: _h,
-          child: ListenableBuilder(
-            listenable: _s,
-            builder: (context, _) => InkCanvas(session: _s, ink: _ink, page: 0),
+      home: Material(
+        child: Center(
+          child: SizedBox(
+            width: _w,
+            height: _h,
+            child: ListenableBuilder(
+              listenable: _s,
+              builder: (context, _) =>
+                  InkCanvas(session: _s, ink: _ink, page: 0),
+            ),
           ),
         ),
       ),
@@ -96,6 +103,32 @@ void main() {
     expect(_ink.canUndo, isFalse);
     // The next tap starts one.
     await _press(tester, r.topLeft + const Offset(40, 40));
+    expect(find.byType(TextEditor), findsOneWidget);
+  });
+
+  testWidgets('the color popup opens over the note being typed', (
+    tester,
+  ) async {
+    final r = await _pump(tester);
+    await _press(tester, r.center);
+    await tester.tap(find.byTooltip('Text color'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('More colors'));
+    await tester.pump();
+    final picked = ColorGrid.colors[20];
+    await tester.tap(find.bySemanticsLabel('#${hexOf(picked)}'));
+    await tester.pump();
+    expect(_s.textEdit!.look.color, picked);
+    // Escape and a tap outside close the popup, not the note.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(find.byType(ColorPicker), findsNothing);
+    expect(find.byType(TextEditor), findsOneWidget);
+    await tester.tap(find.byTooltip('More colors'));
+    await tester.pump();
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pump();
+    expect(find.byType(ColorPicker), findsNothing);
     expect(find.byType(TextEditor), findsOneWidget);
   });
 

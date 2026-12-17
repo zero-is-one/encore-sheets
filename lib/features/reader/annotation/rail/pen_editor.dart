@@ -7,7 +7,6 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
-import '../color/color_picker.dart';
 import '../drawing_presets.dart';
 import 'option_controls.dart';
 import 'option_parts.dart';
@@ -16,7 +15,7 @@ import 'tool_settings.dart';
 
 /// Every setting of the pen in hand, in the pen manager: its name with
 /// Duplicate and Delete, a sample stroke, its color (the last swatch opens
-/// the color picker in place), then one line each: Stroke ends, Size,
+/// the color picker in a popup), then one line each: Stroke ends, Size,
 /// Opacity, Draws, Dashed (freehand only), Smoothing, Pressure and Start
 /// with this pen.
 /// Changes apply to the saved pen as they are made.
@@ -81,20 +80,8 @@ class PenEditor extends StatelessWidget {
           colors: penColors,
           selected: p.color,
           onPick: (c) => change(() => p.color = c ?? p.color),
-          custom: l10n.colorPickerOpen,
-          customOpen: s.colorPickerOpen,
-          onCustom: () =>
-              s.update(() => s.colorPickerOpen = !s.colorPickerOpen),
+          onCustom: (c) => change(() => p.color = c),
         ),
-        if (s.colorPickerOpen)
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 4),
-            child: ColorPicker(
-              color: p.color,
-              onChanged: (c) => change(() => p.color = c),
-              onClose: () => s.update(() => s.colorPickerOpen = false),
-            ),
-          ),
         const SizedBox(height: 6),
         PenLine(
           label: l10n.penEnds,
@@ -168,11 +155,9 @@ class PenEditor extends StatelessWidget {
 
   /// Deletes the pen in hand (the next one along goes in hand), with Undo.
   void _delete(BuildContext context) {
-    final s = session;
     final at = AnnotationSession.penIndex;
     final gone = AnnotationSession.removePen(at);
     if (gone == null) return;
-    s.update(() => s.colorPickerOpen = false);
     showUndoToast(context, context.l10n.penDeleted, () {
       AnnotationSession.restorePen(at, gone);
       final t = ToolSettings.shared;

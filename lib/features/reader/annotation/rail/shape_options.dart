@@ -4,12 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
-import '../../../../core/theme/ink_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
-import '../color/color_picker.dart';
 import 'option_parts.dart';
-import 'rail_prefs.dart';
 import 'shape_grid.dart';
 import 'shape_look.dart';
 import 'shape_sample.dart';
@@ -19,7 +16,7 @@ import 'tool_settings.dart';
 /// The Shapes tool's options: a sample of the chosen shape over a grid of
 /// them all. Tapping the sample turns the panel over to that shape's own
 /// style: its outline, and a closed shape's fill. The last swatch of a
-/// color row opens the color picker beside the options, as the pen's does.
+/// color row opens the color picker in a popup.
 class ShapeOptions extends StatefulWidget {
   const ShapeOptions({required this.session, super.key});
 
@@ -31,13 +28,9 @@ class ShapeOptions extends StatefulWidget {
 
 class _ShapeOptionsState extends State<ShapeOptions> {
   static const _width = 340.0;
-  static const _gap = 10.0;
 
   /// Showing the chosen shape's style rather than the shapes.
   bool _styling = false;
-
-  /// The color picker is for the fill, not the outline.
-  bool _pickingFill = false;
 
   AnnotationSession get _s => widget.session;
   ShapeLook get _look => _s.shapeLook;
@@ -47,68 +40,13 @@ class _ShapeOptionsState extends State<ShapeOptions> {
     t.set(() => t.shapeLooks = {...t.shapeLooks, _s.shape: look});
   }
 
-  void _turn({required bool styling}) {
-    if (_s.colorPickerOpen) {
-      _s.update(() {
-        _s.colorPickerOpen = false;
-        _s.onPickColor = null;
-      });
-    }
-    setState(() => _styling = styling);
-  }
-
-  /// Opens the color picker for the fill or the outline; closes it when
-  /// it's open for that already.
-  void _togglePicker({required bool fill}) => _s.update(() {
-    _s.colorPickerOpen = !(_s.colorPickerOpen && _pickingFill == fill);
-    _s.onPickColor = null;
-    _pickingFill = fill;
-  });
+  void _turn({required bool styling}) => setState(() => _styling = styling);
 
   @override
-  Widget build(BuildContext context) {
-    final options = OptionsPanel(
-      width: _width - 24,
-      children: _styling ? _style(context) : _shapes(),
-    );
-    if (!_styling || !_s.colorPickerOpen) return options;
-
-    final fill = _pickingFill && _s.shape.closed;
-    final picker = ColorPickerPanel(
-      // The outline and the fill each start from their own color.
-      key: ValueKey(fill),
-      color: (fill ? _look.fill : _look.color) ?? InkColors.yellow,
-      onChanged: (c) => _change(
-        fill ? _look.copyWith(fill: () => c) : _look.copyWith(color: () => c),
-      ),
-      session: _s,
-    );
-    final right = RailPrefs.shared.right;
-    return LayoutBuilder(
-      builder: (context, box) {
-        if (box.maxWidth < _width + _gap + 280) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: right
-                ? CrossAxisAlignment.end
-                : CrossAxisAlignment.start,
-            children: [
-              options,
-              const SizedBox(height: _gap),
-              picker,
-            ],
-          );
-        }
-        const gap = SizedBox(width: _gap);
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          textDirection: TextDirection.ltr,
-          children: right ? [picker, gap, options] : [options, gap, picker],
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => OptionsPanel(
+    width: _width - 24,
+    children: _styling ? _style(context) : _shapes(),
+  );
 
   List<Widget> _shapes() => [
     const SizedBox(height: 4),
@@ -140,10 +78,7 @@ class _ShapeOptionsState extends State<ShapeOptions> {
       kind: _s.shape,
       look: _look,
       onChanged: _change,
-      onColorPicker: () => _togglePicker(fill: false),
-      onFillPicker: () => _togglePicker(fill: true),
-      colorPickerOpen: _s.colorPickerOpen && !_pickingFill,
-      fillPickerOpen: _s.colorPickerOpen && _pickingFill,
+      session: _s,
     ),
   ];
 }

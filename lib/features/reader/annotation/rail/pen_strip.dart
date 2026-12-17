@@ -12,7 +12,7 @@ import 'tool_settings.dart';
 
 /// The pen strip: what tapping the pen in hand opens beside the rail, for
 /// the changes made mid-piece. The ready colors (the last swatch opens
-/// the pen manager at its color picker), three sizes drawn as dots, and
+/// the color picker in a popup), three sizes drawn as dots, and
 /// Edit pens, which opens the pen manager with everything else.
 class PenStrip extends StatelessWidget {
   const PenStrip({required this.session, super.key});
@@ -52,8 +52,8 @@ class PenStrip extends StatelessWidget {
               colors: penColors,
               selected: p.color,
               onPick: (c) => t.set(() => p.color = c ?? p.color),
-              custom: l10n.colorPickerOpen,
-              onCustom: () => s.openPenManager(colors: true),
+              onCustom: (c) => t.set(() => p.color = c),
+              session: s,
             ),
             divider,
             for (final (i, w) in sizesFor(p).indexed)

@@ -10,7 +10,6 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../annotation/color/color_picker.dart';
 import '../browse/index_collation.dart';
 import '../browse/popover_controls.dart';
 import '../browse/score_index_rail.dart';
@@ -62,9 +61,6 @@ class BookmarksPopover extends StatefulWidget {
 
 class _BookmarksPopoverState extends State<BookmarksPopover> {
   Bookmark? _editing;
-
-  /// The color picker is open beside the bookmark being edited.
-  bool _picker = false;
 
   String _query = '';
   final _scroll = ScrollController();
@@ -190,7 +186,13 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
   @override
   Widget build(BuildContext context) {
     final editing = _editing;
-    if (editing != null) return _withPicker(editing);
+    if (editing != null) {
+      return FrostedPanel(
+        width: 300,
+        padding: const EdgeInsets.all(10),
+        child: _editor(editing),
+      );
+    }
     final l10n = context.l10n;
     final screen = MediaQuery.sizeOf(context);
     final room =
@@ -403,60 +405,12 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
     );
   }
 
-  /// The editor for [editing], with the color picker beside it when open:
-  /// toward the middle of the screen (the popover hangs from the end
-  /// edge), or under it when the window is too narrow for both.
-  Widget _withPicker(Bookmark editing) {
-    final panel = FrostedPanel(
-      width: 300,
-      padding: const EdgeInsets.all(10),
-      child: _editor(editing),
-    );
-    if (!_picker) return panel;
-    final picker = FrostedPanel(
-      width: 280,
-      padding: const EdgeInsets.all(14),
-      child: ColorPicker(
-        color: editing.color,
-        onChanged: (c) => setState(() => editing.color = c),
-        onClose: () => setState(() => _picker = false),
-      ),
-    );
-    const gap = 10.0;
-    if (MediaQuery.sizeOf(context).width < 300 + gap + 280 + 96 + 12) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          panel,
-          const SizedBox(height: gap),
-          picker,
-        ],
-      );
-    }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        picker,
-        const SizedBox(width: gap),
-        panel,
-      ],
-    );
-  }
-
-  /// Leaves the editor (and the color picker with it).
-  void _closeEditor() => setState(() {
-    _editing = null;
-    _picker = false;
-  });
+  void _closeEditor() => setState(() => _editing = null);
 
   Widget _editor(Bookmark editing) => BookmarkEditor(
     bookmark: editing,
     pageCount: _pageCount,
     canBeItem: _canMakeItems,
-    pickerOpen: _picker,
-    onPicker: () => setState(() => _picker = !_picker),
     onDone: () {
       _marks.bookmarksChanged();
       _closeEditor();

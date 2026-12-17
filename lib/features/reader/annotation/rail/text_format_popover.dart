@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../annotation_session.dart';
 import '../drawing_presets.dart';
 import '../ink/ink_style.dart';
 import '../ink/ink_text_metrics.dart';
@@ -11,18 +12,15 @@ import 'text_format_bar.dart';
 import 'text_look.dart';
 import 'text_option_parts.dart';
 
-/// What the color picker in a popover is choosing.
-enum TextColorTarget { text, fill, border }
-
 /// What popover [pop] of the format bar holds, for [look]: the fonts, the
 /// size slider, alignment, text color and opacity, fill, border, line
-/// spacing and box, or saved looks. Its custom swatches call [onCustom].
+/// spacing and box, or saved looks.
 class TextFormatPopover extends StatelessWidget {
   const TextFormatPopover({
     required this.pop,
     required this.look,
     required this.onChange,
-    required this.onCustom,
+    required this.session,
     required this.favourites,
     required this.onSaveLook,
     required this.onRemoveLook,
@@ -33,7 +31,9 @@ class TextFormatPopover extends StatelessWidget {
   final TextFormatPop pop;
   final TextLook look;
   final ValueChanged<TextLook> onChange;
-  final ValueChanged<TextColorTarget> onCustom;
+
+  /// For the color pickers' Pick from page.
+  final AnnotationSession session;
   final List<TextFavourite> favourites;
   final VoidCallback onSaveLook;
   final ValueChanged<int> onRemoveLook;
@@ -79,8 +79,8 @@ class TextFormatPopover extends StatelessWidget {
             colors: penColors,
             selected: l.color,
             onPick: (c) => onChange(l.copyWith(color: c ?? l.color)),
-            custom: l10n.colorPickerOpen,
-            onCustom: () => onCustom(TextColorTarget.text),
+            onCustom: (c) => onChange(l.copyWith(color: c)),
+            session: session,
           ),
           OptionSlider(
             label: l10n.annotationOptionOpacity,
@@ -102,14 +102,13 @@ class TextFormatPopover extends StatelessWidget {
           onChange(l.copyWith(fill: () => c));
           onClose();
         },
-        custom: l10n.colorPickerOpen,
-        onCustom: () => onCustom(TextColorTarget.fill),
+        onCustom: (c) => onChange(l.copyWith(fill: () => c)),
+        session: session,
       ),
       TextFormatPop.border => TextBorderOptions(
         look: l,
         onChange: onChange,
-        pickerOpen: false,
-        onCustom: () => onCustom(TextColorTarget.border),
+        session: session,
       ),
       TextFormatPop.more => Column(
         mainAxisSize: MainAxisSize.min,

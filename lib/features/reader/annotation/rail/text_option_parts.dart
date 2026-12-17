@@ -5,6 +5,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../annotation_session.dart';
 import '../drawing_presets.dart';
 import '../ink/ink_model.dart';
 import 'option_parts.dart';
@@ -76,15 +77,15 @@ class TextBorderOptions extends StatelessWidget {
   const TextBorderOptions({
     required this.look,
     required this.onChange,
-    required this.pickerOpen,
-    required this.onCustom,
+    required this.session,
     super.key,
   });
 
   final TextLook look;
   final ValueChanged<TextLook> onChange;
-  final bool pickerOpen;
-  final VoidCallback onCustom;
+
+  /// For the color picker's Pick from page.
+  final AnnotationSession session;
 
   @override
   Widget build(BuildContext context) {
@@ -114,9 +115,8 @@ class TextBorderOptions extends StatelessWidget {
             colors: penColors,
             selected: l.borderColor,
             onPick: (c) => onChange(l.copyWith(borderColor: c)),
-            custom: l10n.colorPickerOpen,
-            customOpen: pickerOpen,
-            onCustom: onCustom,
+            onCustom: (c) => onChange(l.copyWith(borderColor: c)),
+            session: session,
           ),
         ],
       ],

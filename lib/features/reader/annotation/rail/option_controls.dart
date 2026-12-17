@@ -6,6 +6,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_switch.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../annotation_session.dart';
 import 'option_parts.dart';
 
 /// A segmented row of [labels], each an equal share of the width; the
@@ -303,9 +304,8 @@ class OptionColorLine extends StatelessWidget {
     required this.selected,
     required this.onPick,
     this.none,
-    this.custom,
-    this.customOpen = false,
     this.onCustom,
+    this.session,
     super.key,
   });
 
@@ -316,9 +316,10 @@ class OptionColorLine extends StatelessWidget {
 
   /// The no-color swatch's tooltip, when it's offered.
   final String? none;
-  final String? custom;
-  final bool customOpen;
-  final VoidCallback? onCustom;
+
+  /// As in [OptionColors].
+  final ValueChanged<Color>? onCustom;
+  final AnnotationSession? session;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -338,9 +339,8 @@ class OptionColorLine extends StatelessWidget {
               selected: selected,
               onPick: onPick,
               none: none,
-              custom: custom,
-              customOpen: customOpen,
               onCustom: onCustom,
+              session: session,
               oneLine: true,
             ),
           ),

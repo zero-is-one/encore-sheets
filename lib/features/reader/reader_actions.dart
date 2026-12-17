@@ -322,6 +322,9 @@ extension _Actions on _ReaderScreenState {
         _crop = null;
       });
     }
+    if (_annotating && _annotation.penManagerOpen) {
+      return _annotation.closePenManager();
+    }
     if (_annotating) return _update(() => _annotating = false);
     if (_session.performing) _leavePerformance();
   }

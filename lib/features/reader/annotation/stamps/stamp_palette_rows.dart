@@ -6,10 +6,8 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
-import '../color/color_picker.dart';
 import '../drawing_presets.dart';
 import '../rail/option_controls.dart';
-import '../rail/tool_settings.dart';
 import 'stamp_prefs.dart';
 
 /// The palette's search box, with a clear button once something's typed.
@@ -117,17 +115,11 @@ class StampOpacityRow extends StatelessWidget {
 }
 
 /// The color new stamps get, on one line beside its label: the swatches
-/// the pen offers, and a last rainbow swatch that opens the color picker ([pickerOpen]) under the
-/// tray via [onPicker].
+/// the pen offers, the last opening the color picker.
 class StampColorRow extends StatelessWidget {
-  const StampColorRow({
-    required this.pickerOpen,
-    required this.onPicker,
-    super.key,
-  });
+  const StampColorRow({required this.session, super.key});
 
-  final bool pickerOpen;
-  final VoidCallback onPicker;
+  final AnnotationSession session;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -145,42 +137,8 @@ class StampColorRow extends StatelessWidget {
       onPick: (c) {
         if (c != null) prefs.setColor(c);
       },
-      custom: l10n.colorPickerOpen,
-      customOpen: pickerOpen,
-      onCustom: onPicker,
+      onCustom: prefs.setColor,
+      session: session,
     );
   }
-}
-
-/// The color picker the pen uses, set in the tray under the stamp
-/// swatches; [onClose] is its ×.
-class StampColorPicker extends StatelessWidget {
-  const StampColorPicker({
-    required this.session,
-    required this.onClose,
-    super.key,
-  });
-
-  final AnnotationSession session;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(top: 10),
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: EncoreColors.fillFaint,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: EncoreColors.divider),
-    ),
-    child: ListenableBuilder(
-      listenable: Listenable.merge([StampPrefs.shared, ToolSettings.shared]),
-      builder: (context, _) => ColorPicker(
-        color: StampPrefs.shared.color,
-        onChanged: StampPrefs.shared.setColor,
-        session: session,
-        onClose: onClose,
-      ),
-    ),
-  );
 }
