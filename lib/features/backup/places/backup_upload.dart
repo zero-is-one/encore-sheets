@@ -13,6 +13,7 @@ import 'backup_folder.dart';
 import 'backup_lock.dart';
 import 'backup_place.dart';
 import 'folder_drive.dart';
+import 'library_pack.dart';
 
 /// What a save came to: the library as it is in the place now, how many
 /// files belonged in it but couldn't be read, and how many bytes went up.
@@ -67,6 +68,11 @@ Future<SavedCopy?> uploadBackup({
     include: (p) => !_leftOut(p) && (audio || !isAudioFile(p)),
     onRead: onRead,
     (onDisk, made) async {
+      if (onDisk.remove(LibraryDb.fileName) case final db?) {
+        await LibraryPack.pack(File(db));
+        onDisk[LibraryPack.path] = db;
+        lock.touch();
+      }
       // Documents can be saved again while the PDFs upload: what goes
       // up is what they are now.
       final inMemory = <String, Uint8List>{
@@ -90,7 +96,7 @@ Future<SavedCopy?> uploadBackup({
             continue;
           }
           final stat = f.statSync();
-          final hash = path == LibraryDb.fileName
+          final hash = path == LibraryPack.path
               ? await hashFile(f)
               : (await prints.of(path))?.hash;
           if (hash == null) throw PathNotFoundException(at, const OSError());
@@ -101,7 +107,7 @@ Future<SavedCopy?> uploadBackup({
           source[path] = f;
           stamps[path] = (stat.size, stat.modified);
         } on FileSystemException catch (e) {
-          if (path == LibraryDb.fileName) rethrow;
+          if (path == LibraryPack.path) rethrow;
           debugPrint('Left out of the backup: $path ($e)');
           skipped++;
         }

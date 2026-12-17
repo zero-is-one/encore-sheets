@@ -43,10 +43,17 @@ extension SearchDb on LibraryDb {
   /// Empties the page text index, to be read again from the PDFs (its
   /// rows from before [pageRowId] can't be found by score).
   Future<void> resetPageText() async {
-    await customStatement('DROP TABLE IF EXISTS page_text');
-    await customStatement('DROP TABLE IF EXISTS page_text_state');
-    await createSearchTables();
+    for (final s in emptyPageText) {
+      await customStatement(s);
+    }
   }
+
+  /// Makes the page text index anew, empty.
+  static const emptyPageText = [
+    'DROP TABLE IF EXISTS page_text',
+    'DROP TABLE IF EXISTS page_text_state',
+    ...schema,
+  ];
 
   // ── Scores ───────────────────────────────────────────────────────────
 

@@ -56,6 +56,28 @@ void main() {
     },
   );
 
+  test('reads a score whose PDF has just come from a restore', () async {
+    Library.shared.add(
+      const Score(id: 950, title: 'Late', composer: '', file: 'scores/950.pdf'),
+    );
+    final read = <int>[];
+    Future<List<String>> textOf(Score s) async {
+      read.add(s.id);
+      return [s.title];
+    }
+
+    PageTextIndex.start();
+    await PageTextIndex.update(textOf: textOf);
+    expect(read, isNot(contains(950)));
+    AppStorage.file('scores/950.pdf')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('pdf');
+    read.clear();
+    ArrivingScores.arrived('scores/950.pdf');
+    await PageTextIndex.update(textOf: textOf, reconcile: false);
+    expect(read, [950]);
+  });
+
   test('reads each score once, again when its PDF changes, and drops '
       'erased ones', () async {
     final read = <int>[];

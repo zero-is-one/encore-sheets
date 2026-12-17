@@ -2,8 +2,8 @@ import 'backup_place.dart';
 
 /// When a change is saved to each place: a moment after the last one, not
 /// at every stroke of the pen, and not again until some time has passed.
-/// The library goes up whole each time, so a cloud place waits longer the
-/// bigger that is.
+/// The library goes up whole each time, packed, so a cloud place waits
+/// longer the bigger that is.
 class SaveTiming {
   /// How long nothing must change first, and how long that may put off a
   /// save while things keep changing.

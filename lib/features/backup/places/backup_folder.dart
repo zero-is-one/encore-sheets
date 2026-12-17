@@ -5,6 +5,7 @@ import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../sync/cloud/sync_drive.dart';
 import 'checkpoints.dart';
+import 'library_pack.dart';
 
 /// One file of a backup: where it goes in the library folder, and the
 /// content (by hash) that belongs there.
@@ -33,7 +34,9 @@ class BackupCopy {
     } on Object {
       throw const FormatException('Not a backup');
     }
-    if (j['format'] != _format) throw const FormatException('Not a backup');
+    if (j['format'] != _format && j['format'] != _formatBefore) {
+      throw const FormatException('Not a backup');
+    }
     return BackupCopy(
       deviceId: j['device'] as String? ?? '',
       deviceName: j['name'] as String? ?? '',
@@ -55,7 +58,11 @@ class BackupCopy {
     );
   }
 
-  static const _format = 'encore-backup';
+  static const _format = 'encore-backup-2';
+
+  /// Before the library was packed ([LibraryPack]). Older versions of the
+  /// app, which can't unpack it, pass over the new format.
+  static const _formatBefore = 'encore-backup';
 
   final String deviceId;
   final String deviceName;
@@ -315,7 +322,7 @@ class BackupFolder {
     // every save: the old one needn't wait.
     final own = {
       for (final f in gone)
-        if (f.path == LibraryDb.fileName) fileAt(f.hash),
+        if (LibraryPack.isLibrary(f.path)) fileAt(f.hash),
     };
     final before = (now ?? DateTime.now()).subtract(grace);
     for (final i in [..._items.values]) {

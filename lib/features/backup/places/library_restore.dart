@@ -8,6 +8,7 @@ import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/storage/backup_parts.dart';
+import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../../core/storage/pending_files.dart';
 import '../../import/cloud/cloud_accounts.dart';
 import '../../reader/settings/prefs_store.dart';
@@ -16,6 +17,7 @@ import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
 import 'backup_places.dart';
 import 'backup_upload.dart';
+import 'library_pack.dart';
 
 /// The backup was made by a newer version of the app.
 class BackupTooNew implements Exception {
@@ -140,7 +142,13 @@ class LibraryRestore extends ChangeNotifier {
       for (final (i, f) in files.where((f) => !_later(f.path)).indexed) {
         final to = File('${staging.path}${Platform.pathSeparator}$i');
         await fetch(folder.drive, f, to);
-        first[f.path] = to.path;
+        if (f.path == LibraryPack.path) {
+          final db = File('${to.path}.db');
+          await LibraryPack.unpack(to, db);
+          first[LibraryDb.fileName] = db.path;
+        } else {
+          first[f.path] = to.path;
+        }
       }
 
       // What's here already, unchanged, isn't downloaded again.
