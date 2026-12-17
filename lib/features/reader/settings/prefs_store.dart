@@ -85,6 +85,8 @@ abstract final class PrefsStore {
     'restrictions': {
       'passcode': Restrictions.shared.passcode,
       'locked': [for (final r in Restrictions.shared.locked) r.name],
+      'wrongTries': Restrictions.shared.wrongTries,
+      'waitUntil': ?Restrictions.shared.waitUntil?.millisecondsSinceEpoch,
     },
     'language': appLanguage.value,
     'instrumentKey': instrumentKey.value,
@@ -132,7 +134,12 @@ abstract final class PrefsStore {
       ..locked.addAll([
         for (final n in (r['locked'] as List?) ?? const [])
           ?Restriction.values.asNameMap()[n],
-      ]);
+      ])
+      ..wrongTries = r['wrongTries'] as int? ?? 0
+      ..waitUntil = switch (r['waitUntil']) {
+        final int at => DateTime.fromMillisecondsSinceEpoch(at),
+        _ => null,
+      };
     appLanguage.value = j['language'] as String? ?? 'Device';
     instrumentKey.restore(j['instrumentKey']);
     if (j['profiles'] case final List<Object?> list) {

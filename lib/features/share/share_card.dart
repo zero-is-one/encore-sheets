@@ -6,7 +6,8 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
-import '../reader/settings/app_prefs.dart';
+import '../reader/settings/pages/ask_passcode.dart';
+import '../reader/settings/restrictions.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import 'share_export.dart';
 import 'share_formats.dart';
@@ -71,9 +72,7 @@ class _ShareCardState extends State<ShareCard> {
   bool _busy = false;
 
   Future<void> _share() async {
-    if (Restrictions.shared.locks(Restriction.importShare)) {
-      return widget.onToast?.call(context.l10n.shareLockedByRestrictions);
-    }
+    if (!await askPasscode(context, LockedTool.share) || !mounted) return;
     final l10n = context.l10n;
     setState(() => _busy = true);
     try {

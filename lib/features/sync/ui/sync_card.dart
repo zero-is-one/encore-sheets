@@ -52,7 +52,7 @@ class _SyncCardState extends State<SyncCard> {
   SyncPrefs get _prefs => widget.prefs ?? SyncPrefs.shared;
   bool _busy = false;
 
-  bool get _locked => Restrictions.shared.locks(Restriction.connections);
+  bool get _locked => Restrictions.shared.locksTool(LockedTool.sync);
 
   Future<void> _close() async {
     if ((_busy || SyncSession.running.value) &&

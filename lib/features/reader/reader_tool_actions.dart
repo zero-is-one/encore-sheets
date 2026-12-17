@@ -35,9 +35,7 @@ extension _ToolActions on _ReaderScreenState {
       case ToolStep.close:
         return _closeTool(a);
       case ToolStep.locked:
-        return _showToast(
-          context.l10n.readerToolLocked(tool!.label(context.l10n)),
-        );
+        return _sayLocked(tool!);
       case ToolStep.open:
         if (_display) _update(() => _display = false);
         if (tool != null) return _onTool(tool);

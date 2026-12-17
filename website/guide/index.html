@@ -452,7 +452,7 @@
         <li><strong>Record a take</strong>, in the same group, starts recording straight away. Do it again to stop and keep the take.</li>
         <li><strong>Tabs:</strong> Next tab, Previous tab, New tab and Close tab. After the last tab, Next tab goes back to the first.</li>
       </ul>
-      <p>A tool locked by <strong>Restrictions</strong> stays closed, and the reader says it's locked. Tools and tabs also stay put while you mark up or the page is locked for performing; <strong>Record a take</strong> still works then.</p>
+      <p>A tool locked by <a href="#settings">Restrictions</a> stays closed, and the reader says it's locked. Open it from the toolbar or the <strong>Tools</strong> menu to enter the passcode. Tools and tabs also stay put while you mark up or the page is locked for performing; <strong>Record a take</strong> still works then.</p>
 
       <h2 id="markup">Marking up</h2>
       <figure class="fig">
@@ -993,7 +993,14 @@
         <li><strong>PDF imports and sharing.</strong></li>
         <li><strong>External connections and automation:</strong> Sync, Present, Ensemble, MIDI setup and AI assistants. MIDI pedals already set up still turn pages.</li>
       </ul>
-      <p>Locked tools show a lock in the <strong>Tools</strong> menu. The passcode is needed to change the restrictions or turn them off.</p>
+      <p>Locked tools show a lock in the <strong>Tools</strong> menu. Tap one and a keypad asks for the passcode, which opens that tool only. It locks again when you close it, open another score or leave the app; everything else stays locked the whole time. For MIDI, tap <strong>Enter passcode</strong> in <strong>Settings › MIDI</strong> or on a score's <strong>MIDI</strong> tab.</p>
+      <ul>
+        <li><strong>What you started keeps going.</strong> An Ensemble session, Present and a running sync or import carry on after their tool locks. Changing or ending a session, or stopping Present, asks for the passcode again.</li>
+        <li><strong>Connect an AI is the exception:</strong> its server stops when you close the popup, because an assistant could change what other tools lock.</li>
+        <li><strong>Stray touches and pedals</strong> never bring up the keypad. A two-finger tap, the stylus, a key or a pedal only says the tool is locked.</li>
+      </ul>
+      <p>After five wrong tries in a row the keypad stops for 30 seconds, and for longer after each wrong try that follows. Closing it doesn't shorten the wait.</p>
+      <p>The passcode is also needed to change the restrictions or turn them off.</p>
       <h3>Storage</h3>
       <p><strong>Cache</strong> shows the space taken by page images and sounds the app can make again. <strong>Clear</strong> frees it without touching your scores.</p>
 

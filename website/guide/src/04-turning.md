@@ -58,4 +58,4 @@ Touch gestures, pedals, keys, MIDI and face gestures all choose from the same li
 - **Record a take**, in the same group, starts recording straight away. Do it again to stop and keep the take.
 - **Tabs:** Next tab, Previous tab, New tab and Close tab. After the last tab, Next tab goes back to the first.
 
-A tool locked by **Restrictions** stays closed, and the reader says it's locked. Tools and tabs also stay put while you mark up or the page is locked for performing; **Record a take** still works then.
+A tool locked by [Restrictions](#settings) stays closed, and the reader says it's locked. Open it from the toolbar or the **Tools** menu to enter the passcode. Tools and tabs also stay put while you mark up or the page is locked for performing; **Record a take** still works then.

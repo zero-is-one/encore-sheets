@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/app_work.dart';
 import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
@@ -93,8 +94,10 @@ class _NextcloudConnectViewState extends State<NextcloudConnectView> {
         _signIn = signIn;
         _page = page;
       });
-      await _open(page);
-      final login = await signIn.poll(endpoint, token);
+      final login = await AppWork.during(() async {
+        await _open(page);
+        return signIn.poll(endpoint, token);
+      });
       await WebDavDrive(
         server: login.dav.toString(),
         user: login.loginName,

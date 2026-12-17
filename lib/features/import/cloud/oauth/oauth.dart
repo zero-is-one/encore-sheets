@@ -8,6 +8,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/app_work.dart';
 import '../../../../core/known_problem.dart';
 import '../cloud_accounts.dart';
 import '../cloud_service.dart';
@@ -179,10 +180,12 @@ Future<({OAuthTokens tokens, Map<String, String> answer})> oauthAuthorize(
         ...c.extra,
       },
     );
-    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-      throw const OAuthFailed('no browser');
-    }
-    final back = await answer.timeout(timeout);
+    final back = await AppWork.during(() async {
+      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+        throw const OAuthFailed('no browser');
+      }
+      return answer.timeout(timeout);
+    });
     if (back.queryParameters['state'] != state) {
       throw const OAuthFailed('state');
     }

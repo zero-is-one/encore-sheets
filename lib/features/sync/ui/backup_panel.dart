@@ -5,6 +5,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/app_work.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/models/relative_time.dart';
 import '../../../core/storage/backup.dart';
@@ -71,7 +72,9 @@ class _BackupPanelState extends State<BackupPanel> {
   );
 
   Future<void> _pickFile() async {
-    final f = await openFile(acceptedTypeGroups: const [_types]);
+    final f = await AppWork.during(
+      () => openFile(acceptedTypeGroups: const [_types]),
+    );
     if (f == null) return;
     _use(File(f.path), f.name);
   }

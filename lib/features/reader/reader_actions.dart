@@ -3,10 +3,15 @@ part of 'reader_screen.dart';
 /// What the reader does for Tools menu items, key and pedal actions,
 /// corner shortcuts, Escape and the setlist editor's result.
 extension _Actions on _ReaderScreenState {
-  void _onTool(ReaderTool t) {
-    final l10n = context.l10n;
+  /// Opens [t]. One that's locked asks for the passcode, or only says so
+  /// when a [stray] touch may have asked for it.
+  void _onTool(ReaderTool t, {bool stray = false}) {
     if (!t.available) return;
-    if (t.locked) return _showToast(l10n.readerToolLocked(t.label(l10n)));
+    if (t.locked) {
+      return stray
+          ? _sayLocked(t)
+          : unawaited(_openTool(t.lock!, () => _onTool(t)));
+    }
     _lastTool = t;
     _update(() => _pop = null);
     if (const {
@@ -38,7 +43,12 @@ extension _Actions on _ReaderScreenState {
             ? Library.shared.parentOf(_current) ?? _current
             : _current;
         if (score.isItem) return;
-        unawaited(PageEditorScreen.open(context, score: score));
+        _update(() => _rearranging = true);
+        unawaited(
+          PageEditorScreen.open(context, score: score).whenComplete(() {
+            if (mounted) _update(() => _rearranging = false);
+          }),
+        );
       case ReaderTool.share:
         _update(() => _toolCard = ToolCard.shareScore);
       case ReaderTool.print:
@@ -62,6 +72,13 @@ extension _Actions on _ReaderScreenState {
       case ReaderTool.present:
         _update(() => _toolCard = ToolCard.present);
     }
+  }
+
+  /// [t] is locked, and a person may not have asked for it: a stray touch,
+  /// a pedal.
+  void _sayLocked(ReaderTool t) {
+    final l10n = context.l10n;
+    _showToast(l10n.readerToolLocked(t.label(l10n)));
   }
 
   /// Asks how to print (with markings or clean; opened from a setlist,
@@ -102,10 +119,7 @@ extension _Actions on _ReaderScreenState {
     if (result == null) return _readEditedSetlist();
     switch (result.action) {
       case SetlistEditorAction.share:
-        _update(() {
-          _sharing = result.setlist;
-          _toolCard = ToolCard.shareSetlist;
-        });
+        _shareSetlist(result.setlist);
       case SetlistEditorAction.play:
         final scores = result.setlist.scores;
         if (scores.isEmpty) {
@@ -291,7 +305,10 @@ extension _Actions on _ReaderScreenState {
       _controls = true;
       _pop = ReaderPop.scores;
     }),
-    CornerAction.lastTool => _onTool(_lastTool ?? ReaderTool.display),
+    CornerAction.lastTool => _onTool(
+      _lastTool ?? ReaderTool.display,
+      stray: true,
+    ),
     CornerAction.nothing => null,
   };
 

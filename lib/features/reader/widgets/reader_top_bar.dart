@@ -9,6 +9,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/window_mode.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
+import '../settings/restrictions.dart';
 import 'drag_open_group.dart';
 import 'practice_button.dart';
 import 'reader_title_block.dart';
@@ -140,7 +141,16 @@ class ReaderTopBar extends StatelessWidget {
                               // Sliding across these opens each one's menu.
                               DragOpenGroup<ReaderPop>(
                                 open: openPop,
-                                onToggle: onPop,
+                                // Sliding past a locked Import isn't asking
+                                // for it: only a tap asks for the passcode.
+                                onToggle: (pop) {
+                                  if (pop != ReaderPop.import ||
+                                      !Restrictions.shared.locksTool(
+                                        LockedTool.import,
+                                      )) {
+                                    onPop(pop);
+                                  }
+                                },
                                 child: _side(
                                   _places(context, labels, fold: fold),
                                   labels,

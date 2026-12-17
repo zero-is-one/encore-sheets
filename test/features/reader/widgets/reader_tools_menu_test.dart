@@ -13,7 +13,6 @@ import '../../../helpers/localized_app.dart';
 Future<void> _pump(
   WidgetTester tester, {
   ValueChanged<ReaderTool>? onTool,
-  ValueChanged<ReaderTool>? onLocked,
 }) async {
   tester.view.physicalSize = const Size(1200, 1600);
   tester.view.devicePixelRatio = 1;
@@ -26,7 +25,6 @@ Future<void> _pump(
           child: ReaderToolsMenu(
             onClose: () {},
             onTool: onTool ?? (_) {},
-            onLocked: onLocked,
             onSettings: () {},
             onSupport: () {},
           ),
@@ -209,16 +207,22 @@ void main() {
     expect(find.text('Crop'), findsOneWidget);
   });
 
-  testWidgets('locked tools call onLocked instead', (tester) async {
+  testWidgets('a locked tool shows a lock, and tapping it still asks', (
+    tester,
+  ) async {
     Restrictions.shared
       ..passcode = '1234'
       ..locked.add(Restriction.importShare);
     ReaderTool? opened;
-    ReaderTool? locked;
-    await _pump(tester, onTool: (t) => opened = t, onLocked: (t) => locked = t);
+    await _pump(tester, onTool: (t) => opened = t);
+    // The header's, and Share's.
+    expect(
+      find.byWidgetPredicate((w) => w is AppIcon && w.icon == TablerIcons.lock),
+      findsNWidgets(2),
+    );
+    // The reader asks for the passcode.
     await tester.tap(find.text('Share'));
-    expect(locked, ReaderTool.share);
-    expect(opened, isNull);
+    expect(opened, ReaderTool.share);
   });
 
   testWidgets("no Face gestures where faces can't be read", (tester) async {

@@ -44,7 +44,7 @@ extension _ButtonNotes on _ReaderScreenState {
     final canEdit =
         !_session.performing &&
         !WindowMode.scoreWindow &&
-        !Restrictions.shared.locks(Restriction.annotations);
+        !Restrictions.shared.locksTool(LockedTool.actionButtons);
     return Positioned.fill(
       child: NoteCardLayer(
         key: ObjectKey(b),

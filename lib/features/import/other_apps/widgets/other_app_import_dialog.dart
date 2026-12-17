@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/app_work.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
@@ -151,27 +152,27 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
       ),
     );
     unawaited(
-      source
-          .run(
-            choices,
-            progress: (p) {
-              if (mounted) {
-                setState(() {
-                  _done = p.done;
-                  _of = p.total;
-                });
-              }
-            },
-            cancelled: () => _stopping,
-          )
-          .then((r) {
+      AppWork.during(
+        () => source.run(
+          choices,
+          progress: (p) {
             if (mounted) {
               setState(() {
-                _result = r;
-                _stage = _Stage.done;
+                _done = p.done;
+                _of = p.total;
               });
             }
-          }),
+          },
+          cancelled: () => _stopping,
+        ),
+      ).then((r) {
+        if (mounted) {
+          setState(() {
+            _result = r;
+            _stage = _Stage.done;
+          });
+        }
+      }),
     );
   }
 

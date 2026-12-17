@@ -25,39 +25,39 @@ enum ReaderToolGroup {
 /// Every tool in the reader's Tools menu, in menu order, with its group
 /// and what a shared-device passcode can lock it under.
 enum ReaderTool {
-  annotate(TablerIcons.brush, null, Restriction.annotations),
+  annotate(TablerIcons.brush, null, LockedTool.annotate),
   find(TablerIcons.search, ReaderToolGroup.thisScore, null),
-  share(TablerIcons.share, ReaderToolGroup.thisScore, Restriction.importShare),
+  share(TablerIcons.share, ReaderToolGroup.thisScore, LockedTool.share),
   print(TablerIcons.printer, ReaderToolGroup.thisScore, null),
-  crop(TablerIcons.crop, ReaderToolGroup.thisScore, Restriction.annotations),
+  crop(TablerIcons.crop, ReaderToolGroup.thisScore, LockedTool.crop),
   rearrange(
     TablerIcons.stack_2,
     ReaderToolGroup.thisScore,
-    Restriction.annotations,
+    LockedTool.rearrange,
   ),
   actionButtons(
     TablerIcons.link,
     ReaderToolGroup.thisScore,
-    Restriction.annotations,
+    LockedTool.actionButtons,
   ),
   display(TablerIcons.layout_columns, ReaderToolGroup.perform, null),
   faceGestures(TablerIcons.face_id, ReaderToolGroup.perform, null),
-  present(TablerIcons.cast, ReaderToolGroup.perform, Restriction.connections),
-  ensemble(TablerIcons.users, ReaderToolGroup.perform, Restriction.connections),
+  present(TablerIcons.cast, ReaderToolGroup.perform, LockedTool.present),
+  ensemble(TablerIcons.users, ReaderToolGroup.perform, LockedTool.ensemble),
   piano(TablerIcons.piano, ReaderToolGroup.practice, null),
   logbook(TablerIcons.notebook, ReaderToolGroup.practice, null),
-  sync(TablerIcons.cloud, ReaderToolGroup.library, Restriction.connections),
+  sync(TablerIcons.cloud, ReaderToolGroup.library, LockedTool.sync),
   backup(TablerIcons.history, ReaderToolGroup.library, null),
-  ai(TablerIcons.sparkles, ReaderToolGroup.library, Restriction.connections),
+  ai(TablerIcons.sparkles, ReaderToolGroup.library, LockedTool.ai),
   trash(TablerIcons.trash, ReaderToolGroup.library, null);
 
-  const ReaderTool(this.icon, this.group, this.restriction);
+  const ReaderTool(this.icon, this.group, this.lock);
   final IconData icon;
 
   /// Group in the menu; null for Annotate, which the top bar's pen opens,
   /// so the menu has no row for it.
   final ReaderToolGroup? group;
-  final Restriction? restriction;
+  final LockedTool? lock;
 
   /// The tool's name in the menu.
   String label(AppLocalizations l10n) => switch (this) {
@@ -80,8 +80,7 @@ enum ReaderTool {
     ai => l10n.settingsAiConnections,
   };
 
-  bool get locked =>
-      restriction != null && Restrictions.shared.locks(restriction!);
+  bool get locked => lock != null && Restrictions.shared.locksTool(lock!);
 
   /// Offered here: a score window (which only reads the library) leaves out
   /// the tools that edit the score or the library, and those that run

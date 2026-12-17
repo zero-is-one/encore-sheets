@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../core/app_work.dart';
 import '../../../core/l10n/l10n.dart';
 import 'forscore/fsb_source.dart';
 import 'mobilesheets/msb_source.dart';
@@ -25,15 +26,17 @@ Future<void> pickOtherAppBackup(BuildContext context, OtherApp app) async {
   if (!await confirmExperimentalImport(context, app)) return;
   if (!context.mounted) return;
   final l10n = context.l10n;
-  final file = await openFile(
-    acceptedTypeGroups: [
-      XTypeGroup(
-        label: l10n.importShelfBackup(app.label(l10n)),
-        extensions: [app.extension],
-        mimeTypes: const ['application/octet-stream'],
-        uniformTypeIdentifiers: const ['public.data'],
-      ),
-    ],
+  final file = await AppWork.during(
+    () => openFile(
+      acceptedTypeGroups: [
+        XTypeGroup(
+          label: l10n.importShelfBackup(app.label(l10n)),
+          extensions: [app.extension],
+          mimeTypes: const ['application/octet-stream'],
+          uniformTypeIdentifiers: const ['public.data'],
+        ),
+      ],
+    ),
   );
   if (file == null || !context.mounted) return;
   return showOtherAppFile(context, _read(file));

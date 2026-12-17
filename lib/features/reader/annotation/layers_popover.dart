@@ -9,7 +9,9 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../settings/pages/ask_passcode.dart';
 import '../settings/prefs_store.dart';
+import '../settings/restrictions.dart';
 import 'ink/ink_model.dart';
 import 'layer_files.dart';
 import 'layers/layer_moves.dart';
@@ -99,7 +101,7 @@ class _LayersPopoverState extends State<LayersPopover> {
       case _LayerAction.duplicate:
         _change(() => _ink.duplicateLayer(l));
       case _LayerAction.share:
-        unawaited(shareLayer(_ink, l));
+        unawaited(_share(l));
       case _LayerAction.delete:
         void Function()? undo;
         _change(() => undo = _ink.deleteLayer(l));
@@ -206,9 +208,16 @@ class _LayersPopoverState extends State<LayersPopover> {
     }
   }
 
+  /// Share may still be locked while Annotate is open, and so may Import.
+  Future<void> _share(AnnotationLayer l) async {
+    final ink = _ink;
+    if (await askPasscode(context, LockedTool.share)) await shareLayer(ink, l);
+  }
+
   Future<void> _import() async {
     final l10n = context.l10n;
     final ink = _ink;
+    if (!await askPasscode(context, LockedTool.import)) return;
     try {
       final json = await pickLayerFile(l10n.layersFileType);
       if (json == null || !mounted) return;

@@ -16,6 +16,7 @@ import '../app_prefs.dart';
 import '../reader_action_groups.dart';
 import '../settings_rows.dart';
 import 'action_group_rows.dart';
+import 'midi_unlock_button.dart';
 import 'settings_controls.dart';
 
 /// Settings › Page turning › MIDI: devices (connect, disconnect, scan for
@@ -120,7 +121,10 @@ class _MidiPageState extends State<MidiPage> {
           ],
         ),
         if (_hub.error case final e?) SettingsNote(e.message(context.l10n)),
-        if (_hub.locked) SettingsNote(context.l10n.settingsMidiLocked),
+        if (_hub.locked) ...[
+          SettingsNote(context.l10n.settingsMidiLocked),
+          const MidiUnlockButton(),
+        ],
         ..._actions(),
         SettingsNote(
           _hub.bluetoothSupported
