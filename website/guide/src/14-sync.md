@@ -33,7 +33,7 @@ If updating only one side would replace newer markings, or a sync would delete m
 **Tools › Backup** keeps copies of your library in the places you choose, so it comes back if this device is lost. One place is there from the start: **This device**. That copy is lost if the device is, so add at least one more.
 
 - **Add a place:** pick a service (Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server) and sign in. On Windows you can also choose a **USB or network folder**. You can add as many places as you like, also two accounts of the same service. The first backup starts right away; after that only new and changed files are saved.
-- **You don't need to do anything after that.** Each place has a **Latest copy** that is kept up to date: changes are saved shortly after you make them while the app is open, and when you put it away. Cloud places get them at most every few minutes. On Android the app can also save in the background. If a place can't be reached, the changes wait until it can.
+- **You don't need to do anything after that**, unless you choose to back up by hand (see **Schedule** below). Each place has a latest copy that is kept up to date: changes are saved shortly after you make them while the app is open, and when you put it away. Cloud places get them at most every few minutes. On Android the app can also save in the background. If a place can't be reached, the changes wait until it can.
 - **Keep a copy of today** saves a copy that stays until you delete it, in all your places. Use it before a big tidy-up.
 - **The top of Backup** says how your library stands, and so does the bottom of the **Tools** menu. There it's one small line while everything goes by itself, like "Backed up · 2 min ago". When a backup is waiting, the line says how far it goes and why, like "Backed up until 14:05 · offline".
 - **When you need to do something**, the line in the **Tools** menu becomes a card that says what's wrong, with a button that helps: **Sign in again**, **Try again**, **Add a remote backup** or **See what to do**. It's amber if your library is still safe in another place or on this device, and red if it isn't backed up.
@@ -41,10 +41,11 @@ If updating only one side would replace newer markings, or a sync would delete m
 
 Tap a place to change how it works. Each place has its own settings:
 
-- **Schedule:** **Keep older copies too** keeps checkpoints beside the latest copy, so you can go back to something you deleted or changed. Choose one from every **Day**, **Week**, **2 weeks** or **Month**, and **How many to keep**, up to 12. When there's a new one, the oldest goes. New places keep 5, one from every week. With the switch off only the latest copy is kept.
+- **Schedule, When to back up:** **Automatically** saves each change a moment after you make it. **Manually** saves only when you tap **Back up now**, at the top of **Backup** or on the place's page. Anything you change after that isn't in the backup until you tap it again. The bottom of the **Tools** menu shows when your last backup was.
+- **Schedule, Checkpoints:** **Keep older copies too** keeps checkpoints beside the latest copy, so you can go back to something you deleted or changed. Choose one from every **Day**, **Week**, **2 weeks** or **Month**, and **How many to keep**, up to 12. When there's a new one, the oldest goes. New places keep 5, one from every week. In a place you back up manually, the older copies are simply the backups before the latest one, so there is only **How many to keep**. With the switch off only the latest copy is kept.
 - **What goes in:** scores, markings and setlists are always in. **Recordings & practice tracks**, **App settings** (preferences, assistant connections, search history, import options) and **Pedal & MIDI bindings** can be left out.
 - **Backups here:** the copies in this place.
-- **Change account** and **Use cellular data**, for a cloud place. Without cellular data, changes wait for Wi‑Fi. On Windows, **Save to** changes the folder of the other kinds.
+- **Change account** and **Use cellular data**, for a cloud place. Without cellular data, backups are only made on Wi‑Fi. On Windows, **Save to** changes the folder of the other kinds.
 - **Remove this place** stops backing up there. The backups already there are kept.
 
 Good to know:

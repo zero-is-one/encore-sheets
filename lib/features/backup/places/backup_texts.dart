@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart' show IconData;
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/models/relative_time.dart';
 import '../../../core/storage/backup_parts.dart';
 import '../../import/cloud/cloud_service.dart';
 import '../../sync/cloud/sync_drive.dart';
@@ -53,6 +54,7 @@ String placeStatus(AppLocalizations l10n, BackupPlace place) =>
       PlaceState.paused => l10n.cloudBackupPaused,
       PlaceState.wifi => l10n.backupWaitingWifi,
       PlaceState.offline => placeAway(l10n, place),
+      PlaceState.manual => l10n.backupPlaceManual(placeLast(l10n, place)),
       PlaceState.failing => placeFailing(l10n, place),
     };
 
@@ -66,6 +68,13 @@ String placeAway(AppLocalizations l10n, BackupPlace place) =>
 String placeUntil(AppLocalizations l10n, BackupPlace place) =>
     switch (place.last) {
       final t? => backupUntil(l10n, t),
+      null => l10n.coreSidebarNoBackupYet,
+    };
+
+/// "Last backup: 3 days ago", or that there's none yet.
+String placeLast(AppLocalizations l10n, BackupPlace place) =>
+    switch (place.last) {
+      final t? => l10n.backupLastBackup(relativeTime(l10n, t)),
       null => l10n.coreSidebarNoBackupYet,
     };
 
@@ -96,9 +105,16 @@ String placeProblem(AppLocalizations l10n, BackupPlace place) {
       PlaceKind.device => l10n.backupPlaceDeviceFull,
       PlaceKind.folder => l10n.backupPlaceFolderFull,
     },
-    PlaceProblem.needsWifi => l10n.cloudBackupProblemWifi,
-    PlaceProblem.offline => l10n.cloudBackupProblemOffline(name),
-    PlaceProblem.failed || null => l10n.cloudBackupProblemOther,
+    PlaceProblem.needsWifi =>
+      place.manual ? l10n.backupManualWifi : l10n.cloudBackupProblemWifi,
+    PlaceProblem.offline =>
+      !place.manual
+          ? l10n.cloudBackupProblemOffline(name)
+          : place.kind == PlaceKind.folder
+          ? l10n.backupManualUnplugged
+          : l10n.backupManualOffline(name),
+    PlaceProblem.failed || null =>
+      place.manual ? l10n.backupManualFailed : l10n.cloudBackupProblemOther,
   };
 }
 
@@ -136,13 +152,19 @@ String copyLacks(AppLocalizations l10n, BackupCopy copy) {
   return out.isEmpty ? '' : l10n.backupWithout(out);
 }
 
-/// "5 older copies, every week", or "Latest copy only".
-String placeSchedule(AppLocalizations l10n, BackupPlace place) => place.older
+/// "5 older copies, every week", "Latest copy only", or "Manual, 5 older
+/// copies".
+String placeSchedule(AppLocalizations l10n, BackupPlace place) => place.manual
+    ? (place.older
+          ? l10n.backupScheduleManual(place.keep)
+          : l10n.backupScheduleManualLatest)
+    : place.older
     ? l10n.backupScheduleOlder(place.keep, place.every.name)
     : l10n.backupScheduleLatest;
 
 /// "You can go back 5 weeks."
 String placeReach(AppLocalizations l10n, BackupPlace place) {
+  if (place.manual) return l10n.backupReachManual(place.keep);
   final count = place.every.reach(place.keep);
   return switch (place.every) {
     CheckpointEvery.day => l10n.backupReachDays(count),

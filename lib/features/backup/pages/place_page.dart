@@ -118,7 +118,9 @@ class PlacePage extends StatelessWidget {
                 onTap: () => BackupPlaces.shared.change(
                   id,
                   (p) => p.cellular = !p.cellular,
-                  now: !place.cellular && place.problem != null,
+                  now:
+                      !place.manual && !place.cellular && place.problem != null,
+                  contents: false,
                 ),
               ),
             ] else

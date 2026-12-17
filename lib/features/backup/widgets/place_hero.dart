@@ -11,6 +11,7 @@ import '../../import/cloud/cloud_connect.dart';
 import '../backup_nav.dart';
 import '../places/backup_places.dart';
 import '../places/backup_texts.dart';
+import 'back_up_now.dart';
 import 'backup_hero.dart';
 import 'backup_rows.dart';
 import 'library_status.dart';
@@ -35,7 +36,31 @@ class PlaceHero extends StatelessWidget {
         body: l10n.cloudBackupEmptyBody,
       );
     }
-    return switch (BackupPlaces.stateOf(place)) {
+    final state = BackupPlaces.stateOf(place);
+    if (place.manual &&
+        backup.running == id &&
+        (state == PlaceState.ok || state == PlaceState.manual)) {
+      return BackingUpHero(place: place);
+    }
+    return switch (state) {
+      PlaceState.manual => BackupHero(
+        icon: TablerIcons.clock,
+        color: EncoreColors.textTertiary,
+        title: placeLast(l10n, place),
+        body: place.problem != null
+            ? placeProblem(l10n, place)
+            : place.last == null
+            ? l10n.backupManuallyNote
+            : l10n.backupManualSince,
+        actions: [
+          if (place.problem == PlaceProblem.needsWifi && !place.cellular)
+            softButton(
+              l10n.backupCellularNow,
+              () => unawaited(backup.resume(id, cellular: true)),
+            ),
+          BackUpNowButton(nav: nav, ids: [id]),
+        ],
+      ),
       PlaceState.ok => BackupHero(
         icon: TablerIcons.check,
         color: EncoreColors.emerald,
@@ -49,7 +74,12 @@ class PlaceHero extends StatelessWidget {
           ],
           if (place.skipped > 0) l10n.cloudSidebarSkipped(place.skipped),
         ].join('\n'),
-        actions: [KeepCopyButton(nav: nav, id: id)],
+        actions: [
+          if (place.manual)
+            BackUpNowButton(nav: nav, ids: [id])
+          else
+            KeepCopyButton(nav: nav, id: id),
+        ],
       ),
       PlaceState.first => BackupHero(
         icon: TablerIcons.cloud_upload,

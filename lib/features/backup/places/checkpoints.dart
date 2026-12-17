@@ -35,13 +35,14 @@ enum CheckpointEvery {
 /// from before it stay.
 abstract final class Checkpoints {
   /// The ones of [made] to keep: the newest, and [keep] checkpoints, one
-  /// [every] day, week….
+  /// [every] day, week…; with [every] null, the ones just before it.
   static Set<DateTime> keep(
     Iterable<DateTime> made, {
-    required CheckpointEvery every,
+    required CheckpointEvery? every,
     required int keep,
   }) {
     final all = made.toSet().toList()..sort((a, b) => b.compareTo(a));
+    if (every == null) return all.take(keep + 1).toSet();
     final last = <int, DateTime>{};
     for (final t in all) {
       last.putIfAbsent(every.periodOf(t), () => t);

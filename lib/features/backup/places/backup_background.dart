@@ -65,7 +65,7 @@ abstract final class BackupBackground {
   static void _schedule() {
     final cloud = [
       for (final p in BackupPlaces.shared.places)
-        if (p.kind == PlaceKind.cloud && !p.paused) p,
+        if (p.kind == PlaceKind.cloud && !p.paused && !p.manual) p,
     ];
     final want = (cloud.isNotEmpty, cloud.any((p) => p.cellular));
     if (want == _asked) return;

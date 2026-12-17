@@ -167,7 +167,7 @@ Future<SavedCopy?> uploadBackup({
       try {
         await folder.prune(
           now.deviceId,
-          every: place.every,
+          every: place.spacing,
           keep: place.checkpoints,
           replaced: place.replaced,
         );

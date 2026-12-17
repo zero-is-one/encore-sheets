@@ -274,7 +274,7 @@ class BackupFolder {
   /// was [replaced] by a restore stays for [undo].
   Future<void> prune(
     String deviceId, {
-    required CheckpointEvery every,
+    required CheckpointEvery? every,
     required int keep,
     DateTime? replaced,
     DateTime? now,

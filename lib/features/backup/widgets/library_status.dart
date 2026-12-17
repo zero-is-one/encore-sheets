@@ -12,6 +12,7 @@ import '../backup_nav.dart';
 import '../pages/place_page.dart';
 import '../places/backup_places.dart';
 import '../places/backup_texts.dart';
+import 'back_up_now.dart';
 import 'backup_hero.dart';
 import 'backup_rows.dart';
 
@@ -59,6 +60,21 @@ class LibraryStatus extends StatelessWidget {
       for (final p in places)
         if (states[p] == PlaceState.failing) p,
     ];
+    final byHand = [
+      for (final p in places)
+        if (p.manual) p.id,
+    ];
+    // Being backed up as the user asked: that it's under way shows here.
+    if (where(
+          (p, s) =>
+              p.id == backup.running &&
+              p.manual &&
+              p.away &&
+              (s == PlaceState.ok || s == PlaceState.manual),
+        )
+        case final p?) {
+      return BackingUpHero(place: p, named: true);
+    }
     if (fine.any((p) => p.away)) {
       final names = [for (final p in bad) placeName(l10n, p)];
       return BackupHero(
@@ -69,7 +85,12 @@ class LibraryStatus extends StatelessWidget {
             ? l10n.backupAlsoIn(fine.length, relativeTime(l10n, backup.last))
             : '${l10n.backupInSome(fine.length, places.length)} '
                   '${l10n.backupNeedLook(names.length, names.join(', '))}',
-        actions: [KeepCopyButton(nav: nav)],
+        actions: [
+          if (places.any((p) => p.away && !p.manual))
+            KeepCopyButton(nav: nav)
+          else
+            BackUpNowButton(nav: nav, ids: byHand),
+        ],
       );
     }
     // Nothing away from this device is as it should be. What's on its way
@@ -129,13 +150,29 @@ class LibraryStatus extends StatelessWidget {
         ],
       );
     }
+    if (where((p, s) => p.away && s == PlaceState.manual) case final p?) {
+      return BackupHero(
+        icon: TablerIcons.clock,
+        color: EncoreColors.textTertiary,
+        title: placeLast(l10n, p),
+        body: p.problem != null
+            ? placeProblem(l10n, p)
+            : p.last == null
+            ? l10n.backupManuallyNote
+            : l10n.backupManualSince,
+        actions: [BackUpNowButton(nav: nav, ids: byHand)],
+      );
+    }
     return BackupHero(
       icon: TablerIcons.device_tablet,
       color: EncoreColors.amber,
       title: l10n.backupOnlyHere,
       body: l10n.backupOnlyHereBody(scores),
       actions: [
-        if (backup.keepers.isNotEmpty) KeepCopyButton(nav: nav, soft: true),
+        if (byHand.isNotEmpty)
+          BackUpNowButton(nav: nav, ids: byHand, soft: true)
+        else if (backup.keepers.isNotEmpty)
+          KeepCopyButton(nav: nav, soft: true),
         add,
       ],
     );

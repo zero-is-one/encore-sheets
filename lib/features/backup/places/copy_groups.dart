@@ -46,7 +46,8 @@ class CopyGroup {
 /// [found] (each place's copies) as one list: every device's latest, the
 /// copies the user kept, and the checkpoints, each newest first. Places are saved
 /// to one after the other, so copies of one day are the same copy; ones the
-/// user kept are the same when they were asked for together.
+/// user kept are the same when they were asked for together. The ones in a
+/// manual place are backups of their own, also several on one day.
 List<CopyGroup> groupCopies(Map<BackupPlace, List<BackupCopy>> found) {
   final latest = <String, BackupCopy>{};
   for (final copies in found.values) {
@@ -66,12 +67,19 @@ List<CopyGroup> groupCopies(Map<BackupPlace, List<BackupCopy>> found) {
         (kind, day) = (CopyKind.kept, c.made.millisecondsSinceEpoch);
       } else {
         // A place that fell behind has an older one: that's no latest.
+        final last = latest[c.deviceId]!.made;
+        final byHand = place.manual && c.deviceId == DeviceId.current;
         final current =
             newest.add(c.deviceId) &&
-            _day(c.made) == _day(latest[c.deviceId]!.made);
+            _day(c.made) == _day(last) &&
+            // One made by hand may lack most of the day.
+            (!byHand || !place.changed || c.made == last);
         (kind, day) = current
             ? (CopyKind.latest, 0)
-            : (CopyKind.checkpoint, _day(c.made));
+            : (
+                CopyKind.checkpoint,
+                byHand ? c.made.millisecondsSinceEpoch : _day(c.made),
+              );
       }
       (groups[(kind, c.deviceId, day)] ??= (
         kind,

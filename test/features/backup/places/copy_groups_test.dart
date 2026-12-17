@@ -59,6 +59,28 @@ void main() {
     expect(groups.first.copy.made, DateTime(2026, 12, 16, 10, 2));
   });
 
+  test('backups made by hand on one day are each a row, and one that lacks '
+      'changes isn’t the latest', () {
+    final hand = place(PlaceKind.cloud, 'hand')..manual = true;
+    final copies = [
+      copy(DateTime(2026, 12, 16, 12)),
+      copy(DateTime(2026, 12, 16, 11)),
+      copy(DateTime(2026, 12, 16, 10)),
+    ];
+    List<(CopyKind, int)> rows(Map<BackupPlace, List<BackupCopy>> found) => [
+      for (final g in groupCopies(found)) (g.kind, g.at.length),
+    ];
+    const old = (CopyKind.checkpoint, 1);
+    expect(rows({hand: copies}), [(CopyKind.latest, 1), old, old]);
+    expect(
+      rows({
+        hand: copies,
+        place(PlaceKind.device, ''): [copy(DateTime(2026, 12, 16, 18))],
+      }),
+      [(CopyKind.latest, 1), old, old, old],
+    );
+  });
+
   test('a place that fell behind has no latest; another device has its '
       'own, after this one’s', () {
     final groups = groupCopies({

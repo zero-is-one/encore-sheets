@@ -185,6 +185,43 @@ void main() {
       await written(tester);
     });
 
+    testWidgets('a place can be backed up by hand only, at $size', (
+      tester,
+    ) async {
+      final id = await both(tester);
+      await pump(tester, BackupCard(onClose: () {}), size);
+      await tester.tap(find.byType(BackupRow).first);
+      await tester.pump();
+      await tap(tester, 'Schedule');
+      await tap(tester, 'Manually');
+      expect(BackupPlaces.shared.byId(id)!.manual, isTrue);
+      expect(BackupPlaces.shared.byId('device')!.manual, isFalse);
+      expect(find.text('Keep one from every'), findsNothing);
+      expect(find.text('How many to keep'), findsOneWidget);
+      expect(
+        find.text('You can go back to the 5 backups before your latest.'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      expect(find.text('Manual, 5 older copies'), findsOneWidget);
+      expect(find.text('Up to date'), findsOneWidget);
+
+      BackupPlaces.shared.change(id, (p) => p.audio = false);
+      await tester.pump();
+      expect(find.text('Last backup: Just now'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      expect(find.text('Manual · Last backup: Just now'), findsOneWidget);
+      await tap(tester, 'Back up now');
+      await settle(tester, () => shows('Your library is backed up'));
+      expect(find.text('Your library is backed up'), findsOneWidget);
+      expect(find.text('Back up now'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await written(tester);
+    });
+
     testWidgets('Restore stays as tall with many copies, and its list '
         'scrolls, at $size', (tester) async {
       await both(tester);

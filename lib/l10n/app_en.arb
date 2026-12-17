@@ -7452,6 +7452,64 @@
   "@backupCopyNotKept": {
     "description": "Short note after backupKeepCopy when it failed."
   },
+  "backupNow": "Back up now",
+  "@backupNow": {
+    "description": "Button that backs up the places set to backupManually."
+  },
+  "backupNowRunning": "Backing up",
+  "@backupNowRunning": {
+    "description": "Page of a place: heading while a backup the user asked for is made."
+  },
+  "backupNowFailed": "No backup was made. Try again in a moment.",
+  "@backupNowFailed": {
+    "description": "Short note after backupNow when the backup couldn’t start."
+  },
+  "backupLastBackup": "Last backup: {time}",
+  "@backupLastBackup": {
+    "description": "A manual place: when it was last backed up. Also in the Tools menu.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "3 days ago"
+      }
+    }
+  },
+  "backupManualSince": "Anything changed since then isn’t backed up yet.",
+  "@backupManualSince": {
+    "description": "Under backupLastBackup."
+  },
+  "backupPlaceManual": "Manual · {last}",
+  "@backupPlaceManual": {
+    "description": "Backup popup, under a manual place’s name. last is backupLastBackup or coreSidebarNoBackupYet.",
+    "placeholders": {
+      "last": {
+        "type": "String",
+        "example": "Last backup: 3 days ago"
+      }
+    }
+  },
+  "backupManualOffline": "{place} couldn’t be reached. Try again when you’re online.",
+  "@backupManualOffline": {
+    "description": "A backup the user asked for failed.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "backupManualUnplugged": "The drive isn’t connected. Plug it in, then try again.",
+  "@backupManualUnplugged": {
+    "description": "A backup to a folder the user asked for failed."
+  },
+  "backupManualWifi": "You’re not on Wi‑Fi, so nothing was backed up.",
+  "@backupManualWifi": {
+    "description": "A backup the user asked for wasn’t made: cellular data isn’t allowed."
+  },
+  "backupManualFailed": "Something went wrong. Try again in a moment.",
+  "@backupManualFailed": {
+    "description": "A backup the user asked for failed."
+  },
   "backupPlaces": "PLACES",
   "@backupPlaces": {
     "description": "Backup dialog: small all-caps heading over the places the library is backed up to."
@@ -7617,6 +7675,20 @@
   "@backupScheduleLatest": {
     "description": "Page of a place, under backupSchedule, when no older copies are kept."
   },
+  "backupScheduleManual": "{count, plural, =1{Manual, 1 older copy} other{Manual, {count} older copies}}",
+  "@backupScheduleManual": {
+    "description": "Page of a place, under backupSchedule, when it’s only backed up by hand.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "backupScheduleManualLatest": "Manual, latest copy only",
+  "@backupScheduleManualLatest": {
+    "description": "Page of a place, under backupSchedule, when it’s only backed up by hand and no older copies are kept."
+  },
   "backupGoesIn": "What goes in",
   "@backupGoesIn": {
     "description": "Page of a place: row, and the title of the page it opens, for what its backups hold."
@@ -7679,7 +7751,7 @@
   "@backupNoCopies": {
     "description": "Backup dialog: there are no backups yet."
   },
-  "backupCellularNote": "Otherwise waits for Wi‑Fi",
+  "backupCellularNote": "Otherwise only on Wi‑Fi",
   "@backupCellularNote": {
     "description": "Page of a place, under cloudBackupCellular."
   },
@@ -7713,13 +7785,29 @@
   "@backupRemoveNone": {
     "description": "Warning before the last place is removed."
   },
-  "backupLatestCopy": "Latest copy",
-  "@backupLatestCopy": {
-    "description": "Schedule page: the copy that is always current."
+  "backupWhen": "WHEN TO BACK UP",
+  "@backupWhen": {
+    "description": "Schedule page: heading of the choice between backupAutomatically and backupManually."
   },
-  "backupLatestCopyNote": "Always up to date. Saved a moment after each change.",
-  "@backupLatestCopyNote": {
-    "description": "Schedule page, under backupLatestCopy."
+  "backupAutomatically": "Automatically",
+  "@backupAutomatically": {
+    "description": "Schedule page: choice. Changes are backed up by themselves."
+  },
+  "backupAutomaticallyNote": "A moment after each change",
+  "@backupAutomaticallyNote": {
+    "description": "Schedule page, under backupAutomatically."
+  },
+  "backupManually": "Manually",
+  "@backupManually": {
+    "description": "Schedule page: choice. Backups are only made when the user asks."
+  },
+  "backupManuallyNote": "Only when you tap “Back up now”",
+  "@backupManuallyNote": {
+    "description": "Schedule page, under backupManually, and on a manual place without a backup yet. Quotes backupNow."
+  },
+  "backupManualWarning": "Anything you change after a backup isn’t saved here until you back up again.",
+  "@backupManualWarning": {
+    "description": "Schedule page, while backupManually is chosen. Here: in this place."
   },
   "backupCheckpoints": "CHECKPOINTS",
   "@backupCheckpoints": {
@@ -7761,6 +7849,16 @@
   "@backupHowManyNote": {
     "description": "Schedule page, under backupHowMany."
   },
+  "backupReachManual": "{count, plural, =1{You can go back to the backup before your latest.} other{You can go back to the {count} backups before your latest.}}",
+  "@backupReachManual": {
+    "description": "Schedule page of a manual place: how many older copies are kept.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
   "backupReachDays": "{count, plural, =1{You can go back 1 day.} other{You can go back {count} days.}}",
   "@backupReachDays": {
     "description": "Schedule page: how far back the older copies go.",
@@ -7794,6 +7892,10 @@
   "backupLatestOnlyNote": "Only the latest copy is kept. If you delete something by mistake, it goes from the backup too. You can still use “Keep a copy of today” yourself.",
   "@backupLatestOnlyNote": {
     "description": "Schedule page, when backupOlder is off. The words in quotes are backupKeepCopy."
+  },
+  "backupLatestOnlyManual": "Only the latest copy is kept. Each backup replaces the one before.",
+  "@backupLatestOnlyManual": {
+    "description": "Schedule page of a manual place, when no older copies are kept."
   },
   "backupLatest": "Latest",
   "@backupLatest": {

@@ -73,6 +73,10 @@ enum PlaceState {
   /// Changes wait until it can be reached again.
   offline,
 
+  /// It's backed up by hand ([BackupPlace.manual]) and lacks what changed
+  /// since.
+  manual,
+
   /// It needs the user ([BackupPlace.problem]), or hasn't been reached
   /// for days.
   failing,
@@ -89,6 +93,7 @@ class BackupPlace {
     this.settings = true,
     this.bindings = true,
     this.cellular = false,
+    this.manual = false,
     this.older = true,
     this.every = CheckpointEvery.week,
     this.keep = 5,
@@ -104,6 +109,7 @@ class BackupPlace {
           settings: j['settings'] != false,
           bindings: j['bindings'] != false,
           cellular: j['cellular'] == true,
+          manual: j['manual'] == true,
           older: j['older'] != false,
           every:
               CheckpointEvery.values.asNameMap()[j['every']] ??
@@ -139,6 +145,10 @@ class BackupPlace {
   /// Whether mobile data may be used.
   bool cellular;
 
+  /// Saved to only when the user asks, not after each change. Older copies
+  /// are then the backups before the latest, however close together.
+  bool manual;
+
   /// Whether checkpoints are kept beside the latest copy: one of each
   /// [every], [keep] of them.
   bool older;
@@ -171,6 +181,9 @@ class BackupPlace {
   /// The checkpoints to keep, the latest copy aside.
   int get checkpoints => older ? keep : 0;
 
+  /// How far apart checkpoints are; null when every backup is one.
+  CheckpointEvery? get spacing => manual ? null : every;
+
   /// Days since the last save, or since it was added when there was none.
   int get daysWithout => DateTime.now().difference(last ?? since).inDays;
 
@@ -178,6 +191,7 @@ class BackupPlace {
     if (paused) return PlaceState.paused;
     if (problem case final p?) {
       if (!p.passing) return PlaceState.failing;
+      if (manual) return _byHand;
       // A drive that's unplugged most of the time is nothing to warn of.
       if (changed &&
           kind == PlaceKind.cloud &&
@@ -187,8 +201,12 @@ class BackupPlace {
       if (!changed) return PlaceState.ok;
       return p == PlaceProblem.needsWifi ? PlaceState.wifi : PlaceState.offline;
     }
+    if (manual) return _byHand;
     return last == null ? PlaceState.first : PlaceState.ok;
   }
+
+  PlaceState get _byHand =>
+      changed || last == null ? PlaceState.manual : PlaceState.ok;
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -198,6 +216,7 @@ class BackupPlace {
     'settings': settings,
     'bindings': bindings,
     'cellular': cellular,
+    'manual': manual,
     'older': older,
     'every': every.name,
     'keep': keep,
