@@ -34,35 +34,6 @@ class DetailsTile extends StatelessWidget {
   );
 }
 
-/// A labelled box around a field: the label above, the field in a
-/// rounded, lightly filled box.
-class DetailsBoxField extends StatelessWidget {
-  const DetailsBoxField({required this.label, required this.child, super.key});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 6,
-    children: [
-      DetailsFieldLabel(label),
-      Container(
-        height: 44,
-        alignment: AlignmentDirectional.centerStart,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: EncoreColors.fill,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: EncoreColors.divider),
-        ),
-        child: child,
-      ),
-    ],
-  );
-}
-
 /// Muted label over a field.
 class DetailsFieldLabel extends StatelessWidget {
   const DetailsFieldLabel(this.text, {super.key});

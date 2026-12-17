@@ -6,7 +6,6 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/values/value_vocab.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../marks/bookmark_items.dart';
 import 'details_categories.dart';
 import 'details_chips.dart';
 import 'details_key_field.dart';
@@ -14,8 +13,8 @@ import 'details_property_parts.dart';
 import 'saved_field.dart';
 
 /// Properties pane of the score details: quick-fact tiles (rating,
-/// difficulty, duration, key), title and reference in two columns (one
-/// when narrow), then composers, genres and tags as chips, then a field
+/// difficulty, duration, key), then composers, genres and tags as chips
+/// (the title is edited in the card's header), then a field
 /// per category of the score's library. Each is saved
 /// to the library as it is edited. The file facts sit in the card's
 /// header.
@@ -33,13 +32,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
   Score get _score => Library.shared.tryById(widget.score.id) ?? widget.score;
 
   void _save(Score Function(Score s) change) {
-    final before = _score;
-    final after = change(before);
-    Library.shared.update(after);
-    // An item and the bookmark it was made from keep the same name.
-    if (after.isItem && after.title != before.title) {
-      renameItemBookmark(after, after.title);
-    }
+    Library.shared.update(change(_score));
     if (mounted) setState(() {});
   }
 
@@ -116,13 +109,6 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
               ),
             ),
           ],
-        ),
-        _text(
-          l10n.detailsFieldTitle,
-          s.title,
-          (v) => _save(
-            (s) => s.copyWith(title: v.trim().isEmpty ? s.title : v.trim()),
-          ),
         ),
         DetailsGrid(
           columns: wide ? 2 : 1,
@@ -204,12 +190,6 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
             .firstOrNull ??
         shown?.uid;
   }
-
-  Widget _text(String label, String initial, ValueChanged<String> onSave) =>
-      DetailsBoxField(
-        label: label,
-        child: SavedField(initial: initial, size: 14, onSave: onSave),
-      );
 }
 
 /// "3:05"-style length.

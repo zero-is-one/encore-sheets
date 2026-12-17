@@ -8,10 +8,11 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../midi/midi_hub.dart';
 import '../marks/cover_markings.dart';
+import 'details_title.dart';
 import 'score_details_card.dart';
 
 /// Top of the score details: a small cover (with a preview button over
-/// it, given [onPreview]), the title, one line of facts
+/// it, given [onPreview]), the title (tap to rename), one line of facts
 /// (composers, pages, the open page, when it was last opened), then
 /// close. Follows library edits to the score.
 class DetailsHeader extends StatelessWidget {
@@ -64,12 +65,7 @@ class DetailsHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  s.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: EncoreText.serif(size: TextSize.display, height: 1.1),
-                ),
+                DetailsTitle(key: ValueKey(s.id), score: s),
                 const SizedBox(height: 4),
                 Text(
                   facts.join(' · '),

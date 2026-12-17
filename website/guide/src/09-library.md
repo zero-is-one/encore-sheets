@@ -24,9 +24,9 @@ Type at least three letters to search inside scores in the current library. Page
 
 ### Score details
 
-Tap the title in the top bar, then the pencil, or choose **Edit details** in a score's **⋯** menu. Everything is saved as you type.
+Tap the title in the top bar, then the pencil, or choose **Edit details** in a score's **⋯** menu. Everything is saved as you type. To rename the score, tap its name at the top.
 
-- **Properties:** title, composers, genres, tags, rating, difficulty, duration, key and your categories. As you type, the app suggests values you already use.
+- **Properties:** composers, genres, tags, rating, difficulty, duration, key and your categories. As you type, the app suggests values you already use.
 - **Setlists** and **Libraries:** tick the ones the score belongs to. **Libraries** shows once you have more than one.
 - **MIDI:** choose messages to send each time the score opens, such as a program change for your keyboard, or teach it a message that opens this score (while you're in the score, not in another screen such as the setlist editor).
 

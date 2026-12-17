@@ -11,6 +11,8 @@ class SavedField extends StatefulWidget {
     required this.initial,
     required this.onSave,
     this.size = 13.5,
+    this.style,
+    this.endOnTapOutside = false,
     this.autofocus = false,
     this.onEnd,
     super.key,
@@ -26,6 +28,12 @@ class SavedField extends StatefulWidget {
 
   /// Text size; the hint matches it.
   final double size;
+
+  /// The text's style, instead of the usual one at [size].
+  final TextStyle? style;
+
+  /// Whether a tap anywhere else ends the edit, on a touchscreen too.
+  final bool endOnTapOutside;
 
   @override
   State<SavedField> createState() => _SavedFieldState();
@@ -73,10 +81,16 @@ class _SavedFieldState extends State<SavedField> {
     controller: _text,
     focusNode: _focus,
     autofocus: widget.autofocus,
+    onTapOutside: widget.endOnTapOutside ? (_) => _focus.unfocus() : null,
     onSubmitted: (_) => _commit(),
     cursorColor: EncoreColors.amber,
-    style: EncoreText.sans(size: widget.size, color: EncoreColors.textPrimary),
-    decoration: InputDecoration.collapsed(
+    style:
+        widget.style ??
+        EncoreText.sans(size: widget.size, color: EncoreColors.textPrimary),
+    decoration: InputDecoration(
+      isCollapsed: true,
+      border: InputBorder.none,
+      contentPadding: EdgeInsets.zero,
       hintText: context.l10n.detailsFieldEmpty,
       hintStyle: EncoreText.sans(
         size: widget.size,
