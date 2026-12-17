@@ -8,6 +8,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../annotation_session.dart';
+import '../color/color_popup.dart';
 import '../color/swatch.dart';
 import 'option_controls.dart';
 
@@ -154,7 +156,8 @@ class OptionChoices extends StatelessWidget {
 }
 
 /// A row of color swatches; with [none], a first swatch for no color
-/// (null); with [onCustom], a last one that opens the color picker.
+/// (null); with [onCustom], a last one that opens the color picker in a
+/// popup.
 class OptionColors extends StatelessWidget {
   const OptionColors({
     required this.colors,
@@ -162,8 +165,7 @@ class OptionColors extends StatelessWidget {
     required this.onPick,
     this.none,
     this.onCustom,
-    this.custom,
-    this.customOpen = false,
+    this.session,
     this.oneLine = false,
     super.key,
   });
@@ -175,11 +177,11 @@ class OptionColors extends StatelessWidget {
   /// The no-color swatch's tooltip, when it's offered.
   final String? none;
 
-  /// Opens or closes the color picker; [custom] is its swatch's tooltip,
-  /// and [customOpen] says the picker is showing.
-  final VoidCallback? onCustom;
-  final String? custom;
-  final bool customOpen;
+  /// Takes the colors chosen in the color picker.
+  final ValueChanged<Color>? onCustom;
+
+  /// Gives the color picker Pick from page.
+  final AnnotationSession? session;
 
   /// Keeps every swatch on one line instead of wrapping.
   final bool oneLine;
@@ -201,15 +203,12 @@ class OptionColors extends StatelessWidget {
           ),
         ),
       for (final c in colors) dot(c),
-      if (onCustom case final open?)
-        _CustomSwatch(
-          label: custom ?? '',
-          open: customOpen,
-          // A color picked outside the row shows in this swatch.
-          color: selected != null && !colors.any((c) => c == selected)
-              ? selected
-              : null,
-          onTap: open,
+      if (onCustom case final change?)
+        ColorPopupSwatch(
+          color: selected,
+          inRow: colors.any((c) => c == selected),
+          onChanged: change,
+          session: session,
         ),
     ];
     return oneLine
@@ -268,98 +267,6 @@ class _NoneSwatch extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// The last swatch of [OptionColors]: a rainbow with a + that opens the
-/// color picker, or the picked [color] when it isn't one of the row's.
-/// Ringed amber while the picker is [open].
-class _CustomSwatch extends StatelessWidget {
-  const _CustomSwatch({
-    required this.label,
-    required this.open,
-    required this.color,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool open;
-  final Color? color;
-  final VoidCallback onTap;
-
-  static const _rainbow = SweepGradient(
-    colors: [
-      Color(0xFFFF3B3B),
-      Color(0xFFFFD23B),
-      Color(0xFF4BE36B),
-      Color(0xFF3BD6FF),
-      Color(0xFF4B6BFF),
-      Color(0xFFD23BFF),
-      Color(0xFFFF3B3B),
-    ],
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final c = color;
-    final ring = open
-        ? EncoreColors.amber
-        : c != null
-        ? Colors.white
-        : Colors.transparent;
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        expanded: open,
-        // It holds the chosen color when that isn't one of the row's.
-        selected: c != null,
-        label: label,
-        excludeSemantics: true,
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: SizedBox.square(
-            dimension: 32,
-            child: Center(
-              child: Container(
-                width: 26,
-                height: 26,
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: ring, width: 2),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: c,
-                    gradient: c == null ? _rainbow : null,
-                  ),
-                  child: c == null
-                      ? Center(
-                          child: Container(
-                            width: 12,
-                            height: 12,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: EncoreColors.ink,
-                            ),
-                            child: const AppIcon(
-                              TablerIcons.plus,
-                              size: 9,
-                              color: Colors.white,
-                            ),
-                          ),
-                        )
-                      : null,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// A labelled slider from [min] to [max] showing its value, spread so

@@ -11,8 +11,7 @@ import 'score_marks.dart';
 
 /// Edits one bookmark in place in the Bookmarks popover: title, start
 /// page, optional end page, color and "Separate piece". The color
-/// row is the pen's: its rainbow swatch calls [onPicker], which opens the
-/// color picker beside the popover ([pickerOpen] while it shows). [onDone]
+/// row is the pen's: its last swatch opens the color picker. [onDone]
 /// when finished; [onDelete] removes it.
 class BookmarkEditor extends StatefulWidget {
   const BookmarkEditor({
@@ -21,13 +20,8 @@ class BookmarkEditor extends StatefulWidget {
     required this.onDone,
     required this.onDelete,
     this.canBeItem = true,
-    this.pickerOpen = false,
-    this.onPicker,
     super.key,
   });
-
-  final bool pickerOpen;
-  final VoidCallback? onPicker;
 
   final Bookmark bookmark;
   final int pageCount;
@@ -110,9 +104,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
           colors: markColors,
           selected: _b.color,
           onPick: (c) => setState(() => _b.color = c ?? _b.color),
-          custom: l10n.colorPickerOpen,
-          customOpen: widget.pickerOpen,
-          onCustom: widget.onPicker,
+          onCustom: (c) => setState(() => _b.color = c),
         ),
         if (widget.canBeItem) ...[
           const SizedBox(height: 10),

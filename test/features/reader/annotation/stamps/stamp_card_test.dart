@@ -127,12 +127,11 @@ void main() {
     await tester.tap(_swatch(penColors[2]));
     expect(prefs.color, penColors[2]);
 
-    // More colors puts the picker in place of the list; its × brings the
-    // list back.
+    // More colors opens the picker in a popup; the list stays.
     await tester.tap(find.byTooltip('More colors'));
     await tester.pumpAndSettle();
     expect(find.byType(ColorPicker), findsOneWidget);
-    expect(find.text('DYNAMICS'), findsNothing);
+    expect(find.text('DYNAMICS'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(ColorPicker), findsNothing);

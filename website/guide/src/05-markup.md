@@ -27,7 +27,7 @@ Tap the dashed pen at the end of the rack to add a pen, or **Edit pens** to chan
 - **Stroke ends** makes it a pen (**Round**) or a highlighter (**Flat**), whose see-through ink lies under the music.
 - **Draws** sets what a drag makes: **Freehand**, a **Box** or a straight **Line**. Freehand strokes can be **Dashed**.
 - **Smoothing** evens out a wobbly line, and **Pressure** makes it wider as you press harder.
-- The last color swatch opens more colors: a grid, a spectrum, sliders or a hex code. Keep the ones you like under **My colors**, or use **Pick from page** to match a marking.
+- The last color swatch opens more colors in a popup: a grid, a spectrum, sliders or a hex code. Keep the ones you like under **My colors**. Where the page is in view, **Pick from page** matches a marking. Tap outside the popup to close it. Shapes, stamps, text and bookmarks have the same swatch, and so do the colors for markings and stamps you've selected; a bookmark's has no **Pick from page**.
 
 ### Eraser
 

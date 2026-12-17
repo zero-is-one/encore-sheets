@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../annotation_session.dart';
-import '../color/color_picker.dart';
 import '../ink/ink_text_dialog.dart';
 import 'text_format_bar.dart';
 import 'text_format_popover.dart';
@@ -35,8 +34,7 @@ void applyTextLook(AnnotationSession s, TextLook l) {
 
 /// The Text tool's format bar and its popovers, for the note being typed
 /// or for new text: one popover open at a time (its button again closes
-/// it), a custom swatch turning it into the color picker. [layout] places
-/// them: above the note, or in the rail's panel.
+/// it). [layout] places them: above the note, or in the rail's panel.
 class TextFormatTools extends StatefulWidget {
   const TextFormatTools({
     required this.session,
@@ -57,37 +55,15 @@ class _TextFormatToolsState extends State<TextFormatTools> {
   final _keys = {for (final p in TextFormatPop.values) p: GlobalKey()};
   final _bar = GlobalKey();
   TextFormatPop? _open;
-  TextColorTarget? _picking;
   double _at = 0;
 
   AnnotationSession get _s => widget.session;
   ToolSettings get _t => ToolSettings.shared;
 
-  @override
-  void dispose() {
-    // Picking from the page ends with the picker (after this frame: the
-    // tree is locked now).
-    if (_picking != null && _s.onPickColor != null) {
-      final s = _s;
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => s.update(() => s.onPickColor = null),
-      );
-    }
-    super.dispose();
-  }
-
-  void _stopPickingFromPage() {
-    if (_picking != null && _s.onPickColor != null) {
-      _s.update(() => _s.onPickColor = null);
-    }
-  }
-
   void _toggle(TextFormatPop p) {
-    _stopPickingFromPage();
     final button = _keys[p]?.currentContext?.findRenderObject() as RenderBox?;
     final bar = _bar.currentContext?.findRenderObject() as RenderBox?;
     setState(() {
-      _picking = null;
       _open = _open == p ? null : p;
       if (button != null && bar != null) {
         _at = button.localToGlobal(Offset.zero, ancestor: bar).dx;
@@ -137,33 +113,12 @@ class _TextFormatToolsState extends State<TextFormatTools> {
     final Widget? popover;
     if (open == null) {
       popover = null;
-    } else if (_picking case final target?) {
-      popover = SizedBox(
-        width: TextFormatPopover.width,
-        child: ColorPicker(
-          color: switch (target) {
-            TextColorTarget.text => l.color,
-            TextColorTarget.fill => l.fill ?? TextLook.fills.first,
-            TextColorTarget.border => l.borderColor,
-          },
-          onChanged: (c) => apply(switch (target) {
-            TextColorTarget.text => l.copyWith(color: c),
-            TextColorTarget.fill => l.copyWith(fill: () => c),
-            TextColorTarget.border => l.copyWith(borderColor: c, border: true),
-          }),
-          session: _s,
-          onClose: () {
-            _stopPickingFromPage();
-            setState(() => _picking = null);
-          },
-        ),
-      );
     } else {
       popover = TextFormatPopover(
         pop: open,
         look: l,
         onChange: apply,
-        onCustom: (t) => setState(() => _picking = t),
+        session: _s,
         favourites: _t.textFavourites,
         onSaveLook: () => unawaited(_saveLook()),
         onClose: () => setState(() => _open = null),

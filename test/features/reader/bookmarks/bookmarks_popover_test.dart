@@ -1,7 +1,13 @@
+import 'package:encore_sheets/core/widgets/color_parts.dart';
+import 'package:encore_sheets/features/reader/annotation/color/color_picker.dart';
+import 'package:encore_sheets/features/reader/annotation/color/color_views.dart';
 import 'package:encore_sheets/features/reader/bookmarks/bookmark_index.dart';
 import 'package:encore_sheets/features/reader/bookmarks/bookmarks_popover.dart';
 import 'package:encore_sheets/features/reader/browse/score_index_rail.dart';
+import 'package:encore_sheets/features/reader/marks/bookmark_editor.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -157,5 +163,29 @@ void main() {
     await tester.tap(find.byTooltip('Import'));
     await tester.pumpAndSettle();
     expect(find.text('Import from PDF outline…'), findsOneWidget);
+  });
+
+  testWidgets('editing a bookmark, its color opens in a popup', (tester) async {
+    final b = _b('Rondo', 18, 23);
+    await _pump(tester, [b], id: _nextId--);
+    await tester.tap(find.byIcon(TablerIcons.dots));
+    await tester.pumpAndSettle();
+    if (find.byType(BookmarkEditor).evaluate().isEmpty) {
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+    }
+    final at = tester.getRect(find.byType(BookmarkEditor));
+    await tester.tap(find.byTooltip('More colors'));
+    await tester.pump();
+    final picked = ColorGrid.colors[20];
+    await tester.tap(find.bySemanticsLabel('#${hexOf(picked)}'));
+    await tester.pump();
+    expect(b.color, picked);
+    // Nothing to pick from the page here.
+    expect(find.byTooltip('Pick from page'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(find.byType(ColorPicker), findsNothing);
+    expect(tester.getRect(find.byType(BookmarkEditor)), at);
   });
 }

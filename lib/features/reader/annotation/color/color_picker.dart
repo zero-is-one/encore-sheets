@@ -222,32 +222,3 @@ class _ColorPickerState extends State<ColorPicker> {
     ),
   );
 }
-
-/// The color picker in its own panel, beside the pen's options.
-class ColorPickerPanel extends StatelessWidget {
-  const ColorPickerPanel({
-    required this.color,
-    required this.onChanged,
-    required this.session,
-    super.key,
-  });
-
-  final Color color;
-  final ValueChanged<Color> onChanged;
-  final AnnotationSession session;
-
-  @override
-  Widget build(BuildContext context) => FrostedPanel(
-    width: 280,
-    padding: const EdgeInsets.all(14),
-    child: ColorPicker(
-      color: color,
-      onChanged: onChanged,
-      session: session,
-      onClose: () => session.update(() {
-        session.colorPickerOpen = false;
-        session.onPickColor = null;
-      }),
-    ),
-  );
-}

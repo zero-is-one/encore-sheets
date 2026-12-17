@@ -64,9 +64,6 @@ class AnnotationSession extends ChangeNotifier {
   /// The map of places for the rail is open (a tap on its grip).
   bool placing = false;
 
-  /// The color picker shows beside the pen's options.
-  bool colorPickerOpen = false;
-
   /// While set, a tap on the page takes the color of the ink under it and
   /// hands it here instead of drawing (the color picker's Pick from page).
   ValueChanged<Color>? onPickColor;
@@ -172,12 +169,22 @@ class AnnotationSession extends ChangeNotifier {
     tool = AnnotationTool.select;
     printed = false;
     optionsOpen = false;
-    colorPickerOpen = false;
     onPickColor = null;
     selection = null;
     inkPage = page;
     inkSelection = placed;
   });
+
+  /// Gives the chosen ink color [c]. With [join] it is part of the last
+  /// undo step.
+  void recolorInkSelection(Color c, {bool join = false}) {
+    final (ink, page) = (this.ink, inkPage);
+    if (ink == null || page == null) return;
+    ink.setPage(page, [
+      for (final (n, i) in ink.on(page).indexed)
+        inkSelection.contains(n) ? i.recoloured(c) : i,
+    ], join: join);
+  }
 
   /// Deletes the chosen ink ([inkSelection] on [inkPage]) as one undoable
   /// step, and clears the selection.
@@ -246,21 +253,18 @@ class AnnotationSession extends ChangeNotifier {
   /// The chosen shape's own style.
   ShapeLook get shapeLook => ToolSettings.shared.shapeLook(shape);
 
-  /// Opens the pen manager (closing the pen strip and other popovers), with
-  /// its color picker open when [colors].
-  void openPenManager({bool colors = false}) {
+  /// Opens the pen manager (closing the pen strip and other popovers).
+  void openPenManager() {
     closePopovers();
     update(() {
       optionsOpen = false;
       penManagerOpen = true;
-      colorPickerOpen = colors;
     });
   }
 
   /// Closes the pen manager.
   void closePenManager() => update(() {
     penManagerOpen = false;
-    colorPickerOpen = false;
     onPickColor = null;
   });
 
@@ -432,7 +436,6 @@ class AnnotationSession extends ChangeNotifier {
 
   void choose(AnnotationTool t) => update(() {
     finishText(select: false);
-    colorPickerOpen = false;
     onPickColor = null;
     // Select is picked from its options, so those show straight away;
     // Stamps' and Shapes' pickers do too, as Settings › Annotation says.
@@ -459,13 +462,12 @@ class AnnotationSession extends ChangeNotifier {
   }
 
   /// Closes the More menu, Customize toolbar, the rail's places, Layers
-  /// and the color picker.
+  /// and Pick from page.
   void closePopovers() {
     moreOpen = false;
     customizing = false;
     placing = false;
     layersOpen = false;
-    colorPickerOpen = false;
     onPickColor = null;
   }
 }

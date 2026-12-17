@@ -8,6 +8,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
+import '../color/recolor_swatch.dart';
 import '../ink/ink_model.dart';
 import '../ink/ink_selection_actions.dart';
 import '../toolbar_parts.dart';
@@ -46,21 +47,7 @@ class _SelectOptionsState extends State<SelectOptions> {
     return chosen.isEmpty ? null : chosen;
   }
 
-  void _setPage(List<InkItem> Function(List<InkItem> items) change) {
-    final ink = _s.ink;
-    final page = _s.inkPage;
-    if (ink == null || page == null) return;
-    ink.setPage(page, change(ink.on(page)));
-  }
-
   void _remove() => _s.deleteInkSelection();
-
-  void _recolor(Color c) => _setPage(
-    (items) => [
-      for (final (n, i) in items.indexed)
-        _s.inkSelection.contains(n) ? i.recoloured(c) : i,
-    ],
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +161,8 @@ class _SelectOptionsState extends State<SelectOptions> {
     ];
   }
 
-  /// The quick colors, then the newest of My colors not among them.
+  /// The quick colors, the newest of My colors not among them, then any
+  /// other from the color picker.
   Widget _swatchRow(List<InkItem> chosen) {
     final quick = {for (final c in quickColors) c.toARGB32()};
     final colors = [
@@ -193,8 +181,13 @@ class _SelectOptionsState extends State<SelectOptions> {
             ColorDot(
               color: c,
               selected: c.toARGB32() == now,
-              onTap: () => _recolor(c),
+              onTap: () => _s.recolorInkSelection(c),
             ),
+          RecolorSwatch(
+            session: _s,
+            color: chosen.first.shownColor,
+            inRow: colors.any((c) => c.toARGB32() == now),
+          ),
         ],
       ),
     );

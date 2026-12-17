@@ -1,9 +1,13 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/widgets/color_parts.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
+import 'package:encore_sheets/features/reader/annotation/color/color_views.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/select_options.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/stamp_actions.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +22,10 @@ InkItem _stroke(double x) => InkItem(
   points: [Offset(x, 0.4), Offset(x + 0.05, 0.42)],
 );
 
-Future<AnnotationSession> _pump(WidgetTester tester) async {
+Future<AnnotationSession> _pump(
+  WidgetTester tester, {
+  bool stampActions = false,
+}) async {
   final ink = ScoreInk.of(3)..setPage(0, [_stroke(0.2), _stroke(0.6)]);
   final session = AnnotationSession()
     ..tool = AnnotationTool.select
@@ -30,7 +37,9 @@ Future<AnnotationSession> _pump(WidgetTester tester) async {
           alignment: Alignment.topLeft,
           child: ListenableBuilder(
             listenable: Listenable.merge([session, ink, ToolSettings.shared]),
-            builder: (context, _) => SelectOptions(session: session),
+            builder: (context, _) => stampActions
+                ? StampActions(session: session)
+                : SelectOptions(session: session),
           ),
         ),
       ),
@@ -98,6 +107,52 @@ void main() {
     expect(s.inkSelection, isEmpty);
     expect(find.byTooltip('Copy'), findsNothing);
   });
+
+  for (final stamp in [false, true]) {
+    testWidgets('chosen ${stamp ? 'stamps' : 'ink'} can take any color, as '
+        'one undo step', (tester) async {
+      final s = await _pump(tester, stampActions: stamp);
+      s.update(() {
+        s.inkPage = 0;
+        s.inkSelection = {1};
+      });
+      await tester.pump();
+      if (!stamp) {
+        await tester.tap(find.byTooltip('Color'));
+        await tester.pump();
+      }
+      final ink = s.ink!;
+      final before = ink.checkpoint();
+      Future<void> pick(int i) async {
+        await tester.tap(
+          find.bySemanticsLabel('#${hexOf(ColorGrid.colors[i])}'),
+        );
+        await tester.pump();
+        expect(ink.on(0)[1].color, ColorGrid.colors[i]);
+      }
+
+      await tester.tap(find.byTooltip('More colors'));
+      await tester.pump();
+      await pick(20);
+      await pick(30);
+      expect(ink.checkpoint(), before + 1);
+      expect(ink.on(0)[0].color, _stroke(0).color);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(find.byType(ColorGrid), findsNothing);
+      expect(s.inkSelection, {1});
+
+      // Opened again, it is a step of its own.
+      await tester.tap(find.byTooltip('More colors'));
+      await tester.pump();
+      await pick(40);
+      expect(ink.checkpoint(), before + 2);
+      ink.undo();
+      expect(ink.on(0)[1].color, ColorGrid.colors[30]);
+      ink.undo();
+      expect(ink.on(0)[1].color, _stroke(0).color);
+    });
+  }
 
   testWidgets('once a selection has been moved, the how-to hints go', (
     tester,
