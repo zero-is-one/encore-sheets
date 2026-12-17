@@ -23,11 +23,13 @@ abstract final class McpRpc {
   static const instructions =
       "Encore Sheets is a sheet music library on the user's device. You "
       "can read its scores' details and setlists, see pictures of their "
-      'pages (get_page_image), make and change setlists, edit scores\' '
-      'details, bookmarks and practice settings, move scores to the Trash '
-      'and back, and back the library up. With the user\'s leave you can '
-      'also read and add to the practice log. Changes take effect at '
-      'once.\n'
+      'pages (get_page_image) and what the user marked on them, get their '
+      'recordings and audio tracks, make and change setlists, edit '
+      'scores\' details, markings, pages, bookmarks and practice settings, '
+      'manage categories and libraries, move scores to the Trash and back, '
+      'and back the library up. Unless the user turns it off, you can also '
+      'read and change the practice log, and turn logging on when they '
+      'want it. Changes take effect at once.\n'
       'Before changing anything already there, call get_backup_status. If '
       "it isn't recent, tell the user and ask whether to back up first "
       '(create_backup). Tools that change things refuse until there is a '
@@ -110,6 +112,7 @@ abstract final class McpRpc {
     try {
       final out = {...await McpTools.call('$name', args, by)};
       final png = out.remove(toolImage);
+      final audio = out.remove(toolAudio);
       return {
         'content': [
           {'type': 'text', 'text': jsonEncode(out)},
@@ -118,6 +121,12 @@ abstract final class McpRpc {
               'type': 'image',
               'data': base64Encode(png),
               'mimeType': 'image/png',
+            },
+          if (audio is ToolAudio)
+            {
+              'type': 'audio',
+              'data': base64Encode(audio.bytes),
+              'mimeType': audio.mime,
             },
         ],
         'structuredContent': out,

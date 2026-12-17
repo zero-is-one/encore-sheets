@@ -34,9 +34,9 @@
 - **Ensemble:** share the current page with other players on the local
   network, pairing by QR code.
 - **Sync and backup:** WebDAV sync, continuous backups to several places with checkpoints, daily snapshots, and a recovery screen if the library is ever damaged.
-- **AI connections:** an optional local MCP server that lets an assistant read
-  your library and propose setlists. Proposals wait for your approval, and
-  nothing is sent to the cloud.
+- **AI connections:** an optional local MCP server that lets an assistant you
+  pair read and change your library: scores, pages, markings, setlists and
+  the practice log. It is asked to suggest a backup before it changes things.
 - **Localized:** UI strings live in ARB files under `lib/l10n`.
 
 ## Getting started

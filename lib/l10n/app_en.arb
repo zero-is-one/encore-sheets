@@ -827,7 +827,7 @@
   "@supportDiagnosticsSubject": {
     "description": "Subject of the shared diagnostics message (e.g. email subject). 'Encore Sheets' is the app name: don't translate it."
   },
-  "settingsAiAbout": "Turn on the server and an AI assistant you pair on the same network can find your scores, look at pictures of their pages, change score details, bookmarks and practice settings, make, change and delete setlists, move scores to the Trash, and back up your library. It can use your practice log only if you allow it. It never sees your markings or hears your recordings, and is asked to suggest a backup before it changes your scores or setlists. Encore Sheets itself sends nothing to the cloud, but an assistant may pass what it reads to the company that runs it.",
+  "settingsAiAbout": "Turn on the server and an AI assistant you pair on the same network can find your scores, look at pictures of their pages, see and change your markings, get your recordings and audio tracks, edit pages, score details, bookmarks and practice settings, make, change and delete setlists, categories and libraries, move scores to the Trash, and back up your library. It can also turn on and use your practice log, unless you turn that off for it. It’s asked to suggest a backup before it changes what’s already there. Encore Sheets itself sends nothing to the cloud, but an assistant may pass what it reads to the company that runs it.",
   "@settingsAiAbout": {
     "description": "Full explanation in Tools › Connect an AI, shown after tapping More. 'Encore Sheets' is the app name."
   },
@@ -3684,7 +3684,7 @@
   "@privacyChosen": {
     "description": "Support › Privacy policy text (shown in the app when the online policy can't open), paragraph 2."
   },
-  "privacyAssistants": "Connect an AI runs a server on your network only while it’s on and the app is open. Paired assistants can read score details and pages, without your markings, and change your library. They can use your practice log only if you allow it. They may pass what they read to the company that runs them.",
+  "privacyAssistants": "Connect an AI runs a server on your network only while it’s on and the app is open. Paired assistants can read score details, pages, your markings, recordings and practice log, and change your library. You can turn off the practice log for each one. They may pass what they read to the company that runs them.",
   "@privacyAssistants": {
     "description": "Support › Privacy policy text (shown in the app when the online policy can't open), paragraph 3. 'Connect an AI' is the name of a tool in the app."
   },
@@ -6984,9 +6984,9 @@
       }
     }
   },
-  "aiPracticeLogAccess": "Can read and add to the practice log",
+  "aiPracticeLogAccess": "Can read and change the practice log",
   "@aiPracticeLogAccess": {
-    "description": "Switch row under a connected AI assistant in Tools › Connect an AI: lets that assistant read the practice log (time spent on each score), log practice in it and set practice goals. Off by default."
+    "description": "Switch row under a connected AI assistant in Tools › Connect an AI: lets that assistant read the practice log (time spent on each score), add to it, correct and delete entries, and set practice goals. On by default."
   },
   "aiDeletedSetlist": "{assistant} deleted the setlist “{name}”",
   "@aiDeletedSetlist": {
@@ -7092,6 +7092,64 @@
       },
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "aiTurnedOnPracticeLog": "{assistant} turned on your practice log",
+  "@aiTurnedOnPracticeLog": {
+    "description": "Short note shown over any screen when an AI assistant turns on Keep a practice log in the Logbook.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      }
+    }
+  },
+  "aiChangedPracticeLog": "{assistant} changed your practice log",
+  "@aiChangedPracticeLog": {
+    "description": "Short note shown over any screen when an AI assistant corrects or deletes practice time in the practice log.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      }
+    }
+  },
+  "aiChangedMarkings": "{assistant} changed the markings on “{score}”",
+  "@aiChangedMarkings": {
+    "description": "Short note shown over any screen when an AI assistant adds, changes or removes markings (ink, text, stamps) on a score's pages.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      },
+      "score": {
+        "type": "String",
+        "example": "Minuet in G Major"
+      }
+    }
+  },
+  "aiChangedPages": "{assistant} changed the pages of “{score}”",
+  "@aiChangedPages": {
+    "description": "Short note shown over any screen when an AI assistant reorders, inserts, deletes, rotates or crops a score's pages.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      },
+      "score": {
+        "type": "String",
+        "example": "Minuet in G Major"
+      }
+    }
+  },
+  "aiChangedLibraries": "{assistant} changed your libraries",
+  "@aiChangedLibraries": {
+    "description": "Short note shown over any screen when an AI assistant makes, renames or deletes a library (a separate collection of scores).",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
       }
     }
   },

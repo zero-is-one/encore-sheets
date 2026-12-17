@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import '../../../core/library/library.dart';
 import '../../../core/models/music_library.dart';
 import '../../../core/models/score.dart';
 import '../../../core/models/setlist.dart';
+import '../../../core/values/value_match.dart';
 import '../ai_models.dart';
 
 /// A tool call the assistant got wrong (unknown id, missing argument…):
@@ -16,6 +18,12 @@ class ToolError implements Exception {
 /// The key under which a tool's result can carry a PNG (`Uint8List`):
 /// sent as an image content block, and left out of the JSON.
 const toolImage = r'$image';
+
+/// The key under which a tool's result can carry a sound ([ToolAudio]):
+/// sent as an audio content block, and left out of the JSON.
+const toolAudio = r'$audio';
+
+typedef ToolAudio = ({Uint8List bytes, String mime});
 
 /// One MCP tool: what tools/list shows of it, and what runs it.
 class McpTool {
@@ -122,7 +130,42 @@ extension ToolArgs on Map<String, Object?> {
     return n;
   }
 
+  double? number(String key, {required double min, required double max}) {
+    final v = this[key];
+    if (v == null) return null;
+    final n = v is num ? v.toDouble() : double.tryParse('$v');
+    if (n == null || n.isNaN) throw ToolError('$key must be a number');
+    if (n < min || n > max) {
+      throw ToolError('$key must be between $min and $max');
+    }
+    return n;
+  }
+
   bool flag(String key) => this[key] == true;
+
+  /// Each object listed in [key] (at least one, [max] at most) put through
+  /// [read], whose errors say which one is wrong.
+  List<T> each<T>(
+    String key,
+    T Function(Map<String, Object?> item) read, {
+    required int max,
+  }) {
+    final raw = this[key];
+    if (raw is! List || raw.isEmpty) {
+      throw ToolError('$key must list at least one');
+    }
+    if (raw.length > max) throw ToolError('At most $max $key');
+    final out = <T>[];
+    for (final (i, r) in raw.indexed) {
+      if (r is! Map) throw ToolError('$key[$i] must be an object');
+      try {
+        out.add(read(r.cast<String, Object?>()));
+      } on ToolError catch (e) {
+        throw ToolError('$key[$i]: ${e.message}');
+      }
+    }
+    return out;
+  }
 
   List<String>? texts(String key) {
     final v = this[key];
@@ -175,6 +218,17 @@ extension ToolArgs on Map<String, Object?> {
 /// [l]'s name as the app shows it ("My library" for the unnamed first).
 String libraryName(MusicLibrary l) => l.name.isEmpty ? 'My library' : l.name;
 
+/// The library called [name].
+MusicLibrary libraryNamed(String name) =>
+    Library.shared.libraries
+        .where((l) => sameValue(libraryName(l), name))
+        .firstOrNull ??
+    (throw ToolError('No library "$name". Use list_libraries.'));
+
+/// [s]'s pages: its own, or for a piece inside a book, the book's pages it
+/// shows.
+int pagesOf(Score s) => s.isItem ? s.to - s.from + 1 : s.pages;
+
 /// A date as the tools send it: the day, "2026-12-11".
 String? day(DateTime? t) => t?.toIso8601String().substring(0, 10);
 
@@ -201,7 +255,7 @@ Map<String, Object?> scoreJson(Score s) {
     if (s.composer.isNotEmpty) 'composer': s.composer,
     if (s.era.isNotEmpty) 'genre': s.era,
     if (s.keySignature.isNotEmpty) 'key': s.keySignature,
-    'pages': s.isItem ? s.to - s.from + 1 : s.pages,
+    'pages': pagesOf(s),
     // Only a length set by hand: a guess from the page count would be
     // passed on to the user as if it were known.
     if (s.seconds != null) 'length_seconds': s.seconds,

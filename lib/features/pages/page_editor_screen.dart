@@ -124,7 +124,14 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   var _insertOpen = false;
 
   @override
+  void initState() {
+    super.initState();
+    pagesInHand.add(widget.score.id);
+  }
+
+  @override
   void dispose() {
+    pagesInHand.remove(widget.score.id);
     _model.dispose();
     super.dispose();
   }

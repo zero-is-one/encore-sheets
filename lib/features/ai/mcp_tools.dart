@@ -1,11 +1,18 @@
 import 'dart:async';
 
 import 'ai_models.dart';
+import 'tools/audio_tools.dart';
 import 'tools/backup_tools.dart';
 import 'tools/bookmark_tools.dart';
+import 'tools/category_edit_tools.dart';
 import 'tools/category_tools.dart';
+import 'tools/layer_tools.dart';
+import 'tools/library_edit_tools.dart';
 import 'tools/library_tools.dart';
+import 'tools/marking_tools.dart';
+import 'tools/page_edit_tools.dart';
 import 'tools/page_tools.dart';
+import 'tools/practice_edit_tools.dart';
 import 'tools/practice_log_tools.dart';
 import 'tools/practice_settings_tools.dart';
 import 'tools/practice_tools.dart';
@@ -16,13 +23,14 @@ import 'tools/summary_tools.dart';
 import 'tools/tool_kit.dart';
 import 'tools/trash_tools.dart';
 
-export 'tools/tool_kit.dart' show ToolError, toolImage;
+export 'tools/tool_kit.dart' show ToolAudio, ToolError, toolAudio, toolImage;
 
 /// The tools the MCP server offers. They see scores' and setlists'
-/// metadata and pictures of printed pages (never the PDF files, ink or
-/// recordings; the practice log only when the user allows it), make and
-/// change setlists, scores' details, bookmarks and practice settings, move
-/// scores to the Trash and back, and make backups. Changes to what's
+/// metadata, pictures of their pages, what's marked on them and their
+/// audio (never the PDF files; the practice log only while the user allows
+/// it). They change setlists, scores' details, pages, markings, bookmarks
+/// and practice settings, categories and libraries, move scores to the
+/// Trash and back, and make backups. Changes to what's
 /// already there wait for a recent backup, or for the user's word to go on
 /// without one ([BackupTools.guard]).
 abstract final class McpTools {
@@ -34,11 +42,18 @@ abstract final class McpTools {
     ...ScoreEditTools.all,
     ...BookmarkTools.all,
     ...PageTools.all,
+    ...PageEditTools.all,
+    ...MarkingTools.all,
+    ...LayerTools.all,
+    ...AudioTools.all,
     ...TrashTools.all,
     ...CategoryTools.all,
+    ...CategoryEditTools.all,
+    ...LibraryEditTools.all,
     ...BackupTools.all,
     ...PracticeTools.all,
     ...PracticeLogTools.all,
+    ...PracticeEditTools.all,
     ...PracticeSettingsTools.all,
   ];
 

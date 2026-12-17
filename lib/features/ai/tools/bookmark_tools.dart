@@ -7,7 +7,8 @@ import 'backup_tools.dart';
 import 'tool_kit.dart';
 
 /// A score's bookmarks: reading them, adding some (a fake book's table of
-/// contents, found with search_text or get_page_image), and removing some.
+/// contents, found with search_text or get_page_image), changing and
+/// removing some.
 /// A bookmark with own_item on is also a score of its own in the library
 /// (see `syncBookmarkItems`), so the songs in a book can go in setlists.
 abstract final class BookmarkTools {
@@ -58,6 +59,41 @@ abstract final class BookmarkTools {
       required: ['score_id', 'bookmarks'],
       run: _add,
     ),
+    McpTool(
+      name: 'update_bookmarks',
+      title: 'Update bookmarks',
+      description:
+          'Changes bookmarks of a score by their index in list_bookmarks '
+          '(all in one call: indexes don\'t shift between them). Give only '
+          'what changes. The score made from a bookmark (item_id) follows '
+          'its title and pages; own_item true makes one, false moves it to '
+          'the Trash. Needs a recent backup: see get_backup_status.',
+      properties: {
+        'score_id': Schema.scoreId,
+        'changes': {
+          'type': 'array',
+          'maxItems': maxBookmarks,
+          'items': {
+            'type': 'object',
+            'properties': {
+              'index': Schema.integer('From list_bookmarks', min: 0),
+              'title': Schema.text,
+              'first_page': Schema.integer('1-based', min: 1),
+              'last_page': Schema.integer(
+                '1-based; the same as first_page for one page',
+                min: 1,
+              ),
+              'own_item': Schema.flag,
+            },
+            'required': ['index'],
+          },
+        },
+        'skip_backup': Schema.skipBackup,
+      },
+      required: ['score_id', 'changes'],
+      destructive: true,
+      run: _update,
+    ),
     const McpTool(
       name: 'remove_bookmarks',
       title: 'Remove bookmarks',
@@ -86,7 +122,7 @@ abstract final class BookmarkTools {
     return {
       'score_id': s.id,
       'title': s.title,
-      'pages': _pageCount(s),
+      'pages': pagesOf(s),
       'bookmarks': [
         for (final (i, b) in _sorted(marks).indexed)
           {
@@ -101,10 +137,6 @@ abstract final class BookmarkTools {
       ],
     };
   }
-
-  /// [s]'s pages: its own, or for a piece inside a book, the book's pages
-  /// it shows.
-  static int _pageCount(Score s) => s.isItem ? s.to - s.from + 1 : s.pages;
 
   /// [marks]' bookmarks as the tools number them: by first page, then
   /// title.
@@ -123,7 +155,7 @@ abstract final class BookmarkTools {
     if (raw.length > maxBookmarks) {
       throw ToolError('At most $maxBookmarks bookmarks');
     }
-    final pages = _pageCount(s);
+    final pages = pagesOf(s);
     final marks = ScoreMarks.of(s.id);
     final added = <Bookmark>[];
     var skipped = 0;
@@ -171,6 +203,65 @@ abstract final class BookmarkTools {
       AiStore.shared.report(by, AiActivityKind.bookmarksChanged, name: s.title);
     }
     return {'added': added.length, 'skipped': skipped, ...list(s)};
+  }
+
+  static Map<String, Object?> _update(
+    Map<String, Object?> args,
+    AiAssistant by,
+  ) {
+    final s = args.score('score_id');
+    final pages = pagesOf(s);
+    final marks = ScoreMarks.of(s.id);
+    final sorted = _sorted(marks);
+    // Check everything first: a mistake anywhere changes nothing.
+    final edits = args.each('changes', max: maxBookmarks, (m) {
+      final i = m.integer('index', min: 0);
+      if (i == null || i >= sorted.length) {
+        throw ToolError(
+          'No bookmark with index ${m['index']}: this score has '
+          '${sorted.length}. Use list_bookmarks.',
+        );
+      }
+      final b = sorted[i];
+      final title = m.text('title');
+      if (title != null && title.isEmpty) {
+        throw ToolError('title can\'t be empty');
+      }
+      final first = m.integer('first_page', min: 1, max: pages) ?? b.start + 1;
+      // One page stays one page; a range keeps its end.
+      final last =
+          m.integer('last_page', min: 1, max: pages) ??
+          (b.last == b.start ? first : b.last + 1);
+      if (last < first) {
+        throw ToolError('last_page ($last) is before first_page ($first)');
+      }
+      final own = m['own_item'] == null ? b.ownItem : m.flag('own_item');
+      if (own && s.isItem) {
+        throw ToolError(
+          'This score is itself a piece inside a book, so its bookmarks '
+          'can\'t be scores of their own',
+        );
+      }
+      return (
+        bookmark: b,
+        title: title ?? b.title,
+        start: first - 1,
+        end: last == first ? null : last - 1,
+        own: own,
+      );
+    });
+    BackupTools.guard(args, by);
+    for (final e in edits) {
+      e.bookmark
+        ..title = e.title
+        ..start = e.start
+        ..end = e.end
+        ..ownItem = e.own;
+    }
+    // Also brings the items made from them in line.
+    marks.changed();
+    AiStore.shared.report(by, AiActivityKind.bookmarksChanged, name: s.title);
+    return {'changed': edits.length, ...list(s)};
   }
 
   static Map<String, Object?> _remove(

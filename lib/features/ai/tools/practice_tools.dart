@@ -4,7 +4,7 @@ import '../../logbook/practice_log.dart';
 import '../ai_models.dart';
 import 'tool_kit.dart';
 
-/// The practice log, for an assistant the user has allowed to read it
+/// The practice log, for an assistant the user lets use it
 /// ([AiAssistant.practice]): time and opens per score and setlist over
 /// recent days, and the goals with how far along they are.
 abstract final class PracticeTools {
@@ -15,14 +15,16 @@ abstract final class PracticeTools {
       description:
           'Practice over the last days: minutes and opens per score and '
           'per setlist, minutes per day, and practice goals with progress. '
-          'Only when the user allows this assistant in Tools › AI '
-          'connections.',
+          'daily also lists what was played each day, for '
+          'update_practice_log and delete_practice_log. Only while the user '
+          'allows this assistant in Tools › Connect an AI.',
       properties: {
         'days': Schema.integer(
           'How many days back, default 30',
           min: 1,
           max: 365,
         ),
+        'daily': Schema.flag,
       },
       readOnly: true,
       run: _practice,
@@ -33,8 +35,8 @@ abstract final class PracticeTools {
   static void checkAllowed(AiAssistant by) {
     if (!by.practice) {
       throw ToolError(
-        'The user hasn’t let this assistant use the practice log. They '
-        'can allow it in Encore Sheets › Tools › Connect an AI.',
+        'The user has turned off the practice log for this assistant. '
+        'They can allow it in Encore Sheets › Tools › Connect an AI.',
       );
     }
   }
@@ -75,16 +77,30 @@ abstract final class PracticeTools {
         tally(s).values.toList()..sort(
           (a, b) => (b['minutes']! as int).compareTo(a['minutes']! as int),
         );
+    final daily = args.flag('daily');
+    List<Map<String, Object?>> entries(List<PlayEntry> of) => [
+      for (final e in of)
+        {
+          'id': _id(e.id),
+          'title': e.title,
+          'minutes': e.minutes,
+          'opens': e.views,
+        },
+    ];
     final all = log.days();
     return {
       'logging': log.enabled,
       'days': days,
       'per_day': [
         for (final d in logs)
-          if (d.total(LogbookSubject.items, LogbookMeasure.time) > 0)
+          if (d.total(LogbookSubject.items, LogbookMeasure.time) > 0 ||
+              (daily && (d.items.isNotEmpty || d.setlists.isNotEmpty)))
             {
               'date': day(d.date),
               'minutes': d.total(LogbookSubject.items, LogbookMeasure.time),
+              if (daily) 'scores': entries(d.items),
+              if (daily && d.setlists.isNotEmpty)
+                'setlists': entries(d.setlists),
             },
       ],
       'scores': ranked(LogbookSubject.items),
