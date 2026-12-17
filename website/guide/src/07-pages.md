@@ -12,13 +12,13 @@
 
 ### Crop and straighten
 
-**Tools** › **Crop** trims a page's margins so the music fills more of the screen.
+**Tools** › **Crop** trims a page's margins so the music fills more of the screen. While you crop, the whole page shows, and the controls sit beside it or under it, wherever the page stays larger.
 
 1. Drag the corners to where the page should end, and use **Straighten** to level a crooked scan.
 2. Choose **This page** or **All pages**, or let **Auto all** find the music on every page.
 3. Tap **Done**. **Reset** goes back to the whole page.
 
-With two pages showing, crop starts on the left page; tap the right page, or pick it at the top of the crop bar, to crop that one instead. Each page keeps its own box, and **Done** saves every page you changed (**These pages**).
+With two pages showing, crop starts on the left page; tap the right page, or pick it in the crop controls, to crop that one instead. Each page keeps its own box, and **Done** saves every page you changed (**These pages**).
 
 ### Print
 

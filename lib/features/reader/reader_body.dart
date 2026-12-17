@@ -100,7 +100,24 @@ extension _Body on _ReaderScreenState {
           builder: (context, box) => Column(
             children: [
               Expanded(
-                child: _pageStack(document, count, revision, safe, editing),
+                // The crop controls sit beside or under the page, which
+                // shrinks to make room, so they never cover a corner.
+                child: CropLayout(
+                  aspects: _crop == null
+                      ? null
+                      : [
+                          for (final p in _cropPages(count))
+                            pageAspect(document, p),
+                        ],
+                  controls: (context, shape) => CropBar(
+                    draft: _crop!,
+                    shape: shape,
+                    pages: _cropPages(count),
+                    onSelectPage: _selectCropPage,
+                    onDone: () => _applyCrop(_crop!, document),
+                  ),
+                  child: _pageStack(document, count, revision, safe, editing),
+                ),
               ),
               PianoDock(
                 piano: PianoController.shared,
@@ -181,8 +198,10 @@ extension _Body on _ReaderScreenState {
                   twoUp: _twoUp,
                   scrollMode: _scrollMode,
                   layout: _layout(_marks),
-                  pageZoom: (p) => _zoomsHere[p],
-                  onZoomed: _pageZoomed,
+                  // Cropping starts at the whole page, and a zoom made
+                  // then isn't kept.
+                  pageZoom: _cropping ? null : (p) => _zoomsHere[p],
+                  onZoomed: _cropping ? null : _pageZoomed,
                   paper: _opts.paper,
                   prefs: _prefs,
                   enabled: !_annotating && !_display && !_cardOpen && !editing,
@@ -219,7 +238,7 @@ extension _Body on _ReaderScreenState {
                       _turnPastEnd(dir, swiped: true);
                     }
                   },
-                  scrollRun: _scrollRun(revision),
+                  scrollRun: _cropping ? null : _scrollRun(revision),
                   still: _still,
                   fromEnd: _fromEnd,
                   onPageChanged: (p) {
@@ -259,7 +278,9 @@ extension _Body on _ReaderScreenState {
                   linesOf: (p) => _lines.of(document, p),
                   onCorner: _onCorner,
                   onGesture: _onGesture,
-                  reflow: _opts.reflow ? _reflowZones(document, count) : null,
+                  reflow: _opts.reflow && !_cropping
+                      ? _reflowZones(document, count)
+                      : null,
                   reflowFinding: _opts.reflow && _reflowMore(document, count),
                   reflowZoom: _opts.reflowZoom,
                   reflowScroll: _opts.reflowScroll,

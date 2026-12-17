@@ -39,6 +39,9 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// show (in Two pages, either page of the spread).
   CropDraft? _crop;
 
+  @override
+  bool get _cropping => _crop != null;
+
   /// The current page shows whole, under the crop handles.
   @override
   bool get _editingCrop => _crop?.page == _page;

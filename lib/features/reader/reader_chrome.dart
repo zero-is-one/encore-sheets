@@ -290,20 +290,6 @@ extension _Chrome on _ReaderScreenState {
             ),
           ),
         ),
-      if (_crop case final c?)
-        Positioned(
-          left: 12,
-          right: 12,
-          bottom: 16 + safe.bottom,
-          child: Center(
-            child: CropBar(
-              draft: c,
-              pages: _cropPages(count),
-              onSelectPage: _selectCropPage,
-              onDone: () => _applyCrop(c, document),
-            ),
-          ),
-        ),
       if (_finding)
         Positioned(
           top: (_controls ? 62 + _tabsHeight : 16) + safe.top,

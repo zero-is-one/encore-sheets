@@ -29,6 +29,7 @@ extension _Actions on _ReaderScreenState {
       case ReaderTool.crop:
         _update(() {
           _crop = _cropDraft();
+          _half = false;
           _controls = false;
         });
       case ReaderTool.rearrange:
