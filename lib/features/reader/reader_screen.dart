@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/semantics.dart' show SemanticsBinding, SemanticsService;
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:share_plus/share_plus.dart';
@@ -15,7 +14,6 @@ import '../../core/models/setlist_rearrange.dart';
 import '../../core/pdf/page_shape.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
-import '../../core/widgets/encore_widgets.dart';
 import '../../core/widgets/save_warning.dart';
 import '../../core/widgets/score_document.dart';
 import '../../core/widgets/score_thumbnails.dart';
@@ -115,6 +113,7 @@ import 'tabs/reader_tabs.dart';
 import 'tabs/tab_documents.dart';
 import 'widgets/autoscroll_button.dart';
 import 'widgets/autoscroll_transport.dart';
+import 'widgets/back_pill.dart';
 import 'widgets/card_scope.dart';
 import 'widgets/display_options_card.dart';
 import 'widgets/gesture_guide.dart';
@@ -126,6 +125,7 @@ import 'widgets/reader_tools_menu.dart';
 import 'widgets/reader_top_bar.dart';
 import 'widgets/reflow_bar.dart';
 import 'widgets/seek_bar.dart';
+import 'widgets/seek_controls_row.dart';
 import 'widgets/slide_in_controls.dart';
 import 'widgets/support_card.dart';
 
@@ -246,8 +246,6 @@ class _ReaderScreenState extends State<ReaderScreen>
   int? _setlistEditedSlot;
   Timer? _autoHide;
 
-  /// A finger is on the seek bar: the controls don't hide under it.
-  bool _scrubbing = false;
   List<StreamSubscription<Object?>> _midiSubs = const [];
 
   /// Markup started by the stylus touching the page; it ends a moment
