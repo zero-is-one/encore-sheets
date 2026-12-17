@@ -72,6 +72,16 @@ void main() {
   // right side's from about 1260px.
   const wide = 1300.0;
 
+  testWidgets('shows only the page count without a composer', (tester) async {
+    await _pump(
+      tester,
+      wide,
+      score: sampleScores.first.copyWith(composer: '', pages: 1),
+    );
+    expect(find.text('1 page'), findsOneWidget);
+    expect(find.textContaining('·'), findsNothing);
+  });
+
   testWidgets('names every button on a wide bar', (tester) async {
     final opened = await _pump(tester, wide);
 
