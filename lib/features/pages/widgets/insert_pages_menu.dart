@@ -81,7 +81,7 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
                   widget.onFile,
                 ),
                 _row(
-                  TablerIcons.file_music,
+                  TablerIcons.file_description,
                   l10n.pagesInsertBlank,
                   widget.onBlank,
                 ),
