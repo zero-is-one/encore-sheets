@@ -2072,7 +2072,7 @@
   },
   "detailsFieldTitle": "Title",
   "@detailsFieldTitle": {
-    "description": "Score details › Properties, field label: the score's title. Max ~12 characters."
+    "description": "Label of a score's title, in the index import's columns and the sync merge summary. Max ~12 characters."
   },
   "detailsFieldComposers": "Composers",
   "@detailsFieldComposers": {

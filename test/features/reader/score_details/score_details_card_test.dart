@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/score_details/details_chips.dart';
 import 'package:encore_sheets/features/reader/score_details/details_key_field.dart';
+import 'package:encore_sheets/features/reader/score_details/details_title.dart';
 import 'package:encore_sheets/features/reader/score_details/score_details_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -75,6 +76,37 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('tapping the title in the header renames the score', (
+    tester,
+  ) async {
+    final score = await pump(tester, const Size(820, 1180));
+    addTearDown(() => Library.shared.update(score));
+    String title() => Library.shared.tryById(score.id)!.title;
+    final field = find.descendant(
+      of: find.byType(DetailsTitle),
+      matching: find.byType(TextField),
+    );
+
+    await tester.tap(find.byTooltip('Rename'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field, 'New name');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(title(), 'New name');
+    expect(field, findsNothing);
+
+    // A tap elsewhere ends it too; an empty title keeps the old one.
+    for (final (typed, saved) in [('Newer', 'Newer'), ('  ', 'Newer')]) {
+      await tester.tap(find.byTooltip('Rename'));
+      await tester.pumpAndSettle();
+      await tester.enterText(field, typed);
+      await tester.tap(find.text('DURATION'));
+      await tester.pumpAndSettle();
+      expect(title(), saved);
+      expect(field, findsNothing);
+    }
+  });
 
   testWidgets('New tab is a button at the end of the tabs row', (tester) async {
     var opened = 0;
