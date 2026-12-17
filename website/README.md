@@ -16,6 +16,7 @@ https://encoresheets.com.
 - `help.html`: common questions and how to get in touch.
 - `news.html`: what's new, newest first.
 - `privacy.html`: the privacy policy.
+- `terms.html`: the terms of service.
 
 `index.html` uses `theme.css`, the web version of the app's dark theme (Work
 Sans and EB Garamond, bundled in `fonts/`). `kitchen-sink.html` shows its
