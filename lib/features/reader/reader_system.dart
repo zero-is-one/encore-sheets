@@ -106,7 +106,7 @@ extension _System on _ReaderScreenState {
     if (Restrictions.shared.locks(Restriction.annotations)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
-    AnnotationSession.takeStartingPen();
+    AnnotationSession.takeFirstPen();
     _annotation
       ..stylusDown = false
       ..choose(tool)

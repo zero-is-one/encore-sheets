@@ -188,6 +188,18 @@ void main() {
     expect(find.text('Stroke ends'), findsNothing);
   });
 
+  test('markup starts with the first pen, whichever that is', () {
+    final pens = AnnotationSession.presets;
+    ToolSettings.shared.pen = 2;
+    AnnotationSession.takeFirstPen();
+    expect(AnnotationSession.penIndex, 0);
+
+    final red = pens[1];
+    AnnotationSession().movePen(1, 0);
+    AnnotationSession.takeFirstPen();
+    expect(pens[AnnotationSession.penIndex], same(red));
+  });
+
   test('moving a pen keeps the same pen in hand', () {
     final s = AnnotationSession();
     addTearDown(s.dispose);
@@ -512,13 +524,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Edit pens'));
     await tester.pumpAndSettle();
-    // Stroke ends, Draws and Smoothing as segments; Dashed, Pressure and
-    // Start with this pen as switches.
+    // Stroke ends, Draws and Smoothing as segments; Dashed and Pressure as
+    // switches.
     for (final l in ['Stroke ends', 'Draws', 'Smoothing', 'Dashed']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
     expect(find.byType(OptionSegments), findsNWidgets(3));
-    expect(find.byType(EncoreSwitch), findsNWidgets(3));
+    expect(find.byType(EncoreSwitch), findsNWidgets(2));
 
     final black = AnnotationSession.presets[0];
     final red = AnnotationSession.presets[1];

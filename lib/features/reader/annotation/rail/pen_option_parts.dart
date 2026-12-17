@@ -95,12 +95,10 @@ class PenSwitchLine extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
-    this.note,
     super.key,
   });
 
   final String label;
-  final String? note;
   final bool value;
   final VoidCallback onTap;
 
@@ -108,7 +106,7 @@ class PenSwitchLine extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     toggled: value,
-    label: [label, ?note].join(', '),
+    label: label,
     excludeSemantics: true,
     child: Tap(
       onTap: onTap,
@@ -117,23 +115,7 @@ class PenSwitchLine extends StatelessWidget {
         height: 44,
         child: Row(
           children: [
-            if (note case final note?) ...[
-              Flexible(child: Text(label, style: _labelStyle())),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  note,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(
-                    size: TextSize.caption,
-                    color: EncoreColors.textMuted,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-            ] else
-              Expanded(child: Text(label, style: _labelStyle())),
+            Expanded(child: Text(label, style: _labelStyle())),
             // The line takes the tap; the switch only shows the state.
             EncoreSwitch(value: value, onTap: onTap, standalone: false),
           ],

@@ -398,25 +398,14 @@ class AnnotationSession extends ChangeNotifier {
     final t = ToolSettings.shared;
     final hand = penIndex;
     final at = i.clamp(0, presets.length);
-    // Another pen was made the starting one meanwhile: it stays so.
-    if (presets.any((o) => o.starts)) p.starts = false;
     presets.insert(at, p);
     t.set(() => t.pen = hand >= at ? hand + 1 : hand);
   }
 
-  /// Makes [p] the pen markup starts with, in place of any other; null:
-  /// none, so it starts with the pen used last.
-  static void startWith(NamedPreset? p) => ToolSettings.shared.set(() {
-    for (final o in presets) {
-      o.starts = identical(o, p);
-    }
-  });
-
-  /// Markup starts: the starting pen, if there is one, goes in hand.
-  static void takeStartingPen() {
-    final at = presets.indexWhere((p) => p.starts);
-    if (at < 0 || at == penIndex) return;
-    ToolSettings.shared.set(() => ToolSettings.shared.pen = at);
+  /// Markup starts: the first pen on the rack goes in hand.
+  static void takeFirstPen() {
+    if (penIndex == 0) return;
+    ToolSettings.shared.set(() => ToolSettings.shared.pen = 0);
   }
 
   void update(VoidCallback change) {

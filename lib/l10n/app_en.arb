@@ -4552,24 +4552,6 @@
   "@penDelete": {
     "description": "Button in a saved pen's options in the markup toolbar: removes the pen from the toolbar (an Undo toast follows)."
   },
-  "penStart": "Start with this pen",
-  "@penStart": {
-    "description": "Switch in a saved pen’s options, in the pen manager: markup always starts with this pen. Only one pen can have it on."
-  },
-  "penStartHint": "Each time you mark up",
-  "@penStartHint": {
-    "description": "Helper text beside the Start with this pen switch. Keep short."
-  },
-  "penStartName": "{name} (starting pen)",
-  "@penStartName": {
-    "description": "Tooltip of the saved pen that markup always starts with, on the markup toolbar. {name} is the pen.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Black pen"
-      }
-    }
-  },
   "penName": "Pen name",
   "@penName": {
     "description": "Hint in the empty name field of a saved pen's options in the markup toolbar."
