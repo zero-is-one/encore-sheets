@@ -27,7 +27,7 @@ If both pedals send the same key, change the mode on the pedal and start again. 
 
 Each press counts once, however long you hold the pedal: one page, not several. A MIDI pedal that sends how far down it is also counts once, and is ready again when it's all the way up.
 
-Some pedals bounce and turn two pages at one press. **Ignore double presses**, on the same page, ignores the same action for a short time after it ran: tap it to choose 0.2, 0.3 or 0.5 seconds. It's off at first, because two quick turns on purpose then count as one too. Use the shortest time that works. A quick **Previous page** after a wrong **Next page** still works, and touches and face gestures aren't affected.
+Some pedals bounce and turn two pages at one press. **Ignore double presses**, on the same page, ignores the same action for a short time after it ran: tap it and choose 0.2, 0.3 or 0.5 seconds. It's off at first, because two quick turns on purpose then count as one too. Use the shortest time that works. A quick **Previous page** after a wrong **Next page** still works, and touches and face gestures aren't affected.
 
 If a pedal does nothing, it may be asleep: the first press may only wake it, so press it once before you play. [Help](help.html) has more to check, and what to do when the on-screen keyboard is missing on an iPad.
 

@@ -26,10 +26,6 @@ class DoublePress extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The next of [choices], then off again.
-  void cycle() => milliseconds =
-      choices[(choices.indexOf(_milliseconds) + 1) % choices.length];
-
   /// When each action last ran.
   final _ran = <Object, Duration>{};
 

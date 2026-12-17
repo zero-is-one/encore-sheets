@@ -61,7 +61,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
     }
   }
 
-  /// [e]'s row: a switch, a value that cycles, or a chevron to its page.
+  /// [e]'s row: a switch, a value that opens its menu, or a chevron to its page.
   /// Using it puts it first among the search popover's recents.
   Widget _entry(SettingEntry e) {
     final l10n = context.l10n;
@@ -72,7 +72,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         label: e.label(l10n),
         toggle: e.on,
         onToggle: () => setState(() {
-          e.change();
+          e.flip();
           used();
         }),
       ),
@@ -80,10 +80,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         icon: e.icon,
         label: e.label(l10n),
         value: e.value(context),
-        onCycle: () => setState(() {
-          e.change();
-          used();
-        }),
+        choices: e.choices(l10n, then: () => setState(used)),
       ),
       SettingKind.page || SettingKind.category => SettingsRow(
         icon: e.icon,

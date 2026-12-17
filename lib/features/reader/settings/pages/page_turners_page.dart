@@ -6,6 +6,7 @@ import '../../../../core/enter_key.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/midi/midi_message.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/choice_menu.dart';
 import '../../../face/face_actions.dart';
 import '../../../face/face_gesture.dart';
 import '../../../face/face_settings.dart';
@@ -21,6 +22,11 @@ import 'page_turners/pedal_press.dart';
 import 'page_turners/press_box.dart';
 import 'page_turners/press_box_controller.dart';
 import 'settings_controls.dart';
+
+/// A time [ms] of Ignore double presses, as the row and its menu show it.
+String _doublePress(AppLocalizations l10n, int ms) => ms == 0
+    ? l10n.commonOff
+    : l10n.settingsDoublePressSeconds(doublePressSeconds(l10n, ms));
 
 /// Settings › Page turning › Page turners and shortcuts. At the top, the
 /// [PressBox]: press a pedal or key to see what it does, then change or
@@ -216,15 +222,19 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
                   SettingsRow(
                     icon: TablerIcons.clock_pause,
                     label: l10n.settingsDoublePress,
-                    value: doubles.milliseconds == 0
-                        ? l10n.commonOff
-                        : l10n.settingsDoublePressSeconds(
-                            doublePressSeconds(l10n, doubles.milliseconds),
-                          ),
-                    onCycle: () {
-                      doubles.cycle();
-                      _focus.requestFocus();
-                    },
+                    value: _doublePress(l10n, doubles.milliseconds),
+                    choices: MenuChoice.of(
+                      DoublePress.choices,
+                      current: doubles.milliseconds,
+                      label: (ms) => _doublePress(l10n, ms),
+                      hint: (ms) => ms == DoublePress.suggested
+                          ? l10n.settingsDoublePressSuggestedHint
+                          : null,
+                      onPick: (ms) {
+                        doubles.milliseconds = ms;
+                        _focus.requestFocus();
+                      },
+                    ),
                   ),
                 ],
               ),

@@ -359,11 +359,11 @@
   },
   "settingsPageTransitions": "Page transitions",
   "@settingsPageTransitions": {
-    "description": "Row in Settings › Page turning; tapping cycles the animation used when a page turns (Off, Slide, Fade, Curl)."
+    "description": "Row in Settings › Page turning; tapping opens a menu of animations used when a page turns (Off, Slide, Fade, Curl)."
   },
   "settingsFlipScores": "Flip between scores",
   "@settingsFlipScores": {
-    "description": "Row in Settings › Page turning; tapping cycles where a turn past the last page goes (Setlists, Library, Off)."
+    "description": "Row in Settings › Page turning; tapping opens a menu of where a turn past the last page goes (Setlists, Library, Off)."
   },
   "settingsScrollStep": "Scroll step",
   "@settingsScrollStep": {
@@ -485,7 +485,7 @@
   },
   "settingsPageAlign": "Page alignment",
   "@settingsPageAlign": {
-    "description": "Row in Settings › Display; tapping cycles where a page sits when it leaves empty space above and below it (Center, Top, Bottom)."
+    "description": "Row in Settings › Display; tapping opens a menu of where a page sits when it leaves empty space above and below it (Center, Top, Bottom)."
   },
   "settingsAlignCenter": "Center",
   "@settingsAlignCenter": {
@@ -513,7 +513,7 @@
   },
   "settingsVariableWidth": "Variable width",
   "@settingsVariableWidth": {
-    "description": "Row in Settings › Annotation; tapping cycles how much stylus pressure changes line width (Low, Medium, High, Off). Each saved pen can also ignore pressure."
+    "description": "Row in Settings › Annotation; tapping opens a menu of how much stylus pressure changes line width (Low, Medium, High, Off). Each saved pen can also ignore pressure."
   },
   "settingsPresetsNote": "Save your current settings under a name, then switch back to them in one tap.",
   "@settingsPresetsNote": {
@@ -705,6 +705,22 @@
   "@settingsTransitionCurl": {
     "description": "Page transition value: the page curls over like paper. Keep short."
   },
+  "settingsTransitionSlideHint": "The next page pushes in",
+  "@settingsTransitionSlideHint": {
+    "description": "Line under Slide in the Page transitions menu. Keep short."
+  },
+  "settingsTransitionFadeHint": "One page melts into the next",
+  "@settingsTransitionFadeHint": {
+    "description": "Line under Fade in the Page transitions menu. Keep short."
+  },
+  "settingsTransitionCurlHint": "The corner lifts, like paper",
+  "@settingsTransitionCurlHint": {
+    "description": "Line under Curl in the Page transitions menu. Keep short."
+  },
+  "settingsTransitionOffHint": "The next page is just there",
+  "@settingsTransitionOffHint": {
+    "description": "Line under Off in the Page transitions menu: no animation. Keep short."
+  },
   "settingsFlipSetlists": "Setlists",
   "@settingsFlipSetlists": {
     "description": "Flip between scores value: a turn past the last page goes to the next score in the setlist. Keep short."
@@ -712,6 +728,18 @@
   "settingsFlipLibrary": "Library",
   "@settingsFlipLibrary": {
     "description": "Flip between scores value: a turn past the last page goes to the next score in the library. Keep short."
+  },
+  "settingsFlipSetlistsHint": "The last page goes on to the next piece of the setlist",
+  "@settingsFlipSetlistsHint": {
+    "description": "Line under Setlists in the Flip between scores menu."
+  },
+  "settingsFlipLibraryHint": "Outside a setlist too, to the next score in your library",
+  "@settingsFlipLibraryHint": {
+    "description": "Line under Library in the Flip between scores menu: what it does beyond the Setlists choice."
+  },
+  "settingsFlipOffHint": "Turning stops at the last page",
+  "@settingsFlipOffHint": {
+    "description": "Line under Off in the Flip between scores menu."
   },
   "settingsAdvanceSingle": "Single page",
   "@settingsAdvanceSingle": {
@@ -732,6 +760,22 @@
   "settingsVariableWidthHigh": "High",
   "@settingsVariableWidthHigh": {
     "description": "Variable width value: pen pressure changes line width a lot. Keep short."
+  },
+  "settingsVariableWidthLowHint": "Pressing harder widens the line a little",
+  "@settingsVariableWidthLowHint": {
+    "description": "Line under Low in the Variable width menu (pen pressure)."
+  },
+  "settingsVariableWidthMediumHint": "In between, the default",
+  "@settingsVariableWidthMediumHint": {
+    "description": "Line under Medium in the Variable width menu: between Low and High."
+  },
+  "settingsVariableWidthHighHint": "Pressing harder widens the line a lot",
+  "@settingsVariableWidthHighHint": {
+    "description": "Line under High in the Variable width menu (pen pressure)."
+  },
+  "settingsVariableWidthOffHint": "The same width however hard you press",
+  "@settingsVariableWidthOffHint": {
+    "description": "Line under Off in the Variable width menu (pen pressure)."
   },
   "settingsSearchFieldTitle": "Title",
   "@settingsSearchFieldTitle": {
@@ -1401,6 +1445,10 @@
         "example": "0.2"
       }
     }
+  },
+  "settingsDoublePressSuggestedHint": "Try this first",
+  "@settingsDoublePressSuggestedHint": {
+    "description": "Line under the shortest time in the Ignore double presses menu."
   },
   "settingsDoublePressNote": "For a pedal that turns two pages at one press. After a pedal or key runs an action, the same action is ignored for this long. Two quick turns on purpose also count as one, so use the shortest time that works. Previous page right after Next page still works. Pedals and keys only, not touch or face gestures.",
   "@settingsDoublePressNote": {
@@ -2643,6 +2691,14 @@
   "displayPaperNight": "Night",
   "@displayPaperNight": {
     "description": "Label under the night (dark, inverted) paper swatch on the Display options card. Keep short (~8 characters)."
+  },
+  "displayPaperSepiaHint": "Warm, softer on the eyes",
+  "@displayPaperSepiaHint": {
+    "description": "Line under Sepia in the Paper menu."
+  },
+  "displayPaperNightHint": "Light notes on a dark page",
+  "@displayPaperNightHint": {
+    "description": "Line under Night in the Paper menu."
   },
   "displayHalfTurnsHint": "Turns stop at each page’s split line too",
   "@displayHalfTurnsHint": {
@@ -11705,6 +11761,14 @@
   "@importOptionsNamingExact": {
     "description": "Import Settings dialog, naming choice: the file name without its extension, unchanged. Keep short."
   },
+  "importOptionsNamingSmartHint": "clair_de_lune becomes Clair De Lune",
+  "@importOptionsNamingSmartHint": {
+    "description": "Line under Smart in the Titles from file names menu: an example of a file name and the title made from it."
+  },
+  "importOptionsNamingExactHint": "The file name as it is",
+  "@importOptionsNamingExactHint": {
+    "description": "Line under Exact in the Titles from file names menu."
+  },
   "importOptionsPdfTitle": "Use the PDF’s own title",
   "@importOptionsPdfTitle": {
     "description": "Import Settings dialog, switch: when a PDF has a title stored in its document properties, use it instead of the file name."
@@ -11736,6 +11800,10 @@
   "importOptionsDuplicatesAgain": "Add again",
   "@importOptionsDuplicatesAgain": {
     "description": "Import Settings dialog, choice for a file already in the library: add it again as a new score."
+  },
+  "importOptionsDuplicatesAgainHint": "As a separate score",
+  "@importOptionsDuplicatesAgainHint": {
+    "description": "Line under Add again in the Already in the library menu."
   },
   "importOptionsSectionAddTo": "Add the new scores to",
   "@importOptionsSectionAddTo": {

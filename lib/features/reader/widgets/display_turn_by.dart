@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/choice_menu.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../settings/general_settings.dart';
 import 'display_rows.dart';
@@ -82,71 +83,18 @@ class ScrollTurnByRow extends StatelessWidget {
   /// Opens the step menu under [anchor].
   Future<void> _pick(BuildContext anchor, ScrollStep current) async {
     final l10n = anchor.l10n;
-    final box = anchor.findRenderObject()! as RenderBox;
-    final overlay = Overlay.of(anchor).context.findRenderObject()! as RenderBox;
-    final rect = Rect.fromPoints(
-      box.localToGlobal(box.size.bottomLeft(Offset.zero), ancestor: overlay),
-      box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay),
-    );
-    final picked = await showMenu<ScrollStep>(
-      context: anchor,
-      position: RelativeRect.fromRect(rect, Offset.zero & overlay.size),
-      color: EncoreColors.ink,
-      constraints: const BoxConstraints(minWidth: 240, maxWidth: 310),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: EncoreColors.border),
-      ),
-      items: [for (final s in ScrollStep.values) _item(l10n, s, s == current)],
-    );
-    if (picked != null && picked != current) onStep(picked);
-  }
-
-  PopupMenuItem<ScrollStep> _item(
-    AppLocalizations l10n,
-    ScrollStep s,
-    bool checked,
-  ) {
-    final hint = s.hint(l10n);
-    return PopupMenuItem(
-      value: s,
-      height: hint == null ? 40 : 48,
-      child: Row(
-        children: [
-          SizedBox(
-            width: 22,
-            child: checked
-                ? const AppIcon(
-                    TablerIcons.check,
-                    size: 14,
-                    color: EncoreColors.amber,
-                  )
-                : null,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  s.label(l10n),
-                  style: EncoreText.sans(size: TextSize.callout),
-                ),
-                if (hint != null)
-                  Text(
-                    hint,
-                    style: EncoreText.sans(
-                      size: TextSize.caption,
-                      color: EncoreColors.textMuted,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
+    final picked = await showChoiceMenu(
+      anchor,
+      title: l10n.settingsScrollStep,
+      choices: MenuChoice.of(
+        ScrollStep.values,
+        current: current,
+        label: (s) => s.label(l10n),
+        hint: (s) => s.hint(l10n),
+        onPick: onStep,
       ),
     );
+    picked?.onPick();
   }
 }
 

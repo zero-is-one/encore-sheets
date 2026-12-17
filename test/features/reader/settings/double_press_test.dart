@@ -32,10 +32,8 @@ void main() {
     expect(d.tooSoon(ReaderAction.next, _ms(1200)), isNull);
   });
 
-  test('cycles through its times and is saved', () {
+  test('takes only its choices and is saved', () {
     final d = DoublePress.shared;
-    final seen = [for (var i = 0; i < 4; i++) (d..cycle()).milliseconds];
-    expect(seen, [200, 300, 500, 0]);
     d.milliseconds = 300;
     expect(PrefsStore.toJson()['ignoreDoublePresses'], 300);
     d.milliseconds = 123;

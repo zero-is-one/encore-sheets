@@ -88,7 +88,9 @@ void main() {
 
     // Exact naming refills the untouched title.
     await tester.tap(find.text('Titles from file names'));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Exact'));
+    await tester.pumpAndSettle();
     expect(find.text('moonlight_sonata'), findsOneWidget);
 
     await tester.tap(find.text('Import 1 file'));
