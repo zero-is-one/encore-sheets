@@ -4,7 +4,6 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/earlier_versions.dart';
 import '../../../core/library/library.dart';
@@ -13,6 +12,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../backup/widgets/inline_confirm.dart';
+import '../../report/problem_messages.dart';
 import '../earlier_version_actions.dart';
 
 /// What an [EarlierVersionRow] is asking about.
@@ -52,15 +52,21 @@ class _EarlierVersionRowState extends State<EarlierVersionRow> {
   Future<void> _run(Future<void> Function() work) async {
     if (_busy) return;
     final l10n = context.l10n;
-    final toast = widget.onToast;
+    final overlay = appOverlay(context);
     setState(() {
       _asking = null;
       _busy = true;
     });
     try {
       await work();
-    } on Object catch (e) {
-      toast?.call(l10n.trashVersionFailed(friendlyError(l10n, e)));
+    } on Object catch (e, stack) {
+      showProblemToast(
+        overlay,
+        'using an earlier version',
+        e,
+        stack,
+        l10n.trashVersionFailed,
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }

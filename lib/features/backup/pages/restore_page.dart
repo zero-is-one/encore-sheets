@@ -10,6 +10,7 @@ import '../../../core/library/library.dart';
 import '../../../core/storage/backup_parts.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../reader/settings/settings_rows.dart';
+import '../../report/problem_messages.dart';
 import '../backup_actions.dart';
 import '../backup_labels.dart';
 import '../backup_nav.dart';
@@ -204,6 +205,7 @@ class _RestorePageState extends State<RestorePage> {
                 restoreErrorText(l10n, e, _from?.place.where) ??
                 friendlyError(l10n, e),
           ),
+          ReportLink('restoring a backup', e),
           const SizedBox(height: 12),
         ],
         _holds(l10n),

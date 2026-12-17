@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../reader/reader_screen.dart';
 import '../../reader/settings/app_prefs.dart';
+import '../../report/problem_messages.dart';
 import '../import_actions.dart';
 import '../import_options.dart';
 import '../job/import_units.dart';
@@ -132,8 +132,14 @@ class IncomingImports {
     final Imported imported;
     try {
       imported = await importer(context, batch.files);
-    } on Object catch (e) {
-      return toast(l10n.libraryImportFailed(friendlyError(l10n, e)));
+    } on Object catch (e, stack) {
+      return showProblemToast(
+        state.overlay,
+        'importing files sent to the app',
+        e,
+        stack,
+        l10n.libraryImportFailed,
+      );
     }
     if (_disposed || !state.mounted) return;
     final (scores: added, :after) = imported;

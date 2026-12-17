@@ -2,10 +2,12 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../../report/problem_messages.dart';
 import '../cloud_accounts.dart';
 import '../cloud_drive.dart';
 import '../cloud_service.dart';
@@ -42,10 +44,9 @@ class _WebDavConnectFormState extends State<WebDavConnectForm> {
   String _user = '';
   String _password = '';
   bool _busy = false;
-  String? _error;
+  Object? _error;
 
   Future<void> _connect() async {
-    final l10n = context.l10n;
     setState(() {
       _busy = true;
       _error = null;
@@ -71,7 +72,7 @@ class _WebDavConnectFormState extends State<WebDavConnectForm> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = cloudErrorText(l10n, e);
+          _error = e;
         });
       }
     }
@@ -114,7 +115,10 @@ class _WebDavConnectFormState extends State<WebDavConnectForm> {
             obscure: true,
             onChanged: (v) => _password = v,
           ),
-          if (_error != null) CloudErrorText(_error!),
+          if (_error case final e?) ...[
+            CloudErrorText(cloudErrorText(l10n, e)),
+            if (isUnexpected(e)) ReportLink('connecting a WebDAV server', e),
+          ],
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             spacing: 8,

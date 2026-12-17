@@ -14,7 +14,7 @@ import 'support_pages.dart';
 /// Support popup (Support at the bottom of the Tools menu): the app and
 /// version, a summary of your library, then Support, About and Links
 /// sections: the user guide and help (pages of the website), the touch
-/// gestures guide ([onGestures]), feedback and diagnostics (sent through
+/// gestures guide ([onGestures]), Report a problem, feedback and diagnostics (sent through
 /// the share sheet with the device details), device information, release
 /// notes, privacy, the website and its news.
 class SupportCard extends StatelessWidget {
@@ -45,9 +45,10 @@ class SupportCard extends StatelessWidget {
             if (onGestures != null)
               const (TablerIcons.hand_finger, SupportRow.touchGestures, true),
             const (TablerIcons.bulb, SupportRow.knowledgeBase, false),
+            const (TablerIcons.bug, SupportRow.reportProblem, true),
             const (TablerIcons.mail, SupportRow.feedback, true),
             const (TablerIcons.device_tablet, SupportRow.deviceInfo, true),
-            const (TablerIcons.bug, SupportRow.shareDiagnostics, true),
+            const (TablerIcons.file_text, SupportRow.shareDiagnostics, true),
           ],
         ),
         const SizedBox(height: 20),

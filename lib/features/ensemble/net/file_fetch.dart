@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../../../core/known_problem.dart';
 import '../../sync/local/fingerprints.dart';
 import 'ensemble_finder.dart';
 
@@ -22,7 +23,7 @@ enum FetchFailure {
   damaged,
 }
 
-class FetchException implements Exception {
+class FetchException implements KnownProblem {
   const FetchException(this.why);
   final FetchFailure why;
 

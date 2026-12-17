@@ -3566,6 +3566,70 @@
   "@supportFeedbackPrompt": {
     "description": "First line of the feedback message the user writes; device details follow below it."
   },
+  "reportOpen": "Report a problem…",
+  "@reportOpen": {
+    "description": "Row in the Support popup, and on the screen shown when the library does not open: opens the Report a problem dialog."
+  },
+  "reportTitle": "Report a problem",
+  "@reportTitle": {
+    "description": "Title of the dialog that reports a problem to the developers."
+  },
+  "reportIntro": "This opens a report with the details below filled in. Add what you were doing, then send it. File names and score titles are left out.",
+  "@reportIntro": {
+    "description": "Text at the top of the Report a problem dialog, above the technical details."
+  },
+  "reportOnGitHub": "Report on GitHub",
+  "@reportOnGitHub": {
+    "description": "Main button of the Report a problem dialog: opens a filled-in issue on GitHub in the browser. GitHub is a name: do not translate it."
+  },
+  "reportGitHubNote": "Anyone can read it. Needs a GitHub account.",
+  "@reportGitHubNote": {
+    "description": "Note under the Report on GitHub button."
+  },
+  "reportByEmail": "Send by email",
+  "@reportByEmail": {
+    "description": "Button in the Report a problem dialog: opens a filled-in message in the mail app."
+  },
+  "reportEmailNote": "Goes to {address}. No account needed.",
+  "@reportEmailNote": {
+    "description": "Note under the Send by email button.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "issues@encoresheets.com"
+      }
+    }
+  },
+  "reportCopyLog": "Copy details and error log",
+  "@reportCopyLog": {
+    "description": "Button in the Report a problem dialog: copies the details and the list of recent errors, to paste into the report."
+  },
+  "reportCopied": "Copied",
+  "@reportCopied": {
+    "description": "Toast after Copy details and error log."
+  },
+  "reportNotOpened": "Nothing could open the report, so it’s copied. Paste it into an email to {address}.",
+  "@reportNotOpened": {
+    "description": "Toast when no browser or mail app opened from the Report a problem dialog.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "issues@encoresheets.com"
+      }
+    }
+  },
+  "reportLastTime": "Something went wrong last time you used Encore Sheets.",
+  "@reportLastTime": {
+    "description": "Toast at launch when the app met an unexpected error in the last session, beside a Report button. Encore Sheets is the app name: do not translate it."
+  },
+  "reportAction": "Report",
+  "@reportAction": {
+    "description": "Button on a toast that says something failed unexpectedly: opens the Report a problem dialog. A verb."
+  },
+  "reportLink": "Report this problem",
+  "@reportLink": {
+    "description": "Link under a message about an unexpected error: opens the Report a problem dialog."
+  },
   "supportLinkFailed": "Couldn’t open {address}. Check your connection and try again.",
   "@supportLinkFailed": {
     "description": "Dialog text when a Support row that opens a page of the website (Website, Knowledge base) can't open it, e.g. when offline.",

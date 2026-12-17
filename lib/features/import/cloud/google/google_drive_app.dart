@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/known_problem.dart';
 import '../../job/import_units.dart';
 
 /// The Google Drive app on Android (android/…/DrivePicker.kt): whether
@@ -39,7 +40,7 @@ class GoogleDriveApp {
 }
 
 /// The file picker can't be opened in Google Drive.
-class GoogleDriveAppUnavailable implements Exception {
+class GoogleDriveAppUnavailable implements KnownProblem {
   const GoogleDriveAppUnavailable();
 }
 

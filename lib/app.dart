@@ -21,6 +21,7 @@ import 'features/reader/reader_models.dart';
 import 'features/reader/reader_screen.dart';
 import 'features/reader/settings/app_prefs.dart';
 import 'features/reader/settings/general_settings.dart';
+import 'features/report/problem_messages.dart';
 
 class EncoreApp extends StatefulWidget {
   const EncoreApp({super.key});
@@ -54,6 +55,9 @@ class _EncoreAppState extends State<EncoreApp> {
   void initState() {
     super.initState();
     EncoreText.useBundledFonts();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => offerUnseenProblem(_navigator.currentState?.overlay),
+    );
   }
 
   @override

@@ -1,13 +1,12 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
-import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_mark.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../../report/problem_messages.dart';
 import '../app_icon/app_icon_choice.dart';
 import '../general_settings.dart';
 import 'settings_controls.dart';
@@ -22,11 +21,14 @@ class AppIconPage extends StatelessWidget {
     try {
       await AppIconSwitcher.instance.set(choice);
       g.update(() => g.appIcon = choice);
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
       if (context.mounted) {
-        showAppToast(
-          context,
-          context.l10n.settingsAppIconError(friendlyError(context.l10n, e)),
+        showProblemToast(
+          appOverlay(context),
+          'changing the app icon',
+          e,
+          stack,
+          context.l10n.settingsAppIconError,
         );
       }
     }

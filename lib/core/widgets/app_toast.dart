@@ -9,7 +9,7 @@ import '../theme/encore_theme.dart';
 OverlayEntry? _entry;
 Timer? _timer;
 
-/// How long an undo toast stays: long enough to reach it on a tablet.
+/// How long a toast with a button stays: long enough to reach it on a tablet.
 const undoToastDuration = Duration(seconds: 7);
 
 /// Shows a short message near the bottom of the screen for a moment, over
@@ -20,11 +20,11 @@ void showAppToast(BuildContext context, String message) {
 }
 
 /// [showAppToast] in [overlay], for callers above the app's navigator.
-void showAppToastIn(OverlayState overlay, String message) => _show(
-  overlay,
-  const Duration(milliseconds: 2200),
-  IgnorePointer(child: _Pill(message: message)),
-);
+void showAppToastIn(
+  OverlayState overlay,
+  String message, {
+  Duration duration = const Duration(milliseconds: 2200),
+}) => _show(overlay, duration, IgnorePointer(child: _Pill(message: message)));
 
 /// Shows [message] ("Bookmark deleted") with an Undo button, for a delete
 /// that happened at once. Tapping Undo calls [onUndo] and hides the toast;
@@ -32,17 +32,32 @@ void showAppToastIn(OverlayState overlay, String message) => _show(
 void showUndoToast(BuildContext context, String message, VoidCallback onUndo) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
-  final label = context.l10n.commonUndo;
+  showActionToastIn(
+    overlay,
+    message,
+    action: context.l10n.commonUndo,
+    onAction: onUndo,
+  );
+}
+
+/// Shows [message] in [overlay] with a button, long enough to reach it.
+/// Tapping the button hides the toast, then calls [onAction].
+void showActionToastIn(
+  OverlayState overlay,
+  String message, {
+  required String action,
+  required VoidCallback onAction,
+}) {
   late final OverlayEntry entry;
   entry = _show(
     overlay,
     undoToastDuration,
     _Pill(
       message: message,
-      action: label,
+      action: action,
       onAction: () {
         _hide(entry);
-        onUndo();
+        onAction();
       },
     ),
   );

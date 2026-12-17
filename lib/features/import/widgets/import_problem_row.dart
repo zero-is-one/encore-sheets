@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../report/problem_messages.dart';
 import '../job/import_report.dart';
 
 /// A file that wasn't imported, and why: in plain words, with an
@@ -66,6 +67,7 @@ class _ImportProblemRowState extends State<ImportProblemRow> {
                   style: EncoreText.sans(size: TextSize.callout),
                 ),
                 Text(reason, style: muted),
+                ReportLink('importing a file', error),
                 if (technical.isNotEmpty) ...[
                   Tap(
                     radius: 6,

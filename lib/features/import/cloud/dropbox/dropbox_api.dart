@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../../../../core/known_problem.dart';
 import '../oauth/oauth.dart';
 
 /// Gives an access token; [forceRefresh] renews it first. Throws
@@ -11,7 +12,7 @@ import '../oauth/oauth.dart';
 typedef DropboxToken = Future<String> Function({bool forceRefresh});
 
 /// Why a Dropbox request failed.
-class DropboxFailure implements Exception {
+class DropboxFailure implements KnownProblem {
   const DropboxFailure({this.status, this.summary = '', this.auth = false});
 
   /// The HTTP status (null: the service couldn't be reached).

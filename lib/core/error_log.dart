@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import 'build_info.dart';
+import 'unseen_problem.dart';
 
 /// A small log of errors kept on this device (`errors.log`, beside the
 /// library folder, so never in a backup or a sync). It leaves the device
@@ -33,11 +34,15 @@ abstract final class ErrorLog {
     final shown = FlutterError.onError;
     FlutterError.onError = (details) {
       _log('flutter', details.exception, details.stack);
+      if (!details.silent) {
+        UnseenProblem.found(details.exception, details.stack);
+      }
       shown?.call(details);
     };
     final handled = PlatformDispatcher.instance.onError;
     PlatformDispatcher.instance.onError = (e, stack) {
       _log('uncaught', e, stack);
+      UnseenProblem.found(e, stack);
       return handled?.call(e, stack) ?? false;
     };
   }
@@ -124,9 +129,14 @@ abstract final class ErrorLog {
       'SqliteException($extendedResultCode): $message',
     FileSystemException(:final message, :final osError) =>
       '${e.runtimeType}: $message (os error ${osError?.errorCode})',
+    // Some pass on another error's text, which may name a file.
+    StateError(:final message) when _mayNameFile.hasMatch(message) =>
+      '${e.runtimeType}',
     TypeError() || StateError() || RangeError() => '${e.runtimeType}: $e',
     _ => '${e.runtimeType}',
   };
+
+  static final _mayNameFile = RegExp(r'[/\\\n]|(?<!Sqlite)Exception');
 
   /// The log as shared: which build and system, then [entries].
   static String report() =>

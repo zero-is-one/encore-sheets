@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
 import '../../core/widgets/app_toast.dart';
 import '../reader/settings/app_prefs.dart';
+import '../report/problem_messages.dart';
 import 'score_package.dart';
 import 'share_export.dart';
 
@@ -32,11 +32,14 @@ Future<void> shareScorePdfs(BuildContext context, List<Score> scores) async {
         fileNameOverrides: names,
       ),
     );
-  } on Object catch (e) {
+  } on Object catch (e, stack) {
     if (context.mounted) {
-      showAppToast(
-        context,
-        context.l10n.browseShareFailed(friendlyError(context.l10n, e)),
+      showProblemToast(
+        appOverlay(context),
+        'sharing scores',
+        e,
+        stack,
+        context.l10n.browseShareFailed,
       );
     }
   }

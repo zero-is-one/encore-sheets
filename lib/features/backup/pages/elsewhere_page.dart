@@ -7,6 +7,7 @@ import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../report/problem_messages.dart';
 import '../backup_actions.dart';
 import '../backup_nav.dart';
 import '../places/backup_places.dart';
@@ -39,7 +40,9 @@ class ElsewherePage extends StatelessWidget {
     if (path != null) _look((kind: PlaceKind.folder, ref: path));
   }
 
-  Future<void> _file(AppLocalizations l10n) async {
+  Future<void> _file(BuildContext context) async {
+    final l10n = context.l10n;
+    final overlay = appOverlay(context);
     try {
       final file = await pickBackup();
       if (file == null) return;
@@ -47,8 +50,14 @@ class ElsewherePage extends StatelessWidget {
       nav.push(
         restoreFileStep(nav, file, parts: info.parts, scores: info.scores),
       );
-    } on Object catch (e) {
-      nav.toast(l10n.backupRestoreFailed(friendlyError(l10n, e)));
+    } on Object catch (e, stack) {
+      showProblemToast(
+        overlay,
+        'opening a backup file',
+        e,
+        stack,
+        l10n.backupRestoreFailed,
+      );
     }
   }
 
@@ -60,7 +69,7 @@ class ElsewherePage extends StatelessWidget {
       used: usedAccounts(),
       onAccount: (a) => _look((kind: PlaceKind.cloud, ref: a.id)),
       onFolder: PlaceDrives.canChooseFolder ? () => unawaited(_folder()) : null,
-      onFile: () => unawaited(_file(l10n)),
+      onFile: () => unawaited(_file(context)),
     );
   }
 }
@@ -113,6 +122,7 @@ class _FoundPageState extends State<_FoundPage> {
             restoreErrorText(l10n, e, widget.where) ?? friendlyError(l10n, e),
             color: EncoreColors.rose,
           ),
+          ReportLink('looking for backups', e),
           BackupButtons([
             amberButton(l10n.commonRetry, () => unawaited(_look())),
           ]),

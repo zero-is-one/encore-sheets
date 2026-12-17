@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/error_log.dart';
 import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/problem_report.dart';
 import '../../core/storage/library_recovery.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
@@ -15,6 +16,7 @@ import '../../core/widgets/encore_widgets.dart';
 import '../backup/backup_actions.dart';
 import '../backup/widgets/inline_confirm.dart';
 import '../reader/settings/settings_rows.dart';
+import '../report/report_dialog.dart';
 import 'recovery_actions.dart';
 import 'widgets/recovery_copy_list.dart';
 
@@ -47,6 +49,13 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
   /// Why the last try didn't work.
   String? _problem;
+
+  /// What a report is about: the last thing that failed, at first the
+  /// library itself.
+  ProblemReport? _last;
+
+  ProblemReport _report() =>
+      _last ?? ProblemReport.of('opening the library', _failure.error);
 
   bool _confirmRebuild = false;
   Recovered? _done;
@@ -82,6 +91,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       await work();
     } on Object catch (e, stack) {
       ErrorLog.record('recovery', e, stack);
+      _last = ProblemReport.of('recovery', e, stack);
       _problem = e is DamagedCopy
           ? l10n.recoveryCopyDamaged
           : friendlyError(l10n, e);
@@ -96,6 +106,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         if (!mounted) return;
         if (failure == null) return widget.onOpened();
         _failure = failure;
+        _last = null;
         _problem = context.l10n.recoveryStillClosed;
       });
 
@@ -116,6 +127,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       if (f != null && mounted) await _restore(() async => f);
     } on Object catch (e, stack) {
       ErrorLog.record('choosing a backup', e, stack);
+      _last = ProblemReport.of('choosing a backup', e, stack);
       if (mounted) setState(() => _problem = friendlyError(l10n, e));
     }
   }
@@ -258,6 +270,11 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
             ),
           SettingsRow(
             icon: TablerIcons.bug,
+            label: l10n.reportOpen,
+            onTap: () => unawaited(showReportDialog(context, _report())),
+          ),
+          SettingsRow(
+            icon: TablerIcons.file_text,
             label: l10n.recoveryShareLog,
             onTap: () => unawaited(
               _run(

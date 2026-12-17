@@ -7,8 +7,10 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../error_log.dart';
+import '../known_problem.dart';
 import '../library/library.dart';
 import '../models/score.dart';
+import '../unseen_problem.dart';
 import 'app_storage.dart';
 import 'backup.dart';
 import 'backup_parts.dart';
@@ -50,7 +52,7 @@ typedef Recovered = ({int scores, int fromPdfs});
 typedef _Known = ({String uid, String title, String composer, int pages});
 
 /// A copy turned out to be damaged as well.
-class DamagedCopy implements Exception {
+class DamagedCopy implements KnownProblem {
   const DamagedCopy(this.problem);
 
   final String problem;
@@ -78,6 +80,7 @@ abstract final class LibraryRecovery {
     try {
       await AppStorage.locate(dir: dir);
       ErrorLog.openIn(_base);
+      UnseenProblem.openIn(_base);
       // Looked at first: opening it would make a new, empty library.
       if ((!_db.existsSync() || _db.lengthSync() == 0) && _pdfs().isNotEmpty) {
         return _failed(

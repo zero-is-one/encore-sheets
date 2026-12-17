@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../../../core/known_problem.dart';
+
 /// A file or folder in a sync folder. [path] is relative to the folder
 /// ("scores/Clair de Lune (3f2a91c0).pdf"), with `/` between names.
 class DriveItem {
@@ -56,7 +58,7 @@ enum DriveProblem {
   status,
 }
 
-class DriveError implements Exception {
+class DriveError implements KnownProblem {
   const DriveError(this.problem, {this.status, this.detail = ''});
 
   final DriveProblem problem;

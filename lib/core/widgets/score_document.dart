@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../known_problem.dart';
 import '../library/library.dart';
 import '../models/score.dart';
 import '../pdf/document_builder.dart';
@@ -93,7 +94,7 @@ class _ScoreDocumentBuilderState extends State<ScoreDocumentBuilder> {
 
 /// [score]'s PDF belongs in the library folder and isn't there
 /// ([Library.isMissing]).
-class MissingPdfException implements Exception {
+class MissingPdfException implements KnownProblem {
   const MissingPdfException(this.score);
 
   final Score score;

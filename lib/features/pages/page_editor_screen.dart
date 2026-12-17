@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
-import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/earlier_versions.dart';
 import '../../core/models/score.dart';
@@ -15,6 +14,7 @@ import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/score_document.dart';
 import '../import/paper/widgets/paper_dialog.dart';
 import '../reader/marks/page_markings.dart';
+import '../report/problem_messages.dart';
 import '../trash/earlier_version_actions.dart';
 import 'page_editor_actions.dart';
 import 'page_editor_model.dart';
@@ -162,11 +162,14 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     setState(() => _busy = true);
     try {
       await work();
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
       if (mounted) {
-        showFloatingToast(
-          context,
-          context.l10n.pagesSaveFailed(friendlyError(context.l10n, e)),
+        showProblemToast(
+          appOverlay(context),
+          'saving pages',
+          e,
+          stack,
+          context.l10n.pagesSaveFailed,
         );
       }
     } finally {
@@ -211,9 +214,14 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   ) async {
     try {
       await undoToEarlierVersion(before);
-    } on Object catch (e) {
-      if (!overlay.mounted) return;
-      showAppToastIn(overlay, l10n.pagesUndoFailed(friendlyError(l10n, e)));
+    } on Object catch (e, stack) {
+      showProblemToast(
+        overlay,
+        'undoing page changes',
+        e,
+        stack,
+        l10n.pagesUndoFailed,
+      );
     }
   }
 

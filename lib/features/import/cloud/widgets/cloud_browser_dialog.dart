@@ -2,11 +2,13 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../../backup/backup_actions.dart';
+import '../../../report/problem_messages.dart';
 import '../cloud_drive.dart';
 import '../cloud_service.dart';
 import '../cloud_thumbnails.dart';
@@ -73,7 +75,7 @@ class _CloudBrowserState extends State<CloudBrowser> {
 
   /// While downloading: how many are done.
   int? _done;
-  String? _error;
+  Object? _error;
 
   bool get _busy => _done != null;
 
@@ -112,7 +114,6 @@ class _CloudBrowserState extends State<CloudBrowser> {
   });
 
   Future<void> _import() async {
-    final l10n = context.l10n;
     final files = _picked.values.toList();
     setState(() {
       _done = 0;
@@ -131,7 +132,7 @@ class _CloudBrowserState extends State<CloudBrowser> {
       if (mounted) {
         setState(() {
           _done = null;
-          _error = cloudErrorText(l10n, e);
+          _error = e;
         });
       }
     }
@@ -173,8 +174,9 @@ class _CloudBrowserState extends State<CloudBrowser> {
           ),
         ),
         const SizedBox(height: 10),
-        if (_error != null) ...[
-          CloudErrorText(_error!),
+        if (_error case final e?) ...[
+          CloudErrorText(cloudErrorText(l10n, e)),
+          ReportLink('downloading from a cloud service', e),
           const SizedBox(height: 8),
         ],
         _footer(),
@@ -394,6 +396,7 @@ class _CloudBrowserState extends State<CloudBrowser> {
       spacing: 10,
       children: [
         CloudErrorText(cloudErrorText(context.l10n, e)),
+        if (isUnexpected(e)) ReportLink('listing a cloud folder', e),
         SoftButton(
           label: context.l10n.commonRetry,
           icon: TablerIcons.refresh,

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/net/network_status.dart';
 import '../../../core/sample_data/sample_library.dart';
@@ -19,6 +18,7 @@ import '../../import/other_apps/other_app.dart';
 import '../../import/other_apps/other_app_actions.dart';
 import '../../import/scan/scan_screen.dart';
 import '../../import/widgets/import_menu.dart';
+import '../../report/problem_messages.dart';
 import '../open_reader.dart';
 import '../settings/app_prefs.dart';
 
@@ -174,11 +174,14 @@ class ImportPopover extends StatelessWidget {
     final AfterImport after;
     try {
       (scores: added, :after) = await imported;
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
       if (context.mounted) {
-        showAppToast(
-          context,
-          context.l10n.libraryImportFailed(friendlyError(context.l10n, e)),
+        showProblemToast(
+          appOverlay(context),
+          'importing',
+          e,
+          stack,
+          context.l10n.libraryImportFailed,
         );
       }
       return onDismiss();
