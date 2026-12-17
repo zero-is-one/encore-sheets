@@ -233,7 +233,7 @@ class _ImslpBrowserState extends State<ImslpBrowser> {
               borderRadius: BorderRadius.circular(8),
             ),
             child: AppIcon(
-              TablerIcons.books,
+              TablerIcons.world_search,
               size: 14,
               color: EncoreColors.textPrimary,
             ),

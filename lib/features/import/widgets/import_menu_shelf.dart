@@ -49,13 +49,13 @@ class ImportMenuShelf extends StatelessWidget {
           children: [
             ImportMenuHeading(l10n.importSectionAlso),
             ImportMenuMini(
-              icon: TablerIcons.file_music,
+              icon: TablerIcons.file_description,
               label: l10n.importShelfTemplate,
               chevron: true,
               onTap: onBlankPaper,
             ),
             ImportMenuMini(
-              icon: TablerIcons.books,
+              icon: TablerIcons.world_search,
               label: l10n.importShelfImslp,
               chevron: true,
               onTap: onImslp,
