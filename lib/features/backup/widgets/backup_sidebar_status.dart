@@ -1,23 +1,32 @@
+import 'dart:async';
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/models/relative_time.dart';
 import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
 import '../../import/cloud/cloud_accounts.dart';
+import '../../import/cloud/cloud_connect.dart';
+import '../../import/cloud/cloud_service.dart';
 import '../backup_card.dart';
 import '../places/backup_places.dart';
 import '../places/backup_texts.dart';
 import '../places/library_restore.dart';
+import 'backup_menu_parts.dart';
 
-/// How backups stand, in one line at the bottom of the Tools menu. Tapping
-/// it opens Backup, at the place with a problem if there's one.
+/// How backups stand, at the bottom of the Tools menu. One small line
+/// while everything goes by itself, also when changes wait for Wi-Fi or a
+/// drive; a card with the button that helps when the user has to act.
 class BackupSidebarStatus extends StatelessWidget {
-  const BackupSidebarStatus({this.onTap, super.key});
+  const BackupSidebarStatus({this.onTap, this.locked = false, super.key});
 
   /// Opens Backup.
   final VoidCallback? onTap;
+
+  /// Restrictions lock Backup: the buttons go through [onTap] too, which
+  /// says so.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -28,208 +37,212 @@ class BackupSidebarStatus extends StatelessWidget {
     ]),
     builder: (context, _) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: _line(context.l10n),
+      child: _status(context, context.l10n),
     ),
   );
 
-  Widget _line(AppLocalizations l10n) {
+  Widget _status(BuildContext context, AppLocalizations l10n) {
     final restore = LibraryRestore.shared;
     if (restore.active) {
-      return SidebarStatusRow(
-        icon: TablerIcons.cloud_download,
-        color: EncoreColors.amber,
-        text: l10n.cloudSidebarRestoring((restore.progress * 100).floor()),
-        onTap: onTap,
+      return _line(
+        TablerIcons.cloud_download,
+        l10n.cloudSidebarRestoring((restore.progress * 100).floor()),
+      );
+    }
+    if (BackupPlaces.libraryEmpty) {
+      return _line(
+        TablerIcons.clock,
+        l10n.cloudBackupEmpty,
+        color: EncoreColors.textTertiary,
       );
     }
     final backup = BackupPlaces.shared;
     final places = backup.places;
-    if (BackupPlaces.libraryEmpty) {
-      return SidebarStatusRow(
-        icon: TablerIcons.clock,
-        color: EncoreColors.textTertiary,
-        text: l10n.cloudBackupEmpty,
-        onTap: onTap,
-      );
-    }
     if (places.isEmpty) {
-      return SidebarStatusRow(
-        icon: TablerIcons.alert_circle,
-        color: EncoreColors.rose,
-        text: l10n.backupSidebarNone,
-        detail: l10n.cloudSidebarFix,
+      return BackupMenuCard(
+        title: l10n.backupSidebarNone,
+        detail: l10n.backupMenuHereNote,
         alert: true,
         onTap: onTap,
+        action: l10n.backupMenuAddRemote,
+        onAction: _add,
       );
     }
     BackupPlace? where(bool Function(BackupPlace p, PlaceState s) f) =>
         places.where((p) => f(p, BackupPlaces.stateOf(p))).firstOrNull;
 
-    if (where((_, s) => s == PlaceState.failing) case final p?) {
-      return _failing(l10n, p);
+    final fine = [
+      for (final p in places)
+        if (p.away && BackupPlaces.stateOf(p) == PlaceState.ok) p,
+    ];
+    // What's wrong away from this device comes first.
+    final failing =
+        where((p, s) => p.away && s == PlaceState.failing) ??
+        where((_, s) => s == PlaceState.failing);
+    if (failing != null) {
+      return _failing(context, l10n, failing, fine.firstOrNull);
     }
     if (where((p, s) => s == PlaceState.first && p.id == backup.running)
         case final p?) {
-      return SidebarStatusRow(
-        icon: TablerIcons.cloud_upload,
-        color: EncoreColors.amber,
-        text: l10n.backupSidebarFirst(
-          placeName(l10n, p),
-          ((backup.progress ?? 0) * 100).floor(),
-        ),
-        lines: 2,
-        onTap: onTap,
+      return _line(
+        TablerIcons.cloud_upload,
+        l10n.backupMenuFirst(((backup.progress ?? 0) * 100).floor()),
+        at: p,
       );
     }
-    final fine = [
-      for (final p in places)
-        if (BackupPlaces.stateOf(p) == PlaceState.ok) p,
-    ];
-    if (!fine.any((p) => p.away)) {
-      if (where((p, s) => p.away && s != PlaceState.ok) case final p?) {
-        final paused = BackupPlaces.stateOf(p) == PlaceState.paused;
-        return SidebarStatusRow(
-          icon: paused ? TablerIcons.player_pause : TablerIcons.clock,
-          color: EncoreColors.amber,
-          text: paused
-              ? l10n.cloudBackupPaused
-              : BackupPlaces.stateOf(p) == PlaceState.wifi
-              ? l10n.backupWaitingWifi
-              : l10n.backupWaiting,
-          lines: 2,
-          onTap: onTap,
-        );
-      }
-      return SidebarStatusRow(
-        icon: fine.isEmpty ? TablerIcons.clock : TablerIcons.device_tablet,
-        color: EncoreColors.amber,
-        text: fine.isEmpty
-            ? l10n.coreSidebarNoBackupYet
-            : l10n.backupSidebarHere,
-        lines: 2,
-        onTap: onTap,
-      );
-    }
-    final skipped = fine.fold(0, (n, p) => p.skipped > n ? p.skipped : n);
-    return SidebarStatusRow(
-      icon: skipped > 0 ? TablerIcons.alert_circle : TablerIcons.circle_check,
-      color: skipped > 0 ? EncoreColors.amber : EncoreColors.emerald,
-      text: l10n.backupSidebarPlaces(fine.length),
-      detail: skipped > 0 ? l10n.cloudSidebarSkipped(skipped) : null,
+    if (fine.isNotEmpty) return _fine(l10n, fine);
+    if (where((p, _) => p.away) case final p?) return _waiting(l10n, p);
+    return BackupMenuCard(
+      icon: TablerIcons.device_tablet,
+      title: l10n.backupMenuHere,
+      detail: l10n.backupMenuHereNote,
       onTap: onTap,
+      action: l10n.backupMenuAddRemote,
+      onAction: _add,
     );
   }
 
-  Widget _failing(AppLocalizations l10n, BackupPlace p) {
+  /// The places [fine], away from this device, are as they should be.
+  Widget _fine(AppLocalizations l10n, List<BackupPlace> fine) {
+    if (fine.any((p) => p.id == BackupPlaces.shared.running)) {
+      return _line(TablerIcons.cloud_upload, l10n.backupMenuSaving);
+    }
+    final most = fine.reduce((a, b) => b.skipped > a.skipped ? b : a);
+    if (most.skipped > 0) {
+      return _line(
+        TablerIcons.alert_circle,
+        l10n.backupMenuSkipped(most.skipped),
+        at: most,
+      );
+    }
+    final latest = fine.reduce((a, b) => b.last!.isAfter(a.last!) ? b : a);
+    // An old time would look like a problem when nothing changed since.
+    final old =
+        !latest.changed &&
+        DateTime.now().difference(latest.last!) > const Duration(days: 1);
+    return _line(
+      TablerIcons.circle_check,
+      old
+          ? l10n.backupMenuAllSaved
+          : l10n.backupMenuSaved(relativeTime(l10n, latest.last)),
+      color: EncoreColors.emerald,
+    );
+  }
+
+  /// No place away from this device is up to date, but [p] will be by
+  /// itself, or once the user goes on with it.
+  Widget _waiting(AppLocalizations l10n, BackupPlace p) {
+    final until = placeUntil(l10n, p);
+    return switch (BackupPlaces.stateOf(p)) {
+      PlaceState.paused => _line(
+        TablerIcons.player_pause,
+        l10n.backupMenuFirstPaused,
+        at: p,
+      ),
+      PlaceState.wifi => _line(
+        TablerIcons.wifi,
+        l10n.backupMenuWhy(until, l10n.backupMenuNoWifi),
+        at: p,
+      ),
+      PlaceState.offline when p.kind == PlaceKind.folder => _line(
+        TablerIcons.plug_connected_x,
+        l10n.backupMenuWhy(until, l10n.backupMenuUnplugged),
+        at: p,
+      ),
+      PlaceState.offline => _line(
+        TablerIcons.cloud_off,
+        l10n.backupMenuWhy(until, l10n.backupMenuOffline),
+        at: p,
+      ),
+      _ => _line(TablerIcons.clock, until, at: p),
+    };
+  }
+
+  /// The place [p] needs the user; [fine] is one that's up to date.
+  Widget _failing(
+    BuildContext context,
+    AppLocalizations l10n,
+    BackupPlace p,
+    BackupPlace? fine,
+  ) {
     final name = placeName(l10n, p);
     final account = BackupPlaces.accountOf(p.where);
-    return SidebarStatusRow(
-      icon: TablerIcons.alert_circle,
-      color: EncoreColors.rose,
-      text: account?.signedOut ?? false
-          ? l10n.backupSidebarSignedOut(name)
-          : p.problem == PlaceProblem.full
-          ? l10n.backupSidebarFull(name)
-          : l10n.backupSidebarFailed(name),
-      detail: l10n.backupSidebarDays(p.daysWithout),
-      lines: 2,
-      alert: true,
-      onTap: onTap == null
+    final signedOut = account?.signedOut ?? false;
+    final String problem;
+    var action = l10n.backupMenuSeeHow;
+    VoidCallback? onAction = _at(p);
+    if (p.kind == PlaceKind.cloud && account == null) {
+      problem = l10n.backupMenuGone;
+    } else if (signedOut) {
+      problem = l10n.backupSidebarSignedOut(name);
+      // iCloud is signed in to in the device's settings.
+      if (account!.service != CloudService.iCloudDrive) {
+        action = l10n.cloudBackupSignIn;
+        onAction = _or(() => unawaited(_signIn(context, p, account)));
+      }
+    } else if (p.problem == PlaceProblem.full) {
+      problem = l10n.backupSidebarFull(name);
+    } else {
+      problem = p.problem?.passing ?? false
+          ? l10n.backupMenuUnreachable(name)
+          : l10n.backupMenuFailed(name);
+      action = l10n.commonRetry;
+      onAction = BackupPlaces.shared.running == p.id
           ? null
-          : () {
-              BackupCard.showPlace(p.id);
-              onTap!();
-            },
+          : _or(() => unawaited(BackupPlaces.shared.resume(p.id)));
+    }
+    final days = p.daysWithout;
+    return BackupMenuCard(
+      title: fine == null
+          ? problem
+          : l10n.backupMenuSavedIn(placeName(l10n, fine)),
+      detail: fine != null
+          ? problem
+          : days > 0
+          ? l10n.cloudBackupFailedDays(days)
+          : placeUntil(l10n, p),
+      alert: fine == null,
+      onTap: _at(p),
+      action: action,
+      onAction: onAction,
     );
   }
-}
 
-/// One line on how backups stand in the Tools menu: an icon, the words,
-/// a second line if there's more to say; red when it's an [alert].
-class SidebarStatusRow extends StatelessWidget {
-  const SidebarStatusRow({
-    required this.icon,
-    required this.color,
-    required this.text,
-    this.detail,
-    this.lines = 1,
-    this.alert = false,
-    this.opens = true,
-    this.onTap,
-    super.key,
-  });
-
-  final IconData icon;
-
-  /// The icon's color.
-  final Color color;
-  final String text;
-  final String? detail;
-
-  /// The most lines [text] takes.
-  final int lines;
-  final bool alert;
-
-  /// Shows a chevron: tapping opens more.
-  final bool opens;
-  final VoidCallback? onTap;
-
-  static const _alertText = Color(0xFFFDA4B2);
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = alert ? _alertText : EncoreColors.textPrimary;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
-      child: Tap(
-        onTap: onTap,
-        color: alert
-            ? EncoreColors.rose.withValues(alpha: 0.1)
-            : EncoreColors.fillFaint,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 16,
-                child: Center(child: AppIcon(icon, size: 14, color: color)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      text,
-                      maxLines: lines,
-                      overflow: TextOverflow.ellipsis,
-                      style: EncoreText.sans(size: TextSize.callout, color: fg),
-                    ),
-                    if (detail case final d?)
-                      Text(
-                        d,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: EncoreText.sans(
-                          size: TextSize.footnote,
-                          color: fg,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (opens)
-                AppIcon(
-                  TablerIcons.chevron_right,
-                  size: 12,
-                  color: alert ? _alertText : EncoreColors.textMuted,
-                  directional: true,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
+  Future<void> _signIn(
+    BuildContext context,
+    BackupPlace p,
+    CloudAccount account,
+  ) async {
+    if (await reconnectCloud(context, account) == null) return;
+    await BackupPlaces.shared.resume(p.id);
   }
+
+  Widget _line(
+    IconData icon,
+    String text, {
+    Color color = EncoreColors.amber,
+    BackupPlace? at,
+  }) => BackupMenuLine(
+    icon: icon,
+    color: color,
+    text: text,
+    onTap: at == null ? onTap : _at(at),
+  );
+
+  VoidCallback? _or(VoidCallback act) => locked ? onTap : act;
+
+  /// Opens Backup at the place [p].
+  VoidCallback? _at(BackupPlace p) =>
+      _opening(() => BackupCard.showPlace(p.id));
+
+  /// Opens Backup where a place is added.
+  VoidCallback? get _add => _opening(BackupCard.showAddPlace);
+
+  /// Opens Backup where [choose] says.
+  VoidCallback? _opening(VoidCallback choose) => onTap == null || locked
+      ? onTap
+      : () {
+          choose();
+          onTap!();
+        };
 }

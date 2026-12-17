@@ -20,6 +20,18 @@ String backupTime(AppLocalizations l10n, DateTime t, {DateTime? now}) {
   };
 }
 
+/// How far a backup last saved at [t] goes: "Backed up until 14:05",
+/// "Backed up until yesterday, 18:40", or until the date and time.
+String backupUntil(AppLocalizations l10n, DateTime t, {DateTime? now}) {
+  final time = DateFormat.Hm(l10n.localeName).format(t);
+  final n = now ?? DateTime.now();
+  final today = DateTime(n.year, n.month, n.day);
+  if (!t.isBefore(today)) return l10n.backupMenuUntil(time);
+  return t.isBefore(DateTime(n.year, n.month, n.day - 1))
+      ? l10n.backupMenuUntil(backupTime(l10n, t, now: n))
+      : l10n.backupMenuUntilYesterday(time);
+}
+
 /// A folder by its last two names ("Documents › Encore Backups").
 String folderLabel(String path) {
   final parts = path.split(RegExp(r'[/\\]')).where((s) => s.isNotEmpty);

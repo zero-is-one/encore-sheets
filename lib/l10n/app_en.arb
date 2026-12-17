@@ -7857,34 +7857,6 @@
   "@backupMakingFile": {
     "description": "Save a backup file page: while the file is made."
   },
-  "backupSidebarPlaces": "{count, plural, =1{Backed up} other{Backed up in {count} places}}",
-  "@backupSidebarPlaces": {
-    "description": "Tools menu: how backups stand.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
-  "backupSidebarHere": "Backed up on this device only",
-  "@backupSidebarHere": {
-    "description": "Tools menu: how backups stand."
-  },
-  "backupSidebarFirst": "Backing up to {place} · {percent}%",
-  "@backupSidebarFirst": {
-    "description": "Tools menu: the first backup to a place is being made.",
-    "placeholders": {
-      "place": {
-        "type": "String",
-        "example": "Google Drive"
-      },
-      "percent": {
-        "type": "int",
-        "example": "34"
-      }
-    }
-  },
   "backupSidebarFull": "{place} is full",
   "@backupSidebarFull": {
     "description": "Tools menu: a place has no room left.",
@@ -7905,8 +7877,120 @@
       }
     }
   },
-  "backupSidebarFailed": "{place} needs a look",
-  "@backupSidebarFailed": {
+  "backupSidebarNone": "Not backed up",
+  "@backupSidebarNone": {
+    "description": "Tools menu: there is no place to back up to."
+  },
+  "backupMenuSaved": "Backed up · {time}",
+  "@backupMenuSaved": {
+    "description": "Tools menu, a small line at the bottom: when the last change was saved. {time} is like “2 min ago” or “Just now”.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 min ago"
+      }
+    }
+  },
+  "backupMenuAllSaved": "Everything is backed up",
+  "@backupMenuAllSaved": {
+    "description": "Tools menu, a small line at the bottom: nothing changed since the last backup, which was more than a day ago."
+  },
+  "backupMenuSaving": "Saving changes…",
+  "@backupMenuSaving": {
+    "description": "Tools menu, a small line at the bottom: changes are being backed up now."
+  },
+  "backupMenuFirst": "First backup · {percent}%",
+  "@backupMenuFirst": {
+    "description": "Tools menu, a small line at the bottom: the first backup to a place is being made.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "34"
+      }
+    }
+  },
+  "backupMenuFirstPaused": "First backup paused",
+  "@backupMenuFirstPaused": {
+    "description": "Tools menu, a small line at the bottom: the user paused the first backup to a place."
+  },
+  "backupMenuUntil": "Backed up until {time}",
+  "@backupMenuUntil": {
+    "description": "Tools menu: later changes aren’t backed up yet. {time} is a time today (“14:05”) or a date and time.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:05"
+      }
+    }
+  },
+  "backupMenuUntilYesterday": "Backed up until yesterday, {time}",
+  "@backupMenuUntilYesterday": {
+    "description": "Tools menu: like backupMenuUntil, for a time yesterday.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "18:40"
+      }
+    }
+  },
+  "backupMenuWhy": "{state} · {reason}",
+  "@backupMenuWhy": {
+    "description": "Tools menu: how far the backup goes (backupMenuUntil, or “No backup yet”), then why it waits (backupMenuNoWifi and the like).",
+    "placeholders": {
+      "state": {
+        "type": "String",
+        "example": "Backed up until 14:05"
+      },
+      "reason": {
+        "type": "String",
+        "example": "offline"
+      }
+    }
+  },
+  "backupMenuNoWifi": "no Wi‑Fi",
+  "@backupMenuNoWifi": {
+    "description": "Tools menu, the reason in backupMenuWhy: changes wait for Wi-Fi."
+  },
+  "backupMenuOffline": "offline",
+  "@backupMenuOffline": {
+    "description": "Tools menu, the reason in backupMenuWhy: the cloud service can’t be reached just now."
+  },
+  "backupMenuUnplugged": "drive not connected",
+  "@backupMenuUnplugged": {
+    "description": "Tools menu, the reason in backupMenuWhy: the USB drive or network folder isn’t there."
+  },
+  "backupMenuSkipped": "{count, plural, =1{Backed up, 1 file missing} other{Backed up, {count} files missing}}",
+  "@backupMenuSkipped": {
+    "description": "Tools menu, a small line at the bottom: some files couldn’t be read, so they aren’t in the backup.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "backupMenuSavedIn": "Backed up in {place}",
+  "@backupMenuSavedIn": {
+    "description": "Tools menu, a card’s title: this place is fine, another one (named under it) has a problem.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Dropbox"
+      }
+    }
+  },
+  "backupMenuUnreachable": "Can’t reach {place}",
+  "@backupMenuUnreachable": {
+    "description": "Tools menu: a cloud service hasn’t been reached for days.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "backupMenuFailed": "Couldn’t back up to {place}",
+  "@backupMenuFailed": {
     "description": "Tools menu: saving to a place failed.",
     "placeholders": {
       "place": {
@@ -7915,19 +7999,25 @@
       }
     }
   },
-  "backupSidebarDays": "{days, plural, =0{Tap to fix} =1{Not backed up there for 1 day} other{Not backed up there for {days} days}}",
-  "@backupSidebarDays": {
-    "description": "Tools menu, under backupSidebarFull and the like.",
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "example": "10"
-      }
-    }
+  "backupMenuGone": "An account was disconnected",
+  "@backupMenuGone": {
+    "description": "Tools menu: a place’s cloud account is no longer connected."
   },
-  "backupSidebarNone": "Not backed up",
-  "@backupSidebarNone": {
-    "description": "Tools menu: there is no place to back up to."
+  "backupMenuHere": "Backup only on this device",
+  "@backupMenuHere": {
+    "description": "Tools menu, a card’s title: the library has no backup anywhere else."
+  },
+  "backupMenuHereNote": "Data lost if the device is lost",
+  "@backupMenuHereNote": {
+    "description": "Tools menu, under backupMenuHere and backupSidebarNone."
+  },
+  "backupMenuAddRemote": "Add a remote backup",
+  "@backupMenuAddRemote": {
+    "description": "Tools menu, button under backupMenuHere and backupSidebarNone: chooses a cloud service (or a drive) to back up to."
+  },
+  "backupMenuSeeHow": "See what to do",
+  "@backupMenuSeeHow": {
+    "description": "Tools menu, button on a card about a backup problem: opens Backup where the problem is explained."
   },
   "backupIncludeAppSettings": "App settings",
   "@backupIncludeAppSettings": {
@@ -14259,10 +14349,6 @@
         "example": "2"
       }
     }
-  },
-  "cloudSidebarFix": "Tap to fix",
-  "@cloudSidebarFix": {
-    "description": "Tools menu footer, under a cloud backup problem."
   },
   "welcomeTitle": "Welcome to Encore Sheets",
   "@welcomeTitle": {
