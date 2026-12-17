@@ -10753,11 +10753,11 @@
   },
   "importSectionCloud": "Cloud",
   "@importSectionCloud": {
-    "description": "Import menu: small heading over connected cloud storage accounts (Dropbox, Google Drive…), and heading of the list of cloud services. Shown in capitals."
+    "description": "Import menu: small heading over connected cloud storage accounts (Dropbox, Google Drive…). Shown in capitals."
   },
   "importCloudManage": "Manage",
   "@importCloudManage": {
-    "description": "Import menu: small button beside the 'Cloud' heading that opens the list of cloud services, to connect or disconnect them."
+    "description": "Import menu: small button beside the 'Cloud' heading that opens the Cloud accounts window, to connect or disconnect accounts."
   },
   "importCloudConnect": "Connect a cloud service",
   "@importCloudConnect": {
@@ -10771,17 +10771,17 @@
   "@importCloudConnectAnother": {
     "description": "Import menu: row that opens the list of cloud storage services, shown when at least one is already connected."
   },
-  "importCloudPick": "Import straight from your storage",
-  "@importCloudPick": {
-    "description": "Import menu, cloud services list: small text under the 'Cloud' heading."
+  "importCloudAccounts": "Cloud accounts",
+  "@importCloudAccounts": {
+    "description": "Title of the window that lists the cloud services and the accounts connected to each."
   },
   "importCloudConnected": "Connected",
   "@importCloudConnected": {
-    "description": "Import menu, cloud services list: small heading over the cloud accounts already connected."
+    "description": "Cloud accounts window: small line under an account that is connected and working."
   },
   "importCloudDisconnect": "Disconnect",
   "@importCloudDisconnect": {
-    "description": "Import menu, cloud services list: small text button beside a connected account that forgets it (and its password) on this device. Nothing on the service is deleted."
+    "description": "Cloud accounts window: tooltip of the icon button beside an account that forgets it (and its password) on this device. Nothing on the service is deleted."
   },
   "importCloudDisconnectTitle": "Disconnect {name}?",
   "@importCloudDisconnectTitle": {
@@ -10813,27 +10813,27 @@
   },
   "importCloudOtherWebDav": "Other WebDAV server",
   "@importCloudOtherWebDav": {
-    "description": "Import menu, list of cloud services to connect: the entry for any WebDAV server that isn't Nextcloud (ownCloud, a NAS…)."
+    "description": "Cloud accounts window: the entry for any WebDAV server that isn't Nextcloud (ownCloud, a NAS…)."
   },
   "importCloudHintGoogle": "Sign in, then pick files",
   "@importCloudHintGoogle": {
-    "description": "Import menu, list of cloud services: small line under Google Drive saying what connecting does."
+    "description": "Cloud accounts window: small line under Google Drive saying what connecting does."
   },
   "importCloudHintSignIn": "Sign in, then browse",
   "@importCloudHintSignIn": {
-    "description": "Import menu, list of cloud services: small line under Dropbox and OneDrive saying what connecting does."
+    "description": "Cloud accounts window: small line under Dropbox and OneDrive saying what connecting does."
   },
   "importCloudHintICloud": "Via the file picker · no sign-in",
   "@importCloudHintICloud": {
-    "description": "Import menu, list of cloud services: small line under iCloud Drive. Tapping it opens the system file picker, where iCloud Drive is listed; nothing to sign in to."
+    "description": "Cloud accounts window: small line under iCloud Drive. Tapping it opens the system file picker, where iCloud Drive is listed; nothing to sign in to."
   },
   "importCloudHintNextcloud": "Your server’s address, then sign in",
   "@importCloudHintNextcloud": {
-    "description": "Import menu, list of cloud services: small line under Nextcloud. You type the server's address, then sign in on its page in the browser."
+    "description": "Cloud accounts window: small line under Nextcloud. You type the server's address, then sign in on its page in the browser."
   },
   "importCloudHintWebDav": "Address, user name and password",
   "@importCloudHintWebDav": {
-    "description": "Import menu, list of cloud services: small line under 'Other WebDAV server' naming what the form asks for."
+    "description": "Cloud accounts window: small line under 'Other WebDAV server' naming what the form asks for."
   },
   "importCloudFilePickerDetail": "Via the file picker",
   "@importCloudFilePickerDetail": {
@@ -10851,13 +10851,35 @@
   "@importCloudOffline": {
     "description": "Import menu: small label beside the Cloud heading when the device has no internet connection; the accounts are dimmed."
   },
-  "importCloudGoogleNote": "Encore Sheets sees only the files and folders you pick for it.",
-  "@importCloudGoogleNote": {
-    "description": "Import menu, connected accounts: note under a Google Drive account. Google only lets the app see files the user picked or the app made."
+  "importCloudStatusSignedOut": "Signed out",
+  "@importCloudStatusSignedOut": {
+    "description": "Cloud accounts window: small line under an account whose service refused its saved password or sign-in. A 'Sign in' button is beside it."
   },
-  "importCloudGooglePickMore": "Pick more…",
-  "@importCloudGooglePickMore": {
-    "description": "Import menu, after the Google Drive note: opens Google's own file picker in the browser to choose more files to import."
+  "importCloudAddAccount": "Add another account",
+  "@importCloudAddAccount": {
+    "description": "Cloud accounts window: last row of a service's accounts; connects one more account of the same service."
+  },
+  "importCloudPickFiles": "Pick files",
+  "@importCloudPickFiles": {
+    "description": "Cloud accounts window: button beside a Google Drive account that opens Google's own file picker in the browser. Keep short."
+  },
+  "importCloudOpenFiles": "Open files",
+  "@importCloudOpenFiles": {
+    "description": "Cloud accounts window: button beside an account that shows its files, to import some. Keep short."
+  },
+  "importCloudOpenFilePicker": "Open the file picker",
+  "@importCloudOpenFilePicker": {
+    "description": "Cloud accounts window: button for iCloud Drive, which is reached through the system file picker."
+  },
+  "importCloudConnectService": "Connect {service}",
+  "@importCloudConnectService": {
+    "description": "Cloud accounts window: button that connects the first account of a cloud service.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Dropbox"
+      }
+    }
   },
   "cloudErrNotNextcloud": "That address answers, but it isn’t a Nextcloud server.",
   "@cloudErrNotNextcloud": {

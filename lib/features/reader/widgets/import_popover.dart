@@ -10,6 +10,7 @@ import '../../import/cloud/cloud_connect.dart';
 import '../../import/cloud/cloud_service.dart';
 import '../../import/cloud/google/google_drive_app.dart';
 import '../../import/cloud/google/google_picker.dart';
+import '../../import/cloud/widgets/cloud_accounts_dialog.dart';
 import '../../import/cloud/widgets/cloud_browser_dialog.dart';
 import '../../import/import_actions.dart';
 import '../../import/import_options.dart';
@@ -47,13 +48,31 @@ class ImportPopover extends StatelessWidget {
     accounts: CloudAccounts.shared.all,
     offline: NetworkStatus.shared.offline,
     onAccount: (a) => _browse(context, a),
-    onConnect: (s) => _connect(context, s),
-    onDisconnect: (a) => _disconnect(context, a),
+    onConnectCloud: () => _cloudAccounts(context, connecting: true),
+    onManageCloud: () => _cloudAccounts(context),
     onReconnect: (a) => _reconnect(context, a),
-    onPickGoogle: (a) => _pickGoogle(context, a),
     onImslp: () => _imslp(context),
     onOtherApp: (app) => _otherApp(context, app),
   );
+
+  /// The Cloud accounts window. [connecting] opens it on the first service
+  /// with no account yet.
+  Future<void> _cloudAccounts(BuildContext context, {bool connecting = false}) {
+    final used = {for (final a in CloudAccounts.shared.all) a.service};
+    return showCloudAccountsDialog(
+      context,
+      initial: !connecting
+          ? null
+          : CloudService.values
+                .where((s) => s.available && !used.contains(s))
+                .firstOrNull,
+      onOpen: (a) => _browse(context, a),
+      onReconnect: (a) => _reconnect(context, a),
+      onConnect: (s) => _connect(context, s),
+      onPickFiles: () => _import(context, ImportSource.iCloud),
+      onDisconnect: (a) => _disconnect(context, a),
+    );
+  }
 
   /// Finds a score on IMSLP and imports it.
   Future<void> _imslp(BuildContext context) async {

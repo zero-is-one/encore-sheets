@@ -6,7 +6,6 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../cloud/cloud_service.dart';
 import '../other_apps/other_app.dart';
-import 'import_menu_cloud.dart';
 import 'import_menu_row.dart';
 import 'import_menu_shelf.dart';
 
@@ -15,27 +14,23 @@ import 'import_menu_shelf.dart';
 /// it) or the Google Drive app's own picker (Android).
 enum ImportSource { files, scan, iCloud, googleDrive }
 
-/// What the Import menu shows.
-enum _View { main, cloud }
-
 /// Dropdown beside the Scores popover's Import button: every way to add
 /// scores. This device (files, scan) first, then the services the file
 /// picker reaches ([CloudService.inFilePicker]), connected cloud accounts
 /// and a way to connect one. A quiet shelf holds the rarely used ways in:
 /// blank paper, IMSLP and other apps' backups. It sits beside the list on a
-/// wide screen and under it on a narrow one. Cloud services open their list
-/// in place, which also disconnects accounts.
-class ImportMenu extends StatefulWidget {
+/// wide screen and under it on a narrow one. Connecting and
+/// disconnecting happen in the Cloud accounts window.
+class ImportMenu extends StatelessWidget {
   const ImportMenu({
     required this.onSource,
     required this.onBlankPaper,
     this.accounts = const [],
     this.offline = false,
     this.onAccount,
-    this.onConnect,
-    this.onDisconnect,
+    this.onConnectCloud,
+    this.onManageCloud,
     this.onReconnect,
-    this.onPickGoogle,
     this.onImslp,
     this.onOtherApp,
     super.key,
@@ -53,17 +48,14 @@ class ImportMenu extends StatefulWidget {
   final bool offline;
   final ValueChanged<CloudAccount>? onAccount;
 
-  /// Connect a new account of an [CloudService.available] service.
-  final ValueChanged<CloudService>? onConnect;
+  /// Opens the Cloud accounts window to connect a service.
+  final VoidCallback? onConnectCloud;
 
-  /// Forget a connected account (from the cloud list).
-  final ValueChanged<CloudAccount>? onDisconnect;
+  /// Opens the Cloud accounts window on the connected accounts.
+  final VoidCallback? onManageCloud;
 
   /// Sign a [CloudAccount.signedOut] account in again.
   final ValueChanged<CloudAccount>? onReconnect;
-
-  /// Pick more files of an account in Google Drive's own picker.
-  final ValueChanged<CloudAccount>? onPickGoogle;
 
   /// Opens the IMSLP popup (free scores); dimmed while offline.
   final VoidCallback? onImslp;
@@ -74,22 +66,9 @@ class ImportMenu extends StatefulWidget {
   /// Screens at least this wide show the shelf beside the list.
   static const sideShelfFrom = 520.0;
 
-  @override
-  State<ImportMenu> createState() => _ImportMenuState();
-}
-
-class _ImportMenuState extends State<ImportMenu> {
-  _View _view = _View.main;
-
-  void _show(_View v) => setState(() => _view = v);
-
-  @override
-  Widget build(BuildContext context) => _view == _View.main
-      ? _mainPanel(context)
-      : FrostedPanel(width: 290, child: _subView(context));
-
   /// The list and its shelf: side by side when the screen has room.
-  Widget _mainPanel(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final side = MediaQuery.sizeOf(context).width >= ImportMenu.sideShelfFrom;
     final list = Padding(
       padding: const EdgeInsets.all(8),
@@ -101,9 +80,9 @@ class _ImportMenuState extends State<ImportMenu> {
     );
     final shelf = ImportMenuShelf(
       side: side,
-      onBlankPaper: widget.onBlankPaper,
-      onImslp: widget.offline ? null : widget.onImslp,
-      onOtherApp: widget.onOtherApp,
+      onBlankPaper: onBlankPaper,
+      onImslp: offline ? null : onImslp,
+      onOtherApp: onOtherApp,
     );
     return FrostedPanel(
       width: side ? 470 : 290,
@@ -126,25 +105,8 @@ class _ImportMenuState extends State<ImportMenu> {
     );
   }
 
-  /// The cloud list, in place of the main view.
-  Widget _subView(BuildContext context) => switch (_view) {
-    _View.main => const SizedBox.shrink(),
-    _View.cloud => ImportCloudList(
-      accounts: widget.accounts,
-      offline: widget.offline,
-      onBack: () => _show(_View.main),
-      onPickFiles: () => widget.onSource(ImportSource.iCloud),
-      onConnect: widget.onConnect,
-      onDisconnect: widget.onDisconnect,
-      onReconnect: widget.onReconnect,
-      onPickGoogle: widget.onPickGoogle,
-    ),
-  };
-
   List<Widget> _main(BuildContext context) {
     final l10n = context.l10n;
-    final accounts = widget.accounts;
-    final offline = widget.offline;
     final listed = accounts.isNotEmpty;
     return [
       ImportMenuHeading(l10n.importSectionDevice),
@@ -153,13 +115,13 @@ class _ImportMenuState extends State<ImportMenu> {
         title: l10n.importFromFilesTitle,
         detail: l10n.importFromFilesFormats,
         detailLines: 2,
-        onTap: () => widget.onSource(ImportSource.files),
+        onTap: () => onSource(ImportSource.files),
       ),
       ImportMenuRow(
         icon: TablerIcons.camera_filled,
         title: l10n.importScanTitle,
         detail: l10n.importScanDetail,
-        onTap: () => widget.onSource(ImportSource.scan),
+        onTap: () => onSource(ImportSource.scan),
       ),
       const ImportMenuDivider(),
       ImportMenuHeading(
@@ -171,10 +133,7 @@ class _ImportMenuState extends State<ImportMenu> {
               )
             : accounts.isEmpty
             ? null
-            : ImportMenuTextAction(
-                l10n.importCloudManage,
-                () => _show(_View.cloud),
-              ),
+            : ImportMenuTextAction(l10n.importCloudManage, onManageCloud),
       ),
       for (final s in CloudService.values)
         if (s.inFilePicker)
@@ -183,7 +142,7 @@ class _ImportMenuState extends State<ImportMenu> {
             tint: s.tint,
             title: s.label(l10n),
             detail: l10n.importCloudFilePickerDetail,
-            onTap: () => widget.onSource(
+            onTap: () => onSource(
               s == CloudService.iCloudDrive
                   ? ImportSource.iCloud
                   : ImportSource.googleDrive,
@@ -198,7 +157,7 @@ class _ImportMenuState extends State<ImportMenu> {
             ? l10n.importCloudConnectAnother
             : l10n.importCloudConnect,
         detail: listed ? null : l10n.importCloudConnectDetail,
-        onTap: offline ? null : () => _show(_View.cloud),
+        onTap: offline ? null : onConnectCloud,
       ),
     ];
   }
@@ -206,12 +165,10 @@ class _ImportMenuState extends State<ImportMenu> {
   /// A connected account as a source: opens it, or signs it in again.
   Widget _account(BuildContext context, CloudAccount a) {
     final l10n = context.l10n;
-    final open = widget.onAccount;
-    final reconnect = widget.onReconnect;
+    final open = onAccount;
+    final reconnect = onReconnect;
     if (a.signedOut) {
-      final signIn = reconnect == null || widget.offline
-          ? null
-          : () => reconnect(a);
+      final signIn = reconnect == null || offline ? null : () => reconnect(a);
       return ImportMenuRow(
         icon: a.service.icon,
         tint: a.service.tint,
@@ -231,7 +188,7 @@ class _ImportMenuState extends State<ImportMenu> {
       tint: a.service.tint,
       title: a.service.label(l10n),
       detail: a.name,
-      onTap: open == null || widget.offline ? null : () => open(a),
+      onTap: open == null || offline ? null : () => open(a),
       // Google's files are picked on its own page, in the browser.
       trailing: _chevron(
         a.service == CloudService.googleDrive
