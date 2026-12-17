@@ -62,6 +62,13 @@ String placeAway(AppLocalizations l10n, BackupPlace place) =>
     ? l10n.backupPlaceUnplugged
     : l10n.backupPlaceOffline;
 
+/// How far the backup in [place] goes, or that there's none yet.
+String placeUntil(AppLocalizations l10n, BackupPlace place) =>
+    switch (place.last) {
+      final t? => backupUntil(l10n, t),
+      null => l10n.coreSidebarNoBackupYet,
+    };
+
 /// "Not backed up here for 9 days", or that the last save didn't finish
 /// when it's been less than a day.
 String placeFailing(AppLocalizations l10n, BackupPlace place) {

@@ -143,6 +143,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                     onSettings: widget.onSettings,
                     onSupport: widget.onSupport,
                     backup: BackupSidebarStatus(
+                      locked: ReaderTool.backup.locked,
                       onTap: () => _open(ReaderTool.backup),
                     ),
                   ),

@@ -35,7 +35,9 @@ If updating only one side would replace newer markings, or a sync would delete m
 - **Add a place:** pick a service (Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server) and sign in. On Windows you can also choose a **USB or network folder**. You can add as many places as you like, also two accounts of the same service. The first backup starts right away; after that only new and changed files are saved.
 - **You don't need to do anything after that.** Each place has a **Latest copy** that is kept up to date: changes are saved shortly after you make them while the app is open, and when you put it away. Cloud places get them at most every few minutes. On Android the app can also save in the background. If a place can't be reached, the changes wait until it can.
 - **Keep a copy of today** saves a copy that stays until you delete it, in all your places. Use it before a big tidy-up.
-- **The top of Backup**, and the line at the bottom of the **Tools** menu, say how your library stands. Tap the line to see what's wrong when it turns red. If some files couldn't be read, the rest is still backed up and the app says how many were left out.
+- **The top of Backup** says how your library stands, and so does the bottom of the **Tools** menu. There it's one small line while everything goes by itself, like "Backed up · 2 min ago". When a backup is waiting, the line says how far it goes and why, like "Backed up until 14:05 · offline".
+- **When you need to do something**, the line in the **Tools** menu becomes a card that says what's wrong, with a button that helps: **Sign in again**, **Try again**, **Add a remote backup** or **See what to do**. It's amber if your library is still safe in another place or on this device, and red if it isn't backed up.
+- If some files couldn't be read, the rest is still backed up and the app says how many are missing.
 
 Tap a place to change how it works. Each place has its own settings:
 

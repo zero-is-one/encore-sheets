@@ -10,6 +10,7 @@ import '../reader/widgets/reader_dialogs.dart';
 import '../sync/ui/backup_panel.dart';
 import 'backup_actions.dart';
 import 'backup_nav.dart';
+import 'pages/add_place_page.dart';
 import 'pages/backup_home_page.dart';
 import 'pages/place_page.dart';
 import 'places/backup_places.dart';
@@ -35,12 +36,16 @@ class BackupCard extends StatefulWidget {
 
   static bool _atRestore = false;
   static String? _atPlace;
+  static bool _atAdd = false;
 
   /// Opens the next card at Restore.
   static void showRestore() => _atRestore = true;
 
   /// Opens the next card at the place [id].
   static void showPlace(String id) => _atPlace = id;
+
+  /// Opens the next card at Add a place.
+  static void showAddPlace() => _atAdd = true;
 
   @override
   State<BackupCard> createState() => _BackupCardState();
@@ -65,9 +70,12 @@ class _BackupCardState extends State<BackupCard> implements BackupNav {
     _tab = BackupCard._atRestore ? 1 : 0;
     if (BackupPlaces.shared.byId(BackupCard._atPlace) case final p?) {
       _steps.add(placeStep(this, p.id));
+    } else if (BackupCard._atAdd) {
+      _steps.add(addPlaceStep(this));
     }
     BackupCard._atRestore = false;
     BackupCard._atPlace = null;
+    BackupCard._atAdd = false;
     unawaited(_measure());
     unawaited(finder.look());
   }
