@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/known_problem.dart';
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
@@ -20,13 +21,13 @@ import 'backup_upload.dart';
 import 'library_pack.dart';
 
 /// The backup was made by a newer version of the app.
-class BackupTooNew implements Exception {
+class BackupTooNew implements KnownProblem {
   const BackupTooNew();
 }
 
 /// A file of the backup isn't in the place any more, or isn't what
 /// the backup says.
-class BackupFileLost implements Exception {
+class BackupFileLost implements KnownProblem {
   const BackupFileLost(this.path);
 
   final String path;

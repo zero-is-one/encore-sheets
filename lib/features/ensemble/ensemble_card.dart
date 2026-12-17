@@ -6,7 +6,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_settings.dart';
-import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/score.dart';
 import '../../core/theme/encore_colors.dart';
@@ -14,6 +13,7 @@ import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
 import '../reader/settings/app_prefs.dart';
 import '../reader/widgets/reader_dialogs.dart';
+import '../report/problem_messages.dart';
 import 'ensemble_peer.dart';
 import 'ensemble_protocol.dart';
 import 'ensemble_session.dart';
@@ -77,11 +77,18 @@ class _EnsembleCardState extends State<EnsembleCard> {
   Future<void> _run(Future<void> Function() work) async {
     if (_locked) return _toast(context.l10n.ensembleLockedByRestrictions);
     final l10n = context.l10n;
+    final overlay = appOverlay(context);
     setState(() => _busy = true);
     try {
       await work();
-    } on Object catch (e) {
-      _toast(l10n.ensembleNetworkError(friendlyError(l10n, e)));
+    } on Object catch (e, stack) {
+      showProblemToast(
+        overlay,
+        'connecting an ensemble',
+        e,
+        stack,
+        l10n.ensembleNetworkError,
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -108,10 +115,16 @@ class _EnsembleCardState extends State<EnsembleCard> {
     final XFile? shot;
     try {
       shot = await ImagePicker().pickImage(source: ImageSource.camera);
-    } on PlatformException catch (e) {
+    } on PlatformException catch (e, stack) {
       if (!mounted) return;
       if (_cameraRefused(e)) return setState(() => _cameraOff = true);
-      return _toast(friendlyError(context.l10n, e));
+      return showProblemToast(
+        appOverlay(context),
+        'scanning an ensemble code',
+        e,
+        stack,
+        (reason) => reason,
+      );
     }
     if (_cameraOff && mounted) setState(() => _cameraOff = false);
     if (shot == null) return;

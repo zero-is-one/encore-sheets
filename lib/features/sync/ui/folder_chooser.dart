@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -14,6 +15,7 @@ import '../../import/cloud/cloud_service.dart';
 import '../../import/cloud/widgets/cloud_browser_parts.dart';
 import '../../import/cloud/widgets/cloud_dialog.dart';
 import '../../import/cloud/widgets/cloud_entry_row.dart';
+import '../../report/problem_messages.dart';
 import 'sync_prefs.dart';
 
 /// Chooses a sync folder: a connected account (or connects one), then a
@@ -178,6 +180,7 @@ class _FolderBrowserState extends State<_FolderBrowser> {
       spacing: 10,
       children: [
         CloudErrorText(cloudErrorText(context.l10n, e)),
+        if (isUnexpected(e)) ReportLink('listing a cloud folder to sync', e),
         SoftButton(
           label: context.l10n.commonRetry,
           icon: TablerIcons.refresh,

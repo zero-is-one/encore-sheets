@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show Locale;
 
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+import '../known_problem.dart';
 import '../storage/disk_space.dart';
 import 'l10n.dart';
 
@@ -27,6 +29,13 @@ String friendlyError(AppLocalizations l10n, Object e) => switch (e) {
     l10n.errorPermissionOff,
   _ => l10n.errorUnknown,
 };
+
+/// Whether [e] is likely a bug, so a report of it helps: not a full disk,
+/// a lost connection, a damaged file or another [KnownProblem].
+bool isUnexpected(Object e) =>
+    e is! KnownProblem && friendlyError(_english, e) == _english.errorUnknown;
+
+final _english = lookupAppLocalizations(const Locale('en'));
 
 /// [e]'s raw text without the exception class name in front, for
 /// "Technical details".

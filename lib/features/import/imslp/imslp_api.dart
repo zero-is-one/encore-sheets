@@ -3,12 +3,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../core/known_problem.dart';
 import 'imslp_models.dart';
 import 'imslp_page.dart';
 
 /// A problem reading IMSLP: no connection, or an answer that wasn't
 /// expected ([status], 0 : none).
-class ImslpError implements Exception {
+class ImslpError implements KnownProblem {
   const ImslpError({this.status = 0, this.offline = false});
 
   final int status;

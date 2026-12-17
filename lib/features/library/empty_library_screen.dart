@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
@@ -19,6 +18,7 @@ import '../reader/reader_models.dart';
 import '../reader/widgets/import_popover.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import '../reader/widgets/reader_top_bar.dart';
+import '../report/problem_messages.dart';
 import 'widgets/spotlight.dart';
 import 'widgets/welcome_choices.dart';
 
@@ -120,9 +120,15 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
       if (!mounted) return;
       showAppToast(context, l10n.backupRestored);
       await reloadAfterRestore(context);
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
       if (!mounted) return;
-      showAppToast(context, l10n.backupRestoreFailed(friendlyError(l10n, e)));
+      showProblemToast(
+        appOverlay(context),
+        'restoring a backup file',
+        e,
+        stack,
+        l10n.backupRestoreFailed,
+      );
     } finally {
       if (mounted) setState(() => _busy = _fromFile = false);
     }

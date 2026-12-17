@@ -6,6 +6,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../../report/problem_messages.dart';
 import '../../cloud/widgets/cloud_browser_parts.dart';
 import '../../cloud/widgets/cloud_dialog.dart';
 import '../imslp_api.dart';
@@ -232,6 +233,7 @@ class ImslpProblem extends StatelessWidget {
         spacing: 10,
         children: [
           CloudErrorText(text),
+          if (isUnexpected(e)) ReportLink('searching IMSLP', e),
           SoftButton(
             label: l10n.commonRetry,
             icon: TablerIcons.refresh,

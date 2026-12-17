@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/known_problem.dart';
 import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../job/import_units.dart';
@@ -137,7 +138,7 @@ enum CloudProblem {
   status,
 }
 
-class CloudError implements Exception {
+class CloudError implements KnownProblem {
   const CloudError(this.problem, {this.status});
 
   final CloudProblem problem;

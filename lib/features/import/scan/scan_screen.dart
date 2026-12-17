@@ -5,13 +5,13 @@ import 'dart:typed_data';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library_import.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../pages/widgets/floating_toast.dart';
 import '../../reader/open_reader.dart';
+import '../../report/problem_messages.dart';
 import 'scan_camera.dart';
 import 'scan_models.dart';
 import 'scan_processing.dart';
@@ -151,11 +151,14 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     try {
       final shot = await camera.takePicture();
       if (shot != null) await _add([shot]);
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
       if (mounted) {
-        showFloatingToast(
-          context,
-          context.l10n.scanCameraUnavailable(friendlyError(context.l10n, e)),
+        showProblemToast(
+          appOverlay(context),
+          'taking a photo',
+          e,
+          stack,
+          context.l10n.scanCameraUnavailable,
         );
       }
     } finally {
@@ -166,11 +169,14 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   Future<void> _pick() async {
     try {
       await _add(await _picker.pickMultiImage(maxWidth: 3000));
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
       if (mounted) {
-        showFloatingToast(
-          context,
-          context.l10n.scanPhotosFailed(friendlyError(context.l10n, e)),
+        showProblemToast(
+          appOverlay(context),
+          'adding photos',
+          e,
+          stack,
+          context.l10n.scanPhotosFailed,
         );
       }
     }
@@ -204,11 +210,14 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
       showFloatingToast(context, s.savedMessage(context.l10n));
       Navigator.of(context).pop();
       replaceReader(context, score);
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
       if (mounted) {
-        showFloatingToast(
-          context,
-          context.l10n.scanSaveFailed(friendlyError(context.l10n, e)),
+        showProblemToast(
+          appOverlay(context),
+          'saving a scan',
+          e,
+          stack,
+          context.l10n.scanSaveFailed,
         );
       }
     } finally {

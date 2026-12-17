@@ -8,6 +8,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/known_problem.dart';
 import '../cloud_accounts.dart';
 import '../cloud_service.dart';
 
@@ -108,7 +109,7 @@ class OAuthTokens {
 }
 
 /// Signing in was cancelled, or the service refused.
-class OAuthFailed implements Exception {
+class OAuthFailed implements KnownProblem {
   const OAuthFailed(this.reason);
 
   final String reason;

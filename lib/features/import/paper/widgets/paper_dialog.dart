@@ -6,7 +6,6 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
-import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/library/pick_pdf.dart';
 import '../../../../core/theme/encore_colors.dart';
@@ -15,6 +14,7 @@ import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../../reader/annotation/ink/ink_text_dialog.dart';
 import '../../../reader/settings/app_prefs.dart';
+import '../../../report/problem_messages.dart';
 import '../../cloud/widgets/cloud_dialog.dart';
 import '../own_papers.dart';
 import '../paper.dart';
@@ -125,9 +125,15 @@ class _PaperDialogState extends State<PaperDialog> {
       if (!mounted) return;
       _select(p);
       showAppToast(context, l10n.blankPaperNowYours(p.name));
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
       if (mounted) {
-        showAppToast(context, l10n.libraryImportFailed(friendlyError(l10n, e)));
+        showProblemToast(
+          appOverlay(context),
+          'adding paper',
+          e,
+          stack,
+          l10n.libraryImportFailed,
+        );
       }
     } finally {
       if (mounted) setState(() => _adding = false);
@@ -178,10 +184,16 @@ class _PaperDialogState extends State<PaperDialog> {
         title: typed.isEmpty ? name : typed,
         paper: name,
       ));
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
       if (!mounted) return;
       setState(() => _making = false);
-      showAppToast(context, l10n.blankPaperFailed(friendlyError(l10n, e)));
+      showProblemToast(
+        appOverlay(context),
+        'making blank pages',
+        e,
+        stack,
+        l10n.blankPaperFailed,
+      );
     }
   }
 

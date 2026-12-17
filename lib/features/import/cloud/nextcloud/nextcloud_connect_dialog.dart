@@ -5,10 +5,12 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../../report/problem_messages.dart';
 import '../cloud_accounts.dart';
 import '../cloud_drive.dart';
 import '../cloud_service.dart';
@@ -56,7 +58,7 @@ class NextcloudConnectView extends StatefulWidget {
 
 class _NextcloudConnectViewState extends State<NextcloudConnectView> {
   String _server = '';
-  String? _error;
+  Object? _error;
   bool _busy = false;
 
   /// The running sign-in, while the browser page is open.
@@ -77,7 +79,6 @@ class _NextcloudConnectViewState extends State<NextcloudConnectView> {
       (u) => launchUrl(u, mode: LaunchMode.externalApplication))(page);
 
   Future<void> _connect() async {
-    final l10n = context.l10n;
     final run = ++_run;
     final signIn =
         widget.signIn?.call() ?? NextcloudSignIn(client: widget.client);
@@ -111,11 +112,11 @@ class _NextcloudConnectViewState extends State<NextcloudConnectView> {
     } on NextcloudCancelled {
       if (mounted && run == _run) _reset(null);
     } on Object catch (e) {
-      if (mounted && run == _run) _reset(cloudErrorText(l10n, e));
+      if (mounted && run == _run) _reset(e);
     }
   }
 
-  void _reset(String? error) => setState(() {
+  void _reset(Object? error) => setState(() {
     _busy = false;
     _signIn = null;
     _page = null;
@@ -180,7 +181,10 @@ class _NextcloudConnectViewState extends State<NextcloudConnectView> {
                 ),
               ],
             ),
-          if (_error != null) CloudErrorText(_error!),
+          if (_error case final e?) ...[
+            CloudErrorText(cloudErrorText(l10n, e)),
+            if (isUnexpected(e)) ReportLink('connecting Nextcloud', e),
+          ],
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             spacing: 8,

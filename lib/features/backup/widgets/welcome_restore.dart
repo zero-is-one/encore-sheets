@@ -10,6 +10,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/settings/settings_rows.dart';
+import '../../report/problem_messages.dart';
 import '../backup_actions.dart';
 import '../backup_labels.dart';
 import '../places/backup_folder.dart';
@@ -178,6 +179,7 @@ class _WelcomeRestoreState extends State<WelcomeRestore> {
 
   List<Widget> _failed(AppLocalizations l10n) => [
     _ErrorLine(_errorText(l10n)),
+    ReportLink('restoring at first launch', _error),
     BackupButtons([
       softButton(l10n.cloudRestoreElsewhere, _elsewhere),
       amberButton(l10n.commonRetry, () => unawaited(_look(_where!))),
@@ -205,6 +207,7 @@ class _WelcomeRestoreState extends State<WelcomeRestore> {
   List<Widget> _found(AppLocalizations l10n, BackupCopy chosen) => [
     if (_error != null) ...[
       _ErrorLine(_errorText(l10n)),
+      ReportLink('restoring at first launch', _error),
       const SizedBox(height: 16),
     ],
     _Heading(l10n.cloudRestoreFound, _name(l10n)),

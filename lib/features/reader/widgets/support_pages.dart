@@ -9,11 +9,13 @@ import '../../../core/build_info.dart';
 import '../../../core/device_name.dart';
 import '../../../core/error_log.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/problem_report.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/website.dart';
+import '../../report/report_dialog.dart';
 
 /// The app's name, never translated.
 const _appName = 'Encore Sheets';
@@ -42,6 +44,7 @@ enum SupportRow {
   touchGestures,
   knowledgeBase,
   deviceInfo,
+  reportProblem,
   shareDiagnostics,
   feedback,
   website,
@@ -55,6 +58,7 @@ enum SupportRow {
     touchGestures => l10n.supportTouchGestures,
     knowledgeBase => l10n.supportKnowledgeBase,
     deviceInfo => l10n.supportDeviceInfo,
+    reportProblem => l10n.reportOpen,
     shareDiagnostics => l10n.supportShareDiagnostics,
     feedback => l10n.supportFeedback,
     website => l10n.supportWebsite,
@@ -73,6 +77,7 @@ enum SupportRow {
     latestNews => Website.news,
     touchGestures ||
     deviceInfo ||
+    reportProblem ||
     shareDiagnostics ||
     feedback ||
     releaseNotes => null,
@@ -132,6 +137,8 @@ Future<void> openSupportRow(BuildContext context, SupportRow row) async {
     case SupportRow.deviceInfo:
       final info = deviceInformation(context);
       await _showText(context, title, info, copy: info);
+    case SupportRow.reportProblem:
+      await showReportDialog(context, ProblemReport.noticed());
     case SupportRow.shareDiagnostics:
       await SharePlus.instance.share(
         ShareParams(

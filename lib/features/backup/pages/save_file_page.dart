@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/pending_files.dart';
 import '../../reader/settings/settings_rows.dart';
+import '../../report/problem_messages.dart';
 import '../backup_actions.dart';
 import '../backup_nav.dart';
 import '../widgets/backup_hero.dart';
@@ -41,6 +41,7 @@ class _SaveFilePageState extends State<SaveFilePage> {
       return nav.toast(l10n.backupFailed(l10n.cloudRestoreReadyBody));
     }
     setState(() => _making = true);
+    final overlay = appOverlay(context);
     try {
       final bytes = await createBackup(
         audio: _audio,
@@ -50,8 +51,14 @@ class _SaveFilePageState extends State<SaveFilePage> {
       if (bytes == null) return;
       nav.toast(l10n.backupCreated(formatBytes(bytes, l10n.localeName)));
       if (mounted) nav.pop();
-    } on Object catch (e) {
-      nav.toast(l10n.backupFailed(friendlyError(l10n, e)));
+    } on Object catch (e, stack) {
+      showProblemToast(
+        overlay,
+        'saving a backup file',
+        e,
+        stack,
+        l10n.backupFailed,
+      );
     } finally {
       if (mounted) setState(() => _making = false);
     }

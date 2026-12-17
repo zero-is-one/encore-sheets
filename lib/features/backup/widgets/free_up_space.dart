@@ -12,6 +12,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/widgets/reader_dialogs.dart';
+import '../../report/problem_messages.dart';
 import '../backup_actions.dart';
 import '../places/backup_folder.dart';
 import '../places/backup_places.dart';
@@ -136,7 +137,10 @@ class _FreeUpSpaceState extends State<FreeUpSpace> {
       const SizedBox(height: 16),
       ...switch ((_found, _error)) {
         (final found?, _) => _body(context, found),
-        (_, final e?) => [_text(friendlyError(context.l10n, e))],
+        (_, final e?) => [
+          _text(friendlyError(context.l10n, e)),
+          ReportLink('looking for space to free', e),
+        ],
         _ => const [
           Center(child: CircularProgressIndicator(color: EncoreColors.amber)),
         ],

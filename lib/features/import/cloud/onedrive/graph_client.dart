@@ -4,10 +4,11 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../../../../core/known_problem.dart';
 import '../oauth/oauth.dart';
 
 /// Microsoft Graph couldn't be reached, after retrying.
-class GraphOffline implements Exception {
+class GraphOffline implements KnownProblem {
   const GraphOffline();
 
   @override

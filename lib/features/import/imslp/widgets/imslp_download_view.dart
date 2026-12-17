@@ -9,6 +9,7 @@ import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../report/problem_messages.dart';
 import '../../cloud/widgets/cloud_browser_parts.dart';
 import '../../cloud/widgets/cloud_dialog.dart';
 
@@ -39,6 +40,9 @@ class _ImslpDownloadViewState extends State<ImslpDownloadView> {
   bool _fetching = false;
   String? _error;
 
+  /// What [_error] is about, when something failed.
+  Object? _cause;
+
   /// A link straight to a PDF file (IMSLP's mirrors keep the name).
   static bool _pdfLink(Uri? url) =>
       url != null && url.path.toLowerCase().endsWith('.pdf');
@@ -49,6 +53,7 @@ class _ImslpDownloadViewState extends State<ImslpDownloadView> {
     setState(() {
       _fetching = true;
       _error = null;
+      _cause = null;
     });
     try {
       final web = _web;
@@ -83,6 +88,7 @@ class _ImslpDownloadViewState extends State<ImslpDownloadView> {
       setState(() {
         _fetching = false;
         _error = l10n.imslpDownloadFailed(friendlyError(l10n, e));
+        _cause = e;
       });
     }
   }
@@ -109,6 +115,8 @@ class _ImslpDownloadViewState extends State<ImslpDownloadView> {
           ).copyWith(height: 1.45),
         ),
         if (_error != null) CloudErrorText(_error!),
+        if (_cause case final e? when isUnexpected(e))
+          ReportLink('downloading from IMSLP', e),
         Expanded(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),

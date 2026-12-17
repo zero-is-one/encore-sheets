@@ -30,3 +30,14 @@ The controls sit over the music and hide while you read. Tap the middle of the p
 ### Get help
 
 **Tools** › **Support** has this guide, the **Touch gestures** introduction you saw on first launch, the release notes, and **Feedback and support**, which starts a message with your app version and device details filled in.
+
+### Report a problem
+
+When something fails unexpectedly, the message has a **Report** button or a **Report this problem** link. If something went wrong without a message, Encore offers to report it the next time you start it. You can also open **Tools** › **Support** › **Report a problem…** at any time.
+
+You see what the report says before it goes anywhere: your app version, your system and technical details of the error. File names and score titles are left out. Then choose:
+
+- **Report on GitHub** opens a filled-in issue in your browser. Anyone can read it, and you need a GitHub account.
+- **Send by email** opens a filled-in message to issues@encoresheets.com in your mail app. No account needed.
+
+Add what you were doing, then send it. Encore sends nothing by itself. **Copy details and error log** copies a longer version to paste into your report.
