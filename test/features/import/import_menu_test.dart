@@ -16,10 +16,9 @@ Future<void> _pump(
   ValueChanged<ImportSource>? onSource,
   VoidCallback? onBlankPaper,
   ValueChanged<CloudAccount>? onAccount,
-  ValueChanged<CloudService>? onConnect,
-  ValueChanged<CloudAccount>? onDisconnect,
+  VoidCallback? onConnectCloud,
+  VoidCallback? onManageCloud,
   ValueChanged<CloudAccount>? onReconnect,
-  ValueChanged<CloudAccount>? onPickGoogle,
   ValueChanged<OtherApp>? onOtherApp,
   VoidCallback? onImslp,
 }) => tester.pumpWidget(
@@ -33,10 +32,9 @@ Future<void> _pump(
             accounts: accounts,
             offline: offline,
             onAccount: onAccount,
-            onConnect: onConnect,
-            onDisconnect: onDisconnect,
+            onConnectCloud: onConnectCloud,
+            onManageCloud: onManageCloud,
             onReconnect: onReconnect,
-            onPickGoogle: onPickGoogle,
             onOtherApp: onOtherApp,
             onImslp: onImslp,
           ),
@@ -80,36 +78,6 @@ void main() {
     expect(picked, [ImportSource.files, ImportSource.scan]);
   });
 
-  testWidgets('lists only the services this build can connect, with hints', (
-    tester,
-  ) async {
-    // Tests are built without client ids: no Google, Dropbox or OneDrive.
-    final connected = <CloudService>[];
-    await _pump(tester, onConnect: connected.add);
-    await tester.tap(find.text('Connect a cloud service'));
-    await tester.pump();
-
-    for (final name in [
-      'Google Drive',
-      'Dropbox',
-      'OneDrive',
-      'iCloud Drive',
-    ]) {
-      expect(find.text(name), findsNothing);
-    }
-    expect(find.text('Coming soon'), findsNothing);
-    expect(find.text('Your server’s address, then sign in'), findsOneWidget);
-    expect(find.text('Address, user name and password'), findsOneWidget);
-
-    await tester.tap(find.text('Nextcloud'));
-    await tester.tap(find.text('Other WebDAV server'));
-    expect(connected, [CloudService.nextcloud, CloudService.webDav]);
-
-    await tester.tap(find.text('Cloud'));
-    await tester.pump();
-    expect(find.text('From Files'), findsOneWidget);
-  });
-
   testWidgets('iCloud Drive is a source from the start on iPad and Mac', (
     tester,
   ) async {
@@ -118,17 +86,11 @@ void main() {
         // A fresh menu per platform (not the last run's cloud list).
         await tester.pumpWidget(const SizedBox());
         final picked = <ImportSource>[];
-        final connected = <CloudService>[];
-        await _pump(tester, onSource: picked.add, onConnect: connected.add);
+        await _pump(tester, onSource: picked.add);
 
         expect(find.text('Via the file picker'), findsOneWidget);
         await tester.tap(find.text('iCloud Drive'));
-        await tester.tap(find.text('Connect a cloud service'));
-        await tester.pump();
-        expect(find.text('Via the file picker · no sign-in'), findsOneWidget);
-        await tester.tap(find.text('iCloud Drive'));
-        expect(picked, [ImportSource.iCloud, ImportSource.iCloud]);
-        expect(connected, isEmpty);
+        expect(picked, [ImportSource.iCloud]);
       });
     }
   });
@@ -145,10 +107,6 @@ void main() {
       expect(find.text('Via the file picker'), findsOneWidget);
       await tester.tap(find.text('Google Drive'));
       expect(picked, [ImportSource.googleDrive]);
-
-      await tester.tap(find.text('Connect a cloud service'));
-      await tester.pump();
-      expect(find.text('iCloud Drive'), findsNothing);
     });
   });
 
@@ -198,7 +156,7 @@ void main() {
     );
   });
 
-  testWidgets('shows connected accounts as sources, and disconnects them', (
+  testWidgets('shows connected accounts as sources, and opens Cloud accounts', (
     tester,
   ) async {
     const account = CloudAccount(
@@ -206,12 +164,13 @@ void main() {
       name: 'Band folder',
     );
     final opened = <CloudAccount>[];
-    final dropped = <CloudAccount>[];
+    final windows = <String>[];
     await _pump(
       tester,
       accounts: [account],
       onAccount: opened.add,
-      onDisconnect: dropped.add,
+      onConnectCloud: () => windows.add('connect'),
+      onManageCloud: () => windows.add('manage'),
     );
 
     expect(find.text('Connect another service'), findsOneWidget);
@@ -219,10 +178,8 @@ void main() {
     expect(opened, [account]);
 
     await tester.tap(find.text('Manage'));
-    await tester.pump();
-    expect(find.text('CONNECTED'), findsOneWidget);
-    await tester.tap(find.text('Disconnect'));
-    expect(dropped, [account]);
+    await tester.tap(find.text('Connect another service'));
+    expect(windows, ['manage', 'connect']);
   });
 
   testWidgets('a signed-out account signs in again instead of opening', (
@@ -259,11 +216,13 @@ void main() {
       name: 'Band folder',
     );
     final opened = <CloudAccount>[];
+    var connecting = 0;
     await _pump(
       tester,
       accounts: [account],
       offline: true,
       onAccount: opened.add,
+      onConnectCloud: () => connecting++,
     );
 
     expect(find.text('Offline'), findsOneWidget);
@@ -272,31 +231,9 @@ void main() {
     await tester.tap(find.text('Connect another service'));
     await tester.pump();
     expect(opened, isEmpty);
-    expect(find.text('CONNECTED'), findsNothing);
+    expect(connecting, 0);
     // This device still works.
     expect(find.text('From Files'), findsOneWidget);
-  });
-
-  testWidgets('explains Google Drive’s access, with a way to pick more', (
-    tester,
-  ) async {
-    const account = CloudAccount(
-      service: CloudService.googleDrive,
-      name: 'band.library@gmail.com',
-    );
-    final picks = <CloudAccount>[];
-    await _pump(tester, accounts: [account], onPickGoogle: picks.add);
-    await tester.tap(find.text('Manage'));
-    await tester.pump();
-
-    expect(
-      find.text(
-        'Encore Sheets sees only the files and folders you pick for it.',
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Pick more…'));
-    expect(picks, [account]);
   });
 
   testWidgets('the shelf opens the Blank paper window', (tester) async {

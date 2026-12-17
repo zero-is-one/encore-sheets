@@ -18,7 +18,6 @@ class ImportMenuRow extends StatelessWidget {
     this.trailing,
     this.tint = Colors.white,
     this.accent = false,
-    this.directionalIcon = false,
     super.key,
   });
 
@@ -40,9 +39,6 @@ class ImportMenuRow extends StatelessWidget {
   /// An amber "add" row: dashed tile, amber title.
   final bool accent;
 
-  /// Mirrors the icon in right-to-left languages (back chevrons).
-  final bool directionalIcon;
-
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
@@ -50,14 +46,7 @@ class ImportMenuRow extends StatelessWidget {
     final tile = SizedBox(
       width: 36,
       height: 36,
-      child: Center(
-        child: AppIcon(
-          icon,
-          size: 14,
-          color: iconColor,
-          directional: directionalIcon,
-        ),
-      ),
+      child: Center(child: AppIcon(icon, size: 14, color: iconColor)),
     );
     final row = Padding(
       padding: const EdgeInsets.all(10),
