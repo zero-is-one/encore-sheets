@@ -12148,10 +12148,6 @@
   "@libraryRename": {
     "description": "Item in a library's ⋯ menu (in the library menu) that renames that library."
   },
-  "categoriesMenu": "Categories…",
-  "@categoriesMenu": {
-    "description": "Item in a library's ⋯ menu (in the library menu) that opens its categories. A category (like Instrument or Age group) has values (like Violin, Tuba); each score picks its values, and each category is its own section in Filters."
-  },
   "categoriesTitle": "Categories",
   "@categoriesTitle": {
     "description": "Title of the popup where the user makes and edits a library's categories, and the label of the categories part of a score's Metadata. A category (like Instrument or Age group) has values (like Violin, Tuba); each score picks its values, and each category is its own section in Filters."
