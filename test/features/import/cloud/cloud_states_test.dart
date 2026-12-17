@@ -42,6 +42,14 @@ Future<T? Function()> _launch<T>(WidgetTester tester, Widget child) async {
   return () => result;
 }
 
+/// Google's answer about whose Drive it is.
+http.Response _anna() => http.Response(
+  jsonEncode({
+    'user': {'emailAddress': 'anna@example.com'},
+  }),
+  200,
+);
+
 /// Lets fake network answers arrive (spinners never settle).
 Future<void> _run(WidgetTester tester) async {
   for (var i = 0; i < 12; i++) {
@@ -191,9 +199,17 @@ void main() {
     tester,
   ) async {
     final asked = <String>[];
+    // Connected before, and signed out since: picking signs it in again.
+    final store = CloudAccounts.load();
+    final old = await store.add(
+      service: CloudService.googleDrive,
+      name: 'anna@example.com',
+    );
+    store.setSignedOut(old.id, true);
     final result = await _launch<List<XFile>>(
       tester,
       GooglePickView(
+        accounts: store,
         authorize: () async => (
           tokens: OAuthTokens(
             access: 'acc',
@@ -208,6 +224,7 @@ void main() {
             return http.Response('', 401);
           }
           final id = r.url.pathSegments.last;
+          if (id == 'about') return _anna();
           if (r.url.queryParameters['fields'] == 'name') {
             final name = id == 'f1' ? 'Sonata.pdf' : 'notes.xlsx';
             return http.Response(jsonEncode({'name': name}), 200);
@@ -223,14 +240,49 @@ void main() {
     expect(await files.single.readAsString(), '%PDF');
     // The .xlsx was looked at, never downloaded.
     expect(asked.where((u) => u.contains('alt=media')), hasLength(1));
+    expect(store.all.single.id, old.id);
+    expect(store.all.single.signedOut, isFalse);
+    expect(await store.secret(store.all.single), contains('acc'));
   });
 
-  testWidgets('Google’s picker: nothing picked offers Try again', (
-    tester,
-  ) async {
+  testWidgets('Google’s picker: a failed sign-in says so', (tester) async {
+    final store = CloudAccounts.load();
     await _launch<List<XFile>>(
       tester,
       GooglePickView(
+        accounts: store,
+        authorize: () async => throw const OAuthFailed('timeout'),
+      ),
+    );
+    await _run(tester);
+    expect(
+      find.text('Couldn’t sign in to Google Drive. Try again, or cancel.'),
+      findsOneWidget,
+    );
+    expect(store.all, isEmpty);
+  });
+
+  test('Google’s picker suggests the tapped account', () {
+    const account = CloudAccount(
+      service: CloudService.googleDrive,
+      name: 'anna@example.com',
+    );
+    expect(
+      googlePickerConfig(account: account).extra['login_hint'],
+      'anna@example.com',
+    );
+    expect(googlePickerConfig().extra, isNot(contains('login_hint')));
+  });
+
+  testWidgets('Google’s picker: nothing picked connects, offers Try again', (
+    tester,
+  ) async {
+    final store = CloudAccounts.load();
+    await _launch<List<XFile>>(
+      tester,
+      GooglePickView(
+        accounts: store,
+        client: MockClient((_) async => _anna()),
         authorize: () async => (
           tokens: OAuthTokens(
             access: 'a',
@@ -243,6 +295,7 @@ void main() {
     );
     await _run(tester);
     expect(find.text('No files came back from Google Drive.'), findsOneWidget);
+    expect(store.all.single.name, 'anna@example.com');
     expect(find.text('Try again'), findsOneWidget);
   });
 

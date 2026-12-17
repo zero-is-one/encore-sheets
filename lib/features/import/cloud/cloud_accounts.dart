@@ -54,6 +54,23 @@ class CloudAccounts extends ChangeNotifier {
     return account;
   }
 
+  /// Keeps a sign-in to [service] as [name]: the account already connected
+  /// under that name takes [secret] (and is signed in again), or a new one
+  /// is added.
+  Future<CloudAccount> signedIn({
+    required CloudService service,
+    required String name,
+    required String secret,
+  }) async {
+    for (final a in _all) {
+      if (a.service != service || a.name != name) continue;
+      await setSecret(a, secret);
+      setSignedOut(a.id, false);
+      return byId(a.id) ?? a;
+    }
+    return add(service: service, name: name, secret: secret);
+  }
+
   /// Forgets [account] and its secret. Nothing on the service changes.
   Future<void> remove(CloudAccount account) async {
     _all = [

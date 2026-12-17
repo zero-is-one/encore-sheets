@@ -4,7 +4,7 @@ Tap the **Import** button (the music note with a plus) in the top bar. With no s
 
 - **From Files:** PDFs, images, Word documents (.docx), text and ChordPro song sheets, and music notation: MusicXML, MuseScore, LilyPond and ABC. Notation files are engraved into pages; each tune in an ABC file becomes its own score. Files shared from Encore Sheets open here too.
 - **Scan with camera:** photograph pages one after another; the camera finds each page for you. See **Scan paper music** below.
-- **Cloud:** browse Google Drive, Dropbox, OneDrive, Nextcloud or any WebDAV server after signing in. From Google Drive, the app sees only the files you pick for it. On iPad and Mac, **iCloud Drive** opens the file picker.
+- **Cloud:** browse Dropbox, OneDrive, Nextcloud or any WebDAV server after signing in. For Google Drive, you sign in and pick files on Google's own page in your browser, then come back to import them; the app sees only the files you pick for it. Tap the account again to pick more. On iPad and Mac, **iCloud Drive** opens the file picker.
 - **Google Drive** (Android, with the Drive app installed): opens the file picker in your Drive, with no sign-in. Hold a file to select several. If the picker opens somewhere else, choose **Drive** in its side menu.
 - **Blank paper:** make a new score of empty music paper, with as many pages as you want.
 - **IMSLP:** search a large library of free scores, most in the public domain, and import them with their details filled in. Each file shows its license; some editions are still under copyright in some countries, and the app says so.
