@@ -3,6 +3,9 @@ import 'dart:ui';
 
 import 'ink_model.dart';
 import 'ink_text_metrics.dart';
+import 'ink_tone.dart';
+
+export 'ink_tone.dart';
 
 /// A path through [pts] (pixels), smoothed through the midpoints.
 Path smoothPath(List<Offset> pts) {
@@ -101,10 +104,6 @@ Path dashed(Path path, double width) => dashedFrom(path, width).dashes;
   }
   return (dashes: out, end: end);
 }
-
-/// Maps a note's colors for the paper it's on (night paper inverts them,
-/// so notes stay readable; toned paper tints them, so white doesn't glare).
-typedef InkTone = Color Function(Color c);
 
 /// Paints text item [i] with its box's top-left at [at] (pixels), in
 /// [color] (its opacity applied), [k] pixels per point: its fill, then its

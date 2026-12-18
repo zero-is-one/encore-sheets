@@ -35,7 +35,7 @@ class InkLayer extends StatefulWidget {
   /// While marking up: its ink selection is boxed.
   final AnnotationSession? session;
 
-  /// Text colors for the paper (see [InkTone]).
+  /// The ink's colors on the paper (see [InkTone]).
   final InkTone? tone;
 
   @override
@@ -135,7 +135,7 @@ class InkPainter extends CustomPainter {
   /// How much pressure thins a stroke (Settings › Variable width).
   final double amount;
 
-  /// Text colors for the paper (see [InkTone]).
+  /// The ink's colors on the paper (see [InkTone]).
   final InkTone? tone;
 
   /// Text without a border gets a thin outline, so a note being moved
@@ -169,14 +169,14 @@ class InkPainter extends CustomPainter {
   }
 
   /// [items] in order, then their outlines and selection boxes on top.
-  /// Highlighters one after another share a layer that multiplies with the
+  /// Highlighters one after another share a layer that blends with the
   /// page as one, each drawn into it plainly.
   void _paintItems(Canvas canvas, Size size) {
     final k = size.width / 800;
     var n = 0;
     while (n < items.length) {
       final mark = items[n];
-      // A single draw can multiply directly. Overlapping marks and strokes
+      // A single draw can blend directly. Overlapping marks and strokes
       // made of several draws must still composite as one group.
       if (mark.kind != InkKind.highlighter ||
           ((n + 1 == items.length ||
@@ -216,7 +216,7 @@ class InkPainter extends CustomPainter {
       canvas.save();
       final area = bounds!.inflate(2);
       canvas.clipRect(area, doAntiAlias: false);
-      canvas.saveLayer(area, Paint()..blendMode = BlendMode.multiply);
+      canvas.saveLayer(area, Paint()..blendMode = InkTone.under(tone));
       while (n < end) {
         paintItem(
           canvas,
@@ -224,6 +224,7 @@ class InkPainter extends CustomPainter {
           items[n++],
           k,
           amount,
+          tone: tone,
           blend: BlendMode.srcOver,
         );
       }
@@ -280,8 +281,8 @@ class InkPainter extends CustomPainter {
 }
 
 /// Paints [i] on a page of [size], [k] logical pixels per design point;
-/// text in colors for the paper ([tone]). A highlighter multiplies with
-/// what's under it unless [blend] says otherwise (see [InkPainter]).
+/// in its colors for the paper ([tone]). A highlighter blends with what's
+/// under it unless [blend] says otherwise (see [InkPainter]).
 void paintItem(
   Canvas canvas,
   Size size,
@@ -292,18 +293,30 @@ void paintItem(
   BlendMode? blend,
 }) {
   Offset at(Offset f) => Offset(f.dx * size.width, f.dy * size.height);
-  final color = i.color.withValues(alpha: i.color.a * i.opacity);
+  final color = switch (i.kind) {
+    // These take the tone as they're painted.
+    InkKind.text ||
+    InkKind.stamp => i.color.withValues(alpha: i.color.a * i.opacity),
+    _ => strokeColor(i, tone),
+  };
   switch (i.kind) {
     case InkKind.text || InkKind.stamp:
       if (i.points.isEmpty) return;
       if (i.kind == InkKind.stamp) {
-        paintStamp(canvas, at(i.points.first), i.text, i.width * k, color);
+        paintStamp(
+          canvas,
+          at(i.points.first),
+          i.text,
+          i.width * k,
+          color,
+          tone: tone,
+        );
         return;
       }
       paintText(canvas, at(i.points.first), i, color, k, tone: tone);
     case InkKind.pen || InkKind.highlighter:
       final highlighter = i.kind == InkKind.highlighter;
-      final paint = inkPaint(i, color, blend: blend);
+      final paint = inkPaint(i, color, tone: tone, blend: blend);
       final pts = i.points;
       if (pts.isEmpty) return;
       if (i.style.box) {
@@ -331,8 +344,8 @@ void paintItem(
         canvas.drawPath(
           strokePath([for (final p in pts) at(p)], i.style),
           Paint()
-            ..color = i.style.fill!
-            ..blendMode = blend ?? BlendMode.multiply,
+            ..color = tone?.highlight(i.style.fill!) ?? i.style.fill!
+            ..blendMode = blend ?? InkTone.under(tone),
         );
         if (color.a == 0) return;
       }
@@ -340,10 +353,18 @@ void paintItem(
   }
 }
 
+/// The color stroke [i] draws in on the paper ([tone]), its opacity
+/// included.
+Color strokeColor(InkItem i, InkTone? tone) {
+  final c = i.color.withValues(alpha: i.color.a * i.opacity);
+  if (tone == null) return c;
+  return i.kind == InkKind.highlighter ? tone.highlight(c) : tone.mark(c);
+}
+
 /// The paint stroke [i] draws with, in [color]: round ends and joins for
 /// a pen (sharp corners for shapes), square ends for a highlighter, which
-/// multiplies unless [blend] says otherwise.
-Paint inkPaint(InkItem i, Color color, {BlendMode? blend}) {
+/// lies under the music ([InkTone.under]) unless [blend] says otherwise.
+Paint inkPaint(InkItem i, Color color, {InkTone? tone, BlendMode? blend}) {
   final highlighter = i.kind == InkKind.highlighter;
   return Paint()
     ..color = color
@@ -353,7 +374,7 @@ Paint inkPaint(InkItem i, Color color, {BlendMode? blend}) {
     ..strokeJoin = i.style.straight ? StrokeJoin.miter : StrokeJoin.round
     ..strokeMiterLimit = 5
     ..blendMode =
-        blend ?? (highlighter ? BlendMode.multiply : BlendMode.srcOver);
+        blend ?? (highlighter ? InkTone.under(tone) : BlendMode.srcOver);
 }
 
 /// Draws [parts] with [paint], each in [color] times its alpha.

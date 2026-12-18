@@ -5,8 +5,8 @@ import 'package:flutter/painting.dart';
 
 import '../stamps/stamps.dart' show StampImages;
 import 'ink_model.dart';
-import 'ink_paint_parts.dart' show InkTone;
 import 'ink_text_metrics.dart';
+import 'ink_tone.dart';
 
 /// A page's settled ink, recorded once as a picture and replayed on every
 /// paint until what it shows changes: its items, selection, size, paper

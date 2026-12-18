@@ -8,6 +8,7 @@ import '../stamps/stamps.dart' show StampImages;
 import '../stylus/pen_hover.dart';
 import 'ink_model.dart';
 import 'ink_painter.dart';
+import 'ink_tone.dart';
 
 /// Follows a pen held just above one page, or a mouse over it, and keeps
 /// the [mark] to show there. Fingers never count. An Apple Pencil hovers as
@@ -185,20 +186,24 @@ class PenMark extends HoverMark {
     required this.color,
     required this.width,
     required this.flat,
+    this.tone,
   });
 
-  /// Its opacity included.
+  /// The pen's own, its opacity included.
   final Color color;
 
   /// In points on a page 800 wide.
   final double width;
   final bool flat;
 
+  /// The paper's, for the dot to look as the ink will.
+  final InkTone? tone;
+
   /// The outline's least distance from the middle, on the screen.
   static const _least = 5.0;
 
   @override
-  Object get _key => (at, px, color, width, flat);
+  Object get _key => (at, px, color, width, flat, tone);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -212,9 +217,9 @@ class PenMark extends HoverMark {
     canvas.drawPath(
       shape(r),
       Paint()
-        ..color = color
-        // As the highlighter's ink (see `inkPaint`).
-        ..blendMode = flat ? BlendMode.multiply : BlendMode.srcOver,
+        // As the ink (see `strokeColor` and `inkPaint`).
+        ..color = (flat ? tone?.highlight(color) : tone?.mark(color)) ?? color
+        ..blendMode = flat ? InkTone.under(tone) : BlendMode.srcOver,
     );
     _outline(canvas, shape(math.max(r + 1.5 * px, _least * px)));
   }
@@ -244,32 +249,33 @@ class EraserMark extends HoverMark {
 }
 
 /// A stamp: a faint copy of [ink], the stamp as it would be placed. One
-/// that hardly shows on the [paper] (black on night paper) is outlined.
+/// that hardly shows on the paper (white on white paper) is outlined.
 class StampMark extends HoverMark {
   const StampMark(
     super.at,
     super.px,
     this.ink, {
     required this.look,
-    required this.paper,
+    this.tone,
   });
 
   final List<InkItem> ink;
 
   /// What [ink] was made from, [at] aside.
   final Object look;
-  final Color paper;
+
+  /// The paper's.
+  final InkTone? tone;
 
   static const _faint = 0.55;
 
   @override
-  Object get _key => (at, px, look, paper);
+  Object get _key => (at, px, look, tone);
 
   bool _shows(InkItem i) {
-    final c = Color.alphaBlend(
-      i.color.withValues(alpha: i.color.a * i.opacity * _faint),
-      paper,
-    );
+    final paper = tone?.call(Colors.white) ?? Colors.white;
+    final ink = strokeColor(i, tone);
+    final c = Color.alphaBlend(ink.withValues(alpha: ink.a * _faint), paper);
     final (a, b) = (c.computeLuminance(), paper.computeLuminance());
     return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05) > 1.4;
   }
@@ -284,6 +290,7 @@ class StampMark extends HoverMark {
         i.withOpacity(i.opacity * _faint),
         size.width / 800,
         0,
+        tone: tone,
       );
     }
     if (ink.any(_shows)) return;

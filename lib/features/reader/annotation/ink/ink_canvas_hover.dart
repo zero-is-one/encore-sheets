@@ -46,6 +46,7 @@ extension _Hover on _InkCanvasState {
           color: pen.color.withValues(alpha: pen.color.a * pen.opacity),
           width: corner ? math.min(pen.width, 2) : pen.width,
           flat: pen.flat,
+          tone: _s.tone,
         );
       case AnnotationTool.eraser:
         return switch (ToolSettings.shared.erase) {
@@ -67,7 +68,7 @@ extension _Hover on _InkCanvasState {
           px,
           _stampItems(at),
           look: (_s.stamp, _stampColor, prefs.size, prefs.opacity, _aspect),
-          paper: _s.tone?.call(Colors.white) ?? Colors.white,
+          tone: _s.tone,
         );
       default:
         return null;
