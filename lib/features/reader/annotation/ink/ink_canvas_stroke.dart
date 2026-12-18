@@ -187,11 +187,12 @@ extension _Stroke on _InkCanvasState {
         _stylus && pen.pressure ? _pressures : const [],
         _tilts,
         amount,
+        tone: _s.tone,
       );
       return;
     }
     if (_current() case final item?) {
-      paintItem(canvas, size, item, size.width / 800, amount);
+      paintItem(canvas, size, item, size.width / 800, amount, tone: _s.tone);
     }
   }
 

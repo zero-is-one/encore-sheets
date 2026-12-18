@@ -135,7 +135,7 @@ class AnnotationSession extends ChangeNotifier {
   /// The text note open in the inline editor, if one is.
   TextEdit? textEdit;
 
-  /// Text colors for the reader's paper (set by the reader).
+  /// Markings' colors on the reader's paper (set by the reader).
   InkTone? tone;
 
   /// How far the page is lifted (logical pixels) so the note being typed

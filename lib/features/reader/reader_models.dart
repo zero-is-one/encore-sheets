@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
+import 'annotation/ink/ink_tone.dart';
 import 'reader_gestures.dart';
 import 'settings/app_prefs.dart';
 import 'settings/general_settings.dart';
@@ -72,14 +73,16 @@ enum Paper {
     ],
   };
 
-  /// Text notes' colors on this paper: put through [matrix] like the
-  /// page, so on night paper dark notes turn light and white fills dark,
-  /// and on toned paper white takes the paper's tone. Null on white.
-  Color Function(Color c)? get inkTone => _tones[this];
+  /// Markings' colors on this paper. Text notes go through [matrix] like
+  /// the page, so on night paper dark notes turn light and white fills
+  /// dark, and on toned paper white takes the paper's tone. On night paper
+  /// other dark ink turns light too, and highlighter glows. Null on white.
+  InkTone? get inkTone => _tones[this];
 
-  static final _tones = <Paper, Color Function(Color c)>{
+  static final _tones = <Paper, InkTone>{
     for (final p in Paper.values)
-      if (p.matrix case final m?) p: (c) => _through(m, c),
+      if (p.matrix case final m?)
+        p: InkTone((c) => _through(m, c), dark: p == Paper.night),
   };
 
   static Color _through(List<double> m, Color c) {
