@@ -240,6 +240,13 @@ class _InkCanvasState extends State<InkCanvas> {
       _s.stylusDown = true;
       _s.onStylusDown?.call();
     }
+    if (_undoButton(e) && _s.undo()) {
+      // The undo went to another page: this press draws nothing.
+      _pointer = null;
+      _s.stylusDown = false;
+      if (_stylus) _s.onStylusUp?.call();
+      return;
+    }
     _active = _toolFor(e);
     _lock = _lockFor(_active!, e.position);
     final at = _point(e, size);

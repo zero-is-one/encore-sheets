@@ -278,15 +278,16 @@ extension _Stroke on _InkCanvasState {
     if (kept.length != items.length) widget.ink.setPage(widget.page, kept);
   }
 
+  /// The stylus's side button is held, and set to Undo.
+  bool _undoButton(PointerEvent e) =>
+      e.kind != PointerDeviceKind.invertedStylus &&
+      e.buttons & kSecondaryStylusButton != 0 &&
+      StylusPrefs.shared.button == StylusAction.undo;
+
   /// The tool for this touch: an inverted stylus (its eraser end) erases,
   /// and the side button does what Settings › Stylus says.
-  /// Sets [_strokePen], and runs Undo when the button does that.
+  /// Sets [_strokePen].
   AnnotationTool _toolFor(PointerEvent e) {
-    if (e.kind != PointerDeviceKind.invertedStylus &&
-        e.buttons & kSecondaryStylusButton != 0 &&
-        StylusPrefs.shared.button == StylusAction.undo) {
-      _s.undo();
-    }
     final hand = _handFor(e);
     _strokePen = hand.pen;
     return hand.tool;

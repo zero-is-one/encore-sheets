@@ -1,3 +1,5 @@
+import 'dart:ui' show Rect;
+
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/library/library.dart';
@@ -187,18 +189,34 @@ class ScoreInk extends ChangeNotifier {
 
   void add(int page, InkItem item) => setPage(page, [...on(page), item]);
 
-  void undo() {
+  /// Takes back the last step; returns where, or null with none.
+  InkChange? undo() {
     final e = _undo.isEmpty ? null : _undo.removeLast();
-    if (e == null) return;
+    if (e == null) return null;
     _redo.add(e);
     _put(e.page, e.before);
+    return _changeOf(e);
   }
 
-  void redo() {
+  /// Does the last undone step again; returns where, or null with none.
+  InkChange? redo() {
     final e = _redo.isEmpty ? null : _redo.removeLast();
-    if (e == null) return;
+    if (e == null) return null;
     _undo.add(e);
     _put(e.page, e.after);
+    return _changeOf(e);
+  }
+
+  InkChange _changeOf(_Edit e) {
+    final before = Set<InkItem>.identity()..addAll(e.before);
+    final after = Set<InkItem>.identity()..addAll(e.after);
+    final aspect = aspectOn(e.page);
+    Rect? spot;
+    for (final i in before.difference(after).union(after.difference(before))) {
+      final b = i.boundsOn(aspect);
+      spot = spot?.expandToInclude(b) ?? b;
+    }
+    return (page: e.page, spot: spot);
   }
 
   /// Steps taken since [mark] (a [checkpoint]); for Discard changes.
@@ -337,6 +355,10 @@ class ScoreInk extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+/// Where an undo or redo changed the ink: the 0-based page, and the box (in
+/// page fractions) around what came, went or changed there.
+typedef InkChange = ({int page, Rect? spot});
 
 class _Edit {
   _Edit(this.page, this.before, this.after);

@@ -292,6 +292,8 @@ extension _ActionButtons on _ReaderScreenState {
             page: i,
             onMessage: _showToast,
           ),
+        if (_undone case (:final page, :final spot?) when page == i)
+          UndoOutline(key: ValueKey(_undone), spot: spot),
       ],
     );
   }

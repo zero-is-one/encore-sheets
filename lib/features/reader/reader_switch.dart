@@ -148,6 +148,8 @@ extension _PieceSwitch on _ReaderScreenState {
       _note = null;
       if (!_entire) _hit = null;
       if (_backTo != null) _backPiece ??= from;
+      _undoLanded = null;
+      _undone = null;
       _zonesFor = null;
     });
     // The crop bar and handles still listen to it until this frame is built.

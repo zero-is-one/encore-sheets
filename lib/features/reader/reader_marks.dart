@@ -110,6 +110,14 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// is in. Null for a jump within this piece.
   int? _backPiece;
 
+  /// The Back pill is there for an undo (or redo) that went to this page:
+  /// more of them keep the page it points at ([_UndoFollow]).
+  int? _undoLanded;
+
+  /// What that undo changed, outlined for a moment.
+  InkChange? _undone;
+  Timer? _undoneTimer;
+
   /// The page zooms for how the reader is held now (the window's shape on
   /// a desktop).
   Map<int, PageZoom> get _zoomsHere {
@@ -157,6 +165,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   void _disposeMarks() {
     _waiting.dispose();
     _backTimer?.cancel();
+    _undoneTimer?.cancel();
     _annotation.dispose();
     _editor?.dispose();
     _crop?.dispose();
@@ -181,6 +190,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     setState(() {
       _backTo = from;
       _backPiece = piece;
+      _undoLanded = null;
     });
     _hideBackLater();
   }
