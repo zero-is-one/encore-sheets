@@ -23,6 +23,16 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// Support (Support in the Tools menu).
   bool _support = false;
 
+  /// The open score's pages showing now, for Print and Share: two in a
+  /// spread, or half-way through a half-page turn. Scrolling shows bits of
+  /// several, so there it's the page you're on.
+  PageRange get _openPages => (
+    from: _page,
+    to: (_twoUp && !_opts.reflow && !_opts.continuous) || (_halfView && _half)
+        ? math.min(_page + 1, math.max(_page, _pageCount - 1))
+        : _page,
+  );
+
   /// A card from the Tools menu (share, backup, sync, ensemble).
   ToolCard? _toolCard;
 
@@ -182,6 +192,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
     return switch (card) {
       ToolCard.shareScore => ShareCard.score(
         score: _score,
+        openPages: _openPages,
         inSetlist: widget.setlist,
         onClose: close,
         onToast: _showToast,

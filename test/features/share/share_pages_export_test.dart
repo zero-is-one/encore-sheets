@@ -1,0 +1,121 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/share/score_package.dart';
+import 'package:encore_sheets/features/share/share_export.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pdf/pdf.dart' show PdfPageFormat;
+import 'package:pdf/widgets.dart' as pw;
+import 'package:pdfrx/pdfrx.dart';
+
+/// Six blank pages, told apart by their width: 100, 110, … 150.
+Future<Uint8List> _sixPages() {
+  final doc = pw.Document();
+  for (var i = 0; i < 6; i++) {
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat(100.0 + i * 10, 200),
+        build: (_) => pw.SizedBox(),
+      ),
+    );
+  }
+  return doc.save();
+}
+
+/// A red line across page [page] (0-based) of [s].
+void _mark(Score s, int page) => ScoreInk.of(s.id).add(
+  page,
+  const InkItem(
+    kind: InkKind.pen,
+    layer: 0,
+    color: Color(0xFFFF0000),
+    width: 8,
+    points: [Offset(0.1, 0.5), Offset(0.9, 0.5)],
+  ),
+);
+
+/// Each page of [pdf]: its width, and whether there's red ink on it.
+Future<List<(int, bool)>> _read(Uint8List pdf) async {
+  final doc = await PdfDocument.openData(pdf);
+  try {
+    final out = <(int, bool)>[];
+    for (final page in doc.pages) {
+      final img = (await page.render(backgroundColor: 0xFFFFFFFF))!;
+      final px = img.pixels;
+      // BGRA.
+      final red = [
+        for (var i = 0; i < px.length; i += 4)
+          if (px[i + 2] > 180 && px[i] < 140) i,
+      ].isNotEmpty;
+      out.add((page.width.round(), red));
+      img.dispose();
+    }
+    return out;
+  } finally {
+    await doc.dispose();
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory tmp;
+  late Score book;
+
+  setUpAll(() => pdfrxInitialize());
+
+  setUp(() async {
+    tmp = Directory.systemTemp.createTempSync('encore-share-pages-');
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    book = await Library.shared.importPdf(
+      await _sixPages(),
+      fileName: 'book.pdf',
+    );
+  });
+
+  tearDown(() async {
+    await AppStorage.flush();
+    await Library.close();
+    AppStorage.reset();
+    ScoreInk.clearCache();
+    ScoreMarks.clearCache();
+    tmp.deleteSync(recursive: true);
+  });
+
+  test('some pages go out, each with its own markings', () async {
+    _mark(book, 3);
+    const pages = (from: 2, to: 3);
+    expect(await _read(await markedPdf(book, pages: pages)), [
+      (120, false),
+      (130, true),
+    ]);
+    expect(await _read(await scorePdfBytes(book, pages: pages)), [
+      (120, false),
+      (130, false),
+    ]);
+  });
+
+  test('a separate piece counts from its own first page', () async {
+    final piece = Library.shared.addItem(book, title: 'Piece', from: 2, to: 4);
+    _mark(piece, 1);
+    const second = (from: 1, to: 1);
+    expect(await _read(await markedPdf(piece, pages: second)), [(130, true)]);
+    expect(await _read(await scorePdfBytes(piece, pages: second)), [
+      (130, false),
+    ]);
+    // Whole, it's only its own pages, not the book's.
+    expect(await _read(await scorePdfBytes(piece)), hasLength(3));
+    // Asked past its end, it stays inside the piece.
+    expect(await _read(await scorePdfBytes(piece, pages: (from: 1, to: 9))), [
+      (130, false),
+      (140, false),
+    ]);
+  });
+}

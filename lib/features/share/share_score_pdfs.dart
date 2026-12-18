@@ -8,12 +8,57 @@ import '../../core/widgets/app_toast.dart';
 import '../reader/settings/app_prefs.dart';
 import '../report/problem_messages.dart';
 import 'score_package.dart';
+import 'share_card.dart';
 import 'share_export.dart';
+import 'share_formats.dart';
+
+/// Shares [score] from a list (a row's ⋯ › Share): the Share card, over the
+/// list, on Clean PDF. No page of it is open, so it doesn't offer This page.
+Future<void> shareScoreFromList(BuildContext context, Score score) async {
+  final l10n = context.l10n;
+  if (Restrictions.shared.locks(Restriction.importShare)) {
+    return showAppToast(context, l10n.browseSharingLocked);
+  }
+  final overlay = appOverlay(context);
+  await showDialog<void>(
+    context: context,
+    // The card brings its own.
+    barrierColor: Colors.transparent,
+    builder: (context) => Material(
+      type: MaterialType.transparency,
+      // Above the keyboard, for typing a page number.
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: ShareCard.score(
+          score: score,
+          format: ShareFormat.cleanPdf,
+          onClose: () {
+            // Not twice, when it was closed while the file was being made.
+            if (ModalRoute.of(context)?.isCurrent ?? false) {
+              Navigator.of(context).pop();
+            }
+          },
+          onToast: (message) => showAppToast(context, message),
+          onFailed: (e, stack) => showProblemToast(
+            overlay,
+            'sharing a score',
+            e,
+            stack,
+            l10n.browseShareFailed,
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 /// Shares the PDFs of [scores] in one go through the system share sheet
-/// (a score's ⋯ › Share, or Share with scores selected). A toast says why
-/// when sharing is locked or fails.
+/// (Share with several scores selected; one alone gets the Share card). A
+/// toast says why when sharing is locked or fails.
 Future<void> shareScorePdfs(BuildContext context, List<Score> scores) async {
+  if (scores.length == 1) return shareScoreFromList(context, scores.single);
   if (Restrictions.shared.locks(Restriction.importShare)) {
     return showAppToast(context, context.l10n.browseSharingLocked);
   }

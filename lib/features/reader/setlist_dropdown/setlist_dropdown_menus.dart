@@ -67,7 +67,7 @@ extension _Menus on _SetlistDropdownState {
       },
       onShare: (id) {
         _closeMenu();
-        unawaited(shareScorePdfs(context, [scoreById(id)]));
+        unawaited(shareScoreFromList(context, scoreById(id)));
       },
       onDuplicate: (id) {
         _closeMenu();

@@ -3352,9 +3352,14 @@
   "@printIncludeMarkings": {
     "description": "Switch in the print choice (always shown; remembers the last answer): print the pages with your ink, text and stamps on them (off prints the clean sheet music)."
   },
-  "printAction": "Print…",
-  "@printAction": {
-    "description": "Button in the print choice that opens the system print dialog."
+  "printPages": "{count, plural, =1{Print 1 page} other{Print {count} pages}}",
+  "@printPages": {
+    "description": "Button in the print choice that opens the system print dialog; says how many pages will be printed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "toolsLogbook": "Logbook",
   "@toolsLogbook": {
@@ -5578,7 +5583,7 @@
   },
   "bookmarkStepEarlier": "{name}: one page earlier",
   "@bookmarkStepEarlier": {
-    "description": "Tooltip and screen-reader name of the − button of a page stepper in the bookmark editor. {name} is the stepper’s label (Start page, End page).",
+    "description": "Tooltip and screen-reader name of the − button of a page stepper in the bookmark editor, the print dialog and the Share card. {name} is the stepper’s label (Start page, End page, From, To).",
     "placeholders": {
       "name": {
         "type": "String",
@@ -5588,7 +5593,7 @@
   },
   "bookmarkStepLater": "{name}: one page later",
   "@bookmarkStepLater": {
-    "description": "Tooltip and screen-reader name of the + button of a page stepper in the bookmark editor. {name} is the stepper’s label (Start page, End page).",
+    "description": "Tooltip and screen-reader name of the + button of a page stepper in the bookmark editor, the print dialog and the Share card. {name} is the stepper’s label (Start page, End page, From, To).",
     "placeholders": {
       "name": {
         "type": "String",
@@ -8527,6 +8532,64 @@
   "shareTargetSetlist": "Setlist",
   "@shareTargetSetlist": {
     "description": "Share card, when the score is open from a setlist: tab that shares the whole setlist instead."
+  },
+  "sharePagesHeading": "PAGES",
+  "@sharePagesHeading": {
+    "description": "Share card: small all-caps label above the Pages row (All pages, This page, From–to)."
+  },
+  "sharePagesAll": "All pages",
+  "@sharePagesAll": {
+    "description": "Print dialog and Share card, Pages row: send the whole score. Keep short: one of three segments."
+  },
+  "sharePagesThis": "This page",
+  "@sharePagesThis": {
+    "description": "Print dialog and Share card, Pages row: send only the page open in the reader. Keep short: one of three segments."
+  },
+  "sharePagesThese": "These pages",
+  "@sharePagesThese": {
+    "description": "Print dialog and Share card, Pages row: send the pages open in the reader, when two are showing. Keep short: one of three segments."
+  },
+  "sharePagesRange": "From–to",
+  "@sharePagesRange": {
+    "description": "Print dialog and Share card, Pages row: send a range of pages, set below it. Keep short: one of three segments."
+  },
+  "sharePagesFrom": "From",
+  "@sharePagesFrom": {
+    "description": "Print dialog and Share card, Pages row: label of the first page number of the range. Keep short."
+  },
+  "sharePagesTo": "To",
+  "@sharePagesTo": {
+    "description": "Print dialog and Share card, Pages row: label of the last page number of the range. Keep short."
+  },
+  "sharePages": "{count, plural, =1{Share 1 page} other{Share {count} pages}}",
+  "@sharePages": {
+    "description": "Share card: main button when sharing a score as a PDF; builds the file and opens the system share sheet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePagesFileName": "{count, plural, =1{{title}, p. {from}} other{{title}, pp. {from}-{to}}}",
+  "@sharePagesFileName": {
+    "description": "File name (without .pdf) of a PDF with only some of a score’s pages, and the name of such a print job. {count} is how many pages; {from} and {to} are the first and last page number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String",
+        "example": "The Evening Songbook"
+      },
+      "from": {
+        "type": "String",
+        "example": "12"
+      },
+      "to": {
+        "type": "String",
+        "example": "13"
+      }
+    }
   },
   "shareFormatHeading": "FORMAT",
   "@shareFormatHeading": {

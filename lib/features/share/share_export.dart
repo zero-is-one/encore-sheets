@@ -16,14 +16,15 @@ import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/ink/ink_painter.dart';
 import '../reader/annotation/layers/score_layers.dart';
 import '../reader/marks/score_marks.dart';
+import 'page_choice.dart';
 import 'score_package.dart';
 import 'share_formats.dart';
 
 /// [s]'s pages as you see them: each page rendered with its visible ink
-/// on top, one image per page.
-Future<Uint8List> markedPdf(Score s) async {
+/// on top, one image per page. Just [pages] when given.
+Future<Uint8List> markedPdf(Score s, {PageRange? pages}) async {
   final out = pw.Document(title: s.title, author: s.composer);
-  await _addMarkedPages(out, s);
+  await _addMarkedPages(out, s, pages: pages);
   return out.save();
 }
 
@@ -39,12 +40,23 @@ Future<Uint8List> markedSetlistPdf(Setlist l) async {
   return out.save();
 }
 
-/// Adds [s]'s pages to [out], each with its visible ink on top.
-Future<void> _addMarkedPages(pw.Document out, Score s) async {
+/// Adds [s]'s pages (or just [pages]) to [out], each with its visible ink
+/// on top.
+Future<void> _addMarkedPages(
+  pw.Document out,
+  Score s, {
+  PageRange? pages,
+}) async {
   final doc = await openScoreDocument(s);
   final ink = ScoreInk.of(s.id);
   try {
-    for (final (i, page) in doc.pages.indexed) {
+    final all = doc.pages;
+    final (:from, :to) = clampPages(
+      pages ?? (from: 0, to: all.length - 1),
+      all.length,
+    );
+    for (var i = from; i <= to; i++) {
+      final page = all[i];
       final png = await pageWithInk(page, ink, i);
       out.addPage(
         pw.Page(
@@ -149,25 +161,39 @@ Future<void> shareFile(String path, String name, String mime) =>
       ),
     );
 
-/// Builds and shares [format] for a score or a setlist; [l10n] words the
-/// text list.
+/// The name of [s]'s file or print job: its title, and which [pages] when
+/// it's only some of them.
+String scoreFileName(AppLocalizations l10n, Score s, {PageRange? pages}) =>
+    safeFileName(switch (pages) {
+      null => s.title,
+      (:final from, :final to) => l10n.sharePagesFileName(
+        to - from + 1,
+        s.title,
+        '${from + 1}',
+        '${to + 1}',
+      ),
+    });
+
+/// Builds and shares [format] for a score (just its [pages], when given and
+/// the format can) or a setlist; [l10n] words the text list.
 Future<void> shareFormat(
   ShareFormat format, {
   required AppLocalizations l10n,
   Score? score,
+  PageRange? pages,
   Setlist? setlist,
 }) async {
   switch (format) {
     case ShareFormat.markedPdf:
       await shareBytes(
-        await markedPdf(score!),
-        '${safeFileName(score.title)}.pdf',
+        await markedPdf(score!, pages: pages),
+        '${scoreFileName(l10n, score, pages: pages)}.pdf',
         'application/pdf',
       );
     case ShareFormat.cleanPdf:
       await shareBytes(
-        await scorePdfBytes(score!),
-        '${safeFileName(score.title)}.pdf',
+        await scorePdfBytes(score!, pages: pages),
+        '${scoreFileName(l10n, score, pages: pages)}.pdf',
         'application/pdf',
       );
     case ShareFormat.encoreFile:
@@ -197,20 +223,22 @@ Future<void> shareFormat(
   }
 }
 
-/// Opens the system print dialog for [score], or for every score of
-/// [setlist] when given, with their markings unless [markings] is false
+/// Opens the system print dialog for [score] (just its [pages], when
+/// given), or for every score of [setlist] when given, with their markings unless [markings] is false
 /// (the Tools menu's Print).
 Future<void> printScores({
+  required AppLocalizations l10n,
   required Score score,
+  PageRange? pages,
   Setlist? setlist,
   bool markings = true,
 }) => Printing.layoutPdf(
-  name: setlist?.name ?? score.title,
+  name: setlist?.name ?? scoreFileName(l10n, score, pages: pages),
   onLayout: (_) => switch ((setlist, markings)) {
     (final l?, true) => markedSetlistPdf(l),
     (final l?, false) => combinedPdf(l),
-    (null, true) => markedPdf(score),
-    (null, false) => scorePdfBytes(score),
+    (null, true) => markedPdf(score, pages: pages),
+    (null, false) => scorePdfBytes(score, pages: pages),
   },
 );
 

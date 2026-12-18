@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/library/library.dart';
 import '../../core/library/library_import.dart';
@@ -14,16 +15,26 @@ import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/marks/score_marks_json.dart';
+import 'page_choice.dart';
 
 /// The PDF bytes of [s] as stored (no markings). An item's hold only its
-/// own pages.
-Future<Uint8List> scorePdfBytes(Score s) async {
+/// own pages. Just [pages] when given.
+Future<Uint8List> scorePdfBytes(Score s, {PageRange? pages}) async {
   if (Library.isMissing(s)) throw MissingPdfException(s);
-  if (s.isItem) {
+  if (s.isItem || pages != null) {
     final doc = await openScoreDocument(s);
+    // A new PDF: saving [doc] itself with fewer pages keeps them all.
+    final out = await PdfDocument.createNew(sourceName: 'pages.pdf');
     try {
-      return await doc.encodePdf();
+      final all = doc.pages;
+      final (:from, :to) = clampPages(
+        pages ?? (from: 0, to: all.length - 1),
+        all.length,
+      );
+      out.pages = all.sublist(from, to + 1);
+      return await out.encodePdf();
     } finally {
+      await out.dispose();
       await doc.dispose();
     }
   }
