@@ -25,7 +25,6 @@ abstract final class BackupContents {
     'cloud-accounts',
     'searches',
     'import-options',
-    'imslp',
     'piano',
     'sync_options',
   };

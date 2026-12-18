@@ -5,7 +5,7 @@ Encore Sheets runs on Android tablets, iPad, Mac and Windows. It works without a
 ### First launch
 
 1. On the welcome screen, tap **Start a new library** to import your first scores, or **Restore my library** to bring one back from a [backup](#sync).
-2. Pick where the music comes from: files, the camera, a cloud account, IMSLP or another app's backup. See [Importing music](#import).
+2. Pick where the music comes from: files, the camera, a cloud account or another app's backup. See [Importing music](#import).
 3. A single new score opens straight away. Tap the right edge of the page to turn it, and the middle to show the controls.
 
 ### Finding your way around

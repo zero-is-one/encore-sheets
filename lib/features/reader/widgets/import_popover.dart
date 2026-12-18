@@ -14,7 +14,6 @@ import '../../import/cloud/widgets/cloud_accounts_dialog.dart';
 import '../../import/cloud/widgets/cloud_browser_dialog.dart';
 import '../../import/import_actions.dart';
 import '../../import/import_options.dart';
-import '../../import/imslp/imslp_actions.dart';
 import '../../import/other_apps/other_app.dart';
 import '../../import/other_apps/other_app_actions.dart';
 import '../../import/scan/scan_screen.dart';
@@ -51,7 +50,6 @@ class ImportPopover extends StatelessWidget {
     onConnectCloud: () => _cloudAccounts(context, connecting: true),
     onManageCloud: () => _cloudAccounts(context),
     onReconnect: (a) => _reconnect(context, a),
-    onImslp: () => _imslp(context),
     onOtherApp: (app) => _otherApp(context, app),
   );
 
@@ -72,12 +70,6 @@ class ImportPopover extends StatelessWidget {
       onPickFiles: () => _import(context, ImportSource.iCloud),
       onDisconnect: (a) => _disconnect(context, a),
     );
-  }
-
-  /// Finds a score on IMSLP and imports it.
-  Future<void> _imslp(BuildContext context) async {
-    if (_locked(context)) return;
-    return _imported(context, importFromImslp(context));
   }
 
   /// Imports a library from [app]'s backup, then closes the menu.

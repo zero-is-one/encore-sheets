@@ -18,7 +18,7 @@ enum ImportSource { files, scan, iCloud, googleDrive }
 /// scores. This device (files, scan) first, then the services the file
 /// picker reaches ([CloudService.inFilePicker]), connected cloud accounts
 /// and a way to connect one. A quiet shelf holds the rarely used ways in:
-/// blank paper, IMSLP and other apps' backups. It sits beside the list on a
+/// blank paper and other apps' backups. It sits beside the list on a
 /// wide screen and under it on a narrow one. Connecting and
 /// disconnecting happen in the Cloud accounts window.
 class ImportMenu extends StatelessWidget {
@@ -31,7 +31,6 @@ class ImportMenu extends StatelessWidget {
     this.onConnectCloud,
     this.onManageCloud,
     this.onReconnect,
-    this.onImslp,
     this.onOtherApp,
     super.key,
   });
@@ -57,9 +56,6 @@ class ImportMenu extends StatelessWidget {
   /// Sign a [CloudAccount.signedOut] account in again.
   final ValueChanged<CloudAccount>? onReconnect;
 
-  /// Opens the IMSLP popup (free scores); dimmed while offline.
-  final VoidCallback? onImslp;
-
   /// Imports a library from another app's backup file.
   final ValueChanged<OtherApp>? onOtherApp;
 
@@ -81,7 +77,6 @@ class ImportMenu extends StatelessWidget {
     final shelf = ImportMenuShelf(
       side: side,
       onBlankPaper: onBlankPaper,
-      onImslp: offline ? null : onImslp,
       onOtherApp: onOtherApp,
     );
     return FrostedPanel(

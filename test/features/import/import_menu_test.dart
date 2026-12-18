@@ -20,7 +20,6 @@ Future<void> _pump(
   VoidCallback? onManageCloud,
   ValueChanged<CloudAccount>? onReconnect,
   ValueChanged<OtherApp>? onOtherApp,
-  VoidCallback? onImslp,
 }) => tester.pumpWidget(
   LocalizedApp(
     home: Scaffold(
@@ -36,7 +35,6 @@ Future<void> _pump(
             onManageCloud: onManageCloud,
             onReconnect: onReconnect,
             onOtherApp: onOtherApp,
-            onImslp: onImslp,
           ),
         ),
       ),
@@ -273,17 +271,5 @@ void main() {
     expect(shelf.dy, greaterThan(list.dy));
     expect(find.textContaining('Moving from another app?'), findsNothing);
     expect(find.text('forScore'), findsOneWidget);
-  });
-
-  testWidgets('the shelf opens IMSLP, dimmed while offline', (tester) async {
-    var opened = 0;
-    await _pump(tester, onImslp: () => opened++);
-    expect(find.text('IMSLP'), findsOneWidget);
-    await tester.tap(find.textContaining('IMSLP', findRichText: true));
-    expect(opened, 1);
-
-    await _pump(tester, offline: true, onImslp: () => opened++);
-    await tester.tap(find.textContaining('IMSLP', findRichText: true));
-    expect(opened, 1);
   });
 }

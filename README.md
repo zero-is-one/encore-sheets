@@ -18,7 +18,7 @@
 
 - **Library:** import, organize, search and tag your scores, with setlists and
   Trash.
-- **Import:** PDFs, images, templates, IMSLP links and Encore score or setlist
+- **Import:** PDFs, images, templates and Encore score or setlist
   files. You can also scan pages with the camera, with page detection and
   perspective correction.
 - **Reader:** page, scroll and reflow display modes. Turn pages by touch,
