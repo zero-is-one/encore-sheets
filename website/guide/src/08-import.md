@@ -7,7 +7,6 @@ Tap the **Import** button (the music note with a plus) in the top bar. With no s
 - **Cloud:** browse Dropbox, OneDrive, Nextcloud or any WebDAV server after signing in. For Google Drive, you sign in and pick files on Google's own page in your browser, then come back to import them; the app sees only the files you pick for it. Tap the account again to pick more. On iPad and Mac, **iCloud Drive** opens the file picker. **Connect a cloud service**, or **Manage** once you have one, opens **Cloud accounts**: pick a service on the left to open its files, sign in again, choose **Add another account**, or disconnect an account with the button at the end of its row.
 - **Google Drive** (Android, with the Drive app installed): opens the file picker in your Drive, with no sign-in. Hold a file to select several. If the picker opens somewhere else, choose **Drive** in its side menu.
 - **Blank paper:** make a new score of empty music paper, with as many pages as you want.
-- **IMSLP:** search a large library of free scores, most in the public domain, and import them with their details filled in. Each file shows its license; some editions are still under copyright in some countries, and the app says so.
 - **From another app:** open a MobileSheets (.msb) or forScore (.4sb) backup and choose what comes over.
 
 ### Import settings

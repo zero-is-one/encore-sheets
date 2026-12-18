@@ -62,7 +62,6 @@ const _literalsLeft = <String, int>{
   'features/backup/widgets/backup_sidebar_status.dart': 1,
   'features/ensemble/widgets/qr_pattern.dart': 1,
   'features/import/cloud/widgets/cloud_entry_row.dart': 1,
-  'features/import/imslp/widgets/imslp_download_view.dart': 1,
   'features/import/other_apps/other_app.dart': 1,
   'features/import/scan/widgets/corner_editor.dart': 1,
   'features/import/scan/widgets/live_view.dart': 1,
