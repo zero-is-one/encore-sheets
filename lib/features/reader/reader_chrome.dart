@@ -204,8 +204,9 @@ extension _Chrome on _ReaderScreenState {
             ),
           ),
         ),
-      // With the seek bar, it's beside it ([_seekControls]).
-      if (!showSeek || _session.performing)
+      // With the seek bar, it's beside it ([_seekControls]); marking up,
+      // the rail's layer keeps it clear of the rail.
+      if (!_annotating && (!showSeek || _session.performing))
         if (_backPill() case final back?)
           PositionedDirectional(
             start: 12,

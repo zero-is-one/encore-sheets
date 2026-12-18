@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../settings/prefs_store.dart';
 import '../annotation_session.dart';
+import '../ink/ink_model.dart';
 import '../layers/score_layers.dart';
 import '../toolbar_parts.dart';
 import 'rail_prefs.dart';
@@ -22,7 +23,14 @@ void clearInkPage(BuildContext context, AnnotationSession s, int page) {
   final ink = s.ink;
   if (ink == null) return;
   ink.setPage(page - 1, const []);
-  showUndoToast(context, context.l10n.annotationPageCleared, s.undo);
+  showUndoToast(context, context.l10n.annotationPageCleared, () {
+    // Moved on to another piece of the setlist: its undo steps are its own.
+    if (s.ink?.id == ink.id) {
+      s.undo();
+    } else {
+      ScoreInk.of(ink.id).undo();
+    }
+  });
 }
 
 /// The rail's More menu: the tools left off the rail, then Ruler and

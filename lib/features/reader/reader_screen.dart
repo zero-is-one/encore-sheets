@@ -58,6 +58,7 @@ import 'annotation/stamps/stamp_draft.dart';
 import 'annotation/stamps/stamp_maker.dart';
 import 'annotation/stylus/pencil_gestures.dart';
 import 'annotation/stylus/stylus_run.dart';
+import 'annotation/undo_outline.dart';
 import 'display_modes.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';
@@ -157,6 +158,7 @@ part 'reader_switch.dart';
 part 'reader_system.dart';
 part 'reader_tab_actions.dart';
 part 'reader_tool_actions.dart';
+part 'reader_undo.dart';
 
 /// Full-screen score reader with auto-hiding controls.
 class ReaderScreen extends StatefulWidget {
@@ -321,7 +323,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     _chromeTick.addListener(_relock);
     _annotation
       ..onStylusDown = (() => _stylusReturn?.cancel())
-      ..onStylusUp = _stylusLifted;
+      ..onStylusUp = _stylusLifted
+      ..onStep = _followUndo;
     _applySystemSettings();
     GeneralSettings.shared.addListener(_settingsChanged);
     DisplayModes.changed.addListener(_displayReceived);

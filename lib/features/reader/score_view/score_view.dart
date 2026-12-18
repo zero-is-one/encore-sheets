@@ -43,6 +43,7 @@ part 'score_view_pan.dart';
 part 'score_view_pieces.dart';
 part 'score_view_scroll.dart';
 part 'score_view_run.dart';
+part 'score_view_spot.dart';
 part 'score_view_steps.dart';
 part 'score_view_swipe.dart';
 part 'score_view_taps.dart';

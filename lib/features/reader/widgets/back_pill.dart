@@ -5,9 +5,10 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// Shown for a few seconds after a jump: goes back to where it started.
-/// It sits beside the seek bar ([SeekControlsRow]) in the bar's own
-/// surface, or alone in the corner while the bar is hidden.
+/// Shown for a few seconds after a jump, or an undo that went to another
+/// page: goes back to where it started. It sits beside the seek bar
+/// ([SeekControlsRow]) in the bar's own surface, or alone in the corner
+/// while the bar is hidden (while marking up, clear of the rail).
 class BackPill extends StatelessWidget {
   const BackPill({
     required this.label,

@@ -96,6 +96,10 @@ class AnnotationSession extends ChangeNotifier {
   ScoreInk? ink;
   int startedAt = 0;
 
+  /// Called after each undo or redo with what it changed: the reader goes
+  /// to that page if it isn't showing, and returns whether it did.
+  bool Function(InkChange change)? onStep;
+
   /// Called by the page when a stylus touches or lifts (the reader uses
   /// them to return to reading after the stylus is put down).
   VoidCallback? onStylusDown;
@@ -226,25 +230,31 @@ class AnnotationSession extends ChangeNotifier {
   );
 
   /// Undo, ending the note being typed first; a note changed in that edit
-  /// opens again as it was.
-  void undo() => _step(() => ink?.undo());
+  /// opens again as it was. Every way to undo comes through here. Returns
+  /// whether the reader moved to show the change ([onStep]).
+  bool undo() => _step(() => ink?.undo());
 
-  void redo() => _step(() => ink?.redo());
+  bool redo() => _step(() => ink?.redo());
 
-  void _step(VoidCallback step) {
+  bool _step(InkChange? Function() step) {
     final e = textEdit;
     finishText(select: false);
     final on = inkPage;
     final before = on == null ? null : this.ink?.on(on);
-    step();
+    final change = step();
     if (on != null && before != null) _keepSelection(on, before);
     final page = e?.page;
+    // The page of the note being typed is the one in use: it stays.
+    if (change != null && change.page != page) {
+      if (onStep?.call(change) ?? false) return true;
+    }
     final was = e?.original;
     final ink = this.ink;
-    if (e == null || page == null || was == null || ink == null) return;
+    if (e == null || page == null || was == null || ink == null) return false;
     final items = ink.on(page);
     final at = items.indexWhere((i) => identical(i, was));
     if (at >= 0) startText(TextEdit.open(ink, page, items[at]));
+    return false;
   }
 
   /// Keeps the same ink chosen after a step changed page [page], whose ink

@@ -7,7 +7,10 @@ extension StylusRun on AnnotationSession {
   /// Runs [a]. With the pen manager open, any of them but Undo closes it
   /// first, and Show pens does only that.
   void run(StylusAction a) {
-    if (a == StylusAction.undo) return undo();
+    if (a == StylusAction.undo) {
+      undo();
+      return;
+    }
     if (penManagerOpen) {
       closePenManager();
       if (a == StylusAction.showPens) return;
