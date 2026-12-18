@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Smyczkowanie, oddech, moja fermata…",
   "annotationStampSearchHint": "Szukaj stempli",
   "annotationStampNoMatch": "Żaden stempel nie pasuje do „{query}”.",
-  "annotationStampMineEmpty": "Zrób własny: narysuj go lub napisz na stronie, zaznacz prostokątem w Zaznacz › Tusz, a potem dotknij Zapisz jako stempel.",
   "annotationStampSize": "Rozmiar",
   "annotationStampTabRecent": "Ostatnie",
   "annotationStampTabMine": "Moje",

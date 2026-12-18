@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "弓法、换气、我的 fermata…",
   "annotationStampSearchHint": "搜索印章",
   "annotationStampNoMatch": "没有与“{query}”匹配的印章。",
-  "annotationStampMineEmpty": "自制印章：在页面上画出或写下内容，用“选择 › 笔迹”框住它，然后点按“存为印章”。",
   "annotationStampSize": "大小",
   "annotationStampTabRecent": "最近",
   "annotationStampTabMine": "我的",

@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "כיוון קשת, נשימה, ה־fermata שלי…",
   "annotationStampSearchHint": "חיפוש חותמות",
   "annotationStampNoMatch": "אין חותמות שתואמות ל־״{query}״.",
-  "annotationStampMineEmpty": "אפשר ליצור חותמת משלך: לצייר או לכתוב אותה על העמוד, לסמן אותה במלבן עם בחירה › דיו, ואז להקיש על שמירה כחותמת.",
   "annotationStampSize": "גודל",
   "annotationStampTabRecent": "אחרונות",
   "annotationStampTabMine": "שלי",

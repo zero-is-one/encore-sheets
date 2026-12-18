@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
-import '../../../../core/widgets/color_parts.dart';
+import '../rail/option_parts.dart';
 import '../toolbar_parts.dart';
 import 'stamp_draft.dart';
+import 'stamp_maker_parts.dart';
+import 'stamp_prefs.dart';
 
-/// The stamp maker's drawing area: a see-through checkerboard to draw the
-/// stamp on with a finger, stylus or mouse. What a press does follows
+/// The stamp maker's drawing area: paper to draw the stamp on with a
+/// finger, stylus or mouse. What a press does follows
 /// [StampDraft.padTool]: draw, rub out whole lines, or pick up a line's
 /// colour.
 class StudioPad extends StatelessWidget {
@@ -33,15 +35,13 @@ class StudioPad extends StatelessWidget {
           PadTool.eraser => d.eraseAt(p),
           PadTool.picker => null,
         };
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+        return StampPaper(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             // Down starts at once, so a tap leaves a dot.
             onPanDown: (e) => down(e.localPosition),
             onPanUpdate: (e) => move(e.localPosition),
             child: CustomPaint(
-              painter: const CheckerPainter(cell: 12),
               foregroundPainter: PadStrokesPainter(d.strokes, d.padScale),
               child: d.strokes.isEmpty
                   ? Center(
@@ -120,11 +120,11 @@ class PadStrokesPainter extends CustomPainter {
       !identical(old.strokes, strokes);
 }
 
-/// The drawing tools down the side of the drawing area: Pen, Eraser and
-/// Pick colour, then Undo, Redo, Clear and Revert (back to how the maker
-/// opened).
-class StudioToolStrip extends StatelessWidget {
-  const StudioToolStrip({required this.draft, super.key});
+/// The Draw tab's tools, in one row under the paper: Pen, Eraser and
+/// Pick colour; thin, medium and thick lines; the pen's color; then
+/// Undo, Redo, Clear and Revert (back to how the maker opened).
+class StudioDrawTools extends StatelessWidget {
+  const StudioDrawTools({required this.draft, super.key});
 
   final StampDraft draft;
 
@@ -145,54 +145,71 @@ class StudioToolStrip extends StatelessWidget {
       bool dir = false,
     }) =>
         ToolbarButton(icon: icon, tooltip: tip, directional: dir, onTap: onTap);
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: EncoreColors.fill,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          spacing: 2,
-          children: [
-            tool(PadTool.pen, TablerIcons.pencil, l10n.annotationStudioPen),
-            tool(
-              PadTool.eraser,
-              TablerIcons.eraser,
-              l10n.annotationStudioErase,
-            ),
-            tool(
-              PadTool.picker,
-              TablerIcons.color_picker,
-              l10n.annotationStudioPick,
-            ),
-            Container(
-              width: 24,
-              height: 1,
-              margin: const EdgeInsets.symmetric(vertical: 4),
-              color: EncoreColors.fillActive,
-            ),
-            act(
-              TablerIcons.arrow_back_up,
-              l10n.commonUndo,
-              d.canUndo ? d.undo : null,
-              dir: true,
-            ),
-            act(
-              TablerIcons.arrow_forward_up,
-              l10n.commonRedo,
-              d.canRedo ? d.redo : null,
-              dir: true,
-            ),
-            act(
-              TablerIcons.trash,
-              l10n.commonClear,
-              d.strokes.isEmpty ? null : d.clearDrawing,
-            ),
-            act(TablerIcons.restore, l10n.annotationStudioRevert, d.revert),
-          ],
+    final widthTips = [
+      l10n.annotationStampLineThin,
+      l10n.annotationStampLineMedium,
+      l10n.annotationStampLineThick,
+    ];
+    final pen = d.pen.toColor();
+    void usePen(void Function() change) => d.set(() {
+      change();
+      d.padTool = PadTool.pen;
+    });
+    return MakerToolRow(
+      children: [
+        tool(PadTool.pen, TablerIcons.pencil, l10n.annotationStudioPen),
+        tool(PadTool.eraser, TablerIcons.eraser, l10n.annotationStudioErase),
+        tool(
+          PadTool.picker,
+          TablerIcons.color_picker,
+          l10n.annotationStudioPick,
         ),
-      ),
+        const MakerToolGap(),
+        for (final (i, w) in drawLineWidths.indexed)
+          ToolbarButton(
+            tooltip: widthTips[i],
+            selected: d.penWidth == w,
+            glyph: (c) => Container(
+              width: 3 + w * 1.6,
+              height: 3 + w * 1.6,
+              decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+            ),
+            onTap: () => usePen(() => d.penWidth = w),
+          ),
+        const MakerToolGap(),
+        OptionColors(
+          colors: stampColors,
+          selected: pen,
+          oneLine: true,
+          onPick: (c) {
+            if (c != null) usePen(() => d.pen = HSVColor.fromColor(c));
+          },
+          onCustom: (c) => usePen(() {
+            d.pen = HSVColor.fromColor(c.withAlpha(255));
+            // Fully see-through would draw nothing.
+            d.penAlpha = c.a.clamp(0.1, 1);
+          }),
+        ),
+        const MakerToolGap(),
+        act(
+          TablerIcons.arrow_back_up,
+          l10n.commonUndo,
+          d.canUndo ? d.undo : null,
+          dir: true,
+        ),
+        act(
+          TablerIcons.arrow_forward_up,
+          l10n.commonRedo,
+          d.canRedo ? d.redo : null,
+          dir: true,
+        ),
+        act(
+          TablerIcons.trash,
+          l10n.commonClear,
+          d.strokes.isEmpty ? null : d.clearDrawing,
+        ),
+        act(TablerIcons.restore, l10n.annotationStudioRevert, d.revert),
+      ],
     );
   }
 }

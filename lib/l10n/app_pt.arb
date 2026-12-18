@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Arcada, respiração, minha fermata…",
   "annotationStampSearchHint": "Pesquisar carimbos",
   "annotationStampNoMatch": "Nenhum carimbo corresponde a “{query}”.",
-  "annotationStampMineEmpty": "Crie os seus: desenhe ou escreva na página, envolva com Selecionar › Traços e toque em Salvar como carimbo.",
   "annotationStampSize": "Tamanho",
   "annotationStampTabRecent": "Recentes",
   "annotationStampTabMine": "Meus",

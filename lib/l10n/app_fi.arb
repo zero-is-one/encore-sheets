@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Jousitus, hengitys, oma fermaatti…",
   "annotationStampSearchHint": "Hae leimoja",
   "annotationStampNoMatch": "Hakua ”{query}” vastaavia leimoja ei ole.",
-  "annotationStampMineEmpty": "Tee oma: piirrä tai kirjoita se sivulle, rajaa se valinnalla Valitse › Muste ja napauta sitten Tallenna leimaksi.",
   "annotationStampSize": "Koko",
   "annotationStampTabRecent": "Viimeisimmät",
   "annotationStampTabMine": "Omat",

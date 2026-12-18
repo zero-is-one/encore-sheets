@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Arcada, respiració, el meu calderó…",
   "annotationStampSearchHint": "Cerca segells",
   "annotationStampNoMatch": "Cap segell coincideix amb «{query}».",
-  "annotationStampMineEmpty": "Crea’n un de teu: dibuixa’l o escriu-lo a la pàgina, emmarca’l amb Selecciona › Tinta i toca Desa com a segell.",
   "annotationStampSize": "Mida",
   "annotationStampTabRecent": "Recents",
   "annotationStampTabMine": "Meus",

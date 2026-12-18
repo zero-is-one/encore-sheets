@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "اتجاه القوس، نَفَس، الـ fermata الخاصة بي…",
   "annotationStampSearchHint": "البحث في الأختام",
   "annotationStampNoMatch": "لا توجد أختام تطابق «{query}».",
-  "annotationStampMineEmpty": "اصنع ختمك: ارسمه أو اكتبه على الصفحة، وحدّده بمستطيل عبر تحديد › الحبر، ثم انقر حفظ كختم.",
   "annotationStampSize": "الحجم",
   "annotationStampTabRecent": "الأخيرة",
   "annotationStampTabMine": "أختامي",

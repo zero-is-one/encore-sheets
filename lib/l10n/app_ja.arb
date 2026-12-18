@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "ボウイング、ブレス、マイ fermata…",
   "annotationStampSearchHint": "スタンプを検索",
   "annotationStampNoMatch": "「{query}」に一致するスタンプはありません。",
-  "annotationStampMineEmpty": "自分だけのスタンプを作れます：ページに描くか書き込み、「選択 › 書き込み」で囲んでから「スタンプとして保存」をタップします。",
   "annotationStampSize": "サイズ",
   "annotationStampTabRecent": "最近",
   "annotationStampTabMine": "マイスタンプ",

@@ -13,20 +13,35 @@ typedef PreparedImage = ({Uint8List png, double aspect});
 /// shrunk to [stampImageMax], its paper made transparent and the rest
 /// trimmed. [inkOnly] keeps only the dark marks, as a mask drawn in the
 /// stamp's colour; otherwise only white paper goes and colours stay.
+/// [paper], 0 to 1, is how much counts as paper: more takes away grayer
+/// paper, and fainter marks with it. [turns] quarter turns it clockwise.
 /// Null when the file isn't an image or nothing is left.
 Future<PreparedImage?> prepareStampImage(
   Uint8List bytes, {
   required bool inkOnly,
-}) => compute(_prepare, (bytes, inkOnly));
+  double paper = 0.5,
+  int turns = 0,
+}) => compute(_prepare, (bytes, inkOnly, paper, turns));
 
-PreparedImage? _prepare((Uint8List, bool) job) =>
-    prepareStampImageNow(job.$1, inkOnly: job.$2);
+PreparedImage? _prepare((Uint8List, bool, double, int) job) =>
+    prepareStampImageNow(
+      job.$1,
+      inkOnly: job.$2,
+      paper: job.$3,
+      turns: job.$4,
+    );
 
 /// [prepareStampImage] on this thread (for tests).
-PreparedImage? prepareStampImageNow(Uint8List bytes, {required bool inkOnly}) {
+PreparedImage? prepareStampImageNow(
+  Uint8List bytes, {
+  required bool inkOnly,
+  double paper = 0.5,
+  int turns = 0,
+}) {
   final decoded = img.decodeImage(bytes);
   if (decoded == null) return null;
   var im = img.bakeOrientation(decoded);
+  if (turns % 4 != 0) im = img.copyRotate(im, angle: 90 * (turns % 4));
   final long = math.max(im.width, im.height);
   if (long > stampImageMax) {
     im = im.width >= im.height
@@ -34,13 +49,16 @@ PreparedImage? prepareStampImageNow(Uint8List bytes, {required bool inkOnly}) {
         : img.copyResize(im, height: stampImageMax);
   }
   im = im.convert(format: img.Format.uint8, numChannels: 4);
+  // Lighter than [white] is paper; ink only fades in over 140 levels
+  // below it, colours over 15. At 0.5 these are 215 and 250.
+  final white = inkOnly ? 255 - 80 * paper : 265 - 30 * paper;
   var left = im.width, top = im.height, right = -1, bottom = -1;
   for (final p in im) {
     final l = 0.299 * p.r + 0.587 * p.g + 0.114 * p.b;
     final a = p.a / 255;
     final double keep = inkOnly
-        ? ((215 - l) / 140).clamp(0, 1)
-        : ((250 - l) / 15).clamp(0, 1);
+        ? ((white - l) / 140).clamp(0, 1)
+        : ((white - l) / 15).clamp(0, 1);
     final alpha = (keep * a * 255).round();
     if (inkOnly) {
       p

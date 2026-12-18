@@ -5,6 +5,8 @@ import '../../../../core/theme/ink_colors.dart';
 import '../ink/ink_model.dart';
 import 'custom_stamps.dart';
 import 'stamp_image_prep.dart';
+import 'stamp_kinds.dart';
+import 'stamp_prefs.dart';
 import 'styled_text.dart';
 
 /// What the stamp maker makes a stamp from.
@@ -13,15 +15,22 @@ enum MakerMode { text, draw, picture }
 /// What a press on the drawing area does.
 enum PadTool { pen, eraser, picker }
 
-/// How wide the drawing area is on the page, in design points (a page is
-/// 800 wide): what's drawn across the whole area is this wide when placed.
+/// How wide the drawing area counts as, in design points: line widths
+/// are drawn to this scale. A saved drawing is then fitted to the stamp's
+/// size (see [StampDraft.drawnInk]).
 const drawPadWidth = 200.0;
+
+/// A drawing or picture at stamp size `s` is at most `s` × this high, and
+/// a drawing at most `s` × [drawWidthFor] wide, in design points: about
+/// as big as the app's own stamps at that size.
+const drawHeightFor = 0.8;
+const drawWidthFor = 2.4;
 
 /// Line width new drawings start with, in design points.
 const drawLineWidth = 3.0;
 
-/// The widths the pen can be given, in design points.
-const drawLineWidths = (min: 1.0, max: 12.0);
+/// The pen's widths: thin, medium and thick, in design points.
+const drawLineWidths = [1.5, 3.0, 6.0];
 
 /// The pen's colour to start with. A drawing all in it follows the stamp
 /// colour when placed; one with other colours keeps them.
@@ -74,8 +83,9 @@ class StampDraft extends ChangeNotifier {
   StampFont font = StampFont.serif;
   TextFrame frame = TextFrame.none;
 
-  /// Font size of the text stamp, in design points.
-  double textSize = 32;
+  /// How big the stamp is, on the stamps card's scale (see
+  /// [StampPrefs.size]): the same for text, drawings and pictures.
+  double size = StampPrefs.defaultSize;
 
   /// Lines drawn on the drawing area, and the area's size in pixels.
   final List<PadStroke> strokes = [];
@@ -99,6 +109,14 @@ class StampDraft extends ChangeNotifier {
   PreparedImage? picture;
   bool inkOnly = true;
   bool preparing = false;
+
+  /// The chosen file wasn't a picture, or nothing was left of it.
+  bool pictureFailed = false;
+
+  /// How much of a photo's paper is taken away, 0 to 1, and how many
+  /// quarter turns clockwise the picture is turned.
+  double paper = 0.5;
+  int turns = 0;
 
   /// The name typed; empty gives a default (see [save]).
   String name = '';
@@ -206,7 +224,7 @@ class StampDraft extends ChangeNotifier {
     mode = _openText.isEmpty ? MakerMode.draw : MakerMode.text;
     font = StampFont.serif;
     frame = TextFrame.none;
-    textSize = 32;
+    size = StampPrefs.defaultSize;
     strokes.clear();
     _past.clear();
     _future.clear();
@@ -216,14 +234,42 @@ class StampDraft extends ChangeNotifier {
     penWidth = drawLineWidth;
     source = null;
     picture = null;
+    pictureFailed = false;
     inkOnly = true;
+    paper = 0.5;
+    turns = 0;
     name = '';
   });
 
-  /// The lines as ink, in fractions of a Letter-shaped page (800 ×
-  /// 1035), the frame saved stamps are kept in (`InkItem.bounds`).
+  /// The lines' box on the drawing area, line widths included, and the
+  /// design points a pixel of it is worth once fitted to [size]. Null
+  /// with nothing drawn.
+  ({Rect box, double scale})? get drawFit {
+    Rect? box;
+    for (final st in strokes) {
+      final r = st.width * padScale / 2;
+      for (final p in st.points) {
+        final dot = Rect.fromCircle(center: p, radius: r);
+        box = box?.expandToInclude(dot) ?? dot;
+      }
+    }
+    if (box == null) return null;
+    final scale = [
+      size * drawHeightFor / box.height,
+      size * drawWidthFor / box.width,
+    ].reduce((a, b) => a < b ? a : b);
+    return (box: box, scale: scale);
+  }
+
+  /// The lines as ink, fitted to [size], in fractions of a Letter-shaped
+  /// page (800 × 1035), the frame saved stamps are kept in
+  /// (`InkItem.bounds`).
   List<InkItem> get drawnInk {
-    final k = drawPadWidth / pad.width;
+    final fit = drawFit;
+    if (fit == null) return const [];
+    final k = fit.scale;
+    // Line widths are design points on the drawing area's scale.
+    final w = k * padScale;
     return [
       for (final s in strokes)
         if (s.points.isNotEmpty)
@@ -232,13 +278,20 @@ class StampDraft extends ChangeNotifier {
             layer: 0,
             color: s.color.withAlpha(255),
             opacity: s.color.a,
-            width: s.width,
+            width: s.width * w,
             points: [
-              for (final p in s.points) Offset(p.dx * k / 800, p.dy * k / 1035),
+              for (final p in s.points)
+                Offset(p.dx * k / 800, p.dy * k / 1035),
             ],
           ),
     ];
   }
+
+  /// Font size of the text stamp, in design points.
+  double get textSize => stampFontSize(styled.id, size);
+
+  /// How high the picture is placed, in design points.
+  double get pictureHeight => size * drawHeightFor;
 
   /// Saves the stamp to [stamps]. With no name typed it's called by its
   /// text, or [drawingName] / [pictureName].
@@ -273,6 +326,7 @@ class StampDraft extends ChangeNotifier {
           p.png,
           p.aspect,
           tint: inkOnly,
+          height: pictureHeight,
         );
     }
   }

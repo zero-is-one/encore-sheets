@@ -44,6 +44,26 @@ void main() {
     expect(out.getPixel(0, 0).r, 200);
   });
 
+  test('a quarter turn stands it up; more paper removal takes gray paper',
+      () {
+    final turned = prepareStampImageNow(
+      _picture(100, 100, 20, 40, 40, 20),
+      inkOnly: true,
+      turns: 1,
+    )!;
+    expect(turned.aspect, closeTo(0.5, 1e-9));
+
+    // A gray sheet with a black box: kept at the start, gone at full.
+    final im = img.Image(width: 20, height: 20)
+      ..clear(img.ColorRgb8(190, 190, 190));
+    img.fillRect(im, x1: 5, y1: 5, x2: 9, y2: 9, color: img.ColorRgb8(0, 0, 0));
+    final bytes = Uint8List.fromList(img.encodePng(im));
+    final some = prepareStampImageNow(bytes, inkOnly: true)!;
+    expect(img.decodePng(some.png)!.width, 20);
+    final all = prepareStampImageNow(bytes, inkOnly: true, paper: 1)!;
+    expect(img.decodePng(all.png)!.width, 5);
+  });
+
   test('big pictures shrink; blank or broken ones give nothing', () {
     final big = prepareStampImageNow(
       _picture(2000, 1000, 0, 0, 2000, 1000),

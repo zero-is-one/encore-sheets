@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Arcada, respiración, mi calderón…",
   "annotationStampSearchHint": "Buscar sellos",
   "annotationStampNoMatch": "Ningún sello coincide con “{query}”.",
-  "annotationStampMineEmpty": "Crea el tuyo: dibújalo o escríbelo en la página, enmárcalo con Seleccionar › Tinta y toca Guardar como sello.",
   "annotationStampSize": "Tamaño",
   "annotationStampTabRecent": "Recientes",
   "annotationStampTabMine": "Míos",

@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Arcata, respiro, la mia corona…",
   "annotationStampSearchHint": "Cerca timbri",
   "annotationStampNoMatch": "Nessun timbro corrisponde a «{query}».",
-  "annotationStampMineEmpty": "Crea i tuoi: disegnalo o scrivilo sulla pagina, racchiudilo con Seleziona › Tratti, poi tocca Salva come timbro.",
   "annotationStampSize": "Dimensione",
   "annotationStampTabRecent": "Recenti",
   "annotationStampTabMine": "Miei",

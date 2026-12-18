@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Штрих, дыхание, моя фермата…",
   "annotationStampSearchHint": "Поиск штампов",
   "annotationStampNoMatch": "Нет штампов по запросу «{query}».",
-  "annotationStampMineEmpty": "Создайте свой: нарисуйте или напишите его на странице, обведите через Выделение › Пометки и нажмите «Сохранить как штамп».",
   "annotationStampSize": "Размер",
   "annotationStampTabRecent": "Недавние",
   "annotationStampTabMine": "Мои",

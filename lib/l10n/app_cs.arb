@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Smyky, nádech, moje fermata…",
   "annotationStampSearchHint": "Hledat razítka",
   "annotationStampNoMatch": "Žádné razítko neodpovídá „{query}“.",
-  "annotationStampMineEmpty": "Vytvoř si vlastní: nakresli nebo napiš ho na stránku, ohranič ho přes Výběr › Inkoust a klepni na Uložit jako razítko.",
   "annotationStampSize": "Velikost",
   "annotationStampTabRecent": "Nedávné",
   "annotationStampTabMine": "Moje",

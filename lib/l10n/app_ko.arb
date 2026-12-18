@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "보잉, 숨표, 나만의 fermata…",
   "annotationStampSearchHint": "스탬프 검색",
   "annotationStampNoMatch": "“{query}”와(과) 일치하는 스탬프가 없어요.",
-  "annotationStampMineEmpty": "나만의 스탬프를 만들어 보세요. 페이지에 그리거나 쓴 다음, 선택 › 필기로 감싸고 스탬프로 저장을 탭하세요.",
   "annotationStampSize": "크기",
   "annotationStampTabRecent": "최근",
   "annotationStampTabMine": "내 스탬프",

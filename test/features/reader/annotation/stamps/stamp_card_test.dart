@@ -6,6 +6,7 @@ import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_card.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_draft.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_maker.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/stamp_on_page.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_studio_pad.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_tabs.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
@@ -165,7 +166,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(stampMaker.value?.text, 'Solo B');
     expect(stampMaker.value?.mode, MakerMode.text);
-    await tester.tap(find.text('Box'));
+    await tester.tap(find.byTooltip('Frame: Box'));
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -185,7 +186,10 @@ void main() {
     await tester.tap(find.byTooltip('New stamp'));
     await tester.pumpAndSettle();
     expect(find.text('Draw your stamp here'), findsOneWidget);
-    expect(find.text('PREVIEW'), findsOneWidget);
+    expect(
+      find.textContaining('ON THE PAGE', findRichText: true),
+      findsOneWidget,
+    );
 
     final pad = find.byType(StudioPad);
     await tester.drag(pad, const Offset(80, 20));
@@ -273,7 +277,15 @@ void main() {
     await pumpStamps(tester, size: const Size(700, 560));
     openStampMaker();
     await tester.pumpAndSettle();
-    expect(find.byType(StudioToolStrip), findsOneWidget);
+    expect(find.byType(StudioDrawTools), findsOneWidget);
+    expect(find.byType(StampOnPage), findsOneWidget);
+    for (final tab in ['Text', 'Picture']) {
+      await tester.tap(
+        find.descendant(of: find.byType(StampStudio), matching: find.text(tab)),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
     expect(tester.takeException(), isNull);
   });
 }
