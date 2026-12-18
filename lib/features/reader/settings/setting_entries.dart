@@ -22,7 +22,8 @@ enum SettingsCategory {
   presets(TablerIcons.stack_2),
   accessibility(TablerIcons.accessible),
   restrictions(TablerIcons.shield_lock),
-  storage(TablerIcons.database);
+  storage(TablerIcons.database),
+  support(TablerIcons.help_circle);
 
   const SettingsCategory(this.icon);
   final IconData icon;
@@ -36,6 +37,7 @@ enum SettingsCategory {
     accessibility => l10n.settingsAccessibility,
     restrictions => l10n.settingsRestrictions,
     storage => l10n.settingsSectionStorage,
+    support => l10n.supportTitle,
   };
 }
 
@@ -50,7 +52,7 @@ enum SettingKind {
   /// Opens a page of its own.
   page,
 
-  /// A whole category (Accessibility, Restrictions, Storage).
+  /// A whole category (Accessibility, Restrictions, Storage, Support).
   category,
 }
 
@@ -153,7 +155,12 @@ enum SettingEntry {
     SettingsCategory.restrictions,
     SettingKind.category,
   ),
-  storage(TablerIcons.database, SettingsCategory.storage, SettingKind.category);
+  storage(TablerIcons.database, SettingsCategory.storage, SettingKind.category),
+  support(
+    TablerIcons.help_circle,
+    SettingsCategory.support,
+    SettingKind.category,
+  );
 
   const SettingEntry(this.icon, this.category, this.kind);
   final IconData icon;
@@ -189,6 +196,7 @@ enum SettingEntry {
     accessibility => l10n.settingsAccessibility,
     restrictions => l10n.settingsRestrictions,
     storage => l10n.settingsSectionStorage,
+    support => l10n.supportTitle,
   };
 
   static GeneralSettings get _g => GeneralSettings.shared;

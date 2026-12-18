@@ -35,10 +35,7 @@ class BackupSidebarStatus extends StatelessWidget {
       LibraryRestore.shared,
       CloudAccounts.shared,
     ]),
-    builder: (context, _) => Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: _status(context, context.l10n),
-    ),
+    builder: (context, _) => _status(context, context.l10n),
   );
 
   Widget _status(BuildContext context, AppLocalizations l10n) {

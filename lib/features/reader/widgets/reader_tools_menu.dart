@@ -23,20 +23,20 @@ export 'reader_tools.dart';
 /// tools stay at the top in a [PinnedToolsGrid] (hold one to drag it to a
 /// new place, or down onto the tools below, which turn into one big
 /// [PinTrash] while a pin is dragged, to unpin it). Below the pins, every
-/// tool under its group (This score, Perform, Practice, Library).
-/// Long-press any row to pin or unpin it, or tap a row's amber pin to
-/// unpin it. Annotate has no row: the top bar's pen opens it. While some
-/// tools are out of sight below, [MoreToolsBelow] says so.
-/// Sync status, Settings and
-/// Support are pinned at the bottom. Tools locked by Restrictions show a
-/// lock; opening one ([onTool]) asks for the passcode. It slides in from
-/// the right edge.
+/// tool under its group (This score, Perform, Practice, Library), then
+/// Settings under App. Long-press any row to pin or unpin it, or tap a
+/// row's amber pin to unpin it. Edit pins (the header's grid with a plus)
+/// makes that visible: each row gets a pin to tap, each pin a ✕ and a grip,
+/// and Done ends it. Annotate has no row: the top bar's pen opens it. While
+/// some tools are out of sight below, [MoreToolsBelow] says so. How backups
+/// stand is pinned at the bottom. Tools locked by Restrictions show a lock;
+/// opening one ([onTool]) asks for the passcode. It slides in from the
+/// right edge.
 class ReaderToolsMenu extends StatefulWidget {
   const ReaderToolsMenu({
     required this.onClose,
     required this.onTool,
     required this.onSettings,
-    required this.onSupport,
     this.onSearch,
     this.onImport,
     super.key,
@@ -47,7 +47,6 @@ class ReaderToolsMenu extends StatefulWidget {
   final VoidCallback onClose;
   final ValueChanged<ReaderTool> onTool;
   final VoidCallback onSettings;
-  final VoidCallback onSupport;
 
   /// Search and Import, given when the top bar is too narrow to show them
   /// (see `ReaderTopBar.folds`): rows at the top of the list.
@@ -61,6 +60,9 @@ class ReaderToolsMenu extends StatefulWidget {
 class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   /// A pinned tool is being dragged: the trash covers the tools below.
   bool _dragging = false;
+
+  /// Edit pins is on: rows pin and unpin rather than open.
+  bool _editing = false;
 
   final _scroll = ScrollController();
 
@@ -121,6 +123,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                       pins: _pins,
                       onOpen: widget.onTool,
                       onDragging: (on) => setState(() => _dragging = on),
+                      editing: _editing,
                     ),
                   ),
                 Expanded(
@@ -146,12 +149,9 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                     ],
                   ),
                 ),
-                // Backup and Settings belong to the main app, not a score
-                // window.
+                // Backup belongs to the main app, not a score window.
                 if (!WindowMode.scoreWindow)
                   SidebarFooter(
-                    onSettings: widget.onSettings,
-                    onSupport: widget.onSupport,
                     backup: BackupSidebarStatus(
                       locked: ReaderTool.backup.locked,
                       onTap: () => widget.onTool(ReaderTool.backup),
@@ -202,15 +202,18 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
           const SizedBox(height: 20),
           ...group(g),
         ],
-      const SizedBox(height: 12),
-      Text(
-        l10n.toolsPinHint,
-        textAlign: TextAlign.center,
-        style: EncoreText.sans(
-          size: TextSize.caption,
-          color: EncoreColors.textMuted,
+      // Settings belongs to the main app, not a score window; it can't be
+      // pinned.
+      if (!WindowMode.scoreWindow) ...[
+        const SizedBox(height: 20),
+        SidebarSectionLabel(l10n.toolsGroupApp),
+        SidebarNavItem(
+          icon: TablerIcons.settings,
+          label: l10n.coreSidebarSettings,
+          count: '',
+          onTap: _editing ? () {} : widget.onSettings,
         ),
-      ),
+      ],
     ];
   }
 
@@ -221,9 +224,12 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     icon: t.icon,
     label: t.label(l10n),
     count: '',
-    onTap: () => widget.onTool(t),
+    // Editing pins: the whole row pins or unpins it.
+    onTap: _editing ? () => togglePin(t) : () => widget.onTool(t),
     onLongPress: () => togglePin(t),
-    trailing: t.locked
+    trailing: _editing
+        ? _pinToggle(l10n, t)
+        : t.locked
         ? _lock
         : t == ReaderTool.faceGestures && FaceSettings.shared.on
         ? const FaceOnDot()
@@ -253,7 +259,28 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         : null,
   );
 
-  /// "Tools" title, a lock while Restrictions are on, and the close button.
+  /// Editing pins: the pin at the end of [t]'s row, amber and filled when
+  /// pinned. Tapping it pins or unpins the tool, as the row does.
+  Widget _pinToggle(AppLocalizations l10n, ReaderTool t) {
+    final on = pinnedTools.value.contains(t);
+    final name = t.label(l10n);
+    return Semantics(
+      label: on ? l10n.toolsUnpinTool(name) : l10n.toolsPin(name),
+      button: true,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 8, end: 2),
+        child: AppIcon(
+          on ? TablerIcons.pin_filled : TablerIcons.pin,
+          size: 14,
+          color: on ? EncoreColors.amber : EncoreColors.iconFaint,
+        ),
+      ),
+    );
+  }
+
+  /// "Tools" title, a lock while Restrictions are on, Edit pins (Done while
+  /// editing), and the close button.
   Widget _header(AppLocalizations l10n) => Container(
     height: 72,
     padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
@@ -275,6 +302,33 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
           ),
         ],
         const Spacer(),
+        if (_editing)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 4),
+            child: AmberButton(
+              label: l10n.commonDone,
+              height: 32,
+              radius: 8,
+              horizontal: 12,
+              onTap: () => setState(() => _editing = false),
+            ),
+          )
+        else
+          SizedBox.square(
+            dimension: 40,
+            child: Tap(
+              onTap: () => setState(() => _editing = true),
+              radius: 8,
+              tooltip: l10n.toolsEditPins,
+              child: Center(
+                child: AppIcon(
+                  TablerIcons.layout_grid_add,
+                  size: 16,
+                  color: EncoreColors.textSecondary,
+                ),
+              ),
+            ),
+          ),
         SizedBox.square(
           dimension: 40,
           child: Tap(

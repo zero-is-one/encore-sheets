@@ -1005,7 +1005,7 @@
   },
   "supportShareDiagnostics": "Share diagnostics",
   "@supportShareDiagnostics": {
-    "description": "Row in the Support popup that shares the device and library details through the share sheet, for support."
+    "description": "Row in Settings › Support that shares the device and library details through the share sheet, for support."
   },
   "supportDiagnosticsSubject": "Encore Sheets diagnostics",
   "@supportDiagnosticsSubject": {
@@ -3444,9 +3444,27 @@
   "@toolsRestrictionsOn": {
     "description": "Tooltip of the lock beside the Tools menu title while a shared-device passcode restricts some tools."
   },
-  "toolsPinHint": "Hold a tool to pin it. Hold a pin to move it.",
-  "@toolsPinHint": {
-    "description": "Small hint at the bottom of the Tools menu list."
+  "toolsEditPins": "Edit pins",
+  "@toolsEditPins": {
+    "description": "Tooltip and screen-reader label of the button in the Tools menu header (a grid with a plus) that starts editing the pinned tools: while editing, each tool row gets a pin to tap, and each pin a remove button."
+  },
+  "toolsPin": "Pin {tool}",
+  "@toolsPin": {
+    "description": "Screen-reader label of the pin at the end of a tool row while editing pins, on a tool not pinned yet. Tapping it pins the tool to the top of the Tools menu.",
+    "placeholders": {
+      "tool": {"type": "String", "example": "Print"}
+    }
+  },
+  "toolsUnpinTool": "Unpin {tool}",
+  "@toolsUnpinTool": {
+    "description": "Screen-reader label of the amber pin at the end of a pinned tool's row, and of the remove button on a pin, while editing pins. Tapping it unpins the tool.",
+    "placeholders": {
+      "tool": {"type": "String", "example": "Share"}
+    }
+  },
+  "toolsGroupApp": "App",
+  "@toolsGroupApp": {
+    "description": "Section label in the Tools menu above Settings, the last row of the list."
   },
   "toolsMoreBelow": "More tools",
   "@toolsMoreBelow": {
@@ -3684,29 +3702,25 @@
       }
     }
   },
-  "supportEyebrow": "HELP",
-  "@supportEyebrow": {
-    "description": "Small all-caps eyebrow above the title of the Support popup."
-  },
   "supportTitle": "Support",
   "@supportTitle": {
-    "description": "Title of the Support popup (opened from the bottom of the Tools menu)."
+    "description": "Title of Settings › Support, the last Settings category (help, contact and about). Also its name in the category list and in search."
   },
   "supportSectionSupport": "SUPPORT",
   "@supportSectionSupport": {
-    "description": "Small all-caps section heading in the Support popup above the help rows."
+    "description": "Small all-caps section heading in Settings › Support above the help rows."
   },
   "supportSectionAbout": "ABOUT",
   "@supportSectionAbout": {
-    "description": "Small all-caps section heading in the Support popup above the website, privacy and news rows."
+    "description": "Small all-caps section heading in Settings › Support above the website, privacy and news rows."
   },
   "supportSectionLinks": "LINKS",
   "@supportSectionLinks": {
-    "description": "Small all-caps section heading in the Support popup above the release notes row."
+    "description": "Small all-caps section heading in Settings › Support above the release notes row."
   },
   "supportVersion": "{appName} {version}",
   "@supportVersion": {
-    "description": "App name and version at the top of the Support popup.",
+    "description": "App name and version at the top of Settings › Support.",
     "placeholders": {
       "appName": {
         "type": "String",
@@ -3720,11 +3734,11 @@
   },
   "supportYourLibrary": "Your library",
   "@supportYourLibrary": {
-    "description": "Heading of the library summary in the Support popup."
+    "description": "Heading of the library summary in Settings › Support."
   },
   "supportStatScores": "{count, plural, =1{1 score} other{{count} scores}}",
   "@supportStatScores": {
-    "description": "Library summary line in the Support popup: number of scores.",
+    "description": "Library summary line in Settings › Support: number of scores.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -3733,7 +3747,7 @@
   },
   "supportStatBookmarks": "{count, plural, =1{1 bookmark} other{{count} bookmarks}}",
   "@supportStatBookmarks": {
-    "description": "Library summary line in the Support popup: number of bookmarks across all scores.",
+    "description": "Library summary line in Settings › Support: number of bookmarks across all scores.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -3742,7 +3756,7 @@
   },
   "supportStatSetlists": "{count, plural, =1{1 setlist} other{{count} setlists}}",
   "@supportStatSetlists": {
-    "description": "Library summary line in the Support popup: number of setlists.",
+    "description": "Library summary line in Settings › Support: number of setlists.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -3751,43 +3765,43 @@
   },
   "supportUserGuide": "User guide",
   "@supportUserGuide": {
-    "description": "Row in the Support popup, and title of the help text it opens."
+    "description": "Row in Settings › Support, and title of the help text it opens."
   },
   "supportTouchGestures": "Touch gestures",
   "@supportTouchGestures": {
-    "description": "Row in the Support popup that shows again the guide to the reader's touch gestures (tap the edges, tap the center, hold, two fingers), the one shown the first time a score opens."
+    "description": "Row in Settings › Support that shows again the guide to the reader's touch gestures (tap the edges, tap the center, hold, two fingers), the one shown the first time a score opens."
   },
   "supportKnowledgeBase": "Knowledge base",
   "@supportKnowledgeBase": {
-    "description": "Row in the Support popup, and title of the help text it opens."
+    "description": "Row in Settings › Support, and title of the help text it opens."
   },
   "supportDeviceInfo": "Device information",
   "@supportDeviceInfo": {
-    "description": "Row in the Support popup, and title of the dialog showing device and library details."
+    "description": "Row in Settings › Support, and title of the dialog showing device and library details."
   },
   "supportFeedback": "Feedback and support",
   "@supportFeedback": {
-    "description": "Row in the Support popup that shares a feedback message (with device details) through the share sheet."
+    "description": "Row in Settings › Support that shares a feedback message (with device details) through the share sheet."
   },
   "supportWebsite": "Website",
   "@supportWebsite": {
-    "description": "Row in the Support popup, and title of the dialog it opens."
+    "description": "Row in Settings › Support, and title of the dialog it opens."
   },
   "supportPrivacy": "Privacy policy",
   "@supportPrivacy": {
-    "description": "Row in the Support popup, and title of the privacy text it opens."
+    "description": "Row in Settings › Support, and title of the privacy text it opens."
   },
   "supportLatestNews": "Latest news",
   "@supportLatestNews": {
-    "description": "Row in the Support popup, and title of the release notes it opens."
+    "description": "Row in Settings › Support, and title of the release notes it opens."
   },
   "supportReleaseNotes": "Release notes",
   "@supportReleaseNotes": {
-    "description": "Row in the Support popup, and title of the release notes dialog."
+    "description": "Row in Settings › Support, and title of the release notes dialog."
   },
   "supportFeedbackSubject": "{appName} feedback",
   "@supportFeedbackSubject": {
-    "description": "Subject of the feedback message the Support popup's 'Feedback and support' row shares (e.g. by email).",
+    "description": "Subject of the feedback message Settings › Support's 'Feedback and support' row shares (e.g. by email).",
     "placeholders": {
       "appName": {
         "type": "String",
@@ -3801,7 +3815,7 @@
   },
   "reportOpen": "Report a problem…",
   "@reportOpen": {
-    "description": "Row in the Support popup, and on the screen shown when the library does not open: opens the Report a problem dialog."
+    "description": "Row in Settings › Support, and on the screen shown when the library does not open: opens the Report a problem dialog."
   },
   "reportTitle": "Report a problem",
   "@reportTitle": {
@@ -10058,10 +10072,6 @@
   "coreSidebarSettings": "Settings",
   "@coreSidebarSettings": {
     "description": "Tools menu footer: item that opens Settings."
-  },
-  "coreSidebarSupport": "Support",
-  "@coreSidebarSupport": {
-    "description": "Tools menu footer: item that opens Support (help and contact)."
   },
   "coreOpenPill": "OPEN",
   "@coreOpenPill": {

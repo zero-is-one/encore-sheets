@@ -42,6 +42,10 @@ extension _Sections on _AppSettingsCardState {
             body: const RestrictionsPage(),
           ),
           SettingsCategory.storage => section(c, body: const StoragePage()),
+          SettingsCategory.support => section(
+            c,
+            body: SupportPage(onGestures: widget.onGestures),
+          ),
           _ => section(c, rows: entries(c)),
         },
     ];

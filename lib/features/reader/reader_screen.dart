@@ -133,7 +133,6 @@ import 'widgets/reflow_bar.dart';
 import 'widgets/seek_bar.dart';
 import 'widgets/seek_controls_row.dart';
 import 'widgets/slide_in_controls.dart';
-import 'widgets/support_card.dart';
 
 part 'reader_action_buttons.dart';
 part 'reader_actions.dart';
