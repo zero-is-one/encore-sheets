@@ -24,13 +24,21 @@ With two pages showing, crop starts on the left page; tap the right page, or pic
 
 ### Print
 
-**Tools** › **Print** asks first whether to **Include markings**, and remembers your answer. In a setlist it also asks whether to print **This score** or the **Whole setlist**.
+**Tools** › **Print** asks first which pages to print and whether to **Include markings**, and remembers your answer about the markings. In a setlist it also asks whether to print **This score** or the **Whole setlist**.
+
+- **All pages** prints the whole score.
+- **This page** prints the page you're on. With two pages showing it says **These pages** and prints both.
+- **From–to** prints a range, starting from the page you're on. Use − and +, or tap a number and type the page.
+
+The button says how many pages will come out, such as **Print 2 pages**. In a piece of a songbook, pages count from the piece's own first page.
 
 ### Share
 
 **Tools** › **Share** makes a file and hands it to your device's share menu. In a setlist, choose **This score** or **Setlist** at the top.
 
 - A score goes out as a **PDF with markings**, a **Clean PDF**, or an **Encore file**, which keeps the markings editable for someone else with Encore Sheets.
+- For either PDF, choose **All pages**, **This page** or **From–to**, just as for printing. An **Encore file** always holds the whole score.
 - A setlist goes out as a **Text list** of its titles, one **Combined PDF** in running order, or a **Package** another Encore Sheets user can import.
 - A **Package** keeps empty slots and their notes. If a score appears more than once, the recipient gets one library copy and every repeat in the setlist.
+- To share a score without opening it, tap its **⋯** in **Scores** and then **Share…**.
 - To send several scores at once, open **Scores**, select them and tap **Share**.

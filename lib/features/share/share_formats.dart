@@ -36,6 +36,10 @@ enum ShareFormat {
     package => l10n.shareFormatPackageDescription,
   };
 
+  /// Can hold some of a score's pages. An Encore file is the whole score:
+  /// its bookmarks, links and crops point at pages by number.
+  bool get takesPages => this == markedPdf || this == cleanPdf;
+
   static const forScore = [markedPdf, cleanPdf, encoreFile];
   static const forSetlist = [textList, combinedPdf, package];
 }

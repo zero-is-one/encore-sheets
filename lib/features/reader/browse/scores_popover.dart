@@ -370,7 +370,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       },
       onShare: (id) {
         _closeMenu();
-        unawaited(shareScorePdfs(context, [scoreById(id)]));
+        unawaited(shareScoreFromList(context, scoreById(id)));
       },
       onDuplicate: (id) {
         _closeMenu();

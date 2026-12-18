@@ -6,32 +6,41 @@ import '../../../core/models/setlist.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
+import '../page_choice.dart';
 import '../print_prefs.dart';
+import 'pages_row.dart';
 
-/// What to print: the whole setlist or just the score, and with markings
-/// or clean.
-typedef PrintChoice = ({bool wholeSetlist, bool markings});
+/// What to print: the whole setlist or just the score (only [pages] of it,
+/// when set), and with markings or clean.
+typedef PrintChoice = ({bool wholeSetlist, PageRange? pages, bool markings});
 
-/// Asks whether to print with or without markings (the last answer is
-/// remembered) and, given [setlist] (which contains [score]), whether to
-/// print just [score] or all of it; null when cancelled.
+/// Asks which pages to print ([openPages] are the ones showing), with or
+/// without markings (the last answer is remembered) and, given [setlist]
+/// (which contains [score]), whether to print just [score] or all of it;
+/// null when cancelled.
 Future<PrintChoice?> askPrintChoice(
   BuildContext context, {
   required Score score,
+  PageRange? openPages,
   Setlist? setlist,
 }) async {
   final choice = await showDialog<PrintChoice>(
     context: context,
-    builder: (_) => _PrintChoiceDialog(score: score, setlist: setlist),
+    builder: (_) => _PrintChoiceDialog(
+      score: score,
+      openPages: openPages,
+      setlist: setlist,
+    ),
   );
   if (choice != null) PrintPrefs.markings = choice.markings;
   return choice;
 }
 
 class _PrintChoiceDialog extends StatefulWidget {
-  const _PrintChoiceDialog({required this.score, this.setlist});
+  const _PrintChoiceDialog({required this.score, this.openPages, this.setlist});
 
   final Score score;
+  final PageRange? openPages;
   final Setlist? setlist;
 
   @override
@@ -41,15 +50,23 @@ class _PrintChoiceDialog extends StatefulWidget {
 class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
   bool _wholeSetlist = false;
   bool _markings = PrintPrefs.markings;
+  late PageChoice _pages = PageChoice(
+    widget.score.pages,
+    open: widget.openPages,
+  );
 
-  void _print() => Navigator.of(
-    context,
-  ).pop((wholeSetlist: _wholeSetlist, markings: _markings));
+  void _print() => Navigator.of(context).pop((
+    wholeSetlist: _wholeSetlist,
+    pages: _wholeSetlist ? null : _pages.pages,
+    markings: _markings,
+  ));
+
+  static int _pagesIn(Setlist setlist) =>
+      setlist.scores.fold(0, (n, s) => n + s.pages);
 
   /// This score or the whole [setlist].
   Widget _scope(AppLocalizations l10n, Setlist setlist) {
     final scores = setlist.scores;
-    final pages = scores.fold(0, (n, s) => n + s.pages);
     final muted = EncoreText.sans(
       size: TextSize.footnote,
       color: EncoreColors.textTertiary,
@@ -78,7 +95,7 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
             l10n.printScopeSetlist,
             '${setlist.name} · '
             '${l10n.commonScoreCount(scores.length)} · '
-            '${l10n.commonPageCount(pages)}',
+            '${l10n.commonPageCount(_pagesIn(setlist))}',
           ),
         ],
       ),
@@ -92,6 +109,9 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
     void toggleMarkings() => setState(() => _markings = !_markings);
     return AlertDialog(
       backgroundColor: EncoreColors.ink,
+      // Over a keyboard, or in a low window.
+      scrollable: true,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       title: Text(
         l10n.toolsPrint,
         style: EncoreText.serif(size: TextSize.headline),
@@ -105,6 +125,13 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
             if (setlist != null) ...[
               _scope(l10n, setlist),
               const SizedBox(height: 4),
+            ],
+            if (!_wholeSetlist && _pages.count > 1) ...[
+              PagesRow(
+                choice: _pages,
+                onChanged: (c) => setState(() => _pages = c),
+              ),
+              const SizedBox(height: 8),
             ],
             Semantics(
               toggled: _markings,
@@ -143,7 +170,11 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
           autofocus: true,
           onPressed: _print,
           child: Text(
-            l10n.printAction,
+            l10n.printPages(
+              setlist != null && _wholeSetlist
+                  ? _pagesIn(setlist)
+                  : _pages.length,
+            ),
             style: EncoreText.sans(
               size: TextSize.body,
               color: EncoreColors.amber,
