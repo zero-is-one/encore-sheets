@@ -861,7 +861,147 @@
   },
   "settingsCache": "Cache",
   "@settingsCache": {
-    "description": "Row in Settings › Storage: size of generated sounds and page images, with a Clear action."
+    "description": "Row in Settings › Storage: the space page images and generated sounds take."
+  },
+  "storageTotal": "On this device",
+  "@storageTotal": {
+    "description": "Above the bar in Settings › Storage, beside the total size of everything Encore Sheets keeps on the device. Keep short."
+  },
+  "storageScores": "Scores",
+  "@storageScores": {
+    "description": "Row in Settings › Storage: the space the scores and their markings take. Keep short."
+  },
+  "storageAudio": "Audio",
+  "@storageAudio": {
+    "description": "Row in Settings › Storage: the space practice tracks and recordings take. Keep short."
+  },
+  "storageBackups": "Backups here",
+  "@storageBackups": {
+    "description": "Row in Settings › Storage: the space taken by backups kept on this device. Keep short."
+  },
+  "storageTrash": "Trash",
+  "@storageTrash": {
+    "description": "Row in Settings › Storage: the space taken by what’s in the Trash. Keep short."
+  },
+  "storageFailed": "The space used couldn’t be measured.",
+  "@storageFailed": {
+    "description": "In Settings › Storage, when reading the files failed. The button commonRetry is beside it."
+  },
+  "storageScoresAbout": "Your scores with their markings, and the rest of your library.",
+  "@storageScoresAbout": {
+    "description": "In Settings › Storage, under Scores when it’s opened: what is counted."
+  },
+  "storageLargestScores": "Largest scores",
+  "@storageLargestScores": {
+    "description": "In Settings › Storage, under Scores: heading of a short list of the scores that take the most space, each with its size."
+  },
+  "storageTrashScore": "Move {title} to the Trash",
+  "@storageTrashScore": {
+    "description": "Tooltip of the trash button beside a score in Settings › Storage.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Nocturne"
+      }
+    }
+  },
+  "storageAudioAbout": "Tracks: {tracks}. Takes recorded in a score: {takes}.",
+  "@storageAudioAbout": {
+    "description": "In Settings › Storage, under Audio: the space practice tracks take, and the space recordings (takes) kept with a score take.",
+    "placeholders": {
+      "tracks": {
+        "type": "String",
+        "example": "1.1 GB"
+      },
+      "takes": {
+        "type": "String",
+        "example": "240 MB"
+      }
+    }
+  },
+  "storageAudioUnused": "{count, plural, =1{1 track isn’t on any score · {size}} other{{count} tracks aren’t on any score · {size}}}",
+  "@storageAudioUnused": {
+    "description": "In Settings › Storage, under Audio: how many tracks no score uses, and the space they take. The button storageDeleteThem is beside it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "9"
+      },
+      "size": {
+        "type": "String",
+        "example": "1.1 GB"
+      }
+    }
+  },
+  "storageAudioAllUsed": "Every track is on a score.",
+  "@storageAudioAllUsed": {
+    "description": "In Settings › Storage, under Audio, when there’s no unused track to delete."
+  },
+  "storageDeleteThem": "{count, plural, =1{Delete it} other{Delete them}}",
+  "@storageDeleteThem": {
+    "description": "Button in Settings › Storage beside storageAudioUnused: deletes the tracks no score uses.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "9"
+      }
+    }
+  },
+  "storageDeleteTrack": "Delete {name}",
+  "@storageDeleteTrack": {
+    "description": "Tooltip of the trash button beside a track in Settings › Storage.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Accompaniment"
+      }
+    }
+  },
+  "storageShowAll": "Show all {count}",
+  "@storageShowAll": {
+    "description": "Button under a shortened list of unused tracks in Settings › Storage.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "9"
+      }
+    }
+  },
+  "storageTracksDeleted": "{count, plural, =1{Track deleted} other{{count} tracks deleted}}",
+  "@storageTracksDeleted": {
+    "description": "Message after deleting unused tracks in Settings › Storage, beside an Undo button.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "9"
+      }
+    }
+  },
+  "storageTracksInUse": "Couldn’t delete that now. Try again in a moment.",
+  "@storageTracksInUse": {
+    "description": "Message when unused tracks couldn’t be deleted because their files are in use."
+  },
+  "storageBackupsAbout": "Backups you can restore without the internet, and small safety copies Encore makes by itself.",
+  "@storageBackupsAbout": {
+    "description": "In Settings › Storage, under Backups here: what is counted. The button saveWarningFreeUp is below it."
+  },
+  "storageTrashAbout": "{count, plural, =1{1 item. It’s erased {days} days after it was deleted.} other{{count} items. Each is erased {days} days after it was deleted.}}",
+  "@storageTrashAbout": {
+    "description": "In Settings › Storage, under Trash: how much is in it. The button trashOpen is below it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      },
+      "days": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "storageCacheAbout": "Page images and sounds the app can make again. Clearing it doesn’t touch your scores.",
+  "@storageCacheAbout": {
+    "description": "In Settings › Storage, under Cache: what is counted. The button commonClear is below it."
   },
   "supportShareDiagnostics": "Share diagnostics",
   "@supportShareDiagnostics": {
