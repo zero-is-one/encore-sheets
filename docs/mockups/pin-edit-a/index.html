@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edit pins from the header: variations</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500&display=swap">
+<style>
+html{color-scheme:light dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:"Work Sans",system-ui,sans-serif;font-size:14px;line-height:1.45}
+h1{font-size:20px;margin:0 0 4px}.lead{margin:0 0 24px;opacity:.75;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(640px,1fr));gap:36px}
+figure{margin:0}
+figcaption h2{font-size:16px;margin:0 0 4px}
+figcaption p{margin:0 0 4px;font-size:13px;opacity:.8}
+figcaption .pro::before{content:"+ ";color:#34d399;font-weight:600}
+figcaption .con::before{content:"– ";color:#fb7185;font-weight:600}
+.stage{margin-top:10px;display:flex;justify-content:center;background:#0f1014;border-radius:14px;padding:14px;color-scheme:dark}
+/* the app */
+.app{--t1:#ffffffd9;--t2:#ffffffb3;--t3:#ffffff80;--am:#f5b841;--em:#34d399;color:var(--t1);width:280px}
+.top{display:flex;align-items:center;gap:4px;height:44px;padding:0 8px;background:#15161b;border:1px solid #ffffff1f;border-radius:12px 12px 0 0;border-bottom:0}
+.top .t{flex:1;font-size:12px;color:var(--t3);padding-left:6px}
+.ib{width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:var(--t2)}
+.ib.on{background:#ffffff1f;color:#fff}
+.menu{background:#15161b;border:1px solid #ffffff1f;border-radius:12px;height:560px;display:flex;flex-direction:column;overflow:hidden}
+.top+.menu{border-radius:0 0 12px 12px}
+.hd{height:64px;display:flex;align-items:center;padding:0 8px 0 20px;border-bottom:1px solid #ffffff14;gap:2px}
+.hd .ttl{font-family:Fraunces,Georgia,serif;font-size:21px;flex:1}
+.pins{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 12px 0}
+.pin{height:58px;border-radius:12px;background:#ffffff0f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--t2)}
+.pin svg{color:var(--t1)}
+.list{flex:1;overflow:hidden;padding:8px 12px 0;position:relative}
+.list.end{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:8px}.list.end::after{display:none}
+.list::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48px;background:linear-gradient(#15161b00,#15161b)}
+.lbl{flex:none;font-size:10.5px;letter-spacing:.08em;font-weight:600;color:var(--t3);padding:10px 12px 4px}
+.row{flex:none;display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:10px;font-size:13px}
+.row svg{color:var(--t2)}.row .m{flex:1}
+.ft{border-top:1px solid #ffffff14;padding:10px 12px 12px}
+.bk{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 12px;border-radius:12px;background:#ffffff0a;font-size:13px;line-height:1.3}
+.bk svg:first-child{color:var(--em)}.bk .m{flex:1}.bk small{display:block;font-size:12px;color:var(--t3)}
+.hl{outline:2px solid var(--am);outline-offset:2px;border-radius:10px;position:relative}
+.tag{position:absolute;background:var(--am);color:#15161b;font-size:10px;font-weight:600;padding:1px 6px;border-radius:6px;white-space:nowrap;z-index:2}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.split{display:flex;gap:6px;align-items:stretch}.split .bk{flex:1}
+.sq{width:44px;border-radius:12px;background:#ffffff0a;display:grid;place-items:center;color:var(--t2)}
+.pin.dash{background:none;border:1.5px dashed #ffffff33;color:var(--t3);text-align:center;line-height:1.15;padding:0 4px}.pin.dash svg{color:var(--t3)}
+.hint{flex:none;font-size:12px;color:var(--t3);text-align:center;padding:6px 8px;line-height:1.35}
+.hint.box{display:flex;gap:8px;align-items:center;text-align:start;background:#ffffff0a;border-radius:10px;margin:10px 12px 0;padding:8px 6px 8px 12px}.hint.box .m{flex:1}
+.done{font-size:13px;font-weight:600;color:#15161b;background:var(--am);border-radius:8px;padding:6px 12px;margin-right:6px}
+.pn{color:var(--t3)}.pn.on{color:var(--am)}
+.row .pn svg{color:inherit;width:15px;height:15px}.row .pn{display:flex}
+.list.end{-webkit-mask-image:linear-gradient(transparent 0,#000 36px);mask-image:linear-gradient(transparent 0,#000 36px)}
+.stage{gap:14px;align-items:center;flex-wrap:wrap}
+.arrow{color:#ffffff66;font-size:22px}
+.cap{font-size:11px;color:#ffffff80;margin:0 0 6px;text-align:center}
+.pin{position:relative}
+.badge{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#3a3b42;display:grid;place-items:center;color:#fff}.badge svg{width:10px;height:10px;stroke-width:2.6}
+.pin.edit{outline:1.5px solid #ffffff2e}
+.pin .grip{position:absolute;left:4px;top:50%;transform:translateY(-50%);opacity:.5}.pin .grip svg{width:10px;height:10px}
+.act{display:grid;place-items:center;width:26px;height:26px;border-radius:50%}
+.act svg{width:14px;height:14px;stroke-width:2.2}
+.act.add{background:#ffffff14;color:var(--t1)}.act.on{background:var(--am);color:#15161b}
+.act.rm{background:#fb71852e;color:#fb7185}.act.plus{background:#34d3992e;color:#34d399}
+.chk{width:18px;height:18px;border-radius:5px;border:1.5px solid #ffffff4d;display:grid;place-items:center}
+.chk.on{background:var(--am);border-color:var(--am);color:#15161b}.chk svg{width:12px;height:12px;stroke-width:3}
+.sub{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0 24px;font-size:10.5px;letter-spacing:.08em;font-weight:600;color:var(--t3)}
+.sub b{font-size:12px;letter-spacing:0;color:var(--am);font-weight:600;padding:4px 8px;border-radius:6px}
+.tip{flex:none;font-size:12px;color:var(--t2);background:#f5b8411a;border-radius:10px;margin:10px 12px 0;padding:8px 12px;line-height:1.35}
+.txt{font-size:13px;font-weight:600;color:var(--am);padding:6px 10px;border-radius:8px}
+.grip-r{color:var(--t3);display:flex}.grip-r svg{width:15px;height:15px}
+.slot{height:58px;border-radius:12px;border:1.5px dashed #f5b84166;display:grid;place-items:center;font-size:11px;color:var(--am)}
+.back{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t2)}
+.lab{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--t2);padding:6px 10px;border-radius:8px;background:#ffffff0f}
+.ib.amb{background:var(--am);color:#15161b}
+.row.pinned{background:#f5b8411a}
+.dim{opacity:.3}
+.donebar{display:block;width:100%;min-height:44px;border-radius:12px;background:var(--am);color:#15161b;font-weight:600;text-align:center;line-height:44px;font-size:14px}
+.pins.two .pin{height:50px}
+.num{position:absolute;top:3px;left:6px;font-size:9px;color:var(--t3)}
+.wig{animation:w .28s ease-in-out infinite alternate}.wig:nth-child(2n){animation-delay:.14s}
+@keyframes w{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.wig{animation:none}}
+</style></head><body>
+<h1>Pin button in the header: five variations</h1>
+<p class="lead">Variations of A. Each pair is the Tools menu at rest, then while editing pins. They differ in how the button looks, how editing shows, and how it ends. Holding a tool still pins it.</p>
+<div class="grid" id="g"></div>
+<script>
+const P={
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+gear:'<path d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.9.5 1.9 3 0 3.5a1.7 1.7 0 0 0-1 2.5c.9 1.6-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1.1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1.1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.5c-1.9-.5-1.9-3 0-3.5a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4a1.7 1.7 0 0 0 2.6-1.1z"/><circle cx="12" cy="12" r="3"/>',
+cols:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16"/>',
+share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
+hist:'<path d="M12 8v4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4M3 4v5h5"/>',
+search:'<circle cx="10" cy="10" r="6"/><path d="m20 20-5.6-5.6"/>',
+print:'<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/>',
+crop:'<path d="M8 3v13a1 1 0 0 0 1 1h12M3 8h13a1 1 0 0 1 1 1v12"/>',
+stack:'<path d="m12 4 8 4-8 4-8-4z"/><path d="m4 12 8 4 8-4M4 16l8 4 8-4"/>',
+link:'<path d="M9 15l6-6M11 6l.5-.5a5 5 0 0 1 7 7L18 13M13 18l-.5.5a5 5 0 0 1-7-7L6 11"/>',
+cast:'<path d="M3 19h.01M7 19a4 4 0 0 0-4-4M11 19a8 8 0 0 0-8-8M15 19A12 12 0 0 0 3 7V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-3.5-5.4"/>',
+piano:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M12 14v6M16 4v10M8 14v6M16 14v6"/>',
+note:'<path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6zM9 4v16M12 8h4M12 12h4"/>',
+cloud:'<path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7z"/>',
+spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+trash:'<path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>',
+pen:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+chev:'<path d="m9 6 6 6-6 6"/>',
+};
+const I=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const tag=(t,css)=>`<span class="tag" style="${css}">${t}</span>`;
+const close=`<span class="ib">${I('x')}</span>`;
+const hd=(extra='')=>`<div class="hd"><span class="ttl">Tools</span>${extra}${close}</div>`;
+const pin=(i,t,cls='')=>`<span class="pin ${cls}">${I(i)}${t}</span>`;
+const pins=(extra='')=>`<div class="pins">${pin('cols','Display')}${pin('share','Share')}${pin('hist','Backup')}${extra}</div>`;
+const row=(i,t,cls='',after='')=>`<div class="row ${cls}">${I(i)}<span class="m">${t}</span>${after}</div>`;
+const list=(tail='')=>`<div class="list">
+<div class="lbl">THIS SCORE</div>${row('search','Find in score')}${row('print','Print')}${row('crop','Crop')}${row('stack','Rearrange')}${row('link','Buttons')}
+<div class="lbl">PERFORM</div>${row('cast','Present')}${row('users','Ensemble')}
+<div class="lbl">PRACTICE</div>${row('piano','Piano')}${row('note','Logbook')}
+<div class="lbl">LIBRARY</div>${row('cloud','Sync')}${row('spark','Connect an AI')}${row('trash','Trash')}${tail}</div>`;
+const bk=`<div class="bk">${I('check')}<span class="m">Backed up<small>Google Drive · 2 min ago</small></span></div>`;
+const ft=(inner=bk)=>`<div class="ft">${inner}</div>`;
+const topbar=(extra)=>`<div class="top"><span class="t">Clair de lune</span><span class="ib">${I('search')}</span><span class="ib">${I('pen')}</span>${extra}<span class="ib on">${I('dots')}</span></div>`;
+
+P.pin='<path d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5-1.5l1.5-4l4-4M9 15l-4.5 4.5M14.5 4l5.5 5.5"/>';
+P.pinf='<path fill="currentColor" d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5-1.5l1.5-4l4-4M9 15l-4.5 4.5M14.5 4l5.5 5.5"/>';
+P.info='<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>';
+P.grip='<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>';
+P.ok='<path d="m5 12 5 5 9-10"/>';P.minus='<path d="M6 12h12"/>';P.edit='<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4"/>';P.left='<path d="m15 6-6 6 6 6"/>';
+const G=[['THIS SCORE',[['search','Find in score'],['share','Share'],['print','Print'],['crop','Crop'],['stack','Rearrange'],['link','Buttons']]],['PERFORM',[['cols','Display'],['cast','Present'],['users','Ensemble']]],['PRACTICE',[['piano','Piano'],['note','Logbook']]],['LIBRARY',[['cloud','Sync'],['hist','Backup'],['spark','Connect an AI'],['trash','Trash']]],['APP',[['gear','Settings']]]];
+const ON=['Display','Share','Backup'];
+const L=(f=()=>'',cls='')=>'<div class="list '+cls+'">'+G.map(([l,rs])=>'<div class="lbl">'+l+'</div>'+rs.map(([i,t])=>row(i,t,'',f(t,ON.includes(t)))).join('')).join('')+'</div>';
+const PINS=(f=()=>'',extra='')=>'<div class="pins">'+[['cols','Display'],['share','Share'],['hist','Backup']].map(([i,t])=>'<span class="pin '+(f(t)?'edit':'')+'">'+I(i)+t+f(t)+'</span>').join('')+extra+'</div>';
+const x='<span class="badge">'+I('x')+'</span>';
+const grip='<span class="grip">'+I('grip')+'</span>';
+const menu=(inner)=>'<div class="app"><div class="menu">'+inner+'</div></div>';
+const pair=(c1,m1,c2,m2)=>'<div><p class="cap">'+c1+'</p>'+m1+'</div><span class="arrow">→</span><div><p class="cap">'+c2+'</p>'+m2+'</div>';
+const hdr=(mid)=>'<div class="hd"><span class="ttl">Tools</span>'+mid+close+'</div>';
+const pinIc=(on)=>'<span class="pn '+(on?'on':'')+'" style="display:flex">'+I(on?'pinf':'pin')+'</span>';
+const Lrows=(f,opts={})=>'<div class="list">'+G.map(([l,rs])=>{const hide=opts.dimApp&&l==='APP';return '<div class="lbl'+(hide?' dim':'')+'">'+l+'</div>'+rs.map(([i,t])=>{const on=ON.includes(t);const cls=(opts.tint&&on?'pinned':'')+(hide?' dim':'');return row(i,t,cls,hide?'':f(t,on));}).join('')}).join('')+'</div>';
+const PW=(f,cls='')=>'<div class="pins">'+[['cols','Display'],['share','Share'],['hist','Backup']].map(([i,t])=>'<span class="pin edit '+cls+'">'+I(i)+t+f(t)+'</span>').join('')+'</div>';
+const M=[
+{n:'A1. Icon, then Done',
+ d:'The first A: a pin beside ✕. Editing puts a pin at the end of each row (amber when pinned); pins get a ✕ and a grip. Done ends it.',
+ pro:'Smallest at rest.',
+ con:'A bare pin icon; Done and ✕ side by side while editing.',
+ html:pair('At rest',menu(hdr('<span class="ib hl">'+I('pin')+'</span>')+PINS()+L()+ft()),'Editing',menu(hdr('<span class="done">Done</span>')+PINS(t=>x+grip)+Lrows((t,on)=>pinIc(on))+ft()))},
+{n:'A2. Icon with a word: “Pins”',
+ d:'The button reads “Pins” beside its icon. Editing renames the menu “Edit pins” and drops ✕: Done is the only way out.',
+ pro:'Says what it does; the title makes the mode plain.',
+ con:'Wider: the word needs room in every language.',
+ html:pair('At rest',menu(hdr('<span class="lab hl">'+I('pin')+'Pins</span>')+PINS()+L()+ft()),'Editing',menu('<div class="hd"><span class="ttl">Edit pins</span><span class="done">Done</span></div>'+PINS(t=>x+grip)+Lrows((t,on)=>pinIc(on),{dimApp:true})+ft()))},
+{n:'A3. The button stays, turned on',
+ d:'No Done: the pin button itself turns amber while editing. Tap it again to stop. Pins wiggle gently (not with reduced motion).',
+ pro:'One button, one place: on and off where you started.',
+ con:'A lit icon is a weaker “you are editing” than a Done button.',
+ html:pair('At rest',menu(hdr('<span class="ib hl">'+I('pin')+'</span>')+PINS()+L()+ft()),'Editing',menu(hdr('<span class="ib amb hl">'+I('pinf')+'</span>')+PW(t=>x,'wig')+Lrows((t,on)=>pinIc(on))+ft()))},
+{n:'A4. Pinned rows light up, Done at the bottom',
+ d:'Editing tints pinned rows amber and puts a large Done where the backup line was; a line under the pins says what to do.',
+ pro:'Easy to see what is pinned; a big Done is easy to hit on a tablet.',
+ con:'The backup line hides while editing.',
+ html:pair('At rest',menu(hdr('<span class="ib hl">'+I('pin')+'</span>')+PINS()+L()+ft()),'Editing',menu(hdr('')+PINS(t=>x+grip)+'<div class="tip">Tap a tool’s pin to pin it. Drag pins to move them.</div>'+Lrows((t,on)=>pinIc(on),{tint:true})+ft('<span class="donebar hl">Done</span>')))},
+{n:'A5. Room for eight, slots shown',
+ d:'Editing opens two rows of numbered slots: pinned tools, then empty dashed ones. Tapping a row\'s pin fills the next slot.',
+ pro:'Shows how many pins there is room for, and where the next goes.',
+ con:'The pins area grows while editing, so the list jumps down.',
+ html:pair('At rest',menu(hdr('<span class="ib hl">'+I('pin')+'</span>')+PINS()+L()+ft()),'Editing',menu(hdr('<span class="done">Done</span>')+'<div class="pins two">'+[['cols','Display'],['share','Share'],['hist','Backup']].map(([i,t],n)=>'<span class="pin edit"><span class="num">'+(n+1)+'</span>'+I(i)+t+x+'</span>').join('')+[4,5,6,7,8].map(n=>'<span class="slot'+(n===4?' hl':'')+'" style="height:50px;position:relative"><span class="num">'+n+'</span>'+(n===4?'Next':'')+'</span>').join('')+'</div>'+Lrows((t,on)=>pinIc(on))+ft()))},
+];
+document.getElementById('g').innerHTML=M.map(m=>`<figure><figcaption><h2>${m.n}</h2><p>${m.d}</p><p class="pro">${m.pro}</p><p class="con">${m.con}</p></figcaption><div class="stage">${m.html}</div></figure>`).join('');
+</script>
+</body></html>

@@ -22,7 +22,6 @@ Future<void> _pump(
             onClose: () {},
             onTool: onTool ?? (_) {},
             onSettings: () {},
-            onSupport: () {},
           ),
         ),
       ),
@@ -34,14 +33,15 @@ Future<void> _pump(
 /// The pinned tile named [label] (its first match: the pins come first).
 Finder _tile(String label) => find.text(label).first;
 
-/// Holds [label]'s tile until it lifts, then drags it to [to].
+/// Holds [label]'s tile until it lifts ([hold]), then drags it to [to].
 Future<TestGesture> _pickUp(
   WidgetTester tester,
   String label,
-  Offset to,
-) async {
+  Offset to, {
+  Duration hold = const Duration(milliseconds: 400),
+}) async {
   final g = await tester.startGesture(tester.getCenter(_tile(label)));
-  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pump(hold);
   // Small steps, so each target the pin passes over sees it.
   final from = tester.getCenter(_tile(label));
   for (var i = 1; i <= 8; i++) {
@@ -165,5 +165,27 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
     await tester.pumpAndSettle();
     expect(pinnedTools.value.take(2), [ReaderTool.crop, ReaderTool.piano]);
+  });
+
+  testWidgets('editing pins: a pin drags at once and its tap opens nothing', (
+    tester,
+  ) async {
+    final opened = <ReaderTool>[];
+    await _pump(tester, onTool: opened.add);
+    await tester.tap(find.byTooltip('Edit pins'));
+    await tester.pumpAndSettle();
+    await tester.tap(_tile('Crop'));
+    expect(opened, isEmpty);
+    // No hold: the drag starts as soon as the finger moves.
+    final g = await _pickUp(
+      tester,
+      'Crop',
+      tester.getCenter(_tile('Face gestures')),
+      hold: const Duration(milliseconds: 16),
+    );
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value.last, isNot(ReaderTool.crop));
+    expect(pinnedTools.value.indexOf(ReaderTool.crop), 2);
   });
 }

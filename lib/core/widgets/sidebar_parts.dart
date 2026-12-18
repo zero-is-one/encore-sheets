@@ -154,46 +154,22 @@ class SidebarNavItem extends StatelessWidget {
   }
 }
 
-/// How backups stand ([backup]) above the Settings and Support items (bottom of the reader's Tools menu).
+/// How backups stand ([backup]), pinned at the bottom of the reader's
+/// Tools menu under a divider.
 class SidebarFooter extends StatelessWidget {
-  const SidebarFooter({
-    required this.onSettings,
-    required this.onSupport,
-    this.backup,
-    super.key,
-  });
+  const SidebarFooter({required this.backup, super.key});
 
-  final VoidCallback onSettings;
-  final VoidCallback onSupport;
-
-  /// The backup lines, with the space under them.
-  final Widget? backup;
+  /// The backup lines.
+  final Widget backup;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: EncoreColors.divider)),
       ),
-      child: Column(
-        children: [
-          ?backup,
-          SidebarNavItem(
-            icon: TablerIcons.settings,
-            label: l10n.coreSidebarSettings,
-            count: '',
-            onTap: onSettings,
-          ),
-          SidebarNavItem(
-            icon: TablerIcons.help_circle,
-            label: l10n.coreSidebarSupport,
-            count: '',
-            onTap: onSupport,
-          ),
-        ],
-      ),
+      child: backup,
     );
   }
 }

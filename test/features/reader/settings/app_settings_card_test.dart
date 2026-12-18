@@ -241,4 +241,25 @@ void main() {
     expect(RecentSearches.shared.isEmpty, isTrue);
     expect(find.text('Empty'), findsOneWidget);
   });
+
+  testWidgets('Settings › Support scrolls inside the pane', (
+    tester,
+  ) async {
+    // A short window: Support is taller than the pane.
+    await _pump(tester, size: const Size(1200, 700));
+    await tester.tap(find.text('Support'));
+    await tester.pump();
+    expect(find.text('User guide'), findsOneWidget);
+    // The pane's own scroller (the nearest one), not the card's.
+    final news = find.text('Latest news');
+    final pane = find
+        .ancestor(of: news, matching: find.byType(Scrollable))
+        .first;
+    final before = tester.getTopLeft(find.text('User guide')).dy;
+    await tester.scrollUntilVisible(news, 100, scrollable: pane);
+    expect(tester.getTopLeft(find.text('User guide')).dy, lessThan(before));
+    // The Settings sidebar stays put.
+    expect(find.text('General'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

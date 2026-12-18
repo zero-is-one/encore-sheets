@@ -1,26 +1,24 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/build_info.dart';
-import '../../../core/l10n/l10n.dart';
-import '../../../core/sample_data/sample_library.dart';
-import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
-import '../marks/score_marks.dart';
-import 'reader_dialogs.dart';
-import 'support_pages.dart';
+import '../../../../core/build_info.dart';
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/sample_data/sample_library.dart';
+import '../../../../core/theme/encore_colors.dart';
+import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/encore_widgets.dart';
+import '../../marks/score_marks.dart';
+import '../../widgets/support_pages.dart';
 
-/// Support popup (Support at the bottom of the Tools menu): the app and
-/// version, a summary of your library, then Support, About and Links
-/// sections: the user guide and help (pages of the website), the touch
-/// gestures guide ([onGestures]), Report a problem, feedback and diagnostics (sent through
-/// the share sheet with the device details), device information, release
-/// notes, privacy, the website and its news.
-class SupportCard extends StatelessWidget {
-  const SupportCard({required this.onClose, this.onGestures, super.key});
-
-  final VoidCallback onClose;
+/// Settings › Support (the last category): the app and version, a
+/// summary of your library, then Support, About and Links sections: the
+/// user guide and help (pages of the website), the touch gestures guide
+/// ([onGestures]), Report a problem, feedback and diagnostics (sent
+/// through the share sheet with the device details), device information,
+/// release notes, privacy, the website and its news. It scrolls with the
+/// Settings pane, under the category's title.
+class SupportPage extends StatelessWidget {
+  const SupportPage({this.onGestures, super.key});
 
   /// Touch gestures: shows the gesture guide again (no row without it).
   final VoidCallback? onGestures;
@@ -28,48 +26,48 @@ class SupportCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ReaderDialog(
-      eyebrow: l10n.supportEyebrow,
-      title: l10n.supportTitle,
-      width: 440,
-      onClose: onClose,
-      children: [
-        const SizedBox(height: 20),
-        _header(l10n),
-        const SizedBox(height: 22),
-        _label(l10n.supportSectionSupport),
-        _Group(
-          onTap: (row) => _open(context, row),
-          rows: [
-            const (TablerIcons.book, SupportRow.userGuide, false),
-            if (onGestures != null)
-              const (TablerIcons.hand_finger, SupportRow.touchGestures, true),
-            const (TablerIcons.bulb, SupportRow.knowledgeBase, false),
-            const (TablerIcons.bug, SupportRow.reportProblem, true),
-            const (TablerIcons.mail, SupportRow.feedback, true),
-            const (TablerIcons.device_tablet, SupportRow.deviceInfo, true),
-            const (TablerIcons.file_text, SupportRow.shareDiagnostics, true),
-          ],
-        ),
-        const SizedBox(height: 20),
-        _label(l10n.supportSectionAbout),
-        _Group(
-          onTap: (row) => _open(context, row),
-          rows: const [
-            (TablerIcons.list_details, SupportRow.releaseNotes, true),
-            (TablerIcons.shield_lock, SupportRow.privacy, false),
-          ],
-        ),
-        const SizedBox(height: 20),
-        _label(l10n.supportSectionLinks),
-        _Group(
-          onTap: (row) => _open(context, row),
-          rows: const [
-            (TablerIcons.compass, SupportRow.website, false),
-            (TablerIcons.news, SupportRow.latestNews, false),
-          ],
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 16),
+          _header(l10n),
+          const SizedBox(height: 22),
+          _label(l10n.supportSectionSupport),
+          _Group(
+            onTap: (row) => _open(context, row),
+            rows: [
+              const (TablerIcons.book, SupportRow.userGuide, false),
+              if (onGestures != null)
+                const (TablerIcons.hand_finger, SupportRow.touchGestures, true),
+              const (TablerIcons.bulb, SupportRow.knowledgeBase, false),
+              const (TablerIcons.bug, SupportRow.reportProblem, true),
+              const (TablerIcons.mail, SupportRow.feedback, true),
+              const (TablerIcons.device_tablet, SupportRow.deviceInfo, true),
+              const (TablerIcons.file_text, SupportRow.shareDiagnostics, true),
+            ],
+          ),
+          const SizedBox(height: 20),
+          _label(l10n.supportSectionAbout),
+          _Group(
+            onTap: (row) => _open(context, row),
+            rows: const [
+              (TablerIcons.list_details, SupportRow.releaseNotes, true),
+              (TablerIcons.shield_lock, SupportRow.privacy, false),
+            ],
+          ),
+          const SizedBox(height: 20),
+          _label(l10n.supportSectionLinks),
+          _Group(
+            onTap: (row) => _open(context, row),
+            rows: const [
+              (TablerIcons.compass, SupportRow.website, false),
+              (TablerIcons.news, SupportRow.latestNews, false),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

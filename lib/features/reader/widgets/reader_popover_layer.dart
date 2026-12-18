@@ -49,7 +49,6 @@ typedef ReaderPopoverActions = ({
   ValueChanged<ReaderTool> onTool,
   VoidCallback onSettings,
   ValueChanged<SettingEntry> onSettingAt,
-  VoidCallback onSupport,
   ValueChanged<Setlist?> onEditSetlist,
   ValueChanged<Setlist> onAddToSetlist,
   ValueChanged<Setlist> onShareSetlist,
@@ -349,7 +348,6 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         onClose: does.onDismiss,
         onTool: does.onTool,
         onSettings: does.onSettings,
-        onSupport: does.onSupport,
         // A narrow top bar has no room for Search and Import.
         onSearch: _folds ? () => does.onOpenPop(ReaderPop.search) : null,
         onImport: _folds && !WindowMode.scoreWindow

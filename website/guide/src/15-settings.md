@@ -1,6 +1,6 @@
 ## Settings
 
-Open **Settings** at the bottom of the **Tools** menu. **Search** in the top bar finds settings by name too, and you can change many of them right there.
+Open **Settings**, the last row of the **Tools** menu. **Search** in the top bar finds settings by name too, and you can change many of them right there.
 
 A setting with up and down arrows beside its value opens a menu of its choices, with a check on the one in use. Tap another to use it, or tap outside to leave it as it is.
 
@@ -70,3 +70,14 @@ Shows how much space Encore takes on this device, as a bar split by kind. Tap a 
 - **Backups here:** the backups on this device, and small safety copies Encore makes by itself. **Free up space** deletes the older backups.
 - **Trash:** deleted scores, and scores from before their pages were changed. **Open Trash** shows them, to recover them or empty it.
 - **Cache:** page images and sounds the app can make again. **Clear** frees it without touching your scores.
+
+### Support
+
+The last section, below **Storage**. It shows the app's version and a summary of your library, then:
+
+- **User guide** and **Knowledge base** open this guide and the help pages on the website.
+- **Touch gestures** closes Settings and shows the introduction you saw on first launch again.
+- **Report a problem…**, **Feedback and support**, **Device information** and **Share diagnostics** are for getting help. See [Get help](#start).
+- **Release notes**, **Privacy policy**, **Website** and **Latest news** are below.
+
+When the list is taller than the window, it scrolls on its own beside the list of sections.

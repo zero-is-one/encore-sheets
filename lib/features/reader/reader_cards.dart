@@ -1,7 +1,7 @@
 part of 'reader_screen.dart';
 
 /// The full-screen cards over [ReaderScreen]: app settings, the score's
-/// Metadata, Support, the page grid and the Tools cards (share, backup,
+/// Metadata, the page grid and the Tools cards (share, backup,
 /// sync, ensemble, trash). At most one is open.
 mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
   /// App settings (Settings in the Tools menu).
@@ -19,9 +19,6 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
   /// Scores row's ⋯ › Preview. Over the Metadata popup when opened from
   /// it, so closing goes back there.
   Score? _preview;
-
-  /// Support (Support in the Tools menu).
-  bool _support = false;
 
   /// The open score's pages showing now, for Print and Share: two in a
   /// spread, or half-way through a half-page turn. Scrolling shows bits of
@@ -68,7 +65,6 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
       _appSettings ||
       _details != null ||
       _preview != null ||
-      _support ||
       _guide ||
       _toolCard != null ||
       _grid != null;
@@ -79,7 +75,6 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
     _settingAt = null;
     _details = null;
     _preview = null;
-    _support = false;
     _toolCard = null;
     _closeGuide();
   }
@@ -115,6 +110,13 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
           onClose: () => setState(() {
             _appSettings = false;
             _settingAt = null;
+          }),
+          // Settings › Support › Touch gestures: the guide shown on first
+          // open, again.
+          onGestures: () => setState(() {
+            _appSettings = false;
+            _settingAt = null;
+            _guide = true;
           }),
         ),
       ),
@@ -153,17 +155,6 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
           // The open score starts on the reader's page.
           page: score.id == _score.id ? _page : 0,
           onClose: () => setState(() => _preview = null),
-        ),
-      ),
-    if (_support)
-      _card(
-        SupportCard(
-          onClose: () => setState(() => _support = false),
-          // Support › Touch gestures: the guide shown on first open, again.
-          onGestures: () => setState(() {
-            _support = false;
-            _guide = true;
-          }),
         ),
       ),
     if (_toolCard case final card?) _card(_toolCardFor(card)),

@@ -77,7 +77,7 @@ On a new device, pick **Restore my library** on the welcome screen and sign in t
 - **If your changes can't be saved**, a bar along the bottom says so and stays until they are. Encore keeps trying by itself, so keep it open. When the device is full, tap **Free up space** to see how much the backups on this device take and delete the older ones, or delete apps or files you don't need. Encore sets a little space aside for this, so the changes you've just made can usually still be saved. While the page is locked you only see a small warning sign in the corner.
 - Encore also checks your library once a day and keeps a small **daily snapshot** of it on the device: scores' details, markings and setlists, without PDFs or recordings. The newest seven are kept.
 - **If your library doesn't open**, Encore says so when it starts and lists the snapshots and backups on the device, newest first. Tap **Open** on one to go back to it, or choose a backup file. Scores added since then come back from their PDFs, without their markings. If there is no copy, **Start again from the PDFs** makes a new library from the PDFs on the device. The damaged file is never deleted, and you can save it, share the error log, or tap **Report a problem…** to [tell us](#start).
-- **Tools › Support › Share diagnostics** sends details of your device and a short log of errors, and only when you share it. The log leaves out file names and score titles.
+- **Settings › Support › Share diagnostics** sends details of your device and a short log of errors, and only when you share it. The log leaves out file names and score titles.
 
 ### Trash
 

@@ -20,20 +20,21 @@ The controls sit over the music and hide while you read. Tap the middle of the p
 4. **Seek bar.** Drag along it to look ahead and let go to jump there. The grid button at its left end shows every page as a thumbnail.
 5. **Round button:** opens [auto-turn and the page lock](#perform).
 
-**More** opens the **Tools** menu. Where this guide says **Tools** ›, start there. **Settings** and **Support** are at the bottom of it. When the list is longer than the screen, scroll it or tap **More tools** to see the rest.
+**More** opens the **Tools** menu. Where this guide says **Tools** ›, start there. **Settings** is the last row of the list, under **App**, and how your backups stand is at the bottom. When the list is longer than the screen, scroll it or tap **More tools** to see the rest.
 
 ### Make it yours
 
-- In **Tools**, hold a tool to pin it to the top of the menu. Hold a pin to drag it to a new place, or down onto the tools below to unpin it.
+- In **Tools**, tap **Edit pins** (the grid with a plus, beside ✕) to choose the tools pinned to the top of the menu, three to a row. While editing, tap a tool to pin or unpin it, tap a pin's ✕ to unpin it, and drag a pin to a new place. Tap **Done** when you're finished.
+- Without **Edit pins**, holding a tool pins it, and holding a pin lets you drag it to a new place, or down onto the tools below to unpin it.
 - [Settings](#settings) changes what taps, pedals and keys do, how pages look and the app's language.
 
 ### Get help
 
-**Tools** › **Support** has this guide, the **Touch gestures** introduction you saw on first launch, the release notes, and **Feedback and support**, which starts a message with your app version and device details filled in.
+**Settings** › **Support** has this guide, the **Touch gestures** introduction you saw on first launch, the release notes, and **Feedback and support**, which starts a message with your app version and device details filled in.
 
 ### Report a problem
 
-When something fails unexpectedly, the message has a **Report** button or a **Report this problem** link. If something went wrong without a message, Encore offers to report it the next time you start it. You can also open **Tools** › **Support** › **Report a problem…** at any time.
+When something fails unexpectedly, the message has a **Report** button or a **Report this problem** link. If something went wrong without a message, Encore offers to report it the next time you start it. You can also open **Settings** › **Support** › **Report a problem…** at any time.
 
 You see what the report says before it goes anywhere: your app version, your system and technical details of the error. File names and score titles are left out. Then choose:
 

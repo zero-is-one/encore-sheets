@@ -158,7 +158,7 @@ Future<void> openSupportRow(BuildContext context, SupportRow row) async {
       await _showText(context, title, _privacy(l10n));
     case SupportRow.releaseNotes || SupportRow.latestNews:
       await _showText(context, title, _releaseNotes(l10n));
-    // The Support popup shows the gesture guide itself (`SupportCard`).
+    // Settings › Support shows the gesture guide itself (`SupportPage`).
     case SupportRow.touchGestures:
       break;
   }

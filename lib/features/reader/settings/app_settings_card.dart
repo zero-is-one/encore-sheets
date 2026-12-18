@@ -19,6 +19,7 @@ import 'pages/page_turners_page.dart';
 import 'pages/profile_page.dart';
 import 'pages/restrictions_page.dart';
 import 'pages/stylus_page.dart';
+import 'pages/support_page.dart';
 import 'prefs_store.dart';
 import 'setting_entries.dart';
 import 'settings_rows.dart';
@@ -33,9 +34,17 @@ part 'app_settings_sections.dart';
 /// once; the general ones live in [GeneralSettings]. Search opens it at one
 /// setting ([open]): its category, and its page if it has one.
 class AppSettingsCard extends StatefulWidget {
-  const AppSettingsCard({required this.onClose, this.open, super.key});
+  const AppSettingsCard({
+    required this.onClose,
+    this.open,
+    this.onGestures,
+    super.key,
+  });
 
   final VoidCallback onClose;
+
+  /// Support › Touch gestures: closes Settings and shows the gesture guide.
+  final VoidCallback? onGestures;
 
   /// The setting to show first; the first category when null.
   final SettingEntry? open;

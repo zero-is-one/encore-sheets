@@ -389,10 +389,6 @@ extension _Chrome on _ReaderScreenState {
           _pop = null;
           _openSettingAt(e);
         },
-        onSupport: () => _update(() {
-          _pop = null;
-          _support = true;
-        }),
         onEditSetlist: (l) {
           close();
           _editSetlist(l);

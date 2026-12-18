@@ -13,6 +13,7 @@ import '../../../helpers/localized_app.dart';
 Future<void> _pump(
   WidgetTester tester, {
   ValueChanged<ReaderTool>? onTool,
+  VoidCallback? onSettings,
   double height = 1600,
 }) async {
   tester.view.physicalSize = Size(1200, height);
@@ -26,8 +27,7 @@ Future<void> _pump(
           child: ReaderToolsMenu(
             onClose: () {},
             onTool: onTool ?? (_) {},
-            onSettings: () {},
-            onSupport: () {},
+            onSettings: onSettings ?? () {},
           ),
         ),
       ),
@@ -159,7 +159,7 @@ void main() {
       await tester.tap(more);
       await tester.pumpAndSettle();
     }
-    expect(find.text('Trash').hitTestable(), findsOneWidget);
+    expect(find.text('Settings').hitTestable(), findsOneWidget);
     // Back up the list, it shows again, and dragging it scrolls too.
     await tester.drag(find.byType(ListView), const Offset(0, 300));
     await tester.pumpAndSettle();
@@ -262,5 +262,55 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await _pump(tester);
     expect(find.text('Face gestures'), findsNothing);
+  });
+
+  testWidgets('Settings is the last row, under App, and opens Settings', (
+    tester,
+  ) async {
+    var settings = 0;
+    await _pump(tester, onSettings: () => settings++);
+    double y(String label) => tester.getTopLeft(find.text(label)).dy;
+    expect(y('Trash'), lessThan(y('App')));
+    expect(y('App'), lessThan(y('Settings')));
+    await tester.tap(find.text('Settings'));
+    expect(settings, 1);
+  });
+
+  testWidgets('Edit pins: rows pin and unpin, pins have a ✕, Done ends it', (
+    tester,
+  ) async {
+    pinnedTools.value = [ReaderTool.crop];
+    final opened = <ReaderTool>[];
+    await _pump(tester, onTool: opened.add);
+    await tester.tap(find.byTooltip('Edit pins'));
+    await tester.pumpAndSettle();
+    // A tap on a row pins it rather than opening it.
+    await tester.tap(find.text('Piano'));
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value, [ReaderTool.crop, ReaderTool.piano]);
+    expect(opened, isEmpty);
+    // A pin's ✕ unpins it.
+    await tester.tap(find.byTooltip('Unpin Crop'));
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value, [ReaderTool.piano]);
+    // Done: rows open their tools again.
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Edit pins'), findsOneWidget);
+    await tester.tap(find.text('Logbook'));
+    expect(opened, [ReaderTool.logbook]);
+  });
+
+  testWidgets('the pins sit three to a row', (tester) async {
+    pinnedTools.value = [
+      ReaderTool.crop,
+      ReaderTool.print,
+      ReaderTool.piano,
+      ReaderTool.logbook,
+    ];
+    await _pump(tester);
+    double y(String label) => tester.getTopLeft(find.text(label).first).dy;
+    expect(y('Crop'), y('Piano'));
+    expect(y('Logbook'), greaterThan(y('Crop')));
   });
 }

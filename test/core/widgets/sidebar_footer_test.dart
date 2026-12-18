@@ -45,8 +45,6 @@ void main() {
           body: SizedBox(
             width: 300,
             child: SidebarFooter(
-              onSettings: () {},
-              onSupport: () {},
               backup: BackupSidebarStatus(
                 key: UniqueKey(),
                 locked: locked,

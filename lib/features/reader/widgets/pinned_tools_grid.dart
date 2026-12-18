@@ -18,11 +18,14 @@ import 'reader_tools.dart';
 /// else puts it back, except on the menu's [PinTrash], which unpins it.
 /// [onDragging] reports when a drag starts and ends, so the menu can show
 /// the trash. Alt+arrow keys and screen-reader actions move a pin too.
+/// While [editing] (the menu's Edit pins), a pin drags without the hold,
+/// shows a grip, and has a ✕ that unpins it; tapping it opens nothing.
 class PinnedToolsGrid extends StatefulWidget {
   const PinnedToolsGrid({
     required this.pins,
     required this.onOpen,
     required this.onDragging,
+    this.editing = false,
     super.key,
   });
 
@@ -32,6 +35,7 @@ class PinnedToolsGrid extends StatefulWidget {
   final List<ReaderTool> pins;
   final ValueChanged<ReaderTool> onOpen;
   final ValueChanged<bool> onDragging;
+  final bool editing;
 
   @override
   State<PinnedToolsGrid> createState() => _PinnedToolsGridState();
@@ -124,24 +128,40 @@ class _PinnedToolsGridState extends State<PinnedToolsGrid> {
       if (to >= 0 && to <= last) movePin(t, to);
     }
 
-    final face = _PinFace(tool: t, label: t.label(l10n));
+    final editing = widget.editing;
+    final face = _PinFace(tool: t, label: t.label(l10n), grip: editing);
+    final feedback = _Lifted(width: w, child: face);
+    final gone = Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: EncoreColors.fillStrong),
+      ),
+    );
+    Widget draggable(Widget child) => editing
+        // Editing: a drag moves it at once; a tap still reaches its ✕.
+        ? Draggable<ReaderTool>(
+            data: t,
+            onDragStarted: () => _start(t),
+            onDragEnd: (_) => _end(),
+            feedback: feedback,
+            childWhenDragging: gone,
+            child: child,
+          )
+        : LongPressDraggable<ReaderTool>(
+            data: t,
+            delay: const Duration(milliseconds: 300),
+            onDragStarted: () => _start(t),
+            onDragEnd: (_) => _end(),
+            feedback: feedback,
+            childWhenDragging: gone,
+            child: child,
+          );
     return DragTarget<ReaderTool>(
       onWillAcceptWithDetails: (d) => d.data == _dragged,
       onMove: (_) => _hover(t),
       onAcceptWithDetails: (_) => _drop(),
-      builder: (context, _, _) => LongPressDraggable<ReaderTool>(
-        data: t,
-        delay: const Duration(milliseconds: 300),
-        onDragStarted: () => _start(t),
-        onDragEnd: (_) => _end(),
-        feedback: _Lifted(width: w, child: face),
-        childWhenDragging: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: EncoreColors.fillStrong),
-          ),
-        ),
-        child: Semantics(
+      builder: (context, _, _) => draggable(
+        Semantics(
           customSemanticsActions: {
             if (left >= 0 && left <= last)
               CustomSemanticsAction(label: l10n.toolsPinMoveLeft): () =>
@@ -163,11 +183,29 @@ class _PinnedToolsGridState extends State<PinnedToolsGrid> {
               ): () =>
                   moveTo(right),
             },
-            child: Tap(
-              onTap: () => widget.onOpen(t),
-              radius: 10,
-              color: EncoreColors.fillRaised,
-              child: face,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Tap(
+                    onTap: editing ? null : () => widget.onOpen(t),
+                    radius: 10,
+                    color: EncoreColors.fillRaised,
+                    border: editing
+                        ? Border.all(color: EncoreColors.border)
+                        : null,
+                    child: face,
+                  ),
+                ),
+                if (editing)
+                  PositionedDirectional(
+                    top: 0,
+                    end: 0,
+                    child: _Unpin(
+                      label: l10n.toolsUnpinTool(t.label(l10n)),
+                      onTap: () => togglePin(t),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -176,15 +214,67 @@ class _PinnedToolsGridState extends State<PinnedToolsGrid> {
   }
 }
 
+/// A pin's ✕ while editing: unpins it.
+class _Unpin extends StatelessWidget {
+  const _Unpin({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tap(
+    onTap: onTap,
+    radius: 14,
+    minHit: 0,
+    tooltip: label,
+    child: Padding(
+      padding: const EdgeInsets.all(5),
+      child: Container(
+        width: 20,
+        height: 20,
+        decoration: BoxDecoration(
+          color: EncoreColors.fillStrong,
+          shape: BoxShape.circle,
+        ),
+        child: const Center(
+          child: AppIcon(TablerIcons.x, size: 11, color: Colors.white),
+        ),
+      ),
+    ),
+  );
+}
+
 /// A pinned tool's icon with its name under it.
 class _PinFace extends StatelessWidget {
-  const _PinFace({required this.tool, required this.label});
+  const _PinFace({required this.tool, required this.label, this.grip = false});
 
   final ReaderTool tool;
   final String label;
 
+  /// Editing pins: a grip at the start says it can be dragged.
+  final bool grip;
+
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => Stack(
+    children: [
+      if (grip)
+        PositionedDirectional(
+          start: 4,
+          top: 0,
+          bottom: 0,
+          child: Center(
+            child: AppIcon(
+              TablerIcons.grip_vertical,
+              size: 12,
+              color: EncoreColors.iconFaint,
+            ),
+          ),
+        ),
+      Positioned.fill(child: _face()),
+    ],
+  );
+
+  Widget _face() => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 4),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
