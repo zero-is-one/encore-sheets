@@ -41,10 +41,7 @@ extension _Sections on _AppSettingsCardState {
             c,
             body: const RestrictionsPage(),
           ),
-          SettingsCategory.storage => section(
-            c,
-            rows: const [CacheRow()],
-          ),
+          SettingsCategory.storage => section(c, body: const StoragePage()),
           _ => section(c, rows: entries(c)),
         },
     ];

@@ -55,4 +55,10 @@ Locked tools show a lock in the **Tools** menu. The passcode is needed to change
 
 ### Storage
 
-**Cache** shows the space taken by page images and sounds the app can make again. **Clear** frees it without touching your scores.
+Shows how much space Encore takes on this device, as a bar split by kind. Tap a kind to see what's in it and make room:
+
+- **Scores:** your scores with their markings, and the rest of your library. The largest ones are listed, each with a button that moves it to the Trash.
+- **Audio:** the tracks in your audio library and the takes recorded in your scores. Tracks that aren't on any score are listed: delete one, or tap **Delete them** for all. **Undo** brings them back for a few seconds. After that they're gone for good. A track on a score in the Trash still counts as used, and takes recorded in a score are never offered.
+- **Backups here:** the backups on this device, and small safety copies Encore makes by itself. **Free up space** deletes the older backups.
+- **Trash:** deleted scores, and scores from before their pages were changed. **Open Trash** shows them, to recover them or empty it.
+- **Cache:** page images and sounds the app can make again. **Clear** frees it without touching your scores.

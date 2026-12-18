@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../backup/widgets/inline_confirm.dart';
+import '../../storage/widgets/storage_page.dart';
 import '../search/recent_searches.dart';
 import '../widgets/reader_dialogs.dart';
 import 'app_prefs.dart';
@@ -17,7 +18,6 @@ import 'pages/midi_page.dart';
 import 'pages/page_turners_page.dart';
 import 'pages/profile_page.dart';
 import 'pages/restrictions_page.dart';
-import 'pages/storage_rows.dart';
 import 'pages/stylus_page.dart';
 import 'prefs_store.dart';
 import 'setting_entries.dart';
