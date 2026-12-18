@@ -6,12 +6,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_settings.dart';
+import '../../core/app_work.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/score.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
-import '../reader/settings/app_prefs.dart';
+import '../reader/settings/pages/ask_passcode.dart';
+import '../reader/settings/restrictions.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import '../report/problem_messages.dart';
 import 'ensemble_peer.dart';
@@ -72,10 +74,13 @@ class _EnsembleCardState extends State<EnsembleCard> {
 
   void _toast(String message) => widget.onToast?.call(message);
 
-  bool get _locked => Restrictions.shared.locks(Restriction.connections);
+  /// Opening the card asked for the passcode; this asks again only if it
+  /// has locked since.
+  Future<bool> _allowed() async =>
+      await askPasscode(context, LockedTool.ensemble) && mounted;
 
   Future<void> _run(Future<void> Function() work) async {
-    if (_locked) return _toast(context.l10n.ensembleLockedByRestrictions);
+    if (!await _allowed() || !mounted) return;
     final l10n = context.l10n;
     final overlay = appOverlay(context);
     setState(() => _busy = true);
@@ -114,7 +119,9 @@ class _EnsembleCardState extends State<EnsembleCard> {
   Future<void> _scan() async {
     final XFile? shot;
     try {
-      shot = await ImagePicker().pickImage(source: ImageSource.camera);
+      shot = await AppWork.during(
+        () => ImagePicker().pickImage(source: ImageSource.camera),
+      );
     } on PlatformException catch (e, stack) {
       if (!mounted) return;
       if (_cameraRefused(e)) return setState(() => _cameraOff = true);
@@ -143,9 +150,8 @@ class _EnsembleCardState extends State<EnsembleCard> {
         code.contains('restricted');
   }
 
-  void _askToLead() {
-    if (_locked) return _toast(context.l10n.ensembleLockedByRestrictions);
-    setState(() => _step = _Step.start);
+  Future<void> _askToLead() async {
+    if (await _allowed()) setState(() => _step = _Step.start);
   }
 
   Future<void> _lead() => _run(() async {
@@ -155,8 +161,8 @@ class _EnsembleCardState extends State<EnsembleCard> {
     _step = _Step.doors;
   });
 
-  void _remote() {
-    if (_locked) return _toast(context.l10n.ensembleLockedByRestrictions);
+  Future<void> _remote() async {
+    if (!await _allowed() || !mounted) return;
     widget.onClose();
     unawaited(RemoteScreen.open(context));
   }

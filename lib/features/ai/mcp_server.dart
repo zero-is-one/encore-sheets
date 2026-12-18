@@ -48,7 +48,10 @@ class AiServer extends ChangeNotifier {
   bool get running => _server != null;
   int? get boundPort => _server?.port;
 
-  static bool get locked => Restrictions.shared.locks(Restriction.connections);
+  /// Locked by Restrictions, and Connect an AI isn't open with the
+  /// passcode. Closing it stops the server: an assistant can change what
+  /// other tools lock.
+  static bool get locked => Restrictions.shared.locksTool(LockedTool.ai);
 
   /// Fires when the server, the assistants, or the
   /// restrictions change (for the settings page).

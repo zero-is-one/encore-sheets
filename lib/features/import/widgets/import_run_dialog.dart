@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/app_work.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -60,7 +61,7 @@ class _ImportRunViewState extends State<ImportRunView> {
     _run(first: true);
   }
 
-  void _run({bool first = false}) => _job.run().then((r) {
+  void _run({bool first = false}) => AppWork.during(_job.run).then((r) {
     if (!mounted) return;
     final quiet = r.problems.isEmpty && !r.cancelled && r.total == 1;
     if (first && quiet) return Navigator.of(context).pop(r);

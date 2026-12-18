@@ -14,7 +14,9 @@ extension _ActionButtons on _ReaderScreenState {
     Offset? beside,
     bool write = false,
   }) {
-    if (Restrictions.shared.locks(Restriction.annotations)) {
+    // Here by a mark held on the page, which may be stray: it only says so.
+    // The Tools menu asks for the passcode.
+    if (Restrictions.shared.locksTool(LockedTool.actionButtons)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
     _cancelWait();

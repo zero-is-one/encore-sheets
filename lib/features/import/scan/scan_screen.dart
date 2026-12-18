@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/app_work.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library_import.dart';
 import '../../../core/sample_data/sample_library.dart';
@@ -168,7 +169,9 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
 
   Future<void> _pick() async {
     try {
-      await _add(await _picker.pickMultiImage(maxWidth: 3000));
+      await _add(
+        await AppWork.during(() => _picker.pickMultiImage(maxWidth: 3000)),
+      );
     } on Object catch (e, stack) {
       if (mounted) {
         showProblemToast(

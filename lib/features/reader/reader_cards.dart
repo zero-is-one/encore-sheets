@@ -3,7 +3,7 @@ part of 'reader_screen.dart';
 /// The full-screen cards over [ReaderScreen]: app settings, the score's
 /// Metadata, Support, the page grid and the Tools cards (share, backup,
 /// sync, ensemble, trash). At most one is open.
-mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
+mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
   /// App settings (Settings in the Tools menu).
   bool _appSettings = false;
 
@@ -196,7 +196,12 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         onToast: _showToast,
         onOpenMerge: () {
           SyncCard.showMerge();
-          setState(() => _toolCard = ToolCard.sync);
+          unawaited(
+            _openTool(
+              LockedTool.sync,
+              () => setState(() => _toolCard = ToolCard.sync),
+            ),
+          );
         },
       ),
       ToolCard.sync => SyncCard(

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../core/app_work.dart';
 import '../../../core/device_name.dart';
 import '../../../core/storage/app_storage.dart';
 import '../engine/answers.dart';
@@ -232,7 +233,10 @@ class SyncSession extends ChangeNotifier {
   }
 
   /// Makes the changes, asking [prompter] about differences and warnings.
-  Future<SyncReport?> run(SyncPrompter prompter) async {
+  Future<SyncReport?> run(SyncPrompter prompter) =>
+      AppWork.during(() => _run(prompter));
+
+  Future<SyncReport?> _run(SyncPrompter prompter) async {
     phase = SyncPhase.running;
     _cancel = false;
     failure = null;

@@ -1,6 +1,7 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_work.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library_import.dart';
 import '../../core/library/pick_pdf.dart';
@@ -109,17 +110,19 @@ Future<Imported> importFromFiles(
   String? initialDirectory,
 }) async {
   final l10n = context.l10n;
-  final files = await openFiles(
-    initialDirectory: initialDirectory,
-    acceptedTypeGroups: [
-      pdfFileType,
-      _images(l10n),
-      _songSheets(l10n),
-      _notation(l10n),
-      _word(l10n),
-      _packages(l10n),
-      _backups(l10n),
-    ],
+  final files = await AppWork.during(
+    () => openFiles(
+      initialDirectory: initialDirectory,
+      acceptedTypeGroups: [
+        pdfFileType,
+        _images(l10n),
+        _songSheets(l10n),
+        _notation(l10n),
+        _word(l10n),
+        _packages(l10n),
+        _backups(l10n),
+      ],
+    ),
   );
   if (files.isEmpty || !context.mounted) return _none;
   return importFiles(context, files);
@@ -131,7 +134,7 @@ Future<Imported> importFromFiles(
 Future<Imported> importFromGoogleDriveApp(BuildContext context) async {
   final List<XFile>? files;
   try {
-    files = await GoogleDriveApp.pick();
+    files = await AppWork.during(GoogleDriveApp.pick);
   } on GoogleDriveAppUnavailable {
     if (!context.mounted) return _none;
     return importFromFiles(context);

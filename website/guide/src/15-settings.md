@@ -51,7 +51,15 @@ Restrictions lock parts of the app on a shared tablet. Set a 4-digit passcode, t
 - **PDF imports and sharing.**
 - **External connections and automation:** Sync, Present, Ensemble, MIDI setup and AI assistants. MIDI pedals already set up still turn pages.
 
-Locked tools show a lock in the **Tools** menu. The passcode is needed to change the restrictions or turn them off.
+Locked tools show a lock in the **Tools** menu. Tap one and a keypad asks for the passcode, which opens that tool only. It locks again when you close it, open another score or leave the app; everything else stays locked the whole time. For MIDI, tap **Enter passcode** in **Settings › MIDI** or on a score's **MIDI** tab.
+
+- **What you started keeps going.** An Ensemble session, Present and a running sync or import carry on after their tool locks. Changing or ending a session, or stopping Present, asks for the passcode again.
+- **Connect an AI is the exception:** its server stops when you close the popup, because an assistant could change what other tools lock.
+- **Stray touches and pedals** never bring up the keypad. A two-finger tap, the stylus, a key or a pedal only says the tool is locked.
+
+After five wrong tries in a row the keypad stops for 30 seconds, and for longer after each wrong try that follows. Closing it doesn't shorten the wait.
+
+The passcode is also needed to change the restrictions or turn them off.
 
 ### Storage
 

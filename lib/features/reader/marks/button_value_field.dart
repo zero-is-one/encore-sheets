@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/app_work.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/midi/midi_message.dart';
 import '../../../core/sample_data/sample_library.dart';
@@ -122,7 +123,7 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
   );
 
   Future<void> _chooseFile() async {
-    final f = await openFile();
+    final f = await AppWork.during(openFile);
     if (f == null || !mounted) return;
     widget.onRecordedChange(() => _b.value = f.path);
     setState(() {});

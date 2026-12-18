@@ -87,9 +87,11 @@ class ImportPopover extends StatelessWidget {
     onDismiss();
   }
 
-  /// True (after a toast and closing) when imports are locked.
+  /// True (after a toast and closing) when imports are locked. Opening the
+  /// menu asked for the passcode, but the app may have been in the
+  /// background since.
   bool _locked(BuildContext context) {
-    if (!Restrictions.shared.locks(Restriction.importShare)) return false;
+    if (!Restrictions.shared.locksTool(LockedTool.import)) return false;
     showAppToast(context, context.l10n.browseImportsLocked);
     onDismiss();
     return true;

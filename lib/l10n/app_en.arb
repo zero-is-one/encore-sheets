@@ -1604,6 +1604,34 @@
   "@settingsPasscodeConfirm": {
     "description": "Prompt above the passcode keypad to confirm the new passcode."
   },
+  "settingsPasscodeOpenTool": "Passcode to open {tool}",
+  "@settingsPasscodeOpenTool": {
+    "description": "Prompt above the passcode keypad that appears when someone taps a tool locked by Restrictions. The passcode opens only this tool.",
+    "placeholders": {
+      "tool": {
+        "type": "String",
+        "example": "Annotate"
+      }
+    }
+  },
+  "settingsPasscodeWait": "Too many wrong tries. Try again in {time}.",
+  "@settingsPasscodeWait": {
+    "description": "Under the passcode dots after several wrong tries: the keypad takes nothing until the time has counted down.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:30"
+      }
+    }
+  },
+  "settingsPasscodeEnter": "Enter passcode",
+  "@settingsPasscodeEnter": {
+    "description": "Button under the note that MIDI setup is locked by Restrictions (Settings › MIDI, score details › MIDI): opens the passcode keypad."
+  },
+  "settingsMidiSetup": "MIDI setup",
+  "@settingsMidiSetup": {
+    "description": "What the passcode opens, in 'Passcode to open {tool}': changing MIDI pedals in Settings and a score's MIDI in its details."
+  },
   "settingsPasscodeUnlock": "Enter the passcode to change restrictions",
   "@settingsPasscodeUnlock": {
     "description": "Prompt above the passcode keypad when opening Restrictions while they are on."
@@ -1648,7 +1676,7 @@
   "@settingsRemovePasscodeBody": {
     "description": "Body of the dialog that asks before removing the Restrictions passcode: what removing it does."
   },
-  "settingsRestrictionsNote": "Locked tools show a lock in the Tools menu and ask for nothing: a teacher unlocks them here.",
+  "settingsRestrictionsNote": "Locked tools show a lock in the Tools menu. Tapping one asks for the passcode, which opens only that tool, until you close it or leave the app.",
   "@settingsRestrictionsNote": {
     "description": "Note at the bottom of Settings › Restrictions."
   },
@@ -7227,6 +7255,10 @@
       }
     }
   },
+  "aiServerWhileOpen": "Restrictions are on, so the server stops when you close this or leave the app.",
+  "@aiServerWhileOpen": {
+    "description": "Connect an AI, opened with the Restrictions passcode: note above the server switch. The server runs only while this popup is open."
+  },
   "aiServerLocked": "Restrictions lock external connections.",
   "@aiServerLocked": {
     "description": "Connect an AI, Server section: note shown when the app's Restrictions (parental/stage lock settings) forbid external connections."
@@ -8500,10 +8532,6 @@
       }
     }
   },
-  "shareLockedByRestrictions": "Sharing is locked by Restrictions",
-  "@shareLockedByRestrictions": {
-    "description": "Toast when the user tries to share but the Restrictions setting (parental/teacher lock) forbids it. 'Restrictions' is the name of a settings section."
-  },
   "shareCouldNotShare": "Could not share: ",
   "@shareCouldNotShare": {
     "description": "Toast when building or sharing the file failed."
@@ -8757,10 +8785,6 @@
   "ensembleJoin": "Join",
   "@ensembleJoin": {
     "description": "Ensemble card, Join someone screen: the button that joins with the typed code. Keep short."
-  },
-  "ensembleLockedByRestrictions": "Connections are locked by Restrictions",
-  "@ensembleLockedByRestrictions": {
-    "description": "Toast when the Restrictions setting (parental/teacher lock) forbids network connections. 'Restrictions' is the name of a settings section."
   },
   "ensembleNetworkError": "Couldn’t connect. {error}",
   "@ensembleNetworkError": {
@@ -9941,10 +9965,6 @@
   "browseImportsLocked": "Imports are locked by Restrictions",
   "@browseImportsLocked": {
     "description": "Toast when the user tries to import while Restrictions (a settings page that locks features) forbids it."
-  },
-  "browseSharingLocked": "Sharing is locked by Restrictions",
-  "@browseSharingLocked": {
-    "description": "Toast when the user tries to share scores while Restrictions (a settings page that locks features) forbids it."
   },
   "browseNoScoresMatch": "No scores match “{query}”",
   "@browseNoScoresMatch": {
