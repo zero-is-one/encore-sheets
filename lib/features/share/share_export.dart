@@ -8,6 +8,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/app_work.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/pdf_pages.dart';
 import '../../core/sample_data/sample_library.dart';
@@ -144,11 +145,13 @@ Future<void> shareBytes(
   String name,
   String mime, {
   Rect? origin,
-}) => SharePlus.instance.share(
-  ShareParams(
-    files: [XFile.fromData(bytes, name: name, mimeType: mime)],
-    fileNameOverrides: [name],
-    sharePositionOrigin: origin,
+}) => AppWork.during(
+  () => SharePlus.instance.share(
+    ShareParams(
+      files: [XFile.fromData(bytes, name: name, mimeType: mime)],
+      fileNameOverrides: [name],
+      sharePositionOrigin: origin,
+    ),
   ),
 );
 
@@ -203,9 +206,11 @@ Future<void> shareFormat(
         'application/zip',
       );
     case ShareFormat.textList:
-      await SharePlus.instance.share(
-        ShareParams(
-          text: '${setlist!.name}\n\n${setlistAsText(l10n, setlist)}',
+      await AppWork.during(
+        () => SharePlus.instance.share(
+          ShareParams(
+            text: '${setlist!.name}\n\n${setlistAsText(l10n, setlist)}',
+          ),
         ),
       );
     case ShareFormat.combinedPdf:

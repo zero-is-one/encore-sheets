@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import 'stylus_actions.dart';
 
+export 'restrictions.dart';
+
 /// Reader actions a key, pedal, MIDI message, touch or face gesture can be
 /// bound to, in the order they're listed. Saved by name. Those of one
 /// `ReaderActionGroup` stay side by side.
@@ -204,35 +206,6 @@ String keyName(LogicalKeyboardKey key, AppLocalizations l10n) => switch (key) {
 /// Nothing to read: no label, a blank, or a control character.
 bool _unnamed(String label) =>
     label.trim().isEmpty || LogicalKeyboardKey.isControlCharacter(label);
-
-/// What a shared-device passcode locks.
-enum Restriction {
-  annotations,
-  importShare,
-  connections;
-
-  String label(AppLocalizations l10n) => switch (this) {
-    annotations => l10n.settingsRestrictionAnnotations,
-    importShare => l10n.settingsRestrictionImportShare,
-    connections => l10n.settingsRestrictionConnections,
-  };
-}
-
-/// Passcode locks for a shared school or orchestra tablet.
-class Restrictions extends ChangeNotifier {
-  static final shared = Restrictions();
-
-  String? passcode;
-  final Set<Restriction> locked = {};
-
-  bool get any => passcode != null && locked.isNotEmpty;
-  bool locks(Restriction r) => passcode != null && locked.contains(r);
-
-  void update(VoidCallback change) {
-    change();
-    notifyListeners();
-  }
-}
 
 /// Stylus and finger behaviour while marking up.
 class StylusPrefs extends ChangeNotifier {

@@ -1,10 +1,16 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/storage/pending_files.dart';
+import '../../ensemble/shared/shared_scores.dart';
 import 'audio_track.dart';
+
+part 'audio_library_delete.dart';
 
 /// One audio file in the [AudioLibrary], and the scores it's on.
 class LibraryAudio {
@@ -105,6 +111,16 @@ class AudioLibrary extends ChangeNotifier {
     return _shared!;
   }
 
+  /// Reads [shared] again, after a restore replaced its file.
+  static void reload() {
+    if (_shared case final l? when _sharedRoot == AppStorage.root?.path) {
+      l._items.clear();
+      l
+        .._load()
+        ..notifyListeners();
+    }
+  }
+
   final bool persistent;
   final _items = <LibraryAudio>[];
 
@@ -136,6 +152,7 @@ class AudioLibrary extends ChangeNotifier {
     for (final m in (j?['items'] as List?) ?? const []) {
       _items.add(LibraryAudio.fromJson((m as Map).cast()));
     }
+    _settleHeld();
   }
 
   void _save() {

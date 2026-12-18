@@ -8,6 +8,7 @@ import '../../../core/models/relative_time.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../reader/settings/restrictions.dart';
 import '../../reader/settings/settings_rows.dart';
 import '../ai_store.dart';
 import '../mcp_server.dart';
@@ -41,6 +42,11 @@ class ServerSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
             child: Text(l10n.aiServerLocked, style: muted),
+          )
+        else if (Restrictions.shared.locks(Restriction.connections))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Text(l10n.aiServerWhileOpen, style: muted),
           ),
         AiRowBox([
           SettingsRow(

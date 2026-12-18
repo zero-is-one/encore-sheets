@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Encore Sheets</title>
-  <meta name="description" content="A digital sheet music reader and library manager for musicians. Built for tablets first, plus macOS and Windows.">
+  <title>Encore Sheets: sheet music reader for tablets and desktop</title>
+  <meta name="description" content="A sheet music reader and library manager for musicians: setlists, markup, hands-free page turns and sync. Coming to iPad, Android, Mac and Windows.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-22.94 -28.28 192 192'%3E%3Crect x='-22.94' y='-28.28' width='192' height='192' rx='36'/%3E%3Cpath fill='%23F5B841' transform='translate(-29.59 -25.36)' d='M168.42 25.36c-.16 0-.3.3-.75 1.13-1.78 3.29-3.58 4.89-7.94 7.04-16.83 8.3-43.32 8.8-55.65 9.57-9.12.57-17.4 6.6-19.27 15.48l-7.68 36.69C85.88 81.6 92.14 79.23 110.8 78.7l50.98-1.43c10.98-.5 15.48-23.02 13.46-35.7-.93-5.84-4.06-13.54-6.49-15.96q-.21-.25-.33-.26m-92 39.31c-2.77 0-10.44 1.3-12.26 10L46.14 160.8l54.63-.04 49.45-.03c4.65 0 7.08-3.03 8.27-6.63l7.43-22.36c.34-1.3.43-2.18-1.77-2.18H85.76c-16.07 0-24.56 14.16-24.21 12.47L77.43 64.8c.02-.06-.36-.14-1-.14M56.9 82.91c-4.94-.3-11.74 1.8-13.25 9.26L29.6 160.71h11.38zm33.45 8.54c-10.11 0-13.9 7.36-16.24 18.53-.35 1.29-3.87 17.56-4.17 20.02 7.64-8.45 12.7-11.62 25.27-11.62h52.96c4.16 0 6.15-4.24 6.8-6.22l6.3-19.36c.32-.95-.37-1.35-1.8-1.35z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="guide/src/figures/figures.css">
   <link rel="stylesheet" href="theme.css">
 </head>
 <body>
@@ -16,19 +17,47 @@
     <symbol id="i-tablet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
     <symbol id="i-page" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 14h7M9 17h4"/></symbol>
-    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
-    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
     <symbol id="i-pedal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16l-2-9H6z"/><path d="M9 8l1-3h4l1 3"/></symbol>
-    <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6-1.4A4.2 4.2 0 0 1 17 18z"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-metronome" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l4 18H5z"/><path d="M12 16l5-9M7 15h10"/></symbol>
     <symbol id="i-screens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="12" height="9" rx="1.5"/><rect x="9.5" y="10" width="12" height="9" rx="1.5"/></symbol>
-    <symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></symbol>
     <symbol id="i-keys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
     <symbol id="i-face" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 15a4.5 4.5 0 0 0 7 0"/></symbol>
-    <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.2-2.3L4 15.5a1.5 1.5 0 0 1 2.4-1.8L8 15"/></symbol>
+    <symbol id="i-tuner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-4M12 16V6M17 16V9"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <!-- Drawings for the mockups, from guide/src/figures/symbols.svg. Icons: Tabler Icons, MIT License, Copyright (c) 2020-2024 Paweł Kuna -->
+    <symbol id="fig-page-1" viewBox="0 0 120 160"><rect width="120" height="160" fill="#fdfcf8"/><path d="M38 13h44" stroke="#2a2a2a" stroke-width="3"/><path d="M88 20h22" stroke="#999" stroke-width="1.5"/><path class="staff" d="M10 30h100M10 32.5h100M10 35h100M10 37.5h100M10 40h100"/><path class="bar" d="M10 30v10M43 30v10M76 30v10M110 30v10"/><ellipse cx="16" cy="32.5" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 32.5v7"/><ellipse cx="22.5" cy="33.75" rx="1.6" ry="1.2"/><path class="stem" d="M21.1 33.75v7"/><ellipse cx="29" cy="35" rx="1.6" ry="1.2"/><path class="stem" d="M27.6 35v7"/><ellipse cx="35.5" cy="33.75" rx="1.6" ry="1.2"/><path class="stem" d="M34.1 33.75v7"/><ellipse cx="49" cy="35" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 35v7"/><ellipse cx="57.7" cy="33.75" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 33.75v7"/><ellipse cx="66.3" cy="32.5" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 32.5v7"/><ellipse cx="82" cy="31.25" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 31.25v7"/><ellipse cx="90.7" cy="30" rx="1.6" ry="1.2"/><path class="stem" d="M89.3 30v7"/><ellipse cx="99.3" cy="30" rx="1.6" ry="1.2"/><path class="stem" d="M97.9 30v7"/><path class="staff" d="M10 55h100M10 57.5h100M10 60h100M10 62.5h100M10 65h100"/><path class="bar" d="M10 55v10M43 55v10M76 55v10M110 55v10"/><ellipse cx="16" cy="61.25" rx="1.6" ry="1.2"/><path class="stem" d="M17.4 61.25v-7"/><ellipse cx="22.5" cy="60" rx="1.6" ry="1.2"/><path class="stem" d="M21.1 60v7"/><ellipse cx="29" cy="58.75" rx="1.6" ry="1.2"/><path class="stem" d="M27.6 58.75v7"/><ellipse cx="35.5" cy="61.25" rx="1.6" ry="1.2"/><path class="stem" d="M36.9 61.25v-7"/><ellipse cx="49" cy="61.25" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 61.25v-7"/><ellipse cx="57.7" cy="58.75" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 58.75v7"/><ellipse cx="66.3" cy="57.5" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 57.5v7"/><ellipse cx="82" cy="57.5" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 57.5v7"/><ellipse cx="88.5" cy="55" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 55v7"/><ellipse cx="95" cy="55" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 55v7"/><ellipse cx="101.5" cy="55" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 55v7"/><path class="staff" d="M10 80h100M10 82.5h100M10 85h100M10 87.5h100M10 90h100"/><path class="bar" d="M10 80v10M43 80v10M76 80v10M110 80v10"/><ellipse cx="16" cy="82.5" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 82.5v7"/><ellipse cx="24.7" cy="80" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 80v7"/><ellipse cx="33.3" cy="81.25" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 81.25v7"/><ellipse cx="49" cy="80" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 80v7"/><ellipse cx="55.5" cy="81.25" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 81.25v7"/><ellipse cx="62" cy="82.5" rx="1.6" ry="1.2"/><path class="stem" d="M60.6 82.5v7"/><ellipse cx="68.5" cy="83.75" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 83.75v7"/><ellipse cx="82" cy="85" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 85v7"/><ellipse cx="88.5" cy="82.5" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 82.5v7"/><ellipse cx="95" cy="82.5" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 82.5v7"/><ellipse cx="101.5" cy="81.25" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 81.25v7"/><path class="staff" d="M10 105h100M10 107.5h100M10 110h100M10 112.5h100M10 115h100"/><path class="bar" d="M10 105v10M43 105v10M76 105v10M110 105v10"/><ellipse cx="16" cy="112.5" rx="1.6" ry="1.2"/><path class="stem" d="M17.4 112.5v-7"/><ellipse cx="24.7" cy="113.75" rx="1.6" ry="1.2"/><path class="stem" d="M26.1 113.75v-7"/><ellipse cx="33.3" cy="113.75" rx="1.6" ry="1.2"/><path class="stem" d="M34.7 113.75v-7"/><ellipse cx="49" cy="113.75" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 113.75v-7"/><ellipse cx="57.7" cy="115" rx="1.6" ry="1.2"/><path class="stem" d="M59.1 115v-7"/><ellipse cx="66.3" cy="112.5" rx="1.6" ry="1.2"/><path class="stem" d="M67.7 112.5v-7"/><ellipse cx="82" cy="113.75" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 113.75v-7"/><ellipse cx="88.5" cy="115" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 115v-7"/><ellipse cx="95" cy="113.75" rx="1.6" ry="1.2"/><path class="stem" d="M96.4 113.75v-7"/><ellipse cx="101.5" cy="111.25" rx="1.6" ry="1.2"/><path class="stem" d="M102.9 111.25v-7"/><path class="staff" d="M10 130h100M10 132.5h100M10 135h100M10 137.5h100M10 140h100"/><path class="bar" d="M10 130v10M43 130v10M76 130v10M110 130v10"/><ellipse cx="16" cy="136.25" rx="1.6" ry="1.2"/><path class="stem" d="M17.4 136.25v-7"/><ellipse cx="24.7" cy="136.25" rx="1.6" ry="1.2"/><path class="stem" d="M26.1 136.25v-7"/><ellipse cx="33.3" cy="137.5" rx="1.6" ry="1.2"/><path class="stem" d="M34.7 137.5v-7"/><ellipse cx="49" cy="137.5" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 137.5v-7"/><ellipse cx="55.5" cy="138.75" rx="1.6" ry="1.2"/><path class="stem" d="M56.9 138.75v-7"/><ellipse cx="62" cy="138.75" rx="1.6" ry="1.2"/><path class="stem" d="M63.4 138.75v-7"/><ellipse cx="68.5" cy="138.75" rx="1.6" ry="1.2"/><path class="stem" d="M69.9 138.75v-7"/><ellipse cx="82" cy="136.25" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 136.25v-7"/><ellipse cx="88.5" cy="136.25" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 136.25v-7"/><ellipse cx="95" cy="135" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 135v7"/><ellipse cx="101.5" cy="133.75" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 133.75v7"/></symbol>
+    <symbol id="fig-page-2" viewBox="0 0 120 160"><rect width="120" height="160" fill="#fdfcf8"/><path class="staff" d="M10 14h100M10 16.5h100M10 19h100M10 21.5h100M10 24h100"/><path class="bar" d="M10 14v10M43 14v10M76 14v10M110 14v10"/><ellipse cx="16" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 19v7"/><ellipse cx="24.7" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 19v7"/><ellipse cx="33.3" cy="17.75" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 17.75v7"/><ellipse cx="49" cy="17.75" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 17.75v7"/><ellipse cx="57.7" cy="16.5" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 16.5v7"/><ellipse cx="66.3" cy="17.75" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 17.75v7"/><ellipse cx="82" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 19v7"/><ellipse cx="90.7" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M92.1 20.25v-7"/><ellipse cx="99.3" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M100.7 20.25v-7"/><path class="staff" d="M10 38.5h100M10 41h100M10 43.5h100M10 46h100M10 48.5h100"/><path class="bar" d="M10 38.5v10M43 38.5v10M76 38.5v10M110 38.5v10"/><ellipse cx="16" cy="41" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 41v7"/><ellipse cx="24.7" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 43.5v7"/><ellipse cx="33.3" cy="42.25" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 42.25v7"/><ellipse cx="49" cy="42.25" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 42.25v7"/><ellipse cx="55.5" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 43.5v7"/><ellipse cx="62" cy="46" rx="1.6" ry="1.2"/><path class="stem" d="M63.4 46v-7"/><ellipse cx="68.5" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 43.5v7"/><ellipse cx="82" cy="42.25" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 42.25v7"/><ellipse cx="88.5" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 43.5v7"/><ellipse cx="95" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 43.5v7"/><ellipse cx="101.5" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 43.5v7"/><path class="staff" d="M10 63h100M10 65.5h100M10 68h100M10 70.5h100M10 73h100"/><path class="bar" d="M10 63v10M43 63v10M76 63v10M110 63v10"/><ellipse cx="16" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 65.5v7"/><ellipse cx="22.5" cy="63" rx="1.6" ry="1.2"/><path class="stem" d="M21.1 63v7"/><ellipse cx="29" cy="63" rx="1.6" ry="1.2"/><path class="stem" d="M27.6 63v7"/><ellipse cx="35.5" cy="63" rx="1.6" ry="1.2"/><path class="stem" d="M34.1 63v7"/><ellipse cx="49" cy="63" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 63v7"/><ellipse cx="57.7" cy="64.25" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 64.25v7"/><ellipse cx="66.3" cy="66.75" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 66.75v7"/><ellipse cx="82" cy="69.25" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 69.25v-7"/><ellipse cx="88.5" cy="71.75" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 71.75v-7"/><ellipse cx="95" cy="71.75" rx="1.6" ry="1.2"/><path class="stem" d="M96.4 71.75v-7"/><ellipse cx="101.5" cy="73" rx="1.6" ry="1.2"/><path class="stem" d="M102.9 73v-7"/><path class="staff" d="M10 87.5h100M10 90h100M10 92.5h100M10 95h100M10 97.5h100"/><path class="bar" d="M10 87.5v10M43 87.5v10M76 87.5v10M110 87.5v10"/><ellipse cx="16" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 92.5v7"/><ellipse cx="24.7" cy="91.25" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 91.25v7"/><ellipse cx="33.3" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 92.5v7"/><ellipse cx="49" cy="93.75" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 93.75v-7"/><ellipse cx="57.7" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M59.1 95v-7"/><ellipse cx="66.3" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 92.5v7"/><ellipse cx="82" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 92.5v7"/><ellipse cx="88.5" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 95v-7"/><ellipse cx="95" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 92.5v7"/><ellipse cx="101.5" cy="91.25" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 91.25v7"/><path class="staff" d="M10 112h100M10 114.5h100M10 117h100M10 119.5h100M10 122h100"/><path class="bar" d="M10 112v10M43 112v10M76 112v10M110 112v10"/><ellipse cx="16" cy="119.5" rx="1.6" ry="1.2"/><path class="stem" d="M17.4 119.5v-7"/><ellipse cx="24.7" cy="117" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 117v7"/><ellipse cx="33.3" cy="118.25" rx="1.6" ry="1.2"/><path class="stem" d="M34.7 118.25v-7"/><ellipse cx="49" cy="118.25" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 118.25v-7"/><ellipse cx="57.7" cy="117" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 117v7"/><ellipse cx="66.3" cy="118.25" rx="1.6" ry="1.2"/><path class="stem" d="M67.7 118.25v-7"/><ellipse cx="82" cy="119.5" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 119.5v-7"/><ellipse cx="88.5" cy="119.5" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 119.5v-7"/><ellipse cx="95" cy="122" rx="1.6" ry="1.2"/><path class="stem" d="M96.4 122v-7"/><ellipse cx="101.5" cy="120.75" rx="1.6" ry="1.2"/><path class="stem" d="M102.9 120.75v-7"/><path class="staff" d="M10 136.5h100M10 139h100M10 141.5h100M10 144h100M10 146.5h100"/><path class="bar" d="M10 136.5v10M43 136.5v10M76 136.5v10M110 136.5v10"/><ellipse cx="16" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 140.25v7"/><ellipse cx="24.7" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 140.25v7"/><ellipse cx="33.3" cy="142.75" rx="1.6" ry="1.2"/><path class="stem" d="M34.7 142.75v-7"/><ellipse cx="49" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 140.25v7"/><ellipse cx="55.5" cy="141.5" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 141.5v7"/><ellipse cx="62" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M60.6 140.25v7"/><ellipse cx="68.5" cy="137.75" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 137.75v7"/><ellipse cx="82" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 136.5v7"/><ellipse cx="88.5" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 136.5v7"/><ellipse cx="95" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 136.5v7"/><ellipse cx="101.5" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 136.5v7"/></symbol>
+    <symbol id="fig-page-3" viewBox="0 0 120 160"><rect width="120" height="160" fill="#fdfcf8"/><path class="staff" d="M10 14h100M10 16.5h100M10 19h100M10 21.5h100M10 24h100"/><path class="bar" d="M10 14v10M43 14v10M76 14v10M110 14v10"/><ellipse cx="16" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 19v7"/><ellipse cx="24.7" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M26.1 20.25v-7"/><ellipse cx="33.3" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 19v7"/><ellipse cx="49" cy="19" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 19v7"/><ellipse cx="57.7" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M59.1 20.25v-7"/><ellipse cx="66.3" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M67.7 20.25v-7"/><ellipse cx="82" cy="20.25" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 20.25v-7"/><ellipse cx="90.7" cy="21.5" rx="1.6" ry="1.2"/><path class="stem" d="M92.1 21.5v-7"/><ellipse cx="99.3" cy="21.5" rx="1.6" ry="1.2"/><path class="stem" d="M100.7 21.5v-7"/><path class="staff" d="M10 38.5h100M10 41h100M10 43.5h100M10 46h100M10 48.5h100"/><path class="bar" d="M10 38.5v10M43 38.5v10M76 38.5v10M110 38.5v10"/><ellipse cx="16" cy="44.75" rx="1.6" ry="1.2"/><path class="stem" d="M17.4 44.75v-7"/><ellipse cx="24.7" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 43.5v7"/><ellipse cx="33.3" cy="43.5" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 43.5v7"/><ellipse cx="49" cy="44.75" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 44.75v-7"/><ellipse cx="55.5" cy="42.25" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 42.25v7"/><ellipse cx="62" cy="39.75" rx="1.6" ry="1.2"/><path class="stem" d="M60.6 39.75v7"/><ellipse cx="68.5" cy="38.5" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 38.5v7"/><ellipse cx="82" cy="38.5" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 38.5v7"/><ellipse cx="90.7" cy="39.75" rx="1.6" ry="1.2"/><path class="stem" d="M89.3 39.75v7"/><ellipse cx="99.3" cy="38.5" rx="1.6" ry="1.2"/><path class="stem" d="M97.9 38.5v7"/><path class="staff" d="M10 63h100M10 65.5h100M10 68h100M10 70.5h100M10 73h100"/><path class="bar" d="M10 63v10M43 63v10M76 63v10M110 63v10"/><ellipse cx="16" cy="68" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 68v7"/><ellipse cx="22.5" cy="68" rx="1.6" ry="1.2"/><path class="stem" d="M21.1 68v7"/><ellipse cx="29" cy="66.75" rx="1.6" ry="1.2"/><path class="stem" d="M27.6 66.75v7"/><ellipse cx="35.5" cy="64.25" rx="1.6" ry="1.2"/><path class="stem" d="M34.1 64.25v7"/><ellipse cx="49" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 65.5v7"/><ellipse cx="55.5" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 65.5v7"/><ellipse cx="62" cy="66.75" rx="1.6" ry="1.2"/><path class="stem" d="M60.6 66.75v7"/><ellipse cx="68.5" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 65.5v7"/><ellipse cx="82" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 65.5v7"/><ellipse cx="90.7" cy="65.5" rx="1.6" ry="1.2"/><path class="stem" d="M89.3 65.5v7"/><ellipse cx="99.3" cy="64.25" rx="1.6" ry="1.2"/><path class="stem" d="M97.9 64.25v7"/><path class="staff" d="M10 87.5h100M10 90h100M10 92.5h100M10 95h100M10 97.5h100"/><path class="bar" d="M10 87.5v10M43 87.5v10M76 87.5v10M110 87.5v10"/><ellipse cx="16" cy="91.25" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 91.25v7"/><ellipse cx="22.5" cy="93.75" rx="1.6" ry="1.2"/><path class="stem" d="M23.9 93.75v-7"/><ellipse cx="29" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M30.4 95v-7"/><ellipse cx="35.5" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M36.9 95v-7"/><ellipse cx="49" cy="93.75" rx="1.6" ry="1.2"/><path class="stem" d="M50.4 93.75v-7"/><ellipse cx="55.5" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M56.9 95v-7"/><ellipse cx="62" cy="96.25" rx="1.6" ry="1.2"/><path class="stem" d="M63.4 96.25v-7"/><ellipse cx="68.5" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M69.9 95v-7"/><ellipse cx="82" cy="97.5" rx="1.6" ry="1.2"/><path class="stem" d="M83.4 97.5v-7"/><ellipse cx="88.5" cy="96.25" rx="1.6" ry="1.2"/><path class="stem" d="M89.9 96.25v-7"/><ellipse cx="95" cy="95" rx="1.6" ry="1.2"/><path class="stem" d="M96.4 95v-7"/><ellipse cx="101.5" cy="92.5" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 92.5v7"/><path class="staff" d="M10 112h100M10 114.5h100M10 117h100M10 119.5h100M10 122h100"/><path class="bar" d="M10 112v10M43 112v10M76 112v10M110 112v10"/><ellipse cx="16" cy="115.75" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 115.75v7"/><ellipse cx="24.7" cy="113.25" rx="1.6" ry="1.2"/><path class="stem" d="M23.3 113.25v7"/><ellipse cx="33.3" cy="115.75" rx="1.6" ry="1.2"/><path class="stem" d="M31.9 115.75v7"/><ellipse cx="49" cy="115.75" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 115.75v7"/><ellipse cx="57.7" cy="114.5" rx="1.6" ry="1.2"/><path class="stem" d="M56.3 114.5v7"/><ellipse cx="66.3" cy="112" rx="1.6" ry="1.2"/><path class="stem" d="M64.9 112v7"/><ellipse cx="82" cy="113.25" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 113.25v7"/><ellipse cx="88.5" cy="115.75" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 115.75v7"/><ellipse cx="95" cy="118.25" rx="1.6" ry="1.2"/><path class="stem" d="M96.4 118.25v-7"/><ellipse cx="101.5" cy="120.75" rx="1.6" ry="1.2"/><path class="stem" d="M102.9 120.75v-7"/><path class="staff" d="M10 136.5h100M10 139h100M10 141.5h100M10 144h100M10 146.5h100"/><path class="bar" d="M10 136.5v10M43 136.5v10M76 136.5v10M110 136.5v10"/><ellipse cx="16" cy="141.5" rx="1.6" ry="1.2"/><path class="stem" d="M14.6 141.5v7"/><ellipse cx="22.5" cy="139" rx="1.6" ry="1.2"/><path class="stem" d="M21.1 139v7"/><ellipse cx="29" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M27.6 140.25v7"/><ellipse cx="35.5" cy="141.5" rx="1.6" ry="1.2"/><path class="stem" d="M34.1 141.5v7"/><ellipse cx="49" cy="140.25" rx="1.6" ry="1.2"/><path class="stem" d="M47.6 140.25v7"/><ellipse cx="55.5" cy="141.5" rx="1.6" ry="1.2"/><path class="stem" d="M54.1 141.5v7"/><ellipse cx="62" cy="141.5" rx="1.6" ry="1.2"/><path class="stem" d="M60.6 141.5v7"/><ellipse cx="68.5" cy="139" rx="1.6" ry="1.2"/><path class="stem" d="M67.1 139v7"/><ellipse cx="82" cy="137.75" rx="1.6" ry="1.2"/><path class="stem" d="M80.6 137.75v7"/><ellipse cx="88.5" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M87.1 136.5v7"/><ellipse cx="95" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M93.6 136.5v7"/><ellipse cx="101.5" cy="136.5" rx="1.6" ry="1.2"/><path class="stem" d="M100.1 136.5v7"/></symbol>
+    <symbol id="fig-i-search" viewBox="0 0 24 24"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></symbol>
+    <symbol id="fig-i-grip" viewBox="0 0 24 24"><path d="M9 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M9 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M9 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M15 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M15 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M15 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+    <symbol id="fig-i-eraser" viewBox="0 0 24 24"><g transform="translate(13 9.5) rotate(-45) scale(.94)"><rect x="-8" y="-4.6" width="16" height="9.2" rx="1.8"/><path d="M-2 -4.6V4.6H-6.2A1.8 1.8 0 0 1 -8 2.8V-2.8A1.8 1.8 0 0 1 -6.2 -4.6z" fill="currentColor"/></g><path d="M12 21.5h9.5"/></symbol>
+    <symbol id="fig-i-shapes" viewBox="0 0 24 24"><path d="M3 5m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /></symbol>
+    <symbol id="fig-i-text" viewBox="0 0 24 24"><path d="M4 20l3 0" /><path d="M14 20l7 0" /><path d="M6.9 15l6.9 0" /><path d="M10.2 6.3l5.8 13.7" /><path d="M5 20l6 -16l2 0l7 16" /></symbol>
+    <symbol id="fig-i-select" viewBox="0 0 24 24"><path d="M4 6v-1a1 1 0 0 1 1 -1h1m5 0h2m5 0h1a1 1 0 0 1 1 1v1m0 5v2m0 5v1a1 1 0 0 1 -1 1h-1m-5 0h-2m-5 0h-1a1 1 0 0 1 -1 -1v-1m0 -5v-2" /></symbol>
+    <symbol id="fig-i-undo" viewBox="0 0 24 24"><path d="M9 14l-4 -4l4 -4" /><path d="M5 10h11a4 4 0 1 1 0 8h-1" /></symbol>
+    <symbol id="fig-i-redo" viewBox="0 0 24 24"><path d="M15 14l4 -4l-4 -4" /><path d="M19 10h-11a4 4 0 1 0 0 8h1" /></symbol>
+    <symbol id="fig-i-dots" viewBox="0 0 24 24"><path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+    <symbol id="fig-i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10" /></symbol>
+    <symbol id="fig-i-plus" viewBox="0 0 24 24"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></symbol>
+    <symbol id="fig-i-share" viewBox="0 0 24 24"><path d="M6 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M18 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M18 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M8.7 10.7l6.6 -3.4" /><path d="M8.7 13.3l6.6 3.4" /></symbol>
+    <symbol id="fig-i-left" viewBox="0 0 24 24"><path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" /></symbol>
+    <symbol id="fig-i-right" viewBox="0 0 24 24"><path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" /></symbol>
+    <symbol id="fig-i-top" viewBox="0 0 24 24"><path d="M12 10l0 10" /><path d="M12 10l4 4" /><path d="M12 10l-4 4" /><path d="M4 4l16 0" /></symbol>
+    <symbol id="fig-i-bottom" viewBox="0 0 24 24"><path d="M4 20l16 0" /><path d="M12 14l0 -10" /><path d="M12 14l4 -4" /><path d="M12 14l-4 -4" /></symbol>
+    <symbol id="fig-i-tablet" viewBox="0 0 24 24"><path d="M5 4a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1v-16z" /><path d="M11 17a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /></symbol>
+    <symbol id="fig-i-cloud" viewBox="0 0 24 24"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" /></symbol>
+    <symbol id="fig-i-sync" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></symbol>
+    <symbol id="fig-i-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6" /></symbol>
+    <symbol id="fig-i-options" viewBox="0 0 24 24"><path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M6 4v4" /><path d="M6 12v8" /><path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M12 4v10" /><path d="M12 18v2" /><path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M18 4v1" /><path d="M18 9v11" /></symbol>
+    <symbol id="fig-i-start" viewBox="0 0 24 24"><path d="M7 4v16l13 -8z" /></symbol>
+    <!-- Brand icons: Tabler Icons, MIT License, Copyright (c) 2020-2024 Paweł Kuna -->
+    <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.286 7.008c-3.216 0 -4.286 3.23 -4.286 5.92c0 3.229 2.143 8.072 4.286 8.072c1.165 -.05 1.799 -.538 3.214 -.538c1.406 0 1.607 .538 3.214 .538s4.286 -3.229 4.286 -5.381c-.03 -.011 -2.649 -.434 -2.679 -3.23c-.02 -2.335 2.589 -3.179 2.679 -3.228c-1.096 -1.606 -3.162 -2.113 -3.75 -2.153c-1.535 -.12 -3.032 1.077 -3.75 1.077c-.729 0 -2.036 -1.077 -3.214 -1.077"/><path d="M12 4a2 2 0 0 0 2 -2a2 2 0 0 0 -2 2"/></symbol>
+    <symbol id="i-google-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.71v16.58a.7 .7 0 0 0 1.05 .606l14.622 -8.42a.55 .55 0 0 0 0 -.953l-14.622 -8.419a.7 .7 0 0 0 -1.05 .607l0 -.001"/><path d="M15 9l-10.5 11.5"/><path d="M4.5 3.5l10.5 11.5"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -37,10 +66,8 @@
       <nav class="site-nav" aria-label="Site">
         <a href="guide/">User guide</a>
         <a href="help.html">Help</a>
-        <a href="news.html">News</a>
-        <a href="privacy.html">Privacy</a>
       </nav>
-      <a class="btn btn-soft btn-sm" href="https://github.com/zero-is-one/encore-sheets">GitHub</a>
+      <a class="btn btn-round" href="https://github.com/zero-is-one/encore-sheets" aria-label="Encore Sheets on GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
     </div>
   </header>
 
@@ -49,105 +76,297 @@
       <div class="container stack" style="text-align:center">
         <a class="pill" href="news.html"><b>Coming soon</b>See what's new<svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <h1 class="display" style="max-width:15ch;margin-inline:auto">Your sheet music, <em>ready</em> on stage</h1>
-        <p class="lede center">A digital sheet music reader and library manager for musicians. Built for tablets first.</p>
+        <p class="lede center">Leave the binders at home. Encore Sheets keeps your whole music library on one screen, to read, mark up and perform from. And it’s <a href="https://github.com/zero-is-one/encore-sheets">open source</a>.</p>
+        <!-- Placeholders: point these at the store pages once the app is published. -->
         <div class="row" style="justify-content:center;margin-top:var(--s-6)">
-          <a class="btn btn-amber btn-lg btn-glow" href="guide/">Read the user guide</a>
-          <a class="btn btn-soft btn-lg" href="https://github.com/zero-is-one/encore-sheets">Source on GitHub</a>
+          <a class="store" href="#devices"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Coming soon to the</small>App Store</span></a>
+          <a class="store" href="#devices"><svg aria-hidden="true"><use href="#i-google-play"/></svg><span><small>Coming soon to</small>Google Play</span></a>
         </div>
-        <p class="platforms" style="justify-content:center">Android · iPad · macOS · Windows</p>
+      </div>
+    </section>
+
+    <section class="shot">
+      <div class="container devices">
+        <img class="device" src="images/tablet.png" width="1888" height="1312" alt="Encore Sheets on a tablet, with the Setlists menu open over two pages of music">
+        <img class="device device-phone" src="images/phone.png" width="774" height="1678" alt="The same Setlists menu on a phone">
       </div>
     </section>
 
     <div class="container">
       <div class="strip">
-        <span><svg aria-hidden="true"><use href="#i-page"/></svg>PDFs, images, Word and ABC</span>
-        <span><svg aria-hidden="true"><use href="#i-pedal"/></svg>Turn by touch, pedal, keys, MIDI or face</span>
-        <span><svg aria-hidden="true"><use href="#i-cloud"/></svg>Sync through your own cloud</span>
+        <span><svg aria-hidden="true"><use href="#i-page"/></svg>PDFs, images, Word and notation files</span>
+        <span><svg aria-hidden="true"><use href="#i-pedal"/></svg>Bluetooth pedals and MIDI</span>
+        <span><svg aria-hidden="true"><use href="#i-lock"/></svg>No account, and it works offline</span>
       </div>
     </div>
 
-    <section style="padding:var(--s-8) 0 var(--s-9)">
-      <div class="container">
-        <div class="window" role="img" aria-label="The Encore Sheets library">
-          <div class="window-bar"><i></i><i></i><i></i><span>Library</span></div>
-          <div class="app">
-            <aside class="stack">
-              <p class="label">Library</p>
-              <ul class="menu" style="min-width:0">
-                <li class="is-active"><svg width="16" height="16"><use href="#i-page"/></svg>All scores</li>
-                <li><svg width="16" height="16"><use href="#i-list"/></svg>Setlists</li>
-                <li><svg width="16" height="16"><use href="#i-cloud"/></svg>Cloud</li>
-              </ul>
-              <p class="label">Categories</p>
-              <div class="row"><span class="chip" style="--c:var(--cat-emerald)"><i></i>Baroque</span><span class="chip" style="--c:var(--cat-sky)"><i></i>Jazz</span></div>
-            </aside>
-            <div class="app-main">
-              <div class="app-top"><span class="field" style="flex:1"><svg><use href="#i-search"/></svg>Search</span><span class="btn btn-amber btn-sm"><svg><use href="#i-plus"/></svg>Import</span></div>
-              <div class="covers">
-                <div class="cover"><b>Cello Suite No. 1</b><span>J. S. Bach</span><i></i></div>
-                <div class="cover sepia"><b>Clair de lune</b><span>C. Debussy</span><i></i></div>
-                <div class="cover"><b>Gymnopédie No. 1</b><span>E. Satie</span><i></i></div>
-                <div class="cover sepia"><b>The Swan</b><span>C. Saint-Saëns</span><i></i></div>
-                <div class="cover"><b>Prelude in E minor</b><span>F. Chopin</span><i></i></div>
+    <div id="features">
+    <section class="section" id="library">
+      <div class="container split">
+        <div class="stack">
+          <p class="label">Library</p>
+          <h2 class="h2">Find any score <em>in a moment</em></h2>
+          <p class="lede">Keep every score in one place, described the way you think about your music.</p>
+          <ul class="checks">
+            <li>Composers, genres, tags, rating, difficulty and key, plus categories of your own</li>
+            <li>Search titles, and the words printed inside your PDFs</li>
+            <li>Split a songbook into pieces that each have their own details</li>
+            <li>Separate libraries for each band or ensemble</li>
+          </ul>
+          <a class="more" href="guide/#library">More about the library<svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="fig home-fig"><div class="fig-art" role="img" aria-label="The Scores list, with search and filters">
+            <div class="fig-app">
+              <div class="fig-bar"><div class="fig-words fig-grow">Scores<small>All Libraries</small></div><span class="fig-add"><svg viewBox="0 0 24 24"><use href="#fig-i-options"/></svg>Filters</span></div>
+              <div class="fig-search"><svg viewBox="0 0 24 24"><use href="#fig-i-search"/></svg>Search title, composer, tag…</div>
+              <div class="fig-scores">
+                <div class="fig-item"><span class="fig-words">Cello Suite No. 1<small>J. S. Bach</small></span><span class="fig-tag"><u style="background:#34d399"></u>Baroque</span><em>18 pp</em><svg viewBox="0 0 24 24"><use href="#fig-i-dots"/></svg></div>
+                <div class="fig-item"><span class="fig-words">Clair de lune<small>C. Debussy</small></span><span class="fig-tag"><u style="background:#b79cff"></u>Recital</span><em>6 pp</em><svg viewBox="0 0 24 24"><use href="#fig-i-dots"/></svg></div>
+                <div class="fig-item"><span class="fig-words">Gymnopédie No. 1<small>E. Satie</small></span><span class="fig-tag"><u style="background:#b79cff"></u>Recital</span><em>2 pp</em><svg viewBox="0 0 24 24"><use href="#fig-i-dots"/></svg></div>
+                <div class="fig-item"><span class="fig-words">Prelude in E minor<small>F. Chopin</small></span><span class="fig-tag"><u style="background:#7cc4fa"></u>Romantic</span><em>1 pp</em><svg viewBox="0 0 24 24"><use href="#fig-i-dots"/></svg></div>
+                <div class="fig-item"><span class="fig-words">The Swan<small>C. Saint-Saëns</small></span><span class="fig-tag"><u style="background:#7cc4fa"></u>Romantic</span><em>3 pp</em><svg viewBox="0 0 24 24"><use href="#fig-i-dots"/></svg></div>
               </div>
             </div>
-          </div>
+          </div></div>
+      </div>
+    </section>
+
+    <section class="section" id="reader">
+      <div class="container split flip">
+        <div class="stack">
+          <p class="label">Reading</p>
+          <h2 class="h2">One page, two, or a <em>long scroll</em></h2>
+          <p class="lede">Each display mode keeps its own layout, so turning the tablet sideways can go from one page to two.</p>
+          <ul class="checks">
+            <li>Pages, two pages, scroll and reflow</li>
+            <li>Reflow lays the music out larger, line by line, for small screens</li>
+            <li>White, sepia or night paper</li>
+            <li>Scores in tabs, or in windows of their own</li>
+          </ul>
+          <a class="more" href="guide/#display">More about display options<svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
+        <div class="fig home-fig"><div class="fig-art" role="img" aria-label="The same score as single pages, two pages, a scroll and reflow">
+            <div class="fig-row" style="--fig-columns: 4">
+              <div><svg viewBox="0 0 160 120"><use href="#fig-page-1" x="39" y="5" width="82.5" height="110"/></svg>Pages</div>
+              <div><svg viewBox="0 0 160 120"><use href="#fig-page-1" x="2" y="9" width="77" height="102.66666666666667"/><use href="#fig-page-2" x="81" y="9" width="77" height="102.66666666666667"/></svg>Two pages</div>
+              <div><svg viewBox="0 0 160 120"><use href="#fig-page-1" x="25" y="-92" width="110" height="146.66666666666666"/><use href="#fig-page-2" x="25" y="59" width="110" height="146.66666666666666"/></svg>Scroll</div>
+              <div><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#fdfcf8"/><svg x="5" y="8" width="150" height="26" viewBox="10 24 60 20" preserveAspectRatio="xMidYMid slice"><use href="#fig-page-1" width="120" height="160"/></svg><svg x="5" y="47" width="150" height="26" viewBox="43 24 60 20" preserveAspectRatio="xMidYMid slice"><use href="#fig-page-1" width="120" height="160"/></svg><svg x="5" y="86" width="150" height="26" viewBox="10 49 60 20" preserveAspectRatio="xMidYMid slice"><use href="#fig-page-1" width="120" height="160"/></svg></svg>Reflow</div>
+            </div>
+          </div></div>
       </div>
     </section>
 
-    <section class="section">
-      <div class="container">
-        <p class="statement"><span class="dim">Binders, loose pages and a page turn in the wrong bar.</span> One library that keeps up with you.</p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container stack">
-        <p class="label">Everything on the stand</p>
-        <h2 class="h1" style="max-width:18ch">From the practice room to the <em>stage</em></h2>
-        <div class="grid" style="margin-top:var(--s-6);grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))">
-          <article class="card"><div class="icon"><svg><use href="#i-page"/></svg></div><h3>Library</h3><p>Import PDFs, images, Word documents and ABC tunes from your files, a camera scan, or Google Drive, Dropbox, OneDrive, Nextcloud and WebDAV. Organize and tag your scores, search the words printed inside them, and build setlists.</p></article>
-          <article class="card"><div class="icon"><svg><use href="#i-hand"/></svg></div><h3>Reader</h3><p>Page, scroll and reflow modes. Turn pages by touch, pedal, keyboard, MIDI or face gestures.</p></article>
-          <article class="card"><div class="icon"><svg><use href="#i-pen"/></svg></div><h3>Markup</h3><p>Pens, highlighters, shapes, stamps and text, with stylus pressure and layers.</p></article>
-          <article class="card"><div class="icon"><svg><use href="#i-metronome"/></svg></div><h3>Rehearsal tools</h3><p>Metronome, tuner, recorder, piano, practice notes, and audio tracks that follow the page.</p></article>
-          <article class="card"><div class="icon"><svg><use href="#i-screens"/></svg></div><h3>Perform</h3><p>Open today’s setlist from a home screen widget, turn pages and search across the whole of it, open a score in its own window, show a clean page on a second screen, and turn pages together with your ensemble.</p></article>
-          <article class="card"><div class="icon"><svg><use href="#i-sync"/></svg></div><h3>Sync and backup</h3><p>Sync your library through Google Drive, Dropbox, OneDrive or WebDAV, or keep it backed up there all the time and restore it on a new device.</p></article>
-          <article class="card"><div class="icon"><svg><use href="#i-spark"/></svg></div><h3>Connect an AI</h3><p>Let an AI assistant you pair with the app find scores, read pages and build setlists, over your own network.</p></article>
-          <article class="card"><div class="icon"><svg><use href="#i-search"/></svg></div><h3>IMSLP</h3><p>Find free public-domain scores on IMSLP and import them with their details filled in.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
+    <section class="section" id="page-turns">
       <div class="container split">
         <div class="stack">
           <p class="label">Page turns</p>
           <h2 class="h2">Turn the page <em>your</em> way</h2>
-          <p class="lede">The music never has to wait for your hands.</p>
-          <div style="margin-top:var(--s-5)">
-            <div class="feature-row"><span class="num">1</span><div><h3 class="h3" style="font-size:17px">Touch</h3><p class="body">Tap or swipe the page.</p></div></div>
-            <div class="feature-row"><span class="num">2</span><div><h3 class="h3" style="font-size:17px">Pedal and MIDI</h3><p class="body">A Bluetooth page turner, or a MIDI pedal.</p></div></div>
-            <div class="feature-row"><span class="num">3</span><div><h3 class="h3" style="font-size:17px">Keyboard</h3><p class="body"><span class="kbd">→</span> <span class="kbd">Space</span> <span class="kbd">PgDn</span> on desktop.</p></div></div>
-            <div class="feature-row"><span class="num">4</span><div><h3 class="h3" style="font-size:17px">Face gestures</h3><p class="body">Turn with a face gesture when both hands are busy.</p></div></div>
-          </div>
+          <p class="lede">Tap, press a pedal or smile at the screen. Half-page turns show what comes next before you finish the line.</p>
+          <ul class="checks">
+            <li>Taps and swipes, the mouse and the keyboard</li>
+            <li>Bluetooth pedals and MIDI, with an action of your choice on each</li>
+            <li>Face gestures on Android and iPad, such as a wink or a turn of the head</li>
+            <li>Timed turns, auto-scroll, and turns that follow an audio track</li>
+          </ul>
+          <a class="more" href="guide/#turning">More about turning pages<svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
-        <div class="ph" style="--ar:4/3">Tablet on a music stand with a pedal at the player's foot</div>
+        <div class="fig home-fig"><div class="fig-art" role="img" aria-label="Turning by half a page: the top of the page changes first">
+            <div class="fig-row" style="--fig-columns: 3; --fig-columns-phone: 3">
+              <div><svg viewBox="0 0 120 160"><svg y="0" width="120" height="160" viewBox="0 0 120 160"><use href="#fig-page-2" width="120" height="160"/></svg><path d="M0 79h120" stroke="#b77a06" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="5" cy="79" r="4" fill="#b77a06"/><circle cx="5" cy="79" r="1.5" fill="#fff"/><rect x="108" y="74.5" width="12" height="9" rx="3" fill="#f5b841"/><path d="M111 78h6M111 80h6" stroke="#15161b" stroke-width=".8"/><rect x="35" y="33" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="41.6" font-size="7" fill="#f5b841">This page</text><rect x="35" y="114" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="122.6" font-size="7" fill="#f5b841">This page</text></svg>You start here</div>
+              <div><svg viewBox="0 0 120 160"><svg y="0" width="120" height="79" viewBox="0 0 120 79"><use href="#fig-page-3" width="120" height="160"/></svg><svg y="79" width="120" height="81" viewBox="0 79 120 81"><use href="#fig-page-2" width="120" height="160"/></svg><path d="M0 79h120" stroke="#b77a06" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="5" cy="79" r="4" fill="#b77a06"/><circle cx="5" cy="79" r="1.5" fill="#fff"/><rect x="108" y="74.5" width="12" height="9" rx="3" fill="#f5b841"/><path d="M111 78h6M111 80h6" stroke="#15161b" stroke-width=".8"/><rect x="35" y="33" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="41.6" font-size="7" fill="#f5b841">Next page</text><rect x="35" y="114" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="122.6" font-size="7" fill="#f5b841">This page</text></svg>After one turn</div>
+              <div><svg viewBox="0 0 120 160"><svg y="0" width="120" height="160" viewBox="0 0 120 160"><use href="#fig-page-3" width="120" height="160"/></svg><path d="M0 79h120" stroke="#b77a06" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="5" cy="79" r="4" fill="#b77a06"/><circle cx="5" cy="79" r="1.5" fill="#fff"/><rect x="108" y="74.5" width="12" height="9" rx="3" fill="#f5b841"/><path d="M111 78h6M111 80h6" stroke="#15161b" stroke-width=".8"/><rect x="35" y="33" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="41.6" font-size="7" fill="#f5b841">Next page</text><rect x="35" y="114" width="50" height="12" rx="6" fill="#15161b"/><text x="60" y="122.6" font-size="7" fill="#f5b841">Next page</text></svg>After two turns</div>
+            </div>
+          </div></div>
       </div>
     </section>
 
-    <section class="section band-ink">
+    <section class="section" id="markup">
+      <div class="container split flip">
+        <div class="stack">
+          <p class="label">Markup</p>
+          <h2 class="h2">Mark it up <em>like paper</em></h2>
+          <p class="lede">Keep your favorite pens on the rail, each with its own color, size and stroke ends.</p>
+          <ul class="checks">
+            <li>Pens, highlighters, shapes, text and music stamps, or stamps you make</li>
+            <li>Layers to keep teacher, fingering and performance marks apart</li>
+            <li>Pressure, tilt and side buttons, plus Apple Pencil double-tap and squeeze</li>
+            <li>Copy a piece of the printed music and paste it anywhere in the score</li>
+          </ul>
+          <a class="more" href="guide/#markup">More about marking up<svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="fig home-fig"><div class="fig-art" role="img" aria-label="The markup rail above a page with a passage circled in red">
+            <div class="fig-app">
+              <div class="fig-desk">
+                <div class="fig-rail">
+                  <div class="fig-group fig-grip"><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg></div>
+                  <div class="fig-group fig-cut"><span class="fig-pen"><svg viewBox="0 0 14 36"><rect x="3" width="8" height="3" rx="1.5" fill="#ebd3a6"/><path d="M3 1.4h8V19H3z" fill="#4a4b52"/><path d="M3 19h8L8.4 29H5.6z" fill="#ebd3a6"/><path d="M5.6 29h2.8L7 35.5z" fill="#4a4b52"/></svg></span><span class="fig-pen fig-held"><svg viewBox="0 0 14 36"><rect x="3" width="8" height="3" rx="1.5" fill="#ebd3a6"/><path d="M3 1.4h8V19H3z" fill="#e5484d"/><path d="M3 19h8L8.4 29H5.6z" fill="#ebd3a6"/><path d="M5.6 29h2.8L7 35.5z" fill="#e5484d"/></svg></span><span class="fig-pen"><svg viewBox="0 0 14 36"><rect x="1.5" width="11" height="23" rx="2.5" fill="#f7d94c"/><path d="M1.5 15.5h11v8h-11z" fill="#000" opacity=".25"/><path d="M3 23.5h8l-1 4H4z" fill="#e4e1d9"/><path d="M4 27.5h6v4.5l-6 3.5z" fill="#f7d94c"/></svg></span><span class="fig-pen"><svg viewBox="0 0 14 36"><rect x="3" width="8" height="3" rx="1.5" fill="#ebd3a6"/><path d="M3 1.4h8V19H3z" fill="#3b82f6"/><path d="M3 19h8L8.4 29H5.6z" fill="#ebd3a6"/><path d="M5.6 29h2.8L7 35.5z" fill="#3b82f6"/></svg></span></div>
+                  <div class="fig-group"><span class="fig-pen"><svg viewBox="0 0 14 36"><path d="M3 1h8v18L7 33 3 19z" fill="none" stroke="#a3a5ae" stroke-dasharray="2.5 2"/><path d="M7 7v6M4.5 10h5" stroke="#f4f4f5" stroke-width="1.3"/></svg></span></div>
+                  <div class="fig-group fig-cut"><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-eraser"/></svg></span><span class="fig-btn fig-flat">♭</span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-shapes"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-text"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-select"/></svg></span></div>
+                  <div class="fig-group fig-cut"><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-undo"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-redo"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-dots"/></svg></span></div>
+                  <div class="fig-group fig-cut"><span class="fig-btn fig-amber"><svg viewBox="0 0 24 24"><use href="#fig-i-check"/></svg></span></div>
+                </div>
+                <svg class="fig-sheet" viewBox="0 0 120 52"><use href="#fig-page-2" width="120" height="160"/><path d="M47 29c6-4 20-4 26-1s4 13-5 15-24 1-26-5 3-9 9-10" fill="none" stroke="#e5484d" stroke-width="1" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+          </div></div>
+      </div>
+    </section>
+
+    <section class="section" id="setlists">
+      <div class="container split">
+        <div class="stack">
+          <p class="label">Setlists</p>
+          <h2 class="h2">A whole concert <em>as one score</em></h2>
+          <p class="lede">Put your pieces in order and play straight through. The last page of one turns into the first page of the next.</p>
+          <ul class="checks">
+            <li>Drag to reorder, with folders, labels and notes</li>
+            <li>Jump to any piece from the title</li>
+            <li>Search across the whole setlist</li>
+            <li>Today’s setlist as a home screen widget on Android and iPad</li>
+          </ul>
+          <a class="more" href="guide/#setlists">More about setlists<svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="fig home-fig"><div class="fig-art" role="img" aria-label="The setlist editor, with the running order beside the list of scores">
+            <div class="fig-app">
+              <div class="fig-bar fig-low"><span class="fig-btn fig-bare"><svg viewBox="0 0 24 24"><use href="#fig-i-left"/></svg></span><div class="fig-words fig-grow">Spring Concert<small>Concerts</small></div>
+                <div class="fig-group"><span class="fig-add"><svg viewBox="0 0 24 24"><use href="#fig-i-plus"/></svg><span class="fig-wide">Add scores</span><svg viewBox="0 0 24 24"><use href="#fig-i-down"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-share"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-start"/></svg></span><span class="fig-add fig-done"><svg viewBox="0 0 24 24"><use href="#fig-i-check"/></svg><span class="fig-wide">Done</span></span></div></div>
+              <div class="fig-panes">
+                <div class="fig-order">
+                  <div class="fig-group fig-block"><div class="fig-item"><em>1</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Evening Waltz<small>A. Marsh</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg></div></div>
+                  <div class="fig-item"><em>2</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Harbor Lights<small>J. Field</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg></div>
+                  <div class="fig-here"><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg><span>Adding here</span><hr><svg viewBox="0 0 24 24"><use href="#fig-i-top"/></svg><svg viewBox="0 0 24 24"><use href="#fig-i-bottom"/></svg></div>
+                  <div class="fig-item"><em>3</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Slow Air<small>Traditional</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg></div>
+                </div>
+                <div class="fig-list">
+                  <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Evening Waltz<small>A. Marsh</small></span><b>#1</b></div>
+                  <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Harbor Lights<small>J. Field</small></span><b>#2</b></div>
+                  <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Morning March<small>L. Stone</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-plus"/></svg></div>
+                  <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Slow Air<small>Traditional</small></span><b>#3</b></div>
+                </div>
+              </div>
+            </div>
+          </div></div>
+      </div>
+    </section>
+
+    <section class="section" id="buttons">
+      <div class="container split flip">
+        <div class="stack">
+          <p class="label">Buttons</p>
+          <h2 class="h2">Repeats, codas and <em>one-tap</em> cues</h2>
+          <p class="lede">Put a button on the music and tap it when you get there.</p>
+          <ul class="checks">
+            <li>Jump back for a repeat, a D.S. or a D.C., or on to the coda</li>
+            <li>Start the metronome, set a tempo, play a pitch or a practice track</li>
+            <li>Send a MIDI message, open another score or show a note</li>
+            <li>Run them from a pedal too</li>
+          </ul>
+          <a class="more" href="guide/#buttons">More about Buttons<svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="fig home-fig"><div class="fig-art" role="img" aria-label="A button on page 2 that jumps back to page 1 for a repeat">
+            <div class="fig-app"><svg viewBox="0 0 300 152">
+              <svg x="20" y="30" width="120" height="108" viewBox="0 0 120 108"><use href="#fig-page-1" width="120" height="160"/></svg>
+              <svg x="160" y="30" width="120" height="108" viewBox="0 0 120 108"><use href="#fig-page-2" width="120" height="160"/></svg>
+              <path d="M274 112C276 -8 58 -20 29 78" fill="none" stroke="#f5b841" stroke-width="1.4" stroke-dasharray="4 3"/><path d="M26.5 72l2.3 7 5-5.4" fill="none" stroke="#f5b841" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="27" cy="90" r="7" fill="#f5b841" fill-opacity="0.23" stroke="#9f782a" stroke-width="1"/><text x="27" y="92.6" font-size="7.5" fill="#33260a">1</text><circle cx="274" cy="122" r="7" fill="#f5b841" fill-opacity="0.45" stroke="#9f782a" stroke-width="1"/><text x="274" y="124.6" font-size="7.5" fill="#33260a">1</text>
+              <rect x="38" y="97" width="48" height="13" rx="6.5" fill="#15161b"/><text x="62" y="106.2" font-size="7.5" fill="#f5b841">Lands here</text><rect x="215" y="127" width="42" height="13" rx="6.5" fill="#15161b"/><text x="236" y="136.2" font-size="7.5" fill="#f5b841">Tap here</text>
+              <text x="80" y="147.5" font-size="7" fill="#a3a5ae">Page 1</text><text x="220" y="147.5" font-size="7" fill="#a3a5ae">Page 2</text>
+            </svg></div>
+          </div></div>
+      </div>
+    </section>
+
+    <section class="section" id="ensemble">
+      <div class="container split">
+        <div class="stack">
+          <p class="label">Ensemble</p>
+          <h2 class="h2">Everyone on the <em>same page</em></h2>
+          <p class="lede">Lead from your tablet and the others turn with you, over the same Wi-Fi.</p>
+          <ul class="checks">
+            <li>Join by scanning a QR code or typing a 4-character code</li>
+            <li>Send your score to every player, or let each one open their own part</li>
+            <li>Put two tablets side by side as facing pages</li>
+            <li>Use a tablet as the remote for all the others</li>
+          </ul>
+          <a class="more" href="guide/#perform">More about performing<svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="fig home-fig"><div class="fig-art" role="img" aria-label="Three tablets in an ensemble session: the leader, a follower on the same page, and one showing the page after it">
+            <div class="fig-row" style="--fig-columns: 3; --fig-columns-phone: 3">
+              <div><svg viewBox="0 0 120 160"><use href="#fig-page-2" x="7" y="9.5" width="106" height="141"/></svg>You lead</div>
+              <div><svg viewBox="0 0 120 160"><use href="#fig-page-2" x="7" y="9.5" width="106" height="141"/></svg>Anna follows</div>
+              <div><svg viewBox="0 0 120 160"><use href="#fig-page-3" x="7" y="9.5" width="106" height="141"/></svg>Ben is the other page</div>
+            </div>
+          </div></div>
+      </div>
+    </section>
+
+    <section class="section" id="sync">
+      <div class="container split flip">
+        <div class="stack">
+          <p class="label">Sync and backup</p>
+          <h2 class="h2">Your library, on <em>every device</em></h2>
+          <p class="lede">Encore Sheets works offline and without an account. Sync and backups go through storage you choose.</p>
+          <ul class="checks">
+            <li>Google Drive, Dropbox, OneDrive, Nextcloud or any WebDAV server</li>
+            <li>Sync straight from one device to another over Wi-Fi</li>
+            <li>See what will change before a sync, with markings merged page by page</li>
+            <li>Automatic backups to several places, and a Trash that keeps scores for 30 days</li>
+          </ul>
+          <a class="more" href="guide/#sync">More about sync and backup<svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="fig home-fig"><div class="fig-art" role="img" aria-label="A sync between a tablet and a cloud folder, showing what moves each way">
+            <div class="fig-app">
+              <div class="fig-sides">
+                <div class="fig-side"><svg viewBox="0 0 24 24"><use href="#fig-i-tablet"/></svg><strong>Tablet</strong><small>42 scores · 3 setlists</small><small>Gets 7 changes</small></div>
+                <div class="fig-side fig-far"><svg viewBox="0 0 24 24"><use href="#fig-i-cloud"/></svg><strong>Cloud folder</strong><small>43 scores · 2 setlists</small><small>Gets 10 changes</small></div>
+                <div class="fig-lanes">
+                  <div class="fig-lane"><span class="fig-flow" style="color:#34d399"><svg viewBox="0 0 24 24"><use href="#fig-i-left"/></svg><b>4</b></span><span class="fig-kind"><u style="background:#34d399"></u>New scores</span><span class="fig-flow" style="color:#34d399"><b>3</b><svg viewBox="0 0 24 24"><use href="#fig-i-right"/></svg></span></div>
+                  <div class="fig-lane"><span class="fig-flow" style="color:#f5b841"><svg viewBox="0 0 24 24"><use href="#fig-i-left"/></svg><b>2</b></span><span class="fig-kind"><u style="background:#f5b841"></u>Details</span><span class="fig-flow" style="color:#f5b841"><b>1</b><svg viewBox="0 0 24 24"><use href="#fig-i-right"/></svg></span></div>
+                  <div class="fig-lane"><span class="fig-flow" style="color:#f5b841"><svg viewBox="0 0 24 24"><use href="#fig-i-left"/></svg><b>1</b></span><span class="fig-kind"><u style="background:#f5b841"></u>Annotations</span><span class="fig-flow" style="color:#f5b841"><b>5</b><svg viewBox="0 0 24 24"><use href="#fig-i-right"/></svg></span></div>
+                  <div class="fig-lane"><span class="fig-flow">–</span><span class="fig-kind"><u style="background:#f5b841"></u>Setlists and libraries</span><span class="fig-flow" style="color:#f5b841"><b>1</b><svg viewBox="0 0 24 24"><use href="#fig-i-right"/></svg></span></div>
+                </div>
+              </div>
+              <div class="fig-foot"><span class="fig-add"><svg viewBox="0 0 24 24"><use href="#fig-i-options"/></svg>Options</span><span class="fig-add fig-done"><svg viewBox="0 0 24 24"><use href="#fig-i-sync"/></svg>Sync 17 changes</span></div>
+            </div>
+          </div></div>
+      </div>
+    </section>
+    </div>
+
+    <section class="section" id="tools">
+      <div class="container stack">
+        <p class="label">Also in the app</p>
+        <h2 class="h1" style="max-width:18ch">From the practice room to the <em>stage</em></h2>
+        <div class="grid" style="margin-top:var(--s-6)">
+          <a class="card" href="guide/#practice"><span class="icon"><svg aria-hidden="true"><use href="#i-metronome"/></svg></span><h3>Metronome</h3><p>Tap a tempo, count in, flash the page border for silent practice, or turn the page after a set number of beats.</p></a>
+          <a class="card" href="guide/#practice"><span class="icon"><svg aria-hidden="true"><use href="#i-tuner"/></svg></span><h3>Tuner and tone</h3><p>Tune to any A4 from 415 to 466 Hz, with note names for transposing instruments.</p></a>
+          <a class="card" href="guide/#practice"><span class="icon"><svg aria-hidden="true"><use href="#i-wave"/></svg></span><h3>Audio</h3><p>Play along with a track, loop a passage, change its speed or pitch, and record your own takes.</p></a>
+          <a class="card" href="guide/#practice"><span class="icon"><svg aria-hidden="true"><use href="#i-keys"/></svg></span><h3>Piano and notes</h3><p>A piano keyboard under the score, and practice notes that stay off the music.</p></a>
+          <a class="card" href="guide/#logbook"><span class="icon"><svg aria-hidden="true"><use href="#i-chart"/></svg></span><h3>Logbook</h3><p>See what you practiced, set goals, and share a PDF report with your teacher.</p></a>
+          <a class="card" href="guide/#pages"><span class="icon"><svg aria-hidden="true"><use href="#i-page"/></svg></span><h3>Page tools</h3><p>Crop, straighten and rearrange pages, add blank music paper, then print or share.</p></a>
+          <a class="card" href="guide/#import"><span class="icon"><svg aria-hidden="true"><use href="#i-camera"/></svg></span><h3>Scanner</h3><p>Photograph paper music. The camera finds each page and levels it into a PDF.</p></a>
+          <a class="card" href="guide/#import"><span class="icon"><svg aria-hidden="true"><use href="#i-search"/></svg></span><h3>IMSLP</h3><p>Search IMSLP for free scores, most in the public domain, and import them with their details filled in.</p></a>
+          <a class="card" href="guide/#perform"><span class="icon"><svg aria-hidden="true"><use href="#i-screens"/></svg></span><h3>Second screen</h3><p>Show a clean page on a TV or projector while your controls stay on the tablet.</p></a>
+          <a class="card" href="guide/#perform"><span class="icon"><svg aria-hidden="true"><use href="#i-lock"/></svg></span><h3>Made for the stage</h3><p>Lock the page against stray touches, switch setups with presets, and restrict tools on shared tablets.</p></a>
+          <a class="card" href="guide/#ai"><span class="icon"><svg aria-hidden="true"><use href="#i-spark"/></svg></span><h3>Connect an AI</h3><p>Pair an AI assistant on your own network to find scores, build setlists and tidy details.</p></a>
+          <a class="card" href="guide/#settings"><span class="icon"><svg aria-hidden="true"><use href="#i-face"/></svg></span><h3>Easy to see and use</h3><p>Larger text and controls, higher contrast and reduced motion.</p></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section band-ink" id="import">
       <div class="container stack" style="text-align:center">
         <h2 class="h2">Bring the library <em>you already have</em></h2>
         <div class="tiles" style="margin-top:var(--s-6)">
           <div>PDF<small>and images</small></div>
           <div>Word<small>documents</small></div>
-          <div>ABC<small>tunes</small></div>
+          <div>Notation<small>MusicXML, MuseScore, LilyPond, ABC</small></div>
           <div>IMSLP<small>public domain</small></div>
           <div>MobileSheets<small>backup (.msb)</small></div>
           <div>forScore<small>backup (.4sb)</small></div>
           <div>Cloud<small>Drive, Dropbox, OneDrive, Nextcloud, WebDAV</small></div>
         </div>
+        <a class="more" href="guide/#import">More about importing<svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
 
@@ -173,11 +392,49 @@
             <h3 class="h3-serif">Nothing twice</h3>
             <p class="body">Songs already in your library are found and not added again: the markings, bookmarks and details you choose go onto your copy, without doubling what it has. Already have the PDFs? Untick the scores to bring over only the markings. Afterwards Encore lists anything it left out. A forScore backup (.4sb) comes in the same way. Encore Sheets isn't affiliated with MobileSheets or forScore.</p>
           </article>
-          <article>
-            <p><span class="badge badge-warn">Experimental</span></p>
-            <p class="body">Both imports are still experimental: some details may come in wrong or be missing. You can help by sharing a small example backup on our GitHub issue for <a href="https://github.com/zero-is-one/encore-sheets/issues/90">MobileSheets</a> or <a href="https://github.com/zero-is-one/encore-sheets/issues/94">forScore</a>.</p>
-          </article>
         </div>
+      </div>
+    </section>
+
+    <section class="section" id="devices">
+      <div class="container stack">
+        <p class="label">Devices</p>
+        <h2 class="h1" style="max-width:18ch">Tablet first, and at home on the <em>desk</em></h2>
+        <p class="lede">The same app on all four, with a library you can sync between them.</p>
+        <div class="grid grid-4" style="margin-top:var(--s-6)">
+          <article class="card"><div class="icon"><svg aria-hidden="true"><use href="#i-tablet"/></svg></div><h3>iPad</h3><p class="needs">iPadOS 15 or later</p><p>Apple Pencil, face gestures, and the Today’s setlist widget.</p></article>
+          <article class="card"><div class="icon"><svg aria-hidden="true"><use href="#i-tablet"/></svg></div><h3>Android tablets</h3><p class="needs">Android 9 or later</p><p>Styluses, face gestures, the widget, and presenting by cable or cast.</p></article>
+          <article class="card"><div class="icon"><svg aria-hidden="true"><use href="#i-desktop"/></svg></div><h3>Mac</h3><p class="needs">macOS 12 or later</p><p>Keyboard shortcuts, score windows, and files dropped on the Dock icon.</p></article>
+          <article class="card"><div class="icon"><svg aria-hidden="true"><use href="#i-desktop"/></svg></div><h3>Windows</h3><p class="needs">Windows 10 or 11</p><p>Keyboard shortcuts, score windows, USB MIDI, and backups to a USB or network folder.</p></article>
+        </div>
+        <h3 class="h3-serif" style="margin-top:var(--s-7)">In 25 languages</h3>
+        <ul class="langs">
+          <li lang="ar" dir="rtl">العربية</li>
+          <li lang="ca">Català</li>
+          <li lang="zh">中文</li>
+          <li lang="cs">Čeština</li>
+          <li lang="da">Dansk</li>
+          <li lang="nl">Nederlands</li>
+          <li lang="en">English</li>
+          <li lang="fi">Suomi</li>
+          <li lang="fr">Français</li>
+          <li lang="de">Deutsch</li>
+          <li lang="el">Ελληνικά</li>
+          <li lang="he" dir="rtl">עברית</li>
+          <li lang="hu">Magyar</li>
+          <li lang="it">Italiano</li>
+          <li lang="ja">日本語</li>
+          <li lang="ko">한국어</li>
+          <li lang="nb">Norsk</li>
+          <li lang="pl">Polski</li>
+          <li lang="pt">Português</li>
+          <li lang="ro">Română</li>
+          <li lang="ru">Русский</li>
+          <li lang="es">Español</li>
+          <li lang="sv">Svenska</li>
+          <li lang="tr">Türkçe</li>
+          <li lang="uk">Українська</li>
+        </ul>
       </div>
     </section>
 
@@ -186,7 +443,7 @@
         <div class="cta-band stack">
           <p class="label">Coming soon</p>
           <h2 class="h1">Get ready for <em>encore</em></h2>
-          <p class="lede center">Encore Sheets is on its way to Android, iPad, macOS and Windows. Follow along as it comes together.</p>
+          <p class="lede center">Encore Sheets is in development ahead of its first release on iPad, Android, Mac and Windows. News has what's been added lately.</p>
           <div class="row" style="justify-content:center;margin-top:var(--s-5)">
             <a class="btn btn-amber btn-lg btn-glow" href="news.html">See what's new</a>
             <a class="btn btn-soft btn-lg" href="https://github.com/zero-is-one/encore-sheets">Source on GitHub</a>
@@ -200,7 +457,8 @@
     <div class="container">
       <div class="cols">
         <div class="stack"><a class="brand" href="./"><svg aria-hidden="true"><use href="#logo"/></svg>Encore Sheets</a><p class="small">Your sheet music, ready on stage.</p></div>
-        <div><h3>Learn</h3><ul><li><a href="guide/">User guide</a></li><li><a href="help.html">Help</a></li><li><a href="news.html">News</a></li></ul></div>
+        <div><h3>Product</h3><ul><li><a href="#features">Features</a></li><li><a href="#devices">Devices</a></li><li><a href="#switching">Switch from another app</a></li><li><a href="news.html">News</a></li></ul></div>
+        <div><h3>Support</h3><ul><li><a href="guide/">User guide</a></li><li><a href="help.html#faq">Common questions</a></li><li><a href="guide/#turning">Set up a pedal</a></li><li><a href="help.html#contact">Contact</a></li></ul></div>
         <div><h3>About</h3><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://github.com/zero-is-one/encore-sheets">Source on GitHub</a></li></ul></div>
       </div>
       <p class="wordmark" aria-hidden="true">Encore Sheets</p>

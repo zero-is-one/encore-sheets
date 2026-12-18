@@ -13,7 +13,8 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../../reader/annotation/ink/ink_text_dialog.dart';
-import '../../../reader/settings/app_prefs.dart';
+import '../../../reader/settings/pages/ask_passcode.dart';
+import '../../../reader/settings/restrictions.dart';
 import '../../../report/problem_messages.dart';
 import '../../cloud/widgets/cloud_dialog.dart';
 import '../own_papers.dart';
@@ -112,10 +113,8 @@ class _PaperDialogState extends State<PaperDialog> {
 
   Future<void> _add() async {
     final l10n = context.l10n;
-    if (Restrictions.shared.locks(Restriction.importShare)) {
-      showAppToast(context, l10n.browseImportsLocked);
-      return;
-    }
+    // From Rearrange, Import may still be locked.
+    if (!await askPasscode(context, LockedTool.import) || !mounted) return;
     setState(() => _adding = true);
     try {
       final f = await widget.pick();

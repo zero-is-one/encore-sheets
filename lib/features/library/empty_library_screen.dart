@@ -15,6 +15,8 @@ import '../backup/widgets/welcome_restore.dart';
 import '../reader/open_reader.dart';
 import '../reader/practice/metronome.dart';
 import '../reader/reader_models.dart';
+import '../reader/settings/pages/ask_passcode.dart';
+import '../reader/settings/restrictions.dart';
 import '../reader/widgets/import_popover.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import '../reader/widgets/reader_top_bar.dart';
@@ -66,6 +68,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
   @override
   void initState() {
     super.initState();
+    Restrictions.shared.addListener(_locksChanged);
     if (ICloud.offered) unawaited(_lookInICloud());
   }
 
@@ -83,9 +86,36 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
 
   @override
   void dispose() {
+    Restrictions.shared.removeListener(_locksChanged);
     _metronome.dispose();
     super.dispose();
   }
+
+  /// New library: the Import menu, which Restrictions may lock.
+  Future<void> _openImport() async {
+    if (!await askPasscode(context, LockedTool.import) || !mounted) return;
+    Restrictions.shared.open(LockedTool.import);
+    setState(() {
+      _at = _At.importing;
+      _imported = true;
+    });
+  }
+
+  /// Import locked again (the app was in the background): the menu and what
+  /// it opened close, once the app is back in front.
+  void _locksChanged() {
+    if (!_lockedOpen) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_lockedOpen) return;
+      final route = ModalRoute.of(context);
+      if (route == null || !route.isActive) return;
+      Navigator.of(context).popUntil((r) => identical(r, route));
+      _dismissed();
+    });
+  }
+
+  bool get _lockedOpen =>
+      _at == _At.importing && Restrictions.shared.locksTool(LockedTool.import);
 
   /// Finds where the Import button is, after each layout.
   void _measure(Duration _) {
@@ -103,6 +133,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
   void _dismissed() {
     if (!mounted) return;
     setState(() => _at = _At.welcome);
+    Restrictions.shared.close(LockedTool.import);
     final library = Library.shared;
     final first =
         library.visibleScores.firstOrNull ?? library.scores.firstOrNull;
@@ -150,10 +181,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
           if (!importing)
             WelcomeChoices(
               found: _found,
-              onNew: () => setState(() {
-                _at = _At.importing;
-                _imported = true;
-              }),
+              onNew: () => unawaited(_openImport()),
               onRestore: () => setState(() => _at = _At.restoring),
             ),
           if (_imported)

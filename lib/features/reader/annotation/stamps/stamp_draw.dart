@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ink/ink_tone.dart';
 import 'stamps.dart';
 
 /// Style of a text stamp (rit., cresc.) and of stamps placed before
@@ -13,8 +14,17 @@ TextStyle textStampStyle(double size, Color color) => TextStyle(
 );
 
 /// Paints placed stamp [id] at font size [size]: a glyph, cue or framed
-/// stamp centred on [at], a text stamp hanging from it.
-void paintStamp(Canvas canvas, Offset at, String id, double size, Color color) {
+/// stamp centred on [at], a text stamp hanging from it. [color] is its own;
+/// it shows as the paper's [tone] has it.
+void paintStamp(
+  Canvas canvas,
+  Offset at,
+  String id,
+  double size,
+  Color color, {
+  InkTone? tone,
+}) {
+  if (tone != null) color = tone.mark(color);
   if (stampGlyph(id) case final g?) {
     paintGlyph(canvas, at, g, size, color);
     return;
@@ -39,7 +49,7 @@ void paintStamp(Canvas canvas, Offset at, String id, double size, Color color) {
     return;
   }
   if (StampImages.shared.forId(id) case final img?) {
-    _paintImage(canvas, at, img, size, color);
+    _paintImage(canvas, at, img, size, color, tone);
     return;
   }
   if (StyledText.parse(id) case final t?) {
@@ -99,13 +109,15 @@ void _paintFramed(
 }
 
 /// A picture, [size] high, centred on [at]: ink only in [color], or in
-/// its own colours at [color]'s opacity. Nothing until it has decoded.
+/// its own colours at [color]'s opacity ([InkTone.picture] on dark paper).
+/// Nothing until it has decoded.
 void _paintImage(
   Canvas canvas,
   Offset at,
   StampImage img,
   double size,
   Color color,
+  InkTone? tone,
 ) {
   final image = StampImages.shared.decoded(img);
   if (image == null) return;
@@ -123,6 +135,8 @@ void _paintImage(
   final paint = Paint()..filterQuality = FilterQuality.medium;
   if (img.tint) {
     paint.colorFilter = ColorFilter.mode(color, BlendMode.srcIn);
+  } else if (tone?.picture(color.a) case final filter?) {
+    paint.colorFilter = filter;
   } else {
     paint.color = Color.fromRGBO(0, 0, 0, color.a);
   }

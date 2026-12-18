@@ -29,14 +29,14 @@ export 'reader_tools.dart';
 /// tools are out of sight below, [MoreToolsBelow] says so.
 /// Sync status, Settings and
 /// Support are pinned at the bottom. Tools locked by Restrictions show a
-/// lock and call [onLocked] instead. It slides in from the right edge.
+/// lock; opening one ([onTool]) asks for the passcode. It slides in from
+/// the right edge.
 class ReaderToolsMenu extends StatefulWidget {
   const ReaderToolsMenu({
     required this.onClose,
     required this.onTool,
     required this.onSettings,
     required this.onSupport,
-    this.onLocked,
     this.onSearch,
     this.onImport,
     super.key,
@@ -48,7 +48,6 @@ class ReaderToolsMenu extends StatefulWidget {
   final ValueChanged<ReaderTool> onTool;
   final VoidCallback onSettings;
   final VoidCallback onSupport;
-  final ValueChanged<ReaderTool>? onLocked;
 
   /// Search and Import, given when the top bar is too narrow to show them
   /// (see `ReaderTopBar.folds`): rows at the top of the list.
@@ -70,9 +69,6 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     _scroll.dispose();
     super.dispose();
   }
-
-  void _open(ReaderTool t) =>
-      t.locked ? widget.onLocked?.call(t) : widget.onTool(t);
 
   /// The pinned tools offered here ([ReaderTool.available]).
   List<ReaderTool> get _pins => [
@@ -123,7 +119,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                     child: PinnedToolsGrid(
                       pins: _pins,
-                      onOpen: _open,
+                      onOpen: widget.onTool,
                       onDragging: (on) => setState(() => _dragging = on),
                     ),
                   ),
@@ -158,7 +154,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                     onSupport: widget.onSupport,
                     backup: BackupSidebarStatus(
                       locked: ReaderTool.backup.locked,
-                      onTap: () => _open(ReaderTool.backup),
+                      onTap: () => widget.onTool(ReaderTool.backup),
                     ),
                   ),
               ],
@@ -193,6 +189,9 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
           label: l10n.browseImport,
           count: '',
           onTap: onImport,
+          trailing: Restrictions.shared.locksTool(LockedTool.import)
+              ? _lock
+              : null,
         ),
     ];
     return [
@@ -215,14 +214,17 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     ];
   }
 
+  static Widget get _lock =>
+      AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.textMuted);
+
   Widget _row(AppLocalizations l10n, ReaderTool t) => SidebarNavItem(
     icon: t.icon,
     label: t.label(l10n),
     count: '',
-    onTap: () => _open(t),
+    onTap: () => widget.onTool(t),
     onLongPress: () => togglePin(t),
     trailing: t.locked
-        ? AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.textMuted)
+        ? _lock
         : t == ReaderTool.faceGestures && FaceSettings.shared.on
         ? const FaceOnDot()
         : t == ReaderTool.present && Presenter.shared.on

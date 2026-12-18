@@ -59,6 +59,7 @@ import 'annotation/stamps/stamp_draft.dart';
 import 'annotation/stamps/stamp_maker.dart';
 import 'annotation/stylus/pencil_gestures.dart';
 import 'annotation/stylus/stylus_run.dart';
+import 'annotation/undo_outline.dart';
 import 'display_modes.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';
@@ -108,6 +109,7 @@ import 'setlist/setlist_pieces.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
 import 'settings/general_settings.dart';
+import 'settings/pages/ask_passcode.dart';
 import 'settings/prefs_store.dart';
 import 'settings/reader_action_groups.dart';
 import 'settings/setting_entries.dart';
@@ -145,6 +147,7 @@ part 'reader_display.dart';
 part 'reader_ensemble.dart';
 part 'reader_find.dart';
 part 'reader_in_front.dart';
+part 'reader_locks.dart';
 part 'reader_marks.dart';
 part 'reader_neighbours.dart';
 part 'reader_note.dart';
@@ -156,6 +159,7 @@ part 'reader_switch.dart';
 part 'reader_system.dart';
 part 'reader_tab_actions.dart';
 part 'reader_tool_actions.dart';
+part 'reader_undo.dart';
 
 /// Full-screen score reader with auto-hiding controls.
 class ReaderScreen extends StatefulWidget {
@@ -213,6 +217,7 @@ class ReaderScreen extends StatefulWidget {
 class _ReaderScreenState extends State<ReaderScreen>
     with
         _InFront,
+        _ToolLocks,
         _SetlistPages,
         _PageTurns,
         _ReaderCards,
@@ -243,6 +248,15 @@ class _ReaderScreenState extends State<ReaderScreen>
     key: _current.keySignature,
   );
   ReaderPop? _pop;
+
+  /// The page editor (Rearrange) is over the reader.
+  bool _rearranging = false;
+
+  @override
+  bool _shows(LockedTool t) => _showsTool(t);
+
+  @override
+  void _shut(LockedTool t) => _shutTool(t);
 
   /// The setlist's running order was changed from the title dropdown, the
   /// open piece now at this slot: the reader reads the changed setlist
@@ -306,9 +320,12 @@ class _ReaderScreenState extends State<ReaderScreen>
         (widget.continuing ? 0 : ReaderMemory.lastPage[_current.id] ?? 0);
     _direction = widget.direction;
     _joinEnsemble();
+    // The popovers open and shut without a setState.
+    _chromeTick.addListener(_relock);
     _annotation
       ..onStylusDown = (() => _stylusReturn?.cancel())
-      ..onStylusUp = _stylusLifted;
+      ..onStylusUp = _stylusLifted
+      ..onStep = _followUndo;
     _applySystemSettings();
     GeneralSettings.shared.addListener(_settingsChanged);
     DisplayModes.changed.addListener(_displayReceived);

@@ -14,6 +14,8 @@ import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/score_document.dart';
 import '../import/paper/widgets/paper_dialog.dart';
 import '../reader/marks/page_markings.dart';
+import '../reader/settings/pages/ask_passcode.dart';
+import '../reader/settings/restrictions.dart';
 import '../report/problem_messages.dart';
 import '../trash/earlier_version_actions.dart';
 import 'page_editor_actions.dart';
@@ -128,10 +130,26 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   void initState() {
     super.initState();
     pagesInHand.add(widget.score.id);
+    Restrictions.shared.addListener(_locksChanged);
+  }
+
+  /// Rearrange locked again (the app was in the background): saves and
+  /// leaves, like Done, once the app is back in front.
+  void _locksChanged() {
+    if (!Restrictions.shared.locksTool(LockedTool.rearrange)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final route = ModalRoute.of(context);
+      if (route == null || !route.isActive) return;
+      // A dialog of its own first.
+      Navigator.of(context).popUntil((r) => identical(r, route));
+      unawaited(_done());
+    });
   }
 
   @override
   void dispose() {
+    Restrictions.shared.removeListener(_locksChanged);
     pagesInHand.remove(widget.score.id);
     _model.dispose();
     super.dispose();
@@ -151,6 +169,8 @@ class _PageEditorBodyState extends State<PageEditorBody> {
 
   Future<void> _insertFile() async {
     setState(() => _insertOpen = false);
+    // Rearrange may be open while Import is still locked.
+    if (!await askPasscode(context, LockedTool.import) || !mounted) return;
     final f = await pickPdfToInsert();
     if (f == null || !mounted) return;
     _files[f.key] = f.bytes;

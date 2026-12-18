@@ -101,7 +101,7 @@ extension _Chrome on _ReaderScreenState {
                 setlist: widget.setlist,
                 setlistSlot: _pieceSlot,
                 openPop: _pop,
-                onPop: _togglePop,
+                onPop: _pickPop,
                 onAnnotate: () => _onTool(ReaderTool.annotate),
                 metronome: _practice.metronome,
                 tools: _practice,
@@ -204,8 +204,9 @@ extension _Chrome on _ReaderScreenState {
             ),
           ),
         ),
-      // With the seek bar, it's beside it ([_seekControls]).
-      if (!showSeek || _session.performing)
+      // With the seek bar, it's beside it ([_seekControls]); marking up,
+      // the rail's layer keeps it clear of the rail.
+      if (!_annotating && (!showSeek || _session.performing))
         if (_backPill() case final back?)
           PositionedDirectional(
             start: 12,
@@ -360,7 +361,9 @@ extension _Chrome on _ReaderScreenState {
       ),
       does: (
         onDismiss: close,
-        onOpenPop: (pop) => _setChrome(() => _pop = pop),
+        onOpenPop: (pop) => pop == ReaderPop.import
+            ? _pickPop(pop)
+            : _setChrome(() => _pop = pop),
         onPickPiece: (slot) {
           final i =
               _pieces?.entries.indexWhere((entry) => entry.slot == slot) ?? -1;
@@ -378,8 +381,6 @@ extension _Chrome on _ReaderScreenState {
           RecentSearches.shared.used(RecentPick.tool(t));
           _onTool(t);
         },
-        onLocked: (t) =>
-            _showToast(context.l10n.readerToolLocked(t.label(context.l10n))),
         onSettings: () => _update(() {
           _pop = null;
           _appSettings = true;
@@ -401,11 +402,7 @@ extension _Chrome on _ReaderScreenState {
           _editSetlist(l, adding: true);
         },
         onSetlistEdited: (slot) => _setlistEditedSlot = slot,
-        onShareSetlist: (l) => _update(() {
-          _pop = null;
-          _sharing = l;
-          _toolCard = ToolCard.shareSetlist;
-        }),
+        onShareSetlist: _shareSetlist,
         onToast: _showToast,
         onNewTab: (s) {
           close();

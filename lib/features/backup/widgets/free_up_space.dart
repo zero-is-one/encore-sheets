@@ -40,6 +40,11 @@ Future<void> showFreeUpSpace(BuildContext context) async {
   }
 }
 
+/// Where the backups on this device are.
+BackupWhere deviceBackups(BackupPlaces places) =>
+    places.places.where((p) => p.kind == PlaceKind.device).firstOrNull?.where ??
+    (kind: PlaceKind.device, ref: '');
+
 typedef _Found = ({
   BackupFolder folder,
   List<BackupCopy> all,
@@ -75,10 +80,7 @@ class _FreeUpSpaceState extends State<FreeUpSpace> {
 
   Future<void> _look() async {
     try {
-      final place = _places.places
-          .where((p) => p.kind == PlaceKind.device)
-          .firstOrNull;
-      final where = place?.where ?? (kind: PlaceKind.device, ref: '');
+      final where = deviceBackups(_places);
       final at = (await PlaceDrives.deviceFolder(where.ref)).path;
       final here = AppStorage.root?.path ?? at;
       final folder = await _places.openFolder(where);

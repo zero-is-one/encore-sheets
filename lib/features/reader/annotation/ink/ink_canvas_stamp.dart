@@ -249,7 +249,9 @@ extension _Stamp on _InkCanvasState {
     if (_aim != null)
       Opacity(
         opacity: 0.55,
-        child: CustomPaint(painter: InkPainter(items: _aimInk)),
+        child: CustomPaint(
+          painter: InkPainter(items: _aimInk, tone: _s.tone),
+        ),
       ),
     if (_handleShown && _moveFrom == null)
       ListenableBuilder(

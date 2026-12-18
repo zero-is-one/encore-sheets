@@ -7,6 +7,7 @@ import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
+import 'package:encore_sheets/features/reader/settings/stylus_actions.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -101,5 +102,51 @@ void main() {
     final item = await _draw(tester);
     expect(item.kind, InkKind.highlighter);
     expect(item.tilts, isEmpty);
+  });
+
+  testWidgets('the side button’s undo draws nothing once it has gone to '
+      'another page', (tester) async {
+    final button = StylusPrefs.shared.button;
+    StylusPrefs.shared.button = StylusAction.undo;
+    addTearDown(() => StylusPrefs.shared.button = button);
+    final ink = ScoreInk.of(3)
+      ..add(
+        2,
+        const InkItem(
+          kind: InkKind.pen,
+          layer: 0,
+          color: Color(0xFF000000),
+          width: 2,
+          points: [Offset(0.2, 0.5), Offset(0.8, 0.5)],
+        ),
+      );
+    final went = <int>[];
+    final session = AnnotationSession()
+      ..ink = ink
+      ..onStep = (change) {
+        went.add(change.page);
+        return true;
+      };
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: InkCanvas(session: session, ink: ink, page: 0),
+      ),
+    );
+    final c = tester.getCenter(find.byType(InkCanvas));
+    final pen = await tester.createGesture(
+      kind: PointerDeviceKind.stylus,
+      buttons: kPrimaryButton | kSecondaryStylusButton,
+    );
+    await pen.down(c);
+    await pen.moveBy(const Offset(40, 0));
+    await pen.moveBy(const Offset(40, 0));
+    await pen.up();
+    await tester.pump();
+    expect(went, [2]);
+    expect(ink.on(2), isEmpty);
+    expect(ink.on(0), isEmpty);
+    // Nothing drawn, so it can still be redone.
+    expect(ink.canRedo, isTrue);
+    expect(session.stylusDown, isFalse);
   });
 }

@@ -5,7 +5,8 @@ import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
 import '../../core/widgets/app_toast.dart';
-import '../reader/settings/app_prefs.dart';
+import '../reader/settings/pages/ask_passcode.dart';
+import '../reader/settings/restrictions.dart';
 import '../report/problem_messages.dart';
 import 'score_package.dart';
 import 'share_card.dart';
@@ -14,11 +15,9 @@ import 'share_formats.dart';
 
 /// Shares [score] from a list (a row's ⋯ › Share): the Share card, over the
 /// list, on Clean PDF. No page of it is open, so it doesn't offer This page.
+/// Locked, the card asks for the passcode at Share, as in the reader.
 Future<void> shareScoreFromList(BuildContext context, Score score) async {
   final l10n = context.l10n;
-  if (Restrictions.shared.locks(Restriction.importShare)) {
-    return showAppToast(context, l10n.browseSharingLocked);
-  }
   final overlay = appOverlay(context);
   await showDialog<void>(
     context: context,
@@ -55,12 +54,12 @@ Future<void> shareScoreFromList(BuildContext context, Score score) async {
 }
 
 /// Shares the PDFs of [scores] in one go through the system share sheet
-/// (Share with several scores selected; one alone gets the Share card). A
-/// toast says why when sharing is locked or fails.
+/// (Share with several scores selected; one alone gets the Share card).
+/// Locked, it asks for the passcode each time. A toast says when it fails.
 Future<void> shareScorePdfs(BuildContext context, List<Score> scores) async {
   if (scores.length == 1) return shareScoreFromList(context, scores.single);
-  if (Restrictions.shared.locks(Restriction.importShare)) {
-    return showAppToast(context, context.l10n.browseSharingLocked);
+  if (!await askPasscode(context, LockedTool.share) || !context.mounted) {
+    return;
   }
   final names = pdfNames([for (final s in scores) s.title]);
   try {

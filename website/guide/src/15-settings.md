@@ -51,8 +51,22 @@ Restrictions lock parts of the app on a shared tablet. Set a 4-digit passcode, t
 - **PDF imports and sharing.**
 - **External connections and automation:** Sync, Present, Ensemble, MIDI setup and AI assistants. MIDI pedals already set up still turn pages.
 
-Locked tools show a lock in the **Tools** menu. The passcode is needed to change the restrictions or turn them off.
+Locked tools show a lock in the **Tools** menu. Tap one and a keypad asks for the passcode, which opens that tool only. It locks again when you close it, open another score or leave the app; everything else stays locked the whole time. For MIDI, tap **Enter passcode** in **Settings › MIDI** or on a score's **MIDI** tab.
+
+- **What you started keeps going.** An Ensemble session, Present and a running sync or import carry on after their tool locks. Changing or ending a session, or stopping Present, asks for the passcode again.
+- **Connect an AI is the exception:** its server stops when you close the popup, because an assistant could change what other tools lock.
+- **Stray touches and pedals** never bring up the keypad. A two-finger tap, the stylus, a key or a pedal only says the tool is locked.
+
+After five wrong tries in a row the keypad stops for 30 seconds, and for longer after each wrong try that follows. Closing it doesn't shorten the wait.
+
+The passcode is also needed to change the restrictions or turn them off.
 
 ### Storage
 
-**Cache** shows the space taken by page images and sounds the app can make again. **Clear** frees it without touching your scores.
+Shows how much space Encore takes on this device, as a bar split by kind. Tap a kind to see what's in it and make room:
+
+- **Scores:** your scores with their markings, and the rest of your library. The largest ones are listed, each with a button that moves it to the Trash.
+- **Audio:** the tracks in your audio library and the takes recorded in your scores. Tracks that aren't on any score are listed: delete one, or tap **Delete them** for all. **Undo** brings them back for a few seconds. After that they're gone for good. A track on a score in the Trash still counts as used, and takes recorded in a score are never offered.
+- **Backups here:** the backups on this device, and small safety copies Encore makes by itself. **Free up space** deletes the older backups.
+- **Trash:** deleted scores, and scores from before their pages were changed. **Open Trash** shows them, to recover them or empty it.
+- **Cache:** page images and sounds the app can make again. **Clear** frees it without touching your scores.

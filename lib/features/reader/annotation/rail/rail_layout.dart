@@ -14,6 +14,10 @@ import 'package:flutter/widgets.dart';
 ///
 /// The [handle] (the tool in hand's `OptionsHandle`) sticks out of the
 /// rail [toPage], level with the [anchor].
+///
+/// The [pill] (the reader's Back pill) sits in the bottom corner the text
+/// starts from; with the rail there, beside an upright one or above a
+/// flat one.
 class RailLayout extends MultiChildLayoutDelegate {
   RailLayout({
     required this.at,
@@ -24,12 +28,17 @@ class RailLayout extends MultiChildLayoutDelegate {
     this.toPage = AxisDirection.right,
     this.held,
     this.ends = (start: 0, end: 0),
+    this.textDirection = TextDirection.ltr,
     super.relayout,
   });
 
   static const rail = 'rail';
   static const panels = 'panels';
   static const handle = 'handle';
+  static const pill = 'pill';
+
+  /// What the pill keeps clear of the rail: its handle, and a gap.
+  static const _pillGap = 24.0;
 
   final Offset at;
   final EdgeInsets insets;
@@ -51,6 +60,9 @@ class RailLayout extends MultiChildLayoutDelegate {
   /// scroll: a tool scrolled behind them has no [handle].
   final ({double start, double end}) ends;
 
+  /// Which bottom corner the [pill] is in.
+  final TextDirection textDirection;
+
   /// The room the rail's corner moves in, for a rail of [railSize].
   static Size room(Size area, EdgeInsets insets, Size railSize) => Size(
     math.max(0, area.width - insets.horizontal - railSize.width),
@@ -67,6 +79,7 @@ class RailLayout extends MultiChildLayoutDelegate {
     final top = insets.top + space.height * at.dy;
     positionChild(rail, Offset(left, top));
     if (hasChild(handle)) _handle(Offset(left, top) & r);
+    if (hasChild(pill)) _pill(size, Offset(left, top) & r);
     if (!hasChild(panels)) return;
     final middle = anchor?._middle() ?? r.center(Offset.zero);
     if (axis == Axis.horizontal) {
@@ -94,6 +107,31 @@ class RailLayout extends MultiChildLayoutDelegate {
         _fit(x, insets.left, size.width - insets.right - p.width),
         _fit(y, insets.top, size.height - insets.bottom - p.height),
       ),
+    );
+  }
+
+  void _pill(Size size, Rect r) {
+    final p = layoutChild(
+      pill,
+      BoxConstraints(
+        maxWidth: math.min(320, math.max(0, size.width - insets.horizontal)),
+      ),
+    );
+    final ltr = textDirection == TextDirection.ltr;
+    final right = size.width - insets.right - p.width;
+    final bottom = size.height - insets.bottom - p.height;
+    var x = ltr ? insets.left : right;
+    var y = bottom;
+    if (r.inflate(_pillGap).overlaps(Offset(x, y) & p)) {
+      if (axis == Axis.horizontal) {
+        y = r.top - _pillGap - p.height;
+      } else {
+        x = ltr ? r.right + _pillGap : r.left - _pillGap - p.width;
+      }
+    }
+    positionChild(
+      pill,
+      Offset(_fit(x, insets.left, right), _fit(y, insets.top, bottom)),
     );
   }
 
@@ -160,6 +198,7 @@ class RailLayout extends MultiChildLayoutDelegate {
       old.toPage != toPage ||
       old.held != held ||
       old.ends != ends ||
+      old.textDirection != textDirection ||
       old.anchor != anchor;
 }
 

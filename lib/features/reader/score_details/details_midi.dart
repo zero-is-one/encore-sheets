@@ -10,6 +10,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../midi/midi_hub.dart';
 import '../settings/app_prefs.dart';
+import '../settings/pages/midi_unlock_button.dart';
 import 'details_midi_parts.dart';
 import 'details_midi_trigger.dart';
 
@@ -86,6 +87,7 @@ class _DetailsMidiState extends State<DetailsMidi> {
               color: EncoreColors.textMuted,
             ),
           ),
+          const MidiUnlockButton(),
           IgnorePointer(child: Opacity(opacity: 0.5, child: _content())),
         ],
       );

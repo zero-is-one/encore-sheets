@@ -127,5 +127,20 @@ void main() {
     await tester.tap(find.text('CC 64 · ch 1'));
     await tester.pump();
     expect(hub.bindings[ReaderAction.next], hasLength(1));
+
+    // The passcode opens the setup, not the automation.
+    await tester.tap(find.text('Enter passcode'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passcode to open MIDI setup'), findsOneWidget);
+    for (final d in ['1', '2', '3', '4']) {
+      await tester.tap(find.text(d));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    addTearDown(Restrictions.shared.closeAll);
+    expect(hub.locked, isFalse);
+    expect(hub.sendAll([MidiMessage.preset(MidiKind.programChange)]), 0);
+    expect(find.textContaining('Locked by Restrictions'), findsNothing);
+    expect(find.text('Learn…'), findsWidgets);
   });
 }

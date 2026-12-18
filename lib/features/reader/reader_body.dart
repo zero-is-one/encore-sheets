@@ -323,6 +323,7 @@ extension _Body on _ReaderScreenState {
             page: _page + 1,
             session: _annotation,
             topInset: 8 + safe.top,
+            back: _backPill(),
             onDone: () => _update(() => _annotating = false),
           ),
         ),

@@ -17,7 +17,7 @@
 - For straight lines, show the **Ruler**, under **More** on the rail. Drag it with one finger, or turn it with two: it turns between your fingers and shows its angle there. Start a line near an edge to draw along it; a line that starts farther away stops when it meets the ruler.
 - **See where you'll draw**: on a tablet that senses its pen just above the glass, or with a mouse, the page shows where the mark will land before you touch it. You see a dot for a pen, a ring for the eraser, or a faint copy of the stamp.
 - With an **Apple Pencil** that senses it, double-tap to switch between pen and eraser, or squeeze to show your pens, while you mark up. At first both do what the iPad's own Apple Pencil settings say; **Settings** › **Stylus** changes each one, and what a stylus's **Side button** does: eraser, first or last flat pen, or undo.
-- Undo and redo are always on the rail. With a keyboard, use Ctrl+Z and Ctrl+Y (Cmd+Z and Cmd+Shift+Z on a Mac).
+- Undo and redo are always on the rail. With a keyboard, use Ctrl+Z and Ctrl+Y (Cmd+Z and Cmd+Shift+Z on a Mac). If the change is on a page that isn't showing, Encore goes to that page and outlines the spot for a moment. To return to the page you were on, tap the button with its number, such as **p. 5**, at the bottom of the screen. It stays for a few seconds.
 - **More** on the rail has the ruler, layers, **Clear page**, and **Customize toolbar**, which chooses the tools the rail shows.
 
 ### Pens and highlighters

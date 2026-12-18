@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/app_work.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
@@ -32,7 +33,9 @@ class _StampPicturePaneState extends State<StampPicturePane> {
   StampDraft get _d => widget.draft;
 
   Future<void> _pick(ImageSource source) async {
-    final file = await _picker.pickImage(source: source, maxWidth: 2000);
+    final file = await AppWork.during(
+      () => _picker.pickImage(source: source, maxWidth: 2000),
+    );
     if (file == null || !mounted) return;
     final bytes = await file.readAsBytes();
     _d.set(() => _d.source = bytes);

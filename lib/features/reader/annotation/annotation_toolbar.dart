@@ -35,6 +35,7 @@ class AnnotationToolbarLayer extends StatefulWidget {
     required this.onDone,
     this.session,
     this.topInset = 8,
+    this.back,
     super.key,
   });
 
@@ -44,6 +45,10 @@ class AnnotationToolbarLayer extends StatefulWidget {
   /// The reader's session; the layer makes its own when null.
   final AnnotationSession? session;
   final double topInset;
+
+  /// The reader's Back pill, after an undo went to another page: kept
+  /// clear of the rail, wherever that is.
+  final Widget? back;
 
   @override
   State<AnnotationToolbarLayer> createState() => _AnnotationToolbarLayerState();
@@ -225,9 +230,13 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
                     toPage: prefs.toPage,
                     held: (opener, _session.tool, AnnotationSession.penIndex),
                     ends: _ends(context, prefs.axis),
+                    textDirection: Directionality.of(context),
                     relayout: _scroll,
                   ),
                   children: [
+                    // First, so an open panel goes over it.
+                    if (widget.back case final back?)
+                      LayoutId(id: RailLayout.pill, child: back),
                     LayoutId(
                       id: RailLayout.panels,
                       child: SingleChildScrollView(

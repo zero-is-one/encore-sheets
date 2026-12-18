@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'ink_geometry.dart';
 import 'ink_model.dart';
 import 'ink_paint_parts.dart';
-import 'ink_painter.dart' show inkPaint, paintParts;
+import 'ink_painter.dart' show inkPaint, paintParts, strokeColor;
 
 /// The freehand stroke being drawn, painted as it grows without redoing
 /// the part already drawn. Points smoothed with [reach] neighbours either
@@ -56,15 +56,16 @@ class LiveStroke {
   /// Paints the stroke through [points] (page fractions, two or more) on
   /// a page of [size]; [pressures] and [tilts] are empty when the stroke
   /// keeps none, else one per point. [amount] is Settings › Variable
-  /// width.
+  /// width; [tone] is the paper's.
   void paint(
     Canvas canvas,
     Size size,
     List<Offset> points,
     List<double> pressures,
     List<double> tilts,
-    double amount,
-  ) {
+    double amount, {
+    InkTone? tone,
+  }) {
     final count = points.length;
     if (count < 2) return;
     final highlighter = look.kind == InkKind.highlighter;
@@ -108,8 +109,8 @@ class LiveStroke {
     Offset at(int n) => n < d ? _px[n] : tail[n - d];
     final k = size.width / 800;
     final w = look.width * k;
-    final color = look.color.withValues(alpha: look.color.a * look.opacity);
-    final paint = inkPaint(look, color);
+    final color = strokeColor(look, tone);
+    final paint = inkPaint(look, color, tone: tone);
     if (variable) {
       addSegments(
         _runs,

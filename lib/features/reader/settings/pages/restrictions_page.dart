@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
-import '../app_prefs.dart';
+import '../restrictions.dart';
 import '../settings_rows.dart';
 import 'passcode_pad.dart';
 import 'settings_controls.dart';
@@ -11,8 +11,9 @@ import 'settings_controls.dart';
 /// Settings › More › Restrictions, for a shared school or orchestra
 /// tablet: set a passcode, then lock annotations and on-page edits,
 /// imports and sharing, and external connections. While anything is
-/// locked, the Tools menu shows a lock and locked tools don't open.
-/// Changing restrictions again asks for the passcode.
+/// locked, the Tools menu shows a lock and a locked tool asks for the
+/// passcode. Changing restrictions asks for it too, also once the app has
+/// been in the background.
 class RestrictionsPage extends StatefulWidget {
   const RestrictionsPage({super.key});
 
@@ -28,6 +29,24 @@ class _RestrictionsPageState extends State<RestrictionsPage> {
   String? _first;
   String? _error;
 
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () {
+        if (_r.any) setState(() => _step = _Step.unlock);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   void _entered(String code) => setState(() {
     _error = null;
     switch (_step) {
@@ -42,13 +61,7 @@ class _RestrictionsPageState extends State<RestrictionsPage> {
           _error = context.l10n.settingsPasscodeMismatch;
           _step = _Step.set;
         }
-      case _Step.unlock:
-        if (code == _r.passcode) {
-          _step = _Step.idle;
-        } else {
-          _error = context.l10n.settingsPasscodeWrong;
-        }
-      case _Step.idle:
+      case _Step.unlock || _Step.idle:
         break;
     }
   });
@@ -69,10 +82,9 @@ class _RestrictionsPageState extends State<RestrictionsPage> {
           onDone: _entered,
         );
       case _Step.unlock:
-        return PasscodePad(
+        return PasscodeCheck(
           prompt: l10n.settingsPasscodeUnlock,
-          error: _error,
-          onDone: _entered,
+          onRight: () => setState(() => _step = _Step.idle),
         );
       case _Step.idle:
         break;

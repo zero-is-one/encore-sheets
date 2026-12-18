@@ -8,6 +8,7 @@ import 'package:encore_sheets/features/reader/annotation/layers/shared_layers.da
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
 import 'package:encore_sheets/features/reader/annotation/stylus/pen_hover.dart';
+import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -196,6 +197,21 @@ void main() {
       expect(_mark, isNull);
     });
   }
+
+  testWidgets('on Night the marks take its tone; ink is saved as picked', (
+    tester,
+  ) async {
+    await _pump(tester);
+    _s.tone = Paper.night.inkTone;
+    final p = await _hover(tester, spot, kind: _stylus);
+    expect((_mark! as PenMark).tone, Paper.night.inkTone);
+    await _press(tester, p, spot);
+    expect(_ink.on(0).single.color, _s.pen.color);
+    _s.update(() => _s.tool = AnnotationTool.stamps);
+    await tester.pump();
+    await _move(tester, p, spot + const Offset(60, 60));
+    expect((_mark! as StampMark).tone, Paper.night.inkTone);
+  });
 
   testWidgets('a page zoomed under a still pointer keeps the dot under it', (
     tester,

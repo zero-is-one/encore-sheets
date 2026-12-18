@@ -9,7 +9,11 @@ https://encoresheets.com.
 
 ## Pages
 
-- `index.html`: the pitch, a feature overview, and switching from other apps.
+- `index.html`: the pitch, a section for each main feature with a link to its
+  part of the guide, switching from other apps, and the devices and languages.
+  Its mockups are copies of the guide's, without the numbers: they use
+  `guide/src/figures/figures.css`, so when a figure there changes, change the
+  copy too.
 - `guide/`: the user guide, built from Markdown in `guide/src/` (see its
   README), with a frozen copy per released version (`guide/1.2/`).
   `_redirects` sends the old `guide.html` there.
@@ -18,11 +22,17 @@ https://encoresheets.com.
 - `privacy.html`: the privacy policy.
 - `terms.html`: the terms of service.
 
+`images/` has the home page's screenshots, drawn from the app's own screens
+with a made-up library. After the reader's toolbar or the Setlists menu
+changes, run `fvm flutter test tool/website/app_screenshots_test.dart` and
+commit the new ones.
+
 `index.html` uses `theme.css`, the web version of the app's dark theme (Work
 Sans and EB Garamond, bundled in `fonts/`). `kitchen-sink.html` shows its
 tokens and components, and `sections.html` example page sections. The other
 pages still share `style.css` and the same header and footer: when you add a
-page, copy an existing one and add it to the nav and footer of all of them.
+page, copy an existing one and add it to the footer of all of them (the header
+has only the user guide, Help and GitHub).
 
 The app's Support popup opens these pages (`lib/core/website.dart`): keep
 their file names, or update the links there too.

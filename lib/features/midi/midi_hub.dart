@@ -171,8 +171,14 @@ class MidiHub extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Restrictions lock MIDI setup and automation (not bound pedals).
-  bool get locked => Restrictions.shared.locks(Restriction.connections);
+  /// Restrictions lock MIDI setup (not bound pedals), unless it's open with
+  /// the passcode.
+  bool get locked => Restrictions.shared.locksTool(LockedTool.midi);
+
+  /// Restrictions lock MIDI automation. Opening the setup doesn't let it
+  /// run.
+  bool get _automationLocked =>
+      Restrictions.shared.locks(Restriction.connections);
 
   /// Waits for the next press from any device (null if cancelled, or
   /// right away when [locked]).
@@ -231,10 +237,10 @@ class MidiHub extends ChangeNotifier {
     }
   }
 
-  /// The score [m] opens. None while [locked]: that's automation, and
+  /// The score [m] opens. None while locked: that's automation, and
   /// presses then only run their bound actions.
   int? scoreFor(MidiMessage m) {
-    if (locked) return null;
+    if (_automationLocked) return null;
     final key = triggerKey(m);
     for (final MapEntry(key: id, value: s) in scores.entries) {
       if (s.trigger case final t? when triggerKey(t) == key) return id;
@@ -283,7 +289,7 @@ class MidiHub extends ChangeNotifier {
     final s = scores[scoreId];
     final b = _backend;
     if (s == null || s.messages.isEmpty || b == null) return 0;
-    if (locked) return 0;
+    if (_automationLocked) return 0;
     final targets = [
       for (final d in connected)
         if (s.output == null || s.output == d.name) d,
@@ -305,7 +311,7 @@ class MidiHub extends ChangeNotifier {
   int sendAll(List<MidiMessage> messages) {
     final b = _backend;
     if (messages.isEmpty || b == null) return 0;
-    if (locked) return 0;
+    if (_automationLocked) return 0;
     final targets = connected.toList();
     for (final d in targets) {
       for (final m in messages) {

@@ -16,6 +16,7 @@ import '../midi/midi_hub.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/stamps/stamps.dart';
 import '../reader/marks/score_marks.dart';
+import '../reader/practice/audio_library.dart';
 import '../reader/settings/prefs_store.dart';
 import '../share/share_export.dart';
 import 'places/backup_places.dart';
@@ -96,6 +97,7 @@ Future<void> reloadAfterRestore(BuildContext context) async {
   AiStore.shared.load();
   CustomStamps.shared.reload();
   OwnPapers.shared.reload();
+  AudioLibrary.reload();
   await Library.load();
   PrefsStore.load();
   MidiHub.shared.load();

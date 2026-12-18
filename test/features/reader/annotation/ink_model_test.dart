@@ -32,6 +32,20 @@ void main() {
     expect(ink.canRedo, isFalse);
   });
 
+  test('undo and redo say which page changed, and where', () {
+    final ink = ScoreInk.of(3);
+    expect(ink.undo(), isNull);
+    ink
+      ..add(2, _stroke(0.1))
+      ..add(2, _stroke(0.6));
+    for (final change in [ink.undo()!, ink.redo()!]) {
+      expect(change.page, 2);
+      // Only the stroke that came or went.
+      expect(change.spot!.left, closeTo(0.6, 0.01));
+      expect(change.spot!.right, closeTo(0.7, 0.01));
+    }
+  });
+
   test('revertTo discards a session', () {
     final ink = ScoreInk.of(3)..add(0, _stroke(0.1));
     final mark = ink.checkpoint();

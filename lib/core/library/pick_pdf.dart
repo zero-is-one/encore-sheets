@@ -1,5 +1,7 @@
 import 'package:file_selector/file_selector.dart';
 
+import '../app_work.dart';
+
 /// PDFs, in the system's file picker.
 const pdfFileType = XTypeGroup(
   label: 'PDF',
@@ -9,4 +11,5 @@ const pdfFileType = XTypeGroup(
 );
 
 /// Asks for one PDF with the system's file picker; null when cancelled.
-Future<XFile?> pickPdf() => openFile(acceptedTypeGroups: const [pdfFileType]);
+Future<XFile?> pickPdf() =>
+    AppWork.during(() => openFile(acceptedTypeGroups: const [pdfFileType]));

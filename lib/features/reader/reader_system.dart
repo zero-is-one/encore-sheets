@@ -103,7 +103,9 @@ extension _System on _ReaderScreenState {
   void _startAnnotating([AnnotationTool tool = AnnotationTool.pencil]) {
     // A score window shows the markings but doesn't edit them.
     if (WindowMode.scoreWindow) return;
-    if (Restrictions.shared.locks(Restriction.annotations)) {
+    // Here by the stylus, a touch, a pedal or a key: those may be stray, so
+    // it only says so. The top bar's pen asks for the passcode.
+    if (Restrictions.shared.locksTool(LockedTool.annotate)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
     AnnotationSession.takeFirstPen();
