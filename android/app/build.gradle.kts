@@ -6,6 +6,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The folder with the release key, passed as -PreleaseKey=<folder>
+// (docs/releasing.md). Without it, release builds use the debug key, so
+// `flutter run --release` works everywhere.
+val releaseKey = (project.findProperty("releaseKey") as String?)?.trim()
+    ?.takeIf { it.isNotEmpty() }?.let { File(it) }
+
 android {
     namespace = "com.encoresheets.encore_sheets"
     compileSdk = flutter.compileSdkVersion
@@ -44,19 +50,38 @@ android {
         // A build from a git worktree (tool/dev.ps1 / tool/dev.sh pass
         // -Pworktree=<folder>) installs as its own app beside the main
         // one, named after the worktree, so several can be on a tablet.
+        // A build with the release key is always the real app.
         val worktree = (project.findProperty("worktree") as String?)?.trim()
-        if (!worktree.isNullOrEmpty()) {
+        if (!worktree.isNullOrEmpty() && releaseKey == null) {
             val id = worktree.lowercase().replace(Regex("[^a-z0-9]"), "_")
             applicationIdSuffix = ".wt_$id"
             manifestPlaceholders["appLabel"] = "$worktree · Encore"
         }
     }
 
+    lint {
+        // Lint crashes on Java 17 while checking file_selector_android
+        // (List.removeLast is Java 21), which stops release builds.
+        checkReleaseBuilds = false
+    }
+
+    signingConfigs {
+        if (releaseKey != null) {
+            create("release") {
+                val secret = releaseKey.resolve("password.txt").readText().trim()
+                storeFile = releaseKey.resolve("encore-release.p12")
+                storePassword = secret
+                keyAlias = "encore"
+                keyPassword = secret
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(
+                if (releaseKey != null) "release" else "debug",
+            )
         }
     }
 }
