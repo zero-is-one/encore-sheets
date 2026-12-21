@@ -62,7 +62,12 @@ jobs:
         run: |
           dart pub global activate fvm
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
-          "$HOME/.pub-cache/bin/fvm" install
+          # The download fails now and then.
+          for try in 1 2 3; do
+            "$HOME/.pub-cache/bin/fvm" install && exit 0
+            sleep 20
+          done
+          exit 1
 
       - name: Set up signing
         env:
