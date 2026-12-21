@@ -49,7 +49,6 @@ enum SupportRow {
   feedback,
   website,
   privacy,
-  latestNews,
   releaseNotes;
 
   /// The row's label, also the title of the page it opens.
@@ -63,7 +62,6 @@ enum SupportRow {
     feedback => l10n.supportFeedback,
     website => l10n.supportWebsite,
     privacy => l10n.supportPrivacy,
-    latestNews => l10n.supportLatestNews,
     releaseNotes => l10n.supportReleaseNotes,
   };
 
@@ -74,7 +72,6 @@ enum SupportRow {
     knowledgeBase => Website.help,
     website => Website.home,
     privacy => Website.privacy,
-    latestNews => Website.news,
     touchGestures ||
     deviceInfo ||
     reportProblem ||
@@ -122,7 +119,7 @@ String _releaseNotes(AppLocalizations l10n) => [
 
 /// Opens Support [row]: its page of the website in the browser, or a page
 /// in the app. When the website can't open (offline, no browser), the
-/// guide, privacy policy and news fall back to their text in the app.
+/// guide and privacy policy fall back to their text in the app.
 Future<void> openSupportRow(BuildContext context, SupportRow row) async {
   final l10n = context.l10n;
   final title = row.label(l10n);
@@ -156,7 +153,7 @@ Future<void> openSupportRow(BuildContext context, SupportRow row) async {
       );
     case SupportRow.privacy:
       await _showText(context, title, _privacy(l10n));
-    case SupportRow.releaseNotes || SupportRow.latestNews:
+    case SupportRow.releaseNotes:
       await _showText(context, title, _releaseNotes(l10n));
     // Settings › Support shows the gesture guide itself (`SupportPage`).
     case SupportRow.touchGestures:

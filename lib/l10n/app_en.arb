@@ -3716,7 +3716,7 @@
   },
   "supportSectionAbout": "ABOUT",
   "@supportSectionAbout": {
-    "description": "Small all-caps section heading in Settings › Support above the website, privacy and news rows."
+    "description": "Small all-caps section heading in Settings › Support above the website row."
   },
   "supportSectionLinks": "LINKS",
   "@supportSectionLinks": {
@@ -3794,10 +3794,6 @@
   "supportPrivacy": "Privacy policy",
   "@supportPrivacy": {
     "description": "Row in Settings › Support, and title of the privacy text it opens."
-  },
-  "supportLatestNews": "Latest news",
-  "@supportLatestNews": {
-    "description": "Row in Settings › Support, and title of the release notes it opens."
   },
   "supportReleaseNotes": "Release notes",
   "@supportReleaseNotes": {

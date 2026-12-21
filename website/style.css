@@ -64,7 +64,7 @@ h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.05; letter-spacing: -0.03
 .switch p, .switch li { color: var(--muted); font-size: 15px; }
 .switch ul { margin: 0; padding-left: 20px; }
 
-/* Article pages: guide, help, privacy, terms, news. */
+/* Article pages: guide, help, privacy, terms. */
 .doc { max-width: 720px; padding: 32px 0 64px; }
 .doc h1 { font-size: clamp(32px, 5vw, 44px); margin: 0 0 12px; }
 .doc .lede { max-width: none; margin-bottom: 32px; }
@@ -80,8 +80,6 @@ h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.05; letter-spacing: -0.03
 details { border-bottom: 1px solid var(--line); padding: 12px 0; }
 details summary { cursor: pointer; font-weight: 600; color: var(--text); }
 details p { margin: 8px 0 0; }
-.release { border-left: 3px solid var(--accent); padding-left: 16px; margin-top: 32px; }
-.release h2 { margin-top: 0; }
 .date { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
 
 footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
