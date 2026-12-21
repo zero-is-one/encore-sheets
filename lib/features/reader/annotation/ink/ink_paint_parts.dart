@@ -21,20 +21,40 @@ Path smoothPath(List<Offset> pts) {
 
 /// A path through [pts] (pixels) for [style]: straight from point to point
 /// when its corners stay sharp (closed when it ends where it began), else
-/// smoothed ([smoothPath]).
+/// smoothed ([smoothPath]). Arrowheads are drawn apart from the line, so
+/// their tip and both wings end round like it.
 Path strokePath(List<Offset> pts, InkStyle style) {
   if (!style.straight) return smoothPath(pts);
-  final path = Path()..moveTo(pts.first.dx, pts.first.dy);
   final closed = pts.length > 2 && pts.first == pts.last;
   final (from, to) = arrowShaft(pts);
-  for (var n = 1; n < pts.length - (closed ? 1 : 0); n++) {
+  final path = Path()..moveTo(pts[from].dx, pts[from].dy);
+  for (var n = from + 1; n <= (closed ? to - 1 : to); n++) {
     final p = pts[n];
     // Going back over the line just drawn (a cross's arms): lift instead,
     // so the line keeps its round end and dashes don't run over each other.
-    final back = n > 1 && n - 1 > from && n - 1 < to && p == pts[n - 2];
+    final back = n > from + 1 && p == pts[n - 2];
     back ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
   }
-  return closed ? (path..close()) : path;
+  if (closed) path.close();
+  _addHeads(path, pts, from, to);
+  return path;
+}
+
+/// Adds the arrowheads of [pts] outside its line [from]–[to] to [path].
+/// Each wing is its own line from the tip: joined up, the turns at the tip
+/// would draw spikes past it, and the one at a wing's end cut it flat.
+void _addHeads(Path path, List<Offset> pts, int from, int to) {
+  void wing(Offset tip, Offset end) => path
+    ..moveTo(tip.dx, tip.dy)
+    ..lineTo(end.dx, end.dy);
+  if (from > 0) {
+    wing(pts[from], pts[from - 3]);
+    wing(pts[from], pts[from - 1]);
+  }
+  if (to < pts.length - 1) {
+    wing(pts[to], pts[to + 1]);
+    wing(pts[to], pts[to + 3]);
+  }
 }
 
 /// The points of a straight-edged stroke [pts] its line runs between,
@@ -68,8 +88,7 @@ Path dashedStroke(List<Offset> pts, InkStyle style, double width) {
   if (!style.straight) return dashed(smoothPath(pts), width);
   final (from, to) = arrowShaft(pts);
   final out = dashed(strokePath(pts.sublist(from, to + 1), style), width);
-  if (from > 0) out.addPolygon(pts.sublist(0, from + 1), false);
-  if (to < pts.length - 1) out.addPolygon(pts.sublist(to), false);
+  _addHeads(out, pts, from, to);
   return out;
 }
 
