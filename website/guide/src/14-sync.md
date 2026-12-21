@@ -18,7 +18,7 @@ Sync runs when you start it. Before anything changes you see what would move eac
 
 - **Direction:** **Both ways**, or update only one side.
 - **When both changed:** **Newest change wins** is the usual choice. **Ask me** shows both versions and lets you pick, and other choices always use one side or only add what's new.
-- **What syncs:** new scores, deletions, details, annotations, MIDI, setlists and libraries, and whether audio files go along. Scores and setlists deleted by a sync go to Trash.
+- **What syncs:** new scores, deletions, details, annotations, MIDI, setlists and libraries, and whether audio files go along. Scores and setlists deleted by a sync go to Trash on a device. A cloud folder has no Trash, so what a sync deletes there is gone for good, also for the other devices that use it; the note under **Delete scores** says which side does what.
 
 When two devices sync directly, the host's options count.
 
@@ -81,7 +81,7 @@ On a new device, pick **Restore my library** on the welcome screen and sign in t
 
 ### Trash
 
-- Deleted scores and setlists wait in **Trash** for 30 days, then they are erased for good. Tap **Recover** to bring one back. After you delete something, the message at the bottom also has **Undo** and **Open Trash**.
+- Deleted scores and setlists wait in **Trash** for 30 days, then they are erased for good. Tap **Recover** to bring one back, or **Delete** to erase just that one now and free its space; **Empty Trash** erases everything. After you delete something, the message at the bottom also has **Undo** and **Open Trash**.
 - A score comes back with its markings, bookmarks and setlist places.
 - A setlist comes back with its running order, empty slots, notes and details, in the folder it was in. If that folder is gone, it goes to the one above it. Scores of it that are still in Trash keep their places; scores erased since then are left out.
 - **Trash** also keeps a score as it was before you changed its pages, marked **Earlier version** with its page count and when it was changed. It holds the PDF with the ink, buttons, links and bookmarks it had then.

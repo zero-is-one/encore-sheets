@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/earlier_versions.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/backup/widgets/inline_confirm.dart';
 import 'package:encore_sheets/features/trash/trash.dart';
 import 'package:encore_sheets/features/trash/trash_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,6 +50,59 @@ void main() {
     await tester.pump();
     expect(find.text('Trash is empty'), findsOneWidget);
     expect(Trash.shared.items, isEmpty);
+  });
+
+  testWidgets('Delete on a row asks, then erases just that one', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final lib = Library.shared;
+    final l = lib.setlists.first;
+    lib.deleteSetlist(l.id);
+    final before = Trash.shared.items.length;
+    final toasts = <String>[];
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: TrashCard(onClose: () {}, onToast: toasts.add),
+        ),
+      ),
+    );
+    final confirm = find.descendant(
+      of: find.byType(InlineConfirm),
+      matching: find.text('Delete'),
+    );
+    Finder deleteOn(String title) => find.descendant(
+      of: find.ancestor(of: find.text(title), matching: find.byType(Row)).first,
+      matching: find.text('Delete'),
+    );
+
+    await tester.tap(deleteOn('Gnossienne No. 1'));
+    await tester.pump();
+    expect(find.textContaining('Erase “Gnossienne No. 1” for good'), findsOne);
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+    expect(Trash.shared.items, hasLength(before));
+
+    await tester.tap(deleteOn('Gnossienne No. 1'));
+    await tester.pump();
+    await tester.tap(confirm);
+    await tester.pump();
+    expect(toasts, ['Erased Gnossienne No. 1']);
+    expect(find.text('Gnossienne No. 1'), findsNothing);
+    expect(Trash.shared.items, hasLength(before - 1));
+    expect(lib.isTrashed(lib.scores.first.id), isFalse);
+    expect(lib.trashedSetlists, hasLength(1), reason: 'the rest stays');
+
+    await tester.tap(deleteOn(l.name));
+    await tester.pump();
+    await tester.tap(confirm);
+    await tester.pump();
+    expect(lib.trashedSetlists, isEmpty);
+    expect(lib.setlistById(l.id), isNull);
+    expect(Trash.shared.items, hasLength(before - 1));
   });
 
   testWidgets('lists deleted setlists among the scores, newest first', (

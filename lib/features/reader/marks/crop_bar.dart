@@ -12,7 +12,7 @@ import 'crop_layout.dart';
 
 /// The controls beside or under the page while cropping ([CropLayout]): in
 /// Two pages, which page of the spread is being cropped; straighten angle,
-/// scope (This page / All pages / Auto all), Reset and Done.
+/// scope (This page / All pages / Auto all), Reset, Cancel and Done.
 class CropBar extends StatelessWidget {
   const CropBar({
     required this.draft,
@@ -20,6 +20,7 @@ class CropBar extends StatelessWidget {
     required this.pages,
     required this.onSelectPage,
     required this.onDone,
+    required this.onCancel,
     super.key,
   });
 
@@ -30,6 +31,10 @@ class CropBar extends StatelessWidget {
   final List<int> pages;
   final ValueChanged<int> onSelectPage;
   final VoidCallback onDone;
+
+  /// Leaves without saving: the only way to (Escape and the Crop action
+  /// save, as Done does).
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -102,12 +107,13 @@ class CropBar extends StatelessWidget {
   );
 
   Widget _row(BuildContext context) => Row(
-    spacing: 16,
+    spacing: 12,
     children: [
       _reset(context),
       if (pages.length > 1) SizedBox(width: 200, child: _pages(context)),
       Expanded(child: _straighten(context)),
       SizedBox(width: 430, child: _scope(context)),
+      _cancel(context),
       _done(context),
     ],
   );
@@ -124,10 +130,11 @@ class CropBar extends StatelessWidget {
         ],
       ),
       Row(
-        spacing: 16,
+        spacing: 12,
         children: [
           _reset(context),
           Expanded(child: _scope(context)),
+          _cancel(context),
           _done(context),
         ],
       ),
@@ -228,8 +235,26 @@ class CropBar extends StatelessWidget {
     onSelect: (i) => draft.update(() => draft.scope = i),
   );
 
-  Widget _actions(BuildContext context) =>
-      Row(children: [_reset(context), const Spacer(), _done(context)]);
+  /// Beside or under the page: Reset and Cancel, then Done the whole
+  /// width, so the longer languages fit.
+  Widget _actions(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      Row(children: [_reset(context), const Spacer(), _cancel(context)]),
+      _done(context),
+    ],
+  );
+
+  Widget _cancel(BuildContext context) => SoftButton(
+    label: context.l10n.commonCancel,
+    height: 38,
+    radius: 10,
+    fontSize: 13,
+    horizontal: 10,
+    bordered: false,
+    onTap: onCancel,
+  );
 
   Widget _reset(BuildContext context) => SoftButton(
     label: context.l10n.commonReset,

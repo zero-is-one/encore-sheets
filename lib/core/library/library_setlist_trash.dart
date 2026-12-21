@@ -135,6 +135,16 @@ extension LibrarySetlistTrash on Library {
     }
   }
 
+  /// Erases setlist [id] from the Trash for good; the rest of the Trash
+  /// stays.
+  void eraseSetlistFromTrash(String id) {
+    final t = _setlistTrash.where((t) => t.setlist.id == id).firstOrNull;
+    if (t == null) return;
+    _setlistTrash.remove(t);
+    _goneSetlists[t.setlist.uid] = t.deletedAt;
+    _changed();
+  }
+
   /// Erases the trashed setlists deleted before [cutoff] (null: all).
   /// Returns whether there were any. Doesn't save.
   bool _eraseSetlists([DateTime? cutoff]) {

@@ -87,6 +87,28 @@ extension LibraryTrash on Library {
     _changed(reconcile: lists);
   }
 
+  /// Erases score [id] from the Trash for good, with its files, and the
+  /// pieces of it deleted with it (they show its PDF). The rest of the
+  /// Trash stays.
+  void eraseFromTrash(int id) {
+    final t = _trash.where((t) => t.score.id == id).firstOrNull;
+    if (t == null) return;
+    final uid = t.score.uid;
+    final gone = [
+      for (final x in _trash)
+        if (x == t || (x.score.isItem && x.score.parent == uid)) x,
+    ];
+    final removed = {for (final x in gone) x.score.id};
+    _trash.removeWhere(gone.contains);
+    _leaveSetlists(removed.contains);
+    for (final x in gone) {
+      _changes.trash.remove(x.score.id);
+      _changes.erased[x.score.id] = x;
+      _erase(x);
+    }
+    _changed();
+  }
+
   /// Takes the scores that are [gone] for good out of every setlist, the
   /// Trash's included. Its empty slots stay.
   void _leaveSetlists(bool Function(int id) gone) {

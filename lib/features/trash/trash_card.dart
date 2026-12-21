@@ -4,16 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/earlier_versions.dart';
 import '../../core/models/score.dart';
+import '../../core/storage/app_storage.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
-import '../backup/widgets/backup_list_row.dart';
 import '../backup/widgets/inline_confirm.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import 'trash.dart';
 import 'widgets/earlier_version_row.dart';
+import 'widgets/trash_entry_row.dart';
 
 /// Tools › Trash: what the Trash is, then the deleted scores and setlists
-/// with Recover and the scores as they were before a page change
+/// with Recover and Delete ([TrashEntryRow]) and the scores as they were before a page change
 /// ([EarlierVersionRow]), and Empty Trash (which asks first and erases
 /// their files).
 class TrashCard extends StatefulWidget {
@@ -155,7 +156,8 @@ class _TrashCardState extends State<TrashCard> {
     ),
   };
 
-  Widget _deleted(AppLocalizations l10n, TrashItem t) => BackupListRow(
+  Widget _deleted(AppLocalizations l10n, TrashItem t) => TrashEntryRow(
+    key: ValueKey(('score', t.score.id)),
     icon: TablerIcons.file_music,
     title: t.score.title,
     subtitle: l10n.trashItemSubtitle(
@@ -163,26 +165,45 @@ class _TrashCardState extends State<TrashCard> {
       _when(l10n, t.daysAgo),
       Trash.keepDays - t.daysAgo,
     ),
-    action: l10n.trashRecover,
-    onAction: () {
+    bytes: () => _fileSize(t.score),
+    onRecover: () {
       _trash.recover(t.score);
       widget.onToast?.call(l10n.trashRecovered(t.score.title));
     },
+    onErase: () {
+      _trash.erase(t.score);
+      widget.onToast?.call(l10n.trashErased(t.score.title));
+    },
   );
 
-  Widget _setlist(AppLocalizations l10n, TrashSetlist t) => BackupListRow(
+  Widget _setlist(AppLocalizations l10n, TrashSetlist t) => TrashEntryRow(
+    key: ValueKey(('setlist', t.setlist.id)),
     icon: TablerIcons.playlist,
     title: t.setlist.name,
     subtitle: l10n.trashSetlistSubtitle(
       _when(l10n, t.daysAgo),
       Trash.keepDays - t.daysAgo,
     ),
-    action: l10n.trashRecover,
-    onAction: () {
+    onRecover: () {
       _trash.recoverSetlist(t.setlist);
       widget.onToast?.call(l10n.trashRecovered(t.setlist.name));
     },
+    onErase: () {
+      _trash.eraseSetlist(t.setlist);
+      widget.onToast?.call(l10n.trashErased(t.setlist.name));
+    },
   );
+
+  /// The size of [s]'s PDF, which erasing it frees (none for a piece of
+  /// a songbook, which shows another score's).
+  static int? _fileSize(Score s) {
+    final path = s.file;
+    if (path == null || path.startsWith('asset:') || !AppStorage.persistent) {
+      return null;
+    }
+    final file = AppStorage.file(path);
+    return file.existsSync() ? file.lengthSync() : null;
+  }
 
   static String _when(AppLocalizations l10n, int days) => switch (days) {
     0 => l10n.trashDeletedToday,

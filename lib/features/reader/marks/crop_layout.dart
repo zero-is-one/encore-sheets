@@ -38,7 +38,7 @@ class CropLayout extends StatelessWidget {
   /// About how tall the controls are under the page: only to choose.
   static const _rowHeight = 68.0;
   static const _twoRowsHeight = 124.0;
-  static const _stackedHeight = 172.0;
+  static const _stackedHeight = 218.0;
   static const _pagesHeight = 54.0;
 
   static CropBarShape shapeFor(Size space, List<double> aspects) {

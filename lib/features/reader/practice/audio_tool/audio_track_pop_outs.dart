@@ -11,6 +11,7 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../practice_tools.dart';
 import 'pop_out.dart';
+import 'remove_with_undo.dart';
 
 /// A square tick box.
 Widget tickBox(bool on) => Container(
@@ -385,11 +386,11 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
         Divider(height: 9, color: EncoreColors.divider),
         _item(
           l10n.audioRemoveFromScore,
-          detail: inLibrary ? l10n.audioRemoveKeeps : l10n.audioRemoveDeletes,
+          detail: inLibrary ? l10n.audioRemoveKeeps : l10n.audioRemoveTake,
           color: EncoreColors.rose,
           onTap: () {
+            removeWithUndo(context, _audio, s);
             widget.close();
-            _audio.removeFromScore(s);
           },
         ),
       ],

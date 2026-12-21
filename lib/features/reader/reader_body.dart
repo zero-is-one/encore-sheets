@@ -115,6 +115,7 @@ extension _Body on _ReaderScreenState {
                     pages: _cropPages(count),
                     onSelectPage: _selectCropPage,
                     onDone: () => _applyCrop(_crop!, document),
+                    onCancel: _cancelCrop,
                   ),
                   child: _pageStack(document, count, revision, safe, editing),
                 ),

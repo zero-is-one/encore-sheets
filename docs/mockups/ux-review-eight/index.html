@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encore Sheets: eight UX problems, three fixes each</title>
+<style>
+/* Shared look for the eight-problem UX review. The page around the
+   mockups is light; each mockup is drawn in the app's own dark colors. */
+*{box-sizing:border-box}
+:root{--amber:#f5b841;--ink:#15161b;--night:#0f1014;--rose:#fb7185;--emerald:#34d399;--sky:#38bdf8;
+  --t1:#ffffffe0;--t2:#ffffffb3;--t3:#ffffff80;--line:#ffffff1f;--fill:#ffffff14;--paper:#fdfcf8}
+body{margin:0;background:#f4f2ec;color:#23242a;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header.top{max-width:1180px;margin:0 auto;padding:40px 24px 8px}
+header.top h1{font:600 32px/1.2 Georgia,serif;margin:0 0 8px}
+header.top p{margin:0 0 6px;color:#55565e;max-width:760px}
+nav.toc{max-width:1180px;margin:0 auto;padding:12px 24px 0;display:flex;flex-wrap:wrap;gap:6px}
+nav.toc a{font-size:13px;color:#23242a;text-decoration:none;background:#fff;border:1px solid #dedad0;border-radius:16px;padding:4px 12px}
+nav.toc a:hover{border-color:#b9b4a6}
+section.problem{max-width:1180px;margin:0 auto;padding:40px 24px 8px;border-bottom:1px solid #dedad0}
+.problem h2{font:600 24px/1.25 Georgia,serif;margin:0 0 6px}
+.problem .num{color:#b07d12;margin-right:8px}
+.problem .why{margin:0 0 4px;max-width:820px;color:#3c3d44}
+.problem .where{font-size:12.5px;color:#7b7c84;margin:0 0 18px}
+.problem .where code{font-size:12px;background:#ebe8df;border-radius:4px;padding:1px 5px}
+.row{display:flex;flex-wrap:wrap;gap:24px 20px;align-items:flex-start}
+.card{flex:1 1 260px;min-width:260px;max-width:370px}
+.card h3{font-size:14.5px;margin:0 0 4px;font-weight:650}
+.card h3 .tag{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.card.now h3 .tag{background:#fde3e6;color:#a3263a}
+.card.fix h3 .tag{background:#f8ecd0;color:#8a5f00}
+.card p.d{font-size:13px;line-height:1.45;margin:0 0 10px;color:#55565e;min-height:58px}
+.card.now{max-width:300px}
+.pick{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:#3c3d44;cursor:pointer;user-select:none}
+.pick input{accent-color:#b07d12;width:16px;height:16px}
+.card.picked .screen{outline:3px solid var(--amber);outline-offset:3px}
+
+/* A mockup screen in the app's colors */
+.screen{position:relative;background:var(--ink);color:var(--t2);border:1px solid #00000030;border-radius:12px;overflow:hidden;
+  font:14px/1.3 Inter,system-ui,sans-serif;height:420px;box-shadow:0 4px 18px #0000001f}
+.screen button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
+.screen button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.screen svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.paper{position:absolute;background:var(--paper);border-radius:2px;box-shadow:0 2px 10px #0006;overflow:hidden}
+.staff{position:absolute;left:8%;right:8%;height:18px;background:repeating-linear-gradient(#0000 0 3px,#2a2a2a 3px 4px);opacity:.75}
+.staff::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 55%,#222 0 3px,#0000 3.5px),radial-gradient(circle at 31% 35%,#222 0 3px,#0000 3.5px),radial-gradient(circle at 52% 70%,#222 0 3px,#0000 3.5px),radial-gradient(circle at 73% 45%,#222 0 3px,#0000 3.5px),radial-gradient(circle at 90% 60%,#222 0 3px,#0000 3.5px)}
+.title{position:absolute;left:0;right:0;text-align:center;font:600 11px Georgia,serif;color:#222}
+.pop{position:absolute;background:#1d1e24;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #000a;color:var(--t2)}
+.pop .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;font:600 15px Georgia,serif;color:var(--t1)}
+.item{display:flex;width:100%;gap:10px;align-items:center;padding:9px 14px;font-size:13.5px;color:var(--t1)}
+.item:hover{background:#ffffff0f}
+.item small{display:block;font-size:11.5px;color:var(--t3);margin-top:1px}
+.item.danger{color:var(--rose)}
+.sep{height:1px;background:var(--line);margin:4px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;font-size:13px;font-weight:600;background:var(--fill);color:var(--t1)}
+.btn.amber{background:var(--amber);color:#1a1405}
+.btn.rose{background:#fb718526;color:var(--rose)}
+.btn.ghost{background:none;color:var(--t2)}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;background:#2b2c33;border:1px solid var(--line);color:var(--t1);border-radius:12px;padding:9px 12px;font-size:13px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 24px);box-shadow:0 6px 20px #0008}
+.toast b{color:var(--amber);font-weight:600;cursor:pointer}
+.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px}
+.seg span,.seg button{font-size:12px;padding:5px 9px;border-radius:7px;color:var(--t2)}
+.seg .on{background:#ffffff26;color:#fff;font-weight:600}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;border-radius:10px;padding:2px 8px;background:var(--fill);color:var(--t2)}
+.chip.amber{background:#f5b84126;color:var(--amber)}
+.chip.rose{background:#fb718526;color:var(--rose)}
+.chip.green{background:#34d39926;color:var(--emerald)}
+.note{position:absolute;font-size:11px;color:var(--t3)}
+.hand{position:absolute;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#ffffff40;box-shadow:0 0 0 6px #ffffff1a;pointer-events:none}
+.again{font:12px Inter,system-ui,sans-serif;color:#55565e;background:none;border:1px solid #dedad0;border-radius:12px;padding:2px 10px;cursor:pointer;margin-left:auto}.foot{display:flex;align-items:center;gap:8px;margin-top:10px}.foot .pick{margin-top:0}
+.dim{position:absolute;inset:0;background:#0009}
+footer.picks{position:sticky;bottom:0;background:#fffdf7ee;backdrop-filter:blur(6px);border-top:1px solid #dedad0;padding:10px 24px;display:flex;gap:16px;align-items:center;justify-content:center;font-size:14px;z-index:20}
+footer.picks button{font:600 14px Inter,system-ui,sans-serif;background:#23242a;color:#fff;border:0;border-radius:18px;padding:8px 18px;cursor:pointer}
+footer.picks span{color:#55565e}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Eight UX problems, three fixes each</h1>
+  <p>Each problem was found in the code, and the file is named under it. The first mockup shows what happens today. The three after it are fixes to choose from. The mockups react: tap the buttons in them.</p>
+  <p>Tick the fixes you like, then use <b>Copy my picks</b> at the bottom and paste the list in the chat.</p>
+</header>
+<nav class="toc" id="toc"></nav>
+<main id="all"></main>
+<footer class="picks"><span id="count">Nothing picked yet</span><button id="copy" type="button">Copy my picks</button></footer>
+
+<script>
+/* ---------- small helpers ---------- */
+const I={
+dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+play:'<path d="M7 4v16l13-8z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+music:'<circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 17V5l10-2v12"/>',
+trash:'<path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+undo:'<path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ok:'<path d="m5 12 5 5L20 7"/>',warn:'<path d="M12 9v4M12 17h0M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+users:'<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3a4 4 0 0 1 0 8M21 21v-2a4 4 0 0 0-3-4"/>',
+face:'<path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2M9 10h0M15 10h0M9.5 15a3.5 3.5 0 0 0 5 0"/>',
+cast:'<path d="M3 19h0M7 19a4 4 0 0 0-4-4M11 19a8 8 0 0 0-8-8M15 19h3a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H6a3 3 0 0 0-3 2"/>',
+cloud:'<path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7z"/>',
+file:'<path d="M14 3v5h5M6 3h8l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>',
+crop:'<path d="M8 4v10a2 2 0 0 0 2 2h10M4 8h10a2 2 0 0 1 2 2v10"/>',
+pedal:'<rect x="5" y="9" width="14" height="10" rx="2"/><path d="M8 9l2-5h4l2 5"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+down:'<path d="m6 9 6 6 6-6"/>',key:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h0M11 10h0M15 10h0M8 14h8"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
+const s=(n,st='')=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="${st}">${I[n]}</svg>`;
+const staves=(n=6,top=14,gap=13)=>Array.from({length:n},(_,i)=>`<div class="staff" style="top:${top+i*gap}%"></div>`).join('');
+const page=(l='16%',r='16%',t='18px',b='18px',extra='')=>`<div class="paper" style="left:${l};right:${r};top:${t};bottom:${b}"><div class="title" style="top:4%">Nocturne in E♭</div>${staves()}${extra}</div>`;
+const $=(r,q)=>r.querySelector(q),$$=(r,q)=>[...r.querySelectorAll(q)];
+const toast=(r,html,ms=4500)=>{$$(r,'.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.innerHTML=html;r.append(t);if(ms)setTimeout(()=>t.remove(),ms);return t};
+const replay=r=>`<button class="replay" data-replay>↺ Start again</button>`;
+
+/* ---------- the eight problems ---------- */
+const P=[];
+
+/* 1. Ensemble: End session */
+const leadPanel=(btn)=>`<div class="pop" style="left:12px;right:12px;top:12px;bottom:12px;display:flex;flex-direction:column">
+ <div class="hd">Ensemble <span class="chip green">Leading</span></div>
+ <div style="padding:0 14px 8px;display:flex;gap:12px;align-items:center">
+  <div style="width:58px;height:58px;border-radius:8px;background:repeating-conic-gradient(#fff 0 25%,#222 0 50%) 0 0/12px 12px;flex:none"></div>
+  <div><div style="font-size:11.5px;color:var(--t3)">Session code</div><div style="font:600 24px/1.1 ui-monospace,monospace;letter-spacing:.12em;color:var(--t1)">K7QP</div></div></div>
+ <div class="sep"></div>
+ <div style="font-size:11.5px;font-weight:600;color:var(--t3);padding:6px 14px 2px">PLAYERS</div>
+ <div class="players">${[['Ana','Ready'],['Ben','Ready'],['Cleo','3 of 5 scores'],['Dev','Ready']].map(([n,st])=>`<div class="item" style="padding:6px 14px">${s('users')}<span style="flex:1">${n}’s tablet</span><span class="chip ${st=='Ready'?'green':''}">${st}</span></div>`).join('')}</div>
+ <div class="item" style="padding:8px 14px"><span style="flex:1">Let players keep the scores<small>Off: removed when the session ends</small></span><span style="width:34px;height:20px;border-radius:10px;background:#ffffff26;position:relative"><i style="position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff"></i></span></div>
+ <div style="flex:1"></div>
+ <div class="end" style="padding:10px 14px 14px">${btn}</div></div>`;
+const endedView=`<div style="position:absolute;inset:12px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;color:var(--t2);font-size:13px;padding:20px" class="ended">${s('users','width:28px;height:28px;color:var(--t3)')}<b style="color:var(--t1);font-size:15px">Session ended</b><span>Ana, Ben, Cleo and Dev lost the shared scores. To go on, everyone joins again with a new code.</span></div>`;
+P.push({title:'One tap on End session ends the rehearsal for everyone',
+why:'The leader’s End session is an ordinary button, with nothing in between. One tap, maybe a slip between pieces, ends the session on every tablet. With “Let players keep the scores” off, the shared scores leave every player’s tablet, and starting again makes a new code everyone has to type.',
+where:['lib/features/ensemble/widgets/lead_panel.dart:151','lib/features/ensemble/ensemble_card.dart:252','lib/features/ensemble/shared/shared_scores.dart:261'],
+now:{d:'Tap End session. It ends at once, for all four players.',
+ html:leadPanel(`<button class="btn rose" style="width:100%" data-end>End session</button>`),
+ js:r=>{$(r,'[data-end]').onclick=()=>{$(r,'.pop').style.opacity=.15;r.insertAdjacentHTML('beforeend',endedView)}}},
+fixes:[
+{t:'Hold to end',d:'The button fills while you hold it, and ends the session after a second. A tap only says “Hold to end session”. Same rule as unlocking the page.',
+ html:leadPanel(`<button class="btn rose hold" style="width:100%;position:relative;overflow:hidden" data-hold><i style="position:absolute;left:0;top:0;bottom:0;width:0;background:#fb718566"></i><span style="position:relative">Hold to end session</span></button><div class="note" style="position:static;text-align:center;margin-top:6px" data-hint></div>`),
+ js:r=>{const b=$(r,'[data-hold]'),f=$(b,'i');let t0,raf;const stop=()=>{cancelAnimationFrame(raf);const held=Date.now()-t0;f.style.width=0;if(held<1000)$(r,'[data-hint]').textContent='Keep holding: it ends after a second'};
+  b.onpointerdown=()=>{t0=Date.now();const step=()=>{const p=Math.min(1,(Date.now()-t0)/1000);f.style.width=p*100+'%';if(p<1)raf=requestAnimationFrame(step);else{b.onpointerup=null;$(r,'.pop').style.opacity=.15;r.insertAdjacentHTML('beforeend',endedView)}};step();b.onpointerup=b.onpointerleave=stop}}},
+{t:'Ask, and say who it affects',d:'A tap asks in the card itself, naming what goes: the four players, the shared scores on their tablets, and the code.',
+ html:leadPanel(`<div data-ask hidden style="background:#fb71851a;border:1px solid #fb718540;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:12.5px;color:var(--t1)">End it for 4 players? The shared scores leave their tablets, and starting again needs a new code.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-keep>Keep playing</button><button class="btn rose" style="flex:1" data-yes>End session</button></div></div><button class="btn rose" style="width:100%" data-end>End session</button>`),
+ js:r=>{const a=$(r,'[data-ask]'),e=$(r,'[data-end]');e.onclick=()=>{a.hidden=false;e.hidden=true};$(r,'[data-keep]').onclick=()=>{a.hidden=true;e.hidden=false};$(r,'[data-yes]').onclick=()=>{$(r,'.pop').style.opacity=.15;r.insertAdjacentHTML('beforeend',endedView)}}},
+{t:'Five seconds to take it back',d:'A tap starts a countdown. Players see “The leader is ending the session”. Keep going stops it, and nothing was lost. No question to read mid-rehearsal.',
+ html:leadPanel(`<div data-cd hidden style="text-align:center;margin-bottom:8px;font-size:12.5px;color:var(--t1)">Ending for everyone in <b data-n style="color:var(--rose)">5</b> s</div><button class="btn rose" style="width:100%" data-end>End session</button><button class="btn amber" style="width:100%" data-keep hidden>Keep going</button>`),
+ js:r=>{let n,iv;const e=$(r,'[data-end]'),k=$(r,'[data-keep]'),c=$(r,'[data-cd]');e.onclick=()=>{n=5;$(r,'[data-n]').textContent=n;c.hidden=k.hidden=false;e.hidden=true;$$(r,'.players .chip').forEach(x=>x.dataset.was=x.textContent);$$(r,'.players .chip').forEach(x=>x.textContent='Told');iv=setInterval(()=>{n--;$(r,'[data-n]').textContent=n;if(!n){clearInterval(iv);$(r,'.pop').style.opacity=.15;r.insertAdjacentHTML('beforeend',endedView)}},1000)};
+  k.onclick=()=>{clearInterval(iv);c.hidden=k.hidden=true;e.hidden=false;$$(r,'.players .chip').forEach(x=>x.textContent=x.dataset.was)}}}
+]});
+
+/* 2. MIDI Learn steals the pedal */
+const midiPanel=(body)=>`<div class="pop" style="left:12px;right:12px;top:12px;bottom:12px;display:flex;flex-direction:column">
+ <div class="hd">Nocturne in E♭</div><div style="padding:0 14px 8px"><span class="seg"><span>Properties</span><span>Setlists</span><span class="on">MIDI</span></span></div>
+ <div style="padding:4px 14px;font-size:11.5px;font-weight:600;color:var(--t3)">EACH TIME THIS SCORE OPENS, SEND</div>
+ <div class="item" style="color:var(--t3)">Nothing yet</div><div class="sep"></div>
+ <div style="padding:8px 14px 4px;font-size:11.5px;font-weight:600;color:var(--t3)">OPEN THIS SCORE WHEN RECEIVED</div>
+ <div class="item"><span style="flex:1" data-trig>Not set</span><button class="btn" data-learn>Learn</button></div>
+ <div data-body>${body||''}</div><div style="flex:1"></div>
+ <div style="padding:10px 14px 14px;border-top:1px solid var(--line)"><button class="btn" style="width:100%" data-pedal>${s('pedal')} Press the right pedal</button><div class="note" style="position:static;margin-top:6px;text-align:center" data-say>The right pedal (CC 64) is bound to Next page.</div></div></div>`;
+const learnSetup=(r,onPress)=>{let listening=false;const L=$(r,'[data-learn]'),T=$(r,'[data-trig]');L.onclick=()=>{listening=!listening;T.textContent=listening?'Waiting for a MIDI message…':'Not set';L.textContent=listening?'Cancel':'Learn'};
+ $(r,'[data-pedal]').onclick=()=>{if(listening){listening=false;L.textContent='Learn';onPress(T)}else $(r,'[data-say]').innerHTML=r.dataset.bound=='no'?'<span style="color:var(--rose)">The page didn’t turn: the pedal now opens this score.</span>':'Page turned ✓'}};
+P.push({title:'Learning a score’s MIDI message can take over the page-turn pedal',
+why:'Score details › MIDI › Learn takes the next message it hears, even one a pedal already sends for Next page. Opening a score is checked first, so from then on that pedal opens this score instead of turning pages, in every score, with no word about the clash. Binding an action in Settings moves a pedal cleanly; this path doesn’t.',
+where:['lib/features/reader/score_details/details_midi.dart:66','lib/features/midi/midi_hub.dart:234'],
+now:{d:'Tap Learn, press the pedal, then press it again to turn a page.',html:midiPanel(),
+ js:r=>learnSetup(r,T=>{T.textContent='CC 64 · Pedal';r.dataset.bound='no';$(r,'[data-say]').textContent='Set. Now press it again to turn the page.'})},
+fixes:[
+{t:'Say so, and let me choose',d:'When the message is already in use, Learn stops and asks: use it here, so Next page loses it, or press another.',
+ html:midiPanel(`<div data-ask hidden style="margin:4px 14px;background:#f5b8411a;border:1px solid #f5b84140;border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--t1)">${s('warn','color:var(--amber);vertical-align:-3px')} That pedal turns to <b>Next page</b>. Use it to open this score instead? Next page loses it.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-again>Press another</button><button class="btn amber" style="flex:1" data-use>Use it here</button></div></div>`),
+ js:r=>{learnSetup(r,T=>{T.textContent='CC 64 · Pedal?';$(r,'[data-ask]').hidden=false});$(r,'[data-use]').onclick=()=>{$(r,'[data-trig]').textContent='CC 64 · Pedal';$(r,'[data-ask]').hidden=true;r.dataset.bound='no';$(r,'[data-say]').textContent='Next page no longer has a pedal.'};$(r,'[data-again]').onclick=()=>{$(r,'[data-ask]').hidden=true;$(r,'[data-learn]').click()}}},
+{t:'Learn skips pedals in use',d:'Messages that already run an action don’t count. Learn keeps listening and says why, so a page-turn pedal can never be taken by mistake.',
+ html:midiPanel(`<div data-why hidden style="margin:2px 14px;font-size:12px;color:var(--rose)">Next page uses that pedal. Press another key or pedal.</div>`),
+ js:r=>{let l=false;const L=$(r,'[data-learn]'),T=$(r,'[data-trig]');L.onclick=()=>{l=!l;T.textContent=l?'Waiting for a MIDI message…':'Not set';L.textContent=l?'Cancel':'Learn';$(r,'[data-why]').hidden=true};$(r,'[data-pedal]').onclick=()=>{if(l)$(r,'[data-why]').hidden=false;else $(r,'[data-say]').textContent='Page turned ✓'}}},
+{t:'Keep both, and turn pages first',d:'Learn takes it, and both stay. While a score is open the pedal turns pages; it opens this score only from the library or another score’s last page. The row says so.',
+ html:midiPanel(`<div data-both hidden style="margin:2px 14px;font-size:12px;color:var(--t3)">Also Next page: while reading, the pedal turns pages. From the Scores list or another score, it opens this one.</div>`),
+ js:r=>learnSetup(r,T=>{T.innerHTML='CC 64 · Pedal <span class="chip amber">also Next page</span>';$(r,'[data-both]').hidden=false;$(r,'[data-say]').textContent='Set. Press it again: the page still turns.'})}
+]});
+
+/* 3. Cloud sync: Delete scores promises a Trash */
+const syncOpts=(row,extra='')=>`<div class="pop" style="left:12px;right:12px;top:12px;bottom:12px;overflow:auto">
+ <div class="hd">Sync options ${s('x')}</div>
+ <div style="padding:0 14px 6px;font-size:12px;color:var(--t3);display:flex;gap:6px;align-items:center">${s('cloud')} Google Drive › Encore library</div>
+ <div style="padding:6px 14px 2px;font-size:11.5px;font-weight:600;color:var(--t3)">WHAT SYNCS</div>
+ <div class="item"><span style="flex:1">Add new scores</span>${sw(true)}</div>
+ ${row}
+ <div class="item"><span style="flex:1">Score details</span>${sw(true)}</div>
+ <div class="item"><span style="flex:1">Annotations</span>${sw(true)}</div>${extra}</div>`;
+function sw(on){return `<span class="sw" data-on="${on}" style="width:34px;height:20px;border-radius:10px;flex:none;background:${on?'var(--amber)':'#ffffff26'};position:relative;cursor:pointer"><i style="position:absolute;top:3px;${on?'right':'left'}:3px;width:14px;height:14px;border-radius:50%;background:${on?'#1a1405':'#fff'}"></i></span>`}
+P.push({title:'Cloud sync promises a Trash that the cloud folder doesn’t have',
+why:'In Sync options, “Delete scores” is on and its note says deleted scores “go to the Trash, so they can be brought back”. That’s true on this device, but a cloud folder has no Trash: a score deleted here is erased from the folder, and from every other device that syncs with it. The truth only shows later, in a warning during the run.',
+where:['lib/l10n/app_en.arb:13401','lib/features/sync/ui/options_dialog.dart:119','lib/features/sync/cloud/cloud_peer.dart:91'],
+now:{d:'Read the note under Delete scores. Then see the warning the run shows.',
+ html:syncOpts(`<div class="item"><span style="flex:1">Delete scores<small>They go to the Trash, so they can be brought back.</small></span>${sw(true)}</div>`,`<div style="padding:12px 14px"><button class="btn amber" style="width:100%" data-run>Sync now</button></div>`),
+ js:r=>{$(r,'[data-run]').onclick=()=>toast(r,`${s('warn','color:var(--amber)')} 3 scores are deleted from Google Drive.<br>A cloud folder has no Trash.`,0)}},
+fixes:[
+{t:'Say it right, per side',d:'The note says what really happens: here they go to the Trash; in the cloud folder, and on the devices that use it, they’re gone.',
+ html:syncOpts(`<div class="item"><span style="flex:1">Delete scores<small>Here, they go to the Trash for 30 days. In Google Drive they’re erased, also for the other devices that sync with it.</small></span>${sw(true)}</div>`)},
+{t:'Keep a Trash in the folder',d:'Encore makes its own “Deleted” folder beside the library and keeps deleted scores there for 30 days. Then the note can stay as it is, for every kind of sync.',
+ html:syncOpts(`<div class="item"><span style="flex:1">Delete scores<small>They go to the Trash, so they can be brought back. In Google Drive that’s the folder Encore library › Deleted, for 30 days.</small></span>${sw(true)}</div>`,`<div style="margin:10px 14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px"><div style="color:var(--t3);margin-bottom:6px">Google Drive › Encore library</div><div>📁 Scores</div><div>📁 Deleted <span class="chip">3 scores · kept 30 days</span></div></div>`)},
+{t:'Show what goes, before it goes',d:'The switch stays, but deletions never just run in the cloud. The sync stops on a list of the scores it would erase there, each ticked, with Keep them as the easy answer.',
+ html:`<div class="pop" style="left:12px;right:12px;top:12px;bottom:12px;display:flex;flex-direction:column"><div class="hd">Before syncing</div><div style="padding:0 14px 8px;font-size:12.5px;color:var(--t1)">These were deleted on this device. Google Drive has no Trash, so they’d be erased there for good.</div>
+ ${['Clair de lune','Gymnopédie No. 1','Ave Maria (Schubert)'].map(t=>`<label class="item">${s('file')}<span style="flex:1">${t}</span><input type="checkbox" checked style="accent-color:#fb7185"></label>`).join('')}
+ <div style="flex:1"></div><div style="display:flex;gap:8px;padding:12px 14px"><button class="btn" style="flex:1" data-keep>Keep them</button><button class="btn rose" style="flex:1" data-del>Erase 3</button></div></div>`,
+ js:r=>{const n=()=>$$(r,'input:checked').length;$$(r,'input').forEach(i=>i.onchange=()=>$(r,'[data-del]').textContent='Erase '+n());$(r,'[data-keep]').onclick=()=>toast(r,'Synced. The 3 scores stay in Google Drive.');$(r,'[data-del]').onclick=()=>toast(r,'Synced. '+n()+' erased from Google Drive.')}}
+]});
+
+/* 4. Audio take deleted for good */
+const audio=(menuRemove,extra='')=>`<div class="pop" style="left:12px;right:12px;top:12px;bottom:12px">
+ <div class="hd">Audio</div>
+ <div class="list">
+  <div class="item take" data-take>${s('mic')}<span style="flex:1">Take 3 <small>Today · 0:42</small></span><button data-menu>${s('dots')}</button></div>
+  <div class="item">${s('mic')}<span style="flex:1">Take 2 <small>Yesterday · 1:05</small></span>${s('dots')}</div>
+  <div class="item">${s('music')}<span style="flex:1">Nocturne – Rubinstein <small>In your audio library</small></span>${s('dots')}</div>
+ </div>
+ <div style="display:flex;gap:8px;padding:10px 14px"><span class="btn" style="flex:1">${s('music')} Add a track</span><span class="btn" style="flex:1">${s('mic')} Record a take</span></div>
+ <div class="pop menu" hidden style="right:14px;left:70px;top:94px;padding:4px 0">
+  <div class="item">Rename</div>
+  <div class="item">Save to audio library<small style="display:none"></small></div>
+  <div class="item">Use with other scores…</div>
+  <div class="item">Share audio file…</div><div class="sep"></div>
+  ${menuRemove}
+ </div>${extra}</div>`;
+const takeMenu=r=>{const m=$(r,'.menu');$(r,'[data-menu]').onclick=()=>m.hidden=!m.hidden};
+P.push({title:'Removing a recorded take deletes it at once, for good',
+why:'A take that isn’t in the audio library is deleted the moment you tap Remove from this score. No Undo, no question, no Trash. Everywhere else in Encore a delete can be taken back: bookmarks, pens, layers, notes, tracks in Storage. A take is a recording you can’t make again.',
+where:['lib/features/reader/practice/score_audio.dart:253','lib/features/reader/practice/audio_tool/audio_track_pop_outs.dart:386'],
+now:{d:'Open Take 3’s ⋯ and tap Remove from this score.',
+ html:audio(`<button class="item danger" data-rm>Remove from this score<small>Deletes the take for good</small></button>`),
+ js:r=>{takeMenu(r);$(r,'[data-rm]').onclick=()=>{if(!$(r,'[data-take]'))return;$(r,'.menu').hidden=true;$(r,'[data-take]').remove();toast(r,'Take 3 is gone. The file was deleted.',0)}}},
+fixes:[
+{t:'Undo, like everywhere else',d:'The take goes, and the message has Undo for a few seconds. The file is only deleted once the message has gone.',
+ html:audio(`<button class="item danger" data-rm>Remove from this score<small>Deletes the take</small></button>`),
+ js:r=>{takeMenu(r);$(r,'[data-rm]').onclick=()=>{if(!$(r,'[data-take]'))return;$(r,'.menu').hidden=true;const t=$(r,'[data-take]'),p=t.parentNode;t.remove();const x=toast(r,'Take 3 deleted <b>Undo</b>',6000);$(x,'b').onclick=()=>{p.prepend(t);x.remove()}}}},
+{t:'Takes go to the Trash',d:'A removed take waits in the Trash for 30 days, beside deleted scores and setlists, with Recover. The message offers Undo and Open Trash.',
+ html:audio(`<button class="item danger" data-rm>Remove from this score<small>It waits in the Trash for 30 days</small></button>`,`<div class="trash" hidden style="position:absolute;inset:0;background:#1d1e24;border-radius:14px"><div class="hd">Trash</div><div style="padding:4px 14px;font-size:11.5px;font-weight:600;color:var(--t3)">TAKES</div><div class="item">${s('mic')}<span style="flex:1">Take 3 <small>Nocturne in E♭ · deleted today · 30 days left</small></span><button class="btn" data-rec>Recover</button></div><div style="padding:4px 14px;font-size:11.5px;font-weight:600;color:var(--t3);margin-top:8px">SCORES</div><div class="item">${s('file')}<span style="flex:1">Für Elise<small>deleted 4 days ago · 26 days left</small></span><span class="btn">Recover</span></div></div>`),
+ js:r=>{takeMenu(r);const t=$(r,'[data-take]'),p=t.parentNode,tr=$(r,'.trash');$(r,'[data-rm]').onclick=()=>{if(!$(r,'[data-take]'))return;$(r,'.menu').hidden=true;t.remove();const x=toast(r,'Take 3 moved to the Trash <b data-u>Undo</b> <b data-o>Open Trash</b>',8000);$(x,'[data-u]').onclick=()=>{p.prepend(t);x.remove()};$(x,'[data-o]').onclick=()=>{tr.hidden=false;x.remove()}};$(r,'[data-rec]').onclick=()=>{tr.hidden=true;p.prepend(t);toast(r,'Take 3 recovered')}}},
+{t:'Removing keeps it in the library',d:'Remove from this score always keeps the recording, in your audio library. Deleting the file happens only in Settings › Storage › Audio, which already lists recordings no score uses, with Undo.',
+ html:audio(`<button class="item danger" data-rm>Remove from this score<small>It stays in your audio library</small></button>`),
+ js:r=>{takeMenu(r);const t=$(r,'[data-take]'),p=t.parentNode;$(r,'[data-rm]').onclick=()=>{if(!$(r,'[data-take]'))return;$(r,'.menu').hidden=true;t.remove();const x=toast(r,'Take 3 removed. It’s in your audio library <b>Undo</b>',6000);$(x,'b').onclick=()=>{p.prepend(t);x.remove()}}}}
+]});
+
+/* 5. Crop: no Cancel, Escape and pedals drop it */
+const cropScreen=(buttons,extra='')=>`<div class="pg" style="position:absolute;left:12px;top:12px;bottom:12px;width:56%">
+  <div class="paper" style="inset:0"><div class="title" style="top:4%">Nocturne in E♭</div>${staves(6,14,13)}</div>
+  <div class="box" style="position:absolute;left:7%;right:7%;top:10%;bottom:9%;border:2px dashed var(--amber);box-shadow:0 0 0 999px #0000004d"></div></div>
+ <div style="position:absolute;right:12px;top:12px;bottom:12px;left:calc(56% + 24px);display:flex;flex-direction:column;gap:12px;font-size:12px">
+  <div><div style="color:var(--t3);margin-bottom:4px">Straighten</div><input type="range" style="width:100%;accent-color:#f5b841"><div style="text-align:center;color:var(--t3)">0.0°</div></div>
+  <div style="display:flex;flex-direction:column;gap:2px">${['This page','All pages','Auto all'].map((t,i)=>`<span style="padding:6px 8px;border-radius:8px;${i?'':'background:#ffffff1f;color:#fff;font-weight:600'}">${t}</span>`).join('')}</div>
+  <div style="flex:1"></div>${buttons}</div>
+ <div style="position:absolute;left:12px;bottom:-2px"></div>${extra}
+ <div class="keys" style="position:absolute;left:18px;bottom:20px;display:flex;gap:6px"><button class="btn" style="height:26px;font-size:11.5px" data-esc>${s('key')} Esc</button><button class="btn" style="height:26px;font-size:11.5px" data-ped>${s('pedal')} Pedal: Crop</button></div>`;
+const closeCrop=(r)=>{$(r,'.box').style.display='none';$(r,'.keys').style.display='none';$$(r,'.pg ~ div')[0].style.visibility='hidden'};
+P.push({title:'Crop has no Cancel, and leaving it any other way loses your work',
+why:'The crop controls have only Reset and Done. To leave without saving there’s no button, and the ways out that do exist (Escape, or the pedal, key or gesture that opens Crop) throw the boxes away without a word. Someone who straightened a scan and set the corners on a few pages presses the pedal and it’s all gone.',
+where:['lib/features/reader/marks/crop_bar.dart:245','lib/features/reader/reader_tool_actions.dart:63','lib/features/reader/reader_actions.dart:347'],
+now:{d:'You’ve set the corners. Press Esc, or the pedal that opens Crop.',
+ html:cropScreen(`<span class="btn">Reset</span><span class="btn amber">Done</span>`),
+ js:r=>{const go=()=>{closeCrop(r);toast(r,'Crop closed. The boxes weren’t saved.',0)};$(r,'[data-esc]').onclick=go;$(r,'[data-ped]').onclick=go}},
+fixes:[
+{t:'Cancel, and other ways out save',d:'A Cancel button sits beside Done, the only way to throw changes away. Esc and the pedal save, like Done, and the message has Undo.',
+ html:cropScreen(`<span class="btn">Reset</span><span class="btn ghost">Cancel</span><span class="btn amber">Done</span>`),
+ js:r=>{const go=()=>{closeCrop(r);$(r,'.paper').style.clipPath='inset(10% 7% 9% 7%)';const x=toast(r,'Crop saved for page 3 <b>Undo</b>',6000);$(x,'b').onclick=()=>{$(r,'.paper').style.clipPath='';x.textContent='Crop undone'}};$(r,'[data-esc]').onclick=go;$(r,'[data-ped]').onclick=go}},
+{t:'Say it wasn’t saved, and offer to',d:'Leaving with Esc or a pedal still doesn’t save, but the message says so and has Save it for a few seconds.',
+ html:cropScreen(`<span class="btn">Reset</span><span class="btn amber">Done</span>`),
+ js:r=>{const go=()=>{closeCrop(r);const x=toast(r,'Crop not saved <b>Save it</b>',7000);$(x,'b').onclick=()=>{$(r,'.paper').style.clipPath='inset(10% 7% 9% 7%)';x.textContent='Crop saved for page 3'}};$(r,'[data-esc]').onclick=go;$(r,'[data-ped]').onclick=go}},
+{t:'Keep the boxes for next time',d:'Leaving doesn’t save, but doesn’t forget either. Open Crop again and your boxes are back, marked Not saved, with Discard beside Done.',
+ html:cropScreen(`<span class="btn">Reset</span><span class="btn amber">Done</span>`,`<button class="btn" data-again hidden style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">${s('crop')} Open Crop again</button>`),
+ js:r=>{const go=()=>{closeCrop(r);$(r,'[data-again]').hidden=false};$(r,'[data-esc]').onclick=go;$(r,'[data-ped]').onclick=go;$(r,'[data-again]').onclick=()=>{$(r,'[data-again]').hidden=true;$(r,'.box').style.display='';$$(r,'.pg ~ div')[0].style.visibility='';$(r,'.pg').insertAdjacentHTML('beforeend','<span class="chip amber" style="position:absolute;left:8px;top:8px">Not saved</span>');const b=$$(r,'.pg ~ div')[0];b.lastElementChild.insertAdjacentHTML('beforebegin','<span class="btn ghost">Discard</span>')}}}
+]});
+
+/* 6. Trash: no way to erase one item */
+const trashRows=[['Brahms – Intermezzi Op. 118','48 MB','2 days ago','28'],['Real Book Vol. 1 (scan)','212 MB','6 days ago','24'],['Für Elise','3 MB','9 days ago','21'],['Wedding set (setlist)','','12 days ago','18']];
+const trash=(row,foot)=>`<div class="pop" style="left:12px;right:12px;top:12px;bottom:12px;display:flex;flex-direction:column"><div class="hd">Trash <span style="font:12px Inter,sans-serif;color:var(--t3)">263 MB</span></div>
+ <div class="rows" style="flex:1;overflow:auto">${trashRows.map((t,i)=>row(t,i)).join('')}</div>${foot}</div>`;
+const meta=t=>`<small>${t[1]?t[1]+' · ':''}deleted ${t[2]} · ${t[3]} days left</small>`;
+P.push({title:'The Trash can only be emptied whole',
+why:'In Trash a deleted score has one button, Recover. To erase a single big score for good and get its space back, the only way is Empty Trash, which erases everything else too. Settings › Storage › Largest scores makes this worse: its button moves a score to the Trash, so the space used doesn’t change.',
+where:['lib/features/trash/trash_card.dart:166','lib/features/storage/storage_page.dart:323'],
+now:{d:'You want the 212 MB scan gone, and nothing else. Try.',
+ html:trash((t,i)=>`<div class="item">${s('file')}<span style="flex:1">${t[0]}${meta(t)}</span><span class="btn">Recover</span></div>`,`<div style="padding:10px 14px 14px;border-top:1px solid var(--line)"><button class="btn rose" style="width:100%" data-empty>Empty Trash</button></div>`),
+ js:r=>{$(r,'[data-empty]').onclick=()=>toast(r,'That erases all 4, not just the scan.',4000)}},
+fixes:[
+{t:'Recover or delete, row by row',d:'Each row’s ⋯ offers Recover and Delete. Delete asks on the row itself, with the space it frees. Empty Trash stays for clearing everything.',
+ html:trash((t,i)=>`<div class="item" data-row>${s('file')}<span style="flex:1">${t[0]}${meta(t)}</span><button data-m>${s('dots')}</button></div><div class="rm" hidden style="margin:0 14px 6px;padding:6px;border-radius:10px;background:#ffffff0f;font-size:12px;color:var(--t1);display:flex;gap:6px;align-items:center"><span class="q" hidden style="flex:1;padding-left:4px">Erase for good${t[1]?', frees '+t[1]:''}?</span><button class="btn" style="height:28px;flex:1" data-rec>Recover</button><button class="btn rose" style="height:28px;flex:1" data-del>Delete…</button><button class="btn ghost" style="height:28px" data-no hidden>Keep</button><button class="btn rose" style="height:28px" data-yes hidden>Delete</button></div>`,`<div style="padding:10px 14px 14px;border-top:1px solid var(--line)"><span class="btn rose" style="width:100%">Empty Trash</span></div>`),
+ js:r=>{const show=(c,ask)=>{c.hidden=false;$$(c,'[data-rec],[data-del]').forEach(x=>x.hidden=ask);$$(c,'.q,[data-no],[data-yes]').forEach(x=>x.hidden=!ask)};
+  $$(r,'[data-m]').forEach(b=>b.onclick=()=>{const c=b.parentNode.nextElementSibling;if(c.hidden)show(c,false);else c.hidden=true});
+  $$(r,'[data-del]').forEach(b=>b.onclick=()=>show(b.parentNode,true));
+  $$(r,'[data-no]').forEach(b=>b.onclick=()=>b.parentNode.hidden=true);
+  const gone=(b,msg)=>{const c=b.parentNode,name=c.previousElementSibling.querySelector('span').firstChild.textContent;c.previousElementSibling.remove();c.remove();toast(r,msg(name))};
+  $$(r,'[data-rec]').forEach(b=>b.onclick=()=>gone(b,n=>n+' recovered'));
+  $$(r,'[data-yes]').forEach(b=>b.onclick=()=>gone(b,n=>n+' erased for good'))}},
+{t:'Select in the Trash',d:'Select, tick the ones to go, and the bar says how much space they free. Recover works on several at once too.',
+ html:trash((t,i)=>`<label class="item">${s('file')}<span style="flex:1">${t[0]}${meta(t)}</span><input type="checkbox" style="accent-color:#f5b841;width:18px;height:18px"></label>`,`<div style="padding:10px 14px 14px;border-top:1px solid var(--line);display:flex;gap:8px"><button class="btn" style="flex:1" data-r disabled>Recover</button><button class="btn rose" style="flex:1" data-d>Select some</button></div>`),
+ js:r=>{const sz=[48,212,3,0];const f=()=>{const on=$$(r,'input').map((x,i)=>x.checked?i:-1).filter(i=>i>=0);const mb=on.reduce((a,i)=>a+sz[i],0);$(r,'[data-d]').textContent=on.length?`Delete ${on.length}${mb?' · frees '+mb+' MB':''}`:'Select some'};$$(r,'input').forEach(i=>i.onchange=f);$(r,'[data-d]').onclick=()=>{$$(r,'input:checked').forEach(i=>i.closest('label').remove());f()}}},
+{t:'Fix it where you make room',d:'In Settings › Storage, each of the largest scores offers both: Move to Trash, or Delete now and free its space. The Trash shows in the bar with its own Empty.',
+ html:`<div class="pop" style="left:12px;right:12px;top:12px;bottom:12px"><div class="hd">Storage</div>
+ <div style="margin:0 14px 6px;height:12px;border-radius:6px;overflow:hidden;display:flex"><i style="width:58%;background:var(--amber)"></i><i style="width:12%;background:var(--sky)"></i><i style="width:18%;background:var(--rose)"></i><i style="flex:1;background:#ffffff26"></i></div>
+ <div style="margin:0 14px 10px;font-size:11.5px;color:var(--t3);display:flex;gap:10px"><span style="color:var(--amber)">● Scores 1.2 GB</span><span style="color:var(--sky)">● Audio 240 MB</span><span style="color:var(--rose)">● Trash 263 MB <b style="color:var(--t1);cursor:pointer">Empty</b></span></div>
+ <div style="padding:4px 14px;font-size:11.5px;font-weight:600;color:var(--t3)">LARGEST SCORES</div>
+ ${[['Real Book Vol. 2 (scan)','230 MB'],['Brahms – complete sonatas','96 MB'],['Bach – WTC Book 1','61 MB']].map(([t,z])=>`<div class="item">${s('file')}<span style="flex:1">${t}<small>${z}</small></span><button data-m>${s('trash')}</button></div><div class="opts" style="display:none;margin:0 14px 6px;gap:6px"><span class="btn" style="flex:1;font-size:12px">Move to Trash</span><button class="btn rose" style="flex:1;font-size:12px" data-now>Delete now · ${z}</button></div>`).join('')}</div>`,
+ js:r=>{$$(r,'[data-m]').forEach(b=>b.onclick=()=>{const o=b.parentNode.nextElementSibling;o.style.display=o.style.display=='flex'?'none':'flex'});$$(r,'[data-now]').forEach(b=>b.onclick=()=>{const o=b.parentNode;o.previousElementSibling.remove();o.remove();toast(r,'Deleted. Space freed.')})}}
+]});
+
+/* 7. Present: mirrored screen hides your markings */
+const ink='<div class="inkm" style="position:absolute;left:18%;top:11%;width:24%;height:7%;border:2px solid #dc2626;border-radius:50%"></div><div class="inkm" style="position:absolute;left:62%;top:13%;font:italic 700 16px Georgia,serif;color:#2563eb">pp</div><div class="inkm" style="position:absolute;left:22%;top:23%;width:56%;height:3px;background:#facc1599"></div>';
+const presentCard=(clean,extra='')=>`<div class="paper" style="left:12px;right:12px;top:12px;bottom:12px"><div class="title" style="top:4%">Nocturne in E♭</div>${staves()}${ink}</div>
+ <div class="pop card1" style="left:24px;right:24px;bottom:24px"><div class="hd">Present ${s('x')}</div>
+ <div class="item">${s('cast')}<span style="flex:1">Mirrored screen<small>Mirror your device first</small></span>${s('ok','color:var(--amber)')}</div><div class="sep"></div>
+ <div class="item"><span style="flex:1">Clean page<small>${clean}</small></span>${s('ok','color:var(--amber)')}</div>
+ <div class="item" style="color:var(--t2)"><span>Mirror<small>Exactly what this screen shows, markings and controls included.</small></span></div>${extra}
+ <div style="padding:8px 14px 14px"><button class="btn amber" style="width:100%" data-go>Present</button></div></div>`;
+const goPresent=r=>{$(r,'.card1').style.display='none';$$(r,'.inkm').forEach(e=>e.style.display='none')};
+P.push({title:'Presenting a clean page hides your own markings, and says all is well',
+why:'Present › Mirrored screen with Clean page hides markings in your reader, since the mirrored screen shows exactly what you see. Encore can’t check that anything is mirrored, yet it says “Presenting on Mirrored screen”. With no TV in sight, your pencil marks are gone and nothing on the page says why.',
+where:['lib/features/present/presenter.dart:66','lib/features/present/presenter.dart:116'],
+now:{d:'No TV is connected. Tap Present, and watch the markings.',html:presentCard('Just the music: no markings, toolbar or pop-ups.'),
+ js:r=>{$(r,'[data-go]').onclick=()=>{goPresent(r);toast(r,'Presenting on Mirrored screen',0)}}},
+fixes:[
+{t:'Say it on the page',d:'While markings are hidden for the mirror, a quiet line at the top says so, with Show them. It hides when controls hide, like the seek bar.',
+ html:presentCard('Just the music: no markings, toolbar or pop-ups.',``)+`<div class="band" hidden style="position:absolute;left:12px;right:12px;top:12px;background:#1d1e24ee;color:var(--t1);font-size:12.5px;padding:8px 12px;display:flex;gap:8px;align-items:center">${s('cast')}<span style="flex:1">Markings hidden for the mirrored screen</span><b style="color:var(--amber);cursor:pointer" data-show>Show them</b></div>`,
+ js:r=>{const b=$(r,'.band');$(r,'[data-go]').onclick=()=>{goPresent(r);b.hidden=false;b.style.display='flex'};$(r,'[data-show]').onclick=()=>{$$(r,'.inkm').forEach(e=>e.style.display='');b.innerHTML=s('cast')+'<span style="flex:1">The mirrored screen shows your markings too</span>'}}},
+{t:'Look for the mirror first',d:'Where the system can tell (Android, iPad), Present waits for a mirrored screen and names it. If none is found, it says so and offers to start anyway.',
+ html:`<div class="paper" style="left:12px;right:12px;top:12px;bottom:12px"><div class="title" style="top:4%">Nocturne in E♭</div>${staves()}${ink}</div><div class="pop" style="left:24px;right:24px;bottom:24px"><div class="hd">Present ${s('x')}</div>
+ <div class="item">${s('cast')}<span style="flex:1">Mirrored screen<small data-st style="color:var(--rose)">No mirrored screen found. Start mirroring in your device’s settings.</small></span></div>
+ <div style="padding:0 14px 10px"><button class="btn" style="height:26px;font-size:11.5px" data-tv>Pretend: start mirroring to the TV</button></div>
+ <div style="padding:4px 14px 14px;display:flex;gap:8px"><button class="btn ghost" style="flex:1" data-any>Present anyway</button><button class="btn" style="flex:1;opacity:.45" data-go>Present</button></div></div>`,
+ js:r=>{$(r,'[data-tv]').onclick=()=>{const st=$(r,'[data-st]');st.style.color='var(--emerald)';st.textContent='Mirroring to Living room TV';$(r,'[data-go]').className='btn amber';$(r,'[data-go]').style.opacity=1;$(r,'[data-tv]').remove()}}},
+{t:'Mirror by default, warn on Clean',d:'Mirror becomes the first choice for a mirrored screen. Clean page says plainly that this screen loses its markings too, and the Tools menu says “Present · markings hidden”.',
+ html:`<div class="paper" style="left:12px;right:12px;top:12px;bottom:12px"><div class="title" style="top:4%">Nocturne in E♭</div>${staves()}${ink}</div><div class="pop" style="left:24px;right:24px;bottom:24px"><div class="hd">Present ${s('x')}</div>
+ <div class="item">${s('cast')}<span style="flex:1">Mirrored screen<small>Mirror your device first</small></span></div><div class="sep"></div>
+ <button class="item opt" data-o="m"><span>Mirror<small>Exactly what this screen shows, markings and controls included.</small></span></button>
+ <button class="item opt" data-o="c"><span>Clean page<small>Just the music. This screen hides its markings and controls too, since the TV copies it.</small></span></button>
+ <div style="padding:8px 14px 14px"><span class="btn amber" style="width:100%">Present</span></div></div>`,
+ js:r=>{const set=o=>$$(r,'.opt').forEach(b=>{const on=b.dataset.o==o;b.style.background=on?'#ffffff14':'';b.style.borderLeft=on?'3px solid var(--amber)':'3px solid transparent'});$$(r,'.opt').forEach(b=>b.onclick=()=>set(b.dataset.o));set('m')}}
+]});
+
+/* 8. Face gestures: "on" while nothing works */
+const toolsRow=(right)=>`<div class="item" style="padding:9px 14px">${s('face')}<span style="flex:1">Face gestures</span>${right}</div>`;
+const faceTools=(row)=>`<div class="paper" style="left:12px;right:40%;top:12px;bottom:12px"><div class="title" style="top:4%">Nocturne in E♭</div>${staves()}</div>
+ <div class="pop" style="right:12px;top:12px;bottom:12px;width:58%;padding-top:4px"><div class="hd">Tools ${s('x')}</div>
+ <div style="padding:0 14px 4px;font-size:11.5px;font-weight:600;color:var(--t3)">PERFORM</div>
+ <div class="item" style="padding:9px 14px">${s('eye')}<span style="flex:1">Display</span></div>
+ ${row}
+ <div class="item" style="padding:9px 14px">${s('cast')}<span style="flex:1">Present</span></div>
+ <div class="item" style="padding:9px 14px">${s('users')}<span style="flex:1">Ensemble</span></div></div>`;
+const states=(r,apply)=>{$$(r,'[data-s]').forEach(b=>b.onclick=()=>{$$(r,'[data-s]').forEach(x=>x.classList.toggle('on',x==b));apply(b.dataset.s)});apply('cam')};
+const stateBar=`<div class="seg" style="position:absolute;left:8px;right:8px;justify-content:center;bottom:10px;z-index:4;white-space:nowrap;font-size:11px"><button data-s="cam" class="on">No camera</button><button data-s="none">No action</button><button data-s="ok">Working</button></div>`;
+P.push({title:'Face gestures look on while nothing is watching',
+why:'The green dot in the Tools menu only means the setting is on. If the camera fails to start, the setting stays on. If no gesture has an action yet, the camera never runs. Either way the dot is green, and the reader gives no sign. The user winks, nods, and wonders why the page won’t turn. The status is only inside the Face gestures panel.',
+where:['lib/features/reader/widgets/reader_tools_menu.dart:228','lib/features/face/face_turner.dart:97','lib/features/face/face_turner.dart:177'],
+now:{d:'The camera couldn’t start. The menu still looks fine.',
+ html:faceTools(toolsRow(`<span style="width:8px;height:8px;border-radius:50%;background:var(--emerald)"></span>`))+`<div class="note" style="left:20px;bottom:22px;right:44%;color:#555;background:#fffd;border-radius:6px;padding:4px 6px">You wink. Nothing happens.</div>`},
+fixes:[
+{t:'The row tells the truth',d:'The Tools row says what face gestures are doing: Watching in green, or in amber what’s missing, like “Camera off” or “No gesture set”. Tap it to fix.',
+ html:faceTools(`<div data-row></div>`)+stateBar,
+ js:r=>states(r,v=>{const m={cam:['var(--rose)','Camera off'],none:['var(--amber)','No gesture set'],ok:['var(--emerald)','Watching']}[v];$(r,'[data-row]').innerHTML=`<div class="item" style="padding:9px 14px">${s('face')}<span style="flex:1">Face gestures<small style="color:${m[0]}">● ${m[1]}</small></span></div>`})},
+{t:'A small sign on the page',d:'While face gestures are on, a small face shows in a corner of the reader: lit when it sees you, gray when it doesn’t, crossed out when the camera is off. Tap it for the panel.',
+ html:`<div class="paper" style="left:12px;right:12px;top:12px;bottom:12px"><div class="title" style="top:4%">Nocturne in E♭</div>${staves()}</div><div data-sign style="position:absolute;right:20px;top:20px;border-radius:14px;padding:4px 9px;font-size:11.5px;display:flex;gap:5px;align-items:center;font-weight:600"></div>`+stateBar,
+ js:r=>states(r,v=>{const m={cam:['#fb7185','#3b1d24','Camera off'],none:['#f5b841','#3a2f14','No gesture set'],ok:['#34d399','#123327','']}[v];const g=$(r,'[data-sign]');g.style.color=m[0];g.style.background=m[1];g.innerHTML=s('face')+m[2]})},
+{t:'Tell me when it stops',d:'When face gestures can’t work, the reader says so once, in a message with Open. The same happens when you turn them on with no action set.',
+ html:`<div class="paper" style="left:12px;right:12px;top:12px;bottom:12px"><div class="title" style="top:4%">Nocturne in E♭</div>${staves()}</div><div class="msg"></div>`+stateBar,
+ js:r=>states(r,v=>{$$(r,'.toast').forEach(t=>t.remove());if(v=='ok')return;const t=toast(r,(v=='cam'?'Face gestures stopped: the camera couldn’t start':'Face gestures: pick what a gesture does first')+' <b>Open</b>',0);t.style.bottom='56px'})}
+]});
+
+/* ---------- build the page ---------- */
+const L='ABC';
+const all=document.getElementById('all'),toc=document.getElementById('toc');
+P.forEach((p,i)=>{
+  const n=i+1;
+  toc.insertAdjacentHTML('beforeend',`<a href="#p${n}">${n}. ${p.title.split(/[,:]/)[0]}</a>`);
+  const card=(m,k)=>{const now=k<0;const id=`m${n}${now?'now':L[k]}`;
+    return `<div class="card ${now?'now':'fix'}" data-id="${n}${now?'':L[k]}"><h3>${now?'Today':`${L[k]}. ${m.t}`}<span class="tag">${now?'the problem':'fix '+L[k]}</span></h3><p class="d">${m.d}</p><div class="screen" id="${id}"></div><div class="foot">${now?'':`<label class="pick"><input type="checkbox" data-pick="${n}${L[k]}">I like ${n}${L[k]}</label>`}<button class="again" data-again="${id}">↺ Start again</button></div></div>`};
+  all.insertAdjacentHTML('beforeend',`<section class="problem" id="p${n}"><h2><span class="num">${n}</span>${p.title}</h2><p class="why">${p.why}</p><p class="where">Found in ${p.where.map(w=>`<code>${w}</code>`).join(' ')}</p><div class="row">${card(p.now,-1)}${p.fixes.map(card).join('')}</div></section>`);
+  const mount=(m,id)=>{const r=document.getElementById(id);const go=()=>{r.innerHTML=m.html;delete r.dataset.bound;document.querySelector(`[data-again=${id}]`).onclick=go;if(m.js)m.js(r)};go()};
+  mount(p.now,`m${n}now`);p.fixes.forEach((f,k)=>mount(f,`m${n}${L[k]}`));
+});
+const picks=()=>[...document.querySelectorAll('[data-pick]:checked')].map(x=>x.dataset.pick);
+document.addEventListener('change',e=>{if(!e.target.dataset.pick)return;e.target.closest('.card').classList.toggle('picked',e.target.checked);const p=picks();document.getElementById('count').textContent=p.length?'Picked: '+p.join(', '):'Nothing picked yet'});
+document.getElementById('copy').onclick=async()=>{const p=picks();const text='UX review, eight problems. My picks:\n'+(p.length?p.map(k=>{const n=+k[0],f=P[n-1].fixes[L.indexOf(k[1])];return `- ${k}: ${P[n-1].title} → ${f.t}`}).join('\n'):'- none');try{await navigator.clipboard.writeText(text);document.getElementById('copy').textContent='Copied'}catch{prompt('Copy this:',text)}setTimeout(()=>document.getElementById('copy').textContent='Copy my picks',1500)};
+</script>
+</body>
+</html>

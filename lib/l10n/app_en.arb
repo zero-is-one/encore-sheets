@@ -6495,9 +6495,19 @@
   "@audioRemoveKeeps": {
     "description": "Track or take menu: detail under Remove from this score for a track in the library."
   },
-  "audioRemoveDeletes": "Deletes the take for good",
-  "@audioRemoveDeletes": {
-    "description": "Track or take menu: detail under Remove from this score for a take only this score has."
+  "audioRemoveTake": "Deletes the take",
+  "@audioRemoveTake": {
+    "description": "Track or take menu: detail under Remove from this score for a take only this score has. Undo, in the toast that follows, brings it back."
+  },
+  "audioTakeDeleted": "{take} deleted",
+  "@audioTakeDeleted": {
+    "description": "Toast after removing a recorded take from a score (Audio tool, take menu › Remove from this score). An Undo button follows it.",
+    "placeholders": {
+      "take": {
+        "type": "String",
+        "example": "Take 3"
+      }
+    }
   },
   "audioThisScore": "{title} (this score)",
   "@audioThisScore": {
@@ -10750,6 +10760,40 @@
       }
     }
   },
+  "trashEraseConfirm": "Erase “{title}” for good? This can’t be undone.",
+  "@trashEraseConfirm": {
+    "description": "Trash: question shown in place of a deleted score's or setlist's row after tapping Delete. Only this one is erased; the rest of the Trash stays.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Für Elise"
+      }
+    }
+  },
+  "trashEraseConfirmFrees": "Erase “{title}” for good and free {size}? This can’t be undone.",
+  "@trashEraseConfirmFrees": {
+    "description": "Trash: question shown in place of a deleted score's row after tapping Delete, with the space its PDF takes. Only this one is erased; the rest of the Trash stays.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Real Book Vol. 1"
+      },
+      "size": {
+        "type": "String",
+        "example": "212 MB"
+      }
+    }
+  },
+  "trashErased": "Erased {title}",
+  "@trashErased": {
+    "description": "Toast after one deleted score or setlist was erased for good from the Trash.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Für Elise"
+      }
+    }
+  },
   "trashIsEmpty": "Trash is empty",
   "@trashIsEmpty": {
     "description": "Shown in the Trash dialog when it holds nothing."
@@ -13240,7 +13284,21 @@
   },
   "syncOptDeleteNote": "They go to the Trash, so they can be brought back.",
   "@syncOptDeleteNote": {
-    "description": "Sync option note under Delete scores."
+    "description": "Sync option note under Delete scores: syncing with another device, merging from a backup, or with a cloud folder when only this device changes (see syncOptDeleteNoteCloud and syncOptDeleteNoteBoth for the other cases)."
+  },
+  "syncOptDeleteNoteCloud": "In the cloud folder they’re erased for good, also for the other devices that sync with it: it has no Trash.",
+  "@syncOptDeleteNoteCloud": {
+    "description": "Sync options, note under 'Delete scores' when syncing with a cloud folder and only the cloud folder changes. A cloud folder has no Trash, unlike the app."
+  },
+  "syncOptDeleteNoteBoth": "Here, they go to the Trash for {days} days. In the cloud folder they’re erased for good, also for the other devices that sync with it.",
+  "@syncOptDeleteNoteBoth": {
+    "description": "Sync options, note under 'Delete scores' when syncing both ways with a cloud folder: scores deleted on this device go to the app's Trash; those deleted in the cloud folder are gone, as it has no Trash.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "30"
+      }
+    }
   },
   "syncOptDetails": "Score details",
   "@syncOptDetails": {

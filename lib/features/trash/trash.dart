@@ -76,6 +76,12 @@ class Trash extends ChangeNotifier {
 
   void recoverSetlist(Setlist l) => _library.recoverSetlist(l.id);
 
+  /// Erases [s] for good, leaving the rest of the Trash.
+  void erase(Score s) => _library.eraseFromTrash(s.id);
+
+  /// Erases setlist [l] for good, leaving the rest of the Trash.
+  void eraseSetlist(Setlist l) => _library.eraseSetlistFromTrash(l.id);
+
   void empty() {
     _library.emptyTrash();
     EarlierVersions.shared.clear();

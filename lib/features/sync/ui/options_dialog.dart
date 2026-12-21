@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/library/library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
@@ -27,6 +28,17 @@ Future<void> showSyncOptions(
     onChanged: onChanged,
   ),
 );
+
+/// Where the scores a sync deletes go: the Trash, on this device and on
+/// another one. A cloud folder has none, so there they're erased for good.
+String _deleteNote(AppLocalizations l10n, SyncMode mode, SyncDirection d) =>
+    switch ((mode, d)) {
+      (SyncMode.cloud, SyncDirection.toOther) => l10n.syncOptDeleteNoteCloud,
+      (SyncMode.cloud, SyncDirection.twoWay) => l10n.syncOptDeleteNoteBoth(
+        Library.keepDays,
+      ),
+      _ => l10n.syncOptDeleteNote,
+    };
 
 class _OptionsBody extends StatefulWidget {
   const _OptionsBody({
@@ -116,7 +128,7 @@ class _OptionsBodyState extends State<_OptionsBody> {
                     l10n.syncOptDelete,
                     _o.delete,
                     (v) => _o.copyWith(delete: v),
-                    note: l10n.syncOptDeleteNote,
+                    note: _deleteNote(l10n, mode, _o.direction),
                   ),
                 toggle(
                   l10n.syncOptDetails,

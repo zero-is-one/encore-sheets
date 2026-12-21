@@ -1,0 +1,171 @@
+import 'dart:async';
+
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/widgets/score_document.dart';
+import 'package:encore_sheets/features/midi/midi_hub.dart';
+import 'package:encore_sheets/features/reader/marks/crop_bar.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/reader_screen.dart';
+import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
+import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+import '../../helpers/localized_app.dart';
+
+class _Token implements PdfPageRenderCancellationToken {
+  @override
+  bool isCanceled = false;
+  @override
+  void cancel() => isCanceled = true;
+}
+
+/// A page that never finishes drawing.
+class _Page extends Fake implements PdfPage {
+  @override
+  double get width => 600;
+  @override
+  double get height => 800;
+  @override
+  bool get isLoaded => true;
+  @override
+  PdfPageRotation get rotation => PdfPageRotation.none;
+  @override
+  int get pageNumber => 1;
+  @override
+  PdfPageRenderCancellationToken createCancellationToken() => _Token();
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      switch (invocation.memberName) {
+        #render => Completer<PdfImage?>().future,
+        #loadLinks => Future<List<PdfLink>>.value(const []),
+        _ => super.noSuchMethod(invocation),
+      };
+}
+
+class _Document extends Fake implements PdfDocument {
+  @override
+  final List<PdfPage> pages = [for (var i = 0; i < 3; i++) _Page()];
+  @override
+  Stream<PdfDocumentEvent> get events => const Stream.empty();
+  @override
+  Future<void> dispose() async {}
+}
+
+/// Leaving Crop: only Cancel drops the changes; Escape (and the action
+/// that opens Crop) saves them as Done does, with Undo.
+void main() {
+  // Not pumpAndSettle: the reader can keep a frame scheduled.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<ScoreMarks> pumpReader(WidgetTester tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final strategy = tester.binding.schedulingStrategy;
+    tester.binding.schedulingStrategy = ({
+      required priority,
+      required scheduler,
+    }) => true;
+    addTearDown(() => tester.binding.schedulingStrategy = strategy);
+    ReaderOnboarding.gestureGuideSeen = true;
+    ReaderTabs.shared.reset();
+    Library.shared = Library.sample();
+    MidiHub.shared = MidiHub();
+    ReaderPrefs.shared.autoHide = false;
+    addTearDown(() => ReaderPrefs.shared.autoHide = true);
+    void held() {}
+    final score = sampleScores.first;
+    final document = scoreDocumentRef(score).resolveListenable()
+      ..addListener(held)
+      ..setDocument(_Document());
+    addTearDown(() => document.removeListener(held));
+    final marks = ScoreMarks.of(score.id);
+    marks.angles.clear();
+    marks.crops.clear();
+    await tester.pumpWidget(LocalizedApp(home: ReaderScreen(score: score)));
+    await settle(tester);
+    return marks;
+  }
+
+  Future<void> openCrop(WidgetTester tester) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ReaderTopBar),
+        matching: find.byTooltip('More'),
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Crop').last);
+    await settle(tester);
+    expect(find.byType(CropBar), findsOneWidget);
+  }
+
+  /// Straightens the page a little, as dragging the slider does.
+  Future<void> straighten(WidgetTester tester) async {
+    final slider = find.descendant(
+      of: find.byType(CropBar),
+      matching: find.byType(Slider),
+    );
+    await tester.drag(slider, const Offset(30, 0));
+    await settle(tester);
+  }
+
+  Future<void> leave(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 8));
+  }
+
+  testWidgets('Escape saves the changes, with Undo', (tester) async {
+    final marks = await pumpReader(tester);
+    await openCrop(tester);
+    await straighten(tester);
+    expect(marks.angles, isEmpty, reason: 'not saved while cropping');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+    expect(find.byType(CropBar), findsNothing);
+    expect(marks.angles[0], isNot(0));
+    expect(find.text('Crop saved for page 1'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    expect(marks.angles, isEmpty);
+    await leave(tester);
+  });
+
+  testWidgets('Cancel leaves without saving', (tester) async {
+    final marks = await pumpReader(tester);
+    await openCrop(tester);
+    await straighten(tester);
+
+    await tester.tap(
+      find.descendant(of: find.byType(CropBar), matching: find.text('Cancel')),
+    );
+    await settle(tester);
+    expect(find.byType(CropBar), findsNothing);
+    expect(marks.angles, isEmpty);
+    expect(find.textContaining('Crop saved'), findsNothing);
+    await leave(tester);
+  });
+
+  testWidgets('Escape with nothing changed just closes', (tester) async {
+    final marks = await pumpReader(tester);
+    await openCrop(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+    expect(find.byType(CropBar), findsNothing);
+    expect(marks.angles, isEmpty);
+    expect(find.textContaining('Crop saved'), findsNothing);
+    await leave(tester);
+  });
+}
