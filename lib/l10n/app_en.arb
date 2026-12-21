@@ -1988,6 +1988,10 @@
   "@readerScoreStart": {
     "description": "Reader toast when trying to turn back before the score’s first page and nothing comes before it. Keep short."
   },
+  "readerOnlyPage": "Only one page",
+  "@readerOnlyPage": {
+    "description": "Reader toast when trying to turn the page, forward or back, in a score with a single page and nothing comes before or after it. Shown instead of “End of score” and “Start of score”. Keep short."
+  },
   "readerSetlistEnd": "End of setlist",
   "@readerSetlistEnd": {
     "description": "Reader toast when trying to turn past the last page of the setlist’s last piece. Keep short."

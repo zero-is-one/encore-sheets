@@ -326,7 +326,12 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   /// turns). [swiped]: the swipe already brought it in.
   void _turnPastEnd(int dir, {bool swiped = false, bool half = false}) {
     final l10n = context.l10n;
-    final edge = dir > 0 ? l10n.readerScoreEnd : l10n.readerScoreStart;
+    // Reflow lays one page out over several screens: there the ends count.
+    final edge = _pageCount == 1 && !_opts.reflow
+        ? l10n.readerOnlyPage
+        : dir > 0
+        ? l10n.readerScoreEnd
+        : l10n.readerScoreStart;
     // Audio playing with "Stay on this score": no moving on.
     if (_audioHoldsScore) {
       return _showToast(l10n.audioStayingOnScore, edge: true);
