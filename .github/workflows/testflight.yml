@@ -12,6 +12,11 @@ on:
       version:
         description: Test version, like 0.9.0-beta.1
         required: true
+      runner:
+        description: Mac to build on (Intel when no Apple silicon one is free)
+        type: choice
+        options: [macos-26, macos-26-intel]
+        default: macos-26
 
 permissions:
   contents: write
@@ -22,7 +27,7 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 90
     env:
       GH_TOKEN: ${{ github.token }}
