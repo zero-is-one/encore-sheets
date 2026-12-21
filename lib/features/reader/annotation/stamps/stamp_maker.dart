@@ -8,12 +8,13 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../widgets/reader_segmented.dart';
 import '../annotation_session.dart';
+import '../rail/option_controls.dart';
 import 'stamp_draft.dart';
+import 'stamp_maker_parts.dart';
 import 'stamp_maker_picture.dart';
 import 'stamp_maker_text.dart';
-import 'stamp_studio_color.dart';
+import 'stamp_on_page.dart';
 import 'stamp_studio_pad.dart';
-import 'stamp_studio_preview.dart';
 import 'stamp_tabs.dart';
 import 'stamps.dart';
 
@@ -82,9 +83,9 @@ class StampStudioLayer extends StatelessWidget {
 }
 
 /// The stamp maker's sheet: Cancel, the title and Save; Draw, Text or
-/// Picture; for a drawing, the tool strip beside the drawing area and
-/// the colour block; the stamp previewed small, medium and large; and
-/// its name.
+/// Picture; then the same frame on every tab: the paper to make the stamp
+/// on, a row of that tab's tools, the stamp on a strip of staff at
+/// reading size with its Size, and its name.
 class StampStudio extends StatelessWidget {
   const StampStudio({required this.draft, required this.session, super.key});
 
@@ -204,42 +205,33 @@ class StampStudio extends StatelessWidget {
             ][i],
           ),
         ),
-        ...switch (d.mode) {
-          MakerMode.draw => [
-            LayoutBuilder(
-              builder: (context, box) => SizedBox(
-                height: ((box.maxWidth - 58) * 0.62).clamp(220.0, 330.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    StudioToolStrip(draft: d),
-                    const SizedBox(width: 10),
-                    Expanded(child: StudioPad(draft: d)),
-                  ],
-                ),
-              ),
-            ),
-            StudioPreview(draft: d),
-            StudioColor(draft: d),
-          ],
-          MakerMode.text => [
-            StampTextEditor(draft: d),
-            StudioPreview(draft: d),
-          ],
-          MakerMode.picture => [
-            StampPicturePane(draft: d),
-            StudioPreview(draft: d),
-          ],
-        },
-        if (d.mode != MakerMode.text) _NameField(draft: d),
-        // The other way in: saving marks already on the page.
-        Text(
-          l10n.annotationStampMineEmpty,
-          style: EncoreText.sans(
-            size: TextSize.footnote,
-            color: EncoreColors.textMuted,
+        LayoutBuilder(
+          builder: (context, box) => SizedBox(
+            height: makerPaperHeight(box.maxWidth),
+            child: switch (d.mode) {
+              MakerMode.draw => StudioPad(draft: d),
+              MakerMode.text => StampTextPaper(draft: d),
+              MakerMode.picture => StampPicturePaper(draft: d),
+            },
           ),
         ),
+        switch (d.mode) {
+          MakerMode.draw => StudioDrawTools(draft: d),
+          MakerMode.text => StampTextTools(draft: d),
+          MakerMode.picture => StampPictureTools(draft: d),
+        },
+        const SizedBox(height: 2),
+        StampOnPage(draft: d),
+        OptionStepSlider(
+          label: l10n.annotationStampSize,
+          value: d.size,
+          min: StampPrefs.minSize,
+          max: StampPrefs.maxSize,
+          step: StampPrefs.sizeStep,
+          shown: '${d.size.round()}',
+          onChanged: (v) => d.set(() => d.size = v),
+        ),
+        _NameField(draft: d),
       ],
     );
   }
@@ -270,6 +262,18 @@ class _NameFieldState extends State<_NameField> {
     super.dispose();
   }
 
+  /// What the stamp is called when no name is typed (see
+  /// [StampDraft.save]).
+  String _defaultName(AppLocalizations l10n) {
+    final d = widget.draft;
+    return switch (d.mode) {
+      MakerMode.text when d.text.trim().isNotEmpty => d.text.trim(),
+      MakerMode.text => l10n.annotationStampNameHint,
+      MakerMode.draw => l10n.annotationStampNameDrawing,
+      MakerMode.picture => l10n.annotationStampNamePicture,
+    };
+  }
+
   @override
   Widget build(BuildContext context) => Container(
     height: 40,
@@ -297,7 +301,7 @@ class _NameFieldState extends State<_NameField> {
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
-              hintText: context.l10n.annotationStampNameHint,
+              hintText: _defaultName(context.l10n),
               hintStyle: EncoreText.sans(
                 size: TextSize.body,
                 color: EncoreColors.textMuted,

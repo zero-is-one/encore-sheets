@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Stråkföring, andning, min fermat…",
   "annotationStampSearchHint": "Sök stämplar",
   "annotationStampNoMatch": "Inga stämplar matchar ”{query}”.",
-  "annotationStampMineEmpty": "Gör en egen: rita eller skriv den på sidan, rama in den med Markera › Bläck och tryck sedan på Spara som stämpel.",
   "annotationStampSize": "Storlek",
   "annotationStampTabRecent": "Senaste",
   "annotationStampTabMine": "Mina",

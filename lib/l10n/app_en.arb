@@ -4537,13 +4537,9 @@
       }
     }
   },
-  "annotationStampMineEmpty": "Make your own: draw or write it on the page, box it with Select › Ink, then tap Save as stamp.",
-  "@annotationStampMineEmpty": {
-    "description": "Stamp maker, under the form: the other way to make a stamp, from marks on the page. 'Select › Ink' is the Select tool's Ink choice and 'Save as stamp' the button that appears; use the same names as those."
-  },
   "annotationStampSize": "Size",
   "@annotationStampSize": {
-    "description": "Stamps palette: label of the slider that sets how big new stamps are. Keep short."
+    "description": "Stamps palette and stamp maker: label of the slider that sets how big stamps are. Keep short."
   },
   "annotationStampDeleted": "Stamp deleted",
   "@annotationStampDeleted": {
@@ -4633,10 +4629,6 @@
   "@annotationStudioRevert": {
     "description": "Stamp maker: tooltip of the button that puts everything back to how the maker opened."
   },
-  "annotationStudioPreview": "Preview",
-  "@annotationStudioPreview": {
-    "description": "Stamp maker: label of the row showing the stamp small, medium and large on staff lines. Keep short."
-  },
   "annotationStudioHue": "Hue",
   "@annotationStudioHue": {
     "description": "Stamp maker, Draw: label of the bar that picks the pen's hue. Keep short."
@@ -4644,14 +4636,6 @@
   "annotationStudioTone": "Saturation and brightness",
   "@annotationStudioTone": {
     "description": "Stamp maker, Draw: accessibility label of the square where dragging across sets saturation and up sets brightness."
-  },
-  "annotationStudioTransparency": "Transparency",
-  "@annotationStudioTransparency": {
-    "description": "Stamp maker, Draw: label of the bar that sets how see-through the pen draws. Keep short."
-  },
-  "annotationStudioPenColour": "Pen colour",
-  "@annotationStudioPenColour": {
-    "description": "Stamp maker, Draw: accessibility label of the swatch showing the colour the pen draws in."
   },
   "annotationStudioName": "Name",
   "@annotationStudioName": {
@@ -4668,10 +4652,6 @@
   "annotationStampOpacity": "Opacity",
   "@annotationStampOpacity": {
     "description": "Stamps panel: label of the slider that sets how see-through new stamps are. Keep short."
-  },
-  "annotationStampColourHint": "Placed in the stamp colour",
-  "@annotationStampColourHint": {
-    "description": "Stamp maker, Picture tab: with Ink only, the stamp takes the colour chosen on the stamps card when placed, not the colour shown here."
   },
   "annotationStampNew": "New stamp",
   "@annotationStampNew": {
@@ -4732,6 +4712,34 @@
   "annotationStampDrawHint": "Draw your stamp here",
   "@annotationStampDrawHint": {
     "description": "Stamp maker, Draw tab: shown on the empty drawing area."
+  },
+  "annotationStampOnPage": "On the page",
+  "@annotationStampOnPage": {
+    "description": "Stamp maker: label over a strip of staff showing the stamp being made beside the music, at the size it will be placed."
+  },
+  "annotationStampReadingSize": "at reading size",
+  "@annotationStampReadingSize": {
+    "description": "Stamp maker: quieter words after \"On the page\": the strip shows the stamp about as big as on a page you read."
+  },
+  "annotationStampRemovePaper": "Remove paper",
+  "@annotationStampRemovePaper": {
+    "description": "Stamp maker, Picture tab: label of a slider for how much of a photo's paper (gray or white background) is taken away."
+  },
+  "annotationStampRotate": "Rotate",
+  "@annotationStampRotate": {
+    "description": "Stamp maker, Picture tab: tooltip of the button that turns the picture a quarter turn clockwise."
+  },
+  "annotationStampLineThin": "Thin line",
+  "@annotationStampLineThin": {
+    "description": "Stamp maker, Draw tab: tooltip of the button for a thin pen."
+  },
+  "annotationStampLineMedium": "Medium line",
+  "@annotationStampLineMedium": {
+    "description": "Stamp maker, Draw tab: tooltip of the button for a medium pen."
+  },
+  "annotationStampLineThick": "Thick line",
+  "@annotationStampLineThick": {
+    "description": "Stamp maker, Draw tab: tooltip of the button for a thick pen."
   },
   "annotationStampPickPicture": "Choose picture",
   "@annotationStampPickPicture": {

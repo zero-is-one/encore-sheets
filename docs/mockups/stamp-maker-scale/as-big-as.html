@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stamp maker: size and the three tabs, five designs</title>
+<style>
+:root{--amber:#f5b841;--ink:#15161b;--t1:rgba(255,255,255,.88);--t2:rgba(255,255,255,.7);--t3:rgba(255,255,255,.55);--raised:rgba(255,255,255,.08);--strong:rgba(255,255,255,.14);--line:rgba(255,255,255,.14);--paper:#fdfcf8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:400 15px/1.5 "Work Sans",system-ui,sans-serif;color:#1c1d22;background:#f4f3ef}
+main{max-width:960px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:19px;font-weight:600;margin:0 0 4px;line-height:1.3}
+p{margin:0 0 10px;max-width:72ch}
+ul{margin:0 0 12px;padding-left:20px;max-width:72ch}
+section{margin:44px 0 0}
+.trade{margin:12px 0 0;opacity:.8;font-size:14px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:1px}
+svg{display:block;flex:none}
+.stage{background:#2b2c31;border-radius:16px;padding:22px 12px;margin-top:12px}
+.sheet{max-width:560px;margin:0 auto;background:var(--ink);color:var(--t1);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);font-size:13px;line-height:1.3;color-scheme:dark}
+.sheet.wide{max-width:900px}
+.hdr{height:54px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid var(--line)}
+.hdr .cancel{padding:8px 10px;font-size:15px;color:#fff;border-radius:9px}
+.hdr .ttl{flex:1;text-align:center;font-size:16px;font-weight:600;color:#fff}
+.hdr .save{height:34px;padding:0 14px;border-radius:10px;background:var(--amber);color:var(--ink);font-weight:600;font-size:14px}
+.hdr .save:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.35);cursor:default}
+.body{padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.col{display:flex;flex-direction:column;gap:10px}
+@media(max-width:780px){.cols{grid-template-columns:1fr}}
+.seg{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--raised)}
+.seg button{flex:1;height:32px;border-radius:8px;font-weight:600;color:var(--t2)}
+.seg button.on{background:var(--amber);color:var(--ink)}
+.canvas{position:relative;background:var(--paper);border-radius:12px;overflow:hidden;color:#1b1c20;width:100%}
+.canvas svg.pad,.canvas svg.full{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.canvas svg.pad{cursor:crosshair}
+.phint{position:absolute;inset:0;display:grid;place-items:center;color:rgba(0,0,0,.4);pointer-events:none;font-size:14px}
+.scale-note{position:absolute;left:10px;top:8px;font-size:11.5px;color:rgba(0,0,0,.5);pointer-events:none}
+.textc{display:grid;place-items:center}
+.tx{outline:none;font-size:44px;line-height:1.15;color:#1b1c20;text-align:center;white-space:nowrap;padding:2px 6px;cursor:text;min-width:1ch}
+.tx:empty::before{content:"Type the stamp's text";color:rgba(0,0,0,.32);font:400 16px "Work Sans",system-ui,sans-serif;font-style:normal}
+.f-serif{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700}
+.f-sans{font-family:"Work Sans",system-ui,sans-serif;font-weight:700}
+.f-hand{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+.fr-box,.fr-rounded,.fr-circle{border:.07em solid currentColor;padding:.05em .35em}
+.fr-rounded{border-radius:.35em}
+.fr-circle{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;padding:.25em}
+.drop{display:grid;place-items:center;border:2px dashed rgba(0,0,0,.18);background:#f6f5f0}
+.dz{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px;color:rgba(0,0,0,.55)}
+.dz b{color:#1b1c20;font-size:15px}
+.dz span{max-width:36ch}
+.dzb{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.dzb .chip{background:#1d1e24;color:#fff}
+.tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:38px;padding:3px;border-radius:12px;background:rgba(255,255,255,.04)}
+.tools.off{opacity:.35;pointer-events:none}
+.tools u{width:1px;height:22px;background:var(--line);margin:0 4px;flex:none}
+.tools .grow{flex:1}
+.tl{color:var(--t3);font-size:12px;margin:0 2px 0 4px}
+.ib{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--t1)}
+.ib:hover{background:var(--raised)}
+.ib.on{background:rgba(245,184,65,.18);color:var(--amber)}
+.ib.w i{display:block;border-radius:50%;background:currentColor}
+.sw{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.25);margin:0 2px}
+.sw.on{outline:2px solid var(--amber);outline-offset:2px}
+.chip{height:30px;padding:0 12px;border-radius:15px;background:var(--raised);font-weight:600;font-size:12.5px;color:var(--t2)}
+.chip.on{background:var(--amber);color:var(--ink)}
+.chip.fs{font-size:14px;font-weight:400}
+.mini{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--raised)}
+.mini button{height:28px;padding:0 10px;border-radius:7px;font-weight:600;font-size:12.5px;color:var(--t2)}
+.mini button.on{background:var(--amber);color:var(--ink)}
+.pr{width:110px;accent-color:var(--amber)}
+.lab{color:var(--t3);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+.lab span{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
+.paper{position:relative;display:block;background:var(--paper);border-radius:10px;overflow:hidden}
+.paper svg.mus{position:absolute;inset:0;width:100%;height:100%}
+.slide{display:flex;align-items:center;gap:8px}
+.slide .sl{color:var(--t2);width:34px}
+.slide input{flex:1;accent-color:var(--amber)}
+.slide button,.steps button{width:32px;height:32px;border-radius:9px;background:var(--raised);font-size:18px;line-height:1}
+.slide b,.steps b{width:30px;text-align:right;font-variant-numeric:tabular-nums;color:#fff}
+.hint{color:var(--t3);font-size:12px;margin:0}
+.name{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:10px;background:var(--raised)}
+.name span{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--t3)}
+.name input{flex:1;background:none;border:0;color:#fff;font:inherit;font-size:14px;outline:none}
+.name input::placeholder{color:rgba(255,255,255,.35)}
+.foot{color:rgba(255,255,255,.4);font-size:12px;margin:0}
+.obj{position:absolute;outline:1.5px dashed var(--amber);outline-offset:3px;touch-action:none;cursor:move;line-height:0}
+.obj .tx{line-height:1.15}
+.hdl{position:absolute;right:-10px;bottom:-10px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--amber);cursor:nwse-resize;touch-action:none}
+.badge{position:absolute;left:8px;top:8px;background:rgba(21,22,27,.85);color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px}
+.zoom{position:absolute;right:8px;top:8px;display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(21,22,27,.85)}
+.zoom button{height:26px;padding:0 9px;border-radius:7px;color:var(--t2);font-weight:600;font-size:12px}
+.zoom button.on{background:var(--amber);color:var(--ink)}
+.ladder{display:flex;flex-direction:column;gap:5px}
+.rung{display:flex;align-items:stretch;gap:8px;border-radius:12px;padding:3px;border:2px solid transparent;background:var(--raised);text-align:left}
+.rung.on{border-color:var(--amber);background:rgba(245,184,65,.12)}
+.rung .rl{width:96px;align-self:center;padding-left:8px;color:var(--t2);font-weight:600}
+.rung.on .rl{color:var(--amber)}
+.rung .rp{flex:1;height:62px}
+.more{color:var(--t2);font-weight:600;align-self:flex-start;padding:4px 2px}
+.steps{display:flex;align-items:center;gap:8px}
+.steps .sl{color:var(--t2);flex:1}
+.zoomrow{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--raised);align-self:flex-start}
+.zoomrow button{height:28px;padding:0 10px;border-radius:7px;color:var(--t2);font-weight:600;font-size:12.5px}
+.zoomrow button.on{background:var(--amber);color:var(--ink)}
+.placed{outline:none}
+.page5{cursor:pointer}
+.chips{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--raised)}
+.chips button{flex:1;height:38px;border-radius:8px;display:grid;place-items:center;color:var(--t2)}
+.chips button.on{background:var(--amber)}
+.chips svg,.ticks svg{pointer-events:none}
+.labrow{display:flex;align-items:baseline;justify-content:space-between}
+.link{color:var(--amber);font-weight:600;font-size:12.5px}
+.cmp{height:68px}
+.match{color:#fff;font-size:13px;margin:0}.match i{color:var(--amber);font-style:normal;font-weight:600}
+.ticks{position:relative;height:38px;margin:0 9px}
+.ticks button{position:absolute;top:0;transform:translateX(-50%);width:40px;height:36px;border-radius:8px;display:grid;place-items:center}
+.ticks button.on{background:rgba(245,184,65,.2)}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper>button{width:40px;height:56px;border-radius:10px;background:var(--raised);font-size:20px;color:#fff}
+.stepper>button:disabled{opacity:.3;cursor:default}
+.stepper .cmpw{flex:1;display:flex;flex-direction:column;gap:3px}
+.stepper .cmp{height:52px}
+.cap{text-align:center;color:var(--t2);font-size:12px}.cap b{color:var(--amber)}
+.fold{position:relative;display:flex;align-items:center;gap:10px;height:52px;padding:4px 4px 4px 12px;border-radius:12px;background:var(--raised)}
+.fold .fl{color:var(--t3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.fold .cmp{width:140px;height:44px}
+.fold .pick{margin-left:auto;height:40px;padding:0 12px;border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font-weight:600}
+.fold .pick i{color:var(--amber);font-style:normal}
+.pop{position:absolute;right:0;bottom:58px;width:min(380px,100%);z-index:5;padding:10px;border-radius:16px;background:#1d1e24;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px}
+.pop .rung .rp{height:50px}
+.strip12{height:108px}
+</style>
+</head>
+<body>
+<main>
+<h1>Stamp maker: "As big as…", five compact versions</h1>
+<p>Design 2 from the <a href="index.html">first round</a> named each size by the stamp it matches, but its five rows took about 330 pixels. These five keep the idea in 55–130 pixels. The rest of the maker is the same as before: one frame for all three tabs, text typed on the paper, picture trimmed with Remove paper.</p>
+<p>The sizes are the same in all five: an accent (20), <i>mf</i> (32), <i>rit.</i> (40), a rehearsal mark (52), a coda (68). Try each one: draw, type or load the sample picture, then change the size.</p>
+
+<section><h2>A. Chips and one comparison</h2>
+<p>One row of five chips, each showing its stamp. Under it, one strip shows the chosen stamp beside yours. <i>Exact</i> on the label row swaps the chips for a slider, for sizes in between.</p>
+<div class="stage"><div class="mk" data-v="11"></div></div>
+<p class="trade">About 125 px. Trade-off: the chip glyphs are icons, not true size; only the strip shows real size.</p></section>
+
+<section><h2>B. All five on one staff</h2>
+<p>One strip of staff with the five stamps written along it at true size. Tap one, and yours appears above it to compare. The chosen one is underlined.</p>
+<div class="stage"><div class="mk" data-v="12"></div></div>
+<p class="trade">About 125 px. Trade-off: the most direct comparison, but the five stamps need the whole width, and a wide stamp of yours can cover its neighbors.</p></section>
+
+<section><h2>C. Slider with stamps for marks</h2>
+<p>A size slider with the five stamps as the marks under it. Tap a mark to jump to it, or slide anywhere between. The line above says what it matches ("As big as <i>rit.</i>", "Between <i>mf</i> and <i>rit.</i>"), and the strip shows yours beside the nearest one.</p>
+<div class="stage"><div class="mk" data-v="13"></div></div>
+<p class="trade">About 160 px. Trade-off: in-between sizes without a separate Exact control, but it's the tallest of the five.</p></section>
+
+<section><h2>D. One-line stepper</h2>
+<p>One row: − and + step through the five sizes, and the paper between them shows the matching stamp beside yours, named underneath.</p>
+<div class="stage"><div class="mk" data-v="14"></div></div>
+<p class="trade">About 85 px. Trade-off: very small, but only the five sizes, and you see one at a time.</p></section>
+
+<section><h2>E. Folded into one row</h2>
+<p>One row with a small comparison and "As big as <i>mf</i> ▾". Tapping it opens the full list from design 2, plus an exact slider, as a popover over the maker. It closes when you pick.</p>
+<div class="stage"><div class="mk" data-v="15"></div></div>
+<p class="trade">About 52 px. Trade-off: almost no room taken, but it takes a tap to see the choices.</p></section>
+</main>
+
+<script>
+const PADW = 532, K4 = 2.5, SP = 9;
+const COLORS = ['#1b1c20', '#d13b3b', '#2251c9', '#1f8a4c'];
+const FONTS = {
+  serif: { fam: "Georgia,'Times New Roman',serif", style: 'italic', w: 700, cw: .5, label: 'Serif' },
+  sans: { fam: "'Work Sans',system-ui,sans-serif", style: 'normal', w: 700, cw: .58, label: 'Sans' },
+  hand: { fam: "'Segoe Print','Bradley Hand','Comic Sans MS',cursive", style: 'normal', w: 400, cw: .6, label: 'Handwritten' },
+};
+const FRAMES = ['none', 'box', 'rounded', 'circle'];
+const REFS = [
+  { s: 20, label: 'an accent', ref: 'acc' },
+  { s: 32, label: 'mf', ref: 'mf' },
+  { s: 40, label: 'rit.', ref: 'rit' },
+  { s: 52, label: 'a rehearsal mark', ref: 'box' },
+  { s: 68, label: 'a coda', ref: 'coda' },
+];
+const ic = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  pen: ic('<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>'),
+  eraser: ic('<path d="M8 20h12"/><path d="M5 15l9-9 5 5-9 9H8z"/>'),
+  undo: ic('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
+  clear: ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+  rotate: ic('<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>'),
+  photo: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
+  fnone: ic('<path d="M7 18L11 6h2l4 12M8.5 14h7"/>'),
+  fbox: ic('<rect x="3" y="6" width="18" height="12"/>'),
+  frounded: ic('<rect x="3" y="6" width="18" height="12" rx="4"/>'),
+  fcircle: ic('<circle cx="12" cy="12" r="8"/>'),
+};
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const dpath = p => 'M' + p.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L') + (p.length === 1 ? ' l.1 0' : '');
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+// The sample drawing: glasses, the "watch the conductor" mark.
+function sample(cy) {
+  const cx = 266, out = [], ring = (x, r) => {
+    const p = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; p.push([x + r * Math.cos(a), cy + r * Math.sin(a) * .8]); } return p;
+  };
+  out.push({ pts: ring(cx - 44, 30), w: 5, c: COLORS[0] }, { pts: ring(cx + 44, 30), w: 5, c: COLORS[0] });
+  out.push({ pts: [[cx - 14, cy - 4], [cx, cy - 11], [cx + 14, cy - 4]], w: 5, c: COLORS[0] });
+  return out;
+}
+function bbox(strokes) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const s of strokes) for (const [x, y] of s.pts) {
+    x0 = Math.min(x0, x - s.w / 2); y0 = Math.min(y0, y - s.w / 2); x1 = Math.max(x1, x + s.w / 2); y1 = Math.max(y1, y + s.w / 2);
+  }
+  return x0 > x1 ? null : { x: x0, y: y0, w: Math.max(x1 - x0, 1), h: Math.max(y1 - y0, 1) };
+}
+// The sample picture: a hand-drawn eye, 100 × 64.
+function eye(c) {
+  const ink = c || '#2251c9', pupil = c || '#7a4a22';
+  return `<g transform="translate(0,4)"><g fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 34 Q50 0 94 34 Q50 66 6 34Z"/><path d="M22 19 L15 9 M36 12 L32 1 M50 10 V-1 M64 12 L68 1 M78 19 L85 9"/></g><circle cx="50" cy="34" r="12" fill="${pupil}"/></g>`;
+}
+
+// The stamp's shape in page units (a staff is 36 high), and its drawing at k px a unit.
+function geom(st, v) {
+  const s = st.size;
+  if (st.mode === 'draw') {
+    const b = bbox(st.strokes); if (!b) return null;
+    const sc = v === 4 ? st.mul / K4 : Math.min(s * .8 / b.h, s * 2.4 / b.w);
+    return {
+      w: b.w * sc, h: b.h * sc,
+      inner: k => `<g transform="scale(${k * sc}) translate(${-b.x},${-b.y})" fill="none" stroke-linecap="round" stroke-linejoin="round">${st.strokes.map(x => `<path d="${dpath(x.pts)}" stroke="${x.c}" stroke-width="${x.w}"/>`).join('')}</g>`,
+    };
+  }
+  if (st.mode === 'text') {
+    const t = st.text.trim(); if (!t) return null;
+    const f = FONTS[st.font], fs = s * .6;
+    const w = t.length * fs * f.cw + fs * .2, h = fs * 1.2;
+    let pw = w, ph = h;
+    if (st.frame === 'box' || st.frame === 'rounded') { pw = w + fs * .7; ph = h + fs * .2; }
+    if (st.frame === 'circle') { pw = ph = Math.max(w, h) + fs * .5; }
+    const sw = fs * .07;
+    return {
+      w: pw, h: ph,
+      inner: k => {
+        let fr = '';
+        if (st.frame === 'box' || st.frame === 'rounded') fr = `<rect x="${sw / 2}" y="${sw / 2}" width="${pw - sw}" height="${ph - sw}" rx="${st.frame === 'rounded' ? fs * .35 : 0}" fill="none" stroke="#1b1c20" stroke-width="${sw}"/>`;
+        if (st.frame === 'circle') fr = `<circle cx="${pw / 2}" cy="${ph / 2}" r="${pw / 2 - sw / 2}" fill="none" stroke="#1b1c20" stroke-width="${sw}"/>`;
+        return `<g transform="scale(${k})">${fr}<text x="${pw / 2}" y="${ph / 2}" dominant-baseline="central" text-anchor="middle" font-size="${fs}" font-family="${f.fam}" font-style="${f.style}" font-weight="${f.w}" fill="#1b1c20">${esc(t)}</text></g>`;
+      },
+    };
+  }
+  if (!st.pic) return null;
+  const sc = s * .8 / 64, odd = (st.rot / 90) % 2 === 1;
+  const w = (odd ? 64 : 100) * sc, h = (odd ? 100 : 64) * sc;
+  return {
+    w, h,
+    inner: k => `<g transform="translate(${w * k / 2},${h * k / 2}) rotate(${st.rot}) scale(${k * sc}) translate(-50,-32)">${eye(st.inkOnly ? '#1b1c20' : null)}</g>`,
+  };
+}
+function stampSVG(st, v, k, x, y) {
+  const g = geom(st, v); if (!g) return '';
+  const pos = x == null ? '' : `x="${x}" y="${y}"`;
+  return `<svg ${pos} width="${g.w * k}" height="${g.h * k}" viewBox="0 0 ${g.w * k} ${g.h * k}" overflow="visible">${g.inner(k)}</svg>`;
+}
+
+// A staff with notes, W px wide, k px a unit, top line at y0.
+function music(W, k, y0, seed = 0) {
+  const sp = SP * k; let o = '';
+  for (let i = 0; i < 5; i++) o += `<line x1="0" x2="${W}" y1="${y0 + i * sp}" y2="${y0 + i * sp}" stroke="#8d8d93" stroke-width="${Math.max(.8, k * .9)}"/>`;
+  o += `<text x="${3 * k}" y="${y0 + sp * 3.15}" font-size="${sp * 5.4}" font-family="'Segoe UI Symbol','Noto Music',serif" fill="#222">𝄞</text>`;
+  const steps = [5, 4, 3, 6, 7, 5, 4, 2, 3, 5, 6, 8, 4, 3, 2, 5];
+  let x = 46 * k, n = 0;
+  while (x < W - 14 * k) {
+    const s = steps[(n + seed) % steps.length], y = y0 + s * sp / 2, up = s >= 4, sx = up ? x + sp * .57 : x - sp * .57;
+    o += `<ellipse cx="${x}" cy="${y}" rx="${sp * .62}" ry="${sp * .45}" transform="rotate(-20 ${x} ${y})" fill="#222"/>`;
+    o += `<line x1="${sx}" x2="${sx}" y1="${y}" y2="${up ? y - sp * 3.4 : y + sp * 3.4}" stroke="#222" stroke-width="${1.1 * k}"/>`;
+    n++; x += 40 * k;
+    if (n % 4 === 0) { o += `<line x1="${x - 19 * k}" x2="${x - 19 * k}" y1="${y0}" y2="${y0 + sp * 4}" stroke="#222" stroke-width="${1.2 * k}"/>`; x += 6 * k; }
+  }
+  return o;
+}
+const mf = (x, y, k) => `<text x="${x}" y="${y}" font-size="${24 * k}" font-family="Georgia,serif" font-style="italic" font-weight="700" fill="#222" text-anchor="middle">mf</text>`;
+// An app stamp to compare with, centred on (x, y).
+function ref(kind, x, y, k) {
+  const t = (s, txt, it) => `<text x="${x}" y="${y}" dominant-baseline="central" text-anchor="middle" font-size="${s * k}" font-family="Georgia,serif" ${it ? 'font-style="italic"' : ''} font-weight="700" fill="#222">${txt}</text>`;
+  switch (kind) {
+    case 'acc': return `<path d="M${x - 8 * k} ${y - 5 * k} L${x + 8 * k} ${y} L${x - 8 * k} ${y + 5 * k}" fill="none" stroke="#222" stroke-width="${1.8 * k}"/>`;
+    case 'mf': return t(24, 'mf', 1);
+    case 'rit': return t(20, 'rit.', 1);
+    case 'box': return `<rect x="${x - 14 * k}" y="${y - 14 * k}" width="${28 * k}" height="${28 * k}" fill="none" stroke="#222" stroke-width="${2 * k}"/>` + t(19, 'A');
+    case 'coda': return `<ellipse cx="${x}" cy="${y}" rx="${11 * k}" ry="${14 * k}" fill="none" stroke="#222" stroke-width="${2.6 * k}"/><path d="M${x} ${y - 25 * k}V${y + 25 * k}M${x - 22 * k} ${y}H${x + 22 * k}" stroke="#222" stroke-width="${1.6 * k}"/>`;
+  }
+}
+// Five faint staff lines on the maker's paper, for design 4.
+function staffGuide() {
+  let o = ''; const sp = SP * K4, y0 = 150;
+  for (let i = 0; i < 5; i++) o += `<line x1="0" x2="${PADW}" y1="${y0 + i * sp}" y2="${y0 + i * sp}" stroke="#c4c4ca" stroke-width="1.5"/>`;
+  for (const [x, s] of [[70, 5], [150, 3], [400, 6], [470, 4]]) {
+    const y = y0 + s * sp / 2;
+    o += `<ellipse cx="${x}" cy="${y}" rx="${sp * .62}" ry="${sp * .45}" transform="rotate(-20 ${x} ${y})" fill="#cfcfd4"/>`;
+  }
+  return o;
+}
+
+class Maker {
+  constructor(el) {
+    this.el = el; this.v = +el.dataset.v;
+    this.st = {
+      mode: 'draw', strokes: sample(this.v === 4 ? 90 : 100), text: 'Breathe', font: 'serif', frame: 'none',
+      pic: false, inkOnly: true, paper: 80, rot: 0, size: this.v === 2 || this.v > 10 ? 32 : 36, mul: 1, tool: 'pen', pen: 5, color: COLORS[0],
+      name: '', undo: [], zoom: this.v === 5 ? 1 : 1, pos: null, exact: false,
+    };
+    this.build();
+  }
+  get H() { return this.v === 4 ? 260 : 200; }
+  build() {
+    const v = this.v;
+    const left = this.tabs() + this.canvas() + this.tools() + (v !== 5 ? this.scale() : '') + this.nameRow() +
+      '<p class="foot">Make your own: draw or write it on the page, box it with Select › Ink, then tap Save as stamp.</p>';
+    const body = v === 5 ? `<div class="cols"><div class="col">${left}</div><div class="col">${this.scale()}</div></div>` : left;
+    this.el.innerHTML = `<div class="sheet ${v === 5 ? 'wide' : ''}"><div class="hdr"><button class="cancel">Cancel</button><div class="ttl">New stamp</div><button class="save" data-act="save">✓ Save</button></div><div class="body">${body}</div></div>`;
+    this.bind(); this.refresh();
+  }
+  tabs() {
+    return `<div class="seg">${[['draw', 'Draw'], ['text', 'Text'], ['picture', 'Picture']].map(([m, l]) => `<button data-mode="${m}" class="${this.st.mode === m ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  }
+  canvas() {
+    const s = this.st, v = this.v, H = this.H, ar = `style="aspect-ratio:${PADW}/${H}"`;
+    const guide = v === 4 ? staffGuide() : '';
+    const note = v === 4 ? '<div class="scale-note">Shown 2½× bigger than on the page</div>' : '';
+    if (s.mode === 'draw')
+      return `<div class="canvas" ${ar}><svg class="pad" viewBox="0 0 ${PADW} ${H}">${guide}<g class="ink"></g></svg><div class="phint">Draw your stamp here</div>${note}</div>`;
+    if (s.mode === 'text') {
+      const tx = `<div class="tx f-${s.font} fr-${s.frame}" contenteditable="true" spellcheck="false">${esc(s.text)}</div>`;
+      if (v !== 4) return `<div class="canvas textc" ${ar}>${tx}</div>`;
+      return `<div class="canvas" ${ar}><svg class="full" viewBox="0 0 ${PADW} ${H}">${guide}</svg><div class="obj" data-obj>${tx}<i class="hdl"></i></div>${note}</div>`;
+    }
+    if (!s.pic)
+      return `<div class="canvas drop" ${ar}><div class="dz">${I.photo}<b>Drop a picture here</b><span>A photo of a mark on paper, or an image file. The paper is taken away.</span><div class="dzb"><button class="chip" data-act="pick">Choose picture</button><button class="chip" data-act="pick">Take photo</button><button class="chip" data-act="pick">Paste</button></div></div></div>`;
+    if (v !== 4) return `<div class="canvas" ${ar}><svg class="full" viewBox="0 0 ${PADW} ${H}" data-picview></svg></div>`;
+    return `<div class="canvas" ${ar}><svg class="full" viewBox="0 0 ${PADW} ${H}">${guide}</svg><div class="obj" data-obj><span class="osv"></span><i class="hdl"></i></div>${note}</div>`;
+  }
+  tools() {
+    const s = this.st;
+    if (s.mode === 'draw') return `<div class="tools">
+      <button class="ib ${s.tool === 'pen' ? 'on' : ''}" data-act="pen" title="Pen">${I.pen}</button>
+      <button class="ib ${s.tool === 'eraser' ? 'on' : ''}" data-act="eraser" title="Eraser">${I.eraser}</button><u></u>
+      ${[3, 5, 8].map(w => `<button class="ib w ${s.pen === w ? 'on' : ''}" data-act="w" data-w="${w}" title="Line width"><i style="width:${w + 2}px;height:${w + 2}px"></i></button>`).join('')}<u></u>
+      ${COLORS.map(c => `<button class="sw ${s.color === c ? 'on' : ''}" data-act="c" data-c="${c}" style="--c:${c}" title="Pen color"></button>`).join('')}
+      <span class="grow"></span>
+      <button class="ib" data-act="undo" title="Undo">${I.undo}</button><button class="ib" data-act="clear" title="Clear">${I.clear}</button></div>`;
+    if (s.mode === 'text') return `<div class="tools">
+      ${Object.entries(FONTS).map(([k, f]) => `<button class="chip fs ${s.font === k ? 'on' : ''}" data-act="font" data-f="${k}" style="font-family:${f.fam};font-style:${f.style};font-weight:${f.w}">${f.label}</button>`).join('')}<u></u>
+      ${FRAMES.map(f => `<button class="ib ${s.frame === f ? 'on' : ''}" data-act="frame" data-f="${f}" title="${f === 'none' ? 'No frame' : f[0].toUpperCase() + f.slice(1)}">${I['f' + f]}</button>`).join('')}</div>`;
+    return `<div class="tools ${s.pic ? '' : 'off'}">
+      <div class="mini"><button data-act="ink" class="${s.inkOnly ? 'on' : ''}">Ink only</button><button data-act="keep" class="${s.inkOnly ? '' : 'on'}">Keep colors</button></div><u></u>
+      <span class="tl">Remove paper</span><input class="pr" type="range" min="0" max="100" value="${s.paper}" data-act="paper"><u></u>
+      <button class="ib" data-act="rotate" title="Rotate">${I.rotate}</button><button class="chip" data-act="pick">Replace</button></div>`;
+  }
+  slider() {
+    return `<div class="slide"><span class="sl">Size</span><button data-act="smaller">−</button><input type="range" min="16" max="80" step="2" data-act="size"><button data-act="bigger">+</button><b data-num></b></div>`;
+  }
+  scale() {
+    const v = this.v, s = this.st;
+    const glyph = (r, on) => `<svg width="40" height="30" viewBox="0 0 40 30">${ref(r.ref, 20, 15, .55).replaceAll('#222', on ? '#15161b' : '#e8e8ea')}</svg>`;
+    if (v === 11) return `<div class="labrow"><span class="lab">As big as</span><button class="link" data-act="exact">${s.exact ? 'Done' : 'Exact'}</button></div>
+      ${s.exact ? this.slider() : `<div class="chips">${REFS.map(r => `<button data-act="rung" data-s="${r.s}" title="${r.label}">${glyph(r)}</button>`).join('')}</div>`}
+      <div class="paper cmp" data-cmp><svg class="mus"></svg></div>`;
+    if (v === 12) return `<div class="labrow"><span class="lab">As big as<span>tap one</span></span><button class="link" data-act="exact">${s.exact ? 'Done' : 'Exact'}</button></div>
+      <div class="paper strip12" data-staff12><svg class="mus"></svg></div>${s.exact ? this.slider() : ''}`;
+    if (v === 13) return `<div class="lab">Size</div><p class="match" data-match></p><div class="paper cmp" data-cmp><svg class="mus"></svg></div>
+      <input type="range" min="16" max="80" step="2" data-act="size" style="width:100%;accent-color:var(--amber);margin:0">
+      <div class="ticks">${REFS.map(r => `<button data-act="rung" data-s="${r.s}" style="left:${(r.s - 16) / 64 * 100}%" title="${r.label}">${glyph(r)}</button>`).join('')}</div>`;
+    if (v === 14) return `<div class="lab">Size</div><div class="stepper"><button data-act="prev">−</button>
+      <div class="cmpw"><div class="paper cmp" data-cmp><svg class="mus"></svg></div><div class="cap" data-cap></div></div><button data-act="next">+</button></div>`;
+    if (v === 15) return `<div class="fold"><span class="fl">Size</span><div class="paper cmp" data-cmp><svg class="mus"></svg></div>
+      <button class="pick" data-act="pop">As big as <i data-cap></i> ▾</button>
+      ${s.pop ? `<div class="pop"><div class="ladder">${REFS.map((r, i) => `<button class="rung" data-act="rung" data-s="${r.s}"><span class="rl">${r.label}</span><span class="paper rp" data-rung="${i}"><svg class="mus"></svg></span></button>`).join('')}</div>${this.slider()}</div>` : ''}</div>`;
+    if (v === 1) return `<div class="lab">On the page<span>at reading size</span></div><div class="paper" data-strip><svg class="mus"></svg></div>${this.slider()}
+      <p class="hint">Starts as big as the app's own stamps. The stamps card's Size makes all stamps bigger or smaller together.</p>`;
+    if (v === 2) return `<div class="lab">As big as</div><div class="ladder">${REFS.map((r, i) => `<button class="rung" data-act="rung" data-s="${r.s}"><span class="rl">${r.label}</span><span class="paper rp" data-rung="${i}"><svg class="mus"></svg></span></button>`).join('')}</div>
+      <button class="more" data-act="exact">Exact size ${s.exact ? '▴' : '▾'}</button>${s.exact ? this.slider() : ''}`;
+    if (v === 3) return `<div class="lab">On the page<span>drag the corner to resize, the stamp to move it</span></div>
+      <div class="paper" data-page style="height:200px"><svg class="mus"></svg><div class="obj placed" data-obj><span class="osv"></span><i class="hdl"></i></div>
+      <b class="badge" data-num></b><div class="zoom"><button data-act="zoom" data-z="1" class="${s.zoom === 1 ? 'on' : ''}">Actual size</button><button data-act="zoom" data-z="2" class="${s.zoom === 2 ? 'on' : ''}">2×</button></div></div>`;
+    if (v === 4) return `<div class="lab">Actual size</div><div class="paper" data-strip><svg class="mus"></svg></div>
+      <div class="steps"><span class="sl">Drag the corner on the staff above, or step it here</span><button data-act="smaller">−</button><b data-num></b><button data-act="bigger">+</button></div>`;
+    return `<div class="lab">On your page<span>tap to move the stamp</span></div>
+      <div class="zoomrow">${[[.7, 'Zoomed out'], [1, 'Fit width'], [1.4, 'Zoomed in']].map(([z, l]) => `<button data-act="zoom" data-z="${z}" class="${s.zoom === z ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="paper page5" data-page style="height:270px"><svg class="mus"></svg><div class="obj placed" data-obj><span class="osv"></span></div></div>
+      ${this.slider()}<p class="hint">The stamps card's Size makes all stamps bigger or smaller together.</p>`;
+  }
+  nameRow() {
+    return `<label class="name"><span>Name</span><input data-act="name" value="${esc(this.st.name)}"></label>`;
+  }
+
+  // The size shown to the user: for a drawing in design 4, worked out from how big it's drawn.
+  shownSize() {
+    const s = this.st;
+    if (this.v === 4 && s.mode === 'draw') { const g = geom(s, 4); return g ? Math.round(g.h / .8) : 0; }
+    return s.size;
+  }
+  setSize(n) {
+    const s = this.st;
+    if (this.v === 4 && s.mode === 'draw') { s.mul = clamp(s.mul * n / Math.max(1, this.shownSize()), .3, 3); }
+    else s.size = clamp(Math.round(n), 16, 80);
+    this.refresh();
+  }
+
+  bind() {
+    const el = this.el, s = this.st;
+    el.onclick = e => {
+      const m = e.target.closest('[data-mode]');
+      if (m) { s.mode = m.dataset.mode; return this.build(); }
+      const a = e.target.closest('[data-act]'); if (!a) return;
+      const act = a.dataset.act;
+      if (['size', 'paper', 'name'].includes(act)) return;
+      const step = this.v === 4 && s.mode === 'draw' ? 2 : 2;
+      switch (act) {
+        case 'pen': case 'eraser': s.tool = act; return this.build();
+        case 'w': s.pen = +a.dataset.w; s.tool = 'pen'; return this.build();
+        case 'c': s.color = a.dataset.c; s.tool = 'pen'; return this.build();
+        case 'undo': if (s.undo.length) s.strokes = s.undo.pop(); return this.refresh();
+        case 'clear': s.undo.push(s.strokes); s.strokes = []; return this.refresh();
+        case 'font': s.font = a.dataset.f; return this.build();
+        case 'frame': s.frame = a.dataset.f; return this.build();
+        case 'pick': s.pic = true; s.rot = 0; return this.build();
+        case 'ink': s.inkOnly = true; return this.build();
+        case 'keep': s.inkOnly = false; return this.build();
+        case 'rotate': s.rot = (s.rot + 90) % 360; return this.refresh();
+        case 'smaller': return this.setSize(this.shownSize() - step);
+        case 'bigger': return this.setSize(this.shownSize() + step);
+        case 'rung': s.size = +a.dataset.s; if (s.pop) { s.pop = false; return this.build(); } return this.refresh();
+        case 'exact': s.exact = !s.exact; return this.build();
+        case 'zoom': s.zoom = +a.dataset.z; return this.build();
+        case 'prev': case 'next': {
+          const i = clamp(nearest(s.size) + (act === 'next' ? 1 : -1), 0, REFS.length - 1);
+          s.size = REFS[i].s; return this.refresh();
+        }
+        case 'pop': s.pop = !s.pop; return this.build();
+      }
+    };
+    el.oninput = e => {
+      const a = e.target.dataset.act;
+      if (a === 'size') this.setSize(+e.target.value);
+      else if (a === 'paper') { s.paper = +e.target.value; this.refresh(); }
+      else if (a === 'name') s.name = e.target.value;
+      else if (e.target.classList.contains('tx')) { s.text = e.target.innerText.replace(/\n/g, ' '); this.refresh(); }
+    };
+    el.onkeydown = e => { if (e.target.classList.contains('tx') && e.key === 'Enter') e.preventDefault(); };
+
+    const pad = el.querySelector('svg.pad');
+    if (pad) {
+      let cur = null;
+      const at = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * PADW, (e.clientY - r.top) / r.height * this.H]; };
+      const erase = p => {
+        const keep = s.strokes.filter(t => !t.pts.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 12));
+        if (keep.length !== s.strokes.length) { s.strokes = keep; this.refresh(); }
+      };
+      pad.onpointerdown = e => {
+        pad.setPointerCapture(e.pointerId); s.undo.push(s.strokes.slice());
+        if (s.tool === 'eraser') { erase(at(e)); cur = 'erase'; return; }
+        cur = { pts: [at(e)], w: s.pen, c: s.color }; s.strokes = [...s.strokes, cur]; this.refresh();
+      };
+      pad.onpointermove = e => {
+        if (!cur) return;
+        if (cur === 'erase') return erase(at(e));
+        cur.pts.push(at(e)); this.refresh();
+      };
+      pad.onpointerup = pad.onpointercancel = () => { cur = null; };
+    }
+
+    // The placed or on-staff stamp: drag the corner to resize, the stamp to move it.
+    const obj = el.querySelector('[data-obj]');
+    if (obj) {
+      const hdl = obj.querySelector('.hdl');
+      if (hdl) hdl.onpointerdown = e => {
+        e.stopPropagation(); e.preventDefault(); hdl.setPointerCapture(e.pointerId);
+        const r = obj.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const d0 = Math.hypot(e.clientX - cx, e.clientY - cy), s0 = this.shownSize();
+        hdl.onpointermove = m => this.setSize(s0 * Math.hypot(m.clientX - cx, m.clientY - cy) / d0);
+        hdl.onpointerup = () => { hdl.onpointermove = null; };
+      };
+      if (this.v === 3) obj.onpointerdown = e => {
+        if (e.target === hdl) return;
+        obj.setPointerCapture(e.pointerId);
+        const p0 = { ...s.pos }, x0 = e.clientX, y0 = e.clientY, k = s.zoom;
+        obj.onpointermove = m => { s.pos = { x: p0.x + (m.clientX - x0) / k, dy: p0.dy - (m.clientY - y0) / k }; this.refresh(); };
+        obj.onpointerup = () => { obj.onpointermove = null; };
+      };
+    }
+    const page5 = this.v === 5 && el.querySelector('[data-page]');
+    if (page5) page5.onclick = e => {
+      const r = page5.getBoundingClientRect(), k = s.zoom, g = geom(s, 5);
+      const h = g ? g.h * k : 0;
+      s.pos = { x: (e.clientX - r.left) / k, dy: (this.y5(k) - (e.clientY - r.top) - h / 2) / k };
+      this.refresh();
+    };
+  }
+  y5(k) { return 60 + 0 * k; }
+
+  refresh() {
+    const s = this.st, v = this.v, el = this.el, g = geom(s, v);
+    const ink = el.querySelector('.ink');
+    if (ink) {
+      ink.innerHTML = s.strokes.map(t => `<path d="${dpath(t.pts)}" fill="none" stroke="${t.c}" stroke-width="${t.w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+      el.querySelector('.phint').style.display = s.strokes.length ? 'none' : '';
+    }
+    el.querySelector('.save').disabled = !g;
+    const name = el.querySelector('[data-act=name]');
+    name.placeholder = s.mode === 'text' && s.text.trim() ? s.text.trim() : s.mode === 'draw' ? 'Drawing' : s.mode === 'picture' ? 'Picture' : 'Stamp name';
+    const n = this.shownSize();
+    el.querySelectorAll('[data-num]').forEach(b => b.textContent = v === 3 ? `Size ${n}` : n);
+    el.querySelectorAll('input[data-act=size]').forEach(i => i.value = n);
+
+    const pv = el.querySelector('[data-picview]');
+    if (pv) {
+      const h = 110, sc = h / 64, odd = (s.rot / 90) % 2 === 1, w = (odd ? 64 : 100) * sc, hh = (odd ? 100 : 64) * sc;
+      const cx = PADW / 2, cy = 92, a = 1 - s.paper / 100;
+      pv.innerHTML = `<rect width="${PADW}" height="200" fill="#e6dcc3" opacity="${a}"/>
+        <g transform="translate(${cx},${cy}) rotate(${s.rot}) scale(${sc}) translate(-50,-32)">${eye(s.inkOnly ? '#1b1c20' : null)}</g>
+        <rect x="${cx - w / 2 - 10}" y="${cy - hh / 2 - 10}" width="${w + 20}" height="${hh + 20}" fill="none" stroke="#f5b841" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="${cx}" y="${cy + hh / 2 + 26}" text-anchor="middle" font-size="12" fill="rgba(0,0,0,.5)" font-family="system-ui">Trimmed to the mark</text>`;
+    }
+
+    if (v === 1 || v === 4) {
+      const strip = el.querySelector('[data-strip]'), W = strip.clientWidth;
+      const h = g ? g.h : 0, y0 = Math.max(48, h + 16), H = y0 + 36 + 36;
+      strip.style.height = H + 'px';
+      strip.querySelector('svg').innerHTML = music(W, 1, y0, 2) + mf(W * .22, y0 + 36 + 24, 1) +
+        (g ? stampSVG(s, v, 1, W * .52 - g.w / 2, y0 - 8 - h) : '');
+    }
+    if (v === 2) {
+      el.querySelectorAll('[data-rung]').forEach(p => {
+        const r = REFS[+p.dataset.rung], W = p.clientWidth, H = p.clientHeight, k = .75;
+        const t = { ...s, size: r.s }, gg = geom(t, 2);
+        let o = ''; const sp = SP * k, y0 = H / 2 - sp * 2;
+        for (let i = 0; i < 5; i++) o += `<line x1="0" x2="${W}" y1="${y0 + i * sp}" y2="${y0 + i * sp}" stroke="#d4d4d8"/>`;
+        o += ref(r.ref, 30, H / 2, k);
+        if (gg) o += stampSVG(t, 2, k, 72, H / 2 - gg.h * k / 2);
+        p.querySelector('svg').innerHTML = o;
+        p.parentElement.classList.toggle('on', s.size === r.s);
+      });
+    }
+    if (v === 3 || v === 5) {
+      const page = el.querySelector('[data-page]'), W = page.clientWidth, H = page.clientHeight, k = s.zoom;
+      const y0 = v === 3 ? H - 36 * k - 30 : this.y5(k);
+      if (!s.pos) s.pos = { x: W * .5, dy: 8 };
+      let o = music(W, k, y0, 1);
+      if (v === 5) { const y1 = y0 + 36 * k + 70 * k; o += music(W, k, y1, 6) + mf(W * .3, y0 + 36 * k + 26 * k, k); }
+      else o += mf(W * .2, y0 + 36 * k + 24 * k, k);
+      page.querySelector('svg').innerHTML = o;
+      const obj = page.querySelector('[data-obj]');
+      obj.style.display = g ? '' : 'none';
+      if (g) {
+        const w = g.w * k, h = g.h * k;
+        obj.style.left = clamp(s.pos.x * k - w / 2, 4, W - w - 4) + 'px';
+        obj.style.top = clamp(y0 - s.pos.dy * k - h, 4, H - h - 4) + 'px';
+        obj.querySelector('.osv').innerHTML = stampSVG(s, v, k);
+      }
+    }
+    if (v === 4 && s.mode !== 'draw') {
+      const obj = el.querySelector('[data-obj]');
+      if (obj) {
+        const c = obj.parentElement, cw = c.clientWidth, kp = K4 * cw / PADW;
+        if (s.mode === 'text') {
+          const tx = obj.querySelector('.tx');
+          tx.style.fontSize = s.size * .6 * kp + 'px';
+          obj.style.display = '';
+        } else obj.querySelector('.osv').innerHTML = stampSVG(s, 4, kp);
+        const r = obj.getBoundingClientRect();
+        obj.style.left = (cw - r.width) / 2 + 'px';
+        obj.style.top = Math.max(26, 142 * cw / PADW - r.height) + 'px';
+      }
+    }
+    if (v >= 11) this.compact();
+  }
+  compact() {
+    const s = this.st, v = this.v, el = this.el, ni = nearest(s.size);
+    el.querySelectorAll('[data-cmp]').forEach(p => p.querySelector('svg').innerHTML = cmp(p.clientWidth, p.clientHeight, ni, s, v === 15 ? .6 : .75));
+    el.querySelectorAll('button[data-act=rung]').forEach(b => {
+      const on = +b.dataset.s === s.size; b.classList.toggle('on', on);
+      if (v === 11 || v === 13) b.innerHTML = `<svg width="40" height="30" viewBox="0 0 40 30">${ref(REFS.find(r => r.s === +b.dataset.s).ref, 20, 15, .55).replaceAll('#222', on && v === 11 ? '#15161b' : '#e8e8ea')}</svg>`;
+    });
+    el.querySelectorAll('[data-rung]').forEach(p => {
+      const r = REFS[+p.dataset.rung];
+      p.querySelector('svg').innerHTML = cmp(p.clientWidth, p.clientHeight, +p.dataset.rung, { ...s, size: r.s }, .65);
+    });
+    el.querySelectorAll('[data-cap]').forEach(c => c.innerHTML = v === 14 ? `As big as <b>${REFS[ni].label}</b>` : REFS[ni].label);
+    el.querySelectorAll('[data-act=prev]').forEach(b => b.disabled = ni === 0);
+    el.querySelectorAll('[data-act=next]').forEach(b => b.disabled = ni === REFS.length - 1);
+    const m = el.querySelector('[data-match]');
+    if (m) m.innerHTML = matchText(s.size);
+    const st12 = el.querySelector('[data-staff12]');
+    if (st12) {
+      const W = st12.clientWidth, H = st12.clientHeight, k = .8, sp = SP * k, y0 = H - sp * 4 - 16;
+      let o = '';
+      for (let i = 0; i < 5; i++) o += `<line x1="0" x2="${W}" y1="${y0 + i * sp}" y2="${y0 + i * sp}" stroke="#c9c9ce"/>`;
+      const cy = y0 + sp * 2;
+      REFS.forEach((r, i) => {
+        const x = W * (i + .5) / REFS.length, on = r.s === s.size;
+        o += `<g data-act="rung" data-s="${r.s}" style="cursor:pointer"><rect x="${x - W / 10}" y="0" width="${W / 5}" height="${H}" fill="transparent"/>${ref(r.ref, x, cy, k)}${on ? `<rect x="${x - 16}" y="${H - 7}" width="32" height="3" rx="1.5" fill="#f5b841"/>` : ''}</g>`;
+      });
+      const g = geom(s, v);
+      if (g) {
+        const x = W * (ni + .5) / REFS.length, w = g.w * k, h = g.h * k;
+        o += `<g style="pointer-events:none">${stampSVG(s, v, k, clamp(x - w / 2, 4, W - w - 4), Math.max(4, y0 - 14 - h))}</g>`;
+      }
+      st12.querySelector('svg').innerHTML = o;
+    }
+  }
+}
+
+// The size closest to [n], as an index into REFS.
+function nearest(n) { let b = 0; REFS.forEach((r, i) => { if (Math.abs(r.s - n) < Math.abs(REFS[b].s - n)) b = i; }); return b; }
+function matchText(n) {
+  const i = REFS.findIndex(r => r.s === n);
+  if (i >= 0) return `As big as <i>${REFS[i].label}</i>`;
+  if (n < REFS[0].s) return `Smaller than <i>${REFS[0].label}</i>`;
+  if (n > REFS.at(-1).s) return `Bigger than <i>${REFS.at(-1).label}</i>`;
+  const j = REFS.findIndex(r => r.s > n);
+  return `Between <i>${REFS[j - 1].label}</i> and <i>${REFS[j].label}</i>`;
+}
+// App stamp [ri] beside the user's, centred on a faint staff, k px a unit.
+function cmp(W, H, ri, st, k) {
+  const sp = SP * k, y0 = H / 2 - sp * 2; let o = '';
+  for (let i = 0; i < 5; i++) o += `<line x1="0" x2="${W}" y1="${y0 + i * sp}" y2="${y0 + i * sp}" stroke="#d4d4d8"/>`;
+  const g = geom(st, 0), gap = 16;
+  const rw = 44 * k, total = rw + gap + (g ? g.w * k : 0), x0 = Math.max(6, (W - total) / 2);
+  o += ref(REFS[ri].ref, x0 + rw / 2, H / 2, k);
+  if (g) o += stampSVG(st, 0, k, x0 + rw + gap, H / 2 - g.h * k / 2);
+  return o;
+}
+const makers = [...document.querySelectorAll('.mk')].map(el => new Maker(el));
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => makers.forEach(m => m.refresh()), 80); });
+</script>
+</body>
+</html>

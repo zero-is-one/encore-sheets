@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Strøk, pust, min fermat…",
   "annotationStampSearchHint": "Søk i stempler",
   "annotationStampNoMatch": "Ingen stempler samsvarer med «{query}».",
-  "annotationStampMineEmpty": "Lag ditt eget: tegn eller skriv det på siden, ramm det inn med Velg › Blekk, og trykk deretter på Lagre som stempel.",
   "annotationStampSize": "Størrelse",
   "annotationStampTabRecent": "Nylige",
   "annotationStampTabMine": "Mine",

@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Bogenstrich, Atmen, meine Fermate…",
   "annotationStampSearchHint": "Stempel suchen",
   "annotationStampNoMatch": "Kein Stempel passt zu „{query}“.",
-  "annotationStampMineEmpty": "Erstelle eigene: Zeichne oder schreibe auf die Seite, umrahme es mit Auswählen › Striche und tippe dann auf „Als Stempel speichern“.",
   "annotationStampSize": "Größe",
   "annotationStampTabRecent": "Zuletzt",
   "annotationStampTabMine": "Eigene",

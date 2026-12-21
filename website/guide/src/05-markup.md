@@ -45,7 +45,9 @@ The eraser's **Drag across** takes a filled shape away whole.
 
 Tap **Stamps**, pick a sign and tap the page to place it. The **Stamps** button on the rail shows the stamp you picked. Search for one, or browse dynamics, accidentals, articulation, ornaments, fingering and more. Tap a stamp you've placed to move, resize, recolor or delete it.
 
-Make your own with **New stamp**: type it, draw it, or use a picture, whose white paper is removed. You can also select some ink and tap **Save as stamp**.
+Make your own with **New stamp**: draw it, type it, or use a picture. Text is typed straight onto the paper, in the font and frame you choose. A picture is trimmed to the mark; turn up **Remove paper** for a photo on gray paper, or tap **Rotate**. **On the page** shows your stamp above a staff at reading size, beside an *mf*, so you can set its **Size** against the music. You can also select some ink and tap **Save as stamp**.
+
+The **Size** in the stamps card makes all stamps bigger or smaller, your own included.
 
 ### Text
 

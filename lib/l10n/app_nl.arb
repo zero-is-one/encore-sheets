@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Streek, ademhaling, mijn fermate…",
   "annotationStampSearchHint": "Zoek stempels",
   "annotationStampNoMatch": "Geen stempels komen overeen met “{query}”.",
-  "annotationStampMineEmpty": "Maak je eigen: teken of schrijf het op de pagina, omkader het met Selecteer › Inkt en tik dan op Bewaar als stempel.",
   "annotationStampSize": "Grootte",
   "annotationStampTabRecent": "Recent",
   "annotationStampTabMine": "Eigen",

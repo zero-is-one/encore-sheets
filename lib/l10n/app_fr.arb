@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Coup d’archet, respiration, mon point d’orgue…",
   "annotationStampSearchHint": "Rechercher des tampons",
   "annotationStampNoMatch": "Aucun tampon ne correspond à « {query} ».",
-  "annotationStampMineEmpty": "Créez le vôtre : dessinez-le ou écrivez-le sur la page, encadrez-le avec Sélection › Tracés, puis touchez Enregistrer comme tampon.",
   "annotationStampSize": "Taille",
   "annotationStampTabRecent": "Récents",
   "annotationStampTabMine": "Les miens",

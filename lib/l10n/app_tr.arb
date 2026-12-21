@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Yay yönü, nefes, benim fermata’m…",
   "annotationStampSearchHint": "Damgalarda ara",
   "annotationStampNoMatch": "“{query}” ile eşleşen damga yok.",
-  "annotationStampMineEmpty": "Kendinizinkini yapın: sayfaya çizin veya yazın, Seç › Mürekkep ile kutu içine alın, sonra Damga olarak kaydet’e dokunun.",
   "annotationStampSize": "Boyut",
   "annotationStampTabRecent": "Son kullanılanlar",
   "annotationStampTabMine": "Benimkiler",

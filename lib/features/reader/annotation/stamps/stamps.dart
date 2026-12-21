@@ -59,7 +59,9 @@ List<StampDef> searchStamps(String query) {
 /// The ink a tap with stamp [id] places at [at] (page fractions): one
 /// glyph or text item, or a saved stamp's items centred there, all in
 /// [color] (unless it was drawn in its own colours) on [layer], at the
-/// palette's opacity, on a page of [aspect] (width over height).
+/// palette's size and opacity, on a page of [aspect] (width over height).
+/// A saved stamp is kept at the palette's default size, so it grows and
+/// shrinks with the palette's size as the app's own stamps do.
 List<InkItem> stampInk(
   String id,
   Offset at,
@@ -72,8 +74,11 @@ List<InkItem> stampInk(
     final mine = CustomStamps.shared.byId(id);
     final saved = mine?.items ?? const <InkItem>[];
     final keep = mine?.keepColours ?? false;
+    final grow = StampPrefs.shared.size / StampPrefs.defaultSize;
     return [
-      for (final i in inkFromLetter(saved, aspect))
+      for (final i in inkFromLetter([
+        for (final i in saved) i.scaled(grow, Offset.zero),
+      ], aspect))
         (keep ? i.moved(at) : i.moved(at).recoloured(color))
             .onLayer(layer)
             .withOpacity(i.opacity * opacity),

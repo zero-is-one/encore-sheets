@@ -416,7 +416,6 @@
   "annotationSaveAsStampHint": "Vonás, levegővétel, saját fermata…",
   "annotationStampSearchHint": "Bélyegzők keresése",
   "annotationStampNoMatch": "Nincs a keresésnek megfelelő bélyegző: „{query}”.",
-  "annotationStampMineEmpty": "Készíts sajátot: rajzold vagy írd az oldalra, keretezd be a Kijelölés › Tinta eszközzel, majd koppints a Mentés bélyegzőként gombra.",
   "annotationStampSize": "Méret",
   "annotationStampTabRecent": "Legutóbbiak",
   "annotationStampTabMine": "Sajátok",
