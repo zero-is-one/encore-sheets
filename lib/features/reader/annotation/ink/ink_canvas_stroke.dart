@@ -147,6 +147,7 @@ extension _Stroke on _InkCanvasState {
           _points.first,
           _points.last,
           layer: layer,
+          aspect: _aspect,
         );
       default:
         return null;

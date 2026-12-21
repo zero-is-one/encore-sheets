@@ -2,22 +2,26 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/pdf/page_shape.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../annotation_session.dart';
 import 'ink_lasso.dart';
 import 'ink_model.dart';
 import 'ink_text_metrics.dart';
 
-/// The two wings of an arrowhead at [tip], pointing away from [from].
-(Offset, Offset) _wings(Offset from, Offset tip) {
-  final d = tip - from;
+/// The two wings of an arrowhead at [tip], pointing away from [from], on a
+/// page of [aspect] (width over height). Measured in page widths both ways,
+/// so the wings are as long as each other and lean out evenly on the page.
+(Offset, Offset) _wings(Offset from, Offset tip, double aspect) {
+  final d = (tip - from).scale(1, 1 / aspect);
   final len = d.distance;
   final u = d / len;
   final head = math.min(0.025, len / 3);
   Offset wing(double angle) {
     final c = math.cos(angle);
     final s = math.sin(angle);
-    return tip - Offset(u.dx * c - u.dy * s, u.dx * s + u.dy * c) * head;
+    final back = Offset(u.dx * c - u.dy * s, u.dx * s + u.dy * c) * head;
+    return tip - back.scale(1, aspect);
   }
 
   return (wing(0.5), wing(-0.5));
@@ -41,24 +45,30 @@ Offset _bend(Offset a, Offset control, Offset b, double t) =>
 /// The outline of [shape] dragged from [a] to [b], as one stroke's points
 /// (page fractions). Hairpins open towards [b] (crescendo) or close. A
 /// slur dragged left to right arches up, right to left it hangs down.
-List<Offset> shapePoints(ShapeKind shape, Offset a, Offset b) {
+/// Arrowheads are shaped for a page of [aspect] (width over height).
+List<Offset> shapePoints(
+  ShapeKind shape,
+  Offset a,
+  Offset b, {
+  double aspect = letterAspect,
+}) {
   final box = Rect.fromPoints(a, b);
   switch (shape) {
     case ShapeKind.line:
       return [a, b];
     case ShapeKind.arrow:
       if (a == b) return [a, b];
-      final (w1, w2) = _wings(a, b);
+      final (w1, w2) = _wings(a, b, aspect);
       return [a, b, w1, b, w2];
     case ShapeKind.twoWay:
       if (a == b) return [a, b];
-      final (a1, a2) = _wings(b, a);
-      final (b1, b2) = _wings(a, b);
+      final (a1, a2) = _wings(b, a, aspect);
+      final (b1, b2) = _wings(a, b, aspect);
       return [a1, a, a2, a, b, b1, b, b2];
     case ShapeKind.curvedArrow:
       if (a == b) return [a, b];
       final (pts, control) = _arc(a, b);
-      final (w1, w2) = _wings(control, b);
+      final (w1, w2) = _wings(control, b, aspect);
       return [...pts, w1, b, w2];
     case ShapeKind.rectangle:
       return [a, Offset(b.dx, a.dy), b, Offset(a.dx, b.dy), a];

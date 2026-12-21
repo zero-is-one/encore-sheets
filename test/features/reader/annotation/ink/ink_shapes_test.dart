@@ -15,7 +15,7 @@ const _yellow = Color(0xFFFACC15);
 
 /// [kind]'s points on a page of [size].
 List<Offset> _pixels(ShapeKind kind, Size size, [Offset to = _b]) => [
-  for (final p in shapePoints(kind, _a, to))
+  for (final p in shapePoints(kind, _a, to, aspect: size.width / size.height))
     Offset(p.dx * size.width, p.dy * size.height),
 ];
 
@@ -55,14 +55,48 @@ void main() {
     }
   });
 
+  test('an arrow is a line and two even wings, each from the tip', () {
+    for (final size in const [Size(800, 1035), Size(1035, 800)]) {
+      final heads = {
+        ShapeKind.arrow: 1,
+        ShapeKind.curvedArrow: 1,
+        ShapeKind.twoWay: 2,
+      };
+      for (final MapEntry(key: kind, value: count) in heads.entries) {
+        final pts = _pixels(kind, size);
+        final (from, to) = arrowShaft(pts);
+        final lines = strokePath(
+          pts,
+          const InkStyle(straight: true),
+        ).computeMetrics().toList();
+        expect(lines, hasLength(1 + count * 2), reason: '$kind');
+        final wings = lines.skip(1).toList();
+        for (final (n, m) in wings.indexed) {
+          final tip = count == 2 && n < 2 ? pts[from] : pts[to];
+          final start = m.getTangentForOffset(0)!.position;
+          expect((start - tip).distance, closeTo(0, 0.01), reason: '$kind');
+          expect(m.length, closeTo(wings.first.length, 0.01));
+        }
+      }
+      // Both wings lean out from the line by the same angle.
+      final p = _pixels(ShapeKind.arrow, size);
+      final line = (p[1] - p[0]).direction;
+      expect(
+        (p[1] - p[2]).direction - line,
+        closeTo(line - (p[3] - p[4]).direction, 0.001),
+      );
+    }
+  });
+
   test("a dashed arrow's head stays solid; a cross draws each arm once", () {
     const style = InkStyle(straight: true, dashed: true);
     const size = Size(800, 1035);
     final arrow = _pixels(ShapeKind.arrow, size);
-    final head = dashedStroke(arrow, style, 2).computeMetrics().last;
-    final wings =
-        (arrow[2] - arrow[1]).distance * 2 + (arrow[4] - arrow[3]).distance;
-    expect(head.length, closeTo(wings, 0.01));
+    final lines = dashedStroke(arrow, style, 2).computeMetrics().toList();
+    final wing = (arrow[2] - arrow[1]).distance;
+    for (final m in lines.sublist(lines.length - 2)) {
+      expect(m.length, closeTo(wing, 0.01));
+    }
 
     final cross = _pixels(ShapeKind.cross, size);
     final arms = strokePath(

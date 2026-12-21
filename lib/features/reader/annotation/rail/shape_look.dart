@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/pdf/page_shape.dart';
 import '../../../../core/theme/ink_colors.dart';
 import '../ink/ink_model.dart';
 import '../ink/ink_shapes.dart';
@@ -59,16 +60,23 @@ class ShapeLook {
     fillOpacity: fillOpacity ?? this.fillOpacity,
   );
 
-  /// [kind] dragged from [a] to [b] (page fractions) in this style. Shapes
-  /// keep their corners sharp: arrowheads, boxes, hairpins.
-  InkItem ink(ShapeKind kind, Offset a, Offset b, {int layer = 0}) => InkItem(
+  /// [kind] dragged from [a] to [b] (page fractions) in this style, on a
+  /// page of [aspect] (width over height). Shapes keep their corners sharp:
+  /// boxes, hairpins.
+  InkItem ink(
+    ShapeKind kind,
+    Offset a,
+    Offset b, {
+    int layer = 0,
+    double aspect = letterAspect,
+  }) => InkItem(
     kind: InkKind.pen,
     layer: layer,
     // Without an outline: the fill's color, fully clear.
     color: color ?? (fill ?? InkColors.red).withValues(alpha: 0),
     width: size,
     opacity: opacity,
-    points: shapePoints(kind, a, b),
+    points: shapePoints(kind, a, b, aspect: aspect),
     style: InkStyle(
       straight: true,
       dashed: dashed,
