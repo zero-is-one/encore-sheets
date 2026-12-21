@@ -6,7 +6,8 @@ name: User guide snapshot
 # Needs the same secret and variable as website.yml.
 on:
   push:
-    tags: ["v*.*.*"]
+    # Not test versions like v1.2.0-beta.1.
+    tags: ["v*.*.*", "!v*-*"]
   workflow_dispatch:
     inputs:
       tag:
