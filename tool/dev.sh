@@ -21,8 +21,9 @@ ios_share="$(git rev-parse --show-toplevel)/ios/Flutter/Share.xcconfig"
 ios_widget="$(git rev-parse --show-toplevel)/ios/Flutter/Widget.xcconfig"
 rm -f "$ios_icloud" "$mac_icloud" "$ios_share" "$ios_widget"
 # Cloud ids (Dropbox, Google Drive, OneDrive): names only are printed.
-cloud=
-if command -v gh >/dev/null 2>&1; then
+# CI, whose token can't read variables, passes them in ENCORE_IDS instead.
+cloud=${ENCORE_IDS:-}
+if [ -z "$cloud" ] && command -v gh >/dev/null 2>&1; then
   cloud=$(gh variable list --json name,value \
     --jq '.[] | select(.name | startswith("ENCORE_")) | "\(.name)=\(.value)"' \
     2>/dev/null) || cloud=

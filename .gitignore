@@ -87,6 +87,8 @@ android/.kotlin/
 
 # Written by tool/dev.sh from the ENCORE_GOOGLE_ID GitHub variable
 /ios/Flutter/Google.xcconfig
+# Written by .github/workflows/testflight.yml
+/ios/Flutter/Signing.xcconfig
 # Written by tool/dev.sh when ENCORE_ICLOUD is true
 /ios/Flutter/ICloud.xcconfig
 /macos/Runner/Configs/ICloud.xcconfig

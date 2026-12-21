@@ -34,7 +34,7 @@ import UIKit
   /// A new scene: a score window when one was asked for. The app keeps one
   /// main window, so another one asked for (from the app switcher) opens as
   /// a score window on its score list instead of a second copy of the app.
-  func application(
+  override func application(
     _ application: UIApplication,
     configurationForConnecting connectingSceneSession: UISceneSession,
     options: UIScene.ConnectionOptions

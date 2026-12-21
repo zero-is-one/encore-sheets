@@ -1,5 +1,9 @@
 #include "Generated.xcconfig"
 
+// TestFlight builds: .github/workflows/testflight.yml writes Signing.xcconfig
+// (optional) with the distribution certificate and profile.
+#include? "Signing.xcconfig"
+
 // Google Drive sign-in on iOS comes back to the reversed iOS client id
 // ("com.googleusercontent.apps.123-abc"). tool/dev.sh writes Google.xcconfig
 // (optional, beside this file); "encore" when Google isn't set up.
