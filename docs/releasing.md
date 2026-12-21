@@ -69,6 +69,7 @@ GitHub Actions secrets `ANDROID_RELEASE_KEYSTORE` (the file, base64) and
 `ANDROID_RELEASE_PASSWORD` hold the same two; no workflow uses them yet.
 
 The key is registered for `com.encoresheets.encoreSheets` in Play Console ›
-Android developer verification. Its SHA-256 fingerprint:
+Android developer verification, and Google Play uses it both to check uploads
+and to sign what people install. Its SHA-256 fingerprint:
 
     64:EE:FD:D7:3A:FD:79:FB:32:4E:7D:63:D6:97:0A:EA:C1:F8:E7:B3:C0:6C:1A:11:C2:21:5E:54:FB:7E:80:4E
