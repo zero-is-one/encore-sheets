@@ -5,8 +5,6 @@ name: iPad and iPhone test build
 #   gh workflow run testflight.yml -f version=0.9.0-beta.1
 # Setup, renewal and the secrets it needs: docs/releasing.md.
 on:
-  push: # temporary, to test from the branch
-    branches: [t3/release-prerelease-workflow]
   workflow_dispatch:
     inputs:
       version:
@@ -27,11 +25,11 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 90
     env:
       GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ inputs.version || '0.9.0-beta.1' }}
+      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:

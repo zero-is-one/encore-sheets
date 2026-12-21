@@ -8,6 +8,10 @@ pre-release. Apple processes the build for some minutes before the
 TestFlight app offers it. For the next build, raise the beta number: Apple
 never takes the same build number twice.
 
+When a run ends with "not acquired by Runner", GitHub had no Mac free: start it
+again with `-f runner=macos-26-intel`. From April 2027 Apple only takes builds
+made with Xcode 27: move `runner` in the workflow to a macOS image that has it.
+
 The build number comes from the version: 0.9.0-beta.1 is 90001, and 90099 is
 kept for 0.9.0 itself.
 
