@@ -7,6 +7,7 @@ import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/text_editor.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -246,5 +247,56 @@ void main() {
     expect(find.byType(TextEditor), findsOneWidget);
     expect(find.byTooltip('Bold'), findsOneWidget);
     expect(_s.textEdit!.controller.text, 'dolce');
+  });
+
+  for (final (kind, byEdge) in [
+    (PointerDeviceKind.touch, false),
+    (PointerDeviceKind.mouse, true),
+  ]) {
+    testWidgets('a ${kind.name} drags the note while it is typed', (
+      tester,
+    ) async {
+      final r = await _pump(tester);
+      await _press(tester, r.center);
+      await tester.enterText(find.byType(TextField), 'dolce');
+      await tester.pump();
+      final before = TextEditor.boxOn(_s.textEdit!, r.size);
+      final box = before.shift(r.topLeft);
+      await tester.dragFrom(
+        byEdge ? box.topLeft - const Offset(5, 5) : box.center,
+        const Offset(-60, 80),
+        kind: kind,
+      );
+      await tester.pump();
+      // Still being typed, and moved with the pointer.
+      expect(find.byType(TextEditor), findsOneWidget);
+      expect(_s.textEdit!.focus.hasFocus, isTrue);
+      final by =
+          TextEditor.boxOn(_s.textEdit!, r.size).topLeft - before.topLeft;
+      expect(by.dx, closeTo(-60, 0.5));
+      expect(by.dy, closeTo(80, 0.5));
+      _s.finishText();
+      await tester.pump();
+      expect(_ink.on(0).single.text, 'dolce');
+      _s.undo();
+      expect(_ink.on(0), isEmpty);
+    });
+  }
+
+  testWidgets('a mouse drag over the letters selects them', (tester) async {
+    final r = await _pump(tester);
+    await _press(tester, r.center);
+    await tester.enterText(find.byType(TextField), 'dolce');
+    await tester.pump();
+    final before = TextEditor.boxOn(_s.textEdit!, r.size);
+    final box = before.shift(r.topLeft);
+    await tester.dragFrom(
+      box.centerLeft + const Offset(4, 0),
+      Offset(box.width, 0),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pump();
+    expect(TextEditor.boxOn(_s.textEdit!, r.size), before);
+    expect(_s.textEdit!.controller.selection.isCollapsed, isFalse);
   });
 }

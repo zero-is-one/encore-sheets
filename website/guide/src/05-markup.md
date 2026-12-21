@@ -51,7 +51,7 @@ The **Size** in the stamps card makes all stamps bigger or smaller, your own inc
 
 ### Text
 
-Tap **Text**, then tap the page and type. Turn off **Auto-size** to drag out a box for the text to wrap in. The bar above the text sets its font, size, color, alignment, fill and border, and can save a style to use again.
+Tap **Text**, then tap the page and type. Turn off **Auto-size** to drag out a box for the text to wrap in. While you type, drag the text to move it: with a finger from anywhere on it, with a mouse or pen by its outline. The bar above the text sets its font, size, color, alignment, fill and border, and can save a style to use again.
 
 ### Select, copy and move
 

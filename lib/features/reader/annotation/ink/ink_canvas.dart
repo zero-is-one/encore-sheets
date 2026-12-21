@@ -222,7 +222,10 @@ class _InkCanvasState extends State<InkCanvas> {
     if (_s.textEdit case final edit?) {
       // The editor takes presses on the note; elsewhere a tap only ends it.
       if (edit.page == widget.page &&
-          TextEditor.boxOn(edit, size).inflate(8).contains(e.localPosition)) {
+          TextEditor.boxOn(
+            edit,
+            size,
+          ).inflate(TextEditor.edge).contains(e.localPosition)) {
         return;
       }
       _pointer = e.pointer;

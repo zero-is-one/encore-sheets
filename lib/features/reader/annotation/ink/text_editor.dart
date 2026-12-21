@@ -8,13 +8,16 @@ import '../annotation_session.dart';
 import 'ink_model.dart';
 import 'ink_paint_parts.dart';
 import 'ink_text_metrics.dart';
+import 'text_drag.dart';
 import 'text_edit.dart';
 import 'text_format_overlay.dart';
 
 /// The note being typed, edited where it sits on a page of [size]: its
 /// fill and border drawn as on the page, its text in an editor in the
 /// note's own face, size, color, alignment and line spacing, scaled with
-/// the page, so it reads as it will once done. Its format bar floats just
+/// the page, so it reads as it will once done. A thin outline marks it, and
+/// it can be dragged to another place (see [TextDragArea]). Its format
+/// bar floats just
 /// above it (see [TextFormatOverlay]); Done there, Escape, a tap elsewhere
 /// or the app going to the background end it. It keeps itself above the
 /// on-screen keyboard by lifting the page.
@@ -34,6 +37,9 @@ class TextEditor extends StatefulWidget {
   /// the editor keeps clear of the text, plus a pixel of slack so rounding
   /// never wraps the last letter.
   static const caretRoom = 4.0;
+
+  /// How far outside its box a press still holds the note, to drag it.
+  static const edge = 12.0;
 
   /// [edit]'s box on a page of [size], in pixels.
   static Rect boxOn(TextEdit edit, Size size) {
@@ -113,6 +119,22 @@ class _TextEditorState extends State<TextEditor> {
 
   void _changed() => setState(() {});
 
+  /// The note is being dragged: the page keeps still under it.
+  bool _dragging = false;
+
+  /// Moves the note by [by] pixels, its middle staying on the page.
+  void _drag(Offset by) {
+    final size = widget.size;
+    final c = TextEditor.boxOn(widget.edit, size).center;
+    final to = Offset(
+      (c.dx + by.dx).clamp(0, size.width),
+      (c.dy + by.dy).clamp(0, size.height),
+    );
+    widget.edit.moveBy(
+      Offset((to.dx - c.dx) / size.width, (to.dy - c.dy) / size.height),
+    );
+  }
+
   KeyEventResult _key(FocusNode _, KeyEvent e) {
     if (e is KeyDownEvent && e.logicalKey == LogicalKeyboardKey.escape) {
       widget.session.finishText();
@@ -124,6 +146,7 @@ class _TextEditorState extends State<TextEditor> {
   /// Lifts the page just enough that the box clears the on-screen
   /// keyboard; back down once the keyboard has gone.
   void _clearKeyboard(double keyboard) {
+    if (_dragging) return;
     final lift = widget.session.keyboardLift;
     if (keyboard <= 0) {
       lift.value = 0;
@@ -157,8 +180,15 @@ class _TextEditorState extends State<TextEditor> {
       inherit: false,
       textBaseline: TextBaseline.alphabetic,
     );
-    l.dispose();
     final box = TextEditor.boxOn(edit, size);
+    final field = Rect.fromLTWH(
+      box.left + l.textAt.dx,
+      box.top + l.textAt.dy,
+      inner + TextEditor.caretRoom,
+      l.painter.height,
+    );
+    l.dispose();
+    final hold = box.inflate(TextEditor.edge);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _clearKeyboard(keyboard);
@@ -171,10 +201,27 @@ class _TextEditorState extends State<TextEditor> {
             child: CustomPaint(painter: _FramePainter(d, k, tone)),
           ),
         ),
+        Positioned.fromRect(
+          rect: hold,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.move,
+            child: Padding(
+              padding: const EdgeInsets.all(TextEditor.edge - 4),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: EncoreColors.amber.withValues(alpha: 0.7),
+                  ),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+          ),
+        ),
         Positioned(
-          left: box.left + l.textAt.dx,
-          top: box.top + l.textAt.dy,
-          width: inner + TextEditor.caretRoom,
+          left: field.left,
+          top: field.top,
+          width: field.width,
           child: Focus(
             onKeyEvent: _key,
             child: Material(
@@ -200,6 +247,15 @@ class _TextEditorState extends State<TextEditor> {
                 ),
               ),
             ),
+          ),
+        ),
+        Positioned.fromRect(
+          rect: hold,
+          child: TextDragArea(
+            field: field.shift(-hold.topLeft),
+            onStart: () => _dragging = true,
+            onMove: _drag,
+            onEnd: () => setState(() => _dragging = false),
           ),
         ),
       ],
