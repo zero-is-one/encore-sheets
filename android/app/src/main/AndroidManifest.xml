@@ -10,6 +10,13 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- The camera plugin and the permissions make these required, which
+         would hide the app on Google Play from devices without them. -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false"
+        tools:replace="android:required" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <!-- MIDI devices over USB and Bluetooth. The MIDI plugin marks MIDI as
          required; it isn't, so devices without it can still install. -->
     <uses-feature android:name="android.software.midi" android:required="false"

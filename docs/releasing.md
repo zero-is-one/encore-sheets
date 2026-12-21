@@ -50,3 +50,26 @@ three secrets again. Builds already in TestFlight keep working.
 These are off (share-extension.md, setlist-widget.md, icloud-backup.md). Each
 extension also needs its own app id and App Store profile, added to the
 signing step of the workflow; iCloud needs a new profile for the app.
+
+# Android release builds
+
+From the repository, with the release key's folder:
+
+    tool/dev.ps1 build apk --release --build-name=0.9.0 --build-number=90001 --android-project-arg=releaseKey="$HOME\.encore-sheets-signing"
+
+(`tool/dev.sh` on macOS, with `$HOME/.encore-sheets-signing`.) For Google
+Play, build an `appbundle` instead of an `apk`. Number builds as above:
+Android only installs an update whose number isn't lower. Without
+`releaseKey`, a release build is signed with the debug key and is only for
+your own devices; Android won't install one over the other.
+
+The folder holds `encore-release.p12` (alias `encore`) and `password.txt`.
+Keep a backup: Android only takes updates signed with the same key. The
+GitHub Actions secrets `ANDROID_RELEASE_KEYSTORE` (the file, base64) and
+`ANDROID_RELEASE_PASSWORD` hold the same two; no workflow uses them yet.
+
+The key is registered for `com.encoresheets.encoreSheets` in Play Console ›
+Android developer verification, and Google Play uses it both to check uploads
+and to sign what people install. Its SHA-256 fingerprint:
+
+    64:EE:FD:D7:3A:FD:79:FB:32:4E:7D:63:D6:97:0A:EA:C1:F8:E7:B3:C0:6C:1A:11:C2:21:5E:54:FB:7E:80:4E
