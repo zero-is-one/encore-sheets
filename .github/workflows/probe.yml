@@ -1,0 +1,14 @@
+name: Mac runner probe (temporary)
+on:
+  push:
+    branches: [t3/release-prerelease-workflow]
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-14, macos-15, macos-26, macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 3
+    steps:
+      - run: sw_vers; uname -m; ls -d /Applications/Xcode*; xcodebuild -version; xcodebuild -showsdks | grep iphoneos
