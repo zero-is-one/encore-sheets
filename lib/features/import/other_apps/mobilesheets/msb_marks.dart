@@ -120,7 +120,7 @@ void addSongInk(
       continue;
     }
     final layers = read.layers[m.page] ?? const [];
-    // A layer outside the page's list drops the mark, as in MobileSheets.
+    // A mark on a layer outside the page's list is left out and noted.
     if (layers.isNotEmpty && m.layer >= layers.length) {
       result.note(OtherAppNote.unreadMarks);
       continue;

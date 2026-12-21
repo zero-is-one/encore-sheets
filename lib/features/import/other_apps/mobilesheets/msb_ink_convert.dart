@@ -337,8 +337,8 @@ String _font(int f) => switch (f) {
   _ => 'Roboto',
 };
 
-/// Built-in glyph stamps checked against how MobileSheets draws them, by
-/// symbol font and character.
+/// The SMuFL glyphs for built-in glyph stamps, by symbol font and
+/// character. Stamps not listed here have no known match.
 const _glyphs = <(int, String), String>{
   (1, 'b'): 'accidentalFlat',
   (1, '#'): 'accidentalSharp',
