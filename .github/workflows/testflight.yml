@@ -26,7 +26,7 @@ concurrency:
 jobs:
   ios:
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
       VERSION: ${{ inputs.version }}
@@ -142,6 +142,12 @@ jobs:
             --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/upload.log"
           # altool has reported failures with exit code 0.
           ! grep -q 'ERROR' "$RUNNER_TEMP/upload.log"
+
+      - name: Wait for Apple to accept it
+        env:
+          API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          API_ISSUER_ID: ${{ vars.APPLE_API_ISSUER_ID }}
+        run: node tool/wait_for_testflight.mjs "$BUILD_NUMBER"
 
       - name: Mark the pre-release
         run: |

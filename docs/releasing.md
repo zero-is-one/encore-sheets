@@ -3,9 +3,9 @@
     gh workflow run testflight.yml -f version=0.9.0-beta.1
 
 or Actions › **iPad and iPhone test build** › Run workflow. It builds `main`,
-uploads to TestFlight, then tags the commit `v0.9.0-beta.1` as a GitHub
-pre-release. Apple processes the build for some minutes before the
-TestFlight app offers it. For the next build, raise the beta number: Apple
+uploads to TestFlight, waits until Apple has accepted the build, then tags
+the commit `v0.9.0-beta.1` as a GitHub pre-release. When Apple rejects a
+build, it emails the reason to the App Store Connect account. For the next build, raise the beta number: Apple
 never takes the same build number twice.
 
 When a run ends with "not acquired by Runner", GitHub had no Mac free: start it

@@ -8,6 +8,8 @@
 	<string>Connect to Bluetooth MIDI pedals, keyboards and controllers.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>The tuner listens to your instrument, and the recorder records your practice.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Import photos of sheet music, and make stamps from your pictures.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan sheet music with the camera, and turn pages with face gestures (images stay on this device).</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
