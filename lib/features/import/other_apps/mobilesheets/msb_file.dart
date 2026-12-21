@@ -15,7 +15,7 @@ class MsbBlob {
 typedef MsbSlot = ({bool audio, int rowId, String path});
 
 /// The slots song [songId] has, as the backup's own database lists them.
-/// [strictAudio]: only audio rows MobileSheets' restore reads (see
+/// [strictAudio]: only audio rows whose FileSource is 0 or 1 (see
 /// [indexMsb]).
 typedef MsbSlotsOf = List<MsbSlot> Function(int songId, {bool strictAudio});
 

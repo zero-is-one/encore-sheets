@@ -42,8 +42,8 @@ class MsbDatabase {
 
   /// The slots a song section holds, in the order the backup wrote them:
   /// score files that have a file of their own, then audio tracks that
-  /// name one. MobileSheets' restore reads audio only from its own two
-  /// storage kinds ([strictAudio]); the writer may differ.
+  /// name one. With [strictAudio], only audio rows whose FileSource is 0 or
+  /// 1, for sections the full list doesn't fit.
   List<MsbSlot> slotsOf(int songId, {bool strictAudio = false}) {
     final files = has('Files', 'Source')
         ? rows(
