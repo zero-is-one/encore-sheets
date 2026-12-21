@@ -18,7 +18,6 @@ https://encoresheets.com.
   README), with a frozen copy per released version (`guide/1.2/`).
   `_redirects` sends the old `guide.html` there.
 - `help.html`: common questions and how to get in touch.
-- `news.html`: what's new, newest first.
 - `privacy.html`: the privacy policy.
 - `terms.html`: the terms of service.
 

@@ -242,21 +242,19 @@ void main() {
     expect(find.text('Empty'), findsOneWidget);
   });
 
-  testWidgets('Settings › Support scrolls inside the pane', (
-    tester,
-  ) async {
+  testWidgets('Settings › Support scrolls inside the pane', (tester) async {
     // A short window: Support is taller than the pane.
     await _pump(tester, size: const Size(1200, 700));
     await tester.tap(find.text('Support'));
     await tester.pump();
     expect(find.text('User guide'), findsOneWidget);
     // The pane's own scroller (the nearest one), not the card's.
-    final news = find.text('Latest news');
+    final website = find.text('Website');
     final pane = find
-        .ancestor(of: news, matching: find.byType(Scrollable))
+        .ancestor(of: website, matching: find.byType(Scrollable))
         .first;
     final before = tester.getTopLeft(find.text('User guide')).dy;
-    await tester.scrollUntilVisible(news, 100, scrollable: pane);
+    await tester.scrollUntilVisible(website, 100, scrollable: pane);
     expect(tester.getTopLeft(find.text('User guide')).dy, lessThan(before));
     // The Settings sidebar stays put.
     expect(find.text('General'), findsOneWidget);

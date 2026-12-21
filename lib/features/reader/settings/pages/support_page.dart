@@ -15,8 +15,8 @@ import '../../widgets/support_pages.dart';
 /// user guide and help (pages of the website), the touch gestures guide
 /// ([onGestures]), Report a problem, feedback and diagnostics (sent
 /// through the share sheet with the device details), device information,
-/// release notes, privacy, the website and its news. It scrolls with the
-/// Settings pane, under the category's title.
+/// release notes, privacy and the website. It scrolls with the Settings
+/// pane, under the category's title.
 class SupportPage extends StatelessWidget {
   const SupportPage({this.onGestures, super.key});
 
@@ -61,10 +61,7 @@ class SupportPage extends StatelessWidget {
           _label(l10n.supportSectionLinks),
           _Group(
             onTap: (row) => _open(context, row),
-            rows: const [
-              (TablerIcons.compass, SupportRow.website, false),
-              (TablerIcons.news, SupportRow.latestNews, false),
-            ],
+            rows: const [(TablerIcons.compass, SupportRow.website, false)],
           ),
         ],
       ),
