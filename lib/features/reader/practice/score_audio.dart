@@ -244,14 +244,19 @@ class ScoreAudio extends ChangeNotifier {
   }
 
   /// Takes [s] off this score: a track stays in the library; a take is
-  /// deleted.
-  void removeFromScore(AudioSource s) {
-    cueMap.remove(s.key);
+  /// deleted. A take's file waits [undoFor] first, and the callback
+  /// returned puts the take back until then (null for a track).
+  VoidCallback? removeFromScore(
+    AudioSource s, {
+    Duration undoFor = Duration.zero,
+  }) {
+    final cues = cueMap.remove(s.key);
+    final take = s.take;
+    final at = take == null ? -1 : takes.indexOf(take);
     if (s.libraryId case final id?) {
       library.detach(id, _score);
     } else {
-      takes.remove(s.take);
-      deleteFile?.call(s.take!);
+      takes.remove(take);
     }
     if (s.key == currentKey) {
       currentKey = null;
@@ -259,6 +264,28 @@ class ScoreAudio extends ChangeNotifier {
     }
     onSaved?.call();
     notifyListeners();
+    if (take == null || s.libraryId != null) return null;
+    // Undone, or the file deleted: whichever comes first.
+    var settled = false;
+    void finish() {
+      if (settled) return;
+      settled = true;
+      deleteFile?.call(take);
+    }
+
+    if (undoFor == Duration.zero) {
+      finish();
+      return null;
+    }
+    Timer(undoFor, finish);
+    return () {
+      if (settled) return;
+      settled = true;
+      takes.insert(at.clamp(0, takes.length), take);
+      if (cues != null) cueMap[s.key] = cues;
+      onSaved?.call();
+      notifyListeners();
+    };
   }
 
   /// Saves take [s] to the library, so other scores can use it; returns

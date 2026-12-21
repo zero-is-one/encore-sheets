@@ -26,6 +26,7 @@ Widget _host(
         pages: pages,
         onSelectPage: draft.select,
         onDone: () {},
+        onCancel: () {},
       ),
       child: _Page(key: page),
     ),

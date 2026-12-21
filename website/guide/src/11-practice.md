@@ -35,7 +35,7 @@ The written note is always shown above the sounding one, by less than an octave.
 - **Record a take** records you playing. Tap it again to stop; the take joins the list.
 - **Pitch and speed** slows a track to 25% or speeds it up to 200% without changing its pitch, and moves the pitch up to 12 semitones each way.
 - **Volume** changes only this audio.
-- The **⋯** on a track or take renames it, shares the file, uses it with other scores, or removes it from this one. Removing a take you haven't saved to the library deletes it for good. A track stays in your audio library: delete the ones no score uses in [Settings › Storage](#settings).
+- The **⋯** on a track or take renames it, shares the file, uses it with other scores, or removes it from this one. Removing a take you haven't saved to the library deletes it; tap **Undo** in the message to bring it back. A track stays in your audio library: delete the ones no score uses in [Settings › Storage](#settings).
 
 To repeat a passage of the audio track while it plays, tap the **Loop** button (the repeat arrows) where the passage starts, then again where it ends: playing jumps back to the start each time it reaches the end. After that the button switches the loop on and off and keeps its points. To nudge the start or end a second at a time, or to clear them, open the **Loop** setting under the player.
 

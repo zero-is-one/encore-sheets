@@ -60,8 +60,8 @@ extension _ToolActions on _ReaderScreenState {
 
   void _closeTool(ReaderAction a) => switch (a) {
     ReaderAction.openFind => _update(_closeFind),
-    // Like Escape: without saving the boxes.
-    ReaderAction.openCrop => _update(() => _crop = null),
+    // Like Escape: saves what was changed, with Undo.
+    ReaderAction.openCrop => _leaveCrop(),
     ReaderAction.openButtons => _update(_closeEditor),
     ReaderAction.openPiano => PianoController.shared.close(),
     _ when _pop != null => _closePop(),

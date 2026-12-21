@@ -18,7 +18,7 @@
 
 1. Drag the corners to where the page should end, and use **Straighten** to level a crooked scan.
 2. Choose **This page** or **All pages**, or let **Auto all** find the music on every page.
-3. Tap **Done**. **Reset** goes back to the whole page.
+3. Tap **Done**. **Reset** goes back to the whole page, and **Cancel** leaves without saving. Escape, or a pedal or key set to open Crop, saves like **Done**; **Undo** in the message takes it back.
 
 With two pages showing, crop starts on the left page; tap the right page, or pick it in the crop controls, to crop that one instead. Each page keeps its own box, and **Done** saves every page you changed (**These pages**).
 

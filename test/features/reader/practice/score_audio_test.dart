@@ -70,6 +70,25 @@ void main() {
     expect(deleted.single.name, 'Take 3');
   });
 
+  test('a removed take comes back with Undo; its file goes later', () async {
+    final a = tools().audio;
+    final deleted = <Take>[];
+    a.deleteFile = deleted.add;
+    const wait = Duration(milliseconds: 40);
+    final take = a.sources.firstWhere((s) => s.name == 'Take 2');
+    final undo = a.removeFromScore(take, undoFor: wait);
+    expect(a.takes.map((t) => t.name), ['Take 3', 'Take 1']);
+    undo!();
+    expect(a.takes.map((t) => t.name), ['Take 3', 'Take 2', 'Take 1']);
+    await Future<void>.delayed(wait * 2);
+    expect(deleted, isEmpty);
+    // Not undone: the file is deleted once the time is up.
+    a.removeFromScore(take, undoFor: wait);
+    expect(deleted, isEmpty);
+    await Future<void>.delayed(wait * 2);
+    expect(deleted.single.name, 'Take 2');
+  });
+
   test('library tracks are added, and renamed everywhere', () {
     final a = tools().audio;
     final other = a.library.items.firstWhere((i) => !i.scores.contains(0));

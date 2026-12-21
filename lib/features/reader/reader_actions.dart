@@ -344,12 +344,8 @@ extension _Actions on _ReaderScreenState {
         return e.close();
       }
     }
-    if (_editor != null || _crop != null) {
-      return _update(() {
-        _closeEditor();
-        _crop = null;
-      });
-    }
+    if (_crop != null) return _leaveCrop();
+    if (_editor != null) return _update(_closeEditor);
     if (_annotating && _annotation.penManagerOpen) {
       return _annotation.closePenManager();
     }
@@ -394,12 +390,37 @@ extension _Actions on _ReaderScreenState {
     b.angle == 0 ? m.angles.remove(p) : m.angles[p] = b.angle;
   }
 
+  /// Leaves Crop by Escape, or the action that opens it: what was
+  /// changed is saved, as Done does, with Undo in the toast. Only Cancel
+  /// leaves without saving.
+  void _leaveCrop() {
+    final c = _crop;
+    if (c == null) return;
+    final document = _shownDocument;
+    if (document != null && (c.edited.isNotEmpty || c.scope != 0)) {
+      unawaited(_applyCrop(c, document));
+    } else {
+      _cancelCrop();
+    }
+  }
+
+  /// Crop's Cancel: shuts it, saving nothing.
+  void _cancelCrop() {
+    final c = _crop;
+    if (c == null) return;
+    _update(() => _crop = null);
+    // Its bar and handles listen to it until the next build.
+    WidgetsBinding.instance.addPostFrameCallback((_) => c.dispose());
+  }
+
   /// Crop Done: saves the box and angle of each page worked on, or the
   /// one being edited for all pages, or (Auto all) fits each page to its
-  /// printed area.
+  /// printed area. The toast's Undo puts back the crops from before.
   Future<void> _applyCrop(CropDraft c, PdfDocument document) async {
     final m = _marks;
+    final crops = Map.of(m.crops), angles = Map.of(m.angles);
     void save(int p, CropBox b) => _saveCrop(m, p, b);
+    final String done;
 
     switch (c.scope) {
       case 0:
@@ -407,25 +428,34 @@ extension _Actions on _ReaderScreenState {
         for (final p in pages) {
           save(p, c.boxes[p]!);
         }
-        _showToast(
-          pages.length == 2
-              ? context.l10n.readerCropSavedPages(pages[0] + 1, pages[1] + 1)
-              : context.l10n.readerCropSavedPage(pages.first + 1),
-        );
+        done = pages.length == 2
+            ? context.l10n.readerCropSavedPages(pages[0] + 1, pages[1] + 1)
+            : context.l10n.readerCropSavedPage(pages.first + 1);
       case 1:
         final box = c.boxes[c.page]!;
         for (var p = 0; p < document.pages.length; p++) {
           save(p, box);
         }
-        _showToast(context.l10n.readerCropSavedAll);
+        done = context.l10n.readerCropSavedAll;
       default:
         _showToast(context.l10n.readerCropFinding);
         for (final (p, page) in document.pages.indexed) {
           m.crops[p] = await contentBounds(page);
         }
-        if (mounted) _showToast(context.l10n.readerCropAutoFitted);
+        done = mounted ? context.l10n.readerCropAutoFitted : '';
     }
     m.changed();
+    if (mounted) {
+      showUndoToast(context, done, () {
+        m.crops
+          ..clear()
+          ..addAll(crops);
+        m.angles
+          ..clear()
+          ..addAll(angles);
+        m.changed();
+      });
+    }
     // Moved on to another piece while the pages were being fitted: that
     // one's crop stays open, and this one is let go there.
     if (!mounted || !identical(_crop, c)) return;
