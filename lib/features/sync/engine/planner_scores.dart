@@ -230,7 +230,7 @@ extension on Planner {
   }
 }
 
-/// Sync ids of the custom stamps placed in annotation [data].
+/// Sync ids of the custom stamps and pictures placed in annotation [data].
 Set<String> stampIdsIn(Object? data) {
   final out = <String>{};
   void walk(Object? v) {
@@ -238,7 +238,10 @@ Set<String> stampIdsIn(Object? data) {
       case final Map<Object?, Object?> m:
         if (m['k'] == 'stamp' && m['t'] is String) {
           final t = m['t']! as String;
-          if (t.startsWith(syncStampPrefix)) out.add(t);
+          if (t.startsWith(syncStampPrefix) ||
+              t.startsWith(carriedImagePrefix)) {
+            out.add(t);
+          }
         }
         m.values.forEach(walk);
       case final List<Object?> l:

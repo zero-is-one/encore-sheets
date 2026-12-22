@@ -31,6 +31,7 @@ import 'earlier_versions.dart';
 part 'library_changes.dart';
 part 'library_arriving.dart';
 part 'library_categories.dart';
+part 'library_erase.dart';
 part 'library_folders.dart';
 part 'library_index.dart';
 part 'library_items.dart';

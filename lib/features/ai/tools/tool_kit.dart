@@ -177,17 +177,20 @@ extension ToolArgs on Map<String, Object?> {
     ];
   }
 
-  /// Score ids in [key], each one in the library.
+  /// Score ids in [key], each one in the library and not in the Trash.
   List<int>? scoreIds(String key) {
     final raw = this[key];
     if (raw == null) return null;
     if (raw is! List) throw ToolError('$key must be a list of score ids');
     final ids = <int>[];
     final unknown = <Object?>[];
+    final trashed = <int>[];
     for (final r in raw) {
       final id = r is num ? r.toInt() : int.tryParse('$r');
-      if (id != null && Library.shared.tryById(id) != null) {
+      if (id != null && Library.shared.liveScore(id) != null) {
         ids.add(id);
+      } else if (id != null && Library.shared.isTrashed(id)) {
+        trashed.add(id);
       } else {
         unknown.add(r);
       }
@@ -197,13 +200,25 @@ extension ToolArgs on Map<String, Object?> {
         'Unknown score ids: ${unknown.join(', ')}. Use list_scores.',
       );
     }
+    if (trashed.isNotEmpty) {
+      throw ToolError(
+        'In the Trash: ${trashed.join(', ')}. Use restore_scores first.',
+      );
+    }
     return ids;
   }
 
-  Score score(String key) {
+  /// The score [key] names. One in the Trash can only be read: [trashed]
+  /// lets it through.
+  Score score(String key, {bool trashed = false}) {
     final id = integer(key);
     final s = id == null ? null : Library.shared.tryById(id);
     if (s == null) throw ToolError('No score with id ${this[key]}');
+    if (!trashed && Library.shared.isTrashed(s.id)) {
+      throw ToolError(
+        '"${s.title}" is in the Trash. Use restore_scores first.',
+      );
+    }
     return s;
   }
 

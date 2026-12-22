@@ -28,13 +28,13 @@ extension EnsembleShare on Ensemble {
         // What another leader shared isn't this one's to pass on.
         if (!SharedScores.has(s) && !Library.isMissing(s) && seen.add(s.uid)) s,
     ];
-    final now = (current.id, Library.revisionOf(current.id));
+    final now = (current.id, documentVersion(current));
     if (now != _keyed) {
       _keyed = now;
       unawaited(_readKey(current));
     }
     _playing = playing;
-    final next = [for (final s in playing) (s.uid, Library.revisionOf(s.id))];
+    final next = [for (final s in playing) (s.uid, documentVersion(s))];
     if (listEquals(next, _playingAs)) return;
     _playingAs = next;
     if (reads != EnsembleReads.leaders) return;
@@ -111,12 +111,10 @@ extension EnsembleShare on Ensemble {
               for (final s in _scoresFor(p)) s.uid: s,
         }.values;
         final next = wanted
-            .where(
-              (s) => _outgoing[s.uid]?.revision != Library.revisionOf(s.id),
-            )
+            .where((s) => _outgoing[s.uid]?.version != documentVersion(s))
             .firstOrNull;
         if (next == null) break;
-        final revision = Library.revisionOf(next.id);
+        final version = documentVersion(next);
         OutgoingScore? made;
         try {
           made = await OutgoingScore.of(next, markings: sendsMarkings);
@@ -128,7 +126,7 @@ extension EnsembleShare on Ensemble {
           // Left out, so players aren't kept waiting for it.
           _unreadable.add(next.uid);
         } else {
-          _outgoing[next.uid] = (revision: revision, score: made);
+          _outgoing[next.uid] = (version: version, score: made);
         }
         for (final p in connectedPeers) {
           made == null ? _offerTo(p) : _describeTo(p);

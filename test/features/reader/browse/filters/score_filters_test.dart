@@ -39,6 +39,15 @@ void main() {
     expect(f.matches(_score(era: 'Jazz', difficulty: 1), now: _now), false);
   });
 
+  test('genres and composers match any of a score’s', () {
+    final s = _score(era: 'Baroque, Sacred', composer: 'Rodgers, Hammerstein');
+    bool match(ScoreFilters f) => f.matches(s, now: _now);
+    expect(match(const ScoreFilters(genres: {'Sacred'})), isTrue);
+    expect(match(const ScoreFilters(genres: {'Jazz'})), isFalse);
+    expect(match(const ScoreFilters(composers: {'Hammerstein'})), isTrue);
+    expect(match(const ScoreFilters(composers: {'Bach'})), isFalse);
+  });
+
   test('tags match any of a score’s tags', () {
     const f = ScoreFilters(tags: {'Recital'});
     expect(f.matches(_score(tags: ['Gig', 'Recital']), now: _now), isTrue);
@@ -67,8 +76,18 @@ void main() {
       }),
       isTrue,
     );
-    expect(match({'instrument': ['Piano']}), isFalse);
-    expect(match({'occasion': ['Wedding']}), isFalse);
+    expect(
+      match({
+        'instrument': ['Piano'],
+      }),
+      isFalse,
+    );
+    expect(
+      match({
+        'occasion': ['Wedding'],
+      }),
+      isFalse,
+    );
     // A value in another category doesn't count.
     expect(
       match({
@@ -77,9 +96,18 @@ void main() {
       }),
       isFalse,
     );
-    f = toggledInCategory(toggledInCategory(f, 'occasion', 'Wedding'), 'x', 'y');
+    f = toggledInCategory(
+      toggledInCategory(f, 'occasion', 'Wedding'),
+      'x',
+      'y',
+    );
     f = toggledInCategory(f, 'x', 'y');
-    expect(match({'instrument': ['Piano']}), isTrue);
+    expect(
+      match({
+        'instrument': ['Piano'],
+      }),
+      isTrue,
+    );
     expect(
       toggledInCategory(
         toggledInCategory(ScoreFilters.none, 'g', 'a'),

@@ -103,13 +103,13 @@ abstract final class McpResources {
       case ['setlist', final id]:
         return json(await tool('get_setlist', {'id': id}));
       case ['score', final id]:
-        final s = {'id': id}.score('id');
+        final s = {'id': id}.score('id', trashed: true);
         return json({
           ...await tool('get_score', {'id': s.id}),
           'bookmarks': BookmarkTools.list(s)['bookmarks'],
         });
       case ['score', final id, 'page', final page]:
-        final s = {'id': id}.score('id');
+        final s = {'id': id}.score('id', trashed: true);
         final n = int.tryParse(page);
         if (n == null || n < 1) throw ToolError('No page $page');
         final out = await PageTools.image(s, page: n);

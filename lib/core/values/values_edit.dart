@@ -61,10 +61,16 @@ ValuesChange valuesChange(ValueCounts before, ValueCounts after, int of) => (
 bool isNoChange(ValuesChange c) => c.added.isEmpty && c.removed.isEmpty;
 
 /// One score's [values] with [c] applied: removed values out, added ones
-/// appended unless already there.
-List<String> applyValuesChange(List<String> values, ValuesChange c) => [
-  for (final v in values)
-    if (!c.removed.any((r) => sameValue(r, v))) v,
-  for (final a in c.added)
-    if (!values.any((v) => sameValue(v, a))) a,
-];
+/// appended unless already there. A value both removed and added is spelled
+/// as added ("Faure" out, "Fauré" in).
+List<String> applyValuesChange(List<String> values, ValuesChange c) {
+  final kept = [
+    for (final v in values)
+      if (!c.removed.any((r) => sameValue(r, v))) v,
+  ];
+  return [
+    ...kept,
+    for (final a in c.added)
+      if (!kept.any((v) => sameValue(v, a))) a,
+  ];
+}

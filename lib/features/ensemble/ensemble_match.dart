@@ -55,7 +55,7 @@ extension EnsembleMatch on Ensemble {
           : PageMatch.different;
     }
     if (_leaderPdf.isEmpty) return PageMatch.checking;
-    final mine = _myKeys[(s.id, Library.revisionOf(s.id))];
+    final mine = _myKeys[(s.id, documentVersion(s))];
     if (mine == null) {
       unawaited(_readMine(s));
       return PageMatch.checking;
@@ -64,7 +64,7 @@ extension EnsembleMatch on Ensemble {
   }
 
   Future<void> _readMine(Score s) async {
-    final at = (s.id, Library.revisionOf(s.id));
+    final at = (s.id, documentVersion(s));
     if (!_reading.add(at)) return;
     // A PDF that can't be read matches none.
     _myKeys[at] = await PdfKey.of(s) ?? '!';

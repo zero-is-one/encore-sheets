@@ -25,7 +25,9 @@ class PageActionBar extends StatelessWidget {
   final VoidCallback onRotateLeft;
   final VoidCallback onRotateRight;
   final VoidCallback onDuplicate;
-  final VoidCallback onDelete;
+
+  /// Null when every page is selected: one has to stay.
+  final VoidCallback? onDelete;
   final VoidCallback onExtract;
   final VoidCallback onClear;
 
@@ -79,7 +81,7 @@ class PageActionBar extends StatelessWidget {
   Widget _action(
     IconData icon,
     String label,
-    VoidCallback onTap, {
+    VoidCallback? onTap, {
     required bool iconOnly,
   }) => SoftButton(
     icon: icon,

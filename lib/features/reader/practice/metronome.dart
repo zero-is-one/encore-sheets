@@ -81,7 +81,9 @@ class Metronome extends ChangeNotifier {
   };
 
   /// Restores settings saved by [toJson]; missing ones keep their default.
+  /// Running, it goes on at the new tempo.
   void restore(Map<String, Object?> j) {
+    final was = (bpm, beatsPerBar, sound);
     bpm = ((j['bpm'] as int?) ?? bpm).clamp(minBpm, maxBpm);
     beatsPerBar = ((j['meter'] as int?) ?? beatsPerBar).clamp(1, 16);
     sound = j['sound'] as bool? ?? sound;
@@ -90,6 +92,7 @@ class Metronome extends ChangeNotifier {
     countInBars = ((j['countInBars'] as int?) ?? countInBars).clamp(1, 16);
     autoturn = j['autoturn'] as bool? ?? autoturn;
     beatsPerPage = ((j['beatsPerPage'] as int?) ?? beatsPerPage).clamp(1, 999);
+    if (running && was != (bpm, beatsPerBar, sound)) _click();
     notifyListeners();
   }
 

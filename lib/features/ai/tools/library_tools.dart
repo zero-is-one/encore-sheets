@@ -126,19 +126,20 @@ abstract final class LibraryTools {
     ),
   ];
 
-  static String _all(Score s) => [
-    s.title,
-    s.composer,
-    s.era,
-    s.keySignature,
-    ...s.tags,
-    for (final v in categoriesByName(s).values) ...v,
-  ].join(' ').toLowerCase();
+  static String _all(Score s) => foldValue(
+    [
+      s.title,
+      s.composer,
+      s.era,
+      s.keySignature,
+      ...s.tags,
+      for (final v in categoriesByName(s).values) ...v,
+    ].join(' '),
+  );
 
   static Map<String, Object?> _listScores(Map<String, Object?> args) {
     final library = Library.shared;
-    final words = (args.text('query') ?? '')
-        .toLowerCase()
+    final words = foldValue(args.text('query') ?? '')
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
         .toList();
@@ -228,7 +229,7 @@ abstract final class LibraryTools {
   }
 
   static Map<String, Object?> _getScore(Map<String, Object?> args) {
-    final s = args.score('id');
+    final s = args.score('id', trashed: true);
     final library = Library.shared;
     return {
       ...scoreJson(s),

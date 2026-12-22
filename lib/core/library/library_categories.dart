@@ -96,18 +96,21 @@ extension LibraryCategories on Library {
 
   /// The scores (not items) in library [uid]: every one while there is
   /// only one library.
-  Iterable<Score> scoresInLibrary(String uid) => _scores.where(
-    (s) => !s.isItem && (hasOneLibrary || s.libraries.contains(uid)),
-  );
+  Iterable<Score> scoresInLibrary(String uid) =>
+      _allInLibrary(uid).where((s) => !s.isItem);
+
+  /// [scoresInLibrary] with the items, which are in libraries of their own.
+  Iterable<Score> _allInLibrary(String uid) =>
+      _scores.where((s) => hasOneLibrary || s.libraries.contains(uid));
 
   /// Library [libraryUid]'s categories (none if there's no such library).
   List<ScoreCategory> categoriesOf(String libraryUid) =>
       libraryByUid(libraryUid)?.categories ?? const [];
 
-  /// How many scores of library [libraryUid] have [value] in category
-  /// [uid] (any value when [value] is null).
+  /// How many scores (items too) of library [libraryUid] have [value] in
+  /// category [uid] (any value when [value] is null).
   int categoryCount(String libraryUid, String uid, [String? value]) =>
-      scoresInLibrary(libraryUid)
+      _allInLibrary(libraryUid)
           .where(
             (s) => value == null
                 ? s.valuesIn(uid).isNotEmpty
@@ -147,7 +150,7 @@ extension LibraryCategories on Library {
     final c = _cat(libraryUid, uid);
     if (c == null) return;
     if (single == true && !c.single) {
-      _editScores(libraryUid, uid, (vs) => vs.take(1).toList());
+      _editScores(uid, (vs) => vs.take(1).toList());
     }
     _putCategory(
       libraryUid,
@@ -158,7 +161,7 @@ extension LibraryCategories on Library {
   /// Deletes category [uid] of library [libraryUid] and every score's
   /// values in it.
   void deleteCategory(String libraryUid, String uid) => batch(() {
-    _editScores(libraryUid, uid, (_) => const []);
+    _editScores(uid, (_) => const []);
     _putCategories(libraryUid, [
       for (final c in categoriesOf(libraryUid))
         if (c.uid != uid) c,
@@ -204,7 +207,7 @@ extension LibraryCategories on Library {
       return;
     }
     batch(() {
-      _editScores(libraryUid, uid, (vs) => _replaced(vs, value, name));
+      _editScores(uid, (vs) => _replaced(vs, value, name));
       _putCategory(
         libraryUid,
         c.copyWith(values: [for (final v in c.values) v == value ? name : v]),
@@ -225,7 +228,7 @@ extension LibraryCategories on Library {
     if (c == null || value == into) return () {};
     final undo = _categorySnapshot(libraryUid, uid);
     batch(() {
-      _editScores(libraryUid, uid, (vs) => _replaced(vs, value, into));
+      _editScores(uid, (vs) => _replaced(vs, value, into));
       _putCategory(
         libraryUid,
         c.copyWith(values: [...c.values]..remove(value)),
@@ -239,14 +242,14 @@ extension LibraryCategories on Library {
   VoidCallback _categorySnapshot(String libraryUid, String uid) {
     final values = [..._cat(libraryUid, uid)!.values];
     final had = {
-      for (final s in scoresInLibrary(libraryUid))
+      for (final s in _scores)
         if (s.valuesIn(uid) case final vs when vs.isNotEmpty) s.id: [...vs],
     };
     return () => batch(() {
       final now = _cat(libraryUid, uid);
       if (now == null) return;
       final edited = [
-        for (final s in scoresInLibrary(libraryUid))
+        for (final s in _scores)
           if (had[s.id] case final vs?)
             if (!_sameList(s.valuesIn(uid), vs)) s.withCategory(uid, vs),
       ];
@@ -261,7 +264,6 @@ extension LibraryCategories on Library {
         final c = _cat(libraryUid, uid);
         if (c == null) return;
         _editScores(
-          libraryUid,
           uid,
           (vs) => [
             for (final v in vs)
@@ -298,15 +300,14 @@ extension LibraryCategories on Library {
     return out;
   }
 
-  /// Gives every score of library [libraryUid] with values in category
-  /// [uid] what [change] makes of them.
+  /// Gives every score with values in category [uid] what [change] makes
+  /// of them: items, and scores no longer in its library, too.
   void _editScores(
-    String libraryUid,
     String uid,
     List<String> Function(List<String> values) change,
   ) {
     final edited = [
-      for (final s in scoresInLibrary(libraryUid))
+      for (final s in _scores)
         if (s.valuesIn(uid) case final vs when vs.isNotEmpty)
           if (change(vs) case final next when !_sameList(vs, next))
             s.withCategory(uid, next),

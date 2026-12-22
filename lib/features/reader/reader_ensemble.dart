@@ -255,7 +255,7 @@ extension _EnsembleReader on _ReaderScreenState {
         ? _jump(links[hit])
         : _runButton(buttons[hit - links.length]);
     // On the neighbouring piece's page: on into it, then run it there.
-    if (index != _pieceIndex) return _intoPiece(index, run);
+    if (index != _pieceIndex) return _intoPiece(index, p, run);
     run();
   }
 
@@ -349,7 +349,7 @@ extension _EnsembleReader on _ReaderScreenState {
     _portrait,
     _halfView,
     // A page edit makes another PDF of it.
-    Library.revisionOf(_score.id),
+    documentVersion(_score),
     Ensemble.shared.role,
     Ensemble.shared.sessionId,
     _differs,
@@ -387,14 +387,10 @@ extension _EnsembleReader on _ReaderScreenState {
       );
     }
     if (Presenter.shared.screens.isNotEmpty && !Library.isMissing(_score)) {
-      final path = Library.pathOf(_score);
       Presenter.shared.show(
-        PresentPage(
-          // The second screen opens the whole PDF: an item's pages start
-          // part-way through its parent's.
-          page: _page + (_score.isItem ? _score.from : 0),
-          path: path,
-          asset: path == null ? Library.assetOf(_score) : null,
+        PresentPage.of(
+          _score,
+          _page,
           twoUp: _twoUp,
           paper: _opts.paper,
           beside: _presentBeside(),
@@ -413,11 +409,6 @@ extension _EnsembleReader on _ReaderScreenState {
     }
     final next = _pieces!.scores[_adjacent(_pieceIndex, 1)];
     if (Library.isMissing(next)) return null;
-    final path = Library.pathOf(next);
-    return PresentPage(
-      page: next.isItem ? next.from : 0,
-      path: path,
-      asset: path == null ? Library.assetOf(next) : null,
-    );
+    return PresentPage.of(next, 0);
   }
 }

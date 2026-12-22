@@ -24,17 +24,9 @@ List<Score> filterScores({
     final at = now ?? DateTime.now();
     matches = matches.where((s) => filters.matches(s, now: at));
   }
-  // Every word must be there, in any order: "bach prelude" finds
-  // "Prelude in C — J.S. Bach".
-  final words = foldValue(query)
-      .split(RegExp(r'\s+'))
-      .where((w) => w.isNotEmpty)
-      .toList();
+  final words = searchWords(query);
   if (words.isNotEmpty) {
-    matches = matches.where((s) {
-      final text = searchText(s);
-      return words.every(text.contains);
-    });
+    matches = matches.where((s) => matchesWords(s, words));
   }
   final list = matches.toList();
   sortScores(list, sort, ascending: ascending);
@@ -119,6 +111,19 @@ String searchText(Score s) {
   ].map(foldValue).join(' ');
   _searchTexts[s] = (fields: fields, text: text);
   return text;
+}
+
+/// The words of search [query], folded like [searchText].
+List<String> searchWords(String query) => [
+  for (final w in foldValue(query).split(RegExp(r'\s+')))
+    if (w.isNotEmpty) w,
+];
+
+/// Every one of [words] must be in [s], in any order: "bach prelude" finds
+/// "Prelude in C — J.S. Bach".
+bool matchesWords(Score s, List<String> words) {
+  final text = searchText(s);
+  return words.every(text.contains);
 }
 
 /// [s]'s title, folded ([foldValue]), kept per score like [searchText].

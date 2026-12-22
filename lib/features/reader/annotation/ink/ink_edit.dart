@@ -29,10 +29,10 @@ double clampScale(List<InkItem> items, Set<int> chosen, double factor) {
     if (n < 0 || n >= items.length) continue;
     final i = items[n];
     final min = i.isStroke ? 0.5 : minInkSize;
-    lo = math.max(lo, min / i.width);
-    hi = math.min(hi, maxInkSize / i.width);
+    // One past a limit already goes no further, but may stay as it is.
+    lo = math.max(lo, math.min(1, min / i.width));
+    hi = math.min(hi, math.max(1, maxInkSize / i.width));
   }
-  if (lo > hi) return 1;
   return factor.clamp(lo, hi);
 }
 

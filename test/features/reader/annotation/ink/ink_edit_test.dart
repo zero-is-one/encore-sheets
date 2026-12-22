@@ -41,6 +41,17 @@ void main() {
     expect(clampScale(items, {0}, 1.5), 1.5);
   });
 
+  test('ink already past a limit never grows when made smaller, nor the '
+      'other way', () {
+    final small = [_stamp(const Offset(0.5, 0.5), 5)];
+    expect(clampScale(small, {0}, 0.8), 1);
+    expect(clampScale(small, {0}, 1), 1);
+    expect(clampScale(small, {0}, 1.2), 1.2);
+    final large = [_stamp(const Offset(0.5, 0.5), 300)];
+    expect(clampScale(large, {0}, 1.2), 1);
+    expect(clampScale(large, {0}, 0.9), 0.9);
+  });
+
   test('a stroke scales its points and line width', () {
     const line = InkItem(
       kind: InkKind.pen,

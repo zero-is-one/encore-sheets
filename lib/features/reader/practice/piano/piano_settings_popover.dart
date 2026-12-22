@@ -35,7 +35,8 @@ class _PianoSettingsButtonState extends State<PianoSettingsButton> {
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: _portal.hide,
+                // Built again, so the gear is no longer lit.
+                onTap: () => setState(_portal.hide),
               ),
             ),
             CompositedTransformFollower(

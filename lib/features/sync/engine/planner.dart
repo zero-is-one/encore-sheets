@@ -1,4 +1,6 @@
 import '../../../core/models/score_section.dart';
+import '../../reader/annotation/stamps/carried_images.dart'
+    show carriedImagePrefix;
 import '../model/canonical.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';

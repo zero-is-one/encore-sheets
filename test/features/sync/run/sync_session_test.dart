@@ -277,6 +277,18 @@ void main() {
     expect(marks(0), (2, 0));
   });
 
+  test('a cancelled sync can be tried again', () async {
+    await on('a');
+    final s = SyncSession(
+      cloud(FakeDrive()),
+      SyncRules.defaults(SyncMode.cloud),
+    );
+    addTearDown(s.dispose);
+    s.cancel();
+    await s.prepare();
+    expect(s.phase, SyncPhase.ready);
+  });
+
   test('a library put back from before is not taken for edits', () async {
     final drive = FakeDrive();
     await on('a');

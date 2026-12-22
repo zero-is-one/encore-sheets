@@ -60,7 +60,11 @@ class _PianoKeyboardState extends State<PianoKeyboard> {
     final d = e.scrollDelta.dx.abs() > e.scrollDelta.dy.abs()
         ? e.scrollDelta.dx
         : e.scrollDelta.dy;
-    p.setFirst(p.first + d / p.keyWidth);
+    // From the first key showing, and no further than the last keys, so
+    // scrolling back moves the keys at once.
+    final visible = context.size!.width / p.keyWidth;
+    final first = PianoLayout.clampFirst(p.first, visible);
+    p.setFirst(PianoLayout.clampFirst(first + d / p.keyWidth, visible));
   }
 
   @override

@@ -74,7 +74,7 @@ class SampledVoices extends PianoVoices {
     if (old != null) output.release(old, restrike);
     if (!output.has(midi)) {
       _waiting[midi] = (a4: a4, at: clock());
-      output.prepare([midi]);
+      output.prepareNow(midi);
       return;
     }
     _start(midi, a4);

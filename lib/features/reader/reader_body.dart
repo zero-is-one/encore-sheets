@@ -3,6 +3,9 @@ part of 'reader_screen.dart';
 /// The reader's page and everything over it, once the PDF is open.
 extension _Body on _ReaderScreenState {
   Widget _readerScaffold() {
+    // As the library has it now: an edit of its book's pages, or of its
+    // bookmark, changes which pages a piece shows.
+    _current = _score;
     return Scaffold(
       backgroundColor: EncoreColors.stage,
       // The keyboard goes over the music instead of squeezing it; panels
@@ -28,6 +31,15 @@ extension _Body on _ReaderScreenState {
     );
   }
 
+  /// Pieces recovered from the Trash show among the book's bookmarks again
+  /// ([syncBookmarkItems]).
+  void _adoptPieces() {
+    if (WindowMode.scoreWindow || _score.isItem) return;
+    final marks = _marks;
+    if (strayPieces(_score, marks).isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => marks.changed());
+  }
+
   /// The open popover has a text field (a list with its search, Search, or Notes):
   /// keys that type or move the caret go to it, not to the reader.
   bool get _popTypes => switch (_pop) {
@@ -49,6 +61,7 @@ extension _Body on _ReaderScreenState {
     if (!identical(_shownDocument, document)) {
       _shownDocument = document;
       unawaited(_openedDocument(document));
+      _adoptPieces();
     }
     if (_finding) _indexScores(document);
     // Reflow: find the systems on pages that have none yet, this one

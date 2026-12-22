@@ -17,9 +17,9 @@ import 'reflow_layout.dart';
 /// line, all at [zoom] ([layoutReflow]). Drag to move along it, pinch to
 /// zoom ([onZoom]); when the line is taller than the screen it also drags
 /// up and down. The page reported ([onPageChanged]) is the one whose zone
-/// is a third of the way across; a new [page] from outside (the seek bar)
-/// moves to that page's first zone. A zoom or a new screen size keeps the
-/// same music in place.
+/// is a third of the way across, or the last one at the strip's end; a new
+/// [page] from outside (the seek bar) moves to that page's first zone. A
+/// zoom or a new screen size keeps the same music in place.
 class ReflowStrip extends StatefulWidget {
   const ReflowStrip({
     required this.zones,
@@ -75,6 +75,10 @@ class ReflowStripState extends State<ReflowStrip> {
   /// The page last reported or gone to. Set in [initState]: read first in
   /// [didUpdateWidget], it would already be the new page.
   late int _reported;
+
+  /// The page last gone to from outside, until the strip is moved another
+  /// way: at its end several short pages can show, and this is the one read.
+  int? _asked;
   ReflowLayout? _layout;
   ({double zoom, double side, List<ReflowZone> zones})? _built;
 
@@ -99,7 +103,7 @@ class ReflowStripState extends State<ReflowStrip> {
   @override
   void initState() {
     super.initState();
-    _reported = widget.page;
+    _reported = _asked = widget.page;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _scroll.hasClients && _layout != null) {
         final p = _scroll.position;
@@ -116,7 +120,7 @@ class ReflowStripState extends State<ReflowStrip> {
   void didUpdateWidget(ReflowStrip oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.page != _reported && _scroll.hasClients && _layout != null) {
-      _reported = widget.page;
+      _reported = _asked = widget.page;
       _target = null;
       if (widget.jumped) {
         // After layout, so its scroll notification can update the reader.
@@ -161,6 +165,7 @@ class ReflowStripState extends State<ReflowStrip> {
     );
     // At the end while more music is being found: it waits there.
     if (target == null) return widget.finding;
+    _asked = null;
     _target = target;
     unawaited(
       _scroll
@@ -184,6 +189,7 @@ class ReflowStripState extends State<ReflowStrip> {
     final p = _scroll.position;
     if (p.pixels >= p.maxScrollExtent - 1) return widget.finding;
     if (held) return true;
+    _asked = null;
     _scroll.jumpTo(
       (p.pixels + p.viewportDimension * fraction).clamp(0, p.maxScrollExtent),
     );
@@ -233,6 +239,7 @@ class ReflowStripState extends State<ReflowStrip> {
   /// Straight to the start of [page].
   void showPage(int page) {
     if (!_scroll.hasClients || _layout == null) return;
+    _asked = page;
     _scroll.jumpTo(_clamp(_layout!.xOfPage(page)));
   }
 
@@ -244,7 +251,13 @@ class ReflowStripState extends State<ReflowStrip> {
       _anchorX = third;
       _anchor = l.anchorAt(m.pixels - _pad + third);
     }
-    final p = l.zones[l.indexAt(m.pixels - _pad + third)].page;
+    var p = l.zones[l.indexAt(m.pixels - _pad + third)].page;
+    // A short last page never gets a third of the way across.
+    if (!widget.finding && m.pixels >= m.maxScrollExtent - 1) {
+      final last = l.zones.last.page;
+      final asked = _asked;
+      p = asked != null && asked >= p && asked <= last ? asked : last;
+    }
     if (p != _reported) {
       _reported = p;
       widget.onPageChanged(p);
@@ -254,6 +267,7 @@ class ReflowStripState extends State<ReflowStrip> {
 
   void _down(PointerDownEvent e) {
     _target = null;
+    _asked = null;
     _pointers[e.pointer] = e.localPosition;
     if (_pointers.length != 2 || !_scroll.hasClients || _layout == null) {
       return;
@@ -298,6 +312,7 @@ class ReflowStripState extends State<ReflowStrip> {
     final l = _layout!;
     return Listener(
       onPointerDown: _down,
+      onPointerSignal: (_) => _asked = null,
       onPointerMove: _move,
       onPointerUp: _up,
       onPointerCancel: _up,

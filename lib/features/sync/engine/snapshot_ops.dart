@@ -28,7 +28,11 @@ void renameScore(Snapshot s, String from, String to) {
       uid: e.value.uid,
       title: e.value.title,
       parent: to,
-      sections: e.value.sections,
+      sections: {
+        ...e.value.sections,
+        if (e.value.sections[ScoreSection.document] case final doc?)
+          ScoreSection.document: _itemOf(doc, to),
+      },
     );
   }
   for (final e in [...s.scores.entries]) {
@@ -68,6 +72,21 @@ void renameScore(Snapshot s, String from, String to) {
       },
     );
   }
+}
+
+/// An item's document [doc] with [parent] as the score it's part of: the
+/// other side reads it from there.
+SectionValue _itemOf(SectionValue doc, String parent) {
+  final data = doc.data;
+  if (data is! Map || data['item'] is! Map) return doc;
+  return SectionValue(
+    at: doc.at,
+    data: {
+      ...data,
+      'item': {...data['item'] as Map, 'parent': parent},
+    },
+    by: doc.by,
+  );
 }
 
 /// [s] with [plan]'s changes made, as a folder holds the library after a

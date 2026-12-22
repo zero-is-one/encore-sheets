@@ -37,6 +37,9 @@ class _JoinViewState extends State<JoinView> {
   List<NearbyHost> _bluetoothHosts = const [];
   bool _onlyDifferences = false;
 
+  /// Asking for the Bluetooth permission.
+  bool _asking = false;
+
   bool get _overBluetooth =>
       BluetoothSync.supported &&
       widget.prefs.transport == DeviceTransport.bluetooth;
@@ -56,9 +59,13 @@ class _JoinViewState extends State<JoinView> {
   void _look() {
     if (_overBluetooth) {
       unawaited(_j.stopSearching());
-      if (_scan != null) return;
+      if (_scan != null || _asking) return;
+      _asking = true;
       unawaited(() async {
-        if (!await BluetoothSync.ensureReady()) return;
+        final ready = await BluetoothSync.ensureReady();
+        _asking = false;
+        // Closed, or switched to Wi-Fi, while asking.
+        if (!ready || !mounted || !_overBluetooth) return;
         _scan = BluetoothSync.scan().listen(
           (h) => setState(() => _bluetoothHosts = h),
           onError: (Object _) {},

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +15,7 @@ import 'bookmark_import.dart';
 import 'bookmark_items.dart';
 import 'button_action.dart';
 import 'page_analysis.dart';
+import 'piece_pages.dart';
 import 'practice_notes.dart';
 import 'score_marks_json.dart';
 
@@ -169,7 +169,9 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   static ScoreMarks of(int id) => _all.putIfAbsent(id, () {
     if (!AppStorage.persistent) return ScoreMarks._sample(id);
     final json = AppStorage.read('marks/$id');
-    return json == null ? ScoreMarks._(id) : marksFromJson(id, json);
+    if (json == null) return ScoreMarks._(id);
+    final m = marksFromJson(id, json);
+    return m..ownedPieces.addAll(pieceUids(m));
   });
 
   /// Forgets loaded marks (after a restore).
@@ -182,6 +184,10 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   int revision = 0;
   final int id;
   final List<Bookmark> bookmarks = [];
+
+  /// The pieces (uids) that had a bookmark here when the library's items
+  /// were last in line with them ([syncBookmarkItems]).
+  final Set<String> ownedPieces = {};
   final List<JumpLink> links = [];
   final List<PageButton> buttons = [];
 
@@ -245,10 +251,13 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   /// page [from] first, then on to the end, then the pages before it, so
   /// the music where the reader is shows first. Reports each page as it's
   /// done ([zoneSearch], and a new [revision]) and saves once at the end.
-  /// Does nothing while a search is already running.
+  /// Does nothing while one is already looking through [doc]; one looking
+  /// through a document from before stops. A page that can't be drawn (its
+  /// document was closed) is left to be looked at next time.
   Future<void> detectZones(PdfDocument doc, {int from = 0}) async {
     final n = doc.pages.length;
-    if (findingZones || n == 0) return;
+    if (n == 0 || (findingZones && identical(doc, _zoneDoc))) return;
+    _endZoneSearch();
     final start = from.clamp(0, n - 1);
     final todo = [
       for (var i = 0; i < n; i++)
@@ -256,6 +265,8 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
     ];
     if (todo.isEmpty) return;
     _zonesPending.addAll(todo);
+    _zoneDoc = doc;
+    final search = ++_zoneSearches;
     // Called while the reader builds: a new revision, so what it shows
     // leaves these pages out, but no notice.
     revision++;
@@ -263,8 +274,9 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
     try {
       for (final (i, p) in todo.indexed) {
         final systems = await detectSystems(doc.pages[p]);
-        if (!_needsZones(p)) {
-          // Set by hand in the zone editor meanwhile: kept.
+        if (search != _zoneSearches) return;
+        if (systems == null || !_needsZones(p)) {
+          // Not drawn, or set by hand in the zone editor meanwhile: kept.
         } else if (systems.isEmpty) {
           zones.remove(p);
           _noSystems.add(p);
@@ -277,16 +289,30 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
         notifyListeners();
       }
     } finally {
-      _zonesPending.clear();
-      zoneSearch.value = null;
-      changed();
+      if (search == _zoneSearches) {
+        _endZoneSearch();
+        changed();
+      }
     }
+  }
+
+  /// The document being looked through, and a number for each search: one
+  /// that isn't the last has been stopped.
+  PdfDocument? _zoneDoc;
+  int _zoneSearches = 0;
+
+  void _endZoneSearch() {
+    _zoneSearches++;
+    _zoneDoc = null;
+    _zonesPending.clear();
+    zoneSearch.value = null;
   }
 
   /// Reset in the zone editor: drops [page]'s zones and looks for its
   /// systems again (the even guess when none are found).
   Future<void> redetectPage(PdfDocument doc, int page) async {
     final systems = await detectSystems(doc.pages[page]);
+    if (systems == null) return;
     systems.isEmpty ? zones.remove(page) : zones[page] = systems;
     changed();
   }
@@ -328,26 +354,20 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
 
   /// Moves every mark to follow its page after a page edit: [order] lists,
   /// for each new page, the old page it shows (null for inserted pages).
-  /// Marks on deleted pages go; a page shown twice keeps its marks on the
-  /// first copy.
+  /// Marks on deleted pages go (a bookmark once none of its pages is left);
+  /// a page shown twice keeps its marks on the first copy.
   void remapPages(List<int?> order) {
     final to = <int, int>{};
     for (final (i, from) in order.indexed) {
       if (from != null) to.putIfAbsent(from, () => i);
     }
-    bookmarks.removeWhere((b) => to[b.start] == null);
-    for (final b in bookmarks) {
-      final from = b.start;
-      b.start = to[from]!;
-      if (b.end case final e?) {
-        // Its last page deleted: it ends on the last one left.
-        var last = e;
-        while (last > from && to[last] == null) {
-          last--;
-        }
-        b.end = math.max(b.start, to[last] ?? b.start);
-      }
-    }
+    bookmarks.removeWhere((b) {
+      final range = movedRange(b.start, b.last, order);
+      if (range == null) return true;
+      b.start = range.start;
+      if (b.end != null) b.end = range.end;
+      return false;
+    });
     links.removeWhere((l) => to[l.from] == null || to[l.to] == null);
     for (final l in links) {
       l
@@ -413,7 +433,8 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
       ..clear()
       ..addAll(ns);
     _noSystems.clear();
-    changed();
+    _endZoneSearch();
+    changed(order: order);
   }
 
   /// A mark is being dragged: repaints without saving yet (call
@@ -440,13 +461,14 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   /// Call after changing any mark: saves, brings the library's items in
   /// line with the bookmarks, and notifies. A score window saves nothing
   /// and makes no items: the main app does both once handed the bookmarks
-  /// ([bookmarksChanged]).
-  void changed() {
+  /// ([bookmarksChanged]). [order]: the page edit this is for
+  /// ([remapPages]).
+  void changed({List<int?>? order}) {
     _zoomSave?.cancel();
     _zoomSave = null;
     revision++;
     saveMarks();
-    if (!WindowMode.scoreWindow) syncBookmarkItems(this);
+    if (!WindowMode.scoreWindow) syncBookmarkItems(this, order: order);
     notifyListeners();
   }
 

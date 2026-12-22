@@ -229,7 +229,7 @@ extension _Stroke on _InkCanvasState {
       _aspect,
       skip: (i) => !widget.ink.showsLayer(i.layer),
     );
-    if (kept != null) widget.ink.setPage(widget.page, kept);
+    if (kept != null) _s.eraseTo(widget.ink, widget.page, kept);
   }
 
   /// How near the eraser's tap must be to an item (page fractions).
@@ -241,7 +241,7 @@ extension _Stroke on _InkCanvasState {
     for (final n in widget.ink.drawOrder(items).reversed) {
       final i = items[n];
       if (!inkTouches(i, at, _tapReach, _aspect)) continue;
-      widget.ink.setPage(widget.page, [...items]..removeAt(n));
+      _s.eraseTo(widget.ink, widget.page, [...items]..removeAt(n));
       return;
     }
   }
@@ -277,7 +277,7 @@ extension _Stroke on _InkCanvasState {
       for (final i in items)
         if (!hit(i)) i,
     ];
-    if (kept.length != items.length) widget.ink.setPage(widget.page, kept);
+    if (kept.length != items.length) _s.eraseTo(widget.ink, widget.page, kept);
   }
 
   /// The stylus's side button is held, and set to Undo.

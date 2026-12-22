@@ -71,14 +71,23 @@ extension LibrarySetlists on Library {
     return saved;
   }
 
-  /// [old], perhaps the setlist opened last, was changed to [now]: the
-  /// piece it was left at may have moved.
+  /// [old], perhaps the setlist being played or opened last, was changed
+  /// to [now]: the piece it was left at may have moved.
   void _keepLastPlace(Setlist old, Setlist now) {
-    if (old.id != lastSetlistId || old.sameOrderAs(now)) return;
-    final slot = lastPosition - 1;
-    if (slot < 0 || slot >= old.scoreIds.length) return;
-    final at = now.slotNear(old.scoreIds[slot], slot);
-    if (at >= 0) lastPosition = at + 1;
+    if (old.sameOrderAs(now)) return;
+    _movePlaces(old.id, (slot) {
+      if (slot >= old.scoreIds.length) return slot;
+      final at = now.slotNear(old.scoreIds[slot], slot);
+      return at < 0 ? slot : at;
+    });
+  }
+
+  /// Setlist [id]'s slots moved: where it's being played, and where it was
+  /// left, follow to the slot (0-based) [to] gives.
+  void _movePlaces(String id, int Function(int slot) to) {
+    int moved(int position) => position < 1 ? position : to(position - 1) + 1;
+    if (id == activeSetlistId) activePosition = moved(activePosition);
+    if (id == lastSetlistId) lastPosition = moved(lastPosition);
   }
 
   /// The slots of [old] still waiting for a score in [edited]: those still
@@ -125,7 +134,13 @@ extension LibrarySetlists on Library {
       }
     }
     if (!changed) return l;
-    return l.copyWith(scoreIds: ids, placeholders: slots, waiting: waiting);
+    final filled = l.copyWith(
+      scoreIds: ids,
+      placeholders: slots,
+      waiting: waiting,
+    );
+    _keepLastPlace(l, filled);
+    return filled;
   }
 
   /// A copy of [l], not played yet.
@@ -141,7 +156,7 @@ extension LibrarySetlists on Library {
       l.copyWith(
         scoreIds: [
           ...l.scoreIds,
-          for (final s in scoreIds)
+          for (final s in scoreIds.toSet())
             if (!l.scoreIds.contains(s)) s,
         ],
       ),

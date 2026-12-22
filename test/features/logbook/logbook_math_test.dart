@@ -106,6 +106,24 @@ void main() {
     expect(rows.first.label, 'Week of Nov 10');
   });
 
+  test('months of another year are named with their year', () {
+    final year = DateTime.now().year;
+    final rows = reportRows(
+      _l10n,
+      const ReportTemplate(name: 'r', period: ReportPeriod.month, span: 14),
+      [
+        DayLog(
+          date: DateTime(year, 2, 10),
+          items: [_e('s1', 10)],
+          setlists: const [],
+        ),
+      ],
+    );
+    expect(rows.first.label, 'February');
+    expect(rows[2].label, 'December ${year - 1}');
+    expect(rows.map((r) => r.label).toSet(), hasLength(14));
+  });
+
   test('a daily report has every day, also when the clocks change', () {
     const report = ReportTemplate(
       name: 'r',

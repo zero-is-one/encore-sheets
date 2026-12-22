@@ -25,25 +25,27 @@ abstract final class ScoreThumbnails {
   /// Off in widget tests, where there's no PDF engine to draw with.
   static bool enabled = !Platform.environment.containsKey('FLUTTER_TEST');
 
-  static final _memory = <(int, int, int), Future<Uint8List?>>{};
-  static final _ready = <(int, int, int), Uint8List>{};
+  static final _memory = <(int, DocumentVersion, int), Future<Uint8List?>>{};
+  static final _ready = <(int, DocumentVersion, int), Uint8List>{};
   static Future<void> _queue = Future.value();
 
   // Synchronous lookups during layout use only in-memory revisions.
-  static (int, int, int) _key(Score s) =>
-      (s.id, Library.revisionOf(s.id), Library.fileVersion(s));
+  static (int, DocumentVersion, int) _key(Score s) =>
+      (s.id, documentVersion(s), Library.fileVersion(s));
 
   static Future<String> _readKey(Score s) async {
     await Library.warmFiles([s]);
     final path = Library.pathOf(s);
-    if (path == null) return '${s.id}-asset';
+    // A piece's first page is any page of its book's PDF.
+    final id = s.isItem ? '${s.id}-${s.from}' : '${s.id}';
+    if (path == null) return '$id-asset';
     try {
       // A cold cover must not block the reader while the disk responds.
       // ignore: avoid_slow_async_io
       final stat = await File(path).stat();
-      return '${s.id}-${stat.modified.millisecondsSinceEpoch}';
+      return '$id-${stat.modified.millisecondsSinceEpoch}';
     } on FileSystemException {
-      return '${s.id}-${Library.revisionOf(s.id)}';
+      return '$id-${documentVersion(s).revision}';
     }
   }
 

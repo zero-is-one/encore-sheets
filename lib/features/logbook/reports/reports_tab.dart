@@ -32,17 +32,26 @@ class _ReportsTabState extends State<ReportsTab> {
     PracticeLog.shared.changed();
   }
 
-  /// The report open, and whether it's open for editing.
-  ({int index, bool editing})? _open;
+  /// The report open, if any, and whether it's open for editing: the one in
+  /// the list itself, whose place there may change (an Undo puts a deleted
+  /// one back).
+  ReportTemplate? _open;
+  bool _editing = false;
+
+  void _show(ReportTemplate report, {bool editing = false}) => setState(() {
+    _open = report;
+    _editing = editing;
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (_open case (:final index, :final editing)) {
+    final index = _reports.indexWhere((r) => identical(r, _open));
+    if (index >= 0) {
       void back() => setState(() => _open = null);
-      return editing
+      return _editing
           ? ReportEditor(
               report: _reports[index],
-              onChanged: (r) => setState(() => _reports[index] = r),
+              onChanged: (r) => setState(() => _open = _reports[index] = r),
               onDelete: () {
                 final reports = _reports;
                 final report = reports[index];
@@ -50,8 +59,10 @@ class _ReportsTabState extends State<ReportsTab> {
                   reports.removeAt(index);
                   _open = null;
                 });
+                var undone = false;
                 showUndoToast(context, context.l10n.logbookReportDeleted, () {
-                  if (reports.contains(report)) return;
+                  if (undone) return;
+                  undone = true;
                   reports.insert(index.clamp(0, reports.length), report);
                   PracticeLog.shared.changed();
                   if (mounted) super.setState(() {});
@@ -62,8 +73,7 @@ class _ReportsTabState extends State<ReportsTab> {
           : ReportView(
               report: _reports[index],
               logs: widget.logs,
-              onEdit: () =>
-                  setState(() => _open = (index: index, editing: true)),
+              onEdit: () => _show(_reports[index], editing: true),
               onBack: back,
             );
     }
@@ -78,11 +88,11 @@ class _ReportsTabState extends State<ReportsTab> {
           ),
         ),
         const SizedBox(height: 16),
-        for (final (i, r) in _reports.indexed) ...[
+        for (final r in _reports) ...[
           _ReportTile(
             report: r,
-            onOpen: () => setState(() => _open = (index: i, editing: false)),
-            onEdit: () => setState(() => _open = (index: i, editing: true)),
+            onOpen: () => _show(r),
+            onEdit: () => _show(r, editing: true),
           ),
           const SizedBox(height: 8),
         ],
@@ -94,16 +104,16 @@ class _ReportsTabState extends State<ReportsTab> {
             icon: TablerIcons.plus,
             height: 44,
             radius: 12,
-            onTap: () => setState(() {
-              _reports.add(
-                const ReportTemplate(
-                  name: 'New report',
-                  period: ReportPeriod.week,
-                  span: 4,
-                ),
-              );
-              _open = (index: _reports.length - 1, editing: true);
-            }),
+            onTap: () {
+              // A copy: constants alike are one and the same report.
+              final report = const ReportTemplate(
+                name: 'New report',
+                period: ReportPeriod.week,
+                span: 4,
+              ).copyWith();
+              _reports.add(report);
+              _show(report, editing: true);
+            },
           ),
         ),
       ],

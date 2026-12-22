@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/widgets/score_document.dart';
+
 /// The PDF's own links on one page (a contents page, a web address), as
 /// tap targets over where the page is drawn. A tap on one that goes to a
 /// page calls [onPage] (0-based); one with a web address calls [onUrl].
-/// Taps anywhere else fall through to the page (turns, controls).
+/// A link to a page the document leaves out (a piece's, elsewhere in its
+/// book) is no target. Taps anywhere else fall through to the page (turns, controls).
 class PdfLinksLayer extends StatefulWidget {
   const PdfLinksLayer({
     required this.document,
@@ -70,9 +73,13 @@ class _PdfLinksLayerState extends State<PdfLinksLayer> {
     setState(() => _links = links);
   }
 
+  int? _pageOf(PdfLink l) => switch (l.dest) {
+    final dest? => pageOfDest(widget.document, dest),
+    null => null,
+  };
+
   void _open(PdfLink l) {
-    final dest = l.dest;
-    if (dest != null) return widget.onPage(dest.pageNumber - 1);
+    if (_pageOf(l) case final page?) return widget.onPage(page);
     if (l.url case final url?) widget.onUrl(url);
   }
 
@@ -96,7 +103,7 @@ class _PdfLinksLayerState extends State<PdfLinksLayer> {
           clipBehavior: Clip.none,
           children: [
             for (final l in _links)
-              if (l.dest != null || l.url != null)
+              if (_pageOf(l) != null || l.url != null)
                 for (final r in l.rects)
                   Positioned.fromRect(
                     // A little larger than drawn, so a fingertip finds it.

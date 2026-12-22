@@ -48,7 +48,9 @@ Future<void> _load() async {
     );
   }
   if (saved != null) {
-    Library.shared = saved..purgeExpired();
+    Library.shared = saved
+      .._eraseLeftFiles()
+      ..purgeExpired();
     if (!AppStorage.readOnly) store.indexInBackground(Library.shared);
     return;
   }

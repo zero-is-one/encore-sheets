@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:encore_sheets/core/storage/secret_store.dart';
@@ -61,6 +62,33 @@ void main() {
     SecretStore.fake = {};
   });
   tearDown(() => SecretStore.fake = null);
+
+  testWidgets('cancelling a WebDAV connection keeps no account', (
+    tester,
+  ) async {
+    final store = CloudAccounts.load();
+    final answer = Completer<http.Response>();
+    await _launch(
+      tester,
+      (context) => connectWebDav(
+        context,
+        accounts: store,
+        client: MockClient((_) => answer.future),
+      ),
+    );
+    await tester.enterText(
+      find.byType(TextField).first,
+      'cloud.example.com/dav',
+    );
+    await tester.tap(find.text('Connect'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    answer.complete(http.Response('<d:multistatus xmlns:d="DAV:"/>', 207));
+    await tester.pumpAndSettle();
+    expect(store.all, isEmpty);
+  });
 
   testWidgets('connects a WebDAV server once it answers', (tester) async {
     final store = CloudAccounts.load();

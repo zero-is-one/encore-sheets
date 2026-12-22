@@ -87,7 +87,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   bool _finding = false;
   FindHit? _hit;
 
-  final _indices = <(int, int), ScoreTextIndex>{};
+  final _indices = <(int, DocumentVersion), ScoreTextIndex>{};
   int _searchGeneration = 0;
   bool _entire = true;
   String _query = '';

@@ -15,6 +15,15 @@ void main() {
   const composer = IndexField.composer;
   const skip = IndexField.skip;
 
+  test('reads the line ends of any system', () {
+    for (final end in ['\n', '\r\n', '\r']) {
+      expect(SongbookSheet.parse('Title,Page${end}Misty,3$end').rows, [
+        ['Title', 'Page'],
+        ['Misty', '3'],
+      ]);
+    }
+  });
+
   group('guessing', () {
     test('common page headings, however they are written', () {
       for (final (first, last) in [

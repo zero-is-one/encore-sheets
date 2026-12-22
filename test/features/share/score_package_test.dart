@@ -11,6 +11,7 @@ import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/share/score_package.dart';
 import 'package:encore_sheets/features/share/share_score_pdfs.dart';
+import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -148,5 +149,35 @@ void main() {
     final at = parseScoreAt(ScoreMarks.of(added.first.id).buttons.single.value);
     expect(scoreNamed(at)!.id, added.last.id);
     expect(at!.page, 2);
+  });
+
+  test("a copied book's pieces go in its libraries, deleted ones stay "
+      'deleted', () async {
+    final lib = Library.shared;
+    final book = await lib.importPdf(pdf, fileName: 'book.pdf');
+    final band = lib.addLibrary('Band');
+    lib
+      ..setScoresInLibrary([book.id], band.uid, on: true)
+      ..addLibrary('Choir');
+    final marks = ScoreMarks.of(book.id);
+    for (final title in ['Gone', 'Here']) {
+      marks.bookmarks.add(
+        Bookmark(
+          title: title,
+          start: 0,
+          color: const Color(0xFFFFFFFF),
+          ownItem: true,
+        ),
+      );
+    }
+    marks.changed();
+    lib.trashScores([lib.scoreByUid(marks.bookmarks.first.item)!.id]);
+
+    final source = lib.byId(book.id);
+    final copy = await duplicateScore(source, title: 'Copy');
+    final pieces = lib.itemsOf(copy);
+    expect([for (final p in pieces) p.title], ['Here']);
+    expect(pieces.single.libraries, source.libraries);
+    expect(lib.byId(copy.id).libraries, source.libraries);
   });
 }

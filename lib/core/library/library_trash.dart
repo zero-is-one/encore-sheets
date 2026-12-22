@@ -116,6 +116,14 @@ extension LibraryTrash on Library {
       for (final (slot, id) in l.scoreIds.indexed)
         if (!gone(id)) slot,
     ]);
+    for (final l in _setlists) {
+      if (!l.scoreIds.any(gone)) continue;
+      // Left at an erased score: at the one after it.
+      _movePlaces(
+        l.id,
+        (slot) => slot - l.scoreIds.take(slot).where(gone).length,
+      );
+    }
     _setlists = [
       for (final l in _setlists)
         if (l.scoreIds.any(gone)) _changes.lists[l.id] = without(l) else l,
@@ -167,7 +175,7 @@ extension LibraryTrash on Library {
     _goneScores[t.score.uid] = t.deletedAt;
     _Files.invalidate(t.score.file);
     EarlierVersions.shared.removeFor(t.score.uid);
-    _deleteFiles(t.score);
+    _eraseFiles(t.score);
   }
 
   static const _idsDoc = 'score_ids';
@@ -175,16 +183,4 @@ extension LibraryTrash on Library {
   /// The highest id an erased score had.
   static int get _lastErasedId =>
       AppStorage.read(_idsDoc)?['erased'] as int? ?? 0;
-
-  void _deleteFiles(Score s) {
-    if (!AppStorage.persistent) return;
-    final f = s.file;
-    if (f != null && !f.startsWith('asset:')) {
-      final file = AppStorage.file(f);
-      if (file.existsSync()) file.deleteSync();
-    }
-    for (final doc in ['marks/${s.id}', 'ink/${s.id}', 'score/${s.id}']) {
-      AppStorage.remove(doc);
-    }
-  }
 }

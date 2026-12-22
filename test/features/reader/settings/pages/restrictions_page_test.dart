@@ -44,4 +44,55 @@ void main() {
     expect(Restrictions.shared.locks(Restriction.importShare), isTrue);
     expect(Restrictions.shared.any, isTrue);
   });
+
+  testWidgets('Remove passcode, left open while the app was hidden, does '
+      'nothing', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    Restrictions.shared
+      ..passcode = '2580'
+      ..locked.add(Restriction.importShare);
+    await tester.pumpWidget(
+      const LocalizedApp(
+        home: Scaffold(body: SingleChildScrollView(child: RestrictionsPage())),
+      ),
+    );
+    Future<void> remove({required bool hidden}) async {
+      await _code(tester, '2580');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove passcode and restrictions'));
+      await tester.pumpAndSettle();
+      if (hidden) {
+        for (final s in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(s);
+        }
+        await tester.pump();
+      }
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Remove'),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await remove(hidden: true);
+    expect(Restrictions.shared.passcode, '2580');
+    expect(Restrictions.shared.any, isTrue);
+    // The page asks for the passcode again.
+    await remove(hidden: false);
+    expect(Restrictions.shared.passcode, isNull);
+  });
 }

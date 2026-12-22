@@ -74,12 +74,13 @@ class ScoreTextIndex {
       if (t.isNotEmpty) {
         Rect? box;
         for (var i = start; i < end && i < raw.charRects.length; i++) {
-          final r = raw.charRects[i];
+          // As shown: the text of a turned page is where it was before.
+          final r = raw.charRects[i].toRect(page: page);
           final f = Rect.fromLTRB(
             r.left / page.width,
-            1 - r.top / page.height,
+            r.top / page.height,
             r.right / page.width,
-            1 - r.bottom / page.height,
+            r.bottom / page.height,
           );
           if (f.width <= 0 && f.height <= 0) continue;
           box = box == null ? f : box.expandToInclude(f);

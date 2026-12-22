@@ -15,8 +15,11 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/ink/ink_painter.dart';
+import '../reader/annotation/ink/ink_text_metrics.dart';
 import '../reader/annotation/layers/score_layers.dart';
+import '../reader/annotation/stamps/stamp_images.dart';
 import '../reader/marks/score_marks.dart';
+import '../reader/settings/general_settings.dart';
 import 'page_choice.dart';
 import 'score_package.dart';
 import 'share_formats.dart';
@@ -103,7 +106,17 @@ Future<Uint8List> pageWithInk(
   );
   final items = [for (final n in ink.drawOrder(ink.on(i))) ink.on(i)[n]];
   if (items.isNotEmpty) {
-    InkPainter(items: items).paint(canvas, Size(w.toDouble(), h.toDouble()));
+    // Painted once, so everything it draws has to be there.
+    await StampImages.shared.ready([
+      for (final i in items)
+        if (i.kind == InkKind.stamp) i.text,
+    ]);
+    // The app's handwriting face is a stamp's too.
+    await inkFontsReady([for (final i in items) i.style]);
+    InkPainter(
+      items: items,
+      amount: GeneralSettings.shared.variableWidth.amount,
+    ).paint(canvas, Size(w.toDouble(), h.toDouble()));
   }
   final picture = rec.endRecording();
   final out = await picture.toImage(w, h);

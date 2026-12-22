@@ -413,6 +413,24 @@ extension _Actions on _ReaderScreenState {
     WidgetsBinding.instance.addPostFrameCallback((_) => c.dispose());
   }
 
+  /// Each page's printed area. Read from a copy of its own, as the reader may
+  /// move on and close the one it shows; nothing if the pages were edited
+  /// meanwhile.
+  Future<Map<int, Rect>> _fitCrops() async {
+    final score = _score;
+    final version = documentVersion(score);
+    final copy = await openScoreDocument(score);
+    try {
+      final fitted = {
+        for (final (p, page) in copy.pages.indexed) p: ?await printedArea(page),
+      };
+      final now = Library.shared.tryById(score.id) ?? score;
+      return documentVersion(now) == version ? fitted : const {};
+    } finally {
+      await copy.dispose();
+    }
+  }
+
   /// Crop Done: saves the box and angle of each page worked on, or the
   /// one being edited for all pages, or (Auto all) fits each page to its
   /// printed area. The toast's Undo puts back the crops from before.
@@ -439,9 +457,8 @@ extension _Actions on _ReaderScreenState {
         done = context.l10n.readerCropSavedAll;
       default:
         _showToast(context.l10n.readerCropFinding);
-        for (final (p, page) in document.pages.indexed) {
-          m.crops[p] = await contentBounds(page);
-        }
+        final fitted = await _fitCrops();
+        m.crops.addAll(fitted);
         done = mounted ? context.l10n.readerCropAutoFitted : '';
     }
     m.changed();

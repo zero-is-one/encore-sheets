@@ -367,6 +367,20 @@ void main() {
       expect(p.there.ops.whereType<PutScore>(), isEmpty);
     });
 
+    test('an item goes on with the uid its score gets', () async {
+      final item = score('i', parent: 'bbb');
+      final p = await plan(
+        snap([score('aaa', pdfHash: 'same')]),
+        snap([score('bbb', pdfHash: 'same'), item]),
+        twoWayNewest,
+      );
+      final sent = (p.here.ops.single as PutScore).score;
+      expect(sent.parent, 'aaa');
+      final doc = sent.sections[ScoreSection.document]!;
+      expect(((doc.data! as Map)['item'] as Map)['parent'], 'aaa');
+      expect(doc.at, item.sections[ScoreSection.document]!.at);
+    });
+
     test('several candidates: asks which', () async {
       final p = await plan(
         snap([score('aaa', pdfHash: 'same')]),

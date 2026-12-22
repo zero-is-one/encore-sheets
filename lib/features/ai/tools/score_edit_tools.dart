@@ -2,6 +2,7 @@ import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
 import '../../../core/models/score_category.dart';
 import '../../../core/values/value_match.dart';
+import '../../reader/marks/bookmark_items.dart';
 import '../ai_models.dart';
 import '../ai_store.dart';
 import 'backup_tools.dart';
@@ -93,6 +94,8 @@ abstract final class ScoreEditTools {
         final after = _apply(library.byId(s.id), change);
         if (after == null) continue;
         library.update(after);
+        // A piece and the bookmark it was made from keep the same name.
+        if (after.isItem) renameItemBookmark(after, after.title);
         changed.add(s.id);
       }
     });

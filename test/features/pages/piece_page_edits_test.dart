@@ -1,0 +1,250 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:encore_sheets/core/library/earlier_versions.dart';
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/library/pdf_pages.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/models/setlist.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/widgets/score_document.dart';
+import 'package:encore_sheets/features/pages/page_editor_actions.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
+import 'package:encore_sheets/features/reader/find/score_search.dart';
+import 'package:encore_sheets/features/reader/marks/page_analysis.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/setlist/setlist_pieces.dart';
+import 'package:encore_sheets/features/trash/earlier_version_actions.dart';
+import 'package:flutter/painting.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+/// Page edits of a book, for the pieces made from its bookmarks.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory tmp;
+  late Uint8List pdf;
+  late Score book;
+  late Score piece;
+
+  Library lib() => Library.shared;
+  List<PagePick> own(List<int> pages, {int turned = 0}) => [
+    for (final p in pages)
+      (source: 'self', page: p, quarterTurns: p == turned ? 1 : 0),
+  ];
+
+  setUpAll(() async {
+    await pdfrxInitialize();
+    pdf = File('assets/test_scores/minuet_in_g.pdf').readAsBytesSync();
+  });
+
+  /// A book of six pages, with a piece on its pages 3 to 5: a stroke and a
+  /// button on the piece's first page, another stroke on its last.
+  setUp(() async {
+    tmp = Directory.systemTemp.createTempSync('encore-pieces-');
+    SharedLayers.reset();
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    final s = await lib().importPdf(pdf, fileName: 'Book.pdf');
+    await rewritePages(s, own([1, 2, 3, 4, 1, 2]));
+    EarlierVersions.shared.clear();
+    final b = Bookmark(
+      title: 'Piece',
+      start: 2,
+      end: 4,
+      color: const Color(0xFFFFFFFF),
+      ownItem: true,
+    );
+    ScoreMarks.of(s.id)
+      ..bookmarks.add(b)
+      ..changed();
+    book = lib().byId(s.id);
+    piece = lib().scoreByUid(b.item)!;
+    InkItem stroke(double x) => InkItem(
+      layer: 0,
+      kind: InkKind.pen,
+      color: const Color(0xFF000000),
+      width: 1,
+      points: [Offset(x, 0.1), Offset(x, 0.2)],
+    );
+    ScoreInk.of(piece.id)
+      ..add(0, stroke(0.1))
+      ..add(2, stroke(0.3));
+    ScoreMarks.of(piece.id)
+      ..buttons.add(
+        PageButton(
+          page: 0,
+          at: const Offset(0.5, 0.2),
+          label: 'Tempo',
+          action: ButtonAction.tempo,
+          value: '90',
+        ),
+      )
+      ..changed();
+  });
+
+  tearDown(() async {
+    await AppStorage.flush();
+    await Library.close();
+    AppStorage.reset();
+    await EarlierVersions.shared.load();
+    SharedLayers.reset();
+    ScoreInk.clearCache();
+    ScoreMarks.clearCache();
+    try {
+      tmp.deleteSync(recursive: true);
+    } on FileSystemException {
+      // A PDF still open: the system clears it.
+    }
+  });
+
+  (int, int) range() {
+    final p = lib().byId(piece.id);
+    return (p.from, p.to);
+  }
+
+  /// The pages of the piece with the first stroke, and with the second.
+  (int?, int?) inked() {
+    int? on(double x) =>
+        ScoreInk.of(piece.id).pages.entries
+            .where((e) => e.value.any((i) => i.points.first.dx == x))
+            .firstOrNull
+            ?.key;
+    return (on(0.1), on(0.3));
+  }
+
+  int button() => ScoreMarks.of(piece.id).buttons.single.page;
+
+  void asItWas() {
+    expect(lib().isTrashed(piece.id), isFalse);
+    expect(range(), (2, 4));
+    expect(inked(), (0, 2));
+    expect(button(), 0);
+    expect(ScoreMarks.of(piece.id).buttons.single.at, const Offset(0.5, 0.2));
+  }
+
+  test(
+    "a piece's markings follow its pages, and Undo puts them back",
+    () async {
+      // Its middle page deleted.
+      var before = await rewritePages(book, own([1, 2, 3, 5, 6]));
+      expect((range(), inked(), button()), ((2, 3), (0, 1), 0));
+      await undoToEarlierVersion(before);
+      asItWas();
+
+      // Its first and middle pages swapped: it keeps all three.
+      before = await rewritePages(book, own([1, 2, 4, 3, 5, 6]));
+      expect((range(), inked(), button()), ((2, 4), (1, 2), 1));
+      await undoToEarlierVersion(before);
+      asItWas();
+
+      // A page before it: only its place in the book changes.
+      before = await rewritePages(book, own([1, 1, 2, 3, 4, 5, 6]));
+      expect((range(), inked(), button()), ((3, 5), (0, 2), 0));
+      await undoToEarlierVersion(before);
+      asItWas();
+    },
+  );
+
+  test('its first page deleted, a piece starts on the next', () async {
+    final before = await rewritePages(book, own([1, 2, 4, 5, 6]));
+    expect(lib().isTrashed(piece.id), isFalse);
+    expect((range(), inked()), ((2, 3), (null, 1)));
+    expect(ScoreMarks.of(piece.id).buttons, isEmpty);
+    // An earlier version restored brings back what was on it too.
+    expect(await restoreEarlierVersion(before), isTrue);
+    asItWas();
+  });
+
+  test('all its pages deleted, it goes to the Trash until Undo', () async {
+    final before = await rewritePages(book, own([1, 2, 6]));
+    expect(lib().isTrashed(piece.id), isTrue);
+    await undoToEarlierVersion(before);
+    asItWas();
+  });
+
+  test('turned pages turn the markings of the piece too', () async {
+    final before = await rewritePages(book, own([1, 2, 3, 4, 5, 6], turned: 3));
+    final at = ScoreMarks.of(piece.id).buttons.single.at;
+    expect(at.dx, closeTo(0.8, 1e-9));
+    expect(at.dy, closeTo(0.5, 1e-9));
+    final p = ScoreInk.of(piece.id).on(0).single.points.first;
+    expect(p.dx, closeTo(0.9, 1e-9));
+    expect(p.dy, closeTo(0.1, 1e-9));
+    await undoToEarlierVersion(before);
+    asItWas();
+  });
+
+  test('a piece erased before the edit stays deleted on Undo', () async {
+    lib()
+      ..trashScores([piece.id])
+      ..eraseFromTrash(piece.id);
+    final before = await rewritePages(book, own([1, 2, 3, 4, 5]));
+    await undoToEarlierVersion(before);
+    expect(lib().itemsOf(lib().byId(book.id)), isEmpty);
+  });
+
+  test('a score keeps at least a page', () async {
+    await expectLater(rewritePages(book, const []), throwsArgumentError);
+    expect(lib().byId(book.id).pages, 6);
+    expect(EarlierVersions.shared.all, isEmpty);
+  });
+
+  test('a setlist opens a piece again once its pages changed', () async {
+    final pieces = SetlistPieces(
+      Setlist(id: 'x', name: 'x', meta: '', scoreIds: [piece.id]),
+    )..focus(0);
+    addTearDown(pieces.dispose);
+    await pieces.ensureAvailable(0);
+    final was = pieces.documentAt(0);
+    expect(pieces.pagesIn(0), 3);
+    await rewritePages(book, own([1, 1, 2, 3, 4, 4, 5, 6]));
+    expect((pieces.scores[0].from, pieces.scores[0].to), (3, 6));
+    await pieces.ensureAvailable(0);
+    expect(pieces.documentAt(0), isNot(same(was)));
+    expect(pieces.pagesIn(0), 4);
+  });
+
+  test('a search for systems cut short goes on next time', () async {
+    final marks = ScoreMarks.of(book.id);
+    final closed = await openScoreDocument(book);
+    final cut = marks.detectZones(closed);
+    await closed.dispose();
+    await cut;
+    expect(marks.findingZones, isFalse);
+    expect(marks.zones.length, lessThan(6));
+    // Auto crop leaves such a page's crop alone.
+    expect(await printedArea(closed.pages.last), isNull);
+
+    // Another document of the score opened meanwhile takes over.
+    final one = await openScoreDocument(book);
+    final two = await openScoreDocument(book);
+    final stopped = marks.detectZones(one);
+    await marks.detectZones(two);
+    await stopped;
+    expect(marks.zones.keys, unorderedEquals([0, 1, 2, 3, 4, 5]));
+    await one.dispose();
+    await two.dispose();
+  });
+
+  test('text found on a turned page is outlined where it shows', () async {
+    Future<(String, Rect)> first() async {
+      final doc = await openScoreDocument(lib().byId(book.id));
+      final line = (await ScoreTextIndex.read(doc)).lines.first;
+      await doc.dispose();
+      return (line.text, line.at);
+    }
+
+    final (text, was) = await first();
+    await rewritePages(book, own([1, 2, 3, 4, 5, 6], turned: 1));
+    final (same, at) = await first();
+    expect(same, text);
+    // Down the right edge.
+    expect(at.left, closeTo(1 - was.bottom, 0.01));
+    expect(at.right, closeTo(1 - was.top, 0.01));
+    expect(at.top, closeTo(was.left, 0.01));
+    expect(at.bottom, closeTo(was.right, 0.01));
+  });
+}

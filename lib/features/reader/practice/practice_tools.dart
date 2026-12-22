@@ -48,7 +48,13 @@ class PracticeTools extends ChangeNotifier {
       _save = () => PracticeStore.save(id, this);
       audio
         ..newTakePath = (() => PracticeStore.newTakePath(id))
-        ..deleteFile = PracticeStore.deleteTakeFile;
+        ..deleteFile = PracticeStore.deleteTakeFile
+        ..putBackClosed = (take, at, cues) {
+          final open = _open[id]?.audio;
+          open == null
+              ? PracticeStore.putBackTake(id, take, at, cues)
+              : open.putBack(take, at, cues);
+        };
       PracticeStore.load(id, this);
       audio.onSaved = _save;
       track.onSaved = _save;

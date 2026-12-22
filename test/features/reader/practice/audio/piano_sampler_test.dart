@@ -50,8 +50,27 @@ void main() {
     }
   });
 
+  test('a pressed key goes first, and the others still get ready', () {
+    // Not started, so nothing leaves the queue.
+    final s = PianoSampler(onNote: (_, _) {})
+      ..want([60, 61, 62, 63])
+      ..wantNow(62)
+      ..wantNow(70);
+    expect(s.waiting, [70, 62, 60, 61, 63]);
+  });
+
   test('gets the keys in view ready from the middle out, then around', () {
-    expect(pianoWarmOrder(60, 64, margin: 2), [62, 61, 63, 60, 64, 59, 65, 58, 66]);
+    expect(pianoWarmOrder(60, 64, margin: 2), [
+      62,
+      61,
+      63,
+      60,
+      64,
+      59,
+      65,
+      58,
+      66,
+    ]);
     // Never past the keyboard's ends.
     expect(pianoWarmOrder(21, 22, margin: 3), [21, 22, 23, 24, 25]);
   });

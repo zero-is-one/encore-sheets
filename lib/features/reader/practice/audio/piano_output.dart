@@ -16,6 +16,9 @@ abstract class PianoOutput {
   /// Get the samples for [midis] ready, first to last.
   void prepare(Iterable<int> midis);
 
+  /// Get [midi]'s sample ready before the rest: its key is pressed.
+  void prepareNow(int midi);
+
   /// [midi]'s sample is ready to play.
   bool has(int midi);
 
@@ -56,11 +59,19 @@ class EnginePianoOutput extends PianoOutput {
   @override
   void prepare(Iterable<int> midis) {
     final list = midis.toList();
-    for (final midi in list) {
-      final wav = _unloaded.remove(midi);
-      if (wav != null) unawaited(_rendered(midi, wav));
-    }
+    list.forEach(_reload);
     unawaited(_sampler.start().then((_) => _sampler.want(list)));
+  }
+
+  @override
+  void prepareNow(int midi) {
+    _reload(midi);
+    unawaited(_sampler.start().then((_) => _sampler.wantNow(midi)));
+  }
+
+  void _reload(int midi) {
+    final wav = _unloaded.remove(midi);
+    if (wav != null) unawaited(_rendered(midi, wav));
   }
 
   /// Notes rendered while the output couldn't be opened, for another try

@@ -5,10 +5,8 @@ import 'package:material_ui/material_ui.dart';
 const _page = Size(400, 600);
 
 /// A crop on page 1, which has no crop yet.
-CropDraft _draft() => CropDraft(
-  page: 0,
-  saved: (_) => (rect: CropDraft.initial, angle: 0),
-);
+CropDraft _draft() =>
+    CropDraft(page: 0, saved: (_) => (rect: CropDraft.initial, angle: 0));
 
 /// The page with crop handles, inside a zoom that competes for one finger,
 /// as in the reader.
@@ -116,5 +114,25 @@ void main() {
     );
     await ga.up();
     await gb.up();
+  });
+
+  testWidgets('a small box at the edge of the page can be dragged', (
+    tester,
+  ) async {
+    for (final (rect, corner) in [
+      (const Rect.fromLTRB(0.4, 0.92, 0.6, 0.97), Alignment.bottomRight),
+      (const Rect.fromLTRB(0.02, 0.03, 0.1, 0.08), Alignment.topLeft),
+    ]) {
+      final draft = CropDraft(page: 0, saved: (_) => (rect: rect, angle: 0));
+      await tester.pumpWidget(_host(draft));
+      final g = await tester.startGesture(_dot(tester, draft, corner));
+      await g.moveBy(const Offset(-6, -6));
+      await g.moveBy(const Offset(3, 3));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      final at = corner.withinRect(draft.rect);
+      expect(at.dy, corner.y > 0 ? 1 : 0);
+      await g.up();
+    }
   });
 }

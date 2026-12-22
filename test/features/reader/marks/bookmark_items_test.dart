@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/bookmark_items.dart';
+import 'package:encore_sheets/features/reader/marks/piece_pages.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -129,5 +130,94 @@ void main() {
     marks.changed();
     expect(Library.shared.isTrashed(id), isFalse);
     expect(liveItemOf(b)!.id, id);
+  });
+
+  InkItem stroke(double x) => InkItem(
+    layer: 0,
+    kind: InkKind.pen,
+    color: const Color(0xFF000000),
+    width: 1,
+    points: [Offset(x, 0.1), Offset(x, 0.2)],
+  );
+
+  test("moving a piece's start keeps its markings on their pages", () {
+    final b = add('Piece', 2, 4);
+    final ink = ScoreInk.of(Library.shared.scoreByUid(b.item)!.id)
+      ..pages.clear()
+      ..add(0, stroke(0.1))
+      ..add(2, stroke(0.3));
+    b.start = 1;
+    marks.changed();
+    expect(ink.on(0), isEmpty);
+    expect(ink.on(1).single.points.first.dx, 0.1);
+    expect(ink.on(3).single.points.first.dx, 0.3);
+    // Its end moved: they stay, those past it too.
+    b.end = 3;
+    marks.changed();
+    b.end = 4;
+    marks.changed();
+    expect(ink.on(3).single.points.first.dx, 0.3);
+  });
+
+  test("what's on a page a piece loses at its start comes back with it", () {
+    final b = add('Piece', 1, 3);
+    final ink = ScoreInk.of(Library.shared.scoreByUid(b.item)!.id)
+      ..pages.clear()
+      ..add(0, stroke(0.1))
+      ..add(1, stroke(0.2));
+    b.start = 2;
+    marks.changed();
+    expect(ink.on(0).single.points.first.dx, 0.2);
+    expect(ink.on(1), isEmpty);
+    b.start = 1;
+    marks.changed();
+    expect(ink.on(0).single.points.first.dx, 0.1);
+    expect(ink.on(1).single.points.first.dx, 0.2);
+  });
+
+  test('a piece recovered after its bookmark went gets one again', () {
+    final lib = Library.shared;
+    final b = add('Naima', 1, 2);
+    final id = lib.scoreByUid(b.item)!.id;
+    marks.bookmarks.remove(b);
+    marks.changed();
+    expect(lib.isTrashed(id), isTrue);
+    lib.recover(id);
+    expect(strayPieces(lib.byId(bookId), marks).single.id, id);
+    marks.changed();
+    expect(lib.isTrashed(id), isFalse);
+    final again = marks.bookmarks.single;
+    expect((again.title, again.start, again.end), ('Naima', 1, 2));
+    expect(liveItemOf(again)!.id, id);
+
+    // Its bookmark still there, only not a piece any more.
+    setOwnItem(again, on: false);
+    marks.changed();
+    expect(lib.isTrashed(id), isTrue);
+    lib.recover(id);
+    marks.changed();
+    expect(lib.isTrashed(id), isFalse);
+    expect(marks.bookmarks.single, same(again));
+    expect(hasOwnItem(again), isTrue);
+
+    // And deleting it for real still works.
+    marks.bookmarks.clear();
+    marks.changed();
+    expect(lib.isTrashed(id), isTrue);
+  });
+
+  test('where the pages of a range went', () {
+    ({int start, int end})? moved(List<int?> order) => movedRange(2, 4, order);
+    expect(moved([0, 1, 2, 3, 4, 5]), (start: 2, end: 4));
+    expect(moved([0, 1, 4, 3, 2, 5]), (start: 2, end: 4), reason: 'reversed');
+    expect(moved([0, 1, 3, 4, 5]), (start: 2, end: 3), reason: 'first gone');
+    expect(moved([0, 1, 2, null, null, null, null, 3, 4]), (start: 2, end: 8));
+    expect(moved([0, 1, 2, 5, 3, 4]), (start: 2, end: 5), reason: 'one in it');
+    expect(moved([0, 1, 2, 3, 5, 6, 7, 8, 4]), (
+      start: 2,
+      end: 3,
+    ), reason: 'one taken far away');
+    expect(moved([0, 1, 2, 2, 3, 4]), (start: 2, end: 5), reason: 'a copy');
+    expect(moved([0, 1, 5]), isNull);
   });
 }
