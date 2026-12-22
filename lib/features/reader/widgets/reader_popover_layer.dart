@@ -250,7 +250,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
       ),
       ReaderPop.practice => PositionedDirectional(
         key: key,
-        end: 54,
+        end: PracticePopover.endIn(context),
         top: top,
         child: child,
       ),

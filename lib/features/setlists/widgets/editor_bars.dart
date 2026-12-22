@@ -78,7 +78,11 @@ class _EditorTopBarState extends State<EditorTopBar> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     // Too narrow for its label: the button keeps its + and arrow.
-    final roomy = MediaQuery.sizeOf(context).width >= 680;
+    final width = MediaQuery.sizeOf(context).width;
+    final roomy = width >= 680;
+    // On a phone the buttons are only icons, to leave room for the name.
+    final tight = width < 480;
+    final gap = SizedBox(width: tight ? 4 : 8);
     return Container(
       height: EditorTopBar.height,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -114,8 +118,8 @@ class _EditorTopBarState extends State<EditorTopBar> {
                 : _heading(l10n),
           ),
           const SizedBox(width: 8),
-          _addScores(l10n, roomy),
-          const SizedBox(width: 8),
+          _addScores(l10n, roomy: roomy, arrow: !tight),
+          gap,
           RoundIconButton(
             tooltip: l10n.commonShare,
             icon: TablerIcons.share,
@@ -124,7 +128,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
             background: EncoreColors.fillRaised,
             onTap: widget.onShare,
           ),
-          const SizedBox(width: 8),
+          gap,
           RoundIconButton(
             tooltip: l10n.setlistPlay,
             icon: TablerIcons.player_play_filled,
@@ -133,14 +137,25 @@ class _EditorTopBarState extends State<EditorTopBar> {
             background: EncoreColors.fillRaised,
             onTap: widget.onPlay,
           ),
-          const SizedBox(width: 8),
-          AmberButton(
-            label: l10n.commonDone,
-            icon: TablerIcons.check,
-            height: 44,
-            radius: 14,
-            onTap: widget.onDone,
-          ),
+          gap,
+          if (tight)
+            RoundIconButton(
+              tooltip: l10n.commonDone,
+              icon: TablerIcons.check,
+              size: 44,
+              iconSize: 18,
+              background: EncoreColors.amber,
+              foreground: EncoreColors.ink,
+              onTap: widget.onDone,
+            )
+          else
+            AmberButton(
+              label: l10n.commonDone,
+              icon: TablerIcons.check,
+              height: 44,
+              radius: 14,
+              onTap: widget.onDone,
+            ),
         ],
       ),
     );
@@ -213,7 +228,11 @@ class _EditorTopBarState extends State<EditorTopBar> {
   Widget _faint(IconData icon) =>
       AppIcon(icon, size: 12, color: EncoreColors.textTertiary);
 
-  Widget _addScores(AppLocalizations l10n, bool roomy) => SizedBox(
+  Widget _addScores(
+    AppLocalizations l10n, {
+    required bool roomy,
+    required bool arrow,
+  }) => SizedBox(
     height: 44,
     child: Tap(
       key: const ValueKey('add-scores'),
@@ -242,11 +261,14 @@ class _EditorTopBarState extends State<EditorTopBar> {
                   color: EncoreColors.amber,
                 ),
               ),
-            AppIcon(
-              widget.adding ? TablerIcons.chevron_up : TablerIcons.chevron_down,
-              size: 12,
-              color: EncoreColors.amber,
-            ),
+            if (arrow)
+              AppIcon(
+                widget.adding
+                    ? TablerIcons.chevron_up
+                    : TablerIcons.chevron_down,
+                size: 12,
+                color: EncoreColors.amber,
+              ),
           ],
         ),
       ),

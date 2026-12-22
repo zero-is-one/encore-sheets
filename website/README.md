@@ -23,8 +23,8 @@ https://encoresheets.com.
 
 `images/` has the home page's screenshots, drawn from the app's own screens
 with a made-up library. After the reader's toolbar or the Setlists menu
-changes, run `fvm flutter test tool/website/app_screenshots_test.dart` and
-commit the new ones.
+changes, run `fvm flutter test tool/screenshots/screenshots_test.dart --name website`
+and commit the new ones.
 
 `index.html` uses `theme.css`, the web version of the app's dark theme (Work
 Sans and EB Garamond, bundled in `fonts/`). `kitchen-sink.html` shows its
