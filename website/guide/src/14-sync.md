@@ -62,6 +62,8 @@ Open **Tools › Backup** and choose **Restore**. The list shows every copy in y
 - **Replace this library:** your library goes back to how it was in that copy. A snapshot of your markings and setlists is kept first, and the last copy from before the restore stays in your places for 30 days. **Restore app settings** and **Restore pedal & MIDI bindings** choose whether those come back too.
 - **Add to this library:** brings in what's missing or newer. You see every change first. This is the same as **Sync › Merge from a backup**.
 
+If you see **Restore incomplete**, some files were missing or damaged. Open the library to see how many files came back and the first missing file. **Try again** retries the missing files. **Close** clears the warning and stops retries. If the files are still missing, try an earlier copy.
+
 If a copy is in several places, **Take it from** lets you choose one. A copy on this device needs no download. A copy you kept yourself can be deleted here.
 
 **Somewhere else…** looks in another account, in a folder, or in a backup file.
@@ -81,6 +83,7 @@ On a new device, pick **Restore my library** on the welcome screen and sign in t
 
 ### Trash
 
+- **Today** and **yesterday** in Trash follow the local calendar.
 - Deleted scores and setlists wait in **Trash** for 30 days, then they are erased for good. Tap **Recover** to bring one back, or **Delete** to erase just that one now and free its space; **Empty Trash** erases everything. After you delete something, the message at the bottom also has **Undo** and **Open Trash**.
 - A score comes back with its markings, bookmarks and setlist places.
 - A setlist comes back with its running order, empty slots, notes and details, in the folder it was in. If that folder is gone, it goes to the one above it. Scores of it that are still in Trash keep their places; scores erased since then are left out.

@@ -14830,6 +14830,10 @@
   "@cloudRestoreTooNew": {
     "description": "Restoring: the backup can’t be read by this version."
   },
+  "cloudRestoreIncomplete": "Restore incomplete",
+  "@cloudRestoreIncomplete": {
+    "description": "Shown when some files were missing or damaged after a restore."
+  },
   "cloudRestoreLost": "Part of this backup is missing from your cloud storage. Try an earlier one.",
   "@cloudRestoreLost": {
     "description": "Restoring: files of the backup were deleted or changed."

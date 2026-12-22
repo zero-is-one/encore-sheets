@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:encore_sheets/core/device_id.dart';
@@ -78,6 +79,35 @@ void main() {
     await tester.pumpWidget(LocalizedApp(home: Scaffold(body: child)));
     await tester.pump();
   }
+
+  testWidgets('an incomplete restore shows missing file and can be dismissed', (
+    tester,
+  ) async {
+    final state = File('${tmp.path}/backup-restore.json');
+    await tester.runAsync(() async {
+      state.writeAsStringSync(
+        jsonEncode({
+          'from': whereToJson(cloud),
+          'files': 1,
+          'bytes': 3,
+          'left': [
+            {'p': 'scores/900.pdf', 'h': 'x', 's': 3},
+          ],
+        }),
+      );
+      LibraryRestore.shared.load();
+      await LibraryRestore.shared.resume();
+    });
+    await pump(tester, BackupNotice(onSetUp: () {}), const Size(340, 600));
+    expect(find.text('Restore incomplete'), findsOneWidget);
+    expect(find.text('scores/900.pdf'), findsOneWidget);
+    expect(find.text('0 of 1 files'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pump();
+    expect(find.text('Restore incomplete'), findsNothing);
+    expect(state.existsSync(), isFalse);
+  });
 
   /// Lets real file and drive work finish, then rebuilds.
   Future<void> settle(WidgetTester tester, bool Function() done) async {

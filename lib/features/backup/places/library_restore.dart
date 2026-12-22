@@ -57,7 +57,7 @@ class LibraryRestore extends ChangeNotifier {
   List<BackupFile> _left = [];
   int _totalFiles = 0;
   int _totalBytes = 0;
-  int _lost = 0;
+  final _failed = <BackupFile>[];
 
   /// The library itself is being brought back and swapped in.
   bool get starting => _starting;
@@ -73,13 +73,33 @@ class LibraryRestore extends ChangeNotifier {
   Object? get error => _error;
 
   int get totalFiles => _totalFiles;
-  int get doneFiles => _totalFiles - _left.length;
+  int get doneFiles => _totalFiles - _left.length - lost;
   int get totalBytes => _totalBytes;
-  int get doneBytes => _totalBytes - _left.fold(0, (sum, f) => sum + f.size);
-  double get progress => _totalBytes == 0 ? 1 : doneBytes / _totalBytes;
+  int get doneBytes =>
+      _totalBytes - _left.followedBy(_failed).fold(0, (sum, f) => sum + f.size);
+  double get progress => _totalBytes == 0
+      ? (_totalFiles == 0 ? 1 : doneFiles / _totalFiles)
+      : doneBytes / _totalBytes;
 
   /// Files that were no longer in the place.
-  int get lost => _lost;
+  int get lost => _failed.length;
+  bool get incomplete => !active && lost > 0;
+  String get firstMissing => _failed.first.path;
+
+  void dismissLoss() {
+    if (!incomplete) return;
+    _forget();
+    _saveLeft();
+    notifyListeners();
+  }
+
+  Future<void> retryMissing() async {
+    if (!incomplete || _starting) return;
+    _left = [..._failed];
+    _failed.clear();
+    PendingFiles.shared.replace([for (final f in _left) f.path]);
+    await _download();
+  }
 
   static Directory get _beside => AppStorage.root!.parent;
   static File get _file =>
@@ -153,14 +173,21 @@ class LibraryRestore extends ChangeNotifier {
       }
 
       // What's here already, unchanged, isn't downloaded again.
-      final prints = Fingerprints.load();
+      // Replacements can preserve both file size and modification time.
       final later = [
         for (final f in files)
           if (_later(f.path)) f,
       ];
       final here = <String>{};
       for (final f in later) {
-        if ((await prints.of(f.path))?.hash == f.hash) here.add(f.path);
+        final local = AppStorage.file(f.path);
+        if (local.existsSync() && local.lengthSync() == f.size) {
+          try {
+            if (await hashFile(local) == f.hash) here.add(f.path);
+          } on FileSystemException {
+            // An unreadable local copy cannot be reused.
+          }
+        }
       }
       final left = [
         for (final f in later)
@@ -191,7 +218,7 @@ class LibraryRestore extends ChangeNotifier {
       _left = left;
       _totalFiles = later.length;
       _totalBytes = later.fold(0, (sum, f) => sum + f.size);
-      _lost = 0;
+      _failed.clear();
       _error = null;
       _saveLeft();
       PendingFiles.shared.replace([for (final f in left) f.path]);
@@ -227,7 +254,7 @@ class LibraryRestore extends ChangeNotifier {
   }
 
   void _saveLeft() {
-    if (_left.isEmpty) {
+    if (_left.isEmpty && _failed.isEmpty) {
       if (_file.existsSync()) _file.deleteSync();
       return;
     }
@@ -237,7 +264,8 @@ class LibraryRestore extends ChangeNotifier {
         'files': _totalFiles,
         'bytes': _totalBytes,
         'left': [
-          for (final f in _left) {'p': f.path, 'h': f.hash, 's': f.size},
+          for (final f in _left.followedBy(_failed))
+            {'p': f.path, 'h': f.hash, 's': f.size},
         ],
       }),
       flush: true,
@@ -250,6 +278,7 @@ class LibraryRestore extends ChangeNotifier {
     try {
       final j = (jsonDecode(_file.readAsStringSync()) as Map)
           .cast<String, Object?>();
+      _failed.clear();
       _from = whereFromJson(j['from']);
       _totalFiles = j['files']! as int;
       _totalBytes = j['bytes']! as int;
@@ -291,7 +320,8 @@ class LibraryRestore extends ChangeNotifier {
     _left = [];
     _error = null;
     _from = null;
-    _totalFiles = _totalBytes = _lost = 0;
+    _totalFiles = _totalBytes = 0;
+    _failed.clear();
     PendingFiles.shared.replace(const []);
   }
 
@@ -336,7 +366,8 @@ class LibraryRestore extends ChangeNotifier {
           if (!target.existsSync()) await part.rename(target.path);
         } on BackupFileLost catch (e) {
           debugPrint('$e');
-          _lost++;
+          if (turn != _turn) return;
+          _failed.add(f);
         } finally {
           if (turn == _turn && part.existsSync()) part.deleteSync();
         }
@@ -346,7 +377,7 @@ class LibraryRestore extends ChangeNotifier {
             if (l.path != f.path) l,
         ];
         _saveLeft();
-        ArrivingScores.arrived(f.path);
+        if (target.existsSync()) ArrivingScores.arrived(f.path);
         PendingFiles.shared.done(f.path);
         notifyListeners();
       }

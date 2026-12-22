@@ -40,6 +40,9 @@ class BackupSidebarStatus extends StatelessWidget {
 
   Widget _status(BuildContext context, AppLocalizations l10n) {
     final restore = LibraryRestore.shared;
+    if (restore.incomplete) {
+      return _line(TablerIcons.alert_triangle, l10n.cloudRestoreIncomplete);
+    }
     if (restore.active) {
       return _line(
         TablerIcons.cloud_download,

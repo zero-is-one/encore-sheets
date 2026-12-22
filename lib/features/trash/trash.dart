@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/library/earlier_versions.dart';
+import '../../core/models/relative_time.dart';
 import '../../core/sample_data/sample_library.dart';
 
 /// A trashed score and how many days ago it was deleted.
-typedef TrashItem = ({Score score, int daysAgo});
+typedef TrashItem = ({Score score, int daysAgo, int daysLeft});
 
 /// A trashed setlist and how many days ago it was deleted.
-typedef TrashSetlist = ({Setlist setlist, int daysAgo});
+typedef TrashSetlist = ({Setlist setlist, int daysAgo, int daysLeft});
 
 /// The library's Trash: deleted scores and setlists, and the versions of scores from
 /// before their pages were changed, kept for [keepDays] before they're
@@ -37,16 +38,29 @@ class Trash extends ChangeNotifier {
     EarlierVersions.shared.removeListener(listener);
   }
 
-  static int _daysAgo(DateTime at) => DateTime.now().difference(at).inDays;
+  static int daysSinceDeletion(DateTime at, {DateTime? now}) =>
+      calendarDays(at.toLocal(), now ?? DateTime.now()).clamp(0, keepDays);
+
+  // Expiration follows elapsed time, independent of calendar labels.
+  static int _daysLeft(DateTime at) =>
+      (keepDays - DateTime.now().difference(at).inDays).clamp(0, keepDays);
 
   List<TrashItem> get items => [
     for (final t in _library.trash)
-      (score: t.score, daysAgo: _daysAgo(t.deletedAt)),
+      (
+        score: t.score,
+        daysAgo: daysSinceDeletion(t.deletedAt),
+        daysLeft: _daysLeft(t.deletedAt),
+      ),
   ];
 
   List<TrashSetlist> get setlists => [
     for (final t in _library.trashedSetlists)
-      (setlist: t.setlist, daysAgo: _daysAgo(t.deletedAt)),
+      (
+        setlist: t.setlist,
+        daysAgo: daysSinceDeletion(t.deletedAt),
+        daysLeft: _daysLeft(t.deletedAt),
+      ),
   ];
 
   /// Scores as they were before a page change, newest first.

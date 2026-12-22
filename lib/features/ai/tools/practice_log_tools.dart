@@ -186,8 +186,13 @@ abstract final class PracticeLogTools {
   }
 
   /// The day [text] names ("2026-12-11").
-  static DateTime parseDay(String text) =>
-      DateTime.tryParse(text) ?? (throw ToolError('date must be YYYY-MM-DD'));
+  static DateTime parseDay(String text) {
+    final parsed = DateTime.tryParse(text);
+    if (parsed == null || text.length != 10 || day(parsed) != text) {
+      throw ToolError('date must be YYYY-MM-DD');
+    }
+    return parsed;
+  }
 
   /// The day [text] names, [today] when null; within the
   /// last [maxDaysBack] days.
