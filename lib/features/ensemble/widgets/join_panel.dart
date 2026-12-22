@@ -7,16 +7,13 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// Join someone: Scan code, or type the 4-character code and Join.
+/// Join someone: Scan code (without [onScan], no camera to scan with), or
+/// type the 4-character code and Join.
 class JoinPanel extends StatefulWidget {
-  const JoinPanel({
-    required this.onJoin,
-    required this.onScan,
-    super.key,
-  });
+  const JoinPanel({required this.onJoin, required this.onScan, super.key});
 
   final ValueChanged<String> onJoin;
-  final VoidCallback onScan;
+  final VoidCallback? onScan;
 
   @override
   State<JoinPanel> createState() => _JoinPanelState();
@@ -55,21 +52,19 @@ class _JoinPanelState extends State<JoinPanel> {
             ),
           ),
         ),
-        AmberButton(
-          label: l10n.ensembleScanCode,
-          icon: TablerIcons.scan,
-          height: 44,
-          radius: 12,
-          fontSize: 14,
-          expand: true,
-          onTap: widget.onScan,
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-          child: Text(
-            l10n.ensembleTypeCode,
-            style: EncoreText.label(),
+        if (widget.onScan case final scan?)
+          AmberButton(
+            label: l10n.ensembleScanCode,
+            icon: TablerIcons.scan,
+            height: 44,
+            radius: 12,
+            fontSize: 14,
+            expand: true,
+            onTap: scan,
           ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(4, widget.onScan == null ? 0 : 20, 4, 8),
+          child: Text(l10n.ensembleTypeCode, style: EncoreText.label()),
         ),
         Row(
           spacing: 8,

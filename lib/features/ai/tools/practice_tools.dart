@@ -57,6 +57,7 @@ abstract final class PracticeTools {
     final logs = log.days(days: days);
     Map<String, Map<String, Object?>> tally(LogbookSubject subject) {
       final out = <String, Map<String, Object?>>{};
+      final seconds = <String, int>{};
       for (final d in logs) {
         for (final e in d.entries(subject)) {
           final t = out[e.id] ??= {
@@ -65,7 +66,8 @@ abstract final class PracticeTools {
             'minutes': 0,
             'opens': 0,
           };
-          t['minutes'] = (t['minutes']! as int) + e.minutes;
+          final all = seconds[e.id] = (seconds[e.id] ?? 0) + e.seconds;
+          t['minutes'] = toMinutes(all);
           t['opens'] = (t['opens']! as int) + e.views;
           t['last_played'] = day(d.date);
         }

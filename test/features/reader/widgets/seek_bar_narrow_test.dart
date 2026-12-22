@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
+import '../reader_turns_helpers.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -45,5 +46,36 @@ void main() {
     await g.up();
     await tester.pump();
     expect(seeks, hasLength(1));
+  });
+
+  testWidgets('two pages: the last page of an odd count is one page', (
+    tester,
+  ) async {
+    final pdf = FakePdf(5);
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: Center(
+            child: SeekBar(
+              pages: SeekPages(
+                count: 5,
+                page: 4,
+                pageAt: (i) => (document: pdf, page: i, score: 0),
+                onSeek: (_) {},
+              ),
+              twoUp: true,
+              paper: Paper.white,
+            ),
+          ),
+        ),
+      ),
+    );
+    final track = tester.getRect(find.byType(SeekTrack));
+    final g = await tester.startGesture(track.centerRight - const Offset(4, 0));
+    await tester.pump();
+    expect(find.text('Page 5 of 5'), findsOneWidget);
+    expect(find.textContaining('5–5'), findsNothing);
+    await g.up();
+    await tester.pump();
   });
 }

@@ -25,15 +25,17 @@ extension _PieceSwitch on _ReaderScreenState {
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
-    if (!turn) {
-      _pendingTurn = null;
-      _waitingTurns.clear();
-    }
     final next = pieces.scores[index];
     final count = pieces.documentAt(index)?.pages.length;
     if (index == _pieceIndex) {
       if (!turn && page == 0) _alternateOffset = false;
       return _goTo(page < 0 ? 0 : page);
+    }
+    // A turn still waiting for a piece to open is overtaken by this move
+    // (its own arrival has stopped waiting by now).
+    if (!turn || _pendingTurn != null) {
+      _pendingTurn = null;
+      _waitingTurns.clear();
     }
     _view.currentState?.preparePieceChange(keepSlide: swiped);
     _cancelWait();

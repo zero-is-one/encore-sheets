@@ -51,14 +51,14 @@ extension _Select on _InkCanvasState {
   }
 
   /// Ends a move: the selection lands where it was dragged. False when it
-  /// barely moved (a tap), which leaves it where it was.
-  bool _commitMove() {
+  /// barely moved (a tap), which leaves it where it was, as [drop] does.
+  bool _commitMove({bool drop = false}) {
     final by = _moveBy;
     _set(() {
       _moveFrom = null;
       _moveBy = Offset.zero;
     });
-    if (by.distance < 0.004) return false;
+    if (drop || by.distance < 0.004) return false;
     final t = ToolSettings.shared;
     if (!t.selectHintSeen) t.set(() => t.selectHintSeen = true);
     final items = widget.ink.on(widget.page);
@@ -109,6 +109,13 @@ extension _Select on _InkCanvasState {
     if (_active == AnnotationTool.stamps && !moved) return;
     _s.update(() => _s.inkSelection = {});
     if (!moved && _active == AnnotationTool.text) unawaited(_editText(n));
+  }
+
+  /// A selected item's grip or handle was tapped, never dragged: on a small
+  /// item it covers the middle, so it's a tap on the item.
+  void _handleTapped(PointerEvent e) {
+    final size = context.size;
+    if (size != null) _selectTap(_frac(e.localPosition, size), e.timeStamp);
   }
 
   /// A tap with Select at [at], lifting at [when]. A second tap on the same

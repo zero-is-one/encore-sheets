@@ -372,6 +372,7 @@ extension _Chrome on _ReaderScreenState {
         onPickPiece: (slot) {
           final i =
               _pieces?.entries.indexWhere((entry) => entry.slot == slot) ?? -1;
+          if (i < 0) return _openLeftOut(slot);
           _openPiece(i, direction: i > _pieceIndex ? 1 : -1);
         },
         onEditMetadata: (s) => _update(() {

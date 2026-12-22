@@ -208,6 +208,7 @@ extension _Stamp on _InkCanvasState {
     _set(
       () => _resize = (
         centre: b.center,
+        down: local,
         from: math.max((local - c).distance, 8),
         before: [..._pageInk],
         started: false,
@@ -222,6 +223,7 @@ extension _Stamp on _InkCanvasState {
   void _resizeTo(Offset local, Size size) {
     final r = _resize;
     if (r == null) return;
+    if (!r.started && (local - r.down).distance < _resizeSlop) return;
     final c = Offset(r.centre.dx * size.width, r.centre.dy * size.height);
     final f = (local - c).distance / r.from;
     _s.inkPreview.value = (
@@ -237,6 +239,7 @@ extension _Stamp on _InkCanvasState {
     _set(
       () => _resize = (
         centre: r.centre,
+        down: r.down,
         from: r.from,
         before: r.before,
         started: true,

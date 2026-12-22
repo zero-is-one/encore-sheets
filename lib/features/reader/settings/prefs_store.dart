@@ -96,7 +96,9 @@ abstract final class PrefsStore {
         {
           'name': p.name,
           'summary': p.summary,
-          'builtIn': ?p.builtIn?.name,
+          // Null for the user's own: a preset saved without this is from
+          // before built-in ones had ids ([profileFromJson]).
+          'builtIn': p.builtIn?.name,
           'settings': p.settings,
         },
     ],
@@ -145,20 +147,21 @@ abstract final class PrefsStore {
     appLanguage.value = j['language'] as String? ?? 'Device';
     instrumentKey.restore(j['instrumentKey']);
     if (j['profiles'] case final List<Object?> list) {
-      Profiles.shared.items
+      final saved = list.cast<Map<Object?, Object?>>();
+      // One with an id: saved since built-in ones have them.
+      final ids = saved.any((p) => p.containsKey('builtIn'));
+      final items = Profiles.shared.items
         ..clear()
         ..addAll([
-          for (final p in list.cast<Map<Object?, Object?>>())
-            profileFromJson(p, map(p['settings'])),
+          for (final p in saved)
+            profileFromJson(p, map(p['settings']), byName: !ids),
         ]);
       final active = j['activeProfile'];
-      Profiles.shared.active = Profiles.shared.items
-          .where(
-            (p) =>
-                p.key == active ||
-                (p.name.isEmpty && p.builtIn?.legacyName == active),
-          )
-          .firstOrNull;
+      Profiles.shared.active =
+          items.where((p) => p.key == active).firstOrNull ??
+          items
+              .where((p) => p.name.isEmpty && p.builtIn?.legacyName == active)
+              .firstOrNull;
     }
     if (j['pens'] case final List<Object?> pens when pens.isNotEmpty) {
       AnnotationSession.presets
@@ -194,15 +197,18 @@ abstract final class PrefsStore {
 
   /// A saved preset. Built-in ones saved before their names were
   /// translated carry their English name and summary: those read as "not
-  /// renamed" and "not updated", so they follow the language.
+  /// renamed" and "not updated", so they follow the language. Not without
+  /// [byName] (others saved with it have ids): one with such a name and no
+  /// id is then the user's own.
   static SettingsProfile profileFromJson(
     Map<Object?, Object?> p,
-    Map<String, Object?> settings,
-  ) {
+    Map<String, Object?> settings, {
+    bool byName = true,
+  }) {
     var name = p['name'] as String? ?? '';
     var summary = p['summary'] as String? ?? '';
     var builtIn = BuiltInProfile.values.asNameMap()[p['builtIn']];
-    if (builtIn == null && !p.containsKey('builtIn')) {
+    if (byName && !p.containsKey('builtIn')) {
       builtIn = BuiltInProfile.values
           .where((b) => b.legacyName == name)
           .firstOrNull;

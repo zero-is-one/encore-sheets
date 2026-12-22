@@ -217,7 +217,8 @@ class _ValuesTypingState extends State<ValuesTyping> {
       return KeyEventResult.handled;
     }
     if (k == LogicalKeyboardKey.backspace && _text.text.isEmpty) {
-      widget.onBackspace();
+      // Held down to clear the text: each value takes a press of its own.
+      if (e is KeyDownEvent) widget.onBackspace();
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;

@@ -31,7 +31,7 @@ If a file can't be imported, the results say why, and **Retry failed** tries aga
 1. Choose **Scan with camera** and point the camera at a page. An outline shows the page it found.
 2. Tap the shutter, or turn on **Auto-capture** and hold still: each page is taken by itself.
 3. Tap **Done** to review. Drag the corners if the outline is off, rotate a page, hold one and drag it to reorder, and set **Contrast** or **Black & white**.
-4. Name the score and tap **Save PDF**.
+4. Name the score and tap **Save PDF**. Leaving before that asks first, so the pages aren't lost by accident.
 
 **Add photos** uses pictures you've already taken. On a computer, that's how scanning works.
 

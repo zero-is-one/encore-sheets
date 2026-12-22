@@ -1,10 +1,12 @@
 import 'dart:isolate';
+import 'dart:ui' show IsolateNameServer;
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/display_modes.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks_json.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/windows/score_window_link.dart';
 import 'package:encore_sheets/features/windows/window_edits.dart';
@@ -54,7 +56,8 @@ void main() {
       final marks = ScoreMarks.of(book.id);
       expect([for (final b in marks.bookmarks) b.title], ['Intro', 'Coda']);
       expect(marks.bookmarks[1].start, 3);
-      expect(saved?['bookmarks'], edit['bookmarks']);
+      expect(saved?['type'], WindowEdit.marks);
+      expect((saved!['marks']! as Map)['bookmarks'], edit['bookmarks']);
     });
 
     test('the main app makes the items, and the window takes them', () async {
@@ -105,6 +108,49 @@ void main() {
       expect(applyWindowEdit(await crossed(edit)), isNull);
     });
 
+    test('what the main app changed since stays', () async {
+      // The window opened on Intro and Coda.
+      final main = ScoreMarks.of(book.id)
+        ..bookmarks.addAll([mark('Intro', 0), mark('Coda', 3)])
+        ..changed();
+      final window = windowMarks([mark('Intro', 0), mark('Coda', 3)])
+        ..saved = marksToJson(main);
+      // Added in the main app meanwhile, as a piece of its own.
+      main
+        ..bookmarks.insert(1, mark('Solo', 2, ownItem: true))
+        ..changed();
+      final piece = main.bookmarks[1].item;
+      expect(Library.shared.scoreByUid(piece), isNotNull);
+
+      window.bookmarks
+        ..removeLast()
+        ..first.title = 'Opening'
+        ..add(mark('Vamp', 5));
+      applyWindowEdit(await crossed(bookmarksEdit(window, book.uid)));
+      expect(
+        [for (final b in main.bookmarks) (b.title, b.start)],
+        [('Opening', 0), ('Solo', 2), ('Vamp', 5)],
+      );
+      expect(main.bookmarks[1].item, piece);
+      expect(Library.shared.scoreByUid(piece), isNotNull);
+    });
+
+    test('pages edited in the main app stay as edited', () async {
+      final main = ScoreMarks.of(book.id)
+        ..bookmarks.addAll([mark('Intro', 0), mark('Coda', 3)])
+        ..changed();
+      final window = windowMarks([mark('Intro', 0), mark('Coda', 3)])
+        ..saved = marksToJson(main);
+      // The third page is deleted.
+      main.remapPages([0, 1, 3]);
+      window.bookmarks.add(mark('New', 1));
+      applyWindowEdit(await crossed(bookmarksEdit(window, book.uid)));
+      expect(
+        [for (final b in main.bookmarks) (b.title, b.start)],
+        [('Intro', 0), ('Coda', 2), ('New', 1)],
+      );
+    });
+
     test('merging keeps the bookmarks open on screen', () {
       final a = mark('A', 0);
       final list = [a, mark('B', 1)];
@@ -117,8 +163,93 @@ void main() {
     });
   });
 
+  group('notes', () {
+    List<String> texts() => [
+      for (final n in ScoreMarks.of(book.id).notes) n.text,
+    ];
+
+    test('added in both places, both are kept', () async {
+      final main = ScoreMarks.of(book.id)
+        ..notes.add(PracticeNote(text: 'Old'))
+        ..notesChanged();
+      final window = ScoreMarks.empty(book.id)
+        ..notes.add(PracticeNote(text: 'Old'))
+        ..saved = marksToJson(main);
+      main
+        ..notes.insert(0, PracticeNote(text: 'From main'))
+        ..notesChanged();
+      window.notes.insert(0, PracticeNote(text: 'From window'));
+      applyWindowEdit(await crossed(notesEdit(window, book.uid)));
+      expect(texts(), ['From window', 'From main', 'Old']);
+    });
+
+    test('changed in both places, both are kept', () async {
+      final main = ScoreMarks.of(book.id)
+        ..notes.add(PracticeNote(text: 'Old'))
+        ..notesChanged();
+      final window = ScoreMarks.empty(book.id)
+        ..notes.add(PracticeNote(text: 'Old, slower'))
+        ..saved = marksToJson(main);
+      main
+        ..notes.single.text = 'Old, faster'
+        ..notesChanged();
+      applyWindowEdit(await crossed(notesEdit(window, book.uid)));
+      expect(texts(), ['Old, slower', 'Old, faster']);
+    });
+  });
+
+  test("a window takes the main app's marks, but keeps its zooms", () {
+    final main = ScoreMarks.empty(book.id)
+      ..bookmarks.add(mark('Solo', 2))
+      ..crops[1] = const Rect.fromLTWH(0.1, 0.1, 0.8, 0.8);
+    final window = ScoreMarks.of(book.id);
+    final revision = window.revision;
+    final j = marksToJson(main);
+    window.adoptAll(j);
+    expect(window.bookmarks.single.title, 'Solo');
+    expect(window.crops.keys, [1]);
+    expect(window.revision, greaterThan(revision));
+    // The same again changes nothing.
+    final after = window.revision;
+    window.adoptAll(j);
+    expect(window.revision, after);
+  });
+
   group('display', () {
     tearDown(DisplayModes.reset);
+
+    test('modes made in the main app since stay', () async {
+      final was = displayEdit();
+      DisplayModes.byUid(DisplayModes.portraitUid)!.options.twoUp = true;
+      final edit = displayEdit(was: was);
+
+      DisplayModes.reset();
+      DisplayModes.add('Rehearsal', DisplayModes.all.last);
+      DisplayModes.live.paper = Paper.sepia;
+      applyWindowEdit(await crossed(edit));
+      expect(DisplayModes.all.first.name, 'Rehearsal');
+      expect(DisplayModes.byUid(DisplayModes.portraitUid)!.options.twoUp, true);
+      expect(DisplayModes.live.paper, Paper.sepia);
+    });
+
+    test('a mode made in a window comes first, one deleted goes', () async {
+      final old = DisplayMode(
+        uid: 'mode-old',
+        when: ModeWhen.manual,
+        name: 'Old',
+        options: DisplayOptions(),
+      );
+      DisplayModes.all.insert(0, old);
+      final was = displayEdit();
+      DisplayModes.remove(old);
+      DisplayModes.add('Stage', DisplayModes.all.last);
+      final edit = displayEdit(was: was);
+
+      DisplayModes.fromJson((was['modes']! as Map).cast());
+      applyWindowEdit(await crossed(edit));
+      expect(DisplayModes.all.first.name, 'Stage');
+      expect(DisplayModes.byUid(old.uid), isNull);
+    });
 
     test('a window’s modes and paper are saved', () async {
       // As the window's Display card and Settings leave them.
@@ -163,6 +294,29 @@ void main() {
       );
       expect(ok, isTrue);
       expect(ScoreMarks.of(book.id).bookmarks.single.title, 'Kept');
+    });
+
+    test("a window hears of the main app's own changes", () async {
+      ScoreWindowLink.listen();
+      // Another window, as the main app knows it.
+      final inbox = ReceivePort();
+      final heard = <Map<Object?, Object?>>[];
+      inbox.listen((m) => heard.add(m as Map));
+      addTearDown(inbox.close);
+      IsolateNameServer.lookupPortByName(mainPortName)!
+          .send({'type': 'hello', 'inbox': inbox.sendPort});
+      await pumpEventQueue();
+      ScoreMarks.of(book.id)
+        ..bookmarks.add(mark('Here', 1))
+        ..changed();
+      DisplayModes.relay!();
+      ScoreMarks.clearCache();
+      await pumpEventQueue();
+      expect(
+        [for (final m in heard) m['type']],
+        [WindowEdit.marks, WindowEdit.display, 'reread', WindowEdit.display],
+      );
+      expect(heard.first['uid'], book.uid);
     });
 
     test('a window hands bookmark edits over by itself', () async {

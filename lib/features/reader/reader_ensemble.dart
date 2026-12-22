@@ -166,10 +166,7 @@ extension _EnsembleReader on _ReaderScreenState {
     }
     if (!e.isLeaderScore(_score)) {
       // Another version of the piece open here isn't another piece.
-      if (!e.followsScores &&
-          !sameScore(st.uid, st.title, _score.uid, _score.title)) {
-        return;
-      }
+      if (!e.followsScores && !e.isLeaderPiece(_score)) return;
       final match = e.leaderScore;
       if (match == null) return _sayLeaderOn(st, coming: e.coming);
       if (match.id == _score.id) return;
@@ -371,8 +368,18 @@ extension _EnsembleReader on _ReaderScreenState {
     Ensemble.shared.sessionId,
     _differs,
     Presenter.shared.screens.length,
+    _drawnKey,
     // The next setlist piece opened, to share the last page's spread.
     _bridgesOn(_pieceIndex),
+  );
+
+  /// What a spread follower's page is drawn from, but for the ink: the
+  /// document, and its marks. (Reflow's search for systems counts once,
+  /// when it's done.)
+  Object get _drawnKey => (
+    _score.id,
+    identityHashCode(_shownDocument),
+    _marks.findingZones ? null : _marks.revision,
   );
 
   /// Following with another version than the leader's.
@@ -384,11 +391,22 @@ extension _EnsembleReader on _ReaderScreenState {
   }
 
   void _sendPage() {
-    WindowMode.onPage?.call(_score, _page);
+    WindowMode.onPage?.call(
+      _score,
+      _page,
+      setlist: widget.setlist,
+      slot: _pieceSlot,
+    );
     final e = Ensemble.shared;
     if (e.role == EnsembleRole.lead) {
       e.share(_score, widget.setlist?.scores ?? const []);
-      e.publish((title: _score.title, uid: _score.uid, page: _page));
+      final page = (title: _score.title, uid: _score.uid, page: _page);
+      final drawn = _drawnKey;
+      // A move draws the page anyway.
+      final redraw = e.state == page && _drawn != null && _drawn != drawn;
+      _drawn = drawn;
+      e.publish(page);
+      if (redraw && !_marks.findingZones) e.redrawMirrors();
     } else if (e.role == EnsembleRole.follow) {
       e.report(
         PeerStatus(

@@ -139,4 +139,40 @@ void main() {
     await _tap(tester, r.center);
     expect(_s.tool, AnnotationTool.select);
   });
+
+  const note = InkItem(
+    kind: InkKind.text,
+    layer: 0,
+    color: Color(0xFF111111),
+    width: 18,
+    points: [Offset(0.5, 0.5)],
+    text: '1',
+  );
+
+  testWidgets('a double tap on a one-character note opens it', (tester) async {
+    final r = await _pump(tester, note);
+    final c = note.boundsOn(_ink.aspectOn(0)).center;
+    final at = r.topLeft + Offset(c.dx * _w, c.dy * _h);
+    await _tap(tester, at);
+    expect(_s.inkSelection, {0});
+    await _tap(tester, at);
+    expect(_s.textEdit, isNotNull);
+    _s.finishText(select: false);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a jitter on a handle is no resize', (tester) async {
+    final r = await _pump(tester, note);
+    final b = note.boundsOn(_ink.aspectOn(0));
+    await _tap(tester, r.topLeft + Offset(b.center.dx * _w, b.center.dy * _h));
+    final steps = _ink.checkpoint();
+    final corner = r.topLeft + Offset(b.right * _w + 6, b.bottom * _h + 6);
+    for (final by in const [Offset(2, 1), Offset(30, 30)]) {
+      final g = await tester.startGesture(corner);
+      await g.moveBy(by);
+      await g.up();
+      await tester.pump();
+      expect(_ink.checkpoint() != steps, by.dx > 10);
+    }
+  });
 }

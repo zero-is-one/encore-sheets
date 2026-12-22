@@ -222,6 +222,10 @@ class Ensemble extends ChangeNotifier {
   bool _preparing = false;
   int _sendingFiles = 0;
 
+  /// How many scores the remote control has opened: this device's count
+  /// when it's the remote, else the last one heard.
+  int _opened = 0;
+
   /// Following: the leader is the remote control.
   bool leaderRemote = false;
 
@@ -270,10 +274,17 @@ class Ensemble extends ChangeNotifier {
 
   void _notify() => notifyListeners();
 
-  /// This library's copy of a score another device names.
-  static Score? _scoreFor(String uid, String title) => Library.shared.scores
-      .where((s) => sameScore(s.uid, s.title, uid, title))
-      .firstOrNull;
+  /// This library's copy of a score another device names: the one with its
+  /// uid, or else one with its title.
+  static Score? _scoreFor(String uid, String title) =>
+      _scoreWith(uid) ??
+      Library.shared.scores
+          .where((s) => sameScore(s.uid, s.title, uid, title))
+          .firstOrNull;
+
+  static Score? _scoreWith(String uid) => uid.isEmpty
+      ? null
+      : Library.shared.scores.where((s) => s.uid == uid).firstOrNull;
 
   /// Ends leading or following, telling the other side it's on purpose.
   Future<void> leave() => _stop(left: true);

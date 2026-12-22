@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/pages/profile_page.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
@@ -87,6 +89,35 @@ void _builtInTests() {
     }, const {});
     expect(own.builtIn, isNull);
     expect(own.name, 'Rehearsal');
+  });
+
+  test("a preset the user calls Practice stays the user's", () async {
+    final dir = await Directory.systemTemp.createTemp('profile_page_test');
+    await AppStorage.init(dir: dir);
+    final p = Profiles.shared;
+    final items = [...p.items];
+    final active = p.active;
+    addTearDown(() async {
+      AppStorage.reset();
+      await dir.delete(recursive: true);
+      p.active = active;
+      p.items
+        ..clear()
+        ..addAll(items);
+    });
+    final own = SettingsProfile('Practice', 'Mine', settings: const {});
+    p.items.add(own);
+    p.active = own;
+    final saved = jsonDecode(jsonEncode(PrefsStore.toJson())) as Map;
+    // One saved before the key was written for the user's own, too.
+    for (final old in [false, true]) {
+      if (old) ((saved['profiles'] as List).last as Map).remove('builtIn');
+      AppStorage.write('prefs', saved.cast());
+      PrefsStore.load();
+      expect(p.items.last.builtIn, isNull);
+      expect(p.items.last.name, 'Practice');
+      expect(p.active, same(p.items.last));
+    }
   });
 
   test('built-in presets save by their id, and the prefs encode', () {

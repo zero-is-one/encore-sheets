@@ -136,6 +136,13 @@ class MsbSource implements OtherAppSource {
   static String itemTitle(MsSong song, MsFile file) =>
       song.title.isEmpty ? file.name : song.title;
 
+  /// What the backup's songs are called, in lower case.
+  late final _titles = {
+    for (final song in ms.songs)
+      for (final f in songFiles(song).take(1))
+        itemTitle(song, f).trim().toLowerCase(),
+  };
+
   /// The library's score for [plan], [song]'s, if it has one.
   Score? _existing(MsPlan plan, MsSong song) => switch (plan) {
     MsMissing() => null,
@@ -149,6 +156,8 @@ class MsbSource implements OtherAppSource {
           to: to,
           pages: stored.pages,
           title: itemTitle(song, file),
+          taken: {for (final s in duplicates.values) s.id},
+          titles: _titles,
         ),
         null => null,
       },

@@ -225,7 +225,7 @@ class PracticeLog extends ChangeNotifier {
     PlayEntry entry(MapEntry<String, _Tally> e) => PlayEntry(
       id: e.key,
       title: e.value.title,
-      minutes: (e.value.seconds / 60).round(),
+      seconds: e.value.seconds,
       views: e.value.views,
     );
     return DayLog(

@@ -7,6 +7,7 @@ import 'package:encore_sheets/features/reader/annotation/rail/select_options.dar
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_actions.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
+import 'package:encore_sheets/l10n/app_localizations_en.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -163,5 +164,22 @@ void main() {
     s.update(() => s.copiedInk = [_stroke(0.2)]);
     await tester.pump();
     expect(find.text('Copied. Tap where to paste it (any page).'), findsOne);
+  });
+
+  testWidgets('copied printed music is only spoken of under Printed music', (
+    tester,
+  ) async {
+    final s = await _pump(tester);
+    s.update(() {
+      s
+        ..printed = true
+        ..copied = (page: 0, rect: const Rect.fromLTRB(0.1, 0.1, 0.4, 0.2));
+    });
+    await tester.pump();
+    final l10n = AppLocalizationsEn();
+    expect(find.text(l10n.annotationSelectPrintedCopied), findsOneWidget);
+    s.update(() => s.printed = false);
+    await tester.pump();
+    expect(find.text(l10n.annotationSelectPrintedCopied), findsNothing);
   });
 }

@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/core/widgets/encore_widgets.dart';
+import 'package:encore_sheets/features/links/deep_links.dart';
 import 'package:encore_sheets/features/pages/page_editor_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,6 +59,7 @@ List<int> _order(WidgetTester tester, int pages) {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   _escapeSavesTest();
+  _linkSavesTest();
 
   testWidgets('shows every page with its position', (tester) async {
     await _pump(tester);
@@ -366,5 +369,51 @@ void _escapeSavesTest() {
     expect(find.text('Page changes saved'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
     await tester.pump(const Duration(seconds: 8));
+  });
+}
+
+void _linkSavesTest() {
+  testWidgets('a link saves the changes before it takes the editor away', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Library.shared = Library.sample();
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    unawaited(
+      nav.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => PageEditorScreen(
+            score: sampleScores.first,
+            pageCount: 4,
+            thumbBuilder: (context, page) =>
+                Center(child: Text('pdf $page', key: ValueKey('pdf-$page'))),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Nothing to wait for yet.
+    expect(UnsavedWork.save(), isNull);
+    await tester.tap(find.byKey(const ValueKey('pdf-2')));
+    await tester.pump();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    DeepLinks(
+      nav,
+      links: const Stream.empty(),
+    ).open(Uri.parse('encore://score/9999'));
+    await tester.pumpAndSettle();
+    // Saved, so it closed; then the link had its say.
+    expect(find.byType(PageEditorScreen), findsNothing);
+    expect(find.text('That score isn\'t in this library'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    expect(UnsavedWork.save(), isNull);
   });
 }

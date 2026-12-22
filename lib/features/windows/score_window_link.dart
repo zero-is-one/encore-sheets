@@ -23,8 +23,10 @@ const mainPortName = 'encore.main';
 /// [IsolateNameServer]), and a window looks it up and sends it plain-value
 /// messages, with a port of its own for the answers. No native code is
 /// involved. The main app applies and saves each edit, as if it had been
-/// made in its own reader (which shows it), answers the window with what
-/// it saved, and passes that on to the other score windows open.
+/// made in its own reader (which shows it), and answers the window with
+/// what it has then. Whatever changes a score's marks or the display modes
+/// in the main app, it tells every score window open, so none goes on with
+/// older ones.
 ///
 /// If the main app can't be reached (its engine has gone) or doesn't
 /// answer in time, the change stays in the window and a toast says it
@@ -49,6 +51,25 @@ abstract final class ScoreWindowLink {
     port.listen((m) {
       if (m is Map) _received(m);
     });
+    ScoreMarks.onSaved = (marks) {
+      if (_windows.isEmpty) return;
+      final uid = Library.shared.tryById(marks.id)?.uid ?? '';
+      if (uid.isNotEmpty) _tell(marksUpdate(marks, uid));
+    };
+    // After a sync or a restore, a window asks for the marks it holds.
+    ScoreMarks.onReread = () {
+      _tell({'type': 'reread'});
+      if (_windows.isNotEmpty) _tell(displayEdit());
+    };
+    DisplayModes.relay = () {
+      if (_windows.isNotEmpty) _tell(displayEdit());
+    };
+  }
+
+  static void _tell(Map<String, Object?> message) {
+    for (final w in _windows) {
+      w.send(message);
+    }
   }
 
   /// The main app stops taking edits (tests).
@@ -58,6 +79,9 @@ abstract final class ScoreWindowLink {
     _main?.close();
     _main = null;
     _windows.clear();
+    ScoreMarks.onSaved = null;
+    ScoreMarks.onReread = null;
+    DisplayModes.relay = null;
   }
 
   static void _received(Map<Object?, Object?> m) {
@@ -70,6 +94,12 @@ abstract final class ScoreWindowLink {
       case 'bye':
         _windows.remove(from);
         return;
+      case 'ask':
+        final score = Library.shared.scoreByUid(m['uid'] as String? ?? '');
+        if (score != null) {
+          from.send(marksUpdate(ScoreMarks.of(score.id), score.uid));
+        }
+        return;
     }
     _windows.add(from);
     Map<String, Object?>? saved;
@@ -79,7 +109,8 @@ abstract final class ScoreWindowLink {
       debugPrint('Score window edit not saved: $e');
     }
     from.send({...?saved, 'seq': m['seq'], 'ok': saved != null});
-    if (saved == null) return;
+    // (Marks go to every window as they're saved.)
+    if (saved == null || saved['type'] != WindowEdit.display) return;
     for (final w in _windows) {
       if (w != from) w.send(saved);
     }
@@ -89,10 +120,14 @@ abstract final class ScoreWindowLink {
 
   static ReceivePort? _inbox;
   static int _seq = 0;
-  static final _pending = <int, Completer<bool>>{};
+  static final _pending = <int, ({String kind, Completer<bool> done})>{};
 
-  /// The last edit sent of each kind (per score for bookmarks and notes): an older
-  /// one's answer isn't taken, as a newer change is on its way.
+  /// The display modes as the main app last had them.
+  static Map<String, Object?> _display = const {};
+
+  /// The last edit sent of each kind (a score's marks, or the display
+  /// modes): an older one's answer isn't taken, as a newer change is on its
+  /// way.
   static final _latest = <String, int>{};
 
   /// The window's navigator, for the toast when an edit isn't saved.
@@ -108,14 +143,47 @@ abstract final class ScoreWindowLink {
     ScoreMarks.relay = (marks, {songbook}) {
       final uid = Library.shared.tryById(marks.id)?.uid;
       if (uid == null) return;
-      unawaited(send(bookmarksEdit(marks, uid, songbook: songbook)));
+      final edit = bookmarksEdit(marks, uid, songbook: songbook);
+      unawaited(_hand(marks, 'bookmarks', edit));
     };
-    ScoreNotes.relay = (marks) {
-      final uid = Library.shared.tryById((marks as ScoreMarks).id)?.uid;
-      if (uid != null) unawaited(send(notesEdit(marks, uid)));
+    ScoreNotes.relay = (notes) {
+      final marks = notes as ScoreMarks;
+      final uid = Library.shared.tryById(marks.id)?.uid;
+      if (uid == null) return;
+      unawaited(_hand(marks, 'notes', notesEdit(marks, uid)));
     };
-    DisplayModes.relay = () => unawaited(send(displayEdit()));
+    _display = displayEdit();
+    DisplayModes.relay = () async {
+      final was = _display;
+      final edit = displayEdit(was: was);
+      _display = edit;
+      if (!await send(edit) && identical(_display, edit)) _display = was;
+    };
     _mainPort?.send({'type': 'hello', 'inbox': inbox.sendPort});
+    // What the main app hasn't saved yet, or changed since.
+    ScoreMarks.onRead = _ask;
+    ScoreMarks.loaded.forEach(_ask);
+  }
+
+  /// Sends [edit], a change to [part] of [marks]. The next one is told from
+  /// it, unless it isn't saved.
+  static Future<void> _hand(
+    ScoreMarks marks,
+    String part,
+    Map<String, Object?> edit,
+  ) async {
+    final sent = marks.saved = {...?marks.saved, part: edit[part]};
+    if (!await send(edit) && identical(marks.saved, sent)) {
+      marks.saved = {...sent, part: edit['was']};
+    }
+  }
+
+  /// Asks the main app for [marks] as it has them.
+  static void _ask(ScoreMarks marks) {
+    final uid = Library.shared.tryById(marks.id)?.uid;
+    final inbox = _inbox;
+    if (uid == null || inbox == null) return;
+    _mainPort?.send({'type': 'ask', 'uid': uid, 'inbox': inbox.sendPort});
   }
 
   /// The window is closing: the main app stops passing it edits.
@@ -126,10 +194,11 @@ abstract final class ScoreWindowLink {
     inbox.close();
     _inbox = null;
     ScoreMarks.relay = null;
+    ScoreMarks.onRead = null;
     ScoreNotes.relay = null;
     DisplayModes.relay = null;
     for (final p in _pending.values) {
-      p.complete(false);
+      p.done.complete(false);
     }
     _pending.clear();
   }
@@ -138,7 +207,7 @@ abstract final class ScoreWindowLink {
       IsolateNameServer.lookupPortByName(mainPortName);
 
   static String _kind(Map<Object?, Object?> m) =>
-      m['type'] == WindowEdit.display ? 'display' : '${m['type']} ${m['uid']}';
+      m['type'] == WindowEdit.display ? 'display' : '${m['uid']}';
 
   /// Hands [edit] to the main app. True once it's saved; false, with a
   /// toast, if the main app can't be reached or can't save it.
@@ -151,7 +220,8 @@ abstract final class ScoreWindowLink {
     }
     final seq = ++_seq;
     _latest[_kind(edit)] = seq;
-    final done = _pending[seq] = Completer<bool>();
+    final done = Completer<bool>();
+    _pending[seq] = (kind: _kind(edit), done: done);
     main.send({...edit, 'seq': seq, 'inbox': inbox.sendPort});
     final ok = await done.future.timeout(wait, onTimeout: () => false);
     _pending.remove(seq);
@@ -159,15 +229,20 @@ abstract final class ScoreWindowLink {
     return ok;
   }
 
-  /// The main app answered an edit (`seq`), or passed on another window's.
+  /// The main app answered an edit (`seq`), or changed something itself.
   static void _answered(Map<Object?, Object?> m) {
+    if (m['type'] == 'reread') return ScoreMarks.loaded.forEach(_ask);
     final seq = m['seq'];
     if (seq is int) {
       final ok = m['ok'] == true;
-      _pending.remove(seq)?.complete(ok);
+      _pending.remove(seq)?.done.complete(ok);
       if (!ok || _latest[_kind(m)] != seq) return;
+    } else if (_pending.values.any((p) => p.kind == _kind(m))) {
+      // From before the change on its way: its answer has this too.
+      return;
     }
     adoptWindowEdit(m);
+    if (m['type'] == WindowEdit.display) _display = displayEdit();
   }
 
   static void _notSaved() {

@@ -339,6 +339,9 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         tools: at.practice,
         onPinned: does.onDismiss,
         notes: NotesPanel(
+          // A setlist's next piece has notes, and a half-typed one, of its
+          // own.
+          key: ValueKey(at.marks.id),
           marks: at.marks,
           page: at.page,
           lastPage: at.lastPage,

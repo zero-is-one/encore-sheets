@@ -180,12 +180,17 @@ extension _Text on _InkCanvasState {
     ];
   }
 
-  /// A press on one of the selected note's handles starts resizing it.
+  /// A press on one of the selected note's handles starts resizing it. On a
+  /// small note, one nearer its middle is on the note itself.
   bool _startTextResize(Offset local, Size size) {
     final h = _textHandles;
     if (h == null) return false;
+    final b = _pageInk[h.n].boundsOn(_aspect).center;
+    final middle = Offset(b.dx * size.width, b.dy * size.height);
     for (final (spot, handle) in _textHandleSpots(size)) {
-      if ((local - spot).distance > _TextHandlePainter.radius + 12) continue;
+      final off = (local - spot).distance;
+      if (off > _TextHandlePainter.radius + 12) continue;
+      if (off > (local - middle).distance) continue;
       _set(
         () => _textResize = (
           n: h.n,
@@ -206,6 +211,7 @@ extension _Text on _InkCanvasState {
   void _textResizeTo(Offset local, Size size) {
     final r = _textResize;
     if (r == null) return;
+    if (!r.started && (local - r.from).distance < _resizeSlop) return;
     final items = widget.ink.on(widget.page);
     if (r.n >= items.length) return;
     final was = r.before;

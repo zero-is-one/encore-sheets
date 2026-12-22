@@ -59,6 +59,7 @@ class _SyncCardState extends State<SyncCard> {
         !await confirmCancelSync(context)) {
       return;
     }
+    SyncSession.current?.cancel();
     widget.onClose();
   }
 

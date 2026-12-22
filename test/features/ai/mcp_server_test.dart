@@ -71,6 +71,18 @@ void main() {
     await s.stop();
   });
 
+  test('the address follows the network', () async {
+    var told = 0;
+    server.addListener(() => told++);
+    await server.refreshAddress(find: () async => '10.0.0.7');
+    expect(server.address, 'http://10.0.0.7:${server.boundPort}/mcp');
+    expect(server.error, isNull);
+    await server.refreshAddress(find: () async => '10.0.0.7');
+    expect(told, 1);
+    await server.refreshAddress(find: () async => null);
+    expect(server.error, AiServerError.noNetwork);
+  });
+
   test('knows a taken port on every system', () async {
     expect([98, 48, 10048, 13, null].map(AiServer.portTaken), [
       true,
@@ -353,6 +365,11 @@ void main() {
     expect(made['empty_slots'], [
       {'position': 2, 'note': 'Hymn TBC'},
     ]);
+    final read = await client.tool('get_setlist', token, {'id': id});
+    expect(
+      [for (final s in read['scores']! as List) (s as Map)['position']],
+      [1, 3],
+    );
 
     // Changes wait for the backup question; then they go through.
     final held = await client.tool('add_to_setlist', token, {

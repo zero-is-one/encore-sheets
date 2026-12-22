@@ -32,8 +32,17 @@ extension EnsembleMatch on Ensemble {
     if (st == null) return false;
     // A shared score is the one when it's this session's.
     if (SharedScores.has(s)) return sharedScore(st.uid)?.id == s.id;
-    return sharedScore(st.uid) == null &&
-        !_expects(st.uid) &&
+    return sharedScore(st.uid) == null && !_expects(st.uid) && isLeaderPiece(s);
+  }
+
+  /// Whether [s] is the piece the leader is on, in this version or another.
+  /// By its title only where no score here has the leader's uid: two scores
+  /// can be called the same.
+  bool isLeaderPiece(Score s) {
+    final st = state;
+    if (st == null) return false;
+    if (st.uid.isNotEmpty && s.uid == st.uid) return true;
+    return Ensemble._scoreWith(st.uid) == null &&
         sameScore(st.uid, st.title, s.uid, s.title);
   }
 

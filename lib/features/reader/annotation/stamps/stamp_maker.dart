@@ -59,13 +59,17 @@ class StampStudioLayer extends StatelessWidget {
     valueListenable: stampMaker,
     builder: (context, draft, _) {
       if (draft == null) return const SizedBox.shrink();
+      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
       return Stack(
         children: [
           const ModalBarrier(color: Color(0x8C0A0A0E), dismissible: false),
           SafeArea(
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                // Clear of the on-screen keyboard: the reader doesn't make
+                // room for it. The field being typed in scrolls into view.
+                padding: const EdgeInsets.all(12)
+                    .copyWith(bottom: 12 + keyboard),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     maxWidth: 560,

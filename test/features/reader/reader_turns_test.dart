@@ -10,6 +10,7 @@ import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
+import 'package:encore_sheets/features/reader/widgets/reader_popover_layer.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -203,5 +204,28 @@ void main() {
       await follower.leave();
       await leader.leave();
     });
+  });
+
+  testWidgets("a track's page cue leaves the open popover open", (
+    tester,
+  ) async {
+    openPdf(a, FakePdf(3));
+    await pumpReader(tester, [a]);
+    ReaderPop? pop() => tester
+        .widget<ReaderPopoverLayer>(
+          find.byType(ReaderPopoverLayer, skipOffstage: false),
+        )
+        .open;
+    final layer = tester.widget<ReaderPopoverLayer>(
+      find.byType(ReaderPopoverLayer, skipOffstage: false),
+    );
+    layer.does.onOpenPop(ReaderPop.practice);
+    await settleReader(tester);
+    expect(pop(), ReaderPop.practice);
+    layer.at.practice.track.onCue!(3);
+    await settleReader(tester);
+    expect(page(tester), 2);
+    expect(pop(), ReaderPop.practice);
+    await closeReader(tester);
   });
 }

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../../core/pdf/pdf_text.dart';
 import 'docx_model.dart';
 
 /// The bundled fonts a Word document prints with (all SIL OFL): Roboto
@@ -102,6 +103,33 @@ Future<Uint8List> _print(
   return pdf.save();
 }
 
+/// [text] with flats and sharps as "b" and "#" ("B♭7" → "Bb7"): no
+/// bundled font the PDF can embed has them. Marks that only steer how text
+/// is laid out go, as they'd print as empty boxes.
+String printableText(String text) => text
+    .replaceAll('♭', 'b')
+    .replaceAll('♯', '#')
+    .replaceAll(RegExp('[\u00AD\u200B-\u200F\u202A-\u202E\u2060\uFEFF]'), '');
+
+/// The room for text in each cell of [row], a row of [t] printed in a
+/// text [width].
+List<double> cellWidths(DocTable t, List<DocCell> row, double width) {
+  final total = t.columns.fold(0.0, (a, b) => a + b);
+  if (total <= 0) return [for (final _ in row) width];
+  final tableWidth = math.min(width, total);
+  final out = <double>[];
+  var col = 0;
+  for (final cell in row) {
+    final end = math.min(t.columns.length, col + cell.span);
+    final share = t.columns
+        .sublist(math.min(col, end), end)
+        .fold(0.0, (a, b) => a + b);
+    col = end;
+    out.add(math.max(20.0, tableWidth * share / total - 10));
+  }
+  return out;
+}
+
 /// Single line spacing, as a multiple of the font size.
 const _single = 1.17;
 
@@ -167,11 +195,11 @@ class _Printer {
       if (p.firstLine > 0 && !hasLabel)
         pw.WidgetSpan(child: pw.SizedBox(width: p.firstLine, height: 1)),
       if (hasLabel && simple)
-        pw.TextSpan(text: '${p.label}  ', style: style(mark)),
+        pw.TextSpan(text: '${printableText(p.label)}  ', style: style(mark)),
       for (final i in p.inlines)
         switch (i) {
           DocText(:final text, style: final s) => pw.TextSpan(
-            text: printable(s.caps ? text.toUpperCase() : text),
+            text: printableText(s.caps ? text.toUpperCase() : text),
             style: style(s),
             baseline: switch (s.vertical) {
               DocVertical.superscript => s.size * 0.33,
@@ -182,6 +210,13 @@ class _Printer {
           DocLineBreak() => pw.TextSpan(text: '\n', style: style(mark)),
           DocImage() => pw.WidgetSpan(
             child: image(i, textWidth, pageHeight - spaceBefore - spaceAfter),
+          ),
+          DocPicture(:final picture) => pw.WidgetSpan(
+            child: drawn(
+              picture,
+              textWidth,
+              pageHeight - spaceBefore - spaceAfter,
+            ),
           ),
         },
     ];
@@ -222,7 +257,7 @@ class _Printer {
               children: [
                 pw.SizedBox(
                   width: labelWidth,
-                  child: pw.Text(p.label, style: style(mark)),
+                  child: pw.Text(printableText(p.label), style: style(mark)),
                 ),
                 pw.Expanded(child: body),
               ],
@@ -239,11 +274,6 @@ class _Printer {
   /// Space above or below a paragraph, likewise.
   double space(double points) =>
       simple ? math.min(points, pageHeight / 8) : points;
-
-  /// [text] with flats and sharps as "b" and "#" ("B♭7" → "Bb7"): no
-  /// bundled font the PDF can embed has them.
-  static String printable(String text) =>
-      text.replaceAll('♭', 'b').replaceAll('♯', '#');
 
   pw.TextStyle style(DocRunStyle s) => pw.TextStyle(
     font: fonts.font(s),
@@ -272,6 +302,18 @@ class _Printer {
     );
   }
 
+  /// Text drawn beforehand ([DocPicture]), likewise.
+  pw.Widget drawn(TextPicture p, double width, double height) {
+    final most = height * (simple ? 0.8 : 0.95);
+    final scale = math.min(1.0, math.min(width / p.width, most / p.height));
+    return pw.Image(
+      pw.RawImage(bytes: p.rgba, width: p.pixelWidth, height: p.pixelHeight),
+      width: p.width * scale,
+      height: p.height * scale,
+      fit: pw.BoxFit.fill,
+    );
+  }
+
   /// One widget per row, so a page can break between rows but not inside
   /// one: a row taller than a page doesn't fit, and is printed simply.
   List<pw.Widget> table(DocTable t, double width) {
@@ -284,35 +326,30 @@ class _Printer {
         pw.Inseparable(
           child: pw.SizedBox(
             width: tableWidth,
-            child: tableRow(t, row, tableWidth, total),
+            child: tableRow(t, row, tableWidth),
           ),
         ),
     ];
   }
 
-  pw.Widget tableRow(
-    DocTable t,
-    List<DocCell> row,
-    double width,
-    double total,
-  ) {
+  pw.Widget tableRow(DocTable t, List<DocCell> row, double width) {
+    final insides = cellWidths(t, row, width);
     final widths = <int, pw.TableColumnWidth>{};
     final cells = <pw.Widget>[];
     var col = 0;
-    for (final cell in row) {
+    for (final (i, cell) in row.indexed) {
       final end = math.min(t.columns.length, col + cell.span);
       final share = t.columns
           .sublist(math.min(col, end), end)
           .fold(0.0, (a, b) => a + b);
       col = end;
       widths[cells.length] = pw.FlexColumnWidth(math.max(share, 1));
-      final cellWidth = math.max(20.0, width * share / total - 10);
       cells.add(
         pw.Padding(
           padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 2),
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [for (final b in cell.blocks) ...block(b, cellWidth)],
+            children: [for (final b in cell.blocks) ...block(b, insides[i])],
           ),
         ),
       );

@@ -22,6 +22,22 @@ extension on Planner {
     };
   }
 
+  /// Files aren't sent and only one side has a track: the other never had
+  /// its file (or took it off), which says nothing about the one that has.
+  bool _ownTracks(SideScore a, SideScore b) =>
+      options.audio == AudioMode.noTransfer && _hasTrack(a) != _hasTrack(b);
+
+  static bool _hasTrack(SideScore s) =>
+      s.sections[ScoreSection.audio]?.data is Map;
+
+  /// A folder takes a track's settings all the same, for the devices that
+  /// have the file too.
+  bool _folderLacksTrack(SideScore a, SideScore b) =>
+      thereIsFolder &&
+      options.rule != MergeRule.alwaysOther &&
+      _hasTrack(a) &&
+      !_hasTrack(b);
+
   /// [v] names no file though it should. (Pieces show their score's PDF,
   /// and bundled scores have none of their own.)
   static bool _lacksFile(ScoreSection section, SectionValue? v) {

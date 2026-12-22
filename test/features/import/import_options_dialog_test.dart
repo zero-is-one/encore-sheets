@@ -196,4 +196,23 @@ void main() {
     expect(result()!.groups.setlists, contains(existing.id));
     expect(result()!.groups.newSetlists, ['Encores']);
   }, variant: _desktop);
+
+  testWidgets('the setlist open last in another library is not picked', (
+    tester,
+  ) async {
+    final lib = Library.shared;
+    final result = await _open(tester, [_file('a.pdf')]);
+    await tester.tap(find.text('Import 1 file'));
+    await tester.pumpAndSettle();
+    expect(result()!.groups.setlists, [lib.activeSetlistId]);
+
+    final elsewhere = lib.activeSetlist!;
+    lib.switchLibrary(lib.addLibrary('Choir').uid);
+    lib.activeSetlistId = elsewhere.id;
+    expect(lib.visibleSetlists.map((l) => l.id), isNot(contains(elsewhere.id)));
+    final again = await _open(tester, [_file('a.pdf')]);
+    await tester.tap(find.text('Import 1 file'));
+    await tester.pumpAndSettle();
+    expect(again()!.groups.setlists, isEmpty);
+  });
 }

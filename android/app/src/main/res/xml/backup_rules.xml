@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android's own app backup (up to Android 11): everything but the space
      set aside for saving (lib/core/storage/save_reserve.dart), which alone
-     would nearly fill its 25 MB. -->
+     would nearly fill its 25 MB, and this device's own id
+     (lib/core/device_id.dart): the tablet it's put back on may be another,
+     used beside this one. -->
 <full-backup-content>
     <exclude domain="file" path="save-reserve" />
     <exclude domain="file" path="save-reserve.tmp" />
+    <exclude domain="file" path="library/device.json" />
 </full-backup-content>

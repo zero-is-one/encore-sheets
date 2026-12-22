@@ -38,6 +38,18 @@ void main() {
     expect(commands, [(RemoteCommand.next, null), (RemoteCommand.page, 7)]);
   });
 
+  test('the remote can open the same score again', () async {
+    await leader.lead(asRemote: true);
+    await follower.join(leader.code!);
+    final moved = <EnsembleState>[];
+    follower.onLeaderMoved = moved.add;
+    const etude = LibraryEntry(uid: 'u1', title: 'Etude');
+    leader
+      ..openScore(etude)
+      ..openScore(etude);
+    await until(() => moved.length == 2);
+  });
+
   test('the leader sees how each follower is held and its page', () async {
     follower.report(
       const PeerStatus(name: '', portrait: true, page: 4, pages: 10),

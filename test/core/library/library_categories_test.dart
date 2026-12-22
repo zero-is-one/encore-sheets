@@ -41,6 +41,22 @@ void main() {
     expect(lib.categoriesOf(_my).single.values, ['Piano', 'Violin', 'Tuba']);
   });
 
+  test('scores in the Trash follow, and merging is undone there', () {
+    List<String> trashed() => lib.trash
+        .firstWhere((t) => t.score.id == scores[1].id)
+        .score
+        .valuesIn(uid);
+    lib.trashScores([scores[1].id]);
+    final undo = lib.mergeCategoryValue(_my, uid, 'Violin', 'Tuba');
+    expect(trashed(), ['Tuba']);
+    undo();
+    expect(trashed(), ['Violin']);
+    lib
+      ..renameCategoryValue(_my, uid, 'Violin', 'Fiddle')
+      ..recover(scores[1].id);
+    expect(score(1).valuesIn(uid), ['Fiddle']);
+  });
+
   test('renaming a value renames it on every score', () {
     lib.renameCategoryValue(_my, uid, 'Violin', 'Fiddle');
     expect(lib.categoriesOf(_my).single.values, ['Piano', 'Fiddle', 'Tuba']);

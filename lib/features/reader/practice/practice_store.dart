@@ -32,7 +32,7 @@ abstract final class PracticeStore {
       }
       if (j['cues'] case final Map<Object?, Object?> m) {
         for (final e in m.entries) {
-          a.cueMap['${e.key}'] = cuesFromJson(e.value);
+          a.cueMap[a.keyNow('${e.key}')] = cuesFromJson(e.value);
         }
       }
     }
@@ -41,7 +41,8 @@ abstract final class PracticeStore {
     if ((track ?? player) case final s?) _restoreSettings(t.track, s);
 
     _joinTrack(id, track, a);
-    a.ensureCurrent(preferred: player?['current'] as String?);
+    final current = player?['current'] as String?;
+    a.ensureCurrent(preferred: current == null ? null : a.keyNow(current));
     final loopA = player?['loopA'] as int?;
     final loopB = player?['loopB'] as int?;
     if (loopA != null) t.track.loopA = Duration(milliseconds: loopA);

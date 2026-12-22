@@ -207,6 +207,22 @@ mixin _SetlistPages on State<ReaderScreen> {
     );
   }
 
+  /// Opens the setlist's piece at [slot] that [SetlistPieces] left out (its
+  /// PDF is missing): a reader of its own, which says so.
+  void _openLeftOut(int slot) {
+    final setlist = widget.setlist;
+    if (setlist == null || slot >= setlist.scoreIds.length) return;
+    final score = Library.shared.tryById(setlist.scoreIds[slot]);
+    if (score == null) return;
+    replaceReader(
+      context,
+      score,
+      setlist: setlist,
+      setlistSlot: slot,
+      continuing: true,
+    );
+  }
+
   /// The seek bar spans the setlist once every length is known,
   /// otherwise just this score.
   SeekPages? _setlistSeek(int page) {

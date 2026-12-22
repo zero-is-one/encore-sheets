@@ -9,6 +9,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../models/score.dart';
 import '../models/score_section.dart';
 import '../storage/app_storage.dart';
+import '../storage/replace_file.dart';
 import 'library.dart';
 import 'pdf_sources.dart';
 
@@ -82,7 +83,7 @@ extension LibraryImport on Library {
       if (file == null || file.startsWith('asset:')) {
         file = 'scores/${s.id}.pdf';
       }
-      await AppStorage.file(file).writeAsBytes(bytes, flush: true);
+      await replaceFile(AppStorage.file(file), bytes);
     }
     final updated = s.copyWith(pages: pages, file: file).stamped([
       ScoreSection.document,

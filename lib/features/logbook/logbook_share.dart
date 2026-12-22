@@ -20,7 +20,7 @@ Future<Uint8List> reportPdf(
   List<DayLog> logs,
 ) async {
   final rows = reportRows(l10n, report, logs);
-  final minutes = rows.fold(0, (s, r) => s + r.minutes);
+  final minutes = reportMinutes(rows);
   final views = rows.fold(0, (s, r) => s + r.views);
   final number = NumberFormat.decimalPattern(l10n.localeName);
   const margin = 40.0;

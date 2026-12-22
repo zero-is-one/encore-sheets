@@ -96,11 +96,28 @@ class ScoreWindows {
 /// side passes it through as it is (its uid check allows ':').
 const setlistWindowPrefix = 'set:';
 
+/// [setlist] as a window's uid: marked with [setlistWindowPrefix], then the
+/// [slot] being read, if any (`set:4:<uid>`).
+String setlistWindowUid(Setlist setlist, {int? slot}) =>
+    '$setlistWindowPrefix${slot == null || slot < 0 ? '' : '$slot:'}'
+    '${setlist.uid}';
+
+/// The setlist's uid and slot (null: its first score) in a window's [uid];
+/// null when that's a score's.
+({String uid, int? slot})? parseSetlistWindowUid(String uid) {
+  if (!uid.startsWith(setlistWindowPrefix)) return null;
+  final rest = uid.substring(setlistWindowPrefix.length);
+  final m = RegExp(r'^(\d{1,6}):(.+)$').firstMatch(rest);
+  return m == null
+      ? (uid: rest, slot: null)
+      : (uid: m[2]!, slot: int.parse(m[1]!));
+}
+
 /// What the native side is given to open a window on a setlist: its uid,
 /// marked with [setlistWindowPrefix], and its name.
 @visibleForTesting
 Map<String, String> setlistWindowRequest(Setlist setlist) => {
-  'uid': '$setlistWindowPrefix${setlist.uid}',
+  'uid': setlistWindowUid(setlist),
   'title': setlist.name,
   'page': '',
 };

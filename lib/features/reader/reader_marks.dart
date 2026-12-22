@@ -71,6 +71,13 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// it shows whole and the page it leaves shows cropped.
   void _selectCropPage(int p) => setState(() => _crop?.select(p));
 
+  /// Cropping goes on with the page turned to, when the one worked on no
+  /// longer shows.
+  void _cropFollows() {
+    final c = _crop;
+    if (c != null && !_cropPages(_pageCount).contains(c.page)) c.select(_page);
+  }
+
   int _measurementRevision = 0;
 
   /// A score just opened: measures its pages ([givePageShapes]), then lays

@@ -94,6 +94,8 @@ Future<Score> extractPages(
     bytes,
     fileName: '$title.pdf',
     title: title,
+    // In the same libraries, also when all are showing.
+    libraries: Library.shared.liveScore(score.id)?.libraries ?? const [],
   );
   Library.shared.update(
     made.copyWith(composer: score.composer, era: score.era, tags: score.tags),

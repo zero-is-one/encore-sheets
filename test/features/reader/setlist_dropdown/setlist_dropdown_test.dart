@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/browse/score_info_line.dart';
 import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
 import 'package:encore_sheets/features/reader/setlist_dropdown/setlist_dropdown.dart';
@@ -277,6 +280,46 @@ void main() {
     expect(find.text('Delete'), findsOneWidget);
     await tester.tap(find.text('Open in tab'));
     expect((calls.tabs.single as Score).title, 'Für Elise');
+  });
+
+  testWidgets('no Delete on another row of the score being read', (
+    tester,
+  ) async {
+    final ids = _setlist.scoreIds;
+    final twice = _setlist.copyWith(scoreIds: [ids[0], ids[1], ids[0]]);
+    Library.shared.saveSetlist(twice);
+    await _pump(tester, slot: 0, setlist: twice);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ScoreListRow).at(2),
+        matching: find.byTooltip('More'),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Duplicate'), findsOneWidget);
+    expect(find.text('Delete'), findsNothing);
+  });
+
+  testWidgets('Next passes over a piece whose PDF is missing', (tester) async {
+    late Directory dir;
+    await tester.runAsync(() async {
+      dir = await Directory.systemTemp.createTemp('setlist_dropdown_test');
+      await AppStorage.init(dir: dir);
+    });
+    addTearDown(() {
+      AppStorage.reset();
+      dir.deleteSync(recursive: true);
+    });
+    final library = Library.shared;
+    library.update(
+      library.byId(_setlist.scoreIds[2]).copyWith(file: 'scores/gone.pdf'),
+    );
+    final calls = await _pump(tester);
+    await _tap(tester, _button('Next piece'));
+    expect(calls.picked, [3]);
+    // Its own row still opens it, to say so.
+    await _tap(tester, find.text('Gymnopédie No. 1'));
+    expect(calls.picked, [3, 2]);
   });
 
   testWidgets('a long setlist opens on the piece being read', (tester) async {

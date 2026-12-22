@@ -90,10 +90,13 @@ extension _Scroll on ScoreViewState {
   }
 
   /// Back to the top of [page], the page being read: a jump there when the
-  /// pages scroll (it changes nothing the widget would hear of).
+  /// pages scroll, or the page is taller than the view (it changes nothing
+  /// the widget would hear of).
   void _showTop(int page) {
     if (widget.reflow != null) return _strip.currentState?.showPage(page);
-    if (widget.scrollMode) _showPoint(page, 0, jump: true);
+    if (widget.scrollMode || widget.layout.tallPage) {
+      _showPoint(page, 0, jump: true);
+    }
   }
 
   /// The list back on [ScoreView.page]'s top; just [arrived] in this

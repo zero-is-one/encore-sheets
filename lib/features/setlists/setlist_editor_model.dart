@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/library/last_played.dart';
 import '../../core/models/setlist_folders.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../reader/browse/index_collation.dart';
@@ -292,10 +293,19 @@ class SetlistEditorModel extends ChangeNotifier {
       case PlayOrder.title:
         scored.sort((a, b) => compareIndexed(a.score!.title, b.score!.title));
       case PlayOrder.leastRecent:
-        // The library runs from most to least recently opened.
-        int rank(SetlistEntry e) =>
-            Library.shared.scores.indexWhere((s) => s.id == e.scoreId);
-        scored.sort((a, b) => rank(b).compareTo(rank(a)));
+        // Never opened, then the longest ago. Ties go by the library, which
+        // runs from most to least recently opened.
+        final played = LastPlayed.lookUp();
+        final rank = {
+          for (final (i, s) in Library.shared.scores.indexed) s.id: i,
+        };
+        scored.sort((a, b) {
+          final x = played(a.score!)?.millisecondsSinceEpoch ?? -1;
+          final y = played(b.score!)?.millisecondsSinceEpoch ?? -1;
+          return x != y
+              ? x.compareTo(y)
+              : (rank[b.scoreId] ?? 0).compareTo(rank[a.scoreId] ?? 0);
+        });
       case PlayOrder.shuffle:
         scored.shuffle(random);
     }

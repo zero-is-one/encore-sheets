@@ -129,4 +129,33 @@ void main() {
     expect(find.text('Done (1)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Back goes to the pages taken, then asks', (tester) async {
+    await _pump(tester);
+    await _capture(tester, 2);
+    Future<void> back() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    await back();
+    expect(find.text('Review scan'), findsOneWidget);
+    await back();
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Review scan'), findsOneWidget);
+    await back();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+    expect(find.text('Review scan'), findsNothing);
+  });
+
+  testWidgets('Back with no pages just leaves', (tester) async {
+    await _pump(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+  });
 }

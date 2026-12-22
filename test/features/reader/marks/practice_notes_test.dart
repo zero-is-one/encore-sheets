@@ -75,7 +75,7 @@ void main() {
     window.adoptNotes([PracticeNote(text: 'Saved', page: 3)]);
     expect(window.notes.single, same(open));
     expect(open.text, 'Saved');
-    expect(saved?['type'], WindowEdit.notes);
+    expect(saved?['type'], WindowEdit.marks);
   });
 
   test('a note added or deleted elsewhere leaves an open one itself', () {

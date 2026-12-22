@@ -289,6 +289,11 @@ void main() {
     ]);
   });
 
+  test('a move that only changes the case leaves the file alone', () async {
+    await drive().move('scores/nocturne.pdf', 'scores/Nocturne.pdf');
+    expect(calls, isEmpty);
+  });
+
   test('401 renews the token once, then gives up', () async {
     answer = (c) =>
         http.Response('{"error_summary": "expired_access_token/"}', 401);

@@ -165,7 +165,8 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
     final exact = vocabSpelling(_vocab, q);
     if (exact != null) {
       _search.clear();
-      if (_count(exact) < widget.of) _toggle(exact);
+      // These scores may spell it otherwise.
+      if (countOf(_counts, exact) < widget.of) _toggle(exact);
     } else if (top != null && widget.only) {
       _search.clear();
       _toggle(top);

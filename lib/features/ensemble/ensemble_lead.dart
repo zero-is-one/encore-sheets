@@ -298,6 +298,7 @@ extension EnsembleLead on Ensemble {
   /// Remote control: every follower opens [e] (on its first page).
   void openScore(LibraryEntry e) {
     if (role != EnsembleRole.lead) return;
+    _opened++;
     _share((title: e.title, uid: e.uid, page: 0));
     _notify();
   }

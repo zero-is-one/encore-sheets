@@ -18,7 +18,9 @@ import 'dart:ui';
 ///   they'll be wanted, and `item` the files of one of them
 ///   (`OutgoingScore`).
 /// - `state` the score (title, uid) and 0-based page now leading, and
-///   which PDF it is (`PdfKey`; empty until it's known).
+///   which PDF it is (`PdfKey`; empty until it's known). From the remote
+///   control, `opened` counts the scores it opened: the same one opened
+///   again is told from a state only sent again.
 /// - `cmd` a remote control command ([RemoteCommand], and `page`).
 /// - `watch` start (`on`) or stop sending screen frames.
 /// - `libq` asks for the follower's library ([LibraryEntry] list).

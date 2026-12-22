@@ -7,8 +7,10 @@ import 'package:encore_sheets/features/import/other_apps/forscore/fsb_source.dar
 import 'package:encore_sheets/features/import/other_apps/mobilesheets/msb_source.dart';
 import 'package:encore_sheets/features/import/other_apps/other_app.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:pdfrx/pdfrx.dart';
 
 import 'bplist_writer.dart';
@@ -119,5 +121,42 @@ void main() {
     // Song A, and Song B's drawing.
     expect(again.notes[OtherAppNote.pagesDiffer], 2);
     expect(ScoreInk.of(song.id).on(0), isEmpty);
+  });
+
+  test('MobileSheets: songs on the same pages, and custom stamps', () async {
+    final f = MsbFixture(await dir.createTemp('fx'));
+    final pdf = await fixturePdf(3, label: 'twins');
+    final a = f.song('Twin A');
+    f.file(a, 'Twins.pdf', bytes: pdf, pageOrder: '1-2');
+    final b = f.song('Twin B');
+    f
+      ..file(b, 'Twins.pdf', pageOrder: '1-2')
+      ..draw(f.mark(b, 0, 1, [1, 4, 2, 10, 10, 20, 20]))
+      ..customStamp('smile.png', img.encodePng(img.Image(width: 4, height: 4)))
+      ..stamp(f.mark(a, 0, 3, [10, 10]), file: 'stamps/smile.png');
+    final path = f.write(name: 'twins.msb');
+    Future<OtherAppResult> import() async =>
+        run(await openMobileSheetsBackup(path, name: 'x', temp: dir));
+
+    await import();
+    final score = book('Twins');
+    expect(
+      pieces(score),
+      unorderedEquals([('Twin A', 0, 1), ('Twin B', 0, 1)]),
+    );
+    List<int> marks() => [
+      for (final i in lib.itemsOf(lib.byId(score.id)))
+        ScoreInk.of(i.id).on(0).length,
+    ];
+    expect(marks(), [1, 1]);
+    final stamps = CustomStamps.shared.items.length;
+    expect(stamps, 1);
+    await import();
+    expect(
+      pieces(score),
+      unorderedEquals([('Twin A', 0, 1), ('Twin B', 0, 1)]),
+    );
+    expect(marks(), [1, 1]);
+    expect(CustomStamps.shared.items.length, stamps);
   });
 }

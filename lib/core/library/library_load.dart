@@ -22,6 +22,9 @@ Future<void> _load() async {
     Library.shared = Library._(scores: const [], setlists: const []);
     return;
   }
+  if (!AppStorage.readOnly) {
+    await finishReplacing(Directory(AppStorage.file('scores').path));
+  }
   final store = LibraryStore(
     db.LibraryDb.open(_dbFile, readOnly: AppStorage.readOnly),
   );

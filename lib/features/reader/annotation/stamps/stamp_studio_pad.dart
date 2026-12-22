@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,14 +15,26 @@ import 'stamp_prefs.dart';
 /// finger, stylus or mouse. What a press does follows
 /// [StampDraft.padTool]: draw, rub out whole lines, or pick up a line's
 /// colour.
-class StudioPad extends StatelessWidget {
+class StudioPad extends StatefulWidget {
   const StudioPad({required this.draft, super.key});
 
   final StampDraft draft;
 
   @override
+  State<StudioPad> createState() => _StudioPadState();
+}
+
+class _StudioPadState extends State<StudioPad> {
+  /// The press drawing; others are left out.
+  int? _pointer;
+
+  void _up(PointerEvent e) {
+    if (e.pointer == _pointer) _pointer = null;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final d = draft;
+    final d = widget.draft;
     return LayoutBuilder(
       builder: (context, box) {
         d.pad = box.biggest;
@@ -36,24 +49,44 @@ class StudioPad extends StatelessWidget {
           PadTool.picker => null,
         };
         return StampPaper(
-          child: GestureDetector(
+          // The pad takes every press on it: the sheet it's in doesn't
+          // scroll under a stroke.
+          child: RawGestureDetector(
             behavior: HitTestBehavior.opaque,
-            // Down starts at once, so a tap leaves a dot.
-            onPanDown: (e) => down(e.localPosition),
-            onPanUpdate: (e) => move(e.localPosition),
-            child: CustomPaint(
-              foregroundPainter: PadStrokesPainter(d.strokes, d.padScale),
-              child: d.strokes.isEmpty
-                  ? Center(
-                      child: Text(
-                        context.l10n.annotationStampDrawHint,
-                        style: EncoreText.sans(
-                          size: TextSize.callout,
-                          color: EncoreColors.shadow,
+            gestures: {
+              EagerGestureRecognizer:
+                  GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                    EagerGestureRecognizer.new,
+                    (_) {},
+                  ),
+            },
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              // Down starts at once, so a tap leaves a dot.
+              onPointerDown: (e) {
+                if (_pointer != null) return;
+                _pointer = e.pointer;
+                down(e.localPosition);
+              },
+              onPointerMove: (e) {
+                if (e.pointer == _pointer) move(e.localPosition);
+              },
+              onPointerUp: _up,
+              onPointerCancel: _up,
+              child: CustomPaint(
+                foregroundPainter: PadStrokesPainter(d.strokes, d.padScale),
+                child: d.strokes.isEmpty
+                    ? Center(
+                        child: Text(
+                          context.l10n.annotationStampDrawHint,
+                          style: EncoreText.sans(
+                            size: TextSize.callout,
+                            color: EncoreColors.shadow,
+                          ),
                         ),
-                      ),
-                    )
-                  : const SizedBox.expand(),
+                      )
+                    : const SizedBox.expand(),
+              ),
             ),
           ),
         );

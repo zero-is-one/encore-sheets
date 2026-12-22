@@ -201,7 +201,9 @@ extension EnsembleFollow on Ensemble {
         return _endedByLeader();
       case EnsembleMsg.state:
         final st = stateFromJson(m);
-        final again = st == state;
+        final opened = (m['opened'] as num?)?.toInt() ?? 0;
+        final again = st == state && opened == _opened;
+        _opened = opened;
         if (st.uid != state?.uid) _asked.clear();
         state = st;
         _leaderPdf = m['pdf'] as String? ?? '';

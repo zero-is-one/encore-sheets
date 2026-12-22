@@ -349,6 +349,7 @@ class _ShoresViewState extends State<ShoresView> {
     final changes = plan?.changes ?? 0;
     final waiting = plan?.unanswered ?? 0;
     final ready = _s.phase == SyncPhase.ready;
+    final none = changes + waiting == 0;
     return Wrap(
       spacing: 12,
       runSpacing: 10,
@@ -383,12 +384,12 @@ class _ShoresViewState extends State<ShoresView> {
         AmberButton(
           label: !ready
               ? l10n.syncReadingShort
-              : changes + waiting == 0
-              ? l10n.syncNothingToSync
+              : none
+              ? (_s.mayFindMore ? l10n.syncTitle : l10n.syncNothingToSync)
               : l10n.syncChangesButton(changes + waiting),
           icon: TablerIcons.refresh,
           height: 52,
-          onTap: ready && changes + waiting > 0 ? _sync : null,
+          onTap: ready && (!none || _s.mayFindMore) ? _sync : null,
         ),
       ],
     );

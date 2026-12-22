@@ -62,10 +62,24 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
   final score = scoreOfVersion(v);
   if (score == null) return false;
   final content = await EarlierVersions.shared.read(v);
+  final revision = Library.revisionOf(score.id);
+  // The limits wait until [v] is back: it may be the one over them.
   // A PDF that's gone missing can't be kept, but can be put back.
-  if (!Library.isMissing(score)) await keepEarlierVersion(score);
-  await _putBack(score, content, v);
-  EarlierVersions.shared.remove(v);
+  final replaced = Library.isMissing(score)
+      ? null
+      : await keepEarlierVersion(score, settle: const Duration(minutes: 1));
+  try {
+    await _putBack(score, content, v);
+  } on Object {
+    // Nothing was replaced: a copy of what's there needn't push [v] out.
+    if (replaced != null && Library.revisionOf(score.id) == revision) {
+      EarlierVersions.shared.remove(replaced);
+    }
+    rethrow;
+  }
+  EarlierVersions.shared
+    ..remove(v)
+    ..trim();
   return true;
 }
 

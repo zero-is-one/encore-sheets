@@ -5,6 +5,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import 'app.dart';
 import 'core/build_info.dart';
+import 'core/device_id.dart';
 import 'core/device_name.dart';
 import 'core/error_log.dart';
 import 'core/library/library.dart';
@@ -14,6 +15,7 @@ import 'core/storage/library_recovery.dart';
 import 'core/storage/save_reserve.dart';
 import 'core/theme/encore_colors.dart';
 import 'core/theme/font_licenses.dart';
+import 'core/unsaved_work.dart';
 import 'features/ai/ai_store.dart';
 import 'features/ai/mcp_server.dart';
 import 'features/backup/places/backup_background.dart';
@@ -91,6 +93,7 @@ Future<void> _guard(String what, FutureOr<void> Function() step) async {
 
 /// Starts the app, once the library is open.
 Future<void> _startApp() async {
+  await _guard('checking the device id', DeviceId.load);
   await _guard('reading preferences', PrefsStore.load);
   await _guard('reading the backup settings', BackupPlaces.shared.load);
   // PDFs still to come from a restore: their scores say so.
@@ -111,6 +114,8 @@ void _startServices() {
   // Room set aside for saving, should the device fill up.
   unawaited(SaveReserve.make());
   unawaited(DeviceName.load());
+  // Closing the app saves what's still open, on a computer.
+  unawaited(UnsavedWork.saveOnExit());
   // Scores a leader shared, if the app was closed before the session ended.
   unawaited((SharedScores.shared..onGone = ReaderTabs.shared.forget).load());
   unawaited(Library.warmFiles(Library.shared.scores));

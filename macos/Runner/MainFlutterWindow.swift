@@ -14,6 +14,7 @@ class MainFlutterWindow: NSWindow {
     RegisterGeneratedPlugins(registry: flutterViewController)
     // Score details › New window.
     ScoreWindows.register(messenger: flutterViewController.engine.binaryMessenger)
+    AppExit.register(messenger: flutterViewController.engine.binaryMessenger)
     // Files opened with the app or dropped on this window.
     IncomingFiles.shared.register(
       with: flutterViewController.registrar(forPlugin: "IncomingFiles"), window: self)
@@ -29,6 +30,11 @@ class MainFlutterWindow: NSWindow {
     ) { _ in ScoreWindows.closeAll() }
 
     super.awakeFromNib()
+  }
+
+  /// Closes once the app has saved what's still open.
+  @objc func windowShouldClose(_ sender: NSWindow) -> Bool {
+    return !AppExit.save(then: { [weak self] in self?.close() })
   }
 }
 

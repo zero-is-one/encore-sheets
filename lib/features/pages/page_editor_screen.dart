@@ -10,6 +10,7 @@ import '../../core/models/score.dart';
 import '../../core/pdf/measured_pages.dart';
 import '../../core/pdf/page_shape.dart';
 import '../../core/theme/encore_colors.dart';
+import '../../core/unsaved_work.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/score_document.dart';
 import '../import/job/import_report.dart';
@@ -132,6 +133,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     super.initState();
     pagesInHand.add(widget.score.id);
     Restrictions.shared.addListener(_locksChanged);
+    UnsavedWork.savers.add(_saveNow);
   }
 
   /// Rearrange locked again (the app was in the background): saves and
@@ -148,8 +150,29 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     });
   }
 
+  /// What Done or Extract is doing, while [_busy].
+  Future<void> _working = Future.value();
+
+  /// A link takes the editor away, or the app is closing: like Done, once
+  /// it's finished with what it's doing. False if the pages couldn't be
+  /// saved: they're still open here.
+  Future<bool>? _saveNow() {
+    if (!_busy && !_model.changed) return null;
+    return () async {
+      await _working;
+      if (!mounted) return true;
+      final route = ModalRoute.of(context);
+      if (route == null || !route.isActive) return true;
+      // A dialog of its own first.
+      Navigator.of(context).popUntil((r) => identical(r, route));
+      await _done();
+      return !mounted || !route.isActive;
+    }();
+  }
+
   @override
   void dispose() {
+    UnsavedWork.savers.remove(_saveNow);
     Restrictions.shared.removeListener(_locksChanged);
     pagesInHand.remove(widget.score.id);
     _model.dispose();
@@ -194,7 +217,9 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     _insert(made.paper, made.pages, key);
   }
 
-  Future<void> _run(Future<void> Function() work) async {
+  Future<void> _run(Future<void> Function() work) => _working = _tryRun(work);
+
+  Future<void> _tryRun(Future<void> Function() work) async {
     setState(() => _busy = true);
     try {
       await work();

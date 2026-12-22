@@ -252,6 +252,15 @@ void main() {
     expect(ink.showsLayer(ink.on(0).single.layer), isTrue);
   });
 
+  test('the oldest one kept can be restored', () async {
+    final s = await import();
+    for (var i = 0; i < EarlierVersions.maxPerScore; i++) {
+      await keepEarlierVersion(s);
+    }
+    expect(await restoreEarlierVersion(versions.all.last), isTrue);
+    expect(versions.all, hasLength(EarlierVersions.maxPerScore));
+  });
+
   test('keeps the newest few of each score, and within the room for all '
       "each score's newest", () async {
     final a = await import();

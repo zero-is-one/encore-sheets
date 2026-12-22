@@ -3,6 +3,9 @@ part of 'ink_canvas.dart';
 /// Fingers landing this close together are one touch.
 const _together = Duration(milliseconds: 250);
 
+/// A handle held this still (logical pixels) is a tap, not a resize.
+const _resizeSlop = 4.0;
+
 /// The stroke being drawn, and the eraser and text tools.
 extension _Stroke on _InkCanvasState {
   /// With the ruler showing: drawing follows its edge or stops at it;
@@ -59,10 +62,40 @@ extension _Stroke on _InkCanvasState {
     return _frac(box.globalToLocal(lock.apply(e.position, reach: reach)), size);
   }
 
+  void _joinTouches() =>
+      _s.touches.join(this, busy: () => _pointer != null, onPress: _pressedToo);
+
+  /// Another press, here or on the page beside this one, while one is at
+  /// work here.
+  void _pressedToo(PointerDownEvent e) {
+    // A second finger while a finger aims a stamp: a pinch or a tap
+    // with two fingers, not a stamp.
+    if (_aimDown != null && _aimTouch && e.kind == PointerDeviceKind.touch) {
+      _pointer = null;
+      _endAim(place: false);
+      return;
+    }
+    // Another finger (or the stylus) while the eraser is down, or a finger
+    // is about to paste: nothing is rubbed out or pasted. A palm resting
+    // while "Finger draws" is off doesn't count.
+    if ((_erasingByDrag || _erasingByTap || (_pasteAt != null && !_stylus)) &&
+        _accepts(e)) {
+      _abandon();
+      return;
+    }
+    // A second finger straight after the first: a tap with several
+    // fingers (undo, redo) or a pinch, not the first finger's stroke.
+    if (!_stylus && e.timeStamp - _downAt < _together) _abandon();
+  }
+
   /// Drops what the first finger just started, as if it never touched:
   /// its stroke, box or eraser trail. Not once it picked ink up, aimed a
   /// stamp or began a resize.
   void _abandon() {
+    if (_resize?.started == false || _textResize?.started == false) {
+      _resize = null;
+      _textResize = null;
+    }
     if (_moveFrom != null ||
         _aimDown != null ||
         _resize != null ||
@@ -72,6 +105,7 @@ extension _Stroke on _InkCanvasState {
     }
     _finishOnUp = false;
     _pasteAt = null;
+    if (_stylus) _droppedStylus = _pointer;
     _pointer = null;
     _set(_clearStroke);
   }

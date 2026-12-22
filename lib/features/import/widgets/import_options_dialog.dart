@@ -29,7 +29,10 @@ Future<ImportOptions?> askImportOptions(
   Library? library,
 }) async {
   final lib = library ?? Library.shared;
-  final active = lib.activeSetlist;
+  // One of another library isn't offered, so it isn't picked either.
+  final active = lib.visibleSetlists
+      .where((l) => l.id == lib.activeSetlistId)
+      .firstOrNull;
   final options = await showCloudDialog<ImportOptions>(
     context,
     maxWidth: 480,

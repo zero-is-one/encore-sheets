@@ -65,14 +65,14 @@ List<Widget> importGroupFields(
       ],
       vocab: {for (final l in setlists) l.name: l.scoreIds.length},
       onChanged: (names) {
-        String? idOf(String n) =>
-            setlists.where((l) => l.name == n).firstOrNull?.id;
+        final all = [for (final l in setlists) (l.id, l.name)];
+        final ids = _picked(names, all, g.setlists);
         onChanged(
           g.copyWith(
-            setlists: [for (final n in names) ?idOf(n)],
+            setlists: [for (final n in names) ?ids[n]],
             newSetlists: [
               for (final n in names)
-                if (idOf(n) == null) n,
+                if (ids[n] == null) n,
             ],
           ),
         );
@@ -88,14 +88,11 @@ List<Widget> importGroupFields(
             if (libraryName(uid).isNotEmpty) libraryName(uid),
         ],
         vocab: {for (final l in libraries) l.name: 0},
-        onChanged: (names) => onChanged(
-          g.copyWith(
-            libraries: [
-              for (final n in names)
-                ?libraries.where((l) => l.name == n).firstOrNull?.uid,
-            ],
-          ),
-        ),
+        onChanged: (names) {
+          final all = [for (final l in libraries) (l.uid, l.name)];
+          final ids = _picked(names, all, g.libraries);
+          onChanged(g.copyWith(libraries: [for (final n in names) ?ids[n]]));
+        },
       ),
     field(
       ValueKind.composers,
@@ -128,3 +125,17 @@ List<Widget> importGroupFields(
     ),
   ];
 }
+
+/// Which of [all] (ids and names) each of [names] is: the one already
+/// among the [picked] ids where several share its name, else the first.
+Map<String, String> _picked(
+  List<String> names,
+  List<(String, String)> all,
+  List<String> picked,
+) => {
+  for (final n in names)
+    if (all.where((e) => e.$2 == n).toList() case final same
+        when same.isNotEmpty)
+      n: (same.where((e) => picked.contains(e.$1)).firstOrNull ?? same.first)
+          .$1,
+};

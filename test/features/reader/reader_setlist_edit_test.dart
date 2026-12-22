@@ -7,7 +7,9 @@ import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/setlist_dropdown/setlist_dropdown.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
+import 'package:encore_sheets/features/reader/widgets/reader_popover_layer.dart';
 import 'package:encore_sheets/features/setlists/setlist_editor_screen.dart';
+import 'package:encore_sheets/features/share/share_card.dart';
 import 'package:encore_sheets/features/trash/trash_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -74,9 +76,8 @@ void main() {
     }
   }
 
-  /// Opens the setlist's second piece on page 8, with the title dropdown
-  /// open.
-  Future<void> openDropdown(WidgetTester tester) async {
+  /// Opens the setlist's second piece on page 8.
+  Future<void> openReader(WidgetTester tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
     tester.view.physicalSize = const Size(1200, 1600);
     tester.view.devicePixelRatio = 1;
@@ -113,7 +114,11 @@ void main() {
       ),
     );
     await settle(tester);
+  }
 
+  /// [openReader], with the title dropdown open.
+  Future<void> openDropdown(WidgetTester tester) async {
+    await openReader(tester);
     await tester.tap(find.text(pieces[1].title).first);
     await settle(tester);
     expect(find.byType(SetlistDropdown), findsOneWidget);
@@ -192,6 +197,40 @@ void main() {
     await settle(tester);
     expect(readers(tester).single.score.id, pieces.last.id);
     expect(ReaderTabs.shared.current!.scoreId, pieces.last.id);
+    await close(tester);
+  });
+
+  testWidgets('left through Share, the new order is read once the Share card '
+      'shuts', (tester) async {
+    await openReader(tester);
+    // As the Setlists popover's Edit details does: the title dropdown,
+    // which reports edits itself, was never open.
+    tester
+        .widget<ReaderPopoverLayer>(find.byType(ReaderPopoverLayer))
+        .does
+        .onEditSetlist(setlist);
+    await settle(tester);
+    final edited = Library.shared.saveSetlist(
+      setlist.copyWith(scoreIds: setlist.scoreIds.reversed.toList()),
+    );
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .pop(
+          SetlistEditorResult(
+            action: SetlistEditorAction.share,
+            setlist: edited,
+          ),
+        );
+    await settle(tester);
+    expect(find.byType(ShareCard), findsOneWidget);
+    expect(readers(tester).single.setlist!.scoreIds, setlist.scoreIds);
+
+    tester.widget<ShareCard>(find.byType(ShareCard)).onClose();
+    await settle(tester);
+    expect(find.byType(ShareCard), findsNothing);
+    final back = readers(tester).single;
+    expect(back.score.id, pieces[1].id);
+    expect(back.setlist!.scoreIds, setlist.scoreIds.reversed);
     await close(tester);
   });
 }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app.dart' show homeScreen;
 import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
+import '../../core/unsaved_work.dart';
 import '../../core/widgets/app_toast.dart';
 import '../reader/reader_models.dart';
 import '../reader/reader_screen.dart';
@@ -40,7 +41,8 @@ class DeepLinks {
   void dispose() => unawaited(_sub?.cancel());
 
   /// Opens [uri] once the navigator is up (a cold start's link arrives
-  /// before the first frame).
+  /// before the first frame), and what it takes away is saved: not at all
+  /// if that couldn't be.
   void open(Uri uri) {
     final link = EncoreLink.parse(uri);
     if (link == null) return;
@@ -49,6 +51,18 @@ class DeepLinks {
       WidgetsBinding.instance.addPostFrameCallback((_) => open(uri));
       return;
     }
+    if (UnsavedWork.save() case final saving?) {
+      unawaited(
+        saving.then((saved) {
+          if (saved && state.mounted) _go(state, link);
+        }),
+      );
+      return;
+    }
+    _go(state, link);
+  }
+
+  void _go(NavigatorState state, EncoreLink link) {
     final library = Library.shared;
     if (link is SetlistsLink) {
       // An empty library's home screen is the welcome: nothing to list.

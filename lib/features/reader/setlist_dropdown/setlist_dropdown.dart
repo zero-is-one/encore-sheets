@@ -435,11 +435,14 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
       );
     }
     if (open < 0) return null;
-    final hasNext = open < all.length - 1;
+    // Past pieces whose PDF is missing, as page turns go.
+    bool there(SetlistPiece p) => !Library.isMissing(p.score);
+    final previous = all.take(open).where(there).lastOrNull;
+    final next = all.skip(open + 1).where(there).firstOrNull;
     return SetlistStepBar(
-      nextTitle: hasNext ? all[open + 1].score.title : null,
-      onPrevious: open > 0 ? () => _go(all[open - 1].slot) : null,
-      onNext: hasNext ? () => _go(all[open + 1].slot) : null,
+      nextTitle: next?.score.title,
+      onPrevious: previous == null ? null : () => _go(previous.slot),
+      onNext: next == null ? null : () => _go(next.slot),
     );
   }
 

@@ -54,8 +54,8 @@ Future<ScoreProblem?> checkScore(Score? score) async {
 
 /// A score window's first screen: the reader on the score it was opened
 /// with (looked up by [uid]) at 0-based [page], once its PDF checks out;
-/// a setlist's uid ([setlistWindowPrefix]) reads from its first score that
-/// can be shown.
+/// a setlist's uid ([setlistWindowUid]) reads from the slot it was left at,
+/// else its first score that can be shown.
 /// With no score, or one that can't be shown, it lists the library's
 /// scores to pick one ([ScoreWindowPicker]).
 class ScoreWindowHome extends StatefulWidget {
@@ -72,10 +72,11 @@ class _ScoreWindowHomeState extends State<ScoreWindowHome> {
   /// Null while the score is checked.
   ({Score? score, ScoreProblem? problem})? _checked;
 
-  /// Opened on a setlist (its uid marked with [setlistWindowPrefix]): the
-  /// reader reads from it, starting at its first score that opens ([_slot]).
+  /// Opened on a setlist ([setlistWindowUid]): the reader reads from it,
+  /// starting at [_slot] and [_page].
   Setlist? _setlist;
   int? _slot;
+  int? _page;
 
   @override
   void initState() {
@@ -85,14 +86,8 @@ class _ScoreWindowHomeState extends State<ScoreWindowHome> {
       _checked = (score: null, problem: null);
       return;
     }
-    if (uid.startsWith(setlistWindowPrefix)) {
-      unawaited(
-        _checkSetlist(
-          Library.shared.setlistByUid(
-            uid.substring(setlistWindowPrefix.length),
-          ),
-        ),
-      );
+    if (parseSetlistWindowUid(uid) case (uid: final list, :final slot)) {
+      unawaited(_checkSetlist(Library.shared.setlistByUid(list), slot));
     } else {
       unawaited(_check(Library.shared.scoreByUid(uid)));
     }
@@ -103,18 +98,22 @@ class _ScoreWindowHomeState extends State<ScoreWindowHome> {
     if (mounted) setState(() => _checked = (score: score, problem: problem));
   }
 
-  /// Starts at [setlist]'s first piece that can be shown; the first one's
-  /// problem when none can.
-  Future<void> _checkSetlist(Setlist? setlist) async {
+  /// Starts at the piece of [setlist] at slot [left], where the window was
+  /// left, or its first that can be shown; the first one's problem when none
+  /// can.
+  Future<void> _checkSetlist(Setlist? setlist, int? left) async {
     ScoreProblem? first;
-    for (final e
-        in setlist?.availableEntries ?? const <({int slot, Score score})>[]) {
+    final all =
+        setlist?.availableEntries ?? const <({int slot, Score score})>[];
+    for (final e in [...all.where((e) => e.slot == left), ...all]) {
       final problem = await checkScore(e.score);
       if (!mounted) return;
       if (problem == null) {
         return setState(() {
           _setlist = setlist;
           _slot = e.slot;
+          // From the top, but for the piece it was left on.
+          _page = e.slot == left ? widget.page : 0;
           _checked = (score: e.score, problem: null);
         });
       }
@@ -141,8 +140,7 @@ class _ScoreWindowHomeState extends State<ScoreWindowHome> {
     if (checked.score case final score? when checked.problem == null) {
       return ReaderScreen(
         score: score,
-        // A setlist starts at the top of its first score.
-        page: _setlist == null ? widget.page : 0,
+        page: _setlist == null ? widget.page : _page,
         setlist: _setlist,
         setlistSlot: _slot,
       );

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/practice/audio/piano_voices.dart';
 import 'package:encore_sheets/features/reader/practice/piano/piano_controller.dart';
+import 'package:encore_sheets/features/reader/practice/practice_store.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -303,5 +304,31 @@ void main() {
     addTearDown(open.dispose);
     expect(open.audio.current?.name, 'Accompaniment');
     expect(closed.audio.current, isNull);
+  });
+
+  test('a take keeps its page turns when the library folder moves', () {
+    final path = PracticeStore.newTakePath(21);
+    File(path).writeAsBytesSync([1]);
+    AppStorage.write('practice/21', {
+      'takes': [
+        {'name': 'Take 1', 'ms': 1000, 'path': AudioLibrary.relative(path)},
+      ],
+      // As older versions saved it, with the folder it was in then.
+      'player': {
+        'current':
+            'take:/old/place/audio/21/${path.split(RegExp(r'[/\\]')).last}',
+      },
+      'cues': {
+        'take:/old/place/audio/21/${path.split(RegExp(r'[/\\]')).last}': [
+          {'page': 2, 'ms': 500},
+        ],
+      },
+    });
+    final t = PracticeTools(scoreId: 21);
+    addTearDown(t.dispose);
+    final key = ScoreAudio.takeKey(t.audio.takes.single);
+    expect(key, isNot(contains(AppStorage.root!.path)));
+    expect(t.audio.currentKey, key);
+    expect(t.audio.cuesFor(key).single.page, 2);
   });
 }

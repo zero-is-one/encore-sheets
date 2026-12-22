@@ -78,6 +78,9 @@ class _InkCanvasState extends State<InkCanvas> {
   int? _pointer;
   bool _stylus = false;
 
+  /// The stylus whose stroke another touch dropped, until it lifts.
+  int? _droppedStylus;
+
   /// Fingers on this page, and when the touch drawing went down.
   final Set<int> _touches = {};
   Duration _downAt = Duration.zero;
@@ -132,7 +135,22 @@ class _InkCanvasState extends State<InkCanvas> {
   late final _hover = InkHover(_hoverMark);
 
   @override
+  void initState() {
+    super.initState();
+    _joinTouches();
+  }
+
+  @override
+  void didUpdateWidget(InkCanvas old) {
+    super.didUpdateWidget(old);
+    if (identical(old.session, _s)) return;
+    old.session.touches.leave(this);
+    _joinTouches();
+  }
+
+  @override
   void dispose() {
+    _s.touches.leave(this);
     _hover.dispose();
     _loupe.dispose();
     _drawn.dispose();
@@ -153,9 +171,16 @@ class _InkCanvasState extends State<InkCanvas> {
   }
 
   /// The selection's grip is being dragged: the selection's middle (page
-  /// fractions), the grip's first distance from it (pixels), the page's
-  /// ink before, and whether a step was made yet.
-  ({Offset centre, double from, List<InkItem> before, bool started})? _resize;
+  /// fractions), where the press began and its distance from there (pixels),
+  /// the page's ink before, and whether a step was made yet.
+  ({
+    Offset centre,
+    Offset down,
+    double from,
+    List<InkItem> before,
+    bool started,
+  })?
+  _resize;
 
   /// A handle of the one selected note is being dragged (see
   /// `_startTextResize`).
@@ -192,35 +217,20 @@ class _InkCanvasState extends State<InkCanvas> {
   RulerLock? _lock;
 
   void _down(PointerDownEvent e, Size size) {
-    if (e.kind == PointerDeviceKind.touch) _touches.add(e.pointer);
+    final touch = e.kind == PointerDeviceKind.touch;
+    if (touch) _touches.add(e.pointer);
+    // The other finger of a pinch may be on the page beside this one.
+    final besides = _s.touches.down(this, e);
     if (_pointer != null) {
-      // A second finger while a finger aims a stamp: a pinch or a tap
-      // with two fingers, not a stamp.
-      if (_aimDown != null && _aimTouch && e.kind == PointerDeviceKind.touch) {
-        _pointer = null;
-        _endAim(place: false);
-        return;
-      }
-      // Another finger (or the stylus) while the eraser is down, or a finger
-      // is about to paste: nothing is rubbed out or pasted. A palm resting
-      // while "Finger draws" is off doesn't count.
-      if ((_erasingByDrag || _erasingByTap || (_pasteAt != null && !_stylus)) &&
-          _accepts(e)) {
-        _abandon();
-        return;
-      }
-      // A second finger straight after the first: a tap with several
-      // fingers (undo, redo) or a pinch, not the first finger's stroke.
-      if (!_stylus && e.timeStamp - _downAt < _together) _abandon();
+      _pressedToo(e);
       return;
     }
     if (!_accepts(e)) return;
     // Several fingers pinch or tap. A palm resting while "Finger draws" is
-    // off is no finger: the stylus writes beside it.
-    if (_touches.length > 1 &&
-        (e.kind == PointerDeviceKind.touch || StylusPrefs.shared.fingerDraws)) {
-      return;
-    }
+    // off is no finger: the stylus writes beside it, and beside fingers on
+    // another page.
+    if (touch && (besides || _s.touches.fingers > 1)) return;
+    if (_touches.length > 1 && StylusPrefs.shared.fingerDraws) return;
     // Picking a color from the page, also for the note being typed.
     if (_s.onPickColor case final pick?) {
       _pickColor(_frac(e.localPosition, size), pick);
@@ -336,22 +346,29 @@ class _InkCanvasState extends State<InkCanvas> {
 
   void _up(PointerEvent e) {
     _touches.remove(e.pointer);
+    _s.touches.up(e);
     if (e.kind == PointerDeviceKind.stylus) _s.stylusDown = false;
+    final cancelled = e is PointerCancelEvent;
+    if (e.pointer == _droppedStylus) {
+      _droppedStylus = null;
+      _s.onStylusUp?.call();
+    }
     if (e.pointer != _pointer) return;
     _pointer = null;
     if (_stylus) _s.onStylusUp?.call();
     if (_finishOnUp) {
       _finishOnUp = false;
-      if (e is! PointerCancelEvent) _s.finishText();
+      if (!cancelled) _s.finishText();
       return;
     }
     if (_pasteAt case final at?) {
       _pasteAt = null;
-      if (e is! PointerCancelEvent) _paste(at);
+      if (!cancelled) _paste(at);
       return;
     }
-    if (_textResize != null) {
+    if (_textResize case final r?) {
       _endTextResize();
+      if (!r.started && !cancelled) _handleTapped(e);
       return;
     }
     if (_resize case final r?) {
@@ -359,36 +376,34 @@ class _InkCanvasState extends State<InkCanvas> {
       _landPreview();
       // A small item's grip covers its middle: a tap there, never dragged,
       // is a tap on the item (for a double tap).
-      final box = context.findRenderObject() as RenderBox?;
-      if (!r.started && e is! PointerCancelEvent && box != null) {
-        _selectTap(_frac(e.localPosition, box.size), e.timeStamp);
-      }
+      if (!r.started && !cancelled) _handleTapped(e);
       return;
     }
     if (_aimDown != null) {
-      _endAim(place: e is! PointerCancelEvent);
+      _endAim(place: !cancelled);
       return;
     }
     if (_moveFrom case final from?) {
       _hideLoupe();
-      final moved = _commitMove();
+      final moved = _commitMove(drop: cancelled);
       _dropGrabbed(moved: moved);
-      if (!moved && e is! PointerCancelEvent) _selectTap(from, e.timeStamp);
+      if (!moved && !cancelled) _selectTap(from, e.timeStamp);
       return;
     }
+    // A press the system took back (a palm, an edge swipe) leaves nothing.
     final item = _current();
     if (_active == AnnotationTool.select) {
       // Off the ink: the next tap starts afresh, never a double tap.
       _lastTap = null;
-      _selectBox();
+      if (!cancelled) _selectBox();
     } else if (_active == AnnotationTool.eraser) {
-      if (e is! PointerCancelEvent) _erase();
+      if (!cancelled) _erase();
     } else if (_active == AnnotationTool.text) {
-      if (e is! PointerCancelEvent) _textUp();
-    } else if (item != null) {
+      if (!cancelled) _textUp();
+    } else if (item != null && !cancelled) {
       widget.ink.add(widget.page, item);
     }
-    setState(_clearStroke);
+    if (mounted) setState(_clearStroke);
   }
 
   @override

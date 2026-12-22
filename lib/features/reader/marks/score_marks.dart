@@ -64,10 +64,13 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   static ScoreMarks of(int id) => _all.putIfAbsent(id, () {
     if (!AppStorage.persistent) return ScoreMarks._sample(id);
     final json = AppStorage.read('marks/$id');
-    if (json == null) return ScoreMarks._(id);
-    final m = marksFromJson(id, json).._saved = json;
+    final m = marksFromJson(id, json ?? const {})..saved = json;
+    onRead?.call(m);
     return m..ownedPieces.addAll(pieceUids(m));
   });
+
+  /// The marks loaded so far.
+  static List<ScoreMarks> get loaded => [..._all.values];
 
   /// Forgets loaded marks: sync or a restore wrote behind them. Marks in
   /// use that are still as saved stay (an edit about to be saved, too);
@@ -82,21 +85,23 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
         continue;
       }
       final now = AppStorage.read('marks/${m.id}');
-      if (m._said(now) == m._said(m._saved)) {
+      if (m._said(now) == m._said(m.saved)) {
         _all[m.id] = m;
         continue;
       }
       if (now != null) of(m.id)._takeOver(m);
       m._drop();
     }
+    onReread?.call();
   }
 
   /// Forgets score [id]'s loaded marks: the score is gone, or its id is
   /// another's now.
   static void forget(int id) => _all.remove(id)?._drop();
 
-  /// The marks as last read or saved; null when there were none.
-  Map<String, Object?>? _saved;
+  /// The marks as last read or saved (in a score window, as the main app
+  /// last had them); null when there were none.
+  Map<String, Object?>? saved;
 
   /// Marks [j] as text, to tell whether they changed.
   String _said(Map<String, Object?>? j) =>
@@ -126,7 +131,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   /// Goes on from [old], which was changed behind: what wasn't saved there
   /// yet (notes being typed, zooms, a cut not pasted) is put in these.
   void _takeOver(ScoreMarks old) {
-    final was = marksFromJson(id, old._saved ?? const {});
+    final was = marksFromJson(id, old.saved ?? const {});
     takeOverNotes(old, was.notes);
     cutting = old.cutting;
     if (old._zoomSave == null) return;
@@ -454,8 +459,18 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   @override
   void saveMarks() {
     if (_dropped) return;
-    AppStorage.write('marks/$id', _saved = marksToJson(this));
+    // The main app saves a score window's.
+    if (WindowMode.scoreWindow) return;
+    AppStorage.write('marks/$id', saved = marksToJson(this));
+    onSaved?.call(this);
   }
+
+  /// Told, for the score windows open (`ScoreWindowLink`): in the main app
+  /// of marks saved, and of all loaded ones being read again
+  /// ([clearCache]); in a score window, of marks read.
+  static void Function(ScoreMarks marks)? onSaved;
+  static void Function()? onReread;
+  static void Function(ScoreMarks marks)? onRead;
 
   Timer? _zoomSave;
 

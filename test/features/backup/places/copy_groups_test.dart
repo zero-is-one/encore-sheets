@@ -1,9 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:encore_sheets/core/device_id.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
-import 'package:encore_sheets/features/backup/places/backup_place.dart';
+import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/copy_groups.dart';
 import 'package:encore_sheets/features/backup/places/folder_drive.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
@@ -11,6 +12,42 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('a place moved to another account shows only what is there', () async {
+    final tmp = await Directory.systemTemp.createTemp('copies');
+    addTearDown(() => tmp.delete(recursive: true));
+    final old = Completer<void>();
+    final places = BackupPlaces(
+      open: (where) async {
+        if (where.ref == 'old') await old.future;
+        return FolderDrive(Directory('${tmp.path}/${where.ref}'));
+      },
+    );
+    for (final ref in ['old', 'new']) {
+      final folder = BackupFolder(FolderDrive(Directory('${tmp.path}/$ref')));
+      await folder.open();
+      await folder.add(
+        BackupCopy(
+          deviceId: ref,
+          deviceName: ref,
+          made: DateTime(2026),
+          scores: 1,
+          setlists: 0,
+          files: const [],
+        ),
+      );
+    }
+    final p = places.add((kind: PlaceKind.cloud, ref: 'old'));
+    final finder = CopyFinder(places);
+    addTearDown(finder.dispose);
+    final looking = finder.lookIn(p);
+    p.where = (kind: PlaceKind.cloud, ref: 'new');
+    final moved = finder.lookIn(p);
+    await moved;
+    old.complete();
+    await looking;
+    expect(finder.of(p.id).single.deviceId, 'new');
+  });
 
   BackupPlace place(PlaceKind kind, String ref) => BackupPlace(
     id: ref,

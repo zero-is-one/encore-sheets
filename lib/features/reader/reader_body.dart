@@ -57,6 +57,12 @@ extension _Body on _ReaderScreenState {
     if (_page < 0) _page = _lastSpread(count);
     // After a page edit the score may be shorter.
     if (_page >= count) _page = (count - 1).clamp(0, count);
+    // Turned on its side, a spread may show one page fewer.
+    if (_crop case final c? when !_cropPages(count).contains(c.page)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && identical(_crop, c)) _update(_cropFollows);
+      });
+    }
     _publishPage();
     if (!identical(_shownDocument, document)) {
       _shownDocument = document;
@@ -259,11 +265,6 @@ extension _Body on _ReaderScreenState {
                     if (revision != _pieceRevision) return;
                     final full = _turnShowsElsewhere;
                     _page = p;
-                    // Cropping goes on with the page turned to.
-                    if (_crop case final c?
-                        when !_cropPages(count).contains(c.page)) {
-                      c.select(p);
-                    }
                     _showTurn(full);
                   },
                   onToggleControls: () {

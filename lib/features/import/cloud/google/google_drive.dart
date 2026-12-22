@@ -114,7 +114,9 @@ class GoogleDrive implements CloudDrive {
     try {
       r = await _get(
         Uri.parse(
-          '$_api/files/${file.id}?fields=id,name,size,modifiedTime,trashed',
+          // On a shared drive too, where a picked file may be.
+          '$_api/files/${file.id}?fields=id,name,size,modifiedTime,trashed'
+          '&supportsAllDrives=true',
         ),
       );
     } on CloudError catch (e) {
@@ -136,8 +138,9 @@ class GoogleDrive implements CloudDrive {
   );
 
   @override
-  Future<Uint8List> download(CloudEntry file) async =>
-      (await _get(Uri.parse('$_api/files/${file.id}?alt=media'))).bodyBytes;
+  Future<Uint8List> download(CloudEntry file) async => (await _get(
+    Uri.parse('$_api/files/${file.id}?alt=media&supportsAllDrives=true'),
+  )).bodyBytes;
 
   /// The signed-in user's email (or name), read with a fresh [access]
   /// token.

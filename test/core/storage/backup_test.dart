@@ -46,6 +46,42 @@ void main() {
     expect(await Backups.snapshots(), isNotEmpty);
   });
 
+  test('recordings stay when the backup left them out', () async {
+    AppStorage.file('audio/1/take.m4a')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('take');
+    final out = File('${tmp.path}/b.zip');
+    await Backups.writeFull(out, audio: false);
+    await Backups.restoreFile(out);
+    expect(AppStorage.file('audio/1/take.m4a').readAsStringSync(), 'take');
+  });
+
+  test('recordings made since go when the backup held them all', () async {
+    final out = File('${tmp.path}/b.zip');
+    await Backups.writeFull(out);
+    AppStorage.file('audio/1/take.m4a').createSync(recursive: true);
+    await Backups.restoreFile(out);
+    expect(AppStorage.file('audio/1/take.m4a').existsSync(), isFalse);
+  });
+
+  test('without the settings, none of them change', () async {
+    final docs = ['tuning', 'print_options', 'ensemble', 'setlist-browse'];
+    _put({
+      for (final d in docs) d: {'v': 1},
+    });
+    final out = File('${tmp.path}/b.zip');
+    await Backups.writeFull(out);
+    _put({
+      for (final d in docs) d: {'v': 2},
+      'sync_peers': {'p': <String, Object?>{}},
+    });
+    await Backups.restoreFile(out, settings: false);
+    for (final d in docs) {
+      expect(AppStorage.read(d), {'v': 2}, reason: d);
+    }
+    expect(AppStorage.read('sync_peers'), contains('p'));
+  });
+
   test('a backup written to a file restores, and can leave settings '
       'out', () async {
     AppStorage.write('prefs', {'theme': 'mine'});

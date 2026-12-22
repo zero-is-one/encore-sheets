@@ -83,6 +83,15 @@ const restShare = 0.5;
 /// How long the first frames are watched to learn the resting head.
 const learnTime = Duration(milliseconds: 500);
 
+/// A head held this long within [steadyRange] degrees of one place, away
+/// from its resting one, rests there now (the player sat differently).
+const settleTime = Duration(seconds: 3);
+const steadyRange = 5.0;
+
+/// How long after that the old resting place still counts: a head that only
+/// looked away comes back to it without making the opposite gesture.
+const returnTime = Duration(seconds: 30);
+
 /// How far, 0–1, [m] is into gesture [g], with the head measured from the
 /// resting [centerYaw] and [centerPitch]. Null without a face.
 double? gestureStrength(
@@ -134,6 +143,12 @@ class FaceGestureDecider {
   final _learnYaw = <double>[];
   final _learnPitch = <double>[];
 
+  /// Where the head has been steady, away from rest, and since when.
+  ({double yaw, double pitch, Duration since})? _steady;
+
+  /// The resting place before the head settled in another, and when it did.
+  ({double yaw, double pitch, Duration at})? _before;
+
   /// The last frame's strength of [g], 0–1 (0 without a face).
   double strength(FaceGesture g) => _strength[g] ?? 0;
 
@@ -157,9 +172,8 @@ class FaceGestureDecider {
     if (!_learn(m, at)) return const [];
     final yaw = m.yaw ?? _centerYaw!;
     final pitch = m.pitch ?? _centerPitch!;
-    final headQuiet =
-        (yaw - _centerYaw!).abs() < quietYaw &&
-        (pitch - _centerPitch!).abs() < quietPitch;
+    _settle(yaw, pitch, at);
+    final headQuiet = _near(yaw, pitch, _centerYaw!, _centerPitch!);
     if (headQuiet) {
       // Follow slow changes in how the head is held.
       _centerYaw = _centerYaw! + (yaw - _centerYaw!) * 0.02;
@@ -204,6 +218,43 @@ class FaceGestureDecider {
     return out;
   }
 
+  static bool _near(double yaw, double pitch, double toYaw, double toPitch) =>
+      (yaw - toYaw).abs() < quietYaw && (pitch - toPitch).abs() < quietPitch;
+
+  /// Moves the resting place to where the head has settled ([settleTime]),
+  /// or back to where it was before when it returns there ([returnTime]).
+  /// No gesture counts until it has rested again.
+  void _settle(double yaw, double pitch, Duration at) {
+    if (_near(yaw, pitch, _centerYaw!, _centerPitch!)) {
+      _steady = null;
+      return;
+    }
+    final b = _before;
+    if (b != null && at - b.at >= returnTime) {
+      _before = null;
+    } else if (b != null && _near(yaw, pitch, b.yaw, b.pitch)) {
+      _before = null;
+      return _restAt(b.yaw, b.pitch);
+    }
+    final s = _steady;
+    if (s == null ||
+        (yaw - s.yaw).abs() > steadyRange ||
+        (pitch - s.pitch).abs() > steadyRange) {
+      _steady = (yaw: yaw, pitch: pitch, since: at);
+    } else if (at - s.since >= settleTime) {
+      _before ??= (yaw: _centerYaw!, pitch: _centerPitch!, at: at);
+      _restAt(yaw, pitch);
+    }
+  }
+
+  void _restAt(double yaw, double pitch) {
+    _centerYaw = yaw;
+    _centerPitch = pitch;
+    _steady = null;
+    _armed.clear();
+    _since.clear();
+  }
+
   /// Learns the resting head from the first [learnTime] of frames. False
   /// while still learning.
   bool _learn(FaceMeasurement m, Duration at) {
@@ -234,6 +285,8 @@ class FaceGestureDecider {
     _learnStart = null;
     _learnYaw.clear();
     _learnPitch.clear();
+    _steady = null;
+    _before = null;
   }
 }
 

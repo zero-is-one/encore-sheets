@@ -50,15 +50,35 @@ void main() {
     return follower.matchOf(s);
   }
 
+  /// [score] as one only the leader's library has.
+  Score leadersOnly() =>
+      Score(id: 900, title: score.title, uid: 'theirs', file: score.file);
+
   test('the same PDF follows, whatever its uid', () async {
     final mine = addScore('Prelude', seed: score.id);
+    score = leadersOnly();
     await start();
     expect(follower.isLeaderScore(mine), isTrue);
     expect(await settled(mine), PageMatch.follows);
   });
 
+  test('of two scores with one title, the one with its uid', () async {
+    final first = addScore('Allegro');
+    final second = addScore('Allegro');
+    for (final (on, other) in [(first, second), (second, first)]) {
+      score = on;
+      await start();
+      expect(follower.leaderScore?.id, on.id);
+      expect(follower.isLeaderScore(on), isTrue);
+      expect(follower.isLeaderScore(other), isFalse);
+      await follower.leave();
+      await leader.leave();
+    }
+  });
+
   test("the same title with another PDF doesn't turn", () async {
     final mine = addScore('Prelude', seed: 99);
+    score = leadersOnly();
     await start();
     expect(follower.isLeaderScore(mine), isTrue);
     expect(await settled(mine), PageMatch.different);

@@ -76,18 +76,12 @@ void main() {
       final left = _face(yaw: 20);
       expect(gestureStrength(FaceGesture.turnLeft, left), closeTo(0.5, 1e-9));
       expect(gestureStrength(FaceGesture.turnRight, left), 0);
-      expect(
-        gestureStrength(FaceGesture.turnRight, _face(yaw: -80)),
-        1,
-      );
+      expect(gestureStrength(FaceGesture.turnRight, _face(yaw: -80)), 1);
     });
 
     test('measures the head from its resting position', () {
       final m = _face(yaw: 25, pitch: -10);
-      expect(
-        gestureStrength(FaceGesture.turnLeft, m, centerYaw: 25),
-        0,
-      );
+      expect(gestureStrength(FaceGesture.turnLeft, m, centerYaw: 25), 0);
       expect(
         gestureStrength(FaceGesture.tiltDown, m, centerPitch: 5),
         closeTo(0.5, 1e-9),
@@ -157,10 +151,7 @@ void main() {
       final smiling = _face(smile: 0.9);
       expect(_hold(d, settings, smiling, 0, 2000), isEmpty);
       expect(_hold(d, settings, _rest, 2050, 2200), isEmpty);
-      expect(
-        _hold(d, settings, smiling, 2250, 2600),
-        [FaceGesture.smile],
-      );
+      expect(_hold(d, settings, smiling, 2250, 2600), [FaceGesture.smile]);
     });
 
     test('the hold time and size are each gesture’s own', () {
@@ -197,15 +188,33 @@ void main() {
       }
       expect(d.centered, isTrue);
       // The usual slightly-turned head counts as rest.
-      expect(
-        _hold(d, settings, _face(yaw: 15, pitch: -8), 700, 1500),
-        isEmpty,
-      );
+      expect(_hold(d, settings, _face(yaw: 15, pitch: -8), 700, 1500), isEmpty);
       // A turn measured from there fires.
+      expect(_hold(d, settings, _face(yaw: 45, pitch: -8), 1550, 1900), [
+        FaceGesture.turnLeft,
+      ]);
+    });
+
+    test('a head held somewhere else for a while rests there', () {
+      final t = _learn(d, settings);
+      final moved = _face(yaw: 14);
+      expect(_hold(d, settings, moved, t, t + 3500), isEmpty);
       expect(
-        _hold(d, settings, _face(yaw: 45, pitch: -8), 1550, 1900),
-        [FaceGesture.turnLeft],
+        _hold(d, settings, _face(yaw: 14, smile: 0.9), t + 3550, t + 4000),
+        [FaceGesture.smile],
       );
+    });
+
+    test('looking away and back is no opposite turn', () {
+      final t = _learn(d, settings);
+      expect(_hold(d, settings, _face(yaw: 35), t, t + 5000), [
+        FaceGesture.turnLeft,
+      ]);
+      expect(_hold(d, settings, _rest, t + 5050, t + 6000), isEmpty);
+      // At rest again: a turn counts as ever.
+      expect(_hold(d, settings, _face(yaw: 35), t + 6050, t + 6500), [
+        FaceGesture.turnLeft,
+      ]);
     });
 
     test('learns the resting head again after a rotation', () {

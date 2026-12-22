@@ -25,14 +25,18 @@ import 'package:flutter_test/flutter_test.dart';
 import '../cloud/cloud_peer_test.dart' show FakeDrive;
 
 class Prompter implements SyncPrompter {
-  Prompter({this.ok = true});
+  Prompter({this.ok = true, this.meanwhile});
 
   final bool ok;
+
+  /// Happens while it asks.
+  final void Function()? meanwhile;
   final warned = <SyncWarning>[];
 
   @override
   Future<bool> confirm(SyncWarning w) async {
     warned.add(w);
+    meanwhile?.call();
     return ok || w.kind == SyncWarningKind.newFolder;
   }
 
@@ -287,6 +291,19 @@ void main() {
     s.cancel();
     await s.prepare();
     expect(s.phase, SyncPhase.ready);
+  });
+
+  test('the running sync can be stopped from outside its screen', () async {
+    final drive = FakeDrive();
+    await on('a');
+    await import();
+    final s = await sync(
+      cloud(drive),
+      prompter: Prompter(meanwhile: () => SyncSession.current!.cancel()),
+    );
+    expect(s.phase, SyncPhase.cancelled);
+    expect(drive.files, isEmpty);
+    expect(SyncSession.current, isNull);
   });
 
   test('a library put back from before is not taken for edits', () async {
