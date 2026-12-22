@@ -1,4 +1,6 @@
+import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/widgets/color_parts.dart';
+import 'package:encore_sheets/core/widgets/kept_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/color/color_picker.dart';
 import 'package:encore_sheets/features/reader/annotation/color/color_views.dart';
 import 'package:encore_sheets/features/reader/bookmarks/bookmark_index.dart';
@@ -187,5 +189,108 @@ void main() {
     await tester.pump();
     expect(find.byType(ColorPicker), findsNothing);
     expect(tester.getRect(find.byType(BookmarkEditor)), at);
+  });
+
+  testWidgets('changes to a bookmark are saved however the popover shuts', (
+    tester,
+  ) async {
+    Library.shared = Library.sample();
+    ScoreMarks.clearCache();
+    final marks = ScoreMarks.of(Library.shared.scores.first.id);
+    final b = _b('Rondo', 3);
+    marks.bookmarks
+      ..clear()
+      ..add(b);
+    var saves = 0;
+    marks.addListener(() => saves++);
+    Future<void> show({required bool shown}) async {
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Scaffold(
+            body: KeptPopover(
+              shown: shown,
+              opens: 1,
+              child: BookmarksPopover(
+                marks: marks,
+                document: _Doc(240),
+                page: 0,
+                top: 66,
+                onGoTo: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    Future<void> edit(String title) async {
+      await show(shown: true);
+      await tester.tap(find.byIcon(TablerIcons.dots).first);
+      await tester.pump();
+      expect(find.byType(BookmarkEditor), findsOneWidget);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(BookmarkEditor),
+          matching: find.byType(TextField),
+        ),
+        title,
+      );
+    }
+
+    // Shut, but kept built.
+    await edit('Finale');
+    await show(shown: false);
+    expect((b.title, saves), ('Finale', 1));
+    expect(find.byType(BookmarkEditor, skipOffstage: false), findsNothing);
+    // Gone, with the score left.
+    await edit('Coda');
+    await tester.pumpWidget(const SizedBox());
+    expect((b.title, saves), ('Coda', 2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opened again, it lists the bookmarks from the open page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1194, 834);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final marks = ScoreMarks.empty(_nextId--)..bookmarks.addAll(_songbook());
+    final document = _Doc(240);
+    var opens = 1;
+    Future<void> show(int page, {bool shown = true}) async {
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Scaffold(
+            body: KeptPopover(
+              shown: shown,
+              opens: opens,
+              child: BookmarksPopover(
+                marks: marks,
+                document: document,
+                page: page,
+                top: 66,
+                onGoTo: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await show(2);
+    expect(find.text('Midnight Special'), findsNothing);
+    // Its editor is left open, nothing changed.
+    await tester.tap(find.byIcon(TablerIcons.dots).first);
+    await tester.pump();
+    expect(find.byType(BookmarkEditor), findsOneWidget);
+    await show(2, shown: false);
+    opens++;
+    await show(83);
+    expect(find.byType(BookmarkEditor), findsNothing);
+    expect(find.text('Midnight Special'), findsOneWidget);
+    expect(find.text('Shenandoah'), findsNothing);
   });
 }

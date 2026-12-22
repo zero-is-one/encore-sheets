@@ -6,6 +6,7 @@ import '../../../../core/library/library.dart';
 import '../../../../core/library/pdf_pages.dart';
 import '../../../../core/models/score.dart';
 import '../../job/import_fingerprints.dart';
+import '../existing_item.dart';
 import '../other_app.dart';
 import 'msb_db.dart';
 import 'msb_file.dart';
@@ -16,12 +17,14 @@ import 'msb_plan.dart';
 /// Reads the MobileSheets backup at [path] (named [name], without its
 /// extension) far enough to show what it holds: its library, where each
 /// file is, which songs the library already has. Throws
-/// [MsbFormatException] for a file that isn't a backup.
+/// [MsbFormatException] for a file that isn't a backup. [copy] is a
+/// temporary folder holding only it, deleted with the source.
 Future<OtherAppBackup> openMobileSheetsBackup(
   String path, {
   required String name,
   Library? library,
   Directory? temp,
+  Directory? copy,
   bool Function()? cancelled,
 }) async {
   final lib = library ?? Library.shared;
@@ -37,30 +40,31 @@ Future<OtherAppBackup> openMobileSheetsBackup(
       },
       cancelled: cancelled,
     );
-    final source = MsbSource._(path, dir, index, db!, db!.read(), lib);
+    final source = MsbSource._(path, dir, copy, index, db!, db!.read(), lib);
     await source._survey();
     return source.backup(name);
   } on Object {
     db?.close();
-    await _delete(dir);
+    await deleteTemporary(dir);
     rethrow;
-  }
-}
-
-Future<void> _delete(Directory dir) async {
-  try {
-    await dir.delete(recursive: true);
-  } on FileSystemException {
-    // Temporary anyway.
   }
 }
 
 /// A MobileSheets backup, read and ready to import.
 class MsbSource implements OtherAppSource {
-  MsbSource._(this.path, this.temp, this.index, this.db, this.ms, this.library);
+  MsbSource._(
+    this.path,
+    this.temp,
+    this._copy,
+    this.index,
+    this.db,
+    this.ms,
+    this.library,
+  );
 
   final String path;
   final Directory temp;
+  final Directory? _copy;
   final MsbIndex index;
   final MsbDatabase db;
   final MsLibrary ms;
@@ -115,23 +119,37 @@ class MsbSource implements OtherAppSource {
     }
     for (final song in ms.songs) {
       final plan = plans[song.id] = planSong(song, stored, users);
-      if (_existing(plan) case final score?) duplicates[song.id] = score;
+      if (_existing(plan, song) case final score?) duplicates[song.id] = score;
     }
   }
 
-  /// The library's score for [plan] if it has one.
-  Score? _existing(MsPlan plan) => switch (plan) {
+  /// Whether [plan] is a song of a book the library has with other pages.
+  bool inChangedBook(MsPlan? plan) => switch (plan) {
+    MsItem(:final stored) => switch (existing[stored.sha]) {
+      final book? => bookChanged(library, book, stored.pages),
+      null => false,
+    },
+    _ => false,
+  };
+
+  /// What the item made of [song], a part of [file], is called.
+  static String itemTitle(MsSong song, MsFile file) =>
+      song.title.isEmpty ? file.name : song.title;
+
+  /// The library's score for [plan], [song]'s, if it has one.
+  Score? _existing(MsPlan plan, MsSong song) => switch (plan) {
     MsMissing() => null,
     MsWhole(:final stored) => existing[stored.sha],
-    MsItem(:final stored, :final from, :final to) =>
+    MsItem(:final file, :final stored, :final from, :final to) =>
       switch (existing[stored.sha]) {
-        final parent? =>
-          library
-              .itemsOf(parent)
-              .where(
-                (i) => i.from == from && i.to == to && !library.isTrashed(i.id),
-              )
-              .firstOrNull,
+        final book? => existingItem(
+          library,
+          book,
+          from: from,
+          to: to,
+          pages: stored.pages,
+          title: itemTitle(song, file),
+        ),
         null => null,
       },
     MsBuilt(:final fingerprint) => fingerprints.known(fingerprint),
@@ -199,6 +217,7 @@ class MsbSource implements OtherAppSource {
   @override
   Future<void> dispose() async {
     db.close();
-    await _delete(temp);
+    await deleteTemporary(temp);
+    await deleteTemporary(_copy);
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -59,8 +60,8 @@ Future<void> _run(WidgetTester tester) async {
 }
 
 /// A Nextcloud that grants access after [pendingPolls] polls, and answers
-/// WebDAV for user "anna".
-MockClient _nextcloud({int pendingPolls = 0}) {
+/// WebDAV for user "anna" (once [filesAnswer] is done).
+MockClient _nextcloud({int pendingPolls = 0, Future<void>? filesAnswer}) {
   var polls = 0;
   return MockClient((r) async {
     final path = r.url.path;
@@ -98,6 +99,7 @@ MockClient _nextcloud({int pendingPolls = 0}) {
       );
     }
     if (r.method == 'PROPFIND' && path == '/remote.php/dav/files/anna/') {
+      await filesAnswer;
       return http.Response('<d:multistatus xmlns:d="DAV:"/>', 207);
     }
     return http.Response('', 404);
@@ -194,6 +196,31 @@ void main() {
     expect(find.text('Open the page again'), findsOneWidget);
 
     await tester.tap(find.text('Cancel'));
+    await _run(tester);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(store.all, isEmpty);
+  });
+
+  testWidgets('cancelling while Nextcloud’s files are checked keeps nothing', (
+    tester,
+  ) async {
+    final store = CloudAccounts.load();
+    final files = Completer<void>();
+    final client = _nextcloud(filesAnswer: files.future);
+    await _launch<CloudAccount>(
+      tester,
+      NextcloudConnectView(
+        accounts: store,
+        client: client,
+        signIn: () => NextcloudSignIn(client: client, interval: Duration.zero),
+        openPage: (_) async => true,
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'cloud.example.com');
+    await tester.tap(find.text('Connect'));
+    await _run(tester);
+    await tester.tap(find.text('Cancel'));
+    files.complete();
     await _run(tester);
     expect(find.byType(TextField), findsOneWidget);
     expect(store.all, isEmpty);

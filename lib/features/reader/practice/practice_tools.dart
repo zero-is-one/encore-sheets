@@ -48,7 +48,13 @@ class PracticeTools extends ChangeNotifier {
       _save = () => PracticeStore.save(id, this);
       audio
         ..newTakePath = (() => PracticeStore.newTakePath(id))
-        ..deleteFile = PracticeStore.deleteTakeFile;
+        ..deleteFile = PracticeStore.deleteTakeFile
+        ..putBackClosed = (take, at, cues) {
+          final open = _open[id]?.audio;
+          open == null
+              ? PracticeStore.putBackTake(id, take, at, cues)
+              : open.putBack(take, at, cues);
+        };
       PracticeStore.load(id, this);
       audio.onSaved = _save;
       track.onSaved = _save;
@@ -167,7 +173,9 @@ class PracticeTools extends ChangeNotifier {
   }
 
   void _carriedChanged() {
-    if (carried?.playing ?? true) return notifyListeners();
+    // Paused by a call, it goes on after it.
+    final c = carried;
+    if (c == null || c.playing || c.heldBySystem) return notifyListeners();
     stopCarried();
   }
 
@@ -272,6 +280,8 @@ class PracticeTools extends ChangeNotifier {
     referencePitch = Tuning.clamp((j['reference'] as int?) ?? referencePitch);
     toneNote = ((j['note'] as int?) ?? toneNote).clamp(0, 11);
     toneOctave = ((j['octave'] as int?) ?? toneOctave).clamp(2, 6);
+    // Sync can change them while the tone plays.
+    _tone.frequency = toneHz;
   }
 
   /// Saves everything with the score (none without one).

@@ -14,7 +14,7 @@ extension _PieceMarks on _ReaderScreenState {
     ScoreMarks marks,
     int page,
   ) {
-    void then(VoidCallback run) => _intoPiece(index, run);
+    void then(VoidCallback run) => _intoPiece(index, page, run);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -40,13 +40,19 @@ extension _PieceMarks on _ReaderScreenState {
     );
   }
 
-  /// Moves on into the neighbouring piece [index], then runs [run] there
-  /// once its page view is built.
-  void _intoPiece(int index, VoidCallback run) {
+  /// Moves on into the neighbouring piece [index], to its [page] (0-based)
+  /// that was tapped, then runs [run] there once its page view is built.
+  void _intoPiece(int index, int page, VoidCallback run) {
     final dir = index > _pieceIndex ? 1 : -1;
     if (_adjacent(_pieceIndex, dir) != index || _audioHoldsScore) return;
     final from = _pieceIndex;
-    _openPiece(index, direction: dir, turn: true, controls: _controls);
+    _openPiece(
+      index,
+      page: page,
+      direction: dir,
+      turn: true,
+      controls: _controls,
+    );
     if (_pieceIndex == from) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _pieceIndex == index) run();

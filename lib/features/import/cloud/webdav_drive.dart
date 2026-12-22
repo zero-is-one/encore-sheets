@@ -43,12 +43,19 @@ class WebDavDrive implements CloudDrive {
     return uri.path.endsWith('/') ? uri : uri.replace(path: '${uri.path}/');
   }
 
-  Map<String, String> get _auth => user.isEmpty
+  /// The login, for a request to [uri]: none for one that isn't on the
+  /// account's own server (or not as secure), whatever a listing or a
+  /// redirect says.
+  Map<String, String> _authFor(Uri uri) =>
+      user.isEmpty || !_sameOrigin(uri, address(_server))
       ? const {}
       : {
           'Authorization':
               'Basic ${base64.encode(utf8.encode('$user:$password'))}',
         };
+
+  static bool _sameOrigin(Uri a, Uri b) =>
+      a.scheme == b.scheme && a.host == b.host && a.port == b.port;
 
   Future<http.Response> _send(
     String method,
@@ -56,12 +63,27 @@ class WebDavDrive implements CloudDrive {
     Map<String, String> headers = const {},
     String? body,
   }) async {
-    final r = http.Request(method, uri)..headers.addAll({..._auth, ...headers});
-    if (body != null) r.body = body;
     final client = _client ?? http.Client();
     try {
-      final streamed = await sendWhileMoving(client, r, _timeout);
-      return await readWhileMoving(streamed, _timeout);
+      var at = uri;
+      for (var hops = 0; ; hops++) {
+        final r = http.Request(method, at)
+          // Followed here, so the login doesn't go along to another server.
+          ..followRedirects = false
+          ..headers.addAll({..._authFor(at), ...headers});
+        if (body != null) r.body = body;
+        final streamed = await sendWhileMoving(client, r, _timeout);
+        final answer = await readWhileMoving(streamed, _timeout);
+        final to = Uri.tryParse(answer.headers['location'] ?? '');
+        if (method != 'GET' ||
+            to == null ||
+            (to.hasScheme && !to.isScheme('http') && !to.isScheme('https')) ||
+            hops >= 5 ||
+            !const {301, 302, 303, 307, 308}.contains(answer.statusCode)) {
+          return answer;
+        }
+        at = at.resolveUri(to);
+      }
     } on SocketException {
       throw const CloudError(CloudProblem.unreachable);
     } on HandshakeException {
@@ -101,7 +123,13 @@ class WebDavDrive implements CloudDrive {
       _throwFor(r);
     }
     try {
-      return parseMultistatus(utf8.decode(r.bodyBytes), folder);
+      String text;
+      try {
+        text = utf8.decode(r.bodyBytes);
+      } on FormatException {
+        text = latin1.decode(r.bodyBytes);
+      }
+      return parseMultistatus(text, folder);
     } on XmlException {
       throw const CloudError(CloudProblem.notFolder);
     }
@@ -118,8 +146,8 @@ class WebDavDrive implements CloudDrive {
       for (final e in entries)
         if (e.folder || e.importable) e,
     ];
-    final self = _trimSlash(uri.path);
-    shown.removeWhere((e) => _trimSlash(Uri.parse(e.id).path) == self);
+    final self = _plainPath(uri);
+    shown.removeWhere((e) => _plainPath(Uri.parse(e.id)) == self);
     shown.sort((a, b) {
       if (a.folder != b.folder) return a.folder ? -1 : 1;
       return a.name.toLowerCase().compareTo(b.name.toLowerCase());
@@ -144,10 +172,31 @@ class WebDavDrive implements CloudDrive {
     return r.bodyBytes;
   }
 
-  static String _trimSlash(String p) => p.replaceAll(RegExp(r'/+$'), '');
+  /// [uri]'s path decoded and without a closing slash: a server may write
+  /// `@` as `%40` where the typed address doesn't.
+  static String _plainPath(Uri uri) => _segments(uri).join('/');
+
+  /// The names in [uri]'s path, decoded. Some servers write accents as
+  /// Latin-1 (`%C9`), not UTF-8.
+  static List<String> _segments(Uri uri) => [
+    for (final s in uri.path.split('/'))
+      if (s.isNotEmpty) _decoded(s),
+  ];
+
+  static String _decoded(String s) {
+    try {
+      return Uri.decodeComponent(s);
+    } on Object {
+      return Uri.decodeQueryComponent(
+        s.replaceAll('+', '%2B'),
+        encoding: latin1,
+      );
+    }
+  }
 
   /// Every entry in a `207 Multi-Status` [body], its address resolved
-  /// against [base]. Folders' addresses end in `/`.
+  /// against [base], always on the same server: one behind a proxy may
+  /// name itself by another address. Folders' addresses end in `/`.
   static List<CloudEntry> parseMultistatus(String body, Uri base) {
     final doc = XmlDocument.parse(body);
     XmlElement? first(XmlElement e, String name) {
@@ -166,11 +215,22 @@ class WebDavDrive implements CloudDrive {
       final folder =
           kind != null &&
           kind.descendantElements.any((e) => e.localName == 'collection');
-      var uri = base.resolve(href);
+      final Uri named;
+      try {
+        named = base.resolve(href);
+      } on FormatException {
+        continue;
+      }
+      var uri = named.replace(
+        scheme: base.scheme,
+        userInfo: base.userInfo,
+        host: base.host,
+        port: base.port,
+      );
       if (folder && !uri.path.endsWith('/')) {
         uri = uri.replace(path: '${uri.path}/');
       }
-      final segments = uri.pathSegments.where((s) => s.isNotEmpty);
+      final segments = _segments(uri);
       final length = first(r, 'getcontentlength')?.innerText.trim();
       final modified = first(r, 'getlastmodified')?.innerText.trim();
       entries.add(

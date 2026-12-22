@@ -280,15 +280,11 @@ class RailExtraButton extends StatelessWidget {
         RailExtra.ruler => s.ruler,
         RailExtra.layers => s.layersOpen,
       },
-      onTap: () => s.update(switch (extra) {
-        RailExtra.ruler => () => s.ruler = !s.ruler,
-        RailExtra.layers => () {
-          final open = s.layersOpen;
-          s.closePopovers();
-          s.optionsOpen = false;
-          s.layersOpen = !open;
-        },
-      }),
+      onTap: switch (extra) {
+        RailExtra.ruler => () => s.update(() => s.ruler = !s.ruler),
+        RailExtra.layers =>
+          s.layersOpen ? () => s.update(s.closePopovers) : s.openLayers,
+      },
     );
   }
 }

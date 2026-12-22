@@ -108,10 +108,16 @@ TextStyle styledTextStyle(StampFont font, double size, Color color) =>
       ).copyWith(height: 1.15),
     };
 
-/// Size of [t]'s text alone at font size 100, measured once per text.
+/// Size of [t]'s text alone at font size 100, measured once per text (and
+/// again once a face loads: it measures differently).
 final _measured = <String, Size>{};
+var _watchingFonts = false;
 
 Size _textSize(StyledText t, double size) {
+  if (!_watchingFonts) {
+    _watchingFonts = true;
+    PaintingBinding.instance.systemFonts.addListener(_measured.clear);
+  }
   final at100 = _measured.putIfAbsent(t.id, () {
     final tp = TextPainter(
       text: TextSpan(

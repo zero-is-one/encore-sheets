@@ -34,17 +34,18 @@ class _GoalsTabState extends State<GoalsTab> {
     PracticeLog.shared.changed();
   }
 
-  /// The goal open for editing, if any.
-  int? _open;
+  /// The goal open for editing, if any: the one in the list itself, whose
+  /// place there may change (an Undo puts a deleted one back).
+  Goal? _open;
 
   @override
   Widget build(BuildContext context) {
-    final open = _open;
-    if (open != null) {
+    final open = _goals.indexWhere((g) => identical(g, _open));
+    if (open >= 0) {
       return GoalDetail(
         goal: _goals[open],
         logs: widget.logs,
-        onChanged: (g) => setState(() => _goals[open] = g),
+        onChanged: (g) => setState(() => _open = _goals[open] = g),
         onDelete: () {
           final goals = _goals;
           final goal = goals[open];
@@ -52,8 +53,10 @@ class _GoalsTabState extends State<GoalsTab> {
             goals.removeAt(open);
             _open = null;
           });
+          var undone = false;
           showUndoToast(context, context.l10n.logbookGoalDeleted, () {
-            if (goals.contains(goal)) return;
+            if (undone) return;
+            undone = true;
             goals.insert(open.clamp(0, goals.length), goal);
             PracticeLog.shared.changed();
             if (mounted) super.setState(() {});
@@ -71,22 +74,22 @@ class _GoalsTabState extends State<GoalsTab> {
         crossAxisSpacing: 12,
       ),
       children: [
-        for (final (i, g) in _goals.indexed)
+        for (final g in _goals)
           GoalCard(
             goal: g,
             history: goalHistory(g, widget.logs),
-            onTap: () => setState(() => _open = i),
+            onTap: () => setState(() => _open = g),
           ),
         _NewGoalTile(
           onTap: () => setState(() {
-            _goals.add(
-              const Goal(
-                target: 20,
-                measure: LogbookMeasure.time,
-                term: GoalTerm.day,
-              ),
-            );
-            _open = _goals.length - 1;
+            // A copy: constants alike are one and the same goal.
+            final goal = const Goal(
+              target: 20,
+              measure: LogbookMeasure.time,
+              term: GoalTerm.day,
+            ).copyWith();
+            _goals.add(goal);
+            _open = goal;
           }),
         ),
       ],

@@ -14,9 +14,11 @@ import '../../core/storage/app_storage.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
+import '../reader/marks/bookmark_items.dart';
 import '../reader/marks/button_score.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/marks/score_marks_json.dart';
+import 'package_pieces.dart';
 import 'page_choice.dart';
 
 /// The PDF bytes of [s] as stored (no markings). An item's hold only its
@@ -58,7 +60,12 @@ Future<void> _addScore(
   final pdf = await scorePdfBytes(s);
   final meta = utf8.encode(jsonEncode(s.toJson()));
   final ink = utf8.encode(jsonEncode(ScoreInk.of(s.id).toPackage()));
-  final kept = marksToJson(ScoreMarks.of(s.id));
+  final saved = ScoreMarks.of(s.id);
+  final kept = marksToJson(saved);
+  // A piece that was deleted isn't made again where this is opened.
+  for (final (i, b) in (kept['bookmarks']! as List).indexed) {
+    if (!hasOwnItem(saved.bookmarks[i])) (b as Map)['ownItem'] = false;
+  }
   if (!notes) kept.remove('notes');
   final marks = utf8.encode(jsonEncode(kept));
   a
@@ -66,10 +73,14 @@ Future<void> _addScore(
     ..addFile(ArchiveFile('${prefix}score.pdf', pdf.length, pdf))
     ..addFile(ArchiveFile('${prefix}ink.json', ink.length, ink))
     ..addFile(ArchiveFile('${prefix}marks.json', marks.length, marks));
+  final own = packPieces(s, notes: notes);
+  if (own.isEmpty) return;
+  final pieces = utf8.encode(jsonEncode(own));
+  a.addFile(ArchiveFile('${prefix}pieces.json', pieces.length, pieces));
 }
 
-/// An Encore file: a score's PDF, details, ink and marks in one zip
-/// (`.encorescore`). [notes]: its practice notes too.
+/// An Encore file: a score's PDF, details, ink and marks, and those of the
+/// pieces made from its bookmarks, in one zip (`.encorescore`). [notes]: its practice notes too.
 Future<Uint8List> scorePackage(Score s, {bool notes = false}) async {
   final a = Archive();
   await _addScore(a, s, '', notes: notes);
@@ -128,6 +139,7 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
   // Each score's uid in the file, and its uid here.
   final uids = <String, String>{};
   final marked = <int, Map<String, Object?>>{};
+  final packed = <int, Map<String, Object?>>{};
   for (final p in prefixes) {
     final pdf = a.findFile('${p}score.pdf');
     if (pdf == null) continue;
@@ -155,20 +167,40 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
     ScoreInk.of(full.id).readPackage(json('${p}ink.json'));
     final marks = json('${p}marks.json');
     if (marks.isNotEmpty) marked[full.id] = marks;
+    packed[full.id] = json('${p}pieces.json');
     added.add(full);
   }
   if (AppStorage.persistent) {
     // Once every score is here, as buttons may open one another. One that
     // isn't in the file keeps its uid, in case this library has it.
     String here(String ref) => uids[ref] ?? ref;
+    final UnpackedPieces pieces = [];
     for (final MapEntry(key: id, value: marks) in marked.entries) {
       AppStorage.write('marks/$id', renameButtonScores(marks, here));
       // Its bookmark items are the sender's: make this library's own.
       final m = ScoreMarks.of(id);
-      for (final b in m.bookmarks) {
+      final bookmarks = [...m.bookmarks];
+      for (final b in bookmarks) {
         b.item = '';
       }
       m.changed();
+      pieces.addAll(unpackPieces(bookmarks, packed[id]!));
+    }
+    // Then what's on the pieces, as buttons may open those, too.
+    for (final (piece, own) in pieces) {
+      uids.putIfAbsent(packedUid(own), () => piece.uid);
+    }
+    fillPieces(pieces, here);
+    if (pieces.isNotEmpty) {
+      for (final id in marked.keys) {
+        final m = ScoreMarks.of(id);
+        final marks = marksToJson(m);
+        final now = renameButtonScores(marks, here);
+        if (identical(now, marks)) continue;
+        m
+          ..copyFrom(marksFromJson(id, now))
+          ..changed();
+      }
     }
   }
   if (info['setlist'] case final Map<Object?, Object?> l) {
@@ -184,6 +216,7 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
         scoreIds: [for (final id in came.scoreIds) idMap[id]!],
         // Into this device's library, not the sender's.
         library: '',
+        folder: '',
         neverPlayed: true,
       ),
     );

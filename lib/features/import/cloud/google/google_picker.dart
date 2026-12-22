@@ -16,6 +16,7 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../job/import_units.dart';
 import '../cloud_accounts.dart';
+import '../cloud_drive.dart';
 import '../cloud_service.dart';
 import '../cloud_source.dart';
 import '../oauth/oauth.dart';
@@ -177,8 +178,7 @@ class _GooglePickViewState extends State<GooglePickView> {
         final name = entry.name;
         if (!ImportKind.importable.contains(extensionOf(name))) continue;
         final bytes = await _get(c, '$_api/files/$id?alt=media', headers);
-        // Off the web an XFile's name comes from its path.
-        final file = XFile.fromData(bytes, name: name, path: name);
+        final file = cloudFile(name, bytes);
         fileSources[file] = cloudSource(account, entry);
         out.add(file);
       }

@@ -7,7 +7,11 @@ import 'score_sections.dart';
 /// sorted value (no date, rating, difficulty or key) go last either way;
 /// ties go by title, A to Z.
 void sortScores(List<Score> list, ScoreSort sort, {bool ascending = true}) {
-  if (_collation.length > 50000) _collation.clear();
+  final language = indexLanguage;
+  if (language != _collationFor || _collation.length > 50000) {
+    _collation.clear();
+    _collationFor = language;
+  }
   (int, String) keyOf(String t) =>
       _collation[t] ??= (letterOrder(indexLetter(t)), sortKey(t));
   int compareText(String a, String b) {
@@ -74,8 +78,9 @@ void sortScores(List<Score> list, ScoreSort sort, {bool ascending = true}) {
 }
 
 /// Each text's collation, worked out once rather than on every comparison
-/// of every sort.
+/// of every sort. For one language.
 final _collation = <String, (int, String)>{};
+String? _collationFor;
 
 const _letters = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11};
 

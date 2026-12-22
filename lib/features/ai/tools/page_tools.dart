@@ -42,7 +42,7 @@ abstract final class PageTools {
       required: ['score_id'],
       readOnly: true,
       run: (args, _) => image(
-        args.score('score_id'),
+        args.score('score_id', trashed: true),
         page: args.integer('page', min: 1) ?? 1,
         width:
             args.integer('width', min: minWidth, max: maxWidth) ?? defaultWidth,

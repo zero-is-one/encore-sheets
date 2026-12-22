@@ -39,11 +39,18 @@ List<Object?> layersForSync(List<Object?> layers) => [
 /// Reads the parts of scores ([ScoreSection]) from one library's
 /// documents, as sync compares them.
 class SectionReader {
-  SectionReader(this.docs, this.files, this.stamps);
+  SectionReader(this.docs, this.files, this.stamps, {this.pending = const {}});
 
   final DocSource docs;
   final FileLookup files;
   final StampMapper stamps;
+
+  /// Library files still on their way from a backup (`PendingFiles`).
+  final Set<String> pending;
+
+  /// The parts read so far whose file is one of [pending]
+  /// ([Snapshot.coming]).
+  final Set<String> coming = {};
 
   late final Map<String, Object?> _midi =
       ((docs.read('midi')?['scores'] as Map?) ?? const {}).cast();
@@ -74,20 +81,30 @@ class SectionReader {
       )..inkKeys,
       ScoreSection.audio: v(
         ScoreSection.audio,
-        await _track((practice['track'] as Map?)?.cast()),
+        await _track(s, (practice['track'] as Map?)?.cast()),
       ),
     };
   }
 
   Future<Map<String, Object?>> _document(Score s) async {
     final f = s.file;
+    final own = !s.isItem && f != null && !f.startsWith('asset:');
+    final pdf = own ? await _file(s, ScoreSection.document, f) : null;
     return {
       'pages': s.pages,
       if (s.isItem) 'item': {'parent': s.parent, 'from': s.from, 'to': s.to},
       if (!s.isItem && f != null && f.startsWith('asset:')) 'asset': f,
-      if (!s.isItem && f != null && !f.startsWith('asset:'))
-        if (await files(f) case final ref?) 'pdf': ref.toJson(),
+      'pdf': ?pdf?.toJson(),
     };
+  }
+
+  /// The file at [path] that [section] of [s] uses; null when it's missing.
+  Future<FileRef?> _file(Score s, ScoreSection section, String path) async {
+    final ref = await files(path);
+    if (ref == null && pending.contains(path)) {
+      coming.add(Snapshot.comingPart(s.uid, section));
+    }
+    return ref;
   }
 
   /// Ink with its custom stamps named by sync id, and the score's own
@@ -113,13 +130,14 @@ class SectionReader {
       '${l.id}': l.name,
   };
 
-  Future<Map<String, Object?>?> _track(Map<String, Object?>? t) async {
+  Future<Map<String, Object?>?> _track(Score s, Map<String, Object?>? t) async {
     final path = t?['path'] as String?;
     if (t == null || path == null) return null;
+    final file = await _file(s, ScoreSection.audio, path);
     return {
       for (final e in t.entries)
         if (e.key != 'path') e.key: e.value,
-      if (await files(path) case final ref?) 'file': ref.toJson(),
+      'file': ?file?.toJson(),
     };
   }
 }

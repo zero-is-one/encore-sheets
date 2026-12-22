@@ -77,4 +77,23 @@ void main() {
     expect(open.text, 'Saved');
     expect(saved?['type'], WindowEdit.notes);
   });
+
+  test('a note added or deleted elsewhere leaves an open one itself', () {
+    final m = ScoreMarks.empty(id)
+      ..notes.addAll([
+        PracticeNote(text: 'A', page: 0),
+        PracticeNote(text: 'B'),
+      ]);
+    final [a, b] = [...m.notes];
+    m.adoptNotes([
+      PracticeNote(text: 'New', page: 0),
+      PracticeNote(text: 'A, longer', page: 0),
+      PracticeNote(text: 'B'),
+    ]);
+    expect(shown(m), [('New', 0), ('A, longer', 0), ('B', null)]);
+    expect(m.notes[1], same(a));
+    expect(m.notes[2], same(b));
+    m.adoptNotes([PracticeNote(text: 'B')]);
+    expect(m.notes.single, same(b));
+  });
 }

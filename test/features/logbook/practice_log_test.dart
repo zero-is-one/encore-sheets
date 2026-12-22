@@ -1,4 +1,7 @@
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/logbook/logbook_models.dart';
 import 'package:encore_sheets/features/logbook/practice_log.dart';
+import 'package:encore_sheets/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -63,5 +66,35 @@ void main() {
     back();
     expect(minutes('s9010'), 15);
     expect(log.remove(now, 's404'), isNull);
+  });
+
+  test('goals and reports use the name a score or setlist has now', () {
+    Library.shared = Library.sample();
+    final library = Library.shared;
+    final l10n = AppLocalizationsEn();
+    final score = library.scores.first;
+    final setlist = library.setlists.first;
+    final goal = Goal(
+      target: 10,
+      measure: LogbookMeasure.time,
+      term: GoalTerm.day,
+      targetId: 's${score.id}',
+      targetTitle: score.title,
+    );
+    final report = ReportTemplate(
+      name: 'Report',
+      period: ReportPeriod.week,
+      span: 4,
+      targetId: 'l${setlist.id}',
+      targetTitle: setlist.name,
+    );
+    library
+      ..update(score.copyWith(title: 'Renamed'))
+      ..saveSetlist(setlist.copyWith(name: 'Tour'));
+    expect(goal.title(l10n), 'Renamed');
+    expect(report.scope(l10n), 'Tour');
+    // Gone: the name it had when it was picked.
+    expect(targetTitleNow('s987654', 'Old'), 'Old');
+    expect(targetTitleNow('lgone', 'Old set'), 'Old set');
   });
 }

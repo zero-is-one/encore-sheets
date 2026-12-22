@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:isolate';
 
 import 'package:dart_melty_soundfont/dart_melty_soundfont.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'wav.dart';
@@ -83,6 +84,19 @@ class PianoSampler {
       ..addAll(midis.where((m) => !_asked.contains(m)));
     _next();
   }
+
+  /// Renders [midi], a key just pressed, before what else is waiting.
+  void wantNow(int midi) {
+    if (_asked.contains(midi)) return;
+    _queue
+      ..remove(midi)
+      ..insert(0, midi);
+    _next();
+  }
+
+  /// The notes still to be rendered, next first.
+  @visibleForTesting
+  List<int> get waiting => List.unmodifiable(_queue);
 
   void _received(Object? message) {
     switch (message) {

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import '../../core/library/earlier_versions.dart';
@@ -7,6 +8,7 @@ import '../../core/library/pdf_sources.dart';
 import '../../core/models/score.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
+import '../reader/marks/bookmark_items.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/marks/score_marks_json.dart';
 import '../reader/practice/practice_cues.dart';
@@ -15,8 +17,12 @@ import '../share/score_package.dart';
 /// Where a version's marks keep the page turns the score's audio learnt.
 const _audioCues = 'audioCues';
 
+/// Where they keep the pieces made from its bookmarks: by uid, the ink,
+/// marks and page turns that are a piece's own.
+const _pieces = 'pieces';
+
 /// Keeps [score] in the Trash as it is now, before its PDF is rewritten:
-/// the PDF with its ink and marks. See [EarlierVersions.keep] for [settle].
+/// the PDF with its ink and marks, and its pieces'. See [EarlierVersions.keep] for [settle].
 Future<EarlierVersion> keepEarlierVersion(
   Score score, {
   Duration settle = Duration.zero,
@@ -30,10 +36,19 @@ Future<EarlierVersion> keepEarlierVersion(
     marks: {
       ...marksToJson(ScoreMarks.of(score.id)),
       _audioCues: PracticeCues.toJson(score.id),
+      _pieces: {
+        for (final i in Library.shared.itemsOf(score)) i.uid: _pieceContent(i),
+      },
     },
     settle: settle,
   );
 }
+
+Map<String, Object?> _pieceContent(Score piece) => {
+  'ink': ScoreInk.of(piece.id).toPackage(),
+  'marks': marksToJson(ScoreMarks.of(piece.id)),
+  _audioCues: PracticeCues.toJson(piece.id),
+};
 
 /// The score [v] is a version of, if it's in the library (not the Trash).
 Score? scoreOfVersion(EarlierVersion v) {
@@ -69,6 +84,7 @@ Future<void> _putBack(
   EarlierVersion version,
 ) async {
   final library = Library.shared;
+  final changedAt = version.changedAt;
   await library.replacePdf(score, content.pdf);
   PdfSources.shared.replaced(score.uid, version.source);
   ScoreInk.of(score.id).restorePackage(content.ink);
@@ -80,18 +96,38 @@ Future<void> _putBack(
   // were, rather than being made again; ones already erased are made
   // again. Those deleted before this version was kept stay deleted.
   final trashedAt = {for (final t in library.trash) t.score.uid: t.deletedAt};
+  final uids = [for (final b in marks.bookmarks) b.ownItem ? b.item : ''];
   for (final b in marks.bookmarks) {
     if (!b.ownItem || b.item.isEmpty) continue;
     final item = library.scoreByUid(b.item);
     if (item == null) {
-      b.item = '';
-    } else if (trashedAt[b.item] case final at?
-        when !at.isBefore(version.changedAt)) {
+      final erased = library.erasedScores[b.item];
+      if (erased == null || !erased.isBefore(changedAt)) b.item = '';
+    } else if (trashedAt[b.item] case final at? when !at.isBefore(changedAt)) {
       library.recover(item.id);
     }
   }
-  ScoreMarks.of(score.id)
+  final put = ScoreMarks.of(score.id)
     ..copyFrom(marks)
+    ..changed();
+  // Then what's on each piece, now that it shows its pages of before.
+  final pieces = (content.marks[_pieces] as Map?) ?? const {};
+  for (final (i, uid) in uids.indexed) {
+    final piece = liveItemOf(put.bookmarks[i]);
+    if (piece == null) continue;
+    if (pieces[uid] case final Map<Object?, Object?> was) {
+      _putBackPiece(piece, was.cast());
+    }
+  }
+}
+
+void _putBackPiece(Score piece, Map<String, Object?> was) {
+  // A book may have hundreds: only those that changed are saved.
+  if (jsonEncode(_pieceContent(piece)) == jsonEncode(was)) return;
+  ScoreInk.of(piece.id).restorePackage((was['ink']! as Map).cast());
+  PracticeCues.restore(piece.id, (was[_audioCues]! as Map).cast());
+  ScoreMarks.of(piece.id)
+    ..copyFrom(marksFromJson(piece.id, (was['marks']! as Map).cast()))
     ..changed();
 }
 

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -19,6 +18,8 @@ import 'backup_folder.dart';
 import 'backup_places.dart';
 import 'backup_upload.dart';
 import 'library_pack.dart';
+import 'restore_list.dart';
+import 'restore_swap.dart';
 
 /// The backup was made by a newer version of the app.
 class BackupTooNew implements KnownProblem {
@@ -42,6 +43,10 @@ class BackupFileLost implements KnownProblem {
 /// library is used ([PendingFiles]); what's left is kept in
 /// `backup-restore.json` beside the library folder, so it goes on after a
 /// restart ([resume]).
+///
+/// The list is written before anything here is replaced, naming the
+/// restore, and [RestoreSwap] tells whether its library made it: closed at
+/// any point, the app finds the old library whole, or finishes.
 class LibraryRestore extends ChangeNotifier {
   LibraryRestore({this.places});
 
@@ -58,6 +63,12 @@ class LibraryRestore extends ChangeNotifier {
   int _totalFiles = 0;
   int _totalBytes = 0;
   final _failed = <BackupFile>[];
+
+  /// PDFs of the replaced library still to be deleted, once closed.
+  List<StaleFile> _stale = [];
+
+  /// Files that took another name, since one of [_stale] has theirs.
+  Map<String, String> _renamed = {};
 
   /// The library itself is being brought back and swapped in.
   bool get starting => _starting;
@@ -102,20 +113,10 @@ class LibraryRestore extends ChangeNotifier {
   }
 
   static Directory get _beside => AppStorage.root!.parent;
-  static File get _file =>
-      File('${_beside.path}${Platform.pathSeparator}backup-restore.json');
 
   /// Files that come after the library is open.
   static bool _later(String path) =>
       path.toLowerCase().endsWith('.pdf') || isAudioFile(path);
-
-  /// A path from a backup that stays inside the library folder.
-  static bool _safe(String path) =>
-      path.isNotEmpty &&
-      !path.startsWith('/') &&
-      !path.contains(r'\') &&
-      !path.contains(':') &&
-      !path.split('/').contains('..');
 
   /// Puts [info]'s library in place of this one (a snapshot of it is kept
   /// first) and begins downloading its files. App settings and pedal and
@@ -154,23 +155,32 @@ class LibraryRestore extends ChangeNotifier {
     try {
       final files = [
         for (final f in info.files)
-          if (_safe(f.path)) f,
+          if (RestoreList.safe(f.path)) f,
       ];
       final folder = await _backup.openFolder(where);
       if (staging.existsSync()) staging.deleteSync(recursive: true);
       staging.createSync(recursive: true);
-      final first = <String, String>{};
+      final token = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+      final marker = File('${staging.path}${Platform.pathSeparator}token')
+        ..writeAsStringSync(token);
+      final got = <String, String>{};
       for (final (i, f) in files.where((f) => !_later(f.path)).indexed) {
         final to = File('${staging.path}${Platform.pathSeparator}$i');
         await fetch(folder.drive, f, to);
         if (f.path == LibraryPack.path) {
           final db = File('${to.path}.db');
           await LibraryPack.unpack(to, db);
-          first[LibraryDb.fileName] = db.path;
+          got[LibraryDb.fileName] = db.path;
         } else {
-          first[f.path] = to.path;
+          got[f.path] = to.path;
         }
       }
+      // Moved in in this order: see [RestoreSwap.done].
+      final first = {
+        LibraryDb.fileName: ?got.remove(LibraryDb.fileName),
+        RestoreSwap.marker: marker.path,
+        ...got,
+      };
 
       // What's here already, unchanged, isn't downloaded again.
       // Replacements can preserve both file size and modification time.
@@ -198,47 +208,99 @@ class LibraryRestore extends ChangeNotifier {
       final settings = withSettings && info.parts.contains(BackupPart.settings);
       final bindings = withBindings && info.parts.contains(BackupPart.bindings);
       await Backups.pack(zip, first, settings: settings, bindings: bindings);
-      await Backups.restoreFile(
-        zip,
-        settings: settings,
-        bindings: bindings,
-        keep: (p) => here.contains(p) || (!info.audio && isAudioFile(p)),
+      final list = RestoreList(
+        from: where,
+        files: later.length,
+        bytes: later.fold(0, (sum, f) => sum + f.size),
+        left: left,
       );
-      _clearOthers(here);
-      // Before anything saves: what's in memory is the replaced library's
-      // (on a new device, the defaults).
-      PrefsStore.load();
+      final before = RestoreList.read();
+      RestoreList.write({
+        ...list.toJson(),
+        'swapping': token,
+        'keep': [...here],
+        'was': ?before,
+      });
+      try {
+        await Backups.restoreFile(
+          zip,
+          settings: settings,
+          bindings: bindings,
+          keep: (p) => here.contains(p) || (!info.audio && isAudioFile(p)),
+        );
+      } on Object {
+        if (RestoreSwap.done(token)) {
+          _unfinished(left);
+        } else {
+          RestoreList.write(before);
+        }
+        rethrow;
+      }
+      try {
+        // Before anything saves: what's in memory is the replaced library's
+        // (on a new device, the defaults).
+        PrefsStore.load();
+        _finishSwap(list, token, here);
+        await AppStorage.flush();
+      } on Object {
+        _unfinished(left);
+        rethrow;
+      }
       CloudAccounts.shared.mergeRestored();
       // A new device goes on backing up where its library came from.
       if (where.kind == PlaceKind.cloud && !_backup.places.any((p) => p.away)) {
         _backup.add(where);
       }
-
-      _from = where;
-      _left = left;
-      _totalFiles = later.length;
-      _totalBytes = later.fold(0, (sum, f) => sum + f.size);
-      _failed.clear();
-      _error = null;
-      _saveLeft();
-      PendingFiles.shared.replace([for (final f in left) f.path]);
       Library.invalidateFiles();
     } finally {
       if (staging.existsSync()) staging.deleteSync(recursive: true);
     }
   }
 
-  /// Deletes the replaced library's PDFs: a score of the restored one may
-  /// have the same file name, and would show the other's music.
-  static void _clearOthers(Set<String> keep) {
-    final root = AppStorage.root!;
-    for (final e in root.listSync(recursive: true)) {
-      if (e is! File || !e.path.toLowerCase().endsWith('.pdf')) continue;
-      final rel = e.path
-          .substring(root.path.length + 1)
-          .replaceAll(Platform.pathSeparator, '/');
-      if (!keep.contains(rel)) e.deleteSync();
-    }
+  /// The restored library is in place, but not everything after it was
+  /// done: the next launch does. No backup is made until then.
+  void _unfinished(List<BackupFile> left) {
+    _forget();
+    _stale = [];
+    PendingFiles.shared.replace([
+      RestoreSwap.marker,
+      for (final f in left) f.path,
+    ]);
+  }
+
+  /// The library of [list], restored as [token], is in place: takes out the
+  /// replaced one's PDFs, all but [keep], and waits for its own.
+  void _finishSwap(RestoreList list, String token, Set<String> keep) {
+    final stale = RestoreSwap.clearOthers(keep);
+    final renamed = RestoreSwap.renames(stale, token);
+    _take(
+      RestoreList(
+        from: list.from,
+        files: list.files,
+        bytes: list.bytes,
+        left: [
+          for (final f in list.left)
+            (path: renamed[f.path] ?? f.path, hash: f.hash, size: f.size),
+        ],
+        stale: stale,
+        renamed: renamed,
+      ),
+    );
+    _saveLeft();
+    RestoreSwap.rename(renamed);
+    RestoreSwap.removeMarker();
+    PendingFiles.shared.replace([for (final f in _left) f.path]);
+  }
+
+  void _take(RestoreList list) {
+    _from = list.from;
+    _left = list.left;
+    _totalFiles = list.files;
+    _totalBytes = list.bytes;
+    _failed.clear();
+    _error = null;
+    _stale = list.stale;
+    _renamed = list.renamed;
   }
 
   /// Downloads [f] to [to] and checks it's what the backup says.
@@ -253,50 +315,69 @@ class LibraryRestore extends ChangeNotifier {
     if (await hashFile(to) != f.hash) throw BackupFileLost(f.path);
   }
 
-  void _saveLeft() {
-    if (_left.isEmpty && _failed.isEmpty) {
-      if (_file.existsSync()) _file.deleteSync();
-      return;
+  void _saveLeft() => RestoreList.write(
+    _left.isEmpty && _failed.isEmpty && _stale.isEmpty
+        ? null
+        : RestoreList(
+            from: _from,
+            files: _totalFiles,
+            bytes: _totalBytes,
+            left: [..._left, ..._failed],
+            stale: _stale,
+            renamed: _renamed,
+          ).toJson(),
+  );
+
+  /// Reads what a restore before the app closed still had to do.
+  void load() {
+    if (AppStorage.root == null) return;
+    var j = RestoreList.read();
+    if (j == null) return;
+    try {
+      if (AppStorage.readOnly) {
+        // The background backup: finishing is for the app, and until then
+        // this library isn't one to back up.
+        if (j['swapping'] != null) {
+          PendingFiles.shared.replace(const [RestoreSwap.marker]);
+        } else {
+          _take(RestoreList.fromJson(j));
+          _leaveOutArrived();
+        }
+        return;
+      }
+      // Closed before the restored library was in place: this is still the
+      // old one, with what it had to do.
+      while (j?['swapping'] is String &&
+          !RestoreSwap.done(j!['swapping']! as String)) {
+        j = (j['was'] as Map?)?.cast();
+      }
+      if (j == null) return RestoreList.write(null);
+      final list = RestoreList.fromJson(j);
+      if (j['swapping'] case final String token) {
+        PrefsStore.load();
+        _finishSwap(list, token, {...(j['keep']! as List).cast<String>()});
+        Library.invalidateFiles();
+        return;
+      }
+      _take(list);
+      _stale = RestoreSwap.retry(_stale);
+      // Closed before the library was saved with them.
+      RestoreSwap.rename(_renamed);
+      _leaveOutArrived();
+      _saveLeft();
+    } on Object catch (e) {
+      debugPrint('Could not read what a restore has left: $e');
     }
-    _file.writeAsStringSync(
-      jsonEncode({
-        'from': whereToJson(_from!),
-        'files': _totalFiles,
-        'bytes': _totalBytes,
-        'left': [
-          for (final f in _left.followedBy(_failed))
-            {'p': f.path, 'h': f.hash, 's': f.size},
-        ],
-      }),
-      flush: true,
-    );
   }
 
-  /// Reads what a restore before the app closed still had to download.
-  void load() {
-    if (AppStorage.root == null || !_file.existsSync()) return;
-    try {
-      final j = (jsonDecode(_file.readAsStringSync()) as Map)
-          .cast<String, Object?>();
-      _failed.clear();
-      _from = whereFromJson(j['from']);
-      _totalFiles = j['files']! as int;
-      _totalBytes = j['bytes']! as int;
-      _left = [
-        for (final f in (j['left']! as List).cast<Map<Object?, Object?>>())
-          if (_safe(f['p']! as String) &&
-              !AppStorage.file(f['p']! as String).existsSync())
-            (
-              path: f['p']! as String,
-              hash: f['h']! as String,
-              size: f['s']! as int,
-            ),
-      ];
-      PendingFiles.shared.replace([for (final f in _left) f.path]);
-      if (_left.isEmpty) _saveLeft();
-    } on Object catch (e) {
-      debugPrint('Could not read backup-restore.json: $e');
-    }
+  /// Leaves out what's here already, and says the rest is on its way.
+  void _leaveOutArrived() {
+    final stale = {for (final s in _stale) s.path};
+    _left = [
+      for (final f in _left)
+        if (stale.contains(f.path) || !AppStorage.file(f.path).existsSync()) f,
+    ];
+    PendingFiles.shared.replace([for (final f in _left) f.path]);
   }
 
   /// Runs [replace], which puts another library in place of this one: the
@@ -322,6 +403,7 @@ class LibraryRestore extends ChangeNotifier {
     _from = null;
     _totalFiles = _totalBytes = 0;
     _failed.clear();
+    _renamed = {};
     PendingFiles.shared.replace(const []);
   }
 
@@ -338,8 +420,29 @@ class LibraryRestore extends ChangeNotifier {
     _downloading = false;
   }
 
+  /// Deletes the replaced library's PDFs that were open, if they're closed.
+  void _clearStale() {
+    if (_stale.isEmpty) return;
+    final had = _stale.length;
+    _stale = RestoreSwap.retry(_stale);
+    if (_stale.length < had) _saveLeft();
+  }
+
   Future<void> _download() async {
-    if (_downloading || _starting || _left.isEmpty) return;
+    if (_downloading || _starting) return;
+    _clearStale();
+    final waits = {for (final s in _stale) s.path};
+    bool ready(BackupFile f) => !waits.contains(f.path);
+    if (!_left.any(ready)) {
+      _retry?.cancel();
+      if (_stale.isNotEmpty) {
+        _retry = Timer(
+          const Duration(seconds: 20),
+          () => unawaited(_download()),
+        );
+      }
+      return;
+    }
     final from = _from;
     final turn = ++_turn;
     _retry?.cancel();
@@ -350,12 +453,12 @@ class LibraryRestore extends ChangeNotifier {
       if (from == null) throw const DriveError(DriveProblem.auth);
       final drive = await _backup.openDrive(from);
       await drive.prepare();
-      while (_left.isNotEmpty && turn == _turn) {
+      while (_left.any(ready) && turn == _turn) {
         // The score the user opened comes first.
         final wanted = PendingFiles.shared.wanted;
         final f = _left.firstWhere(
-          (f) => f.path == wanted,
-          orElse: () => _left.first,
+          (f) => f.path == wanted && ready(f),
+          orElse: () => _left.firstWhere(ready),
         );
         final target = AppStorage.file(f.path);
         final part = File('${target.path}.tmp');
@@ -391,6 +494,8 @@ class LibraryRestore extends ChangeNotifier {
       if (turn == _turn) {
         _downloading = false;
         notifyListeners();
+        // Those of the replaced library may be closed by now.
+        if (_error == null && _stale.isNotEmpty) unawaited(_download());
       }
     }
   }
@@ -400,6 +505,7 @@ class LibraryRestore extends ChangeNotifier {
   void reset() {
     _stopDownloading();
     _starting = false;
+    _stale = [];
     _forget();
   }
 }

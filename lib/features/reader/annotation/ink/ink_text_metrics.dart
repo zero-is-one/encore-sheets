@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/painting.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart' show Bidi;
 
+import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import 'ink_style.dart';
 
@@ -156,13 +158,32 @@ void _watchFonts() {
   // A face that loads after a note was measured measures differently.
   PaintingBinding.instance.systemFonts.addListener(() {
     _fontsVersion++;
-    _extents.clear();
-    _lineHeights.clear();
-    for (final l in _laidOut.values) {
-      l.dispose();
-    }
-    _laidOut.clear();
+    _forgetLayouts();
   });
+}
+
+void _forgetLayouts() {
+  _extents.clear();
+  _lineHeights.clear();
+  for (final l in _laidOut.values) {
+    l.dispose();
+  }
+  _laidOut.clear();
+}
+
+/// Done once the faces of notes in [styles] have loaded, for drawing a
+/// page just once (an export): asking for a face loads it.
+Future<void> inkFontsReady(Iterable<InkStyle> styles) async {
+  for (final s in {...styles}) {
+    inkTextStyle(20, EncoreColors.ink, s);
+  }
+  try {
+    await GoogleFonts.pendingFonts();
+  } on Object catch (e) {
+    debugPrint('A note\'s face couldn\'t be loaded: $e');
+  }
+  // Laid out with a stand-in while they loaded.
+  _forgetLayouts();
 }
 
 /// How many laid-out notes [cachedInkText] keeps (a few pages of notes).

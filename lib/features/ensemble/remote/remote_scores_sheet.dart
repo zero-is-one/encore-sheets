@@ -14,9 +14,9 @@ import '../ensemble_session.dart';
 class RemoteScoresSheet extends StatefulWidget {
   const RemoteScoresSheet({super.key});
 
-  static Future<void> open(BuildContext context) {
+  static Future<void> open(BuildContext context) async {
     Ensemble.shared.askLibraries();
-    return showModalBottomSheet<void>(
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: EncoreColors.ink,
@@ -25,6 +25,7 @@ class RemoteScoresSheet extends StatefulWidget {
         child: RemoteScoresSheet(),
       ),
     );
+    Ensemble.shared.doneWithLibraries();
   }
 
   @override

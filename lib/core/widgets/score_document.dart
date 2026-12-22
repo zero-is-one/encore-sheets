@@ -150,8 +150,20 @@ Future<PdfDocument> openScoreDocument(Score score) async {
   if (score.isItem) {
     final (from, to) = itemPages(score, doc.pages.length);
     doc.pages = doc.pages.sublist(from, to + 1);
+    _firstPages[doc] = from;
   }
   return doc;
+}
+
+/// The first page an item's document holds of its parent's PDF (0-based).
+final _firstPages = Expando<int>();
+
+/// The 0-based page of [document] that [dest], from its links or outline,
+/// goes to. The PDF counts all its pages there, also those an item's
+/// document leaves out: null when it goes to one of those.
+int? pageOfDest(PdfDocument document, PdfDest dest) {
+  final page = dest.pageNumber - 1 - (_firstPages[document] ?? 0);
+  return page < 0 || page >= document.pages.length ? null : page;
 }
 
 /// [item]'s pages within a parent of [count] pages, kept inside it (the

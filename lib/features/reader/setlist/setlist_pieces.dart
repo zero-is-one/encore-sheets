@@ -20,8 +20,12 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
         for (final e in setlist.availableEntries)
           if (!Library.isMissing(e.score)) e,
       ] {
+    _versions = [for (final s in scores) documentVersion(s)];
     WidgetsBinding.instance.addObserver(this);
+    _library.addListener(_libraryChanged);
   }
+
+  final _library = Library.shared;
 
   /// The pieces in running order (scores no longer in the library, or
   /// whose PDF is missing, left out).
@@ -37,6 +41,10 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
     },
   );
   late final _opening = List<Future<void>?>.filled(scores.length, null);
+
+  /// Which pages of its PDF each entry showed when last looked at. Set as
+  /// this opens: first read after an edit, it would already be the new one.
+  late final List<DocumentVersion> _versions;
   bool _disposed = false;
   bool _notifyScheduled = false;
   bool _restRunning = false;
@@ -57,6 +65,36 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
   final _reversal = <int>{};
   bool _pressure = false;
   int _generation = 0;
+
+  /// Entries whose pages were edited since: what's known of them is of the
+  /// PDF before, so they open again.
+  void _libraryChanged() {
+    if (_disposed) return;
+    final edited = <int>[];
+    for (final (i, s) in scores.indexed) {
+      final now = _library.tryById(s.id);
+      if (now == null) continue;
+      final version = documentVersion(now);
+      if (version == _versions[i]) continue;
+      _versions[i] = version;
+      scores[i] = now;
+      entries[i] = (slot: entries[i].slot, score: now);
+      _docs[i]?.removeListener(_listeners[i]);
+      _docs[i] = null;
+      _opening[i] = null;
+      _resident.remove(i);
+      _loading.remove(i);
+      _failed.remove(i);
+      _shapes.remove(i);
+      edited.add(i);
+    }
+    if (edited.isEmpty) return;
+    for (final i in edited) {
+      if (i == focused || _near.contains(i)) _open(i);
+    }
+    _loaded();
+    if (focused != null) activity();
+  }
 
   void focus(int index) {
     if (_disposed || focused == index) return;
@@ -220,24 +258,27 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
         final document = open.document;
         if (_disposed || document == null) return;
         await measurePages(document);
-        if (_disposed) return;
+        if (_disposed || !identical(_docs[i], open)) return;
         // Laid out at its size next time, before it opens ([PageShapes]).
         PageShapes.remember(scores[i], document);
         _shapes.remove(i);
       } on Object {
-        if (open.document == null) _failed.add(i);
+        // No document: failed, below.
       } finally {
-        if (open.document == null || open.document!.pages.isEmpty) {
-          _failed.add(i);
+        // Not when its pages were edited meanwhile: it opens again.
+        if (_disposed || identical(_docs[i], open)) {
+          if (open.document == null || open.document!.pages.isEmpty) {
+            _failed.add(i);
+          }
+          _loading.remove(i);
+          if (failed(i) && _near.contains(i)) {
+            _planNear(idle: _idle == null);
+          } else {
+            _fillNear();
+          }
+          _trim();
+          _loaded();
         }
-        _loading.remove(i);
-        if (failed(i) && _near.contains(i)) {
-          _planNear(idle: _idle == null);
-        } else {
-          _fillNear();
-        }
-        _trim();
-        _loaded();
       }
     }
 
@@ -365,6 +406,7 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
     _disposed = true;
     _idle?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    _library.removeListener(_libraryChanged);
     for (final (i, d) in _docs.indexed) {
       d?.removeListener(_listeners[i]);
     }

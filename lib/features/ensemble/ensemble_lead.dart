@@ -143,6 +143,7 @@ extension EnsembleLead on Ensemble {
     if (was != null && peer.watched) {
       link.send({'t': EnsembleMsg.watch, 'on': true});
     }
+    if (_listing) link.send({'t': EnsembleMsg.libraryQuery});
   }
 
   void _refuse(EnsemblePeer p, EnsembleRefusal why) {
@@ -301,14 +302,19 @@ extension EnsembleLead on Ensemble {
     _notify();
   }
 
-  /// Remote control: asks every follower for its library again.
+  /// Remote control: asks every follower for its library again, and those
+  /// that join from now on, until [doneWithLibraries].
   void askLibraries() {
+    _listing = role == EnsembleRole.lead;
     for (final p in connectedPeers) {
       p.library = null;
       p.link.send({'t': EnsembleMsg.libraryQuery});
     }
     _notify();
   }
+
+  /// The list of scores is closed.
+  void doneWithLibraries() => _listing = false;
 
   /// The scores every follower has, once they've all answered; null while
   /// some haven't. One that's reconnecting isn't waited for.

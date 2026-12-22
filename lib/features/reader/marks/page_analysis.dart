@@ -44,10 +44,16 @@ Future<_Grey?> _render(
 }
 
 /// The box (page fractions) around everything printed on [page], with a
-/// small margin: for Auto crop. The whole page if it's blank.
-Future<Rect> contentBounds(PdfPage page) async {
+/// small margin: for Auto crop. The whole page if it's blank, or can't be
+/// drawn ([printedArea]).
+Future<Rect> contentBounds(PdfPage page) async =>
+    await printedArea(page) ?? const Rect.fromLTRB(0, 0, 1, 1);
+
+/// [contentBounds], or null when [page] can't be drawn: its document was
+/// closed.
+Future<Rect?> printedArea(PdfPage page) async {
   final g = await _render(page);
-  if (g == null) return const Rect.fromLTRB(0, 0, 1, 1);
+  if (g == null) return null;
   // A row or column counts as printed once a few pixels of it are ink,
   // so specks of dust on a scan don't stretch the box.
   final minRow = (g.width * 0.004).ceil().clamp(2, 1 << 20);
@@ -87,14 +93,14 @@ Future<Rect> contentBounds(PdfPage page) async {
 /// separated by white space, for Reflow. Thin bands (a title line, page
 /// number, lyrics) join the band below them.
 /// Drawn at low priority: the pages on screen and those drawn ahead go
-/// first.
-Future<List<Rect>> detectSystems(PdfPage page) async {
+/// first. Null when it can't be drawn: its document was closed.
+Future<List<Rect>?> detectSystems(PdfPage page) async {
   final g = await _render(
     page,
     width: 300,
     priority: PdfPageRenderPriority.low,
   );
-  if (g == null) return const [];
+  if (g == null) return null;
   final ink = <bool>[];
   var minX = g.width, maxX = 0;
   for (var y = 0; y < g.height; y++) {

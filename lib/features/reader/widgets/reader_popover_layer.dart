@@ -321,6 +321,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         ),
         null => ScoreDropdown(
           score: at.score,
+          top: top,
           onEdit: () => does.onEditMetadata(at.score),
           onDismiss: does.onDismiss,
           onEditSetlist: does.onEditSetlist,

@@ -67,12 +67,21 @@ extension _System on _ReaderScreenState {
     _stylusReturn = Timer(Duration(seconds: s.returnDelay), () {
       // Not while a note is being typed.
       if (mounted && _annotating && _annotation.textEdit == null) {
-        _update(() {
-          _annotating = false;
-          _byStylus = false;
-        });
+        _stopAnnotating();
       }
     });
+  }
+
+  /// Markup ends, by hand or a moment after the stylus lifted.
+  void _stopAnnotating() {
+    _forgetStylus();
+    _update(() => _annotating = false);
+  }
+
+  /// The stylus no longer decides when markup ends.
+  void _forgetStylus() {
+    _byStylus = false;
+    _stylusReturn?.cancel();
   }
 
   /// A double-tap or squeeze of the Apple Pencil: what Settings › Stylus
@@ -108,6 +117,8 @@ extension _System on _ReaderScreenState {
     if (Restrictions.shared.locksTool(LockedTool.annotate)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
+    // The stylus touching the page says so after this ([_byStylus]).
+    _forgetStylus();
     AnnotationSession.takeFirstPen();
     _annotation
       ..stylusDown = false
@@ -122,21 +133,30 @@ extension _System on _ReaderScreenState {
 
   /// Adds the time since the last call to today's Logbook (only while the
   /// app is in front), with an open when [view].
-  void _logPractice({bool view = false, bool defer = false}) {
-    // The Logbook is about the library's scores.
-    if (SharedScores.has(_score)) return;
-    final now = DateTime.now();
+  ///
+  /// The app going to the back (or losing the focus) ends a stretch
+  /// ([leaving]), and coming back starts the next: time away isn't practice.
+  void _logPractice({
+    bool view = false,
+    bool defer = false,
+    bool leaving = false,
+  }) {
+    final now = clock.now();
     final front =
+        leaving ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     final seconds = front ? now.difference(_practiceFrom).inSeconds : 0;
     _practiceFrom = now;
+    // The Logbook is about the library's scores.
+    if (SharedScores.has(_score)) return;
     final l = widget.setlist;
     final score = _score;
     void record() => PracticeLog.shared.record(
       scoreId: score.id,
       title: score.title,
-      // A reader left open for hours isn't all practice: cap each stretch.
-      seconds: seconds.clamp(0, 600),
+      // The timer ends a stretch every half minute: a longer one means the
+      // device slept.
+      seconds: seconds.clamp(0, 60),
       view: view,
       setlistId: l?.id,
       setlistTitle: l?.name,

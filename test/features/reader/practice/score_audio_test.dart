@@ -199,4 +199,21 @@ void main() {
     expect(t.holdsScore, isTrue);
     t.toggleTrack();
   });
+
+  testWidgets('a take is timed from when the microphone opens', (tester) async {
+    final rec = _SlowRecorder();
+    final a = ScoreAudio(scoreId: 1, recorder: rec)
+      ..newTakePath = () => 'take.m4a';
+    final first = a.toggleRecording();
+    // The system is asking for the microphone.
+    await tester.pump(const Duration(seconds: 10));
+    expect(a.recording, Duration.zero);
+    rec.opened.complete(true);
+    await first;
+    await tester.pump(const Duration(seconds: 3));
+    expect(a.recording, const Duration(seconds: 3));
+    await a.toggleRecording();
+    expect(a.takes.single.length, const Duration(seconds: 3));
+    a.dispose();
+  });
 }

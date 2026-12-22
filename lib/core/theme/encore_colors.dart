@@ -107,8 +107,36 @@ abstract final class EncoreColors {
   /// Drop shadow under a floating surface.
   static const shadow = Color(0x80000000);
 
+  /// The shadow of pages being dragged.
+  static const shadowDrag = Color(0x59000000);
+
   /// A soft drop shadow under small floating controls.
   static const shadowSoft = Color(0x40000000);
+
+  /// Text on an alert's rose tint.
+  static const alertText = Color(0xFFFDA4B2);
+
+  /// Pencil gray of the drawings on paper (thumbnails, file icons).
+  static const paperInk = Color(0xFF8A8577);
+
+  /// The outline that follows the pen over the page: light, with a dark
+  /// one inside it, so it shows on any paper.
+  static const hoverLight = Color(0xCCFFFFFF);
+  static const hoverDark = Color(0xCC333333);
+
+  /// Staff lines of the size preview in the stamp maker.
+  static const staffSample = Color(0xFF8D8D93);
+
+  /// Around the swatch that opens the color popup.
+  static const rainbow = [
+    Color(0xFFFF3B3B),
+    Color(0xFFFFD23B),
+    Color(0xFF4BE36B),
+    Color(0xFF3BD6FF),
+    Color(0xFF4B6BFF),
+    Color(0xFFD23BFF),
+    Color(0xFFFF3B3B),
+  ];
 
   /// White at the given opacity. Only for the theme and for values that
   /// animate (a fade), where a role token doesn't fit.

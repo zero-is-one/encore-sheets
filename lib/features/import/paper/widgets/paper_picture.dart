@@ -94,7 +94,7 @@ class _OwnPicture extends StatelessWidget {
         child: AppIcon(
           TablerIcons.file_type_pdf,
           size: 24,
-          color: Color(0xFF8A8577),
+          color: EncoreColors.paperInk,
         ),
       ),
       null => const SizedBox.expand(),

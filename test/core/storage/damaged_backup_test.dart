@@ -47,5 +47,21 @@ void main() {
     await expectLater(Backups.restoreFile(zip), throwsA(anything));
     expect(Library.shared.byId(id).title, 'Waltz');
     expect(await pdf.readAsBytes(), music);
+
+    // One that would write outside the library folder.
+    for (final path in ['../../out.txt', r'..\out.txt', '/out.txt', 'C:/x']) {
+      final bad = Archive()
+        ..add(ArchiveFile.bytes(path, [1]))
+        ..add(ArchiveFile.bytes('backup.json', '{"full":true}'.codeUnits));
+      await zip.writeAsBytes(ZipEncoder().encodeBytes(bad));
+      await expectLater(
+        Backups.restoreFile(zip),
+        throwsFormatException,
+        reason: path,
+      );
+      expect(Library.shared.byId(id).title, 'Waltz');
+      expect(await pdf.readAsBytes(), music);
+      expect(File('${tmp.path}/out.txt').existsSync(), isFalse);
+    }
   });
 }

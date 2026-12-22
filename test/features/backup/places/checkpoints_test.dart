@@ -56,6 +56,23 @@ void main() {
     });
   }
 
+  test('the copy just made stays, whatever the clock said before', () async {
+    await add(DateTime(2026, 12, 16, 20), scores: 1);
+    for (final every in [CheckpointEvery.week, null]) {
+      final now = BackupCopy(
+        deviceId: 'a',
+        deviceName: 'a',
+        made: DateTime(2026, 12, 16, 9),
+        scores: 2,
+        setlists: 0,
+        files: const [],
+      );
+      await folder.add(now);
+      await folder.prune('a', every: every, keep: 0, current: now);
+      expect([for (final c in await folder.list()) c.scores], [1, 2]);
+    }
+  });
+
   test('two weeks apart', () {
     final kept = Checkpoints.keep(
       [for (var i = 0; i < 100; i++) DateTime(2026, 9, 8 + i, 12)],

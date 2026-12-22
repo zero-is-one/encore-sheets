@@ -56,7 +56,7 @@ Tap **Text**, then tap the page and type. Turn off **Auto-size** to drag out a b
 ### Select, copy and move
 
 - With **Select** on **Ink**, draw a **Box** or a **Lasso** around markings. Drag them to move them, or copy, cut, recolor or delete them. After copying, turn to any page and tap where to paste.
-- Switch **Select** to **Printed music** to copy a piece of the page itself, such as a repeated passage, and paste it somewhere else in the score.
+- Switch **Select** to **Printed music** to copy a piece of the page itself, such as a repeated passage, and paste it somewhere else in the score. Music you cut comes back if you leave the score without pasting it.
 - Double-tap a note, stamp or stroke to pick it up.
 
 ### Drawing with a stylus

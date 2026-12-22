@@ -81,7 +81,7 @@ class BackupMenuCard extends StatelessWidget {
   /// Tapping the words.
   final VoidCallback? onTap;
 
-  static const _alertText = Color(0xFFFDA4B2);
+  static const _alertText = EncoreColors.alertText;
 
   @override
   Widget build(BuildContext context) {

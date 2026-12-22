@@ -36,11 +36,26 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
     if (mounted) setState(() {});
   }
 
-  /// '3:10' or '3' (minutes) as seconds; null if empty or unreadable.
+  /// '3:10', '3' (minutes) or '1:05:00' as seconds; null if unreadable.
   static int? _seconds(String v) {
-    final m = RegExp(r'^\s*(\d+)(?::(\d{1,2}))?\s*$').firstMatch(v);
+    final m = RegExp(r'^(?:(\d{1,3}):(?=\d+:))?(\d{1,4})(?::(\d{1,2}))?$')
+        .firstMatch(v.trim());
     if (m == null) return null;
-    return int.parse(m[1]!) * 60 + int.parse(m[2] ?? '0');
+    int part(int i) => int.parse(m[i] ?? '0');
+    return part(1) * 3600 + part(2) * 60 + part(3);
+  }
+
+  /// Emptied, the duration goes; one that can't be read keeps what it was,
+  /// which the field shows again.
+  void _saveSeconds(String v) {
+    final seconds = _seconds(v);
+    if (v.trim().isEmpty) {
+      _save((s) => s.copyWith(clearSeconds: true));
+    } else if (seconds != null) {
+      _save((s) => s.copyWith(seconds: seconds));
+    } else if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -97,11 +112,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
                   null => '',
                 },
                 size: 17,
-                onSave: (v) => _save(
-                  (s) => _seconds(v) == null
-                      ? s.copyWith(clearSeconds: true)
-                      : s.copyWith(seconds: _seconds(v)),
-                ),
+                onSave: _saveSeconds,
               ),
             ),
             DetailsTile(

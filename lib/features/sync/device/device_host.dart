@@ -104,7 +104,7 @@ class DeviceHost extends ChangeNotifier {
     if (phase != HostPhase.waiting) {
       final busy = DeviceConnection(link);
       busy.onRequest = (_) async => {'t': 'busy'};
-      unawaited(Future<void>.delayed(const Duration(seconds: 5), busy.close));
+      _closeSoon(busy);
       return;
     }
     final conn = DeviceConnection(link);
@@ -117,7 +117,15 @@ class DeviceHost extends ChangeNotifier {
         hello.completeError(const DeviceError(DeviceProblem.version));
         return {'t': 'version'};
       }
+      // Another device said hello first, or hosting stopped meanwhile.
+      if (phase != HostPhase.waiting) {
+        hello.completeError(const DeviceError(DeviceProblem.busy));
+        return {'t': 'busy'};
+      }
       hello.complete(m);
+      _conn = conn;
+      phase = HostPhase.request;
+      _decision = Completer<bool>();
       final code = [for (var i = 0; i < 4; i++) Random.secure().nextInt(10)]
           .join();
       request = (
@@ -140,18 +148,20 @@ class DeviceHost extends ChangeNotifier {
     };
     try {
       await hello.future.timeout(const Duration(seconds: 15));
+    } on DeviceError {
+      // Once it has the answer.
+      _closeSoon(conn);
+      return;
     } on Object {
       await conn.close();
       return;
     }
-    _conn = conn;
-    phase = HostPhase.request;
-    _decision = Completer<bool>();
     notifyListeners();
-    unawaited(conn.done.catchError((Object _) => _lost()));
+    unawaited(conn.done.catchError((Object _) => _lost(conn)));
     if (!await _decision!.future) {
       conn.send({'t': 'refused'});
       await conn.close();
+      if (_conn != conn) return;
       _conn = null;
       request = null;
       phase = HostPhase.waiting;
@@ -220,8 +230,12 @@ class DeviceHost extends ChangeNotifier {
 
   bool _doneSent = false;
 
-  void _lost() {
-    if (phase == HostPhase.request) {
+  static void _closeSoon(DeviceConnection conn) =>
+      unawaited(Future<void>.delayed(const Duration(seconds: 5), conn.close));
+
+  void _lost(DeviceConnection conn) {
+    if (phase == HostPhase.request && _conn == conn) {
+      _conn = null;
       request = null;
       phase = HostPhase.waiting;
       notifyListeners();

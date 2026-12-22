@@ -14,7 +14,14 @@ extension KeepShared on SharedScores {
   Future<Map<int, int>> keepAll(SharedSession s) async {
     final to = <int, int>{};
     try {
-      for (final e in [...s.entries]) {
+      // An older version of a score, open when the leader's changes came,
+      // isn't kept beside the newer one: its reader goes on to that.
+      final all = [...s.entries];
+      final old = {
+        for (final e in all)
+          if (s.replaced(e)) e,
+      };
+      for (final e in all.where((e) => !old.contains(e))) {
         final had = await _inLibrary(e);
         if (had != null) {
           _stashOwn(e);
@@ -26,6 +33,14 @@ extension KeepShared on SharedScores {
         e
           ..keptAs = to[e.id]
           ..leaving = true;
+        for (final o in old.where((o) => o.uid == e.uid)) {
+          to[o.id] = to[e.id]!;
+          if (!o.passedOn) _stashOwn(o);
+          o
+            ..keptAs = to[e.id]
+            ..leaving = true;
+          if (!_open.containsKey(o.id)) _drop(s, o);
+        }
         if (!_open.containsKey(e.id)) _drop(s, e);
       }
       s.answered = true;

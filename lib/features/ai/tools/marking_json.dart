@@ -152,7 +152,7 @@ abstract final class MarkingJson {
       switch (m.requiredText('type')) {
         'text' => [_text(m, layer)],
         'stamp' => _stamp(m, layer, aspect),
-        'shape' => [_shape(m, layer)],
+        'shape' => [_shape(m, layer, aspect)],
         'pen' => [_stroke(m, layer, InkKind.pen)],
         'highlighter' => [_stroke(m, layer, InkKind.highlighter)],
         _ => throw ToolError('type must be one of ${types.join(', ')}'),
@@ -203,7 +203,7 @@ abstract final class MarkingJson {
     ];
   }
 
-  static InkItem _shape(Map<String, Object?> m, int layer) {
+  static InkItem _shape(Map<String, Object?> m, int layer, double aspect) {
     final name = m.requiredText('shape');
     final kind = ShapeKind.values.asNameMap()[name];
     if (kind == null) {
@@ -223,7 +223,7 @@ abstract final class MarkingJson {
           dashed: m.flag('dashed'),
           fill: fill == null ? null : () => fill,
         )
-        .ink(kind, a, b, layer: layer);
+        .ink(kind, a, b, layer: layer, aspect: aspect);
   }
 
   static InkItem _stroke(Map<String, Object?> m, int layer, InkKind kind) {

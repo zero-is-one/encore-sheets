@@ -1,8 +1,10 @@
+import 'dart:math' as math;
+
 import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
-import '../../../core/storage/app_storage.dart';
 import '../annotation/ink/ink_model.dart';
 import '../annotation/layers/score_layers.dart';
+import 'piece_pages.dart';
 import 'score_marks.dart';
 import 'score_marks_json.dart';
 
@@ -14,20 +16,25 @@ final _putAway = <String>{};
 ///
 /// - a bookmark with "Own item" on and no item yet gets one, starting with
 ///   the score's ink and marks on its pages;
-/// - an item follows its bookmark's title and pages;
+/// - an item follows its bookmark's title and pages, and its own ink and
+///   marks stay on their pages ([order]: the page edit that moved them, see
+///   [ScoreMarks.remapPages]);
 /// - an item whose bookmark was deleted or had "Own item" turned off goes
 ///   to the Trash, and comes back if that's undone;
-/// - an item the user deleted stays deleted ([hasOwnItem]).
+/// - an item the user deleted stays deleted ([hasOwnItem]);
+/// - an item recovered from the Trash (here or on another device) after its
+///   bookmark went gets one again.
 ///
 /// Items can't hold items of their own, so an item's bookmarks are left
 /// alone.
-void syncBookmarkItems(ScoreMarks marks) {
+void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
   final library = Library.shared;
   final score = library.tryById(marks.id);
   if (score == null || score.isItem || library.isTrashed(score.id)) return;
   final kept = <String>{};
   final changed = <Score>[];
-  var created = false;
+  final moved = <void Function()>[];
+  var created = _adopt(score, marks);
   for (final b in marks.bookmarks) {
     if (!b.ownItem) continue;
     final item = b.item.isEmpty ? null : library.scoreByUid(b.item);
@@ -38,17 +45,30 @@ void syncBookmarkItems(ScoreMarks marks) {
       continue;
     } else if (library.isTrashed(item.id) && !_putAway.contains(b.item)) {
       continue;
-    } else if (item.title != b.title ||
-        item.from != b.start ||
-        item.to != b.last) {
-      changed.add(
-        item.copyWith(
-          title: b.title,
-          from: b.start,
-          to: b.last,
-          pages: b.last - b.start + 1,
-        ),
-      );
+    } else {
+      final pages = b.last - b.start + 1;
+      if (item.title != b.title || item.from != b.start || item.to != b.last) {
+        changed.add(
+          item.copyWith(
+            title: b.title,
+            from: b.start,
+            to: b.last,
+            pages: pages,
+          ),
+        );
+      }
+      if (order != null || item.from != b.start) {
+        final (start, was) = (b.start, item.from);
+        final count = math.max(score.pages, math.max(b.last, was) + 1);
+        // Page turns to pages it no longer shows would turn past its end.
+        final shown = pieceOrder(
+          order ?? List.generate(count, (p) => p),
+          start,
+          was,
+        );
+        final own = order == null ? restartedOrder(count, start, was) : shown;
+        moved.add(() => movePiecePages(item.id, own, pages, cues: shown));
+      }
     }
     kept.add(b.item);
   }
@@ -57,16 +77,66 @@ void syncBookmarkItems(ScoreMarks marks) {
     if (item != null && library.isTrashed(item.id)) library.recover(item.id);
   }
   if (changed.isNotEmpty) library.updateAll(changed);
+  for (final move in moved) {
+    move();
+  }
   final gone = [
     for (final i in library.itemsOf(score))
       if (!kept.contains(i.uid)) i,
   ];
+  marks.ownedPieces
+    ..clear()
+    ..addAll(kept);
   if (gone.isNotEmpty) {
     _putAway.addAll([for (final i in gone) i.uid]);
     library.trashScores([for (final i in gone) i.id]);
   }
-  // Save the new items' uids on their bookmarks.
-  if (created) AppStorage.write('marks/${marks.id}', marksToJson(marks));
+  // Save the new items' uids on their bookmarks, and new bookmarks.
+  if (created) marks.saveMarks();
+}
+
+/// The uids of the items made from [marks]' bookmarks.
+Set<String> pieceUids(ScoreMarks marks) => {
+  for (final b in marks.bookmarks)
+    if (b.ownItem && b.item.isNotEmpty) b.item,
+};
+
+/// The items of [score] that came back without a bookmark ([marks]) of
+/// theirs, rather than having just lost it.
+List<Score> strayPieces(Score score, ScoreMarks marks) {
+  final owned = {...marks.ownedPieces, ...pieceUids(marks)};
+  return [
+    for (final i in Library.shared.itemsOf(score))
+      if (!owned.contains(i.uid)) i,
+  ];
+}
+
+/// Gives each of [strayPieces] its bookmark back, or a new one. False when
+/// there are none.
+bool _adopt(Score score, ScoreMarks marks) {
+  final stray = strayPieces(score, marks);
+  for (final i in stray) {
+    final had = marks.bookmarks.where((b) => b.item == i.uid).firstOrNull;
+    if (had != null) {
+      had.ownItem = true;
+      continue;
+    }
+    // The book may have lost pages since.
+    final last = math.max(0, score.pages - 1);
+    final start = i.from.clamp(0, last);
+    final end = i.to.clamp(start, last);
+    marks.bookmarks.add(
+      Bookmark(
+        title: i.title,
+        start: start,
+        end: end == start ? null : end,
+        color: markColors[marks.bookmarks.length % markColors.length],
+        ownItem: true,
+        item: i.uid,
+      ),
+    );
+  }
+  return stray.isNotEmpty;
 }
 
 /// Whether [b] is an item of its own: not when that item was deleted.

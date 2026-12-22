@@ -10,6 +10,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/kept_popover.dart';
 import '../browse/index_collation.dart';
 import '../browse/popover_controls.dart';
 import '../browse/score_index_rail.dart';
@@ -59,7 +60,7 @@ class BookmarksPopover extends StatefulWidget {
   State<BookmarksPopover> createState() => _BookmarksPopoverState();
 }
 
-class _BookmarksPopoverState extends State<BookmarksPopover> {
+class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
   Bookmark? _editing;
 
   String _query = '';
@@ -78,6 +79,13 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showHere());
+  }
+
+  /// Opens on the list again, at the page open now.
+  @override
+  void reopened() {
+    _editing = null;
     WidgetsBinding.instance.addPostFrameCallback((_) => _showHere());
   }
 
@@ -405,7 +413,9 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
     );
   }
 
-  void _closeEditor() => setState(() => _editing = null);
+  void _closeEditor() {
+    if (mounted) setState(() => _editing = null);
+  }
 
   Widget _editor(Bookmark editing) => BookmarkEditor(
     bookmark: editing,

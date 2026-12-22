@@ -131,9 +131,8 @@ class _CloudBrowserState extends State<CloudBrowser> {
     try {
       final out = <XFile>[];
       for (final f in files) {
-        // Off the web an XFile's name comes from its path.
         final bytes = await _thumbs.download(f);
-        final file = XFile.fromData(bytes, name: f.name, path: f.name);
+        final file = cloudFile(f.name, bytes);
         fileSources[file] = cloudSource(
           widget.account,
           f,

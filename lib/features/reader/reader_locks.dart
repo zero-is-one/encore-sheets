@@ -115,7 +115,7 @@ extension _LockedTools on _ReaderScreenState {
     switch (t) {
       case LockedTool.annotate:
         _annotation.finishText();
-        _update(() => _annotating = _byStylus = false);
+        _stopAnnotating();
       case LockedTool.crop:
         final c = _crop!;
         _saveCropEdits(c);

@@ -39,6 +39,35 @@ Future<http.StreamedResponse> sendWhileMoving(
   return done.future;
 }
 
+/// Nothing more of an answer arrived: a lost connection to whoever handles
+/// either of its kinds.
+class StalledException extends http.ClientException
+    implements TimeoutException {
+  StalledException(this.duration, Uri? uri) : super('Nothing moved', uri);
+
+  @override
+  final Duration duration;
+}
+
+/// [r], its body giving up with a [StalledException] when nothing has arrived
+/// for [quiet]: for one that is piped to a file, or read by hand.
+http.StreamedResponse whileArriving(http.StreamedResponse r, Duration quiet) =>
+    http.StreamedResponse(
+      r.stream.timeout(
+        quiet,
+        onTimeout: (sink) => sink
+          ..addError(StalledException(quiet, r.request?.url))
+          ..close(),
+      ),
+      r.statusCode,
+      contentLength: r.contentLength,
+      request: r.request,
+      headers: r.headers,
+      isRedirect: r.isRedirect,
+      persistentConnection: r.persistentConnection,
+      reasonPhrase: r.reasonPhrase,
+    );
+
 /// [r] read whole, giving up with a [TimeoutException] only when nothing
 /// has arrived for [quiet].
 Future<http.Response> readWhileMoving(http.StreamedResponse r, Duration quiet) {

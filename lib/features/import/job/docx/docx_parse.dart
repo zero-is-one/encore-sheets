@@ -378,6 +378,22 @@ class _Reader {
     }
   }
 
+  /// The [name] children of [e], also those inside content controls and
+  /// custom XML.
+  Iterable<XmlElement> _wrapped(XmlElement e, String name) sync* {
+    for (final c in e.childElements) {
+      if (c.localName == name) {
+        yield c;
+      } else if (const {
+        'sdt',
+        'sdtContent',
+        'customXml',
+      }.contains(c.localName)) {
+        yield* _wrapped(c, name);
+      }
+    }
+  }
+
   DocTable table(XmlElement tbl) {
     final tblPr = xChild(tbl, 'tblPr');
     final grid = [
@@ -385,9 +401,9 @@ class _Reader {
         (twips(xAttr(c, 'w')) ?? 0).clamp(1.0, 2000.0),
     ];
     final rows = <List<DocCell>>[];
-    for (final tr in xChildren(tbl, 'tr')) {
+    for (final tr in _wrapped(tbl, 'tr')) {
       final cells = <DocCell>[];
-      for (final tc in xChildren(tr, 'tc')) {
+      for (final tc in _wrapped(tr, 'tc')) {
         final tcPr = xChild(tc, 'tcPr');
         final span = int.tryParse(xVal(xChild(tcPr, 'gridSpan')) ?? '') ?? 1;
         final merge = xChild(tcPr, 'vMerge');

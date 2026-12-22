@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/semantics.dart' show SemanticsBinding, SemanticsService;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -10,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/library/library.dart' show DocumentVersion, documentVersion;
 import '../../core/models/setlist_rearrange.dart';
 import '../../core/pdf/page_shape.dart';
 import '../../core/sample_data/sample_library.dart';
@@ -68,6 +70,7 @@ import 'display_modes.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';
 import 'marks/action_buttons_editor.dart';
+import 'marks/bookmark_items.dart';
 import 'marks/button_score.dart';
 import 'marks/button_wait.dart';
 import 'marks/buttons_editor_layer.dart';
@@ -279,7 +282,8 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   /// Reading time goes to the Logbook every half minute.
   Timer? _practiceTimer;
-  DateTime _practiceFrom = DateTime.now();
+  DateTime _practiceFrom = clock.now();
+  late final AppLifecycleListener _practiceAway;
 
   /// The last tool opened from the Tools menu (a corner shortcut repeats it).
   ReaderTool? _lastTool;
@@ -309,6 +313,8 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   /// [_openScores], likewise.
   late final VoidCallback _scoresAsked = _openScores;
+
+  late final _links = _Links(this);
 
   /// Readers alive: two for a moment as one replaces another.
   static int _readers = 0;
@@ -342,42 +348,20 @@ class _ReaderScreenState extends State<ReaderScreen>
     Library.shared.addListener(_libraryContentChanged);
     _marks.addListener(_libraryChanged);
     Presenter.shared.addListener(_libraryChanged);
-    ReaderTabs.shared.addListener(_tabsChanged);
+    ReaderTabs.shared.addListener(_links.tabsChanged);
     Trash.openAsked.addListener(_trashAsked);
     ScoreBrowse.openAsked.addListener(_scoresAsked);
     _listenForTurns();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // After the first frame: the reader this one replaces still listens.
-      _tab = ReaderTabs.shared.showing(
-        widget.score,
-        setlist: widget.setlist,
-        slot: widget.setlist == null ? null : widget.setlistSlot,
-        page: _page,
-        // Opened on a popover (a blank tab's search): nothing picked yet.
-        keepBlank: widget.pop != null,
-      );
-      // This reader has its PDF open itself now.
-      TabDocuments.shared.release(_tab!);
-      // Patch changes and the like, on every open (setlist moves too).
-      MidiHub.shared.scoreOpened(_current.id);
-      // One save and (at most) one rebuild for the lot.
-      final library = Library.shared;
-      library.batch(() {
-        // A setlist's pieces don't become recent scores.
-        library.opened(_current.id, recent: widget.setlist == null);
-        if (widget.setlist case final l?) {
-          library.play(l.id, _pieceSlot + 1);
-        } else {
-          library.closeSetlist();
-        }
-      });
-      if (widget.continuing) _announceArrival();
-      _logPractice(view: true);
+      if (mounted) _arrived();
     });
     _practiceTimer = Timer.periodic(
       const Duration(seconds: 30),
       (_) => _logPractice(),
+    );
+    _practiceAway = AppLifecycleListener(
+      onInactive: () => _logPractice(leaving: true),
+      onResume: () => _practiceFrom = clock.now(),
     );
     _hideLater();
   }
@@ -388,7 +372,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     SaveWarningFrame.lock(this, false);
     ReaderMemory.lastPage[_current.id] = _page;
     _keepTabPage();
-    ReaderTabs.shared.removeListener(_tabsChanged);
+    ReaderTabs.shared.removeListener(_links.tabsChanged);
     Trash.openAsked.removeListener(_trashAsked);
     ScoreBrowse.openAsked.removeListener(_scoresAsked);
     PrefsStore.save();
@@ -411,6 +395,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _autoHide?.cancel();
     _stylusReturn?.cancel();
     _practiceTimer?.cancel();
+    _practiceAway.dispose();
     _logPractice();
     // Unless a reader replacing this one has taken the piano already.
     final piano = PianoController.shared;
@@ -515,6 +500,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _jumped = !glide || (page - _page).abs() > 1;
     _pendingTurn = null;
     _waitingTurns.clear();
+    _keepTicking();
     _view.currentState?.cancelPageSlide();
     final full = _turnShowsElsewhere;
     _direction = page >= _page ? 1 : -1;

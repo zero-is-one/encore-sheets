@@ -189,4 +189,45 @@ void main() {
     t.clearLoop();
     expect(saves, 3);
   });
+
+  test('the loop turns back to the page A is on, with Turn pages on', () {
+    final t = track();
+    final turned = <int>[];
+    t
+      ..setLoopStart(const Duration(seconds: 60))
+      ..setLoopEnd(const Duration(seconds: 100))
+      ..seek(const Duration(seconds: 90))
+      ..onCue = turned.add
+      ..advance(const Duration(seconds: 5));
+    expect(turned, [3]);
+    t.advance(const Duration(seconds: 6));
+    expect(t.position, const Duration(seconds: 61));
+    expect(turned, [3, 2]);
+    // Off, or with both ends on one page, nothing turns.
+    t
+      ..setTurnPages(false)
+      ..seek(const Duration(seconds: 95))
+      ..advance(const Duration(seconds: 6));
+    t
+      ..setTurnPages(true)
+      ..setLoopEnd(const Duration(seconds: 70))
+      ..seek(const Duration(seconds: 65))
+      ..advance(const Duration(seconds: 6));
+    expect(turned, [3, 2]);
+  });
+
+  test('a loop from before the first learnt turn goes back a page', () {
+    final turned = <int>[];
+    final t = track()
+      ..clearCues()
+      ..play()
+      ..seek(const Duration(seconds: 30))
+      ..addCue(2)
+      ..setLoopStart(const Duration(seconds: 20))
+      ..setLoopEnd(const Duration(seconds: 40))
+      ..onCue = turned.add
+      ..advance(const Duration(seconds: 11));
+    t.pause();
+    expect(turned, [1]);
+  });
 }

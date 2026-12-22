@@ -1,5 +1,21 @@
 part of 'reader_screen.dart';
 
+/// What a reader hands to things that outlive it, each made once: an
+/// extension's method is a new one each time it's named, which
+/// removeListener (or ==) wouldn't find.
+class _Links {
+  _Links(_ReaderScreenState r)
+    : leaderMoved = r._leaderMoved,
+      ensembleChanged = r._ensembleChanged,
+      sharedChanged = r._sharedChanged,
+      tabsChanged = r._tabsChanged;
+
+  final ValueChanged<EnsembleState> leaderMoved;
+  final VoidCallback ensembleChanged;
+  final VoidCallback sharedChanged;
+  final VoidCallback tabsChanged;
+}
+
 /// The reader in an Ensemble session: leading (telling the followers
 /// where it is, drawing the other half of the spread, turning when a
 /// spread follower turns or taps a link there) and following (going where
@@ -8,21 +24,21 @@ part of 'reader_screen.dart';
 extension _EnsembleReader on _ReaderScreenState {
   void _joinEnsemble() {
     final e = Ensemble.shared
-      ..onLeaderMoved = _leaderMoved
+      ..onLeaderMoved = _links.leaderMoved
       ..onCommand = _remoteCommand
       ..onFollowerTurn = _followerTurned
       ..onFollowerTap = _followerTapped
       ..onCopyWanted = _copyWanted
       ..onEnded = _leaderEnded
       ..drawPage = _drawForSpread
-      ..addListener(_ensembleChanged);
+      ..addListener(_links.ensembleChanged);
     // Following into this score: start where the leader is.
     if (_followsHere) _page = e.state!.page;
     _ink.addListener(_inkListener);
     // One shared for a session isn't taken away while it's read.
     SharedScores.shared
       ..reading(widget.score.id, shown: true)
-      ..addListener(_sharedChanged);
+      ..addListener(_links.sharedChanged);
   }
 
   /// This reader shows the score the leader is on, and its pages turn with
@@ -36,7 +52,8 @@ extension _EnsembleReader on _ReaderScreenState {
 
   void _leaveEnsemble() {
     final e = Ensemble.shared;
-    if (e.onLeaderMoved == _leaderMoved) {
+    // Not those of a reader that has replaced this one.
+    if (e.onLeaderMoved == _links.leaderMoved) {
       e
         ..onLeaderMoved = null
         ..onCommand = null
@@ -46,9 +63,9 @@ extension _EnsembleReader on _ReaderScreenState {
         ..onEnded = null
         ..drawPage = null;
     }
-    e.removeListener(_ensembleChanged);
+    e.removeListener(_links.ensembleChanged);
     _ink.removeListener(_inkListener);
-    final shared = SharedScores.shared..removeListener(_sharedChanged);
+    final shared = SharedScores.shared..removeListener(_links.sharedChanged);
     final id = widget.score.id;
     // Not while the widgets are being taken down: others listen too.
     scheduleMicrotask(() => shared.reading(id, shown: false));
@@ -255,7 +272,7 @@ extension _EnsembleReader on _ReaderScreenState {
         ? _jump(links[hit])
         : _runButton(buttons[hit - links.length]);
     // On the neighbouring piece's page: on into it, then run it there.
-    if (index != _pieceIndex) return _intoPiece(index, run);
+    if (index != _pieceIndex) return _intoPiece(index, p, run);
     run();
   }
 
@@ -349,7 +366,7 @@ extension _EnsembleReader on _ReaderScreenState {
     _portrait,
     _halfView,
     // A page edit makes another PDF of it.
-    Library.revisionOf(_score.id),
+    documentVersion(_score),
     Ensemble.shared.role,
     Ensemble.shared.sessionId,
     _differs,
@@ -387,14 +404,10 @@ extension _EnsembleReader on _ReaderScreenState {
       );
     }
     if (Presenter.shared.screens.isNotEmpty && !Library.isMissing(_score)) {
-      final path = Library.pathOf(_score);
       Presenter.shared.show(
-        PresentPage(
-          // The second screen opens the whole PDF: an item's pages start
-          // part-way through its parent's.
-          page: _page + (_score.isItem ? _score.from : 0),
-          path: path,
-          asset: path == null ? Library.assetOf(_score) : null,
+        PresentPage.of(
+          _score,
+          _page,
           twoUp: _twoUp,
           paper: _opts.paper,
           beside: _presentBeside(),
@@ -413,11 +426,6 @@ extension _EnsembleReader on _ReaderScreenState {
     }
     final next = _pieces!.scores[_adjacent(_pieceIndex, 1)];
     if (Library.isMissing(next)) return null;
-    final path = Library.pathOf(next);
-    return PresentPage(
-      page: next.isItem ? next.from : 0,
-      path: path,
-      asset: path == null ? Library.assetOf(next) : null,
-    );
+    return PresentPage.of(next, 0);
   }
 }

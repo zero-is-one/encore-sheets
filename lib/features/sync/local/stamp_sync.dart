@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../reader/annotation/ink/ink_json.dart';
 import '../../reader/annotation/ink/ink_model.dart';
+import '../../reader/annotation/stamps/carried_images.dart';
 import '../../reader/annotation/stamps/custom_stamps.dart';
 import '../../reader/annotation/stamps/stamp_catalog.dart';
 import '../../reader/annotation/stamps/stamp_images.dart';
@@ -12,7 +13,8 @@ import '../model/canonical.dart';
 /// ("mine:3"), so annotations sent elsewhere name a custom stamp by its
 /// content instead ("cs-…", the same everywhere), and carry it whole: its
 /// name, ink and pictures. A device that receives one it doesn't have
-/// adds it under a new number of its own.
+/// adds it under a new number of its own. Pictures in placed stamps go the
+/// same way, named by their content (see [carriedImageId]).
 class StampMapper {
   /// Maps this device's stamps, or with [doc] those of a saved
   /// `stamps.json` (a backup's).
@@ -44,7 +46,8 @@ class StampMapper {
   }
 
   /// Annotation JSON [ink] with its custom stamps named by sync id.
-  Object? toSync(Object? ink) => _rewrite(ink, (t) {
+  Object? toSync(Object? ink) => mapStampIds(ink, (t) {
+    if (t.startsWith(imagePrefix)) return _imageToSync(t);
     if (!t.startsWith(minePrefix)) return t;
     _index();
     final id = _toSync[t];
@@ -56,7 +59,8 @@ class StampMapper {
   /// Annotation JSON [ink] (as sent) with its custom stamps named by local
   /// id, adding those this device doesn't have from [incoming].
   Object? toLocal(Object? ink, Map<String, Map<String, Object?>> incoming) =>
-      _rewrite(ink, (t) {
+      mapStampIds(ink, (t) {
+        if (t.startsWith(carriedImagePrefix)) return _imageToLocal(t, incoming);
         if (!t.startsWith(syncStampPrefix)) return t;
         _index();
         if (_toLocal[t] case final local?) return local;
@@ -67,6 +71,39 @@ class StampMapper {
         _toSync[s.id] = t;
         return s.id;
       });
+
+  /// Picture [t] of a placed stamp (`img:3`), named by its content; as it
+  /// is when there's no such picture.
+  String _imageToSync(String t) {
+    if (_toSync[t] case final id?) return id;
+    final String id;
+    final Map<String, Object?> json;
+    if (doc case final doc?) {
+      final all = (doc['images'] as Map?)?['all'] as Map?;
+      final saved = all?[t.substring(imagePrefix.length)] as Map?;
+      if (saved == null) return t;
+      json = saved.cast();
+      id = carriedImageId(json);
+    } else {
+      final image = StampImages.shared.forId(t);
+      if (image == null) return t;
+      json = image.toJson();
+      id = image.carriedId;
+    }
+    used[id] = json;
+    return _toSync[t] = id;
+  }
+
+  /// The picture sent as [t], under this device's number for it, added from
+  /// [incoming] if it isn't here.
+  String _imageToLocal(String t, Map<String, Map<String, Object?>> incoming) {
+    if (_toLocal[t] case final local?) return local;
+    final local =
+        CustomStamps.shared.adoptImages({t: ?incoming[t]})[t] ??
+        StampImages.shared.idOf(t);
+    if (local == null) return t;
+    return _toLocal[t] = local;
+  }
 
   CustomStamp _adopt(Map<String, Object?> json) {
     final images = ((json['images'] as Map?) ?? const {})
@@ -80,7 +117,7 @@ class StampMapper {
         tint: m['tint'] != false,
       );
     }
-    final ink = _rewrite(json['ink'], (t) => local[t] ?? t);
+    final ink = mapStampIds(json['ink'], (t) => local[t] ?? t);
     final read = <int, List<InkItem>>{};
     inkFromJson(read, ((ink as Map?) ?? const {}).cast());
     return CustomStamps.shared.adopt(
@@ -108,7 +145,7 @@ Map<String, Object?> _export(
   Map<String, Object?> images,
 ) {
   final used = <String, Map<String, Object?>>{};
-  final ink = _rewrite(stamp['ink'], (t) {
+  final ink = mapStampIds(stamp['ink'], (t) {
     if (!t.startsWith(imagePrefix)) return t;
     final img = (images[t.substring(imagePrefix.length)] as Map?)
         ?.cast<String, Object?>();
@@ -133,16 +170,3 @@ Map<String, Object?> _export(
 /// left out, so renaming a stamp doesn't make it another).
 String syncIdOf(Map<String, Object?> exported) =>
     '$syncStampPrefix${contentKey({...exported}..remove('name')).substring(0, 16)}';
-
-/// [json] with every stamp item's text ('t' of a `k: stamp` item) passed
-/// through [map].
-Object? _rewrite(Object? json, String Function(String) map) => switch (json) {
-  final Map<Object?, Object?> m => {
-    for (final e in m.entries)
-      '${e.key}': e.key == 't' && m['k'] == 'stamp' && e.value is String
-          ? map(e.value! as String)
-          : _rewrite(e.value, map),
-  },
-  final List<Object?> l => [for (final x in l) _rewrite(x, map)],
-  _ => json,
-};

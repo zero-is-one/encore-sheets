@@ -8,6 +8,7 @@ import '../../../../core/library/pdf_pages.dart';
 import '../../../../core/models/score.dart';
 import '../../job/import_fingerprints.dart';
 import '../../job/import_units.dart';
+import '../existing_item.dart';
 import '../other_app.dart';
 import 'bplist.dart';
 import 'fsb_file.dart';
@@ -54,23 +55,31 @@ const _aux = '{%AUX_DIR%}/';
 
 /// Reads the forScore backup at [path] (named [name], without its
 /// extension) far enough to show what it holds. Throws
-/// [FsbFormatException] for a file that isn't a forScore backup.
+/// [FsbFormatException] for a file that isn't a forScore backup. [copy] is
+/// a temporary folder holding only it, deleted with the source.
 Future<OtherAppBackup> openForScoreBackup(
   String path, {
   required String name,
   Library? library,
   Directory? temp,
+  Directory? copy,
   bool Function()? cancelled,
 }) async {
   final index = await indexFsb(path, cancelled: cancelled);
-  final source = FsbSource._(path, index, library ?? Library.shared, temp);
+  final source = FsbSource._(
+    path,
+    index,
+    library ?? Library.shared,
+    temp,
+    copy,
+  );
   await source._survey(cancelled);
   return source.backup(name);
 }
 
 /// A forScore backup, read and ready to import.
 class FsbSource implements OtherAppSource {
-  FsbSource._(this.path, this.index, this.library, this.temp);
+  FsbSource._(this.path, this.index, this.library, this.temp, this._copy);
 
   final String path;
   final FsbIndex index;
@@ -79,6 +88,7 @@ class FsbSource implements OtherAppSource {
   /// Where audio is unpacked on its way into the library (null: the
   /// system's temporary folder).
   final Directory? temp;
+  final Directory? _copy;
 
   /// The library list (null: none could be read; scores are named after
   /// their files).
@@ -197,7 +207,7 @@ class FsbSource implements OtherAppSource {
           b.title.isEmpty ? '$title ${b.first + 1}' : b.title,
           item: b,
         );
-        item.existing = _existingItem(pdf.existing, b, pdf.pages);
+        item.existing = _existingItem(item);
         units.add(item);
       }
     }
@@ -262,15 +272,19 @@ class FsbSource implements OtherAppSource {
     fingerprints.remember(_named(pdf), score);
   }
 
-  Score? _existingItem(Score? parent, FsBookmark b, int pages) {
-    if (parent == null) return null;
-    final to = b.last < pages ? b.last : pages - 1;
-    return library
-        .itemsOf(parent)
-        .where(
-          (i) => i.from == b.first && i.to == to && !library.isTrashed(i.id),
-        )
-        .firstOrNull;
+  /// The library's score for the bookmarked item [u] if it has one.
+  Score? _existingItem(FsUnit u) {
+    final FsUnit(:pdf, item: b!) = u;
+    final book = pdf.existing;
+    if (book == null) return null;
+    return existingItem(
+      library,
+      book,
+      from: b.first,
+      to: b.last < pdf.pages ? b.last : pdf.pages - 1,
+      pages: pdf.pages,
+      title: u.title,
+    );
   }
 
   /// The unit a setlist entry stands for: a bookmark's item when it names
@@ -352,5 +366,5 @@ class FsbSource implements OtherAppSource {
   /// Nothing is unpacked ahead: each file is read from the backup when
   /// it's needed.
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() => deleteTemporary(_copy);
 }

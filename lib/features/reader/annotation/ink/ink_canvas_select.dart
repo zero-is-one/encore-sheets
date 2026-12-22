@@ -152,24 +152,26 @@ extension _Select on _InkCanvasState {
     }
   }
 
-  /// Select › Ink with ink copied: a tap pastes it with its top-left there.
+  /// Select › Ink with ink copied: a tap pastes it with its top-left there,
+  /// in the shape it had on its own page.
   void _paste(Offset at) {
-    final copied = _s.copiedInk;
-    if (copied == null || copied.isEmpty) return;
+    final from = _s.copiedInk;
+    if (from == null || from.isEmpty) return;
+    final copied = inkBetween(from, _s.copiedAspect ?? _aspect, _aspect);
+    _s.update(() => _s.copiedInk = null);
     var r = copied.first.boundsOn(_aspect);
     for (final i in copied) {
       r = r.expandToInclude(i.boundsOn(_aspect));
     }
     final by = at - r.topLeft;
-    // Ink copied in another score may be on a layer of that score's own.
+    // Ink copied in another score may be on a layer of that score's own,
+    // and its layer may have been hidden since: it goes on the active one.
     final ink = widget.ink;
     final layer = ink.activeLayer.id;
     ink.setPage(widget.page, [
       ...ink.on(widget.page),
       for (final i in copied)
-        ink.layerById(i.layer) == null
-            ? i.moved(by).onLayer(layer)
-            : i.moved(by),
+        ink.showsLayer(i.layer) ? i.moved(by) : i.moved(by).onLayer(layer),
     ]);
   }
 }

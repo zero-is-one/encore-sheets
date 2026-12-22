@@ -104,6 +104,8 @@ class _NextcloudConnectViewState extends State<NextcloudConnectView> {
         password: login.appPassword,
         client: widget.client,
       ).check();
+      // Cancelled while the server was answering: keep nothing.
+      if (!mounted || run != _run) return;
       final account = await widget.accounts.add(
         service: CloudService.nextcloud,
         name: login.name,

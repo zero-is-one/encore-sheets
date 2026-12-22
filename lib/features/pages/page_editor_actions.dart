@@ -6,7 +6,9 @@ import '../../core/library/pdf_pages.dart';
 import '../../core/library/pick_pdf.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/app_toast.dart';
+import '../import/job/import_report.dart';
 import '../reader/annotation/ink/ink_model.dart';
+import '../reader/marks/piece_pages.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/practice/practice_cues.dart';
 import '../trash/earlier_version_actions.dart';
@@ -37,20 +39,24 @@ Future<EarlierVersion> savePageEdits(
 /// Rewrites [score]'s PDF as [picks], and moves its ink, marks and
 /// audio's page turns to follow their pages. The score as it was goes to the Trash: returns that
 /// version, for Undo ([undoToEarlierVersion]). See [EarlierVersions.keep]
-/// for [settle].
+/// for [settle]. The ink and marks of its pieces move too. There must be a
+/// page left.
 Future<EarlierVersion> rewritePages(
   Score score,
   List<PagePick> picks, {
   PickedPdfs files = const {},
   Duration settle = Duration.zero,
 }) async {
-  final now = Library.shared.liveScore(score.id) ?? score;
+  if (picks.isEmpty) throw ArgumentError.value(picks, 'picks', 'no pages');
+  final library = Library.shared;
+  final now = library.liveScore(score.id) ?? score;
   final turns = [for (final p in picks) p.quarterTurns % 4];
   final turned = turns.any((t) => t != 0);
   final aspects = turned ? await pageAspects(now) : const <double>[];
   final bytes = await assemblePdf(now, picks, files: files);
   final before = await keepEarlierVersion(now, settle: settle);
-  await Library.shared.replacePdf(now, bytes);
+  await library.replacePdf(now, bytes);
+  final starts = {for (final i in library.itemsOf(now)) i.id: i.from};
   // Inserted pages have no ink or marks of this score's.
   final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
   ScoreInk.of(score.id).remapPages(order);
@@ -59,6 +65,19 @@ Future<EarlierVersion> rewritePages(
   if (turned) {
     turnScoreInk(ScoreInk.of(score.id), order, turns, aspects);
     turnScoreMarks(ScoreMarks.of(score.id), turns);
+    for (final MapEntry(key: id, value: from) in starts.entries) {
+      final piece = library.liveScore(id);
+      if (piece == null) continue;
+      final own = turns.skip(piece.from).toList();
+      if (own.take(piece.pages).every((t) => t == 0)) continue;
+      turnScoreInk(
+        ScoreInk.of(id),
+        pieceOrder(order, piece.from, from),
+        own,
+        aspects.skip(from).toList(),
+      );
+      turnScoreMarks(ScoreMarks.of(id), own);
+    }
   }
   return before;
 }
@@ -82,16 +101,24 @@ Future<Score> extractPages(
   return made;
 }
 
-/// Asks for a PDF to insert pages from; null when cancelled.
+/// Asks for a PDF to insert pages from; null when cancelled. Throws
+/// [ImportFailure] for one that doesn't open: with it in, the pages
+/// couldn't be saved.
 Future<({String key, String name, int pages, Uint8List bytes})?>
 pickPdfToInsert() async {
   final f = await pickPdf();
   if (f == null) return null;
   final bytes = await f.readAsBytes();
+  final (:pages, :locked) = await checkPdf(bytes);
+  if (pages == null) {
+    throw ImportFailure(
+      locked ? ImportProblem.passwordProtected : ImportProblem.unreadable,
+    );
+  }
   return (
     key: 'file:${DateTime.now().microsecondsSinceEpoch}',
     name: f.name,
-    pages: await pdfPageCount(bytes),
+    pages: pages,
     bytes: bytes,
   );
 }

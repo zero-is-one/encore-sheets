@@ -1,4 +1,5 @@
 import '../ink/ink_model.dart';
+import '../stamps/carried_images.dart';
 import 'annotation_layer.dart';
 import 'shared_layers.dart';
 
@@ -75,10 +76,11 @@ extension ScoreLayers on ScoreInk {
     relabel(ids);
   }
 
-  /// This score's ink to send to someone else: as saved, and the names of
-  /// the shared layers it's on, which they may not have.
+  /// This score's ink to send to someone else: as saved, with the pictures
+  /// its stamps draw and the names of the shared layers it's on, which they
+  /// may not have.
   Map<String, Object?> toPackage() => {
-    ...toJson(),
+    ...packStampImages(toJson()),
     'shared': [
       for (final l in SharedLayers.all)
         if (usesLayer(l.id)) l.toJson(),
@@ -89,7 +91,7 @@ extension ScoreLayers on ScoreInk {
   /// layer that was deleted since comes back as this score's own, so the
   /// ink on it shows.
   void restorePackage(Map<String, Object?> json) {
-    restore({...json}..remove('shared'));
+    restore(unpackStampImages({...json}..remove('shared')));
     final ids = <int, int>{};
     for (final l in AnnotationLayer.listFromJson(json['shared'])) {
       if (layerById(l.id) != null) continue;
@@ -107,7 +109,7 @@ extension ScoreLayers on ScoreInk {
   /// ids; but a shared layer that's also one here (the same id and name)
   /// stays that. Files from before layers were sent keep their ids.
   void readPackage(Map<String, Object?> json) {
-    restore({...json}..remove('layers'));
+    restore(unpackStampImages({...json}..remove('layers')));
     final ids = <int, int>{};
     for (final l in [
       ...AnnotationLayer.listFromJson(json['layers']),

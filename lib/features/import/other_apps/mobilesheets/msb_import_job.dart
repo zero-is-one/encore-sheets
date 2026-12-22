@@ -76,6 +76,11 @@ class MsbImportJob {
         continue;
       }
       if (choices.skipTitles.contains(song.title.trim())) continue;
+      if (source.inChangedBook(source.plans[song.id])) {
+        // Its page numbers would name other pages of the book here.
+        result.note(OtherAppNote.pagesDiffer);
+        continue;
+      }
       try {
         await _song(song, scores);
       } on Object catch (e) {
@@ -157,6 +162,7 @@ class MsbImportJob {
   /// already has): null when the score's page count differs.
   Future<MsTarget?> _existingTarget(MsSong song, int id) async {
     final pages = source.library.byId(id).pages;
+    if (source.inChangedBook(source.plans[song.id])) return null;
     switch (source.plans[song.id]) {
       case MsWhole(:final stored):
         if (stored.pages != pages) return null;
@@ -226,7 +232,7 @@ class MsbImportJob {
         final (parent, sizes) = await _parent(file, stored);
         final marks = ScoreMarks.of(parent.id);
         final b = Bookmark(
-          title: song.title.isEmpty ? file.name : song.title,
+          title: MsbSource.itemTitle(song, file),
           start: from,
           end: to,
           color: EncoreColors.amber,

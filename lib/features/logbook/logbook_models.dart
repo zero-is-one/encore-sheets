@@ -6,6 +6,7 @@ library;
 import 'package:intl/intl.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/library/library.dart';
 
 /// What the analytics and goals count: items (scores and bookmarks) or
 /// setlists.
@@ -83,6 +84,20 @@ enum GoalTerm {
   };
 }
 
+/// What the score ('s12') or setlist ('lspring') [id] is called now;
+/// [saved], its name when it was picked, once it's gone.
+String? targetTitleNow(String? id, String? saved) {
+  if (id == null || id.isEmpty) return saved;
+  final rest = id.substring(1);
+  final now = id.startsWith('l')
+      ? Library.shared.setlistById(rest)?.name
+      : switch (int.tryParse(rest)) {
+          final score? => Library.shared.tryById(score)?.title,
+          null => null,
+        };
+  return now ?? saved;
+}
+
 /// A minimum amount of playing per [term], for one item or setlist
 /// ([targetId]) or for everything when it's null.
 class Goal {
@@ -100,9 +115,12 @@ class Goal {
   final GoalTerm term;
   final LogbookSubject subject;
   final String? targetId;
+
+  /// Its name when it was picked (see [targetTitleNow]).
   final String? targetTitle;
 
-  String title(AppLocalizations l10n) => targetTitle ?? l10n.logbookAllPractice;
+  String title(AppLocalizations l10n) =>
+      targetTitleNow(targetId, targetTitle) ?? l10n.logbookAllPractice;
 
   /// "Daily · 20m".
   String summary(AppLocalizations l10n) {
@@ -186,7 +204,7 @@ class ReportTemplate {
   final String? targetTitle;
 
   String scope(AppLocalizations l10n) {
-    if (targetTitle != null) return targetTitle!;
+    if (targetTitleNow(targetId, targetTitle) case final title?) return title;
     if (items && setlists) return l10n.logbookAllItemsAndSetlists;
     return setlists ? l10n.logbookAllSetlists : l10n.logbookAllItems;
   }

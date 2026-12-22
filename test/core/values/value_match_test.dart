@@ -88,6 +88,12 @@ void main() {
       expect(isNoChange(valuesChange(before, before, 2)), isTrue);
     });
 
+    test('a value taken off and added in another spelling stays', () {
+      const change = (added: ['Fauré'], removed: ['Faure']);
+      expect(applyValuesChange(['Faure', 'Ravel'], change), ['Ravel', 'Fauré']);
+      expect(applyValuesChange(['Ravel'], change), ['Ravel', 'Fauré']);
+    });
+
     test('single keeps one value', () {
       expect(withValue({'C major': 1}, 'D minor', 1, single: true), {
         'D minor': 1,

@@ -133,6 +133,31 @@ void main() {
     expect(ScoreMarks.of(set.first.id).links, isEmpty);
   });
 
+  test(
+    "the player's own practice notes come back, the leader's once",
+    () async {
+      ScoreMarks.of(set.first.id)
+        ..notes.add(PracticeNote(text: 'Everyone softer', page: 1))
+        ..changed();
+      await share(keep: false);
+      final s = follower.leaderScore!;
+      ScoreMarks.of(s.id)
+        ..notes.insert(0, PracticeNote(text: 'My bowing'))
+        ..changed();
+      await leader.leave();
+      await until(() => follower.role == EnsembleRole.none);
+      expect(store.pending?.ownKept, isTrue);
+      store.acknowledge(store.pending!);
+
+      store = await restarted();
+      follower = player();
+      await share(keep: false);
+      expect([
+        for (final n in ScoreMarks.of(follower.leaderScore!.id).notes) n.text,
+      ], unorderedEquals(['Everyone softer', 'My bowing']));
+    },
+  );
+
   test('keeping on: the player is asked, and keeps them', () async {
     draw(set.first);
     await share(keep: true);
@@ -154,6 +179,29 @@ void main() {
     expect(bytesOf(kept), pdf);
     expect(ScoreInk.of(kept.id).on(1), hasLength(2));
     expect({for (final s in Library.shared.scores) s.title}, {'One', 'Two'});
+  });
+
+  test('keeping on: an older version still open is not kept too', () async {
+    await share(keep: true);
+    final old = follower.leaderScore!;
+    store.reading(old.id, shown: true);
+    draw(set.first);
+    Library.bumpRevision(set.first.id);
+    leader
+      ..share(set.first, set)
+      ..publish((title: set.first.title, uid: set.first.uid, page: 0));
+    await until(() => follower.sharedScore(old.uid)?.id != old.id, 'new ink');
+    final now = follower.sharedScore(old.uid)!;
+    onlyTheLeaderHas();
+    await leader.leave();
+    await until(() => store.pending != null);
+    final to = await store.keepAll(store.pending!);
+    expect(Library.shared.scores, hasLength(2));
+    expect(to[old.id], to[now.id]);
+    expect(store.keptAs(old.id), to[now.id]);
+    expect(ScoreInk.of(to[now.id]!).on(1), hasLength(1));
+    store.reading(old.id, shown: false);
+    expect(store.sessions, isEmpty);
   });
 
   test('keeping a score and importing a PDF use distinct files', () async {

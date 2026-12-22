@@ -55,6 +55,9 @@ class _ImportRunViewState extends State<ImportRunView> {
   /// What earlier runs did with the files not tried again.
   final _earlier = <ImportOutcome>[];
 
+  /// A run was cancelled: the files it left out aren't tried again.
+  bool _cancelled = false;
+
   @override
   void initState() {
     super.initState();
@@ -63,13 +66,14 @@ class _ImportRunViewState extends State<ImportRunView> {
 
   void _run({bool first = false}) => AppWork.during(_job.run).then((r) {
     if (!mounted) return;
+    _cancelled |= r.cancelled;
     final quiet = r.problems.isEmpty && !r.cancelled && r.total == 1;
     if (first && quiet) return Navigator.of(context).pop(r);
     setState(
       () => _report = ImportReport(
         [..._earlier, ...r.outcomes],
         total: widget.job.units.length,
-        cancelled: r.cancelled,
+        cancelled: _cancelled,
       ),
     );
   });

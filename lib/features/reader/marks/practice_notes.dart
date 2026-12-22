@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -65,6 +66,43 @@ mixin ScoreNotes on ChangeNotifier {
     _typed = Timer(const Duration(milliseconds: 600), notesChanged);
   }
 
+  /// Words are being typed and not saved yet.
+  @protected
+  bool get typing => _typed != null;
+
+  /// Lets go of words waiting to be saved.
+  @protected
+  void dropTyped() {
+    _typed?.cancel();
+    _typed = null;
+  }
+
+  /// These notes were read again from storage, changed there: goes on with
+  /// [old]'s, as saved in [was]. What [old] changed since is put in these,
+  /// its draft too, and notes that say the same stay the same objects, so
+  /// one being edited stays on screen.
+  @protected
+  void takeOverNotes(ScoreNotes old, List<PracticeNote> was) {
+    String say(PracticeNote n) => jsonEncode(n.toJson());
+    noteDraft = old.noteDraft;
+    final mine = {for (final n in old.notes) say(n): n};
+    final before = {for (final n in was) say(n)};
+    final theirs = {for (final n in notes) say(n)};
+    final merged = [
+      for (final e in mine.entries)
+        if (!before.contains(e.key) && !theirs.contains(e.key)) e.value,
+      for (final n in notes)
+        if (mine[say(n)] case final same?)
+          same
+        else if (!before.contains(say(n)))
+          n,
+    ];
+    notes
+      ..clear()
+      ..addAll(merged);
+    if (old.typing) noteTyped();
+  }
+
   /// Takes [list] as the notes, without saving: the main app's copy, once
   /// it has saved them (or another window changed them). Updated in place,
   /// so a note being edited stays on screen. Not while one is being typed:
@@ -81,15 +119,28 @@ mixin ScoreNotes on ChangeNotifier {
     notesChanged();
   }
 
+  /// Unchanged notes are told by what they say; the rest are paired from
+  /// the end, since new ones go on top.
   void _merge(List<PracticeNote> list) {
-    for (var i = 0; i < list.length && i < notes.length; i++) {
-      notes[i]
+    final merged = [...list];
+    final left = [...notes];
+    final changed = <int>[];
+    for (final (i, n) in list.indexed) {
+      final at = left.indexWhere(
+        (o) => o.text == n.text && o.page == n.page && o.color == n.color,
+      );
+      at < 0 ? changed.add(i) : merged[i] = left.removeAt(at);
+    }
+    for (final i in changed.reversed) {
+      if (left.isEmpty) break;
+      merged[i] = left.removeLast()
         ..text = list[i].text
         ..page = list[i].page
         ..color = list[i].color;
     }
-    if (notes.length > list.length) notes.length = list.length;
-    notes.addAll(list.skip(notes.length).toList());
+    notes
+      ..clear()
+      ..addAll(merged);
   }
 
   /// Moves the notes along with their pages ([to]: new page by old one);

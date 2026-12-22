@@ -515,7 +515,7 @@
       <h3>Select, copy and move</h3>
       <ul>
         <li>With <strong>Select</strong> on <strong>Ink</strong>, draw a <strong>Box</strong> or a <strong>Lasso</strong> around markings. Drag them to move them, or copy, cut, recolor or delete them. After copying, turn to any page and tap where to paste.</li>
-        <li>Switch <strong>Select</strong> to <strong>Printed music</strong> to copy a piece of the page itself, such as a repeated passage, and paste it somewhere else in the score.</li>
+        <li>Switch <strong>Select</strong> to <strong>Printed music</strong> to copy a piece of the page itself, such as a repeated passage, and paste it somewhere else in the score. Music you cut comes back if you leave the score without pasting it.</li>
         <li>Double-tap a note, stamp or stroke to pick it up.</li>
       </ul>
       <h3>Drawing with a stylus</h3>
@@ -590,8 +590,8 @@
       <ul>
         <li>Hold a page and drag it to move it. Hold it near the top or bottom edge to scroll through a long score.</li>
         <li>Select several pages, then hold and drag any one of them to move them all together.</li>
-        <li>Tap pages to select them, then rotate, duplicate or delete them, or make a new score from them with <strong>Extract to new score</strong>.</li>
-        <li><strong>Insert pages</strong> adds pages from another score or a file, or blank ones.</li>
+        <li>Tap pages to select them, then rotate, duplicate or delete them, or make a new score from them with <strong>Extract to new score</strong>. A score always keeps at least one page.</li>
+        <li><strong>Insert pages</strong> adds pages from another score or a file, or blank ones. A PDF with a password has to have it removed first.</li>
         <li><strong>Undo</strong> takes back your changes one at a time. With a keyboard, use Ctrl+Z (Cmd+Z on a Mac).</li>
         <li>Pasted music follows the pages you rearrange. Deleting either the original page or the page you pasted onto removes the paste.</li>
         <li><strong>Done</strong> saves the changes, and ink and marks follow their pages. Tap <strong>Undo</strong> right after to take it all back. Later, the version from before is in <a href="#sync">Trash</a>.</li>
@@ -676,7 +676,7 @@
       <p>When you drag files over the window, <strong>Drop to import</strong> appears; let go to import them. A window opened with <strong>New window</strong> only shows scores and doesn't take files.</p>
       <h3>Markings for scores you already have</h3>
       <p>When a backup's score is already in your library, it isn't added again, but the markings, bookmarks, audio and categories you tick are added to it. Anything it already has, such as markings from an earlier import of the same backup, isn't added twice, and its own title, rating, composer, genre and key stay.</p>
-      <p>To bring over only markings and the like, untick <strong>Scores and their files</strong>. They then go onto the matching scores in your library, and scores your library doesn't have are skipped and listed when the import finishes. If your copy of a score has a different number of pages from the backup's, its markings and bookmarks are skipped too, so nothing lands on the wrong page.</p>
+      <p>To bring over only markings and the like, untick <strong>Scores and their files</strong>. They then go onto the matching scores in your library, and scores your library doesn't have are skipped and listed when the import finishes. If your copy of a score has a different number of pages from the backup's, its markings and bookmarks are skipped too, so nothing lands on the wrong page. Songs of a book whose pages you have changed since are left out in the same way.</p>
 
       <h2 id="library">Your library</h2>
       <h3>The Scores list</h3>
@@ -838,7 +838,7 @@
         <li><strong>Volume</strong> changes only this audio.</li>
         <li>The <strong>⋯</strong> on a track or take renames it, shares the file, uses it with other scores, or removes it from this one. Removing a take you haven't saved to the library deletes it; tap <strong>Undo</strong> in the message to bring it back. A track stays in your audio library: delete the ones no score uses in <a href="#settings">Settings › Storage</a>.</li>
       </ul>
-      <p>To repeat a passage of the audio track while it plays, tap the <strong>Loop</strong> button (the repeat arrows) where the passage starts, then again where it ends: playing jumps back to the start each time it reaches the end. After that the button switches the loop on and off and keeps its points. To nudge the start or end a second at a time, or to clear them, open the <strong>Loop</strong> setting under the player.</p>
+      <p>To repeat a passage of the audio track while it plays, tap the <strong>Loop</strong> button (the repeat arrows) where the passage starts, then again where it ends: playing jumps back to the start each time it reaches the end. After that the button switches the loop on and off and keeps its points. To nudge the start or end a second at a time, or to clear them, open the <strong>Loop</strong> setting under the player. With <strong>Turn pages with the audio</strong> on, jumping back to the start also turns back to its page.</p>
       <p><strong>While playing</strong> holds three switches for a track or take:</p>
       <ul>
         <li><strong>Stay on this score</strong>: while audio plays, turns and scrolling stay inside this piece. Choosing another piece from the title menu, seek bar or page grid stops the audio and opens your selection.</li>
@@ -1010,7 +1010,7 @@
         <li><strong>Auto-lock</strong> lets the screen sleep while you read. It's off at first, so the screen stays on.</li>
         <li><strong>Language</strong> follows your device, or pick one of the app's languages.</li>
         <li><strong>App icon</strong> changes the icon on the home screen (tablets only).</li>
-        <li><strong>Reset</strong> puts every setting back to how it was on first run. Scores, setlists and markings stay.</li>
+        <li><strong>Reset</strong> puts every setting back to how it was on first run. Scores, setlists and markings stay, and so do your pens, stamps, presets, own display modes and passcode.</li>
       </ul>
       <h3>Page turning</h3>
       <ul>

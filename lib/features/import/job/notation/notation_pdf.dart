@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:crisp_notation_core/crisp_notation_core.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/text_file.dart';
 import '../import_units.dart';
 import 'abc.dart';
 
@@ -94,7 +95,7 @@ List<Engraved> engraveNotationWith(
   switch (format) {
     case NotationFormat.abc:
       out = [
-        for (final tune in splitAbcTunes(_text(bytes)))
+        for (final tune in splitAbcTunes(decodeTextFile(bytes)))
           engrave(
             () => MultiPartScore.fromStaffSystem(abcStaves(tune)),
             source: tune,
@@ -110,19 +111,17 @@ List<Engraved> engraveNotationWith(
       out = [
         engrave(
           () => multiPartScoreFromMscx(
-            zipped ? readMscxFromMscz(bytes) : _text(bytes),
+            zipped ? readMscxFromMscz(bytes) : decodeTextFile(bytes),
           ),
         ),
       ];
     case NotationFormat.lilyPond:
-      out = [engrave(() => multiPartFromLilyPond(_text(bytes)))];
+      out = [engrave(() => multiPartFromLilyPond(decodeTextFile(bytes)))];
   }
   final scores = out.nonNulls.toList();
   if (scores.isEmpty) throw const FormatException('no music to print');
   return scores;
 }
-
-String _text(Uint8List bytes) => utf8.decode(bytes, allowMalformed: true);
 
 /// [score] engraved, or null when it holds no notes or rests.
 Engraved? _engrave(

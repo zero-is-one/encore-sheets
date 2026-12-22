@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_protocol.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
 import 'package:encore_sheets/features/ensemble/shared/shared_scores.dart';
@@ -153,5 +154,18 @@ void main() {
     await until(() => follower.state != null);
     expect(follower.matchOf(mine), PageMatch.follows);
     expect(follower.matchOf(score), PageMatch.follows);
+  });
+
+  test("a piece is compared again after its book's pages change", () async {
+    final book = addScore('Book', pages: 40);
+    score = Library.shared.addItem(book, title: 'Waltz', from: 3, to: 6);
+    await start();
+    expect(await settled(score), PageMatch.follows);
+    AppStorage.file(book.file!).writeAsBytesSync(pdfOf(6000, 77));
+    Library.bumpRevision(book.id);
+    // The leader hasn't said so yet.
+    expect(await settled(score), PageMatch.different);
+    play(score);
+    await until(() => follower.matchOf(score) == PageMatch.follows);
   });
 }

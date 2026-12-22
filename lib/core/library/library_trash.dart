@@ -45,7 +45,8 @@ extension LibraryTrash on Library {
   /// Brings score [id] back from the Trash (an edit, so it wins over the
   /// deletion on other devices).
   /// An item brings back its parent; a score brings back the items
-  /// deleted with it.
+  /// deleted with it. They leave libraries deleted meanwhile, and take the
+  /// places setlists kept for them.
   void recover(int id) {
     final t = _trash.where((t) => t.score.id == id).firstOrNull;
     if (t == null) return;
@@ -64,12 +65,21 @@ extension LibraryTrash on Library {
       Library.documentChanged?.call(t.score.id);
     }
     final now = DateTime.now();
-    _scores = [
-      ..._scores,
-      for (final x in back)
-        Library._edited(x.score).stamped([ScoreSection.details], now),
-    ];
+    _scores = [..._scores, for (final x in back) _outOfTrash(x.score, now)];
+    fillWaitingSlots();
     _changed();
+  }
+
+  /// [s] as recovered at [now], out of the libraries that are gone.
+  Score _outOfTrash(Score s, DateTime now) {
+    final there = [
+      for (final uid in s.libraries)
+        if (libraryByUid(uid) != null) uid,
+    ];
+    return Library._edited(s.copyWith(libraries: there)).stamped([
+      ScoreSection.details,
+      if (there.length != s.libraries.length) ScoreSection.groups,
+    ], now);
   }
 
   /// Erases the trashed scores, with their files, and setlists for good.
@@ -116,6 +126,14 @@ extension LibraryTrash on Library {
       for (final (slot, id) in l.scoreIds.indexed)
         if (!gone(id)) slot,
     ]);
+    for (final l in _setlists) {
+      if (!l.scoreIds.any(gone)) continue;
+      // Left at an erased score: at the one after it.
+      _movePlaces(
+        l.id,
+        (slot) => slot - l.scoreIds.take(slot).where(gone).length,
+      );
+    }
     _setlists = [
       for (final l in _setlists)
         if (l.scoreIds.any(gone)) _changes.lists[l.id] = without(l) else l,
@@ -168,7 +186,7 @@ extension LibraryTrash on Library {
     _Files.invalidate(t.score.file);
     EarlierVersions.shared.removeFor(t.score.uid);
     PdfSources.shared.remove(t.score.uid);
-    _deleteFiles(t.score);
+    _eraseFiles(t.score);
   }
 
   static const _idsDoc = 'score_ids';
@@ -176,16 +194,4 @@ extension LibraryTrash on Library {
   /// The highest id an erased score had.
   static int get _lastErasedId =>
       AppStorage.read(_idsDoc)?['erased'] as int? ?? 0;
-
-  void _deleteFiles(Score s) {
-    if (!AppStorage.persistent) return;
-    final f = s.file;
-    if (f != null && !f.startsWith('asset:')) {
-      final file = AppStorage.file(f);
-      if (file.existsSync()) file.deleteSync();
-    }
-    for (final doc in ['marks/${s.id}', 'ink/${s.id}', 'score/${s.id}']) {
-      AppStorage.remove(doc);
-    }
-  }
 }

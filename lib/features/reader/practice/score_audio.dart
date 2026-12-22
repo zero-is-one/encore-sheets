@@ -59,6 +59,10 @@ class ScoreAudio extends ChangeNotifier {
   /// Deletes a take's file.
   void Function(Take take)? deleteFile;
 
+  /// Puts a deleted take back once this has closed: where the score is
+  /// open now, or in what's saved for it.
+  void Function(Take take, int at, List<PageCue> cues)? putBackClosed;
+
   final List<Take> takes = [];
 
   /// Each source's learnt page turns, by [AudioSource.key] (the loaded
@@ -214,13 +218,12 @@ class ScoreAudio extends ChangeNotifier {
       player.pause();
       micDenied = false;
       recording = Duration.zero;
-      _clock = Timer.periodic(const Duration(seconds: 1), (_) {
-        recording = recording! + const Duration(seconds: 1);
-        notifyListeners();
-      });
       final path = _recordingTo = newTakePath?.call();
       notifyListeners();
-      if (path == null) return true;
+      if (path == null) {
+        _startClock();
+        return true;
+      }
       _startingRecording = true;
       final started = await _recorder.start(path);
       _startingRecording = false;
@@ -234,8 +237,19 @@ class ScoreAudio extends ChangeNotifier {
         notifyListeners();
         return false;
       }
+      // Only now is anything recorded: the system may have asked for the
+      // microphone first.
+      if (_recordingTo == path) _startClock();
     }
     return true;
+  }
+
+  /// Counts the seconds recorded.
+  void _startClock() {
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      recording = recording! + const Duration(seconds: 1);
+      notifyListeners();
+    });
   }
 
   /// [take]'s file is complete: only now can it be loaded.
@@ -324,12 +338,17 @@ class ScoreAudio extends ChangeNotifier {
     return () {
       if (settled) return;
       settled = true;
-      takes.insert(at.clamp(0, takes.length), take);
-      if (cues.isNotEmpty) cueMap[s.key] = cues;
-      if (!_closed && current == null) ensureCurrent();
-      onSaved?.call();
-      notifyListeners();
+      _closed ? putBackClosed?.call(take, at, cues) : putBack(take, at, cues);
     };
+  }
+
+  /// Puts a deleted [take] back at [at], with its page turns.
+  void putBack(Take take, int at, List<PageCue> cues) {
+    takes.insert(at.clamp(0, takes.length), take);
+    if (cues.isNotEmpty) cueMap[takeKey(take)] = cues;
+    if (current == null) ensureCurrent();
+    onSaved?.call();
+    notifyListeners();
   }
 
   /// Saves take [s] to the library, so other scores can use it; returns

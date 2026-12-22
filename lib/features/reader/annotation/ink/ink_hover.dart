@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/encore_colors.dart';
 import '../stamps/stamps.dart' show StampImages;
 import '../stylus/pen_hover.dart';
 import 'ink_model.dart';
@@ -159,13 +160,13 @@ sealed class HoverMark {
       ..drawPath(
         shape,
         line
-          ..color = const Color(0xCCFFFFFF)
+          ..color = EncoreColors.hoverLight
           ..strokeWidth = 3 * px,
       )
       ..drawPath(
         shape,
         line
-          ..color = const Color(0xCC333333)
+          ..color = EncoreColors.hoverDark
           ..strokeWidth = px,
       );
   }

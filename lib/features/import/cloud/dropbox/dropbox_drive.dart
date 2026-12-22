@@ -96,7 +96,7 @@ class DropboxDrive implements CloudDrive {
   @override
   Future<Uint8List> download(CloudEntry file) => _guard(() async {
     final r = await _api.content('files/download', {'path': file.id});
-    return r.stream.toBytes();
+    return _api.read(r);
   });
 
   /// The signed-in account's name for the account list: its email, else

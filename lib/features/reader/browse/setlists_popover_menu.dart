@@ -108,6 +108,7 @@ extension _SetlistMenu on _SetlistsPopoverState {
       height: panel.height,
       size: size,
       wide: wide,
+      fits: menu.kind == SetlistsMenuKind.addTo,
       onClose: _closeMenu,
       child: child,
     );

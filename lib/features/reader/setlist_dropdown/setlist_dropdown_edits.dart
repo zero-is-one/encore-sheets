@@ -25,6 +25,37 @@ extension _Edits on _SetlistDropdownState {
     widget.onEdited(_openSlot);
   }
 
+  /// The order changed elsewhere (Undo, sync): the selection stays on the
+  /// same pieces, a repeated score's told apart by which time it comes. A
+  /// menu open for a slot closes.
+  void _followOrder() {
+    final before = _order;
+    final now = _setlist.scoreIds;
+    if (listEquals(before, now)) return;
+    _menu = null;
+    if (_selected case final selected?) {
+      _selected = {
+        for (final s in selected)
+          if (s < before.length)
+            ?_slotOf(
+              now,
+              before[s],
+              before.take(s).where((id) => id == before[s]).length,
+            ),
+      };
+      if (_selected!.isEmpty) _editing = false;
+    }
+  }
+
+  /// The slot in [ids] where score [id] comes after [skip] others of it.
+  static int? _slotOf(List<int> ids, int id, int skip) {
+    var left = skip;
+    for (final (i, x) in ids.indexed) {
+      if (x == id && left-- == 0) return i;
+    }
+    return null;
+  }
+
   /// Every slot, in order.
   List<int> get _slots => [
     for (var s = 0; s < _setlist.scoreIds.length; s++) s,

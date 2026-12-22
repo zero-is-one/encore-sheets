@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../layers/score_layers.dart';
 import '../rail/text_look.dart';
 import 'ink_model.dart';
 
@@ -8,7 +9,7 @@ import 'ink_model.dart';
 /// [original] being changed. Typing and style changes go to [draft]; the
 /// page gets it in one undo step when the edit ends ([commit]).
 class TextEdit extends ChangeNotifier {
-  TextEdit._(this.ink, this.page, this.original, this._draft)
+  TextEdit._(this._ink, this.page, this._original, this._draft)
     : controller = TextEditingController(text: _draft.text) {
     controller
       ..selection = TextSelection.collapsed(offset: _draft.text.length)
@@ -23,11 +24,13 @@ class TextEdit extends ChangeNotifier {
   TextEdit.open(ScoreInk ink, int page, InkItem item)
     : this._(ink, page, item, item);
 
-  final ScoreInk ink;
+  ScoreInk get ink => _ink;
+  ScoreInk _ink;
   final int page;
 
   /// The note as it was before the edit; null for a new one.
-  final InkItem? original;
+  InkItem? get original => _original;
+  InkItem? _original;
 
   final TextEditingController controller;
   final focus = FocusNode(debugLabel: 'text note');
@@ -116,6 +119,21 @@ class TextEdit extends ChangeNotifier {
     if (empty) return null;
     ink.add(page, done);
     return ink.on(page).length - 1;
+  }
+
+  /// The page's ink was read again from storage: the note goes on [now].
+  /// Another device may have changed or deleted the one being edited: then
+  /// what was typed is a note of its own, and an untouched edit is nothing.
+  void moveTo(ScoreInk now) {
+    if (_original case final was?) {
+      final at = now.on(page).where((i) => i.kind == was.kind && _same(i, was));
+      _original = at.firstOrNull;
+      if (at.isEmpty && _same(_draft, was)) controller.clear();
+    }
+    _ink = now;
+    if (now.layerById(_draft.layer) == null) {
+      _draft = _draft.onLayer(now.activeLayer.id);
+    }
   }
 
   static bool _same(InkItem a, InkItem b) =>

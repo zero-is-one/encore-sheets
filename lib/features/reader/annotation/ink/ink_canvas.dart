@@ -26,6 +26,7 @@ import 'ink_hover.dart';
 import 'ink_lasso.dart';
 import 'ink_live_stroke.dart';
 import 'ink_model.dart';
+import 'ink_page_space.dart';
 import 'ink_painter.dart';
 import 'ink_shapes.dart';
 import 'ink_text_dialog.dart';
@@ -99,6 +100,10 @@ class _InkCanvasState extends State<InkCanvas> {
   /// A press away from the note being typed: lifting ends the note (a
   /// second finger, a pinch, doesn't).
   bool _finishOnUp = false;
+
+  /// Select with ink copied: where the press pasting it went down. Lifting
+  /// pastes (a second finger, a pinch, doesn't).
+  Offset? _pasteAt;
 
   /// The Stamps tool: where the stamp being aimed would land (page
   /// fractions), where the press began (pixels) and whether by finger.
@@ -196,10 +201,11 @@ class _InkCanvasState extends State<InkCanvas> {
         _endAim(place: false);
         return;
       }
-      // Another finger (or the stylus) while the eraser is dragged: nothing
-      // is rubbed out. A palm resting while "Finger draws" is off doesn't
-      // count.
-      if (_erasingByDrag && _accepts(e)) {
+      // Another finger (or the stylus) while the eraser is down, or a finger
+      // is about to paste: nothing is rubbed out or pasted. A palm resting
+      // while "Finger draws" is off doesn't count.
+      if ((_erasingByDrag || _erasingByTap || (_pasteAt != null && !_stylus)) &&
+          _accepts(e)) {
         _abandon();
         return;
       }
@@ -244,8 +250,9 @@ class _InkCanvasState extends State<InkCanvas> {
       _s.stylusDown = true;
       _s.onStylusDown?.call();
     }
-    if (_undoButton(e) && _s.undo()) {
-      // The undo went to another page: this press draws nothing.
+    if (_undoButton(e)) {
+      // The whole press is the undo: it draws nothing.
+      _s.undo();
       _pointer = null;
       _s.stylusDown = false;
       if (_stylus) _s.onStylusUp?.call();
@@ -256,6 +263,10 @@ class _InkCanvasState extends State<InkCanvas> {
     final at = _point(e, size);
     switch (_active!) {
       case AnnotationTool.select:
+        if (_s.copiedInk != null) {
+          _pasteAt = _frac(e.localPosition, size);
+          return;
+        }
         if (_startTextResize(e.localPosition, size)) return;
         if (_startResize(e.localPosition, size)) return;
         final sel = _s.inkSelection;
@@ -276,15 +287,8 @@ class _InkCanvasState extends State<InkCanvas> {
       case AnnotationTool.eraser:
         // Erasing puts the eraser's options away.
         if (_s.optionsOpen) _s.update(() => _s.optionsOpen = false);
-        switch (ToolSettings.shared.erase) {
-          case EraseMode.drag:
-            // The trail shows in red; lifting rubs it out (see `_up`).
-            break;
-          case EraseMode.tap:
-            _eraseTap(at);
-          case EraseMode.box:
-            break;
-        }
+      // Lifting erases (see `_up`): a second finger may still make it a
+      // pinch.
       default:
     }
     setState(() {
@@ -299,7 +303,7 @@ class _InkCanvasState extends State<InkCanvas> {
   }
 
   void _move(PointerMoveEvent e, Size size) {
-    if (e.pointer != _pointer || _finishOnUp) return;
+    if (e.pointer != _pointer || _finishOnUp || _pasteAt != null) return;
     if (_textResize != null) {
       _textResizeTo(e.localPosition, size);
       return;
@@ -341,6 +345,11 @@ class _InkCanvasState extends State<InkCanvas> {
       if (e is! PointerCancelEvent) _s.finishText();
       return;
     }
+    if (_pasteAt case final at?) {
+      _pasteAt = null;
+      if (e is! PointerCancelEvent) _paste(at);
+      return;
+    }
     if (_textResize != null) {
       _endTextResize();
       return;
@@ -373,13 +382,7 @@ class _InkCanvasState extends State<InkCanvas> {
       _lastTap = null;
       _selectBox();
     } else if (_active == AnnotationTool.eraser) {
-      switch (ToolSettings.shared.erase) {
-        case EraseMode.box:
-          _eraseBox();
-        case EraseMode.drag when e is! PointerCancelEvent:
-          _eraseTrail();
-        default:
-      }
+      if (e is! PointerCancelEvent) _erase();
     } else if (_active == AnnotationTool.text) {
       if (e is! PointerCancelEvent) _textUp();
     } else if (item != null) {
@@ -393,17 +396,10 @@ class _InkCanvasState extends State<InkCanvas> {
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
-        final selecting = _s.tool == AnnotationTool.select;
         final selected = _s.inkPage == widget.page ? _s.inkSelection : <int>{};
         final listener = Listener(
           behavior: HitTestBehavior.opaque,
           onPointerDown: (e) {
-            if (selecting && _s.copiedInk != null) {
-              if (!_layerShown(e.timeStamp)) return;
-              _paste(_frac(e.localPosition, size));
-              _s.update(() => _s.copiedInk = null);
-              return;
-            }
             _down(e, size);
             _hover.pressed(e);
           },

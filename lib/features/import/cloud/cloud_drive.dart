@@ -1,3 +1,4 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../core/known_problem.dart';
@@ -33,6 +34,14 @@ class CloudEntry {
   /// package.
   bool get importable =>
       !folder && ImportKind.importable.contains(extensionOf(name));
+}
+
+/// A downloaded file as the importer takes it. Cloud names may have slashes
+/// in them ("Bach/Busoni.pdf"), which would cut the name short: off the web
+/// an [XFile]'s name is the last part of its path.
+XFile cloudFile(String name, Uint8List bytes) {
+  final plain = name.replaceAll(RegExp(r'[/\\]'), '_');
+  return XFile.fromData(bytes, name: plain, path: plain);
 }
 
 /// Browses one cloud account: list a folder, download a file.

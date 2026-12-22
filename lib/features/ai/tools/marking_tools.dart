@@ -173,7 +173,7 @@ abstract final class MarkingTools {
   }
 
   static Future<Map<String, Object?>> _list(Map<String, Object?> args) async {
-    final s = args.score('score_id');
+    final s = args.score('score_id', trashed: true);
     if (args['page'] == null) return _summary(s);
     final page = _page(args, s);
     return _onPage(

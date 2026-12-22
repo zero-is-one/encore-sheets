@@ -54,7 +54,11 @@ abstract final class PracticeStore {
     final j = AppStorage.read(_doc(id));
     if (j == null) return;
     _loadTools(j, t);
-    _joinTrack(id, (j['track'] as Map?)?.cast(), t.audio);
+    // Handed on, the player is the next score's.
+    if (t.audio.released) return;
+    final track = (j['track'] as Map?)?.cast<String, Object?>();
+    if (track != null) _restoreSettings(t.track, track);
+    _joinTrack(id, track, t.audio);
     t.audio.ensureCurrent();
   }
 
@@ -82,7 +86,10 @@ abstract final class PracticeStore {
       if (item.name != name) lib.rename(item.id, name);
       lib.attach(item.id, id);
       if (track['cues'] case final cues?) {
-        a.cueMap['lib:${item.id}'] = cuesFromJson(cues);
+        final key = 'lib:${item.id}';
+        a.cueMap[key] = cuesFromJson(cues);
+        // The loaded one's are in the player.
+        if (key == a.currentKey) a.setCues({...a.cueMap});
       }
     }
   }
@@ -101,6 +108,8 @@ abstract final class PracticeStore {
   ];
 
   static void _restoreSettings(AudioTrack p, Map<String, Object?> s) {
+    (double, int, int, double) heard() => (p.speed, p.pitch, p.cents, p.volume);
+    final was = heard();
     p
       ..speed = ((s['speed'] as num?)?.toDouble() ?? 1).clamp(
         AudioTrack.minSpeed,
@@ -119,6 +128,7 @@ abstract final class PracticeStore {
       ..stayOnScore = s['stay'] as bool? ?? false
       ..turnPages = s['turnPages'] as bool? ?? true
       ..loopOn = s['loopOn'] as bool? ?? true;
+    if (heard() != was) p.applySettings();
   }
 
   static void save(int id, PracticeTools t) {
@@ -144,15 +154,7 @@ abstract final class PracticeStore {
     AppStorage.write(_doc(id), {
       'metronome': t.metronome.toJson(),
       'tuner': t.tunerJson(),
-      'takes': [
-        for (final take in a.takes)
-          if (take.path case final p?)
-            {
-              'name': take.name,
-              'ms': take.length.inMilliseconds,
-              'path': AudioLibrary.relative(p),
-            },
-      ],
+      'takes': [for (final take in a.takes) ?_takeJson(take)],
       'player': {
         ...settings,
         'current': a.currentKey,
@@ -185,6 +187,35 @@ abstract final class PracticeStore {
     return f.path;
   }
 
+  /// Puts a deleted [take] of score [id], open nowhere, back at [at] in its
+  /// saved takes, with its page turns.
+  static void putBackTake(int id, Take take, int at, List<PageCue> cues) {
+    final j = AppStorage.read(_doc(id));
+    if (j == null) return;
+    final takes = [...?(j['takes'] as List?)];
+    if (_takeJson(take) case final saved?) {
+      takes.insert(at.clamp(0, takes.length), saved);
+    }
+    AppStorage.write(_doc(id), {
+      ...j,
+      'takes': takes,
+      if (cues.isNotEmpty)
+        'cues': {
+          ...?(j['cues'] as Map?)?.cast<String, Object?>(),
+          ScoreAudio.takeKey(take): cuesToJson(cues),
+        },
+    });
+  }
+
+  static Map<String, Object?>? _takeJson(Take take) => switch (take.path) {
+    null => null,
+    final p => {
+      'name': take.name,
+      'ms': take.length.inMilliseconds,
+      'path': AudioLibrary.relative(p),
+    },
+  };
+
   static void deleteTakeFile(Take take) {
     if (take.path case final p?) {
       final f = File(p);
@@ -193,7 +224,8 @@ abstract final class PracticeStore {
   }
 
   /// Asks for audio files, copies them into the library, puts them on
-  /// score [id] and loads the first. False when cancelled.
+  /// score [id] and loads the first. False when cancelled. The score may be
+  /// closed by then, or open in other tools than [t]'s: those get it.
   static Future<bool> pickTrack(
     int id,
     PracticeTools t, {
@@ -224,8 +256,11 @@ abstract final class PracticeStore {
       final item = await t.audio.library.importFile(f, score: id);
       firstId ??= item.id;
     }
-    t.audio.added(firstId!);
-    save(id, t);
+    // Closed: the library has put them on the score already.
+    if (PracticeTools.openFor(id) case final open?) {
+      open.audio.added(firstId!);
+      save(id, open);
+    }
     return true;
   }
 }

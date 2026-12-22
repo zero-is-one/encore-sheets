@@ -181,7 +181,11 @@ class _ScorePuts {
 /// Setlist [g] (as sent) for [lib]: its scores turned into local ids;
 /// scores this library doesn't have become empty slots that wait for them.
 Setlist setlistFromGroup(SideGroup g, Library lib) {
-  final ids = lib.idsByUid;
+  // One in the Trash keeps its place, as in any setlist.
+  final ids = {
+    for (final t in lib.trash) t.score.uid: t.score.id,
+    ...lib.idsByUid,
+  };
   final scoreIds = <int>[];
   final slots = <SetlistPlaceholder>[];
   final waiting = <int, String>{};

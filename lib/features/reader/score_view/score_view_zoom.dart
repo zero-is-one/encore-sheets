@@ -49,7 +49,7 @@ extension _Zoom on ScoreViewState {
     final s = size.width / w;
     return Matrix4.identity()
       ..translateByDouble(size.width / 2 * (1 - s), 0, 0, 1)
-      ..scaleByDouble(s, s, 1, 1);
+      ..scaleByDouble(s, s, s, 1);
   }
 
   /// A turn on a [ScoreLayout.tallPage]: down (or up) the page a screen at
@@ -133,18 +133,20 @@ extension _Zoom on ScoreViewState {
     final size = _viewSize;
     if (!_keepsZoom) return Matrix4.identity();
     final saved = widget.pageZoom?.call(page);
-    if (saved != null && size != null) {
-      final m = saved.matrix(size);
-      // Kept while Fit screen or Zoom out past fit was on: smaller than
-      // the fit allows now, so it shows at the fit instead.
-      if (GeneralSettings.shared.zoomOut ||
-          m.getMaxScaleOnAxis() >= _fitScale(_aspectAt(page)) - 0.01) {
-        return m;
-      }
-    }
-    return page == widget.page
-        ? _baseZoom()
-        : _fitZoom(widget.layout, size, _aspectAt(page));
+    return _savedOrFit(saved, _fitZoom(widget.layout, size, _aspectAt(page)));
+  }
+
+  /// A page's [saved] zoom, or [fit] without one. One kept while Fit
+  /// screen or Zoom out past fit was on can be smaller than the fit allows
+  /// now: it shows at the fit instead.
+  Matrix4 _savedOrFit(PageZoom? saved, Matrix4 fit) {
+    final size = _viewSize;
+    if (saved == null || size == null) return fit;
+    final m = saved.matrix(size);
+    final allowed =
+        GeneralSettings.shared.zoomOut ||
+        m.getMaxScaleOnAxis() >= fit.getMaxScaleOnAxis() - 0.01;
+    return allowed ? m : fit;
   }
 
   /// Page [page]'s width over height as it shows, cropped.
@@ -159,8 +161,10 @@ extension _Zoom on ScoreViewState {
     if (piece == null || size == null || piece.twoUp || piece.layout.halfView) {
       return Matrix4.identity();
     }
-    return piece.zoom?.matrix(size) ??
-        _fitZoom(piece.layout, size, piece.aspectOf(piece.first));
+    return _savedOrFit(
+      piece.zoom,
+      _fitZoom(piece.layout, size, piece.aspectOf(piece.first)),
+    );
   }
 
   /// How far down its page (a share of the page's height) the top of the

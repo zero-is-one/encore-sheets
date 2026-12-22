@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -178,5 +179,35 @@ void main() {
     );
     expect(await DropboxDrive.accountName(api), 'anna@example.com');
     expect(calls.single.url.path, '/2/users/get_current_account');
+  });
+
+  test('a download or listing that stands still is given up', () async {
+    final stalled = MockClient.streaming(
+      (r, _) async => http.StreamedResponse(
+        // Headers and a first piece, then nothing more.
+        (StreamController<List<int>>()..add([1, 2, 3])).stream,
+        200,
+      ),
+    );
+    final d = DropboxDrive(
+      tokens: tokens,
+      api: DropboxApi(
+        token: ({bool forceRefresh = false}) async => 'tok',
+        client: stalled,
+        quiet: const Duration(milliseconds: 50),
+      ),
+    );
+    final unreachable = throwsA(
+      isA<CloudError>().having(
+        (e) => e.problem,
+        'problem',
+        CloudProblem.unreachable,
+      ),
+    );
+    await expectLater(
+      d.download(const CloudEntry(id: '/a.pdf', name: 'a.pdf')),
+      unreachable,
+    );
+    await expectLater(d.list(null), unreachable);
   });
 }

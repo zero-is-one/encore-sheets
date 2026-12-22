@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../../../core/models/item_uid.dart';
 import '../../../core/storage/app_storage.dart';
 import '../model/sync_memory.dart';
@@ -49,13 +51,24 @@ abstract final class PeerMemory {
     required SyncMemory memory,
   }) async {
     final stamp = newUid();
+    // Counted, as the database doesn't keep the peers in the order they
+    // were synced. (Older records have no number: they go first.)
+    int turn(Object? record) => ((record as Map?)?['n'] as int?) ?? 0;
+    final n =
+        [
+          for (final doc in [_doc, _lineage]) ..._peers(doc).values.map(turn),
+        ].fold(0, max) +
+        1;
     Map<String, Object?> put(String doc, Map<String, Object?> record) {
       final all = {..._peers(doc)}..remove(peerId);
-      while (all.length >= _keep) {
-        all.remove(all.keys.first);
-      }
+      final oldest = [...all.keys]
+        ..sort((a, b) => turn(all[a]).compareTo(turn(all[b])));
+      oldest.take(max(0, all.length - _keep + 1)).forEach(all.remove);
       return {
-        'peers': {...all, peerId: record},
+        'peers': {
+          ...all,
+          peerId: {...record, 'n': n},
+        },
       };
     }
 

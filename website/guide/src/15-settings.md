@@ -9,7 +9,7 @@ A setting with up and down arrows beside its value opens a menu of its choices, 
 - **Auto-lock** lets the screen sleep while you read. It's off at first, so the screen stays on.
 - **Language** follows your device, or pick one of the app's languages.
 - **App icon** changes the icon on the home screen (tablets only).
-- **Reset** puts every setting back to how it was on first run. Scores, setlists and markings stay.
+- **Reset** puts every setting back to how it was on first run. Scores, setlists and markings stay, and so do your pens, stamps, presets, own display modes and passcode.
 
 ### Page turning
 

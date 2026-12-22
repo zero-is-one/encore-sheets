@@ -50,6 +50,37 @@ void main() {
     expect(bad.status, 401);
   });
 
+  test('turned off, or put away, while it starts: it stays off', () async {
+    for (final stop in [(AiServer s) => s.stop(), (AiServer s) => s.pause()]) {
+      final s = AiServer(port: 0);
+      final starting = s.start();
+      await stop(s);
+      await starting;
+      expect(s.running, isFalse);
+      expect(s.address, isNull);
+    }
+  });
+
+  test('off and on again while it starts: it is on', () async {
+    final s = AiServer(port: 0);
+    final starting = s.start();
+    await s.stop();
+    await s.start();
+    await starting;
+    expect(s.running, isTrue);
+    await s.stop();
+  });
+
+  test('knows a taken port on every system', () async {
+    expect([98, 48, 10048, 13, null].map(AiServer.portTaken), [
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+
   test('a connection code pairs once', () async {
     final code = AiStore.shared.newCode();
     final wrong = await client.send(

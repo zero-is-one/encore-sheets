@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
@@ -11,7 +12,9 @@ import '../../import/cloud/webdav_drive.dart';
 import 'sync_drive.dart';
 
 /// A sync folder on a WebDAV server (Nextcloud, ownCloud, a NAS…).
-/// Conditional writes use ETags (`If-Match`, `If-None-Match: *`).
+/// Conditional writes use ETags (`If-Match`, `If-None-Match: *`); on a
+/// server without usable ones, a file's rev is its content ([_contentRev])
+/// and it's read again just before it's written.
 class WebDavSyncDrive extends SyncDrive {
   WebDavSyncDrive({
     required String server,
@@ -72,10 +75,9 @@ class WebDavSyncDrive extends SyncDrive {
           r = q;
         }
         r.headers.addAll({..._auth, ...headers});
-        final resp = await sendWhileMoving(
-          _client,
-          r,
-          const Duration(minutes: 5),
+        final resp = whileArriving(
+          await sendWhileMoving(_client, r, const Duration(minutes: 5)),
+          const Duration(minutes: 1),
         );
         if (resp.statusCode >= 500 && resp.statusCode != 507 && attempt < 2) {
           await resp.stream.drain<void>();
@@ -231,8 +233,21 @@ class WebDavSyncDrive extends SyncDrive {
     final r = await _call('GET', _uri(path));
     if (r.statusCode == 404) return null;
     if (r.statusCode >= 300) _fail(r.statusCode);
-    return (bytes: r.bodyBytes, rev: r.headers['etag'] ?? '');
+    return (
+      bytes: r.bodyBytes,
+      rev: _strong(r.headers['etag']) ?? _contentRev(r.bodyBytes),
+    );
   }
+
+  static const _content = 'content:';
+
+  static String _contentRev(Uint8List bytes) =>
+      '$_content${sha1.convert(bytes)}';
+
+  /// [etag] if a write can be conditional on it: `If-Match` never matches
+  /// a weak one.
+  static String? _strong(String? etag) =>
+      etag == null || etag.isEmpty || etag.startsWith('W/') ? null : etag;
 
   @override
   Future<void> download(String path, File dest) async {
@@ -247,19 +262,26 @@ class WebDavSyncDrive extends SyncDrive {
   @override
   Future<String> write(String path, Uint8List bytes, {String? ifRev}) async {
     await _parents(path);
+    final byContent = ifRev != null && ifRev.startsWith(_content);
+    if (byContent) {
+      final now = await _call('GET', _uri(path));
+      if (now.statusCode == 404) throw DriveConflict(path);
+      if (now.statusCode >= 300) _fail(now.statusCode);
+      if (_contentRev(now.bodyBytes) != ifRev) throw DriveConflict(path);
+    }
     final r = await _call(
       'PUT',
       _uri(path),
       body: bytes,
       headers: {
         'Content-Type': 'application/octet-stream',
-        if (ifRev != null && ifRev.isNotEmpty) 'If-Match': ifRev,
+        if (ifRev != null && ifRev.isNotEmpty && !byContent) 'If-Match': ifRev,
         if (ifRev != null && ifRev.isEmpty) 'If-None-Match': '*',
       },
     );
     if (r.statusCode == 412) throw DriveConflict(path);
     if (r.statusCode >= 300) _fail(r.statusCode);
-    return r.headers['etag'] ?? (await stat(path))?.rev ?? '';
+    return _strong(r.headers['etag']) ?? _contentRev(bytes);
   }
 
   @override

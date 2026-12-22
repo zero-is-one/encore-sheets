@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart' show Drag;
 import 'package:material_ui/material_ui.dart';
 
@@ -168,11 +170,13 @@ class _CornerDrag implements Drag {
     const min = CropHandles.minSide;
     draft.update(() {
       final r = draft.rect;
+      // A box fitted to the print can be smaller than [min] at the page's
+      // edge: the page ends first there.
       draft.rect = Rect.fromLTRB(
-        corner.x < 0 ? x.clamp(0, r.right - min) : r.left,
-        corner.y < 0 ? y.clamp(0, r.bottom - min) : r.top,
-        corner.x > 0 ? x.clamp(r.left + min, 1) : r.right,
-        corner.y > 0 ? y.clamp(r.top + min, 1) : r.bottom,
+        corner.x < 0 ? x.clamp(0, math.max(0, r.right - min)) : r.left,
+        corner.y < 0 ? y.clamp(0, math.max(0, r.bottom - min)) : r.top,
+        corner.x > 0 ? x.clamp(math.min(1, r.left + min), 1) : r.right,
+        corner.y > 0 ? y.clamp(math.min(1, r.top + min), 1) : r.bottom,
       );
     });
   }

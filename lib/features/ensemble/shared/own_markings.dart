@@ -148,7 +148,7 @@ Map<String, Object?> withOwnInk(
   return {if (layers.isNotEmpty) 'layers': layers, ...pages};
 }
 
-const _markLists = ['bookmarks', 'links', 'buttons', 'pastes', 'cuts'];
+const _markLists = ['bookmarks', 'links', 'buttons', 'pastes', 'cuts', 'notes'];
 const _markMaps = [
   'zones',
   'crops',
@@ -193,7 +193,8 @@ Map<String, Object?> ownMarks(
 }
 
 String _markShape(Map<String, Object?> m) => jsonEncode([
-  for (final k in ['title', 'label', 'action', 'value', 'from', 'to']) m[k],
+  for (final k in ['title', 'label', 'action', 'value', 'from', 'to', 'text'])
+    m[k],
 ]);
 
 /// The marks the leader [sent] with the player's [own] from an earlier

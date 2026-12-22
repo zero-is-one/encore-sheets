@@ -84,7 +84,9 @@ class _Count extends StatelessWidget {
     decoration: BoxDecoration(
       color: EncoreColors.amber,
       borderRadius: BorderRadius.circular(14),
-      boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 8)],
+      boxShadow: const [
+        BoxShadow(color: EncoreColors.shadowDrag, blurRadius: 8),
+      ],
     ),
     child: Text(
       context.l10n.commonPageCount(count),

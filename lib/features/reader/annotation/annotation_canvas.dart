@@ -80,10 +80,9 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
   void _tap(Offset at) {
     if (_printed && _s.copied != null) {
       final c = _s.copied!;
-      widget.marks.pastes.add(
+      widget.marks.pastePrinted(
         PastedMusic(from: c.page, rect: c.rect, page: widget.page, at: at),
       );
-      widget.marks.changed();
       _s.update(() => _s.copied = null);
       widget.onMessage?.call(context.l10n.annotationPastedMusic(c.page + 1));
     }
@@ -91,10 +90,7 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
 
   void _copy({required bool cut}) {
     final sel = _s.selection!;
-    if (cut) {
-      widget.marks.cuts.add(sel);
-      widget.marks.changed();
-    }
+    if (cut) widget.marks.cutPrinted(sel);
     _s.update(() {
       _s.copied = sel;
       _s.selection = null;

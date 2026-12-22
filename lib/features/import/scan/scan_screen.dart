@@ -181,9 +181,15 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     if (camera == null || _shooting) return;
     _shooting = true;
     try {
-      final taking = camera.takePicture();
-      _taken = taking.then((_) {}, onError: (Object _) {});
-      final shot = await taking;
+      final XFile? shot;
+      try {
+        final taking = camera.takePicture();
+        _taken = taking.then((_) {}, onError: (Object _) {});
+        shot = await taking;
+      } finally {
+        // The next photo needn't wait for this one to be read.
+        _shooting = false;
+      }
       if (shot != null) await _add([shot]);
     } on Object catch (e, stack) {
       if (mounted) {
@@ -195,8 +201,6 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
           context.l10n.scanCameraUnavailable,
         );
       }
-    } finally {
-      _shooting = false;
     }
   }
 

@@ -5,6 +5,8 @@ import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
 import '../../core/widgets/app_toast.dart';
+import '../reader/marks/bookmark_items.dart';
+import '../reader/marks/score_marks.dart';
 import '../reader/settings/pages/ask_passcode.dart';
 import '../reader/settings/restrictions.dart';
 import '../report/problem_messages.dart';
@@ -105,16 +107,35 @@ String _pdfName(String base, Set<String> used) {
 }
 
 /// Makes a copy of [s] called [title]: its PDF, details, ink, marks and
-/// notes, in the same libraries. Setlists keep the original. Returns the copy.
+/// notes, and those of the pieces made from its bookmarks, in the same
+/// libraries. Setlists keep the original. Returns the copy.
 Future<Score> duplicateScore(Score s, {required String title}) async {
+  final originals = [...ScoreMarks.of(s.id).bookmarks];
   final [made, ...] = await importPackage(await scorePackage(s, notes: true));
-  final copy = made.copyWith(
-    title: title,
-    // A package leaves them out (they're another library's to anyone else).
-    categories: s.categories,
-    // In no library: where a new score goes, as the import put it.
-    libraries: s.libraries.isEmpty ? null : s.libraries,
-  );
-  Library.shared.update(copy);
+  // As the library has it now: its ink came after [made].
+  final copy = Library.shared
+      .byId(made.id)
+      .copyWith(
+        title: title,
+        // A package leaves them out (they're another library's to anyone else).
+        categories: s.categories,
+        // In no library: where a new score goes, as the import put it.
+        libraries: s.libraries.isEmpty ? null : s.libraries,
+      );
+  // The piece each of its own was copied from, by their bookmarks.
+  final from = {
+    for (final (i, b) in ScoreMarks.of(copy.id).bookmarks.indexed)
+      if (b.item.isNotEmpty && i < originals.length)
+        b.item: liveItemOf(originals[i]),
+  };
+  Library.shared.updateAll([
+    copy,
+    // The pieces made from its bookmarks go where it goes.
+    for (final i in Library.shared.itemsOf(copy))
+      i.copyWith(
+        libraries: s.libraries.isEmpty ? null : s.libraries,
+        categories: from[i.uid]?.categories,
+      ),
+  ]);
   return copy;
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -60,6 +61,7 @@ class DropboxApi {
     required this.token,
     http.Client? client,
     this.retryDelay = const Duration(seconds: 1),
+    this.quiet = const Duration(seconds: 60),
   }) : _client = client ?? http.Client();
 
   /// The API for [tokens].
@@ -83,6 +85,9 @@ class DropboxApi {
   /// The first wait between retries (doubled each time).
   final Duration retryDelay;
 
+  /// How long an answer may stand still before it's given up.
+  final Duration quiet;
+
   static const _attempts = 3;
 
   /// Calls RPC [endpoint] ("files/list_folder") with [args] (null: none).
@@ -92,14 +97,14 @@ class DropboxApi {
       headers: {'Content-Type': 'application/json'},
       body: DropboxBody.bytes(utf8.encode(jsonEncode(args))),
     );
-    final text = await r.stream.bytesToString();
+    final text = utf8.decode(await read(r));
     if (text.isEmpty || text == 'null') return const {};
     final j = jsonDecode(text);
     return j is Map ? j.cast<String, Object?>() : const {};
   }
 
   /// Calls content [endpoint] ("files/download") with [arg]; the answer's
-  /// body is the caller's to read or drain. Its metadata is in
+  /// body is the caller's to [read] or drain. Its metadata is in
   /// [resultOf].
   Future<http.StreamedResponse> content(
     String endpoint,
@@ -113,6 +118,22 @@ class DropboxApi {
     },
     body: body,
   );
+
+  /// [r]'s body, whole. Throws a [DropboxFailure] when the connection is
+  /// lost, or nothing arrives for [quiet].
+  Future<Uint8List> read(http.StreamedResponse r) async {
+    try {
+      return (await readWhileMoving(r, quiet)).bodyBytes;
+    } on SocketException {
+      throw const DropboxFailure();
+    } on TimeoutException {
+      throw const DropboxFailure();
+    } on http.ClientException {
+      throw const DropboxFailure();
+    } on HttpException {
+      throw const DropboxFailure();
+    }
+  }
 
   /// The metadata a content call answered with (`Dropbox-API-Result`).
   static Map<String, Object?> resultOf(http.BaseResponse r) {
@@ -164,7 +185,10 @@ class DropboxApi {
         );
         final s = r.statusCode;
         if (s < 300) return r;
-        final text = await r.stream.bytesToString();
+        final text = utf8.decode(
+          (await readWhileMoving(r, quiet)).bodyBytes,
+          allowMalformed: true,
+        );
         if (s == 401) {
           if (!refreshed) {
             // Renew the token once and ask again (not counted as a retry).

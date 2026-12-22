@@ -71,6 +71,7 @@ extension _Stroke on _InkCanvasState {
       return;
     }
     _finishOnUp = false;
+    _pasteAt = null;
     _pointer = null;
     _set(_clearStroke);
   }
@@ -219,6 +220,26 @@ extension _Stroke on _InkCanvasState {
       ToolSettings.shared.erase == EraseMode.drag &&
       _points.isNotEmpty;
 
+  /// The eraser is down, to erase what it tapped on lifting.
+  bool get _erasingByTap =>
+      _pointer != null &&
+      !_finishOnUp &&
+      _active == AnnotationTool.eraser &&
+      ToolSettings.shared.erase == EraseMode.tap;
+
+  /// The eraser lifted: rubs out as its option says.
+  void _erase() {
+    if (_points.isEmpty) return;
+    switch (ToolSettings.shared.erase) {
+      case EraseMode.drag:
+        _eraseTrail();
+      case EraseMode.tap:
+        _eraseTap(_points.first);
+      case EraseMode.box:
+        _eraseBox();
+    }
+  }
+
   /// Lifting after an eraser drag: everything under the trail is rubbed
   /// out at once, as one undo step.
   void _eraseTrail() {
@@ -229,7 +250,7 @@ extension _Stroke on _InkCanvasState {
       _aspect,
       skip: (i) => !widget.ink.showsLayer(i.layer),
     );
-    if (kept != null) widget.ink.setPage(widget.page, kept);
+    if (kept != null) _s.eraseTo(widget.ink, widget.page, kept);
   }
 
   /// How near the eraser's tap must be to an item (page fractions).
@@ -241,7 +262,7 @@ extension _Stroke on _InkCanvasState {
     for (final n in widget.ink.drawOrder(items).reversed) {
       final i = items[n];
       if (!inkTouches(i, at, _tapReach, _aspect)) continue;
-      widget.ink.setPage(widget.page, [...items]..removeAt(n));
+      _s.eraseTo(widget.ink, widget.page, [...items]..removeAt(n));
       return;
     }
   }
@@ -277,7 +298,7 @@ extension _Stroke on _InkCanvasState {
       for (final i in items)
         if (!hit(i)) i,
     ];
-    if (kept.length != items.length) widget.ink.setPage(widget.page, kept);
+    if (kept.length != items.length) _s.eraseTo(widget.ink, widget.page, kept);
   }
 
   /// The stylus's side button is held, and set to Undo.

@@ -57,4 +57,140 @@ void main() {
     expect(lib.trash, isEmpty);
     expect(lib.setlists.single.scoreIds, [kept.id]);
   });
+
+  test('a recovered score leaves a library deleted meanwhile', () {
+    final lib = Library.shared;
+    final band = lib.addLibrary('Band');
+    final s = add('Waltz');
+    expect(s.libraries, [band.uid]);
+    lib
+      ..trashScores([s.id])
+      ..deleteLibrary(band.uid)
+      ..recover(s.id);
+    expect(lib.byId(s.id).libraries, isEmpty);
+    // So the library that's left takes it in when there are two again.
+    final first = lib.libraries.single.uid;
+    lib.addLibrary('Choir');
+    expect(lib.byId(s.id).libraries, [first]);
+  });
+
+  test('a recovered score takes the place a setlist kept for it', () {
+    final lib = Library.shared;
+    final s = add('Waltz');
+    lib
+      ..trashScores([s.id])
+      ..saveSetlist(
+        Setlist(
+          id: 'new',
+          name: 'Gig',
+          meta: '',
+          scoreIds: const [],
+          placeholders: const [(index: 0, note: 'Waltz')],
+          waiting: {0: s.uid},
+        ),
+      )
+      ..recover(s.id);
+    expect(lib.setlists.single.scoreIds, [s.id]);
+    expect(lib.setlists.single.placeholders, isEmpty);
+  });
+
+  test('a file that is open is deleted at a later launch', () async {
+    Score withPdf(String title) {
+      final s = add(title);
+      AppStorage.file('scores/${s.id}.pdf')
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync('pdf');
+      Library.shared.update(s.copyWith(file: 'scores/${s.id}.pdf'));
+      return Library.shared.byId(s.id);
+    }
+
+    final scores = [withPdf('One'), withPdf('Two'), withPdf('Three')];
+    File pdf(int i) => AppStorage.file(scores[i].file!);
+    await AppStorage.flush();
+    Library.shared.trashScores([for (final s in scores) s.id]);
+    await AppStorage.flush();
+    final open = pdf(1).openSync();
+    Library.shared.emptyTrash();
+    await AppStorage.flush();
+    expect(pdf(0).existsSync(), isFalse);
+    expect(pdf(2).existsSync(), isFalse);
+    open.closeSync();
+
+    await Library.load();
+    expect(Library.shared.trash, isEmpty);
+    expect(Library.shared.erasedScores, hasLength(3));
+    expect(pdf(1).existsSync(), isFalse);
+    // Only Windows keeps an open file.
+  }, skip: !Platform.isWindows);
+
+  test("an erased score's recordings go, not those in the audio library", () {
+    final s = add('Practiced');
+    File take(String name) => AppStorage.file('audio/${s.id}/$name')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('take');
+    final own = take('take_1.m4a');
+    final shared = take('take_2.m4a');
+    AppStorage.write('practice/${s.id}', {
+      'takes': [
+        {'name': 'Take 1', 'ms': 1, 'path': 'audio/${s.id}/take_1.m4a'},
+      ],
+    });
+    AppStorage.write('audio/library', {
+      'items': [
+        {'id': 'a', 'name': 'Take 2', 'file': 'audio/${s.id}/take_2.m4a'},
+      ],
+    });
+    Library.shared.trashScores([s.id]);
+    expect(own.existsSync(), isTrue);
+    Library.shared.emptyTrash();
+    expect(own.existsSync(), isFalse);
+    expect(shared.existsSync(), isTrue);
+    expect(AppStorage.read('practice/${s.id}'), isNull);
+  });
+
+  test('erasing scores keeps the place in the setlist being played', () {
+    final lib = Library.shared;
+    final s = [for (final t in 'ABCD'.split('')) add(t)];
+    final l = lib.saveSetlist(
+      Setlist(
+        id: 'new',
+        name: 'Gig',
+        meta: '',
+        scoreIds: [for (final x in s) x.id],
+      ),
+    );
+    lib
+      ..play(l.id, 3)
+      ..trashScores([s[0].id])
+      ..emptyTrash();
+    expect(lib.activeSetlist!.resumeEntry!.score.title, 'C');
+    expect(lib.lastPosition, 2);
+    // Left at the erased one: the one after it.
+    lib
+      ..trashScores([s[2].id])
+      ..emptyTrash();
+    expect(lib.activeSetlist!.resumeEntry!.score.title, 'D');
+  });
+
+  test('a respelled tag keeps its new spelling', () async {
+    Future<void> tag(int id, String tag) async {
+      final lib = Library.shared;
+      lib.update(lib.byId(id).copyWith(tags: [tag]));
+      await AppStorage.flush();
+    }
+
+    final a = add('A'), b = add('B');
+    await tag(a.id, 'Noel');
+    await tag(b.id, 'Noel');
+    await tag(a.id, 'Noël');
+    await tag(b.id, 'Noël');
+    await Library.load();
+    expect(Library.shared.byId(a.id).tags, ['Noël']);
+    expect(Library.shared.byId(b.id).tags, ['Noël']);
+    // Another score with the old spelling doesn't change these.
+    final c = add('C');
+    await tag(c.id, 'NOEL');
+    await Library.load();
+    expect(Library.shared.byId(a.id).tags, ['Noël']);
+  });
 }

@@ -1,4 +1,6 @@
 import '../../../core/models/score_section.dart';
+import '../../reader/annotation/stamps/carried_images.dart'
+    show carriedImagePrefix;
 import '../model/canonical.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
@@ -9,6 +11,7 @@ import 'ink_merge.dart';
 import 'merge_asker.dart';
 import 'snapshot_ops.dart';
 
+part 'planner_files.dart';
 part 'planner_groups.dart';
 part 'planner_match.dart';
 part 'planner_parts.dart';

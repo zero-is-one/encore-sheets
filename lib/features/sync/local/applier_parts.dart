@@ -251,9 +251,7 @@ extension on LocalApplier {
     } else {
       var path = old?['path'] as String?;
       if (FileRef.inData(d, 'file') case final ref?) {
-        final rel = 'audio/${s.id}/track.${ref.ext.isEmpty ? 'm4a' : ref.ext}';
-        path =
-            await _trackOf(s.id, ref) ?? (await _place(ref, rel) ? rel : path);
+        path = await _trackOf(s.id, ref) ?? await _newTrack(s.id, ref) ?? path;
       }
       final track = {
         for (final e in d.entries)
@@ -270,7 +268,12 @@ extension on LocalApplier {
     final was = old?['path'] as String?;
     if (was != null && was != (doc['track'] as Map?)?['path']) {
       final audio = AudioLibrary.shared;
-      if (audio.byFile(was) case final item?) audio.detach(item.id, s.id);
+      if (audio.byFile(was) case final item?) {
+        audio.detach(item.id, s.id);
+      } else if (was.startsWith('audio/${s.id}/track')) {
+        // Never opened here, so nothing else has it or lists it.
+        await _dropFile(was);
+      }
     }
     _writePractice(s.id, doc);
     return s;
@@ -285,6 +288,31 @@ extension on LocalApplier {
       }
     }
     return null;
+  }
+
+  /// Puts the track with [ref]'s content in a file of its own for score
+  /// [id]: another score may use the one that's there. Null when it isn't
+  /// available.
+  Future<String?> _newTrack(int id, FileRef ref) async {
+    final ext = ref.ext.isEmpty ? 'm4a' : ref.ext;
+    final plain = 'audio/$id/track.$ext';
+    final there = (await fingerprints.of(plain))?.hash;
+    final rel = there == null || there == ref.hash
+        ? plain
+        : 'audio/$id/track-${ref.hash}.$ext';
+    return await _place(ref, rel) ? rel : null;
+  }
+
+  /// Deletes library file [rel], keeping what it holds for this sync.
+  Future<void> _dropFile(String rel) async {
+    final f = AppStorage.file(rel);
+    if (!f.existsSync()) return;
+    await _setAside(rel, f);
+    try {
+      await f.delete();
+    } on FileSystemException {
+      // In use: it stays, listed nowhere.
+    }
   }
 
   void _writePractice(int id, Map<String, Object?> doc) {

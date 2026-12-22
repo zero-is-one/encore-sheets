@@ -102,4 +102,19 @@ void main() {
       'Violin',
     ]);
   });
+
+  test('pieces of a book follow a renamed, merged or deleted value', () {
+    final piece = lib.addItem(score(0), title: 'Piece', from: 0, to: 0);
+    List<String> values() => lib.byId(piece.id).valuesIn(uid);
+    lib.update(piece.withCategory(uid, ['Violin']));
+    expect(lib.categoryCount(_my, uid, 'Violin'), 3);
+    lib.renameCategoryValue(_my, uid, 'Violin', 'Fiddle');
+    expect(values(), ['Fiddle']);
+    final undo = lib.mergeCategoryValue(_my, uid, 'Fiddle', 'Piano');
+    expect(values(), ['Piano']);
+    undo();
+    expect(values(), ['Fiddle']);
+    lib.deleteCategoryValue(_my, uid, 'Fiddle');
+    expect(values(), isEmpty);
+  });
 }

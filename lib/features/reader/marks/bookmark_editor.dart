@@ -6,6 +6,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/kept_popover.dart';
 import '../annotation/rail/option_parts.dart';
 import 'bookmark_items.dart';
 import 'score_marks.dart';
@@ -13,7 +14,8 @@ import 'score_marks.dart';
 /// Edits one bookmark in place in the Bookmarks popover: title, start
 /// page, optional end page, color and "Separate piece". The color
 /// row is the pen's: its last swatch opens the color picker. [onDone]
-/// when finished; [onDelete] removes it.
+/// when finished, by Done or by leaving it any other way after a change;
+/// [onDelete] removes it.
 class BookmarkEditor extends StatefulWidget {
   const BookmarkEditor({
     required this.bookmark,
@@ -37,21 +39,60 @@ class BookmarkEditor extends StatefulWidget {
   State<BookmarkEditor> createState() => _BookmarkEditorState();
 }
 
-class _BookmarkEditorState extends State<BookmarkEditor> {
+class _BookmarkEditorState extends State<BookmarkEditor> with ReopenAware {
   late final _title = TextEditingController(text: widget.bookmark.title);
 
   Bookmark get _b => widget.bookmark;
 
+  /// What the bookmark holds with the title as typed.
+  Object get _look =>
+      (_title.text.trim(), _b.start, _b.end, _b.color, _b.ownItem, _b.item);
+  late final _was = _look;
+
+  /// Done or Delete was tapped, or what was changed is being saved.
+  bool _finished = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _was;
+  }
+
+  @override
+  void reopened() {}
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!popoverShown) _left();
+  }
+
   @override
   void dispose() {
+    _left();
     _title.dispose();
     super.dispose();
   }
 
+  /// The popover was shut, or gone, without Done: keeps the changes, once
+  /// this frame is built.
+  void _left() {
+    if (_finished || _look == _was) return;
+    _finished = true;
+    _keepTitle();
+    final done = widget.onDone;
+    WidgetsBinding.instance.addPostFrameCallback((_) => done());
+  }
+
   void _save() {
+    _finished = true;
+    _keepTitle();
+    widget.onDone();
+  }
+
+  void _keepTitle() {
     final t = _title.text.trim();
     if (t.isNotEmpty) _b.title = t;
-    widget.onDone();
   }
 
   @override
@@ -148,7 +189,10 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
               height: 38,
               radius: 10,
               fontSize: 13,
-              onTap: widget.onDelete,
+              onTap: () {
+                _finished = true;
+                widget.onDelete();
+              },
             ),
             const Spacer(),
             AmberButton(

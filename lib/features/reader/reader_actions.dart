@@ -173,7 +173,7 @@ extension _Actions on _ReaderScreenState {
   void _onGesture(ReaderGesture g) {
     if (_annotating) {
       return switch (_prefs.markupGestures[g]) {
-        MarkupAction.finish => _update(() => _annotating = false),
+        MarkupAction.finish => _stopAnnotating(),
         MarkupAction.undo => _annotation.undo(),
         MarkupAction.redo => _annotation.redo(),
         MarkupAction.penOrEraser => _annotation.switchEraser(),
@@ -200,8 +200,7 @@ extension _Actions on _ReaderScreenState {
     ReaderAction.next => _view.currentState?.step(1),
     ReaderAction.previous => _view.currentState?.step(-1),
     ReaderAction.controls => _setChrome(() => _controls = !_controls),
-    ReaderAction.markup =>
-      _annotating ? _update(() => _annotating = false) : _startAnnotating(),
+    ReaderAction.markup => _annotating ? _stopAnnotating() : _startAnnotating(),
     ReaderAction.audio => _practice.toggleTrack(),
     // Reflow's Scroll mode: the same pause and resume as a centre tap.
     ReaderAction.autoscroll =>
@@ -340,7 +339,7 @@ extension _Actions on _ReaderScreenState {
     if (_annotating && _annotation.penManagerOpen) {
       return _annotation.closePenManager();
     }
-    if (_annotating) return _update(() => _annotating = false);
+    if (_annotating) return _stopAnnotating();
     if (_session.performing) _leavePerformance();
   }
 
@@ -404,6 +403,24 @@ extension _Actions on _ReaderScreenState {
     WidgetsBinding.instance.addPostFrameCallback((_) => c.dispose());
   }
 
+  /// Each page's printed area. Read from a copy of its own, as the reader may
+  /// move on and close the one it shows; nothing if the pages were edited
+  /// meanwhile.
+  Future<Map<int, Rect>> _fitCrops() async {
+    final score = _score;
+    final version = documentVersion(score);
+    final copy = await openScoreDocument(score);
+    try {
+      final fitted = {
+        for (final (p, page) in copy.pages.indexed) p: ?await printedArea(page),
+      };
+      final now = Library.shared.tryById(score.id) ?? score;
+      return documentVersion(now) == version ? fitted : const {};
+    } finally {
+      await copy.dispose();
+    }
+  }
+
   /// Crop Done: saves the box and angle of each page worked on, or the
   /// one being edited for all pages, or (Auto all) fits each page to its
   /// printed area. The toast's Undo puts back the crops from before.
@@ -430,9 +447,8 @@ extension _Actions on _ReaderScreenState {
         done = context.l10n.readerCropSavedAll;
       default:
         _showToast(context.l10n.readerCropFinding);
-        for (final (p, page) in document.pages.indexed) {
-          m.crops[p] = await contentBounds(page);
-        }
+        final fitted = await _fitCrops();
+        m.crops.addAll(fitted);
         done = mounted ? context.l10n.readerCropAutoFitted : '';
     }
     m.changed();

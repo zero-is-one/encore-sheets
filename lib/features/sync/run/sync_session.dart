@@ -114,6 +114,8 @@ class SyncSession extends ChangeNotifier {
   Future<void> prepare() async {
     phase = SyncPhase.reading;
     failure = null;
+    // Trying again after a cancelled sync.
+    _cancel = false;
     notifyListeners();
     try {
       await _read();
@@ -314,7 +316,10 @@ class SyncSession extends ChangeNotifier {
     final staged = await _receive(plan.here, staging);
     _check();
     File? source(String hash) => staged[hash] ?? local.file(hash);
-    if (!peer.readOnly && !plan.there.isEmpty) {
+    if (!peer.readOnly &&
+        (!plan.there.isEmpty ||
+            // The next device goes by what the folder says.
+            peer.outdated && options.direction != SyncDirection.toThis)) {
       _event(SyncEvent(SyncEventKind.applying, side: SyncSide.there));
       await peer.apply(
         plan.there,

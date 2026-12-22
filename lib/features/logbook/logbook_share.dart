@@ -112,7 +112,7 @@ Future<void> shareReport(
   List<DayLog> logs,
 ) async => shareBytes(
   await reportPdf(l10n, report, logs),
-  '${report.name}.pdf',
+  '${safeFileName(report.name)}.pdf',
   'application/pdf',
 );
 
@@ -124,5 +124,9 @@ Future<void> shareWidgetImage(GlobalKey boundary, String name) async {
   final data = await image.toByteData(format: ui.ImageByteFormat.png);
   image.dispose();
   if (data == null) return;
-  await shareBytes(data.buffer.asUint8List(), '$name.png', 'image/png');
+  await shareBytes(
+    data.buffer.asUint8List(),
+    '${safeFileName(name)}.png',
+    'image/png',
+  );
 }

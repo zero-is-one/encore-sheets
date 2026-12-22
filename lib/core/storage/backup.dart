@@ -9,6 +9,7 @@ import '../library/library.dart';
 import 'app_storage.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
+import 'restore_files.dart';
 
 part 'backup_zip.dart';
 
@@ -112,14 +113,23 @@ abstract final class Backups {
 
   static const _copyPrefix = 'library-backup-';
 
-  /// Deletes copies left behind when the app was closed during a backup
-  /// (at launch, before any is made).
+  /// Ends the name of a zip still being written.
+  static const _partial = '.partial';
+
+  /// Deletes copies and half-written snapshots left behind when the app was
+  /// closed during a backup (at launch, before any is made).
   static void clearCopies() {
     final base = AppStorage.root?.parent;
-    if (base == null) return;
-    for (final e in base.listSync()) {
+    final dir = _snapshotDir;
+    if (base == null || dir == null) return;
+    for (final e in [
+      ...base.listSync(),
+      if (dir.existsSync()) ...dir.listSync(),
+    ]) {
       if (e is! File) continue;
-      if (!e.uri.pathSegments.last.startsWith(_copyPrefix)) continue;
+      final name = e.uri.pathSegments.last;
+      final half = e.parent.path == dir.path && name.endsWith(_partial);
+      if (!half && !name.startsWith(_copyPrefix)) continue;
       try {
         e.deleteSync();
       } on FileSystemException {
@@ -247,8 +257,26 @@ abstract final class Backups {
 
   /// Writes [files] (path inside the zip → path on disk) and [made] (path
   /// inside it → bytes, `backup.json` among them) as a zip at [out],
-  /// streaming them in a background isolate.
+  /// streaming them in a background isolate. It gets its name only once
+  /// it's whole; a failure leaves nothing.
   static Future<void> _zipTo(
+    String out,
+    Map<String, String> files,
+    Map<String, List<int>> made,
+  ) async {
+    final partial = File('$out$_partial');
+    try {
+      await _stream(partial.path, files, made);
+      final old = File(out);
+      if (old.existsSync()) old.deleteSync();
+      await partial.rename(out);
+    } on Object {
+      if (partial.existsSync()) partial.deleteSync();
+      rethrow;
+    }
+  }
+
+  static Future<void> _stream(
     String out,
     Map<String, String> files,
     Map<String, List<int>> made,
@@ -287,19 +315,11 @@ abstract final class Backups {
     final parts = _parts(settings: settings, bindings: bindings);
     final c = await _files(full: true, parts: parts, include: include);
     final made = {...c.made, 'backup.json': _info(full: true, parts: parts)};
-    final partial = File('${out.path}.partial');
-    try {
-      await _withLibrary((db) async {
-        if (db != null) c.files[LibraryDb.fileName] = db.path;
-        await _zipTo(partial.path, c.files, made);
-      });
-    } on Object {
-      if (partial.existsSync()) partial.deleteSync();
-      rethrow;
-    }
-    if (out.existsSync()) out.deleteSync();
-    final done = await partial.rename(out.path);
-    return done.length();
+    await _withLibrary((db) async {
+      if (db != null) c.files[LibraryDb.fileName] = db.path;
+      await _zipTo(out.path, c.files, made);
+    });
+    return out.length();
   }
 
   /// What the backup file at [file] holds, from its `backup.json`: its

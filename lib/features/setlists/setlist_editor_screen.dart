@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/enter_key.dart';
 import '../../core/sample_data/sample_library.dart';
+import '../../core/storage/app_storage.dart';
 import '../../core/theme/encore_colors.dart';
 import '../reader/browse/list_popover_panel.dart';
 import 'setlist_editor_model.dart';
@@ -27,7 +30,8 @@ export 'setlist_editor_model.dart'
 /// Rows reorder by their grips; with a row selected, Alt+↑/↓ moves it and
 /// Delete removes it (a toast offers Undo). With none selected, Alt+↑/↓
 /// moves the "Adding here" line. Esc closes the dropdown. Leaving (Back,
-/// Done, Play or Share) saves the setlist.
+/// Done, Play or Share, or a link that opens something else) saves the
+/// setlist if it was changed, and so does putting the app away.
 class SetlistEditorScreen extends StatefulWidget {
   const SetlistEditorScreen({this.setlist, this.adding = false, super.key});
 
@@ -79,29 +83,82 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
     setState(() => _details = false);
   }
 
+  /// The setlist as last saved, to tell whether there's anything to save.
+  late String _before = _written(_model.toSetlist());
+  static String _written(Setlist l) =>
+      jsonEncode(l.copyWith(id: 'new').toJson());
+
+  final _library = Library.shared;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      // The app may not come back.
+      onHide: () {
+        if (_save()) unawaited(AppStorage.flush());
+      },
+    );
+    // What it opened with, before anything can change it.
+    _before;
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
+    // Taken away without being closed (a link, a tap on the home screen
+    // widget): saved once the widgets are gone, since what shows setlists
+    // rebuilds.
+    if (_changed) {
+      final l = _edited;
+      final library = _library;
+      scheduleMicrotask(() {
+        if (identical(library, Library.shared)) library.saveSetlist(l);
+      });
+    }
     _model.dispose();
     _keys.dispose();
     super.dispose();
   }
 
-  /// Saves the setlist to the library (unless it's a new one left blank).
-  Setlist _save() {
+  /// There's something to save: not a new setlist left blank, nor one
+  /// that's as it was (saving counts as an edit, which sync would put
+  /// before a real one made on another device).
+  bool get _changed =>
+      (_saved != null || !_model.isBlank) &&
+      _written(_model.toSetlist()) != _before;
+
+  /// The setlist as it is now. A new one gets its id on the first save;
+  /// later saves keep it.
+  Setlist get _edited {
     final l = _model.toSetlist();
-    if (_model.isBlank) return l;
-    // A new setlist gets its id on the first save; later saves keep it.
-    return _saved = Library.shared.saveSetlist(
-      l.copyWith(id: _saved?.id ?? l.id),
-    );
+    return l.copyWith(id: _saved?.id ?? l.id);
+  }
+
+  /// Saves the setlist to the library if it was changed; whether it was.
+  bool _save() {
+    if (!_changed) return false;
+    final l = _edited;
+    _before = _written(l);
+    _saved = Library.shared.saveSetlist(l);
+    return true;
   }
 
   Setlist? _saved;
 
+  /// The setlist to play or share: as the library has it.
+  Setlist _finished() {
+    _save();
+    final l = _edited;
+    if (_model.isBlank && _saved == null) return l;
+    return Library.shared.setlistById(l.id) ?? Library.shared.saveSetlist(l);
+  }
+
   void _close(SetlistEditorAction action) => Navigator.of(context).pop(
     SetlistEditorResult(
       action: action,
-      setlist: _save(),
+      setlist: _finished(),
       perform: action == SetlistEditorAction.play && _model.perform,
     ),
   );

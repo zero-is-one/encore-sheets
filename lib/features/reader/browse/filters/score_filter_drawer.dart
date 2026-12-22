@@ -46,14 +46,11 @@ List<Widget> scoreFilterSections({
 }) {
   final f = filters;
   final tagCounts = valueCounts(scores, (s) => s.tags);
-  final genres = {
-    for (final s in scores)
-      if (s.era.isNotEmpty) s.era,
-  }.toList()..sort(compareIndexed);
-  final composers = {
-    for (final s in scores)
-      if (s.composer.trim().isNotEmpty) s.composer,
-  }.toList()..sort((a, b) => compareIndexed(_surname(a), _surname(b)));
+  final genreCounts = valueCounts(scores, (s) => s.genres);
+  final genres = genreCounts.keys.toList()..sort(compareIndexed);
+  final composerCounts = valueCounts(scores, (s) => s.composers);
+  final composers = composerCounts.keys.toList()
+    ..sort((a, b) => compareIndexed(_surname(a), _surname(b)));
   final tags = {for (final s in scores) ...s.tags}.toList()
     ..sort(compareIndexed);
   final lib = Library.shared;
@@ -86,7 +83,7 @@ List<Widget> scoreFilterSections({
         child: FilterChoices(
           options: plain(genres),
           selected: f.genres,
-          counts: valueCounts(scores, (s) => [s.era]),
+          counts: genreCounts,
           onToggle: (g) => onChange(f.copyWith(genres: toggled(f.genres, g))),
         ),
       ),
@@ -96,7 +93,7 @@ List<Widget> scoreFilterSections({
         child: FilterChoices(
           options: plain(composers),
           selected: f.composers,
-          counts: valueCounts(scores, (s) => [s.composer]),
+          counts: composerCounts,
           onToggle: (c) =>
               onChange(f.copyWith(composers: toggled(f.composers, c))),
         ),

@@ -20,6 +20,14 @@ Uint8List _picture(int w, int h, int x, int y, int bw, int bh) {
 }
 
 void main() {
+  test('a damaged picture is no picture, whatever its format', () {
+    final im = img.Image(width: 60, height: 60);
+    for (final whole in [img.encodeGif(im), img.encodeBmp(im)]) {
+      final cut = Uint8List.fromList(whole.sublist(0, whole.length ~/ 2));
+      expect(prepareStampImageNow(cut, inkOnly: false), isNull);
+    }
+  });
+
   test('ink only keeps the dark marks, trimmed, and drops the paper', () {
     final made = prepareStampImageNow(
       _picture(100, 100, 20, 40, 40, 20),
@@ -44,8 +52,7 @@ void main() {
     expect(out.getPixel(0, 0).r, 200);
   });
 
-  test('a quarter turn stands it up; more paper removal takes gray paper',
-      () {
+  test('a quarter turn stands it up; more paper removal takes gray paper', () {
     final turned = prepareStampImageNow(
       _picture(100, 100, 20, 40, 40, 20),
       inkOnly: true,

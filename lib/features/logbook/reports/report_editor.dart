@@ -103,7 +103,9 @@ class _ReportEditorState extends State<ReportEditor> {
               _field(
                 l10n.logbookGoalAbout,
                 TargetPicker(
-                  label: r.targetTitle ?? l10n.logbookEverythingIncluded,
+                  label:
+                      targetTitleNow(r.targetId, r.targetTitle) ??
+                      l10n.logbookEverythingIncluded,
                   allLabel: l10n.logbookEverythingIncluded,
                   targets: [
                     for (final t in logbookTargets())
