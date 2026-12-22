@@ -158,6 +158,7 @@ class Setlist {
   /// Total page count of the available scores.
   int get pages => scores.fold(0, (sum, s) => sum + s.pages);
 
+  /// [neverPlayed] clears [playedAt] (for a copy).
   Setlist copyWith({
     String? id,
     String? name,
@@ -170,6 +171,7 @@ class Setlist {
     String? playOrder,
     List<SetlistPlaceholder>? placeholders,
     DateTime? playedAt,
+    bool neverPlayed = false,
     DateTime? addedAt,
     String? uid,
     DateTime? updatedAt,
@@ -185,7 +187,7 @@ class Setlist {
     perform: perform ?? this.perform,
     playOrder: playOrder ?? this.playOrder,
     placeholders: placeholders ?? this.placeholders,
-    playedAt: playedAt ?? this.playedAt,
+    playedAt: neverPlayed ? null : playedAt ?? this.playedAt,
     addedAt: addedAt ?? this.addedAt,
     uid: uid ?? this.uid,
     updatedAt: updatedAt ?? this.updatedAt,

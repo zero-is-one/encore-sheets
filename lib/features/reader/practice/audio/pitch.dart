@@ -140,3 +140,17 @@ Float64List pcm16(Uint8List bytes) {
   }
   return out;
 }
+
+/// The MIDI number of [note] as typed: "A4", "F#3", "B♭4" or "bb4". Null
+/// when it isn't one.
+int? midiOfNote(String note) {
+  final m = RegExp(r'^([A-Ga-g])([#♯b♭]?)\s*(\d)$').firstMatch(note.trim());
+  if (m == null) return null;
+  const steps = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11};
+  final accidental = switch (m[2]) {
+    '#' || '♯' => 1,
+    'b' || '♭' => -1,
+    _ => 0,
+  };
+  return 12 * (int.parse(m[3]!) + 1) + steps[m[1]!.toUpperCase()]! + accidental;
+}

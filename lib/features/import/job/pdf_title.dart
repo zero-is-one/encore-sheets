@@ -7,8 +7,13 @@ import 'dart:typed_data';
 /// falls back to the XMP metadata's `dc:title`.
 String? pdfTitle(Uint8List bytes) {
   final text = latin1.decode(bytes, allowInvalid: true);
-  return _infoTitle(text) ?? _xmpTitle(bytes, text);
+  // A protected PDF's strings are scrambled; its metadata may not be.
+  final info = _encrypted.hasMatch(text) ? null : _infoTitle(text);
+  return info ?? _xmpTitle(bytes, text);
 }
+
+/// The trailer's entry for a protected PDF.
+final _encrypted = RegExp(r'/Encrypt(?:\s+\d+\s+\d+\s+R|\s*<<)');
 
 String? _infoTitle(String text) {
   final refs = RegExp(r'/Info\s+(\d+)\s+(\d+)\s+R').allMatches(text).toList();

@@ -190,17 +190,3 @@ Duration? parseClock(String text) {
   }
   return Duration(seconds: seconds);
 }
-
-/// An "open score" setting: the score's id and the 0-based page.
-typedef ScoreAt = ({int id, int page});
-
-/// Reads [ButtonAction.openScore]'s setting, "id:page" (page 1-based).
-ScoreAt? parseScoreAt(String value) {
-  final parts = value.split(':');
-  final id = int.tryParse(parts.first);
-  if (id == null) return null;
-  final page = parts.length > 1 ? int.tryParse(parts[1]) ?? 1 : 1;
-  return (id: id, page: (page - 1).clamp(0, 99999));
-}
-
-String formatScoreAt(int id, int page) => '$id:${page + 1}';

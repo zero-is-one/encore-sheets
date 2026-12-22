@@ -97,7 +97,7 @@ extension _ActButtons on _ReaderScreenState {
   /// another score opens in its place; this score just turns.
   void _openScoreAt(String value) {
     final at = parseScoreAt(value);
-    final score = at == null ? null : Library.shared.tryById(at.id);
+    final score = scoreNamed(at);
     if (at == null || score == null) {
       return _showToast(context.l10n.marksNoScoreSet);
     }

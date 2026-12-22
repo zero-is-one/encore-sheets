@@ -128,8 +128,10 @@ extension LibrarySetlists on Library {
     return l.copyWith(scoreIds: ids, placeholders: slots, waiting: waiting);
   }
 
-  Setlist duplicateSetlist(Setlist l) =>
-      saveSetlist(l.copyWith(id: 'new', name: '${l.name} copy'));
+  /// A copy of [l], not played yet.
+  Setlist duplicateSetlist(Setlist l) => saveSetlist(
+    l.copyWith(id: 'new', name: '${l.name} copy', neverPlayed: true),
+  );
 
   /// Adds [scoreIds] to the end of setlist [id], skipping ones already in it.
   void addToSetlist(String id, Iterable<int> scoreIds) {
@@ -150,12 +152,10 @@ extension LibrarySetlists on Library {
     final l = setlistById(id);
     if (l == null) return;
     saveSetlist(
-      l.copyWith(
-        scoreIds: [
-          for (final s in l.scoreIds)
-            if (s != scoreId) s,
-        ],
-      ),
+      l.rearranged([
+        for (final (slot, s) in l.scoreIds.indexed)
+          if (s != scoreId) slot,
+      ]),
     );
   }
 

@@ -46,4 +46,40 @@ void main() {
       isFalse,
     );
   });
+
+  test('taking a score out keeps the empty slots in place', () {
+    final lib = Library.shared = Library.sample();
+    final l = lib.saveSetlist(
+      const Setlist(
+        id: 'new',
+        name: 'x',
+        meta: '',
+        scoreIds: [1, 2, 3],
+        placeholders: [(index: 2, note: 'TBC')],
+      ),
+    );
+    lib.removeFromSetlist(l.id, 1);
+    expect(
+      [
+        for (final e in lib.setlistById(l.id)!.runningOrder)
+          e.scoreId ?? e.slot!.note,
+      ],
+      [2, 'TBC', 3],
+    );
+  });
+
+  test('a duplicate has not been played', () {
+    final lib = Library.shared = Library.sample();
+    final l = lib.saveSetlist(
+      Setlist(
+        id: 'new',
+        name: 'x',
+        meta: '',
+        scoreIds: const [1],
+        playedAt: DateTime(2026),
+      ),
+    );
+    expect(l.playedAt, isNotNull);
+    expect(lib.duplicateSetlist(l).playedAt, isNull);
+  });
 }

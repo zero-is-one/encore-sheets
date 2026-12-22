@@ -129,7 +129,10 @@ List<ReportRow> reportRows(
       if (l.date.isBefore(start) || !l.date.isBefore(end)) continue;
       for (final e in [
         if (report.items) ...l.items,
-        if (report.setlists) ...l.setlists,
+        // A setlist's time is its scores' too: counted once. One item or
+        // setlist is looked for in both.
+        if (report.setlists && (!report.items || report.targetId != null))
+          ...l.setlists,
       ]) {
         if (report.targetId != null && e.id != report.targetId) continue;
         minutes += e.minutes;

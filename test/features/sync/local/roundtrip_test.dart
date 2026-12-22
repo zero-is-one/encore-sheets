@@ -11,6 +11,8 @@ import 'package:encore_sheets/core/models/setlist_folders.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
+import 'package:encore_sheets/features/reader/marks/button_score.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
@@ -443,5 +445,63 @@ void main() {
     // Nothing comes over: B has both files already, in each other's place.
     await bring(second, const {});
     expect(music(), {'One': before['Two'], 'Two': before['One']});
+  });
+
+  test('a button opens the same score on both devices, also when the sync '
+      'pairs that score with one here', () async {
+    final a = Directory('${tmp.path}/a')..createSync();
+    final b = Directory('${tmp.path}/b')..createSync();
+    await useFolder(a);
+    final one = await imported('One', 1);
+    final two = await imported('Two', 3);
+    AppStorage.write('marks/${one.id}', {
+      'buttons': [
+        {
+          'page': 0,
+          'at': [0.5, 0.5],
+          'action': 'openScore',
+          'value': formatScoreAt(two.uid, 4),
+        },
+      ],
+    });
+    final (snap, files) = await taken();
+
+    // B has its own copy of Two, under another uid and number.
+    await useFolder(b);
+    await imported('Other', 5);
+    await imported('Two', 3);
+    final side = LocalSide();
+    final plan = await Planner(
+      await side.snapshot(),
+      snap,
+      const SyncOptions(
+        direction: SyncDirection.twoWay,
+        rule: MergeRule.newest,
+      ),
+    ).run();
+    await LocalApplier(
+      files: (h) => files[h] ?? side.file(h),
+      fingerprints: side.fingerprints,
+    ).apply(plan.here);
+    ScoreMarks.clearCache();
+    final here = Library.shared.scores.firstWhere((s) => s.title == 'One');
+    final at = parseScoreAt(ScoreMarks.of(here.id).buttons.single.value);
+    expect(scoreNamed(at)?.title, 'Two');
+    expect(at!.page, 4);
+
+    // A's button follows its score to the uid they now share.
+    final wanted = Library.shared.scores.firstWhere((s) => s.title == 'Two');
+    await AppStorage.flush();
+    await useFolder(a);
+    final sideA = LocalSide();
+    await sideA.snapshot();
+    await LocalApplier(
+      files: sideA.file,
+      fingerprints: sideA.fingerprints,
+    ).apply(plan.there);
+    ScoreMarks.clearCache();
+    final onA = parseScoreAt(ScoreMarks.of(one.id).buttons.single.value);
+    expect(onA!.ref, wanted.uid);
+    expect(scoreNamed(onA)?.title, 'Two');
   });
 }

@@ -1,3 +1,4 @@
+import '../../../core/models/relative_time.dart';
 import '../../logbook/logbook_models.dart';
 import '../../logbook/practice_log.dart';
 import '../ai_models.dart';
@@ -198,8 +199,7 @@ abstract final class PracticeLogTools {
     if (at.isAfter(today.add(const Duration(days: 1)))) {
       throw ToolError('date can\'t be in the future');
     }
-    if (today.difference(DateTime(d.year, d.month, d.day)).inDays >
-        maxDaysBack) {
+    if (calendarDays(d, today) > maxDaysBack) {
       throw ToolError('date must be within the last $maxDaysBack days');
     }
     return at;

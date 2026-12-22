@@ -96,4 +96,38 @@ void main() {
     inner.changed();
     expect(Library.shared.scores.length, count);
   });
+
+  test('an item the user deleted stays deleted', () {
+    final b = add('Solar', 1);
+    final lib = Library.shared;
+    final id = lib.scoreByUid(b.item)!.id;
+    final count = lib.scores.length;
+    lib.trashScores([id]);
+    marks.changed();
+    expect(lib.scores.length, count - 1);
+    expect(hasOwnItem(b), isFalse);
+
+    // Restored, it's the bookmark's again.
+    lib.recover(id);
+    marks.changed();
+    expect(lib.isTrashed(id), isFalse);
+    expect(hasOwnItem(b), isTrue);
+
+    // Turned on again after deleting it: a new one.
+    lib.trashScores([id]);
+    setOwnItem(b, on: true);
+    marks.changed();
+    expect(liveItemOf(b)!.id, isNot(id));
+  });
+
+  test('undoing a deleted bookmark brings its item back', () {
+    final b = add('Nardis', 1);
+    final id = Library.shared.scoreByUid(b.item)!.id;
+    marks.bookmarks.remove(b);
+    marks.changed();
+    marks.bookmarks.add(b);
+    marks.changed();
+    expect(Library.shared.isTrashed(id), isFalse);
+    expect(liveItemOf(b)!.id, id);
+  });
 }

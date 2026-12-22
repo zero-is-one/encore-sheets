@@ -116,4 +116,25 @@ void main() {
     ], firstWeekday: DateTime.monday);
     expect(rows.map((r) => r.minutes), everyElement(1));
   });
+
+  test('a report of items and setlists counts setlist playing once', () {
+    final rows = reportRows(
+      _l10n,
+      const ReportTemplate(
+        name: 'r',
+        period: ReportPeriod.day,
+        span: 1,
+        setlists: true,
+      ),
+      [
+        DayLog(
+          date: DateTime(2025, 11, 12),
+          items: [_e('s1', 10)],
+          setlists: [_e('l1', 10)],
+        ),
+      ],
+      firstWeekday: DateTime.monday,
+    );
+    expect(rows.single.minutes, 10);
+  });
 }

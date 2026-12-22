@@ -40,7 +40,7 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
   if (score == null) return false;
   final content = await EarlierVersions.shared.read(v);
   await keepEarlierVersion(score);
-  await _putBack(score, content);
+  await _putBack(score, content, v.changedAt);
   EarlierVersions.shared.remove(v);
   return true;
 }
@@ -50,21 +50,31 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
 Future<void> undoToEarlierVersion(EarlierVersion v) async {
   final score = scoreOfVersion(v);
   if (score == null) return;
-  await _putBack(score, await EarlierVersions.shared.read(v));
+  await _putBack(score, await EarlierVersions.shared.read(v), v.changedAt);
   EarlierVersions.shared.remove(v);
 }
 
-Future<void> _putBack(Score score, EarlierContent content) async {
+Future<void> _putBack(
+  Score score,
+  EarlierContent content,
+  DateTime changedAt,
+) async {
   final library = Library.shared;
   await library.replacePdf(score, content.pdf);
   ScoreInk.of(score.id).restorePackage(content.ink);
   final marks = marksFromJson(score.id, content.marks);
   // Pieces that went to the Trash with their bookmarks come back as they
-  // were, rather than being made again.
+  // were, rather than being made again; ones already erased are made
+  // again. Those deleted before this version was kept stay deleted.
+  final trashedAt = {for (final t in library.trash) t.score.uid: t.deletedAt};
   for (final b in marks.bookmarks) {
     if (!b.ownItem || b.item.isEmpty) continue;
     final item = library.scoreByUid(b.item);
-    if (item != null && library.isTrashed(item.id)) library.recover(item.id);
+    if (item == null) {
+      b.item = '';
+    } else if (trashedAt[b.item] case final at? when !at.isBefore(changedAt)) {
+      library.recover(item.id);
+    }
   }
   ScoreMarks.of(score.id)
     ..copyFrom(marks)

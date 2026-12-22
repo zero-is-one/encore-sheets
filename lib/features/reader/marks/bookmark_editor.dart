@@ -7,6 +7,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../annotation/rail/option_parts.dart';
+import 'bookmark_items.dart';
 import 'score_marks.dart';
 
 /// Edits one bookmark in place in the Bookmarks popover: title, start
@@ -131,8 +132,9 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
               ),
               const SizedBox(width: 8),
               EncoreSwitch(
-                value: _b.ownItem,
-                onTap: () => setState(() => _b.ownItem = !_b.ownItem),
+                value: hasOwnItem(_b),
+                onTap: () =>
+                    setState(() => setOwnItem(_b, on: !hasOwnItem(_b))),
               ),
             ],
           ),

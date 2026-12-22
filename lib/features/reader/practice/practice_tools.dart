@@ -370,13 +370,9 @@ class PracticeTools extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Plays [note] ("C4", "F♯5"), for a page button's pitch.
+  /// Plays [note] ("C4", "F♯5", "Bb3"), for a page button's pitch.
   void playNote(String note) {
-    final m = RegExp(r'^([A-G])(♯?)(\d)$').firstMatch(note);
-    if (m != null) {
-      const steps = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11};
-      final midi =
-          12 * (int.parse(m[3]!) + 1) + steps[m[1]]! + (m[2]!.isEmpty ? 0 : 1);
+    if (midiOfNote(note) case final midi?) {
       unawaited(
         _piano.playBytes(
           pianoNote(midiHz(midi, a4: referencePitch.toDouble())),
