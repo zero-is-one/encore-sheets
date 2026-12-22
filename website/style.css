@@ -42,6 +42,29 @@ nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
 nav a:hover, nav a[aria-current] { color: var(--text); }
 .github { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; }
 .github svg { width: 20px; height: 20px; }
+/* The header links. On a phone they fold into the Menu button at the top
+   right, as a popover; a browser without popovers keeps showing the links. */
+#site-menu { position: static; width: auto; margin: 0 0 0 auto; padding: 0; border: 0; background: none; color: inherit; overflow: visible; }
+.github span, .menu-btn { display: none; }
+@supports selector(:popover-open) {
+  @media (max-width: 640px) {
+    header { position: relative; }
+    .menu-btn {
+      display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; padding: 0;
+      border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--text); cursor: pointer;
+    }
+    .menu-btn svg { width: 20px; height: 20px; }
+    #site-menu:not(:popover-open) { display: none; }
+    #site-menu {
+      position: absolute; inset: 76px 16px auto auto; flex-direction: column; align-items: stretch; gap: 0;
+      min-width: 200px; padding: 6px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    #site-menu a { display: flex; align-items: center; gap: 10px; width: auto; height: auto; padding: 11px 12px; border: 0; font-size: 16px; }
+    .github svg { order: 1; margin-left: auto; }
+    .github span { display: inline; }
+  }
+}
 
 .hero { padding: 64px 0 48px; }
 .badge {
