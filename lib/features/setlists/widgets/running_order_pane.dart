@@ -15,7 +15,12 @@ import 'order_sort_button.dart';
 /// back in its place.
 void removeOrderRow(BuildContext context, SetlistEditorModel model, int key) {
   final undo = model.remove(key);
-  showUndoToast(context, context.l10n.setlistPiecesRemoved(1), undo);
+  showUndoToast(
+    context,
+    context.l10n.setlistPiecesRemoved(1),
+    undo,
+    about: model,
+  );
 }
 
 /// The running order in one centered column: its piece count and length,

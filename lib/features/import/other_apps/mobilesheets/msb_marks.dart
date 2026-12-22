@@ -9,6 +9,7 @@ import '../../../reader/annotation/ink/ink_model.dart';
 import '../../../reader/annotation/layers/score_layers.dart';
 import '../../../reader/marks/score_marks.dart';
 import '../../../reader/practice/audio_library.dart';
+import '../../../reader/practice/practice_store.dart';
 import '../other_app.dart';
 import 'msb_ink.dart';
 import 'msb_ink_convert.dart';
@@ -221,6 +222,7 @@ void addPractice(
         'current': 'lib:$audioId',
       },
   });
+  PracticeStore.takeImported(id, track: audioId != null && audio != null);
 }
 
 /// The id of a track called [name] already on score [id] (an earlier

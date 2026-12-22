@@ -85,8 +85,8 @@ class Segments<T> extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: EncoreColors.divider),
     ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
+    // A second line rather than cut off in a narrow window.
+    child: Wrap(
       children: [
         for (final v in values)
           Semantics(
@@ -106,8 +106,12 @@ class Segments<T> extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
                       child: Text(
                         label(v),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
                           size: TextSize.body,
                           weight: v == value

@@ -11,6 +11,7 @@ import '../reader/annotation/layers/score_layers.dart';
 import '../reader/marks/bookmark_items.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/marks/score_marks_json.dart';
+import '../reader/marks/score_openers.dart';
 import '../reader/practice/practice_cues.dart';
 import '../share/score_package.dart';
 
@@ -21,6 +22,10 @@ const _audioCues = 'audioCues';
 /// marks and page turns that are a piece's own.
 const _pieces = 'pieces';
 
+/// Where they keep the buttons in other scores that open this one or its
+/// pieces ([openersOf]).
+const _openers = 'openers';
+
 /// Keeps [score] in the Trash as it is now, before its PDF is rewritten:
 /// the PDF with its ink and marks, and its pieces'. See [EarlierVersions.keep] for [settle].
 Future<EarlierVersion> keepEarlierVersion(
@@ -28,6 +33,7 @@ Future<EarlierVersion> keepEarlierVersion(
   Duration settle = Duration.zero,
 }) async {
   final path = Library.pathOf(score);
+  final pieces = Library.shared.itemsOf(score);
   return EarlierVersions.shared.keep(
     score,
     file: path == null ? null : File(path),
@@ -36,9 +42,8 @@ Future<EarlierVersion> keepEarlierVersion(
     marks: {
       ...marksToJson(ScoreMarks.of(score.id)),
       _audioCues: PracticeCues.toJson(score.id),
-      _pieces: {
-        for (final i in Library.shared.itemsOf(score)) i.uid: _pieceContent(i),
-      },
+      _pieces: {for (final i in pieces) i.uid: _pieceContent(i)},
+      _openers: openersOf({score.uid, for (final i in pieces) i.uid}),
     },
     settle: settle,
   );
@@ -132,6 +137,10 @@ Future<void> _putBack(
     if (pieces[uid] case final Map<Object?, Object?> was) {
       _putBackPiece(piece, was.cast());
     }
+  }
+  // Last: the pages moving back moved these along.
+  if (content.marks[_openers] case final List<Object?> openers) {
+    restoreOpeners(openers);
   }
 }
 

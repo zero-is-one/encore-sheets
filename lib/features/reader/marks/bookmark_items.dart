@@ -7,6 +7,7 @@ import '../annotation/layers/score_layers.dart';
 import 'piece_pages.dart';
 import 'score_marks.dart';
 import 'score_marks_json.dart';
+import 'score_openers.dart';
 
 /// Items [syncBookmarkItems] put in the Trash (by uid), rather than the user.
 final _putAway = <String>{};
@@ -34,6 +35,9 @@ void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
   final kept = <String>{};
   final changed = <Score>[];
   final moved = <void Function()>[];
+  final openers = <String, PageMove>{
+    if (order != null) score.uid: pageMove(order),
+  };
   var created = _adopt(score, marks);
   for (final b in marks.bookmarks) {
     if (!b.ownItem) continue;
@@ -67,6 +71,9 @@ void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
           was,
         );
         final own = order == null ? restartedOrder(count, start, was) : shown;
+        final to = pageMove(shown);
+        // A button to the piece's first page opens it where it starts now.
+        openers[item.uid] = order == null ? (p) => p == 0 ? 0 : to(p) : to;
         moved.add(() => movePiecePages(item.id, own, pages, cues: shown));
       }
     }
@@ -93,6 +100,7 @@ void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
   }
   // Save the new items' uids on their bookmarks, and new bookmarks.
   if (created) marks.saveMarks();
+  moveOpeners(openers);
 }
 
 /// The uids of the items made from [marks]' bookmarks.

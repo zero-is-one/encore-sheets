@@ -80,6 +80,16 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   int _measurementRevision = 0;
 
+  /// The pages were edited or replaced: printed music chosen or copied is
+  /// a place on a page that may be another now. One cut is put back.
+  void _dropCopied() {
+    if (!mounted) return;
+    if (_annotation.selection == null && _annotation.copied == null) return;
+    _annotation
+      ..takeBackCut()
+      ..update(() => _annotation.selection = _annotation.copied = null);
+  }
+
   /// A score just opened: measures its pages ([givePageShapes]), then lays
   /// them out again at their measured shapes.
   Future<void> _openedDocument(PdfDocument document) async {

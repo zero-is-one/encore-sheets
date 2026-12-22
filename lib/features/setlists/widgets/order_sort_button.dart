@@ -32,8 +32,12 @@ class OrderSortButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: EncoreColors.border),
       ),
-      onSelected: (o) =>
-          showUndoToast(context, l10n.setlistOrderChanged, model.applyOrder(o)),
+      onSelected: (o) => showUndoToast(
+        context,
+        l10n.setlistOrderChanged,
+        model.applyOrder(o),
+        about: model,
+      ),
       itemBuilder: (_) => [
         for (final (order, icon) in _choices)
           PopupMenuItem(

@@ -86,15 +86,19 @@ mixin ScoreNotes on ChangeNotifier {
   void takeOverNotes(ScoreNotes old, List<PracticeNote> was) {
     String say(PracticeNote n) => jsonEncode(n.toJson());
     noteDraft = old.noteDraft;
-    final mine = {for (final n in old.notes) say(n): n};
+    // Several may say the same: each is matched once.
+    final mine = <String, List<PracticeNote>>{};
+    for (final n in old.notes) {
+      (mine[say(n)] ??= []).add(n);
+    }
     final before = {for (final n in was) say(n)};
     final theirs = {for (final n in notes) say(n)};
     final merged = [
       for (final e in mine.entries)
-        if (!before.contains(e.key) && !theirs.contains(e.key)) e.value,
+        if (!before.contains(e.key) && !theirs.contains(e.key)) ...e.value,
       for (final n in notes)
-        if (mine[say(n)] case final same?)
-          same
+        if (mine[say(n)] case final same? when same.isNotEmpty)
+          same.removeAt(0)
         else if (!before.contains(say(n)))
           n,
     ];

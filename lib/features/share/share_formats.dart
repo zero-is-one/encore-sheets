@@ -48,7 +48,9 @@ enum ShareFormat {
 /// "1. Prelude in C Major — J. S. Bach".
 String setlistAsText(AppLocalizations l10n, Setlist setlist) => [
   for (final (i, s) in setlist.scores.indexed)
-    l10n.shareTextLine(i + 1, s.title, s.composer),
+    s.composer.trim().isEmpty
+        ? l10n.shareTextLineTitle(i + 1, s.title)
+        : l10n.shareTextLine(i + 1, s.title, s.composer),
 ].join('\n');
 
 /// The in-app link to a score or setlist.

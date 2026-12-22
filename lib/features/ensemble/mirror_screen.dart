@@ -9,6 +9,9 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
+import '../face/face_turner.dart';
+import '../midi/midi_hub.dart';
+import '../reader/settings/app_prefs.dart';
 import '../reader/settings/double_press.dart';
 import 'ensemble_peer.dart';
 import 'ensemble_protocol.dart';
@@ -22,6 +25,10 @@ import 'widgets/connection_notice.dart';
 /// the spread or the session ends.
 class MirrorScreen extends StatefulWidget {
   const MirrorScreen({super.key});
+
+  /// One is up: page turns are for it, not the reader under it.
+  static bool get showing => _showing > 0;
+  static int _showing = 0;
 
   static Future<void> open(BuildContext context) => Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -40,11 +47,31 @@ class _MirrorScreenState extends State<MirrorScreen> {
   @override
   void initState() {
     super.initState();
+    MirrorScreen._showing++;
     _e.addListener(_check);
+    // MIDI pedals and face gestures.
+    _turns = [
+      for (final actions in [MidiHub.shared.actions, FaceTurner.shared.actions])
+        actions.listen((a) {
+          if (_dirOf(a) case final dir when dir != 0) _turn(dir);
+        }),
+    ];
   }
+
+  late final List<StreamSubscription<ReaderAction>> _turns;
+
+  static int _dirOf(ReaderAction? a) => switch (a) {
+    ReaderAction.next => 1,
+    ReaderAction.previous => -1,
+    _ => 0,
+  };
 
   @override
   void dispose() {
+    MirrorScreen._showing--;
+    for (final s in _turns) {
+      unawaited(s.cancel());
+    }
     _e.removeListener(_check);
     super.dispose();
   }
@@ -89,7 +116,11 @@ class _MirrorScreenState extends State<MirrorScreen> {
     if (event is KeyUpEvent || enterIsForFocus(event.logicalKey)) {
       return KeyEventResult.ignored;
     }
+    // As set in Settings › Page turners; a key set to nothing keeps its
+    // usual way.
+    final set = InputBindings.shared.actionFor(event.logicalKey);
     final dir = switch (event.logicalKey) {
+      _ when set != null => _dirOf(set),
       LogicalKeyboardKey.arrowRight ||
       LogicalKeyboardKey.arrowDown ||
       LogicalKeyboardKey.pageDown ||

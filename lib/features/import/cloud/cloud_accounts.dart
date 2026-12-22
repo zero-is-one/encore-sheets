@@ -128,11 +128,20 @@ class CloudAccounts extends ChangeNotifier {
   /// After a restore replaced `cloud-accounts.json`: this device's
   /// accounts stay, signed in as they were, and the ones only the backup
   /// had are added signed out (backups never hold passwords or tokens).
+  /// One signed in here again since has another id: what was restored goes
+  /// by the one here.
   void mergeRestored() {
     final j = AppStorage.read(_doc) ?? const {};
-    bool known(CloudAccount a) => _all.any(
-      (b) => b.id == a.id || (b.service == a.service && b.name == a.name),
-    );
+    final ids = <String, String>{};
+    bool known(CloudAccount a) {
+      if (_all.any((b) => b.id == a.id)) return true;
+      final same = _all
+          .where((b) => b.service == a.service && b.name == a.name)
+          .firstOrNull;
+      if (same != null) ids[a.id] = same.id;
+      return same != null;
+    }
+
     final restored = [
       for (final a in (j['accounts'] as List?) ?? const [])
         if (a is Map) CloudAccount.fromJson(a.cast()),
@@ -143,7 +152,28 @@ class CloudAccounts extends ChangeNotifier {
         if (!known(a)) a.copyWith(signedOut: true),
     ];
     _save();
+    if (ids.isEmpty) return;
+    // Where PDFs came from, and the sync folders.
+    for (final doc in ['pdf-sources', 'sync_options']) {
+      if (AppStorage.read(doc) case final j?) {
+        AppStorage.write(doc, {
+          for (final e in j.entries) e.key: _withAccounts(e.value, ids),
+        });
+      }
+    }
   }
+
+  /// [json] with every `account` in it that [ids] renames renamed.
+  static Object? _withAccounts(Object? json, Map<String, String> ids) =>
+      switch (json) {
+        final Map<Object?, Object?> m => <String, Object?>{
+          for (final MapEntry(:key, :value) in m.entries)
+            '$key': key == 'account'
+                ? ids[value] ?? value
+                : _withAccounts(value, ids),
+        },
+        _ => json,
+      };
 
   void _replace(CloudAccount account) {
     _all = [for (final a in _all) a.id == account.id ? account : a];

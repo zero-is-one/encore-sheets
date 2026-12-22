@@ -11,13 +11,16 @@ class AppDelegate: FlutterAppDelegate {
     return true
   }
 
-  /// Quitting saves what's still open first: held back, then asked for again.
+  /// Quitting saves what's still open first. Held back rather than refused:
+  /// that would call off a shutdown or logout.
   /// Not left to Flutter's own way (`super`), which asks whichever engine
   /// started last, so a score window's.
   override func applicationShouldTerminate(_ sender: NSApplication)
     -> NSApplication.TerminateReply
   {
-    if AppExit.save(then: { NSApp.terminate(nil) }) { return .terminateCancel }
+    if AppExit.save(then: { NSApp.reply(toApplicationShouldTerminate: true) }) {
+      return .terminateLater
+    }
     return .terminateNow
   }
 }

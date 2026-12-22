@@ -54,7 +54,20 @@ extension on Planner {
       (SyncSide.here, hereUid),
       (SyncSide.there, thereUid),
     ]) {
-      if (old == uid) continue;
+      if (old == uid) {
+        // Setlists here may wait for the score under the other uid.
+        final other = uid == hereUid ? thereUid : hereUid;
+        final snap = _snap(side);
+        final waits = snap.setlists.values.any(
+          (l) => l.entries.any((e) => e['u'] == other),
+        );
+        if (!waits || snap.scores.containsKey(other)) continue;
+        renameScore(snap, other, uid);
+        if (writable(side)) {
+          plan.of(side).ops.add(ReUid(from: other, to: uid));
+        }
+        continue;
+      }
       plan.of(side).ops.add(ReUid(from: old, to: uid));
       renameScore(_snap(side), old, uid);
     }

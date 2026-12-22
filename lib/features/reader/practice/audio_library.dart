@@ -219,7 +219,13 @@ class AudioLibrary extends ChangeNotifier {
     final rel = 'audio/library/$id.$ext';
     final f = AppStorage.file(rel);
     await f.parent.create(recursive: true);
-    await f.writeAsBytes(await picked.readAsBytes(), flush: true);
+    try {
+      await f.writeAsBytes(await picked.readAsBytes(), flush: true);
+    } on Object {
+      // Not left behind half written.
+      if (f.existsSync()) await f.delete();
+      rethrow;
+    }
     final a = LibraryAudio(
       id: id,
       name: name,

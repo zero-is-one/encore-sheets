@@ -110,15 +110,19 @@ class _CloudPanelState extends State<CloudPanel> {
           child: FutureBuilder<(SyncSession, SyncDrive)>(
             future: _session,
             builder: (context, snap) {
-              if (snap.error case final e?) return _failed(l10n, e, a);
+              // Opening again, it still has what the last one gave.
+              final done = snap.connectionState == ConnectionState.done;
+              if (snap.error case final e? when done) {
+                return _failed(l10n, e, a);
+              }
               final s = snap.data;
-              if (s == null) {
+              if (s == null || !done) {
                 return const Center(
                   child: CircularProgressIndicator(color: EncoreColors.amber),
                 );
               }
               return ShoresView(
-                key: ValueKey(key),
+                key: ObjectKey(s.$1),
                 session: s.$1,
                 mode: SyncMode.cloud,
                 prefs: widget.prefs,

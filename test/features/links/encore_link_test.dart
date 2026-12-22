@@ -12,6 +12,16 @@ EncoreLink? _parse(String s) => EncoreLink.parse(Uri.parse(s));
 void main() {
   setUp(() => Library.shared = Library.sample());
 
+  test('a score with no composer is just its title in a text list', () {
+    final lib = Library.shared;
+    final s = lib.scores.first;
+    lib.update(s.copyWith(title: 'Etude', composer: ''));
+    final list = lib.saveSetlist(
+      Setlist(id: 'new', name: 'Gig', meta: '', scoreIds: [s.id]),
+    );
+    expect(setlistAsText(_l10n, list), '1. Etude');
+  });
+
   group('parse', () {
     test('score and setlist links', () {
       expect(_parse('encore://score/12'), const ScoreLink('12'));

@@ -13,6 +13,7 @@ import '../../../../core/widgets/app_toast.dart';
 import '../../../pages/page_editor_actions.dart';
 import '../../../trash/earlier_version_actions.dart';
 import '../../annotation/ink/ink_model.dart';
+import '../../annotation/layers/score_layers.dart';
 import '../../marks/score_marks.dart';
 import '../../practice/practice_cues.dart';
 
@@ -71,16 +72,31 @@ List<int?> matchedPages({
 /// new PDF matched as [order].
 int markedPagesLost(Score score, List<int?> order) {
   final kept = {...order.nonNulls};
+  final marked = {
+    ..._markedPages(score),
+    // Its pieces have pages of their own, counted from where they start.
+    for (final piece in Library.shared.itemsOf(score))
+      for (final p in _markedPages(piece))
+        if (p < piece.pages) piece.from + p,
+  };
+  return marked.where((p) => !kept.contains(p)).length;
+}
+
+/// The pages [score] itself has something on.
+Set<int> _markedPages(Score score) {
   final ink = ScoreInk.of(score.id);
   final marks = ScoreMarks.of(score.id);
-  final marked = {
+  return {
     for (final MapEntry(:key, :value) in ink.pages.entries)
-      if (value.isNotEmpty) key,
+      // Ink on a deleted layer is kept for its undo only.
+      if (value.any((i) => ink.layerById(i.layer) != null)) key,
     for (final b in marks.bookmarks) b.start,
     for (final b in marks.buttons) b.page,
     for (final l in marks.links) ...[l.from, l.to],
+    for (final n in marks.notes) ?n.page,
+    for (final p in marks.pastes) ...[p.from, p.page],
+    for (final c in marks.cuts) c.page,
   };
-  return marked.where((p) => !kept.contains(p)).length;
 }
 
 /// Whether [score], or a piece made from it, has pages cropped or

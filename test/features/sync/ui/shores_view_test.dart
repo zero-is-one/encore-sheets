@@ -9,6 +9,8 @@ import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:encore_sheets/features/sync/run/sync_session.dart';
+import 'package:encore_sheets/features/sync/ui/device_parts.dart';
+import 'package:encore_sheets/features/sync/ui/lane_sheet.dart';
 import 'package:encore_sheets/features/sync/ui/shores_view.dart';
 import 'package:encore_sheets/features/sync/ui/sync_prefs.dart';
 import 'package:encore_sheets/features/sync/ui/sync_prompter.dart';
@@ -133,6 +135,49 @@ void main() {
       },
     );
   }
+
+  testWidgets('a lane lists its scores, in a short window too', (tester) async {
+    await pumpShores(tester, const Size(700, 420));
+    final view = tester.widget<ShoresView>(find.byType(ShoresView));
+    showLaneSheet(
+      tester.element(find.byType(ShoresView)),
+      session: view.session,
+      lane: Lane.newScores,
+      side: SyncSide.here,
+    ).ignore();
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(LaneSheet),
+        matching: find.text('Remote piece'),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('segments go onto a second line, whole', (tester) async {
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Center(
+          child: SizedBox(
+            width: 260,
+            child: Segments<String>(
+              values: const ['To Anna’s practice tablet', 'To this device'],
+              value: 'To this device',
+              label: (s) => s,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(find.text('To this device')).dy,
+      greaterThan(tester.getTopLeft(find.textContaining('Anna')).dy),
+    );
+  });
 
   testWidgets('switching a lane off and syncing', (tester) async {
     await pumpShores(tester, const Size(1194, 834));

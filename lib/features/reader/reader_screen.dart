@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/semantics.dart' show SemanticsBinding, SemanticsService;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -39,6 +40,7 @@ import '../face/ui/face_gestures_panel.dart';
 import '../logbook/logbook_screen.dart';
 import '../logbook/practice_log.dart';
 import '../midi/midi_hub.dart';
+import '../pages/page_editor_actions.dart' show pagesToast;
 import '../pages/page_editor_screen.dart';
 import '../present/present_card.dart';
 import '../present/present_page.dart';
@@ -104,6 +106,7 @@ import 'reader_gestures.dart';
 import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_details/file/file_tab_actions.dart';
+import 'score_details/file/replace_pdf.dart' show pdfOwner;
 import 'score_details/score_details_card.dart';
 import 'score_preview/score_preview_card.dart';
 import 'score_view/page_motion.dart';
@@ -116,6 +119,7 @@ import 'seek/page_grid_card.dart';
 import 'seek/seek_pages.dart';
 import 'setlist/page_sequence.dart';
 import 'setlist/setlist_pieces.dart';
+import 'setlist_dropdown/setlist_dropdown.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
 import 'settings/general_settings.dart';
@@ -283,6 +287,11 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// Reading time goes to the Logbook every half minute.
   Timer? _practiceTimer;
   DateTime _practiceFrom = clock.now();
+
+  /// Off while another whole screen covers this one ([_coverChanged]).
+  late final ValueListenable<TickerModeData> _ticks =
+      TickerMode.getValuesNotifier(context);
+  bool _covered = false;
   late final AppLifecycleListener _practiceAway;
 
   /// The last tool opened from the Tools menu (a corner shortcut repeats it).
@@ -367,6 +376,8 @@ class _ReaderScreenState extends State<ReaderScreen>
       onInactive: () => _logPractice(leaving: true),
       onResume: () => _practiceFrom = clock.now(),
     );
+    _ticks.addListener(_links.coverChanged);
+    SetlistDropdown.putBack.addListener(_links.setlistPutBack);
     _hideLater();
   }
 
@@ -380,6 +391,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     _lastPages[_current.id] = _page;
     _keepTabPage();
     ReaderTabs.shared.removeListener(_links.tabsChanged);
+    _ticks.removeListener(_links.coverChanged);
+    SetlistDropdown.putBack.removeListener(_links.setlistPutBack);
     Trash.openAsked.removeListener(_trashAsked);
     ScoreBrowse.openAsked.removeListener(_scoresAsked);
     PrefsStore.save();

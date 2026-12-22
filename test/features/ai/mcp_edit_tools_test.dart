@@ -213,6 +213,17 @@ void main() {
       ],
     });
     expect(session.inkSelection, isEmpty);
+    expect(
+      await error('update_markings', {
+        'score_id': score.id,
+        'page': 1,
+        'changes': [
+          {'index': 0, 'text': 'One'},
+          {'index': 0, 'text': 'Two'},
+        ],
+      }),
+      contains('given twice'),
+    );
     final text = ink.on(0).first;
     expect(text.text, 'Breathe here');
     expect(text.points.single.dx, closeTo(0.2, 1e-9));

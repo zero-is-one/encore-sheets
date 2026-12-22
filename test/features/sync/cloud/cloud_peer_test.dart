@@ -18,6 +18,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// A folder in memory; revs count up with each write.
 class FakeDrive extends SyncDrive {
+  FakeDrive({this.ignoresCase = false});
+
+  @override
+  final bool ignoresCase;
+
   final files = <String, ({Uint8List bytes, String rev})>{};
   int _rev = 0;
 
@@ -341,6 +346,19 @@ void main() {
       expect(await seen(), right);
       expect(await seen(checkChanged: true), right);
     });
+
+    for (final ignores in [true, false]) {
+      test('a title changed only in capitals moves its PDF once '
+          '(ignoring case: $ignores)', () async {
+        drive = FakeDrive(ignoresCase: ignores);
+        await sync([put(x, 'solo', hash, isNew: true)]);
+        await sync([put(x, 'Solo', hash)]);
+        expect(pdfs(), ['scores/Solo (11111111).pdf']);
+        expect(await seen(), {
+          'Solo': [1, 2, 3, 4, 5],
+        });
+      });
+    }
 
     test('a sync stopped anywhere leaves every score its PDF', () async {
       for (var steps = 0; steps < 8; steps++) {

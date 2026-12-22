@@ -81,11 +81,12 @@ class SetlistPieces extends ChangeNotifier
     for (final (i, s) in scores.indexed) {
       final now = _library.tryById(s.id);
       if (now == null) continue;
+      // Its title may be new.
+      scores[i] = now;
+      entries[i] = (slot: entries[i].slot, score: now);
       final version = documentVersion(now);
       if (version == _versions[i]) continue;
       _versions[i] = version;
-      scores[i] = now;
-      entries[i] = (slot: entries[i].slot, score: now);
       _docs[i]?.removeListener(_listeners[i]);
       _docs[i] = null;
       _opening[i] = null;

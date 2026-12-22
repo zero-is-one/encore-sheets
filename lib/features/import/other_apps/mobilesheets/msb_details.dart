@@ -70,8 +70,14 @@ class MsDetails {
   /// library has none by that name).
   Score _withValues(Score s, String name, List<String> values) {
     final uid = _categories[name.toLowerCase()] ??= _category(name);
+    // Of a category with one value for each score, the one it has stays.
+    final single = library
+        .categoriesOf(home)
+        .any((c) => c.uid == uid && c.single);
+    if (single && s.valuesIn(uid).isNotEmpty) return s;
     final spelled = [
-      for (final v in values) ?library.addCategoryValue(home, uid, v),
+      for (final v in single ? values.take(1) : values)
+        ?library.addCategoryValue(home, uid, v),
     ];
     final into = library.hasOneLibrary || s.libraries.contains(home)
         ? s

@@ -100,11 +100,27 @@ extension LibrarySync on Library {
   }
 
   /// Score [from] takes uid [to] (the same piece the other side knows by
-  /// that uid). Items made from it follow.
+  /// that uid). Items made from it follow, and setlist slots waiting for it.
   void renameScoreUid(String from, String to) {
     if (from == to) return;
     EarlierVersions.shared.renameUid(from, to);
     PdfSources.shared.renameUid(from, to);
+    Setlist renamed(Setlist l) => !l.waiting.containsValue(from)
+        ? l
+        : l.copyWith(
+            waiting: {
+              for (final e in l.waiting.entries)
+                e.key: e.value == from ? to : e.value,
+            },
+          );
+    _setlists = [for (final l in _setlists) renamed(l)];
+    for (final (i, t) in _setlistTrash.indexed.toList()) {
+      _setlistTrash[i] = (
+        setlist: renamed(t.setlist),
+        deletedAt: t.deletedAt,
+        arrivedAt: t.arrivedAt,
+      );
+    }
     _scores = [
       for (final s in _scores)
         if (s.uid == from)

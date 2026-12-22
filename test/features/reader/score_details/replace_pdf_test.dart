@@ -184,6 +184,11 @@ void main() {
     expect(lost(-1), 1);
     expect(lost(-2), 1);
     expect(lost(2), 2);
+    // A practice note on a page counts too, and a deleted layer's ink not.
+    ScoreMarks.of(s.id)
+      ..notes.add(PracticeNote(text: 'Slow', page: 1))
+      ..changed();
+    expect(lost(2), 3);
   });
 
   test('a PDF that went missing can be replaced', () async {

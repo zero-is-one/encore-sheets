@@ -265,6 +265,7 @@ class MsbImportJob {
           built.pdf,
           fileName: '${song.title}.pdf',
           title: song.title,
+          composer: '',
           pages: built.pages,
           source: PdfSource(
             origin: PdfOrigin.otherApp,

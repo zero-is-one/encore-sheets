@@ -45,4 +45,42 @@ void main() {
     // 65 s, not three minutes.
     expect(played.singleWhere((e) => e.id == 's${score.id}').minutes, 1);
   });
+
+  testWidgets('time under another whole screen is no practice', (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Library.shared = Library.sample();
+    ReaderTabs.shared.reset();
+    final log = PracticeLog.shared..enabled = true;
+    addTearDown(() => log.enabled = false);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final score = sampleScores[1];
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(
+        navigatorKey: nav,
+        home: ReaderScreen(score: score),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 65));
+    nav.currentState!
+        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()))
+        .ignore();
+    // The way there.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    for (var i = 0; i < 11; i++) {
+      await tester.pump(const Duration(seconds: 30));
+    }
+    nav.currentState!.pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 65));
+    await tester.pumpWidget(const SizedBox());
+    final played = log.days(days: 1).single.items;
+    // Not seven minutes.
+    expect(played.singleWhere((e) => e.id == 's${score.id}').minutes, 2);
+  });
 }

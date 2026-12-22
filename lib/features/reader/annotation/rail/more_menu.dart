@@ -278,11 +278,17 @@ class MenuRow extends StatelessWidget {
                 ),
               ),
               if (trailing case final t?)
-                Text(
-                  t,
-                  style: EncoreText.sans(
-                    size: TextSize.footnote,
-                    color: EncoreColors.textTertiary,
+                ConstrainedBox(
+                  // A layer's name can be long.
+                  constraints: const BoxConstraints(maxWidth: 100),
+                  child: Text(
+                    t,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: EncoreText.sans(
+                      size: TextSize.footnote,
+                      color: EncoreColors.textTertiary,
+                    ),
                   ),
                 ),
               if (check case final c?)

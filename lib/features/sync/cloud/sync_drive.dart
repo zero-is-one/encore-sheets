@@ -81,6 +81,9 @@ abstract class SyncDrive {
   /// "Search for new files" need it.
   bool get seesAllFiles => true;
 
+  /// Whether names that differ only in capitals are the same file.
+  bool get ignoresCase => false;
+
   /// Makes the folder if it isn't there. True when it was made.
   Future<bool> prepare();
 

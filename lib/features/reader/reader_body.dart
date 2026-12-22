@@ -65,6 +65,9 @@ extension _Body on _ReaderScreenState {
     }
     _publishPage();
     if (!identical(_shownDocument, document)) {
+      if (_shownDocument != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _dropCopied());
+      }
       _shownDocument = document;
       unawaited(_openedDocument(document));
       _adoptPieces();

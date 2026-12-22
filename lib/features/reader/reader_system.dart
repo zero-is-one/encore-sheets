@@ -26,14 +26,21 @@ extension _System on _ReaderScreenState {
     _wirePractice();
     // MIDI: bound messages run reader actions; a score's trigger opens it.
     _midiSubs = [
-      MidiHub.shared.actions.listen(_onAction),
+      MidiHub.shared.actions.listen(_onOutsideAction),
       MidiHub.shared.scoreRequests.listen(_openFromMidi),
       // Face gestures (Tools › Face gestures) run their reader actions.
-      FaceTurner.shared.actions.listen(_onAction),
+      FaceTurner.shared.actions.listen(_onOutsideAction),
       PencilGestures.shared.made.listen(_onPencil),
     ];
     // A score window reads along but leaves the camera to the main window.
     if (!WindowMode.scoreWindow) FaceTurner.shared.attachReader();
+  }
+
+  /// Page turns are the other page's while this tablet shows that
+  /// ([MirrorScreen]).
+  void _onOutsideAction(ReaderAction a) {
+    if (MirrorScreen.showing && _turnActions.contains(a)) return;
+    _onAction(a);
   }
 
   /// The practice tools' turns (wired again for each setlist piece's).
@@ -68,11 +75,19 @@ extension _System on _ReaderScreenState {
     _stylusReturn?.cancel();
     _stylusReturn = Timer(Duration(seconds: s.returnDelay), () {
       // Not while a note is being typed.
-      if (mounted && _annotating && _annotation.textEdit == null) {
-        _stopAnnotating();
-      }
+      if (!mounted || !_annotating || _annotation.textEdit != null) return;
+      if (!_makingTools) return _stopAnnotating();
+      // The wait starts over once the stamp or pen is done.
+      _stylusReturn = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!_makingTools) _stylusLifted();
+      });
     });
   }
+
+  /// A stamp is being made or the pens are open: ending markup would close
+  /// them, and the unfinished stamp would be lost.
+  bool get _makingTools =>
+      stampMaker.value != null || _annotation.penManagerOpen;
 
   /// Markup ends, by hand or a moment after the stylus lifted.
   void _stopAnnotating() {
@@ -135,6 +150,16 @@ extension _System on _ReaderScreenState {
     });
   }
 
+  /// Another whole screen came over the pages, or went. The other page of a
+  /// spread ([MirrorScreen]) is still playing from this score.
+  void _coverChanged() {
+    final covered = !_ticks.value.enabled && !MirrorScreen.showing;
+    if (covered == _covered) return;
+    if (covered) _logPractice(defer: true);
+    _covered = covered;
+    _practiceFrom = clock.now();
+  }
+
   /// Adds the time since the last call to today's Logbook (only while the
   /// app is in front), with an open when [view].
   ///
@@ -146,6 +171,11 @@ extension _System on _ReaderScreenState {
     bool leaving = false,
   }) {
     final now = clock.now();
+    // Another screen covers the pages (the Logbook, say).
+    if (_covered && !view) {
+      _practiceFrom = now;
+      return;
+    }
     final front =
         leaving ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;

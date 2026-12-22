@@ -46,8 +46,10 @@ class LibraryPicker extends StatelessWidget {
           ('', l10n.libraryAll),
           for (final l in library.libraries) (l.uid, libraryName(l10n, l)),
         ];
+        final scaler = MediaQuery.textScalerOf(context);
         final width =
-            _chrome + names.fold(0.0, (w, n) => w + _width(n.$2) + _gap);
+            _chrome +
+            names.fold(0.0, (w, n) => w + _width(n.$2, scaler) + _gap);
         if (width > box.maxWidth) {
           return _Label(
             name: current == null
@@ -61,8 +63,9 @@ class LibraryPicker extends StatelessWidget {
     ),
   );
 
-  static double _width(String text) {
+  static double _width(String text, TextScaler scaler) {
     final p = TextPainter(
+      textScaler: scaler,
       text: TextSpan(text: text, style: _style(Colors.white)),
       textDirection: TextDirection.ltr,
       maxLines: 1,

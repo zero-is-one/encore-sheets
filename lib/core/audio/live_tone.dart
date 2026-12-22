@@ -36,7 +36,8 @@ class LiveTone {
     final run = ++_run;
     final source = await _oscillator();
     if (source == null || run != _run) return;
-    _engine.setFrequency(source, hz);
+    // Not [hz]: retuned while the output opened.
+    _engine.setFrequency(source, _hz);
     if (_handle != null) return;
     final h = _engine.play(source, volume: 0, loop: true);
     if (h == null) return;

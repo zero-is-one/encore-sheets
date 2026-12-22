@@ -5,6 +5,7 @@ import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
 import 'package:encore_sheets/features/ensemble/mirror_frame.dart';
 import 'package:encore_sheets/features/ensemble/mirror_screen.dart';
 import 'package:encore_sheets/features/ensemble/remote/remote_screen.dart';
+import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -32,6 +33,9 @@ void main() {
   }
 
   testWidgets('the remote sends once per press, Enter too', (tester) async {
+    final keys = InputBindings.shared;
+    keys.bind(ReaderAction.next, LogicalKeyboardKey.keyB);
+    addTearDown(() => keys.unbind(ReaderAction.next, LogicalKeyboardKey.keyB));
     final leader = Ensemble.shared;
     final follower = Ensemble.separate();
     final got = <RemoteCommand>[];
@@ -49,6 +53,7 @@ void main() {
       LogicalKeyboardKey.pageDown: RemoteCommand.next,
       LogicalKeyboardKey.arrowLeft: RemoteCommand.previous,
       LogicalKeyboardKey.enter: RemoteCommand.next,
+      LogicalKeyboardKey.keyB: RemoteCommand.next,
       LogicalKeyboardKey.arrowDown: RemoteCommand.down,
       LogicalKeyboardKey.arrowUp: RemoteCommand.up,
     };
