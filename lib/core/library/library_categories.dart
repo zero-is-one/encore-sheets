@@ -242,18 +242,18 @@ extension LibraryCategories on Library {
   VoidCallback _categorySnapshot(String libraryUid, String uid) {
     final values = [..._cat(libraryUid, uid)!.values];
     final had = {
-      for (final s in _scores)
+      for (final s in _withTrashed)
         if (s.valuesIn(uid) case final vs when vs.isNotEmpty) s.id: [...vs],
     };
     return () => batch(() {
       final now = _cat(libraryUid, uid);
       if (now == null) return;
       final edited = [
-        for (final s in _scores)
+        for (final s in _withTrashed)
           if (had[s.id] case final vs?)
             if (!_sameList(s.valuesIn(uid), vs)) s.withCategory(uid, vs),
       ];
-      if (edited.isNotEmpty) updateAll(edited);
+      _putValues(edited);
       _putCategory(libraryUid, now.copyWith(values: values));
     });
   }
@@ -301,18 +301,35 @@ extension LibraryCategories on Library {
   }
 
   /// Gives every score with values in category [uid] what [change] makes
-  /// of them: items, and scores no longer in its library, too.
+  /// of them: items, scores no longer in its library, and those in the
+  /// Trash, too.
   void _editScores(
     String uid,
     List<String> Function(List<String> values) change,
   ) {
     final edited = [
-      for (final s in _scores)
+      for (final s in _withTrashed)
         if (s.valuesIn(uid) case final vs when vs.isNotEmpty)
           if (change(vs) case final next when !_sameList(vs, next))
             s.withCategory(uid, next),
     ];
-    if (edited.isNotEmpty) updateAll(edited);
+    _putValues(edited);
+  }
+
+  Iterable<Score> get _withTrashed =>
+      _scores.followedBy([for (final t in _trash) t.score]);
+
+  /// Puts the category values of [edited] in place, in the library and in
+  /// the Trash.
+  void _putValues(List<Score> edited) {
+    if (edited.isEmpty) return;
+    final byId = {for (final s in edited) s.id: s};
+    for (final (i, t) in _trash.indexed.toList()) {
+      final s = byId[t.score.id];
+      if (s == null) continue;
+      _trash[i] = _changes.trash[s.id] = (score: s, deletedAt: t.deletedAt);
+    }
+    updateAll(edited);
   }
 
   void _putCategory(String libraryUid, ScoreCategory c) => _putCategories(

@@ -95,7 +95,24 @@ class ScoreAudio extends ChangeNotifier {
       ),
   ];
 
-  static String takeKey(Take t) => 'take:${t.path ?? t.name}';
+  /// By where its file is in the library folder, which itself may move (an
+  /// app update on iPad, a restore on another device).
+  static String takeKey(Take t) => switch (t.path) {
+    final p? => 'take:${AudioLibrary.relative(p)}',
+    null => 'take:${t.name}',
+  };
+
+  /// A saved [key] as [takeKey] has it now: older ones hold the take's whole
+  /// path, wherever the library folder was then.
+  String keyNow(String key) {
+    if (!key.startsWith('take:')) return key;
+    String file(String path) => path.split(RegExp(r'[/\\]')).last;
+    final name = file(key.substring(5));
+    for (final t in takes) {
+      if (t.path case final p? when file(p) == name) return takeKey(t);
+    }
+    return key;
+  }
 
   AudioSource? get current {
     for (final s in sources) {

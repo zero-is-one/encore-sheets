@@ -100,6 +100,9 @@ class CloudPeer extends SyncPeer {
   bool get hasTrash => false;
 
   @override
+  bool get isFolder => true;
+
+  @override
   bool get isNew => _new;
 
   @override
@@ -256,7 +259,8 @@ class CloudPeer extends SyncPeer {
   }
 
   /// Files dropped into the folder by hand become scores here; they stay
-  /// where they are in the folder.
+  /// where they are in the folder. A copy of a file it has already isn't
+  /// another score.
   Future<void> _newFiles(SyncLog log, Iterable<String> wanted) async {
     final known = {for (final e in _index.files.values) e.path, ...wanted};
     for (final item in await drive.listAll()) {
@@ -272,9 +276,11 @@ class CloudPeer extends SyncPeer {
       try {
         await drive.download(item.path, tmp);
         final hash = await hashFile(tmp);
-        // Imported by a sync that stopped before the folder's index was
+        final had = _index.files[hash];
+        if (had != null && await drive.stat(had.path) != null) continue;
+        // Moved by hand, or imported by a sync that stopped before the folder's index was
         // saved: not again.
-        if (!FolderImports.has(id, hash)) {
+        if (had == null && !FolderImports.has(id, hash)) {
           final uid = await importer(tmp, item.name);
           if (uid == null) continue;
           FolderImports.add(id, hash, uid);
@@ -284,9 +290,11 @@ class CloudPeer extends SyncPeer {
           size: item.size,
           rev: item.rev,
           modified: item.modified,
-          source: true,
+          source: had?.source ?? true,
         );
-        log(SyncEvent(SyncEventKind.imported, name: item.name));
+        if (had == null) {
+          log(SyncEvent(SyncEventKind.imported, name: item.name));
+        }
       } finally {
         if (tmp.existsSync()) tmp.deleteSync();
       }

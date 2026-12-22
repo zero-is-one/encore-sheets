@@ -167,7 +167,8 @@ abstract final class Backups {
   }
 
   /// Packs [files] (path inside it → path on disk) as a backup at [out]
-  /// for [restoreFile]. It says it holds no PDFs, so the ones here stay.
+  /// for [restoreFile]. It says it holds no PDFs, so the ones here stay;
+  /// which recordings do is up to [restoreFile]'s `keep`.
   static Future<void> pack(
     File out,
     Map<String, String> files, {
@@ -180,14 +181,17 @@ abstract final class Backups {
     ),
   });
 
+  /// [audio]: whether the recordings and tracks weren't left out.
   static List<int> _info({
     required bool full,
+    bool audio = true,
     Set<BackupPart> parts = const {...BackupPart.values},
   }) => utf8.encode(
     jsonEncode({
       'format': 'encorebackup',
       'version': 1,
       'full': full,
+      'audio': audio,
       ...BackupContents.toInfo(parts),
       'created': DateTime.now().toIso8601String(),
       'scores': Library.shared.scores.length,
@@ -303,18 +307,25 @@ abstract final class Backups {
 
   /// Writes a full backup to [out], streaming it from the library's files
   /// in a background isolate, and returns its size. App settings go in
-  /// when [settings], pedal and MIDI bindings when [bindings]; [include]
-  /// picks the other files (all if null).
+  /// when [settings], pedal and MIDI bindings when [bindings], recordings
+  /// and practice tracks when [audio].
   static Future<int> writeFull(
     File out, {
     bool settings = true,
     bool bindings = true,
-    bool Function(String relative)? include,
+    bool audio = true,
   }) async {
     await AppStorage.flush();
     final parts = _parts(settings: settings, bindings: bindings);
-    final c = await _files(full: true, parts: parts, include: include);
-    final made = {...c.made, 'backup.json': _info(full: true, parts: parts)};
+    final c = await _files(
+      full: true,
+      parts: parts,
+      include: (p) => audio || !BackupContents.isAudio(p),
+    );
+    final made = {
+      ...c.made,
+      'backup.json': _info(full: true, audio: audio, parts: parts),
+    };
     await _withLibrary((db) async {
       if (db != null) c.files[LibraryDb.fileName] = db.path;
       await _zipTo(out.path, c.files, made);
@@ -348,7 +359,8 @@ abstract final class Backups {
   /// settings are left as they are, and without [bindings] its pedal and
   /// MIDI bindings (and always when the backup doesn't hold them). This
   /// device's identity is never replaced. A backup without PDFs keeps the
-  /// PDFs already here. Reload the library and preferences afterwards.
+  /// PDFs already here, and one without recordings the recordings. Reload the
+  /// library and preferences afterwards.
   static Future<void> restore(
     Uint8List zip, {
     bool settings = true,
@@ -383,10 +395,12 @@ abstract final class Backups {
     final full = found.info['full'] == true;
     // Only the parts asked for that the backup holds come back.
     final restoring = parts.intersection(BackupContents.fromInfo(found.info));
+    final audio = BackupContents.holdsAudio(found.info, found.names);
     final kept = {
-      if (keep != null)
-        for (final rel in [...found.here, ...found.names])
-          if (keep(rel)) rel,
+      for (final rel in [...found.here, ...found.names])
+        if ((keep?.call(rel) ?? false) ||
+            (!audio && BackupContents.isAudio(rel)))
+          rel,
     };
     await AppStorage.flush();
     // Snapshot first, so a restore can be undone.
@@ -432,7 +446,8 @@ abstract final class Backups {
     await dir.create(recursive: true);
     await AppStorage.flush();
     final c = await _files(full: false, include: include);
-    final made = {...c.made, 'backup.json': _info(full: false)};
+    final audio = include?.call('audio/track.m4a') ?? true;
+    final made = {...c.made, 'backup.json': _info(full: false, audio: audio)};
     final stamp = DateTime.now().millisecondsSinceEpoch;
     final safe = reason.replaceAll(RegExp('[^A-Za-z0-9 ]'), '');
     final out =

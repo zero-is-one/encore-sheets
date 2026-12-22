@@ -71,6 +71,25 @@ void main() {
     expect(find.byType(ScoreWindowPicker), findsNothing);
     final reader = tester.widget<ReaderScreen>(find.byType(ReaderScreen));
     expect((reader.score.id, reader.setlistSlot), (here.id, 1));
+    expect(reader.page, 0);
+
+    // Left on that piece's second page, it comes back there.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      LocalizedApp(home: ScoreWindowHome(uid: 'set:1:$uid', page: 1)),
+    );
+    for (
+      var i = 0;
+      i < 100 && find.byType(ReaderScreen).evaluate().isEmpty;
+      i++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+    final back = tester.widget<ReaderScreen>(find.byType(ReaderScreen));
+    expect((back.score.id, back.setlistSlot, back.page), (here.id, 1, 1));
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

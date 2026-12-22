@@ -196,8 +196,11 @@ class _SelectOptionsState extends State<SelectOptions> {
   /// What the caption under the strip says, if anything.
   String? _hint(AppLocalizations l10n, ToolSettings t, {required bool picked}) {
     final s = _s;
-    if (s.copied != null) return l10n.annotationSelectPrintedCopied;
-    if (s.printed) return l10n.annotationSelectPrintedHint;
+    if (s.printed) {
+      return s.copied != null
+          ? l10n.annotationSelectPrintedCopied
+          : l10n.annotationSelectPrintedHint;
+    }
     if (s.copiedInk != null) return l10n.annotationSelectInkCopied;
     if (t.selectHintSeen) return null;
     if (picked) return l10n.annotationSelectInkMoveHint;

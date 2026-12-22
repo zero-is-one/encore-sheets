@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/encore_colors.dart';
+import '../../../../core/unsaved_work.dart';
 import '../annotation_session.dart';
 import 'ink_model.dart';
 import 'ink_paint_parts.dart';
@@ -73,11 +74,18 @@ class _TextEditorState extends State<TextEditor> {
       onHide: () => widget.session.finishText(),
       onPause: () => widget.session.finishText(),
     );
+    UnsavedWork.savers.add(_keep);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.edit.focus.requestFocus();
     });
     _bar.show();
     _follow();
+  }
+
+  /// The app is closing, or a link takes the page away.
+  Future<bool>? _keep() {
+    widget.session.finishText();
+    return null;
   }
 
   /// After every frame (but asking for none) the bar's anchor follows the
@@ -111,6 +119,7 @@ class _TextEditorState extends State<TextEditor> {
 
   @override
   void dispose() {
+    UnsavedWork.savers.remove(_keep);
     widget.edit.removeListener(_changed);
     _life.dispose();
     _note.dispose();

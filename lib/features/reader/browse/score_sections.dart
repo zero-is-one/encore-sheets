@@ -30,11 +30,13 @@ class ScoreSection {
 }
 
 /// [scores], already in [sort] order, grouped for the index: by the
-/// title's letter in title sort, by composer in composer sort. Null for
-/// sorts without an index.
+/// title's letter in title sort, by composer in composer sort (spellings
+/// that sort alike, "Dvořák" and "Dvorak", under the first one's). Null
+/// for sorts without an index.
 List<ScoreSection>? scoreSections(List<Score> scores, ScoreSort sort) {
   final String Function(Score) labelOf;
   final String Function(Score) letterOf;
+  var same = (String a, String b) => a == b;
   switch (sort) {
     case ScoreSort.title:
       labelOf = (s) => indexLetter(s.title);
@@ -42,6 +44,7 @@ List<ScoreSection>? scoreSections(List<Score> scores, ScoreSort sort) {
     case ScoreSort.composer:
       labelOf = (s) => s.composer;
       letterOf = (s) => indexLetter(s.composerSurname);
+      same = (a, b) => a == b || sortKey(a) == sortKey(b);
     case ScoreSort.added ||
         ScoreSort.edited ||
         ScoreSort.rating ||
@@ -52,7 +55,7 @@ List<ScoreSection>? scoreSections(List<Score> scores, ScoreSort sort) {
   final sections = <ScoreSection>[];
   for (final s in scores) {
     final label = labelOf(s);
-    if (sections.isNotEmpty && sections.last.label == label) {
+    if (sections.isNotEmpty && same(sections.last.label, label)) {
       sections.last.scores.add(s);
     } else {
       sections.add(

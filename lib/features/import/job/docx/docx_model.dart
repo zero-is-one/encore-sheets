@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import '../../../../core/pdf/pdf_text.dart';
+
 /// A Word document as read from a .docx file, ready to print: the page
 /// set-up and the body's paragraphs, tables and page breaks. Sizes are in
 /// PDF points (1/72 inch).
@@ -92,7 +94,7 @@ class DocParagraph extends DocBlock {
     (i) => switch (i) {
       DocText(:final text) => text.trim().isEmpty,
       DocLineBreak() => true,
-      DocImage() => false,
+      DocImage() || DocPicture() => false,
     },
   );
 }
@@ -147,6 +149,13 @@ class DocImage extends DocInline {
   final Uint8List bytes;
   final double width;
   final double height;
+}
+
+/// Text drawn beforehand, which the bundled fonts can't print.
+class DocPicture extends DocInline {
+  const DocPicture(this.picture);
+
+  final TextPicture picture;
 }
 
 /// The typeface family a run maps to among the fonts the app bundles.

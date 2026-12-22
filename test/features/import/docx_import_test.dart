@@ -6,6 +6,7 @@ import 'package:encore_sheets/features/import/job/docx/docx_model.dart';
 import 'package:encore_sheets/features/import/job/docx/docx_numbering.dart';
 import 'package:encore_sheets/features/import/job/docx/docx_parse.dart';
 import 'package:encore_sheets/features/import/job/docx/docx_pdf.dart';
+import 'package:encore_sheets/features/import/job/docx/docx_pictures.dart';
 import 'package:encore_sheets/features/import/job/import_readers.dart';
 import 'package:encore_sheets/features/import/job/import_report.dart';
 import 'package:encore_sheets/features/import/job/import_units.dart';
@@ -330,5 +331,18 @@ void main() {
           .allMatches(latin1.decode(pdf));
       expect(pages.length, greaterThan(1));
     });
+  });
+
+  testWidgets('text in other scripts is drawn, the rest stays text', (
+    tester,
+  ) async {
+    final doc = parseDocx(docx(p('Amazing Grace') + p('奇異恩典') + p('שלום')));
+    final drawn = (await tester.runAsync(() => withDrawnText(doc)))!;
+    final [plain, chinese, hebrew] = paragraphs(drawn);
+    expect(textOf(plain), 'Amazing Grace');
+    expect(chinese.inlines.single, isA<DocPicture>());
+    expect(chinese.align, DocAlign.left);
+    expect(hebrew.inlines.single, isA<DocPicture>());
+    expect(hebrew.align, DocAlign.right);
   });
 }

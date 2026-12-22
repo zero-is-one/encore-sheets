@@ -81,10 +81,11 @@ class SeekPreview extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  twoUp
+                  // The last page of an odd count shows alone.
+                  twoUp && index + 2 <= count
                       ? context.l10n.seekBarPreviewPages(
                           index + 1,
-                          (index + 2).clamp(1, count),
+                          index + 2,
                           count,
                         )
                       : context.l10n.seekBarPreviewPage(index + 1, count),

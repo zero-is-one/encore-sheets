@@ -138,7 +138,7 @@ class CopyFinder extends ChangeNotifier {
     if (_looking) return;
     _looking = true;
     _tell();
-    await Future.wait([for (final p in _places.places) _lookIn(p)]);
+    await Future.wait([for (final p in _places.places) lookIn(p)]);
     _looking = false;
     _tell();
     // Saved to meanwhile.
@@ -153,18 +153,24 @@ class CopyFinder extends ChangeNotifier {
       }
       // A new place has nothing until its first backup is done.
       if (p.last == null && !_looked.containsKey(p.id)) continue;
-      unawaited(_lookIn(p));
+      unawaited(lookIn(p));
     }
   }
 
-  Future<void> _lookIn(BackupPlace p) async {
+  /// Looks in [p] alone.
+  @visibleForTesting
+  Future<void> lookIn(BackupPlace p) async {
     if (_looked[p.id]?.$1 != p.where) _found.remove(p.id);
-    _looked[p.id] = (p.where, p.last);
+    final look = _looked[p.id] = (p.where, p.last);
     try {
-      final folder = await _places.openFolder(p.where);
-      _found[p.id] = await folder.list();
+      final folder = await _places.openFolder(look.$1);
+      final copies = await folder.list();
+      // Looked in again meanwhile, perhaps with another account.
+      if (_looked[p.id] != look) return;
+      _found[p.id] = copies;
       _failed.remove(p.id);
     } on Object catch (e) {
+      if (_looked[p.id] != look) return;
       debugPrint('Could not list backups: $e');
       _failed.add(p.id);
     }

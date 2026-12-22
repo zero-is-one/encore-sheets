@@ -62,7 +62,7 @@ extension EnsembleShare on Ensemble {
   /// the remote control, which has no score).
   Map<String, Object?> _stateJson(EnsembleState st) => {
     ...stateToJson(st),
-    if (!remote) 'pdf': _keys[st.uid] ?? '',
+    if (remote) 'opened': _opened else 'pdf': _keys[st.uid] ?? '',
   };
 
   List<Score> _scoresFor(EnsemblePeer p) => [

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -13,8 +15,32 @@ import 'server_section.dart';
 /// assistant so it connects, else a one-line intro (More shows the whole
 /// of it); then the assistant (MCP) server this device runs on the local
 /// network with its connection code, and the paired assistants.
-class AiConnectionsPage extends StatelessWidget {
+/// The address is looked up again while it shows, as the network may change.
+class AiConnectionsPage extends StatefulWidget {
   const AiConnectionsPage({super.key});
+
+  @override
+  State<AiConnectionsPage> createState() => _AiConnectionsPageState();
+}
+
+class _AiConnectionsPageState extends State<AiConnectionsPage> {
+  late final Timer _again;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(AiServer.shared.refreshAddress());
+    _again = Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => unawaited(AiServer.shared.refreshAddress()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _again.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(

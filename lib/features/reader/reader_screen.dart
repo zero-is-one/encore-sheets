@@ -292,6 +292,10 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// the end of the frame.
   Object? _published;
 
+  /// What the spread follower's page was last drawn from
+  /// ([_EnsembleReader._drawnKey]).
+  Object? _drawn;
+
   /// What [_EnsembleReader._sayLeaderOn] said last.
   Object? _toldLeaderOn;
 
@@ -487,11 +491,13 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   void _goTo(int page, {bool keepPop = false, bool glide = false}) {
     _jumped = !glide || (page - _page).abs() > 1;
+    // The cover over a waiting turn is the whole reader's to take away.
+    final waited = _pendingTurn != null;
     _pendingTurn = null;
     _waitingTurns.clear();
     _keepTicking();
     _view.currentState?.cancelPageSlide();
-    final full = _turnShowsElsewhere;
+    final full = waited || _turnShowsElsewhere;
     _direction = page >= _page ? 1 : -1;
     final here = page == _page;
     _page = _alignSpread(page);
@@ -539,6 +545,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     // A note being typed is done once its page turns away.
     _annotation.finishText();
     _closeNote();
+    _cropFollows();
     if (full || _turnShowsElsewhere) return setState(() {});
     _turnTick.value++;
     if (_chromeShowsPage) _chromeTick.value++;

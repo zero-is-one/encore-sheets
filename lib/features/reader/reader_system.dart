@@ -42,8 +42,10 @@ extension _System on _ReaderScreenState {
     _practice.addListener(_lockChanged);
     // Metronome autoturn: a step forward, like a pedal press.
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
-    // A linked track with page cues turns the pages as it plays.
-    _practice.track.onCue = (page) => _goTo(page - 1, glide: true);
+    // A linked track with page cues turns the pages as it plays, under a
+    // popover left open.
+    _practice.track.onCue = (page) =>
+        _goTo(page - 1, glide: true, keepPop: true);
     // The piano plays in this score's tuning.
     PianoController.shared.tuning = _practice;
   }
@@ -112,6 +114,8 @@ extension _System on _ReaderScreenState {
   void _startAnnotating([AnnotationTool tool = AnnotationTool.pencil]) {
     // A score window shows the markings but doesn't edit them.
     if (WindowMode.scoreWindow) return;
+    // Crop, Buttons, Display or a card has the page.
+    if (_crop != null || _editor != null || _display || _cardOpen) return;
     // Here by the stylus, a touch, a pedal or a key: those may be stray, so
     // it only says so. The top bar's pen asks for the passcode.
     if (Restrictions.shared.locksTool(LockedTool.annotate)) {

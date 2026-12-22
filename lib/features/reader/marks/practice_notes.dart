@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/sticky_colors.dart';
+import 'three_way.dart';
 
 /// A sticky in the practice tools' Notes: about one 0-based [page] of the
 /// score, or the whole score (null). It never shows on the music.
@@ -106,16 +107,36 @@ mixin ScoreNotes on ChangeNotifier {
   /// Takes [list] as the notes, without saving: the main app's copy, once
   /// it has saved them (or another window changed them). Updated in place,
   /// so a note being edited stays on screen. Not while one is being typed:
-  /// newer words are about to be sent.
-  void adoptNotes(List<PracticeNote> list) {
-    if (_typed != null) return;
+  /// newer words are about to be sent. False if not taken.
+  bool adoptNotes(List<PracticeNote> list) {
+    if (_typed != null) return false;
     _merge(list);
     notifyListeners();
+    return true;
   }
 
-  /// Saves [list], from a score window, as the notes.
-  void takeNotes(List<PracticeNote> list) {
-    _merge(list);
+  /// Saves what a score window changed in the notes, from [was] to [now];
+  /// what else changed here meanwhile stays. A note changed there and here
+  /// is kept both ways.
+  void takeNotes({
+    required List<PracticeNote> was,
+    required List<PracticeNote> now,
+  }) {
+    mergeChanges<PracticeNote>(
+      into: notes,
+      was: was,
+      now: now,
+      same: [
+        (a, b) => a.text == b.text && a.page == b.page && a.color == b.color,
+        (a, b) => a.text == b.text,
+      ],
+      take: (n, was, now) {
+        if (now.text != was.text) n.text = now.text;
+        if (now.page != was.page) n.page = now.page;
+        if (now.color != was.color) n.color = now.color;
+      },
+      keepLost: true,
+    );
     notesChanged();
   }
 

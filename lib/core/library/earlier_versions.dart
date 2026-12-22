@@ -262,6 +262,7 @@ class EarlierVersions extends ChangeNotifier {
 
   /// Erases what's beyond [maxPerScore] and [bytes].
   void trim({int bytes = maxBytes}) {
+    _settling?.cancel();
     final seen = <String, int>{};
     final over = <EarlierVersion>[];
     final spare = <EarlierVersion>[];

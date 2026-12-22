@@ -173,15 +173,25 @@ extension SearchDb on LibraryDb {
   );
 
   /// Pages whose printed text holds [query] (3 letters or more), best
-  /// first.
-  Future<List<PageHit>> searchPages(String query, {int limit = 40}) async {
+  /// first; only in the scores [among] (ids), if given.
+  Future<List<PageHit>> searchPages(
+    String query, {
+    int limit = 40,
+    Iterable<int>? among,
+  }) async {
     final q = query.trim();
     if (q.length < 3) return const [];
     final rows = await customSelect(
       'SELECT score_id, page, '
       "snippet(page_text, 0, '$hitStart', '$hitEnd', '…', 10) AS s "
-      'FROM page_text WHERE page_text MATCH ? ORDER BY rank LIMIT ?',
-      variables: [Variable('text : ${_phrase(q)}'), Variable(limit)],
+      'FROM page_text WHERE page_text MATCH ? '
+      '${among == null ? '' : 'AND score_id IN (SELECT value FROM json_each(?)) '}'
+      'ORDER BY rank LIMIT ?',
+      variables: [
+        Variable('text : ${_phrase(q)}'),
+        if (among != null) Variable('[${among.join(',')}]'),
+        Variable(limit),
+      ],
       readsFrom: const {},
     ).get();
     return [

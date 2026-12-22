@@ -1,12 +1,15 @@
 import 'dart:async';
 
+import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
+import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
 import 'package:encore_sheets/features/reader/marks/crop_bar.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
+import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
 import 'package:flutter/services.dart';
@@ -166,6 +169,32 @@ void main() {
     expect(find.byType(CropBar), findsNothing);
     expect(marks.angles, isEmpty);
     expect(find.textContaining('Crop saved'), findsNothing);
+    await leave(tester);
+  });
+
+  testWidgets('a turn by key goes on cropping the page turned to', (
+    tester,
+  ) async {
+    final marks = await pumpReader(tester);
+    await openCrop(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await settle(tester);
+    await straighten(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+    expect(marks.angles.keys, [1]);
+    await leave(tester);
+  });
+
+  testWidgets('markup does not open over Crop', (tester) async {
+    await pumpReader(tester);
+    await openCrop(tester);
+    final pedal = MidiMessage.fromBytes([0x90, 60, 100]);
+    MidiHub.shared.bindings[ReaderAction.markup]!.add(pedal);
+    MidiHub.shared.receive((device: 'a', bytes: [0x90, 60, 100]));
+    await settle(tester);
+    expect(find.byType(AnnotationToolbarLayer), findsNothing);
+    expect(find.byType(CropBar), findsOneWidget);
     await leave(tester);
   });
 }

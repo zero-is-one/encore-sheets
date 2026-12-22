@@ -43,6 +43,10 @@ abstract class SyncPeer {
   /// Deleted scores go to a Trash there (not in a cloud folder).
   bool get hasTrash => true;
 
+  /// Holds the library as written rather than on a device of its own (a
+  /// cloud folder): also a track's settings without a file for them.
+  bool get isFolder => false;
+
   /// The other side's clock minus this one's, when it can be measured.
   Duration? get clockOffset => null;
 

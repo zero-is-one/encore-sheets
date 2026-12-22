@@ -35,8 +35,7 @@ bool _leftOut(String path) =>
     path.startsWith('thumbs/') || path == 'sync_files.json';
 
 /// Whether [path] is a recording or practice track.
-bool isAudioFile(String path) =>
-    path.startsWith('audio/') && !path.endsWith('.json');
+bool isAudioFile(String path) => BackupContents.isAudio(path);
 
 /// Brings [folder] up to date with the library, holding what [place] asks
 /// for: puts in the files it lacks, then the copy naming them, and clears

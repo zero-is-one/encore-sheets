@@ -61,13 +61,13 @@ extension _Sections on _AppSettingsCardState {
           Profiles.shared.active == p
               ? TablerIcons.circle_check
               : TablerIcons.stack_2,
-          p.nameIn(l10n),
+          p.nameIn,
           value: Profiles.shared.active == p ? l10n.settingsPresetActive : null,
           page: ProfilePage(profile: p, onDone: _closePage),
         ),
       _row(
         TablerIcons.plus,
-        l10n.settingsSaveCurrentAs,
+        (l10n) => l10n.settingsSaveCurrentAs,
         page: ProfilePage(onDone: _closePage),
       ),
     ];

@@ -176,12 +176,24 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
     _findPages(q);
   }
 
+  /// The text index's pages matching [q] in the current library.
+  static Future<List<PageHit>> _searchHere(String q) async {
+    final library = Library.shared;
+    return await Library.database?.searchPages(
+          q,
+          among: library.current.isEmpty
+              ? null
+              : [for (final s in library.visibleScores) s.id],
+        ) ??
+        const [];
+  }
+
   /// Asks the text index for pages matching [q], a moment after typing
   /// stops.
   void _findPages(String q) {
     _pageSearch?.cancel();
-    final search = widget.searchPages ?? Library.database?.searchPages;
-    if (q.trim().length < 3 || search == null) return;
+    final search = widget.searchPages ?? _searchHere;
+    if (q.trim().length < 3) return;
     _pageSearch = Timer(const Duration(milliseconds: 200), () async {
       final request = _pageSearch;
       final List<PageHit> hits;

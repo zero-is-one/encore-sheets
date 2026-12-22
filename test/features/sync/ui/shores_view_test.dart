@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
+import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
@@ -29,21 +30,28 @@ class _Peer extends SyncPeer {
   bool get readOnly => true;
 
   @override
-  Future<Snapshot> snapshot(SyncLog log, SyncProgress progress) async =>
-      Snapshot(
-        scores: {
-          'r': SideScore(
-            uid: 'r',
-            title: 'Remote piece',
-            sections: {
-              ScoreSection.document: SectionValue(
-                at: DateTime.utc(2026),
-                data: {'pages': 1, 'asset': 'asset:assets/test_scores/x.pdf'},
-              ),
-            },
-          ),
-        },
-      );
+  bool rereadForRun = false;
+
+  /// Has just what this device has.
+  bool same = false;
+
+  @override
+  Future<Snapshot> snapshot(SyncLog log, SyncProgress progress) async => same
+      ? await LocalSide().snapshot()
+      : Snapshot(
+          scores: {
+            'r': SideScore(
+              uid: 'r',
+              title: 'Remote piece',
+              sections: {
+                ScoreSection.document: SectionValue(
+                  at: DateTime.utc(2026),
+                  data: {'pages': 1, 'asset': 'asset:assets/test_scores/x.pdf'},
+                ),
+              },
+            ),
+          },
+        );
 
   @override
   Future<void> fetch(FileRef ref, File dest) async {}
@@ -57,11 +65,15 @@ class _Peer extends SyncPeer {
   ) async {}
 }
 
-Future<void> pumpShores(WidgetTester tester, Size size) async {
+Future<void> pumpShores(
+  WidgetTester tester,
+  Size size, {
+  SyncPeer? peer,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final session = SyncSession(_Peer(), const SyncOptions());
+  final session = SyncSession(peer ?? _Peer(), const SyncOptions());
   await tester.pumpWidget(
     LocalizedApp(
       home: Scaffold(
@@ -95,6 +107,31 @@ void main() {
       expect(find.text('Remote piece'), findsWidgets);
       expect(find.text('New scores'), findsOneWidget);
     });
+  }
+
+  for (final finds in [false, true]) {
+    testWidgets(
+      'with no changes, syncing ${finds ? 'can still find new '
+                'files' : 'is off'}',
+      (tester) async {
+        Library.shared = Library.fromJson({'scores': <Object?>[]});
+        await pumpShores(
+          tester,
+          const Size(1194, 834),
+          peer: _Peer()
+            ..same = true
+            ..rereadForRun = finds,
+        );
+        expect(find.text('Up to date'), finds ? findsNothing : findsOneWidget);
+        if (!finds) return;
+        await tester.tap(find.text('Sync'));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Sync again'), findsOneWidget);
+      },
+    );
   }
 
   testWidgets('switching a lane off and syncing', (tester) async {

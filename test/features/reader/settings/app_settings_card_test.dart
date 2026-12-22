@@ -75,6 +75,30 @@ void main() {
     expect(find.text('Graphite'), findsOneWidget);
   });
 
+  testWidgets("a page's title follows the language", (tester) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final locale = ValueNotifier(const Locale('en'));
+    addTearDown(locale.dispose);
+    await tester.pumpWidget(
+      ValueListenableBuilder(
+        valueListenable: locale,
+        builder: (_, l, _) => LocalizedApp(
+          locale: l,
+          home: Scaffold(
+            body: AppSettingsCard(open: SettingEntry.language, onClose: () {}),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Language'), findsWidgets);
+    locale.value = const Locale('de');
+    await tester.pumpAndSettle();
+    expect(find.text('Language'), findsNothing);
+    expect(find.text('Sprache'), findsWidgets);
+  });
+
   testWidgets('opened at a choice: the rows of its category', (tester) async {
     await _pump(tester, open: SettingEntry.pageAlign);
     expect(find.text('Always show seek bar'), findsOneWidget);

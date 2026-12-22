@@ -10,6 +10,7 @@ import '../../../../core/models/score.dart';
 import '../../../../core/storage/app_storage.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../reader/annotation/stamps/custom_stamps.dart';
+import '../../../reader/annotation/stamps/stamp_images.dart';
 import '../../../reader/marks/score_marks.dart';
 import '../../../reader/practice/audio_library.dart';
 import '../other_app.dart';
@@ -334,13 +335,25 @@ class MsbImportJob {
         f.setPositionSync(blob.offset);
         final image = img.decodeImage(f.readSync(blob.length));
         if (image == null || image.height == 0) return null;
-        final stamp = CustomStamps.shared.addImage(
-          name.replaceAll(RegExp(r'\.\w+$'), ''),
+        final picture = StampImage(
           img.encodePng(image),
           image.width / image.height,
           tint: s.color != null,
         );
-        return (id: stamp.items.first.text, height: image.height.toDouble());
+        // From an earlier import: the same picture, so its marks match.
+        final id =
+            StampImages.shared.idOf(picture.carriedId) ??
+            CustomStamps.shared
+                .addImage(
+                  name.replaceAll(RegExp(r'\.\w+$'), ''),
+                  picture.png,
+                  picture.aspect,
+                  tint: picture.tint,
+                )
+                .items
+                .first
+                .text;
+        return (id: id, height: image.height.toDouble());
       } on Object {
         return null;
       } finally {

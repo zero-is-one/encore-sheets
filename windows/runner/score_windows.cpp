@@ -12,6 +12,7 @@ namespace {
 
 constexpr char kWindowsChannel[] = "encore/score_windows";
 constexpr char kWindowChannel[] = "encore/score_window";
+constexpr char kExitChannel[] = "encore/app_exit";
 constexpr char kEntrypoint[] = "scoreWindowMain";
 
 // Posted once the engine has let go of its PDFs; the timer closes the
@@ -19,6 +20,11 @@ constexpr char kEntrypoint[] = "scoreWindowMain";
 constexpr UINT kReleased = WM_APP + 1;
 constexpr UINT_PTR kReleaseTimer = 1;
 constexpr UINT kReleaseTimeoutMs = 3000;
+
+// The same for the main window, once the app has saved.
+constexpr UINT kSaved = WM_APP + 2;
+constexpr UINT_PTR kSaveTimer = 2;
+constexpr UINT kSaveTimeoutMs = 10000;
 
 // The score windows opened so far. A closed one has no handle any more and
 // is let go of at the next Open (never from inside its own messages).
@@ -106,12 +112,57 @@ void MainWindow::ConfigureEngine(flutter::FlutterEngine* engine) {
           result->NotImplemented();
         }
       });
+  exit_ = Channel(engine, kExitChannel);
+  exit_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
+        if (call.method_name() == "ready") {
+          exit_ready_ = true;
+          result->Success();
+        } else {
+          result->NotImplemented();
+        }
+      });
 }
 
 void MainWindow::OnDestroy() {
   incoming_->Detach();
   channel_ = nullptr;
+  exit_ = nullptr;
   FlutterWindow::OnDestroy();
+}
+
+LRESULT MainWindow::MessageHandler(HWND hwnd, UINT const message,
+                                   WPARAM const wparam,
+                                   LPARAM const lparam) noexcept {
+  switch (message) {
+    case WM_CLOSE:
+      if (closing_) return 0;
+      if (exit_ && exit_ready_) {
+        closing_ = true;
+        ::SetTimer(hwnd, kSaveTimer, kSaveTimeoutMs, nullptr);
+        auto done = [hwnd]() { ::PostMessage(hwnd, kSaved, 0, 0); };
+        exit_->InvokeMethod(
+            "closing", nullptr,
+            std::make_unique<
+                flutter::MethodResultFunctions<flutter::EncodableValue>>(
+                [done](const flutter::EncodableValue*) { done(); },
+                [done](const std::string&, const std::string&,
+                       const flutter::EncodableValue*) { done(); },
+                [done]() { done(); }));
+        return 0;
+      }
+      break;
+    case WM_TIMER:
+      if (wparam != kSaveTimer) break;
+      [[fallthrough]];
+    case kSaved:
+      ::KillTimer(hwnd, kSaveTimer);
+      ::DestroyWindow(hwnd);
+      return 0;
+  }
+  return FlutterWindow::MessageHandler(hwnd, message, wparam, lparam);
 }
 
 ScoreWindow::ScoreWindow(const flutter::DartProject& project)

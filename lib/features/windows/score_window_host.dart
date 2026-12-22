@@ -6,8 +6,10 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
+import '../../core/models/setlist.dart';
 import '../../core/window_mode.dart';
 import 'score_window_link.dart';
+import 'score_windows.dart';
 
 /// A score window's side of its native window ("encore/score_window"):
 /// tells it the score and page showing (`state`: its title, and what to
@@ -54,7 +56,11 @@ abstract final class ScoreWindowHost {
     ScoreWindowLink.stop();
     released.value = true;
     // The reader leaves on the next frame; its documents close with it.
-    await WidgetsBinding.instance.endOfFrame;
+    final binding = WidgetsBinding.instance;
+    final gone = binding.endOfFrame;
+    // A window that's gone from the screen gets no frames of its own.
+    if (!binding.framesEnabled) binding.scheduleWarmUpFrame();
+    await gone.timeout(const Duration(seconds: 1), onTimeout: () {});
     await Future<void>.delayed(const Duration(milliseconds: 50));
     try {
       await PdfrxEntryFunctions.instance.stopBackgroundWorker();
@@ -64,13 +70,23 @@ abstract final class ScoreWindowHost {
   }
 
   /// Tells the native window the [score] and 0-based [page] showing (no
-  /// score: the window's score list).
-  static void report(Score? score, int page) => unawaited(_send(score, page));
+  /// score: the window's score list). Read from a [setlist], the window
+  /// comes back to that, at its [slot].
+  static void report(Score? score, int page, {Setlist? setlist, int? slot}) =>
+      unawaited(
+        _send(
+          score,
+          page,
+          setlist != null && setlist.uid.isNotEmpty
+              ? setlistWindowUid(setlist, slot: slot)
+              : score?.uid ?? '',
+        ),
+      );
 
-  static Future<void> _send(Score? score, int page) async {
+  static Future<void> _send(Score? score, int page, String uid) async {
     try {
       await _channel.invokeMethod<void>('state', {
-        'uid': score?.uid ?? '',
+        'uid': uid,
         'title': score?.title ?? '',
         'page': '$page',
       });

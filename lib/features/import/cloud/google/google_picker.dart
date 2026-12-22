@@ -12,6 +12,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/net/moving_send.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../job/import_units.dart';
 import '../cloud_accounts.dart';
@@ -79,6 +80,10 @@ class GooglePickView extends StatefulWidget {
 class _GooglePickViewState extends State<GooglePickView> {
   static const _api = 'https://www.googleapis.com/drive/v3';
 
+  /// Files on shared drives (a school's, a church's) too: without it Drive
+  /// says there are none.
+  static const _all = '&supportsAllDrives=true';
+
   /// What went wrong, or null.
   _Problem? _problem;
 
@@ -120,9 +125,12 @@ class _GooglePickViewState extends State<GooglePickView> {
           .where((s) => s.isNotEmpty)
           .toList();
       if (ids.isEmpty) throw const OAuthFailed('nothing picked');
-      final files = await _download(ids, tokens.access, run);
+      final (:files, :failed) = await _download(ids, tokens.access, run);
       if (run != _run || !mounted) return;
       if (files.isEmpty) throw const OAuthFailed('nothing importable');
+      if (failed > 0) {
+        showAppToast(context, context.l10n.importIncomingUnreadable(failed));
+      }
       Navigator.of(context).pop(files);
     } on Object catch (e) {
       debugPrint('Google Drive picker: $e');
@@ -152,8 +160,9 @@ class _GooglePickViewState extends State<GooglePickView> {
     );
   }
 
-  /// Each picked file the importer reads, downloaded.
-  Future<List<XFile>> _download(
+  /// Each picked file the importer reads, downloaded. One that can't be is
+  /// left out and counted; with no other, that's the problem.
+  Future<({List<XFile> files, int failed})> _download(
     List<String> ids,
     String access,
     int run,
@@ -162,17 +171,34 @@ class _GooglePickViewState extends State<GooglePickView> {
     final headers = {'Authorization': 'Bearer $access'};
     try {
       final out = <XFile>[];
-      for (final id in ids) {
+      var failed = 0;
+      Object? problem;
+      for (final (i, id) in ids.indexed) {
         if (run != _run) break;
-        if (mounted) setState(() => _progress = (out.length, ids.length));
-        final meta = await _get(c, '$_api/files/$id?fields=name', headers);
-        final name =
-            (jsonDecode(utf8.decode(meta)) as Map)['name'] as String? ?? id;
-        if (!ImportKind.importable.contains(extensionOf(name))) continue;
-        final bytes = await _get(c, '$_api/files/$id?alt=media', headers);
-        out.add(cloudFile(name, bytes));
+        if (mounted) setState(() => _progress = (i, ids.length));
+        try {
+          final meta = await _get(
+            c,
+            '$_api/files/$id?fields=name$_all',
+            headers,
+          );
+          final name =
+              (jsonDecode(utf8.decode(meta)) as Map)['name'] as String? ?? id;
+          if (!ImportKind.importable.contains(extensionOf(name))) continue;
+          final bytes = await _get(
+            c,
+            '$_api/files/$id?alt=media$_all',
+            headers,
+          );
+          out.add(cloudFile(name, bytes));
+        } on Object catch (e) {
+          debugPrint('Google Drive picker: $e');
+          problem = e;
+          failed++;
+        }
       }
-      return out;
+      if (out.isEmpty && problem != null) throw problem;
+      return (files: out, failed: failed);
     } finally {
       if (widget.client == null) c.close();
     }

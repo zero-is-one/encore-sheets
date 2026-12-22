@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/unsaved_work.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../reader/reader_screen.dart';
 import '../../reader/settings/app_prefs.dart';
@@ -161,13 +162,23 @@ class IncomingImports {
       otherAppOf(name) != null;
 
   /// The reader is the home screen: it replaces everything open.
-  static void _openReader(NavigatorState state, Score score, bool details) =>
-      unawaited(
-        state.pushAndRemoveUntil(
-          MaterialPageRoute<void>(
-            builder: (_) => ReaderScreen(score: score, details: details),
-          ),
-          (_) => false,
+  /// Saves what's open first, as this takes it away; if that fails, it
+  /// stays, and the score waits in the library.
+  static Future<void> _openReader(
+    NavigatorState state,
+    Score score,
+    bool details,
+  ) async {
+    if (UnsavedWork.save() case final saving?) {
+      if (!await saving || !state.mounted) return;
+    }
+    unawaited(
+      state.pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (_) => ReaderScreen(score: score, details: details),
         ),
-      );
+        (_) => false,
+      ),
+    );
+  }
 }

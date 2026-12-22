@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/setlists/setlist_editor_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -48,7 +49,14 @@ void main() {
     await tester.pump();
   }
 
-  for (final way in ['Done', 'Back', 'Play the setlist', 'link', 'hidden']) {
+  for (final way in [
+    'Done',
+    'Back',
+    'Play the setlist',
+    'link',
+    'hidden',
+    'closing',
+  ]) {
     testWidgets('a name being typed is saved: $way', (tester) async {
       final l = Library.shared.setlists.first;
       await open(tester, l);
@@ -66,6 +74,10 @@ void main() {
             ),
             (_) => false,
           );
+        case 'closing':
+          // The app is about to close.
+          expect(UnsavedWork.save(), isNull);
+          expect(saved(l.id).name, 'Renamed');
         case 'hidden':
           for (final s in [
             AppLifecycleState.inactive,

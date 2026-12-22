@@ -10,6 +10,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library_import.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../face/face_turner.dart';
 import '../../pages/widgets/floating_toast.dart';
 import '../../reader/open_reader.dart';
@@ -224,7 +225,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   Future<void> _save() async {
     if (!widget.camera) {
       showFloatingToast(context, _session.savedMessage(context.l10n));
-      await Navigator.of(context).maybePop();
+      Navigator.of(context).pop();
       return;
     }
     setState(() => _saving = true);
@@ -269,12 +270,33 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     }
   }
 
+  /// Back, also the system's, with pages taken: from the camera to them,
+  /// and from them only once it's sure they can go (the photos are kept
+  /// nowhere else).
+  Future<void> _back() async {
+    if (_saving) return;
+    if (!_reviewing) return _review(true);
+    final l10n = context.l10n;
+    final discard = await confirmDestructive(
+      context,
+      title: l10n.browseDiscardEditsTitle,
+      body: '${_session.name} · ${l10n.commonPageCount(_session.count)}',
+      action: l10n.browseDiscardEdits,
+      cancel: l10n.browseKeepEditing,
+    );
+    if (discard && mounted) Navigator.of(context).pop();
+  }
+
   @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: ListenableBuilder(
-        listenable: _session,
-        builder: (context, _) => Stack(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _session,
+    builder: (context, _) => PopScope(
+      canPop: _session.count == 0 && !_saving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_back());
+      },
+      child: SafeArea(
+        child: Stack(
           children: [
             Positioned.fill(
               child: _reviewing
@@ -293,11 +315,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
                       photosOnly: widget.camera && _camera == null,
                       onShoot: _camera == null ? null : _shoot,
                       onPick: widget.camera ? _pick : null,
-                      // With pages captured, closing the camera goes back to
-                      // them.
-                      onClose: () => _session.count > 0
-                          ? _review(true)
-                          : Navigator.of(context).maybePop(),
+                      onClose: () => Navigator.of(context).maybePop(),
                       onDone: () => _review(true),
                     ),
             ),
@@ -313,6 +331,6 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

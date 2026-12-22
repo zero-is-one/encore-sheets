@@ -153,8 +153,9 @@ class _SeekBarState extends State<SeekBar> {
 
   @override
   Widget build(BuildContext context) {
-    final label = widget.twoUp
-        ? context.l10n.readerPageRange(_page + 1, (_page + 2).clamp(1, _count))
+    // The last page of an odd count shows alone.
+    final label = widget.twoUp && _page + 2 <= _count
+        ? context.l10n.readerPageRange(_page + 1, _page + 2)
         : '${_page + 1}';
     final target = _scrub.target;
     return ConstrainedBox(

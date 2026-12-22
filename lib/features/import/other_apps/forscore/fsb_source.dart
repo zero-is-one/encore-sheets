@@ -284,6 +284,14 @@ class FsbSource implements OtherAppSource {
       to: b.last < pdf.pages ? b.last : pdf.pages - 1,
       pages: pdf.pages,
       title: u.title,
+      taken: {
+        for (final other in units)
+          if (other.item != null) ?other.existing?.id,
+      },
+      titles: {
+        for (final m in pdf.meta?.bookmarks ?? const <FsBookmark>[])
+          m.title.trim().toLowerCase(),
+      },
     );
   }
 

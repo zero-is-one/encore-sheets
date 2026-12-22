@@ -14,6 +14,10 @@
 // The app's main window: also answers "encore/score_windows" (score
 // details > New window), opening each score in a ScoreWindow, and takes the
 // files that arrive in |incoming|, which outlives it.
+//
+// Closing it lets the app save what's still open first
+// (lib/core/unsaved_work.dart, "encore/app_exit"): the engine asks Dart about
+// closing only for the last window, and tells it nothing in time otherwise.
 class MainWindow : public FlutterWindow {
  public:
   MainWindow(const flutter::DartProject& project, IncomingFiles* incoming);
@@ -23,9 +27,18 @@ class MainWindow : public FlutterWindow {
   void ConfigureEngine(flutter::FlutterEngine* engine) override;
   void OnDestroy() override;
 
+  // Closes once the app has saved (`closing`), or after a while whatever
+  // happens.
+  LRESULT MessageHandler(HWND window, UINT const message, WPARAM const wparam,
+                         LPARAM const lparam) noexcept override;
+
  private:
   IncomingFiles* incoming_;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> exit_;
+  // Whether Dart has started and answers `closing`.
+  bool exit_ready_ = false;
+  bool closing_ = false;
 };
 
 // One score window: its own Flutter engine, run from `scoreWindowMain` with

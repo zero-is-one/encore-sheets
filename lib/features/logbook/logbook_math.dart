@@ -62,12 +62,16 @@ DateTime nextTerm(GoalTerm term, DateTime start) => switch (term) {
 };
 
 /// What [goal] counts, summed over the logs from [from] up to [to].
-int goalAmount(Goal goal, List<DayLog> logs, DateTime from, DateTime to) => logs
-    .where((l) => !l.date.isBefore(from) && l.date.isBefore(to))
-    .fold(
-      0,
-      (sum, l) => sum + l.total(goal.subject, goal.measure, id: goal.targetId),
-    );
+int goalAmount(Goal goal, List<DayLog> logs, DateTime from, DateTime to) {
+  final all = logs
+      .where((l) => !l.date.isBefore(from) && l.date.isBefore(to))
+      .fold(
+        0,
+        (sum, l) =>
+            sum + l.exactTotal(goal.subject, goal.measure, id: goal.targetId),
+      );
+  return goal.measure == LogbookMeasure.time ? toMinutes(all) : all;
+}
 
 /// One term of a goal's results: when it started and how much was played.
 typedef GoalResult = ({DateTime start, int amount});
@@ -106,7 +110,11 @@ String termLabel(AppLocalizations l10n, GoalTerm term, DateTime start) =>
     };
 
 /// One row of a report: its period, and the time and views in it.
-typedef ReportRow = ({String label, int minutes, int views});
+typedef ReportRow = ({String label, int seconds, int minutes, int views});
+
+/// The time in all of [rows], in minutes.
+int reportMinutes(List<ReportRow> rows) =>
+    toMinutes(rows.fold(0, (s, r) => s + r.seconds));
 
 /// [report]'s rows, newest period first.
 List<ReportRow> reportRows(
@@ -126,7 +134,7 @@ List<ReportRow> reportRows(
   final rows = <ReportRow>[];
   for (var i = 0; i < report.span; i++) {
     final end = nextTerm(term, start);
-    var minutes = 0;
+    var seconds = 0;
     var views = 0;
     for (final l in logs) {
       if (l.date.isBefore(start) || !l.date.isBefore(end)) continue;
@@ -138,13 +146,14 @@ List<ReportRow> reportRows(
           ...l.setlists,
       ]) {
         if (report.targetId != null && e.id != report.targetId) continue;
-        minutes += e.minutes;
+        seconds += e.seconds;
         views += e.views;
       }
     }
     rows.add((
       label: termLabel(l10n, term, start),
-      minutes: minutes,
+      seconds: seconds,
+      minutes: toMinutes(seconds),
       views: views,
     ));
     start = termStart(

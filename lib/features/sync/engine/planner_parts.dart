@@ -30,6 +30,12 @@ extension on Planner {
       final vb = _view(section, b.sections[section]);
       // A part one side lacks counts as empty.
       if (_keyOf(va) == _keyOf(vb)) continue;
+      if (section == ScoreSection.audio && _ownTracks(a, b)) {
+        if (_folderLacksTrack(a, b)) {
+          _write(a, b, section, SyncSide.here, writes);
+        }
+        continue;
+      }
       if (_missesFile(a, b, section)) {
         if (section == ScoreSection.document) {
           pdfFrom = _documentWithFile(a, b);

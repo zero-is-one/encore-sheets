@@ -51,7 +51,12 @@ extension _ActionButtons on _ReaderScreenState {
   /// landing flashes and a Back pill shows.
   void _jump(JumpLink l, {bool back = false}) {
     final to = (back ? l.from : l.to).clamp(0, _pageCount - 1);
-    final fy = back ? l.at.dy : l.landing.dy;
+    // A fraction of the whole page: down what the crop leaves of it.
+    final y = back ? l.at.dy : l.landing.dy;
+    final crop = _shownCrop(to).rect;
+    final fy = crop == null
+        ? y
+        : ((y - crop.top) / math.max(0.01, crop.height)).clamp(0.0, 1.0);
     final from = _page;
     _pauseScrollBriefly();
     _goTo(to);

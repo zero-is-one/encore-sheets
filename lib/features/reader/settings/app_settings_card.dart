@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../backup/widgets/inline_confirm.dart';
 import '../../storage/widgets/storage_page.dart';
+import '../display_modes.dart';
 import '../search/recent_searches.dart';
 import '../widgets/reader_dialogs.dart';
 import 'app_prefs.dart';
@@ -55,8 +56,9 @@ class AppSettingsCard extends StatefulWidget {
 }
 
 class _AppSettingsCardState extends State<AppSettingsCard> {
-  /// Open pages, deepest last (Page turners › MIDI).
-  final _pages = <SettingsPage>[];
+  /// Open pages, deepest last (Page turners › MIDI). Titles are asked for
+  /// on each build: the page may change the language, or its own name.
+  final _pages = <({String Function(AppLocalizations) title, Widget body})>[];
 
   /// Reset asks first.
   bool _confirmReset = false;
@@ -67,7 +69,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
     // Opened at a setting with a page: start on that page.
     final open = widget.open;
     if (_pages.isEmpty && open != null && open.kind == SettingKind.page) {
-      _pages.add((title: open.label(context.l10n), body: _pageFor(open)));
+      _pages.add((title: open.label, body: _pageFor(open)));
     }
   }
 
@@ -99,7 +101,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         opens: true,
         onTap: () {
           used();
-          _push(e.label(l10n), _pageFor(e));
+          _push(e.label, _pageFor(e));
         },
       ),
     };
@@ -110,38 +112,40 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
     SettingEntry.language => const LanguagePage(),
     SettingEntry.search => const SearchSettingsPage(),
     SettingEntry.devices || SettingEntry.pageTurners => PageTurnersPage(
-      onMidi: () => _push('MIDI', const MidiPage()),
+      onMidi: () => _push((_) => 'MIDI', const MidiPage()),
     ),
     SettingEntry.midi => const MidiPage(),
     SettingEntry.appIcon => const AppIconPage(),
     SettingEntry.gestures => const GesturesPage(),
     SettingEntry.theme => const ThemePage(),
     SettingEntry.displayModes => DisplayModesPage(
-      onOpen: (m) => _push(
-        m.title(context.l10n),
-        DisplayModePage(mode: m, onDeleted: _closePage),
-      ),
+      onOpen: (m) =>
+          _push(m.title, DisplayModePage(mode: m, onDeleted: _closePage)),
     ),
     SettingEntry.stylus => const StylusPage(),
     _ => const SizedBox.shrink(),
   };
 
   /// A preset's row, or a plain row that opens [page].
-  Widget _row(IconData icon, String label, {String? value, Widget? page}) =>
-      SettingsRow(
-        icon: icon,
-        label: label,
-        value: value,
-        opens: true,
-        onTap: page == null ? null : () => _push(label, page),
-      );
+  Widget _row(
+    IconData icon,
+    String Function(AppLocalizations) label, {
+    String? value,
+    Widget? page,
+  }) => SettingsRow(
+    icon: icon,
+    label: label(context.l10n),
+    value: value,
+    opens: true,
+    onTap: page == null ? null : () => _push(label, page),
+  );
 
   void _set(VoidCallback change) => setState(change);
 
   void _closePage() => setState(() => _pages.removeLast());
 
   /// Opens [page] on top of the open one (a page's own rows).
-  void _push(String title, Widget page) =>
+  void _push(String Function(AppLocalizations) title, Widget page) =>
       setState(() => _pages.add((title: title, body: page)));
 
   void _reset() {
@@ -157,6 +161,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         appLanguage,
         Profiles.shared,
         GeneralSettings.shared,
+        DisplayModes.changed,
       ]),
       builder: (context, _) => ReaderDialog(
         eyebrow: 'ENCORE SHEETS',
@@ -170,9 +175,12 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
           SettingsSplitView(
             sections: _sections(),
             initialSection: widget.open?.category.index,
-            page: _pages.lastOrNull,
+            page: switch (_pages.lastOrNull) {
+              final p? => (title: p.title(context.l10n), body: p.body),
+              null => null,
+            },
             backLabel: _pages.length > 1
-                ? _pages[_pages.length - 2].title
+                ? _pages[_pages.length - 2].title(context.l10n)
                 : null,
             onClosePage: _closePage,
             onSection: () => setState(_pages.clear),

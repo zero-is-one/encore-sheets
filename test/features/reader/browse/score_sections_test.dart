@@ -2,6 +2,7 @@ import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/browse/browse_models.dart';
 import 'package:encore_sheets/features/reader/browse/score_filter.dart';
 import 'package:encore_sheets/features/reader/browse/score_sections.dart';
+import 'package:encore_sheets/features/reader/browse/score_sort.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -52,6 +53,21 @@ void main() {
     );
     expect(beethoven.letter, 'B');
     expect(sections.where((s) => s.label == 'J. S. Bach'), hasLength(1));
+  });
+
+  test('a composer spelled with and without accents is one section', () {
+    final scores = [
+      const Score(id: 1, title: 'Cello Concerto', composer: 'Antonín Dvořák'),
+      const Score(id: 2, title: 'Humoresque', composer: 'Antonin Dvorak'),
+      const Score(id: 3, title: 'Rusalka', composer: 'Antonín Dvořák'),
+      const Score(id: 4, title: 'La Mer', composer: 'Claude Debussy'),
+    ];
+    sortScores(scores, ScoreSort.composer);
+    final sections = scoreSections(scores, ScoreSort.composer)!;
+    expect(
+      [for (final s in sections) (s.label, s.scores.length)],
+      [('Claude Debussy', 1), ('Antonín Dvořák', 3)],
+    );
   });
 
   test('only title and composer sorts have an index', () {

@@ -208,16 +208,60 @@ extension on Planner {
         : SyncSide.there;
   }
 
-  /// [from] as written over [into]: [into]'s notes kept when notes don't
-  /// sync.
+  /// [from] as written over [into]: [into]'s notes kept, its empty slots'
+  /// too, when notes don't sync.
   SideGroup _notesKept(SideGroup from, SideGroup into) {
     if (options.notes) return from;
     return SideGroup(
       uid: from.uid,
       name: from.name,
       at: from.at,
-      data: {...from.data, 'notes': into.data['notes'] ?? ''},
+      data: {
+        ..._withoutNotes(from.data),
+        'notes': into.data['notes'] ?? '',
+        if (from.data['entries'] is List)
+          'entries': _slotNotesKept(from.entries, into.entries),
+      },
     );
+  }
+
+  /// [entries] with the notes of the empty slots of [own]. They have nothing
+  /// to tell them apart: with as many as before, in order; else each takes
+  /// the note of one that had the same score before or after it, and those
+  /// left the notes left.
+  static List<Map<String, Object?>> _slotNotesKept(
+    List<Map<String, Object?>> entries,
+    List<Map<String, Object?>> own,
+  ) {
+    List<int> slots(List<Map<String, Object?>> l) => [
+      for (final (i, e) in l.indexed)
+        if (e['u'] == null) i,
+    ];
+    Object? at(List<Map<String, Object?>> l, int i) =>
+        i < 0 || i >= l.length ? null : l[i]['u'];
+    final (to, from) = (slots(entries), slots(own));
+    final notes = <int, Object?>{};
+    void give(bool Function(int slot, int was) fits) {
+      for (final i in to) {
+        if (notes.containsKey(i)) continue;
+        final k = from.indexWhere((k) => fits(i, k));
+        if (k >= 0) notes[i] = own[from.removeAt(k)]['n'];
+      }
+    }
+
+    if (to.length != from.length) {
+      for (final step in const [-1, 1]) {
+        give((i, k) {
+          final u = at(entries, i + step);
+          return u != null && u == at(own, k + step);
+        });
+      }
+    }
+    give((_, _) => true);
+    return [
+      for (final (i, e) in entries.indexed)
+        e['u'] == null ? {'n': notes[i] ?? ''} : ({...e}..remove('n')),
+    ];
   }
 
   Future<void> _groupOnOneSide(
@@ -227,7 +271,15 @@ extension on Planner {
     DateTime? goneAt,
   ) async {
     final other = side.other;
-    final deleted = goneAt != null && goneAt.isAfter(g.at);
+    // Unchanged since the last sync, the deletion is what's new.
+    final untouched =
+        goneAt != null &&
+        options.rule == MergeRule.newest &&
+        _untouchedGroup(kind, g);
+    final deleted = goneAt != null && (untouched || goneAt.isAfter(g.at));
+    if (goneAt != null && options.rule == MergeRule.newest && !untouched) {
+      plan.byClock.add((lane: Lane.groups, uid: g.uid));
+    }
     bool? keep;
     if (options.rule.asks && (options.rule == MergeRule.ask || deleted)) {
       final pick = await _decide(
@@ -272,12 +324,22 @@ extension on Planner {
               kind,
               uid: g.uid,
               name: g.name,
-              at: goneAt ?? now.toUtc(),
+              at: goneAt == null
+                  ? now.toUtc()
+                  : untouched
+                  ? _after(goneAt, g.at)
+                  : goneAt,
             ),
           );
       _log(SyncEventKind.deletingGroup, name: g.name, uid: g.uid, side: side);
     }
   }
+
+  /// Whether [g] is as it was after the last sync. (Without notes, setlists
+  /// aren't remembered.)
+  bool _untouchedGroup(GroupKind kind, SideGroup g) =>
+      (kind != GroupKind.setlist || options.notes) &&
+      memory?.groups[SyncMemory.groupPart(kind, g.uid)] == groupKeyOf(kind, g);
 
   SideGroup _blankNotes(SideGroup g) => SideGroup(
     uid: g.uid,

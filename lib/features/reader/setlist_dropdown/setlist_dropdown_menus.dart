@@ -89,8 +89,8 @@ extension _Menus on _SetlistDropdownState {
               _remove([slot]);
             }
           : null,
-      // Like Remove, not for the piece being read.
-      onDelete: slot != _openSlot
+      // Not for the score being read, which may be in the setlist twice.
+      onDelete: !menu.scoreIds.contains(_openId)
           ? (id) {
               _closeMenu();
               trashScoresWithUndo(context, {id});

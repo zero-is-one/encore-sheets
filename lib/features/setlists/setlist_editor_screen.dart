@@ -9,6 +9,7 @@ import '../../core/enter_key.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/theme/encore_colors.dart';
+import '../../core/unsaved_work.dart';
 import '../reader/browse/list_popover_panel.dart';
 import 'setlist_editor_model.dart';
 import 'widgets/details_card.dart';
@@ -100,12 +101,20 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
         if (_save()) unawaited(AppStorage.flush());
       },
     );
+    UnsavedWork.savers.add(_saveNow);
     // What it opened with, before anything can change it.
     _before;
   }
 
+  /// The app is closing, or a link takes the editor away.
+  Future<bool>? _saveNow() {
+    _save();
+    return null;
+  }
+
   @override
   void dispose() {
+    UnsavedWork.savers.remove(_saveNow);
     _lifecycle.dispose();
     // Taken away without being closed (a link, a tap on the home screen
     // widget): saved once the widgets are gone, since what shows setlists

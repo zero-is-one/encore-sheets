@@ -20,7 +20,6 @@ import '../reader/practice/audio_library.dart';
 import '../reader/settings/prefs_store.dart';
 import '../share/share_export.dart';
 import 'places/backup_places.dart';
-import 'places/backup_upload.dart';
 import 'places/library_restore.dart';
 
 const _zip = XTypeGroup(
@@ -40,7 +39,6 @@ Future<int?> createBackup({
   required bool settings,
   required bool bindings,
 }) async {
-  bool include(String path) => audio || !isAudioFile(path);
   final name = Backups.fileName(DateTime.now());
   if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
     final at = await getSaveLocation(
@@ -52,7 +50,7 @@ Future<int?> createBackup({
       File(at.path),
       settings: settings,
       bindings: bindings,
-      include: include,
+      audio: audio,
     );
   }
   // Written to a file first, so a large library never sits in memory.
@@ -66,7 +64,7 @@ Future<int?> createBackup({
     out,
     settings: settings,
     bindings: bindings,
-    include: include,
+    audio: audio,
   );
   await shareFile(out.path, name, 'application/zip');
   return bytes;

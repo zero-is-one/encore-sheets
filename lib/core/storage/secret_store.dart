@@ -6,7 +6,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// isn't available (tests, a locked keyring) they're kept in memory for
 /// this run only.
 abstract final class SecretStore {
-  static const _storage = FlutterSecureStorage();
+  /// On the Mac, the login keychain: the other needs a provisioning
+  /// profile, and without one nothing is ever stored.
+  static const _storage = FlutterSecureStorage(
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+  );
   static final Map<String, String?> _memory = {};
 
   /// Stands in for the platform store (tests).

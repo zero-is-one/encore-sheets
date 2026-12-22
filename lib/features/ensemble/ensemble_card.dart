@@ -279,7 +279,10 @@ class _EnsembleCardState extends State<EnsembleCard> {
           )
         else if (joinStep) ...[
           JoinPanel(
-            onScan: () => unawaited(_scan()),
+            // Not on a computer, which has no camera to take the photo with.
+            onScan: ImagePicker().supportsImageSource(ImageSource.camera)
+                ? () => unawaited(_scan())
+                : null,
             onJoin: (code) => unawaited(_join(EnsembleInvite(code))),
           ),
           if (_failed case final why?) ...[

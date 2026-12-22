@@ -92,17 +92,21 @@ abstract final class SetlistTools {
     ),
   ];
 
+  /// Scores and empty slots are numbered together, as the running order
+  /// (and 'create_setlist') has them.
   static Map<String, Object?> get(Setlist l) => {
     ...setlistJson(l),
     if (l.notes.isNotEmpty) 'notes': l.notes,
     'scores': [
-      for (final (i, s) in l.scores.indexed)
-        {'position': i + 1, ...scoreJson(s)},
+      for (final (i, e) in l.runningOrder.indexed)
+        if (e.scoreId case final id?)
+          if (Library.shared.tryById(id) case final s?)
+            {'position': i + 1, ...scoreJson(s)},
     ],
     if (l.placeholders.isNotEmpty)
       'empty_slots': [
-        for (final p in l.placeholders)
-          {'position': p.index + 1, 'note': p.note},
+        for (final (i, e) in l.runningOrder.indexed)
+          if (e.slot case final p?) {'position': i + 1, 'note': p.note},
       ],
   };
 

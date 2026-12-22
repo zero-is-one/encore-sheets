@@ -15,22 +15,32 @@ enum LogbookSubject { items, setlists }
 /// How playing is measured: minutes spent, or the number of views.
 enum LogbookMeasure { time, views }
 
+/// [seconds] to the nearest minute. Times are added up in seconds and
+/// rounded only to be shown, so short reads count too.
+int toMinutes(int seconds) => (seconds / 60).round();
+
 /// One item or setlist played on a day.
 class PlayEntry {
   const PlayEntry({
     required this.id,
     required this.title,
-    required this.minutes,
     required this.views,
-  });
+    int minutes = 0,
+    int? seconds,
+  }) : seconds = seconds ?? minutes * 60;
 
   /// Score or setlist id, prefixed `s` for scores and `l` for setlists.
   final String id;
   final String title;
-  final int minutes;
+  final int seconds;
   final int views;
 
+  int get minutes => toMinutes(seconds);
+
   int amount(LogbookMeasure m) => m == LogbookMeasure.time ? minutes : views;
+
+  /// Like [amount], with time in seconds, for adding up.
+  int exact(LogbookMeasure m) => m == LogbookMeasure.time ? seconds : views;
 }
 
 /// Everything played on one [date].
@@ -49,14 +59,20 @@ class DayLog {
       s == LogbookSubject.items ? items : setlists;
 
   /// Total for the day, or for the one entry [id] if given.
-  int total(LogbookSubject s, LogbookMeasure m, {String? id}) =>
+  int total(LogbookSubject s, LogbookMeasure m, {String? id}) {
+    final all = exactTotal(s, m, id: id);
+    return m == LogbookMeasure.time ? toMinutes(all) : all;
+  }
+
+  /// Like [total], with time in seconds, for adding up days.
+  int exactTotal(LogbookSubject s, LogbookMeasure m, {String? id}) =>
       entries(s)
           .where((e) => id == null || e.id == id)
-          .fold(0, (sum, e) => sum + e.amount(m));
+          .fold(0, (sum, e) => sum + e.exact(m));
 
   /// The day's entries, most played or viewed first.
   List<PlayEntry> ranked(LogbookSubject s, LogbookMeasure m) =>
-      [...entries(s)]..sort((a, b) => b.amount(m).compareTo(a.amount(m)));
+      [...entries(s)]..sort((a, b) => b.exact(m).compareTo(a.exact(m)));
 }
 
 /// The span a goal is counted over.

@@ -8,9 +8,12 @@ import 'package:encore_sheets/core/window_mode.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools.dart';
 import 'package:encore_sheets/features/windows/score_window_host.dart';
 import 'package:encore_sheets/features/windows/score_windows.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  _releaseOffScreen();
+
   group('opening a window', () {
     final score = Library.sample().scores.first;
 
@@ -46,6 +49,15 @@ void main() {
       );
       expect(ScoreWindows().canOpenSetlist(setlist), isFalse);
     });
+  });
+
+  test('a setlist window keeps the slot it is at', () {
+    final l = Library.sample().setlists.first.copyWith(uid: 'set-9');
+    expect(setlistWindowUid(l, slot: 4), 'set:4:set-9');
+    expect(parseSetlistWindowUid('set:4:set-9'), (uid: 'set-9', slot: 4));
+    // As saved before, and one never opened.
+    expect(parseSetlistWindowUid('set:set-9'), (uid: 'set-9', slot: null));
+    expect(parseSetlistWindowUid('abc-1'), isNull);
   });
 
   group('a window starts from its arguments', () {
@@ -156,5 +168,38 @@ void main() {
       WindowMode.scoreWindow = false;
       expect(ReaderTool.values.every((t) => t.available), isTrue);
     });
+  });
+}
+
+/// Closing a window that's off the screen, which gets no frames.
+void _releaseOffScreen() {
+  testWidgets('a hidden window lets go too', (tester) async {
+    await tester.pumpWidget(const SizedBox());
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    expect(tester.binding.framesEnabled, isFalse);
+    var done = false;
+    final release = ScoreWindowHost.release().then((_) => done = true);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(done, isTrue);
+    await release;
+    for (final s in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    ScoreWindowHost.released.value = false;
   });
 }

@@ -105,14 +105,34 @@ class AiServer extends ChangeNotifier {
       final ip = await lanAddress();
       // Stopped meanwhile.
       if (!identical(_server, s)) return;
-      address = 'http://${ip ?? 'localhost'}:${s.port}/mcp';
-      if (ip == null) error = AiServerError.noNetwork;
+      _reachedAt(ip, s.port);
     } on SocketException catch (e) {
       error = portTaken(e.osError?.errorCode)
           ? AiServerError.portInUse
           : AiServerError.startFailed;
       errorDetail = e.message;
     }
+  }
+
+  void _reachedAt(String? ip, int port) {
+    address = 'http://${ip ?? 'localhost'}:$port/mcp';
+    error = ip == null ? AiServerError.noNetwork : null;
+  }
+
+  /// Looks up this device's address again: the network may have come up, or
+  /// changed, since the server started ([find] stands in for the lookup in
+  /// tests).
+  Future<void> refreshAddress({
+    Future<String?> Function() find = lanAddress,
+  }) async {
+    final s = _server;
+    // Still starting: it looks itself.
+    if (s == null || address == null) return;
+    final ip = await find();
+    if (!identical(_server, s)) return;
+    final was = address;
+    _reachedAt(ip, s.port);
+    if (address != was) notifyListeners();
   }
 
   Future<void> stop() async {

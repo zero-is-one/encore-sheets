@@ -272,6 +272,44 @@ void main() {
     expect(await store.secret(store.all.single), contains('acc'));
   });
 
+  testWidgets('Google’s picker: a file that fails leaves the others', (
+    tester,
+  ) async {
+    final asked = <Uri>[];
+    final result = await _launch<List<XFile>>(
+      tester,
+      GooglePickView(
+        accounts: CloudAccounts.load(),
+        authorize: () async => (
+          tokens: OAuthTokens(
+            access: 'acc',
+            refresh: '',
+            expires: DateTime.utc(2100),
+          ),
+          answer: {'picked_file_ids': 'f1,f2,f3', 'code': 'c'},
+        ),
+        client: MockClient((r) async {
+          final id = r.url.pathSegments.last;
+          if (id == 'about') return _anna();
+          asked.add(r.url);
+          if (id == 'f2') return http.Response('', 404);
+          if (r.url.queryParameters['fields'] == 'name') {
+            return http.Response(jsonEncode({'name': '$id.pdf'}), 200);
+          }
+          return http.Response('%PDF', 200);
+        }),
+      ),
+    );
+    await _run(tester);
+    expect(result()!.map((f) => f.name), ['f1.pdf', 'f3.pdf']);
+    // Shared drives too.
+    expect(
+      asked.map((u) => u.queryParameters['supportsAllDrives']),
+      everyElement('true'),
+    );
+    await tester.pump(const Duration(seconds: 8));
+  });
+
   testWidgets('Google’s picker: a failed sign-in says so', (tester) async {
     final store = CloudAccounts.load();
     await _launch<List<XFile>>(

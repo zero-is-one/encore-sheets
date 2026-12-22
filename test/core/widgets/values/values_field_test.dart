@@ -131,6 +131,19 @@ void main() {
       expect(_values, ['Folk']);
     }, variant: _desktop);
 
+    testWidgets('Backspace held down leaves the values', (tester) async {
+      await _pump(tester, counts: {'Folk': 1, 'Baroque': 1});
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.backspace);
+      for (var i = 0; i < 5; i++) {
+        await tester.sendKeyRepeatEvent(LogicalKeyboardKey.backspace);
+      }
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.backspace);
+      await tester.pumpAndSettle();
+      expect(_values, ['Folk', 'Baroque']);
+    }, variant: _desktop);
+
     testWidgets('Esc hides the list; hints are for touch only', (tester) async {
       await _pump(
         tester,
@@ -171,6 +184,17 @@ void main() {
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       expect(find.text('Search or add'), findsNothing);
+    }, variant: _touch);
+
+    testWidgets('Enter keeps a value the score spells otherwise', (
+      tester,
+    ) async {
+      await _pump(tester, counts: {'folk': 1});
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+      await _type(tester, 'folk');
+      await _enter(tester);
+      expect(_values, ['folk']);
     }, variant: _touch);
 
     testWidgets('a near spelling is offered first', (tester) async {

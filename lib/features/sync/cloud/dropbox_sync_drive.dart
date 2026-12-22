@@ -282,6 +282,9 @@ class DropboxSyncDrive extends SyncDrive {
 
   @override
   Future<void> move(String from, String to) => _guard(() async {
+    // Dropbox ignores case: the same file, there already. (It can't rename
+    // just the case, and a "conflict" with itself would delete it.)
+    if (from.toLowerCase() == to.toLowerCase()) return;
     final args = {
       'from_path': _path(from),
       'to_path': _path(to),

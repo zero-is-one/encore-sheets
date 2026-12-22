@@ -5,6 +5,7 @@ import '../marks/score_marks.dart';
 import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
 import 'ink/ink_paint_parts.dart';
+import 'ink/page_touches.dart';
 import 'ink/text_edit.dart';
 import 'ink_selection.dart';
 import 'page_scales.dart';
@@ -62,6 +63,9 @@ class AnnotationSession extends ChangeNotifier {
   /// double-tap set to the previous tool goes back to).
   late (AnnotationTool, NamedPreset) _hand;
   late (AnnotationTool, NamedPreset) before;
+
+  /// The fingers on the pages being marked up, all their canvases'.
+  final touches = PageTouches();
 
   /// A stylus is on the page, drawing: a squeeze then changes nothing.
   bool stylusDown = false;

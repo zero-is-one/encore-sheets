@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/setlists/setlist_editor_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,6 +30,19 @@ void main() {
     final m = SetlistEditorModel(setlist: grade3)
       ..applyOrder(PlayOrder.leastRecent);
     expect(m.toSetlist().scoreIds, [9, 8, 7, 1]);
+  });
+
+  test('a piece read in a setlist counts as played', () async {
+    final dir = await Directory.systemTemp.createTemp('editor_model_test');
+    await AppStorage.init(dir: dir);
+    addTearDown(() async {
+      AppStorage.reset();
+      await dir.delete(recursive: true);
+    });
+    Library.shared.opened(9, recent: false);
+    final m = SetlistEditorModel(setlist: grade3)
+      ..applyOrder(PlayOrder.leastRecent);
+    expect(m.toSetlist().scoreIds, [8, 7, 1, 9]);
   });
 
   test('reordering by hand switches back to Manual', () {

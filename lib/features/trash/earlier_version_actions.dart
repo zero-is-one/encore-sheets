@@ -61,9 +61,24 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
   final score = scoreOfVersion(v);
   if (score == null) return false;
   final content = await EarlierVersions.shared.read(v);
-  await keepEarlierVersion(score);
-  await _putBack(score, content, v.changedAt);
-  EarlierVersions.shared.remove(v);
+  final revision = Library.revisionOf(score.id);
+  // The limits wait until [v] is back: it may be the one over them.
+  final replaced = await keepEarlierVersion(
+    score,
+    settle: const Duration(minutes: 1),
+  );
+  try {
+    await _putBack(score, content, v.changedAt);
+  } on Object {
+    // Nothing was replaced: a copy of what's there needn't push [v] out.
+    if (Library.revisionOf(score.id) == revision) {
+      EarlierVersions.shared.remove(replaced);
+    }
+    rethrow;
+  }
+  EarlierVersions.shared
+    ..remove(v)
+    ..trim();
   return true;
 }
 

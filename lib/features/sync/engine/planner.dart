@@ -44,6 +44,7 @@ class Planner {
     this.memory,
     this.hereName = '',
     this.thereName = '',
+    this.thereIsFolder = false,
     DateTime? now,
   }) : now = now ?? DateTime.now();
 
@@ -57,6 +58,9 @@ class Planner {
   final String hereName;
   final String thereName;
   final DateTime now;
+
+  /// [there] is a cloud folder, not a device: see [_ownTracks].
+  final bool thereIsFolder;
 
   /// Scores the sides had under different uids until now: what's remembered
   /// under those isn't about this pair.

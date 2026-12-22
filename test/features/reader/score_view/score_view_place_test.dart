@@ -142,6 +142,12 @@ void main() {
     // As far down the page as before: it's drawn 1000 wide, not 1200.
     expect(down(), closeTo(before * 1000 / 1200, 1));
 
+    // Going to the page it's on already: back to its top.
+    key.currentState!.showTop(0);
+    tester.binding.scheduleFrame();
+    await tester.pumpAndSettle();
+    expect(down(), 0);
+
     // Another page still starts at its top.
     await tester.pumpWidget(view(document, page: 1, layout: layout));
     await tester.pumpAndSettle();

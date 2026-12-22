@@ -5,7 +5,8 @@ import 'dart:convert';
 /// goes in and always comes back.
 enum BackupPart {
   /// App settings: preferences, assistant connections, cloud accounts,
-  /// search history, import options, the piano, sync options.
+  /// search history, import and print options, the piano and tuning, how
+  /// setlists are browsed, Ensemble and sync options.
   settings,
 
   /// Pedal and MIDI bindings: the MIDI messages and the keyboard keys
@@ -27,6 +28,10 @@ abstract final class BackupContents {
     'import-options',
     'piano',
     'sync_options',
+    'tuning',
+    'print_options',
+    'ensemble',
+    'setlist-browse',
   };
 
   /// The bindings' document. Its per-score MIDI (`scores`) is kept in the
@@ -38,11 +43,12 @@ abstract final class BackupContents {
   static const keysPref = 'keys';
 
   /// Files of this device alone, never backed up or restored: its identity,
-  /// and what it remembers of its last syncs
-  /// (`PeerMemory`).
+  /// and what it remembers of the peers it synced with and its last syncs
+  /// (`PeerRecords`, `PeerMemory`).
   static const deviceOnly = {
     'device.json',
     'backup.json',
+    'sync_peers.json',
     'sync_memory.json',
     'cloud_imports.json',
   };
@@ -62,6 +68,16 @@ abstract final class BackupContents {
         !path.startsWith(RegExp('[A-Za-z]:')) &&
         !path.split('/').any(RegExp(r'^[. ]+$').hasMatch);
   }
+
+  /// Whether [relative] is a recording or practice track.
+  static bool isAudio(String relative) =>
+      relative.startsWith('audio/') && !relative.endsWith('.json');
+
+  /// Whether a backup with [info] and the files [names] holds the library's
+  /// recordings and tracks as they were (which may be none). Older backups
+  /// don't say: one without any is taken for one that left them out.
+  static bool holdsAudio(Map<Object?, Object?> info, Iterable<String> names) =>
+      info['audio'] as bool? ?? names.any(isAudio);
 
   /// The part file [relative] (a path inside the library folder) belongs
   /// to; null for the library. `prefs.json` is both: see [prefsFile].

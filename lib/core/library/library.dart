@@ -23,10 +23,12 @@ import '../storage/db/library_db.dart' as db;
 import '../storage/db/search_db.dart' show SearchDb;
 import '../storage/db/sort_keys.dart';
 import '../storage/pending_files.dart';
+import '../storage/replace_file.dart';
 import '../storage/save_trouble.dart';
 import '../theme/category_colors.dart';
 import '../values/value_match.dart';
 import 'earlier_versions.dart';
+import 'last_played.dart';
 
 part 'library_changes.dart';
 part 'library_adopt.dart';
@@ -335,12 +337,13 @@ class Library extends ChangeNotifier {
   ///
   /// Not [recent] (a piece reached in a setlist: the user opened the
   /// setlist, not this score): only marked open, its place among the
-  /// recents and its opened time left as they were.
+  /// recents and its opened time left as they were ([LastPlayed] has it).
   void opened(int id, {bool recent = true}) {
     final s = _live(id);
     openId = id;
     if (s == null) return;
     if (!recent) {
+      LastPlayed.inSetlist(this, id);
       _saveQuietly();
       return;
     }

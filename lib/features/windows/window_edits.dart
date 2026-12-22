@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../core/library/library.dart';
 import '../reader/display_modes.dart';
 import '../reader/marks/bookmark_import.dart';
@@ -18,17 +20,24 @@ import '../reader/settings/prefs_store.dart';
 ///   every mode shares (`live`: paper and auto-advance's timing). It names
 ///   no score: every score is read the same way.
 ///
-/// The main app answers each with the same message holding what it saved
-/// ([applyWindowEdit]), which the window takes as its own copy
-/// ([adoptWindowEdit]), as do the other score windows open.
+/// Each also holds what the window had before (`was`), so that only what
+/// changed there is put in the main app's own ([applyWindowEdit]), which
+/// may have changed too.
+///
+/// The main app answers with what it has then (for bookmarks and notes, all
+/// the score's marks: `marks`), which the window takes as its own copy
+/// ([adoptWindowEdit]). It sends every score window the same when its own
+/// marks or display modes change.
 abstract final class WindowEdit {
   static const bookmarks = 'bookmarks';
   static const notes = 'notes';
   static const display = 'display';
+  static const marks = 'marks';
 }
 
 /// A message holding score [uid]'s bookmarks ([marks]), with the details
 /// for the items a songbook index adds ([songbook], by bookmark index).
+/// [ScoreMarks.saved] is what they were.
 Map<String, Object?> bookmarksEdit(
   ScoreMarks marks,
   String uid, {
@@ -36,6 +45,7 @@ Map<String, Object?> bookmarksEdit(
 }) => {
   'type': WindowEdit.bookmarks,
   'uid': uid,
+  'was': marks.saved?['bookmarks'] ?? const <Object?>[],
   'bookmarks': marksToJson(marks)['bookmarks'],
   if (songbook != null && songbook.isNotEmpty)
     'songbook': [
@@ -54,20 +64,33 @@ Map<String, Object?> bookmarksEdit(
 };
 
 /// A message holding score [uid]'s practice notes ([marks]).
-Map<String, Object?> notesEdit(ScoreNotes marks, String uid) => {
+Map<String, Object?> notesEdit(ScoreMarks marks, String uid) => {
   'type': WindowEdit.notes,
   'uid': uid,
+  'was': marks.saved?['notes'] ?? const <Object?>[],
   'notes': [for (final n in marks.notes) n.toJson()],
 };
 
-List<PracticeNote> _notes(Map<String, Object?> m) => [
-  for (final n in (m['notes'] as List?) ?? const [])
-    PracticeNote.fromJson(_map(n)),
+/// A message holding all of score [uid]'s [marks], as the main app has
+/// them.
+Map<String, Object?> marksUpdate(ScoreMarks marks, String uid) => {
+  'type': WindowEdit.marks,
+  'uid': uid,
+  'marks': marksToJson(marks),
+};
+
+List<PracticeNote> _notes(Object? list) => [
+  for (final n in (list as List?) ?? const []) PracticeNote.fromJson(_map(n)),
 ];
 
-/// A message holding the display modes, and the options they share.
-Map<String, Object?> displayEdit() => {
+List<Bookmark> _bookmarks(int id, Object? list) =>
+    marksFromJson(id, {'bookmarks': list}).bookmarks;
+
+/// A message holding the display modes, and the options they share; from a
+/// score window, with what they were ([was], such a message).
+Map<String, Object?> displayEdit({Map<String, Object?>? was}) => {
   'type': WindowEdit.display,
+  if (was != null) 'was': {'live': was['live'], 'modes': was['modes']},
   'live': displayToJson(DisplayModes.live),
   'modes': DisplayModes.toJson(),
 };
@@ -81,14 +104,64 @@ void _takeDisplay(Map<String, Object?> m) {
 
 Map<String, Object?> _map(Object? o) => ((o as Map?) ?? const {}).cast();
 
+/// The display modes in [m], as [displayEdit] holds them, with each mode
+/// under its uid.
+Map<String, Object?> _byMode(Map<String, Object?> m) => {
+  'live': m['live'],
+  'pinned': _map(m['modes'])['pinned'],
+  'modes': {
+    for (final x in (_map(m['modes'])['modes'] as List?) ?? const [])
+      '${_map(x)['uid']}': x,
+  },
+};
+
+/// [here] with what changed from [was] to [now]. A mode that's gone here
+/// stays gone.
+Map<String, Object?> _changed(Object? here, Object? was, Object? now) {
+  final out = _map(here), old = _map(was), to = _map(now);
+  return {
+    for (final k in {...out.keys, ...to.keys})
+      if (out.containsKey(k) || !old.containsKey(k))
+        k: jsonEncode(old[k]) == jsonEncode(to[k])
+            ? out[k]
+            : old[k] is Map && to[k] is Map
+            ? _changed(out[k], old[k], to[k])
+            : to[k],
+  };
+}
+
+/// Puts what a score window changed in the display modes, in edit [m],
+/// into this app's.
+void _mergeDisplay(Map<String, Object?> m) {
+  final was = m['was'];
+  if (was == null) return _takeDisplay(m);
+  final here = _byMode(displayEdit());
+  final next = _changed(here, _byMode(_map(was)), _byMode(m));
+  final modes = _map(next['modes']);
+  bool added(String uid) => !_map(here['modes']).containsKey(uid);
+  _takeDisplay({
+    'live': next['live'],
+    'modes': {
+      // New ones come first, as [DisplayModes.add] puts them.
+      'modes': [
+        for (final e in modes.entries)
+          if (added(e.key)) e.value,
+        for (final e in modes.entries)
+          if (!added(e.key)) e.value,
+      ],
+      'pinned': next['pinned'],
+    },
+  });
+}
+
 /// The main app's side: applies and saves [message] from a score window,
-/// as if made here (the open reader shows it). Returns what was saved, as
-/// a message of the same kind; null if the score isn't in the library or
-/// the message isn't an edit.
+/// as if made here (the open reader shows it). Returns what's saved now, for
+/// the window to take ([adoptWindowEdit]); null if the score isn't in the
+/// library or the message isn't an edit.
 Map<String, Object?>? applyWindowEdit(Map<Object?, Object?> message) {
   final m = message.cast<String, Object?>();
   if (m['type'] == WindowEdit.display) {
-    _takeDisplay(m);
+    _mergeDisplay(m);
     PrefsStore.save();
     return displayEdit();
   }
@@ -97,18 +170,23 @@ Map<String, Object?>? applyWindowEdit(Map<Object?, Object?> message) {
   switch (m['type']) {
     case WindowEdit.bookmarks:
       final marks = ScoreMarks.of(score.id);
-      final list = marksFromJson(score.id, {'bookmarks': m['bookmarks']});
-      mergeBookmarks(marks.bookmarks, list.bookmarks);
+      final placed = takeBookmarkChanges(
+        marks.bookmarks,
+        was: _bookmarks(score.id, m['was']),
+        now: _bookmarks(score.id, m['bookmarks']),
+      );
       // Saves, and makes, renames or trashes their items.
       marks.changed();
       giveSongbookDetails(marks, {
         for (final r in ((m['songbook'] as List?) ?? const []).map(_map))
-          r['index']! as int: _row(r),
+          if (placed[r['index']! as int] case final b?)
+            marks.bookmarks.indexOf(b): _row(r),
       });
-      return bookmarksEdit(marks, score.uid);
+      return marksUpdate(marks, score.uid);
     case WindowEdit.notes:
-      final marks = ScoreMarks.of(score.id)..takeNotes(_notes(m));
-      return notesEdit(marks, score.uid);
+      final marks = ScoreMarks.of(score.id)
+        ..takeNotes(was: _notes(m['was']), now: _notes(m['notes']));
+      return marksUpdate(marks, score.uid);
   }
   return null;
 }
@@ -123,18 +201,61 @@ IndexRow _row(Map<String, Object?> r) => (
   tags: [for (final t in (r['tags'] as List?) ?? const []) '$t'],
 );
 
-/// A score window's side: takes [message] (the main app's copy of what it
-/// saved) as this window's own, without saving, and shows it.
+/// A score window's side: takes [message] (the main app's marks or display
+/// modes) as this window's own, without saving, and shows it.
 void adoptWindowEdit(Map<Object?, Object?> message) {
   final m = message.cast<String, Object?>();
-  if (m['type'] == WindowEdit.display) return _takeDisplay(m);
+  if (m['type'] == WindowEdit.display) {
+    final now = displayEdit();
+    if (jsonEncode([now['live'], now['modes']]) !=
+        jsonEncode([m['live'], m['modes']])) {
+      _takeDisplay(m);
+    }
+    return;
+  }
+  if (m['type'] != WindowEdit.marks) return;
   final score = Library.shared.scoreByUid(m['uid'] as String? ?? '');
-  if (score == null) return;
-  switch (m['type']) {
-    case WindowEdit.bookmarks:
-      final list = marksFromJson(score.id, {'bookmarks': m['bookmarks']});
-      ScoreMarks.of(score.id).adoptBookmarks(list.bookmarks);
-    case WindowEdit.notes:
-      ScoreMarks.of(score.id).adoptNotes(_notes(m));
+  if (score != null) ScoreMarks.of(score.id).adoptAll(_map(m['marks']));
+}
+
+extension AdoptMarks on ScoreMarks {
+  /// Takes the main app's marks [j] in place of these, but for the zooms:
+  /// each window's are its own.
+  void adoptAll(Map<String, Object?> j) {
+    final theirs = marksFromJson(id, j);
+    // Reflow found the systems here, and the main app hasn't looked.
+    final ownZones = theirs.zones.isEmpty;
+    String say(ScoreMarks m) => jsonEncode({
+      ...marksToJson(m),
+      'zooms': null,
+      'landscapeZooms': null,
+      if (ownZones) 'zones': null,
+    });
+    final before = saved?['notes'];
+    saved = j;
+    if (say(this) == say(theirs)) return;
+    if (!adoptNotes(theirs.notes)) {
+      // Words being typed here are sent as a change to what was.
+      saved = {...j, 'notes': before};
+    }
+    void list<T>(List<T> mine, List<T> now) => mine
+      ..clear()
+      ..addAll(now);
+    void pages<T>(Map<int, T> mine, Map<int, T> now) => mine
+      ..clear()
+      ..addAll(now);
+    list(links, theirs.links);
+    list(buttons, theirs.buttons);
+    list(pastes, theirs.pastes);
+    list(cuts, theirs.cuts);
+    pages(crops, theirs.crops);
+    pages(angles, theirs.angles);
+    pages(splits, theirs.splits);
+    noStops
+      ..clear()
+      ..addAll(theirs.noStops);
+    if (!ownZones) pages(zones, theirs.zones);
+    // A new revision, and shown.
+    adoptBookmarks(theirs.bookmarks);
   }
 }

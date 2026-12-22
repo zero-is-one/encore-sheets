@@ -90,6 +90,34 @@ void main() {
     expect(day.total(LogbookSubject.items, LogbookMeasure.time), 30);
   });
 
+  test('short reads add up', () {
+    final logs = [
+      for (var d = 10; d <= 11; d++)
+        DayLog(
+          date: DateTime(2025, 11, d),
+          items: [
+            for (var i = 0; i < 10; i++)
+              PlayEntry(id: 's$i', title: '', seconds: 25, views: 1),
+          ],
+          setlists: const [],
+        ),
+    ];
+    expect(logs.first.total(LogbookSubject.items, LogbookMeasure.time), 4);
+    const goal = Goal(
+      target: 60,
+      measure: LogbookMeasure.time,
+      term: GoalTerm.week,
+    );
+    expect(goalHistory(goal, logs).single.amount, 8);
+    final rows = reportRows(
+      _l10n,
+      const ReportTemplate(name: 'r', period: ReportPeriod.day, span: 2),
+      logs,
+    );
+    expect([for (final r in rows) r.minutes], [4, 4]);
+    expect(reportMinutes(rows), 8);
+  });
+
   test('report rows go back from the newest period', () {
     const report = ReportTemplate(
       name: 'r',

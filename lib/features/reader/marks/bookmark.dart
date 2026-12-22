@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import 'three_way.dart';
 
 /// A bookmark: a page, or a range of pages ([end]). Pages are 0-based.
 ///
@@ -35,20 +36,62 @@ class Bookmark {
       : l10n.bookmarkPageRange(start + 1, end! + 1);
 }
 
-/// Brings [into] in line with [from], by position: the bookmarks both have
-/// are updated in place (so one held open in an editor stays the one on
-/// screen), the rest added or dropped at the end.
+/// The ways to tell a bookmark in another copy of the list, the surest
+/// first (see [pairUp]).
+final _same = <bool Function(Bookmark a, Bookmark b)>[
+  (a, b) =>
+      a.title == b.title &&
+      a.start == b.start &&
+      a.end == b.end &&
+      a.color == b.color &&
+      a.ownItem == b.ownItem &&
+      (a.item == b.item || a.item.isEmpty || b.item.isEmpty),
+  (a, b) => a.item.isNotEmpty && a.item == b.item,
+  (a, b) => a.title == b.title && a.start == b.start,
+  (a, b) => a.start == b.start && a.end == b.end,
+  (a, b) => a.title == b.title,
+];
+
+/// Brings [into] in line with [from]: the bookmarks both have are updated
+/// in place (so one held open in an editor stays the one on screen), the
+/// rest added or dropped.
 void mergeBookmarks(List<Bookmark> into, List<Bookmark> from) {
-  for (var i = 0; i < from.length && i < into.length; i++) {
-    final b = from[i];
-    into[i]
-      ..title = b.title
-      ..start = b.start
-      ..end = b.end
-      ..color = b.color
-      ..ownItem = b.ownItem
-      ..item = b.item;
-  }
-  if (into.length > from.length) into.removeRange(from.length, into.length);
-  if (from.length > into.length) into.addAll(from.skip(into.length));
+  final pairs = pairUp(from, into, _same, lastOne: true);
+  final merged = [
+    for (final (i, b) in from.indexed)
+      if (pairs[i] case final at?)
+        into[at]
+          ..title = b.title
+          ..start = b.start
+          ..end = b.end
+          ..color = b.color
+          ..ownItem = b.ownItem
+          ..item = b.item
+      else
+        b,
+  ];
+  into
+    ..clear()
+    ..addAll(merged);
 }
+
+/// Puts in [into] what a score window changed, from [was] to [now], and
+/// leaves what else is there. Returns, for each of [now], the bookmark it
+/// is in [into] (null: deleted here meanwhile).
+List<Bookmark?> takeBookmarkChanges(
+  List<Bookmark> into, {
+  required List<Bookmark> was,
+  required List<Bookmark> now,
+}) => mergeChanges(
+  into: into,
+  was: was,
+  now: now,
+  same: _same,
+  take: (b, was, now) {
+    if (now.title != was.title) b.title = now.title;
+    if (now.start != was.start) b.start = now.start;
+    if (now.end != was.end) b.end = now.end;
+    if (now.color != was.color) b.color = now.color;
+    if (now.ownItem != was.ownItem) b.ownItem = now.ownItem;
+  },
+);

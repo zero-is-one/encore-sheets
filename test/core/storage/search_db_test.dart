@@ -74,6 +74,14 @@ void main() {
     expect(await db.searchPages('lacrimosa'), isEmpty);
   });
 
+  test('page text: other scores leave room for those asked for', () async {
+    await db.putPageText(900, 'v1', ['Lacrimosa', 'Lacrimosa', 'Lacrimosa']);
+    await db.putPageText(901, 'v1', ['Lacrimosa and many other words here']);
+    final hits = await db.searchPages('lacrimosa', limit: 2, among: [901]);
+    expect([for (final h in hits) h.scoreId], [901]);
+    expect(await db.searchPages('lacrimosa', among: const []), isEmpty);
+  });
+
   test("page text: a score's pages are replaced and dropped by row id "
       'range, the others kept', () async {
     await db.putPageText(900, 'v1', ['Lacrimosa one', 'Lacrimosa two']);

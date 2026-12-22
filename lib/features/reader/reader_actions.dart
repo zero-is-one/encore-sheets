@@ -129,6 +129,8 @@ extension _Actions on _ReaderScreenState {
     if (result == null) return _readEditedSetlist();
     switch (result.action) {
       case SetlistEditorAction.share:
+        // The order as edited is read once the Share card shuts.
+        _setlistEditedSlot ??= _pieceSlot;
         _shareSetlist(result.setlist);
       case SetlistEditorAction.play:
         final scores = result.setlist.scores;
@@ -457,24 +459,21 @@ extension _Actions on _ReaderScreenState {
       default:
         _showToast(context.l10n.readerCropFinding);
         final fitted = await _fitCrops();
+        // Cancelled, or moved on to another piece, meanwhile.
+        if (!mounted || !identical(_crop, c)) return;
         m.crops.addAll(fitted);
-        done = mounted ? context.l10n.readerCropAutoFitted : '';
+        done = context.l10n.readerCropAutoFitted;
     }
     m.changed();
-    if (mounted) {
-      showUndoToast(context, done, () {
-        m.crops
-          ..clear()
-          ..addAll(crops);
-        m.angles
-          ..clear()
-          ..addAll(angles);
-        m.changed();
-      });
-    }
-    // Moved on to another piece while the pages were being fitted: that
-    // one's crop stays open, and this one is let go there.
-    if (!mounted || !identical(_crop, c)) return;
+    showUndoToast(context, done, () {
+      m.crops
+        ..clear()
+        ..addAll(crops);
+      m.angles
+        ..clear()
+        ..addAll(angles);
+      m.changed();
+    });
     _update(() => _crop = null);
     c.dispose();
   }

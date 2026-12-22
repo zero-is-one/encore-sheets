@@ -13,6 +13,7 @@ import 'chordpro.dart';
 import 'docx/docx_model.dart';
 import 'docx/docx_parse.dart';
 import 'docx/docx_pdf.dart';
+import 'docx/docx_pictures.dart';
 import 'import_fingerprints.dart';
 import 'import_report.dart';
 import 'import_units.dart';
@@ -124,7 +125,7 @@ Future<ReadUnit> _read(
         throw const ImportFailure(ImportProblem.empty);
       }
       return ReadUnit(
-        pdf: await _docxPdf(doc, await DocxFonts.load()),
+        pdf: await _docxPdf(await withDrawnText(doc), await DocxFonts.load()),
         fingerprint: fingerprint,
         title: doc.title,
       );

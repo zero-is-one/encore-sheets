@@ -433,4 +433,28 @@ void main() {
     }
     expect(imported, 1);
   });
+
+  test('a copy of a file the folder has is not another score; one moved by '
+      'hand is found', () async {
+    final drive = FakeDrive();
+    final first = CloudPeer(drive, id: 'f', name: 'Folder');
+    await first.snapshot(noLog, (_, _) {});
+    await first.apply(addPlan(), (_) => pdfFile, noLog, (_, _) {});
+    final at = drive.files.keys.singleWhere((p) => p.startsWith('scores/'));
+    drive.files['Copy.pdf'] = drive.files[at]!;
+    CloudPeer peer() => CloudPeer(
+      drive,
+      id: 'f',
+      name: 'Folder',
+      options: () => const SyncOptions(searchNew: true),
+      importer: (_, _) async => fail('imported'),
+    )..running = true;
+    await peer().snapshot(noLog, (_, _) {});
+    drive.files.remove(at);
+    final moved = peer();
+    await moved.snapshot(noLog, (_, _) {});
+    final dest = File('${tmp.path}/out');
+    await moved.fetch(FileRef(hash: hash, size: 5), dest);
+    expect(dest.lengthSync(), 5);
+  });
 }

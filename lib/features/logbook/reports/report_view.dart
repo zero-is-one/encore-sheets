@@ -34,7 +34,7 @@ class ReportView extends StatelessWidget {
     final l10n = context.l10n;
     final number = NumberFormat.decimalPattern(l10n.localeName);
     final rows = reportRows(l10n, report, logs);
-    final minutes = rows.fold(0, (s, r) => s + r.minutes);
+    final minutes = reportMinutes(rows);
     final views = rows.fold(0, (s, r) => s + r.views);
     final top = rows.fold(0, (m, r) => max(m, r.minutes));
     return ListView(

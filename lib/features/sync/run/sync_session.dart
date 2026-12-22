@@ -54,6 +54,9 @@ class SyncSession extends ChangeNotifier {
   /// closing).
   static final running = ValueNotifier<bool>(false);
 
+  /// The sync making changes now, if any.
+  static SyncSession? current;
+
   SyncPhase phase = SyncPhase.idle;
   double progress = 0;
   final List<SyncEvent> log = [];
@@ -151,6 +154,7 @@ class SyncSession extends ChangeNotifier {
     memory: _memory,
     hereName: DeviceName.current,
     thereName: peer.name,
+    thereIsFolder: peer.isFolder,
   );
 
   /// Remembers that both sides have the same when there's nothing to sync:
@@ -214,6 +218,15 @@ class SyncSession extends ChangeNotifier {
   /// must be read again to run (it imports files when it really syncs).
   bool get _stale => AppStorage.revision != _readAt || peer.rereadForRun;
 
+  /// Whether a run may do something even with no changes in the [preview]:
+  /// import files dropped into the folder, or put right what it says of
+  /// its files.
+  bool get mayFindMore =>
+      peer.rereadForRun ||
+      (peer.outdated &&
+          !peer.readOnly &&
+          options.direction != SyncDirection.toThis);
+
   /// Reads the other side, then this one (reading the other side may add
   /// scores here: files dropped into a cloud folder).
   Future<void> _read() async {
@@ -247,6 +260,7 @@ class SyncSession extends ChangeNotifier {
       unawaited(WakelockPlus.enable().catchError((Object _) {}));
     }
     peer.running = true;
+    current = this;
     running.value = true;
     try {
       for (var attempt = 0; ; attempt++) {
@@ -275,6 +289,7 @@ class SyncSession extends ChangeNotifier {
       _event(SyncEvent(SyncEventKind.failed, name: '$e'));
     } finally {
       peer.running = false;
+      if (identical(current, this)) current = null;
       running.value = false;
       if (options.keepScreenOn) {
         unawaited(WakelockPlus.disable().catchError((_) {}));
