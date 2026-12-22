@@ -193,14 +193,31 @@ a { color: inherit; }
 .site-header .container { display: flex; align-items: center; gap: var(--s-5); height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 600 17px var(--sans); letter-spacing: -0.01em; }
 .brand svg { width: 28px; height: 26px; color: var(--amber); }
-.site-nav { display: flex; gap: var(--s-5); margin-left: auto; }
+.site-nav { position: static; display: flex; align-items: center; gap: var(--s-5); width: auto; margin: 0 0 0 auto; padding: 0; border: 0; background: none; color: inherit; overflow: visible; }
 .site-nav a { color: var(--w-60); text-decoration: none; font-size: 14.5px; }
 .site-nav a:hover, .site-nav a[aria-current] { color: var(--white); }
-@media (max-width: 460px) { /* the links move to a row of their own */
-  .site-header .container { flex-wrap: wrap; height: auto; gap: 0 var(--s-5); padding-top: 12px; }
-  .site-header .btn { margin-left: auto; }
-  .site-nav { order: 3; width: 100%; margin: 0; gap: 14px; overflow-x: auto; }
-  .site-nav a { padding: 12px 0; white-space: nowrap; }
+.site-nav .btn span, .site-header .menu-btn { display: none; }
+/* On a phone the links fold into the Menu button at the top right, as a
+   popover; a browser without popovers keeps showing the links. */
+@supports selector(:popover-open) {
+  @media (max-width: 640px) {
+    .site-header .container { gap: var(--s-3); }
+    .site-header .container > .btn { margin-left: auto; }
+    .site-header .menu-btn { display: inline-flex; width: 44px; height: 44px; }
+    .site-header .container > .btn + .menu-btn { margin-left: 0; }
+    .site-nav:not(:popover-open) { display: none; }
+    .site-nav {
+      position: fixed; inset: 72px 16px auto auto; flex-direction: column; align-items: stretch; gap: 0;
+      min-width: 200px; padding: 6px; background: var(--ink);
+      border: 1px solid var(--w-10); border-radius: var(--r-lg); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+    .site-nav a, .site-nav .btn {
+      display: flex; justify-content: flex-start; width: auto; height: auto; padding: 11px 12px;
+      background: none; border: 0; border-radius: var(--r-md); font: 400 16px/1.5 var(--sans); color: var(--w-85);
+    }
+    .site-nav .btn svg { order: 1; margin-left: auto; }
+    .site-nav .btn span { display: inline; }
+  }
 }
 .site-footer { border-top: 1px solid var(--w-07); padding: var(--s-7) 0; color: var(--w-40); font-size: 14px; }
 .site-footer .container { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); align-items: center; }
