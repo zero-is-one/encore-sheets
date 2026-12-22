@@ -4,7 +4,7 @@ import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/practice/audio/piano_voices.dart';
 import 'package:encore_sheets/features/reader/practice/piano/piano_controller.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -283,5 +283,25 @@ void main() {
     final other = PracticeTools(scoreId: 9);
     addTearDown(other.dispose);
     expect(other.audio.sources.single.name, 'Accompaniment');
+  });
+
+  test('a file picked after the score closed joins it all the same', () async {
+    const channel = MethodChannel('plugins.flutter.io/file_selector');
+    final messenger =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    final file = File('${dir.path}${Platform.pathSeparator}Accompaniment.mp3')
+      ..writeAsBytesSync([0]);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final closed = PracticeTools(scoreId: 21);
+    late PracticeTools open;
+    messenger.setMockMethodCallHandler(channel, (_) async {
+      closed.dispose();
+      open = PracticeTools(scoreId: 21);
+      return [file.path];
+    });
+    await closed.addTrackFile(fileTypeLabel: 'Audio');
+    addTearDown(open.dispose);
+    expect(open.audio.current?.name, 'Accompaniment');
+    expect(closed.audio.current, isNull);
   });
 }

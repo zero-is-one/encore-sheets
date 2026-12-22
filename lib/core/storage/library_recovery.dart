@@ -16,6 +16,7 @@ import 'backup.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
 import 'library_check.dart';
+import 'restore_files.dart';
 
 /// Why the library didn't open: its database is damaged, or gone while
 /// its PDFs are still here, or can't be reached just now (in use, no
@@ -79,6 +80,7 @@ abstract final class LibraryRecovery {
   }) async {
     try {
       await AppStorage.locate(dir: dir);
+      if (!AppStorage.readOnly) RestoreFiles(AppStorage.root!.path).finish();
       ErrorLog.openIn(_base);
       UnseenProblem.openIn(_base);
       // Looked at first: opening it would make a new, empty library.
@@ -407,7 +409,7 @@ abstract final class LibraryRecovery {
       for (final f in ZipDecoder().decodeStream(input).files) {
         final rel = f.name.replaceAll(r'\', '/');
         if (!f.isFile || rel == LibraryDb.fileName) continue;
-        if (rel.startsWith('/') || rel.split('/').contains('..')) continue;
+        if (!BackupContents.isInside(rel)) continue;
         if (BackupContents.deviceOnly.contains(rel)) continue;
         final here = File('$root/$rel');
         if (here.existsSync()) {

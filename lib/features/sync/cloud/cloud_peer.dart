@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import '../../../core/device_name.dart';
 import '../../../core/models/item_uid.dart';
+import '../../../core/models/score_section.dart';
 import '../engine/snapshot_ops.dart';
 import '../local/applier.dart';
 import '../local/fingerprints.dart';
@@ -76,6 +77,13 @@ class CloudPeer extends SyncPeer {
   String _rev = '';
   bool _new = false;
 
+  /// Files replaced or deleted by hand were found: the folder's library
+  /// still says what was there before.
+  bool _outdated = false;
+
+  @override
+  bool get outdated => _outdated;
+
   /// The folder's last writes, oldest first ([CloudFolder.writes]).
   List<String> _writes = const [];
 
@@ -99,6 +107,7 @@ class CloudPeer extends SyncPeer {
 
   @override
   Future<Snapshot> snapshot(SyncLog log, SyncProgress progress) async {
+    _outdated = false;
     final made = await drive.prepare();
     final lib = await drive.read(CloudFolder.library);
     if (lib == null) {
@@ -124,11 +133,48 @@ class CloudPeer extends SyncPeer {
     if (checkChanged && drive.seesAllFiles) {
       snap = await _changedFiles(snap, log, progress);
     }
+    snap = _withoutLost(snap);
     if (searchNew && running && drive.seesAllFiles) {
       await _newFiles(log, CloudFiles.wanted(snap).values);
     }
     progress(1, 1);
     return _snap = snap;
+  }
+
+  /// [snap] with the files the folder hasn't got taken out of its scores
+  /// and papers: that side is missing them, so a device that has them sends
+  /// them again, and none waits for one that can't come.
+  Snapshot _withoutLost(Snapshot snap) {
+    bool lost(Object? data, String key) {
+      final ref = FileRef.inData(data, key);
+      return ref != null && !_index.files.containsKey(ref.hash);
+    }
+
+    for (final s in [...snap.scores.values]) {
+      final parts = {...s.sections};
+      for (final (section, key) in const [
+        (ScoreSection.document, 'pdf'),
+        (ScoreSection.audio, 'file'),
+      ]) {
+        final v = parts[section];
+        if (v == null || !lost(v.data, key)) continue;
+        parts[section] = SectionValue(
+          at: v.at,
+          data: {...(v.data! as Map).cast<String, Object?>()}..remove(key),
+        );
+        snap.scores[s.uid] = s.copyWith(sections: parts);
+      }
+    }
+    for (final p in [...snap.papers.values]) {
+      if (!lost(p.data, 'pdf')) continue;
+      snap.papers[p.uid] = SideGroup(
+        uid: p.uid,
+        name: p.name,
+        at: p.at,
+        data: {...p.data}..remove('pdf'),
+      );
+    }
+    return snap;
   }
 
   /// Files replaced by hand: re-read and fingerprinted, so the library
@@ -146,10 +192,12 @@ class CloudPeer extends SyncPeer {
       if (now == null) {
         // Gone from the folder: sent again by a device that has it.
         _index.files.remove(e.key);
+        _outdated = true;
         continue;
       }
       if (now.rev.isEmpty || now.rev == e.value.rev) continue;
       final ref = await _fingerprint(e.value.path, now);
+      _outdated = true;
       _index.files.remove(e.key);
       _index.files[ref.hash] = IndexEntry(
         path: e.value.path,
@@ -313,6 +361,7 @@ class CloudPeer extends SyncPeer {
       throw const SyncConflict();
     }
     _writes = writes;
+    _outdated = false;
     if (again) return;
     final manifest = Uint8List.fromList(
       utf8.encode(

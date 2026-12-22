@@ -29,6 +29,37 @@ extension _TabActions on _ReaderScreenState {
         )
       : null;
 
+  /// The reader's first frame is up: its tab shows it, and the library,
+  /// MIDI and the Logbook hear that the score was opened.
+  void _arrived() {
+    // After the first frame: the reader this one replaces still listens.
+    _tab = ReaderTabs.shared.showing(
+      widget.score,
+      setlist: widget.setlist,
+      slot: widget.setlist == null ? null : widget.setlistSlot,
+      page: _page,
+      // Opened on a popover (a blank tab's search): nothing picked yet.
+      keepBlank: widget.pop != null,
+    );
+    // This reader has its PDF open itself now.
+    TabDocuments.shared.release(_tab!);
+    // Patch changes and the like, on every open (setlist moves too).
+    MidiHub.shared.scoreOpened(_current.id);
+    // One save and (at most) one rebuild for the lot.
+    final library = Library.shared;
+    library.batch(() {
+      // A setlist's pieces don't become recent scores.
+      library.opened(_current.id, recent: widget.setlist == null);
+      if (widget.setlist case final l?) {
+        library.play(l.id, _pieceSlot + 1);
+      } else {
+        library.closeSetlist();
+      }
+    });
+    if (widget.continuing) _announceArrival();
+    _logPractice(view: true);
+  }
+
   /// Remembers this reader's page in its tab, so switching back finds it.
   void _keepTabPage() {
     final tab = _tab;

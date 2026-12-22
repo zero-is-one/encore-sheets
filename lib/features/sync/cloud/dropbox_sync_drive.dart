@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../../../core/net/moving_send.dart';
 import '../../import/cloud/dropbox/dropbox_api.dart';
 import '../../import/cloud/oauth/oauth.dart';
 import 'sync_drive.dart';
@@ -172,7 +173,7 @@ class DropboxSyncDrive extends SyncDrive {
           if (e.notFound) return null;
           rethrow;
         }
-        final bytes = await r.stream.toBytes();
+        final bytes = await _api.read(r);
         return (
           bytes: bytes,
           rev: DropboxApi.resultOf(r)['rev'] as String? ?? '',
@@ -182,7 +183,7 @@ class DropboxSyncDrive extends SyncDrive {
   @override
   Future<void> download(String path, File dest) => _guard(() async {
     final r = await _api.content('files/download', {'path': _path(path)});
-    await r.stream.pipe(dest.openWrite());
+    await whileArriving(r, _api.quiet).stream.pipe(dest.openWrite());
   });
 
   Map<String, Object?> _commit(String path, {String? ifRev}) => {
@@ -198,8 +199,8 @@ class DropboxSyncDrive extends SyncDrive {
   };
 
   /// The rev in an upload's answer (the new file's metadata).
-  static Future<String> _rev(http.StreamedResponse r) async =>
-      _field(await r.stream.bytesToString(), 'rev');
+  Future<String> _rev(http.StreamedResponse r) async =>
+      _field(utf8.decode(await _api.read(r)), 'rev');
 
   static String _field(String json, String key) {
     try {
@@ -245,14 +246,14 @@ class DropboxSyncDrive extends SyncDrive {
     final start = await _api.content('files/upload_session/start', {
       'close': false,
     }, body: DropboxBody.file(source, 0, chunkSize));
-    final id = _sessionId(await start.stream.bytesToString());
+    final id = _sessionId(utf8.decode(await _api.read(start)));
     var offset = chunkSize;
     while (size - offset > chunkSize) {
       final r = await _api.content('files/upload_session/append_v2', {
         'cursor': {'session_id': id, 'offset': offset},
         'close': false,
       }, body: DropboxBody.file(source, offset, offset + chunkSize));
-      await r.stream.drain<void>();
+      await _api.read(r);
       offset += chunkSize;
     }
     final r = await _api.content('files/upload_session/finish', {

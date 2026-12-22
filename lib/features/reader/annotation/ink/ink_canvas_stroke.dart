@@ -71,6 +71,7 @@ extension _Stroke on _InkCanvasState {
       return;
     }
     _finishOnUp = false;
+    _pasteAt = null;
     _pointer = null;
     _set(_clearStroke);
   }
@@ -218,6 +219,26 @@ extension _Stroke on _InkCanvasState {
       _active == AnnotationTool.eraser &&
       ToolSettings.shared.erase == EraseMode.drag &&
       _points.isNotEmpty;
+
+  /// The eraser is down, to erase what it tapped on lifting.
+  bool get _erasingByTap =>
+      _pointer != null &&
+      !_finishOnUp &&
+      _active == AnnotationTool.eraser &&
+      ToolSettings.shared.erase == EraseMode.tap;
+
+  /// The eraser lifted: rubs out as its option says.
+  void _erase() {
+    if (_points.isEmpty) return;
+    switch (ToolSettings.shared.erase) {
+      case EraseMode.drag:
+        _eraseTrail();
+      case EraseMode.tap:
+        _eraseTap(_points.first);
+      case EraseMode.box:
+        _eraseBox();
+    }
+  }
 
   /// Lifting after an eraser drag: everything under the trail is rubbed
   /// out at once, as one undo step.

@@ -20,6 +20,7 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
         for (final e in setlist.availableEntries)
           if (!Library.isMissing(e.score)) e,
       ] {
+    _versions = [for (final s in scores) documentVersion(s)];
     WidgetsBinding.instance.addObserver(this);
     _library.addListener(_libraryChanged);
   }
@@ -41,8 +42,9 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
   );
   late final _opening = List<Future<void>?>.filled(scores.length, null);
 
-  /// Which pages of its PDF each entry showed when last looked at.
-  late final _versions = [for (final s in scores) documentVersion(s)];
+  /// Which pages of its PDF each entry showed when last looked at. Set as
+  /// this opens: first read after an edit, it would already be the new one.
+  late final List<DocumentVersion> _versions;
   bool _disposed = false;
   bool _notifyScheduled = false;
   bool _restRunning = false;

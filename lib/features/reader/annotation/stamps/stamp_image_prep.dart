@@ -24,12 +24,7 @@ Future<PreparedImage?> prepareStampImage(
 }) => compute(_prepare, (bytes, inkOnly, paper, turns));
 
 PreparedImage? _prepare((Uint8List, bool, double, int) job) =>
-    prepareStampImageNow(
-      job.$1,
-      inkOnly: job.$2,
-      paper: job.$3,
-      turns: job.$4,
-    );
+    prepareStampImageNow(job.$1, inkOnly: job.$2, paper: job.$3, turns: job.$4);
 
 /// [prepareStampImage] on this thread (for tests).
 PreparedImage? prepareStampImageNow(
@@ -38,7 +33,13 @@ PreparedImage? prepareStampImageNow(
   double paper = 0.5,
   int turns = 0,
 }) {
-  final decoded = img.decodeImage(bytes);
+  final img.Image? decoded;
+  try {
+    decoded = img.decodeImage(bytes);
+  } on Object {
+    // A damaged file: some decoders throw.
+    return null;
+  }
   if (decoded == null) return null;
   var im = img.bakeOrientation(decoded);
   if (turns % 4 != 0) im = img.copyRotate(im, angle: 90 * (turns % 4));

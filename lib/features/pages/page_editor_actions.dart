@@ -6,6 +6,7 @@ import '../../core/library/pdf_pages.dart';
 import '../../core/library/pick_pdf.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/app_toast.dart';
+import '../import/job/import_report.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/marks/piece_pages.dart';
 import '../reader/marks/score_marks.dart';
@@ -100,16 +101,24 @@ Future<Score> extractPages(
   return made;
 }
 
-/// Asks for a PDF to insert pages from; null when cancelled.
+/// Asks for a PDF to insert pages from; null when cancelled. Throws
+/// [ImportFailure] for one that doesn't open: with it in, the pages
+/// couldn't be saved.
 Future<({String key, String name, int pages, Uint8List bytes})?>
 pickPdfToInsert() async {
   final f = await pickPdf();
   if (f == null) return null;
   final bytes = await f.readAsBytes();
+  final (:pages, :locked) = await checkPdf(bytes);
+  if (pages == null) {
+    throw ImportFailure(
+      locked ? ImportProblem.passwordProtected : ImportProblem.unreadable,
+    );
+  }
   return (
     key: 'file:${DateTime.now().microsecondsSinceEpoch}',
     name: f.name,
-    pages: await pdfPageCount(bytes),
+    pages: pages,
     bytes: bytes,
   );
 }

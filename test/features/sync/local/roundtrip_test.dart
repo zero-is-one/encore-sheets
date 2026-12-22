@@ -213,6 +213,23 @@ void main() {
     expect((await Planner(renamed, snapA, newest).run()).there.changes, 1);
   });
 
+  test('a setlist keeps the places of scores in the Trash here', () async {
+    await useFolder(Directory('${tmp.path}/a')..createSync());
+    final lib = Library.shared;
+    final ids = <int>[];
+    for (final title in ['Waltz', 'Tango']) {
+      final s = Score(id: lib.nextScoreId, title: title);
+      lib.add(s);
+      ids.add(s.id);
+    }
+    lib.saveSetlist(Setlist(id: 'new', name: 'Gig', meta: '', scoreIds: ids));
+    final group = (await LocalSide().snapshot()).setlists.values.single;
+    lib.trashScores([ids.first]);
+    final back = setlistFromGroup(group, lib);
+    expect(back.scoreIds, ids);
+    expect(back.placeholders, isEmpty);
+  });
+
   test('categories travel with their library', () async {
     final a = Directory('${tmp.path}/a')..createSync();
     final b = Directory('${tmp.path}/b')..createSync();

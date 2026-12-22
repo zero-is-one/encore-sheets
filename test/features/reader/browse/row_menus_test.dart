@@ -195,4 +195,47 @@ void main() {
     expect(find.byType(ScoreLibraryOptions), findsOneWidget);
     expect(find.text('Select multiple'), findsNothing);
   });
+
+  testWidgets('Add to setlist stays inside the panel with many setlists', (
+    tester,
+  ) async {
+    for (var i = 0; i < 25; i++) {
+      Library.shared.saveSetlist(
+        Setlist(
+          id: 'new',
+          name: 'Set $i',
+          meta: '',
+          scoreIds: [sampleScores[2].id],
+        ),
+      );
+    }
+    await _pumpScores(tester, const Size(1200, 1000));
+    await tester.longPress(find.text(sampleScores[1].title).first);
+    await tester.pump();
+    await tester.tap(find.text('Add to setlist'));
+    await tester.pump();
+    final menu = tester.getRect(find.byType(AddToSetlistMenu));
+    expect(menu.top, greaterThanOrEqualTo(0));
+    expect(menu.bottom, lessThanOrEqualTo(1000));
+    final button = find.byType(NewSetlistWithThisButton);
+    await tester.ensureVisible(button);
+    await tester.pump();
+    expect(tester.getRect(button).bottom, lessThanOrEqualTo(menu.bottom));
+  });
+
+  testWidgets('a menu open on a score that is gone for good closes', (
+    tester,
+  ) async {
+    await _pumpScores(tester, const Size(1200, 1000));
+    final score = sampleScores[1];
+    await tester.longPress(find.text(score.title).first);
+    await tester.pump();
+    expect(find.byType(RowMenu), findsOneWidget);
+    Library.shared
+      ..trashScores([score.id])
+      ..emptyTrash();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(RowMenu), findsNothing);
+  });
 }

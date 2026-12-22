@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'other_app.dart';
 
 /// How a backup's collections come in.
@@ -109,8 +111,8 @@ enum OtherAppNote {
   notInLibrary,
 
   /// Scores the library has with a different number of pages: their
-  /// markings and bookmarks were left out rather than put on the wrong
-  /// pages.
+  /// markings, bookmarks and songs were left out rather than put on the
+  /// wrong pages.
   pagesDiffer,
 }
 
@@ -130,6 +132,15 @@ class OtherAppResult {
 
   void note(OtherAppNote n, [int count = 1]) {
     if (count > 0) notes[n] = (notes[n] ?? 0) + count;
+  }
+}
+
+/// Deletes [dir], if it can: it's temporary anyway.
+Future<void> deleteTemporary(Directory? dir) async {
+  try {
+    await dir?.delete(recursive: true);
+  } on FileSystemException {
+    // The system clears it some day.
   }
 }
 

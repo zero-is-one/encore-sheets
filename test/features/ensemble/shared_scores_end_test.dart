@@ -181,6 +181,29 @@ void main() {
     expect({for (final s in Library.shared.scores) s.title}, {'One', 'Two'});
   });
 
+  test('keeping on: an older version still open is not kept too', () async {
+    await share(keep: true);
+    final old = follower.leaderScore!;
+    store.reading(old.id, shown: true);
+    draw(set.first);
+    Library.bumpRevision(set.first.id);
+    leader
+      ..share(set.first, set)
+      ..publish((title: set.first.title, uid: set.first.uid, page: 0));
+    await until(() => follower.sharedScore(old.uid)?.id != old.id, 'new ink');
+    final now = follower.sharedScore(old.uid)!;
+    onlyTheLeaderHas();
+    await leader.leave();
+    await until(() => store.pending != null);
+    final to = await store.keepAll(store.pending!);
+    expect(Library.shared.scores, hasLength(2));
+    expect(to[old.id], to[now.id]);
+    expect(store.keptAs(old.id), to[now.id]);
+    expect(ScoreInk.of(to[now.id]!).on(1), hasLength(1));
+    store.reading(old.id, shown: false);
+    expect(store.sessions, isEmpty);
+  });
+
   test('keeping a score and importing a PDF use distinct files', () async {
     await share(keep: true);
     final shared = follower.leaderScore!;

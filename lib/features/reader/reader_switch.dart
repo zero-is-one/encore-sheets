@@ -46,13 +46,7 @@ extension _PieceSwitch on _ReaderScreenState {
     // Printed music cut and not pasted yet can't be pasted in another
     // piece (a paste is of this PDF's pages): the cut is put back rather
     // than the music lost.
-    if (_annotation.copied case final c?) {
-      final cut = _marks.cuts.indexWhere((x) => identical(x, c));
-      if (cut >= 0) {
-        _marks.cuts.removeAt(cut);
-        _marks.changed();
-      }
-    }
+    _annotation.takeBackCut();
     if (_annotation.selection != null ||
         _annotation.copied != null ||
         _annotation.inkPage != null ||
@@ -204,8 +198,8 @@ extension _PieceSwitch on _ReaderScreenState {
     });
   }
 
-  /// This piece's marks and ink were read again from storage (sync brought
-  /// in another device's): on with those. Kept, the old ones would be saved
+  /// This piece's marks or ink were read again from storage (sync brought
+  /// in another device's changes to them): on with those. Kept, the old ones would be saved
   /// over them by the next edit.
   void _takeInMarks() {
     if (!mounted) return;

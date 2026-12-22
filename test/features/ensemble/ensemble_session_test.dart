@@ -55,6 +55,17 @@ void main() {
     expect(leader.sharedLibrary!.map((e) => e.title).toSet(), titles);
   });
 
+  test('one that joins while the list is open is asked too', () async {
+    leader.askLibraries();
+    await until(() => leader.sharedLibrary != null);
+    final late = Ensemble.separate();
+    addTearDown(late.leave);
+    await late.join(leader.code!);
+    await until(() => leader.peers.length == 2);
+    await until(() => leader.sharedLibrary != null, 'the late one answers');
+    leader.doneWithLibraries();
+  });
+
   test('a spread follower turns the leader and asks for copies', () async {
     final turns = <int>[];
     final wanted = <String>[];

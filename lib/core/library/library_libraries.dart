@@ -115,7 +115,11 @@ extension LibraryLibraries on Library {
   void _adoptLoose(String uid, DateTime now) {
     _scores = [
       for (final s in _scores)
-        s.libraries.isEmpty ? s.copyWith(libraries: [uid], updatedAt: now) : s,
+        s.libraries.isEmpty
+            ? s.copyWith(libraries: [uid], updatedAt: now).stamped(const [
+                ScoreSection.groups,
+              ], now)
+            : s,
     ];
     _setlists = [
       for (final l in _setlists)
@@ -134,10 +138,12 @@ extension LibraryLibraries on Library {
     _scores = [
       for (final s in _scores)
         s.libraries.contains(uid)
-            ? s.copyWith(
-                libraries: [...s.libraries]..remove(uid),
-                updatedAt: now,
-              )
+            ? s
+                  .copyWith(
+                    libraries: [...s.libraries]..remove(uid),
+                    updatedAt: now,
+                  )
+                  .stamped(const [ScoreSection.groups], now)
             : s,
     ];
     _setlists = [

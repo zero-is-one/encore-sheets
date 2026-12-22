@@ -81,15 +81,18 @@ class _PresentViewState extends State<PresentView> {
   }
 
   Widget _document(PresentPage p, PdfDocumentViewBuilderFunction builder) {
-    final key = ValueKey(p.source);
     final path = p.path;
-    return path != null
-        ? PdfDocumentViewBuilder.file(path, key: key, builder: builder)
-        : PdfDocumentViewBuilder.asset(
-            p.asset ?? '',
-            key: key,
-            builder: builder,
-          );
+    final asset = p.asset ?? '';
+    // The PDF library shares one open document per key: with the revision
+    // in it, an edited file is opened again.
+    final key = PdfDocumentRefKey(path ?? asset, [p.revision]);
+    return PdfDocumentViewBuilder(
+      key: ValueKey(p.source),
+      documentRef: path != null
+          ? PdfDocumentRefFile(path, key: key)
+          : PdfDocumentRefAsset(asset, key: key),
+      builder: builder,
+    );
   }
 }
 

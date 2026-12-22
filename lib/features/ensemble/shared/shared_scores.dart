@@ -154,7 +154,7 @@ class SharedScores extends ChangeNotifier {
       ..left = false
       ..answered = false;
     for (final e in s.entries) {
-      if (e.keptAs == null) e.leaving = false;
+      if (e.keptAs == null && !s.replaced(e)) e.leaving = false;
     }
     if (s.entries.isNotEmpty) _save();
     notifyListeners();

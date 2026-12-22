@@ -162,11 +162,12 @@ class _RestorePageState extends State<RestorePage> {
     await _run(l10n.backupDeleteCopy, () async {
       for (final (:place, :copy) in widget.group!.at) {
         try {
-          final folder = await BackupPlaces.shared.openFolder(place.where);
-          await BackupPlaces.shared.hold(
-            () => folder.remove([copy]),
-            changed: false,
-          );
+          final places = BackupPlaces.shared;
+          await places.hold(() async {
+            // Opened with nothing being saved: it must know every copy.
+            final folder = await places.openFolder(place.where);
+            await folder.remove([copy]);
+          }, changed: false);
         } on Object catch (e) {
           debugPrint('Could not delete a copy: $e');
           failed = true;

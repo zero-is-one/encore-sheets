@@ -45,7 +45,8 @@ extension LibraryTrash on Library {
   /// Brings score [id] back from the Trash (an edit, so it wins over the
   /// deletion on other devices).
   /// An item brings back its parent; a score brings back the items
-  /// deleted with it.
+  /// deleted with it. They leave libraries deleted meanwhile, and take the
+  /// places setlists kept for them.
   void recover(int id) {
     final t = _trash.where((t) => t.score.id == id).firstOrNull;
     if (t == null) return;
@@ -64,12 +65,21 @@ extension LibraryTrash on Library {
       Library.documentChanged?.call(t.score.id);
     }
     final now = DateTime.now();
-    _scores = [
-      ..._scores,
-      for (final x in back)
-        Library._edited(x.score).stamped([ScoreSection.details], now),
-    ];
+    _scores = [..._scores, for (final x in back) _outOfTrash(x.score, now)];
+    fillWaitingSlots();
     _changed();
+  }
+
+  /// [s] as recovered at [now], out of the libraries that are gone.
+  Score _outOfTrash(Score s, DateTime now) {
+    final there = [
+      for (final uid in s.libraries)
+        if (libraryByUid(uid) != null) uid,
+    ];
+    return Library._edited(s.copyWith(libraries: there)).stamped([
+      ScoreSection.details,
+      if (there.length != s.libraries.length) ScoreSection.groups,
+    ], now);
   }
 
   /// Erases the trashed scores, with their files, and setlists for good.

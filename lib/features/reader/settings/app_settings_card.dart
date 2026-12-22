@@ -21,6 +21,7 @@ import 'pages/restrictions_page.dart';
 import 'pages/stylus_page.dart';
 import 'pages/support_page.dart';
 import 'prefs_store.dart';
+import 'reset_settings.dart';
 import 'setting_entries.dart';
 import 'settings_rows.dart';
 import 'settings_split_view.dart';
@@ -144,9 +145,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
       setState(() => _pages.add((title: title, body: page)));
 
   void _reset() {
-    GeneralSettings.shared.reset();
-    resetReaderPrefs();
-    PrefsStore.save();
+    resetSettings();
     setState(() => _confirmReset = false);
   }
 

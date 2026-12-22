@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../../../core/net/moving_send.dart';
 import '../../import/cloud/oauth/oauth.dart';
 import '../../import/cloud/onedrive/graph_client.dart';
 import 'sync_drive.dart';
@@ -225,7 +226,10 @@ class OneDriveSyncDrive extends SyncDrive {
       _fail(await http.Response.fromStream(r));
     }
     try {
-      await r.stream.pipe(dest.openWrite());
+      await whileArriving(
+        r,
+        const Duration(minutes: 1),
+      ).stream.pipe(dest.openWrite());
     } on http.ClientException {
       throw const DriveError(DriveProblem.unreachable);
     } on SocketException {

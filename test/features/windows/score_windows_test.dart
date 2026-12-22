@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/window_mode.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools.dart';
@@ -101,6 +103,46 @@ void main() {
       expect(mine.scores.first.annotated, saved.scores.first.annotated);
       expect(rebuilt, 1);
       expect(AppStorage.read('library'), isNull);
+    });
+
+    test('a page edit there opens the PDF again, and nothing else does', () {
+      AppStorage.readOnly = true;
+      final saved = Library.sample();
+      final [book, other, ...] = saved.scores;
+      final piece = Score(
+        id: 9001,
+        title: 'Piece',
+        parent: book.uid,
+        from: 1,
+        to: 2,
+      );
+      saved.add(piece);
+      Library copy() => Library.fromJson(saved.toJson());
+      final mine = Library.shared = copy();
+      addTearDown(() => Library.shared = Library.sample());
+      List<DocumentVersion> versions() => [
+        for (final id in [book.id, piece.id, other.id])
+          documentVersion(mine.byId(id)),
+      ];
+
+      final before = versions();
+      mine.adopt(copy());
+      saved.update(saved.byId(book.id).copyWith(title: 'Renamed'));
+      mine.adopt(copy());
+      expect(mine.byId(book.id).title, 'Renamed');
+      expect(versions(), before);
+
+      final edited = DateTime.now().add(const Duration(minutes: 1));
+      saved.update(
+        saved.byId(book.id).stamped([ScoreSection.document], edited),
+      );
+      mine.adopt(copy());
+      final after = versions();
+      expect(after[0], isNot(before[0]));
+      expect(after[1], isNot(before[1]), reason: 'it shows its pages');
+      expect(after[2], before[2]);
+      mine.adopt(copy());
+      expect(versions(), after);
     });
 
     test('it leaves out the tools that edit', () {

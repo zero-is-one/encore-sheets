@@ -154,6 +154,23 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('Undo keeps the same pieces selected', (tester) async {
+    await _pump(tester);
+    await _tap(tester, find.byTooltip('Select'));
+    await _tap(tester, find.text('Prelude in C Major'));
+    await _tap(tester, find.text('Remove'));
+    await _tap(tester, find.text('Nocturne Op. 9 No. 2'));
+    await _tap(tester, find.text('Undo'));
+    expect(_saved, _setlist.scoreIds);
+    final checked = [
+      for (final r in tester.widgetList<ScoreListRow>(
+        find.byType(ScoreListRow),
+      ))
+        if (r.selected ?? false) r.score.title,
+    ];
+    expect(checked, ['Nocturne Op. 9 No. 2']);
+  });
+
   testWidgets('Move to › Play next puts pieces after the open one', (
     tester,
   ) async {

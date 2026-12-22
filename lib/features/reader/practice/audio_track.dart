@@ -22,10 +22,14 @@ class AudioTrack extends ChangeNotifier {
   AudioTrack({
     this.tick = const Duration(milliseconds: 100),
     bool sample = true,
+    @visibleForTesting this.testPlayer,
   }) : name = sample ? sampleName : null,
        length = sample ? sampleLength : Duration.zero {
     if (sample) cues.addAll(sampleCues);
   }
+
+  /// Plays the files in tests, which have no audio plugin.
+  final AudioPlayer? testPlayer;
 
   /// How often [position] advances while playing.
   final Duration tick;
@@ -56,6 +60,14 @@ class AudioTrack extends ChangeNotifier {
   Duration length;
 
   bool playing = false;
+
+  /// The system paused it (a call, headphones pulled out), not the user.
+  /// After a call the player goes on by itself.
+  bool get heldBySystem => _heldBySystem;
+  bool _heldBySystem = false;
+
+  /// Asked to play, but the player is still seeking to where it starts.
+  bool _starting = false;
   Duration position = Duration.zero;
 
   /// Playback rate, [minSpeed]–[maxSpeed]. It never changes the pitch.
@@ -102,7 +114,7 @@ class AudioTrack extends ChangeNotifier {
   bool get linked => name != null;
   bool get hasLoopPoints => loopA != null && loopB != null;
   bool get looping => loopOn && hasLoopPoints;
-  AudioPlayer? get _player => path == null ? null : _sound.player;
+  AudioPlayer? get _player => path == null ? null : testPlayer ?? _sound.player;
 
   /// Speed, pitch or cents are away from normal.
   bool get adjusted => speed != 1 || pitch != 0 || cents != 0;
@@ -165,18 +177,50 @@ class AudioTrack extends ChangeNotifier {
     _states?.cancel();
     _positions = p.positionStream.listen(_heard);
     _states = p.playerStateStream.listen((s) {
+      if (!_starting && p.playing != playing) return _follow(p);
       if (s.processingState == ProcessingState.completed && playing) {
         // A loop up to the very end: round again.
         if (looping) {
-          position = loopA!;
-          unawaited(p.seek(loopA).then((_) => playing ? p.play() : null));
+          _backToA();
+          unawaited(_startAt(p, loopA!));
           return;
         }
         playing = false;
+        // The last position heard can be just short of the end.
+        position = length;
         unawaited(p.pause());
         notifyListeners();
       }
     });
+  }
+
+  /// The player stopped or went on without being asked: the system pauses
+  /// it for a call or when headphones are pulled out, and plays it on after
+  /// the call.
+  void _follow(AudioPlayer p) {
+    if (playing) {
+      playing = false;
+      _heldBySystem = true;
+    } else if (_heldBySystem) {
+      playing = true;
+      _heldBySystem = false;
+    } else {
+      // Paused by the user while the system held it: it stays paused.
+      unawaited(p.pause());
+      return;
+    }
+    notifyListeners();
+  }
+
+  /// Plays from [at], unless it's paused again before it gets there.
+  Future<void> _startAt(AudioPlayer p, Duration at) async {
+    _starting = true;
+    try {
+      await p.seek(at);
+      if (playing) unawaited(p.play());
+    } finally {
+      _starting = false;
+    }
   }
 
   /// Unloads whatever is loaded.
@@ -198,9 +242,9 @@ class AudioTrack extends ChangeNotifier {
     if (!linked || playing) return;
     if (position >= length) position = looping ? loopA! : Duration.zero;
     playing = true;
+    _heldBySystem = false;
     if (_player case final p?) {
-      // Paused again before it got there: it stays paused.
-      unawaited(p.seek(position).then((_) => playing ? p.play() : null));
+      unawaited(_startAt(p, position));
     } else {
       _timer = Timer.periodic(tick, (_) => advance(tick));
     }
@@ -208,6 +252,8 @@ class AudioTrack extends ChangeNotifier {
   }
 
   void pause() {
+    // Held by the system, it mustn't go on by itself later.
+    _heldBySystem = false;
     if (!playing) return;
     playing = false;
     _timer?.cancel();
@@ -220,6 +266,8 @@ class AudioTrack extends ChangeNotifier {
     if (!playing) return;
     if (looping && at >= loopB!) {
       unawaited(_player?.seek(loopA));
+      _backToA();
+      notifyListeners();
       return;
     }
     _followCues(position, at);
@@ -234,6 +282,7 @@ class AudioTrack extends ChangeNotifier {
     var next = position + elapsed * speed;
     if (looping && position < loopB! && next >= loopB!) {
       next = loopA! + (next - loopB!);
+      _backToA();
     }
     _followCues(position, next);
     position = next;
@@ -250,6 +299,23 @@ class AudioTrack extends ChangeNotifier {
     for (final c in cues) {
       if (c.at > from && c.at <= to) onCue?.call(c.page);
     }
+  }
+
+  /// The loop goes round: the play head is at A again, on A's page.
+  void _backToA() {
+    final page = _pageAt(loopA!);
+    final turns = turnPages && page != null && page != _pageAt(position);
+    position = loopA!;
+    if (turns) onCue?.call(page);
+  }
+
+  /// The page [at] is on: the last cue's at or before it. Before the first
+  /// turn it learnt, the page that one turned from: the one before.
+  int? _pageAt(Duration at) {
+    if (cues.isEmpty) return null;
+    final cue = cues.where((c) => c.at <= at).lastOrNull;
+    if (cue != null) return cue.page;
+    return cues.first.page > 1 ? cues.first.page - 1 : null;
   }
 
   void seek(Duration to) {

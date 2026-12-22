@@ -125,6 +125,10 @@ class Ensemble extends ChangeNotifier {
   /// lead while it's open.
   bool remote = false;
 
+  /// The remote's score list is open: whoever joins is asked for its
+  /// library too.
+  bool _listing = false;
+
   /// Leading: the TCP port followers connect to.
   int? get port => _server?.port;
 
@@ -293,6 +297,7 @@ class Ensemble extends ChangeNotifier {
     role = EnsembleRole.none;
     connection = EnsembleConnection.connected;
     remote = false;
+    _listing = false;
     code = null;
     leaderName = null;
     state = null;

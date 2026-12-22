@@ -122,9 +122,8 @@ class _CloudBrowserState extends State<CloudBrowser> {
     try {
       final out = <XFile>[];
       for (final f in files) {
-        // Off the web an XFile's name comes from its path.
         final bytes = await _thumbs.download(f);
-        out.add(XFile.fromData(bytes, name: f.name, path: f.name));
+        out.add(cloudFile(f.name, bytes));
         if (mounted) setState(() => _done = out.length);
       }
       if (mounted) Navigator.of(context).pop(out);

@@ -200,8 +200,9 @@ Map<String, Object?> _keyed(Map<String, Object?> data) {
 /// One side's whole library as sync sees it: the live scores, setlists and
 /// libraries by uid, the user's own blank papers (`OwnPapers`), what was
 /// deleted and when, and the custom stamps the
-/// scores' annotations use (by sync id, see `stamp_sync.dart`), and the
-/// names of the layers all scores share (by id, top first).
+/// scores' annotations use (by sync id, see `stamp_sync.dart`), the
+/// names of the layers all scores share (by id, top first), and the
+/// files still on their way there ([coming]).
 class Snapshot {
   Snapshot({
     Map<String, SideScore>? scores,
@@ -214,6 +215,7 @@ class Snapshot {
     Map<String, DateTime>? gonePapers,
     Map<String, Map<String, Object?>>? stamps,
     Map<String, String>? layers,
+    Set<String>? coming,
   }) : scores = scores ?? {},
        goneScores = goneScores ?? {},
        setlists = setlists ?? {},
@@ -223,7 +225,8 @@ class Snapshot {
        papers = papers ?? {},
        gonePapers = gonePapers ?? {},
        stamps = stamps ?? {},
-       layers = layers ?? {};
+       layers = layers ?? {},
+       coming = coming ?? {};
 
   factory Snapshot.fromJson(Map<String, Object?> j) {
     Map<String, DateTime> gone(Object? m) => {
@@ -258,6 +261,7 @@ class Snapshot {
           e.key as String: (e.value as Map).cast(),
       },
       layers: ((j['layers'] as Map?) ?? const {}).cast(),
+      coming: {...((j['coming'] as List?) ?? const []).whereType<String>()},
     );
   }
 
@@ -277,6 +281,16 @@ class Snapshot {
   final Map<String, Map<String, Object?>> stamps;
   final Map<String, String> layers;
 
+  /// The parts ([comingPart]) whose file that side is still downloading
+  /// from its backup: what they hold can't be compared yet.
+  final Set<String> coming;
+
+  static String comingPart(String uid, ScoreSection section) =>
+      '$uid/${section.name}';
+
+  bool isComing(String uid, ScoreSection section) =>
+      coming.contains(comingPart(uid, section));
+
   bool get isEmpty => scores.isEmpty && setlists.isEmpty;
 
   /// A copy whose maps can change without changing this one.
@@ -291,6 +305,7 @@ class Snapshot {
     gonePapers: {...gonePapers},
     stamps: {...stamps},
     layers: {...layers},
+    coming: {...coming},
   );
 
   /// Every file the scores and papers use, by hash.
@@ -317,6 +332,7 @@ class Snapshot {
       'gonePapers': gone(gonePapers),
       'stamps': stamps,
       'layers': layers,
+      if (coming.isNotEmpty) 'coming': [...coming],
     };
   }
 }

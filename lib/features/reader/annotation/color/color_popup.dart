@@ -232,17 +232,7 @@ class _RainbowSwatch extends StatelessWidget {
   final Color? color;
   final VoidCallback onTap;
 
-  static const _rainbow = SweepGradient(
-    colors: [
-      Color(0xFFFF3B3B),
-      Color(0xFFFFD23B),
-      Color(0xFF4BE36B),
-      Color(0xFF3BD6FF),
-      Color(0xFF4B6BFF),
-      Color(0xFFD23BFF),
-      Color(0xFFFF3B3B),
-    ],
-  );
+  static const _rainbow = SweepGradient(colors: EncoreColors.rainbow);
 
   @override
   Widget build(BuildContext context) {

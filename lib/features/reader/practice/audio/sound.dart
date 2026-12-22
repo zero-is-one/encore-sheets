@@ -61,13 +61,15 @@ class Sound {
     if (p == null) return false;
     try {
       _loaded = null;
-      await p.setFilePath(await _cached(key, make));
+      await p.setFilePath(await cachedSound(key, make));
       await p.setLoopMode(loop ? LoopMode.one : LoopMode.off);
       _loaded = key;
       _loadedLoop = loop;
       return true;
     } on Object catch (e) {
       debugPrint('Sound failed: $e');
+      // Its file may be gone: made again next time.
+      unawaited(_files.remove(key));
       return false;
     }
   }
@@ -116,10 +118,25 @@ class Sound {
 /// there.
 final _files = <Object, Future<String>>{};
 
-Future<String> _cached(
-  Object key,
-  Uint8List Function() make,
-) => _files.putIfAbsent(key, () async {
+/// The file of the sound [make] generates, made once for each [key]. One
+/// that couldn't be written is tried again the next time.
+@visibleForTesting
+Future<String> cachedSound(Object key, Uint8List Function() make) {
+  if (_files[key] case final made?) return made;
+  final file = _write(make);
+  _files[key] = file;
+  unawaited(
+    file.then<void>(
+      (_) {},
+      onError: (Object _) {
+        if (_files[key] == file) _files.remove(key);
+      },
+    ),
+  );
+  return file;
+}
+
+Future<String> _write(Uint8List Function() make) async {
   final bytes = make();
   final dir = await getTemporaryDirectory();
   final f = File(
@@ -127,7 +144,7 @@ Future<String> _cached(
   );
   await f.writeAsBytes(bytes, flush: true);
   return f.path;
-});
+}
 
 /// Forgets the generated sound files (after the cache folder is cleared).
 void clearSoundCache() => _files.clear();

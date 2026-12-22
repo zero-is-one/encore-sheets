@@ -249,4 +249,48 @@ void main() {
     expect((b.title, saves), ('Coda', 2));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('opened again, it lists the bookmarks from the open page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1194, 834);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final marks = ScoreMarks.empty(_nextId--)..bookmarks.addAll(_songbook());
+    final document = _Doc(240);
+    var opens = 1;
+    Future<void> show(int page, {bool shown = true}) async {
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Scaffold(
+            body: KeptPopover(
+              shown: shown,
+              opens: opens,
+              child: BookmarksPopover(
+                marks: marks,
+                document: document,
+                page: page,
+                top: 66,
+                onGoTo: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await show(2);
+    expect(find.text('Midnight Special'), findsNothing);
+    // Its editor is left open, nothing changed.
+    await tester.tap(find.byIcon(TablerIcons.dots).first);
+    await tester.pump();
+    expect(find.byType(BookmarkEditor), findsOneWidget);
+    await show(2, shown: false);
+    opens++;
+    await show(83);
+    expect(find.byType(BookmarkEditor), findsNothing);
+    expect(find.text('Midnight Special'), findsOneWidget);
+    expect(find.text('Shenandoah'), findsNothing);
+  });
 }

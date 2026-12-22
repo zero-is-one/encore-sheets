@@ -51,6 +51,8 @@ List<Widget> scoresMenuLayer({
 }) {
   final scoreIds = menu.scoreIds;
   final scoreId = scoreIds.first;
+  // Gone for good since the menu opened (deleted on another device).
+  if (Library.shared.tryById(scoreId) == null) return const [];
   VoidCallback? bind(ValueChanged<int>? f) =>
       f == null ? null : () => f(scoreId);
   const wideSize = Size(RowMenu.wideWidth, RowMenu.wideHeight);
@@ -102,6 +104,7 @@ List<Widget> scoresMenuLayer({
     height: height,
     size: size,
     wide: wide,
+    fits: menu.kind == ScoresMenuKind.addTo,
     onClose: onClose,
     child: child,
   );

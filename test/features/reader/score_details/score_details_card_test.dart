@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/score_details/details_chips.dart';
 import 'package:encore_sheets/features/reader/score_details/details_key_field.dart';
+import 'package:encore_sheets/features/reader/score_details/details_property_parts.dart';
 import 'package:encore_sheets/features/reader/score_details/details_title.dart';
 import 'package:encore_sheets/features/reader/score_details/score_details_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -231,5 +232,36 @@ void main() {
       find.descendant(of: row, matching: find.text('Edit categories…')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a duration that can’t be read keeps the one before', (
+    tester,
+  ) async {
+    final score = await pump(tester, const Size(1280, 800));
+    addTearDown(() => Library.shared.update(score));
+    int? seconds() => Library.shared.tryById(score.id)!.seconds;
+    final tile = find.ancestor(
+      of: find.text('DURATION'),
+      matching: find.byType(DetailsTile),
+    );
+    final field = find.descendant(of: tile, matching: find.byType(TextField));
+    for (final (typed, saved) in [
+      ('3:10', 190),
+      ('1:05:00', 3900),
+      ('3 min', 3900),
+      ('4', 240),
+      ('', null),
+    ]) {
+      await tester.enterText(field, typed);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(seconds(), saved, reason: typed);
+    }
+    await tester.enterText(field, '3:10');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.enterText(field, 'long');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, '3:10');
   });
 }

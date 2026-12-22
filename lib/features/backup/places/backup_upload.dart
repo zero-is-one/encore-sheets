@@ -169,6 +169,7 @@ Future<SavedCopy?> uploadBackup({
           now.deviceId,
           every: place.spacing,
           keep: place.checkpoints,
+          current: same ? before : now,
           replaced: place.replaced,
         );
       } on Object catch (e) {

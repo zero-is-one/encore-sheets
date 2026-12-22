@@ -19,6 +19,12 @@ extension InkSelection on AnnotationSession {
     inkSelection = placed;
   });
 
+  /// Copies [items], chosen on [inkPage], to be pasted.
+  void copyInk(List<InkItem> items) => update(() {
+    copiedInk = items;
+    copiedAspect = inkPage == null ? null : ink?.aspectOn(inkPage!);
+  });
+
   /// Gives the chosen ink color [c]. With [join] it is part of the last
   /// undo step.
   void recolorInkSelection(Color c, {bool join = false}) {

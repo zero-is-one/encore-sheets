@@ -58,6 +58,42 @@ void main() {
     expect(lib.setlists.single.scoreIds, [kept.id]);
   });
 
+  test('a recovered score leaves a library deleted meanwhile', () {
+    final lib = Library.shared;
+    final band = lib.addLibrary('Band');
+    final s = add('Waltz');
+    expect(s.libraries, [band.uid]);
+    lib
+      ..trashScores([s.id])
+      ..deleteLibrary(band.uid)
+      ..recover(s.id);
+    expect(lib.byId(s.id).libraries, isEmpty);
+    // So the library that's left takes it in when there are two again.
+    final first = lib.libraries.single.uid;
+    lib.addLibrary('Choir');
+    expect(lib.byId(s.id).libraries, [first]);
+  });
+
+  test('a recovered score takes the place a setlist kept for it', () {
+    final lib = Library.shared;
+    final s = add('Waltz');
+    lib
+      ..trashScores([s.id])
+      ..saveSetlist(
+        Setlist(
+          id: 'new',
+          name: 'Gig',
+          meta: '',
+          scoreIds: const [],
+          placeholders: const [(index: 0, note: 'Waltz')],
+          waiting: {0: s.uid},
+        ),
+      )
+      ..recover(s.id);
+    expect(lib.setlists.single.scoreIds, [s.id]);
+    expect(lib.setlists.single.placeholders, isEmpty);
+  });
+
   test('a file that is open is deleted at a later launch', () async {
     Score withPdf(String title) {
       final s = add(title);

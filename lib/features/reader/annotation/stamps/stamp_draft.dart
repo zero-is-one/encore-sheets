@@ -89,7 +89,23 @@ class StampDraft extends ChangeNotifier {
 
   /// Lines drawn on the drawing area, and the area's size in pixels.
   final List<PadStroke> strokes = [];
-  Size pad = const Size(280, 160);
+  Size get pad => _pad;
+  Size _pad = const Size(280, 160);
+
+  /// The area is laid out at another width (the screen turned, the window
+  /// resized): what's drawn, and in Undo and Redo, scales with it.
+  set pad(Size to) {
+    final k = to.width / _pad.width;
+    _pad = to;
+    if (k == 1 || !k.isFinite || k <= 0) return;
+    for (final list in [strokes, ..._past, ..._future]) {
+      for (final s in list) {
+        for (final (n, p) in s.points.indexed) {
+          s.points[n] = p * k;
+        }
+      }
+    }
+  }
 
   /// The drawing area's tool, and the pen's colour, transparency (as
   /// alpha) and width in design points.
@@ -280,8 +296,7 @@ class StampDraft extends ChangeNotifier {
             opacity: s.color.a,
             width: s.width * w,
             points: [
-              for (final p in s.points)
-                Offset(p.dx * k / 800, p.dy * k / 1035),
+              for (final p in s.points) Offset(p.dx * k / 800, p.dy * k / 1035),
             ],
           ),
     ];

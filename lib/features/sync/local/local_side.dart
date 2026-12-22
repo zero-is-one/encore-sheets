@@ -5,6 +5,7 @@ import 'dart:isolate';
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
+import '../../../core/storage/pending_files.dart';
 import '../model/snapshot.dart';
 import '../model/sync_plan.dart';
 import 'fingerprints.dart';
@@ -74,11 +75,16 @@ class LocalSide {
     void Function(int, int)? onScore, {
     Set<String>? only,
   }) async {
-    final reader = SectionReader(const StorageDocs(), (rel) async {
-      final ref = await fingerprints.of(rel);
-      if (ref != null) _paths.putIfAbsent(ref.hash, () => rel);
-      return ref;
-    }, StampMapper());
+    final reader = SectionReader(
+      const StorageDocs(),
+      (rel) async {
+        final ref = await fingerprints.of(rel);
+        if (ref != null) _paths.putIfAbsent(ref.hash, () => rel);
+        return ref;
+      },
+      StampMapper(),
+      pending: PendingFiles.shared.paths,
+    );
     final snap = await snapshotOf(
       Library.shared,
       reader,
@@ -132,25 +138,35 @@ Future<_Read> _readInBackground(
     port.sendPort,
     base,
     only,
+    // As it is before the files are looked for: one that comes meanwhile
+    // is found.
+    PendingFiles.shared.paths,
   ), onError: port.sendPort);
   return done.future;
 }
 
 /// Runs in the background isolate: opens the library folder read-only and
 /// builds its snapshot (of the scores given, or all of them).
-Future<void> _readLibrary((SendPort, String, Set<String>?) args) async {
-  final (out, base, only) = args;
+Future<void> _readLibrary(
+  (SendPort, String, Set<String>?, Set<String>) args,
+) async {
+  final (out, base, only, pending) = args;
   try {
     AppStorage.readOnly = true;
     await AppStorage.init(dir: Directory(base));
     final lib = await Library.readFrom(AppStorage.file(LibraryDb.fileName));
     final prints = Fingerprints.load();
     final paths = <String, String>{};
-    final reader = SectionReader(const StorageDocs(), (rel) async {
-      final ref = await prints.of(rel);
-      if (ref != null) paths.putIfAbsent(ref.hash, () => rel);
-      return ref;
-    }, StampMapper());
+    final reader = SectionReader(
+      const StorageDocs(),
+      (rel) async {
+        final ref = await prints.of(rel);
+        if (ref != null) paths.putIfAbsent(ref.hash, () => rel);
+        return ref;
+      },
+      StampMapper(),
+      pending: pending,
+    );
     var last = DateTime(0);
     final snap = await snapshotOf(
       lib,

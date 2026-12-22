@@ -308,6 +308,8 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// [_openTrash], as one listener to add and remove.
   late final VoidCallback _trashAsked = _openTrash;
 
+  late final _links = _Links(this);
+
   /// Readers alive: two for a moment as one replaces another.
   static int _readers = 0;
 
@@ -340,37 +342,11 @@ class _ReaderScreenState extends State<ReaderScreen>
     Library.shared.addListener(_libraryContentChanged);
     _marks.addListener(_libraryChanged);
     Presenter.shared.addListener(_libraryChanged);
-    ReaderTabs.shared.addListener(_tabsChanged);
+    ReaderTabs.shared.addListener(_links.tabsChanged);
     Trash.openAsked.addListener(_trashAsked);
     _listenForTurns();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // After the first frame: the reader this one replaces still listens.
-      _tab = ReaderTabs.shared.showing(
-        widget.score,
-        setlist: widget.setlist,
-        slot: widget.setlist == null ? null : widget.setlistSlot,
-        page: _page,
-        // Opened on a popover (a blank tab's search): nothing picked yet.
-        keepBlank: widget.pop != null,
-      );
-      // This reader has its PDF open itself now.
-      TabDocuments.shared.release(_tab!);
-      // Patch changes and the like, on every open (setlist moves too).
-      MidiHub.shared.scoreOpened(_current.id);
-      // One save and (at most) one rebuild for the lot.
-      final library = Library.shared;
-      library.batch(() {
-        // A setlist's pieces don't become recent scores.
-        library.opened(_current.id, recent: widget.setlist == null);
-        if (widget.setlist case final l?) {
-          library.play(l.id, _pieceSlot + 1);
-        } else {
-          library.closeSetlist();
-        }
-      });
-      if (widget.continuing) _announceArrival();
-      _logPractice(view: true);
+      if (mounted) _arrived();
     });
     _practiceTimer = Timer.periodic(
       const Duration(seconds: 30),
@@ -389,7 +365,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     SaveWarningFrame.lock(this, false);
     ReaderMemory.lastPage[_current.id] = _page;
     _keepTabPage();
-    ReaderTabs.shared.removeListener(_tabsChanged);
+    ReaderTabs.shared.removeListener(_links.tabsChanged);
     Trash.openAsked.removeListener(_trashAsked);
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
@@ -513,6 +489,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _jumped = !glide || (page - _page).abs() > 1;
     _pendingTurn = null;
     _waitingTurns.clear();
+    _keepTicking();
     _view.currentState?.cancelPageSlide();
     final full = _turnShowsElsewhere;
     _direction = page >= _page ? 1 : -1;

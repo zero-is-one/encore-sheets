@@ -218,13 +218,12 @@ class ScoreAudio extends ChangeNotifier {
       player.pause();
       micDenied = false;
       recording = Duration.zero;
-      _clock = Timer.periodic(const Duration(seconds: 1), (_) {
-        recording = recording! + const Duration(seconds: 1);
-        notifyListeners();
-      });
       final path = _recordingTo = newTakePath?.call();
       notifyListeners();
-      if (path == null) return true;
+      if (path == null) {
+        _startClock();
+        return true;
+      }
       _startingRecording = true;
       final started = await _recorder.start(path);
       _startingRecording = false;
@@ -238,8 +237,19 @@ class ScoreAudio extends ChangeNotifier {
         notifyListeners();
         return false;
       }
+      // Only now is anything recorded: the system may have asked for the
+      // microphone first.
+      if (_recordingTo == path) _startClock();
     }
     return true;
+  }
+
+  /// Counts the seconds recorded.
+  void _startClock() {
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      recording = recording! + const Duration(seconds: 1);
+      notifyListeners();
+    });
   }
 
   /// [take]'s file is complete: only now can it be loaded.

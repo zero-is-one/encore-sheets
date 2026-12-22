@@ -83,7 +83,9 @@ abstract final class ScoreThumbnails {
         : null;
     try {
       if (file != null) {
-        return await file.readAsBytes();
+        final png = await file.readAsBytes();
+        // Written before covers were saved whole: draw it again.
+        if (isWholePng(png)) return png;
       }
     } on FileSystemException {
       // Unreadable: draw it again.
@@ -131,11 +133,31 @@ abstract final class ScoreThumbnails {
     }
   }
 
-  /// Writes [png], then removes the score's older thumbnails.
+  /// Whether [bytes] are a PNG from its first bytes to its last (the end of
+  /// its closing chunk): not one cut off by a full disk.
+  @visibleForTesting
+  static bool isWholePng(Uint8List bytes) {
+    const head = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    const end = [0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82];
+    final n = bytes.length;
+    return n > head.length + end.length &&
+        listEquals(Uint8List.sublistView(bytes, 0, head.length), head) &&
+        listEquals(Uint8List.sublistView(bytes, n - end.length), end);
+  }
+
+  /// Writes [png] whole or not at all, then removes the score's older
+  /// thumbnails.
   static Future<void> _save(File file, int id, Uint8List png) async {
+    final part = File('${file.path}.tmp');
     try {
       await file.parent.create(recursive: true);
-      await file.writeAsBytes(png);
+      try {
+        await part.writeAsBytes(png, flush: true);
+        await part.rename(file.path);
+      } on FileSystemException {
+        if (part.existsSync()) await part.delete();
+        rethrow;
+      }
       await for (final f in file.parent.list()) {
         final name = f.uri.pathSegments.last;
         if (f is File && name.startsWith('$id-') && f.path != file.path) {

@@ -105,6 +105,39 @@ Future<Uint8List> _print(
 /// Single line spacing, as a multiple of the font size.
 const _single = 1.17;
 
+/// Text that runs on over pages. Its own block of the page ([alone]), it
+/// says so when it can't: a line taller than a page would otherwise be
+/// tried on one new page after another for ever (the pdf package only
+/// checks for that in debug builds).
+class _Flowing extends pw.RichText {
+  _Flowing({required super.text, required this.alone, super.textAlign})
+    : super(overflow: pw.TextOverflow.span);
+
+  final bool alone;
+
+  /// The first piece of text of the last try, and how many tries began
+  /// there. A few are normal: near the end of a page, then on the next,
+  /// and again to place it.
+  var _from = -1;
+  var _tries = 0;
+
+  @override
+  void layout(
+    pw.Context context,
+    pw.BoxConstraints constraints, {
+    bool parentUsesSize = false,
+  }) {
+    // Each new page starts with a try without a limit.
+    if (alone && !constraints.hasBoundedHeight) {
+      final from = (saveContext() as pw.RichTextContext).spanStart;
+      _tries = from == _from ? _tries + 1 : 0;
+      _from = from;
+      if (_tries > 10) throw const PdfTooBigPageException('Line too tall');
+    }
+    super.layout(context, constraints, parentUsesSize: parentUsesSize);
+  }
+}
+
 class _Printer {
   _Printer(this.fonts, this.pageHeight, {required this.simple});
 
@@ -114,18 +147,19 @@ class _Printer {
 
   List<pw.Widget> block(DocBlock b, double width, {bool top = false}) =>
       switch (b) {
-        DocParagraph() => [paragraph(b, width)],
+        DocParagraph() => [paragraph(b, width, alone: top)],
         DocPageBreak() => [if (top) pw.NewPage()],
         DocTable() => simple ? flatTable(b, width) : table(b, width),
       };
 
-  pw.Widget paragraph(DocParagraph p, double width) {
+  pw.Widget paragraph(DocParagraph p, double width, {required bool alone}) {
     final textWidth = math.max(20.0, width - p.indentLeft - p.indentRight);
     final mark = p.markStyle;
-    final size = switch (p.inlines.whereType<DocText>().firstOrNull) {
-      final t? => t.style.size,
-      null => mark.size,
-    };
+    final size = fontSize(
+      p.inlines.whereType<DocText>().firstOrNull?.style ?? mark,
+    );
+    final spaceBefore = space(p.spaceBefore);
+    final spaceAfter = space(p.spaceAfter);
     final hasLabel = p.label.isNotEmpty;
     final hanging = p.firstLine < 0 ? -p.firstLine : 18.0;
     final labelWidth = math.max(hanging, p.label.length * mark.size * 0.6 + 4);
@@ -146,14 +180,17 @@ class _Printer {
             },
           ),
           DocLineBreak() => pw.TextSpan(text: '\n', style: style(mark)),
-          DocImage() => pw.WidgetSpan(child: image(i, textWidth)),
+          DocImage() => pw.WidgetSpan(
+            child: image(i, textWidth, pageHeight - spaceBefore - spaceAfter),
+          ),
         },
     ];
     final pw.Widget body;
     if (p.isEmpty && !hasLabel) {
-      body = pw.SizedBox(height: mark.size * _single * p.lineSpacing);
+      body = pw.SizedBox(height: fontSize(mark) * _single * p.lineSpacing);
     } else {
-      body = pw.RichText(
+      body = _Flowing(
+        alone: alone && (!hasLabel || simple),
         text: pw.TextSpan(
           children: spans,
           style: pw.TextStyle(
@@ -169,7 +206,6 @@ class _Printer {
           DocAlign.right => pw.TextAlign.right,
           DocAlign.justify => pw.TextAlign.justify,
         },
-        overflow: pw.TextOverflow.span,
       );
     }
     final labelled = hasLabel && !simple;
@@ -177,8 +213,8 @@ class _Printer {
       padding: pw.EdgeInsets.only(
         left: labelled ? math.max(0, p.indentLeft - labelWidth) : p.indentLeft,
         right: p.indentRight,
-        top: p.spaceBefore,
-        bottom: p.spaceAfter,
+        top: spaceBefore,
+        bottom: spaceAfter,
       ),
       child: labelled
           ? pw.Row(
@@ -195,6 +231,15 @@ class _Printer {
     );
   }
 
+  /// [s]'s size. In a simple layout, never so large that a line of it
+  /// wouldn't fit on a page.
+  double fontSize(DocRunStyle s) =>
+      simple ? math.min(s.size, pageHeight / 8) : s.size;
+
+  /// Space above or below a paragraph, likewise.
+  double space(double points) =>
+      simple ? math.min(points, pageHeight / 8) : points;
+
   /// [text] with flats and sharps as "b" and "#" ("B♭7" → "Bb7"): no
   /// bundled font the PDF can embed has them.
   static String printable(String text) =>
@@ -203,7 +248,7 @@ class _Printer {
   pw.TextStyle style(DocRunStyle s) => pw.TextStyle(
     font: fonts.font(s),
     fontFallback: fonts.fallback,
-    fontSize: s.vertical == DocVertical.baseline ? s.size : s.size * 0.65,
+    fontSize: fontSize(s) * (s.vertical == DocVertical.baseline ? 1 : 0.65),
     color: s.color == null ? null : PdfColor.fromInt(0xFF000000 | s.color!),
     background: s.highlight == null
         ? null
@@ -214,12 +259,11 @@ class _Printer {
     ]),
   );
 
-  /// A picture at its size, shrunk to fit [width] and a page.
-  pw.Widget image(DocImage i, double width) {
-    final scale = math.min(
-      1.0,
-      math.min(width / i.width, pageHeight * 0.95 / i.height),
-    );
+  /// A picture at its size, shrunk to fit [width] and [height], with
+  /// some room for the line it's on.
+  pw.Widget image(DocImage i, double width, double height) {
+    final most = height * (simple ? 0.8 : 0.95);
+    final scale = math.min(1.0, math.min(width / i.width, most / i.height));
     return pw.Image(
       pw.MemoryImage(i.bytes),
       width: i.width * scale,
@@ -228,7 +272,8 @@ class _Printer {
     );
   }
 
-  /// One widget per row, so a page can break between rows.
+  /// One widget per row, so a page can break between rows but not inside
+  /// one: a row taller than a page doesn't fit, and is printed simply.
   List<pw.Widget> table(DocTable t, double width) {
     final total = t.columns.fold(0.0, (a, b) => a + b);
     if (total <= 0) return flatTable(t, width);
@@ -236,9 +281,11 @@ class _Printer {
     final tableWidth = math.min(width, total);
     return [
       for (final row in t.rows)
-        pw.SizedBox(
-          width: tableWidth,
-          child: tableRow(t, row, tableWidth, total),
+        pw.Inseparable(
+          child: pw.SizedBox(
+            width: tableWidth,
+            child: tableRow(t, row, tableWidth, total),
+          ),
         ),
     ];
   }

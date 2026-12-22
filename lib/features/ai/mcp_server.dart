@@ -32,6 +32,9 @@ class AiServer extends ChangeNotifier {
   bool _starting = false;
   bool _paused = false;
 
+  /// Meant to be running: a stop while it's still starting wins.
+  bool _wanted = false;
+
   /// Address assistants connect to ("http://192.168.1.20:47330/mcp"),
   /// while running.
   String? address;
@@ -70,31 +73,50 @@ class AiServer extends ChangeNotifier {
     on ? await start() : await stop();
   }
 
+  /// Whether a system error [code] says the port is taken: on Linux and
+  /// Android, Apple's systems, and Windows.
+  @visibleForTesting
+  static bool portTaken(int? code) => code == 98 || code == 48 || code == 10048;
+
   Future<void> start() async {
-    if (running || _starting || locked) return;
+    if (locked) return;
+    _wanted = true;
+    if (running || _starting) return;
     _starting = true;
     error = null;
     try {
+      await _listen();
+    } finally {
+      _starting = false;
+      notifyListeners();
+    }
+    // Turned off, then on again, before the port was let go of.
+    if (_wanted && !running && error == null) await start();
+  }
+
+  Future<void> _listen() async {
+    try {
       final s = await HttpServer.bind(InternetAddress.anyIPv4, port);
+      if (!_wanted || locked) return await s.close(force: true);
       _server = s;
       _oauth = McpOAuth();
       requests = 0;
       s.listen((r) => unawaited(_serve(r)));
       final ip = await lanAddress();
+      // Stopped meanwhile.
+      if (!identical(_server, s)) return;
       address = 'http://${ip ?? 'localhost'}:${s.port}/mcp';
       if (ip == null) error = AiServerError.noNetwork;
     } on SocketException catch (e) {
-      error = e.osError?.errorCode == 98 || e.osError?.errorCode == 10048
+      error = portTaken(e.osError?.errorCode)
           ? AiServerError.portInUse
           : AiServerError.startFailed;
       errorDetail = e.message;
-    } finally {
-      _starting = false;
-      notifyListeners();
     }
   }
 
   Future<void> stop() async {
+    _wanted = false;
     final s = _server;
     _server = null;
     address = null;
@@ -104,7 +126,7 @@ class AiServer extends ChangeNotifier {
 
   /// App went to the background: stop listening until it's back.
   Future<void> pause() async {
-    if (!running) return;
+    if (!running && !(_starting && _wanted)) return;
     _paused = true;
     await stop();
   }

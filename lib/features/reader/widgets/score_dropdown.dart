@@ -6,6 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/kept_popover.dart';
 import '../../ensemble/shared/shared_scores.dart';
 import '../browse/list_popover_panel.dart';
 import '../open_reader.dart';
@@ -17,13 +18,15 @@ import 'score_summary.dart';
 /// in (tapping one reads the score from it) and "Add to setlist…".
 ///
 /// For a score read on its own: in a setlist, the title opens the setlist
-/// instead (see SetlistDropdown).
+/// instead (see SetlistDropdown). It scrolls when it's taller than the room
+/// under [top].
 class ScoreDropdown extends StatefulWidget {
   const ScoreDropdown({
     required this.score,
     required this.onEdit,
     required this.onDismiss,
     this.onEditSetlist,
+    this.top = 0,
     super.key,
   });
 
@@ -38,16 +41,30 @@ class ScoreDropdown extends StatefulWidget {
   /// with this).
   final ValueChanged<Setlist>? onEditSetlist;
 
+  /// Distance from the top of the screen to the dropdown.
+  final double top;
+
   @override
   State<ScoreDropdown> createState() => _ScoreDropdownState();
 }
 
-class _ScoreDropdownState extends State<ScoreDropdown> {
+class _ScoreDropdownState extends State<ScoreDropdown> with ReopenAware {
   /// Showing the "add to setlist" checklist instead.
   bool _adding = false;
 
+  /// Opens on the score again, however it was left.
   @override
-  Widget build(BuildContext context) {
+  void reopened() => _adding = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(
+      maxHeight: ListPopoverPanel.sizeOf(context, widget.top).height,
+    ),
+    child: _panel(context),
+  );
+
+  Widget _panel(BuildContext context) {
     final s = widget.score;
     if (_adding) {
       return AddToSetlistMenu(
@@ -58,30 +75,33 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
     }
     return FrostedPanel(
       width: ListPopoverPanel.sizeOf(context, 0).width,
-      padding: const EdgeInsets.all(ScoreDropdown._pad),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ScoreSummary(
-            score: s,
-            onEdit: SharedScores.has(s) ? null : widget.onEdit,
-          ),
-          const SizedBox(height: 14),
-          // One shared for an Ensemble session isn't the library's.
-          if (SharedScores.has(s))
-            Text(
-              context.l10n.ensembleSharedOnly(
-                SharedScores.shared.leaderOf(s.id) ?? '',
-              ),
-              style: EncoreText.sans(
-                size: TextSize.callout,
-                color: EncoreColors.textTertiary,
-              ),
-            )
-          else
-            ..._setlistLinks(s),
-        ],
+      padding: EdgeInsets.zero,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(ScoreDropdown._pad),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ScoreSummary(
+              score: s,
+              onEdit: SharedScores.has(s) ? null : widget.onEdit,
+            ),
+            const SizedBox(height: 14),
+            // One shared for an Ensemble session isn't the library's.
+            if (SharedScores.has(s))
+              Text(
+                context.l10n.ensembleSharedOnly(
+                  SharedScores.shared.leaderOf(s.id) ?? '',
+                ),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  color: EncoreColors.textTertiary,
+                ),
+              )
+            else
+              ..._setlistLinks(s),
+          ],
+        ),
       ),
     );
   }

@@ -207,6 +207,21 @@ void main() {
     expect(pieces.pagesIn(0), 4);
   });
 
+  test(
+    'a setlist sees a page edit that comes before any other change',
+    () async {
+      final pieces = SetlistPieces(
+        Setlist(id: 'x', name: 'x', meta: '', scoreIds: [book.id]),
+      )..focus(0);
+      addTearDown(pieces.dispose);
+      await pieces.ensureAvailable(0);
+      expect(pieces.pagesIn(0), 6);
+      await rewritePages(book, own([1, 2]));
+      await pieces.ensureAvailable(0);
+      expect(pieces.pagesIn(0), 2);
+    },
+  );
+
   test('a search for systems cut short goes on next time', () async {
     final marks = ScoreMarks.of(book.id);
     final closed = await openScoreDocument(book);

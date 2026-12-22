@@ -137,7 +137,8 @@ class ShareProgressCard extends StatelessWidget {
                         expand: true,
                         onTap: () async {
                           await shareWidgetImage(_shot, goal.title(l10n));
-                          onClose();
+                          // The logbook may be closed by now.
+                          if (context.mounted) onClose();
                         },
                       ),
                     ),

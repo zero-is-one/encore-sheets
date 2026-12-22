@@ -92,7 +92,7 @@ const _literalsLeft = <String, int>{
   'features/reader/browse/row_menu.dart': 1,
   'features/reader/marks/crop_overlay.dart': 1,
   'features/reader/marks/panel_parts.dart': 1,
-  'features/reader/marks/score_marks.dart': 13,
+  'features/reader/marks/mark_models.dart': 13,
   'features/reader/marks/split_line.dart': 4,
   'features/reader/marks/zone_box.dart': 2,
   'features/reader/marks/zone_editor_bar.dart': 1,

@@ -60,7 +60,7 @@ class DetailsSetlists extends StatelessWidget {
             width: 280,
             child: NewSetlistWithThisButton(
               onTap: () {
-                final saved = newSetlistWith([score.id]);
+                final saved = newSetlistWith([score.id], l10n);
                 onCreated?.call(saved);
               },
             ),

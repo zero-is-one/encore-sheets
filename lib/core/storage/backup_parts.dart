@@ -53,6 +53,16 @@ abstract final class BackupContents {
 
   static const prefsFile = 'prefs.json';
 
+  /// Whether [name], a file in a backup, stays inside the library folder:
+  /// no drive or root, and no way up. (Windows drops spaces and dots at the
+  /// end of a name, so ".. " leads up too.)
+  static bool isInside(String name) {
+    final path = name.replaceAll(r'\', '/');
+    return !path.startsWith('/') &&
+        !path.startsWith(RegExp('[A-Za-z]:')) &&
+        !path.split('/').any(RegExp(r'^[. ]+$').hasMatch);
+  }
+
   /// The part file [relative] (a path inside the library folder) belongs
   /// to; null for the library. `prefs.json` is both: see [prefsFile].
   static BackupPart? partOf(String relative) {

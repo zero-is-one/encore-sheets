@@ -35,6 +35,11 @@ abstract class SyncPeer {
   /// reading is recent (a cloud folder that imports dropped-in files).
   bool get rereadForRun => false;
 
+  /// What it says it has isn't what it has any more, as [snapshot] found
+  /// (files replaced by hand in a cloud folder): [apply] puts that right,
+  /// also with nothing else to change.
+  bool get outdated => false;
+
   /// Deleted scores go to a Trash there (not in a cloud folder).
   bool get hasTrash => true;
 

@@ -182,7 +182,7 @@ extension _Actions on _ReaderScreenState {
   void _onGesture(ReaderGesture g) {
     if (_annotating) {
       return switch (_prefs.markupGestures[g]) {
-        MarkupAction.finish => _update(() => _annotating = false),
+        MarkupAction.finish => _stopAnnotating(),
         MarkupAction.undo => _annotation.undo(),
         MarkupAction.redo => _annotation.redo(),
         MarkupAction.penOrEraser => _annotation.switchEraser(),
@@ -209,8 +209,7 @@ extension _Actions on _ReaderScreenState {
     ReaderAction.next => _view.currentState?.step(1),
     ReaderAction.previous => _view.currentState?.step(-1),
     ReaderAction.controls => _setChrome(() => _controls = !_controls),
-    ReaderAction.markup =>
-      _annotating ? _update(() => _annotating = false) : _startAnnotating(),
+    ReaderAction.markup => _annotating ? _stopAnnotating() : _startAnnotating(),
     ReaderAction.audio => _practice.toggleTrack(),
     // Reflow's Scroll mode: the same pause and resume as a centre tap.
     ReaderAction.autoscroll =>
@@ -349,7 +348,7 @@ extension _Actions on _ReaderScreenState {
     if (_annotating && _annotation.penManagerOpen) {
       return _annotation.closePenManager();
     }
-    if (_annotating) return _update(() => _annotating = false);
+    if (_annotating) return _stopAnnotating();
     if (_session.performing) _leavePerformance();
   }
 
