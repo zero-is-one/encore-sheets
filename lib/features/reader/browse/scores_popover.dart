@@ -96,7 +96,18 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
     _selected = null;
     _editing = false;
     _filtersOpen = false;
+    if (_view.filters.justAdded case final added?
+        when !identical(added, _shownAdded)) {
+      _shownAdded = added;
+      // "Show them" after an import: all of them, from the top.
+      if (_query.isNotEmpty) _searchGeneration++;
+      _query = '';
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+    }
   }
+
+  /// The import the list last opened on ([ScoreBrowse.showJustAdded]).
+  Set<int>? _shownAdded;
 
   ({List<Score> scores, List<ScoreSection>? sections}) _filtered() {
     final view = _view;

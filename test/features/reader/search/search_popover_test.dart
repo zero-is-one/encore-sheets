@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/storage/db/search_db.dart';
 import 'package:encore_sheets/core/widgets/choice_menu.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/search/recent_searches.dart';
 import 'package:encore_sheets/features/reader/search/search_parts.dart';
@@ -329,5 +330,30 @@ void main() {
     final saved = RecentSearches.shared.height;
     expect(saved, isNotNull);
     expect(saved, lessThan(before));
+  });
+
+  testWidgets('what the user wrote is listed under Your notes', (tester) async {
+    final score = Library.shared.visibleScores[3];
+    ScoreInk.of(score.id).add(
+      2,
+      const InkItem(
+        kind: InkKind.text,
+        layer: 0,
+        color: Color(0xFF111111),
+        width: 8,
+        points: [Offset(0.5, 0.5)],
+        text: 'Watch the conductor',
+      ),
+    );
+    addTearDown(ScoreInk.clearCache);
+    await _pump(tester, const Size(1280, 800));
+    await _type(tester, 'conduct');
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('YOUR NOTES'), findsOneWidget);
+    expect(
+      find.text('Watch the conductor', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('Typed in ${score.title} · Page 3'), findsOneWidget);
   });
 }

@@ -43,6 +43,18 @@ abstract final class AppStorage {
 
   static bool get persistent => _root != null;
 
+  /// The open database, for reading many scores' documents at once
+  /// ([WrittenText]); [unsaved] ones are newer than what it has.
+  static DocsDb? get docs => _docs;
+
+  /// The names of the documents with a change (or a delete) still to be
+  /// saved: [read] gives them as they are now.
+  static Set<String> get unsaved => {
+    ..._latest.keys,
+    ..._saving.keys,
+    ..._removing.keys,
+  };
+
   /// Saves and deletes are dropped: a score window (`WindowMode`) only
   /// reads what the main app saves.
   static bool readOnly = false;
@@ -289,6 +301,10 @@ abstract final class AppStorage {
   /// can tell whether anything changed since it read.
   static int get revision => _revision;
 
+  /// Goes up with each document deleted, which [revision] doesn't count.
+  static int get removals => _removals;
+  static int _removals = 0;
+
   /// Told of each [write] (or [writeParts]) before it's taken: the
   /// document's name. (Sync dates the parts of scores this way.)
   static final List<void Function(String name)> onWrite = [];
@@ -454,6 +470,7 @@ abstract final class AppStorage {
   /// Deletes document [name].
   static void remove(String name) {
     if (readOnly) return;
+    _removals++;
     _pending.remove(name)?.cancel();
     _latest.remove(name);
     _saving.remove(name);

@@ -2256,6 +2256,293 @@
   "@detailsSectionLibraries": {
     "description": "Score details tab and pane: which libraries the score is in."
   },
+  "detailsSectionFile": "File",
+  "@detailsSectionFile": {
+    "description": "Score details tab: the score's PDF, its history, and replacing it."
+  },
+  "fileNow": "Now: {name}",
+  "@fileNow": {
+    "description": "Score details (Metadata), File tab: heading of the PDF the score has now.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "minuet_scan.pdf"
+      }
+    }
+  },
+  "filePdf": "PDF",
+  "@filePdf": {
+    "description": "Score details (Metadata), File tab: stands for the file's name when it isn't known, as in “Now: PDF”."
+  },
+  "fileReplace": "Replace PDF…",
+  "@fileReplace": {
+    "description": "Score details (Metadata), File tab: button: choose another PDF for the score, keeping its markings."
+  },
+  "fileShare": "Share a copy…",
+  "@fileShare": {
+    "description": "Score details (Metadata), File tab: button: opens the Share card for this score."
+  },
+  "fileRearrangeBook": "Rearrange the book",
+  "@fileRearrangeBook": {
+    "description": "Score details (Metadata), File tab: button on a piece inside a bigger PDF: opens Rearrange for that whole PDF."
+  },
+  "fileSearchable": "Searchable text",
+  "@fileSearchable": {
+    "description": "Score details (Metadata), File tab: the PDF has words the app's search can find."
+  },
+  "fileNotSearchable": "No searchable text",
+  "@fileNotSearchable": {
+    "description": "Score details (Metadata), File tab: the PDF's pages are pictures, so search finds no words in it."
+  },
+  "fileCheckNewer": "Check for a newer copy",
+  "@fileCheckNewer": {
+    "description": "Score details (Metadata), File tab: link: asks the cloud account the PDF came from whether the file changed since."
+  },
+  "fileChecking": "Checking…",
+  "@fileChecking": {
+    "description": "Score details (Metadata), File tab: shown while asking the cloud account for a newer copy, or downloading it."
+  },
+  "fileUpToDate": "You have the newest copy",
+  "@fileUpToDate": {
+    "description": "Score details (Metadata), File tab: the file in the cloud account hasn't changed."
+  },
+  "fileGone": "The file isn’t in {service} any more",
+  "@fileGone": {
+    "description": "Score details (Metadata), File tab: the file the PDF came from was moved or deleted there.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "fileNewer": "Newer copy in {service}",
+  "@fileNewer": {
+    "description": "Score details (Metadata), File tab: heading: the file changed in the cloud account since it was imported.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "fileNewerChanged": "Changed {date}",
+  "@fileNewerChanged": {
+    "description": "Score details (Metadata), File tab: when the newer copy was changed.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 21"
+      }
+    }
+  },
+  "fileCompare": "Compare…",
+  "@fileCompare": {
+    "description": "Score details (Metadata), File tab: button: downloads the newer copy and shows it beside the PDF there is now."
+  },
+  "fileUntil": "Until {date}",
+  "@fileUntil": {
+    "description": "Score details (Metadata), File tab: heading of an earlier version of the PDF: it was the score's until then.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 12"
+      }
+    }
+  },
+  "fileDaysLeft": "{days, plural, =1{1 day left} other{{days} days left}}",
+  "@fileDaysLeft": {
+    "description": "Score details (Metadata), File tab: how long an earlier version is still kept.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fileAdded": "Added {date}",
+  "@fileAdded": {
+    "description": "Score details (Metadata), File tab: last entry of the history: when the score was added to the library.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "March 3"
+      }
+    }
+  },
+  "fileAddedUnknown": "Added to your library",
+  "@fileAddedUnknown": {
+    "description": "Score details (Metadata), File tab: last entry of the history when the date isn't known."
+  },
+  "fileFrom": "From {place}",
+  "@fileFrom": {
+    "description": "Score details (Metadata), File tab: where the PDF came from: a cloud folder, a file or another app.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive › Lessons"
+      }
+    }
+  },
+  "fileFromUnknown": "Where it came from isn’t known",
+  "@fileFromUnknown": {
+    "description": "Score details (Metadata), File tab: scores added before the app kept this."
+  },
+  "fileFromScan": "Scanned with the camera",
+  "@fileFromScan": {
+    "description": "Score details (Metadata), File tab: where the PDF came from: the app's own scanner."
+  },
+  "fileFromPaper": "Blank paper",
+  "@fileFromPaper": {
+    "description": "Score details (Metadata), File tab: where the PDF came from: blank pages made in the app."
+  },
+  "fileFromSync": "Found in the sync folder",
+  "@fileFromSync": {
+    "description": "Score details (Metadata), File tab: where the PDF came from."
+  },
+  "fileBookPages": "{count, plural, =1{Page {from} of {title}} other{Pages {from}–{to} of {title}}}",
+  "@fileBookPages": {
+    "description": "Score details (Metadata), File tab: on a piece inside a bigger PDF: which of its pages the piece is.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String",
+        "example": "The Great Songbook"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "fileBookNote": "This piece has no PDF of its own.",
+  "@fileBookNote": {
+    "description": "Score details (Metadata), File tab: under fileBookPages."
+  },
+  "fileBookOpen": "Open the book",
+  "@fileBookOpen": {
+    "description": "Score details (Metadata), File tab: button on a piece inside a bigger PDF: opens the score that has the whole PDF."
+  },
+  "fileChangesBook": "{count, plural, =1{This changes the whole book, {title}, and the piece in it.} other{This changes the whole book, {title}, and all {count} pieces in it.}}",
+  "@fileChangesBook": {
+    "description": "Score details (Metadata), File tab: warning before replacing or restoring the PDF that holds several pieces.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String",
+        "example": "The Great Songbook"
+      }
+    }
+  },
+  "fileRestored": "Earlier version restored. The one it replaced is kept here.",
+  "@fileRestored": {
+    "description": "Score details (Metadata), File tab: toast after Restore, with Undo."
+  },
+  "fileReplaceTitle": "Replace the PDF",
+  "@fileReplaceTitle": {
+    "description": "Score details (Metadata), File tab: title of the step that compares the new PDF with the old one."
+  },
+  "fileReplaceBookTitle": "Replace the book’s PDF",
+  "@fileReplaceBookTitle": {
+    "description": "Score details (Metadata), File tab: fileReplaceTitle for a PDF that holds several pieces."
+  },
+  "fileReplaceNow": "Now, page {page}",
+  "@fileReplaceNow": {
+    "description": "Score details (Metadata), File tab: comparing: under the page the score has now.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "fileReplaceNew": "New, page {page}",
+  "@fileReplaceNew": {
+    "description": "Score details (Metadata), File tab: comparing: under the page of the new PDF.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "fileReplaceNoPage": "No page in the new file",
+  "@fileReplaceNoPage": {
+    "description": "Score details (Metadata), File tab: comparing: in place of a page the new PDF doesn't have."
+  },
+  "fileReplaceMatch": "If pages have moved, change the new page until the two match. Markings follow.",
+  "@fileReplaceMatch": {
+    "description": "Score details (Metadata), File tab: comparing: how to line up two PDFs with a different number of pages."
+  },
+  "fileReplaceBefore": "Page before",
+  "@fileReplaceBefore": {
+    "description": "Score details (Metadata), File tab: comparing: tooltip of the button to the page before."
+  },
+  "fileReplaceAfter": "Page after",
+  "@fileReplaceAfter": {
+    "description": "Score details (Metadata), File tab: comparing: tooltip of the button to the next page."
+  },
+  "fileReplaceStays": "Stays with the score",
+  "@fileReplaceStays": {
+    "description": "Score details (Metadata), File tab: comparing: heading of what replacing the PDF keeps."
+  },
+  "fileReplaceMarks": "Markings, bookmarks and buttons",
+  "@fileReplaceMarks": {
+    "description": "Score details (Metadata), File tab: comparing: kept when the PDF is replaced."
+  },
+  "fileReplaceSetlists": "Its place in setlists",
+  "@fileReplaceSetlists": {
+    "description": "Score details (Metadata), File tab: comparing: kept when the PDF is replaced."
+  },
+  "fileReplacePractice": "Practice notes, audio and tempo",
+  "@fileReplacePractice": {
+    "description": "Score details (Metadata), File tab: comparing: kept when the PDF is replaced."
+  },
+  "fileReplaceLost": "{count, plural, =1{1 page with markings has no page in the new file. Its markings stay with the earlier version.} other{{count} pages with markings have no page in the new file. Their markings stay with the earlier version.}}",
+  "@fileReplaceLost": {
+    "description": "Score details (Metadata), File tab: comparing: warning when pages of the old PDF have no match.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fileReplaceCrops": "Cropping starts over, since the margins may be different.",
+  "@fileReplaceCrops": {
+    "description": "Score details (Metadata), File tab: comparing: shown when the score has cropped pages."
+  },
+  "fileReplaceOther": "Choose another file",
+  "@fileReplaceOther": {
+    "description": "Score details (Metadata), File tab: comparing: button to pick a different PDF."
+  },
+  "fileReplaceDo": "Replace",
+  "@fileReplaceDo": {
+    "description": "Score details (Metadata), File tab: comparing: button that replaces the PDF."
+  },
+  "fileReplaceDoBook": "Replace the book",
+  "@fileReplaceDoBook": {
+    "description": "Score details (Metadata), File tab: fileReplaceDo for a PDF that holds several pieces."
+  },
+  "fileReplaced": "PDF replaced. The old one is kept under File.",
+  "@fileReplaced": {
+    "description": "Score details (Metadata), File tab: toast after replacing, with Undo. “File” is this tab (detailsSectionFile)."
+  },
+  "fileReplaceFailed": "Could not replace the PDF. {error}",
+  "@fileReplaceFailed": {
+    "description": "Score details (Metadata), File tab: error toast; {error} is a plain sentence.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "fileReplaceLocked": "The PDF is password protected. Remove the password, then choose it again.",
+  "@fileReplaceLocked": {
+    "description": "Score details (Metadata), File tab: error toast after choosing a PDF that needs a password."
+  },
   "detailsOpened": "Opened {when}",
   "@detailsOpened": {
     "description": "Score details › Properties, beside the cover: when the score was last opened. {when} is a relative time in lower case, e.g. '2h ago' or 'yesterday'.",
@@ -3081,6 +3368,30 @@
   "@searchInScores": {
     "description": "Heading in the reader’s search popover above the pages whose printed music text (titles, lyrics, tempo words read from the PDF) holds what was typed. Each row is a score, the page, and the words around the match."
   },
+  "searchYourNotes": "Your notes",
+  "@searchYourNotes": {
+    "description": "Heading in the reader’s search popover above what the user wrote in their scores that holds what was typed: text on pages, bookmarks, practice notes and buttons with a note."
+  },
+  "searchNoteTyped": "Typed in {title}",
+  "@searchNoteTyped": {
+    "description": "Second line of a search result under Your notes: text typed on a page of the score {title}. The page follows.",
+    "placeholders": { "title": { "type": "String" } }
+  },
+  "searchNoteBookmark": "Bookmark in {title}",
+  "@searchNoteBookmark": {
+    "description": "Second line of a search result under Your notes: a bookmark in the score {title}. The page follows.",
+    "placeholders": { "title": { "type": "String" } }
+  },
+  "searchNotePractice": "Practice note in {title}",
+  "@searchNotePractice": {
+    "description": "Second line of a search result under Your notes: a practice note in the score {title}. The page follows, if the note is on one.",
+    "placeholders": { "title": { "type": "String" } }
+  },
+  "searchNoteButton": "Button in {title}",
+  "@searchNoteButton": {
+    "description": "Second line of a search result under Your notes: a button on a page of the score {title} that shows a written note. The page follows.",
+    "placeholders": { "title": { "type": "String" } }
+  },
   "searchRecentScores": "Recent scores",
   "@searchRecentScores": {
     "description": "Heading in the reader’s search popover above the scores opened most recently (shown before anything is typed)."
@@ -3541,6 +3852,10 @@
   "printIncludeMarkings": "Include markings",
   "@printIncludeMarkings": {
     "description": "Switch in the print choice (always shown; remembers the last answer): print the pages with your ink, text and stamps on them (off prints the clean sheet music)."
+  },
+  "printLayersHeading": "LAYERS TO PRINT",
+  "@printLayersHeading": {
+    "description": "Label over the layers of markings (Teacher, Fingering…) to tick in the print dialog. Uppercase"
   },
   "printPages": "{count, plural, =1{Print 1 page} other{Print {count} pages}}",
   "@printPages": {
@@ -4893,6 +5208,18 @@
   "@inkLayerHidden": {
     "description": "Toast while marking up when the active layer is hidden in the Layers popover: drawing, text, stamps, erasing and selecting do nothing until the layer is shown (its eye button)."
   },
+  "layersWindow": "Layers window",
+  "@layersWindow": {
+    "description": "Item in the markup rail’s More menu, with On or Off beside it: a small window over the page that lists the markup layers and stays open while drawing."
+  },
+  "layersWindowFold": "Fold to the name",
+  "@layersWindowFold": {
+    "description": "Tooltip of the arrow on the Layers window: shrinks it to only the name of the layer being drawn on."
+  },
+  "layersWindowUnfold": "Show all layers",
+  "@layersWindowUnfold": {
+    "description": "Tooltip of the Layers window while it is folded to the name of the layer being drawn on: a tap opens the whole list."
+  },
   "layersThisScore": "This score",
   "@layersThisScore": {
     "description": "Heading in the Layers popover over the layers that belong only to the open score."
@@ -5968,6 +6295,30 @@
   "@practiceToolAudio": {
     "description": "Practice tools popover (reader): name of the Audio tool, which plays the score's tracks and your recorded takes, records new takes and adds tracks. Shown in capitals as the panel heading. Keep short."
   },
+  "practicePin": "Keep on the page",
+  "@practicePin": {
+    "description": "Tooltip of the pin on a practice tool (metronome, tuner, tone, audio): keeps it over the page as a small card you can drag"
+  },
+  "practiceUnpin": "Take off the page",
+  "@practiceUnpin": {
+    "description": "Tooltip of the lit pin on a practice tool, and of the ✕ on its small card over the page: removes the card. The tool keeps running"
+  },
+  "practicePinMove": "Drag to move",
+  "@practicePinMove": {
+    "description": "Tooltip of the grip on a practice tool’s small card over the page"
+  },
+  "practicePinOpen": "Open the whole tool",
+  "@practicePinOpen": {
+    "description": "Tooltip of the reading (tempo, note, time) on a practice tool’s small card over the page: opens the Practice tools popover on that tool"
+  },
+  "practicePinRecording": "Recording",
+  "@practicePinRecording": {
+    "description": "On the Audio tool’s small card over the page, under the running time while a take is recorded. Keep short"
+  },
+  "practicePinNoAudio": "No track yet",
+  "@practicePinNoAudio": {
+    "description": "On the Audio tool’s small card over the page, when the score has no track or take to play. Keep short"
+  },
   "practiceToolNotes": "Notes",
   "@practiceToolNotes": {
     "description": "Practice tools popover (reader): name of the tool that keeps sticky notes about practicing the score; shown in capitals as the panel heading. Also the action that opens it, in Settings, and a row of the merge dialog. Keep short."
@@ -6941,6 +7292,36 @@
   "logbookShowAll": "Show all",
   "@logbookShowAll": {
     "description": "Logbook analytics: button that goes back from charting one score to charting everything. Keep short."
+  },
+  "logbookEditEntry": "Edit {title}",
+  "@logbookEditEntry": {
+    "description": "Logbook › Analytics: tooltip of the pencil beside a score or setlist played on a day. Opens its minutes or views to correct",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Minuet in G"
+      }
+    }
+  },
+  "logbookEditMinutes": "minutes",
+  "@logbookEditMinutes": {
+    "description": "Logbook: the unit beside the number field while correcting how long a score was played on a day"
+  },
+  "logbookEditLess": "Less",
+  "@logbookEditLess": {
+    "description": "Logbook: tooltip of the minus beside the minutes or views being corrected"
+  },
+  "logbookEditMore": "More",
+  "@logbookEditMore": {
+    "description": "Logbook: tooltip of the plus beside the minutes or views being corrected"
+  },
+  "logbookEntryChanged": "Entry changed",
+  "@logbookEntryChanged": {
+    "description": "Logbook: message after correcting an entry, with an Undo button"
+  },
+  "logbookRemoved": "Entry removed",
+  "@logbookRemoved": {
+    "description": "Logbook: message after removing an entry, with an Undo button"
   },
   "logbookDayCaption": "{day} · {amount}",
   "@logbookDayCaption": {
@@ -8733,6 +9114,10 @@
   "@shareTargetSetlist": {
     "description": "Share card, when the score is open from a setlist: tab that shares the whole setlist instead."
   },
+  "shareLayersHeading": "LAYERS TO SEND",
+  "@shareLayersHeading": {
+    "description": "Label over the layers of markings (Teacher, Fingering…) to tick for the shared PDF, on the Share card. Uppercase"
+  },
   "sharePagesHeading": "PAGES",
   "@sharePagesHeading": {
     "description": "Share card: small all-caps label above the Pages row (All pages, This page, From–to)."
@@ -10294,6 +10679,15 @@
       }
     }
   },
+  "browseShowAdded": "{count, plural, =1{Show it} other{Show them}}",
+  "@browseShowAdded": {
+    "description": "Button on the message after an import (browseScoresAdded): opens the Scores list on just the scores it added",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "browseAddToFavorites": "Add to favorites",
   "@browseAddToFavorites": {
     "description": "Item of a stamp's menu in the annotation stamp picker: adds the stamp to the Favorites tab."
@@ -10840,7 +11234,7 @@
       }
     }
   },
-  "trashVersionsIntro": "When you change a score's pages, the version from before comes here too, up to {max} for each score.",
+  "trashVersionsIntro": "When you change a score's pages or replace its PDF, the version from before comes here too, up to {max} for each score.",
   "@trashVersionsIntro": {
     "description": "Second explanation at the top of the Trash dialog: earlier versions of scores, from before their pages were reordered, rotated, inserted or deleted.",
     "placeholders": {
@@ -12603,6 +12997,43 @@
   "browseFilterTags": "Tags",
   "@browseFilterTags": {
     "description": "Section of the Filters panel: the scores' tags. Short heading."
+  },
+  "browseFilterJustAdded": "Just added",
+  "@browseFilterJustAdded": {
+    "description": "Removable chip above the Scores list while it shows only the scores the last import added"
+  },
+  "browseFilterMissing": "Missing",
+  "@browseFilterMissing": {
+    "description": "Section of the Filters panel: scores without a composer, genre, key or length. Short heading"
+  },
+  "browseMissingComposer": "No composer",
+  "@browseMissingComposer": {
+    "description": "Missing filter, and its chip: scores without a composer"
+  },
+  "browseMissingGenre": "No genre",
+  "@browseMissingGenre": {
+    "description": "Missing filter, and its chip: scores without a genre"
+  },
+  "browseMissingKey": "No key",
+  "@browseMissingKey": {
+    "description": "Missing filter, and its chip: scores without a key signature"
+  },
+  "browseMissingLength": "No length",
+  "@browseMissingLength": {
+    "description": "Missing filter, and its chip: scores without a performance length"
+  },
+  "browseMissingCount": "{detail} · {count}",
+  "@browseMissingCount": {
+    "description": "Choice in the Missing filter: what is missing (No composer) and how many scores lack it",
+    "placeholders": {
+      "detail": {
+        "type": "String",
+        "example": "No composer"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "browseFilterPagesUpTo": "{pages, plural, =1{Up to 1 page} other{Up to {pages} pages}}",
   "@browseFilterPagesUpTo": {

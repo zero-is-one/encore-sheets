@@ -9,9 +9,12 @@ import '../../core/widgets/encore_widgets.dart';
 import '../reader/settings/pages/ask_passcode.dart';
 import '../reader/settings/restrictions.dart';
 import '../reader/widgets/reader_dialogs.dart';
+import 'layer_choice.dart';
 import 'page_choice.dart';
 import 'share_export.dart';
 import 'share_formats.dart';
+import 'widgets/layer_ticks.dart';
+import 'widgets/marked_page_preview.dart';
 import 'widgets/pages_row.dart';
 import 'widgets/share_option_row.dart';
 import 'widgets/text_segmented.dart';
@@ -19,7 +22,8 @@ import 'widgets/text_segmented.dart';
 /// Share card for a score (PDF with markings, Clean PDF, Encore file) or a
 /// setlist (Text list, Combined PDF, Package). A score open from a setlist
 /// gets This score / Setlist tabs, so either can be shared from the reader.
-/// A score's PDF can go out as just some of its pages.
+/// A score's PDF can go out as just some of its pages, and with just the
+/// markings on some of its layers.
 /// Share builds the file and opens the system share sheet. Printing is in
 /// the Tools menu.
 class ShareCard extends StatefulWidget {
@@ -78,9 +82,18 @@ class _ShareCardState extends State<ShareCard> {
   PageChoice _allPages() =>
       PageChoice(widget.score?.pages ?? 1, open: widget.openPages);
 
+  /// Which layers go on the PDF with markings.
+  late LayerChoice? _layers = _markedLayers();
+
+  LayerChoice? _markedLayers() => switch (widget.score) {
+    final s? => LayerChoice.of(s),
+    null => null,
+  };
+
   @override
   void didUpdateWidget(ShareCard old) {
     super.didUpdateWidget(old);
+    if (widget.score?.id != old.score?.id) _layers = _markedLayers();
     if (widget.score?.id != old.score?.id ||
         widget.score?.pages != old.score?.pages) {
       _pages = _allPages();
@@ -116,6 +129,7 @@ class _ShareCardState extends State<ShareCard> {
         l10n: l10n,
         score: _score,
         pages: _format.takesPages ? _pages.pages : null,
+        layers: _layers?.layers,
         setlist: _setlist,
       );
       if (mounted) widget.onClose();
@@ -195,6 +209,36 @@ class _ShareCardState extends State<ShareCard> {
 
   /// Extra settings shown under the selected format.
   List<Widget> _details(AppLocalizations l10n, ShareFormat f) => switch (f) {
+    ShareFormat.markedPdf => [
+      if (_layers case final layers? when layers.offered) ...[
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(width: 4),
+            SizedBox(
+              width: 140,
+              child: ExcludeSemantics(
+                child: MarkedPagePreview(
+                  score: _score!,
+                  pages: _pages.pages,
+                  layers: layers.layers,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: LayerTicks(
+                heading: l10n.shareLayersHeading,
+                choice: layers,
+                onChanged: (c) => setState(() => _layers = c),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+      ],
+    ],
     ShareFormat.textList => [
       const SizedBox(height: 8),
       _TextPreview(text: setlistAsText(l10n, _setlist!)),

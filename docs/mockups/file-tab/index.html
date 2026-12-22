@@ -1,0 +1,175 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>What the File tab holds</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Work Sans",var(--font-sans,system-ui);font-size:14px;line-height:1.45;color:var(--foreground,#222)}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:18px}
+.ctl button{font:inherit;min-height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border,#ccc);background:none;color:inherit;cursor:pointer}.ctl button[aria-pressed=true]{background:var(--foreground,#222);color:var(--background,#fff)}
+section{margin-bottom:30px}h2{font-size:15px;font-weight:600;margin:10px 0 2px}p{margin:0 0 3px;color:var(--muted-foreground,#666)}p.c{color:inherit}
+.card{--ink:#15161b;--amber:#f5b841;--line:#ffffff1f;position:relative;height:470px;background:var(--ink);border:1px solid var(--line);border-radius:22px;overflow:hidden;color:#ffffffd9;font-size:13px;display:flex;flex-direction:column}
+.card button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}.card :focus-visible{outline:2px solid #fff;outline-offset:1px}
+.card svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.hd{display:flex;gap:14px;align-items:center;padding:16px 16px 0 22px}.hd .g{flex:1;min-width:0}
+.cv{width:42px;height:56px;background:#fdfcf8;border-radius:3px;overflow:hidden;flex:none;position:relative}.cv svg:not(.i){width:100%;height:100%;display:block}.cv.old{background:#efe9db}
+.cv .o{position:absolute;inset:0;margin:auto;width:26px;height:26px;border-radius:50%;background:#000000b3;border:1px solid #ffffff4d;display:grid;place-items:center;color:#fff}
+.ti{font:600 21px/1.2 "EB Garamond",Georgia,serif;color:#fff}.fa{color:#ffffff99;font-size:12px}
+.rb{width:36px;height:36px;border-radius:50%;background:#ffffff14!important;display:grid!important;place-items:center;flex:none}
+.tabs{display:flex;align-items:center;border-bottom:1px solid #ffffff1a;padding:8px 14px 0;overflow-x:auto;scrollbar-width:none;flex:none}
+.tb{height:40px;display:flex!important;align-items:center;gap:6px;padding:0 13px!important;border-bottom:2px solid transparent!important;white-space:nowrap;font-weight:500}.tb.on{color:var(--amber);border-color:var(--amber)!important;font-weight:600}
+.tb i{font-style:normal;font-size:11px;background:#ffffff24;border-radius:9px;padding:0 7px;color:#fff}
+.pl{height:32px;display:inline-flex!important;align-items:center;gap:6px;padding:0 12px!important;border-radius:16px;border:1px solid #ffffff33!important;white-space:nowrap;margin:0 0 5px 8px}.sp{flex:1}
+.pane{flex:1;min-height:0;overflow-y:auto;padding:14px 22px;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}
+.til{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.til div,.fld{background:#ffffff0d;border-radius:11px;padding:8px 11px;color:#fff}.til small,.lb{display:block;color:#ffffff99;font-size:11.5px;margin-bottom:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:11px}.fld{padding:7px 10px;color:var(--amber)}
+.am{color:var(--amber)}
+.frow{display:flex;align-items:center;gap:11px;background:#ffffff0d;border-radius:12px;padding:8px 8px 8px 12px;margin-top:12px}.frow .g{flex:1;min-width:0}.frow small,.sm{display:block;font-size:12px;color:#ffffff99}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.btn{display:inline-flex!important;align-items:center;gap:6px;min-height:36px;padding:0 14px!important;border-radius:10px;background:#ffffff1a!important;color:#fff!important;font-weight:600!important;white-space:nowrap;flex:none}.btn.a{background:var(--amber)!important;color:var(--ink)!important}
+.new{box-shadow:0 0 0 2px var(--amber)}
+.menu{position:absolute;z-index:3;width:212px;background:#1d1e25;border:1px solid var(--line);border-radius:14px;padding:5px;box-shadow:0 10px 30px #000a}.menu>*{display:flex!important;align-items:center;gap:10px;min-height:38px;width:100%;padding:0 10px!important;border-radius:9px}.menu .am{background:#f5b84117}
+.big{display:flex;gap:18px}.big .cv{width:112px;height:146px}
+.cmp{display:flex;gap:20px;align-items:flex-start}.cmp .pics{display:flex;gap:10px;flex:none}.cmp .cv{width:98px;height:128px}.cmp figure{margin:0;width:98px;text-align:center;font-size:11.5px;color:#ffffff99}.cmp figcaption{margin-top:4px}
+.li{display:flex;gap:9px;align-items:center;min-height:25px}.li svg{color:var(--amber)}
+.warn{background:#f5b84117;border-radius:10px;padding:7px 10px;margin:6px 0}
+.stp{display:flex;align-items:center;gap:8px;margin-top:5px}.stp button{width:32px;height:32px;border-radius:9px;background:#ffffff1f;text-align:center}.stp button:disabled{opacity:.35}.stp b{color:#fff}
+.acts{display:flex;gap:8px;justify-content:flex-end;padding:9px 16px;border-top:1px solid #ffffff1a;flex:none}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:4;background:#2d2e35;border:1px solid var(--line);border-radius:10px;padding:8px 13px;display:flex;gap:14px;width:max-content;max-width:94%;box-shadow:0 6px 20px #0009}.toast button{color:var(--amber);font-weight:600}
+@media(max-width:560px){.card{height:600px}.til{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.cmp{flex-direction:column;gap:8px}.pl span{display:none}}
+
+.bn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f5b84117;border:1px solid #f5b84155;border-radius:12px;padding:8px 8px 8px 12px;margin-bottom:10px}.bn .g{flex:1;min-width:150px}.bn svg.i{color:var(--amber)}
+.bn small{display:block;font-size:12px;color:#ffffffa6}
+.r3{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.r3 .btn{flex:1 1 auto;justify-content:center}
+.hh{font-size:12px;color:#ffffff99;font-weight:600;margin:14px 0 2px}
+.v{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #ffffff14}.v .g{flex:1;min-width:110px;color:#fff}.v small,.ln small{display:block;font-size:12px;color:#ffffff99}
+.ib{width:36px;height:36px;border-radius:10px;display:grid!important;place-items:center;flex:none}.ib:hover{background:#ffffff14!important}
+.open{flex-basis:100%}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:12.5px}.dl dt{color:#ffffff99}.dl dd{margin:0;color:#fff;min-width:0}
+.ln{display:flex!important;align-items:center;gap:12px;width:100%;min-height:46px;padding:4px 0!important;border-bottom:1px solid #ffffff14!important}.ln .g{flex:1;min-width:0;color:#fff}.ln>svg.i{color:#ffffff99}
+.lk{color:var(--amber)!important;font-weight:600!important;min-height:32px}
+.col{display:grid;grid-template-columns:178px 1fr;gap:20px}.col .cv{width:178px;height:226px}
+.tl{position:relative;padding-left:26px}.tl:before{content:"";position:absolute;left:7px;top:12px;bottom:22px;width:2px;background:#ffffff26}
+.ev{position:relative;padding:0 0 12px}.ev:before{content:"";position:absolute;left:-24px;top:6px;width:12px;height:12px;border-radius:50%;background:#15161b;border:2px solid #ffffff80}.ev.now:before{background:var(--amber);border-color:var(--amber)}.ev.new:before{border-color:var(--amber)}.ev.new{box-shadow:none}
+.ev .v{border:0;padding:0}
+.pgs{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}.pgs figure{margin:0;text-align:center;font-size:11.5px;color:#ffffff99;flex:none}.pgs .cv{width:104px;height:136px;margin-bottom:3px}
+.top{display:flex;gap:18px}.top .g{flex:1;min-width:0}
+@media(max-width:560px){.col{grid-template-columns:1fr}.col .cv{width:110px;height:140px}.top{flex-direction:column;gap:10px}.tb{padding:0 9px!important}}
+</style>
+<div class="ctl"><span>Show</span><button data-s="usual" aria-pressed="true">Changed before</button><button data-s="new" aria-pressed="false">A newer copy in Drive</button><button data-s="book" aria-pressed="false">Piece in a bigger PDF</button><button data-s="fresh" aria-pressed="false">Never changed, source unknown</button></div>
+<div id="g"></div>
+<script>
+/* Drawing helpers shared by the mockups. No libraries.
+   A mockup is plain HTML. data-go="x" moves it to state x, and
+   data-in="x y" shows an element only in those states (page.js). */
+const I={
+music:'<circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 17V5l10-2v12"/>',
+list:'<path d="M4 6h11M4 12h11M4 18h7M17 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0V9"/>',
+search:'<circle cx="10" cy="10" r="6"/><path d="m20 20-5.5-5.5"/>',
+imp:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+brush:'<path d="M20 4 9 14M9 14a3.5 3.5 0 0 0-5 3c0 2-1 3-1 3s7 1 8-3a3 3 0 0 0-2-3"/>',
+mark:'<path d="M7 4h10v16l-5-4-5 4z"/>',metro:'<path d="M9 4h6l4 16H5zM12 16l6-9"/>',tools:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
+erase:'<path d="M19 20H9l-5-5L14 5l7 7-8 8M9 10l7 7"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+shape:'<rect x="4" y="4" width="11" height="11" rx="1"/><circle cx="15" cy="15" r="5"/>',
+sel:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>',
+layers:'<path d="m12 4-8 4 8 4 8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>',ok:'<path d="m5 12 5 5L20 7"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+down:'<path d="m6 9 6 6 6-6"/>',next:'<path d="m9 6 6 6-6 6"/>',file:'<path d="M14 3v5h5M7 3h7l5 5v13H7z"/>',swap:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',play:'<path d="M7 5v14l12-7z" fill="currentColor"/>',
+pin:'<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',note:'<path d="M5 4h14v10l-5 6H5zM14 20v-6h5"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+pen:'<path d="m4 20 1-5L16 4l4 4L9 19z"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.3 11 7.4-4M8.3 13l7.4 4"/>',
+trash:'<path d="M4 7h16M6 7l1 13h10l1-13M9 7V4h6v3"/>',warn:'<path d="M12 4 3 20h18zM12 10v4M12 17h.01"/>'};
+const ic=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="${s}">${I[n]}</svg>`;
+
+/* Minuet in G, bars 1-8: [steps above G4, beats]. */
+const TUNE=[[[4,1],[0,.5],[1,.5],[2,.5],[3,.5]],[[4,1],[0,1],[0,1]],[[5,1],[3,.5],[4,.5],[5,.5],[6,.5]],[[7,1],[0,1],[0,1]],
+[[3,1],[4,.5],[3,.5],[2,.5],[1,.5]],[[2,1],[3,.5],[2,.5],[1,.5],[0,.5]],[[-1,1],[0,.5],[1,.5],[2,.5],[0,.5]],[[1,3]]];
+const system=(y,from)=>{
+ const g=5,X0=14,X1=306,k='#22232a',x=X0+38,bw=(X1-x)/4;
+ let s='';
+ for(let i=0;i<5;i++)s+=`<path d="M${X0} ${y+i*g}H${X1}" stroke="${k}" stroke-width=".6"/>`;
+ s+=`<text x="${X0+2}" y="${y+18}" font-size="25" font-family="Segoe UI Symbol,Apple Symbols,Noto Music,serif" fill="${k}">𝄞</text>`;
+ for(let b=0;b<4;b++){
+  let t=0;const run=[],bx=x+b*bw;
+  for(const [p,d] of TUNE[(from+b)%8]){
+   const nx=bx+8+t/3*(bw-8),ny=y+4*g-(p+2)*g/2;t+=d;
+   s+=`<ellipse cx="${nx}" cy="${ny}" rx="3.1" ry="2.3" transform="rotate(-20 ${nx} ${ny})" ${d==3?`fill="none" stroke="${k}" stroke-width="1.2"`:`fill="${k}"`}/>`;
+   if(d==.5)run.push([nx,ny]);else s+=`<path d="M${nx+2.7} ${ny}v-15" stroke="${k}" stroke-width=".8"/>`}
+  if(run.length){const top=Math.min(...run.map(r=>r[1]))-15;
+   s+=run.map(r=>`<path d="M${r[0]+2.7} ${r[1]}V${top}" stroke="${k}" stroke-width=".8"/>`).join('')+`<path d="M${run[0][0]+2.3} ${top}H${run.at(-1)[0]+3.1}" stroke="${k}" stroke-width="2.6"/>`}
+  s+=`<path d="M${bx+bw} ${y}v${4*g}" stroke="${k}" stroke-width=".7"/>`}
+ return s};
+const hw=(x,y,t,c,z=17)=>`<text x="${x}" y="${y}" font-family="Caveat,Segoe Print,cursive" font-size="${z}" fill="${c}">${t}</text>`;
+/* Three layers of markings. */
+const INK={
+fing:`<g class="fing">${[[60,'5'],[126,'3'],[190,'4'],[254,'1']].map(([x,t])=>hw(x,58,t,'#1f5fbf')).join('')}${[[60,'2'],[190,'4']].map(([x,t])=>hw(x,204,t,'#1f5fbf')).join('')}</g>`,
+teach:`<g class="teach" fill="none" stroke="#cf2f47" stroke-width="1.6"><path d="M178 131c20-14 62-12 66 6s-20 25-44 24-38-19-22-30z"/><g stroke="none">${hw(180,122,'too fast again!','#cf2f47')}${hw(18,274,'Mum: ask about fees','#cf2f47')}</g></g>`,
+perf:`<g class="perf" fill="none" stroke="#3d3f47" stroke-width="1.4"><path d="M150 238l58-5M150 238l58 5"/><g stroke="none">${hw(262,180,'breathe','#3d3f47')}</g></g>`};
+const sheet=(o={})=>`<svg viewBox="0 0 320 430" preserveAspectRatio="xMidYMin slice" role="img" aria-label="A page of music"><rect width="320" height="430" fill="${o.bg||'#fdfcf8'}"/><g ${o.old?'transform="rotate(-1.3 160 200)"':''}><text x="160" y="26" text-anchor="middle" font-family="EB Garamond,Georgia,serif" font-weight="600" font-size="15" fill="#22232a">${o.t||'Minuet in G'}</text>${[62,135,208,281,354].map((y,i)=>system(y,i%2*4)).join('')}</g><g style="${o.is||''}">${(o.ink||[]).map(k=>INK[k]).join('')}</g></svg>`;
+
+I.eye='<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';I.win='<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18"/>';
+
+I.crop='<path d="M7 3v14h14M3 7h14v14"/>';I.pages='<rect x="4" y="4" width="7" height="9" rx="1"/><rect x="13" y="11" width="7" height="9" rx="1"/><path d="M15 5h4v4M9 19H5v-4"/>';I.back='<path d="m15 6-6 6 6 6"/>';I.cloud='<path d="M7 18a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11 2 3.5 3.5 0 0 1 0 7z"/>';I.book='<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>';
+const O=[
+['1. One page, top to bottom','The file and <b>Replace PDF…</b> first, then three buttons, the facts and the earlier versions.','Everything is in sight, but it’s the busiest, and on small screens you scroll to the versions.'],
+['2. A list of lines','One line for each thing, with its answer on it. Earlier versions open in their own list.','Tidy and easy to add to later. Going back to a version takes one more tap.'],
+['3. The page beside it','A large first page on the left with the facts under it; what you can do is on the right.','You see which copy you have at a glance. On a phone the page takes room from the rest.'],
+['4. The file’s history','The copy you have now on top, then the earlier ones, down to where it came from.','Going back is clearest here. For a score that never changed, there’s little to show.'],
+['5. Pages first','The pages themselves, with <b>Rearrange</b> and <b>Crop</b> right under them, then the file.','Best for fixing one bad page. <b>Replace PDF…</b> is less prominent.']];
+const g=document.getElementById('g');let sc='usual';let S;
+const mk=()=>{const bk=sc=='book',fr=sc=='fresh';return{tab:'File',v:'home',sub:false,more:-1,toast:'',newer:sc=='new',
+ cur:bk?{n:'anna_magdalena.pdf',pg:48,sz:'22 MB',add:'3 March',src:'IMSLP',txt:0,old:1}:fr?{n:'',pg:2,sz:'3.1 MB',add:'3 March',src:'',txt:0,old:1}:{n:'minuet_scan.pdf',pg:2,sz:'3.1 MB',add:'3 March',src:'Google Drive › Lessons',cl:1,txt:0,old:1},
+ vs:fr?[]:bk?[{n:'anna_magdalena.pdf',d:'12 December',pg:50,left:20,sz:'23 MB',src:'IMSLP',add:'3 March',old:1,txt:0}]:[{n:'minuet_scan.pdf',d:'12 December',pg:3,left:20,sz:'3.4 MB',src:'Google Drive › Lessons',cl:1,add:'3 March',old:1,txt:0},{n:'minuet_scan.pdf',d:'28 November',pg:4,left:6,sz:'4.0 MB',src:'Google Drive › Lessons',cl:1,add:'3 March',old:1,txt:0}]}};
+const b=(a,h,c='',x='')=>'<button data-a="'+a+'" class="'+c+'" '+x+'>'+h+'</button>';
+const pg=(o,k=0)=>'<div class="cv'+(o.old?' old':'')+'">'+sheet({ink:k?['teach']:['fing','perf'],...(o.old?{old:1,bg:'#efe9db'}:{}),...(k?{t:' '}:{})})+'</div>';
+const P=n=>n==1?'1 page':n+' pages';
+const BOOK='Notebook for Anna Magdalena';
+const name=c=>c.n||'PDF';
+const rep=(c='btn a')=>b('rep',ic('swap')+'Replace PDF…',c);
+const srcT=c=>c.src||'Not known: added before the app kept this';
+const txtT=c=>c.txt?'Yes, search finds words in it':'No, the pages are pictures';
+const chk=(s,c='lk')=>s.cur.cl&&!s.newer?b('chk','Check for a newer copy',c):'';
+const banner=s=>(sc=='book'?'<div class="bn">'+ic('book')+'<div class="g">Pages 12–13 of '+BOOK+'<small>This piece has no PDF of its own.</small></div>'+b('book','Open the book','btn')+'</div>':'')+(s.newer?'<div class="bn">'+ic('cloud')+'<div class="g">There’s a newer copy in Google Drive<small>Changed yesterday · 2 pages · 2.2 MB</small></div>'+b('cmpn','Compare…','btn a')+'</div>':'');
+const three=(a='')=>'<div class="r3">'+b('share',ic('share')+'Share a copy…','btn')+b('rea',ic('pages')+(sc=='book'?'Rearrange the book':'Rearrange'),'btn')+b('crop',ic('crop')+'Crop','btn')+a+'</div>';
+const ver=(v,i,s)=>'<div class="v"><div class="g">'+(v.d=='Today'?'Until today':'Until '+v.d)+'<small>'+P(v.pg)+' · '+v.sz+' · '+v.left+' days left</small></div>'+b('res'+i,'Restore','btn')+b('more'+i,ic('dots'),'ib','aria-label="More for this version" aria-expanded="'+(s.more==i)+'"')+(s.more==i?b('sep',ic('file')+'Open as a separate score','btn open'):'')+'</div>';
+const vers=(s,h=1)=>s.vs.length?(h?'<div class="hh">Earlier versions'+(sc=='book'?' of the book':'')+'</div>':'')+s.vs.map((v,i)=>ver(v,i,s)).join(''):'';
+const facts=c=>'<dl class="dl"><dt>Came from</dt><dd>'+srcT(c)+'</dd><dt>Added</dt><dd>'+c.add+'</dd><dt>Searchable text</dt><dd>'+txtT(c)+'</dd></dl>';
+const size=c=>P(c.pg)+' · '+c.sz;
+const L=[
+s=>banner(s)+'<div class="frow" style="margin:0">'+ic('file')+'<div class="g"><div class="nm">'+name(s.cur)+'</div><small>'+size(s.cur)+'</small></div>'+rep()+'</div>'+three()+facts(s.cur)+chk(s)+vers(s),
+s=>s.sub?b('subx',ic('back')+'Earlier versions','ln')+vers(s,0):banner(s)+
+ '<div class="ln">'+ic('file')+'<div class="g"><div class="nm">'+name(s.cur)+'</div><small>'+size(s.cur)+' · Added '+s.cur.add+'</small></div>'+rep()+'</div>'
+ +'<div class="ln">'+ic('cloud')+'<div class="g">Came from<small>'+srcT(s.cur)+'</small></div>'+chk(s)+'</div>'
+ +'<div class="ln">'+ic('search')+'<div class="g">Searchable text<small>'+txtT(s.cur)+'</small></div></div>'
+ +(s.vs.length?b('sub',ic('clock')+'<span class="g">Earlier versions</span>'+s.vs.length+ic('next'),'ln'):'')
+ +b('share',ic('share')+'<span class="g">Share a copy…</span>'+ic('next'),'ln')+b('rea',ic('pages')+'<span class="g">'+(sc=='book'?'Rearrange the book':'Rearrange')+'</span>'+ic('next'),'ln')+b('crop',ic('crop')+'<span class="g">Crop</span>'+ic('next'),'ln'),
+s=>banner(s)+'<div class="col"><div>'+pg(s.cur)+'<div class="nm" style="margin-top:8px">'+name(s.cur)+'</div><span class="sm">'+size(s.cur)+'<br>Added '+s.cur.add+(s.cur.src?'<br>From '+s.cur.src:'')+'<br>'+(s.cur.txt?'Searchable text':'No searchable text')+'</span></div><div><div class="r3" style="margin-top:0">'+rep()+'</div>'+three()+chk(s)+vers(s)+'</div></div>',
+s=>(sc=='book'?banner({...s,newer:false}):'')+'<div class="tl">'+(s.newer?'<div class="ev new"><div class="v"><div class="g">Newer copy in Google Drive<small>Changed yesterday · 2 pages · 2.2 MB</small></div>'+b('cmpn','Compare…','btn a')+'</div></div>':'')
+ +'<div class="ev now"><div class="v"><div class="g">Now: '+name(s.cur)+'<small>'+size(s.cur)+' · '+(s.cur.txt?'Searchable text':'No searchable text')+'</small></div>'+rep(s.newer?'btn':'btn a')+'</div>'+three()+'</div>'
+ +s.vs.map((v,i)=>'<div class="ev">'+ver(v,i,s)+'</div>').join('')
+ +'<div class="ev"><div class="v"><div class="g">Added 3 March<small>'+(sc=='fresh'?'Where it came from isn’t known':'From '+(sc=='book'?'IMSLP':'Google Drive › Lessons'))+'</small></div>'+chk(s)+'</div></div></div>',
+s=>banner(s)+'<div class="top"><div class="pgs">'+[0,1].map(k=>'<figure>'+pg(s.cur,k)+'Page '+(sc=='book'?12+k:1+k)+'</figure>').join('')+'</div><div class="g"><div class="nm">'+name(s.cur)+'</div><span class="sm">'+size(s.cur)+' · Added '+s.cur.add+'<br>'+(s.cur.src?'From '+s.cur.src:'Where it came from isn’t known')+'<br>'+(s.cur.txt?'Searchable text':'No searchable text')+'</span>'+chk(s)+'</div></div>'
+ +'<div class="r3">'+b('rea',ic('pages')+(sc=='book'?'Rearrange the book':'Rearrange'),'btn')+b('crop',ic('crop')+'Crop','btn')+b('share',ic('share')+'Share a copy…','btn')+rep('btn')+'</div>'+vers(s)];
+function draw(i){const s=S[i],c=s.cur,n=sc=='book'?2:c.pg;
+ let h='<div class="hd">'+pg(c)+'<div class="g"><div class="ti">Minuet in G</div><div class="fa">Christian Petzold · '+P(n)+' · Opened today</div></div><span class="rb">'+ic('x')+'</span></div>';
+ if(s.v=='cmp'||s.v=='cmpn'){const N=s.v=='cmpn',bk=sc=='book';
+  h+='<div class="tabs"><span class="tb on">'+(bk?'Replace the book’s PDF':'Replace the PDF')+'</span></div><div class="pane">'+(bk?'<div class="warn" style="margin:0 0 10px">This changes the whole book, '+BOOK+', and all 14 pieces in it.</div>':'')+'<div class="cmp"><div class="pics"><figure>'+pg(c)+'<figcaption>Now, page '+(bk?12:1)+'</figcaption></figure><figure>'+pg({})+'<figcaption>New, page '+(bk?12:1)+'</figcaption></figure></div><div style="flex:1;min-width:0"><div class="nm">'+(N?'minuet_scan.pdf':bk?'anna_magdalena_urtext.pdf':'minuet_urtext.pdf')+'</div><span class="sm" style="margin-bottom:8px">'+(N?'2 pages · 2.2 MB · from Google Drive':bk?'48 pages · 1.9 MB':'2 pages · 0.4 MB')+'</span><span class="sm">Stays with the score:</span><div class="li">'+ic('brush')+'Markings, bookmarks and buttons</div><div class="li">'+ic('list')+'Its place in 3 setlists</div><div class="li">'+ic('metro')+'Practice notes, audio and tempo</div></div></div></div><div class="acts">'+(N?'':b('other','Choose another file','btn'))+b('home','Cancel','btn')+b(N?'donen':'done',bk?'Replace the book':'Replace','btn a')+'</div>'}
+ else{h+='<div class="tabs">'+['Properties','Setlists','MIDI','File'].map(t=>b('t'+t,t+(t=='Setlists'?' <i>3</i>':''),'tb'+(t==s.tab?' on':''))).join('')+'<span class="sp"></span><span class="pl">'+ic('plus')+'<span>New tab</span></span></div><div class="pane">'+(s.tab=='File'?L[i](s):'<span class="sm">As it is today.</span>')+'</div>'}
+ if(s.toast)h+='<div class="toast" role="status">'+s.toast+(s.undo?b('undo','Undo'):'')+'</div>';
+ g.children[i].firstChild.innerHTML=h}
+const swap=(s,c)=>{s.undo={cur:s.cur,vs:s.vs,newer:s.newer};s.vs=[{...s.cur,d:'Today',left:30},...s.vs];s.cur=c;s.more=-1;s.v='home'};
+function reset(){S=O.map(mk);S.forEach((_,i)=>draw(i))}
+g.innerHTML=O.map(o=>'<section><div class="card"></div><h2>'+o[0]+'</h2><p>'+o[1]+'</p><p class="c">'+o[2]+'</p></section>').join('');
+g.addEventListener('click',e=>{const q=e.target.closest('[data-a]');if(!q)return;const i=[...g.children].indexOf(q.closest('section')),s=S[i],a=q.dataset.a,pane=g.children[i].querySelector('.pane'),y=pane.scrollTop,v0=s.v+s.tab+s.sub;s.toast='';
+ if(a=='rep')s.v='cmp';else if(a=='cmpn')s.v='cmpn';else if(a=='home')s.v='home';
+ else if(a=='done'||a=='donen'){const bk=sc=='book';swap(s,a=='donen'?{n:'minuet_scan.pdf',pg:2,sz:'2.2 MB',add:'today',src:'Google Drive › Lessons',cl:1,txt:0}:{n:bk?'anna_magdalena_urtext.pdf':'minuet_urtext.pdf',pg:bk?48:2,sz:bk?'1.9 MB':'0.4 MB',add:'today',src:'Files on this device',txt:1});if(a=='donen')s.newer=false;s.toast='PDF replaced. The old one is under Earlier versions.'}
+ else if(a=='undo'){Object.assign(s,s.undo);s.undo=null}
+ else if(/^res\d/.test(a)){const k=+a.slice(3),v=s.vs[k],o={cur:s.cur,vs:s.vs,newer:s.newer};s.vs=s.vs.filter((_,j)=>j!=k);swap(s,v);s.undo=o;s.sub=false;s.toast='Restored. The one it replaced is under Earlier versions.'}
+ else if(/^more/.test(a)){const k=+a.slice(4);s.more=s.more==k?-1:k}
+ else if(a=='sub')s.sub=true;else if(a=='subx')s.sub=false;
+ else if(a[0]=='t')s.tab=a.slice(1);
+ else{s.undo=null;s.toast={chk:'You have the newest copy.',share:'Opens Share: PDF with markings or Clean PDF',rea:'Opens Rearrange',crop:'Opens Crop on the page',book:'Opens '+BOOK,sep:'Opens it as a score of its own',other:'Opens the file picker'}[a]||''}
+ draw(i);if(v0==s.v+s.tab+s.sub)g.children[i].querySelector('.pane').scrollTop=y;(g.children[i].querySelector('[data-a="'+a+'"]')||g.children[i].querySelector('.pane button,.acts button')||g.children[i].querySelector('button')).focus({preventScroll:true})});
+document.querySelector('.ctl').addEventListener('click',e=>{const q=e.target.closest('[data-s]');if(!q)return;sc=q.dataset.s;for(const x of document.querySelectorAll('[data-s]'))x.setAttribute('aria-pressed',x==q);reset()});
+reset();
+</script></html>

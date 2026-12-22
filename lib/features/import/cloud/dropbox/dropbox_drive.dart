@@ -60,13 +60,7 @@ class DropboxDrive implements CloudDrive {
         final e = raw.cast<String, Object?>();
         final tag = e['.tag'];
         if (tag != 'file' && tag != 'folder') continue;
-        final entry = CloudEntry(
-          id: e['path_display'] as String? ?? e['path_lower'] as String? ?? '',
-          name: e['name'] as String? ?? '',
-          folder: tag == 'folder',
-          size: (e['size'] as num?)?.toInt(),
-          modified: DateTime.tryParse(e['server_modified'] as String? ?? ''),
-        );
+        final entry = _entry(e);
         if (entry.folder || entry.importable) out.add(entry);
       }
       if (page['has_more'] != true) break;
@@ -79,6 +73,24 @@ class DropboxDrive implements CloudDrive {
       return a.name.toLowerCase().compareTo(b.name.toLowerCase());
     });
     return out;
+  });
+
+  static CloudEntry _entry(Map<String, Object?> e) => CloudEntry(
+    id: e['path_display'] as String? ?? e['path_lower'] as String? ?? '',
+    name: e['name'] as String? ?? '',
+    folder: e['.tag'] == 'folder',
+    size: (e['size'] as num?)?.toInt(),
+    modified: DateTime.tryParse(e['server_modified'] as String? ?? ''),
+  );
+
+  @override
+  Future<CloudEntry?> latest(CloudEntry file) => _guard(() async {
+    try {
+      return _entry(await _api.rpc('files/get_metadata', {'path': file.id}));
+    } on DropboxFailure catch (e) {
+      if (e.notFound) return null;
+      rethrow;
+    }
   });
 
   @override

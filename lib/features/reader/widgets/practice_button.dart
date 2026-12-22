@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../practice/beat_dot.dart';
 import '../practice/practice_tools.dart';
 import 'toolbar_button.dart';
 
@@ -261,33 +260,19 @@ class PracticeButton extends StatelessWidget {
   }
 
   Widget _mark(_Mark mark, double size) => switch (mark) {
-    _Mark.beat => _beat(size),
-    _Mark.dot => _dot(size, 1),
+    _Mark.beat => BeatDot(metronome: metronome, size: size),
+    _Mark.dot => _dot(size),
     _Mark.blink || _Mark.none => const SizedBox.shrink(),
   };
 
-  Widget _dot(double size, double alpha) => Container(
+  Widget _dot(double size) => Container(
     width: size,
     height: size,
-    decoration: BoxDecoration(
+    decoration: const BoxDecoration(
       shape: BoxShape.circle,
-      color: EncoreColors.amber.withValues(alpha: alpha),
+      color: EncoreColors.amber,
     ),
   );
-
-  /// A dot that blinks on each beat, a size bigger on the downbeat.
-  Widget _beat(double size) {
-    final m = metronome;
-    // Fade within the beat, never longer than 300 ms.
-    final fade = math.min(300, 60000 ~/ m.bpm * 0.8).round();
-    return TweenAnimationBuilder<double>(
-      // A new key per beat restarts the blink.
-      key: ValueKey(m.beatsCounted),
-      tween: Tween(begin: 1, end: 0.25),
-      duration: Duration(milliseconds: fade),
-      builder: (context, t, _) => _dot(m.beat == 0 ? size + 1 : size, t),
-    );
-  }
 }
 
 /// Fades [child] in and out, once a second (the recording light).

@@ -4,8 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_work.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library_import.dart';
+import '../../core/library/pdf_sources.dart';
 import '../../core/library/pick_pdf.dart';
 import '../../core/sample_data/sample_library.dart';
+import '../../core/widgets/app_toast.dart';
+import '../reader/browse/browse_models.dart';
 import 'cloud/google/google_drive_app.dart';
 import 'import_options.dart';
 import 'job/import_job.dart';
@@ -180,6 +183,22 @@ Future<Imported> importFiles(BuildContext context, List<XFile> files) async {
   );
 }
 
+/// Says how many scores an import [added], in [overlay], with a button that
+/// opens the Scores list on just those.
+void showScoresAdded(
+  OverlayState? overlay,
+  AppLocalizations l10n,
+  List<Score> added,
+) {
+  if (overlay == null) return;
+  showActionToastIn(
+    overlay,
+    l10n.browseScoresAdded(added.length),
+    action: l10n.browseShowAdded(added.length),
+    onAction: () => ScoreBrowse.showJustAdded(added),
+  );
+}
+
 /// Asks which blank paper and how many pages, and makes a score of them.
 /// Nothing when the popup is closed.
 Future<Imported> createFromPaper(BuildContext context) async {
@@ -190,6 +209,7 @@ Future<Imported> createFromPaper(BuildContext context) async {
     fileName: '${made.title}.pdf',
     title: made.title,
     pages: made.pages,
+    source: const PdfSource(origin: PdfOrigin.paper),
   );
   return (scores: [score], after: AfterImport.open);
 }

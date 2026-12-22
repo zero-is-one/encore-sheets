@@ -60,6 +60,9 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
   /// Opens [setlist] in the setlist editor.
   void _openSetlistEditor(Setlist setlist);
 
+  /// What the File tab of [score]'s details opens.
+  FileTabActions _fileActions(Score score);
+
   /// A card is open (page taps and page-turn keys are off).
   bool get _cardOpen =>
       _appSettings ||
@@ -139,6 +142,7 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
                 }
               : null,
           onPreview: () => setState(() => _preview = score),
+          fileActions: _fileActions(score),
           onEditSetlist: (l) {
             setState(() => _details = null);
             _openSetlistEditor(l);
@@ -251,4 +255,43 @@ enum ToolCard {
   zones,
   ai,
   faceGestures,
+}
+
+/// What the File tab of the score details does in the reader.
+extension _FileTab on _ReaderScreenState {
+  /// Opens the page editor on [of]. An item has no PDF of its own:
+  /// rearranges the book it's in.
+  void _rearrange(Score of) {
+    final score = Library.shared.parentOf(of) ?? of;
+    if (score.isItem) return;
+    _update(() => _rearranging = true);
+    unawaited(
+      PageEditorScreen.open(context, score: score).whenComplete(() {
+        if (mounted) _update(() => _rearranging = false);
+      }),
+    );
+  }
+
+  /// What the File tab of [score]'s details opens. Crop works on the page
+  /// in the reader, so only the open score has it.
+  FileTabActions _fileTab(Score score) {
+    final open = score.id == _current.id;
+    return FileTabActions(
+      onShare: () {
+        if (!open) return unawaited(shareScoreFromList(context, score));
+        _update(() => _details = null);
+        _onTool(ReaderTool.share);
+      },
+      onRearrange: () =>
+          unawaited(_openTool(LockedTool.rearrange, () => _rearrange(score))),
+      onCrop: open
+          ? () {
+              _update(() => _details = null);
+              _onTool(ReaderTool.crop);
+            }
+          : null,
+      onOpenScore: (s) => replaceReader(context, s),
+      guard: (change) => unawaited(_openTool(LockedTool.rearrange, change)),
+    );
+  }
 }

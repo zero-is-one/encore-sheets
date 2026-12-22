@@ -7,6 +7,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../browse/score_filter.dart' show searchFieldsKey;
 import '../settings/setting_entries.dart';
 import 'library_search.dart';
+import 'note_search.dart';
 import 'recent_searches.dart';
 import 'search_kind.dart';
 import 'search_parts.dart';
@@ -21,13 +22,14 @@ typedef SearchSection = ({
 
 /// The sections the popover lists, in order. While [searching]: the best
 /// match, then every match of each kind (the best match isn't repeated),
-/// the [pages] whose text matched after the scores.
+/// the [notes] and [pages] whose text matched after the scores.
 /// With no search: recent scores and the setlists played or opened
 /// lately, or every setlist before any has been (tools and settings are
 /// the pills above).
 List<SearchSection> searchSections(
   LibrarySearch found, {
   required bool searching,
+  List<SearchItem> notes = const [],
   List<SearchItem> pages = const [],
 }) {
   List<SearchItem> of(SearchKind kind) => switch (kind) {
@@ -35,6 +37,7 @@ List<SearchSection> searchSections(
     SearchKind.setlists => [for (final l in found.setlists) setlistItem(l)],
     SearchKind.tools => [for (final t in found.tools) toolItem(t)],
     SearchKind.settings => [for (final e in found.settings) settingItem(e)],
+    SearchKind.notes => notes,
     SearchKind.pages => pages,
     SearchKind.best => const [],
   };
@@ -67,11 +70,12 @@ List<SearchItem> sectionItems(List<SearchSection> sections) => [
 
 /// A search's results ([searchLibrary], [searchSections], [sectionItems])
 /// as last worked out, kept until what they come from changes: the query,
-/// the library, past searches, the found pages, the search fields or the
+/// the library, past searches, the found pages and notes, the search fields or the
 /// language. An arrow key or a drag of the popover's edge leaves them be.
 class KeptSearchResults {
   Object? _key;
   List<PageHit>? _pages;
+  List<WrittenNote>? _notes;
   ({LibrarySearch found, List<SearchSection> sections, List<SearchItem> items})?
   _kept;
 
@@ -83,6 +87,7 @@ class KeptSearchResults {
     required RecentSearches recent,
     required int recentTick,
     required List<PageHit> pages,
+    List<WrittenNote> notes = const [],
   }) {
     final library = Library.shared;
     final key = (
@@ -94,10 +99,12 @@ class KeptSearchResults {
       l10n,
       searchFieldsKey(),
     );
-    // Page hits arrive later. Keep the ranked library matches and only
+    // Pages and notes arrive later. Keep the ranked library matches and only
     // rebuild the sections, resolving hits against the current library.
     final kept = key == _key ? _kept : null;
-    if (kept != null && identical(_pages, pages)) return kept;
+    if (kept != null && identical(_pages, pages) && identical(_notes, notes)) {
+      return kept;
+    }
     final found =
         kept?.found ??
         searchLibrary(
@@ -109,15 +116,26 @@ class KeptSearchResults {
     final sections = searchSections(
       found,
       searching: query.trim().isNotEmpty,
+      notes: [
+        for (final n in notes)
+          if (library.liveScore(n.scoreId) case final s?
+              when library.inCurrent(s))
+            pageItem(s, (
+              page: n.page,
+              snippet: markMatch(n.text, query),
+              note: n.kind,
+            )),
+      ],
       pages: [
         for (final h in pages)
           if (library.liveScore(h.scoreId) case final s?
               when library.inCurrent(s))
-            pageItem(s, (page: h.page, snippet: h.snippet)),
+            pageItem(s, (page: h.page, snippet: h.snippet, note: null)),
       ],
     );
     _key = key;
     _pages = pages;
+    _notes = notes;
     return _kept = (
       found: found,
       sections: sections,

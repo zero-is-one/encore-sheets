@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -10,6 +11,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/kept_popover.dart';
 import 'audio_tool/audio_panel.dart';
 import 'metronome_panel.dart';
+import 'pinned_tool.dart';
 import 'practice_tools.dart';
 import 'tone_panel.dart';
 import 'tuner_panel.dart';
@@ -17,9 +19,15 @@ import 'tuner_panel.dart';
 /// Popover from the toolbar's Practice button. It opens on the tool the
 /// button shows ([PracticeTools.selected]); an icon rail on the left
 /// switches tools (and the button with them), with an amber dot on any
-/// other tool that's running.
+/// other tool that's running. A pin keeps the tool on the page as a small
+/// card ([PinnedTool]).
 class PracticePopover extends StatefulWidget {
-  const PracticePopover({required this.tools, required this.notes, super.key});
+  const PracticePopover({
+    required this.tools,
+    required this.notes,
+    this.onPinned,
+    super.key,
+  });
 
   static const _width = 384.0;
 
@@ -36,6 +44,9 @@ class PracticePopover extends StatefulWidget {
 
   /// The Notes tool's panel: it needs the score's marks and open page.
   final Widget notes;
+
+  /// Called once a tool was pinned to the page.
+  final VoidCallback? onPinned;
 
   @override
   State<PracticePopover> createState() => _PracticePopoverState();
@@ -99,6 +110,25 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
     ],
   );
 
+  Widget _pin(PracticeTool tool) => ListenableBuilder(
+    listenable: PinnedTool.shared,
+    builder: (context, _) {
+      final on = PinnedTool.shared.tool == tool;
+      return RoundIconButton(
+        icon: on ? TablerIcons.pinned_filled : TablerIcons.pin,
+        tooltip: on ? context.l10n.practiceUnpin : context.l10n.practicePin,
+        size: 32,
+        iconSize: 15,
+        background: Colors.transparent,
+        foreground: on ? EncoreColors.amber : EncoreColors.textSecondary,
+        onTap: () {
+          PinnedTool.shared.toggle(tool);
+          if (!on) widget.onPinned?.call();
+        },
+      );
+    },
+  );
+
   Widget _panel() {
     final t = widget.tools;
     final tool = t.selected;
@@ -108,9 +138,16 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Text(
-            tool.label(context.l10n).toUpperCase(),
-            style: EncoreText.label(),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tool.label(context.l10n).toUpperCase(),
+                  style: EncoreText.label(),
+                ),
+              ),
+              if (PinnedTool.takes(tool)) _pin(tool),
+            ],
           ),
         ),
         switch (tool) {

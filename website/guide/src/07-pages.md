@@ -30,6 +30,8 @@ With two pages showing, crop starts on the left page; tap the right page, or pic
 - **This page** prints the page you're on. With two pages showing it says **These pages** and prints both.
 - **From–to** prints a range, starting from the page you're on. Use − and +, or tap a number and type the page.
 
+If you've marked the score on more than one layer, **Include markings** lists those layers under **Layers to print**. Untick the ones to leave out.
+
 The button says how many pages will come out, such as **Print 2 pages**. In a piece of a songbook, pages count from the piece's own first page.
 
 ### Share
@@ -38,6 +40,7 @@ The button says how many pages will come out, such as **Print 2 pages**. In a pi
 
 - A score goes out as a **PDF with markings**, a **Clean PDF**, or an **Encore file**, which keeps the markings editable for someone else with Encore Sheets.
 - For either PDF, choose **All pages**, **This page** or **From–to**, just as for printing. An **Encore file** always holds the whole score.
+- If you've marked on more than one layer, **PDF with markings** lists them under **Layers to send**, with a small picture of a page. Untick a layer, such as your own fingerings, to leave it out of this PDF; nothing changes in the reader. The layers you've hidden start unticked. An **Encore file** always has every layer.
 - A setlist goes out as a **Text list** of its titles, one **Combined PDF** in running order, or a **Package** another Encore Sheets user can import.
 - A **Package** keeps empty slots and their notes. If a score appears more than once, the recipient gets one library copy and every repeat in the setlist.
 - To share a score without opening it, tap its **⋯** in **Scores** and then **Share…**.
