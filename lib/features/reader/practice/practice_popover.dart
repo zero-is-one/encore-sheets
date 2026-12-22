@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,17 @@ import 'tuner_panel.dart';
 /// other tool that's running.
 class PracticePopover extends StatefulWidget {
   const PracticePopover({required this.tools, required this.notes, super.key});
+
+  static const _width = 384.0;
+
+  /// Narrower on a phone, to stay on the screen.
+  static double widthIn(BuildContext context) =>
+      math.min(_width, MediaQuery.sizeOf(context).width - 24);
+
+  /// How far from the end edge it hangs: under its button, or as near to it
+  /// as the screen's width leaves room for.
+  static double endIn(BuildContext context) =>
+      math.min(54, MediaQuery.sizeOf(context).width - widthIn(context) - 12);
 
   final PracticeTools tools;
 
@@ -48,7 +60,7 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
   @override
   Widget build(BuildContext context) {
     return FrostedPanel(
-      width: 384,
+      width: PracticePopover.widthIn(context),
       padding: const EdgeInsets.all(12),
       child: ListenableBuilder(
         listenable: widget.tools,

@@ -3917,7 +3917,7 @@
       }
     }
   },
-  "privacyLocal": "Your scores, markings, setlists, recordings and practice log stay on this device. {appName} has no account, no analytics and no advertising.",
+  "privacyLocal": "Your scores, markings, setlists, recordings and practice log stay on this device. {appName} has no account and no advertising. It may collect technical and usage data to help improve the app, never your music or camera images. Today that is only Google’s face gesture library: the online privacy policy has the details.",
   "@privacyLocal": {
     "description": "Support › Privacy policy text (shown in the app when the online policy can't open), paragraph 1.",
     "placeholders": {
@@ -9839,7 +9839,7 @@
   "@faceOffTitle": {
     "description": "Face gestures panel banner title while they are off."
   },
-  "faceOffText": "Turn them on to run reader actions with a smile, a wink or a turn of the head. The camera only runs while a score is open.",
+  "faceOffText": "Turn them on to run reader actions with a smile, a wink or a turn of the head. The camera only runs while a score is open. While they’re on, Google’s MediaPipe library sends Google technical data about its speed and use, never images.",
   "@faceOffText": {
     "description": "Face gestures panel banner text while they are off."
   },
