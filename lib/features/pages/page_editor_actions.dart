@@ -23,6 +23,10 @@ typedef PickedPdfs = Map<String, Uint8List>;
 /// were when it started.
 final pagesInHand = <int>{};
 
+/// What a toast offering Undo for score [id]'s changed pages is about. The
+/// editor hides it when it opens: Undo would change the pages under it.
+Object pagesToast(int id) => (pagesOf: id);
+
 /// Rewrites [score]'s PDF as the editor has it: see [rewritePages].
 Future<EarlierVersion> savePageEdits(
   Score score,
@@ -98,7 +102,12 @@ Future<Score> extractPages(
     libraries: Library.shared.liveScore(score.id)?.libraries ?? const [],
   );
   Library.shared.update(
-    made.copyWith(composer: score.composer, era: score.era, tags: score.tags),
+    made.copyWith(
+      composer: score.composer,
+      era: score.era,
+      tags: score.tags,
+      categories: score.categories,
+    ),
   );
   return made;
 }

@@ -42,14 +42,14 @@ class ImportJob {
   final _madeSetlists = <String>[];
 
   /// A job that imports [units] again with the same choices: into the
-  /// setlists this one made rather than new ones, and without the typed
-  /// title (that was for the whole import).
+  /// setlists this one made rather than new ones. A typed title was for the
+  /// whole import: only kept when that was one file.
   ImportJob retry(List<ImportUnit> units) {
     final g = options.groups;
     return ImportJob(
       units,
       options.copyWith(
-        title: '',
+        title: this.units.length == 1 ? options.title : '',
         groups: _madeSetlists.isEmpty
             ? g
             : g.copyWith(

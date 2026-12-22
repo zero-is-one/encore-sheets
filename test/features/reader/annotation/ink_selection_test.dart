@@ -4,6 +4,8 @@ import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/text_edit.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/layer_moves.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/layers_window.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/layers_window_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/annotation/layers_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/more_menu.dart';
@@ -124,6 +126,29 @@ void main() {
     expect(chosen(), [2]);
   });
 
+  testWidgets('hiding a layer in the Layers window does too', (tester) async {
+    LayersWindowPrefs.shared.show(on: true);
+    addTearDown(() => LayersWindowPrefs.shared.fromJson(const {}));
+    final l = AnnotationLayer('Cues');
+    ink
+      ..addOwnLayer(l)
+      ..setPage(0, [_line(0.2, 2), _line(0.5, 3, layer: l.id)]);
+    s.selectPlaced(0, {0, 1});
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: LayersWindow(ink: ink, insets: EdgeInsets.zero),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hide “Cues”'));
+    await tester.pump();
+    expect(chosen(), [2]);
+    s.deleteInkSelection();
+    expect([for (final i in ink.on(0)) i.width], [3]);
+  });
+
   testWidgets('opening Layers ends the note being typed, so moving its layer '
       'keeps it', (tester) async {
     ink.setPage(0, [_note('old')]);
@@ -179,6 +204,17 @@ void main() {
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect([for (final i in ink.on(0)) i.width], [2, 3]);
+    });
+
+    testWidgets('its Undo keeps the ink placed since chosen', (tester) async {
+      ink.setPage(0, [_line(0.2, 2)]);
+      await clear(tester);
+      ink.add(0, _line(0.5, 3));
+      s.selectPlaced(0, {0});
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect([for (final i in ink.on(0)) i.width], [2, 3]);
+      expect(chosen(), [3]);
     });
 
     testWidgets('its Undo does nothing once the clearing was undone', (

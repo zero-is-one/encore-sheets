@@ -1,0 +1,200 @@
+import 'dart:io';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/midi/midi_message.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/core/widgets/score_document.dart';
+import 'package:encore_sheets/features/backup/backup_actions.dart';
+import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/library_restore.dart';
+import 'package:encore_sheets/features/midi/midi_hub.dart';
+import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
+import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+import '../../helpers/localized_app.dart';
+
+/// Restoring a backup file over a library whose score is open behind it.
+void main() {
+  late Directory tmp;
+  late File zip;
+  const score = Score(id: 1, title: 'One', file: 'scores/1.pdf');
+
+  setUpAll(pdfrxInitialize);
+
+  setUp(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    GoogleFonts.config.allowRuntimeFetching = false;
+    tmp = await Directory.systemTemp.createTemp('encore_file_restore');
+    zip = File('${tmp.path}/backup.zip');
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    await Library.replaceWith(Library.fromJson({'scores': <Object?>[]}));
+    AppStorage.file(score.file!)
+      ..parent.createSync(recursive: true)
+      ..writeAsBytesSync(
+        File('assets/test_scores/minuet_in_g.pdf').readAsBytesSync(),
+      );
+    Library.shared.add(score);
+    ReaderMemory.lastPage = {};
+    BackupPlaces.shared = BackupPlaces();
+    LibraryRestore.shared = LibraryRestore();
+  });
+
+  tearDown(() async {
+    BackupPlaces.shared = BackupPlaces();
+    LibraryRestore.shared = LibraryRestore();
+    await Library.close();
+    AppStorage.reset();
+    Library.shared = Library.sample();
+    ReaderMemory.lastPage = {};
+    await tmp.delete(recursive: true);
+  });
+
+  /// [score] open, with a field in place of the restore card.
+  Future<void> openScore(WidgetTester tester) async {
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: ScoreDocumentBuilder(
+          score: score,
+          builder: (_, document) => document == null
+              ? const Text('loading')
+              : Material(
+                  child: Column(
+                    children: [
+                      Text('open ${document.pages.length}'),
+                      const TextField(),
+                    ],
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> settle(WidgetTester tester, bool Function() done) async {
+    for (var i = 0; i < 300 && !done(); i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+    expect(done(), isTrue);
+  }
+
+  bool isOpen() => find.textContaining('open ').evaluate().isNotEmpty;
+
+  /// Whether nothing has [score]'s PDF open (Windows won't move it then).
+  bool isLetGo() {
+    final f = AppStorage.file(score.file!);
+    try {
+      f.renameSync('${f.path}.moved').renameSync(f.path);
+      return true;
+    } on FileSystemException {
+      return false;
+    }
+  }
+
+  testWidgets('goes through, what is on screen staying', (tester) async {
+    await tester.runAsync(() => Backups.writeFull(zip));
+    await openScore(tester);
+    await settle(tester, isOpen);
+    await tester.enterText(find.byType(TextField), 'kept');
+    await tester.runAsync(() => restoreBackupFile(zip));
+    await tester.pump();
+    expect(find.text('kept'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('one that fails opens the score again', (tester) async {
+    zip.writeAsStringSync('not a backup');
+    await openScore(tester);
+    await settle(tester, isOpen);
+    await tester.enterText(find.byType(TextField), 'kept');
+    final before = scoreDocumentRef(score).resolveListenable().document;
+    expect(before, isNotNull);
+    Object? error;
+    await tester.runAsync(() async {
+      try {
+        await restoreBackupFile(zip);
+      } on Object catch (e) {
+        error = e;
+      }
+    });
+    expect(error, isNotNull);
+    PdfDocument? now() => scoreDocumentRef(score).resolveListenable().document;
+    await settle(tester, () => now() != null);
+    expect(now(), isNot(same(before)));
+    expect(find.text('kept'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester, isLetGo);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  test('its settings and last pages are not saved over by those in memory; '
+      'nothing stays of the old library', () async {
+    ReaderMemory.lastPage = {1: 2, -3: 1};
+    AppStorage.write('prefs', PrefsStore.toJson());
+    await Backups.writeFull(zip);
+
+    PrefsStore.load();
+    addTearDown(() => AppStorage.beforeFlush.remove(PrefsStore.save));
+    ReaderMemory.lastPage
+      ..[1] = 7
+      ..[5] = 3;
+    await restoreBackupFile(zip);
+    // As when the app is hidden just then.
+    await AppStorage.flush();
+    PrefsStore.load();
+    expect(ReaderMemory.lastPage, {1: 2, -3: 1});
+
+    // Without the settings, still not another library's pages.
+    ReaderMemory.lastPage[5] = 3;
+    await restoreBackupFile(zip, settings: false);
+    await AppStorage.flush();
+    PrefsStore.load();
+    expect(ReaderMemory.lastPage, {1: 2, -3: 1});
+  });
+
+  testWidgets('the tabs go, and MIDI of scores the backup says nothing of', (
+    tester,
+  ) async {
+    final hub = MidiHub.shared;
+    hub.of(1).messages.add(const MidiMessage(MidiKind.bankProgram, value: 5));
+    ReaderTabs.shared
+      ..add(score)
+      ..add(score);
+    addTearDown(ReaderTabs.shared.reset);
+    final key = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Navigator(
+          key: key,
+          onGenerateRoute: (_) => null,
+          onGenerateInitialRoutes: (_, _) => [
+            PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox()),
+          ],
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      await Library.replaceWith(Library.fromJson({'scores': <Object?>[]}));
+      // Until the home screen opens, which stays open.
+      reloadAfterRestore(key.currentState!).ignore();
+      for (var i = 0; i < 100 && ReaderTabs.shared.tabs.isNotEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    expect(ReaderTabs.shared.tabs, isEmpty);
+    expect(hub.scores, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+}

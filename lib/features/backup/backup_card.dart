@@ -80,6 +80,15 @@ class _BackupCardState extends State<BackupCard> implements BackupNav {
     unawaited(finder.look());
   }
 
+  /// Kept, as the reader this is on may close it once its score is gone.
+  late NavigatorState _navigator;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _navigator = Navigator.of(context, rootNavigator: true);
+  }
+
   @override
   void dispose() {
     finder.dispose();
@@ -149,9 +158,7 @@ class _BackupCardState extends State<BackupCard> implements BackupNav {
   }
 
   @override
-  Future<void> reload() async {
-    if (mounted) await reloadAfterRestore(context);
-  }
+  Future<void> reload() => reloadAfterRestore(_navigator);
 
   @override
   void merge(File file, String label) {

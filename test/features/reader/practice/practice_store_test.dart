@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/features/reader/practice/audio/piano_voices.dart';
 import 'package:encore_sheets/features/reader/practice/piano/piano_controller.dart';
 import 'package:encore_sheets/features/reader/practice/practice_store.dart';
@@ -330,5 +331,81 @@ void main() {
     expect(key, isNot(contains(AppStorage.root!.path)));
     expect(t.audio.currentKey, key);
     expect(t.audio.cuesFor(key).single.page, 2);
+  });
+
+  group('A take whose file is still on its way', () {
+    const late = 'audio/31/take_2.m4a';
+    Map<String, Object?> doc() => AppStorage.read('practice/31')!;
+    List<Object?> saved() => [
+      for (final t in doc()['takes']! as List) (t as Map)['name'],
+    ];
+
+    setUp(() {
+      AppStorage.file('audio/31/take_1.m4a')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync([0]);
+      AppStorage.write('practice/31', {
+        'takes': [
+          {'name': 'Take 2', 'ms': 2000, 'path': late},
+          {'name': 'Take 1', 'ms': 1000, 'path': 'audio/31/take_1.m4a'},
+        ],
+        'player': {'current': 'take:$late', 'loopA': 500, 'loopB': 1500},
+        'cues': {
+          'take:$late': [
+            {'page': 2, 'ms': 700},
+          ],
+        },
+      });
+      PendingFiles.shared.replace([late]);
+      addTearDown(() => PendingFiles.shared.replace(const []));
+    });
+
+    test('is kept with its page turns, and listed once it is here', () {
+      final t = PracticeTools(scoreId: 31);
+      addTearDown(t.dispose);
+      List<String> listed() => [for (final s in t.audio.sources) s.name];
+      expect(listed(), ['Take 1']);
+      t.metronome.setBpm(77);
+      expect(saved(), ['Take 2', 'Take 1']);
+      expect((doc()['cues']! as Map).keys, ['take:$late']);
+
+      AppStorage.file(late).writeAsBytesSync([0]);
+      PendingFiles.shared.done(late);
+      expect(listed(), ['Take 2', 'Take 1']);
+      final take = t.audio.sources.first;
+      expect(t.audio.cuesFor(take.key).single.page, 2);
+
+      t.audio.removeFromScore(take);
+      expect(saved(), ['Take 1']);
+      expect(doc()['cues'], isEmpty);
+    });
+
+    test('leaves its loop off what loads instead', () {
+      final t = PracticeTools(scoreId: 31);
+      addTearDown(t.dispose);
+      expect(t.track.name, 'Take 1');
+      expect((t.track.loopA, t.track.loopB), (null, null));
+    });
+  });
+
+  test('adding a track keeps the page turns the loaded one learnt', () {
+    final item = onBoth();
+    final t = PracticeTools(scoreId: 1);
+    addTearDown(t.dispose);
+    t.track
+      ..play()
+      ..seek(const Duration(seconds: 9))
+      ..addCue(2)
+      ..pause();
+    final next = AudioLibrary.shared.adopt(
+      name: 'Next',
+      file: 'audio/library/y.mp3',
+      length: const Duration(seconds: 5),
+      scores: {1},
+    );
+    t.audio.added(next.id);
+    expect(t.audio.current!.name, 'Next');
+    expect(t.audio.cuesFor('lib:${item.id}').single.page, 2);
+    expect(savedTrack(1)!['cues'], hasLength(1));
   });
 }

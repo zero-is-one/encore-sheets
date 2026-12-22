@@ -49,6 +49,9 @@ class LocalApplier {
   final StampMapper _stamps = StampMapper();
   bool _midiChanged = false;
 
+  /// Ids for the new scores ([LibrarySync.holdScoreIds]).
+  List<int> _newIds = const [];
+
   /// Scores whose practice settings or track were written.
   final _practice = <int>{};
 
@@ -65,6 +68,12 @@ class LocalApplier {
     _needed = _filesIn(plan);
     await AppStorage.flush();
     await Backups.snapshot(Backups.beforeSync);
+    _newIds = await Library.shared.holdScoreIds(
+      plan.ops
+          .whereType<PutScore>()
+          .where((o) => Library.shared.scoreByUid(o.score.uid) == null)
+          .length,
+    );
     return SectionStamper.quietly(() async {
       final lib = Library.shared;
       final puts = _ScorePuts(lib);
@@ -126,6 +135,7 @@ class LocalApplier {
       // Every document written above lands in one transaction, on the
       // library's background connection.
       await AppStorage.flush();
+      lib.releaseScoreIds();
       return changed;
     }).whenComplete(() async {
       _aside.clear();

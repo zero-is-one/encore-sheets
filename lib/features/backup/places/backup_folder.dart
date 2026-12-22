@@ -172,10 +172,20 @@ class BackupFolder {
   static const _files = 'files/';
   static const _backups = 'backups/';
 
+  /// The folders everything is in.
+  static const folders = ['files', 'backups'];
+
   /// What's in the folder, as of the last [open].
   final _items = <String, DriveItem>{};
 
   static String fileAt(String hash) => '$_files$hash';
+
+  static final _file = RegExp(r'^files/[0-9a-f]{40}$');
+
+  /// Whether [path] is a name this app gives a file. Any other isn't ours
+  /// to delete: the user may keep files of their own beside the backups.
+  static bool isOurs(String path) =>
+      _file.hasMatch(path) || nameOf(path) != null;
 
   static String copyAt(String deviceId, DateTime made, {bool kept = false}) =>
       '$_backups$deviceId/'
@@ -331,7 +341,7 @@ class BackupFolder {
     };
     final before = (now ?? DateTime.now()).subtract(grace);
     for (final i in [..._items.values]) {
-      if (!i.path.startsWith(_files) || used.contains(i.path)) continue;
+      if (!_file.hasMatch(i.path) || used.contains(i.path)) continue;
       // Without a date it can't be told from one just uploaded.
       if (shared &&
           !own.contains(i.path) &&

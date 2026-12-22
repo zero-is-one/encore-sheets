@@ -1,4 +1,5 @@
 import '../../../../core/sample_data/sample_library.dart';
+import '../../../../core/values/value_match.dart';
 import 'created_filter.dart';
 import 'missing_filter.dart';
 import 'pages_filter.dart';
@@ -73,7 +74,10 @@ class ScoreFilters {
     if (tags.isNotEmpty && !s.tags.any(tags.contains)) return false;
     for (final MapEntry(key: uid, value: picked) in categories.entries) {
       if (picked.isNotEmpty &&
-          !Library.shared.categoryValuesOf(s, uid).any(picked.contains)) {
+          !Library.shared
+              .categoryValuesOf(s, uid)
+              // Another library may spell it differently.
+              .any((v) => picked.any((p) => sameValue(p, v)))) {
         return false;
       }
     }

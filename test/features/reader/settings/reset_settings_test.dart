@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/features/face/face_settings.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/layers_window_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/rail_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
@@ -47,6 +48,10 @@ void main() {
     RailPrefs.shared
       ..moveTo(const Offset(1, 0.5))
       ..toggleExtra(RailExtra.ruler);
+    LayersWindowPrefs.shared
+      ..show(on: true)
+      ..fold(on: true)
+      ..moveTo(const Offset(0.5, 0.5));
     LinkLook.shared.update(() => LinkLook.shared.size = 40);
     instrumentKey.value = 3;
     togglePin(ReaderTool.print);
@@ -72,6 +77,9 @@ void main() {
     for (final k in first.keys) {
       if (!made.contains(k)) expect(after[k], first[k], reason: k);
     }
+    expect(LayersWindowPrefs.shared.open, isFalse);
+    expect(LayersWindowPrefs.shared.folded, isFalse);
+    expect(LayersWindowPrefs.shared.place, isNull);
     expect(MidiHub.shared.bindings[ReaderAction.next], isEmpty);
     expect(tools.textSize, 18);
     expect(tools.eraserSize, EraserSize.medium);

@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/library/pdf_sources.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_drive.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_thumbnails.dart';
 import 'package:encore_sheets/features/import/cloud/widgets/cloud_browser_dialog.dart';
 import 'package:encore_sheets/features/import/cloud/widgets/webdav_connect_dialog.dart';
 import 'package:file_selector/file_selector.dart';
@@ -34,6 +36,28 @@ class _FakeDrive implements CloudDrive {
   @override
   Future<Uint8List> download(CloudEntry file) async =>
       Uint8List.fromList(file.name.codeUnits);
+}
+
+/// A drive with one picture, which changes when [version] goes up.
+class _ChangingDrive implements CloudDrive {
+  int version = 1;
+
+  @override
+  Future<List<CloudEntry>> list(CloudEntry? folder) async => [
+    CloudEntry(
+      id: 'page.png',
+      name: 'Page.png',
+      size: 10,
+      modified: DateTime.utc(2026, 12, version),
+    ),
+  ];
+
+  @override
+  Future<Uint8List> download(CloudEntry file) async =>
+      Uint8List.fromList('version $version'.codeUnits);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// Opens [open] from a button and returns what it completed with.
@@ -160,6 +184,41 @@ void main() {
     final files = result()!;
     expect(files.map((f) => f.name), ['Top.pdf', 'Inside.pdf']);
     expect(await files.last.readAsString(), 'Inside.pdf');
+  });
+
+  test('a file changed in the cloud is downloaded again', () async {
+    CloudThumbnails.enabled = true;
+    addTearDown(() => CloudThumbnails.enabled = false);
+    final drive = _ChangingDrive();
+    final thumbs = CloudThumbnails(Future.value(drive));
+    Future<String> read(Future<Uint8List?> bytes) async =>
+        String.fromCharCodes((await bytes)!);
+    final had = (await drive.list(null)).single;
+    expect(await read(thumbs.of(had)), 'version 1');
+
+    drive.version = 2;
+    final now = (await drive.list(null)).single;
+    expect(thumbs.ready(now), isNull);
+    expect(await read(thumbs.download(now)), 'version 2');
+    expect(await read(thumbs.of(now)), 'version 2');
+  });
+
+  testWidgets('Refresh takes a ticked file as it is now', (tester) async {
+    const account = CloudAccount(service: CloudService.webDav, name: 'anna');
+    final drive = _ChangingDrive();
+    final result = await _launch<List<XFile>>(
+      tester,
+      (context) => browseCloud(context, account, drive: drive),
+    );
+    await tester.tap(find.text('Page.png'));
+    drive.version = 2;
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import 1 file'));
+    await tester.pumpAndSettle();
+    final file = result()!.single;
+    expect(await file.readAsString(), 'version 2');
+    expect(fileSources[file]?.modified, DateTime.utc(2026, 12, 2));
   });
 
   testWidgets('a big window shows thumbnails, select all and search', (

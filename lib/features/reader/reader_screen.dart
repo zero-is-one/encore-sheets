@@ -370,11 +370,14 @@ class _ReaderScreenState extends State<ReaderScreen>
     _hideLater();
   }
 
+  /// [ReaderMemory.lastPage] of the library this reader opened in.
+  final _lastPages = ReaderMemory.lastPage;
+
   @override
   void dispose() {
     PageTextIndex.performing(this, false);
     SaveWarningFrame.lock(this, false);
-    ReaderMemory.lastPage[_current.id] = _page;
+    _lastPages[_current.id] = _page;
     _keepTabPage();
     ReaderTabs.shared.removeListener(_links.tabsChanged);
     Trash.openAsked.removeListener(_trashAsked);
@@ -552,7 +555,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   void _showTurn(bool full) {
     // Kept as it goes, not only on leaving: a link opens its reader before
     // this one goes.
-    ReaderMemory.lastPage[_current.id] = _page;
+    _lastPages[_current.id] = _page;
     // A note being typed is done once its page turns away.
     _annotation.finishText();
     _closeNote();

@@ -8,6 +8,9 @@ import 'package:pdfrx/pdfrx.dart';
 import '../job/import_units.dart';
 import 'cloud_drive.dart';
 
+/// A file as it was when listed: changed in the cloud, it's another.
+typedef _Version = (String id, DateTime? modified, int? size);
+
 /// First-page pictures of a cloud drive's files, for the browser's
 /// thumbnail grid. A picture needs the whole file, so only files up to
 /// [maxBytes] get one; the most recent downloads are kept, so importing
@@ -33,12 +36,15 @@ class CloudThumbnails {
   static const _keepBytes = 48 * 1024 * 1024;
 
   /// Files downloaded for their pictures, oldest first.
-  final _kept = <String, Uint8List>{};
+  final _kept = <_Version, Uint8List>{};
   int _keptBytes = 0;
-  final _pictures = <String, Future<Uint8List?>>{};
-  final _ready = <String, Uint8List>{};
+  final _pictures = <_Version, Future<Uint8List?>>{};
+  final _ready = <_Version, Uint8List>{};
   final _waiting = <Completer<void>>[];
   int _running = 0;
+
+  static _Version _version(CloudEntry file) =>
+      (file.id, file.modified, file.size);
 
   /// Whether [file] gets a picture.
   static bool canDraw(CloudEntry file) {
@@ -52,27 +58,25 @@ class CloudThumbnails {
       ImportKind.of(f.name) == ImportKind.image;
 
   /// [file]'s picture if it's already drawn.
-  Uint8List? ready(CloudEntry file) => _ready[file.id];
+  Uint8List? ready(CloudEntry file) => _ready[_version(file)];
 
   /// [file]'s picture (PNG, or the image itself), or null if it has none
   /// or can't be drawn.
   Future<Uint8List?> of(CloudEntry file) {
     if (!enabled || !canDraw(file)) return Future.value();
-    return _pictures[file.id] ??= _draw(file);
+    return _pictures[_version(file)] ??= _draw(file);
   }
 
   /// [file]'s bytes: the copy kept for its picture, else downloaded.
   Future<Uint8List> download(CloudEntry file) async =>
-      _kept[file.id] ?? (await _drive).download(file);
+      _kept[_version(file)] ?? (await _drive).download(file);
 
   Future<Uint8List?> _draw(CloudEntry file) async {
     try {
-      final bytes = await _limited(
-        () async => (await _drive).download(file),
-      );
-      _keep(file.id, bytes);
+      final bytes = await _limited(() async => (await _drive).download(file));
+      _keep(_version(file), bytes);
       final png = _isPdf(file) ? await _firstPage(bytes) : bytes;
-      if (png != null) _ready[file.id] = png;
+      if (png != null) _ready[_version(file)] = png;
       return png;
     } on Object catch (e) {
       debugPrint('Cloud thumbnail for ${file.name} failed: $e');
@@ -81,8 +85,8 @@ class CloudThumbnails {
   }
 
   /// Keeps [bytes] for importing, dropping the oldest past [_keepBytes].
-  void _keep(String id, Uint8List bytes) {
-    _kept[id] = bytes;
+  void _keep(_Version file, Uint8List bytes) {
+    _kept[file] = bytes;
     _keptBytes += bytes.length;
     while (_keptBytes > _keepBytes && _kept.length > 1) {
       _keptBytes -= _kept.remove(_kept.keys.first)!.length;
@@ -120,9 +124,7 @@ class CloudThumbnails {
           );
           if (image == null) return null;
           try {
-            final data = await image.toByteData(
-              format: ui.ImageByteFormat.png,
-            );
+            final data = await image.toByteData(format: ui.ImageByteFormat.png);
             return data?.buffer.asUint8List();
           } finally {
             image.dispose();

@@ -153,8 +153,9 @@ extension _Chrome on _ReaderScreenState {
             onNext: widget.setlist == null
                 ? null
                 : () {
-                    _opts.scrollNext = !_opts.scrollNext;
-                    _changedDisplay();
+                    // The pages stay as they are.
+                    _update(() => _opts.scrollNext = !_opts.scrollNext);
+                    _saveDisplay();
                   },
             onLock: () {
               _update(() {

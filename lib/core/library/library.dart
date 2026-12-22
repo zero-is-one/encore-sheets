@@ -51,8 +51,9 @@ part 'library_setlist_trash.dart';
 part 'library_sync.dart';
 part 'library_trash.dart';
 
-/// A score in the Trash and when it was deleted.
-typedef TrashedScore = ({Score score, DateTime deletedAt});
+/// A score in the Trash, when it was deleted, and when sync brought that
+/// here (null: deleted on this device).
+typedef TrashedScore = ({Score score, DateTime deletedAt, DateTime? arrivedAt});
 
 /// The library: every score and setlist, the Trash, which setlist is
 /// being played and which score is open. Saved to `library.db` whenever
@@ -104,7 +105,11 @@ class Library extends ChangeNotifier {
        _setlistTrash = [...setlistTrash],
        _trash = [
          for (final t in trash)
-           (score: _withUid(t.score), deletedAt: t.deletedAt),
+           (
+             score: _withUid(t.score),
+             deletedAt: t.deletedAt,
+             arrivedAt: t.arrivedAt,
+           ),
        ],
        _goneScores = {...goneScores},
        _goneSetlists = {...goneSetlists};
@@ -119,6 +124,7 @@ class Library extends ChangeNotifier {
         (
           score: s,
           deletedAt: DateTime.now().subtract(Duration(days: [3, 12][i])),
+          arrivedAt: null,
         ),
     ],
     activeSetlistId: 'spring',
@@ -266,8 +272,8 @@ class Library extends ChangeNotifier {
     return id;
   }
 
-  /// Never one an erased score had: files, links and loaded markings may
-  /// still be kept under it.
+  /// Never one an erased score had, or an unfinished sync used: files, links
+  /// and loaded markings may still be kept under it.
   int get nextScoreId => _nextId ??=
       [
         _lastReservedId,

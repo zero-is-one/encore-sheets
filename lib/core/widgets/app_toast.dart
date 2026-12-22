@@ -9,6 +9,9 @@ import '../theme/encore_theme.dart';
 OverlayEntry? _entry;
 Timer? _timer;
 
+/// What the toast on screen is about, if it said ([hideToastAbout]).
+Object? _about;
+
 /// A button on a toast.
 typedef ToastAction = ({String label, VoidCallback onTap});
 
@@ -32,12 +35,13 @@ void showAppToastIn(
 /// Shows [message] ("Bookmark deleted") with an Undo button, for a delete
 /// that happened at once. Tapping Undo calls [onUndo] and hides the toast;
 /// the next toast, or the timeout, makes the delete final. [more] is a
-/// second button after it.
+/// second button after it; [about]: see [hideToastAbout].
 void showUndoToast(
   BuildContext context,
   String message,
   VoidCallback onUndo, {
   ToastAction? more,
+  Object? about,
 }) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
@@ -47,18 +51,20 @@ void showUndoToast(
     action: context.l10n.commonUndo,
     onAction: onUndo,
     more: more,
+    about: about,
   );
 }
 
 /// Shows [message] in [overlay] with a button, long enough to reach it.
 /// Tapping the button hides the toast, then calls [onAction]. [more] is a
-/// second button after it.
+/// second button after it; [about]: see [hideToastAbout].
 void showActionToastIn(
   OverlayState overlay,
   String message, {
   required String action,
   required VoidCallback onAction,
   ToastAction? more,
+  Object? about,
 }) {
   late final OverlayEntry entry;
   ToastAction hiding(String label, VoidCallback onTap) => (
@@ -79,6 +85,13 @@ void showActionToastIn(
       ],
     ),
   );
+  _about = about;
+}
+
+/// Hides the toast on screen if it was shown with this [about]: its button
+/// would no longer do what it says. Any other stays.
+void hideToastAbout(Object about) {
+  if (_entry case final entry? when _about == about) _hide(entry);
 }
 
 OverlayEntry _show(OverlayState overlay, Duration duration, Widget pill) {
@@ -93,6 +106,7 @@ OverlayEntry _show(OverlayState overlay, Duration duration, Widget pill) {
     ),
   );
   _entry = entry;
+  _about = null;
   overlay.insert(entry);
   _timer = Timer(duration, () => _hide(entry));
   return entry;

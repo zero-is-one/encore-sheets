@@ -15,7 +15,7 @@ extension on LocalApplier {
     var s =
         existing ??
         Score(
-          id: puts.lib.reserveScoreId(),
+          id: _newIds.isEmpty ? puts.lib.reserveScoreId() : _newIds.removeAt(0),
           title: incoming.title,
           uid: incoming.uid,
           addedAt: DateTime.now(),

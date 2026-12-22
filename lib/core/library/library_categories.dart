@@ -65,14 +65,20 @@ extension LibraryCategories on Library {
   }
 
   /// [s]'s values in visible category [uid]: in All Libraries, also its
-  /// values in every category named like it.
+  /// values in every category named like it, one spelled differently in
+  /// another library given once.
   List<String> categoryValuesOf(Score s, String uid) {
     if (categoriesLibrary != null || s.categories.isEmpty) {
       return s.valuesIn(uid);
     }
     final alike = _alikeUids(uid);
     if (alike == null) return s.valuesIn(uid);
-    return [for (final c in alike) ...s.valuesIn(c)];
+    final seen = <String>{};
+    return [
+      for (final c in alike)
+        for (final v in s.valuesIn(c))
+          if (seen.add(foldValue(v))) v,
+    ];
   }
 
   /// The uids of every category named like category [uid] (its own
@@ -327,7 +333,11 @@ extension LibraryCategories on Library {
     for (final (i, t) in _trash.indexed.toList()) {
       final s = byId[t.score.id];
       if (s == null) continue;
-      _trash[i] = _changes.trash[s.id] = (score: s, deletedAt: t.deletedAt);
+      _trash[i] = _changes.trash[s.id] = (
+        score: s,
+        deletedAt: t.deletedAt,
+        arrivedAt: t.arrivedAt,
+      );
     }
     updateAll(edited);
   }

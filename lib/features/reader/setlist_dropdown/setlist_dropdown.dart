@@ -199,7 +199,10 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
     super.didUpdateWidget(old);
     // The reader moved on to another piece.
     if (widget.slot != old.slot || widget.setlist.id != old.setlist.id) {
-      _openSlot = widget.slot;
+      // Its slot as saved now: the reader still counts by the order before
+      // a change made here.
+      final at = _setlist.slotNear(_openId, widget.slot);
+      _openSlot = at < 0 ? widget.slot : at;
     }
   }
 

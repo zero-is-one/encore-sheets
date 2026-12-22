@@ -186,6 +186,23 @@ void main() {
     expect(calls.edited.last, 1);
   });
 
+  testWidgets('moving on after a reorder marks the piece now read', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _tap(tester, find.byTooltip('Select'));
+    await _tap(tester, find.text('Nocturne Op. 9 No. 2'));
+    await _tap(tester, find.text('Move to…'));
+    await _tap(tester, find.text('Play next'));
+    // The reader turns to its next piece, still by the order it opened
+    // with.
+    await _pump(tester, slot: 2);
+    final open = tester.widget<ScoreListRow>(
+      find.ancestor(of: find.text('OPEN'), matching: find.byType(ScoreListRow)),
+    );
+    expect(open.score.title, 'Gymnopédie No. 1');
+  });
+
   testWidgets('select mode shows a grip on every piece', (tester) async {
     await _pump(tester);
     await _tap(tester, find.byTooltip('Select'));

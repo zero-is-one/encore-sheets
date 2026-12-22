@@ -1,13 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:material_ui/material_ui.dart';
-import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/unsaved_work.dart';
 import '../../../core/window_mode.dart';
 import '../score_view/score_layout.dart';
 import 'bookmark.dart';
@@ -15,10 +14,10 @@ import 'bookmark_import.dart';
 import 'bookmark_items.dart';
 import 'button_action.dart';
 import 'mark_models.dart';
-import 'page_analysis.dart';
 import 'piece_pages.dart';
 import 'practice_notes.dart';
 import 'score_marks_json.dart';
+import 'score_zones.dart';
 
 export 'bookmark.dart';
 export 'button_action.dart';
@@ -27,7 +26,7 @@ export 'practice_notes.dart';
 
 /// Bookmarks, jump links, on-page buttons, half-page splits and practice
 /// notes of one score ([of]), saved to `marks/<id>.json` on every [changed].
-class ScoreMarks extends ChangeNotifier with ScoreNotes {
+class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   ScoreMarks._(this.id);
 
   /// No marks yet (for loading).
@@ -63,11 +62,24 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   /// nothing is saved to disk.
   static ScoreMarks of(int id) => _all.putIfAbsent(id, () {
     if (!AppStorage.persistent) return ScoreMarks._sample(id);
+    if (!UnsavedWork.savers.contains(saveWaiting)) {
+      UnsavedWork.savers.add(saveWaiting);
+    }
     final json = AppStorage.read('marks/$id');
     final m = marksFromJson(id, json ?? const {})..saved = json;
     onRead?.call(m);
     return m..ownedPieces.addAll(pieceUids(m));
   });
+
+  /// The app is closing or going to the background: saves the notes being
+  /// typed and zooms that wait a moment to be. Their timers still run, for
+  /// what listens. Null: nothing to wait for ([UnsavedWork.savers]).
+  static Future<bool>? saveWaiting() {
+    for (final m in loaded) {
+      if (m.typing || m._zoomSave != null) m.saveMarks();
+    }
+    return null;
+  }
 
   /// The marks loaded so far.
   static List<ScoreMarks> get loaded => [..._all.values];
@@ -125,7 +137,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
     _zoomSave?.cancel();
     _zoomSave = null;
     dropTyped();
-    _endZoneSearch();
+    endZoneSearch();
   }
 
   /// Goes on from [old], which was changed behind: what wasn't saved there
@@ -149,6 +161,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
     zoomed();
   }
 
+  @override
   int revision = 0;
   final int id;
   final List<Bookmark> bookmarks = [];
@@ -196,127 +209,6 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
     binding.schedulerPhase == SchedulerPhase.persistentCallbacks
         ? binding.addPostFrameCallback((_) => m.notifyListeners())
         : m.notifyListeners();
-  }
-
-  /// Reflow: the systems found on each page (page fractions, top to
-  /// bottom), detected from the rendered page (see `detectSystems`) or
-  /// set by hand. [zonesOf] falls back to an even guess.
-  final Map<int, List<Rect>> zones = {};
-
-  /// Per-page crop (page fractions) and straightening (degrees), applied
-  /// when the page is drawn.
-  final Map<int, Rect> crops = {};
-  final Map<int, double> angles = {};
-
-  /// Five even bands: a page's zones until its systems are found.
-  static final _guess = [
-    for (var i = 0; i < 5; i++)
-      Rect.fromLTWH(0.05, 0.13 + i * 0.165, 0.9, 0.15),
-  ];
-
-  /// [page]'s zones, stored (the even guess when it has none) so the zone
-  /// editor can change them in place.
-  List<Rect> zonesOf(int page) => zones.putIfAbsent(page, () => [..._guess]);
-
-  /// [page]'s zones to show, the even guess when it has none. Unlike
-  /// [zonesOf] it stores nothing, so [detectZones] still looks at the page.
-  List<Rect> shownZonesOf(int page) => zones[page] ?? _guess;
-
-  /// Reflow's search for systems ([detectZones]): how many of the pages it
-  /// is looking at are done, while it runs; null otherwise.
-  final zoneSearch = ValueNotifier<({int done, int total})?>(null);
-
-  /// Pages [detectZones] hasn't reached yet: Reflow leaves them out.
-  final Set<int> _zonesPending = {};
-
-  /// Pages looked at since the app started where no systems were found:
-  /// not looked at again until the next start.
-  final Set<int> _noSystems = {};
-
-  bool zonesPending(int page) => _zonesPending.contains(page);
-
-  /// Some page after [page] is still waiting for [detectZones].
-  bool zonesPendingAfter(int page) => _zonesPending.any((p) => p > page);
-
-  /// A search for systems is running ([detectZones]).
-  bool get findingZones => _zonesPending.isNotEmpty;
-
-  /// No systems found or set for [page] yet. A stored even guess counts as
-  /// none: older versions stored it before the page was looked at.
-  bool _needsZones(int page) => switch (zones[page]) {
-    _ when _noSystems.contains(page) => false,
-    null => true,
-    final z => listEquals(z, _guess),
-  };
-
-  /// Finds the systems on every page of [doc] that has none yet (Reflow):
-  /// page [from] first, then on to the end, then the pages before it, so
-  /// the music where the reader is shows first. Reports each page as it's
-  /// done ([zoneSearch], and a new [revision]) and saves once at the end.
-  /// Does nothing while one is already looking through [doc]; one looking
-  /// through a document from before stops. A page that can't be drawn (its
-  /// document was closed) is left to be looked at next time.
-  Future<void> detectZones(PdfDocument doc, {int from = 0}) async {
-    final n = doc.pages.length;
-    if (n == 0 || (findingZones && identical(doc, _zoneDoc))) return;
-    _endZoneSearch();
-    final start = from.clamp(0, n - 1);
-    final todo = [
-      for (var i = 0; i < n; i++)
-        if (_needsZones((start + i) % n)) (start + i) % n,
-    ];
-    if (todo.isEmpty) return;
-    _zonesPending.addAll(todo);
-    _zoneDoc = doc;
-    final search = ++_zoneSearches;
-    // Called while the reader builds: a new revision, so what it shows
-    // leaves these pages out, but no notice.
-    revision++;
-    zoneSearch.value = (done: 0, total: todo.length);
-    try {
-      for (final (i, p) in todo.indexed) {
-        final systems = await detectSystems(doc.pages[p]);
-        if (search != _zoneSearches) return;
-        if (systems == null || !_needsZones(p)) {
-          // Not drawn, or set by hand in the zone editor meanwhile: kept.
-        } else if (systems.isEmpty) {
-          zones.remove(p);
-          _noSystems.add(p);
-        } else {
-          zones[p] = systems;
-        }
-        _zonesPending.remove(p);
-        zoneSearch.value = (done: i + 1, total: todo.length);
-        revision++;
-        notifyListeners();
-      }
-    } finally {
-      if (search == _zoneSearches) {
-        _endZoneSearch();
-        changed();
-      }
-    }
-  }
-
-  /// The document being looked through, and a number for each search: one
-  /// that isn't the last has been stopped.
-  PdfDocument? _zoneDoc;
-  int _zoneSearches = 0;
-
-  void _endZoneSearch() {
-    _zoneSearches++;
-    _zoneDoc = null;
-    _zonesPending.clear();
-    zoneSearch.value = null;
-  }
-
-  /// Reset in the zone editor: drops [page]'s zones and looks for its
-  /// systems again (the even guess when none are found).
-  Future<void> redetectPage(PdfDocument doc, int page) async {
-    final systems = await detectSystems(doc.pages[page]);
-    if (systems == null) return;
-    systems.isEmpty ? zones.remove(page) : zones[page] = systems;
-    changed();
   }
 
   /// Half-page split of each page, as a fraction of its height.
@@ -435,8 +327,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
     noStops
       ..clear()
       ..addAll(ns);
-    _noSystems.clear();
-    _endZoneSearch();
+    forgetZoneSearch();
     changed(order: order);
   }
 
@@ -479,6 +370,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   /// and makes no items: the main app does both once handed the bookmarks
   /// ([bookmarksChanged]). [order]: the page edit this is for
   /// ([remapPages]).
+  @override
   void changed({List<int?>? order}) {
     _zoomSave?.cancel();
     _zoomSave = null;

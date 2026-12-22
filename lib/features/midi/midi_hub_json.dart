@@ -50,10 +50,9 @@ extension MidiHubJson on MidiHub {
     }
   }
 
-  /// Reads `midi.json`, if there is one.
-  void load() {
-    if (AppStorage.read('midi') case final j?) applyJson(j);
-  }
+  /// Reads `midi.json`. With none, nothing stays of a library that was
+  /// replaced (at launch there's nothing yet).
+  void load() => applyJson(AppStorage.read('midi') ?? const {});
 
   void save() {
     if (AppStorage.persistent) AppStorage.write('midi', toJson());

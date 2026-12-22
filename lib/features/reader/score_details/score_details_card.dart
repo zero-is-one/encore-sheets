@@ -9,6 +9,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../pages/page_editor_actions.dart';
 import '../../report/problem_messages.dart';
 import '../../trash/earlier_version_actions.dart';
 import 'details_header.dart';
@@ -134,6 +135,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
             (e, stack) => _failed(overlay, 'undoing a new PDF', e, stack),
           ),
         ),
+        about: pagesToast(owner.id),
       );
     } on Object catch (e, stack) {
       _failed(overlay, 'replacing a PDF', e, stack);

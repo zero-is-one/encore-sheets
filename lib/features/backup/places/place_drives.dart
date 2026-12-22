@@ -36,24 +36,47 @@ abstract final class PlaceDrives {
         return FolderDrive(await deviceFolder(where.ref));
       case PlaceKind.folder:
         final chosen = Directory(where.ref);
-        return FolderDrive(
-          chosen.uri.pathSegments.where((s) => s.isNotEmpty).lastOrNull ==
-                  BackupFolder.name
-              ? chosen
-              : Directory.fromUri(
-                  Directory('${chosen.path}/').uri
-                      .resolve(Uri.encodeComponent(BackupFolder.name)),
-                ),
-          inside: chosen,
-        );
+        return FolderDrive(_ownFolder(chosen), inside: chosen);
     }
   }
 
-  /// Where this device's own backups are: [chosen], else Documents ›
+  /// The backups' folder in [chosen], or [chosen] itself when it is one.
+  static Directory _ownFolder(Directory chosen) =>
+      chosen.uri.pathSegments.where((s) => s.isNotEmpty).lastOrNull ==
+          BackupFolder.name
+      ? chosen
+      : Directory.fromUri(
+          Directory('${chosen.path}/').uri
+              .resolve(Uri.encodeComponent(BackupFolder.name)),
+        );
+
+  /// Whether [dir] holds backups itself, as chosen folders once did.
+  static Future<bool> _holdsBackups(Directory dir) async {
+    final copies = Directory('${dir.path}/backups');
+    if (!copies.existsSync()) return false;
+    String last(FileSystemEntity e) => e.path.split(RegExp(r'[/\\]')).last;
+    await for (final device in copies.list()) {
+      if (device is! Directory) continue;
+      try {
+        await for (final f in device.list()) {
+          final path = 'backups/${last(device)}/${last(f)}';
+          if (BackupFolder.nameOf(path) != null) return true;
+        }
+      } on PathAccessException {
+        // Someone else's, not one of ours.
+      }
+    }
+    return false;
+  }
+
+  /// Where this device's own backups are: in [chosen], else Documents ›
   /// Encore Backups on a computer, the app's Backups folder on a tablet
   /// (in the Files app on iPad, in Android › data on Android).
   static Future<Directory> deviceFolder(String chosen) async {
-    if (chosen.isNotEmpty) return Directory(chosen);
+    if (chosen.isNotEmpty) {
+      final dir = Directory(chosen);
+      return await _holdsBackups(dir) ? dir : _ownFolder(dir);
+    }
     if (debugDeviceFolder case final d?) return d;
     final sep = Platform.pathSeparator;
     if (Platform.isAndroid) {

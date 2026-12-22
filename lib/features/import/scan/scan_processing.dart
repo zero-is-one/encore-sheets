@@ -116,11 +116,15 @@ Uint8List _process((Uint8List, ScanLook) job) {
   if (look.quarterTurns % 4 != 0) {
     page = img.copyRotate(page, angle: 90 * (look.quarterTurns % 4));
   }
-  if (look.blackAndWhite) {
-    page = img.grayscale(page);
-    page = img.adjustColor(page, contrast: look.contrast * 1.8);
-  } else {
-    page = img.adjustColor(page, contrast: look.contrast);
+  // As the review shows it.
+  final m = scanMatrix(contrast: look.contrast, bw: look.blackAndWhite);
+  for (final p in page) {
+    final (r, g, b) = (p.r, p.g, p.b);
+    int mixed(int row) =>
+        (m[row] * r + m[row + 1] * g + m[row + 2] * b + m[row + 4])
+            .round()
+            .clamp(0, 255);
+    p.setRgb(mixed(0), mixed(5), mixed(10));
   }
   return img.encodeJpg(page, quality: 85);
 }

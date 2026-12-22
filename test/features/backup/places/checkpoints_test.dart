@@ -124,7 +124,7 @@ void main() {
     for (final p in odd) {
       drive.put(p, 'x', DateTime(2020));
     }
-    drive.put('files/old', 'x', DateTime(2020));
+    drive.put(BackupFolder.fileAt('0' * 40), 'x', DateTime(2020));
     await folder.open();
     for (var h = 0; h < 6; h++) {
       await add(DateTime(2026, 12, 16, h), device: 'b');
@@ -133,7 +133,7 @@ void main() {
     await folder.prune('a', every: CheckpointEvery.day, keep: 1);
     expect(drive.files.keys, containsAll(odd));
     // They can't be read, so the files may be theirs.
-    expect(drive.files, contains('files/old'));
+    expect(drive.files, contains(BackupFolder.fileAt('0' * 40)));
     int of(String device) => drive.files.keys
         .where((p) => BackupFolder.nameOf(p) != null)
         .where((p) => p.startsWith('backups/$device/'))

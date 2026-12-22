@@ -7,6 +7,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
+import '../../core/storage/app_storage.dart';
 import '../../core/window_mode.dart';
 import 'score_window_link.dart';
 import 'score_windows.dart';
@@ -49,11 +50,23 @@ abstract final class ScoreWindowHost {
     _channel.setMethodCallHandler(null);
   }
 
-  /// The window is closing: takes the reader down (closing its PDFs) and
-  /// stops PDFium's worker, so nothing of this engine outlives it.
+  /// The main app is about to replace the library: lets go of it, and
+  /// closes the window.
+  static Future<void> close() async {
+    await release();
+    try {
+      await _channel.invokeMethod<void>('close');
+    } on Object catch (e) {
+      debugPrint('Score window: could not close: $e');
+    }
+  }
+
+  /// The window is closing: takes the reader down (closing its PDFs),
+  /// stops PDFium's worker and closes the library, so nothing of this
+  /// engine outlives it.
   static Future<void> release() async {
     stop();
-    ScoreWindowLink.stop();
+    final bye = ScoreWindowLink.stop();
     released.value = true;
     // The reader leaves on the next frame; its documents close with it.
     final binding = WidgetsBinding.instance;
@@ -67,6 +80,15 @@ abstract final class ScoreWindowHost {
     } on Object catch (e) {
       debugPrint('Score window: could not stop the PDF worker: $e');
     }
+    if (AppStorage.readOnly) {
+      try {
+        await Library.close();
+      } on Object catch (e) {
+        debugPrint('Score window: could not close the library: $e');
+      }
+      AppStorage.closeDatabase();
+    }
+    bye();
   }
 
   /// Tells the native window the [score] and 0-based [page] showing (no

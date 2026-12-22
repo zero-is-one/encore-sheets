@@ -45,7 +45,7 @@ Tap a place to change how it works. Each place has its own settings:
 - **Schedule, Checkpoints:** **Keep older copies too** keeps checkpoints beside the latest copy, so you can go back to something you deleted or changed. Choose one from every **Day**, **Week**, **2 weeks** or **Month**, and **How many to keep**, up to 12. When there's a new one, the oldest goes. New places keep 5, one from every week. In a place you back up manually, the older copies are simply the backups before the latest one, so there is only **How many to keep**. With the switch off only the latest copy is kept.
 - **What goes in:** scores, markings and setlists are always in. **Recordings & practice tracks**, **App settings** (preferences, assistant connections, search history, import and print options, tuning) and **Pedal & MIDI bindings** can be left out.
 - **Backups here:** the copies in this place.
-- **Change account** and **Use cellular data**, for a cloud place. Without cellular data, backups are only made on Wi‑Fi. On Windows, **Save to** changes the folder of the other kinds.
+- **Change account** and **Use cellular data**, for a cloud place. Without cellular data, backups are only made on Wi‑Fi. On Windows, **Save to** changes the folder of the other kinds. The backups go in a folder named Encore Sheets Backup inside the one you choose.
 - **Remove this place** stops backing up there. The backups already there are kept.
 
 Good to know:
@@ -59,7 +59,7 @@ Good to know:
 
 Open **Tools › Backup** and choose **Restore**. The list shows every copy in your places: the **Latest** one, the ones **Kept by you** and the **Checkpoints**, with icons for the places that have them. Copies from your other devices are listed with the device's name. Tap one, then choose what should happen:
 
-- **Replace this library:** your library goes back to how it was in that copy. A snapshot of your markings and setlists is kept first, and the last copy from before the restore stays in your places for 30 days. **Restore app settings** and **Restore pedal & MIDI bindings** choose whether those come back too. A copy made without recordings leaves the ones on this device alone.
+- **Replace this library:** your library goes back to how it was in that copy. Open tabs and score windows close. A snapshot of your markings and setlists is kept first, and the last copy from before the restore stays in your places for 30 days. **Restore app settings** and **Restore pedal & MIDI bindings** choose whether those come back too. A copy made without recordings leaves the ones on this device alone.
 - **Add to this library:** brings in what's missing or newer. You see every change first. This is the same as **Sync › Merge from a backup**.
 
 If you see **Restore incomplete**, some files were missing or damaged. Open the library to see how many files came back and the first missing file. **Try again** retries the missing files. **Close** clears the warning and stops retries. If the files are still missing, try an earlier copy.

@@ -58,6 +58,17 @@ void main() {
     expect(find.text(second.name), findsOneWidget);
   });
 
+  testWidgets('search ignores accents', (tester) async {
+    Library.shared.saveSetlist(
+      const Setlist(id: 'new', name: 'Fête', meta: '', scoreIds: []),
+    );
+    await _pump(tester);
+    await _tap(tester, find.byTooltip('Search'));
+    await tester.enterText(find.byType(TextField), 'fete');
+    await tester.pumpAndSettle();
+    expect(find.text('Fête'), findsOneWidget);
+  });
+
   testWidgets('the Select icon starts select mode; Cancel leaves it', (
     tester,
   ) async {

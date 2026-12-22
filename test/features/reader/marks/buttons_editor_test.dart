@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/l10n/l10n.dart';
+import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/widgets/encore_widgets.dart';
 import 'package:encore_sheets/features/reader/marks/action_buttons_editor.dart';
 import 'package:encore_sheets/features/reader/marks/buttons_editor_layer.dart';
@@ -217,6 +218,43 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Less');
     e.undo();
     expect(m.buttons.single.value, '');
+  });
+
+  testWidgets("Open score's page can be emptied to type another", (
+    tester,
+  ) async {
+    Library.shared = Library.sample();
+    final uid = Library.shared.visibleScores.first.uid;
+    final b = PageButton(
+      page: 0,
+      at: Offset.zero,
+      label: '',
+      action: ButtonAction.openScore,
+      value: '$uid:3',
+    );
+    final e = await _open(tester, ScoreMarks.empty(1)..buttons.add(b));
+    e.selectButton(b);
+    await tester.pumpAndSettle();
+    final field = find.byType(TextField).last;
+    String text() => tester.widget<TextField>(field).controller!.text;
+    expect(text(), '3');
+    for (final typed in ['', '0', '']) {
+      await tester.enterText(field, typed);
+      await tester.pumpAndSettle();
+      expect(text(), typed);
+      expect(b.value, '$uid:3');
+    }
+    await tester.enterText(field, '5');
+    await tester.pumpAndSettle();
+    expect(text(), '5');
+    expect(b.value, '$uid:5');
+    // Left empty: the page it still opens shows again.
+    await tester.enterText(field, '');
+    await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pumpAndSettle();
+    expect(text(), '5');
+    expect(b.value, '$uid:5');
   });
 
   testWidgets('from the pencil, the note takes the keyboard', (tester) async {

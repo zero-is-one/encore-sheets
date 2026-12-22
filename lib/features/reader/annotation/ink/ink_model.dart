@@ -284,6 +284,13 @@ class ScoreInk extends ChangeNotifier {
   /// Repaints (after layers are shown, hidden or renamed).
   void touch() => notifyListeners();
 
+  /// Repaints every score's ink, for a change to a layer they share.
+  static void touchAll() {
+    for (final ink in [..._all.values, ..._covers.values]) {
+      ink.touch();
+    }
+  }
+
   /// Copies every item on layer [from] onto layer [to].
   void copyLayer(int from, int to) {
     for (final p in [...pages.keys]) {

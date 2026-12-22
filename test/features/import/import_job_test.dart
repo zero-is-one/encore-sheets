@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/features/import/import_options.dart';
 import 'package:encore_sheets/features/import/job/chordpro.dart';
 import 'package:encore_sheets/features/import/job/import_fingerprints.dart';
+import 'package:encore_sheets/features/import/job/import_job.dart';
 import 'package:encore_sheets/features/import/job/import_naming.dart';
 import 'package:encore_sheets/features/import/job/import_units.dart';
 import 'package:encore_sheets/features/import/job/pdf_title.dart';
@@ -172,6 +174,22 @@ void main() {
     expect(back.after, AfterImport.details);
     expect(back.title, '');
     expect(back.groups.tags, isEmpty);
+  });
+
+  test('trying again keeps the title typed for the only file', () {
+    ImportJob job(int files) => ImportJob(
+      [
+        for (var i = 0; i < files; i++)
+          ImportUnit(ImportKind.pdf, [_file('$i.pdf')]),
+      ],
+      const ImportOptions(title: 'Minuet'),
+      library: Library.sample(),
+    );
+    final one = job(1);
+    expect(one.retry(one.units).options.title, 'Minuet');
+    // Of several files, the one left didn't get it the first time either.
+    final two = job(2);
+    expect(two.retry([two.units.first]).options.title, '');
   });
 
   test('images named with very long numbers join in order', () {

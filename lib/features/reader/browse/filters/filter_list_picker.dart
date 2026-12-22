@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/values/value_match.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../popover_controls.dart';
 
@@ -99,12 +100,12 @@ class _FilterListPickerState<T> extends State<FilterListPicker<T>> {
     );
     if (!_open) return summary;
 
-    final q = _query.toLowerCase();
+    final q = foldValue(_query);
     final rows = [
       for (final first in [true, false])
         for (final o in widget.options)
           if (_pinned.contains(o.$1) == first &&
-              (q.isEmpty || o.$2.toLowerCase().contains(q)))
+              (q.isEmpty || foldValue(o.$2).contains(q)))
             o,
     ];
     return Column(

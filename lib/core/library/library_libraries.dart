@@ -183,6 +183,8 @@ extension LibraryLibraries on Library {
 
   /// Moves setlist [id] (and so its folder's place) to library [uid].
   void moveSetlistToLibrary(String id, String uid) {
+    final old = setlistById(id);
+    if (old?.library != uid) _keepFolderOf(old);
     _setlists = [
       for (final l in _setlists)
         l.id == id ? l.copyWith(library: uid, updatedAt: DateTime.now()) : l,

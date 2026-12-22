@@ -21,6 +21,28 @@ void main() {
     });
   });
 
+  test('the pages scores were left on go with the library', () {
+    final here = bytes({
+      'language': 'en',
+      'lastPage': {'1': 4},
+    });
+    final theirs = bytes({
+      'language': 'fr',
+      'lastPage': {'1': 2},
+    });
+    expect(read(BackupContents.prefsFor(theirs, {})), {
+      'lastPage': {'1': 2},
+    });
+    expect(read(BackupContents.mergePrefs(here, theirs, {})), {
+      'language': 'en',
+      'lastPage': {'1': 2},
+    });
+    // One that doesn't say: not those of the library it replaces.
+    expect(read(BackupContents.mergePrefs(here, bytes({}), {})), {
+      'language': 'en',
+    });
+  });
+
   test('restoring without settings brings back the shared layers', () {
     final here = bytes({
       'language': 'en',

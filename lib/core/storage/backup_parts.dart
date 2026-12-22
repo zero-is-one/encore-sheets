@@ -57,6 +57,10 @@ abstract final class BackupContents {
   /// layers all scores share, which its ink is on.
   static const layerPrefs = {'layers', 'layersOrdered', 'deletedLayers'};
 
+  /// The key of `prefs` with the page each score was left on, by its id:
+  /// only of use with the library it came with.
+  static const pagesPref = 'lastPage';
+
   static const prefsFile = 'prefs.json';
 
   /// Whether [name], a file in a backup, stays inside the library folder:
@@ -104,7 +108,7 @@ abstract final class BackupContents {
   };
 
   /// `prefs.json` ([bytes]) with only what [parts] cover: the keys with
-  /// [BackupPart.bindings], the shared layers always, the rest with
+  /// [BackupPart.bindings], what's the library's always, the rest with
   /// [BackupPart.settings]. Null when nothing is left.
   static List<int>? prefsFor(List<int> bytes, Set<BackupPart> parts) {
     final all = _decode(bytes);
@@ -113,15 +117,19 @@ abstract final class BackupContents {
     final rest = parts.contains(BackupPart.settings);
     final out = {
       for (final e in all.entries)
-        if (e.key == keysPref ? keys : rest || layerPrefs.contains(e.key))
+        if (e.key == keysPref ? keys : rest || _isLibrarys(e.key))
           e.key: e.value,
     };
     return out.isEmpty ? null : utf8.encode(jsonEncode(out));
   }
 
+  static bool _isLibrarys(String key) =>
+      key == pagesPref || layerPrefs.contains(key);
+
   /// The `prefs.json` to write when restoring [parts] of [backup] over
   /// this device's [here]: what [parts] cover from the backup (when it
-  /// has it) and the shared layers, the rest from here. Null to leave this device's file alone.
+  /// has it), the shared layers and the pages scores were left on, the rest
+  /// from here. Null to leave this device's file alone.
   static List<int>? mergePrefs(
     List<int>? here,
     List<int> backup,
@@ -133,17 +141,21 @@ abstract final class BackupContents {
         parts.contains(BackupPart.bindings) && from.containsKey(keysPref);
     final rest =
         parts.contains(BackupPart.settings) &&
-        from.keys.any((k) => k != keysPref && !layerPrefs.contains(k));
+        from.keys.any((k) => k != keysPref && !_isLibrarys(k));
     final layers = from.containsKey('layers');
-    if (!keys && !rest && !layers) return null;
     final mine = here == null ? null : _decode(here);
+    final pages =
+        from.containsKey(pagesPref) || (mine?.containsKey(pagesPref) ?? false);
+    if (!keys && !rest && !layers && !pages) return null;
     final restFrom = rest ? from : mine;
     final keysFrom = keys ? from : mine;
     final layersFrom = layers ? from : mine;
     final out = <String, Object?>{
       for (final e in (restFrom ?? const {}).entries)
-        if (e.key != keysPref && !layerPrefs.contains(e.key)) e.key: e.value,
+        if (e.key != keysPref && !_isLibrarys(e.key)) e.key: e.value,
       for (final k in layerPrefs) k: ?layersFrom?[k],
+      // Never this device's: they're of the library being replaced.
+      pagesPref: ?from[pagesPref],
       keysPref: ?keysFrom?[keysPref],
     };
     return utf8.encode(jsonEncode(out));

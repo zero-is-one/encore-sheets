@@ -7,6 +7,7 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../../../core/widgets/floating_card.dart';
 import '../../settings/prefs_store.dart';
+import '../annotation_session.dart';
 import '../ink/ink_model.dart';
 import 'layer_moves.dart';
 import 'layers_window_prefs.dart';
@@ -45,6 +46,7 @@ class LayersWindow extends StatelessWidget {
     if (ink.owns(l)) ink.saveLayers();
     PrefsStore.save();
     ink.touch();
+    AnnotationSession.layersChanged();
   }
 
   @override

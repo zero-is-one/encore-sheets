@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../app.dart';
 import '../../core/library/library.dart';
+import '../../core/pdf/open_documents.dart';
 import '../../core/storage/backup.dart';
 import '../ai/ai_store.dart';
 import '../import/cloud/cloud_accounts.dart';
@@ -17,7 +18,9 @@ import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/stamps/stamps.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/practice/audio_library.dart';
+import '../reader/search/page_text_index.dart';
 import '../reader/settings/prefs_store.dart';
+import '../reader/tabs/reader_tabs.dart';
 import '../share/share_export.dart';
 import 'places/backup_places.dart';
 import 'places/library_restore.dart';
@@ -83,14 +86,31 @@ Future<void> restoreBackupFile(
   bool settings = true,
   bool bindings = true,
 }) => BackupPlaces.shared.hold(
-  () => LibraryRestore.shared.replacedBy(
-    () => Backups.restoreFile(file, settings: settings, bindings: bindings),
-  ),
+  () => LibraryRestore.shared.replacedBy(() async {
+    // Every PDF is replaced, and an open one can't be on Windows: the
+    // reader behind this lets go of its own, and gets it back if this fails.
+    final reopen = OpenDocuments.close();
+    PageTextIndex.performing(OpenDocuments, true);
+    try {
+      await Backups.restoreFile(
+        file,
+        settings: settings,
+        bindings: bindings,
+        replaced: PrefsStore.load,
+      );
+    } on Object {
+      reopen();
+      rethrow;
+    } finally {
+      PageTextIndex.performing(OpenDocuments, false);
+    }
+  }),
 );
 
 /// Reloads the library, marks, ink, preferences and pedal and MIDI
-/// bindings from disk after a restore, and reopens the home screen on them.
-Future<void> reloadAfterRestore(BuildContext context) async {
+/// bindings from disk after a restore, and reopens the home screen on them
+/// in [navigator], the app's.
+Future<void> reloadAfterRestore(NavigatorState navigator) async {
   ScoreMarks.clearCache();
   ScoreInk.clearCache();
   // This device's accounts stay connected, whichever the backup had.
@@ -103,8 +123,10 @@ Future<void> reloadAfterRestore(BuildContext context) async {
   PrefsStore.load();
   MidiHub.shared.load();
   PracticeLog.shared.reload();
-  if (!context.mounted) return;
-  await Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+  if (!navigator.mounted) return;
+  // They go by the replaced library's ids.
+  ReaderTabs.shared.reset();
+  await navigator.pushAndRemoveUntil(
     MaterialPageRoute<void>(builder: (_) => homeScreen()),
     (_) => false,
   );

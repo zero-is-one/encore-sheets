@@ -78,7 +78,8 @@ class _InkCanvasState extends State<InkCanvas> {
   int? _pointer;
   bool _stylus = false;
 
-  /// The stylus whose stroke another touch dropped, until it lifts.
+  /// The stylus whose press is done with (another touch dropped its stroke,
+  /// or it let a stamp go), until it lifts.
   int? _droppedStylus;
 
   /// Fingers on this page, and when the touch drawing went down.
@@ -386,7 +387,7 @@ class _InkCanvasState extends State<InkCanvas> {
     if (_moveFrom case final from?) {
       _hideLoupe();
       final moved = _commitMove(drop: cancelled);
-      _dropGrabbed(moved: moved);
+      _dropGrabbed(tapped: !moved && !cancelled);
       if (!moved && !cancelled) _selectTap(from, e.timeStamp);
       return;
     }

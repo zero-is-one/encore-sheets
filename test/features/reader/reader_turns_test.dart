@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
@@ -10,10 +12,12 @@ import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
+import 'package:encore_sheets/features/reader/widgets/autoscroll_transport.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_popover_layer.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 import '../../helpers/localized_app.dart';
 import '../ensemble/ensemble_helpers.dart';
@@ -60,6 +64,154 @@ void main() {
     expect(page(tester), 2);
     expect(find.text('End of setlist'), findsNothing);
     await closeReader(tester);
+  });
+
+  group('spreads through a setlist', () {
+    late Score c;
+    void spreads(DisplayOptions o) => o
+      ..twoUp = true
+      ..advance = PageAdvance.visible;
+    PdfDocument? open(WidgetTester tester) => readerView(tester).document;
+
+    setUp(() {
+      c = sampleScores[2];
+      Library.bumpRevision(c.id);
+    });
+
+    /// Real time for a PDF to open in, until [done].
+    Future<void> opens(WidgetTester tester, bool Function() done) async {
+      for (var i = 0; i < 40 && !done(); i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await settleReader(tester);
+      }
+    }
+
+    /// Every PDF asset waits, then can't be read.
+    Completer<ByteData?> holdPdfs(WidgetTester tester) {
+      final held = Completer<ByteData?>();
+      var holding = true;
+      addTearDown(() => holding = false);
+      final assets = Platform.environment['UNIT_TEST_ASSETS']!;
+      tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+        'flutter/assets',
+        (message) async {
+          final key = Uri.decodeFull(
+            utf8.decode(message!.buffer.asUint8List()),
+          );
+          if (holding && key.endsWith('.pdf')) return held.future;
+          return File('$assets/$key').readAsBytesSync().buffer.asByteData();
+        },
+      );
+      return held;
+    }
+
+    bool facing(WidgetTester tester) => readerView(tester).nextPiece != null;
+
+    testWidgets('a turn on an odd last page waits for the page beside it', (
+      tester,
+    ) async {
+      final first = FakePdf(3);
+      openPdf(a, first);
+      await pumpReader(tester, [a, b], display: spreads);
+      await next(tester);
+      expect(page(tester), 2);
+      await next(tester);
+      expect(open(tester), first);
+      await opens(tester, () => facing(tester));
+      var rounds = 0;
+      await opens(tester, () => rounds++ == 5);
+      // Its first page shows beside the last one: that was the turn.
+      expect(facing(tester), isTrue);
+      expect(open(tester), first);
+      expect(page(tester), 2);
+      await next(tester);
+      expect(open(tester), isNot(first));
+      expect(page(tester), 1);
+      await closeReader(tester);
+    });
+
+    testWidgets('turns queued while it waited each count once', (tester) async {
+      final first = FakePdf(3);
+      openPdf(a, first);
+      await pumpReader(tester, [a, b], display: spreads);
+      await next(tester);
+      await next(tester);
+      await next(tester);
+      expect(open(tester), first);
+      await opens(tester, () => open(tester) != first);
+      expect(open(tester), isNot(first));
+      expect(page(tester), 1);
+      await closeReader(tester);
+    });
+
+    testWidgets('a next piece that will not open is passed over', (
+      tester,
+    ) async {
+      final pdfs = holdPdfs(tester);
+      final (first, last) = (FakePdf(3), FakePdf(4));
+      openPdf(a, first);
+      openPdf(c, last);
+      await pumpReader(tester, [a, b, c], display: spreads);
+      await next(tester);
+      await next(tester);
+      expect((open(tester), page(tester)), (first, 2));
+      pdfs.complete(null);
+      await opens(tester, () => facing(tester));
+      var rounds = 0;
+      await opens(tester, () => rounds++ == 5);
+      // The piece after it shows beside the last page.
+      expect(readerView(tester).nextPiece?.document, last);
+      expect((open(tester), page(tester)), (first, 2));
+      await next(tester);
+      expect((open(tester), page(tester)), (last, 1));
+      await closeReader(tester);
+    });
+
+    testWidgets('back into a piece not open yet lands on its last spread', (
+      tester,
+    ) async {
+      final last = FakePdf(4);
+      openPdf(b, last);
+      await pumpReader(tester, [a, b], display: spreads, slot: 1);
+      expect(open(tester), last);
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+      await settleReader(tester);
+      expect(open(tester), last);
+      await opens(tester, () => open(tester) != last);
+      final view = readerView(tester);
+      expect(view.document, isNot(last));
+      expect(view.page, view.document.pages.length - 2);
+      await closeReader(tester);
+    });
+
+    testWidgets('Continue into the next piece leaves the page as it is', (
+      tester,
+    ) async {
+      openPdf(a, FakePdf(6));
+      openPdf(b, FakePdf(3));
+      await pumpReader(tester, [a, b], display: twoPagesOneByOne);
+      ReaderPrefs.shared.gestures[ReaderGesture.hold] = ReaderAction.autoscroll;
+      addTearDown(() => ReaderPrefs.shared.gestures.remove(ReaderGesture.hold));
+      await next(tester);
+      expect(page(tester), 1);
+      readerView(tester).onGesture!(ReaderGesture.hold);
+      await settleReader(tester);
+      final transport = tester.widget<AutoscrollTransport>(
+        find.byType(AutoscrollTransport),
+      );
+      transport.onNext!();
+      await settleReader(tester);
+      expect(
+        tester
+            .widget<AutoscrollTransport>(find.byType(AutoscrollTransport))
+            .next,
+        !transport.next,
+      );
+      expect(page(tester), 1);
+      await closeReader(tester);
+    });
   });
 
   testWidgets('auto-advance goes on after a jump while it waited', (

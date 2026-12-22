@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import 'open_documents.dart';
 import 'page_shape.dart';
 
 /// Opens [documentRef] and builds with its document (null while it
@@ -33,7 +34,8 @@ class DocumentBuilder extends StatefulWidget {
   State<DocumentBuilder> createState() => _DocumentBuilderState();
 }
 
-class _DocumentBuilderState extends State<DocumentBuilder> {
+class _DocumentBuilderState extends State<DocumentBuilder>
+    implements OpenDocumentHolder {
   late PdfDocumentListenable _listenable;
   StreamSubscription<PdfDocumentEvent>? _events;
   PdfDocument? _document;
@@ -45,9 +47,16 @@ class _DocumentBuilderState extends State<DocumentBuilder> {
   /// shows meanwhile (with null), not the error.
   bool _retrying = false;
 
+  /// Its file is closed for a moment ([OpenDocuments]): [_document] from
+  /// before is still built with, so what's on screen stays, until it's
+  /// open again ([_reopening]: on its way).
+  bool _closed = false;
+  bool _reopening = false;
+
   @override
   void initState() {
     super.initState();
+    OpenDocuments.add(this);
     unawaited(pdfrxFlutterInitialize());
     _listen();
   }
@@ -56,15 +65,42 @@ class _DocumentBuilderState extends State<DocumentBuilder> {
   void didUpdateWidget(DocumentBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.documentRef.key == oldWidget.documentRef.key) return;
+    if (_closed) {
+      if (_reopening) {
+        _listenable.removeListener(_changed);
+        reopenDocuments();
+      }
+      return;
+    }
     _listenable.removeListener(_changed);
     _listen();
   }
 
   @override
   void dispose() {
+    OpenDocuments.remove(this);
     _events?.cancel();
     _listenable.removeListener(_changed);
     super.dispose();
+  }
+
+  @override
+  void closeDocuments() {
+    _closed = true;
+    _reopening = false;
+    _events?.cancel();
+    _events = null;
+    _listenable.removeListener(_changed);
+  }
+
+  @override
+  void reopenDocuments() {
+    if (!_closed) return;
+    _reopening = true;
+    _listenable = widget.documentRef.resolveListenable()..addListener(_changed);
+    unawaited(_listenable.load());
+    // Open already, for another widget.
+    if (_listenable.loadAttempted) _changed();
   }
 
   void _listen() {
@@ -76,6 +112,10 @@ class _DocumentBuilderState extends State<DocumentBuilder> {
   /// The document opened, failed, or was replaced.
   void _changed() {
     if (!mounted) return;
+    if (_closed) {
+      if (!_listenable.loadAttempted) return;
+      _closed = _reopening = false;
+    }
     _follow(_listenable.document);
     setState(() {});
   }
@@ -125,6 +165,7 @@ class _DocumentBuilderState extends State<DocumentBuilder> {
 
   @override
   Widget build(BuildContext context) {
+    if (_closed) return widget.builder(context, _document);
     final document = _listenable.document;
     final error = _listenable.error;
     final onError = widget.errorBuilder;
@@ -137,5 +178,8 @@ class _DocumentBuilderState extends State<DocumentBuilder> {
 
 /// Builds in place of a document that failed to open with [error];
 /// [retry] tries to open it again.
-typedef DocumentErrorBuilder =
-    Widget Function(BuildContext context, Object error, VoidCallback retry);
+typedef DocumentErrorBuilder = Widget Function(
+  BuildContext context,
+  Object error,
+  VoidCallback retry,
+);

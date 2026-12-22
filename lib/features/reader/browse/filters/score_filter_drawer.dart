@@ -54,10 +54,18 @@ List<Widget> scoreFilterSections({
   final tags = {for (final s in scores) ...s.tags}.toList()
     ..sort(compareIndexed);
   final lib = Library.shared;
-  final categoryCounts = {
-    for (final c in categories)
-      c.uid: valueCounts(scores, (s) => lib.categoryValuesOf(s, c.uid)),
-  };
+  // Counted under the category's spelling: another library's may differ.
+  Map<String, int> countsIn(ScoreCategory c) {
+    final spelled = {for (final v in c.values) foldValue(v): v};
+    return valueCounts(
+      scores,
+      (s) => lib
+          .categoryValuesOf(s, c.uid)
+          .map((v) => spelled.putIfAbsent(foldValue(v), () => v)),
+    );
+  }
+
+  final categoryCounts = {for (final c in categories) c.uid: countsIn(c)};
   // A category's values its scores have, in its order (then any a score
   // has that the category no longer lists).
   List<String> used(ScoreCategory c) {

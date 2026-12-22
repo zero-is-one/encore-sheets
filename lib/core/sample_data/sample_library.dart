@@ -15,6 +15,8 @@ export '../library/library.dart'
         LibrarySetlistTrash,
         LibrarySetlists,
         LibraryTrash,
+        TrashedScoreDays,
+        TrashedSetlistDays,
         TrashedScore;
 export '../models/music_library.dart';
 export '../models/score.dart';

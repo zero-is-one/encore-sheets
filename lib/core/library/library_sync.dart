@@ -47,7 +47,8 @@ extension LibrarySync on Library {
     ];
   }
 
-  /// Moves score [uid] to the Trash, as deleted [at].
+  /// Moves score [uid] to the Trash, as deleted [at]. Its days there start
+  /// now.
   void trashSyncedScore(String uid, DateTime at) {
     final s = _liveByUid(uid);
     if (s == null) return;
@@ -55,7 +56,11 @@ extension LibrarySync on Library {
       for (final x in _scores)
         if (x.uid != uid) x,
     ];
-    _trash.insert(0, (score: s, deletedAt: at.toLocal()));
+    _trash.insert(0, (
+      score: s,
+      deletedAt: at.toLocal(),
+      arrivedAt: DateTime.now(),
+    ));
   }
 
   /// Puts [l] in the library by uid, keeping the local id of the one it
@@ -87,10 +92,11 @@ extension LibrarySync on Library {
     _setlists = [..._setlists, l.copyWith(id: id)];
   }
 
-  /// Moves setlist [uid] to the Trash, as deleted [at].
+  /// Moves setlist [uid] to the Trash, as [trashSyncedScore].
   void trashSyncedSetlist(String uid, DateTime at) {
     final l = setlistByUid(uid);
-    if (l != null) _toSetlistTrash([l], at.toLocal());
+    if (l == null) return;
+    _toSetlistTrash([l], at.toLocal(), arrivedAt: DateTime.now());
   }
 
   /// Score [from] takes uid [to] (the same piece the other side knows by
@@ -113,13 +119,50 @@ extension LibrarySync on Library {
       _trash[t] = (
         score: _trash[t].score.copyWith(uid: to),
         deletedAt: _trash[t].deletedAt,
+        arrivedAt: _trash[t].arrivedAt,
       );
     }
     for (final (i, x) in _trash.indexed.toList()) {
       if (x.score.parent != from) continue;
-      _trash[i] = (score: x.score.copyWith(parent: to), deletedAt: x.deletedAt);
+      _trash[i] = (
+        score: x.score.copyWith(parent: to),
+        deletedAt: x.deletedAt,
+        arrivedAt: x.arrivedAt,
+      );
     }
   }
+
+  /// Ids for [count] new scores of a sync, saved before anything is written
+  /// under them: if the app closes before the scores are saved, no other
+  /// score gets an id with their markings. Those a sync left that way come
+  /// first, without what it wrote.
+  Future<List<int>> holdScoreIds(int count) async {
+    if (count == 0) return [];
+    final left = _heldLeft;
+    for (final id in left.take(count)) {
+      for (final kind in ['marks', 'ink', 'practice']) {
+        AppStorage.remove('$kind/$id');
+      }
+    }
+    final held = [
+      ...left,
+      for (var i = left.length; i < count; i++) reserveScoreId(),
+    ];
+    LibraryTrash._saveIds(held.reduce(math.max), held);
+    await AppStorage.flush();
+    return held.take(count).toList();
+  }
+
+  /// The scores with the ids of [holdScoreIds] are saved.
+  void releaseScoreIds() {
+    if (LibraryTrash._heldIds.isNotEmpty) LibraryTrash._saveIds(0, _heldLeft);
+  }
+
+  /// The held ids no score has.
+  List<int> get _heldLeft => [
+    for (final id in LibraryTrash._heldIds)
+      if (tryById(id) == null) id,
+  ];
 
   /// Every live score's uid → local id.
   Map<String, int> get idsByUid => {for (final s in _scores) s.uid: s.id};

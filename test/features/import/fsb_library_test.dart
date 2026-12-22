@@ -263,6 +263,48 @@ void main() {
     expect(ScoreMarks.of(waltz.id).bookmarks, isEmpty);
   });
 
+  test('a setlist gets its own piece of two starting on one page', () async {
+    Map<String, Object?> piece(String title, int last) => {
+      'Title': title,
+      'First Page': 1,
+      'Last Page': last,
+    };
+    final path =
+        await (FsbFixture()
+              ..add(
+                'A.4sb',
+                writeBplist({
+                  'Suite.pdf|title': 'Suites',
+                  'Suite.pdf|bookmarks': [
+                    piece('Suite 1', 4),
+                    piece('Allemande', 2),
+                  ],
+                  '&SYS;setlists': ['&SET;Dances'],
+                  '&SET;Dances': [
+                    for (final t in ['Allemande', 'Suite 1', 'Renamed'])
+                      {...piece(t, 2), 'FilePath': 'Suite.pdf'},
+                  ],
+                }),
+              )
+              ..add(
+                '{%DOCUMENTS_DIR%}/Suite.pdf',
+                await fixturePdf(5, label: 'Suite'),
+              ))
+            .write(await _dir.createTemp('fx'));
+    final backup = await openForScoreBackup(path, name: 'x');
+    await backup.source!.run(
+      OtherAppChoices(parts: OtherAppPart.values.toSet()),
+      progress: (_) {},
+      cancelled: () => false,
+    );
+    final library = Library.shared;
+    final dances = library.setlists.firstWhere((l) => l.name == 'Dances');
+    final titles = [for (final id in dances.scoreIds) library.byId(id).title];
+    expect(titles.take(2), ['Allemande', 'Suite 1']);
+    // One by no name here is still one starting there.
+    expect(titles.last, isIn(['Allemande', 'Suite 1']));
+  });
+
   test('one PDF under two names is two scores, found again after', () async {
     final pdf = await fixturePdf(2, label: 'Twice');
     final path =

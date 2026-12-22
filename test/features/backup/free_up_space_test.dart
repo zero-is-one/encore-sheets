@@ -17,6 +17,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/localized_app.dart';
 
+String _hash(int n) => '$n'.padLeft(40, '0');
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   late Directory tmp;
@@ -53,7 +55,7 @@ void main() {
   Future<void> put(int day, {bool kept = false, int? fileOf}) async {
     final f = await folder();
     final n = fileOf ?? day;
-    final file = (path: 'scores/$n.pdf', hash: 'h$n', size: 1024 * 1024);
+    final file = (path: 'scores/$n.pdf', hash: _hash(n), size: 1024 * 1024);
     await f.drive.write(BackupFolder.fileAt(file.hash), Uint8List(file.size));
     await f.add(
       BackupCopy(
@@ -129,7 +131,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Delete'));
     await settle(tester);
-    expect(File('${tmp.path}/backups/files/h1').existsSync(), isTrue);
+    expect(File('${tmp.path}/backups/files/${_hash(1)}').existsSync(), isTrue);
     await tester.pump(const Duration(seconds: 1));
   });
 

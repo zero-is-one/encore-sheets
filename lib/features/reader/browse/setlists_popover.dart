@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/models/setlist_folders.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/values/value_match.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../../core/window_mode.dart';
@@ -176,7 +177,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
     // The tree already orders its rows. Count and Select all only need
     // membership, including setlists inside collapsed folders.
     if (_inFolders) return _library.visibleSetlists;
-    final q = _query.toLowerCase();
+    final q = foldValue(_query);
     final now = DateTime.now();
     final all = _view.sort == SetlistSort.mine
         ? setlistsIn(setlistTreeRows(_library.folderTree, _nodeOrder))
@@ -185,7 +186,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
       [
         for (final l in all)
           if (_filters.matches(l, now: now) &&
-              (q.isEmpty || '${l.name} ${l.meta}'.toLowerCase().contains(q)))
+              (q.isEmpty || foldValue('${l.name} ${l.meta}').contains(q)))
             l,
       ],
       sort: _view.sort,

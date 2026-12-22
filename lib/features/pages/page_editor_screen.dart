@@ -51,10 +51,12 @@ class PageEditorScreen extends StatelessWidget {
   /// Draws a page; tests pass one to skip loading and rendering the PDF.
   final PageThumbBuilder? thumbBuilder;
 
-  static Future<void> open(BuildContext context, {required Score score}) =>
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => PageEditorScreen(score: score)),
-      );
+  static Future<void> open(BuildContext context, {required Score score}) {
+    hideToastAbout(pagesToast(score.id));
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => PageEditorScreen(score: score)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -262,7 +264,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       final overlay = Overlay.of(context, rootOverlay: true);
       showUndoToast(context, l10n.pagesChangesSaved, () {
         if (before != null) unawaited(_undo(before, overlay, l10n));
-      });
+      }, about: pagesToast(widget.score.id));
       Navigator.of(context).pop();
     });
   }

@@ -303,12 +303,13 @@ class FsbSource implements OtherAppSource {
     final of = units.where((u) => u.pdf.file.toLowerCase() == file).toList();
     if (of.isEmpty) return null;
     final title = e.title.toLowerCase();
-    return of
-            .where((u) => u.item != null && u.item!.first == e.first)
-            .firstOrNull ??
-        of
-            .where((u) => u.item != null && u.title.toLowerCase() == title)
-            .firstOrNull ??
+    bool titled(FsUnit u) => u.title.toLowerCase() == title;
+    final items = of.where((u) => u.item != null);
+    final there = items.where((u) => u.item!.first == e.first);
+    // Several can start on the same page.
+    return there.where(titled).firstOrNull ??
+        there.firstOrNull ??
+        items.where(titled).firstOrNull ??
         of.first;
   }
 

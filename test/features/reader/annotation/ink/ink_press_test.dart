@@ -178,4 +178,62 @@ void main() {
     await tester.pump();
     expect(ink.on(0), hasLength(1));
   });
+
+  for (final (tool, kind) in [
+    (AnnotationTool.text, InkKind.text),
+    (AnnotationTool.stamps, InkKind.stamp),
+  ]) {
+    testWidgets(
+      'a cancelled press on placed ink leaves nothing (${tool.name})',
+      (tester) async {
+        s.tool = tool;
+        final item = InkItem(
+          kind: kind,
+          layer: 0,
+          color: const Color(0xFF000000),
+          width: 40,
+          points: const [Offset(0.4, 0.4)],
+          text: kind == InkKind.text ? 'note' : 'smufl:dynamicMF',
+        );
+        ink.add(0, item);
+        final r = await pump(tester);
+        final b = item.boundsOn(ink.aspectOn(0)).center;
+        final on = r.topLeft + Offset(b.dx * r.width, b.dy * r.height);
+        for (final by in [Offset.zero, const Offset(60, 40)]) {
+          final g = await tester.startGesture(on);
+          expect(s.inkSelection, {0}, reason: 'picked up');
+          if (by != Offset.zero) await g.moveBy(by);
+          await g.cancel();
+          await tester.pump();
+          expect(s.textEdit, isNull);
+          expect(s.inkSelection, isEmpty);
+          expect(ink.on(0).single, same(item));
+        }
+      },
+    );
+  }
+
+  testWidgets('the stylus letting a stamp go still says it lifted', (
+    tester,
+  ) async {
+    s.tool = AnnotationTool.stamps;
+    ink.add(0, _line(0.1));
+    s
+      ..inkPage = 0
+      ..inkSelection = {0};
+    final said = <String>[];
+    s
+      ..onStylusDown = (() => said.add('down'))
+      ..onStylusUp = (() => said.add('up'));
+    final r = await pump(tester);
+    final pen = await tester.startGesture(
+      r.topLeft + Offset(r.width * 0.5, r.height * 0.8),
+      kind: PointerDeviceKind.stylus,
+    );
+    expect(s.inkSelection, isEmpty);
+    expect(said, ['down']);
+    await pen.up();
+    expect(said, ['down', 'up']);
+    expect(ink.on(0), hasLength(1));
+  });
 }

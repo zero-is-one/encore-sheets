@@ -35,6 +35,15 @@ abstract final class PrefsStore {
   /// whenever any of them changes.
   static void load() {
     final j = AppStorage.read('prefs');
+    // Not added to the pages known: those are the replaced library's, after
+    // a restore. (Scores shared for a session, below 0, are in neither.)
+    final pages = (j?['lastPage'] as Map?) ?? const {};
+    ReaderMemory.lastPage = {
+      for (final e in ReaderMemory.lastPage.entries)
+        if (e.key < 0) e.key: e.value,
+      for (final e in pages.entries)
+        int.parse(e.key as String): e.value! as int,
+    };
     if (j != null) _apply(j);
     if (_listening) return;
     _listening = true;
@@ -180,9 +189,6 @@ abstract final class PrefsStore {
     LinkLook.shared.fromJson(map(j['linkLook']));
     pinnedToolsFromJson(j['pinnedTools']);
     ReaderOnboarding.gestureGuideSeen = j['guideSeen'] as bool? ?? false;
-    for (final e in map(j['lastPage']).entries) {
-      ReaderMemory.lastPage[int.parse(e.key)] = e.value! as int;
-    }
     // Display options per library ('displayByLibrary') and per score
     // ('displayByScore') are left behind: display modes replaced them.
     if (j['displayDefault'] case final Map<Object?, Object?> d) {

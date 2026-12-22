@@ -1,5 +1,6 @@
 import '../../face/face_settings.dart';
 import '../../midi/midi_hub.dart';
+import '../annotation/layers/layers_window_prefs.dart';
 import '../annotation/rail/rail_prefs.dart';
 import '../annotation/rail/tool_settings.dart';
 import '../annotation/stamps/stamps.dart';
@@ -68,6 +69,7 @@ void _resetAnnotation() {
     'flat': true,
     'extras': const <Object?>[],
   });
+  LayersWindowPrefs.shared.fromJson(const {});
   LinkLook.shared.update(() => LinkLook.shared.fromJson(const {}));
 }
 

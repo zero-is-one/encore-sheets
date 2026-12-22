@@ -113,6 +113,66 @@ void main() {
     expect(EarlierVersions.shared.all, isEmpty);
   });
 
+  for (final shift in [0, 1]) {
+    test("a new PDF, moved by $shift, drops its pieces' crops too", () async {
+      final s = await added(2);
+      final marks = ScoreMarks.of(s.id)
+        ..bookmarks.add(bookmark(1)..ownItem = true)
+        ..changed();
+      final id = Library.shared.scoreByUid(marks.bookmarks.single.item)!.id;
+      const crop = Rect.fromLTWH(0.1, 0.1, 0.8, 0.8);
+      expect(hasCrops(s), isFalse);
+      ScoreMarks.of(id)
+        ..crops[0] = crop
+        ..angles[0] = 2
+        ..zones[0] = [crop]
+        ..changed();
+      expect(hasCrops(s), isTrue);
+
+      final before = await replaceScorePdf(s, await choice(3), shift: shift);
+      expect(Library.shared.byId(id).from, 1 + shift);
+      expect(hasCrops(s), isFalse);
+      expect(ScoreMarks.of(id).zones, isEmpty);
+
+      await undoToEarlierVersion(before!);
+      expect(Library.shared.byId(id).from, 1);
+      final back = ScoreMarks.of(id);
+      expect(back.crops, {0: crop});
+      expect(back.angles, {0: 2.0});
+      expect(back.zones, {
+        0: [crop],
+      });
+    });
+  }
+
+  test('a piece that stays put is told, and its pages looked at', () async {
+    final s = await added(2);
+    final marks = ScoreMarks.of(s.id)
+      ..bookmarks.add(bookmark(0)..ownItem = true)
+      ..changed();
+    final item = Library.shared.scoreByUid(marks.bookmarks.single.item)!;
+    final piece = ScoreMarks.of(item.id)..crops[0] = Rect.zero;
+    final blank = await PdfDocument.openData(await _pdf(1, words: false));
+    addTearDown(blank.dispose);
+    await piece.detectZones(blank);
+    // No systems there: not looked at again.
+    await piece.detectZones(blank);
+    expect(piece.findingZones, isFalse);
+    var told = 0;
+    piece.addListener(() => told++);
+
+    await replaceScorePdf(s, await choice(2));
+    expect(piece.crops, isEmpty);
+    expect(told, greaterThan(0));
+    expect(
+      AppStorage.read('marks/${item.id}')?['crops'],
+      anyOf(isNull, isEmpty),
+    );
+    final search = piece.detectZones(blank);
+    expect(piece.findingZones, isTrue);
+    await search;
+  });
+
   test('says how many marked pages a shorter PDF leaves out', () async {
     final s = await added(3);
     ScoreMarks.of(s.id)

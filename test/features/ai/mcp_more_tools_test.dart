@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/features/ai/ai_store.dart';
 import 'package:encore_sheets/features/ai/mcp_server.dart';
 import 'package:encore_sheets/features/logbook/practice_log.dart';
+import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
@@ -188,6 +190,53 @@ void main() {
     final last = await call('delete_layer', shared, {'every_score': true});
     expect(last['error'], contains('only layer'));
   });
+
+  test(
+    'hiding or deleting a layer on every score shows on the others',
+    () async {
+      final token = await pair();
+      final [a, b, ...] = Library.shared.scores;
+      final cues = AnnotationLayer('Cues');
+      SharedLayers.addNew(cues);
+      addTearDown(SharedLayers.reset);
+      final other = ScoreInk.of(b.id)
+        ..setPage(0, [
+          InkItem(
+            kind: InkKind.pen,
+            layer: cues.id,
+            color: const Color(0xFF000000),
+            width: 2,
+            points: const [Offset(0.1, 0.1), Offset(0.9, 0.1)],
+          ),
+        ]);
+      var drawn = 0;
+      void count() => drawn++;
+      other.addListener(count);
+      final s = AnnotationSession()..ink = other;
+      addTearDown(() {
+        s.dispose();
+        other
+          ..removeListener(count)
+          ..setPage(0, const []);
+      });
+      Future<void> check(String tool, Map<String, Object?> args) async {
+        cues.visible = true;
+        s.selectPlaced(0, {0});
+        drawn = 0;
+        final r = await client.tool(tool, token, {
+          'score_id': a.id,
+          'layer_id': cues.id,
+          ...args,
+        });
+        expect(r['error'], isNull);
+        expect(s.inkSelection, isEmpty, reason: tool);
+        expect(drawn, greaterThan(0), reason: tool);
+      }
+
+      await check('update_layer', {'visible': false});
+      await check('delete_layer', {'every_score': true, 'skip_backup': true});
+    },
+  );
 
   test('practice can be logged and goals set, once allowed', () async {
     final token = await pair();
