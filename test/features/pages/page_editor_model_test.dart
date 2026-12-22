@@ -182,4 +182,17 @@ void main() {
       ..drop(4);
     expect(_sources(m), [1, 2, 3, 4]);
   });
+
+  test('the last pages cannot be deleted', () {
+    final m = _model()
+      ..toggle(1)
+      ..toggle(2)
+      ..toggle(3);
+    expect(m.canDelete, isTrue);
+    m.toggle(4);
+    expect(m.canDelete, isFalse);
+    m.deleteSelected();
+    expect(_sources(m), [1, 2, 3, 4]);
+    expect(m.canUndo, isFalse);
+  });
 }

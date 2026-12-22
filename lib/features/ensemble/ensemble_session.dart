@@ -209,10 +209,11 @@ class Ensemble extends ChangeNotifier {
   // Leading: what's being played (the current score first, with what it
   // was told by), which PDF each is, and what's ready to send.
   List<Score> _playing = const [];
-  List<(String, int)> _playingAs = const [];
-  (int, int)? _keyed;
+  List<(String, DocumentVersion)> _playingAs = const [];
+  (int, DocumentVersion)? _keyed;
   final Map<String, String> _keys = {};
-  final Map<String, ({int revision, OutgoingScore score})> _outgoing = {};
+  final Map<String, ({DocumentVersion version, OutgoingScore score})>
+  _outgoing = {};
   final Set<String> _unreadable = {};
   bool _preparing = false;
   int _sendingFiles = 0;
@@ -236,8 +237,8 @@ class Ensemble extends ChangeNotifier {
   bool _stoppedForOther = false;
 
   /// Following: which PDF each of this library's scores is, once read.
-  final Map<(int, int), String> _myKeys = {};
-  final Set<(int, int)> _reading = {};
+  final Map<(int, DocumentVersion), String> _myKeys = {};
+  final Set<(int, DocumentVersion)> _reading = {};
 
   PeerStatus? _lastStatus;
   Timer? _frames;

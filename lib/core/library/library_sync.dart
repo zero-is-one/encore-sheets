@@ -65,10 +65,9 @@ extension LibrarySync on Library {
     _goneSetlists.remove(l.uid);
     final old = setlistByUid(l.uid);
     if (old != null) {
-      _setlists = [
-        for (final x in _setlists)
-          x.uid == l.uid ? l.copyWith(id: old.id, playedAt: old.playedAt) : x,
-      ];
+      final now = l.copyWith(id: old.id, playedAt: old.playedAt);
+      _setlists = [for (final x in _setlists) x.uid == l.uid ? now : x];
+      _keepLastPlace(old, now);
       return;
     }
     final t = _setlistTrash.where((t) => t.setlist.uid == l.uid).firstOrNull;

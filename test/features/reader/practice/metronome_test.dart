@@ -94,6 +94,27 @@ void main() {
     m.toggle();
   });
 
+  testWidgets('settings from sync change the beat of a running metronome', (
+    tester,
+  ) async {
+    final m = Metronome()
+      ..setBpm(60)
+      ..setSound(false)
+      ..toggle();
+    addTearDown(m.dispose);
+    await tester.pump(const Duration(milliseconds: 1010));
+    expect(m.beatsCounted, 1);
+    m.restore({'bpm': 120, 'sound': false});
+    await tester.pump(const Duration(milliseconds: 2010));
+    expect(m.beatsCounted, 5);
+    // Nothing new: the beat isn't started over.
+    await tester.pump(const Duration(milliseconds: 300));
+    m.restore({'bpm': 120});
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(m.beatsCounted, 6);
+    m.toggle();
+  });
+
   testWidgets('a page that ended while the app was held up still turns', (
     tester,
   ) async {

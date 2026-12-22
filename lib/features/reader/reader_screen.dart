@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/semantics.dart' show SemanticsBinding, SemanticsService;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -10,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/library/library.dart' show DocumentVersion, documentVersion;
 import '../../core/models/setlist_rearrange.dart';
 import '../../core/pdf/page_shape.dart';
 import '../../core/sample_data/sample_library.dart';
@@ -67,6 +69,7 @@ import 'display_modes.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';
 import 'marks/action_buttons_editor.dart';
+import 'marks/bookmark_items.dart';
 import 'marks/button_score.dart';
 import 'marks/button_wait.dart';
 import 'marks/buttons_editor_layer.dart';
@@ -276,7 +279,8 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   /// Reading time goes to the Logbook every half minute.
   Timer? _practiceTimer;
-  DateTime _practiceFrom = DateTime.now();
+  DateTime _practiceFrom = clock.now();
+  late final AppLifecycleListener _practiceAway;
 
   /// The last tool opened from the Tools menu (a corner shortcut repeats it).
   ReaderTool? _lastTool;
@@ -372,6 +376,10 @@ class _ReaderScreenState extends State<ReaderScreen>
       const Duration(seconds: 30),
       (_) => _logPractice(),
     );
+    _practiceAway = AppLifecycleListener(
+      onInactive: () => _logPractice(leaving: true),
+      onResume: () => _practiceFrom = clock.now(),
+    );
     _hideLater();
   }
 
@@ -403,6 +411,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _autoHide?.cancel();
     _stylusReturn?.cancel();
     _practiceTimer?.cancel();
+    _practiceAway.dispose();
     _logPractice();
     // Unless a reader replacing this one has taken the piano already.
     final piano = PianoController.shared;

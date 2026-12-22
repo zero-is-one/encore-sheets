@@ -12,6 +12,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../settings/pages/ask_passcode.dart';
 import '../settings/prefs_store.dart';
 import '../settings/restrictions.dart';
+import 'annotation_session.dart';
 import 'ink/ink_model.dart';
 import 'layer_files.dart';
 import 'layers/layer_moves.dart';
@@ -79,6 +80,7 @@ class _LayersPopoverState extends State<LayersPopover> {
   static void _changed(ScoreInk ink) {
     PrefsStore.save();
     ink.touch();
+    AnnotationSession.layersChanged();
   }
 
   /// Shows [message] with an Undo that runs [undo].

@@ -143,7 +143,7 @@ class SongbookSheet {
 
   factory SongbookSheet.parse(String text) {
     final lines = [
-      for (final l in text.replaceAll('\r\n', '\n').split('\n'))
+      for (final l in text.split(RegExp(r'\r\n?|\n')))
         if (l.trim().isNotEmpty) l,
     ];
     if (lines.isEmpty) return SongbookSheet._(const [], 0);

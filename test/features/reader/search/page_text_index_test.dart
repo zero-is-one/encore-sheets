@@ -111,4 +111,33 @@ void main() {
     await PageTextIndex.update(textOf: textOf);
     expect(await db.searchPages('lacrimosa <${first.id}>'), isEmpty);
   });
+
+  test("reads a book's pieces again when its PDF changes", () async {
+    final lib = Library.shared;
+    AppStorage.file('scores/950.pdf')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('pdf');
+    lib.add(const Score(id: 950, title: 'Book', file: 'scores/950.pdf'));
+    final book = lib.byId(950);
+    final piece = lib.addItem(book, title: 'Song', from: 0, to: 1);
+    final read = <int>[];
+    Future<List<String>> textOf(Score s) async {
+      read.add(s.id);
+      return [s.title];
+    }
+
+    PageTextIndex.start();
+    await PageTextIndex.update(textOf: textOf);
+    read.clear();
+    lib.stampSections(book.id, [ScoreSection.document]);
+    await PageTextIndex.update(textOf: textOf, reconcile: false);
+    expect(read, unorderedEquals([book.id, piece.id]));
+
+    // Also when it wasn't told (a change made by sync).
+    PageTextIndex.stop();
+    read.clear();
+    lib.stampSections(book.id, [ScoreSection.document]);
+    await PageTextIndex.update(textOf: textOf);
+    expect(read, unorderedEquals([book.id, piece.id]));
+  });
 }

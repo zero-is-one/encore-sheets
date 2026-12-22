@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../library/library.dart';
 import '../models/score.dart';
 import '../storage/app_storage.dart';
 import 'page_shape.dart';
@@ -12,7 +13,8 @@ import 'page_shape.dart';
 /// music around them never moves.
 ///
 /// Kept on this device only, by score; a score whose PDF has been
-/// replaced since is not known until it's measured again.
+/// replaced or edited since (or a piece that shows other pages) is not
+/// known until it's measured again.
 abstract final class PageShapes {
   static const _name = 'page_shapes';
   static Map<String, Object?>? _all;
@@ -22,10 +24,19 @@ abstract final class PageShapes {
 
   static String _key(Score s) => '${s.id}';
 
+  /// When [score]'s pages last changed, as the library has it now: the
+  /// reader's copy of the score may be from before an edit.
+  static String _date(Score score) =>
+      documentDate(Library.shared.liveScore(score.id) ?? score);
+
   /// [score]'s page shapes, one per page, or null if they aren't known.
   static List<double>? of(Score score) {
     final entry = _shapes[_key(score)];
-    if (entry is! Map || entry['file'] != score.file) return null;
+    if (entry is! Map ||
+        entry['file'] != score.file ||
+        entry['date'] != _date(score)) {
+      return null;
+    }
     final aspects = entry['aspects'];
     if (aspects is! List || aspects.isEmpty) return null;
     return [
@@ -42,7 +53,11 @@ abstract final class PageShapes {
       for (var i = 0; i < document.pages.length; i++) pageAspect(document, i),
     ];
     if (listEquals(of(score), aspects)) return;
-    _shapes[_key(score)] = {'file': score.file, 'aspects': aspects};
+    _shapes[_key(score)] = {
+      'file': score.file,
+      'date': _date(score),
+      'aspects': aspects,
+    };
     AppStorage.write(_name, {..._shapes});
   }
 

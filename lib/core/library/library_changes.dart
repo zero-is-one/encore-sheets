@@ -36,6 +36,7 @@ extension _IncrementalStore on LibraryStore {
       await _ensureValues([
         for (final p in retag) ...LibraryStore._valuesOf(p.$1),
       ]);
+      await _respellValues(puts, deleted);
     }
     await base.batch((b) {
       for (final ids in _chunks(deleted)) {
@@ -94,6 +95,47 @@ extension _IncrementalStore on LibraryStore {
       // Recompute order only on the next structural edit.
       was.scoreOrder = [];
     }
+  }
+
+  /// Values are kept once whatever their case and accents, spelled as
+  /// first saved. One that [puts] spells anew gets that spelling once no
+  /// score has the old one. (Those a category lists are spelled as listed.)
+  Future<void> _respellValues(List<_Put> puts, Set<int> gone) async {
+    final spelled = <int, (String, String)>{
+      for (final (s, _, _, old) in puts)
+        if (!LibraryStore._sameTags(old, s))
+          for (final (category, name) in LibraryStore._valuesOf(s))
+            _values[category]![foldValue(name)]!: (category, name),
+    };
+    final olds = <(String, String), int>{};
+    for (final ids in _chunks(spelled.keys)) {
+      for (final r in await (base.select(
+        base.categoryValues,
+      )..where((r) => r.id.isIn(ids) & r.position.isNull())).get()) {
+        if (r.name != spelled[r.id]!.$2) olds[(r.categoryUid, r.name)] = r.id;
+      }
+    }
+    if (olds.isEmpty) return;
+    final put = {for (final p in puts) p.$1.id};
+    for (final s in [
+      for (final p in puts) p.$1,
+      for (final s in [
+        ..._saved.scores.values,
+        for (final t in _saved.trash.values) t.score,
+      ])
+        if (!put.contains(s.id) && !gone.contains(s.id)) s,
+    ]) {
+      LibraryStore._valuesOf(s).forEach(olds.remove);
+    }
+    await base.batch((b) {
+      for (final id in olds.values) {
+        b.update(
+          base.categoryValues,
+          db.CategoryValuesCompanion(name: drift.Value(spelled[id]!.$2)),
+          where: (r) => r.id.equals(id),
+        );
+      }
+    });
   }
 
   void _putSetlist(

@@ -1,7 +1,8 @@
 part of 'reader_screen.dart';
 
 extension _ReaderFind on _ReaderScreenState {
-  (int, int) _indexKey(Score score) => (score.id, Library.revisionOf(score.id));
+  (int, DocumentVersion) _indexKey(Score score) =>
+      (score.id, documentVersion(score));
 
   void _indexScores(PdfDocument document) {
     final pieces = _pieces;

@@ -182,6 +182,24 @@ void main() {
     expect(find.text('Zoom'), findsNothing);
   });
 
+  testWidgets('a wheel past the last key turns back at once', (tester) async {
+    final piano = await pump(tester);
+    final mouse = TestPointer(9, PointerDeviceKind.mouse)
+      ..hover(at(tester, 10, 150));
+    Future<void> wheel(double by) async {
+      await tester.sendEventToBinding(mouse.scroll(Offset(0, by)));
+      await tester.pump();
+    }
+
+    for (var i = 0; i < 15; i++) {
+      await wheel(100);
+    }
+    // 20 of the 52 white keys show.
+    expect(piano.first, 32);
+    await wheel(-100);
+    expect(piano.first, 30);
+  });
+
   testWidgets('X closes the piano', (tester) async {
     final piano = await pump(tester);
     await tester.tap(find.byIcon(TablerIcons.x));

@@ -405,7 +405,9 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
     );
   }
 
-  void _closeEditor() => setState(() => _editing = null);
+  void _closeEditor() {
+    if (mounted) setState(() => _editing = null);
+  }
 
   Widget _editor(Bookmark editing) => BookmarkEditor(
     bookmark: editing,

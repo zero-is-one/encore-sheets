@@ -21,7 +21,8 @@ class ScoreFilters {
 
   static const none = ScoreFilters();
 
-  /// Genres or eras (`Score.era`).
+  /// Genres or eras: matches any of a score's (`Score.genres`), like
+  /// [composers].
   final Set<String> genres;
   final Set<String> composers;
 
@@ -53,8 +54,10 @@ class ScoreFilters {
       created == null;
 
   bool matches(Score s, {required DateTime now}) {
-    if (genres.isNotEmpty && !genres.contains(s.era)) return false;
-    if (composers.isNotEmpty && !composers.contains(s.composer)) return false;
+    if (genres.isNotEmpty && !s.genres.any(genres.contains)) return false;
+    if (composers.isNotEmpty && !s.composers.any(composers.contains)) {
+      return false;
+    }
     if (tags.isNotEmpty && !s.tags.any(tags.contains)) return false;
     for (final MapEntry(key: uid, value: picked) in categories.entries) {
       if (picked.isNotEmpty &&

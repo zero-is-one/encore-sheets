@@ -5,12 +5,14 @@ import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
 import 'ink/ink_paint_parts.dart';
 import 'ink/text_edit.dart';
+import 'ink_selection.dart';
 import 'page_scales.dart';
 import 'rail/shape_look.dart';
 import 'rail/tool_settings.dart';
 import 'ruler/ruler_guide.dart';
 import 'shape_kind.dart';
 
+export 'ink_selection.dart';
 export 'shape_kind.dart';
 
 /// The bar's three quick colors.
@@ -186,48 +188,30 @@ class AnnotationSession extends ChangeNotifier {
     inkSelection = {};
   });
 
-  /// Picks up just-placed ink [placed] on [page] with Select, ready to
-  /// move or resize.
-  void selectPlaced(int page, Set<int> placed) => update(() {
-    tool = AnnotationTool.select;
-    printed = false;
-    optionsOpen = false;
-    onPickColor = null;
-    selection = null;
-    inkPage = page;
-    inkSelection = placed;
-  });
-
-  /// Gives the chosen ink color [c]. With [join] it is part of the last
-  /// undo step.
-  void recolorInkSelection(Color c, {bool join = false}) {
-    final (ink, page) = (this.ink, inkPage);
-    if (ink == null || page == null) return;
-    ink.setPage(page, [
-      for (final (n, i) in ink.on(page).indexed)
-        inkSelection.contains(n) ? i.recoloured(c) : i,
-    ], join: join);
-  }
-
-  /// Deletes the chosen ink ([inkSelection] on [inkPage]) as one undoable
-  /// step, and clears the selection.
-  void deleteInkSelection() {
-    final ink = this.ink;
-    final page = inkPage;
-    if (ink == null || page == null || inkSelection.isEmpty) return;
-    ink.setPage(page, [
-      for (final (n, i) in ink.on(page).indexed)
-        if (!inkSelection.contains(n)) i,
-    ]);
-    update(() => inkSelection = {});
-  }
-
   /// The eraser, or back from it to the pen in hand.
   void switchEraser() => choose(
     tool == AnnotationTool.eraser
         ? AnnotationTool.pencil
         : AnnotationTool.eraser,
   );
+
+  /// The layers changed (hidden, deleted, moved; one may be every score's):
+  /// ink that no longer shows isn't kept chosen, or Delete would take it
+  /// unseen.
+  static void layersChanged() {
+    for (final s in [..._live]) {
+      s.dropHiddenSelection();
+    }
+  }
+
+  /// Opens the Layers popover, ending the note being typed: its layer may
+  /// change there.
+  void openLayers() => update(() {
+    finishText(select: false);
+    closePopovers();
+    optionsOpen = false;
+    layersOpen = true;
+  });
 
   /// Undo, ending the note being typed first; a note changed in that edit
   /// opens again as it was. Every way to undo comes through here. Returns
@@ -242,7 +226,9 @@ class AnnotationSession extends ChangeNotifier {
     final on = inkPage;
     final before = on == null ? null : this.ink?.on(on);
     final change = step();
-    if (on != null && before != null) _keepSelection(on, before);
+    if (on != null && before != null) {
+      keepSelection(before, this.ink?.on(on) ?? const []);
+    }
     final page = e?.page;
     // The page of the note being typed is the one in use: it stays.
     if (change != null && change.page != page) {
@@ -255,25 +241,6 @@ class AnnotationSession extends ChangeNotifier {
     final at = items.indexWhere((i) => identical(i, was));
     if (at >= 0) startText(TextEdit.open(ink, page, items[at]));
     return false;
-  }
-
-  /// Keeps the same ink chosen after a step changed page [page], whose ink
-  /// was [before]: what came or went moves the rest along the list. Moved
-  /// or recolored, it keeps its place there.
-  void _keepSelection(int page, List<InkItem> before) {
-    final now = ink?.on(page) ?? const <InkItem>[];
-    if (inkSelection.isEmpty || now.length == before.length) return;
-    final chosen = Set<InkItem>.identity()
-      ..addAll([
-        for (final n in inkSelection)
-          if (n < before.length) before[n],
-      ]);
-    update(
-      () => inkSelection = {
-        for (final (n, i) in now.indexed)
-          if (chosen.contains(i)) n,
-      },
-    );
   }
 
   /// The saved pen in hand: what the Pens draw with.

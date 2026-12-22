@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/library/library_import.dart';
+import '../../../core/text_file.dart';
 import '../../reader/marks/page_analysis.dart';
 import 'chordpro.dart';
 import 'docx/docx_model.dart';
@@ -100,7 +101,7 @@ Future<ReadUnit> _read(
       final pngs = [for (final b in bytes) ...await _readableImages(b)];
       return ReadUnit(pdf: await imagesToPdf(pngs), fingerprint: fingerprint);
     case ImportKind.text || ImportKind.chordPro:
-      final text = utf8.decode(bytes.single, allowMalformed: true);
+      final text = decodeTextFile(bytes.single);
       final sheet = parseSongSheet(
         text,
         chords: unit.kind == ImportKind.chordPro,

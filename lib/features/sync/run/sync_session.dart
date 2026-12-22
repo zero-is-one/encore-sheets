@@ -114,6 +114,8 @@ class SyncSession extends ChangeNotifier {
   Future<void> prepare() async {
     phase = SyncPhase.reading;
     failure = null;
+    // Trying again after a cancelled sync.
+    _cancel = false;
     notifyListeners();
     try {
       await _read();

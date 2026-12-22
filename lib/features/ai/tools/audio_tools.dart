@@ -28,7 +28,7 @@ abstract final class AudioTools {
       required: ['score_id'],
       readOnly: true,
       run: (args, _) {
-        final s = args.score('score_id');
+        final s = args.score('score_id', trashed: true);
         return {
           'score_id': s.id,
           'title': s.title,
@@ -115,7 +115,7 @@ abstract final class AudioTools {
     Map<String, Object?> args,
     AiAssistant by,
   ) async {
-    final s = args.score('score_id');
+    final s = args.score('score_id', trashed: true);
     final id = args.requiredText('id');
     final sound = _on(s).where((a) => a.id == id).firstOrNull;
     if (sound == null) {

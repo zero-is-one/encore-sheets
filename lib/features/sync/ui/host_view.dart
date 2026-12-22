@@ -36,6 +36,9 @@ class _HostViewState extends State<HostView> {
   StreamSubscription<ByteLink>? _bluetooth;
   bool _visible = false;
 
+  /// Counts starts and stops, so a start that was stopped goes no further.
+  int _run = 0;
+
   @override
   void initState() {
     super.initState();
@@ -56,18 +59,24 @@ class _HostViewState extends State<HostView> {
       widget.prefs.transport == DeviceTransport.bluetooth;
 
   Future<void> _start() async {
+    final run = ++_run;
+    bool stopped() => !mounted || run != _run;
     await _host.start();
+    if (stopped()) return;
     if (_overBluetooth && await BluetoothSync.ensureReady()) {
+      if (stopped()) return;
       _bluetooth = BluetoothSync.listen().listen(
         (link) => unawaited(_host.accept(link)),
         onError: (Object _) {},
       );
-      _visible = await BluetoothSync.makeVisible();
-      if (mounted) setState(() {});
+      final visible = await BluetoothSync.makeVisible();
+      if (stopped()) return;
+      setState(() => _visible = visible);
     }
   }
 
   Future<void> _stop() async {
+    _run++;
     await _bluetooth?.cancel();
     _bluetooth = null;
     _visible = false;

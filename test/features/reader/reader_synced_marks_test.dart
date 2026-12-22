@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
@@ -44,5 +45,29 @@ void main() {
     await tester.runAsync(closeLibrary);
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an open piece goes on with the pages it has now', (
+    tester,
+  ) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    await tester.runAsync(openLibrary);
+    final book = addScore('Book');
+    final piece = Library.shared.addItem(book, title: 'Air', from: 4, to: 5);
+    await tester.pumpWidget(LocalizedApp(home: ReaderScreen(score: piece)));
+    await tester.pump();
+    // A page was put in front of it in the book.
+    Library.shared.update(
+      Library.shared.byId(piece.id).copyWith(from: 5, to: 6),
+    );
+    await tester.pump();
+    final shown = tester
+        .widget<ScoreDocumentBuilder>(find.byType(ScoreDocumentBuilder).first)
+        .score;
+    expect((shown.from, shown.to), (5, 6));
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(closeLibrary);
+    await tester.pump(const Duration(seconds: 1));
   });
 }

@@ -178,6 +178,7 @@ abstract final class SetlistTools {
         scoreIds: ids,
         // Empty slots sit at running-order positions a new order loses.
         placeholders: ids == null ? null : const [],
+        waiting: ids == null ? null : const {},
       ),
     );
     AiStore.shared.report(by, AiActivityKind.setlistChanged, name: saved.name);

@@ -28,7 +28,7 @@ abstract final class PracticeSettingsTools {
       properties: {'score_id': Schema.scoreId},
       required: ['score_id'],
       readOnly: true,
-      run: (args, _) => _get(args.score('score_id')),
+      run: (args, _) => _get(args.score('score_id', trashed: true)),
     ),
     McpTool(
       name: 'update_practice_settings',

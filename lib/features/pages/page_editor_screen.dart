@@ -335,7 +335,9 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                           onRotateLeft: () => _model.rotateSelected(-1),
                           onRotateRight: () => _model.rotateSelected(1),
                           onDuplicate: _model.duplicateSelected,
-                          onDelete: _model.deleteSelected,
+                          onDelete: _model.canDelete
+                              ? _model.deleteSelected
+                              : null,
                           onExtract: _busy ? () {} : _extract,
                           onClear: _model.clearSelection,
                         ),

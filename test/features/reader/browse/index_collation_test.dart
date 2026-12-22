@@ -1,4 +1,7 @@
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/features/reader/browse/browse_models.dart';
 import 'package:encore_sheets/features/reader/browse/index_collation.dart';
+import 'package:encore_sheets/features/reader/browse/score_sort.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -86,5 +89,21 @@ void main() {
       '#',
       for (var c = 0x41; c <= 0x5A; c++) String.fromCharCode(c),
     ]);
+  });
+
+  test('scores sort by the new language once it changes', () {
+    List<String> sorted() {
+      final list = [
+        for (final (i, t) in ['Åse', 'Zebra', 'Azure'].indexed)
+          Score(id: i, title: t),
+      ];
+      sortScores(list, ScoreSort.title);
+      return [for (final s in list) s.title];
+    }
+
+    indexLanguageOverride = 'en';
+    expect(sorted(), ['Åse', 'Azure', 'Zebra']);
+    indexLanguageOverride = 'sv';
+    expect(sorted(), ['Azure', 'Zebra', 'Åse']);
   });
 }

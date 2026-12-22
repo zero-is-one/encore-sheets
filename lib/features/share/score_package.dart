@@ -14,6 +14,7 @@ import '../../core/storage/app_storage.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
+import '../reader/marks/bookmark_items.dart';
 import '../reader/marks/button_score.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/marks/score_marks_json.dart';
@@ -58,7 +59,12 @@ Future<void> _addScore(
   final pdf = await scorePdfBytes(s);
   final meta = utf8.encode(jsonEncode(s.toJson()));
   final ink = utf8.encode(jsonEncode(ScoreInk.of(s.id).toPackage()));
-  final kept = marksToJson(ScoreMarks.of(s.id));
+  final own = ScoreMarks.of(s.id);
+  final kept = marksToJson(own);
+  // A piece that was deleted isn't made again where this is opened.
+  for (final (i, b) in (kept['bookmarks']! as List).indexed) {
+    if (!hasOwnItem(own.bookmarks[i])) (b as Map)['ownItem'] = false;
+  }
   if (!notes) kept.remove('notes');
   final marks = utf8.encode(jsonEncode(kept));
   a

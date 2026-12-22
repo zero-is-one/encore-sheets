@@ -36,7 +36,7 @@ class PageLines {
   Future<void> _find(PdfDocument document, int page) async {
     List<Rect> lines;
     try {
-      lines = await detectSystems(document.pages[page]);
+      lines = await detectSystems(document.pages[page]) ?? const [];
     } on Object {
       lines = const [];
     }

@@ -81,15 +81,28 @@ mixin ScoreNotes on ChangeNotifier {
     notesChanged();
   }
 
+  /// Unchanged notes are told by what they say; the rest are paired from
+  /// the end, since new ones go on top.
   void _merge(List<PracticeNote> list) {
-    for (var i = 0; i < list.length && i < notes.length; i++) {
-      notes[i]
+    final merged = [...list];
+    final left = [...notes];
+    final changed = <int>[];
+    for (final (i, n) in list.indexed) {
+      final at = left.indexWhere(
+        (o) => o.text == n.text && o.page == n.page && o.color == n.color,
+      );
+      at < 0 ? changed.add(i) : merged[i] = left.removeAt(at);
+    }
+    for (final i in changed.reversed) {
+      if (left.isEmpty) break;
+      merged[i] = left.removeLast()
         ..text = list[i].text
         ..page = list[i].page
         ..color = list[i].color;
     }
-    if (notes.length > list.length) notes.length = list.length;
-    notes.addAll(list.skip(notes.length).toList());
+    notes
+      ..clear()
+      ..addAll(merged);
   }
 
   /// Moves the notes along with their pages ([to]: new page by old one);

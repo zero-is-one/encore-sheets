@@ -129,6 +129,15 @@ void main() {
     expect(find.text('Nocturne Op. 9 No. 2'), findsNothing);
   });
 
+  testWidgets('search takes words in any order', (tester) async {
+    await _pump(tester);
+    await _tap(tester, find.byTooltip('Search'));
+    await tester.enterText(find.byType(TextField), 'no 2 nocturne');
+    await tester.pumpAndSettle();
+    expect(find.text('Nocturne Op. 9 No. 2'), findsOneWidget);
+    expect(find.text('Für Elise'), findsNothing);
+  });
+
   testWidgets('Remove takes selected pieces out of the setlist', (
     tester,
   ) async {

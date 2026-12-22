@@ -60,6 +60,8 @@ class _WebDavConnectFormState extends State<WebDavConnectForm> {
         password: _password,
         client: widget.client,
       ).check();
+      // Cancelled while the server was answering: keep nothing.
+      if (!mounted) return;
       final account = await widget.accounts.add(
         service: CloudService.webDav,
         name: user.isEmpty ? address.host : '$user@${address.host}',

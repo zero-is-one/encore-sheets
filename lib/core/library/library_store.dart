@@ -199,6 +199,7 @@ class LibraryStore {
           for (final c in l.categories)
             for (final v in c.values) (c.uid, v),
     ]);
+    await _respellValues(puts, gone);
 
     await base.batch((b) {
       if (librariesChanged) _saveLibraries(b, t.libraries);

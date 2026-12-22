@@ -4,6 +4,7 @@ import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/practice/audio/piano_voices.dart';
 import 'package:encore_sheets/features/reader/practice/piano/piano_controller.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -109,6 +110,138 @@ void main() {
     expect(t.stayOnScore, isTrue);
     expect(t.turnPages, isFalse);
     expect(t.loopOn, isFalse);
+  });
+
+  /// Library track "Old name" on scores 1 and 2, both with saved settings.
+  LibraryAudio onBoth() {
+    AppStorage.file('audio/library/x.mp3')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([0]);
+    final item = AudioLibrary.shared.adopt(
+      name: 'Old name',
+      file: 'audio/library/x.mp3',
+      length: const Duration(seconds: 60),
+      scores: {1, 2},
+    );
+    for (final id in [1, 2]) {
+      final t = PracticeTools(scoreId: id);
+      t.metronome.setBpm(90);
+      t.dispose();
+    }
+    return item;
+  }
+
+  Map<Object?, Object?>? savedTrack(int id) =>
+      AppStorage.read('practice/$id')!['track'] as Map?;
+
+  test('a track renamed in one score keeps its name in the others', () {
+    final item = onBoth();
+    final a = PracticeTools(scoreId: 1);
+    a.audio.rename(a.audio.sources.single, 'New name');
+    a.dispose();
+    expect(savedTrack(2)!['name'], 'New name');
+    final b = PracticeTools(scoreId: 2);
+    addTearDown(b.dispose);
+    expect(b.audio.sources.single.name, 'New name');
+    expect(item.name, 'New name');
+  });
+
+  test('a track taken off another score stays off it', () {
+    final item = onBoth();
+    final next = AudioLibrary.shared.adopt(
+      name: 'Next',
+      file: 'audio/library/y.mp3',
+      length: const Duration(seconds: 5),
+      scores: {2},
+    );
+    final a = PracticeTools(scoreId: 1);
+    a.audio.useWith(a.audio.sources.single, {1});
+    a.dispose();
+    expect(savedTrack(1)!['name'], 'Old name');
+    // Its next track is the one sync carries now.
+    expect(savedTrack(2)!['path'], next.file);
+    final b = PracticeTools(scoreId: 2);
+    addTearDown(b.dispose);
+    expect([for (final s in b.audio.sources) s.name], ['Next']);
+    expect(item.scores, {1});
+  });
+
+  test('settings and page turns from sync reach the open score', () {
+    final item = onBoth();
+    final t = PracticeTools(scoreId: 1);
+    addTearDown(t.dispose);
+    final doc = AppStorage.read('practice/1')!;
+    AppStorage.write('practice/1', {
+      ...doc,
+      'track': {
+        ...(doc['track']! as Map).cast<String, Object?>(),
+        'name': 'From sync',
+        'speed': 0.5,
+        'pitch': 2,
+        'cents': -5,
+        'volume': 0.4,
+        'turnPages': false,
+        'cues': [
+          {'page': 3, 'ms': 9000},
+        ],
+      },
+    });
+    t.reload();
+    // The next save keeps them.
+    t.metronome.setBpm(70);
+    final saved = savedTrack(1)!;
+    expect(
+      [
+        for (final k in ['speed', 'pitch', 'cents', 'volume', 'turnPages'])
+          saved[k],
+      ],
+      [0.5, 2, -5, 0.4, false],
+    );
+    expect((saved['cues']! as List).single, {'page': 3, 'ms': 9000});
+    expect(item.name, 'From sync');
+    expect(savedTrack(2)!['name'], 'From sync');
+  });
+
+  group('Undo of a deleted take after its score closed', () {
+    late VoidCallback undo;
+    const seconds = Duration(seconds: 8);
+
+    setUp(() {
+      for (final n in [1, 2]) {
+        AppStorage.file('audio/5/take_$n.m4a')
+          ..createSync(recursive: true)
+          ..writeAsBytesSync([0]);
+      }
+      AppStorage.write('practice/5', {
+        'takes': [
+          for (final n in [2, 1])
+            {'name': 'Take $n', 'ms': 1000, 'path': 'audio/5/take_$n.m4a'},
+        ],
+      });
+      final t = PracticeTools(scoreId: 5);
+      undo = t.audio.removeFromScore(t.audio.sources.first, undoFor: seconds)!;
+      t.dispose();
+    });
+
+    List<String> takes() {
+      final t = PracticeTools(scoreId: 5);
+      addTearDown(t.dispose);
+      return [for (final take in t.audio.takes) take.name];
+    }
+
+    test('puts it back in the score opened again', () {
+      final again = PracticeTools(scoreId: 5);
+      undo();
+      expect(again.audio.takes, hasLength(2));
+      again.metronome.setBpm(77);
+      again.dispose();
+      expect(takes(), ['Take 2', 'Take 1']);
+    });
+
+    test('puts it back in what is saved for the score', () {
+      undo();
+      expect(takes(), ['Take 2', 'Take 1']);
+    });
   });
 
   test('a linked track from before the library joins it', () async {

@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/features/ai/ai_store.dart';
 import 'package:encore_sheets/features/ai/mcp_server.dart';
 import 'package:encore_sheets/features/logbook/practice_log.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'mcp_test_client.dart';
@@ -317,5 +319,107 @@ void main() {
       'uri': 'encore://score/999999',
     });
     expect((missing['error']! as Map)['code'], -32002);
+  });
+
+  test("a piece renamed keeps its name when its book's marks change", () async {
+    final token = await pair();
+    final book = Library.shared.scores.firstWhere(
+      (s) => !s.isItem && s.pages >= 2,
+    );
+    final added = await client.tool('add_bookmarks', token, {
+      'score_id': book.id,
+      'bookmarks': [
+        {'title': 'Blue Tune', 'first_page': 1, 'own_item': true},
+      ],
+    });
+    final id =
+        (added['bookmarks']! as List).cast<Map<String, Object?>>().singleWhere(
+              (b) => b['title'] == 'Blue Tune',
+            )['item_id']!
+            as int;
+    final done = await client.tool('update_scores', token, {
+      'changes': [
+        {'id': id, 'title': 'Red Tune'},
+      ],
+      'skip_backup': true,
+    });
+    expect(done['changed'], 1);
+    final marks = ScoreMarks.of(book.id);
+    expect(marks.bookmarks.singleWhere((b) => b.ownItem).title, 'Red Tune');
+    marks.changed();
+    expect(Library.shared.byId(id).title, 'Red Tune');
+  });
+
+  test('a score in the Trash can be read but not changed', () async {
+    final token = await pair();
+    final s = Library.shared.scores.firstWhere((s) => !s.isItem);
+    Library.shared.trashScores([s.id]);
+    for (final (name, args) in [
+      (
+        'update_scores',
+        {
+          'changes': [
+            {'id': s.id, 'title': 'Changed'},
+          ],
+        },
+      ),
+      (
+        'edit_pages',
+        {
+          'score_id': s.id,
+          'pages': [
+            {'blank': 1},
+          ],
+        },
+      ),
+      (
+        'create_setlist',
+        {
+          'name': 'Gig',
+          'score_ids': [s.id],
+        },
+      ),
+    ]) {
+      final r = await client.tool(name, token, {...args, 'skip_backup': true});
+      expect(r['error'], contains('the Trash'), reason: name);
+    }
+    expect((await client.tool('get_score', token, {'id': s.id}))['id'], s.id);
+  });
+
+  test('list_scores finds words whatever their accents', () async {
+    final token = await pair();
+    final s = Library.shared.scores.first;
+    Library.shared.update(s.copyWith(composer: 'Antonín Dvořák'));
+    for (final query in ['dvorak', 'Dvořák antonin']) {
+      final r = await client.tool('list_scores', token, {'query': query});
+      expect(r['total'], 1, reason: query);
+    }
+  });
+
+  test('a new running order drops the scores empty slots waited for', () async {
+    final token = await pair();
+    final library = Library.shared;
+    final l = library.saveSetlist(
+      Setlist(
+        id: 'new',
+        name: 'Gig',
+        meta: '',
+        scoreIds: [library.scores.first.id],
+        placeholders: const [(index: 1, note: 'Encore')],
+        waiting: const {1: 'far-away'},
+      ),
+    );
+    await client.tool('update_setlist', token, {
+      'id': l.id,
+      'label': 'Friday',
+      'skip_backup': true,
+    });
+    expect(library.setlistById(l.id)!.waiting, {1: 'far-away'});
+    await client.tool('update_setlist', token, {
+      'id': l.id,
+      'score_ids': [library.scores.last.id],
+      'skip_backup': true,
+    });
+    expect(library.setlistById(l.id)!.waiting, isEmpty);
   });
 }

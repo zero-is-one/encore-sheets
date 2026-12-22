@@ -42,6 +42,26 @@ extension LibraryItems on Library {
   }
 }
 
+/// Which pages of which PDF a score shows ([documentVersion]).
+typedef DocumentVersion = ({int revision, int from, int to});
+
+/// Equal from one look to the next while [s] shows the same pages: its
+/// PDF's revision (its parent's for an item) and, for an item, which pages
+/// of it. Goes with the score's id in the key of anything worked out from
+/// its PDF while the app runs.
+DocumentVersion documentVersion(Score s) => (
+  revision: Library.revisionOf(Library.shared.parentOf(s)?.id ?? s.id),
+  from: s.from,
+  to: s.to,
+);
+
+/// [documentVersion] for what's kept from one run to the next: when [s]'s
+/// PDF last changed, and for an item, when its parent's did.
+String documentDate(Score s) => [
+  for (final x in [s, ?Library.shared.parentOf(s)])
+    x.editedAt(ScoreSection.document).toIso8601String(),
+].join(' ');
+
 /// The library file of [s]'s PDF: its own, or its parent's for an item.
 String? _fileOf(Score s) =>
     s.isItem ? Library.shared.scoreByUid(s.parent)?.file : s.file;

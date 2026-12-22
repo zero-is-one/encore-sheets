@@ -149,7 +149,9 @@ class _RestrictionsPageState extends State<RestrictionsPage> {
                     body: l10n.settingsRemovePasscodeBody,
                     action: l10n.settingsPasscodeRemoveAction,
                   );
-                  if (!ok || !mounted) return;
+                  // The app was hidden with this open: the passcode is asked
+                  // for again first.
+                  if (!ok || !mounted || _step != _Step.idle) return;
                   setState(
                     () => _r.update(() {
                       _r.passcode = null;

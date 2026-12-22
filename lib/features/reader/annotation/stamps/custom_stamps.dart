@@ -42,18 +42,17 @@ Rect inkBounds(List<InkItem> items) {
 /// `stamps.json` (so backups carry them).
 class CustomStamps extends ChangeNotifier {
   CustomStamps._() {
-    final j = AppStorage.read(_file);
-    if (j != null) fromJson(j);
+    final j = AppStorage.read(stampsDoc);
+    if (j != null) _readStamps(j);
   }
 
   static final shared = CustomStamps._();
-  static const _file = 'stamps';
 
   final List<CustomStamp> items = [];
   int _next = 1;
 
   /// Reads `stamps.json` again (after a restore).
-  void reload() => fromJson(AppStorage.read(_file) ?? const {});
+  void reload() => fromJson(AppStorage.read(stampsDoc) ?? const {});
 
   CustomStamp? byId(String id) => items.where((s) => s.id == id).firstOrNull;
 
@@ -133,8 +132,30 @@ class CustomStamps extends ChangeNotifier {
     return s;
   }
 
+  /// Adds the pictures of stamps placed on another device ([images], by
+  /// their [carriedImageId]) that aren't here yet. Returns the id each has
+  /// here.
+  Map<String, String> adoptImages(Map<String, Object?> images) {
+    final ids = <String, String>{};
+    var added = false;
+    for (final MapEntry(key: id, value: json) in images.entries) {
+      if (StampImages.shared.idOf(id) case final had?) {
+        ids[id] = had;
+      } else if (StampImage.fromJson(json) case final image?) {
+        ids[id] = StampImages.shared.add(
+          image.png,
+          image.aspect,
+          tint: image.tint,
+        );
+        added = true;
+      }
+    }
+    if (added) _changed();
+    return ids;
+  }
+
   void _changed() {
-    AppStorage.write(_file, toJson());
+    AppStorage.write(stampsDoc, toJson());
     notifyListeners();
   }
 
@@ -156,6 +177,11 @@ class CustomStamps extends ChangeNotifier {
     StampImages.shared.fromJson(
       ((j['images'] as Map?) ?? const {}).cast<String, Object?>(),
     );
+    _readStamps(j);
+    notifyListeners();
+  }
+
+  void _readStamps(Map<String, Object?> j) {
     items.clear();
     for (final m
         in ((j['stamps'] as List?) ?? const []).cast<Map<Object?, Object?>>()) {
@@ -174,6 +200,5 @@ class CustomStamps extends ChangeNotifier {
       }
     }
     _next = j['next'] as int? ?? items.length + 1;
-    notifyListeners();
   }
 }

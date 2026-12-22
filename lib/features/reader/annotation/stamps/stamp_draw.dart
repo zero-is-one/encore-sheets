@@ -52,6 +52,8 @@ void paintStamp(
     _paintImage(canvas, at, img, size, color, tone);
     return;
   }
+  // A picture this device was never sent: nothing, rather than its id.
+  if (id.startsWith(imagePrefix)) return;
   if (StyledText.parse(id) case final t?) {
     _paintStyled(canvas, at, t, size, color);
     return;

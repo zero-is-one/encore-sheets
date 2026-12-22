@@ -1,11 +1,11 @@
-import 'dart:convert';
-
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/widgets.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/pdf/cached_page_view.dart';
+import '../../../core/text_file.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/widgets/score_document.dart';
 import '../marks/bookmark_import.dart';
 import '../marks/score_marks.dart';
 import '../marks/songbook_index.dart';
@@ -22,7 +22,9 @@ Future<int> importOutlineBookmarks(
   void walk(List<PdfOutlineNode> nodes) {
     for (final n in nodes) {
       if (n.dest case final d?) {
-        entries.add((title: n.title, page: d.pageNumber - 1));
+        if (pageOfDest(document, d) case final page?) {
+          entries.add((title: n.title, page: page));
+        }
       }
       walk(n.children);
     }
@@ -56,7 +58,7 @@ Future<int?> importSongbookBookmarks(
     ],
   );
   if (file == null) return null;
-  final sheet = SongbookSheet.parse(_text(await file.readAsBytes()));
+  final sheet = SongbookSheet.parse(decodeTextFile(await file.readAsBytes()));
   if (sheet.rows.isEmpty) return 0;
   if (!context.mounted) return null;
   final rows = await showIndexImport(
@@ -70,14 +72,4 @@ Future<int?> importSongbookBookmarks(
     ),
   );
   return rows == null ? null : addSongbookItems(marks, rows);
-}
-
-/// A spreadsheet's text: UTF-8, or else Latin-1, which older spreadsheet
-/// programs save.
-String _text(List<int> bytes) {
-  try {
-    return utf8.decode(bytes);
-  } on FormatException {
-    return latin1.decode(bytes);
-  }
 }

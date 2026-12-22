@@ -118,8 +118,8 @@ class WebDavDrive implements CloudDrive {
       for (final e in entries)
         if (e.folder || e.importable) e,
     ];
-    final self = _trimSlash(uri.path);
-    shown.removeWhere((e) => _trimSlash(Uri.parse(e.id).path) == self);
+    final self = _plainPath(uri);
+    shown.removeWhere((e) => _plainPath(Uri.parse(e.id)) == self);
     shown.sort((a, b) {
       if (a.folder != b.folder) return a.folder ? -1 : 1;
       return a.name.toLowerCase().compareTo(b.name.toLowerCase());
@@ -134,7 +134,10 @@ class WebDavDrive implements CloudDrive {
     return r.bodyBytes;
   }
 
-  static String _trimSlash(String p) => p.replaceAll(RegExp(r'/+$'), '');
+  /// [uri]'s path decoded and without a closing slash: a server may write
+  /// `@` as `%40` where the typed address doesn't.
+  static String _plainPath(Uri uri) =>
+      uri.pathSegments.where((s) => s.isNotEmpty).join('/');
 
   /// Every entry in a `207 Multi-Status` [body], its address resolved
   /// against [base]. Folders' addresses end in `/`.

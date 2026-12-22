@@ -19,6 +19,9 @@ class FakeOutput extends PianoOutput {
   void prepare(Iterable<int> midis) => log.add('prepare ${midis.toList()}');
 
   @override
+  void prepareNow(int midi) => log.add('prepare now $midi');
+
+  @override
   bool has(int midi) => ready.contains(midi);
 
   @override
@@ -100,7 +103,7 @@ void main() {
 
   test('a key pressed before its sample is ready starts when it arrives', () {
     voices.play(67, a4: 440);
-    expect(out.log, ['prepare [67]']);
+    expect(out.log, ['prepare now 67']);
     now = now.add(const Duration(milliseconds: 100));
     out.arrive(67);
     expect(out.log.last, 'start 67 x1.000 v0');

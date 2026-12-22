@@ -92,5 +92,6 @@ class PageZoom {
 
   Matrix4 matrix(Size size) => Matrix4.identity()
     ..translateByDouble(dx * size.width, dy * size.height, 0, 1)
-    ..scaleByDouble(scale, scale, 1, 1);
+    // In depth too: a scale is read as the largest of the three.
+    ..scaleByDouble(scale, scale, scale, 1);
 }

@@ -10,6 +10,7 @@ import '../../../core/models/score.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../reader/annotation/ink/ink_json.dart';
 import '../../reader/annotation/ink/ink_model.dart';
+import '../../reader/annotation/stamps/carried_images.dart';
 import '../../reader/marks/score_marks.dart';
 import '../../reader/marks/score_marks_json.dart';
 import 'own_markings.dart';
@@ -181,7 +182,7 @@ class SharedScores extends ChangeNotifier {
       }
     }
     final id = _next--;
-    final theirs = inkFromLeader(ink);
+    final theirs = inkFromLeader(unpackStampImages(ink));
     final base = (
       ink: _normalInk(theirs.ink),
       marks: _normalMarks(marksFromLeader(marks)),

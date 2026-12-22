@@ -48,7 +48,9 @@ class DocxNumbering {
   }
 
   final _lists = <int, Map<int, _Level>>{};
-  final _counters = <int, List<int>>{};
+
+  /// By list, each level's last number: null before its first item.
+  final _counters = <int, List<int?>>{};
 
   static Map<int, _Level> _levels(XmlElement abstract) => {
     for (final l in xChildren(abstract, 'lvl'))
@@ -69,11 +71,12 @@ class DocxNumbering {
     final levels = _lists[numId];
     final def = levels?[level];
     if (levels == null || def == null) return null;
-    final counts = _counters.putIfAbsent(numId, () => List.filled(9, 0));
+    final counts = _counters.putIfAbsent(numId, () => List.filled(9, null));
     if (level >= counts.length) return null;
-    counts[level] = counts[level] == 0 ? def.start : counts[level] + 1;
+    final last = counts[level];
+    counts[level] = last == null ? def.start : last + 1;
     for (var deeper = level + 1; deeper < counts.length; deeper++) {
-      counts[deeper] = 0;
+      counts[deeper] = null;
     }
     final label = switch (def.format) {
       'bullet' => _bullet(def.text),
@@ -82,8 +85,7 @@ class DocxNumbering {
         final i = int.parse(m.group(1)!) - 1;
         final at = levels[i];
         if (at == null || i >= counts.length) return '';
-        final n = counts[i] == 0 ? at.start : counts[i];
-        return formatNumber(n, at.format);
+        return formatNumber(counts[i] ?? at.start, at.format);
       }),
     };
     return (label: label, para: def.para, run: def.run);

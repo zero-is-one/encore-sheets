@@ -85,6 +85,10 @@ class PageEditorModel extends ChangeNotifier {
 
   bool get canUndo => _past.isNotEmpty;
 
+  /// A page would be left if the selected ones were deleted.
+  bool get canDelete =>
+      _selected.isNotEmpty && _selected.length < _pages.length;
+
   /// Takes back the last change to the pages, with the selection it was
   /// made on.
   void undo() {
@@ -142,8 +146,9 @@ class PageEditorModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Deletes the selected pages, but never all there are ([canDelete]).
   void deleteSelected() {
-    if (_selected.isEmpty) return;
+    if (!canDelete) return;
     _remember();
     _pages.removeWhere((p) => _selected.contains(p.id));
     _selected.clear();

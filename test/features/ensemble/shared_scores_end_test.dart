@@ -133,6 +133,31 @@ void main() {
     expect(ScoreMarks.of(set.first.id).links, isEmpty);
   });
 
+  test(
+    "the player's own practice notes come back, the leader's once",
+    () async {
+      ScoreMarks.of(set.first.id)
+        ..notes.add(PracticeNote(text: 'Everyone softer', page: 1))
+        ..changed();
+      await share(keep: false);
+      final s = follower.leaderScore!;
+      ScoreMarks.of(s.id)
+        ..notes.insert(0, PracticeNote(text: 'My bowing'))
+        ..changed();
+      await leader.leave();
+      await until(() => follower.role == EnsembleRole.none);
+      expect(store.pending?.ownKept, isTrue);
+      store.acknowledge(store.pending!);
+
+      store = await restarted();
+      follower = player();
+      await share(keep: false);
+      expect([
+        for (final n in ScoreMarks.of(follower.leaderScore!.id).notes) n.text,
+      ], unorderedEquals(['Everyone softer', 'My bowing']));
+    },
+  );
+
   test('keeping on: the player is asked, and keeps them', () async {
     draw(set.first);
     await share(keep: true);

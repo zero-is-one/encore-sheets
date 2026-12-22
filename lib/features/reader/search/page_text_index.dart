@@ -5,7 +5,6 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
-import '../../../core/models/score_section.dart';
 import '../../../core/pdf/page_renders.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/db/search_db.dart';
@@ -30,6 +29,10 @@ abstract final class PageTextIndex {
   // Recovery for files arriving outside the app. Normal edits enqueue ids.
   static const _every = Duration(minutes: 30);
   static final _pending = <int>{};
+
+  /// Scores of [_pending] whose pieces show the changed PDF too, and
+  /// aren't queued yet ([_queuePieces]).
+  static final _books = <int>{};
   static final _performers = <Object>{};
   static bool _reconcile = true;
 
@@ -46,10 +49,23 @@ abstract final class PageTextIndex {
       _reconcile = true;
     } else {
       _pending.add(id);
+      _books.add(id);
     }
     // Not put off by each change: files can come for hours after a restore.
     final coming = _wait == _soon && (_timer?.isActive ?? false);
     if (!_running && _performers.isEmpty && !coming) _next(_soon);
+  }
+
+  /// Queues the pieces inside the scores that changed: in one pass over
+  /// the library, as many can change at once (an import).
+  static void _queuePieces() {
+    if (_books.isEmpty) return;
+    final library = Library.shared;
+    final uids = {for (final id in _books) ?library.liveScore(id)?.uid};
+    _books.clear();
+    for (final s in library.scores) {
+      if (s.isItem && uids.contains(s.parent)) _pending.add(s.id);
+    }
   }
 
   /// The pause between turns while there are scores left to read.
@@ -88,6 +104,7 @@ abstract final class PageTextIndex {
   static void stop() {
     Library.documentChanged = null;
     _pending.clear();
+    _books.clear();
     _started = false;
     _timer?.cancel();
     _timer = null;
@@ -112,12 +129,12 @@ abstract final class PageTextIndex {
         if (!identical(db, Library.database)) return false;
         final scores = Library.shared.scores;
         for (final s in scores) {
-          final version = s.editedAt(ScoreSection.document).toIso8601String();
-          if (done.remove(s.id) != version) _pending.add(s.id);
+          if (done.remove(s.id) != documentDate(s)) _pending.add(s.id);
         }
         _pending.addAll(done.keys);
       }
       while (_pending.isNotEmpty) {
+        _queuePieces();
         if (_performers.isNotEmpty ||
             (budget != null && clock.elapsed > budget)) {
           return true;
@@ -132,7 +149,7 @@ abstract final class PageTextIndex {
         }
         await Library.warmFiles([s]);
         if (Library.isMissing(s)) continue;
-        final version = s.editedAt(ScoreSection.document).toIso8601String();
+        final version = documentDate(s);
         List<String> pages;
         try {
           pages = await (textOf ?? _textOf)(s);

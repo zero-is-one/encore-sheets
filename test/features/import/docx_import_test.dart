@@ -12,6 +12,7 @@ import 'package:encore_sheets/features/import/job/import_units.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:xml/xml.dart';
 
 const _w =
     'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
@@ -203,6 +204,27 @@ void main() {
       expect(textOf(t.rows.last.last.blocks.single as DocParagraph), 'D');
     });
 
+    test('reads table rows and cells inside content controls', () {
+      String cell(String t) => '<w:tc>${p(t)}</w:tc>';
+      String control(String x) =>
+          '<w:sdt><w:sdtPr/><w:sdtContent>$x</w:sdtContent></w:sdt>';
+      final d = parseDocx(
+        docx(
+          '<w:tbl><w:tr>${cell('A')}${control(cell('B'))}${cell('C')}</w:tr>'
+          '${control('<w:tr>${cell('D')}</w:tr>')}</w:tbl>',
+        ),
+      );
+      final t = d.blocks.single as DocTable;
+      expect(
+        [
+          for (final row in t.rows)
+            [for (final c in row) textOf(c.blocks.single as DocParagraph)]
+                .join(),
+        ],
+        ['ABC', 'D'],
+      );
+    });
+
     test('reads a picture at its size', () {
       final png = img.encodePng(img.Image(width: 4, height: 2));
       final d = parseDocx(
@@ -224,6 +246,21 @@ void main() {
         throwsA(isA<DocxFormatException>()),
       );
     });
+  });
+
+  test('a list can start at 0', () {
+    final list = DocxNumbering.parse(
+      XmlDocument.parse(
+        '<w:numbering $_w><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0">'
+        '<w:start w:val="0"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/>'
+        '</w:lvl></w:abstractNum>'
+        '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>',
+      ),
+    );
+    expect(
+      [for (var i = 0; i < 3; i++) list.next(1, 0)!.label],
+      ['0.', '1.', '2.'],
+    );
   });
 
   test('formats list numbers as Word does', () {

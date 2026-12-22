@@ -7,6 +7,7 @@ import '../../../../core/pdf/page_shape.dart';
 import '../../../../core/storage/app_storage.dart';
 import '../layers/annotation_layer.dart';
 import '../layers/shared_layers.dart';
+import '../stamps/carried_images.dart';
 import 'ink_item.dart';
 import 'ink_json.dart';
 
@@ -158,7 +159,7 @@ class ScoreInk extends ChangeNotifier {
     pages.updateAll((_, items) => put(items));
     for (final steps in [_undo, _redo]) {
       for (final (n, e) in [...steps].indexed) {
-        steps[n] = _Edit(e.page, put(e.before), put(e.after));
+        steps[n] = _Edit(e.page, put(e.before), put(e.after), e.step);
       }
     }
   }
@@ -179,7 +180,7 @@ class ScoreInk extends ChangeNotifier {
     final last = _undo.lastOrNull;
     if (join && last != null && last.page == page) {
       _undo.removeLast();
-      _undo.add(_Edit(page, last.before, [...items]));
+      _undo.add(_Edit(page, last.before, [...items], last.step));
     } else {
       _undo.add(_Edit(page, [...on(page)], [...items]));
     }
@@ -205,6 +206,24 @@ class ScoreInk extends ChangeNotifier {
     _undo.add(e);
     _put(e.page, e.after);
     return _changeOf(e);
+  }
+
+  /// Stands for the last step taken, to know it again; null with none.
+  Object? get lastStep => _undo.lastOrNull?.step;
+
+  /// Puts back what step [step] took off its page, under what was drawn
+  /// there since, as a step of its own. Nothing when it was undone already.
+  void takeBackRemoval(Object? step) {
+    final e = _undo.where((e) => e.step == step).firstOrNull;
+    if (e == null) return;
+    final kept = Set<InkItem>.identity()
+      ..addAll(e.after)
+      ..addAll(on(e.page));
+    final back = [
+      for (final i in e.before)
+        if (!kept.contains(i)) i,
+    ];
+    if (back.isNotEmpty) setPage(e.page, [...back, ...on(e.page)]);
   }
 
   InkChange _changeOf(_Edit e) {
@@ -262,19 +281,24 @@ class ScoreInk extends ChangeNotifier {
     'format': 'encorelayer',
     'version': 2,
     'name': name,
-    'pages': inkToJson({
-      for (final e in pages.entries)
-        e.key: [
-          for (final i in e.value)
-            if (i.layer == layer) i,
-        ],
-    }),
+    'pages': packStampImages(
+      inkToJson({
+        for (final e in pages.entries)
+          e.key: [
+            for (final i in e.value)
+              if (i.layer == layer) i,
+          ],
+      }),
+    ),
   };
 
   /// Adds a shared layer's ink (see [exportLayer]) onto layer [layer].
   void importLayer(Map<String, Object?> json, int layer) {
     final read = <int, List<InkItem>>{};
-    inkFromJson(read, ((json['pages'] as Map?) ?? const {}).cast());
+    inkFromJson(
+      read,
+      unpackStampImages(((json['pages'] as Map?) ?? const {}).cast()),
+    );
     for (final e in read.entries) {
       setPage(e.key, [...on(e.key), for (final i in e.value) i.onLayer(layer)]);
     }
@@ -361,7 +385,11 @@ class ScoreInk extends ChangeNotifier {
 typedef InkChange = ({int page, Rect? spot});
 
 class _Edit {
-  _Edit(this.page, this.before, this.after);
+  _Edit(this.page, this.before, this.after, [Object? step])
+    : step = step ?? Object();
+
+  /// The same for this step however it's rewritten (joined, relabelled).
+  final Object step;
 
   final int page;
   final List<InkItem> before;

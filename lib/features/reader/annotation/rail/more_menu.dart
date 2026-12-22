@@ -22,13 +22,19 @@ bool pageHasInk(AnnotationSession s, int page) =>
 void clearInkPage(BuildContext context, AnnotationSession s, int page) {
   final ink = s.ink;
   if (ink == null) return;
-  ink.setPage(page - 1, const []);
+  // The note being typed is cleared too, rather than put back when it ends.
+  s
+    ..finishText(select: false)
+    ..eraseTo(ink, page - 1, const []);
+  final step = ink.lastStep;
   showUndoToast(context, context.l10n.annotationPageCleared, () {
-    // Moved on to another piece of the setlist: its undo steps are its own.
-    if (s.ink?.id == ink.id) {
+    s.finishText(select: false);
+    final now = ScoreInk.of(ink.id);
+    // The latest step still: undone as any other, going to its page.
+    if (s.ink?.id == ink.id && now.lastStep == step) {
       s.undo();
     } else {
-      ScoreInk.of(ink.id).undo();
+      now.takeBackRemoval(step);
     }
   });
 }
@@ -84,10 +90,7 @@ class MoreMenu extends StatelessWidget {
               icon: RailExtra.layers.icon,
               label: RailExtra.layers.label(l10n),
               trailing: layer,
-              onTap: () => s.update(() {
-                s.closePopovers();
-                s.layersOpen = true;
-              }),
+              onTap: s.openLayers,
             ),
           MenuRow(
             icon: TablerIcons.trash,

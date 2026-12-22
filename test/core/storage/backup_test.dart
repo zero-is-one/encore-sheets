@@ -137,6 +137,32 @@ void main() {
     });
   });
 
+  test('a snapshot that fails leaves nothing; one cut short goes at '
+      'launch', () async {
+    final f = AppStorage.file('audio/1/take.m4a');
+    await f.create(recursive: true);
+    // Gone between listing the files and zipping them.
+    bool include(String path) {
+      if (path == 'audio/1/take.m4a') f.deleteSync();
+      return true;
+    }
+
+    await expectLater(
+      Backups.snapshot(Backups.daily, include: include),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(await Backups.snapshots(), isEmpty);
+    final dir = Directory('${AppStorage.root!.parent.path}/snapshots');
+    expect(dir.listSync(), isEmpty);
+
+    await Backups.snapshot(Backups.daily);
+    final cut = File('${dir.path}/1_1_Daily.zip.partial')..createSync();
+    expect(await Backups.snapshots(), hasLength(1));
+    Backups.clearCopies();
+    expect(cut.existsSync(), isFalse);
+    expect(await Backups.snapshots(), hasLength(1));
+  });
+
   test('older backups: settings true or false, bindings always', () {
     expect(BackupContents.fromInfo({'settings': true}), {
       BackupPart.settings,

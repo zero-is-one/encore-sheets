@@ -105,6 +105,27 @@ void main() {
     );
   });
 
+  test(
+    'leaves itself out when the server encodes its address otherwise',
+    () async {
+      final drive = WebDavDrive(
+        server: 'https://cloud.example.com/dav/anna@example.com',
+        user: 'anna',
+        password: 'pw',
+        client: MockClient(
+          (_) async => http.Response(
+            _listing.replaceAll('/dav/Scores/', '/dav/anna%40example.com/'),
+            207,
+          ),
+        ),
+      );
+      final entries = await drive.list(null);
+      expect(entries.where((e) => e.folder).map((e) => e.name), [
+        'Bach Suites',
+      ]);
+    },
+  );
+
   test('explains a refused login and a plain web page', () async {
     Future<CloudProblem?> problem(http.Response answer) async {
       try {

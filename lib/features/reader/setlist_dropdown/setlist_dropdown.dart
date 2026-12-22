@@ -8,7 +8,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/models/setlist_rearrange.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
-import '../../../core/values/value_match.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../../core/widgets/open_pill.dart' show rectOf;
@@ -242,13 +241,12 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
 
   /// [all] narrowed by the filters and search.
   List<SetlistPiece> _visible(List<SetlistPiece> all) {
-    final q = foldValue(_query);
-    if (q.isEmpty && _filters.isEmpty) return all;
+    final words = searchWords(_query);
+    if (words.isEmpty && _filters.isEmpty) return all;
     final now = DateTime.now();
     return [
       for (final p in all)
-        if (_filters.matches(p.score, now: now) &&
-            (q.isEmpty || searchText(p.score).contains(q)))
+        if (_filters.matches(p.score, now: now) && matchesWords(p.score, words))
           p,
     ];
   }

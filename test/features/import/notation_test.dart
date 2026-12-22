@@ -244,6 +244,23 @@ void main() {
       expect({for (final r in reads) r.fingerprint}, hasLength(3));
     });
 
+    test('files saved as Windows-1252 keep their accents', () async {
+      XFile old(String name, String body) =>
+          XFile.fromData(latin1.encode(body), name: name, path: name);
+      final tune = await readUnits(
+        ImportUnit(ImportKind.notation, [
+          old('a.abc', 'X:1\nT:Été\nC:Fauré\nK:C\nCDEF|\n'),
+        ]),
+      );
+      expect((tune.single.title, tune.single.composer), ('Été', 'Fauré'));
+      final song = await readUnits(
+        ImportUnit(ImportKind.chordPro, [
+          old('a.cho', '{title: Café}\n[C]Olé'),
+        ]),
+      );
+      expect(song.single.title, 'Café');
+    });
+
     test('a MusicXML file reads as one score', () async {
       final reads = await readUnits(
         ImportUnit(ImportKind.notation, [file('song.musicxml', _musicXml)]),

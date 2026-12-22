@@ -14,9 +14,12 @@ String formatDay(AppLocalizations l10n, DateTime d) =>
 String formatShortDay(AppLocalizations l10n, DateTime d) =>
     DateFormat.MMMd(l10n.localeName).format(d);
 
-/// "November".
+/// "November", or "November 2025" when that isn't this year.
 String formatMonth(AppLocalizations l10n, DateTime d) =>
-    DateFormat.MMMM(l10n.localeName).format(d);
+    (d.year == DateTime.now().year
+            ? DateFormat.MMMM(l10n.localeName)
+            : DateFormat.yMMMM(l10n.localeName))
+        .format(d);
 
 /// "Nov": a month name for a narrow label.
 String formatShortMonth(AppLocalizations l10n, DateTime d) =>

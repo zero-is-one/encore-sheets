@@ -299,6 +299,15 @@ class AudioTrack extends ChangeNotifier {
     _changed();
   }
 
+  /// Hands the player the speed, volume and pitch set on the fields, without
+  /// saving them. What plays goes on.
+  void applySettings() {
+    unawaited(_player?.setSpeed(speed));
+    unawaited(_player?.setVolume(volume));
+    _applyPitch();
+    notifyListeners();
+  }
+
   /// Pitch shifting is up to the platform's player (Android and Apple).
   void _applyPitch() {
     final p = _player;

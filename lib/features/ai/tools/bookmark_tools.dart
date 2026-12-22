@@ -25,7 +25,7 @@ abstract final class BookmarkTools {
       properties: {'score_id': Schema.scoreId},
       required: ['score_id'],
       readOnly: true,
-      run: (args, _) => list(args.score('score_id')),
+      run: (args, _) => list(args.score('score_id', trashed: true)),
     ),
     McpTool(
       name: 'add_bookmarks',
