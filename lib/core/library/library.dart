@@ -272,16 +272,31 @@ class Library extends ChangeNotifier {
     return id;
   }
 
-  /// Never one an erased score had, or an unfinished sync used: files, links
-  /// and loaded markings may still be kept under it.
+  /// Never one an erased score had, an unfinished sync used, or a PDF has
+  /// that this library doesn't know (left by the one a backup replaced):
+  /// files, links and loaded markings may still be kept under it.
   int get nextScoreId => _nextId ??=
       [
         _lastReservedId,
         LibraryTrash._lastErasedId,
+        _highestPdf(),
         for (final s in _scores) s.id,
         for (final t in _trash) t.score.id,
       ].reduce((a, b) => a > b ? a : b) +
       1;
+
+  /// The highest id with a PDF in the library folder.
+  static int _highestPdf() {
+    if (!AppStorage.persistent) return 0;
+    final dir = Directory(AppStorage.file('scores').path);
+    if (!dir.existsSync()) return 0;
+    return dir
+        .listSync()
+        .map((f) => _pdfName.firstMatch(f.path)?.group(1))
+        .fold(0, (most, id) => math.max(most, int.tryParse(id ?? '') ?? 0));
+  }
+
+  static final _pdfName = RegExp(r'[/\\](\d+)\.pdf$');
 
   // ── Scores ────────────────────────────────────────────────────────────
 

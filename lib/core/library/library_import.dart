@@ -71,6 +71,8 @@ extension LibraryImport on Library {
     await imagesToPdf(images),
     fileName: '$title.pdf',
     title: title,
+    // Else guessed from a title like "Suite 1 - Gigue".
+    composer: '',
     source: source,
   );
 

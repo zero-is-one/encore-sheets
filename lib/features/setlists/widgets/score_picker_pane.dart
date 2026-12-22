@@ -95,7 +95,12 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
   void _add(Score s) {
     final undo = widget.model.add(s.id);
     if (widget.beside) return;
-    showUndoToast(context, context.l10n.setlistScoreAdded(s.title), undo);
+    showUndoToast(
+      context,
+      context.l10n.setlistScoreAdded(s.title),
+      undo,
+      about: widget.model,
+    );
   }
 
   void _setFilters(ScoreFilters f) => setState(() => _view.filters = f);

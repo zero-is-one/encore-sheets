@@ -208,6 +208,7 @@ Future<Imported> createFromPaper(BuildContext context) async {
     made.pdf,
     fileName: '${made.title}.pdf',
     title: made.title,
+    composer: '',
     pages: made.pages,
     source: const PdfSource(origin: PdfOrigin.paper),
   );

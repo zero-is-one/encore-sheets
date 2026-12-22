@@ -13,6 +13,7 @@ import 'package:encore_sheets/features/pages/page_editor_actions.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/find/score_search.dart';
+import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/page_analysis.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/setlist/setlist_pieces.dart';
@@ -124,6 +125,47 @@ void main() {
     expect(button(), 0);
     expect(ScoreMarks.of(piece.id).buttons.single.at, const Offset(0.5, 0.2));
   }
+
+  test("other scores' buttons follow the page they open, and go back with "
+      'Undo', () async {
+    final other = await lib().importPdf(pdf, fileName: 'Other.pdf');
+    PageButton open(Score s, int page) => PageButton(
+      page: 0,
+      at: Offset(0.1 * page, 0.5),
+      label: s.title,
+      action: ButtonAction.openScore,
+      value: formatScoreAt(s.uid, page),
+    );
+    ScoreMarks.of(other.id)
+      ..buttons.addAll([open(book, 1), open(book, 5), open(piece, 2)])
+      ..changed();
+    ScoreMarks.of(book.id)
+      ..buttons.add(open(book, 5))
+      ..changed();
+    await AppStorage.flush();
+    ScoreMarks.clearCache();
+    List<int> pages(Score s) => [
+      for (final b in ScoreMarks.of(s.id).buttons) parseScoreAt(b.value)!.page,
+    ];
+
+    // Page 2 goes, page 6 to the front, the piece's pages swapped round.
+    final before = await rewritePages(book, own([6, 1, 5, 4, 3]));
+    // The deleted page's button stays put.
+    expect(pages(other), [1, 0, 0]);
+    expect(pages(book), [0]);
+    await undoToEarlierVersion(before);
+    expect(pages(other), [1, 5, 2]);
+    expect(pages(book), [5]);
+
+    // The piece starts a page later: its first page is still that.
+    ScoreMarks.of(other.id)
+      ..buttons.add(open(piece, 0))
+      ..changed();
+    final marks = ScoreMarks.of(book.id);
+    marks.bookmarks.single.start = 3;
+    marks.changed();
+    expect(pages(other), [1, 5, 1, 0]);
+  });
 
   test(
     "a piece's markings follow its pages, and Undo puts them back",

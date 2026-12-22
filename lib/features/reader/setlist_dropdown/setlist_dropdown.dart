@@ -72,6 +72,9 @@ class SetlistDropdown extends StatefulWidget {
     super.key,
   });
 
+  /// The setlist as Undo last put it back, for the reader playing it.
+  static final putBack = ValueNotifier<Setlist?>(null);
+
   /// The dropdown's least width, where the screen has it: room for the
   /// name beside the buttons.
   static const minWidth = 520.0;

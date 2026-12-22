@@ -8,12 +8,16 @@ class _Links {
     : leaderMoved = r._leaderMoved,
       ensembleChanged = r._ensembleChanged,
       sharedChanged = r._sharedChanged,
-      tabsChanged = r._tabsChanged;
+      tabsChanged = r._tabsChanged,
+      coverChanged = r._coverChanged,
+      setlistPutBack = r._setlistPutBack;
 
   final ValueChanged<EnsembleState> leaderMoved;
   final VoidCallback ensembleChanged;
   final VoidCallback sharedChanged;
   final VoidCallback tabsChanged;
+  final VoidCallback coverChanged;
+  final VoidCallback setlistPutBack;
 }
 
 /// The reader in an Ensemble session: leading (telling the followers
@@ -201,7 +205,14 @@ extension _EnsembleReader on _ReaderScreenState {
       );
     }
     if (!e.followsPages || !_followsHere) return;
-    final target = st.page.clamp(0, _pageCount - 1);
+    _followTo(st.page);
+  }
+
+  /// To 0-based [page], as told by the leader. While this device's PDF is
+  /// still opening its pages aren't counted yet: it opens there.
+  void _followTo(int page) {
+    if (_view.currentState == null) return _update(() => _page = page);
+    final target = page.clamp(0, _pageCount - 1);
     if (target != _page) _goTo(target, glide: true);
   }
 
@@ -227,7 +238,7 @@ extension _EnsembleReader on _ReaderScreenState {
       case RemoteCommand.previous:
         _onAction(ReaderAction.previous);
       case RemoteCommand.page:
-        if (page != null) _goTo(page.clamp(0, _pageCount - 1), glide: true);
+        if (page != null) _followTo(page);
       case RemoteCommand.up || RemoteCommand.down:
         final dir = c == RemoteCommand.down ? 1 : -1;
         // Upright with half-page turns on: half a page; else the page's

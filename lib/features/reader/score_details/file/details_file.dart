@@ -18,6 +18,7 @@ import '../../../import/cloud/cloud_accounts.dart';
 import '../../../import/cloud/cloud_drive.dart';
 import '../../../import/cloud/cloud_service.dart';
 import '../../../import/cloud/cloud_source.dart';
+import '../../../pages/page_editor_actions.dart';
 import '../../../report/problem_messages.dart';
 import '../../../trash/earlier_version_actions.dart';
 import 'file_history.dart';
@@ -170,6 +171,7 @@ class _DetailsFileState extends State<DetailsFile> {
           context,
           l10n.fileRestored,
           () => unawaited(undoRestore(replaced, overlay, l10n)),
+          about: pagesToast(_owner.id),
         );
       }),
     ),

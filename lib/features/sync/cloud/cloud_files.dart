@@ -18,6 +18,9 @@ class CloudFiles {
   final SyncDrive drive;
   final FolderIndex index;
 
+  /// [path] as the drive tells files apart.
+  String _key(String path) => drive.ignoresCase ? path.toLowerCase() : path;
+
   /// Where each of [snap]'s files belongs, by content hash. Scores with the
   /// same file share it, under the first one's name.
   static Map<String, String> wanted(Snapshot snap) {
@@ -58,7 +61,7 @@ class CloudFiles {
       // Left over from a deleted score, and used again: it may be gone.
       if (await drive.stat(entry.path) == null) index.files.remove(hash);
     }
-    final taken = {for (final f in index.files.values) f.path};
+    final taken = {for (final f in index.files.values) _key(f.path)};
     final upload = [
       for (final e in want.entries)
         if (!index.files.containsKey(e.key)) e,
@@ -74,11 +77,11 @@ class CloudFiles {
           name: e.value.split('/').last,
         ),
       );
-      final path = taken.contains(e.value)
+      final path = taken.contains(_key(e.value))
           ? CloudFolder.beside(e.value, e.key)
           : e.value;
       final rev = await drive.upload(path, file);
-      taken.add(path);
+      taken.add(_key(path));
       index.files[e.key] = IndexEntry(
         path: path,
         size: file.lengthSync(),
@@ -99,7 +102,7 @@ class CloudFiles {
     ]) {
       if (want.containsKey(hash) || f.source) continue;
       final shared = index.files.entries.any(
-        (e) => e.key != hash && e.value.path == f.path,
+        (e) => e.key != hash && _key(e.value.path) == _key(f.path),
       );
       if (!shared && !await _delete(f.path)) continue;
       index.files.remove(hash);
@@ -133,7 +136,7 @@ class CloudFiles {
     Map<String, String> want,
     Future<String?> Function(IndexEntry f, String to) place,
   ) async {
-    final taken = {for (final f in index.files.values) f.path};
+    final taken = {for (final f in index.files.values) _key(f.path)};
     var left = [
       for (final MapEntry(key: hash, value: to) in want.entries)
         if (index.files[hash] case final f? when !f.source && f.path != to)
@@ -144,11 +147,13 @@ class CloudFiles {
       again = false;
       final blocked = <({String hash, String to})>[];
       for (final m in left) {
-        if (taken.contains(m.to)) {
+        final f = index.files[m.hash]!;
+        final from = _key(f.path), to = _key(m.to);
+        // Only its capitals change: the place is its own.
+        if (to != from && taken.contains(to)) {
           blocked.add(m);
           continue;
         }
-        final f = index.files[m.hash]!;
         final rev = await place(f, m.to);
         if (rev == null) continue;
         index.files[m.hash] = IndexEntry(
@@ -158,8 +163,8 @@ class CloudFiles {
           modified: f.modified,
         );
         taken
-          ..remove(f.path)
-          ..add(m.to);
+          ..remove(from)
+          ..add(to);
         any = again = true;
       }
       left = blocked;

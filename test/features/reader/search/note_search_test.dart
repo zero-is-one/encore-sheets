@@ -98,6 +98,33 @@ void main() {
     expect(find('nothing'), isEmpty);
   });
 
+  test('text on a layer deleted since is not found', () async {
+    ScoreInk.of(a.id).add(
+      0,
+      const InkItem(
+        kind: InkKind.text,
+        layer: 987,
+        color: Color(0xFF111111),
+        width: 8,
+        points: [Offset(0.5, 0.5)],
+        text: 'Hidden',
+      ),
+    );
+    ScoreInk.of(a.id).add(0, _text('Hidden too'));
+    expect(find('hidden'), hasLength(1));
+    await AppStorage.flush();
+    ScoreInk.clearCache();
+    AppStorage.write('marks/${b.id}', const {});
+    expect(find('hidden'), hasLength(1));
+  });
+
+  test('a new score never takes the id of a PDF left behind', () async {
+    AppStorage.file('scores/${b.id + 40}.pdf').writeAsBytesSync([1]);
+    await Library.close();
+    await Library.load();
+    expect(Library.shared.nextScoreId, b.id + 41);
+  });
+
   test('follows a change and a delete', () async {
     ScoreInk.of(a.id).add(0, _text('Slower'));
     await AppStorage.flush();

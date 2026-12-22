@@ -9073,6 +9073,19 @@
   "@shareFormatPackageDescription": {
     "description": "Share card (setlist): one-line description under 'Package'. 'Encore' is the app name. Keep short: one line."
   },
+  "shareTextLineTitle": "{position}. {title}",
+  "@shareTextLineTitle": {
+    "description": "One line of a setlist shared as plain text for a score with no composer: position in the setlist and score title.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String",
+        "example": "Prelude in C Major"
+      }
+    }
+  },
   "shareTextLine": "{position}. {title} — {composer}",
   "@shareTextLine": {
     "description": "One line of a setlist shared as plain text (also previewed in the Share card): position in the setlist, score title and composer.",

@@ -55,6 +55,25 @@ extension LibraryFolders on Library {
     return out;
   }
 
+  /// [path] with each name spelled as library [uid] has it already.
+  String _spelledIn(String uid, String path) {
+    final tree = setlistTree([
+      for (final l in _setlists)
+        if (_homeOf(l) == uid) l,
+    ], kept: libraryByUid(uid)?.folders.kept ?? const {});
+    var out = '';
+    for (final name in folderParts(path)) {
+      final next = folderIn(out, name);
+      final there = [
+        for (final f in tree.find(out)?.children ?? const <SetlistNode>[])
+          if (f is SetlistFolder && f.path.toLowerCase() == next.toLowerCase())
+            f.path,
+      ];
+      out = there.contains(next) ? next : there.firstOrNull ?? next;
+    }
+    return out;
+  }
+
   /// Makes a folder called [name] in folder [parent] ('' for the top
   /// level), after the folders there. Returns its path, or null if the
   /// name is blank or taken.
@@ -148,22 +167,28 @@ extension LibraryFolders on Library {
       });
     }
     _changed();
+    final after = {for (final l in _shownLibraries) l.uid: l.folders};
+    // Only what this changed goes back: what was done since stays.
     return () {
-      _refile(before, keep: false);
-      final now = DateTime.now();
-      _libraries = [
-        for (final l in _libraries)
-          if (folders[l.uid] case final old?)
-            l.copyWith(
-              folders: SetlistFolders(
-                kept: old.kept,
-                places: old.places,
-                updatedAt: now,
-              ),
-            )
-          else
-            l,
-      ];
+      _refile({
+        for (final MapEntry(key: id, value: folder) in before.entries)
+          if (setlistById(id)?.folder == moves[id]) id: folder,
+      }, keep: false);
+      for (final MapEntry(key: uid, value: old) in folders.entries) {
+        final left = after[uid];
+        if (left == null || libraryByUid(uid) == null) continue;
+        _editFolders(uid, (kept, places) {
+          kept
+            ..removeAll(left.kept.difference(old.kept))
+            ..addAll(old.kept.difference(left.kept));
+          for (final key in {...old.places.keys, ...left.places.keys}) {
+            final was = old.places[key];
+            if (was == left.places[key]) continue;
+            if (places[key] != left.places[key]) continue;
+            was == null ? places.remove(key) : places[key] = was;
+          }
+        });
+      }
       _changed();
     };
   }

@@ -172,6 +172,22 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('pieces Undo puts back after the dropdown shut are read again', (
+    tester,
+  ) async {
+    await openReader(tester);
+    final undone = setlist.copyWith(
+      scoreIds: setlist.scoreIds.reversed.toList(),
+    );
+    Library.shared.saveSetlist(undone);
+    SetlistDropdown.putBack.value = undone;
+    await settle(tester);
+    final back = readers(tester).single;
+    expect(back.score.id, pieces[1].id);
+    expect(back.setlist!.scoreIds, undone.scoreIds);
+    await close(tester);
+  });
+
   testWidgets('back from the editor, the new order is read and other scores '
       'open', (tester) async {
     await reorderThenEdit(tester);

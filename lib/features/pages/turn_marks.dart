@@ -3,6 +3,7 @@ import 'dart:ui';
 import '../../core/models/score.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_model.dart';
+import '../reader/annotation/stamps/stamp_kinds.dart';
 import '../reader/marks/score_marks.dart';
 
 /// Where [p] (page fractions) is once its page is turned clockwise by
@@ -42,7 +43,13 @@ List<InkItem> turnInk(List<InkItem> items, int turns, double aspect) {
   Offset point(Offset p) => turnPoint(p, turns);
   InkItem turn(InkItem i) {
     final turned = i.mapped(point, widthBy: widthBy);
-    if (i.kind != InkKind.text || i.points.isEmpty) return turned;
+    final hangs = switch (i.kind) {
+      InkKind.text => true,
+      // One that's plain words ("rit.").
+      InkKind.stamp => stampExtent(i.text, i.width) == null,
+      _ => false,
+    };
+    if (!hangs || i.points.isEmpty) return turned;
     // Text hangs from its top-left corner.
     final size = turned.boundsOn(now).size;
     final center = point(i.boundsOn(aspect).center);

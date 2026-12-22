@@ -10,6 +10,7 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/unsaved_work.dart';
+import '../../core/widgets/app_toast.dart';
 import '../reader/browse/list_popover_panel.dart';
 import 'setlist_editor_model.dart';
 import 'widgets/details_card.dart';
@@ -126,6 +127,8 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
         if (identical(library, Library.shared)) library.saveSetlist(l);
       });
     }
+    // Its Undo works on the editor.
+    hideToastAbout(_model);
     _model.dispose();
     _keys.dispose();
     super.dispose();

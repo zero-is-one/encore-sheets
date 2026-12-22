@@ -7,7 +7,11 @@ extension _ReaderFind on _ReaderScreenState {
   void _indexScores(PdfDocument document) {
     final pieces = _pieces;
     final all = pieces != null && _pieceIndex >= 0 && _entire;
-    final key = (all, all ? pieces : document);
+    // A piece's pages may change while Find is open.
+    final key = (
+      all,
+      all ? Object.hashAll(pieces.scores.map(_indexKey)) : document,
+    );
     if (_indexing == key) return;
     _indexing = key;
     final generation = ++_searchGeneration;

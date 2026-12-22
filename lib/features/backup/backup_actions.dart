@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../app.dart';
 import '../../core/library/library.dart';
@@ -69,8 +70,8 @@ Future<int?> createBackup({
     bindings: bindings,
     audio: audio,
   );
-  await shareFile(out.path, name, 'application/zip');
-  return bytes;
+  final shared = await shareFile(out.path, name, 'application/zip');
+  return shared.status == ShareResultStatus.dismissed ? null : bytes;
 }
 
 /// Asks for a backup file; null when cancelled.
@@ -96,7 +97,11 @@ Future<void> restoreBackupFile(
         file,
         settings: settings,
         bindings: bindings,
-        replaced: PrefsStore.load,
+        replaced: () {
+          // First: the preferences only keep favorites it has.
+          CustomStamps.shared.reload();
+          PrefsStore.load();
+        },
       );
     } on Object {
       reopen();

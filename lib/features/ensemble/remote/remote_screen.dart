@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../reader/settings/app_prefs.dart';
 import '../../reader/settings/double_press.dart';
 import '../ensemble_peer.dart';
 import '../ensemble_session.dart';
@@ -71,15 +72,21 @@ class _RemoteScreenState extends State<RemoteScreen> {
     if (event is KeyUpEvent || enterIsForFocus(event.logicalKey)) {
       return KeyEventResult.ignored;
     }
+    // Up and Down are the remote's own; the rest as set in Settings › Page
+    // turners.
+    final set = InputBindings.shared.actionFor(event.logicalKey);
     final c = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowUp => RemoteCommand.up,
+      LogicalKeyboardKey.arrowDown => RemoteCommand.down,
+      _ when set == ReaderAction.next => RemoteCommand.next,
+      _ when set == ReaderAction.previous => RemoteCommand.previous,
+      _ when set != null => null,
       LogicalKeyboardKey.arrowRight ||
       LogicalKeyboardKey.pageDown ||
       LogicalKeyboardKey.space ||
       LogicalKeyboardKey.enter => RemoteCommand.next,
       LogicalKeyboardKey.arrowLeft ||
       LogicalKeyboardKey.pageUp => RemoteCommand.previous,
-      LogicalKeyboardKey.arrowUp => RemoteCommand.up,
-      LogicalKeyboardKey.arrowDown => RemoteCommand.down,
       _ => null,
     };
     if (c == null) return KeyEventResult.ignored;

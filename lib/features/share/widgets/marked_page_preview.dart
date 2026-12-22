@@ -5,6 +5,7 @@ import '../../../core/pdf/measured_pages.dart';
 import '../../../core/pdf/page_shape.dart';
 import '../../../core/widgets/score_document.dart';
 import '../../reader/annotation/ink/ink_model.dart';
+import '../../reader/annotation/layers/score_layers.dart';
 import '../../reader/marks/page_markings.dart';
 import '../../reader/reader_models.dart' show Paper;
 import '../../reader/score_view/score_page.dart';
@@ -39,7 +40,7 @@ class MarkedPagePreview extends StatelessWidget {
       final ink = ScoreInk.of(score.id);
       var page = from;
       for (var i = from; i <= to; i++) {
-        if (ink.on(i).isNotEmpty) {
+        if (ink.drawOrder(ink.on(i), only: layers).isNotEmpty) {
           page = i;
           break;
         }

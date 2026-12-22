@@ -48,10 +48,7 @@ abstract final class PracticeStore {
     a.ensureCurrent(preferred: key);
     // The loop is the saved one's, which may not be here.
     if (key != null && a.currentKey != key) return;
-    final loopA = player?['loopA'] as int?;
-    final loopB = player?['loopB'] as int?;
-    if (loopA != null) t.track.loopA = Duration(milliseconds: loopA);
-    if (loopB != null) t.track.loopB = Duration(milliseconds: loopB);
+    _restoreLoop(t.track, player);
   }
 
   /// Takes in the settings and track sync wrote for score [id], open in
@@ -68,6 +65,30 @@ abstract final class PracticeStore {
     t.audio
       ..filesArrived()
       ..ensureCurrent();
+  }
+
+  /// Another app's settings were just added to score [id]'s, with a track
+  /// when [track]: tools open on it go on with them. A track loaded there
+  /// already keeps its own.
+  static void takeImported(int id, {required bool track}) {
+    final t = PracticeTools.openFor(id);
+    final j = AppStorage.read(_doc(id));
+    if (t == null || j == null) return;
+    _loadTools(j, t);
+    final player = (j['player'] as Map?)?.cast<String, Object?>();
+    if (!track || player == null || t.audio.released) return;
+    final key = player['current'] as String?;
+    t.audio.ensureCurrent(preferred: key);
+    if (t.audio.currentKey != key) return;
+    _restoreSettings(t.track, player);
+    _restoreLoop(t.track, player);
+  }
+
+  static void _restoreLoop(AudioTrack track, Map<String, Object?>? player) {
+    final loopA = player?['loopA'] as int?;
+    final loopB = player?['loopB'] as int?;
+    if (loopA != null) track.loopA = Duration(milliseconds: loopA);
+    if (loopB != null) track.loopB = Duration(milliseconds: loopB);
   }
 
   static void _loadTools(Map<String, Object?> j, PracticeTools t) {
@@ -263,15 +284,22 @@ abstract final class PracticeStore {
     );
     if (picked.isEmpty) return false;
     String? firstId;
+    (Object, StackTrace)? failed;
     for (final f in picked) {
-      final item = await t.audio.library.importFile(f, score: id);
-      firstId ??= item.id;
+      try {
+        final item = await t.audio.library.importFile(f, score: id);
+        firstId ??= item.id;
+      } on Object catch (e, stack) {
+        // The others may still do.
+        failed ??= (e, stack);
+      }
     }
     // Closed: the library has put them on the score already.
-    if (PracticeTools.openFor(id) case final open?) {
-      open.audio.added(firstId!);
+    if ((firstId, PracticeTools.openFor(id)) case (final first?, final open?)) {
+      open.audio.added(first);
       save(id, open);
     }
+    if (failed case (final e, final stack)) Error.throwWithStackTrace(e, stack);
     return true;
   }
 }

@@ -7,6 +7,7 @@ import '../../../core/storage/db/search_db.dart' show hitEnd, hitStart;
 import '../../../core/values/value_match.dart';
 import '../annotation/ink/ink_json.dart';
 import '../annotation/ink/ink_model.dart';
+import '../annotation/layers/score_layers.dart';
 import '../marks/score_marks.dart';
 import '../marks/score_marks_json.dart';
 
@@ -64,9 +65,20 @@ class WrittenNotes {
     // What's waiting to be saved is newer than the database's rows.
     final unsaved = AppStorage.unsaved;
     final out = <WrittenNote>[];
+    final own = <int, Set<int>>{};
+    // Text on a deleted layer is kept for its undo only.
+    bool onLayer(int score, int layer) =>
+        SharedLayers.byId(layer) != null ||
+        (own[score] ??= {
+          for (final l in AnnotationLayer.listFromJson(
+            AppStorage.readInkLayers(score),
+          ))
+            l.id,
+        }).contains(layer);
     try {
       for (final t in docs?.typedTexts() ?? const <TypedText>[]) {
         if (unsaved.contains('ink/${t.scoreId}')) continue;
+        if (!onLayer(t.scoreId, t.layer)) continue;
         _add(out, t.scoreId, NoteKind.text, t.page, t.text);
       }
       for (final MapEntry(key: id, value: json)
@@ -85,7 +97,7 @@ class WrittenNotes {
       if (name.startsWith('ink/')) {
         final pages = <int, List<InkItem>>{};
         inkFromJson(pages, AppStorage.read(name) ?? const {});
-        _addInk(out, id, pages);
+        _addInk(out, id, pages, (l) => onLayer(id, l));
       } else if (name.startsWith('marks/')) {
         if (AppStorage.read(name) case final json?) {
           _addMarks(out, marksFromJson(id, json));
@@ -99,7 +111,8 @@ class WrittenNotes {
   static List<WrittenNote> _inMemory() {
     final out = <WrittenNote>[];
     for (final s in Library.shared.visibleScores) {
-      _addInk(out, s.id, ScoreInk.of(s.id).pages);
+      final ink = ScoreInk.of(s.id);
+      _addInk(out, s.id, ink.pages, (l) => ink.layerById(l) != null);
       _addMarks(out, ScoreMarks.of(s.id));
     }
     return out;
@@ -109,10 +122,12 @@ class WrittenNotes {
     List<WrittenNote> out,
     int id,
     Map<int, List<InkItem>> pages,
+    bool Function(int layer) onLayer,
   ) {
     for (final MapEntry(key: page, value: items) in pages.entries) {
       for (final i in items) {
-        if (i.kind == InkKind.text) _add(out, id, NoteKind.text, page, i.text);
+        if (i.kind != InkKind.text || !onLayer(i.layer)) continue;
+        _add(out, id, NoteKind.text, page, i.text);
       }
     }
   }

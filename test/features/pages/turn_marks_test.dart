@@ -70,6 +70,20 @@ void main() {
     );
   });
 
+  test('a stamp of plain words keeps its middle, as text does', () {
+    InkItem rit() =>
+        item(InkKind.stamp, const [Offset(0.2, 0.3)], text: 'rit.');
+    final [turned] = turnInk([rit()], 1, letter);
+    expect(
+      turned.boundsOn(1 / letter).center,
+      within<Offset>(
+        distance: 0.002,
+        from: turnPoint(rit().boundsOn(letter).center, 1),
+        distanceFunction: (a, b) => (a - b).distance,
+      ),
+    );
+  });
+
   test(
     'marks and ink stay on the music of a page turned in Rearrange',
     () async {

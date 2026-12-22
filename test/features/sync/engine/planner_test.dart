@@ -423,6 +423,29 @@ void main() {
       expect(p.here.ops.single, isA<PutGroup>());
     });
 
+    test('a setlist waiting for a score goes on with the uid it gets', () async {
+      final p = await plan(
+        Snapshot(
+          scores: {'aaa': score('aaa', pdfHash: 'same')},
+          setlists: {
+            'L': list('Gig', ['bbb'], 1),
+          },
+        ),
+        Snapshot(
+          scores: {'bbb': score('bbb', pdfHash: 'same')},
+          setlists: {
+            'L': list('Gig', ['bbb'], 1),
+          },
+        ),
+        twoWayNewest,
+      );
+      final here = p.here.ops.whereType<ReUid>().single;
+      expect((here.from, here.to), ('bbb', 'aaa'));
+      final there = p.there.ops.whereType<ReUid>().single;
+      expect((there.from, there.to), ('bbb', 'aaa'));
+      expect([...p.here.ops, ...p.there.ops].whereType<PutGroup>(), isEmpty);
+    });
+
     test('a renamed score does not change the setlist', () {
       final a = SideGroup(
         uid: 'L',

@@ -113,45 +113,62 @@ class _LaneSheetState extends State<LaneSheet> {
             onChanged: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: 10),
-          if (asks.isNotEmpty)
-            _Questions(session: _s, lane: widget.lane, asks: asks),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.syncLaneShown(items.length),
-                  style: EncoreText.sans(
-                    size: TextSize.callout,
-                    color: EncoreColors.textTertiary,
+          Expanded(
+            // One list, so the questions leave room in a short window.
+            child: CustomScrollView(
+              slivers: [
+                if (asks.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: _Questions(
+                      session: _s,
+                      lane: widget.lane,
+                      asks: asks,
+                    ),
+                  ),
+                SliverToBoxAdapter(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.syncLaneShown(items.length),
+                          style: EncoreText.sans(
+                            size: TextSize.callout,
+                            color: EncoreColors.textTertiary,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: items.isEmpty
+                            ? null
+                            : () => unawaited(_setAll(items, out: false)),
+                        child: Text(l10n.syncLaneIncludeAll),
+                      ),
+                      TextButton(
+                        onPressed: items.isEmpty
+                            ? null
+                            : () => unawaited(_setAll(items, out: true)),
+                        child: Text(l10n.syncLaneLeaveAllOut),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              TextButton(
-                onPressed: items.isEmpty
-                    ? null
-                    : () => unawaited(_setAll(items, out: false)),
-                child: Text(l10n.syncLaneIncludeAll),
-              ),
-              TextButton(
-                onPressed: items.isEmpty
-                    ? null
-                    : () => unawaited(_setAll(items, out: true)),
-                child: Text(l10n.syncLaneLeaveAllOut),
-              ),
-            ],
-          ),
-          Expanded(
-            child: items.isEmpty
-                ? Center(
-                    child: Text(
-                      l10n.syncLaneNothing,
-                      style: EncoreText.sans(
-                        size: TextSize.body,
-                        color: EncoreColors.textTertiary,
+                if (items.isEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Center(
+                        child: Text(
+                          l10n.syncLaneNothing,
+                          style: EncoreText.sans(
+                            size: TextSize.body,
+                            color: EncoreColors.textTertiary,
+                          ),
+                        ),
                       ),
                     ),
                   )
-                : ListView.builder(
+                else
+                  SliverFixedExtentList.builder(
                     itemCount: items.length,
                     itemExtent: 52,
                     itemBuilder: (context, i) {
@@ -189,6 +206,8 @@ class _LaneSheetState extends State<LaneSheet> {
                       );
                     },
                   ),
+              ],
+            ),
           ),
         ],
       );

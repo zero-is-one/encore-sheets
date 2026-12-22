@@ -308,6 +308,12 @@ abstract final class MarkingTools {
         layer: _layerName(m),
       );
     });
+    if ({for (final c in changes) c.index}.length < changes.length) {
+      throw ToolError(
+        'The same index is given twice: put everything to change about a '
+        'marking in one change',
+      );
+    }
     BackupTools.guard(args, by);
     final items = [...ink.on(page)];
     for (final c in changes) {

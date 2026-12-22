@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -119,11 +121,23 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                 if (_pins.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                    child: PinnedToolsGrid(
-                      pins: _pins,
-                      onOpen: widget.onTool,
-                      onDragging: (on) => setState(() => _dragging = on),
-                      editing: _editing,
+                    // Many of them in a short window scroll, so the list
+                    // keeps some room.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: math.max(
+                          2 * PinnedToolsGrid.tileHeight,
+                          MediaQuery.sizeOf(context).height - 320,
+                        ),
+                      ),
+                      child: SingleChildScrollView(
+                        child: PinnedToolsGrid(
+                          pins: _pins,
+                          onOpen: widget.onTool,
+                          onDragging: (on) => setState(() => _dragging = on),
+                          editing: _editing,
+                        ),
+                      ),
                     ),
                   ),
                 Expanded(

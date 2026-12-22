@@ -89,13 +89,22 @@ final class ShareViewController: UIViewController {
     }
   }
 
-  /// The first kind of file [provider] offers (not a web address).
+  /// The kind of file to take from [provider] (not a web address): one of
+  /// [preferred], or else the first. A photo may come as HEIC, which the app
+  /// can't read, with a JPEG beside it.
   private static func fileType(of provider: NSItemProvider) -> String? {
-    provider.registeredTypeIdentifiers.first {
+    let files = provider.registeredTypeIdentifiers.filter {
       guard let type = UTType($0) else { return false }
       return type.conforms(to: .data) && !type.conforms(to: .url)
     }
+    let best = files.first { id in
+      guard let type = UTType(id) else { return false }
+      return preferred.contains { type.conforms(to: $0) }
+    }
+    return best ?? files.first
   }
+
+  private static let preferred: [UTType] = [.pdf, .jpeg, .png]
 
   private func finished(saved: Int, of total: Int) {
     spinner.stopAnimating()

@@ -11,6 +11,7 @@ import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../../core/storage/pending_files.dart';
 import '../../import/cloud/cloud_accounts.dart';
+import '../../reader/annotation/stamps/custom_stamps.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../sync/cloud/sync_drive.dart';
 import '../../sync/local/fingerprints.dart';
@@ -238,7 +239,9 @@ class LibraryRestore extends ChangeNotifier {
       }
       try {
         // Before anything saves: what's in memory is the replaced library's
-        // (on a new device, the defaults).
+        // (on a new device, the defaults). Stamps first: the preferences
+        // only keep favorites there are.
+        CustomStamps.shared.reload();
         PrefsStore.load();
         _finishSwap(list, token, here);
         await AppStorage.flush();

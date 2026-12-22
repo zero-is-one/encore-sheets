@@ -107,6 +107,9 @@ class OneDriveSyncDrive extends SyncDrive {
   }
 
   @override
+  bool get ignoresCase => true;
+
+  @override
   Future<bool> prepare() async {
     final existing = await _meta(_full(''));
     if (existing != null) {

@@ -68,6 +68,9 @@ class DropboxSyncDrive extends SyncDrive {
   }
 
   @override
+  bool get ignoresCase => true;
+
+  @override
   Future<bool> prepare() => _guard(() async {
     if (folder.isEmpty) return false;
     try {

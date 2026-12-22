@@ -45,6 +45,36 @@ void main() {
     expect(secrets, isEmpty);
   });
 
+  test('restored sources and folders go by the account here', () async {
+    final store = CloudAccounts.load();
+    final here = await store.add(
+      service: CloudService.dropbox,
+      name: 'Anna',
+      secret: 'token',
+    );
+    AppStorage.write('cloud-accounts', {
+      'accounts': [
+        {...here.toJson(), 'id': 'old'},
+      ],
+    });
+    AppStorage.write('pdf-sources', {
+      'some-score': {'from': 'cloud', 'account': 'old'},
+    });
+    AppStorage.write('sync_options', {
+      'mode': 'cloud',
+      'folders': {
+        '': {'account': 'old', 'path': 'Music'},
+      },
+    });
+    store.mergeRestored();
+    expect(store.all.single.id, here.id);
+    final source = AppStorage.read('pdf-sources')!['some-score']! as Map;
+    expect(source['account'], here.id);
+    final sync = AppStorage.read('sync_options')!;
+    expect(sync['mode'], 'cloud');
+    expect((sync['folders']! as Map)[''], {'account': here.id, 'path': 'Music'});
+  });
+
   test('marks an account signed out, and signs it back in in place', () async {
     final store = CloudAccounts.load();
     final old = await store.add(

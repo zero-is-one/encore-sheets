@@ -178,7 +178,7 @@ Future<void> shareBytes(
 );
 
 /// Shares the file at [path] (named [name]) through the share sheet.
-Future<void> shareFile(String path, String name, String mime) =>
+Future<ShareResult> shareFile(String path, String name, String mime) =>
     SharePlus.instance.share(
       ShareParams(
         files: [XFile(path, name: name, mimeType: mime)],

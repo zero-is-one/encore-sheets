@@ -212,7 +212,11 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
     }
     final index = _adjacent(end ? pieces.scores.length : -1, end ? -1 : 1);
     if (index < 0 || index >= pieces.scores.length) return;
-    if (end && pieces.ready && (_spreadTurns || _twoUp)) {
+    // With Flip between scores off, no spread runs into the next piece.
+    if (end &&
+        pieces.ready &&
+        (_spreadTurns || _twoUp) &&
+        GeneralSettings.shared.flip != FlipScores.off) {
       final last = pieces.pageCount - 1;
       final offset = pieces.startOf(_pieceIndex) + _page;
       final at = pieces.locate(

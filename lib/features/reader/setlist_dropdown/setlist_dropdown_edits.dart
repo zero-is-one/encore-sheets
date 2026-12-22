@@ -105,10 +105,9 @@ extension _Edits on _SetlistDropdownState {
       for (final s in _slots)
         if (!drop.contains(s)) s,
     ]);
-    showUndoToast(
-      context,
-      context.l10n.setlistPiecesRemoved(drop.length),
-      () => Library.shared.saveSetlist(before),
-    );
+    showUndoToast(context, context.l10n.setlistPiecesRemoved(drop.length), () {
+      Library.shared.saveSetlist(before);
+      SetlistDropdown.putBack.value = before;
+    });
   }
 }

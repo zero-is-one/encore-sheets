@@ -140,6 +140,26 @@ void main() {
     expect(_shown(lib), before);
   });
 
+  test('Undo of a deleted folder keeps what was done since', () {
+    final undo = lib.deleteSetlistFolder('Weddings');
+    lib.addSetlistFolder('', 'Concerts');
+    lib.moveSetlistTo(made['Jones']!.id, 'Church');
+    undo();
+    expect(lib.folderTree.find('Concerts'), isNotNull);
+    expect(lib.setlistById(made['Jones']!.id)!.folder, 'Church');
+    expect(lib.setlistById(made['Smith']!.id)!.folder, 'Weddings › 2027');
+  });
+
+  test('a setlist moved to a library goes in its folder of that name', () {
+    final here = lib.libraries.first.uid;
+    final choir = lib.addLibrary('Choir');
+    lib.switchLibrary(choir.uid);
+    lib.addSetlistFolder('', 'CHURCH');
+    lib.switchLibrary(here);
+    lib.moveSetlistToLibrary(made['Advent']!.id, choir.uid);
+    expect(lib.setlistById(made['Advent']!.id)!.folder, 'CHURCH');
+  });
+
   test('arranging leaves the setlists and library undated', () {
     final smith = lib.setlistById(made['Jones']!.id)!;
     final library = lib.libraries.first.updatedAt;

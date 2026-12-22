@@ -83,6 +83,19 @@ void main() {
     expect(saved?['type'], WindowEdit.marks);
   });
 
+  test('two notes that say the same both stay', () {
+    PracticeNote blank() => PracticeNote(text: '');
+    final old = ScoreMarks.empty(id)..notes.addAll([blank(), blank()]);
+    final read = ScoreMarks.empty(id)..notes.addAll([blank(), blank()]);
+    // ignore: invalid_use_of_protected_member
+    read.takeOverNotes(old, [blank(), blank()]);
+    expect(read.notes, hasLength(2));
+    expect(read.notes.first, same(old.notes.first));
+    expect(read.notes.last, same(old.notes.last));
+    final fresh = ScoreMarks.empty(id)..takeOverNotes(old, const []);
+    expect(fresh.notes, hasLength(2));
+  });
+
   test('a note added or deleted elsewhere leaves an open one itself', () {
     final m = ScoreMarks.empty(id)
       ..notes.addAll([

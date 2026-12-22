@@ -32,6 +32,8 @@ extension _Actions on _ReaderScreenState {
       case ReaderTool.actionButtons:
         _openActionButtons();
       case ReaderTool.crop:
+        // Its Undo would change the pages being cropped.
+        hideToastAbout(pagesToast(pdfOwner(_current).id));
         _update(() {
           _crop = _cropDraft();
           _half = false;
@@ -135,6 +137,19 @@ extension _Actions on _ReaderScreenState {
           perform: result.perform,
         );
     }
+  }
+
+  /// Undo put pieces back in a setlist after the title dropdown shut. (While
+  /// it's open it says so itself, once it shuts.)
+  void _setlistPutBack() {
+    if (!mounted ||
+        _pop == ReaderPop.info ||
+        SetlistDropdown.putBack.value?.id != widget.setlist?.id) {
+      return;
+    }
+    _setlistEditedSlot ??= _pieceSlot;
+    // A card is left to finish first.
+    if (!_cardOpen) _readEditedSetlist();
   }
 
   /// The setlist being read was changed (its running order, from the title
