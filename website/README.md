@@ -26,6 +26,9 @@ with a made-up library. After the reader's toolbar or the Setlists menu
 changes, run `fvm flutter test tool/screenshots/screenshots_test.dart --name website`
 and commit the new ones.
 
+`video/` has the launch video and its cover picture. To make them again after
+the UI changes, see `tool/launch_video/README.md`.
+
 `index.html` uses `theme.css`, the web version of the app's dark theme (Work
 Sans and EB Garamond, bundled in `fonts/`). `kitchen-sink.html` shows its
 tokens and components, and `sections.html` example page sections. The other

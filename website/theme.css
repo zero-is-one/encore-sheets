@@ -348,6 +348,10 @@ html { scroll-padding-top: 88px; }
   .device { flex: none; }
   .device-phone { width: 68%; border-radius: 22px; }
 }
+/* The launch video. */
+.film { padding: 0 0 var(--s-8); text-align: center; }
+.film .h2 { margin-bottom: var(--s-5); }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--ink); border: 1px solid var(--w-15); border-radius: clamp(12px, 2.2vw, 24px); box-shadow: 0 40px 80px rgba(0, 0, 0, 0.55); }
 .site-header .btn-round svg { width: 20px; height: 20px; }
 .store { display: inline-flex; align-items: center; gap: var(--s-3); min-width: 190px; padding: 9px var(--s-4); border-radius: var(--r-md); background: #000; border: 1px solid var(--w-15); font: 600 17px/1.2 var(--sans); text-align: left; text-decoration: none; }
 .store:hover { border-color: var(--w-40); }

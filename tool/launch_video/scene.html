@@ -1,0 +1,147 @@
+<!doctype html><meta charset="utf-8">
+<!-- The scenes, wide (1920x1080). layout_tall.mjs makes the tall one from this.
+     render(f) draws frame f. See the README. -->
+<script src="taps.js"></script>
+<style>
+@font-face{font-family:G;font-weight:500;src:url(../../assets/fonts/ebgaramond/EBGaramond-Medium.ttf)}
+@font-face{font-family:W;font-weight:400;src:url(../../website/fonts/WorkSans-Regular.ttf)}
+@font-face{font-family:W;font-weight:500;src:url(../../website/fonts/WorkSans-Medium.ttf)}
+@font-face{font-family:W;font-weight:600;src:url(../../website/fonts/WorkSans-SemiBold.ttf)}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:#0f1014;color:#fff;font-family:W}
+.scene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(1200px 900px at var(--lx,72%) 45%,#2b2c34,#15161b 60%,#0f1014);display:none}
+.dev{position:absolute;left:0;top:0;transform-origin:0 0}
+.dev .bez{position:absolute;inset:-17px;border-radius:44px;background:#07080a;box-shadow:0 0 0 1.5px #44464f,0 40px 90px rgba(0,0,0,.55)}
+.dev .scr{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:#24252b}
+.dev img{position:absolute;inset:0;width:100%;height:100%}
+.h{position:absolute;font:500 118px/1.02 G;letter-spacing:-.02em;white-space:nowrap}
+.h em{font-style:normal;color:#f5b841}
+.sub{position:absolute;font:500 40px/1.35 W;color:rgba(255,255,255,.78);white-space:nowrap}
+.w{display:inline-block}
+.ink{color:#15161b}
+.note{position:absolute;background:#f5a500;mix-blend-mode:screen;border-radius:50%}
+.pill{position:absolute;display:flex;align-items:center;gap:12px;background:#f5b841;color:#15161b;font:600 30px W;padding:14px 26px;border-radius:99px;white-space:nowrap}
+.tap{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid #fff}
+svg{display:block}
+.sheet{position:absolute;left:0;top:0;width:834px;height:1077px;overflow:hidden;background:#fff;border-radius:3px}.sheet img{position:absolute;left:0;top:-55px;width:834px;height:1194px}.way{position:absolute;left:142px;display:flex;align-items:center;gap:30px;font:500 46px W;white-space:nowrap}.way svg{width:62px;height:62px}
+</style>
+<body>
+<div class="scene" id="A" style="--lx:74%">
+  <div class="dev" id="tabA" style="width:834px;height:1194px"><div class="bez"></div><div class="scr"><img id="iA"></div></div>
+  <div id="pile"></div>
+  <div class="h" id="t1" style="left:142px;top:290px;font-size:164px"></div>
+  <div class="h" id="t1b" style="left:142px;top:454px;font-size:164px"></div>
+  <div class="h" id="t2" style="left:142px;top:618px;font-size:164px;color:#f5b841"></div>
+  <svg id="logoA" viewBox="0 0 146.12 135.43" width="190" height="176" style="position:absolute;left:142px;top:250px;color:#f5b841"><use href="#logo"/></svg>
+  <div class="h" id="t5" style="left:134px;top:478px;font-size:158px"></div>
+  <div class="sub" id="t6" style="left:142px;top:672px;font-size:48px"></div>
+</div>
+<div class="scene" id="B" style="--lx:70%">
+  <div class="h" style="left:130px;top:350px;font-size:136px">Mark it up<br><em>like paper</em></div>
+  <div class="sub" style="left:136px;top:664px">Pens, highlighters,<br>stamps and text</div>
+  <div class="dev" id="tabB" style="width:834px;height:1194px"><div class="bez"></div><div class="scr"><img id="iB"></div>
+    <svg id="pen" width="60" height="330" viewBox="0 0 60 330" style="position:absolute;left:0;top:0;transform-origin:30px 328px;overflow:visible;filter:drop-shadow(-14px 16px 10px rgba(0,0,0,.28))"><path d="M30 328l-4-10-9-34h26l-9 34z" fill="#d9dbe2"/><path d="M30 328l-4-10h8z" fill="#33353d"/><rect x="17" y="8" width="26" height="277" rx="11" fill="#f7f7f9"/><rect x="33" y="10" width="7" height="273" rx="3.5" fill="#d3d5dc"/><rect x="17" y="60" width="26" height="4" fill="#f5b841"/></svg></div>
+</div>
+<div class="scene" id="C" style="--lx:32%">
+  <div class="dev" id="tabC" style="width:1194px;height:834px"><div class="bez"></div><div class="scr"><img id="iC"><div class="tap" id="tap"></div></div></div>
+  <div class="h" style="left:1384px;top:352px;font-size:100px">A whole<br>concert<br><em>as one score</em></div>
+  <div class="sub" style="left:1388px;top:690px;font-size:36px">Tap the pieces in.<br>Play straight through.</div>
+</div>
+<div class="scene" id="T" style="--lx:74%">
+  <div class="h" style="left:138px;top:215px;font-size:136px">Turn the page<br><em>your way</em></div>
+  <div class="way" id="w0" style="top:566px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.5"/></svg>Tap the screen</div>
+  <div class="way" id="w1" style="top:662px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16l-2-9H6z"/><path d="M9 8l1-3h4l1 3"/></svg>Press a pedal</div>
+  <div class="way" id="w2" style="top:758px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 9.5v.6M17 9.5v.6M11.5 15c1.6 1.2 3.8 1.2 5.4 0"/></svg>Turn your head</div>
+  <div class="dev" id="tabT" style="width:834px;height:1194px"><div class="bez"></div><div class="scr"><img id="iT"></div></div>
+</div>
+<div class="scene" id="D" style="--lx:50%">
+  <div class="h" style="left:0;right:0;top:52px;text-align:center;font-size:112px">Everyone <em>on the same page</em></div>
+  <div class="sub" style="left:0;right:0;top:184px;text-align:center;font-size:38px">Turn yours and the others turn with you</div>
+  <div class="dev" id="d1" style="width:402px;height:874px"><div class="bez" style="border-radius:66px;inset:-13px"></div><div class="scr" style="border-radius:54px"><img id="iD1"></div></div>
+  <div class="dev" id="d2" style="width:834px;height:1194px"><div class="bez"></div><div class="scr"><img id="iD2"></div></div>
+  <div class="dev" id="d3" style="width:800px;height:1280px"><div class="bez"></div><div class="scr"><img id="iD3"></div></div>
+  <div class="pill" id="lead" style="font-size:24px;padding:9px 20px">You lead</div>
+</div>
+<div class="scene" id="E" style="background:#f5b841;color:#15161b">
+  <svg id="logoE" viewBox="0 0 146.12 135.43" width="250" height="232" style="position:absolute;left:835px;top:128px;color:#15161b"><use href="#logo"/></svg>
+  <div class="h" id="e1" style="left:0;right:0;top:398px;text-align:center;font-size:190px"></div>
+  <div class="sub" id="e2" style="left:0;right:0;top:622px;text-align:center;font:500 62px G;color:#15161b"></div>
+  <div class="sub" id="e3" style="left:0;right:0;top:796px;text-align:center;font-size:38px;color:#15161b"></div>
+  <div class="sub" id="e4" style="left:0;right:0;top:862px;text-align:center;font-size:52px;font-weight:600;color:#15161b"></div>
+</div>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 146.12 135.43"><path fill="currentColor" transform="translate(-29.59 -25.36)" d="M168.42 25.36c-.16 0-.3.3-.75 1.13-1.78 3.29-3.58 4.89-7.94 7.04-16.83 8.3-43.32 8.8-55.65 9.57-9.12.57-17.4 6.6-19.27 15.48l-7.68 36.69C85.88 81.6 92.14 79.23 110.8 78.7l50.98-1.43c10.98-.5 15.48-23.02 13.46-35.7-.93-5.84-4.06-13.54-6.49-15.96q-.21-.25-.33-.26m-92 39.31c-2.77 0-10.44 1.3-12.26 10L46.14 160.8l54.63-.04 49.45-.03c4.65 0 7.08-3.03 8.27-6.63l7.43-22.36c.34-1.3.43-2.18-1.77-2.18H85.76c-16.07 0-24.56 14.16-24.21 12.47L77.43 64.8c.02-.06-.36-.14-1-.14M56.9 82.91c-4.94-.3-11.74 1.8-13.25 9.26L29.6 160.71h11.38zm33.45 8.54c-10.11 0-13.9 7.36-16.24 18.53-.35 1.29-3.87 17.56-4.17 20.02 7.64-8.45 12.7-11.62 25.27-11.62h52.96c4.16 0 6.15-4.24 6.8-6.22l6.3-19.36c.32-.95-.37-1.35-1.8-1.35z"/></symbol></svg>
+<script>
+const $=i=>document.getElementById(i),cl=x=>Math.min(1,Math.max(0,x)),k=(f,a,b)=>cl((f-a)/(b-a));
+const out=x=>1-(1-x)**4,io=x=>x<.5?4*x**3:1-(2-2*x)**3/2,mix=(a,b,t)=>a+(b-a)*t;
+const words=(id,s)=>$(id).innerHTML=s.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ');
+words('t1','Leave the');words('t1b','binders');words('t2','at home');
+words('t5','Encore Sheets');words('t6','Your whole music library on one screen');
+words('e1','Encore Sheets');words('e2','Your sheet music, ready on stage');words('e3','On iPad, Android, Mac and Windows');words('e4','encoresheets.com');
+// Words rise in one by one from frame a, and leave together from frame b.
+function say(id,f,a,b=1e9,step=1.6,rise=.35){const o=out(k(f,b,b+7));[...$(id).children].forEach((w,i)=>{const t=out(k(f,a+i*step,a+i*step+9));w.style.opacity=Math.min(t,1-k(f,b,b+5));w.style.transform=`translateY(${(1-t)*rise-o*.2}em)`})}
+const pop=(el,f,a,b=1e9)=>{const t=out(k(f,a,a+10)),o=k(f,b,b+5);el.style.opacity=Math.min(k(f,a,a+5),1-o);el.style.transform=`scale(${mix(.8,1,t)}) translateY(${-o*20}px)`};
+// The pile: where each sheet lies, and when it lands. The last one becomes the tablet's page.
+const PILE=[[1330,560,-19,1,-20],[1690,420,14,3,-20],[1220,760,9,4,-20],[1560,800,-8,2,-20],[1760,760,22,1,-20],[1290,330,6,3,-20],[1500,520,-4,4,-20],[1800,330,-12,2,-20],[1330,520,-28,4,2],[1640,640,11,1,8],[1450,740,18,3,14],[1700,300,-20,4,19],[1400,600,-10,1,24],[1540,560,5,2,30]];
+PILE.forEach(([,,,p])=>{const d=document.createElement('div');d.className='sheet';d.innerHTML='<img src="frames/p'+p+'.png">';$('pile').append(d)});
+const place=(id,x,y,s)=>$(id).style.transform=`translate(${x}px,${y}px) scale(${s})`;
+const p4=n=>String(n).padStart(4,'0'),cur={};
+const src=(id,u)=>{if(cur[id]===u)return;cur[id]=u;$(id).src=u;return $(id).decode()};
+const CUT={A:0,B:175,C:275,T:375,D:475,E:575},IDS=Object.keys(CUT);
+async function render(f){
+ // The opening has 25 extra frames, so every scene change lands on a barline (50 frames a bar).
+ f=f<65?f*40/65:f-25;
+ const wait=[];
+ // Scenes change as a page does: one slides away, the next slides in, landing on the barline.
+ IDS.forEach((id,i)=>{const a=CUT[id],b=CUT[IDS[i+1]]??1e9,inn=i?io(k(f,a-13,a+1)):1,ou=io(k(f,b-13,b+1));const on=inn>0&&ou<1;$(id).style.display=on?'block':'none';$(id).style.transform=`translateX(${(1-inn)*1920-ou*1920}px)`;$(id).style.boxShadow=inn<1?'0 0 60px rgba(0,0,0,.5)':'none'});
+ if($('A').style.display!='none'){
+  const S=.84,TX=1150,TY=38,z=io(k(f,96,124)),d=k(f,112,175)*.02,up=out(k(f,56,76));
+  place('tabA',TX,mix(TY,58,z)+(1-up)*1150,mix(S,1.16,z)+d);
+  wait.push(src('iA',`frames/library/${p4(Math.max(0,Math.min(44,f-76)))}.png`));
+  $('pile').style.display=f<76?'block':'none';
+  if(f<76)[...$('pile').children].forEach((el,i)=>{const[x,y,a,,t]=PILE[i],b=48+(PILE.length-1-i)*.35;
+   const l=out(k(f,t,t+16)),g=io(k(f,b,b+21));
+   const s=mix(mix(1.02,.7,l),S,g),ang=mix(a+(1-l)*(a>0?16:-16)+f*.015*(i%2?1:-1),0,g);
+   const cx=mix(x+(1-l)*260,TX+417*S,g),cy=mix(y-(1-l)*1250,TY+593.5*S,g);
+   el.style.transform=`translate(${cx-417}px,${cy-538.5}px) rotate(${ang}deg) scale(${s})`;el.style.boxShadow=`0 6px 30px rgba(0,0,0,${.4*(1-g)})`});
+  say('t1',f,-8,60);say('t1b',f,-5,60.5);say('t2',f,-3,61);
+  pop($('logoA'),f,72);say('t5',f,74);say('t6',f,82);
+ }
+ if($('B').style.display!='none'){
+  const g=Math.max(0,Math.min(99,f-175)),y=mix(70,-275,io(k(f,223,251)))-k(f,175,275)*18;
+  place('tabB',790,y,1.3);wait.push(src('iB',`frames/ink/${p4(g)}.png`));
+  const P=(u,v)=>[u*834,53+v*1081];let p;
+  const seg=(a,b,A,B,t=k(g,a,b))=>P(mix(A[0],B[0],t),mix(A[1],B[1],t));
+  const ring=a=>P(.19+.032*Math.cos(a),.274+(.016+a*.0004)*Math.sin(a)),mv=(a,b,A,B)=>{const t=io(k(g,a,b));return[mix(A[0],B[0],t),mix(A[1],B[1],t)-26*Math.sin(Math.PI*t)]};
+  const dg=[.142,.193,.229,.266,.303].map(x=>P(x,.578));
+  if(g<4)p=mv(-6,4,P(.3,.2),ring(-.4));else if(g<=20)p=ring(-.4+6.5*k(g,4,20));else if(g<25)p=mv(20,25,ring(6.1),P(.305,.372));
+  else if(g<=46)p=seg(25,46,[.31,.372],[.585,.366]).map((v,i)=>i?v+4*Math.sin(g*1.7):v);else if(g<50)p=mv(46,50,P(.585,.366),P(.341,.396));
+  else if(g<=62)p=seg(50,62,[.341,.396],[.546,.527]);else if(g<66)p=mv(62,66,P(.546,.527),dg[0]);
+  else if(g<80){const i=Math.min(4,Math.floor((g-66)/3)),t=(g-66-i*3)/3;p=i<4?[mix(dg[i][0],dg[i+1][0],io(t)),dg[i][1]-6*Math.sin(Math.PI*t)]:dg[4]}
+  else if(g<82)p=mv(78,82,dg[4],P(.2,.858));else if(g<87)p=seg(82,87,[.2,.858],[.595,.847]);else if(g<88)p=P(.2,.858);else if(g<=92)p=seg(87,92,[.2,.858],[.595,.869]);else p=mv(92,100,P(.595,.869),P(.72,.83));
+  $('pen').style.transform=`translate(${p[0]-30}px,${p[1]-328}px) rotate(34deg)`;
+ }
+ if($('C').style.display!='none'){
+  const g=f-275,s=1.06+.012*k(f,275,375);place('tabC',46-k(f,275,375)*6,98-k(f,275,375)*5,s);
+  wait.push(src('iC',`frames/setlist/${p4(Math.max(0,Math.min(99,g-11)))}.png`));
+  const T=TAPS.wide;
+  let a=T.findIndex(t=>g<t[0]);const t=$('tap');let x,y,o=1,z=1;
+  if(a<0){[,x,y]=T[4];o=1-k(g,88,94)}else if(a==0){[,x,y]=T[0];o=k(g,6,12)}else{const e=io(k(g,T[a-1][0]+4,T[a][0]-2));x=mix(T[a-1][1],T[a][1],e);y=mix(T[a-1][2],T[a][2],e)}
+  for(const q of T)z=Math.min(z,1-.35*Math.max(0,1-Math.abs(g-q[0])/4));
+  t.style.left=x+'px';t.style.top=y+'px';t.style.opacity=o;t.style.transform=`scale(${z})`;
+ }
+ if($('T').style.display!='none'){
+  place('tabT',1150-k(f,375,475)*10,38,.84+.006*k(f,375,475));
+  wait.push(src('iT',`frames/turns/${p4(Math.max(0,Math.min(89,f-393)))}.png`));
+  [393,418,443].forEach((t,i)=>{const on=k(f,t-3,t+2)*(i<2?1-k(f,t+22,t+27):1),w=$('w'+i);w.style.color=`rgb(${mix(255,245,on)},${mix(255,184,on)},${mix(255,65,on)})`;w.style.opacity=mix(.62,1,on);w.style.transform=`translateX(${on*14}px)`});
+ }
+ if($('D').style.display!='none'){
+  const u=(d)=>(1-out(k(f,465+d,487+d)))*260,i=p4(Math.max(0,Math.min(29,f-517)));
+  place('d2',960-417*.62,296+u(0),.62);place('d1',330,494+u(5),.62);place('d3',1330,392+u(8),.507);
+  $('lead').style.left='894px';$('lead').style.top=(270+u(0))+'px';
+  wait.push(src('iD2',`frames/turn/${i}.png`),src('iD1',`frames/phone/${i}.png`),src('iD3',`frames/android/${i}.png`));
+ }
+ if($('E').style.display!='none'){say('e1',f,557);say('e2',f,581,1e9,1.4);say('e3',f,598,1e9,1.2);say('e4',f,606)}
+ await Promise.all(wait);await document.fonts.ready;
+ await new Promise(r=>requestAnimationFrame(()=>r()));
+}
+</script>
