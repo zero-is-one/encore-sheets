@@ -279,6 +279,40 @@ extension on LocalApplier {
     return s;
   }
 
+  /// The files of tracks [plan] deletes here, as [_audio] does: ones it
+  /// takes off or replaces that nothing else has.
+  Future<Set<String>> _tracksGoing(SidePlan plan) async {
+    final lib = Library.shared;
+    final before = {
+      for (final op in plan.ops)
+        if (op is ReUid) op.to: op.from,
+    };
+    final out = <String>{};
+    for (final op in plan.ops.whereType<PutScore>()) {
+      final v = op.score.sections[ScoreSection.audio];
+      final uid = op.score.uid;
+      final s = lib.scoreByUid(uid) ?? lib.scoreByUid(before[uid] ?? uid);
+      if (v == null || s == null) continue;
+      final track = AppStorage.read('practice/${s.id}')?['track'] as Map?;
+      final was = track?['path'] as String?;
+      if (was == null ||
+          !was.startsWith('audio/${s.id}/track') ||
+          AudioLibrary.shared.byFile(was) != null) {
+        continue;
+      }
+      final ref = FileRef.inData(v.data, 'file');
+      // Only its name or cues change.
+      if (v.data != null && ref == null) continue;
+      if (ref != null &&
+          (await fingerprints.of(was))?.hash == ref.hash &&
+          await _trackOf(s.id, ref) == null) {
+        continue;
+      }
+      out.add(was);
+    }
+    return out;
+  }
+
   /// The file of the track with [ref]'s content that's on score [id]
   /// already, if there is one.
   Future<String?> _trackOf(int id, FileRef ref) async {

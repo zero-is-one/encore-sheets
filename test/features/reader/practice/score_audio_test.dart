@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/reader/practice/audio/mic.dart';
 import 'package:encore_sheets/features/reader/practice/audio/one_at_a_time.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
@@ -29,6 +30,8 @@ class _SlowRecorder implements TakeRecorder {
 }
 
 void main() {
+  tearDown(UnsavedWork.closers.clear);
+
   test('a second tap while the microphone opens changes nothing', () async {
     final rec = _SlowRecorder();
     final a = ScoreAudio(scoreId: 1, recorder: rec)
@@ -58,6 +61,65 @@ void main() {
     rec.written.complete('take.m4a');
     await pumpEventQueue();
     expect(a.current?.name, 'Take 1');
+  });
+
+  group('closing the app', () {
+    late _SlowRecorder rec;
+    late ScoreAudio a;
+    late List<int> saved;
+    void open() {
+      rec = _SlowRecorder()..opened.complete(true);
+      saved = [];
+      a = ScoreAudio(scoreId: 1, recorder: rec)
+        ..newTakePath = (() => 'take.m4a')
+        ..onSaved = (() => saved.add(a.takes.length));
+    }
+
+    test('keeps the take being recorded, once its file is written', () async {
+      open();
+      addTearDown(a.dispose);
+      await a.toggleRecording();
+      // A link may leave the score open: it goes on recording.
+      expect(UnsavedWork.save(), isNull);
+      expect(a.recording, isNotNull);
+
+      var closed = false;
+      final closing = UnsavedWork.saveAll().then((_) => closed = true);
+      await pumpEventQueue();
+      expect((rec.stops, closed, saved.length), (1, false, 0));
+      rec.written.complete('take.m4a');
+      await closing;
+      expect(saved.first, 1);
+      expect(a.takes.single.path, 'take.m4a');
+      expect(UnsavedWork.closers, isEmpty);
+    });
+
+    test('waits for a take just stopped, and adds it once', () async {
+      open();
+      addTearDown(a.dispose);
+      await a.toggleRecording();
+      await a.toggleRecording();
+      final closing = UnsavedWork.saveAll();
+      rec.written.complete('take.m4a');
+      await closing;
+      expect((rec.stops, a.takes.length, saved.first), (1, 1, 1));
+    });
+
+    testWidgets('saves the take if the recorder never answers', (tester) async {
+      open();
+      await a.toggleRecording();
+      var closed = false;
+      unawaited(a.finishRecording()!.then((_) => closed = true));
+      await tester.pump(const Duration(seconds: 1));
+      expect((closed, saved.length), (false, 0));
+      await tester.pump(const Duration(seconds: 2));
+      expect(closed, isTrue);
+      expect(saved, [1]);
+      rec.written.complete(null);
+      a.dispose();
+      await tester.pump();
+      expect(UnsavedWork.closers, isEmpty);
+    });
   });
 
   test('a stop waits for a start under way', () async {

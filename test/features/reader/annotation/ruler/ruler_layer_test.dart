@@ -103,4 +103,31 @@ void main() {
     await a.up();
     await b.up();
   });
+
+  testWidgets('a ruler left off the screen comes back to its middle, as the '
+      'screen turns or it is shown again', (tester) async {
+    final ruler = await _pump(tester, 0);
+    ruler.placeAt(const Offset(600, 800));
+    // Still on a slightly lower screen: it stays.
+    tester.view.physicalSize = const Size(1200, 850);
+    await tester.pump();
+    expect(ruler.centre, const Offset(600, 800));
+    tester.view.physicalSize = const Size(1200, 600);
+    await tester.pump();
+    expect(ruler.centre, const Offset(600, 300));
+
+    // Upright, off the side while hidden.
+    ruler
+      ..turnTo(math.pi / 2)
+      ..placeAt(const Offset(1100, 300));
+    await tester.pumpWidget(const SizedBox());
+    tester.view.physicalSize = const Size(800, 600);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: RulerLayer(ruler: ruler)),
+      ),
+    );
+    expect(ruler.centre, const Offset(400, 300));
+    expect(ruler.degrees, 90);
+  });
 }

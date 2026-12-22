@@ -235,7 +235,24 @@ class AnnotationSession extends ChangeNotifier {
   /// Undo, ending the note being typed first; a note changed in that edit
   /// opens again as it was. Every way to undo comes through here. Returns
   /// whether the reader moved to show the change ([onStep]).
-  bool undo() => _step(() => ink?.undo());
+  bool undo() {
+    // Cut with Select and not pasted yet: that is what was done last.
+    if (cutWaiting) {
+      takeBackCut();
+      update(() => copied = null);
+      return false;
+    }
+    return _step(() => ink?.undo());
+  }
+
+  /// Select › Printed music has music cut, waiting to be pasted.
+  bool get cutWaiting => switch ((ink?.id, copied)) {
+    (final id?, final box?) =>
+      tool == AnnotationTool.select &&
+          printed &&
+          ScoreMarks.of(id).cutting == box,
+    _ => false,
+  };
 
   bool redo() => _step(() => ink?.redo());
 

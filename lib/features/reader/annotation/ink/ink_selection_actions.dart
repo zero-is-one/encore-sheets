@@ -30,6 +30,8 @@ Future<void> saveAsStamp(
     name.trim(),
     ink,
     aspect: page == null ? letterAspect : s.ink?.aspectOn(page) ?? letterAspect,
+    // Drawn in several colors, it keeps them; in one, it takes the stamps'.
+    keepColours: {for (final i in ink) i.shownColor.toARGB32()}.length > 1,
   );
   StampPrefs.shared.used(made.id);
   stampPaletteTab = mineTab;

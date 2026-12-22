@@ -21,6 +21,7 @@ import 'scan_models.dart';
 import 'scan_processing.dart';
 import 'widgets/capture_view.dart';
 import 'widgets/review_view.dart';
+import 'widgets/scan_photo.dart';
 
 /// Scan sheet music with the camera: photograph pages (the page edges are
 /// found in each photo), then review them (reorder, crop corners, rotate,
@@ -149,11 +150,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
 
   Widget _photo(BuildContext context, int n) =>
       n >= 1 && n <= _session.photos.length
-      ? Image.memory(
-          _session.photos[n - 1],
-          fit: BoxFit.fill,
-          gaplessPlayback: true,
-        )
+      ? ScanPicture(_session.photos[n - 1])
       : const ColoredBox(color: Colors.white);
 
   ScanPageBuilder get _page => widget.page ?? _photo;
@@ -164,9 +161,9 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     Future<void> read() async {
       for (final f in files) {
         final bytes = await f.readAsBytes();
-        final corners = await findPageCorners(bytes);
+        final found = await findPage(bytes);
         if (!mounted) return;
-        _session.addPhoto(bytes, corners);
+        _session.addPhoto(bytes, found.corners, found.aspect);
       }
     }
 

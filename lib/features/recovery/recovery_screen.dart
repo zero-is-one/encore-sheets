@@ -5,6 +5,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/error_log.dart';
+import '../../core/known_problem.dart';
 import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/problem_report.dart';
@@ -200,7 +201,10 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
           switch (_failure.trouble) {
             LibraryTrouble.damaged => l10n.recoveryDamaged,
             LibraryTrouble.missing => l10n.recoveryMissing,
-            LibraryTrouble.unreachable => l10n.recoveryUnreachable,
+            LibraryTrouble.unreachable =>
+              _failure.error is BackupTooNew
+                  ? l10n.cloudRestoreTooNew
+                  : l10n.recoveryUnreachable,
           },
           if (_pdfs > 0) l10n.recoveryPdfsHere(_pdfs),
           if (!unreachable) l10n.recoveryChoose,

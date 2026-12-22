@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/widgets/encore_widgets.dart';
+import 'package:encore_sheets/core/widgets/kept_popover.dart';
 import 'package:encore_sheets/features/face/face_actions.dart';
 import 'package:encore_sheets/features/face/face_turner.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
@@ -58,6 +59,35 @@ void main() {
     for (final label in ['Display', 'Share', 'Backup']) {
       expect(find.text(label), findsNWidgets(2));
     }
+  });
+
+  testWidgets('opens on the tools, though left editing pins', (tester) async {
+    Future<void> show({required bool shown, required int opens}) async {
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Scaffold(
+            body: KeptPopover(
+              shown: shown,
+              opens: opens,
+              child: ReaderToolsMenu(
+                onClose: () {},
+                onTool: (_) {},
+                onSettings: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await show(shown: true, opens: 1);
+    await tester.tap(find.byTooltip('Edit pins'));
+    await tester.pump();
+    expect(find.text('Done'), findsOneWidget);
+    await show(shown: false, opens: 1);
+    await show(shown: true, opens: 2);
+    expect(find.text('Done'), findsNothing);
   });
 
   testWidgets('a pinned tool opens from the Pinned row', (tester) async {

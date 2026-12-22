@@ -185,7 +185,12 @@ extension _Layouts on ScoreViewState {
                   if (!_pointerGesture) _swipeStart();
                 },
                 onInteractionUpdate: (d) {
-                  if (d.pointerCount > 1) {
+                  // A trackpad counts as two pointers however it moves:
+                  // its pinch tells by the scale (or a twist).
+                  final pinch = _pointerGesture
+                      ? d.pointerCount > 1
+                      : (d.scale - 1).abs() > 0.02 || d.rotation.abs() > 0.05;
+                  if (pinch) {
                     _cancelSwipe();
                   } else if (!_zoomed && !_pointerGesture) {
                     _swipeUpdate(d.focalPointDelta);

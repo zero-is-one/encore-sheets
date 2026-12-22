@@ -67,19 +67,19 @@ abstract final class PageTools {
     if (drawn == null) {
       throw ToolError('Page $page of "${s.title}" couldn\'t be drawn');
     }
-    final (:png, :count, :height) = drawn;
+    final (:png, :count, width: drawnWidth, :height) = drawn;
     return {
       'score_id': s.id,
       'title': s.title,
       'page': page,
       'pages': count,
-      'width': width,
+      'width': drawnWidth,
       'height': height,
       toolImage: png,
     };
   }
 
-  static Future<({Uint8List png, int count, int height})?> _draw(
+  static Future<({Uint8List png, int count, int width, int height})?> _draw(
     Score s,
     int number,
     int width, {
@@ -96,13 +96,20 @@ abstract final class PageTools {
           final page = doc.pages[number - 1];
           final height = (width * page.height / page.width).round();
           if (markings) {
+            final dpi = width / page.width * 72;
             final png = await pageWithInk(
               page,
               ScoreInk.of(s.id),
               number - 1,
-              dpi: width / page.width * 72,
+              dpi: dpi,
             );
-            return (png: png, count: count, height: height);
+            final size = inkPageSize(page, dpi);
+            return (
+              png: png,
+              count: count,
+              width: size.width,
+              height: size.height,
+            );
           }
           final image = await page.renderForDisplay(
             width: width,
@@ -118,6 +125,7 @@ abstract final class PageTools {
             return (
               png: data.buffer.asUint8List(),
               count: count,
+              width: width,
               height: height,
             );
           } finally {

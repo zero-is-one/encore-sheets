@@ -23,7 +23,7 @@ Open **Tools** › **Present** to show the score on a TV or projector.
 - **iPad:** start screen mirroring first, then present.
 - **Mac and Windows:** mirror your desktop, or drag the window onto the other screen.
 
-When a screen is mirrored, **Clean page** shows only the music, without markings or controls, and **Mirror** shows exactly what you see.
+When a screen is mirrored, **Clean page** shows only the music, without markings, links, buttons or controls, and **Mirror** shows exactly what you see. To mark up or edit buttons while presenting, choose **Mirror**.
 
 ### Ensemble
 

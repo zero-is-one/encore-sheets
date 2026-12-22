@@ -427,7 +427,7 @@ class BackupPlaces extends ChangeNotifier {
     notifyListeners();
     final where = place.where;
     final edits = _edits[place.id];
-    var readAt = AppStorage.revision;
+    int? readAt;
     SavedCopy? made;
     PlaceProblem? problem;
     try {
@@ -443,7 +443,11 @@ class BackupPlaces extends ChangeNotifier {
           place: place,
           keep: job.keep,
           stopped: () => _stop,
-          onRead: () => readAt = AppStorage.revision,
+          onRead: () {
+            // The other places lack what changed since the last look, too.
+            _noteChanges();
+            readAt = AppStorage.revision;
+          },
           onProgress: (done, total) {
             _doneBytes = done;
             _totalBytes = total;
@@ -481,7 +485,7 @@ class BackupPlaces extends ChangeNotifier {
     } else if (problem != null) {
       p.problem = problem;
     }
-    _timing.read(readAt);
+    if (readAt case final at?) _timing.read(at);
     _save();
     return made != null;
   }
@@ -519,16 +523,23 @@ class BackupPlaces extends ChangeNotifier {
     }
   }
 
+  /// Marks every place as having changes to come when something changed
+  /// since the last look.
+  void _noteChanges() {
+    if (!_timing.look(AppStorage.revision) || _places.every((p) => p.changed)) {
+      return;
+    }
+    for (final p in _places) {
+      p.changed = true;
+    }
+    _save();
+  }
+
   /// Notes what changed, and saves to the places whose turn it is. [away]:
   /// the app is being put away, so there may be no later. [retry]: what
   /// kept a place from being reached may have passed.
   void _saveDue({bool away = false, bool retry = false}) {
-    if (_timing.look(AppStorage.revision) && _places.any((p) => !p.changed)) {
-      for (final p in _places) {
-        p.changed = true;
-      }
-      _save();
-    }
+    _noteChanges();
     if (_held > 0 || _running != null || !_ready) return;
     for (final p in _places) {
       if (!p.changed || p.paused || p.manual) continue;

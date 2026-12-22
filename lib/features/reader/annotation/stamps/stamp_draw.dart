@@ -13,6 +13,12 @@ TextStyle textStampStyle(double size, Color color) => TextStyle(
   fontFamily: 'serif',
 );
 
+/// The size text stamp [text] is painted at, at font size [size].
+Size textStampSize(String text, double size) {
+  final (tp, _) = _laidOut(text, textStampStyle(size, Colors.black));
+  return tp.size * (size / _ref);
+}
+
 /// Paints placed stamp [id] at font size [size]: a glyph, cue or framed
 /// stamp centred on [at], a text stamp hanging from it. [color] is its own;
 /// it shows as the paper's [tone] has it.

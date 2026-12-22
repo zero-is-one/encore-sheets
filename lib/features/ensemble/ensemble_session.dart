@@ -163,6 +163,13 @@ class Ensemble extends ChangeNotifier {
       !remote &&
       connectedPeers.any((p) => p.status.spread);
 
+  /// Where the pages spread followers show are from the leader's: 1 after
+  /// it (on the right), -1 before it.
+  Set<int> get spreadSides => {
+    for (final p in connectedPeers)
+      if (p.status.spread) p.status.right ? 1 : -1,
+  };
+
   /// Following: what this device takes from the leader, its page turns
   /// and its score changes. Either can be off (both off: only connected,
   /// for a spread or the remote's commands).
@@ -187,9 +194,10 @@ class Ensemble extends ChangeNotifier {
   void Function(RemoteCommand c, int? page)? onCommand;
 
   /// Leading from a reader: a spread follower turned or tapped its page
-  /// (set by the reader), a follower asked for a copy, and how the reader
-  /// draws a page for a spread follower.
-  ValueChanged<int>? onFollowerTurn;
+  /// (set by the reader; a turn may name the link action pressed there), a
+  /// follower asked for a copy, and how the reader draws a page for a
+  /// spread follower.
+  void Function(int dir, String? action)? onFollowerTurn;
   void Function(int page, Offset at)? onFollowerTap;
   void Function(String device, String title)? onCopyWanted;
   Future<MirrorFrame?> Function(int page)? drawPage;

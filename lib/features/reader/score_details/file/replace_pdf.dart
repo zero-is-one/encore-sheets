@@ -133,8 +133,11 @@ Future<EarlierVersion?> replaceScorePdf(
     PdfSources.shared.replaced(now.uid, to.source.copyWith(at: DateTime.now()));
     final order = matchedPages(old: now.pages, pages: to.pages, shift: shift);
     ScoreInk.of(now.id).remapPages(order);
-    // Its pieces have marks of their own.
-    for (final piece in Library.shared.itemsOf(now)) {
+    // Its pieces have marks of their own, in the Trash too.
+    for (final piece in [
+      ...Library.shared.itemsOf(now),
+      ...Library.shared.trashedItemsOf(now),
+    ]) {
       final marks = ScoreMarks.of(piece.id);
       if (marks.dropMeasured()) marks.changed();
     }

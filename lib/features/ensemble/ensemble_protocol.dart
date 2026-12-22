@@ -39,7 +39,8 @@ import 'dart:ui';
 /// - `progress` how many of the offered scores it has (`ready` of `total`),
 ///   and whether it's out of space (`full`).
 /// - `frame` its screen (PNG, base64) while watched.
-/// - `turn` a spread follower turned (`dir`).
+/// - `turn` a spread follower turned (`dir`), with the link action pressed
+///   (`action`, a `ReaderAction`) if it was one: older leaders only turn.
 /// - `tap` a spread follower tapped its mirrored page at (`x`, `y`), in
 ///   page fractions.
 ///

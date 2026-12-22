@@ -22,7 +22,8 @@ final _putAway = <String>{};
 ///   [ScoreMarks.remapPages]);
 /// - an item whose bookmark was deleted or had "Own item" turned off goes
 ///   to the Trash, and comes back if that's undone;
-/// - an item the user deleted stays deleted ([hasOwnItem]);
+/// - an item the user deleted stays deleted ([hasOwnItem]), but still
+///   follows its pages through a page edit, for when it's recovered;
 /// - an item recovered from the Trash (here or on another device) after its
 ///   bookmark went gets one again.
 ///
@@ -74,7 +75,8 @@ void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
         final to = pageMove(shown);
         // A button to the piece's first page opens it where it starts now.
         openers[item.uid] = order == null ? (p) => p == 0 ? 0 : to(p) : to;
-        moved.add(() => movePiecePages(item.id, own, pages, cues: shown));
+        final most = math.max(pages, item.pages);
+        moved.add(() => movePiecePages(item.id, own, most, cues: shown));
       }
     }
     kept.add(b.item);
@@ -87,6 +89,7 @@ void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
   for (final move in moved) {
     move();
   }
+  if (order != null) _moveTrashed(score, order, kept, openers);
   final gone = [
     for (final i in library.itemsOf(score))
       if (!kept.contains(i.uid)) i,
@@ -101,6 +104,39 @@ void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
   // Save the new items' uids on their bookmarks, and new bookmarks.
   if (created) marks.saveMarks();
   moveOpeners(openers);
+}
+
+/// The page edit [order] of [book], for its pieces in the Trash (but those
+/// in [live]): each still shows its own music, with what's on it, once
+/// it's recovered. One that lost all its pages stays as it was, for the
+/// earlier version that has them. Adds their moves to [openers].
+void _moveTrashed(
+  Score book,
+  List<int?> order,
+  Set<String> live,
+  Map<String, PageMove> openers,
+) {
+  final changed = <Score>[];
+  for (final item in Library.shared.trashedItemsOf(book)) {
+    if (live.contains(item.uid)) continue;
+    final at = movedRange(item.from, item.to, order);
+    if (at == null) continue;
+    final own = pieceOrder(order, at.start, item.from);
+    openers[item.uid] = pageMove(own);
+    final pages = at.end - at.start + 1;
+    if (movePiecePages(item.id, own, math.max(pages, item.pages)) ||
+        at != (start: item.from, end: item.to)) {
+      changed.add(
+        item.copyWith(
+          from: at.start,
+          to: at.end,
+          pages: pages,
+          annotated: !ScoreInk.of(item.id).isEmpty,
+        ),
+      );
+    }
+  }
+  Library.shared.updateTrashedItems(changed);
 }
 
 /// The uids of the items made from [marks]' bookmarks.

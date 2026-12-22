@@ -142,4 +142,44 @@ void main() {
       await show(tester, const SizedBox());
     }, variant: android);
   }
+
+  for (final works in [true, false]) {
+    testWidgets('connecting shows, and gives up when closed '
+        '(the link ${works ? 'comes' : 'fails'} later)', (tester) async {
+      final link = Completer<int>();
+      final calls = <String>[];
+      messenger
+        ..setMockMethodCallHandler(_methods, (call) async {
+          calls.add(call.method);
+          return call.method == 'connect' ? link.future : true;
+        })
+        ..setMockStreamHandler(
+          _scan,
+          MockStreamHandler.inline(
+            onListen: (_, sink) => sink.success([
+              {'name': 'Tablet', 'address': 'AA'},
+            ]),
+          ),
+        );
+      final joiner = _Joiner();
+      await show(tester, JoinView(joiner: joiner, prefs: prefs));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await tester.tap(find.text('Connect'));
+      await tester.pump();
+      expect(joiner.busy, isTrue);
+      await show(tester, const SizedBox());
+      joiner.dispose();
+      works
+          ? link.complete(7)
+          : link.completeError(PlatformException(code: 'gone'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(tester.takeException(), isNull);
+      expect(calls, isNot(contains('write')));
+      expect(calls.contains('close'), works);
+    }, variant: android);
+  }
 }

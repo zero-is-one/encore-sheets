@@ -19,6 +19,8 @@ import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../helpers/full_disk.dart';
+
 const _newest = SyncOptions(
   direction: SyncDirection.twoWay,
   rule: MergeRule.newest,
@@ -82,6 +84,15 @@ void main() {
       AppStorage.reset();
       OwnPapers.shared.reload();
       tmp.deleteSync(recursive: true);
+    });
+
+    test('one that doesn’t fit leaves nothing behind', () async {
+      await expectLater(
+        onFullDisk(() => OwnPapers.shared.add('Big', _bytes(3), pages: 1)),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(OwnPapers.shared.items, isEmpty);
+      expect(Directory(AppStorage.file('papers').path).listSync(), isEmpty);
     });
 
     test('papers and the last one used come back after a restart', () async {

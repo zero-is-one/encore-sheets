@@ -22,6 +22,10 @@ const _audioCues = 'audioCues';
 /// marks and page turns that are a piece's own.
 const _pieces = 'pieces';
 
+/// Where they keep which pages each of those pieces shows: its first and
+/// its last, by uid.
+const _ranges = 'pieceRanges';
+
 /// Where they keep the buttons in other scores that open this one or its
 /// pieces ([openersOf]).
 const _openers = 'openers';
@@ -33,7 +37,11 @@ Future<EarlierVersion> keepEarlierVersion(
   Duration settle = Duration.zero,
 }) async {
   final path = Library.pathOf(score);
-  final pieces = Library.shared.itemsOf(score);
+  // Page edits move those in the Trash too.
+  final pieces = [
+    ...Library.shared.itemsOf(score),
+    ...Library.shared.trashedItemsOf(score),
+  ];
   return EarlierVersions.shared.keep(
     score,
     file: path == null ? null : File(path),
@@ -43,6 +51,9 @@ Future<EarlierVersion> keepEarlierVersion(
       ...marksToJson(ScoreMarks.of(score.id)),
       _audioCues: PracticeCues.toJson(score.id),
       _pieces: {for (final i in pieces) i.uid: _pieceContent(i)},
+      _ranges: {
+        for (final i in pieces) i.uid: [i.from, i.to],
+      },
       _openers: openersOf({score.uid, for (final i in pieces) i.uid}),
     },
     settle: settle,
@@ -138,20 +149,51 @@ Future<void> _putBack(
       _putBackPiece(piece, was.cast());
     }
   }
+  _putBackTrashed(score, pieces, (content.marks[_ranges] as Map?) ?? const {});
   // Last: the pages moving back moved these along.
   if (content.marks[_openers] case final List<Object?> openers) {
     restoreOpeners(openers);
   }
 }
 
-void _putBackPiece(Score piece, Map<String, Object?> was) {
+/// The pieces of [score] that are in the Trash stay there, but show their
+/// pages of before ([ranges]) with what was on them ([pieces]).
+void _putBackTrashed(
+  Score score,
+  Map<Object?, Object?> pieces,
+  Map<Object?, Object?> ranges,
+) {
+  final changed = <Score>[];
+  for (final piece in Library.shared.trashedItemsOf(score)) {
+    final was = pieces[piece.uid];
+    final range = ranges[piece.uid];
+    if (was is! Map || range is! List) continue;
+    final [from as int, to as int] = range;
+    if (_putBackPiece(piece, was.cast()) ||
+        (from, to) != (piece.from, piece.to)) {
+      changed.add(
+        piece.copyWith(
+          from: from,
+          to: to,
+          pages: to - from + 1,
+          annotated: !ScoreInk.of(piece.id).isEmpty,
+        ),
+      );
+    }
+  }
+  Library.shared.updateTrashedItems(changed);
+}
+
+/// False when [piece] still was as it [was].
+bool _putBackPiece(Score piece, Map<String, Object?> was) {
   // A book may have hundreds: only those that changed are saved.
-  if (jsonEncode(_pieceContent(piece)) == jsonEncode(was)) return;
+  if (jsonEncode(_pieceContent(piece)) == jsonEncode(was)) return false;
   ScoreInk.of(piece.id).restorePackage((was['ink']! as Map).cast());
   PracticeCues.restore(piece.id, (was[_audioCues]! as Map).cast());
   ScoreMarks.of(piece.id)
     ..copyFrom(marksFromJson(piece.id, (was['marks']! as Map).cast()))
     ..changed();
+  return true;
 }
 
 /// Makes a new score called [title] from [v], which stays in the Trash.

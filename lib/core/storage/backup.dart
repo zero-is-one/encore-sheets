@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive_io.dart';
 
+import '../known_problem.dart';
 import '../library/library.dart';
 import 'app_storage.dart';
 import 'backup_parts.dart';
@@ -408,12 +409,18 @@ abstract final class Backups {
     final kept = {
       for (final rel in [...found.here, ...found.names])
         if ((keep?.call(rel) ?? false) ||
-            (!audio && BackupContents.isAudio(rel)))
+            // A safety copy holds only the recordings that were about to go.
+            (!audio &&
+                BackupContents.isAudio(rel) &&
+                !found.names.contains(rel)))
           rel,
     };
     await AppStorage.flush();
     // Snapshot first, so a restore can be undone.
-    await snapshot(beforeRestore);
+    final going = await Isolate.run(
+      () => _BackupZip.recordingsGoing(zip, rootPath, kept),
+    );
+    await snapshot(beforeRestore, include: BackupContents.light(going));
     // The database file is replaced: closed while that happens, opened
     // again after (on what was restored, or on what's left on failure).
     await beforeReplacing?.call();
@@ -452,7 +459,8 @@ abstract final class Backups {
 
   /// Saves a metadata-only snapshot named for [reason], and drops the
   /// oldest beyond [keepSnapshots] (or [keepDaily]: neither kind pushes
-  /// out the other). [include] picks the files that go in (all if null).
+  /// out the other). [include] picks the files that go in (all if null;
+  /// [BackupContents.light] keeps it small).
   static Future<void> snapshot(
     String reason, {
     bool Function(String relative)? include,

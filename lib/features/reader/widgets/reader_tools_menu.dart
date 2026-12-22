@@ -8,6 +8,7 @@ import '../../../core/motion.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/kept_popover.dart';
 import '../../../core/widgets/sidebar_parts.dart';
 import '../../../core/window_mode.dart';
 import '../../backup/widgets/backup_sidebar_status.dart';
@@ -59,7 +60,7 @@ class ReaderToolsMenu extends StatefulWidget {
   State<ReaderToolsMenu> createState() => _ReaderToolsMenuState();
 }
 
-class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
+class _ReaderToolsMenuState extends State<ReaderToolsMenu> with ReopenAware {
   /// A pinned tool is being dragged: the trash covers the tools below.
   bool _dragging = false;
 
@@ -67,6 +68,10 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   bool _editing = false;
 
   final _scroll = ScrollController();
+
+  /// Opens on the tools again, however it was left.
+  @override
+  void reopened() => _editing = false;
 
   @override
   void dispose() {

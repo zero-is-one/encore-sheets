@@ -21,7 +21,6 @@ import '../stamps/resize_handle.dart';
 import '../stamps/stamps.dart';
 import 'ink_edit.dart';
 import 'ink_erase.dart';
-import 'ink_geometry.dart' show lineMeets;
 import 'ink_hover.dart';
 import 'ink_lasso.dart';
 import 'ink_live_stroke.dart';
@@ -89,6 +88,9 @@ class _InkCanvasState extends State<InkCanvas> {
   /// Select › Ink: dragging the selection moves it by this much.
   Offset? _moveFrom;
   Offset _moveBy = Offset.zero;
+
+  /// Where the press drawing went down, on screen (global pixels).
+  Offset _pressedAt = Offset.zero;
 
   /// The page's width over height, for how far down it text and stamps
   /// reach.
@@ -256,6 +258,7 @@ class _InkCanvasState extends State<InkCanvas> {
     if (!_layerShown(e.timeStamp)) return;
     _pointer = e.pointer;
     _downAt = e.timeStamp;
+    _pressedAt = e.position;
     _stylus = e.kind == PointerDeviceKind.stylus;
     if (_stylus) {
       _s.stylusDown = true;
@@ -329,10 +332,7 @@ class _InkCanvasState extends State<InkCanvas> {
       return;
     }
     if (_moveFrom case final from?) {
-      if (_moveBy == Offset.zero) _loupeOn = _wantsMoveLoupe(e, size);
-      setState(() => _moveBy = at - from);
-      if (_loupeOn) _showLoupe(_selectionBounds().center + _moveBy, size);
-      return;
+      return _moveSelection(e, at - from, size);
     }
     _points.add(at);
     _sample(e);

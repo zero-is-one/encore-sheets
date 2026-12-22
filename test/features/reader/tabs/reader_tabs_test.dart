@@ -4,6 +4,21 @@ import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('picking what a new tab already shows names it', () {
+    Library.shared = Library.sample();
+    final score = Library.shared.scores.first;
+    final tabs = ReaderTabs()..add(score);
+    tabs.add(score, blank: true);
+    var heard = 0;
+    tabs
+      ..addListener(() => heard++)
+      ..fill();
+    expect(tabs.current!.blank, isFalse);
+    expect(heard, 1);
+    tabs.fill();
+    expect(heard, 1);
+  });
+
   final a = sampleScores[0];
   final b = sampleScores[1];
   final c = sampleScores[2];

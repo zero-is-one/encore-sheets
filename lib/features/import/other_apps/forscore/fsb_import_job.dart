@@ -116,6 +116,9 @@ class FsbImportJob {
       bytes,
       fileName: extensionOf(pdf.file) == 'pdf' ? pdf.file : '${pdf.file}.pdf',
       title: title,
+      // The backup knows the composer, or that there's none: only guessed
+      // from the file's name when it says nothing of this PDF.
+      composer: pdf.meta == null ? null : '',
       pages: pdf.pages,
       source: PdfSource(
         origin: PdfOrigin.otherApp,
@@ -177,7 +180,7 @@ class FsbImportJob {
 
   Future<void> _item(FsUnit u) async {
     final b = u.item!;
-    final parent = await _parent(u.pdf);
+    final parent = await _parent(u.pdf, title: stemOf(u.pdf.file).trim());
     final last = b.last < u.pdf.pages ? b.last : u.pdf.pages - 1;
     final mark = Bookmark(
       title: u.title,

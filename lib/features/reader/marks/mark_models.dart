@@ -81,7 +81,20 @@ class PastedMusic {
   final Rect rect;
   int page;
   Offset at;
+
+  /// Whether [o] is this paste, perhaps read again from storage.
+  bool sameAs(PastedMusic o) =>
+      from == o.from &&
+      page == o.page &&
+      (at - o.at).distance < 1e-6 &&
+      sameBox(rect, o.rect);
 }
+
+/// Whether [a] and [b] are one box: saved and read again, its far edges can
+/// come back a rounding off.
+bool sameBox(Rect a, Rect b) =>
+    (a.topLeft - b.topLeft).distance < 1e-6 &&
+    (a.bottomRight - b.bottomRight).distance < 1e-6;
 
 /// Link colours, taken in turn as links are added ([nextLinkColor]).
 const linkColors = [

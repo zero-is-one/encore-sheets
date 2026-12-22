@@ -56,9 +56,47 @@ List<int?> restartedOrder(int count, int start, int oldStart) => [
 /// Moves piece [id]'s own ink, marks and audio page turns along with its
 /// pages, when the [pages] it shows moved ([order]: see [pieceOrder] and
 /// [restartedOrder]). [cues] is the order for the page turns, if another.
-void movePiecePages(int id, List<int?> order, int pages, {List<int?>? cues}) {
-  if (order.take(pages).indexed.every((e) => e.$1 == e.$2)) return;
+/// [pages] counts those shown before the move too, if that was more. False
+/// when nothing had to move.
+bool movePiecePages(int id, List<int?> order, int pages, {List<int?>? cues}) {
+  var still = 0;
+  while (still < order.length && order[still] == still) {
+    still++;
+  }
+  // A songbook has hundreds of pieces, most of them not touched.
+  if (still >= pages &&
+      (still == order.length ||
+          !_storedPages(id).any((p) => p < order.length && order[p] != p))) {
+    return false;
+  }
   ScoreInk.of(id).remapPages(order);
   ScoreMarks.of(id).remapPages(order);
   PracticeCues.remapPages(id, cues ?? order);
+  return true;
+}
+
+/// The pages piece [id] has anything on, those it no longer shows too.
+Set<int> _storedPages(int id) {
+  final marks = ScoreMarks.of(id);
+  return {
+    for (final MapEntry(:key, :value) in ScoreInk.of(id).pages.entries)
+      if (value.isNotEmpty) key,
+    for (final b in marks.bookmarks) ...[b.start, b.last],
+    for (final l in marks.links) ...[l.from, l.to],
+    for (final b in marks.buttons) b.page,
+    for (final n in marks.notes) ?n.page,
+    for (final p in marks.pastes) ...[p.from, p.page],
+    for (final c in marks.cuts) c.page,
+    ...marks.noStops,
+    for (final m in [
+      marks.zones,
+      marks.crops,
+      marks.angles,
+      marks.splits,
+      marks.zooms,
+      marks.landscapeZooms,
+    ])
+      ...m.keys,
+    ...PracticeCues.pagesOf(id),
+  };
 }

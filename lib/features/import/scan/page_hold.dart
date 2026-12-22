@@ -67,6 +67,13 @@ class PageHold {
     _progress = 0;
   }
 
+  /// Starts the wait over (auto-capture was just turned on): the page in
+  /// view is taken once it has held still from now, unless it was already.
+  void restart() {
+    _stillSince = null;
+    _progress = 0;
+  }
+
   /// Forgets the page (the camera stopped).
   void reset() {
     _last = null;

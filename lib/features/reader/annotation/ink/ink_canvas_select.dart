@@ -13,7 +13,7 @@ extension _Select on _InkCanvasState {
     final items = widget.ink.on(widget.page);
     bool takes(InkItem i) => loop != null
         ? lassoTakes(i, loop, _aspect)
-        : box.overlaps(i.boundsOn(_aspect));
+        : boxTouches(i, box, _aspect);
     _s.update(() {
       _s.inkPage = widget.page;
       _s.inkSelection = {
@@ -50,6 +50,23 @@ extension _Select on _InkCanvasState {
     return r ?? Rect.zero;
   }
 
+  /// How far a press may stray on screen and still be a tap (logical
+  /// pixels, however far the page is zoomed in).
+  static const _moveSlop = 4.0;
+
+  /// The selection is dragged by [by] (page fractions). Within a tap's reach
+  /// of where it was pressed, it stays where it was.
+  void _moveSelection(PointerMoveEvent e, Offset by, Size size) {
+    if ((e.position - _pressedAt).distance < _moveSlop) {
+      if (_moveBy == Offset.zero) return;
+      by = Offset.zero;
+    } else if (_moveBy == Offset.zero) {
+      _loupeOn = _wantsMoveLoupe(e, size);
+    }
+    _set(() => _moveBy = by);
+    if (_loupeOn) _showLoupe(_selectionBounds().center + _moveBy, size);
+  }
+
   /// Ends a move: the selection lands where it was dragged. False when it
   /// barely moved (a tap), which leaves it where it was, as [drop] does.
   bool _commitMove({bool drop = false}) {
@@ -58,7 +75,7 @@ extension _Select on _InkCanvasState {
       _moveFrom = null;
       _moveBy = Offset.zero;
     });
-    if (drop || by.distance < 0.004) return false;
+    if (drop || by == Offset.zero) return false;
     final t = ToolSettings.shared;
     if (!t.selectHintSeen) t.set(() => t.selectHintSeen = true);
     final items = widget.ink.on(widget.page);

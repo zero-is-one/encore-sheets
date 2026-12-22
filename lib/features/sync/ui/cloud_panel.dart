@@ -58,7 +58,8 @@ class _CloudPanelState extends State<CloudPanel> {
 
   Future<void> _choose() async {
     final f = await chooseSyncFolder(context);
-    if (f == null) return;
+    // A sync under way keeps its folder, and its place on the screen.
+    if (f == null || !mounted || SyncSession.running.value) return;
     widget.prefs.folder = f;
     setState(() => _session = null);
   }
@@ -100,7 +101,9 @@ class _CloudPanelState extends State<CloudPanel> {
                   label: l10n.syncChangeFolder,
                   icon: TablerIcons.folder,
                   height: 44,
-                  onTap: () => unawaited(_choose()),
+                  onTap: SyncSession.running.value
+                      ? null
+                      : () => unawaited(_choose()),
                 ),
               ],
             ),

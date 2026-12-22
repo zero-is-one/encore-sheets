@@ -179,7 +179,8 @@ class ScoreInk extends ChangeNotifier {
     pages.updateAll((_, items) => put(items));
     for (final steps in [_undo, _redo]) {
       for (final (n, e) in [...steps].indexed) {
-        steps[n] = _Edit(e.page, put(e.before), put(e.after), e.step);
+        if (e.other != null) continue;
+        steps[n] = _Edit(e.page, put(e.before), put(e.after), step: e.step);
       }
     }
   }
@@ -198,9 +199,9 @@ class ScoreInk extends ChangeNotifier {
   /// so one eraser drag undoes in one go.
   void setPage(int page, List<InkItem> items, {bool join = false}) {
     final last = _undo.lastOrNull;
-    if (join && last != null && last.page == page) {
+    if (join && last != null && last.other == null && last.page == page) {
       _undo.removeLast();
-      _undo.add(_Edit(page, last.before, [...items], last.step));
+      _undo.add(_Edit(page, last.before, [...items], step: last.step));
     } else {
       _undo.add(_Edit(page, [...on(page)], [...items]));
     }
@@ -210,22 +211,53 @@ class ScoreInk extends ChangeNotifier {
 
   void add(int page, InkItem item) => setPage(page, [...on(page), item]);
 
+  /// Puts [step], a change to something other than the ink that has just
+  /// been made, among the undo steps.
+  void addStep(OtherStep step) {
+    _undo.add(_Edit(step.page, const [], const [], other: step));
+    _redo.clear();
+    notifyListeners();
+  }
+
   /// Takes back the last step; returns where, or null with none.
   InkChange? undo() {
-    final e = _undo.isEmpty ? null : _undo.removeLast();
-    if (e == null) return null;
-    _redo.add(e);
-    _put(e.page, e.before);
-    return _changeOf(e);
+    while (_undo.isNotEmpty) {
+      final e = _undo.removeLast();
+      // Nothing left of it to undo: on to the step before.
+      if (e.other case final o? when !o.undo()) continue;
+      _redo.add(e);
+      return _stepped(e, e.before);
+    }
+    notifyListeners();
+    return null;
   }
 
   /// Does the last undone step again; returns where, or null with none.
   InkChange? redo() {
-    final e = _redo.isEmpty ? null : _redo.removeLast();
-    if (e == null) return null;
-    _undo.add(e);
-    _put(e.page, e.after);
+    while (_redo.isNotEmpty) {
+      final e = _redo.removeLast();
+      if (e.other case final o? when !o.redo()) continue;
+      _undo.add(e);
+      return _stepped(e, e.after);
+    }
+    notifyListeners();
+    return null;
+  }
+
+  InkChange _stepped(_Edit e, List<InkItem> now) {
+    if (e.other case final o?) {
+      notifyListeners();
+      return (page: o.page, spot: o.spot);
+    }
+    _put(e.page, now);
     return _changeOf(e);
+  }
+
+  /// Forgets every undo and redo step: the pages they were on changed.
+  void forgetSteps() {
+    _undo.clear();
+    _redo.clear();
+    notifyListeners();
   }
 
   /// Stands for the last step taken, to know it again; null with none.
@@ -411,9 +443,23 @@ class ScoreInk extends ChangeNotifier {
 /// page fractions) around what came, went or changed there.
 typedef InkChange = ({int page, Rect? spot});
 
+/// An undo step that isn't about the ink (printed music pasted): where it
+/// shows, and what undoes it and does it again. They return false when what
+/// it changed is gone since (sync brought other marks).
+typedef OtherStep = ({
+  int page,
+  Rect spot,
+  bool Function() undo,
+  bool Function() redo,
+});
+
 class _Edit {
-  _Edit(this.page, this.before, this.after, [Object? step])
+  _Edit(this.page, this.before, this.after, {Object? step, this.other})
     : step = step ?? Object();
+
+  /// Set for a step that isn't about the ink; [before] and [after] are
+  /// empty then.
+  final OtherStep? other;
 
   /// The same for this step however it's rewritten (joined, relabelled).
   final Object step;

@@ -96,7 +96,8 @@ extension _Edits on _SetlistDropdownState {
   }
 
   /// Takes the pieces at [slots] out of the setlist (never the open one),
-  /// with an Undo toast that puts the setlist back as it was.
+  /// with an Undo toast that puts the setlist back as it was. The toast
+  /// goes when the setlist changes again: Undo would take that back too.
   void _remove(Iterable<int> slots) {
     final drop = {...slots}..remove(_openSlot);
     if (drop.isEmpty) return;
@@ -105,9 +106,17 @@ extension _Edits on _SetlistDropdownState {
       for (final s in _slots)
         if (!drop.contains(s)) s,
     ]);
+    final library = Library.shared;
+    final after = _setlist;
+    bool stale() {
+      final now = library.setlistById(after.id);
+      return now?.updatedAt != after.updatedAt ||
+          !listEquals(now?.scoreIds, after.scoreIds);
+    }
+
     showUndoToast(context, context.l10n.setlistPiecesRemoved(drop.length), () {
-      Library.shared.saveSetlist(before);
+      library.saveSetlist(before);
       SetlistDropdown.putBack.value = before;
-    });
+    }, until: (on: library, stale: stale));
   }
 }

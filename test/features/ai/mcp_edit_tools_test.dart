@@ -517,6 +517,16 @@ void main() {
     );
   });
 
+  test('practice settings: speed and pitch as sync last wrote them', () async {
+    AppStorage.write('practice/${score.id}', {
+      'track': {'path': 'x.mp3', 'speed': 0.8, 'pitch': -2},
+      'player': {'speed': 1.5, 'pitch': 3},
+    });
+    final got = await ok('get_practice_settings', {'score_id': score.id});
+    expect('$got', allOf(contains('0.8'), contains('-2')));
+    expect('$got', isNot(contains('1.5')));
+  });
+
   test('two changes to one score in a call both count', () async {
     final done = await ok('update_scores', {
       'changes': [

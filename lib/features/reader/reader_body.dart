@@ -267,9 +267,18 @@ extension _Body on _ReaderScreenState {
                   onPageChanged: (p) {
                     if (revision != _pieceRevision) return;
                     final full = _turnShowsElsewhere;
+                    final onward = p > _page;
                     _page = p;
+                    _buttonCursor = -1;
+                    // Moving on teaches the audio, as a turn does. Not the
+                    // way to where a cue or a jump goes, nor a little way
+                    // back over the page's edge.
+                    if (onward && (_view.currentState?.movesOn ?? false)) {
+                      _practice.addCue(p + 1);
+                    }
                     _showTurn(full);
                   },
+                  onStepped: _steppedByHand,
                   onToggleControls: () {
                     // Shuts an open popover first; like opening it, that builds
                     // only the controls and the keys ([_togglePop]).

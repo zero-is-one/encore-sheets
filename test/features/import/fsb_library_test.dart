@@ -305,6 +305,38 @@ void main() {
     expect(titles.last, isIn(['Allemande', 'Suite 1']));
   });
 
+  test('no composer is made up from a file name', () async {
+    const file = 'Real Fakes - C Edition.pdf';
+    final f = FsbFixture()
+      ..add(
+        'Archive.4sb',
+        writeBplist({
+          '$file|title': 'Real Fakes',
+          '$file|bookmarks': [
+            {'Title': 'Fake tune', 'First Page': 1, 'Last Page': 2},
+          ],
+        }),
+      )
+      ..add('{%DOCUMENTS_DIR%}/$file', await fixturePdf(2, label: 'Fakes'))
+      // The list says nothing of this one: its name is all there is.
+      ..add(
+        '{%DOCUMENTS_DIR%}/Loose - Satie.pdf',
+        await fixturePdf(1, label: 'Loose'),
+      );
+    final path = await f.write(await _dir.createTemp('fx'));
+    final backup = await openForScoreBackup(path, name: 'x', temp: _dir);
+    await backup.source!.run(
+      const OtherAppChoices(parts: {OtherAppPart.scores}),
+      progress: (_) {},
+      cancelled: () => false,
+    );
+    String composerOf(String title) =>
+        Library.shared.scores.singleWhere((s) => s.title == title).composer;
+    expect(composerOf('Real Fakes'), '');
+    expect(composerOf('Fake tune'), '');
+    expect(composerOf('Loose - Satie'), 'Satie');
+  });
+
   test('one PDF under two names is two scores, found again after', () async {
     final pdf = await fixturePdf(2, label: 'Twice');
     final path =

@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/app_work.dart';
 import '../../../core/device_name.dart';
+import '../../../core/keep_awake.dart';
 import '../../../core/storage/app_storage.dart';
 import '../engine/answers.dart';
 import '../engine/merge_asker.dart';
@@ -256,9 +256,7 @@ class SyncSession extends ChangeNotifier {
     _cancel = false;
     failure = null;
     notifyListeners();
-    if (options.keepScreenOn) {
-      unawaited(WakelockPlus.enable().catchError((Object _) {}));
-    }
+    if (options.keepScreenOn) KeepAwake.set(this, on: true);
     peer.running = true;
     current = this;
     running.value = true;
@@ -291,9 +289,7 @@ class SyncSession extends ChangeNotifier {
       peer.running = false;
       if (identical(current, this)) current = null;
       running.value = false;
-      if (options.keepScreenOn) {
-        unawaited(WakelockPlus.disable().catchError((_) {}));
-      }
+      KeepAwake.set(this, on: false);
       await peer.close();
       notifyListeners();
     }

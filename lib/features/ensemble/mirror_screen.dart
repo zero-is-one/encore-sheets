@@ -53,7 +53,7 @@ class _MirrorScreenState extends State<MirrorScreen> {
     _turns = [
       for (final actions in [MidiHub.shared.actions, FaceTurner.shared.actions])
         actions.listen((a) {
-          if (_dirOf(a) case final dir when dir != 0) _turn(dir);
+          if (_dirOf(a) case final dir when dir != 0) _turn(dir, a);
         }),
     ];
   }
@@ -61,8 +61,8 @@ class _MirrorScreenState extends State<MirrorScreen> {
   late final List<StreamSubscription<ReaderAction>> _turns;
 
   static int _dirOf(ReaderAction? a) => switch (a) {
-    ReaderAction.next => 1,
-    ReaderAction.previous => -1,
+    ReaderAction.next || ReaderAction.jumpOrTurn || ReaderAction.nextLink => 1,
+    ReaderAction.previous || ReaderAction.previousLink => -1,
     _ => 0,
   };
 
@@ -97,9 +97,11 @@ class _MirrorScreenState extends State<MirrorScreen> {
 
   /// Turns both tablets. With the leader out of reach this one goes on
   /// alone: back to the score itself, if it's here, on the page turned to
-  /// ([Ensemble.spreadPaused] brings the spread back later).
-  void _turn(int dir) {
-    if (_e.turnSpread(dir)) return;
+  /// ([Ensemble.spreadPaused] brings the spread back later). [by] a link
+  /// action, the leader follows its link if there is one.
+  void _turn(int dir, [ReaderAction? by]) {
+    final action = linkActions.contains(by) ? by!.name : null;
+    if (_e.turnSpread(dir, action: action)) return;
     final st = _e.state;
     final page = _e.mirror?.page;
     if (st == null || page == null || _e.leaderScore == null) return;
@@ -136,7 +138,7 @@ class _MirrorScreenState extends State<MirrorScreen> {
     final presses = DoublePress.shared;
     if (event is KeyDownEvent &&
         presses.tooSoon((#mirror, dir), presses.timeOf(event)) == null) {
-      _turn(dir);
+      _turn(dir, set);
     }
     return KeyEventResult.handled;
   }

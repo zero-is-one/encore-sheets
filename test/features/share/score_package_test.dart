@@ -15,6 +15,8 @@ import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../helpers/full_disk.dart';
+
 void main() {
   late Directory tmp;
   late Uint8List pdf;
@@ -54,6 +56,35 @@ void main() {
       expect(lib.byId(score.id).title, 'piece$i');
       expect(await scorePdfBytes(score), inputs[i]);
     }
+  });
+
+  test('a PDF that doesn’t fit leaves nothing behind', () async {
+    final lib = Library.shared;
+    await expectLater(
+      onFullDisk(() => lib.importPdf(pdf, fileName: 'big.pdf', pages: 1)),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(lib.scores, isEmpty);
+    expect(Directory(AppStorage.file('scores').path).listSync(), isEmpty);
+  });
+
+  test('a package that fails part way adds nothing', () async {
+    final lib = Library.shared;
+    final a = await lib.importPdf(pdf, fileName: 'A.pdf', pages: 1);
+    final b = await lib.importPdf(pdf, fileName: 'B.pdf', pages: 1);
+    final archive = ZipDecoder().decodeBytes(
+      await setlistPackage(
+        Setlist(id: 'x', name: 'S', meta: '', scoreIds: [a.id, b.id]),
+      ),
+    );
+    // The second score's PDF is fine, its ink isn't.
+    archive.addFile(ArchiveFile('scores/1/ink.json', 3, [1, 2, 3]));
+    final broken = Uint8List.fromList(ZipEncoder().encode(archive));
+    await expectLater(importPackage(broken), throwsFormatException);
+    expect({for (final s in lib.scores) s.id}, {a.id, b.id});
+    expect(lib.trash, isEmpty);
+    expect(lib.setlists, isEmpty);
+    expect(Directory(AppStorage.file('scores').path).listSync(), hasLength(2));
   });
 
   test('packages preserve repeats and named empty slots', () async {

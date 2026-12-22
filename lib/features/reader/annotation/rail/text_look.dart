@@ -67,6 +67,9 @@ class TextLook {
     Color(0xFFE5E7EB),
   ];
 
+  /// How wide a box that isn't dragged out or fitted to text starts.
+  static const boxWidth = 240.0;
+
   static const borderWidths = (min: 1.0, max: 30.0);
   static const lineSpacings = (min: 0.5, max: 3.0);
 

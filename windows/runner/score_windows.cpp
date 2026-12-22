@@ -21,10 +21,14 @@ constexpr UINT kReleased = WM_APP + 1;
 constexpr UINT_PTR kReleaseTimer = 1;
 constexpr UINT kReleaseTimeoutMs = 3000;
 
-// The same for the main window, once the app has saved.
+// The same for the main window, once the app has saved (wparam: which
+// save).
 constexpr UINT kSaved = WM_APP + 2;
 constexpr UINT_PTR kSaveTimer = 2;
 constexpr UINT kSaveTimeoutMs = 10000;
+// At the end of the session: under the 5 seconds after which Windows takes
+// an app for hung.
+constexpr ULONGLONG kEndSessionTimeoutMs = 4000;
 
 // The score windows opened so far. A closed one has no handle any more and
 // is let go of at the next Open (never from inside its own messages).
@@ -133,6 +137,52 @@ void MainWindow::OnDestroy() {
   FlutterWindow::OnDestroy();
 }
 
+void MainWindow::Save(HWND hwnd) {
+  saved_ = false;
+  const WPARAM save = ++save_;
+  auto done = [hwnd, save]() { ::PostMessage(hwnd, kSaved, save, 0); };
+  exit_->InvokeMethod(
+      "closing", nullptr,
+      std::make_unique<flutter::MethodResultFunctions<flutter::EncodableValue>>(
+          [done](const flutter::EncodableValue*) { done(); },
+          [done](const std::string&, const std::string&,
+                 const flutter::EncodableValue*) { done(); },
+          [done]() { done(); }));
+}
+
+void MainWindow::Saved(HWND hwnd) {
+  ::KillTimer(hwnd, kSaveTimer);
+  saved_ = true;
+  // EndSession, further up the stack, still needs the window.
+  if (closing_ && !ending_) ::DestroyWindow(hwnd);
+}
+
+void MainWindow::EndSession(HWND hwnd) {
+  ending_ = true;
+  // A close under way is saving already.
+  if (!closing_) Save(hwnd);
+  // Dart answers through this thread's messages. No exit_: the window went.
+  const ULONGLONG until = ::GetTickCount64() + kEndSessionTimeoutMs;
+  while (!saved_ && exit_) {
+    const ULONGLONG now = ::GetTickCount64();
+    if (now >= until) break;
+    ::MsgWaitForMultipleObjectsEx(0, nullptr, static_cast<DWORD>(until - now),
+                                  QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+    MSG msg;
+    if (!::PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) continue;
+    if (msg.message == WM_QUIT) {
+      // The main loop's to see.
+      ::PostQuitMessage(static_cast<int>(msg.wParam));
+      break;
+    }
+    ::TranslateMessage(&msg);
+    ::DispatchMessage(&msg);
+  }
+  ending_ = false;
+  // The close that waited goes on, should Windows let the app live on.
+  if (closing_ && exit_) ::PostMessage(hwnd, kSaved, save_, 0);
+}
+
 LRESULT MainWindow::MessageHandler(HWND hwnd, UINT const message,
                                    WPARAM const wparam,
                                    LPARAM const lparam) noexcept {
@@ -141,25 +191,27 @@ LRESULT MainWindow::MessageHandler(HWND hwnd, UINT const message,
       if (closing_) return 0;
       if (exit_ && exit_ready_) {
         closing_ = true;
+        // The session's end is saving already, and closes after.
+        if (ending_) return 0;
         ::SetTimer(hwnd, kSaveTimer, kSaveTimeoutMs, nullptr);
-        auto done = [hwnd]() { ::PostMessage(hwnd, kSaved, 0, 0); };
-        exit_->InvokeMethod(
-            "closing", nullptr,
-            std::make_unique<
-                flutter::MethodResultFunctions<flutter::EncodableValue>>(
-                [done](const flutter::EncodableValue*) { done(); },
-                [done](const std::string&, const std::string&,
-                       const flutter::EncodableValue*) { done(); },
-                [done]() { done(); }));
+        Save(hwnd);
         return 0;
       }
       break;
+    case WM_ENDSESSION:
+      // Shutting down, signing out or restarting for updates sends no
+      // WM_CLOSE. Nothing is saved at WM_QUERYENDSESSION: that can still be
+      // called off (wparam FALSE here), and saving closes Rearrange.
+      if (!wparam || !exit_ || !exit_ready_) break;
+      if (!ending_) EndSession(hwnd);
+      return 0;
     case WM_TIMER:
       if (wparam != kSaveTimer) break;
-      [[fallthrough]];
+      Saved(hwnd);
+      return 0;
     case kSaved:
-      ::KillTimer(hwnd, kSaveTimer);
-      ::DestroyWindow(hwnd);
+      // Not the late answer to an earlier save.
+      if (wparam == save_) Saved(hwnd);
       return 0;
   }
   return FlutterWindow::MessageHandler(hwnd, message, wparam, lparam);

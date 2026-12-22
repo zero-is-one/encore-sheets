@@ -9,13 +9,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../core/keep_awake.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart' show DocumentVersion, documentVersion;
 import '../../core/models/setlist_rearrange.dart';
 import '../../core/pdf/page_shape.dart';
 import '../../core/sample_data/sample_library.dart';
+import '../../core/storage/pending_files.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/save_warning.dart';
@@ -30,6 +31,7 @@ import '../ensemble/ensemble_peer.dart';
 import '../ensemble/ensemble_protocol.dart';
 import '../ensemble/ensemble_session.dart';
 import '../ensemble/mirror_screen.dart';
+import '../ensemble/remote/remote_screen.dart';
 import '../ensemble/shared/shared_scores.dart';
 import '../ensemble/widgets/connection_notice.dart';
 import '../ensemble/widgets/shared_notices.dart';
@@ -150,6 +152,7 @@ import 'widgets/slide_in_controls.dart';
 
 part 'reader_action_buttons.dart';
 part 'reader_actions.dart';
+part 'reader_arrivals.dart';
 part 'reader_autoscroll.dart';
 part 'reader_body.dart';
 part 'reader_button_run.dart';
@@ -168,6 +171,7 @@ part 'reader_page_turns.dart';
 part 'reader_piece_marks.dart';
 part 'reader_reflow.dart';
 part 'reader_setlist.dart';
+part 'reader_spread.dart';
 part 'reader_switch.dart';
 part 'reader_system.dart';
 part 'reader_tab_actions.dart';
@@ -291,6 +295,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// Off while another whole screen covers this one ([_coverChanged]).
   late final ValueListenable<TickerModeData> _ticks =
       TickerMode.getValuesNotifier(context);
+  @override
   bool _covered = false;
   late final AppLifecycleListener _practiceAway;
 
@@ -305,8 +310,11 @@ class _ReaderScreenState extends State<ReaderScreen>
   Object? _published;
 
   /// What the spread follower's page was last drawn from
-  /// ([_EnsembleReader._drawnKey]).
+  /// ([_LeadsSpread._drawnKey]).
   Object? _drawn;
+
+  /// This reader last built leading an Ensemble spread.
+  bool _ledSpread = false;
 
   /// What [_EnsembleReader._sayLeaderOn] said last.
   Object? _toldLeaderOn;
@@ -326,6 +334,10 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   /// [_openScores], likewise.
   late final VoidCallback _scoresAsked = _openScores;
+
+  /// [_filesArrived], likewise, and the wait before its PDFs are taken in.
+  late final VoidCallback _filesCame = _filesArrived;
+  Timer? _arrivals;
 
   late final _links = _Links(this);
 
@@ -360,10 +372,11 @@ class _ReaderScreenState extends State<ReaderScreen>
     _libraryLook = (Library.shared, Library.shared.contentKey);
     Library.shared.addListener(_libraryContentChanged);
     _marks.addListener(_libraryChanged);
-    Presenter.shared.addListener(_libraryChanged);
+    Presenter.shared.addListener(_links.presenterChanged);
     ReaderTabs.shared.addListener(_links.tabsChanged);
     Trash.openAsked.addListener(_trashAsked);
     ScoreBrowse.openAsked.addListener(_scoresAsked);
+    PendingFiles.shared.addListener(_filesCame);
     _listenForTurns();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _arrived();
@@ -388,24 +401,27 @@ class _ReaderScreenState extends State<ReaderScreen>
   void dispose() {
     PageTextIndex.performing(this, false);
     SaveWarningFrame.lock(this, false);
-    _lastPages[_current.id] = _page;
+    // Below zero: to open on its last page, but its PDF never did.
+    if (_page >= 0) _lastPages[_current.id] = _page;
     _keepTabPage();
     ReaderTabs.shared.removeListener(_links.tabsChanged);
     _ticks.removeListener(_links.coverChanged);
     SetlistDropdown.putBack.removeListener(_links.setlistPutBack);
     Trash.openAsked.removeListener(_trashAsked);
     ScoreBrowse.openAsked.removeListener(_scoresAsked);
+    PendingFiles.shared.removeListener(_filesCame);
+    _arrivals?.cancel();
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
     DisplayModes.changed.removeListener(_displayReceived);
     _leaveEnsemble();
     Library.shared.removeListener(_libraryContentChanged);
     _marks.removeListener(_libraryChanged);
-    Presenter.shared.removeListener(_libraryChanged);
+    Presenter.shared.removeListener(_links.presenterChanged);
     // Not when another reader has replaced this one: it has set them for
     // itself already, and the bars coming and going would move the page.
     if (--_readers == 0) {
-      unawaited(WakelockPlus.disable().catchError((Object _) {}));
+      KeepAwake.set(_awakeOwner, on: false);
       GeneralSettings.shared.applySystemBars();
     }
     for (final s in _midiSubs) {
@@ -483,10 +499,10 @@ class _ReaderScreenState extends State<ReaderScreen>
   bool get _audioHoldsScore => _practice.holdsScore;
 
   @override
-  void _pageTurned() {
+  void _pageTurned({bool moved = true}) {
     if (_session.scrolling && _autoTurns) _restartPageTimer();
     _buttonCursor = -1;
-    _practice.addCue(_page + 1);
+    if (moved) _practice.addCue(_page + 1);
     _publishPage();
   }
 
@@ -526,7 +542,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     _view.currentState?.cancelPageSlide();
     final full = waited || _turnShowsElsewhere;
     _direction = page >= _page ? 1 : -1;
-    final here = page == _page;
+    final from = _page;
+    final here = page == from;
     _page = _alignSpread(page);
     _half = false;
     if (_pop != null) {
@@ -536,7 +553,7 @@ class _ReaderScreenState extends State<ReaderScreen>
       _chromeTick.value++;
     }
     _showTurn(full);
-    _pageTurned();
+    _pageTurned(moved: _page != from);
     // Scrolled away from the top of the page it's on already: back there.
     if (here && !glide) _view.currentState?.showTop(_page);
   }

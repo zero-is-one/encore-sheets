@@ -68,6 +68,14 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
               child: CircularProgressIndicator(color: EncoreColors.amber),
             )
           : _content(doc),
+      // Won't open: opening the score says why.
+      errorBuilder: (_, _, _) => Center(
+        child: AppIcon(
+          TablerIcons.file_alert,
+          size: 32,
+          color: EncoreColors.iconFaint,
+        ),
+      ),
     ),
   );
 

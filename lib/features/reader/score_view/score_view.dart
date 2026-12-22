@@ -104,6 +104,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   _scrollPagesCache;
   double? _scrollTarget;
 
+  /// A turn or automatic scrolling is moving the list ([movesOn]).
+  bool _movingOn = false;
+
   /// The page the list was last sent to ([_Run._scrollReading]).
   int? _scrollAsked;
   int _scrollRevision = 0;
@@ -277,6 +280,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
       _applyZoom(place: from.page == widget.page ? from.place : null);
     }
     if (oldWidget.canvasZoom != widget.canvasZoom) _syncPan();
+    _followHeights(oldWidget);
     if ((oldWidget.page != widget.page && widget.page != _dragTurnPage) ||
         oldWidget.twoUp != widget.twoUp ||
         oldWidget.layout.alternate != widget.layout.alternate ||
@@ -421,6 +425,12 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
 
   /// A drag, or the fling after it, is moving the pages.
   bool get dragged => _scrollHeld && _scrollTarget == null;
+
+  /// The pages scroll with the music, not to a page they were sent to.
+  bool get movesOn => _movingOn || dragged;
+
+  /// The list is moving by itself or under a finger.
+  bool get scrolling => _scrollHeld;
 
   /// A turn on still has some of this page to show: a tall page not yet
   /// at its bottom.

@@ -65,6 +65,21 @@ void main() {
       expect(h.armed, isTrue);
       expect(h.progress, 0);
     });
+
+    test('turned on with a page in view, waits, then takes it', () {
+      final h = PageHold()
+        ..update(_page, _ms(0))
+        ..update(_page, _ms(5000))
+        ..restart();
+      expect(h.update(_page, _ms(5200)), isFalse);
+      expect(h.update(_page, _ms(6200)), isTrue);
+      // One already taken isn't taken again.
+      h
+        ..taken()
+        ..restart();
+      expect(h.update(_page, _ms(6400)), isFalse);
+      expect(h.update(_page, _ms(9000)), isFalse);
+    });
   });
 
   group('pageCornersInRgb', () {

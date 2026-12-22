@@ -10,6 +10,7 @@ class _Links {
       sharedChanged = r._sharedChanged,
       tabsChanged = r._tabsChanged,
       coverChanged = r._coverChanged,
+      presenterChanged = r._presenterChanged,
       setlistPutBack = r._setlistPutBack;
 
   final ValueChanged<EnsembleState> leaderMoved;
@@ -17,6 +18,7 @@ class _Links {
   final VoidCallback sharedChanged;
   final VoidCallback tabsChanged;
   final VoidCallback coverChanged;
+  final VoidCallback presenterChanged;
   final VoidCallback setlistPutBack;
 }
 
@@ -42,6 +44,7 @@ extension _EnsembleReader on _ReaderScreenState {
         _followsHere) {
       _page = e.state!.page;
     }
+    _ledSpread = e.leadsSpread;
     _ink.addListener(_inkListener);
     // One shared for a session isn't taken away while it's read.
     SharedScores.shared
@@ -82,7 +85,9 @@ extension _EnsembleReader on _ReaderScreenState {
   /// Something about the session changed: what's sent may have too, also
   /// while the Ensemble card is open and nothing else here builds.
   void _ensembleChanged() {
-    if (!mounted || _publishKey == _published) return;
+    if (!mounted) return;
+    if (Ensemble.shared.leadsSpread != _ledSpread) _spreadChanged();
+    if (_publishKey == _published) return;
     _publishPage();
     WidgetsBinding.instance.scheduleFrame();
   }
@@ -253,103 +258,8 @@ extension _EnsembleReader on _ReaderScreenState {
     return size.height > size.width;
   }
 
-  /// Leading: a spread follower turned its page.
-  void _followerTurned(int dir) {
-    if (mounted) _onAction(dir > 0 ? ReaderAction.next : ReaderAction.previous);
-  }
-
-  /// Leading: a spread follower tapped [at] on page [page], where it shows
-  /// a link or button.
-  void _followerTapped(int page, Offset at) {
-    if (!mounted) return;
-    final shown = _spreadPageAt(page);
-    if (shown == null) return;
-    final (:index, :document, page: p, :marks, ink: _) = shown;
-    final aspect = _aspectOf(document, marks, p, cropped: false);
-    final links = [
-      for (final l in marks.links)
-        if (l.from == p) l,
-    ];
-    final buttons = [
-      for (final b in marks.buttons)
-        if (b.page == p) b,
-    ];
-    final hit = hitMark(
-      [for (final l in links) l.at, for (final b in buttons) b.at],
-      at,
-      aspect,
-    );
-    if (hit == null) return;
-    void run() => hit < links.length
-        ? _jump(links[hit])
-        : _runButton(buttons[hit - links.length]);
-    // On the neighbouring piece's page: on into it, then run it there.
-    if (index != _pieceIndex) return _intoPiece(index, p, run);
-    run();
-  }
-
-  /// Page [page] of this score as a spread follower shows it; past its
-  /// ends, in a setlist, the neighbouring piece's page there, as in one
-  /// long score ([_bridgesOn]). Null past those.
-  ({int index, PdfDocument document, int page, ScoreMarks marks, ScoreInk ink})?
-  _spreadPageAt(int page) {
-    final doc = _shownDocument;
-    if (doc == null) return null;
-    final count = doc.pages.length;
-    if (page >= 0 && page < count) {
-      return (
-        index: _pieceIndex,
-        document: doc,
-        page: page,
-        marks: _marks,
-        ink: _ink,
-      );
-    }
-    final pieces = _pieces;
-    final i = _pieceIndex;
-    if (pieces == null || i < 0) return null;
-    final index = _adjacent(i, page < 0 ? -1 : 1);
-    if (!_bridgesOn(page < 0 ? index : i)) return null;
-    final other = pieces.documentAt(index);
-    if (other == null) return null;
-    final at = page < 0 ? other.pages.length + page : page - count;
-    if (at < 0 || at >= other.pages.length) return null;
-    final id = pieces.scores[index].id;
-    return (
-      index: index,
-      document: other,
-      page: at,
-      marks: ScoreMarks.of(id),
-      ink: ScoreInk.of(id),
-    );
-  }
-
   void _copyWanted(String device, String title) {
     if (mounted) _showToast(context.l10n.ensembleCopyWanted(device, title));
-  }
-
-  /// Leading: page [page] for a spread follower, with its ink, links and
-  /// buttons; past the score's ends in a setlist, the neighbouring
-  /// piece's ([_spreadPageAt]). Null past those.
-  Future<MirrorFrame?> _drawForSpread(int page) async {
-    final shown = _spreadPageAt(page);
-    if (shown == null) return null;
-    final (index: _, :document, page: at, :marks, :ink) = shown;
-    final p = document.pages[at];
-    final png = await pageWithInk(p, ink, at, dpi: 110);
-    return MirrorFrame(
-      page: page,
-      png: png,
-      aspect: p.width / p.height,
-      marks: [
-        for (final l in marks.links)
-          if (l.from == at)
-            MirrorMark(at: l.at, label: l.label, color: l.color, button: false),
-        for (final b in marks.buttons)
-          if (b.page == at)
-            MirrorMark(at: b.at, label: b.label, color: b.color, button: true),
-      ],
-    );
   }
 
   /// Leading a session: tells the followers where this reader is; following
@@ -386,15 +296,6 @@ extension _EnsembleReader on _ReaderScreenState {
     _drawnKey,
     // The next setlist piece opened, to share the last page's spread.
     _bridgesOn(_pieceIndex),
-  );
-
-  /// What a spread follower's page is drawn from, but for the ink: the
-  /// document, and its marks. (Reflow's search for systems counts once,
-  /// when it's done.)
-  Object get _drawnKey => (
-    _score.id,
-    identityHashCode(_shownDocument),
-    _marks.findingZones ? null : _marks.revision,
   );
 
   /// Following with another version than the leader's.

@@ -93,7 +93,7 @@ class ScanPageStrip extends StatelessWidget {
             child: SizedBox(
               width: thumbW,
               height: thumbH,
-              child: _image(context, p),
+              child: Center(child: _image(context, p)),
             ),
           ),
           childWhenDragging: Opacity(opacity: 0.3, child: thumb),
@@ -126,6 +126,7 @@ class ScanPageStrip extends StatelessWidget {
     child: ScanPhoto(
       page: page(context, p.sourcePage),
       real: session.real,
+      aspect: p.aspect,
       inset: 5,
       filter: scanFilter(contrast: session.contrast, bw: session.blackAndWhite),
     ),

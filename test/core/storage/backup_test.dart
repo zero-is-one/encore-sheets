@@ -1,10 +1,19 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show Locale;
 
+import 'package:archive/archive.dart';
+import 'package:encore_sheets/core/known_problem.dart';
+import 'package:encore_sheets/core/l10n/friendly_error.dart';
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/core/storage/backup_parts.dart';
+import 'package:encore_sheets/core/storage/db/library_db.dart' show LibraryDb;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 /// Writes each document.
 void _put(Map<String, Map<String, Object?>> docs) {
@@ -208,6 +217,83 @@ void main() {
     expect(
       BackupContents.fromInfo({'settings': false, 'bindings': false}),
       isEmpty,
+    );
+  });
+
+  test('the copy before a restore holds the recordings it takes out or '
+      'changes, and gives them back', () async {
+    void put(String path, String text) => AppStorage.file(path)
+      ..createSync(recursive: true)
+      ..writeAsStringSync(text);
+    String? read(String path) {
+      final f = AppStorage.file(path);
+      return f.existsSync() ? f.readAsStringSync() : null;
+    }
+
+    put('audio/1/same.m4a', 'same');
+    put('audio/1/track.m4a', 'old');
+    final out = File('${tmp.path}/b.zip');
+    await Backups.writeFull(out);
+    put('audio/1/track.m4a', 'new');
+    put('audio/1/take.m4a', 'take');
+    put('thumbs/1.png', 'picture');
+    await Backups.restoreFile(out);
+    expect(read('audio/1/track.m4a'), 'old');
+    expect(read('audio/1/take.m4a'), isNull);
+
+    final copy = (await Backups.snapshots()).single.file;
+    final names = [
+      for (final f in ZipDecoder().decodeBytes(copy.readAsBytesSync()).files)
+        if (!f.name.endsWith('.json') && !f.name.endsWith('.db')) f.name,
+    ];
+    expect(names, unorderedEquals(['audio/1/track.m4a', 'audio/1/take.m4a']));
+
+    await Backups.restoreFile(copy);
+    expect(read('audio/1/same.m4a'), 'same');
+    expect(read('audio/1/track.m4a'), 'new');
+    expect(read('audio/1/take.m4a'), 'take');
+    // Undoing it kept what that replaced, in turn.
+    final undone = (await Backups.snapshots()).first.file;
+    final track = ZipDecoder()
+        .decodeBytes(undone.readAsBytesSync())
+        .findFile('audio/1/track.m4a');
+    expect(utf8.decode(track!.content), 'old');
+  });
+
+  test('an older safety copy, with every recording, still restores', () async {
+    final f = AppStorage.file('audio/1/take.m4a')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('take');
+    await Backups.snapshot(Backups.beforeSync);
+    f.deleteSync();
+    await Backups.restoreFile((await Backups.snapshots()).single.file);
+    expect(f.readAsStringSync(), 'take');
+  });
+
+  test('a backup from a newer version is refused, the library left as it '
+      'is', () async {
+    final db = File('${tmp.path}/newer.db');
+    await Library.copySavedTo(db);
+    sqlite3.open(db.path)
+      ..execute('PRAGMA user_version = ${LibraryDb.version + 1}')
+      ..close();
+    final out = File('${tmp.path}/b.zip');
+    await Backups.pack(
+      out,
+      {LibraryDb.fileName: db.path},
+      settings: false,
+      bindings: false,
+    );
+    Library.shared.add(const Score(id: 900, title: 'Here', composer: ''));
+    await AppStorage.flush();
+    await expectLater(Backups.restoreFile(out), throwsA(isA<BackupTooNew>()));
+    expect(Library.shared.byId(900).title, 'Here');
+    expect(
+      friendlyError(
+        lookupAppLocalizations(const Locale('en')),
+        const BackupTooNew(),
+      ),
+      contains('newer version'),
     );
   });
 }

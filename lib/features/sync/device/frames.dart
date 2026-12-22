@@ -46,17 +46,19 @@ class FrameReader extends StreamTransformerBase<List<int>, Frame> {
   Stream<Frame> bind(Stream<List<int>> stream) {
     final out = StreamController<Frame>();
     final buf = BytesBuilder(copy: false);
-    var pending = Uint8List(0);
+    // How much must be here before there's more to read: joining the pieces
+    // of a large frame at each one would copy it over and over.
+    var need = 8;
     late StreamSubscription<List<int>> sub;
     out
       ..onListen = () {
         sub = stream.listen(
           (data) {
-            buf
-              ..add(pending)
-              ..add(data);
-            pending = buf.takeBytes();
+            buf.add(data);
+            if (buf.length < need) return;
+            final pending = buf.takeBytes();
             var at = 0;
+            need = 8;
             while (pending.length - at >= 8) {
               final view = ByteData.sublistView(pending, at);
               final type = view.getUint32(0);
@@ -66,7 +68,10 @@ class FrameReader extends StreamTransformerBase<List<int>, Frame> {
                 sub.cancel();
                 return;
               }
-              if (pending.length - at - 8 < len) break;
+              if (pending.length - at - 8 < len) {
+                need = 8 + len;
+                break;
+              }
               out.add(
                 Frame(
                   type,
@@ -75,9 +80,7 @@ class FrameReader extends StreamTransformerBase<List<int>, Frame> {
               );
               at += 8 + len;
             }
-            pending = at == 0
-                ? pending
-                : Uint8List.fromList(pending.sublist(at));
+            buf.add(at == 0 ? pending : pending.sublist(at));
           },
           onError: out.addError,
           onDone: out.close,

@@ -320,13 +320,8 @@ extension _Stroke on _InkCanvasState {
     if (_points.length < 2) return;
     final box = Rect.fromPoints(_points.first, _points.last);
     final items = widget.ink.on(widget.page);
-    bool hit(InkItem i) {
-      if (!widget.ink.showsLayer(i.layer)) return false;
-      if (!i.isStroke || i.style.box || i.isFilledShape) {
-        return box.overlaps(i.boundsOn(_aspect));
-      }
-      return lineMeets(box, i.points);
-    }
+    bool hit(InkItem i) =>
+        widget.ink.showsLayer(i.layer) && boxTouches(i, box, _aspect);
 
     final kept = [
       for (final i in items)

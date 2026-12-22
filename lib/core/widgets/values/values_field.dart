@@ -118,6 +118,10 @@ class _ValuesFieldState extends State<ValuesField> {
   /// The last chip is marked: the next Backspace takes it out.
   bool _armed = false;
 
+  /// How many chips show at first: a batch edit may have thousands, too
+  /// many to build. "+N" doubles it ([MoreValuesButton]).
+  int _max = 30;
+
   /// The values as last changed, so changes made before the field is
   /// built again (a comma, then Enter) build on each other.
   late ValueCounts _latest = widget.counts;
@@ -150,7 +154,7 @@ class _ValuesFieldState extends State<ValuesField> {
   void _remove(String v) => _change(withoutValue(_latest, v));
 
   void _backspace() {
-    final on = _on;
+    final on = shownValues(widget.counts, widget.of, _max);
     if (on.isEmpty) return;
     if (_armed) {
       _remove(on.last.key);
@@ -178,23 +182,32 @@ class _ValuesFieldState extends State<ValuesField> {
     final l10n = context.l10n;
     final touch = widget.touch ?? touchFirst(context);
     final on = _on;
+    final shown = shownValues(widget.counts, widget.of, _max);
     final chips = Wrap(
       spacing: 6,
       runSpacing: 6,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        for (final (i, e) in on.indexed)
+        for (final (i, e) in shown.indexed)
           ValueChip(
             value: e.key,
             accent: widget.accent,
             dot: widget.dotOf?.call(e.key),
-            armed: _armed && i == on.length - 1,
+            armed: _armed && i == shown.length - 1,
             part: e.value < widget.of
                 ? l10n.valuesPartOf(e.value, widget.of)
                 : null,
             giveToAll: l10n.valuesGiveToAll(widget.of),
             onTap: () => _add([e.key]),
             onRemove: () => _remove(e.key),
+          ),
+        if (shown.length < on.length)
+          MoreValuesButton(
+            count: on.length - shown.length,
+            onTap: () => setState(() {
+              _armed = false;
+              _max *= 2;
+            }),
           ),
         if (touch)
           AddValueButton(onTap: _openSheet)

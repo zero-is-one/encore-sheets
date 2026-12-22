@@ -12,6 +12,13 @@ Timer? _timer;
 /// What the toast on screen is about, if it said ([hideToastAbout]).
 Object? _about;
 
+/// Stops watching for the toast on screen going stale ([ToastStale]).
+VoidCallback? _unwatch;
+
+/// When a toast's button would no longer do what it says: the toast hides
+/// once [on] notifies and [stale] is true.
+typedef ToastStale = ({Listenable on, bool Function() stale});
+
 /// A button on a toast.
 typedef ToastAction = ({String label, VoidCallback onTap});
 
@@ -35,13 +42,15 @@ void showAppToastIn(
 /// Shows [message] ("Bookmark deleted") with an Undo button, for a delete
 /// that happened at once. Tapping Undo calls [onUndo] and hides the toast;
 /// the next toast, or the timeout, makes the delete final. [more] is a
-/// second button after it; [about]: see [hideToastAbout].
+/// second button after it; [about]: see [hideToastAbout]; [until]: see
+/// [ToastStale].
 void showUndoToast(
   BuildContext context,
   String message,
   VoidCallback onUndo, {
   ToastAction? more,
   Object? about,
+  ToastStale? until,
 }) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
@@ -52,6 +61,7 @@ void showUndoToast(
     onAction: onUndo,
     more: more,
     about: about,
+    until: until,
   );
 }
 
@@ -65,6 +75,7 @@ void showActionToastIn(
   required VoidCallback onAction,
   ToastAction? more,
   Object? about,
+  ToastStale? until,
 }) {
   late final OverlayEntry entry;
   ToastAction hiding(String label, VoidCallback onTap) => (
@@ -86,6 +97,13 @@ void showActionToastIn(
     ),
   );
   _about = about;
+  if (until == null) return;
+  void check() {
+    if (until.stale()) _hide(entry);
+  }
+
+  until.on.addListener(check);
+  _unwatch = () => until.on.removeListener(check);
 }
 
 /// Hides the toast on screen if it was shown with this [about]: its button
@@ -96,6 +114,7 @@ void hideToastAbout(Object about) {
 
 OverlayEntry _show(OverlayState overlay, Duration duration, Widget pill) {
   _timer?.cancel();
+  _stopWatching();
   _entry?.remove();
   final entry = OverlayEntry(
     builder: (context) => Positioned(
@@ -115,8 +134,14 @@ OverlayEntry _show(OverlayState overlay, Duration duration, Widget pill) {
 void _hide(OverlayEntry entry) {
   if (_entry != entry) return;
   _timer?.cancel();
+  _stopWatching();
   entry.remove();
   _entry = null;
+}
+
+void _stopWatching() {
+  _unwatch?.call();
+  _unwatch = null;
 }
 
 class _Pill extends StatelessWidget {

@@ -6,6 +6,7 @@ import '../../reader/annotation/layers/score_layers.dart';
 import '../../reader/annotation/rail/shape_look.dart';
 import '../../reader/annotation/rail/text_look.dart';
 import '../../reader/annotation/shape_kind.dart';
+import '../../reader/annotation/stamps/stamp_draw.dart' show textStampSize;
 import '../../reader/annotation/stamps/stamps.dart';
 import 'tool_kit.dart';
 
@@ -188,6 +189,7 @@ abstract final class MarkingJson {
     }
     final size = sizeOf(m, InkKind.stamp);
     final opacity = opacityOf(m);
+    final mine = id.startsWith(minePrefix);
     return [
       for (final i in stampInk(
         id,
@@ -197,10 +199,18 @@ abstract final class MarkingJson {
         aspect: aspect,
       ))
         // A stamp the user drew keeps its own sizes.
-        (id.startsWith(minePrefix) ? i : i.copyWith(width: size)).withOpacity(
+        (mine ? i : _centred(i.copyWith(width: size), aspect)).withOpacity(
           opacity ?? i.opacity,
         ),
     ];
+  }
+
+  /// Stamp [i] with its middle where its point is: words hang from theirs,
+  /// other stamps are centered on it already.
+  static InkItem _centred(InkItem i, double aspect) {
+    if (stampExtent(i.text, i.width) != null) return i;
+    final s = textStampSize(i.text, i.width);
+    return i.moved(-Offset(s.width / 1600, s.height / 1600 * aspect));
   }
 
   static InkItem _shape(Map<String, Object?> m, int layer, double aspect) {

@@ -17,15 +17,17 @@ extension _Scroll on ScoreViewState {
         // The turn stayed on this page: a sheet left off centre by the
         // swipe it interrupted goes back.
         if (_swipeDx != 0 && !_settle.isAnimating) _settleTo(0);
-        return;
+        return widget.onStepped?.call();
       }
       if (_slideTurn(dir)) return;
       return widget.onTurn(dir);
     }
     if (widget.reflow != null) {
       if (widget.reflowScroll) return widget.onReflowSpeed?.call(dir);
-      if (!(_strip.currentState?.step(dir) ?? true)) widget.onPastEnd(dir);
-      return;
+      if (!(_strip.currentState?.step(dir) ?? true)) {
+        return widget.onPastEnd(dir);
+      }
+      return widget.onStepped?.call();
     }
     if (!_scroll.hasClients) return;
     final p = _scroll.position;
@@ -51,7 +53,8 @@ extension _Scroll on ScoreViewState {
     );
     if (target == null) return widget.onPastEnd(dir);
     _scrollAsked = null;
-    _scrollTo(target, duration: const Duration(milliseconds: 190));
+    _scrollTo(target, duration: const Duration(milliseconds: 190), turn: true);
+    widget.onStepped?.call();
   }
 
   /// Where setlist piece [index]'s page [page] stops a half-page turn
@@ -119,16 +122,20 @@ extension _Scroll on ScoreViewState {
     );
   }
 
+  /// [turn]: the music moves on by it ([ScoreViewState.movesOn]), rather
+  /// than going to a page it was told to.
   void _scrollTo(
     double offset, {
     Duration duration = const Duration(milliseconds: 280),
     bool jump = false,
+    bool turn = false,
   }) {
     // Down to the head over the first page, in a setlist.
     final p = _scroll.position;
     final target = offset.clamp(p.minScrollExtent, p.maxScrollExtent);
     final revision = ++_scrollRevision;
     _scrollTarget = target;
+    _movingOn = turn;
     if (jump || GeneralSettings.shared.reduceMotion || Motion.reduced) {
       // A seek can call this during didUpdateWidget. Publish the jump
       // after layout so its scroll notification can update the reader.
@@ -137,7 +144,9 @@ extension _Scroll on ScoreViewState {
         _clearScrollTarget();
         if (!_scroll.hasClients) return;
         final now = _scroll.position;
+        _movingOn = turn;
         _scroll.jumpTo(target.clamp(now.minScrollExtent, now.maxScrollExtent));
+        _movingOn = false;
       });
       WidgetsBinding.instance.ensureVisualUpdate();
       return;
@@ -154,6 +163,7 @@ extension _Scroll on ScoreViewState {
   void _clearScrollTarget() {
     _scrollRevision++;
     _scrollTarget = null;
+    _movingOn = false;
   }
 
   void _scrollLaidOut(Size size) {
@@ -169,7 +179,52 @@ extension _Scroll on ScoreViewState {
     // The place in the music at the old width, in whichever piece.
     final old = _runCache;
     if (old == null || old.width != oldWidth) return;
-    final place = old.run.placeAt(_scrollTarget ?? _scroll.offset);
+    _keepPlace(old.run.placeAt(_scrollTarget ?? _scroll.offset));
+  }
+
+  /// The same score with other page heights (measured after it opened, a
+  /// crop undone or synced in): the music showing stays where it is. Asked
+  /// to go to another page meanwhile, the list goes there instead.
+  void _followHeights(ScoreView old) {
+    final was = _runCache;
+    if (was == null ||
+        !_scroll.hasClients ||
+        !widget.scrollMode ||
+        !old.scrollMode ||
+        widget.reflow != null ||
+        old.reflow != null) {
+      return;
+    }
+    final (before, now) = (old.scrollRun, widget.scrollRun);
+    if (before?.index != now?.index || before?.count != now?.count) {
+      // Pieces came into the setlist around this score, so the anchor's
+      // index may be another piece's: the list counts from this score, read
+      // before it is laid out again so nothing on the screen moves.
+      final p = _scroll.position;
+      final base = was.run.topOf(before?.index ?? 0) ?? 0;
+      _runRestarted();
+      p.correctPixels(p.pixels - base);
+      return;
+    }
+    if (widget.page != _scrollPage ||
+        listEquals(was.own.heights, _pages.heights)) {
+      return;
+    }
+    final y = _scrollTarget ?? _scroll.offset;
+    var place = was.run.placeAt(y);
+    // Sent to one of the last pages, the list's end held it short of it.
+    final asked = _scrollAsked;
+    if (asked != null &&
+        place.index == _here &&
+        asked > place.page &&
+        y >= _scroll.position.maxScrollExtent - 1) {
+      place = (index: _here, page: asked, t: 0);
+    }
+    _keepPlace(place);
+  }
+
+  /// Back to [place] in the music once the list is laid out again.
+  void _keepPlace(RunPlace place) {
     _clearScrollTarget();
     final revision = _scrollRevision;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -203,9 +258,11 @@ extension _Scroll on ScoreViewState {
     final max = onward ? p.maxScrollExtent : _ownMax(p);
     if (p.pixels >= max - 1) return false;
     _scrollAsked = null;
+    _movingOn = true;
     _scroll.jumpTo(
       (p.pixels + p.viewportDimension * fraction).clamp(p.minScrollExtent, max),
     );
+    _movingOn = false;
     return true;
   }
 

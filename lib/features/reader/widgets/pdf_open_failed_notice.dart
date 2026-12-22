@@ -7,6 +7,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/window_mode.dart';
 import '../../library/empty_library_screen.dart';
 import '../browse/delete_with_undo.dart';
 import '../open_reader.dart';
@@ -116,24 +117,26 @@ class PdfOpenFailedNotice extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Tap(
-                    onTap: () => _remove(context),
-                    radius: 10,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      child: Text(
-                        l10n.scorePdfRemove,
-                        style: EncoreText.sans(
-                          size: TextSize.body,
-                          weight: FontWeight.w500,
-                          color: EncoreColors.rose,
+                  // A score window only views: the main app removes.
+                  if (!WindowMode.scoreWindow)
+                    Tap(
+                      onTap: () => _remove(context),
+                      radius: 10,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        child: Text(
+                          l10n.scorePdfRemove,
+                          style: EncoreText.sans(
+                            size: TextSize.body,
+                            weight: FontWeight.w500,
+                            color: EncoreColors.rose,
+                          ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),

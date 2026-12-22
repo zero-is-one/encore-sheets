@@ -11,6 +11,7 @@ import '../../../core/models/setlist.dart';
 import '../../../core/models/setlist_folders.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
+import '../../../core/storage/backup_parts.dart';
 import '../../import/paper/own_papers.dart';
 import '../../import/paper/paper.dart';
 import '../../midi/midi_hub.dart';
@@ -67,7 +68,10 @@ class LocalApplier {
     if (plan.isEmpty) return 0;
     _needed = _filesIn(plan);
     await AppStorage.flush();
-    await Backups.snapshot(Backups.beforeSync);
+    await Backups.snapshot(
+      Backups.beforeSync,
+      include: BackupContents.light(await _tracksGoing(plan)),
+    );
     _newIds = await Library.shared.holdScoreIds(
       plan.ops
           .whereType<PutScore>()

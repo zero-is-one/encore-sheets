@@ -9,16 +9,31 @@ typedef ValueCounts = Map<String, int>;
 /// only in case or accents count as one, spelled as first seen.
 ValueCounts countValues(Iterable<List<String>> lists) {
   final out = <String, int>{};
+  // Each value's spelling in [out], by its folded one.
+  final spelled = <String, String>{};
   for (final list in lists) {
     final seen = <String>{};
     for (final v in list) {
       final t = v.trim();
-      if (t.isEmpty || !seen.add(foldValue(t))) continue;
-      final key = out.keys.where((k) => sameValue(k, t)).firstOrNull ?? t;
+      if (t.isEmpty) continue;
+      final folded = foldValue(t);
+      if (!seen.add(folded)) continue;
+      final key = spelled.putIfAbsent(folded, () => t);
       out[key] = (out[key] ?? 0) + 1;
     }
   }
   return out;
+}
+
+/// Those of [counts] to show as chips when there may be thousands: the
+/// first [max], and any more that all [of] scores have (so one just added
+/// shows).
+List<MapEntry<String, int>> shownValues(ValueCounts counts, int of, int max) {
+  var n = 0;
+  return [
+    for (final e in counts.entries)
+      if (e.value > 0 && (n++ < max || e.value >= of)) e,
+  ];
 }
 
 /// [counts] with [value] on all [of] scores (spelled as it already is, if

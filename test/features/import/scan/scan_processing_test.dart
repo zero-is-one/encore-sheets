@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:encore_sheets/features/import/scan/scan_models.dart';
 import 'package:encore_sheets/features/import/scan/scan_processing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +25,32 @@ Future<List<int>> _saved(
 }
 
 void main() {
+  test('a page lying askew keeps its proportions', () async {
+    // 300 by 400 pixels, turned 20 degrees, in a 600 by 800 photo.
+    final photo = img.Image(width: 600, height: 800);
+    final (c, s) = (math.cos(math.pi / 9), math.sin(math.pi / 9));
+    Offset at(double x, double y) =>
+        Offset((300 + x * c - y * s) / 599, (400 + x * s + y * c) / 799);
+    final page = img.decodeJpg(
+      await processScan(img.encodePng(photo), (
+        corners: [at(-150, -200), at(150, -200), at(150, 200), at(-150, 200)],
+        quarterTurns: 0,
+        contrast: 1,
+        blackAndWhite: false,
+      )),
+    )!;
+    expect(page.width, closeTo(300, 1));
+    expect(page.height, closeTo(400, 1));
+  });
+
+  test('a photo is reviewed in its upright shape', () async {
+    final wide = img.Image(width: 400, height: 300);
+    expect((await findPage(img.encodeJpg(wide))).aspect, closeTo(4 / 3, 0.01));
+    // Kept sideways, as a camera does, with a note to turn it.
+    wide.exif.imageIfd.orientation = 6;
+    expect((await findPage(img.encodeJpg(wide))).aspect, closeTo(3 / 4, 0.01));
+  });
+
   test('gray paper turns white in black and white, as in the review', () async {
     expect(await _saved((179, 179, 179), contrast: 2, bw: true), [
       for (var i = 0; i < 3; i++) greaterThan(250),

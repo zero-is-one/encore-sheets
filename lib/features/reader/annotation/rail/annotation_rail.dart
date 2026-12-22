@@ -130,7 +130,9 @@ class AnnotationRail extends StatelessWidget {
                       final ink = s.ink;
                       // Undo also ends the note being typed.
                       final undo =
-                          (ink?.canUndo ?? false) || s.textEdit != null;
+                          (ink?.canUndo ?? false) ||
+                          s.textEdit != null ||
+                          s.cutWaiting;
                       final redo = ink?.canRedo ?? false;
                       return Flex(
                         direction: axis,

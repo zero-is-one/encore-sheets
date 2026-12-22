@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:sqlite3/sqlite3.dart';
 
+import '../known_problem.dart';
 import 'app_storage.dart';
 
 /// Finding damage in the library's database. A full check reads the whole
@@ -81,7 +82,7 @@ abstract final class LibraryCheck {
       SqlError.SQLITE_FULL,
       SqlError.SQLITE_CANTOPEN,
     }.contains(resultCode),
-    FileSystemException() => false,
+    FileSystemException() || BackupTooNew() => false,
     _ => true,
   };
 }

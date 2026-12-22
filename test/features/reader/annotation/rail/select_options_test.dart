@@ -6,6 +6,7 @@ import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/select_options.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_actions.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
 import 'package:encore_sheets/l10n/app_localizations_en.dart';
 import 'package:flutter/services.dart';
@@ -181,5 +182,38 @@ void main() {
     s.update(() => s.printed = false);
     await tester.pump();
     expect(find.text(l10n.annotationSelectPrintedCopied), findsNothing);
+  });
+
+  testWidgets('ink in several colors saved as a stamp keeps them; in one, it '
+      'takes the stamp color', (tester) async {
+    for (final several in [true, false]) {
+      final s = await _pump(tester);
+      if (several) {
+        s.ink!.setPage(0, [
+          _stroke(0.2),
+          _stroke(0.6).recoloured(quickColors[1]),
+        ]);
+      }
+      s.update(() {
+        s.inkPage = 0;
+        s.inkSelection = {0, 1};
+      });
+      await tester.pump();
+      await tester.tap(find.byTooltip('Save as stamp'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Two lines');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final colors = {
+        for (final i in stampInk(s.stamp, Offset.zero, quickColors[2], 0))
+          i.color,
+      };
+      expect(
+        colors,
+        several ? {const Color(0xFF111111), quickColors[1]} : {quickColors[2]},
+      );
+      CustomStamps.shared.remove(s.stamp);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

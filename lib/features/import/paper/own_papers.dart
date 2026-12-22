@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/models/item_uid.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/storage/replace_file.dart';
 import '../templates.dart';
 import 'paper.dart';
 
@@ -65,9 +66,8 @@ class OwnPapers extends ChangeNotifier {
       pages: pages,
     );
     if (AppStorage.persistent) {
-      final f = AppStorage.file(p.file);
-      await f.parent.create(recursive: true);
-      await f.writeAsBytes(bytes, flush: true);
+      // Nothing stays behind when it doesn't fit.
+      await replaceFile(AppStorage.file(p.file), bytes);
     } else {
       _memory[p.uid] = bytes;
     }

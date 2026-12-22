@@ -13,7 +13,7 @@
 
 ### Change several scores at once
 
-Choose **Select multiple** in a row's **⋯** menu, then tick the scores. The bar at the bottom can edit their details, add them to a setlist, share them or delete them (they go to [Trash](#sync)). When you edit details, the fields you leave alone keep each score's own value.
+Choose **Select multiple** in a row's **⋯** menu, then tick the scores. The bar at the bottom can edit their details, add them to a setlist, share them or delete them (they go to [Trash](#sync)). When you edit details, the fields you leave alone keep each score's own value. When the scores have many different values, tap the **+** number after the first ones to see more.
 
 ### Search everything
 

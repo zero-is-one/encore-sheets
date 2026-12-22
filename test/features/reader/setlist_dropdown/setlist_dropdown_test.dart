@@ -157,6 +157,24 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('Undo goes once the setlist changes again', (tester) async {
+    await _pump(tester);
+    await _tap(tester, find.byTooltip('Select'));
+    await _tap(tester, find.text('Prelude in C Major'));
+    await _tap(tester, find.text('Remove'));
+    // Another setlist doesn't count.
+    final other = Library.shared.setlists.last;
+    Library.shared.saveSetlist(other);
+    await tester.pump();
+    expect(find.text('Undo'), findsOneWidget);
+    final now = Library.shared.setlistById(_setlist.id)!;
+    Library.shared.saveSetlist(now.copyWith(scoreIds: [...now.scoreIds, 6]));
+    await tester.pump();
+    expect(find.text('Undo'), findsNothing);
+    expect(_saved, [1, 3, 5, 4, 6]);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('Undo keeps the same pieces selected', (tester) async {
     await _pump(tester);
     await _tap(tester, find.byTooltip('Select'));

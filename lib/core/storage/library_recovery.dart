@@ -101,6 +101,7 @@ abstract final class LibraryRecovery {
         }
         LibraryCheck.suspect = false;
       }
+      if (LibraryDb.isNewer(_db)) throw const BackupTooNew();
       AppStorage.openDatabase();
       await Library.load();
       return null;
@@ -394,6 +395,7 @@ abstract final class LibraryRecovery {
         throw const FormatException("That file isn't an Encore backup");
       }
       _write(db, to);
+      if (LibraryDb.isNewer(File(to))) throw const BackupTooNew();
     } finally {
       await input.close();
     }

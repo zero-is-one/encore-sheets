@@ -85,20 +85,9 @@ class _JoinViewState extends State<JoinView> {
     super.dispose();
   }
 
-  Future<void> _connect(NearbyHost h) async {
-    if (_overBluetooth) {
-      try {
-        await _j.join(await BluetoothSync.connect(h.address));
-      } on Object catch (e) {
-        _j
-          ..failure = e
-          ..phase = JoinPhase.failed;
-        setState(() {});
-      }
-    } else {
-      await _j.connectTo(h);
-    }
-  }
+  Future<void> _connect(NearbyHost h) => _overBluetooth
+      ? _j.connect(() => BluetoothSync.connect(h.address))
+      : _j.connectTo(h);
 
   Future<void> _byAddress() async {
     final typed = await showCloudDialog<String>(

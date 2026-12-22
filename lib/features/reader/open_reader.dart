@@ -6,6 +6,7 @@ import 'reader_models.dart';
 import 'reader_screen.dart';
 import 'search/recent_searches.dart';
 import 'settings/general_settings.dart';
+import 'tabs/reader_tabs.dart';
 
 /// Replaces the open reader with [score], read from [setlist] if given.
 /// [continuing] marks a move to another piece of the same setlist (a page
@@ -104,6 +105,7 @@ void openSetlist(
   if (entry == null) return;
   RecentSearches.shared.openedSetlist(setlist.id);
   if (current?.id == setlist.id) {
+    ReaderTabs.shared.fill();
     onSame();
     return;
   }

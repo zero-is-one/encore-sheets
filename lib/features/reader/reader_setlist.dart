@@ -7,15 +7,18 @@ part of 'reader_screen.dart';
 /// Swiping pulls the next piece in beside this one, and the seek bar runs
 /// through the whole setlist.
 mixin _SetlistPages on State<ReaderScreen> {
-  late final SetlistPieces? _pieces = switch (widget.setlist) {
+  /// Another takes its place when a piece this one left out arrives
+  /// ([_Arrivals]).
+  late SetlistPieces? _pieces = switch (widget.setlist) {
     final l? => _openSetlist(l),
     null => null,
   };
 
-  /// The setlist's pieces, this one and those nearest it opening first.
-  SetlistPieces _openSetlist(Setlist setlist) {
+  /// The setlist's pieces, this one (at [slot] if given) and those nearest
+  /// it opening first.
+  SetlistPieces _openSetlist(Setlist setlist, {int? slot}) {
     final pieces = SetlistPieces(setlist)..addListener(_piecesOpened);
-    pieces.focus(math.max(0, _indexIn(pieces)));
+    pieces.focus(math.max(0, _indexIn(pieces, slot: slot)));
     return pieces;
   }
 
@@ -86,6 +89,11 @@ mixin _SetlistPages on State<ReaderScreen> {
         pieces.documentAt(j),
         pieces.pagesIn(j),
         pieces.shapesAt(j) == null,
+        // Never seen before, its shapes are guesses until it's measured.
+        switch (pieces.documentAt(j)) {
+          final d? => pagesMeasured(d),
+          null => false,
+        },
       ],
     ]);
   }
@@ -126,16 +134,25 @@ mixin _SetlistPages on State<ReaderScreen> {
     return pieces == null ? -1 : _indexIn(pieces);
   }
 
-  int _indexIn(SetlistPieces pieces) {
-    final slot = widget.setlistSlot;
+  int _indexIn(SetlistPieces pieces, {int? slot}) {
+    slot ??= widget.setlistSlot;
     final entry = pieces.entries.indexWhere(
       (entry) => entry.slot == slot && entry.score.id == _current.id,
     );
     return entry >= 0 ? entry : pieces.indexOf(_current);
   }
 
-  int get _pieceSlot =>
-      _pieceIndex < 0 ? -1 : _pieces!.entries[_pieceIndex].slot;
+  /// This piece's place in the setlist, also when [_pieces] left it out
+  /// (its PDF is missing); -1 outside a setlist.
+  int get _pieceSlot {
+    if (_pieceIndex >= 0) return _pieces!.entries[_pieceIndex].slot;
+    final ids = widget.setlist?.scoreIds;
+    if (ids == null) return -1;
+    final slot = widget.setlistSlot ?? -1;
+    return slot >= 0 && slot < ids.length && ids[slot] == _current.id
+        ? slot
+        : ids.indexOf(_current.id);
+  }
 
   /// Two pages: piece [index]'s last page, when it would show alone, shows
   /// beside the first page of the piece after it instead (the score view's

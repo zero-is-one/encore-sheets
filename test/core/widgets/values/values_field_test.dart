@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/values/recent_values.dart';
+import 'package:encore_sheets/core/widgets/values/value_chips.dart';
 import 'package:encore_sheets/core/widgets/values/values_field.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,6 +72,24 @@ Future<void> _enter(WidgetTester tester) async {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => RecentValues.shared.fromJson(const {}));
+
+  testWidgets('very many values: the first show, then more on asking', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      of: 200,
+      counts: {for (var i = 0; i < 100; i++) 'Tag $i': 1},
+    );
+    expect(find.byType(ValueChip), findsNWidgets(30));
+    await tester.tap(find.text('+70'));
+    await tester.pump();
+    expect(find.byType(ValueChip), findsNWidgets(60));
+    await tester.tap(find.text('+40'));
+    await tester.pump();
+    expect(find.byType(ValueChip), findsNWidgets(100));
+    expect(find.textContaining('+'), findsNothing);
+  });
 
   group('desktop: a dropdown under the field', () {
     testWidgets('matches show their use; Enter takes the library spelling', (

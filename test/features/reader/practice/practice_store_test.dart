@@ -48,6 +48,16 @@ void main() {
     expect(c.metronome.bpm, 120);
   });
 
+  test("a loop saved with no length isn't taken up", () {
+    AppStorage.write('practice/13', {
+      'player': {'loopA': 0, 'loopB': 0},
+    });
+    final a = PracticeTools(scoreId: 13);
+    addTearDown(a.dispose);
+    expect(a.track.looping, isFalse);
+    expect(a.track.loopB, isNull);
+  });
+
   test('a new score starts on the last tuning set', () async {
     final a = PracticeTools(scoreId: 11);
     expect(a.referencePitch, 440);

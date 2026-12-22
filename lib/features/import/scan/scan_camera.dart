@@ -48,7 +48,7 @@ class ScanCamera extends ChangeNotifier {
   bool get autoCapture => _autoCapture;
   set autoCapture(bool on) {
     _autoCapture = on;
-    hold.taken();
+    hold.restart();
     _notify();
   }
 

@@ -8,6 +8,9 @@ import '../../../core/l10n/l10n.dart';
 /// inject one so they can skip PDF rendering.
 typedef ScanPageBuilder = Widget Function(BuildContext context, int pageNumber);
 
+/// US Letter, portrait: the shape of a stand-in page.
+const scanPageAspect = 8.5 / 11;
+
 /// Page corners as fractions of the photo, clockwise from top-left: what
 /// edge detection "found" on a slightly skewed sheet.
 const detectedCorners = [
@@ -19,13 +22,19 @@ const detectedCorners = [
 
 /// One captured photo.
 class ScanPage {
-  ScanPage({required this.id, required this.sourcePage})
-    : corners = List.of(detectedCorners);
+  ScanPage({
+    required this.id,
+    required this.sourcePage,
+    this.aspect = scanPageAspect,
+  }) : corners = List.of(detectedCorners);
 
   final int id;
 
   /// 1-based page of the stand-in source this photo shows.
   final int sourcePage;
+
+  /// The upright photo's width over its height, before [quarterTurns].
+  final double aspect;
 
   /// Clockwise quarter turns, 0–3.
   int quarterTurns = 0;
@@ -53,10 +62,15 @@ class ScanSession extends ChangeNotifier {
   /// Pages are real photos (not stand-ins).
   bool get real => photos.isNotEmpty;
 
-  /// Adds a photo as a new page with its page [corners], and selects it.
-  void addPhoto(Uint8List bytes, List<Offset> corners) {
+  /// Adds a photo as a new page with its page [corners] and its shape
+  /// ([ScanPage.aspect]), and selects it.
+  void addPhoto(Uint8List bytes, List<Offset> corners, double aspect) {
     photos.add(bytes);
-    final p = ScanPage(id: _nextId++, sourcePage: photos.length);
+    final p = ScanPage(
+      id: _nextId++,
+      sourcePage: photos.length,
+      aspect: aspect,
+    );
     p.corners.setAll(0, corners);
     _pages.add(p);
     _selected = _pages.length - 1;

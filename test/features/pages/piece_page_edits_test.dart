@@ -5,6 +5,7 @@ import 'package:encore_sheets/core/library/earlier_versions.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/library/pdf_pages.dart';
+import 'package:encore_sheets/core/library/pdf_sources.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
@@ -16,6 +17,7 @@ import 'package:encore_sheets/features/reader/find/score_search.dart';
 import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/page_analysis.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/score_details/file/replace_pdf.dart';
 import 'package:encore_sheets/features/reader/setlist/setlist_pieces.dart';
 import 'package:encore_sheets/features/trash/earlier_version_actions.dart';
 import 'package:flutter/painting.dart';
@@ -217,6 +219,107 @@ void main() {
     expect(p.dy, closeTo(0.1, 1e-9));
     await undoToEarlierVersion(before);
     asItWas();
+  });
+
+  group('a piece in the Trash still shows its own music once recovered', () {
+    setUp(() => lib().trashScores([piece.id]));
+
+    void recovered((int, int) pages, (int?, int?) strokes) {
+      lib().recover(piece.id);
+      // Whatever changes a mark in the book next leaves it so.
+      for (var i = 0; i < 2; i++) {
+        expect((range(), inked()), (pages, strokes));
+        ScoreMarks.of(book.id).changed();
+      }
+      expect(lib().byId(piece.id).pages, pages.$2 - pages.$1 + 1);
+    }
+
+    test('after a page before it was deleted', () async {
+      await rewritePages(book, own([2, 3, 4, 5, 6]));
+      expect(lib().isTrashed(piece.id), isTrue);
+      recovered((1, 3), (0, 2));
+      expect(button(), 0);
+    });
+
+    test('after a page of its own was deleted, twice over', () async {
+      await rewritePages(book, own([1, 2, 3, 5, 6]));
+      await rewritePages(book, own([2, 3, 4, 5]));
+      recovered((1, 2), (0, 1));
+    });
+
+    test('its bookmark deleted too', () async {
+      lib().recover(piece.id);
+      ScoreMarks.of(book.id)
+        ..bookmarks.clear()
+        ..changed();
+      expect(lib().isTrashed(piece.id), isTrue);
+      await rewritePages(book, own([2, 3, 5, 6]));
+      recovered((1, 2), (0, 1));
+    });
+
+    test('its pages turned', () async {
+      await rewritePages(book, own([2, 3, 4, 5, 6], turned: 3));
+      recovered((1, 3), (null, 2));
+      expect(ScoreMarks.of(piece.id).buttons.single.at.dx, closeTo(0.8, 1e-9));
+      final p = ScoreInk.of(piece.id).on(0).single.points.first;
+      expect(p.dx, closeTo(0.9, 1e-9));
+    });
+
+    test('after Replace PDF', () async {
+      final to = await newPdf(pdf, const PdfSource.file('New.pdf'));
+      await replaceScorePdf(book, to, shift: -1);
+      recovered((1, 3), (0, 2));
+    });
+
+    test('after Undo of the page edit', () async {
+      for (final pages in [
+        [2, 3, 5, 6],
+        // None of its own left.
+        [1, 2, 6],
+      ]) {
+        final before = await rewritePages(book, own(pages));
+        await undoToEarlierVersion(before);
+        expect(lib().isTrashed(piece.id), isTrue);
+      }
+      recovered((2, 4), (0, 2));
+      asItWas();
+    });
+
+    test('and is saved so', () async {
+      await rewritePages(book, own([2, 3, 4, 5, 6]));
+      await AppStorage.flush();
+      await Library.close();
+      await Library.load();
+      recovered((1, 3), (0, 2));
+    });
+  });
+
+  test("a deleted last page's markings don't come back on another", () async {
+    // The piece's last page goes, and another comes in its place.
+    await rewritePages(
+      book,
+      [
+        ...own([1, 2, 3, 4]),
+        (source: 'file', page: 1, quarterTurns: 0),
+        ...own([6]),
+      ],
+      files: {'file': pdf},
+    );
+    expect(range(), (2, 3));
+    final marks = ScoreMarks.of(book.id);
+    marks.bookmarks.single.end = 4;
+    marks.changed();
+    expect((range(), inked()), ((2, 4), (0, null)));
+  });
+
+  test('markings on a page the piece no longer shows come back', () async {
+    final marks = ScoreMarks.of(book.id);
+    marks.bookmarks.single.end = 3;
+    marks.changed();
+    await rewritePages(book, own([2, 3, 4, 5, 6]));
+    marks.bookmarks.single.end = 3;
+    marks.changed();
+    expect((range(), inked()), ((1, 3), (0, 2)));
   });
 
   test('a piece erased before the edit stays deleted on Undo', () async {

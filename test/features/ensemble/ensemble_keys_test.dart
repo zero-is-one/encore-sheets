@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
 import 'package:encore_sheets/features/ensemble/mirror_frame.dart';
 import 'package:encore_sheets/features/ensemble/mirror_screen.dart';
 import 'package:encore_sheets/features/ensemble/remote/remote_screen.dart';
+import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,12 +67,37 @@ void main() {
     await tester.runAsync(() => until(() => got.contains(RemoteCommand.up)));
     expect(got, sent.values);
 
+    // MIDI pedals too, but not under another route.
+    final hub = MidiHub.shared;
+    final pedal = (bytes: [0xB0, 20, 127], device: 'Pedal');
+    hub.bind(ReaderAction.previous, MidiMessage.fromBytes(pedal.bytes));
+    addTearDown(() => hub.bindings[ReaderAction.previous] = []);
+    expect(RemoteScreen.showing, isTrue);
+    got.clear();
+    showDialog<void>(
+      context: tester.element(find.byType(RemoteScreen)),
+      builder: (_) => const SizedBox(),
+    ).ignore();
+    await tester.pumpAndSettle();
+    hub.receive(pedal);
+    await tester.pump(const Duration(seconds: 1));
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 600)),
+    );
+    hub.receive(pedal);
+    await tester.pump();
+    await tester.runAsync(() => until(() => got.isNotEmpty));
+    expect(got, [RemoteCommand.previous]);
+
     await tester.runAsync(() async {
       await follower.leave();
       await leader.leave();
     });
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
+    expect(RemoteScreen.showing, isFalse);
   });
 
   testWidgets('Enter turns the mirrored page on', (tester) async {

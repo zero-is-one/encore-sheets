@@ -116,10 +116,7 @@ extension _PieceSwitch on _ReaderScreenState {
       _half =
           half &&
           page < 0 &&
-          _opts.halfTurns &&
-          !_twoUp &&
-          !_scrollMode &&
-          !_isTallPage(
+          _halvesWith(
             _opts,
             _aspectOf(pieces.documentAt(index), _marks, _page),
           ) &&

@@ -236,4 +236,82 @@ void main() {
     expect(said, ['down', 'up']);
     expect(ink.on(0), hasLength(1));
   });
+
+  testWidgets('zoomed in, a small move stays; a finger’s jitter is a tap at '
+      'any zoom', (tester) async {
+    for (final zoom in [1.0, 4.0]) {
+      ink.setPage(0, [_line(0.5)]);
+      s
+        ..tool = AnnotationTool.select
+        ..inkSelection = {};
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Center(
+            child: Transform.scale(
+              key: ValueKey(zoom),
+              scale: zoom,
+              child: SizedBox(
+                width: 800,
+                height: 600,
+                child: InkCanvas(session: s, ink: ink, page: 0),
+              ),
+            ),
+          ),
+        ),
+      );
+      final at = tester.getCenter(find.byType(InkCanvas));
+      Future<void> drag(double by) async {
+        final g = await tester.startGesture(at);
+        await g.moveBy(Offset(by, 0));
+        await tester.pump();
+        await g.up();
+        await tester.pump();
+      }
+
+      await drag(3);
+      expect(ink.on(0).single.points.first.dx, 0.2, reason: '$zoom');
+      expect(s.inkSelection, {0});
+      s.inkSelection = {};
+      await drag(10);
+      expect(
+        ink.on(0).single.points.first.dx,
+        closeTo(0.2 + 10 / zoom / 800, 1e-6),
+        reason: '$zoom',
+      );
+    }
+  });
+
+  testWidgets('Select’s box leaves a line around it that it doesn’t touch', (
+    tester,
+  ) async {
+    const around = InkItem(
+      kind: InkKind.pen,
+      layer: 0,
+      color: Color(0xFF000000),
+      width: 2,
+      points: [
+        Offset(0.1, 0.1),
+        Offset(0.9, 0.1),
+        Offset(0.9, 0.9),
+        Offset(0.1, 0.9),
+        Offset(0.1, 0.1),
+      ],
+    );
+    ink.setPage(0, [around, _line(0.5, x: 0.45, w: 0.1)]);
+    s.tool = AnnotationTool.select;
+    final r = await pump(tester);
+    Future<void> box(Offset from, Offset by) async {
+      final g = await tester.startGesture(r.topLeft + from);
+      await g.moveBy(by);
+      await g.up();
+      await tester.pump();
+    }
+
+    await box(const Offset(150, 200), const Offset(100, 100));
+    expect(s.inkSelection, {1});
+    // Across the line between its points.
+    s.inkSelection = {};
+    await box(const Offset(150, 20), const Offset(50, 60));
+    expect(s.inkSelection, {0});
+  });
 }

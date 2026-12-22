@@ -29,6 +29,7 @@ class ScoreView extends StatefulWidget {
     required this.onTurn,
     required this.onPastEnd,
     required this.onPageChanged,
+    this.onStepped,
     required this.onToggleControls,
     required this.onAnnotate,
     this.onGesture,
@@ -154,6 +155,10 @@ class ScoreView extends StatefulWidget {
   /// paged mode [onTurn] gets those turns and checks the bounds itself.
   final ValueChanged<int> onPastEnd;
   final ValueChanged<int> onPageChanged;
+
+  /// A turn that didn't go through [onTurn]: down a tall page or along the
+  /// scrolling pages. Automatic scrolling's own moves don't count.
+  final VoidCallback? onStepped;
   final VoidCallback onToggleControls;
   final VoidCallback onAnnotate;
 

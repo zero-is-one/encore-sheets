@@ -1,9 +1,11 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/backup.dart' show Backups;
 import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
@@ -121,5 +123,47 @@ void main() {
     await bring(second);
     expect(music(path()), 2);
     expect(AppStorage.file(old).existsSync(), isFalse);
+  });
+
+  test('the copy kept before holds the track that goes, and no other '
+      'recording', () async {
+    final id = Library.shared.scores.single.id;
+    final old = path();
+    final take = 'audio/$id/take_1.m4a';
+    AppStorage.file(take).writeAsBytesSync([3]);
+    Future<Map<String, List<int>>> kept() async {
+      final f = (await Backups.snapshots()).first.file;
+      return {
+        for (final e in ZipDecoder().decodeBytes(f.readAsBytesSync()).files)
+          if (e.name.endsWith('.m4a')) e.name: e.content,
+      };
+    }
+
+    await AppStorage.flush();
+    // Only a title changes: nothing of the recordings goes.
+    await useFolder(a);
+    Library.shared.update(
+      Library.shared.scores.single.copyWith(title: 'Renamed'),
+    );
+    AppStorage.write('practice/${Library.shared.scores.single.id}', {
+      'track': {'path': 'audio/library/t1.m4a', 'name': 't1', 'ms': 1000},
+    });
+    final renamed = await taken();
+    await useFolder(b);
+    await bring(renamed);
+    expect(Library.shared.scores.single.title, 'Renamed');
+    expect(await kept(), isEmpty);
+
+    // Snapshots are named by the millisecond.
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await bring(second);
+    expect(AppStorage.file(old).existsSync(), isFalse);
+    expect(await kept(), {old: List.filled(500, 1)});
+
+    // Going back to it brings the track back, and leaves the take.
+    await Backups.restoreFile((await Backups.snapshots()).first.file);
+    expect(path(), old);
+    expect(music(old), 1);
+    expect(music(take), 3);
   });
 }

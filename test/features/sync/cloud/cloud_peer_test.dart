@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -475,4 +476,60 @@ void main() {
     await moved.fetch(FileRef(hash: hash, size: 5), dest);
     expect(dest.lengthSync(), 5);
   });
+
+  for (final same in [true, false]) {
+    test('the user\'s own PDF, ${same ? 'touched' : 'replaced'}, stays where '
+        'it is', () async {
+      final drive = FakeDrive();
+      const path = 'Choir/Ave.pdf';
+      Future<void> sync(SidePlan plan) async {
+        final peer = CloudPeer(
+          drive,
+          id: 'f',
+          name: 'Folder',
+          options: () => const SyncOptions(checkChanged: true),
+        );
+        await peer.snapshot(noLog, (_, _) {});
+        await peer.apply(
+          plan,
+          (h) => h == hash ? pdfFile : null,
+          noLog,
+          (_, _) {},
+        );
+      }
+
+      await sync(addPlan());
+      // As importing it from the folder leaves the index.
+      drive.files.remove('scores/Clair de Lune (3f2a91c0).pdf');
+      final entry = IndexEntry(
+        path: path,
+        size: 5,
+        rev: await drive.write(path, pdfFile.readAsBytesSync()),
+        source: true,
+      );
+      const at = CloudFolder.library;
+      final j = jsonDecode(utf8.decode(drive.files[at]!.bytes)) as Map;
+      (j['index'] as Map)[hash] = entry.toJson();
+      await drive.write(at, utf8.encode(jsonEncode(j)));
+
+      await drive.write(
+        path,
+        same ? pdfFile.readAsBytesSync() : Uint8List.fromList([9, 8, 7]),
+      );
+      await sync(SidePlan());
+      expect(drive.files, contains(path));
+      await sync(
+        SidePlan()
+          ..ops.add(
+            TrashScore(
+              uid: '3f2a91c0-aaaa-bbbb-cccc-000000000000',
+              title: 'Clair de Lune',
+              at: DateTime.utc(2026, 2),
+            ),
+          ),
+      );
+      await sync(SidePlan());
+      expect(drive.files, contains(path));
+    });
+  }
 }

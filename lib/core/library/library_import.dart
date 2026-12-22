@@ -35,9 +35,8 @@ extension LibraryImport on Library {
     final id = reserveScoreId();
     final file = 'scores/$id.pdf';
     if (AppStorage.persistent) {
-      final f = AppStorage.file(file);
-      await f.parent.create(recursive: true);
-      await f.writeAsBytes(bytes, flush: true);
+      // Nothing stays behind when it doesn't fit.
+      await replaceFile(AppStorage.file(file), bytes);
     }
     final named = scoreNameFromFile(fileName);
     final score = Score(

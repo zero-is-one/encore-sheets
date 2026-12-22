@@ -27,6 +27,19 @@ abstract final class PracticeCues {
     );
   }
 
+  /// The 0-based pages turned to.
+  static Set<int> pagesOf(int id) {
+    final pages = <int>{};
+    _edit(id, (cues) {
+      pages.addAll([
+        for (final list in cues.values)
+          for (final c in list) c.page - 1,
+      ]);
+      return null;
+    });
+    return pages;
+  }
+
   /// Every source's page turns, as [restore] takes them.
   static Map<String, Object?> toJson(int id) {
     final json = <String, Object?>{};

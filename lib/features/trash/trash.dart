@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/library/earlier_versions.dart';
@@ -71,12 +72,14 @@ class Trash extends ChangeNotifier {
   List<Object> get entries {
     final deleted = items;
     final lists = setlists;
+    // A stable sort: those deleted together keep the library's order.
     final all = <(DateTime, Object)>[
       for (final (i, t) in _library.trash.indexed) (t.deletedAt, deleted[i]),
       for (final (i, t) in _library.trashedSetlists.indexed)
         (t.deletedAt, lists[i]),
       for (final v in versions) (v.changedAt, v),
-    ]..sort((a, b) => b.$1.compareTo(a.$1));
+    ];
+    mergeSort(all, compare: (a, b) => b.$1.compareTo(a.$1));
     return [for (final e in all) e.$2];
   }
 
