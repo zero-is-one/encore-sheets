@@ -493,6 +493,22 @@ void main() {
     );
   });
 
+  test(
+    'restore verifies local bytes even when size and timestamp match',
+    () async {
+      await put('scores/1.pdf', 'one');
+      final f = AppStorage.file('scores/1.pdf');
+      final stamp = f.lastModifiedSync();
+      await save();
+      final info = await newest();
+      f.writeAsStringSync('two');
+      f.setLastModifiedSync(stamp);
+      await restore.start(cloud, info);
+      await downloaded();
+      expect(f.readAsStringSync(), 'one');
+    },
+  );
+
   test('goes on downloading after a restart', () async {
     await put('scores/1.pdf', 'one');
     await save();
@@ -527,8 +543,25 @@ void main() {
     await restore.start(cloud, info);
     await downloaded();
     expect(restore.lost, 2);
+    expect(restore.incomplete, isTrue);
+    expect(restore.doneFiles, 0);
+    expect(restore.progress, 0);
+    expect(PendingFiles.shared.isEmpty, isTrue);
     expect(AppStorage.file('scores/1.pdf').existsSync(), isFalse);
     expect(AppStorage.file('scores/2.pdf').existsSync(), isFalse);
+    drive.put(at('scores/1.pdf'), 'one', DateTime.now());
+    await restore.retryMissing();
+    expect(restore.doneFiles, 1);
+    expect(restore.progress, 0.5);
+    expect(restore.firstMissing, 'scores/2.pdf');
+    restore.reset();
+    restore.load();
+    expect(restore.active, isTrue);
+    drive.put(at('scores/2.pdf'), 'two', DateTime.now());
+    await restore.resume();
+    expect(restore.progress, 1);
+    expect(restore.incomplete, isFalse);
+    expect(AppStorage.file('scores/2.pdf').readAsStringSync(), 'two');
   });
 
   test('a failed start changes nothing here', () async {

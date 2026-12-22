@@ -259,7 +259,12 @@ class _WelcomeRestoreState extends State<WelcomeRestore> {
   List<Widget> _ready(AppLocalizations l10n) {
     final restore = LibraryRestore.shared;
     return [
-      _Heading(l10n.cloudRestoreReady, l10n.cloudRestoreReadyBody),
+      ListenableBuilder(
+        listenable: restore,
+        builder: (context, _) => restore.incomplete
+            ? _Heading(l10n.cloudRestoreIncomplete, l10n.cloudRestoreLost)
+            : _Heading(l10n.cloudRestoreReady, l10n.cloudRestoreReadyBody),
+      ),
       const SizedBox(height: 16),
       ListenableBuilder(
         listenable: restore,

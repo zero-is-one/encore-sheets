@@ -42,7 +42,8 @@ class BackupNotice extends StatelessWidget {
       CloudAccounts.shared,
     ]),
     builder: (context, _) {
-      final card = LibraryRestore.shared.active
+      final card =
+          LibraryRestore.shared.active || LibraryRestore.shared.incomplete
           ? _restoring(context)
           : _asks
           ? _ask(context)
@@ -105,6 +106,46 @@ class BackupNotice extends StatelessWidget {
   Widget _restoring(BuildContext context) {
     final l10n = context.l10n;
     final restore = LibraryRestore.shared;
+    if (restore.incomplete) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          _Line(
+            icon: TablerIcons.alert_triangle,
+            title: l10n.cloudRestoreIncomplete,
+            body: l10n.cloudRestoreLost,
+          ),
+          Text(
+            l10n.cloudRestoreProgress(restore.doneFiles, restore.totalFiles),
+          ),
+          Text(
+            restore.firstMissing,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            children: [
+              SoftButton(
+                label: l10n.commonClose,
+                height: 40,
+                radius: 12,
+                onTap: restore.dismissLoss,
+              ),
+              SoftButton(
+                label: l10n.commonRetry,
+                height: 40,
+                radius: 12,
+                onTap: () => unawaited(restore.retryMissing()),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
     final stopped = restore.error != null;
     return Column(
       mainAxisSize: MainAxisSize.min,

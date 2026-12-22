@@ -163,7 +163,7 @@ class _TrashCardState extends State<TrashCard> {
     subtitle: l10n.trashItemSubtitle(
       t.score.composer,
       _when(l10n, t.daysAgo),
-      Trash.keepDays - t.daysAgo,
+      t.daysLeft,
     ),
     bytes: () => _fileSize(t.score),
     onRecover: () {
@@ -182,7 +182,7 @@ class _TrashCardState extends State<TrashCard> {
     title: t.setlist.name,
     subtitle: l10n.trashSetlistSubtitle(
       _when(l10n, t.daysAgo),
-      Trash.keepDays - t.daysAgo,
+      t.daysLeft,
     ),
     onRecover: () {
       _trash.recoverSetlist(t.setlist);
