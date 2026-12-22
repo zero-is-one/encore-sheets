@@ -8,7 +8,11 @@ import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/marks/score_marks_json.dart';
+import '../reader/practice/practice_cues.dart';
 import '../share/score_package.dart';
+
+/// Where a version's marks keep the page turns the score's audio learnt.
+const _audioCues = 'audioCues';
 
 /// Keeps [score] in the Trash as it is now, before its PDF is rewritten:
 /// the PDF with its ink and marks. See [EarlierVersions.keep] for [settle].
@@ -22,7 +26,10 @@ Future<EarlierVersion> keepEarlierVersion(
     file: path == null ? null : File(path),
     pdf: path == null ? await scorePdfBytes(score) : null,
     ink: ScoreInk.of(score.id).toPackage(),
-    marks: marksToJson(ScoreMarks.of(score.id)),
+    marks: {
+      ...marksToJson(ScoreMarks.of(score.id)),
+      _audioCues: PracticeCues.toJson(score.id),
+    },
     settle: settle,
   );
 }
@@ -63,6 +70,9 @@ Future<void> _putBack(
   await library.replacePdf(score, content.pdf);
   ScoreInk.of(score.id).restorePackage(content.ink);
   final marks = marksFromJson(score.id, content.marks);
+  if (content.marks[_audioCues] case final Map<Object?, Object?> cues) {
+    PracticeCues.restore(score.id, cues.cast());
+  }
   // Pieces that went to the Trash with their bookmarks come back as they
   // were, rather than being made again; ones already erased are made
   // again. Those deleted before this version was kept stay deleted.

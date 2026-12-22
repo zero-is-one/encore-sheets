@@ -21,6 +21,7 @@ import '../reader/settings/prefs_store.dart';
 import '../share/share_export.dart';
 import 'places/backup_places.dart';
 import 'places/backup_upload.dart';
+import 'places/library_restore.dart';
 
 const _zip = XTypeGroup(
   label: 'Encore backup',
@@ -84,7 +85,9 @@ Future<void> restoreBackupFile(
   bool settings = true,
   bool bindings = true,
 }) => BackupPlaces.shared.hold(
-  () => Backups.restoreFile(file, settings: settings, bindings: bindings),
+  () => LibraryRestore.shared.replacedBy(
+    () => Backups.restoreFile(file, settings: settings, bindings: bindings),
+  ),
 );
 
 /// Reloads the library, marks, ink, preferences and pedal and MIDI

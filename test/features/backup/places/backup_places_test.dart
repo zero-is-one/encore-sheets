@@ -80,6 +80,34 @@ void main() {
     await tmp.delete(recursive: true);
   });
 
+  test('another library in place drops the files still to come', () async {
+    final left = File('${tmp.path}/backup-restore.json')
+      ..writeAsStringSync(
+        jsonEncode({
+          'from': whereToJson(cloud),
+          'files': 1,
+          'bytes': 3,
+          'left': [
+            {'p': 'scores/900.pdf', 'h': 'x', 's': 3},
+          ],
+        }),
+      );
+    addTearDown(() {
+      if (left.existsSync()) left.deleteSync();
+    });
+    restore.load();
+    expect(restore.active, isTrue);
+    drive.error = const DriveError(DriveProblem.unreachable);
+    await expectLater(
+      restore.replacedBy(() async => throw StateError('bad file')),
+      throwsStateError,
+    );
+    expect(restore.active, isTrue);
+    await restore.replacedBy(() async {});
+    expect(restore.active, isFalse);
+    expect(left.existsSync(), isFalse);
+  });
+
   Future<void> put(String path, String text) async {
     final f = AppStorage.file(path);
     await f.parent.create(recursive: true);

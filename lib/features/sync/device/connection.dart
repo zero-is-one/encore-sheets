@@ -68,8 +68,10 @@ class DeviceConnection {
     this.idleTimeout = const Duration(seconds: 60),
     Duration keepAliveEvery = const Duration(seconds: 10),
   }) {
-    _sub = link.input
-        .transform(const FrameReader())
+    // Bound, not `transform`: a socket is a stream of `Uint8List`, which
+    // refuses a transformer of `List<int>`.
+    _sub = const FrameReader()
+        .bind(link.input)
         .listen(
           _frame,
           onError: (Object e) => _fail(e),

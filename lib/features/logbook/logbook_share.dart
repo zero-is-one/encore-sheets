@@ -8,6 +8,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../core/l10n/l10n.dart';
+import '../../core/pdf/pdf_text.dart';
 import '../share/share_export.dart';
 import 'logbook_math.dart';
 import 'logbook_models.dart';
@@ -17,86 +18,92 @@ Future<Uint8List> reportPdf(
   AppLocalizations l10n,
   ReportTemplate report,
   List<DayLog> logs,
-) {
+) async {
   final rows = reportRows(l10n, report, logs);
   final minutes = rows.fold(0, (s, r) => s + r.minutes);
   final views = rows.fold(0, (s, r) => s + r.views);
   final number = NumberFormat.decimalPattern(l10n.localeName);
-  final doc = pw.Document(title: report.name);
-  doc.addPage(
-    pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(40),
-      build: (_) => [
-        pw.Text(
-          report.name,
-          style: const pw.TextStyle(
-            fontSize: 24,
-            fontWeight: pw.FontWeight.bold,
-          ),
+  const margin = 40.0;
+  final width = PdfPageFormat.a4.width - 2 * margin;
+  final text = await PdfText.load();
+  Future<pw.Widget> total(String label, String value) async => pw.Expanded(
+    child: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        await text.widget(
+          label,
+          size: 10,
+          color: PdfColors.grey700,
+          maxWidth: width / 3 - 8,
         ),
-        pw.SizedBox(height: 4),
-        pw.Text(
-          report.subtitle(l10n),
-          style: const pw.TextStyle(color: PdfColors.grey700),
-        ),
-        pw.SizedBox(height: 18),
-        pw.Row(
-          children: [
-            _total(l10n.logbookTimePlayed, formatMinutes(l10n, minutes)),
-            _total(l10n.logbookViews, number.format(views)),
-            _total(
-              report.period.averageLabel(l10n),
-              formatMinutes(
-                l10n,
-                rows.isEmpty ? 0 : (minutes / rows.length).round(),
-              ),
-            ),
-          ],
-        ),
-        pw.SizedBox(height: 18),
-        pw.TableHelper.fromTextArray(
-          headers: [
-            report.period.label(l10n),
-            l10n.logbookTime,
-            l10n.logbookViews,
-          ],
-          data: [
-            for (final r in rows)
-              [r.label, formatMinutes(l10n, r.minutes), number.format(r.views)],
-          ],
-          headerStyle: const pw.TextStyle(fontWeight: pw.FontWeight.bold),
-          cellAlignments: {
-            1: pw.Alignment.centerRight,
-            2: pw.Alignment.centerRight,
-          },
-        ),
-        pw.SizedBox(height: 24),
-        pw.Text(
-          l10n.logbookMadeWith(formatDay(l10n, DateTime.now())),
-          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
-        ),
+        await text.widget(value, size: 18, bold: true, maxWidth: width / 3 - 8),
       ],
     ),
   );
+  Future<pw.Widget> cell(String s, {bool bold = false}) =>
+      text.widget(s, bold: bold, maxWidth: width / 3 - 16);
+
+  final content = [
+    await text.widget(report.name, size: 24, bold: true, maxWidth: width),
+    pw.SizedBox(height: 4),
+    await text.widget(
+      report.subtitle(l10n),
+      color: PdfColors.grey700,
+      maxWidth: width,
+    ),
+    pw.SizedBox(height: 18),
+    pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        await total(l10n.logbookTimePlayed, formatMinutes(l10n, minutes)),
+        await total(l10n.logbookViews, number.format(views)),
+        await total(
+          report.period.averageLabel(l10n),
+          formatMinutes(
+            l10n,
+            rows.isEmpty ? 0 : (minutes / rows.length).round(),
+          ),
+        ),
+      ],
+    ),
+    pw.SizedBox(height: 18),
+    pw.TableHelper.fromTextArray(
+      headers: [
+        await cell(report.period.label(l10n), bold: true),
+        await cell(l10n.logbookTime, bold: true),
+        await cell(l10n.logbookViews, bold: true),
+      ],
+      data: [
+        for (final r in rows)
+          [
+            await cell(r.label),
+            await cell(formatMinutes(l10n, r.minutes)),
+            await cell(number.format(r.views)),
+          ],
+      ],
+      cellAlignments: {
+        1: pw.Alignment.centerRight,
+        2: pw.Alignment.centerRight,
+      },
+    ),
+    pw.SizedBox(height: 24),
+    await text.widget(
+      l10n.logbookMadeWith(formatDay(l10n, DateTime.now())),
+      size: 9,
+      color: PdfColors.grey600,
+      maxWidth: width,
+    ),
+  ];
+  final doc = pw.Document(title: report.name)
+    ..addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(margin),
+        build: (_) => content,
+      ),
+    );
   return doc.save();
 }
-
-pw.Widget _total(String label, String value) => pw.Expanded(
-  child: pw.Column(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [
-      pw.Text(
-        label,
-        style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
-      ),
-      pw.Text(
-        value,
-        style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
-      ),
-    ],
-  ),
-);
 
 /// Shares [report] as a PDF.
 Future<void> shareReport(

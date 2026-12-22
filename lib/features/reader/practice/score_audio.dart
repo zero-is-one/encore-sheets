@@ -36,8 +36,12 @@ typedef AudioSource = ({
 /// one of them loaded in the [player], and recording new takes. [scoreId]
 /// null is the sample (an in-memory library and sample takes).
 class ScoreAudio extends ChangeNotifier {
-  ScoreAudio({this.scoreId, AudioLibrary? library})
-    : library = library ?? AudioLibrary.sample() {
+  ScoreAudio({
+    this.scoreId,
+    AudioLibrary? library,
+    @visibleForTesting TakeRecorder? recorder,
+  }) : library = library ?? AudioLibrary.sample(),
+       _recorder = recorder ?? TakeRecorder() {
     player.addListener(notifyListeners);
     this.library.addListener(_libraryChanged);
   }
@@ -99,6 +103,17 @@ class ScoreAudio extends ChangeNotifier {
   /// The learnt page turns for [key].
   List<PageCue> cuesFor(String key) =>
       key == currentKey ? [...player.cues] : [...?cueMap[key]];
+
+  /// Replaces every source's learnt page turns.
+  void setCues(Map<String, List<PageCue>> cues) {
+    cueMap
+      ..clear()
+      ..addAll(cues);
+    player.cues
+      ..clear()
+      ..addAll(cues[currentKey] ?? const []);
+    notifyListeners();
+  }
 
   /// Loads [s] into the player (the one loaded keeps its page turns).
   void choose(AudioSource s) {
@@ -166,12 +181,19 @@ class ScoreAudio extends ChangeNotifier {
   Duration? recording;
   bool micDenied = false;
   Timer? _clock;
-  final _recorder = TakeRecorder();
+  final TakeRecorder _recorder;
   String? _recordingTo;
+  bool _closed = false;
+
+  /// The microphone is being opened: [toggleRecording] waits for it.
+  bool get startingRecording => _startingRecording;
+  bool _startingRecording = false;
 
   /// Starts a take, or stops and keeps the one being recorded. False when
-  /// the microphone can't be used: nothing is recorded then.
+  /// the microphone can't be used: nothing is recorded then. A second tap
+  /// while the microphone opens changes nothing.
   Future<bool> toggleRecording() async {
+    if (_startingRecording) return true;
     if (recording case final length?) {
       _clock?.cancel();
       final take = (
@@ -182,8 +204,11 @@ class ScoreAudio extends ChangeNotifier {
       takes.insert(0, take);
       recording = null;
       _recordingTo = null;
-      unawaited(_recorder.stop().then((_) => onSaved?.call()));
-      if (current == null) ensureCurrent();
+      if (take.path == null) {
+        if (current == null) ensureCurrent();
+      } else {
+        unawaited(_recorder.stop().then((_) => _takeWritten(take)));
+      }
       notifyListeners();
     } else {
       player.pause();
@@ -195,7 +220,11 @@ class ScoreAudio extends ChangeNotifier {
       });
       final path = _recordingTo = newTakePath?.call();
       notifyListeners();
-      if (path != null && !await _recorder.start(path)) {
+      if (path == null) return true;
+      _startingRecording = true;
+      final started = await _recorder.start(path);
+      _startingRecording = false;
+      if (!started) {
         // Stopped, or the score closed, while asking for the microphone.
         if (_recordingTo != path) return false;
         _clock?.cancel();
@@ -207,6 +236,18 @@ class ScoreAudio extends ChangeNotifier {
       }
     }
     return true;
+  }
+
+  /// [take]'s file is complete: only now can it be loaded.
+  void _takeWritten(Take take) {
+    onSaved?.call();
+    if (_closed) return;
+    final key = takeKey(take);
+    // Picked while it was still being written.
+    final tooSoon = currentKey == key && player.path == null;
+    if (tooSoon) currentKey = null;
+    if (current == null) ensureCurrent(preferred: key);
+    notifyListeners();
   }
 
   /// The recorder is yet to be stopped ([keepRecording]).
@@ -250,7 +291,9 @@ class ScoreAudio extends ChangeNotifier {
     AudioSource s, {
     Duration undoFor = Duration.zero,
   }) {
-    final cues = cueMap.remove(s.key);
+    // The loaded one's are in the player.
+    final cues = cuesFor(s.key);
+    cueMap.remove(s.key);
     final take = s.take;
     final at = take == null ? -1 : takes.indexOf(take);
     if (s.libraryId case final id?) {
@@ -282,7 +325,8 @@ class ScoreAudio extends ChangeNotifier {
       if (settled) return;
       settled = true;
       takes.insert(at.clamp(0, takes.length), take);
-      if (cues != null) cueMap[s.key] = cues;
+      if (cues.isNotEmpty) cueMap[s.key] = cues;
+      if (!_closed && current == null) ensureCurrent();
       onSaved?.call();
       notifyListeners();
     };
@@ -356,6 +400,7 @@ class ScoreAudio extends ChangeNotifier {
 
   @override
   void dispose() {
+    _closed = true;
     library.removeListener(_libraryChanged);
     if (!_released) player.dispose();
     _clock?.cancel();

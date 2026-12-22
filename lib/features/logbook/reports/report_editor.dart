@@ -188,19 +188,13 @@ class _ReportEditorState extends State<ReportEditor> {
   );
 
   Widget _span(AppLocalizations l10n, ReportTemplate r) {
-    final max = switch (r.period) {
-      ReportPeriod.day => 90,
-      ReportPeriod.week => 52,
-      ReportPeriod.month => 24,
-    };
-    final span = r.span.clamp(1, max);
+    final span = r.span;
     Widget button(IconData icon, int delta) => SoftButton(
       icon: icon,
       height: 36,
       radius: 10,
       horizontal: 12,
-      onTap: () =>
-          widget.onChanged(r.copyWith(span: (span + delta).clamp(1, max))),
+      onTap: () => widget.onChanged(r.copyWith(span: span + delta)),
     );
     return Row(
       mainAxisSize: MainAxisSize.min,

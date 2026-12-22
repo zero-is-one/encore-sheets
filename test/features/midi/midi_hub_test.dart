@@ -41,6 +41,56 @@ void main() {
     expect(next.remembered, isEmpty);
   });
 
+  group('a remembered device that comes back', () {
+    const pedal = (id: 'u9', name: 'Pedal', connected: false, bluetooth: false);
+    late FakeMidiBackend back;
+    late MidiHub next;
+
+    setUp(() async {
+      back = FakeMidiBackend([pedal]);
+      next = MidiHub(() => back);
+      await next.start();
+      await next.connect(next.devices.single);
+      back.asked.clear();
+    });
+
+    test('is connected again', () async {
+      for (var i = 0; i < 2; i++) {
+        back.nowHere([]);
+        await pumpEventQueue();
+        expect(next.connected, isEmpty);
+        back.nowHere([pedal]);
+        await pumpEventQueue();
+        expect(next.connected.map((d) => d.name), ['Pedal']);
+      }
+      // Dropped, but never off the list.
+      back.nowHere([pedal]);
+      await pumpEventQueue();
+      expect(next.connected, hasLength(1));
+      expect(back.asked, ['u9', 'u9', 'u9']);
+    });
+
+    test('is tried once each time when it refuses', () async {
+      back
+        ..refuses = true
+        ..nowHere([]);
+      await pumpEventQueue();
+      back.nowHere([pedal]);
+      await pumpEventQueue();
+      expect(back.asked, ['u9']);
+      expect(next.connected, isEmpty);
+    });
+
+    test('stays off once disconnected by hand', () async {
+      await next.disconnect(next.connected.single);
+      back.nowHere([]);
+      await pumpEventQueue();
+      back.nowHere([pedal]);
+      await pumpEventQueue();
+      expect(back.asked, isEmpty);
+    });
+  });
+
   test('learn takes the next press, not releases or clock', () async {
     final learned = hub.learn();
     expect(hub.learning, isTrue);

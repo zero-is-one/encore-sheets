@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/net/moving_send.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -182,9 +183,12 @@ class _GooglePickViewState extends State<GooglePickView> {
     String url,
     Map<String, String> headers,
   ) async {
-    final r = await c
-        .get(Uri.parse(url), headers: headers)
-        .timeout(const Duration(seconds: 60));
+    final r = await getWhileMoving(
+      c,
+      Uri.parse(url),
+      const Duration(seconds: 60),
+      headers: headers,
+    );
     if (r.statusCode >= 300) throw HttpException('${r.statusCode} $url');
     return r.bodyBytes;
   }

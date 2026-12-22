@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
+import '../../../core/net/moving_send.dart';
 import '../../import/cloud/webdav_drive.dart';
 import 'sync_drive.dart';
 
@@ -71,7 +72,11 @@ class WebDavSyncDrive extends SyncDrive {
           r = q;
         }
         r.headers.addAll({..._auth, ...headers});
-        final resp = await _client.send(r).timeout(const Duration(minutes: 5));
+        final resp = await sendWhileMoving(
+          _client,
+          r,
+          const Duration(minutes: 5),
+        );
         if (resp.statusCode >= 500 && resp.statusCode != 507 && attempt < 2) {
           await resp.stream.drain<void>();
           await Future<void>.delayed(Duration(seconds: 1 << attempt));

@@ -61,6 +61,8 @@ import 'annotation/stamps/stamp_maker.dart';
 import 'annotation/stylus/pencil_gestures.dart';
 import 'annotation/stylus/stylus_run.dart';
 import 'annotation/undo_outline.dart';
+import 'browse/browse_models.dart' show ScoreSort;
+import 'browse/score_sort.dart';
 import 'display_modes.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';

@@ -304,5 +304,6 @@ class PracticeLog extends ChangeNotifier {
     setlists: j['setlists'] as bool? ?? false,
     targetId: j['id'] as String?,
     targetTitle: j['title'] as String?,
-  );
+    // One saved with more than its period allows is brought within it.
+  ).copyWith();
 }

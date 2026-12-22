@@ -21,6 +21,17 @@ InkItem _pen(
 );
 
 void main() {
+  test('a line crossing a box between its points meets it', () {
+    const box = Rect.fromLTRB(4, 4, 6, 6);
+    bool meets(Offset a, Offset b) => lineMeets(box, [a, b]);
+    expect(meets(const Offset(0, 5), const Offset(10, 5)), isTrue);
+    expect(meets(Offset.zero, const Offset(10, 10)), isTrue);
+    expect(meets(const Offset(5, 5), const Offset(20, 5)), isTrue);
+    expect(meets(const Offset(0, 5), const Offset(3, 5)), isFalse);
+    expect(meets(const Offset(0, 3), const Offset(10, 3)), isFalse);
+    expect(meets(const Offset(0, 7), const Offset(3.5, 0)), isFalse);
+  });
+
   group('segment outlines', () {
     test('a round segment covers its line and round ends', () {
       final p = Path();

@@ -217,6 +217,10 @@ class PracticeTools extends ChangeNotifier {
   bool micDenied = false;
   final _ear = PitchListener();
 
+  /// What the tuner was last asked to be: its microphone takes a moment.
+  bool _earWanted = false;
+  bool _disposed = false;
+
   /// The note heard, as the player's music writes it: "D4" for a sounding
   /// C4 on an instrument in B♭, or just "C" on one in C. A dash before
   /// anything is heard.
@@ -341,28 +345,31 @@ class PracticeTools extends ChangeNotifier {
 
   /// Start tuner / Stop tuner: the microphone stays on, with the popover
   /// closed too, until stopped.
-  void toggleTuner() => unawaited(listen(!listening));
+  void toggleTuner() => unawaited(listen(!_earWanted));
 
   /// Turns the tuner's microphone on (starting from no note heard) or off.
   Future<void> listen(bool on) async {
-    if (on == listening) return;
+    if (on == _earWanted) return;
+    _earWanted = on;
     if (!on) {
       listening = false;
       await _ear.stop();
-      notifyListeners();
+      if (!_disposed) notifyListeners();
       return;
     }
     heardMidi = null;
     heardCents = 0;
     heardHz = null;
     final ok = await _ear.start(_heard);
-    listening = ok;
+    // Turned off again, or closed, while the microphone opened.
+    if (!_earWanted || _disposed) return;
+    listening = _earWanted = ok;
     micDenied = !ok && Sound.available;
     notifyListeners();
   }
 
   void _heard(double? hz) {
-    if (hz == null) return;
+    if (hz == null || _disposed) return;
     final n = noteOf(hz, a4: referencePitch.toDouble());
     heardHz = hz;
     heardMidi = n.midi;
@@ -383,6 +390,7 @@ class PracticeTools extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     if (audio.keepRecording() case final take?) {
       final other = _open[scoreId];
       if (other == null || other == this) {

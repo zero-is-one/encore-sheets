@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
+import '../../../core/net/moving_send.dart';
 import 'cloud_drive.dart';
 
 /// A WebDAV server (Nextcloud, ownCloud, a NAS…) browsed for import: a
@@ -59,8 +60,8 @@ class WebDavDrive implements CloudDrive {
     if (body != null) r.body = body;
     final client = _client ?? http.Client();
     try {
-      final streamed = await client.send(r).timeout(_timeout);
-      return await http.Response.fromStream(streamed).timeout(_timeout);
+      final streamed = await sendWhileMoving(client, r, _timeout);
+      return await readWhileMoving(streamed, _timeout);
     } on SocketException {
       throw const CloudError(CloudProblem.unreachable);
     } on HandshakeException {

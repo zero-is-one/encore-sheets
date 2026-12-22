@@ -4,7 +4,7 @@ Every way of turning works everywhere in the app:
 
 - **Touch:** tap the edges or swipe. See **Taps and holds** below to change what they do.
 - **Pedal and keyboard:** Bluetooth page-turn pedals and the arrow, Page Up/Down, Space and Enter keys. Pair a pedal in your device's Bluetooth settings, then open **Settings** › **Page turners and shortcuts** and press it to see what it does, or to change it. Tap an action in the list there to add or remove its pedals and keys. Home and End go to the top and bottom of the page. See **Pedals** below.
-- **MIDI:** connect a MIDI device in **Settings** › **MIDI**, tap **Learn…** beside an action, then press the pedal, key or button that should run it. Once it's connected, you can also press it in **Page turners and shortcuts**, like any other pedal. USB devices appear when plugged in; on tablets and Macs, **Scan** finds Bluetooth MIDI devices (Windows has USB MIDI only).
+- **MIDI:** connect a MIDI device in **Settings** › **MIDI**, tap **Learn…** beside an action, then press the pedal, key or button that should run it. Once it's connected, you can also press it in **Page turners and shortcuts**, like any other pedal. USB devices appear when plugged in, and one you've connected before connects by itself when it's plugged back in; on tablets and Macs, **Scan** finds Bluetooth MIDI devices (Windows has USB MIDI only).
 - **Mouse:** click the edges, or turn the wheel.
 - **Face gestures** (Android and iPad): turn pages with a wink, a smile or a turn of the head.
 

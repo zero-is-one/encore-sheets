@@ -32,7 +32,7 @@ abstract final class PracticeStore {
       }
       if (j['cues'] case final Map<Object?, Object?> m) {
         for (final e in m.entries) {
-          a.cueMap['${e.key}'] = _cues(e.value);
+          a.cueMap['${e.key}'] = cuesFromJson(e.value);
         }
       }
     }
@@ -82,12 +82,13 @@ abstract final class PracticeStore {
       if (item.name != name) lib.rename(item.id, name);
       lib.attach(item.id, id);
       if (track['cues'] case final cues?) {
-        a.cueMap['lib:${item.id}'] = _cues(cues);
+        a.cueMap['lib:${item.id}'] = cuesFromJson(cues);
       }
     }
   }
 
-  static List<PageCue> _cues(Object? list) => [
+  /// Page turns as saved, and back ([cuesToJson]).
+  static List<PageCue> cuesFromJson(Object? list) => [
     for (final c in (list as List?) ?? const [])
       (
         page: (c as Map)['page'] as int,
@@ -95,7 +96,7 @@ abstract final class PracticeStore {
       ),
   ];
 
-  static List<Map<String, Object?>> _cuesJson(List<PageCue> cues) => [
+  static List<Map<String, Object?>> cuesToJson(List<PageCue> cues) => [
     for (final c in cues) {'page': c.page, 'ms': c.at.inMilliseconds},
   ];
 
@@ -161,7 +162,7 @@ abstract final class PracticeStore {
       'cues': {
         for (final s in a.sources)
           if (a.cuesFor(s.key) case final c when c.isNotEmpty)
-            s.key: _cuesJson(c),
+            s.key: cuesToJson(c),
       },
       'track': first == null
           ? null
@@ -170,7 +171,7 @@ abstract final class PracticeStore {
               'name': first.name,
               'ms': first.length.inMilliseconds,
               ...settings,
-              'cues': _cuesJson(a.cuesFor('lib:${first.id}')),
+              'cues': cuesToJson(a.cuesFor('lib:${first.id}')),
             },
     });
   }

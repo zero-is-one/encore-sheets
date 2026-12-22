@@ -40,6 +40,22 @@ abstract final class CloudFolder {
     final cut = name.length > 80 ? name.substring(0, 80).trim() : name;
     return '$kind/$cut ($id)${ext.isEmpty ? '' : '.$ext'}';
   }
+
+  /// Where the file [hash] waits while another still has its place [path]:
+  /// `scores/<title> (<id>) ~<hash>.pdf`.
+  static String beside(String path, String hash) {
+    final tag = ' ~${hash.length > 8 ? hash.substring(0, 8) : hash}';
+    final dot = path.lastIndexOf('.');
+    return dot <= path.lastIndexOf(')')
+        ? '$path$tag'
+        : '${path.substring(0, dot)}$tag${path.substring(dot)}';
+  }
+
+  static final _beside = RegExp(r'\([^()]*\) ~[0-9a-f]{8}(\.[^./]*)?$');
+
+  /// Whether [path] is one [beside] made. A sync that stopped may leave it
+  /// out of the index, but it wasn't dropped in by hand.
+  static bool isBeside(String path) => _beside.hasMatch(path);
 }
 
 /// One file in the folder: where it is and what the service last said

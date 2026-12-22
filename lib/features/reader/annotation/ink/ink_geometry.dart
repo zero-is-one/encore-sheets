@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'ink_model.dart';
@@ -184,4 +185,37 @@ List<StrokePart> _buildParts(InkItem i, Size size, double k, double amount) {
     round: !highlighter,
   );
   return runs;
+}
+
+/// Whether the line through [pts] passes through [box], also where it
+/// crosses it between two points far apart.
+bool lineMeets(Rect box, List<Offset> pts) {
+  if (pts.any(box.contains)) return true;
+  for (var n = 1; n < pts.length; n++) {
+    if (_segmentMeets(box, pts[n - 1], pts[n])) return true;
+  }
+  return false;
+}
+
+/// Whether [a]–[b] passes through [box]: what's left of it after cutting
+/// off the parts beyond each side.
+bool _segmentMeets(Rect box, Offset a, Offset b) {
+  final d = b - a;
+  var from = 0.0;
+  var to = 1.0;
+  for (final (step, room) in [
+    (-d.dx, a.dx - box.left),
+    (d.dx, box.right - a.dx),
+    (-d.dy, a.dy - box.top),
+    (d.dy, box.bottom - a.dy),
+  ]) {
+    if (step == 0) {
+      if (room < 0) return false;
+      continue;
+    }
+    final t = room / step;
+    step < 0 ? from = math.max(from, t) : to = math.min(to, t);
+    if (from > to) return false;
+  }
+  return true;
 }

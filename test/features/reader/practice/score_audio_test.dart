@@ -1,7 +1,93 @@
+import 'dart:async';
+
+import 'package:encore_sheets/features/reader/practice/audio/mic.dart';
+import 'package:encore_sheets/features/reader/practice/audio/one_at_a_time.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// A recorder whose microphone opens, and file closes, when told to.
+class _SlowRecorder implements TakeRecorder {
+  final opened = Completer<bool>();
+  final written = Completer<String?>();
+  int starts = 0;
+  int stops = 0;
+
+  @override
+  Future<bool> start(String path) {
+    starts++;
+    return opened.future;
+  }
+
+  @override
+  Future<String?> stop() {
+    stops++;
+    return written.future;
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
 void main() {
+  test('a second tap while the microphone opens changes nothing', () async {
+    final rec = _SlowRecorder();
+    final a = ScoreAudio(scoreId: 1, recorder: rec)
+      ..newTakePath = () => 'take.m4a';
+    addTearDown(a.dispose);
+    final first = a.toggleRecording();
+    await a.toggleRecording();
+    expect((rec.starts, rec.stops), (1, 0));
+    expect(a.recording, isNotNull);
+    expect(a.takes, isEmpty);
+    rec.opened.complete(true);
+    await first;
+    expect(a.recording, isNotNull);
+    await a.toggleRecording();
+    expect(rec.stops, 1);
+    expect(a.takes, hasLength(1));
+  });
+
+  test('the first take loads once its file is written', () async {
+    final rec = _SlowRecorder()..opened.complete(true);
+    final a = ScoreAudio(scoreId: 1, recorder: rec)
+      ..newTakePath = () => 'take.m4a';
+    addTearDown(a.dispose);
+    await a.toggleRecording();
+    await a.toggleRecording();
+    expect(a.current, isNull);
+    rec.written.complete('take.m4a');
+    await pumpEventQueue();
+    expect(a.current?.name, 'Take 1');
+  });
+
+  test('a stop waits for a start under way', () async {
+    final done = <String>[];
+    final started = Completer<void>();
+    final turns = OneAtATime();
+    unawaited(
+      turns.run(() async {
+        await started.future;
+        done.add('start');
+      }),
+    );
+    final stop = turns.run(() async => done.add('stop'));
+    started.complete();
+    await stop;
+    expect(done, ['start', 'stop']);
+  });
+
+  test('undoing the removal of the loaded take keeps its page turns', () {
+    final t = PracticeTools();
+    addTearDown(t.dispose);
+    final a = t.audio;
+    final take = a.sources.firstWhere((s) => s.name == 'Take 3');
+    a.choose(take);
+    a.player.cues.add((page: 2, at: const Duration(seconds: 5)));
+    final undo = a.removeFromScore(take, undoFor: const Duration(seconds: 5))!;
+    undo();
+    expect(a.cuesFor(take.key), [(page: 2, at: const Duration(seconds: 5))]);
+  });
+
   PracticeTools tools() {
     final t = PracticeTools();
     addTearDown(t.dispose);

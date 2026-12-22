@@ -28,7 +28,7 @@ class ScoreMidi {
 }
 
 /// MIDI for the whole app: the devices (connect, disconnect, Bluetooth
-/// scan, reconnecting remembered ones at start), messages bound to reader
+/// scan, reconnecting remembered ones), messages bound to reader
 /// actions, each score's [ScoreMidi], and Learn. Incoming presses go, in
 /// order, to Learn, to [onPress], to a score's open trigger
 /// ([scoreRequests]), then to a bound action ([actions]), unless that
@@ -59,7 +59,8 @@ class MidiHub extends ChangeNotifier {
     for (final a in ReaderAction.values) a: [],
   };
 
-  /// Names of devices to reconnect when the app starts.
+  /// Names of devices to reconnect when the app starts, and when they're
+  /// plugged in or found again.
   final Set<String> remembered = {};
   final Map<int, ScoreMidi> scores = {};
 
@@ -98,15 +99,47 @@ class MidiHub extends ChangeNotifier {
       final b = _backend = _makeBackend();
       _subs
         ..add(b.input.listen(receive, onError: (Object _) {}))
-        ..add(b.changes.listen((_) => unawaited(refresh())));
-      await refresh();
-      for (final d in [...devices]) {
-        if (!d.connected && remembered.contains(d.name)) await connect(d);
-      }
+        ..add(b.changes.listen((_) => unawaited(_reconnect())));
+      await _reconnect();
     } on Object {
       _backend = null;
       error = const MidiError(MidiProblem.unavailable);
       notifyListeners();
+    }
+  }
+
+  /// Devices that were here but not connected when last looked: they've had
+  /// their try, so one that won't connect isn't tried over and over.
+  Set<String> _idle = {};
+  Future<void>? _reconnecting;
+  bool _lookAgain = false;
+
+  /// Looks at the devices again and connects the remembered ones that have
+  /// come, or come back, since.
+  Future<void> _reconnect() {
+    _lookAgain = true;
+    return _reconnecting ??= _connectBack();
+  }
+
+  Future<void> _connectBack() async {
+    try {
+      while (_lookAgain) {
+        _lookAgain = false;
+        await refresh();
+        for (final d in [...devices]) {
+          if (!d.connected &&
+              remembered.contains(d.name) &&
+              !_idle.contains(d.id)) {
+            await connect(d);
+          }
+        }
+        _idle = {
+          for (final d in devices)
+            if (!d.connected) d.id,
+        };
+      }
+    } finally {
+      _reconnecting = null;
     }
   }
 
@@ -128,6 +161,7 @@ class MidiHub extends ChangeNotifier {
     try {
       await _backend?.connect(d.id);
       remembered.add(d.name);
+      _idle.remove(d.id);
       changed();
     } on Object {
       error = MidiError(MidiProblem.connectFailed, device: d.name);
