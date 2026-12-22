@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/enter_key.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../reader/browse/list_popover_panel.dart';
@@ -143,19 +144,11 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
         key == LogicalKeyboardKey.backspace) {
       // Those keys edit the text while a field (name, notes, search) has
       // the focus.
-      if (_typing) return KeyEventResult.ignored;
+      if (textFieldFocused) return KeyEventResult.ignored;
       removeOrderRow(context, _model, selected);
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
-  }
-
-  /// Whether a text field has the keyboard focus.
-  bool get _typing {
-    final focused = FocusManager.instance.primaryFocus?.context;
-    if (focused == null) return false;
-    return focused.widget is EditableText ||
-        focused.findAncestorWidgetOfExactType<EditableText>() != null;
   }
 
   @override

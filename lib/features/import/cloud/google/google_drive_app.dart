@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/known_problem.dart';
-import '../../job/import_units.dart';
 
 /// The Google Drive app on Android (android/…/DrivePicker.kt): whether
 /// it's installed and enabled, and picking its files in Android's file
@@ -19,17 +18,14 @@ class GoogleDriveApp {
   /// (the check starts on first read) and off Android.
   static final ValueNotifier<bool> installed = _Installed();
 
-  /// Picks files, several at a time. The importable ones, copied to this
-  /// device; null if cancelled. Throws [GoogleDriveAppUnavailable] when
+  /// Picks files, several at a time: copied to this device (the import
+  /// says which it can't read); null if cancelled. Throws [GoogleDriveAppUnavailable] when
   /// the picker can't be opened in Drive (use the usual one).
   static Future<List<XFile>?> pick() async {
     try {
       final paths = await _channel.invokeListMethod<String>('pick');
       if (paths == null) return null;
-      return [
-        for (final p in paths)
-          if (ImportKind.importable.contains(extensionOf(p))) XFile(p),
-      ];
+      return [for (final p in paths) XFile(p)];
     } on PlatformException catch (e) {
       if (e.code == 'unavailable') throw const GoogleDriveAppUnavailable();
       rethrow;

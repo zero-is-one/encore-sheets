@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -120,23 +121,38 @@ class DrivePicker(private val activity: Activity, messenger: BinaryMessenger) {
             deleteRecursively()
             mkdirs()
         }
-        return uris.mapIndexed { i, uri ->
-            val name = displayName(uri) ?: "file-$i"
-            // Its own folder each, so two files of one name both keep it.
-            val file = File(File(dir, "$i").apply { mkdirs() }, name)
-            activity.contentResolver.openInputStream(uri).use { input ->
-                requireNotNull(input) { "no stream for $uri" }
-                file.outputStream().use { input.copyTo(it) }
+        var failure: Exception? = null
+        val paths = uris.mapIndexedNotNull { i, uri ->
+            try {
+                copy(uri, File(dir, "$i").apply { mkdirs() })
+            } catch (e: Exception) {
+                // One that can't be read doesn't lose the others.
+                Log.w("DrivePicker", "could not read a file", e)
+                failure = e
+                null
             }
-            file.path
         }
+        if (paths.isEmpty()) failure?.let { throw it }
+        return paths
+    }
+
+    /** Copies [uri] into [dir], a folder of its own: two files of one name both keep it. */
+    private fun copy(uri: Uri, dir: File): String {
+        val resolver = activity.contentResolver
+        // Drive's names often lack an extension; the type gives it.
+        val file = File(dir, IncomingFiles.fileName(displayName(uri), resolver.getType(uri)))
+        resolver.openInputStream(uri).use { input ->
+            requireNotNull(input) { "no stream" }
+            file.outputStream().use { input.copyTo(it) }
+        }
+        return file.path
     }
 
     private fun displayName(uri: Uri): String? =
         activity.contentResolver.query(
             uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null,
         )?.use { c ->
-            if (c.moveToFirst()) c.getString(0)?.replace('/', '_') else null
+            if (c.moveToFirst()) c.getString(0) else null
         }
 
     fun dispose() {

@@ -85,6 +85,10 @@ class FsbSource implements OtherAppSource {
   FsLibrary? fs;
 
   final pdfs = <FsPdf>[];
+
+  /// Copies of a PDF that aren't scores of their own, and the file that
+  /// stands for them (lower-case names).
+  final _copies = <String, String>{};
   final units = <FsUnit>[];
 
   /// Records that aren't PDFs, by composed file name (audio, among others).
@@ -111,7 +115,7 @@ class FsbSource implements OtherAppSource {
 
   Future<void> _survey(bool Function()? cancelled) async {
     unread = index.unreadNames;
-    final seen = <String>{};
+    final seen = <(String, String)>{};
     for (final (i, r) in index.records.indexed) {
       if (cancelled?.call() ?? false) break;
       if (r.path == null) {
@@ -150,7 +154,7 @@ class FsbSource implements OtherAppSource {
         final bytes = await readFsbRecord(path, r);
         final sha = sha1.convert(bytes).toString();
         // The same file twice comes in once.
-        if (!seen.add(sha)) continue;
+        if (!seen.add((sha, file.toLowerCase()))) continue;
         final (:pages, locked: asks) = await checkPdf(bytes);
         if (pages == null) {
           _unusable.add(file.toLowerCase());
@@ -176,8 +180,11 @@ class FsbSource implements OtherAppSource {
     final scores = fs?.scores ?? const {};
     final byLower = {for (final s in scores.values) s.file.toLowerCase(): s};
     for (final pdf in pdfs) {
-      final meta = pdf.meta =
-          scores[pdf.file] ?? byLower[pdf.file.toLowerCase()];
+      pdf.meta = scores[pdf.file] ?? byLower[pdf.file.toLowerCase()];
+    }
+    _dropCopies();
+    for (final pdf in pdfs) {
+      final meta = pdf.meta;
       final title = meta?.title.isNotEmpty ?? false
           ? meta!.title
           : stemOf(pdf.file).trim();
@@ -209,6 +216,52 @@ class FsbSource implements OtherAppSource {
     }
   }
 
+  /// One PDF under several names: each the library list knows is a score
+  /// of its own there, with its own details, and stays one here. The rest
+  /// come in once.
+  void _dropCopies() {
+    final bySha = <String, List<FsPdf>>{};
+    for (final p in pdfs) {
+      bySha.putIfAbsent(p.sha, () => []).add(p);
+    }
+    for (final same in bySha.values) {
+      if (same.length == 1) continue;
+      final listed = [
+        for (final p in same)
+          if (p.meta != null) p,
+      ];
+      final keep = listed.isEmpty ? [same.first] : listed;
+      for (final p in same) {
+        if (keep.contains(p)) continue;
+        pdfs.remove(p);
+        _copies[p.file.toLowerCase()] = keep.first.file.toLowerCase();
+      }
+      // Which of them the library has: by name if remembered, else the
+      // first stands for the score holding this PDF.
+      final had = same.first.existing;
+      final known = [for (final p in keep) fingerprints.known(_named(p))];
+      var free = had != null && !known.any((k) => k?.id == had.id);
+      for (final (i, p) in keep.indexed) {
+        p.existing = known[i];
+        if (p.existing == null && free) {
+          p.existing = had;
+          free = false;
+        }
+      }
+    }
+  }
+
+  static String _named(FsPdf p) => '${p.sha} ${p.file.toLowerCase()}';
+
+  /// Remembers that [score] was made from [pdf], so importing it again
+  /// finds it, also among copies of the same PDF.
+  void remember(FsPdf pdf, Score score) {
+    if (fingerprints.known(pdf.sha) == null) {
+      fingerprints.remember(pdf.sha, score);
+    }
+    fingerprints.remember(_named(pdf), score);
+  }
+
   Score? _existingItem(Score? parent, FsBookmark b, int pages) {
     if (parent == null) return null;
     final to = b.last < pages ? b.last : pages - 1;
@@ -223,7 +276,8 @@ class FsbSource implements OtherAppSource {
   /// The unit a setlist entry stands for: a bookmark's item when it names
   /// one, else the whole PDF.
   FsUnit? unitFor(FsEntry e) {
-    final file = e.file.toLowerCase();
+    final named = e.file.toLowerCase();
+    final file = _copies[named] ?? named;
     final of = units.where((u) => u.pdf.file.toLowerCase() == file).toList();
     if (of.isEmpty) return null;
     final title = e.title.toLowerCase();

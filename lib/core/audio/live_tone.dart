@@ -21,7 +21,11 @@ class LiveTone {
   /// Counts plays and stops, so a play still loading after a stop gives up.
   int _run = 0;
 
-  Future<AudioSource?> _oscillator() => _source ??= _engine.sine();
+  Future<AudioSource?> _oscillator() => _source ??= _engine.sine().then((s) {
+    // Not kept: the next use tries again.
+    if (s == null) _source = null;
+    return s;
+  });
 
   /// Opens the output and makes the oscillator, so [play] sounds at once.
   Future<void> prepare() => _oscillator();

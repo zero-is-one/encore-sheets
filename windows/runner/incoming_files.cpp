@@ -10,8 +10,14 @@
 namespace {
 
 constexpr char kChannel[] = "encore/incoming_files";
+#ifdef NDEBUG
 constexpr wchar_t kListenerClass[] = L"EncoreSheetsIncomingFiles";
 constexpr wchar_t kRunningMutex[] = L"Local\\EncoreSheetsRunning";
+#else
+// A build being worked on runs beside the installed app.
+constexpr wchar_t kListenerClass[] = L"EncoreSheetsIncomingFilesDebug";
+constexpr wchar_t kRunningMutex[] = L"Local\\EncoreSheetsRunningDebug";
+#endif
 
 // Marks a WM_COPYDATA message as ours: paths, each ending in a null.
 constexpr ULONG_PTR kFilesMessage = 0x454E4346;
@@ -189,21 +195,16 @@ std::vector<std::wstring> IncomingFiles::FromCommandLine() {
 
 // static
 bool IncomingFiles::HandOver(const std::vector<std::wstring>& files) {
-  // Kept until the process ends.
-  ::CreateMutexW(nullptr, FALSE, kRunningMutex);
-  bool running = ::GetLastError() == ERROR_ALREADY_EXISTS;
-  if (files.empty() || !running) return false;
-
-  // Several files opened at once start several copies at once: the first
-  // may not be listening yet.
-  HWND listener = nullptr;
-  for (int i = 0; i < 60; i++) {
-    listener =
-        ::FindWindowExW(HWND_MESSAGE, nullptr, kListenerClass, nullptr);
-    if (listener) break;
-    ::Sleep(50);
+  // The running copy owns this until its process ends.
+  HANDLE mutex = ::CreateMutexW(nullptr, FALSE, kRunningMutex);
+#ifndef NDEBUG
+  // And beside another such build.
+  if (files.empty()) {
+    if (mutex) ::WaitForSingleObject(mutex, 0);
+    return false;
   }
-  if (!listener) return false;
+#endif
+  if (!mutex) return false;
 
   std::wstring text;
   for (const std::wstring& file : files) {
@@ -214,16 +215,33 @@ bool IncomingFiles::HandOver(const std::vector<std::wstring>& files) {
   data.dwData = kFilesMessage;
   data.cbData = static_cast<DWORD>(text.size() * sizeof(wchar_t));
   data.lpData = text.data();
-  // Started by a click, this copy may come forward: pass that on.
-  DWORD process = 0;
-  ::GetWindowThreadProcessId(listener, &process);
-  ::AllowSetForegroundWindow(process);
-  DWORD_PTR taken = FALSE;
-  // The first copy may be busy starting up.
-  return ::SendMessageTimeoutW(listener, WM_COPYDATA, 0,
-                               reinterpret_cast<LPARAM>(&data), SMTO_NORMAL,
-                               20000, &taken) != 0 &&
-         taken == TRUE;
+  // Several files opened at once start several copies at once: the first
+  // may not be listening yet. Or it is closing, and this one takes over
+  // once it's gone.
+  const ULONGLONG start = ::GetTickCount64();
+  do {
+    HWND listener =
+        ::FindWindowExW(HWND_MESSAGE, nullptr, kListenerClass, nullptr);
+    if (listener) {
+      // Started by a click, this copy may come forward: pass that on.
+      DWORD process = 0;
+      ::GetWindowThreadProcessId(listener, &process);
+      ::AllowSetForegroundWindow(process);
+      DWORD_PTR taken = FALSE;
+      // The first copy may be busy starting up.
+      if (::SendMessageTimeoutW(listener, WM_COPYDATA, 0,
+                                reinterpret_cast<LPARAM>(&data), SMTO_NORMAL,
+                                20000, &taken) != 0 &&
+          taken == TRUE) {
+        return true;
+      }
+    }
+    DWORD wait = ::WaitForSingleObject(mutex, 50);
+    if (wait == WAIT_OBJECT_0 || wait == WAIT_ABANDONED) return false;
+  } while (::GetTickCount64() - start < 20000);
+  // It runs but doesn't answer. Two copies would write over each other's
+  // library, so this one still doesn't open.
+  return true;
 }
 
 // static
@@ -270,6 +288,7 @@ void IncomingFiles::Receive(const std::vector<std::wstring>& files) {
 
 void IncomingFiles::Attach(flutter::BinaryMessenger* messenger, HWND window) {
   Detach();
+  closing_ = false;
   window_ = window;
   channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
       messenger, kChannel, &flutter::StandardMethodCodec::GetInstance());
@@ -304,6 +323,7 @@ void IncomingFiles::Attach(flutter::BinaryMessenger* messenger, HWND window) {
 }
 
 void IncomingFiles::Detach() {
+  closing_ = true;
   if (drop_target_) {
     ::RevokeDragDrop(window_);
     drop_target_->Forget();
@@ -336,8 +356,11 @@ LRESULT CALLBACK IncomingFiles::WndProc(HWND window, UINT message,
     return ::DefWindowProc(window, message, wparam, lparam);
   }
   const auto* data = reinterpret_cast<const COPYDATASTRUCT*>(lparam);
-  if (!data || data->dwData != kFilesMessage || !data->lpData ||
-      data->cbData > kMaxMessageBytes || data->cbData % sizeof(wchar_t) != 0) {
+  // Closing: the copy that asks opens in this one's place.
+  if (self->closing_) return FALSE;
+  // No files: the app was only started again.
+  if (!data || data->dwData != kFilesMessage ||
+      (!data->lpData && data->cbData != 0) || data->cbData > kMaxMessageBytes || data->cbData % sizeof(wchar_t) != 0) {
     return FALSE;
   }
   const auto* text = static_cast<const wchar_t*>(data->lpData);

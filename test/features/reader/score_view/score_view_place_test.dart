@@ -1,0 +1,176 @@
+import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/score_view/reflow_layout.dart';
+import 'package:encore_sheets/features/reader/score_view/score_layout.dart';
+import 'package:encore_sheets/features/reader/score_view/score_view.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+import '../../../helpers/localized_app.dart';
+
+class _Document extends Fake implements PdfDocument {
+  _Document(int count, double width, double height)
+    : pages = List.generate(count, (_) => _Page(width, height));
+
+  @override
+  final List<PdfPage> pages;
+}
+
+class _Token implements PdfPageRenderCancellationToken {
+  @override
+  bool isCanceled = false;
+  @override
+  void cancel() => isCanceled = true;
+}
+
+/// A page that never finishes drawing.
+class _Page extends Fake implements PdfPage {
+  _Page(this.width, this.height);
+
+  @override
+  final double width;
+  @override
+  final double height;
+  @override
+  PdfPageRenderCancellationToken createCancellationToken() => _Token();
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #render) return Future<PdfImage?>.value();
+    return super.noSuchMethod(invocation);
+  }
+}
+
+void main() {
+  late GlobalKey<ScoreViewState> key;
+  late List<int> pages;
+  late int turns;
+
+  setUp(() {
+    key = GlobalKey();
+    pages = [];
+    turns = 0;
+  });
+
+  Widget view(
+    PdfDocument document, {
+    int page = 0,
+    bool scroll = false,
+    ScoreLayout layout = const ScoreLayout(),
+    List<ReflowZone>? reflow,
+  }) => LocalizedApp(
+    home: ScoreView(
+      key: key,
+      document: document,
+      page: page,
+      direction: 1,
+      jumped: true,
+      twoUp: false,
+      scrollMode: scroll,
+      layout: layout,
+      reflow: reflow,
+      paper: Paper.white,
+      prefs: ReaderPrefs(),
+      enabled: true,
+      onTurn: (_) => turns++,
+      onPastEnd: (_) {},
+      onPageChanged: pages.add,
+      onToggleControls: () {},
+      onAnnotate: () {},
+    ),
+  );
+
+  void size(WidgetTester tester, Size size) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  testWidgets('short last pages become current at the end of the scroll', (
+    tester,
+  ) async {
+    size(tester, const Size(800, 1280));
+    final document = _Document(6, 1200, 800);
+    await tester.pumpWidget(view(document, scroll: true));
+    await tester.pump();
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable))
+        .position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pump();
+    expect(pages.last, 5);
+  });
+
+  testWidgets('a jump to a short last page stays on it', (tester) async {
+    size(tester, const Size(800, 1280));
+    final document = _Document(6, 1200, 800);
+    for (final page in [5, 4]) {
+      pages.clear();
+      key = GlobalKey();
+      await tester.pumpWidget(view(document, scroll: true));
+      await tester.pump();
+      await tester.pumpWidget(view(document, page: page, scroll: true));
+      await tester.pumpAndSettle();
+      expect(pages.where((p) => p != page), isEmpty);
+    }
+  });
+
+  testWidgets('a tall page keeps its place when the window is resized', (
+    tester,
+  ) async {
+    size(tester, const Size(1200, 700));
+    final document = _Document(3, 600, 800);
+    const layout = ScoreLayout(fit: FitMode.width, tallPage: true);
+    double down() {
+      final m = tester
+          .widget<InteractiveViewer>(find.byType(InteractiveViewer).first)
+          .transformationController!
+          .value;
+      return -m.getTranslation().y;
+    }
+
+    await tester.pumpWidget(view(document, layout: layout));
+    await tester.pumpAndSettle();
+    expect(down(), 0);
+    key.currentState!.step(1);
+    await tester.pumpAndSettle();
+    final before = down();
+    expect(before, greaterThan(100));
+    expect(turns, 0);
+
+    tester.view.physicalSize = const Size(1000, 700);
+    await tester.pumpAndSettle();
+    // As far down the page as before: it's drawn 1000 wide, not 1200.
+    expect(down(), closeTo(before * 1000 / 1200, 1));
+
+    // Another page still starts at its top.
+    await tester.pumpWidget(view(document, page: 1, layout: layout));
+    await tester.pumpAndSettle();
+    expect(down(), 0);
+  });
+
+  testWidgets('quick Reflow turns add up', (tester) async {
+    size(tester, const Size(800, 600));
+    final document = _Document(100, 600, 800);
+    await tester.pumpWidget(
+      view(
+        document,
+        scroll: true,
+        reflow: [
+          for (var i = 0; i < 100; i++)
+            (page: i, rect: const Rect.fromLTRB(0, 0.1, 1, 0.3)),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    double offset() => tester
+        .stateList<ScrollableState>(find.byType(Scrollable))
+        .map((s) => s.position.pixels)
+        .reduce((a, b) => a > b ? a : b);
+    expect(offset(), 0);
+    key.currentState!.step(1);
+    await tester.pump(const Duration(milliseconds: 60));
+    key.currentState!.step(1);
+    await tester.pumpAndSettle();
+    expect(offset(), closeTo(800, 1));
+  });
+}

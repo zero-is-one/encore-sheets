@@ -163,12 +163,27 @@ extension _Zoom on ScoreViewState {
         _fitZoom(piece.layout, size, piece.aspectOf(piece.first));
   }
 
-  void _applyZoom() {
+  /// How far down its page (a share of the page's height) the top of the
+  /// screen is on a [ScoreLayout.tallPage]; null at its top or on others.
+  double? _tallPlace() {
+    final tall = _tallExtent();
+    if (tall == null || tall.shown <= 0 || tall.offset <= 0) return null;
+    return tall.offset / tall.shown;
+  }
+
+  /// Shows the page at its zoom. [place] ([_tallPlace]) keeps a page that
+  /// stays on screen where it was, instead of back at its top.
+  void _applyZoom({double? place}) {
     // A page coasting or stepping up or down stops where the new zoom
     // puts it.
     _coast.stop();
     _stopTallStep();
     _zoom.value = _zoomFor(widget.page);
+    if (place != null) {
+      if (_tallExtent() case final tall?) {
+        _setTallY(-(place * tall.shown).clamp(0.0, tall.max));
+      }
+    }
     _settleSharpness();
   }
 
@@ -199,13 +214,19 @@ extension _Zoom on ScoreViewState {
   }
 
   /// The paged view was laid out at [size]: on the first layout and after
-  /// a resize or rotation, show the page at its zoom for the new size.
+  /// a resize or rotation, show the page at its zoom for the new size, as
+  /// far down it as it was.
   void _laidOut(Size size) {
     if (size == _viewSize) return;
+    // Laid out again before the zoom followed the last size: from then.
+    _resizedFrom ??= (page: widget.page, place: _tallPlace());
     _viewSize = size;
     _scheduleDrawAhead();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _applyZoom();
+      final from = _resizedFrom;
+      _resizedFrom = null;
+      if (!mounted) return;
+      _applyZoom(place: from?.page == widget.page ? from?.place : null);
     });
   }
 }

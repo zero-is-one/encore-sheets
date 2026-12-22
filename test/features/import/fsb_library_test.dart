@@ -253,11 +253,7 @@ void main() {
       ..bookmarks.clear()
       ..changed();
     lib.update(lib.byId(waltz.id).copyWith(pages: 2));
-    final changed = await openForScoreBackup(
-      path,
-      name: 'Archive',
-      temp: _dir,
-    );
+    final changed = await openForScoreBackup(path, name: 'Archive', temp: _dir);
     final fourth = await changed.source!.run(
       const OtherAppChoices(parts: {OtherAppPart.bookmarks}),
       progress: (_) {},
@@ -265,5 +261,49 @@ void main() {
     );
     expect(fourth.notes[OtherAppNote.pagesDiffer], 1);
     expect(ScoreMarks.of(waltz.id).bookmarks, isEmpty);
+  });
+
+  test('one PDF under two names is two scores, found again after', () async {
+    final pdf = await fixturePdf(2, label: 'Twice');
+    final path =
+        await (FsbFixture()
+              ..add(
+                'A.4sb',
+                writeBplist({
+                  'Song.pdf|title': 'Song in C',
+                  'Song 2.pdf|title': 'Song in D',
+                  '&SYS;setlists': ['&SET;Copies'],
+                  '&SET;Copies': ['Song 2.pdf', 'Third.pdf', 'Song.pdf'],
+                }),
+              )
+              ..add('{%DOCUMENTS_DIR%}/Song.pdf', pdf)
+              ..add('{%DOCUMENTS_DIR%}/Song 2.pdf', pdf)
+              ..add('{%DOCUMENTS_DIR%}/Third.pdf', pdf))
+            .write(await _dir.createTemp('fx'));
+    Future<(OtherAppBackup, OtherAppResult)> run() async {
+      final backup = await openForScoreBackup(path, name: 'x');
+      final result = await backup.source!.run(
+        OtherAppChoices(parts: OtherAppPart.values.toSet()),
+        progress: (_) {},
+        cancelled: () => false,
+      );
+      return (backup, result);
+    }
+
+    final (backup, result) = await run();
+    expect(backup.missingFiles, 0);
+    expect((result.scores, result.duplicates), (2, 0));
+    final library = Library.shared;
+    final gig = library.setlists.firstWhere((l) => l.name == 'Copies');
+    // The third isn't in the list: it's the first by another name.
+    expect(gig.scoreIds.map((id) => library.byId(id).title), [
+      'Song in D',
+      'Song in C',
+      'Song in C',
+    ]);
+
+    final (_, again) = await run();
+    expect((again.scores, again.duplicates), (0, 2));
+    expect(library.byId(gig.scoreIds.first).title, 'Song in D');
   });
 }

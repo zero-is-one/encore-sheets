@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:encore_sheets/features/reader/practice/metronome.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,6 +91,26 @@ void main() {
     addTearDown(m.dispose);
     await tester.pump(const Duration(milliseconds: 500 * 12 + 10));
     expect(turns, 2);
+    m.toggle();
+  });
+
+  testWidgets('a page that ended while the app was held up still turns', (
+    tester,
+  ) async {
+    var turns = 0;
+    var now = DateTime(2026);
+    final m = Metronome()
+      ..onAutoTurn = (() => turns++)
+      ..setBpm(120)
+      ..setAutoturn(on: true, beats: 4);
+    addTearDown(m.dispose);
+    withClock(Clock(() => now), m.toggle);
+    await tester.pump();
+    // The first beat's timer runs 3 s late: five beats were missed.
+    now = now.add(const Duration(milliseconds: 3500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(m.beatsCounted, 7);
+    expect(turns, 1);
     m.toggle();
   });
 }

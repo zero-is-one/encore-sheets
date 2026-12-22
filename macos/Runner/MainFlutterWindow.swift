@@ -22,6 +22,12 @@ class MainFlutterWindow: NSWindow {
       ICloudFolder.register(messenger: flutterViewController.engine.binaryMessenger)
     #endif
 
+    // Score windows close with the app's own window, as nothing opens it
+    // again: closing the last of them quits the app.
+    NotificationCenter.default.addObserver(
+      forName: NSWindow.willCloseNotification, object: self, queue: nil
+    ) { _ in ScoreWindows.closeAll() }
+
     super.awakeFromNib()
   }
 }
@@ -33,6 +39,11 @@ enum ScoreWindows {
 
   /// The windows open now (a window leaves when it closes).
   static var windows: [ScoreWindow] = []
+
+  /// Closes every score window (the main window is closing).
+  static func closeAll() {
+    for window in windows { window.close() }
+  }
 
   static func register(messenger: FlutterBinaryMessenger) {
     let c = FlutterMethodChannel(name: "encore/score_windows", binaryMessenger: messenger)
@@ -139,6 +150,10 @@ final class ScoreWindow: NSObject, NSWindowDelegate {
 
   private var releasing = false
   private var released = false
+
+  func close() {
+    if windowShouldClose(window) { window.close() }
+  }
 
   /// Closing asks the engine to let go of its PDFs first (`release`), and
   /// closes once it has, or after a few seconds whatever happens.

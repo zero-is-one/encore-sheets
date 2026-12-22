@@ -76,11 +76,7 @@ class MsbImportJob {
       }
       if (choices.skipTitles.contains(song.title.trim())) continue;
       try {
-        final id = await _song(song);
-        if (id != null) {
-          scores[song.id] = id;
-          result.scores++;
-        }
+        await _song(song, scores);
       } on Object catch (e) {
         debugPrint('MobileSheets import of ${song.title} failed: $e');
         result.note(OtherAppNote.unreadFiles);
@@ -92,10 +88,14 @@ class MsbImportJob {
     return result;
   }
 
-  /// Imports [song]; returns its score's id (null: nothing to import).
-  Future<int?> _song(MsSong song) async {
+  /// Imports [song], if there's anything to import, and notes its score in
+  /// [scores] as soon as it's made: a part that can't be read after that
+  /// doesn't cost the song its place in the setlists.
+  Future<void> _song(MsSong song, Map<int, int> scores) async {
     final target = await _score(song);
-    if (target == null) return null;
+    if (target == null) return;
+    scores[song.id] = target.scoreId;
+    result.scores++;
     final library = source.library;
     library.update(details.apply(library.byId(target.scoreId), song));
     addSongMarks(song, target, bookmarks: choices.has(OtherAppPart.bookmarks));
@@ -116,7 +116,6 @@ class MsbImportJob {
     addPractice(song, target.scoreId, audioId: audioId, audio: audio);
     if (song.midi.isNotEmpty) result.note(OtherAppNote.midi);
     if (song.notes.isNotEmpty) result.note(OtherAppNote.notes);
-    return target.scoreId;
   }
 
   /// Puts the chosen parts of [song] onto [had], the library's score for
@@ -299,11 +298,16 @@ class MsbImportJob {
     if (audioOnScore(id, named) case final had?) return (had, a);
     final blob = source.index.audio[a.id];
     if (blob == null) return (null, null);
-    final file = File('${source.temp.path}${Platform.pathSeparator}${a.name}');
+    // Not under its own name: the other device may allow ones this doesn't.
+    final file = File(
+      '${source.temp.path}${Platform.pathSeparator}'
+      'track.${audioFileExtension(a.name)}',
+    );
     await copyMsbBlob(source.path, blob, file.path);
     try {
       final added = await AudioLibrary.shared.importFile(
-        XFile(file.path, name: a.name),
+        XFile(file.path),
+        fileName: a.name,
         score: id,
       );
       if (a.title.isNotEmpty) AudioLibrary.shared.rename(added.id, a.title);

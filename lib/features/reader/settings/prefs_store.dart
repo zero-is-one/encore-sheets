@@ -214,10 +214,11 @@ abstract final class PrefsStore {
 
 /// Applying and capturing setting presets.
 extension ProfileActions on Profiles {
-  /// The current reader, display, page-turning and stylus settings.
+  /// The current reader, display, page-turning and stylus settings. Not
+  /// the app icon: changing that is the system's to do ([AppIconPage]).
   static Map<String, Object?> capture() => {
     'reader': readerToJson(ReaderPrefs.shared),
-    'general': GeneralSettings.shared.toJson(),
+    'general': GeneralSettings.shared.toJson()..remove('appIcon'),
     'stylus': stylusToJson(StylusPrefs.shared),
   };
 
@@ -248,7 +249,11 @@ extension ProfileActions on Profiles {
       () => stylusFromJson(StylusPrefs.shared, map('stylus')),
     );
     GeneralSettings.shared.update(
-      () => GeneralSettings.shared.fromJson(map('general')),
+      () => GeneralSettings.shared.fromJson({
+        ...map('general'),
+        // Presets saved before it was left out still have it.
+        'appIcon': null,
+      }),
     );
     update(() => active = p);
     PrefsStore.save();

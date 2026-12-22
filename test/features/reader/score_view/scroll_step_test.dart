@@ -72,6 +72,11 @@ void main() {
       expect(turn(2500, 1, within: [(top: 2600.0, bottom: 2700.0)]), 3000);
     });
 
+    test('goes on a screen when the lines near it end', () {
+      expect(turn(500, 1, within: [(top: 600.0, bottom: 700.0)]), 1100);
+      expect(turn(500, 1, within: const []), 1100);
+    });
+
     test('gives way to an ordinary step for a line taller than the screen', () {
       expect(turn(0, 1, within: [(top: 10.0, bottom: 900.0)]), isNull);
     });

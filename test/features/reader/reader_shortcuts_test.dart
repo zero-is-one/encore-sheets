@@ -171,4 +171,21 @@ void main() {
     expect(ran, isEmpty);
     expect(passed, hasLength(1));
   });
+
+  testWidgets('a field the reader has not been told of still gets its keys', (
+    tester,
+  ) async {
+    final field = TextEditingController(text: 'prelude')
+      ..selection = const TextSelection.collapsed(offset: 7);
+    addTearDown(field.dispose);
+    await pump(tester, child: TextField(controller: field, autofocus: true));
+    await tester.pump();
+    await hold(tester, LogicalKeyboardKey.arrowLeft, repeats: 1);
+    await hold(tester, LogicalKeyboardKey.space, repeats: 0);
+    expect(ran, isEmpty);
+    expect(field.selection.baseOffset, 5);
+    // Pedals still turn.
+    await hold(tester, LogicalKeyboardKey.pageDown);
+    expect(ran, [ReaderAction.next]);
+  });
 }

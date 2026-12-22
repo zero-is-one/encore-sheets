@@ -30,7 +30,8 @@ class AudioEngine {
   final _sources = <Object, Future<AudioSource?>>{};
 
   /// Opens the output once; later calls wait for the first. False when
-  /// there is no audio (tests) or the device couldn't be opened.
+  /// there is no audio (tests) or the device couldn't be opened; the next
+  /// call then tries again.
   ///
   /// With no audio nothing is cached: a future kept from one test's fake
   /// clock never completes in the next test.
@@ -45,22 +46,26 @@ class AudioEngine {
       _ready = true;
     } on Object catch (e) {
       debugPrint('Audio engine failed to start: $e');
+      _starting = null;
     }
     return _ready;
   }
 
   /// Loads the sound [make] generates (WAV bytes), once for each [key],
-  /// held decoded in memory. Null when there is no audio.
+  /// held decoded in memory. Null when there is no audio; a failure isn't
+  /// kept, so the next call tries again.
   Future<AudioSource?> load(Object key, Uint8List Function() make) => !available
       ? Future.value()
       : _sources.putIfAbsent(key, () async {
-          if (!await start()) return null;
-          try {
-            return await _s.loadMem('$key', make());
-          } on Object catch (e) {
-            debugPrint('Sound $key failed to load: $e');
-            return null;
+          if (await start()) {
+            try {
+              return await _s.loadMem('$key', make());
+            } on Object catch (e) {
+              debugPrint('Sound $key failed to load: $e');
+            }
           }
+          unawaited(_sources.remove(key));
+          return null;
         });
 
   /// Like [load] for bytes made already (a rendered piano note).

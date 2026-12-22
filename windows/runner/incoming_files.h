@@ -15,8 +15,9 @@
 // until the app takes them, which may be well after it started.
 //
 // Explorer starts the app once per file, also while it runs: a later start
-// hands its files to the copy already running and quits (HandOver). Each
-// copy listens on a message-only window made before anything else.
+// hands its files to the copy already running and quits (HandOver). So does
+// one with no files, which only brings that copy forward: two copies would
+// write over each other's library. Each copy listens on a message-only window made before anything else.
 class IncomingFiles {
  public:
   IncomingFiles();
@@ -27,8 +28,9 @@ class IncomingFiles {
   // The files named on this process's command line.
   static std::vector<std::wstring> FromCommandLine();
 
-  // Gives |files| to the copy of the app already running. False if there is
-  // none. Call once, before making an IncomingFiles.
+  // Gives |files| (none: just the word to come forward) to the copy of the
+  // app already running. False if there is none, and this one is to open.
+  // A debug build with no files always opens. Call once, before making an IncomingFiles.
   static bool HandOver(const std::vector<std::wstring>& files);
 
   // Puts the app in Explorer's Open with list for the kinds of file it
@@ -56,6 +58,8 @@ class IncomingFiles {
 
   HWND listener_ = nullptr;
   HWND window_ = nullptr;
+  // The main window has closed; the process is about to end.
+  bool closing_ = false;
   DropTarget* drop_target_ = nullptr;
   std::vector<std::wstring> waiting_;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;

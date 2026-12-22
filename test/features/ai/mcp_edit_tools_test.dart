@@ -505,4 +505,16 @@ void main() {
       contains('Connect an AI'),
     );
   });
+
+  test('two changes to one score in a call both count', () async {
+    final done = await ok('update_scores', {
+      'changes': [
+        {'id': score.id, 'composer': 'Petzold'},
+        {'id': score.id, 'rating': 4},
+      ],
+    });
+    expect(done['changed'], 1);
+    final s = Library.shared.byId(score.id);
+    expect((s.composer, s.rating), ('Petzold', 4));
+  });
 }

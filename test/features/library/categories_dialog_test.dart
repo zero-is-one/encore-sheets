@@ -81,4 +81,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(Library.shared.categoriesOf(_my), isEmpty);
   });
+
+  testWidgets('names typed are kept when another category is picked', (
+    tester,
+  ) async {
+    final lib = Library.shared;
+    final a = lib.addCategory(_my, 'Instrument')!;
+    lib
+      ..addCategoryValue(_my, a.uid, 'Violin')
+      ..addCategoryValue(_my, a.uid, 'Cello')
+      ..addCategory(_my, 'Age group');
+    await _pump(tester, const Size(1100, 800));
+    Future<void> type(String was, String to) async {
+      await tester.tap(find.text('Instrument').first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, was), to);
+      await tester.tap(find.text('Age group').first);
+      await tester.pumpAndSettle();
+    }
+
+    await type('Violin', 'Viola');
+    expect(lib.categoriesOf(_my).first.values, ['Viola', 'Cello']);
+    // That would merge the two, which asks first: dropped.
+    await type('Viola', 'cello');
+    expect(lib.categoriesOf(_my).first.values, ['Viola', 'Cello']);
+    await type('Instrument', 'Strings');
+    expect(lib.categoriesOf(_my).first.name, 'Strings');
+  });
 }

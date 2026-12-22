@@ -125,7 +125,8 @@ class MediaPipeFaceSource implements FaceSource {
     _lastFrame = now;
     _lastStamp = now > _lastStamp ? now : _lastStamp + 1;
     _turns = _quarterTurns();
-    final turns = _turns;
+    // On iOS the camera package turns the frames upright itself.
+    final turns = Platform.isIOS ? 0 : _turns;
     try {
       task.detectAsync(
         VisionImage.deferred(() => _upright(image, turns)),
@@ -143,7 +144,8 @@ class MediaPipeFaceSource implements FaceSource {
     DeviceOrientation.landscapeRight: 270,
   };
 
-  /// Quarter turns clockwise that stand the camera's image upright.
+  /// Quarter turns clockwise that stand the sensor's image upright. They
+  /// change as the device is rotated, on iOS too.
   int _quarterTurns() {
     final sensor = _lens?.sensorOrientation ?? 0;
     final device = _orientations[_camera?.value.deviceOrientation] ?? 0;
@@ -187,8 +189,9 @@ class MediaPipeFaceSource implements FaceSource {
         ? null
         : headAngles(r.facialTransformationMatrixes.first.data);
     // MediaPipe names sides from the person's point of view for an image
-    // that isn't mirrored, which camera frames aren't.
-    return FaceMeasurement(
+    // that isn't mirrored. Android's camera frames aren't; on iOS the
+    // camera package mirrors the front camera's.
+    final seen = FaceMeasurement(
       yaw: head?.yaw,
       pitch: head?.pitch,
       smile: (s('mouthSmileLeft') + s('mouthSmileRight')) / 2,
@@ -203,6 +206,9 @@ class MediaPipeFaceSource implements FaceSource {
       mouthRight: s('mouthRight'),
       turns: _turns,
     );
+    final mirrored =
+        Platform.isIOS && _lens?.lensDirection == CameraLensDirection.front;
+    return mirrored ? seen.unmirrored : seen;
   }
 
   static FaceSourceException _wrap(CameraException e) {

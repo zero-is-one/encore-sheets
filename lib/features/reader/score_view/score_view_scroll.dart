@@ -50,6 +50,7 @@ extension _Scroll on ScoreViewState {
       lines: () => _scrollLines(offset, p.viewportDimension),
     );
     if (target == null) return widget.onPastEnd(dir);
+    _scrollAsked = null;
     _scrollTo(target, duration: const Duration(milliseconds: 190));
   }
 
@@ -68,7 +69,7 @@ extension _Scroll on ScoreViewState {
     if (widget.scrollMode) {
       if (widget.reflow != null || !_scroll.hasClients) return;
       if (page < 0 || page >= _pages.count) return;
-      _scrollPage = page;
+      _scrollPage = _scrollAsked = page;
       _scrollTo(
         _pageTop(page) + landingOffset(fy, _pages.heights[page]),
         jump: jump,
@@ -104,6 +105,7 @@ extension _Scroll on ScoreViewState {
         !_scroll.hasClients) {
       return;
     }
+    _scrollAsked = widget.page;
     final p = _scroll.position;
     final end = arrived && widget.fromEnd && widget.page >= _pageCount - 1;
     _scroll.jumpTo(
@@ -191,6 +193,7 @@ extension _Scroll on ScoreViewState {
     final max = onward ? p.maxScrollExtent : _ownMax(p);
     if (p.pixels >= max - 1) return false;
     _clearScrollTarget();
+    _scrollAsked = null;
     _scroll.jumpTo(
       (p.pixels + p.viewportDimension * fraction).clamp(p.minScrollExtent, max),
     );

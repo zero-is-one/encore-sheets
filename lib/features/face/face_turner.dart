@@ -19,6 +19,9 @@ import 'mediapipe_face_source.dart';
 /// - the Face gestures panel ([attachPanel]): the camera runs whenever face
 ///   gestures are on, and gestures are only shown ([recognized]), never run.
 ///
+/// Something else that needs a camera (scanning) holds this one off for as
+/// long as it does ([hold]).
+///
 /// Nothing runs in the background or where face detection isn't available
 /// ([supported]).
 class FaceTurner extends ChangeNotifier {
@@ -50,6 +53,7 @@ class FaceTurner extends ChangeNotifier {
   AppLifecycleListener? _lifecycle;
   int _readers = 0;
   int _panels = 0;
+  int _holds = 0;
   bool _paused = false;
   bool _foreground = true;
   Future<void> _work = Future.value();
@@ -90,8 +94,23 @@ class FaceTurner extends ChangeNotifier {
     _sync();
   }
 
+  /// Closes the camera, and keeps it closed until [release] is called as
+  /// often. Completes once it's closed.
+  Future<void> hold() {
+    _holds++;
+    _sync();
+    return _work;
+  }
+
+  void release() {
+    if (_holds == 0) return;
+    _holds--;
+    _sync();
+  }
+
   bool get _wanted =>
       supported &&
+      _holds == 0 &&
       _foreground &&
       settings.on &&
       (_panels > 0 || (_readers > 0 && !_paused && settings.anyAction));

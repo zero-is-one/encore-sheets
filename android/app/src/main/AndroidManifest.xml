@@ -59,16 +59,11 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
-            <!-- encore://score/<id> and encore://setlist/<id> links. The
-                 app_links package hands them to Dart, so Flutter's own
-                 deep linking (which would push them as routes) is off. -->
+            <!-- encore://score/<id> and encore://setlist/<id> links come
+                 through LinkActivity. The app_links package hands them to
+                 Dart, so Flutter's own deep linking (which would push them
+                 as routes) is off. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="encore" />
-            </intent-filter>
             <!-- Google Drive sign-in comes back to the reversed client id
                  (ENCORE_GOOGLE_ID); see build.gradle.kts. -->
             <intent-filter>
@@ -76,6 +71,20 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="${googleRedirectScheme}" android:path="/oauth2redirect" />
+            </intent-filter>
+        </activity>
+        <!-- encore:// links from other apps (LinkActivity.kt). -->
+        <activity
+            android:name=".LinkActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="encore" />
             </intent-filter>
         </activity>
         <!-- Files opened with or shared to the app (IncomingFilesActivity.kt).

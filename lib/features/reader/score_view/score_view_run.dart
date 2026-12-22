@@ -260,10 +260,17 @@ extension _Run on ScoreViewState {
 
   /// The music under the reading line, a third of the way down the
   /// screen, at [offset]: this score's page, or another piece to move on
-  /// into.
-  void _scrollReading(double offset, double viewport) {
+  /// into. At the end of the list, where the last pages may never reach
+  /// that line, it is the page the list was sent to, or the last one.
+  void _scrollReading(double offset, double viewport, double max) {
     final run = _run;
-    final at = run.locate(offset + viewport / 3);
+    var at = run.locate(offset + viewport / 3);
+    if (offset >= max - 1 && at.slot == run.pieces.length - 1) {
+      final last = run.pieces[at.slot].pages.count - 1;
+      final asked = run.pieces[at.slot].index == _here ? _scrollAsked : null;
+      final there = asked != null && asked >= at.page && asked <= last;
+      at = (slot: at.slot, page: there ? asked : last);
+    }
     final index = run.pieces[at.slot].index;
     // Not open yet: this score stays until it is.
     if (_runBlank(index)) {
@@ -349,12 +356,13 @@ extension _Run on ScoreViewState {
     if (n is ScrollStartNotification && n.dragDetails != null) {
       _pulled = 0;
       _pullMoved = false;
+      _scrollAsked = null;
     } else if (n is OverscrollNotification && n.dragDetails != null) {
       // Clamping physics: the list stays put and reports the overscroll.
       _scrollPulled(n.overscroll < 0 ? -1 : 1, n.overscroll);
     } else if (n is ScrollUpdateNotification) {
       final m = n.metrics;
-      _scrollReading(m.pixels, m.viewportDimension);
+      _scrollReading(m.pixels, m.viewportDimension, m.maxScrollExtent);
       if (n.dragDetails == null) return;
       // Bouncing physics: the list itself goes past the end.
       final delta = n.scrollDelta ?? 0;

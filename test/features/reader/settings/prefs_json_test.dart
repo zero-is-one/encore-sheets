@@ -1,7 +1,9 @@
 import 'package:encore_sheets/features/reader/reader_gestures.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/settings/app_icon/app_icon_choice.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
-import 'package:encore_sheets/features/reader/settings/prefs_json.dart';
+import 'package:encore_sheets/features/reader/settings/general_settings.dart';
+import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/reader/settings/stylus_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -148,5 +150,18 @@ void main() {
     expect(tap.resolve(StylusAction.undo, 'ignore'), StylusAction.undo);
     expect(tap.resolve(null, 'eraser'), isNull);
     expect(tap.resolve(StylusAction.undo, 'shortcut'), isNull);
+  });
+
+  test('presets leave the app icon alone', () {
+    final g = GeneralSettings.shared;
+    final was = g.appIcon;
+    addTearDown(() => g.appIcon = was);
+    g.appIcon = AppIconChoice.standard;
+    final settings = ProfileActions.capture();
+    expect((settings['general']! as Map).containsKey('appIcon'), isFalse);
+    // One saved before.
+    settings['general'] = {...settings['general']! as Map, 'appIcon': 'amber'};
+    Profiles.shared.apply(SettingsProfile('Old', '', settings: settings));
+    expect(g.appIcon, AppIconChoice.standard);
   });
 }

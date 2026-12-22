@@ -62,6 +62,28 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
 
   @override
   void dispose() {
+    // Closed mid-edit: save after this frame, not while the tree is being
+    // torn down. A name another value has would merge the two, which it
+    // can't ask about any more, so that one is dropped.
+    final to = _name.text.trim();
+    final from = widget.value;
+    if (to.isNotEmpty && to != from) {
+      final (lib, library, uid) = (
+        _lib,
+        widget.libraryUid,
+        widget.category.uid,
+      );
+      Future.microtask(() {
+        final now = lib
+            .categoriesOf(library)
+            .where((c) => c.uid == uid)
+            .firstOrNull;
+        if (now == null || !now.values.contains(from)) return;
+        final other = now.valueLike(to);
+        if (other != null && !sameValue(other, from)) return;
+        lib.renameCategoryValue(library, uid, from, to);
+      });
+    }
     _name.dispose();
     _focus.dispose();
     super.dispose();
