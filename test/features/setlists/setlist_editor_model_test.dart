@@ -126,4 +126,23 @@ void main() {
     ];
     expect(setlistFolders(lists), {'Church': 2, 'Gigs': 1});
   });
+
+  test('title order sets case and accents aside', () {
+    final lib = Library.shared = Library.sample();
+    for (final (i, t) in ['zebra', 'Yellow', 'apple', 'Étude'].indexed) {
+      lib.add(Score(id: 900 + i, title: t));
+    }
+    final m = SetlistEditorModel(
+      setlist: const Setlist(
+        id: 'a',
+        name: 'x',
+        meta: '',
+        scoreIds: [900, 901, 902, 903],
+      ),
+    )..applyOrder(PlayOrder.title);
+    expect(
+      [for (final e in m.entries) e.score!.title],
+      ['apple', 'Étude', 'Yellow', 'zebra'],
+    );
+  });
 }

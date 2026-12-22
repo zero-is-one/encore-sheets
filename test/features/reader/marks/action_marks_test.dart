@@ -3,6 +3,7 @@ import 'dart:ui' show Rect;
 
 import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/features/reader/marks/action_buttons_editor.dart';
+import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks_json.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -156,6 +157,6 @@ void main() {
     expect(parseClock('1:05'), const Duration(seconds: 65));
     expect(parseClock('90'), const Duration(seconds: 90));
     expect(parseClock('x'), isNull);
-    expect(parseScoreAt(formatScoreAt(12, 4)), (id: 12, page: 4));
+    expect(parseScoreAt(formatScoreAt('a-1', 4)), (ref: 'a-1', page: 4));
   });
 }

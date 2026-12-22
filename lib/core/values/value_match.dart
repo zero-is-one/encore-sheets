@@ -9,9 +9,17 @@ String foldValue(String s) {
   // Plain ASCII (most text) has no accents to take off.
   if (!lower.codeUnits.any((c) => c > 0x7f)) return lower;
   final out = StringBuffer();
+  var latin = false;
   for (final r in lower.runes) {
+    // An accent kept as a character of its own, after its letter (names
+    // from a Mac's files). Other scripts keep theirs: it can be another
+    // letter there.
+    if (latin && r >= 0x0300 && r <= 0x036F) continue;
     final c = String.fromCharCode(r);
-    out.write(_plain[c] ?? c);
+    final plain = _plain[c] ?? c;
+    final end = plain.codeUnitAt(plain.length - 1);
+    latin = end >= 0x61 && end <= 0x7A;
+    out.write(plain);
   }
   return out.toString();
 }
@@ -30,8 +38,8 @@ const _accented = {
   'n': 'ñńņňŉ',
   'o': 'òóôõöøōŏő',
   'r': 'ŕŗř',
-  's': 'śŝşš',
-  't': 'ţťŧ',
+  's': 'śŝşšș',
+  't': 'ţťŧț',
   'u': 'ùúûüũūŭůűų',
   'y': 'ýÿŷ',
   'z': 'źżž',

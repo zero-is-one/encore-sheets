@@ -65,6 +65,7 @@ import 'display_modes.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';
 import 'marks/action_buttons_editor.dart';
+import 'marks/button_score.dart';
 import 'marks/button_wait.dart';
 import 'marks/buttons_editor_layer.dart';
 import 'marks/crop_bar.dart';

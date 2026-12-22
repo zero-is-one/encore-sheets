@@ -6,6 +6,9 @@ import '../annotation/layers/score_layers.dart';
 import 'score_marks.dart';
 import 'score_marks_json.dart';
 
+/// Items [syncBookmarkItems] put in the Trash (by uid), rather than the user.
+final _putAway = <String>{};
+
 /// Brings the library's items in line with score [marks.id]'s bookmarks,
 /// after any change to them:
 ///
@@ -13,7 +16,8 @@ import 'score_marks_json.dart';
 ///   the score's ink and marks on its pages;
 /// - an item follows its bookmark's title and pages;
 /// - an item whose bookmark was deleted or had "Own item" turned off goes
-///   to the Trash.
+///   to the Trash, and comes back if that's undone;
+/// - an item the user deleted stays deleted ([hasOwnItem]).
 ///
 /// Items can't hold items of their own, so an item's bookmarks are left
 /// alone.
@@ -27,9 +31,13 @@ void syncBookmarkItems(ScoreMarks marks) {
   for (final b in marks.bookmarks) {
     if (!b.ownItem) continue;
     final item = b.item.isEmpty ? null : library.scoreByUid(b.item);
-    if (item == null || library.isTrashed(item.id)) {
+    if (b.item.isEmpty) {
       b.item = _makeItem(score, b, marks).uid;
       created = true;
+    } else if (item == null) {
+      continue;
+    } else if (library.isTrashed(item.id) && !_putAway.contains(b.item)) {
+      continue;
     } else if (item.title != b.title ||
         item.from != b.start ||
         item.to != b.last) {
@@ -44,14 +52,43 @@ void syncBookmarkItems(ScoreMarks marks) {
     }
     kept.add(b.item);
   }
+  for (final uid in kept) {
+    final item = _putAway.remove(uid) ? library.scoreByUid(uid) : null;
+    if (item != null && library.isTrashed(item.id)) library.recover(item.id);
+  }
   if (changed.isNotEmpty) library.updateAll(changed);
   final gone = [
     for (final i in library.itemsOf(score))
-      if (!kept.contains(i.uid)) i.id,
+      if (!kept.contains(i.uid)) i,
   ];
-  if (gone.isNotEmpty) library.trashScores(gone);
+  if (gone.isNotEmpty) {
+    _putAway.addAll([for (final i in gone) i.uid]);
+    library.trashScores([for (final i in gone) i.id]);
+  }
   // Save the new items' uids on their bookmarks.
   if (created) AppStorage.write('marks/${marks.id}', marksToJson(marks));
+}
+
+/// Whether [b] is an item of its own: not when that item was deleted.
+bool hasOwnItem(Bookmark b) =>
+    b.ownItem && (b.item.isEmpty || liveItemOf(b) != null);
+
+/// The item made from [b], if the library has it (not in the Trash).
+Score? liveItemOf(Bookmark b) {
+  final item = b.item.isEmpty ? null : Library.shared.scoreByUid(b.item);
+  return item == null || Library.shared.isTrashed(item.id) ? null : item;
+}
+
+/// Turns [b]'s own item on or off. On again after its item was deleted, it
+/// gets a new one. Call [ScoreMarks.changed] after.
+void setOwnItem(Bookmark b, {required bool on}) {
+  if (on &&
+      b.item.isNotEmpty &&
+      liveItemOf(b) == null &&
+      !_putAway.contains(b.item)) {
+    b.item = '';
+  }
+  b.ownItem = on;
 }
 
 /// Renames the bookmark item [item] was made from to [title] (after its

@@ -128,4 +128,17 @@ void main() {
       greaterThan(settings.indexOf(SettingEntry.transitions)),
     );
   });
+
+  test('a search finds its words in any order', () {
+    Library.shared = Library.sample();
+    Library.shared.add(
+      const Score(id: 910, title: 'Prelude in C', composer: 'J. S. Bach'),
+    );
+    final found = searchLibrary(
+      'bach  prelude',
+      recent: const [],
+      l10n: lookupAppLocalizations(const Locale('en')),
+    );
+    expect(found.scores.map((s) => s.id), contains(910));
+  });
 }

@@ -86,9 +86,10 @@ extension _WaitingButtons on _ReaderScreenState {
         Metronome.maxBpm,
       );
 
-  /// The note a pitch button names: "A4", "F♯3" (A4 when it's blank).
+  /// The note a pitch button names: "A4", "F#3", "Bb4" (A4 when it's
+  /// blank).
   String _pitchOf(PageButton b) {
-    final note = b.value.trim().replaceAll('#', '♯');
+    final note = b.value.trim();
     return note.isEmpty ? 'A4' : note;
   }
 }

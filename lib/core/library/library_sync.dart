@@ -115,6 +115,10 @@ extension LibrarySync on Library {
         deletedAt: _trash[t].deletedAt,
       );
     }
+    for (final (i, x) in _trash.indexed.toList()) {
+      if (x.score.parent != from) continue;
+      _trash[i] = (score: x.score.copyWith(parent: to), deletedAt: x.deletedAt);
+    }
   }
 
   /// Every live score's uid → local id.

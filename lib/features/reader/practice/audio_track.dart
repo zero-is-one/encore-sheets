@@ -199,7 +199,8 @@ class AudioTrack extends ChangeNotifier {
     if (position >= length) position = looping ? loopA! : Duration.zero;
     playing = true;
     if (_player case final p?) {
-      unawaited(p.seek(position).then((_) => p.play()));
+      // Paused again before it got there: it stays paused.
+      unawaited(p.seek(position).then((_) => playing ? p.play() : null));
     } else {
       _timer = Timer.periodic(tick, (_) => advance(tick));
     }

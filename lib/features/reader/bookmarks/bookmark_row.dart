@@ -5,6 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../marks/bookmark_items.dart';
 import '../marks/score_marks.dart';
 
 /// One bookmark in the Bookmarks popover: its color, title (the search's
@@ -56,7 +57,7 @@ class BookmarkRow extends StatelessWidget {
               color: EncoreColors.textMuted,
             ),
           )
-        : b.ownItem && composer.isEmpty
+        : composer.isEmpty && hasOwnItem(b)
         ? Text(
             l10n.toolbarBookmarkOwnItem,
             style: EncoreText.sans(

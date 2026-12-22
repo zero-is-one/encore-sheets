@@ -64,6 +64,8 @@ int foldedRank(String t, String q) {
   return _wordBreak.hasMatch(t[at - 1]) ? 2 : 1;
 }
 
+final _spaces = RegExp(r'\s+');
+
 final _wordBreak = RegExp(r'[\s\-–—(/,.&]');
 
 /// The tools search offers: those this window has. Locked ones stay:
@@ -85,6 +87,7 @@ LibrarySearch searchLibrary(
   List<String> openedSetlists = const [],
 }) {
   final q = foldValue(query);
+  final words = q.split(_spaces);
   final library = Library.shared;
   if (q.isEmpty) {
     final all = library.visibleSetlists;
@@ -124,16 +127,18 @@ LibrarySearch searchLibrary(
     ];
   }
 
-  // Scores match on the fields Settings › Search picks, as in the Scores
-  // popover; the title ranks them, any other field counts as "holds it".
+  // Scores match on the fields Settings › Search picks, each word in any
+  // order, as in the Scores popover; the title ranks them, any other field counts as "holds it".
   final scores = ranked(library.visibleScores, (s) {
-    if (!searchText(s).contains(q)) return 0;
+    if (!words.every(searchText(s).contains)) return 0;
     return foldedRank(foldedTitle(s), q).clamp(1, 3);
   });
   final setlists = ranked(library.visibleSetlists, (l) {
     final name = matchRank(l.name, q);
     if (name > 0) return name;
-    return foldValue(l.meta).contains(q) ? 1 : 0;
+    return words.every('${foldValue(l.name)} ${foldValue(l.meta)}'.contains)
+        ? 1
+        : 0;
   });
   final tools = ranked(searchableTools, (t) => matchRank(t.label(l10n), q));
   // A setting also matches on its category's name ("display").

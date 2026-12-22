@@ -205,6 +205,16 @@ abstract final class AppStorage {
           ?int.tryParse(name.substring(4)),
   };
 
+  /// Ids of the scores whose marks may hold [text] (a name in them): those
+  /// saved with it, and those with marks still waiting to be saved.
+  static Set<int> scoresWithMarks(String text) => {
+    ...?_docs?.scoresWithMarks(text),
+    for (final m in [_latest, _saving])
+      for (final MapEntry(key: name, :value) in m.entries)
+        if (value != null && name.startsWith('marks/'))
+          ?int.tryParse(name.substring(6)),
+  };
+
   static Map<String, Object?>? _readFile(String name) {
     final f = _jsonFile(name);
     if (!f.existsSync()) return null;

@@ -120,14 +120,15 @@ class ImportUnit {
 }
 
 /// A numbered image name: what comes before the number ("song_" in
-/// "song_2.jpg"), lower case, and the number.
-({String prefix, int number})? numberedName(String name) {
+/// "song_2.jpg"), lower case, and the number (of any length: some cameras
+/// and scanners write a long one).
+({String prefix, BigInt number})? numberedName(String name) {
   final m = RegExp(r'^(.*?)(\d+)$').firstMatch(stemOf(name));
   if (m == null) return null;
   final prefix = m.group(1)!;
   final trimmed = prefix.replaceAll(RegExp(r'[\s_\-.()#]+$'), '');
   if (trimmed.isEmpty) return null;
-  return (prefix: trimmed.toLowerCase(), number: int.parse(m.group(2)!));
+  return (prefix: trimmed.toLowerCase(), number: BigInt.parse(m.group(2)!));
 }
 
 /// The units [files] import as, in the order picked. With [joinImages],
@@ -136,7 +137,7 @@ class ImportUnit {
 /// unit of its own.
 List<ImportUnit> importUnits(List<XFile> files, {required bool joinImages}) {
   final units = <ImportUnit>[];
-  final groups = <String, List<({XFile file, int number})>>{};
+  final groups = <String, List<({XFile file, BigInt number})>>{};
   final groupAt = <String, int>{};
   for (final f in files) {
     final kind = ImportKind.of(f.name);

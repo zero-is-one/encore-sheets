@@ -172,4 +172,12 @@ void main() {
       expect([for (final h in tags) h.value], ['recital']);
     });
   });
+
+  test('accents kept as characters of their own are set aside', () {
+    expect(foldValue('Dvor\u030ca\u0301k'), 'dvorak');
+    expect(foldValue('Dvořák'), 'dvorak');
+    expect(foldValue('Învățător'), 'invatator');
+    // Another letter in Cyrillic, not an accent.
+    expect(foldValue('и\u0306'), 'и\u0306');
+  });
 }

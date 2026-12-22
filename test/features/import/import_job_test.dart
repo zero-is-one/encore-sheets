@@ -165,4 +165,22 @@ void main() {
     expect(back.title, '');
     expect(back.groups.tags, isEmpty);
   });
+
+  test('images named with very long numbers join in order', () {
+    final units = importUnits([
+      XFile('scan_202612211430221234568.jpg'),
+      XFile('scan_202612211430221234567.jpg'),
+    ], joinImages: true);
+    expect(units.single.files.map((f) => f.name), [
+      'scan_202612211430221234567.jpg',
+      'scan_202612211430221234568.jpg',
+    ]);
+  });
+
+  test("a protected PDF's scrambled title isn't read", () {
+    const pdf =
+        '%PDF-1.4\n7 0 obj << /Title <9C1F03E27AB4> >> endobj\n'
+        'trailer << /Root 1 0 R /Info 7 0 R /Encrypt 8 0 R >>\n%%EOF';
+    expect(pdfTitle(latin1.encode(pdf)), isNull);
+  });
 }

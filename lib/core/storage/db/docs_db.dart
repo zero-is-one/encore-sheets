@@ -163,6 +163,16 @@ CREATE TABLE IF NOT EXISTS docs (
   List<Object?>? readInkLayers(int id) =>
       _readScoreDoc(id, 'ink')?['layers'] as List<Object?>?;
 
+  /// Ids of the scores whose marks hold [text] in quotes.
+  List<int> scoresWithMarks(String text) => [
+    for (final r in _db.select(
+      "SELECT score_id FROM score_docs WHERE kind = 'marks' "
+      'AND instr(json, ?) > 0',
+      ['"$text"'],
+    ))
+      r['score_id'] as int,
+  ];
+
   /// Ids of the scores with ink that may be on layer [layer] (a text that
   /// looks like an item's layer counts too).
   List<int> scoresWithInkOn(int layer) => [

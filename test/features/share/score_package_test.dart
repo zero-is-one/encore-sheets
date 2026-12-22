@@ -7,6 +7,7 @@ import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/share/score_package.dart';
 import 'package:encore_sheets/features/share/share_score_pdfs.dart';
@@ -103,5 +104,49 @@ void main() {
     expect(lib.byId(copy.id).categories, {
       'inst': ['Piano'],
     });
+  });
+
+  test('a shared setlist lands in the open library, not played yet', () async {
+    final lib = Library.shared;
+    final score = await lib.importPdf(pdf, fileName: 'piece.pdf');
+    final bytes = await setlistPackage(
+      Setlist(
+        id: 'x',
+        name: 'Shared',
+        meta: '',
+        scoreIds: [score.id],
+        library: 'senders-library',
+        playedAt: DateTime(2026),
+      ),
+    );
+    lib.addLibrary('Band');
+    await importPackage(bytes);
+    final got = lib.visibleSetlists.single;
+    expect(got.name, 'Shared');
+    expect(got.playedAt, isNull);
+  });
+
+  test('a button still opens its score once shared', () async {
+    final a = await Library.shared.importPdf(pdf, fileName: 'A.pdf');
+    final b = await Library.shared.importPdf(pdf, fileName: 'B.pdf');
+    ScoreMarks.of(a.id)
+      ..buttons.add(
+        PageButton(
+          page: 0,
+          at: const Offset(0.5, 0.5),
+          label: 'Next',
+          action: ButtonAction.openScore,
+          value: formatScoreAt(b.uid, 2),
+        ),
+      )
+      ..changed();
+    final bytes = await setlistPackage(
+      Setlist(id: 'x', name: 'S', meta: '', scoreIds: [a.id, b.id]),
+    );
+
+    final added = await importPackage(bytes);
+    final at = parseScoreAt(ScoreMarks.of(added.first.id).buttons.single.value);
+    expect(scoreNamed(at)!.id, added.last.id);
+    expect(at!.page, 2);
   });
 }

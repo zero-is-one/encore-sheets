@@ -16,6 +16,7 @@ import '../../midi/midi_hub.dart';
 import '../../reader/annotation/ink/ink_model.dart';
 import '../../reader/annotation/layers/annotation_layer.dart';
 import '../../reader/annotation/layers/shared_layers.dart';
+import '../../reader/marks/button_score.dart';
 import '../../reader/marks/score_marks.dart';
 import '../../reader/practice/practice_tools.dart';
 import '../../reader/settings/prefs_store.dart';
@@ -67,12 +68,14 @@ class LocalApplier {
       final lib = Library.shared;
       final puts = _ScorePuts(lib);
       var changed = 0;
+      final renamed = <String, String>{};
       for (final op in plan.ops) {
         // Scores put in a row go into the library together.
         if (op is! PutScore) puts.flush();
         switch (op) {
           case ReUid(:final from, :final to):
             lib.renameScoreUid(from, to);
+            renamed[from] = to;
           case PutScore():
             if (await _putScore(puts, op, plan)) changed++;
           case TrashScore(:final uid, :final at):
@@ -106,6 +109,9 @@ class LocalApplier {
         }
       }
       puts.flush();
+      if (renamed.isNotEmpty) {
+        renameSavedButtonScores((ref) => renamed[ref] ?? ref);
+      }
       if (_midiChanged) MidiHub.shared.save();
       // Layers the ink just written is on, made on the other side.
       if (SharedLayers.adopt(plan.layers)) PrefsStore.save();

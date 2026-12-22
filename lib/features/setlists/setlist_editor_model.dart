@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/setlist_folders.dart';
 import '../../core/sample_data/sample_library.dart';
+import '../reader/browse/index_collation.dart';
 
 /// How the setlist's running order was last arranged: by hand, or with one
 /// of the Sort menu's choices.
@@ -274,7 +275,7 @@ class SetlistEditorModel extends ChangeNotifier {
         notifyListeners();
         return undo;
       case PlayOrder.title:
-        scored.sort((a, b) => a.score!.title.compareTo(b.score!.title));
+        scored.sort((a, b) => compareIndexed(a.score!.title, b.score!.title));
       case PlayOrder.leastRecent:
         // The library runs from most to least recently opened.
         int rank(SetlistEntry e) =>

@@ -1,5 +1,5 @@
-import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
+import '../../reader/marks/bookmark_items.dart';
 import '../../reader/marks/score_marks.dart';
 import '../ai_models.dart';
 import '../ai_store.dart';
@@ -118,7 +118,6 @@ abstract final class BookmarkTools {
 
   static Map<String, Object?> list(Score s) {
     final marks = ScoreMarks.of(s.id);
-    final library = Library.shared;
     return {
       'score_id': s.id,
       'title': s.title,
@@ -130,8 +129,7 @@ abstract final class BookmarkTools {
             'title': b.title,
             'first_page': b.start + 1,
             if (b.end != null && b.end != b.start) 'last_page': b.last + 1,
-            if ((b.ownItem ? library.scoreByUid(b.item) : null)
-                case final item?)
+            if ((b.ownItem ? liveItemOf(b) : null) case final item?)
               'item_id': item.id,
           },
       ],
@@ -235,7 +233,7 @@ abstract final class BookmarkTools {
       if (last < first) {
         throw ToolError('last_page ($last) is before first_page ($first)');
       }
-      final own = m['own_item'] == null ? b.ownItem : m.flag('own_item');
+      final own = m['own_item'] == null ? hasOwnItem(b) : m.flag('own_item');
       if (own && s.isItem) {
         throw ToolError(
           'This score is itself a piece inside a book, so its bookmarks '
@@ -255,8 +253,10 @@ abstract final class BookmarkTools {
       e.bookmark
         ..title = e.title
         ..start = e.start
-        ..end = e.end
-        ..ownItem = e.own;
+        ..end = e.end;
+      if (e.own != hasOwnItem(e.bookmark)) {
+        setOwnItem(e.bookmark, on: e.own);
+      }
     }
     // Also brings the items made from them in line.
     marks.changed();

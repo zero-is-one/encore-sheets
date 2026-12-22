@@ -13,6 +13,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../midi/midi_hub.dart';
 import '../score_details/details_midi_parts.dart';
+import 'button_score.dart';
 import 'panel_parts.dart';
 import 'score_marks.dart';
 
@@ -132,7 +133,7 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
   /// A score from the library (search by title) and the page to open on.
   Widget _score(AppLocalizations l10n) {
     final at = parseScoreAt(_b.value);
-    final chosen = at == null ? null : Library.shared.tryById(at.id);
+    final chosen = scoreNamed(at);
     final q = _search.toLowerCase();
     final matches = q.isEmpty
         ? const <Score>[]
@@ -161,7 +162,7 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
           Tap(
             onTap: () {
               widget.onRecordedChange(
-                () => _b.value = formatScoreAt(s.id, at?.page ?? 0),
+                () => _b.value = formatScoreAt(s.uid, at?.page ?? 0),
               );
               setState(() => _search = '');
             },
@@ -182,7 +183,7 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
             keyboard: TextInputType.number,
             onChanged: (v) {
               final p = (int.tryParse(v) ?? 1) - 1;
-              widget.onChanged(() => _b.value = formatScoreAt(chosen.id, p));
+              widget.onChanged(() => _b.value = formatScoreAt(chosen.uid, p));
             },
           ),
         ],

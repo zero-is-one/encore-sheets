@@ -1,3 +1,5 @@
+import '../../../core/models/score_section.dart';
+import '../../reader/marks/button_score.dart';
 import '../model/snapshot.dart';
 import '../model/sync_plan.dart';
 
@@ -15,8 +17,8 @@ Map<String, DateTime> goneOf(Snapshot s, GroupKind k) => switch (k) {
   GroupKind.paper => s.gonePapers,
 };
 
-/// Renames score [from] to [to] in [s]: the score, items made from it, and
-/// setlist entries.
+/// Renames score [from] to [to] in [s]: the score, items made from it,
+/// buttons that open it, and setlist entries.
 void renameScore(Snapshot s, String from, String to) {
   final score = s.scores.remove(from);
   if (score != null) s.scores[to] = score.copyWith(uid: to);
@@ -27,6 +29,27 @@ void renameScore(Snapshot s, String from, String to) {
       title: e.value.title,
       parent: to,
       sections: e.value.sections,
+    );
+  }
+  for (final e in [...s.scores.entries]) {
+    final details = e.value.sections[ScoreSection.details];
+    final data = details?.data;
+    if (details == null || data is! Map || data['marks'] is! Map) continue;
+    final marks = (data['marks'] as Map).cast<String, Object?>();
+    final now = renameButtonScores(marks, (ref) => ref == from ? to : ref);
+    if (identical(now, marks)) continue;
+    s.scores[e.key] = SideScore(
+      uid: e.value.uid,
+      title: e.value.title,
+      parent: e.value.parent,
+      sections: {
+        ...e.value.sections,
+        ScoreSection.details: SectionValue(
+          at: details.at,
+          data: {...data, 'marks': now},
+          by: details.by,
+        ),
+      },
     );
   }
   for (final e in [...s.setlists.entries]) {

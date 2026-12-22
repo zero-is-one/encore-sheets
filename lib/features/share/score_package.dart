@@ -9,10 +9,12 @@ import '../../core/library/library.dart';
 import '../../core/library/library_import.dart';
 import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
+import '../../core/models/setlist_rearrange.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
+import '../reader/marks/button_score.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/marks/score_marks_json.dart';
 import 'page_choice.dart';
@@ -123,6 +125,9 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
   prefixes.sort((x, y) => _index(x).compareTo(_index(y)));
   final added = <Score>[];
   final idMap = <int, int>{};
+  // Each score's uid in the file, and its uid here.
+  final uids = <String, String>{};
+  final marked = <int, Map<String, Object?>>{};
   for (final p in prefixes) {
     final pdf = a.findFile('${p}score.pdf');
     if (pdf == null) continue;
@@ -145,26 +150,41 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
     );
     Library.shared.update(full);
     idMap[meta.id] = full.id;
+    uids[meta.uid] = full.uid;
     // Saves, and marks the score annotated.
     ScoreInk.of(full.id).readPackage(json('${p}ink.json'));
     final marks = json('${p}marks.json');
-    if (marks.isNotEmpty && AppStorage.persistent) {
-      AppStorage.write('marks/${full.id}', marks);
+    if (marks.isNotEmpty) marked[full.id] = marks;
+    added.add(full);
+  }
+  if (AppStorage.persistent) {
+    // Once every score is here, as buttons may open one another. One that
+    // isn't in the file keeps its uid, in case this library has it.
+    String here(String ref) => uids[ref] ?? ref;
+    for (final MapEntry(key: id, value: marks) in marked.entries) {
+      AppStorage.write('marks/$id', renameButtonScores(marks, here));
       // Its bookmark items are the sender's: make this library's own.
-      final m = ScoreMarks.of(full.id);
+      final m = ScoreMarks.of(id);
       for (final b in m.bookmarks) {
         b.item = '';
       }
       m.changed();
     }
-    added.add(full);
   }
   if (info['setlist'] case final Map<Object?, Object?> l) {
     final s = Setlist.fromJson(l.cast());
+    // Without the scores that didn't come, and their places.
+    final came = s.rearranged([
+      for (final (slot, id) in s.scoreIds.indexed)
+        if (idMap.containsKey(id)) slot,
+    ]);
     Library.shared.saveSetlist(
-      s.copyWith(
+      came.copyWith(
         id: 'new',
-        scoreIds: [for (final id in s.scoreIds) ?idMap[id]],
+        scoreIds: [for (final id in came.scoreIds) idMap[id]!],
+        // Into this device's library, not the sender's.
+        library: '',
+        neverPlayed: true,
       ),
     );
   }
