@@ -52,7 +52,8 @@ const lineTurnMargin = 12.0;
 ///
 /// Going on, the first line cut off at the bottom of the screen lands
 /// whole at the top; nothing below the screen is skipped, so a move is a
-/// screen at most. Going back, whole lines above fill the screen down to
+/// screen at most: with no line there to land on, a whole screen on
+/// ([lines] may not reach to the end). Going back, whole lines above fill the screen down to
 /// where it was (the line cut off at the top included).
 ///
 /// Null when lines don't help, and the caller takes an ordinary step: at
@@ -72,8 +73,8 @@ double? lineTurnTarget({
   if (dir > 0) {
     final bottom = offset + viewport;
     final cut = lines.where((l) => l.bottom > bottom + 1).firstOrNull;
-    // Every line left is on screen: on to the end.
-    if (cut == null) return max;
+    // No line there: past the last one, or past what [lines] covers.
+    if (cut == null) return math.min(bottom, max);
     final target = math.min(cut.top - lineTurnMargin, bottom);
     if (target - offset < minMove) return null;
     return target.clamp(min, max);

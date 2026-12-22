@@ -50,7 +50,9 @@ class PressOnce extends SingleActivator {
       super.accepts(event, state) && !enterIsForFocus(event.logicalKey);
 }
 
-/// [CallbackShortcuts] for the reader. A [PressOnce] key runs once per
+/// [CallbackShortcuts] for the reader. While a text field anywhere over
+/// the reader has the focus, keys that type or move the caret are left to
+/// it, whatever they're bound to (except Ctrl+F or Cmd+F). A [PressOnce] key runs once per
 /// press: while it's held, its repeats are taken and do nothing. Left
 /// alone they would move the focus or scroll (the app's default
 /// shortcuts), or type into a field the press just opened.
@@ -75,10 +77,12 @@ class _ReaderKeysState extends State<ReaderKeys> {
     } else {
       _held.remove(event.physicalKey);
     }
+    final typing = typesText(event.logicalKey) && textFieldFocused;
     var result = KeyEventResult.ignored;
     for (final MapEntry(key: activator, value: run)
         in widget.bindings.entries) {
       if (!activator.accepts(event, HardwareKeyboard.instance)) continue;
+      if (typing && !_opensFind(activator)) continue;
       result = KeyEventResult.handled;
       if (activator is PressOnce) {
         if (event is KeyRepeatEvent) continue;
@@ -92,6 +96,11 @@ class _ReaderKeysState extends State<ReaderKeys> {
     }
     return result;
   }
+
+  static bool _opensFind(ShortcutActivator a) =>
+      a is SingleActivator &&
+      a.trigger == LogicalKeyboardKey.keyF &&
+      (a.control || a.meta);
 
   @override
   Widget build(BuildContext context) => Focus(

@@ -170,6 +170,40 @@ void main() {
     expect(source.starts, 0);
     t.detachPanel();
   });
+
+  test('held off while something else uses the camera', () async {
+    giveAction();
+    turner.attachReader();
+    await turner.enable();
+    expect(source.started, isTrue);
+    await turner.hold();
+    expect(source.started, isFalse);
+    turner.readerPaused = true;
+    turner.readerPaused = false;
+    await _settle();
+    expect(source.started, isFalse);
+    turner.release();
+    await _settle();
+    expect(source.started, isTrue);
+    turner.detachReader();
+  });
+
+  test('a mirrored image swaps left and right', () {
+    const m = FaceMeasurement(
+      yaw: 12,
+      pitch: 5,
+      blinkLeft: 1,
+      blinkRight: 0,
+      mouthLeft: 0.25,
+      mouthRight: 0.75,
+      turns: 3,
+    );
+    final u = m.unmirrored;
+    expect((u.yaw, u.pitch, u.turns), (-12, 5, 3));
+    expect((u.blinkLeft, u.blinkRight), (0, 1));
+    expect((u.mouthLeft, u.mouthRight), (0.75, 0.25));
+    expect(FaceMeasurement.none.unmirrored.hasFace, isFalse);
+  });
 }
 
 /// Rests long enough to learn the resting head, then holds [m] past the

@@ -32,8 +32,8 @@ class FsbImportJob {
   final MsDetails details;
   final result = OtherAppResult();
 
-  /// Scores made from (or found for) each PDF, by SHA-1.
-  final _parents = <String, Score>{};
+  /// Scores made from (or found for) each PDF.
+  final _parents = <FsPdf, Score>{};
 
   /// Unit id → the score it became.
   final _ids = <int, int>{};
@@ -60,7 +60,7 @@ class FsbImportJob {
       if (u.existing case final had?) {
         result.duplicates++;
         _ids[u.id] = had.id;
-        if (u.item == null) _parents[u.pdf.sha] = had;
+        if (u.item == null) _parents[u.pdf] = had;
         // Already here: not added again, but what's chosen of its own
         // parts goes onto it.
         if (choices.perScore) {
@@ -80,11 +80,7 @@ class FsbImportJob {
       }
       if (choices.skipTitles.contains(u.title)) continue;
       try {
-        final score = u.item == null ? await _whole(u) : await _item(u);
-        if (score != null) {
-          _ids[u.id] = score.id;
-          result.scores++;
-        }
+        await (u.item == null ? _whole(u) : _item(u));
       } on Object catch (e) {
         debugPrint('forScore import of ${u.title} failed: $e');
         result.note(OtherAppNote.unreadFiles);
@@ -98,8 +94,15 @@ class FsbImportJob {
     return result;
   }
 
+  /// Notes the score [u] became, as soon as it's made: a part that can't
+  /// be read after that doesn't cost it its place in the setlists.
+  void _made(FsUnit u, Score score) {
+    _ids[u.id] = score.id;
+    result.scores++;
+  }
+
   Future<Score> _parent(FsPdf pdf, {String? title}) async {
-    if (_parents[pdf.sha] case final p?) return p;
+    if (_parents[pdf] case final p?) return p;
     final bytes = await readFsbRecord(source.path, pdf.record);
     final score = await source.library.importPdf(
       bytes,
@@ -107,21 +110,21 @@ class FsbImportJob {
       title: title,
       pages: pdf.pages,
     );
-    source.fingerprints.remember(pdf.sha, score);
-    return _parents[pdf.sha] = score;
+    source.remember(pdf, score);
+    return _parents[pdf] = score;
   }
 
-  Future<Score?> _whole(FsUnit u) async {
+  Future<void> _whole(FsUnit u) async {
     final score = await _parent(u.pdf, title: u.title);
+    _made(u, score);
     final meta = u.pdf.meta;
-    if (meta == null) return score;
+    if (meta == null) return;
     final song = _song(u, meta);
     final library = source.library;
     library.update(details.apply(library.byId(score.id), song));
     if (choices.has(OtherAppPart.bookmarks)) _bookmarks(u, meta, score.id);
     final (audioId, audio) = await _audio(meta, score.id);
     addPractice(song, score.id, audioId: audioId, audio: audio);
-    return score;
   }
 
   /// Puts the chosen parts of [u] onto [had], the library's score for it.
@@ -159,7 +162,7 @@ class FsbImportJob {
     marks.changed();
   }
 
-  Future<Score?> _item(FsUnit u) async {
+  Future<void> _item(FsUnit u) async {
     final b = u.item!;
     final parent = await _parent(u.pdf);
     final last = b.last < u.pdf.pages ? b.last : u.pdf.pages - 1;
@@ -174,11 +177,11 @@ class FsbImportJob {
     marks.changed();
     final library = source.library;
     final item = library.scoreByUid(mark.item);
-    if (item == null) return null;
+    if (item == null) return;
+    _made(u, item);
     final song = _song(u, u.pdf.meta);
     library.update(details.apply(library.byId(item.id), song));
     addPractice(song, item.id);
-    return item;
   }
 
   /// [u]'s details in the shape [MsDetails] takes. An item has its
@@ -254,11 +257,16 @@ class FsbImportJob {
     if (record == null) return (null, null);
     _audioDir ??= await (source.temp ?? await getTemporaryDirectory())
         .createTemp('fsb');
-    final file = File('${_audioDir!.path}${Platform.pathSeparator}$name');
+    // Not under its own name: the iPad may allow ones this device doesn't.
+    final file = File(
+      '${_audioDir!.path}${Platform.pathSeparator}'
+      'track.${audioFileExtension(name)}',
+    );
     await copyFsbRecord(source.path, record, file.path);
     try {
       final added = await AudioLibrary.shared.importFile(
-        XFile(file.path, name: name),
+        XFile(file.path),
+        fileName: name,
         score: id,
       );
       _imported.add(name);

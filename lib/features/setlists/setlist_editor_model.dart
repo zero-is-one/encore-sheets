@@ -254,16 +254,28 @@ class SetlistEditorModel extends ChangeNotifier {
   }
 
   /// Rearranges the scores by [order]; empty slots keep to the end.
-  /// Returns what puts the old order back (for Undo).
+  /// Returns what puts the old order back (for Undo): scores added since
+  /// stay, after the one they follow, and removed ones stay gone.
   VoidCallback applyOrder(PlayOrder order, {Random? random}) {
     final before = (entries: [...entries], order: playOrder, spot: _spotKey);
     void undo() {
       if (_disposed) return;
+      final now = {for (final e in entries) e.key: e};
+      final old = {for (final e in before.entries) e.key};
+      final back = [for (final e in before.entries) ?now[e.key]];
+      for (final (i, e) in entries.indexed) {
+        if (old.contains(e.key)) continue;
+        final after = i == 0 ? null : entries[i - 1].key;
+        back.insert(back.indexWhere((b) => b.key == after) + 1, e);
+      }
       entries
         ..clear()
-        ..addAll(before.entries);
+        ..addAll(back);
       playOrder = before.order;
-      _spotKey = before.spot;
+      final spot = before.spot;
+      if (spot == null || spot == _top || now.containsKey(spot)) {
+        _spotKey = spot;
+      }
       notifyListeners();
     }
 

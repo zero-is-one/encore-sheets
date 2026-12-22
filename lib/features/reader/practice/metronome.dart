@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
@@ -268,7 +269,10 @@ class Metronome extends ChangeNotifier {
         final missed = -wait.inMicroseconds ~/ length.inMicroseconds;
         n += missed;
         beat = (beat + missed) % beatsPerBar;
+        final before = _pagesPlayed;
         beatsCounted += missed;
+        // A page that ended among them still turns (once: [next] turns).
+        if (autoturn && _pagesPlayed > before) onAutoTurn?.call();
         wait += length * missed;
       }
       if (wait > length * 2) wait = length;
@@ -280,6 +284,10 @@ class Metronome extends ChangeNotifier {
 
     next();
   }
+
+  /// Pages' worth of the music's beats counted, from the end of the
+  /// count-in.
+  int get _pagesPlayed => math.max(0, beatsCounted - _leadIn) ~/ beatsPerPage;
 
   void _onBeat() {
     beat = (beat + 1) % beatsPerBar;

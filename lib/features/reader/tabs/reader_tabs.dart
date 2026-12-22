@@ -120,6 +120,17 @@ class ReaderTabs extends ChangeNotifier {
   /// the current one when it's alone.
   int beside(int dir) => tabs.isEmpty ? _active : (_active + dir) % tabs.length;
 
+  /// Closes the tabs whose score is gone for good (deleted from the
+  /// Trash): there is nothing to show in them. The current tab stays.
+  void dropDead() {
+    final was = current;
+    final before = tabs.length;
+    tabs.removeWhere((t) => t != was && t.score == null);
+    if (was == null || tabs.length == before) return;
+    _active = tabs.indexOf(was);
+    notifyListeners();
+  }
+
   /// Makes tab [index] current.
   void select(int index) {
     if (index < 0 || index >= tabs.length || index == _active) return;

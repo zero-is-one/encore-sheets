@@ -86,4 +86,18 @@ void main() {
     expect(blank.blank, isFalse);
     expect(blank.scoreId, b.id);
   });
+
+  test('tabs whose score is gone are dropped, the current one kept', () {
+    const gone = Score(id: 987654, title: 'Gone', composer: '');
+    tabs
+      ..showing(gone)
+      ..add(a)
+      ..add(gone)
+      ..add(b)
+      ..select(1);
+    final was = tabs.current;
+    tabs.dropDead();
+    expect([for (final t in tabs.tabs) t.scoreId], [a.id, b.id]);
+    expect(tabs.current, same(was));
+  });
 }

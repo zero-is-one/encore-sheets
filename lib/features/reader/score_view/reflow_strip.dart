@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -116,6 +117,7 @@ class ReflowStripState extends State<ReflowStrip> {
     super.didUpdateWidget(oldWidget);
     if (widget.page != _reported && _scroll.hasClients && _layout != null) {
       _reported = widget.page;
+      _target = null;
       if (widget.jumped) {
         // After layout, so its scroll notification can update the reader.
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -139,6 +141,10 @@ class ReflowStripState extends State<ReflowStrip> {
     super.dispose();
   }
 
+  /// Where a turn's glide is heading, until it lands or something else
+  /// moves the strip: a turn before then goes on from there.
+  double? _target;
+
   double _clamp(double offset) =>
       offset.clamp(0.0, _scroll.position.maxScrollExtent);
 
@@ -148,17 +154,25 @@ class ReflowStripState extends State<ReflowStrip> {
     if (!_scroll.hasClients) return true;
     final p = _scroll.position;
     final target = reflowTurnTarget(
-      offset: p.pixels,
+      offset: _target ?? p.pixels,
       viewport: p.viewportDimension,
       max: p.maxScrollExtent,
       dir: dir,
     );
     // At the end while more music is being found: it waits there.
     if (target == null) return widget.finding;
-    _scroll.animateTo(
-      target,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
+    _target = target;
+    unawaited(
+      _scroll
+          .animateTo(
+            target,
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+          )
+          // Landed, or something else took over; a later turn has its own.
+          .whenComplete(() {
+            if (_target == target) _target = null;
+          }),
     );
     return true;
   }
@@ -239,6 +253,7 @@ class ReflowStripState extends State<ReflowStrip> {
   }
 
   void _down(PointerDownEvent e) {
+    _target = null;
     _pointers[e.pointer] = e.localPosition;
     if (_pointers.length != 2 || !_scroll.hasClients || _layout == null) {
       return;

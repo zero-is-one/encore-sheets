@@ -61,7 +61,9 @@ extension _TabActions on _ReaderScreenState {
     final tabs = ReaderTabs.shared;
     final tab = tabs.tabs[index];
     _whenTabReady(tab, () {
-      // The tabs may have changed while it opened.
+      // Its score may be gone, and the tabs may have changed while it
+      // opened.
+      tabs.dropDead();
       final at = tabs.tabs.indexOf(tab);
       if (at < 0 || at == tabs.active) return;
       _leaveTab();
@@ -72,15 +74,19 @@ extension _TabActions on _ReaderScreenState {
 
   void _closeTab(int index) {
     final tabs = ReaderTabs.shared;
+    final closing = tabs.tabs[index];
+    // Never on to a tab with nothing to show.
+    tabs.dropDead();
+    index = tabs.tabs.indexOf(closing);
+    if (index < 0) return;
     if (index != tabs.active || tabs.tabs.length < 2) {
       _keepTabPage();
       tabs.close(index);
       return;
     }
-    final tab = tabs.tabs[index];
     final next = index + 1 < tabs.tabs.length ? index + 1 : index - 1;
     _whenTabReady(tabs.tabs[next], () {
-      if (!identical(tabs.current, tab)) return;
+      if (!identical(tabs.current, closing)) return;
       _keepTabPage();
       if (tabs.close(tabs.active)) showTab(context, tabs.current!);
     });

@@ -10,6 +10,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library_import.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../face/face_turner.dart';
 import '../../pages/widgets/floating_toast.dart';
 import '../../reader/open_reader.dart';
 import '../../report/problem_messages.dart';
@@ -83,17 +84,36 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   var _saving = false;
   var _shooting = false;
 
+  /// The face gestures' camera is closed: only one can be open.
+  late final Future<void> _freed;
+
+  /// The photo being taken, and the photos being read, done at the latest
+  /// when these are.
+  Future<void> _taken = Future.value();
+  Future<void> _added = Future.value();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    unawaited(_camera?.start());
+    if (_camera != null) {
+      _freed = FaceTurner.shared.hold();
+      unawaited(_openCamera());
+    }
+  }
+
+  Future<void> _openCamera() async {
+    await _freed;
+    if (mounted && !_reviewing) await _camera?.start();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _camera?.dispose();
+    if (_camera case final camera?) {
+      unawaited(camera.stop().whenComplete(FaceTurner.shared.release));
+      camera.dispose();
+    }
     _session.dispose();
     _name.dispose();
     super.dispose();
@@ -110,16 +130,19 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
         state == AppLifecycleState.paused) {
       unawaited(camera.stop());
     } else if (state == AppLifecycleState.resumed && !_reviewing) {
-      unawaited(camera.start());
+      unawaited(_openCamera());
     }
   }
 
-  /// Reviewing closes the camera; going back to it opens it again.
-  void _review(bool on) {
+  /// Reviewing closes the camera, once it has taken the photo it's taking;
+  /// going back to it opens it again.
+  Future<void> _review(bool on) async {
     setState(() => _reviewing = on);
     final camera = _camera;
     if (camera == null) return;
-    unawaited(on ? camera.stop() : camera.start());
+    if (!on) return _openCamera();
+    await _taken;
+    if (mounted && _reviewing) await camera.stop();
   }
 
   Widget _photo(BuildContext context, int n) =>
@@ -135,13 +158,20 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
 
   bool get _hasCamera => Platform.isAndroid || Platform.isIOS;
 
-  Future<void> _add(List<XFile> files) async {
-    for (final f in files) {
-      final bytes = await f.readAsBytes();
-      final corners = await findPageCorners(bytes);
-      if (!mounted) return;
-      _session.addPhoto(bytes, corners);
+  Future<void> _add(List<XFile> files) {
+    Future<void> read() async {
+      for (final f in files) {
+        final bytes = await f.readAsBytes();
+        final corners = await findPageCorners(bytes);
+        if (!mounted) return;
+        _session.addPhoto(bytes, corners);
+      }
     }
+
+    // After the ones before, so the pages keep their order.
+    final done = _added.then((_) => read());
+    _added = done.catchError((Object _) {});
+    return done;
   }
 
   /// Takes a photo with the live camera, staying on the camera.
@@ -150,7 +180,9 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     if (camera == null || _shooting) return;
     _shooting = true;
     try {
-      final shot = await camera.takePicture();
+      final taking = camera.takePicture();
+      _taken = taking.then((_) {}, onError: (Object _) {});
+      final shot = await taking;
       if (shot != null) await _add([shot]);
     } on Object catch (e, stack) {
       if (mounted) {
@@ -193,6 +225,11 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     }
     setState(() => _saving = true);
     try {
+      // A photo just taken is still on its way in.
+      await _taken;
+      await Future<void>.delayed(Duration.zero);
+      await _added;
+      if (!mounted) return;
       final s = _session;
       final pages = <Uint8List>[];
       for (final p in s.pages) {

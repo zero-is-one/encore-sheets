@@ -42,6 +42,24 @@ class FaceMeasurement {
   /// the device is rotated, and the resting head is learned again.
   final int turns;
 
+  /// The same face seen in a mirrored image, where MediaPipe takes left
+  /// for right.
+  FaceMeasurement get unmirrored => FaceMeasurement(
+    yaw: switch (yaw) {
+      final y? => -y,
+      null => null,
+    },
+    pitch: pitch,
+    smile: smile,
+    blinkLeft: blinkRight,
+    blinkRight: blinkLeft,
+    browsUp: browsUp,
+    jawOpen: jawOpen,
+    mouthLeft: mouthRight,
+    mouthRight: mouthLeft,
+    turns: turns,
+  );
+
   bool get hasFace => yaw != null || smile != null;
 }
 
@@ -57,8 +75,7 @@ const quietPitch = 10.0;
 /// Strength, 0–1, a gesture of [size] (1–6) must reach: 0.20 to 0.85.
 double thresholdFor(int size) =>
     0.2 +
-    0.13 *
-        (size.clamp(FaceGestureSetup.minSize, FaceGestureSetup.maxSize) - 1);
+    0.13 * (size.clamp(FaceGestureSetup.minSize, FaceGestureSetup.maxSize) - 1);
 
 /// Below this share of its threshold a gesture is back at rest.
 const restShare = 0.5;

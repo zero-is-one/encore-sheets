@@ -62,6 +62,7 @@ class _Convert {
     bool highlighter = false,
     bool dashed = false,
     bool straight = true,
+    Color? fill,
   }) => InkItem(
     kind: highlighter ? InkKind.highlighter : InkKind.pen,
     layer: layer,
@@ -69,7 +70,7 @@ class _Convert {
     width: math.max(units(width), 0.2),
     opacity: alpha,
     points: [for (final p in points) at(p)],
-    style: InkStyle(dashed: dashed, straight: straight),
+    style: InkStyle(dashed: dashed, straight: straight, fill: fill),
   );
 
   List<InkItem> stroke(MsStroke s) => [
@@ -155,15 +156,18 @@ class _Convert {
             ),
         ];
         return [
-          // A fill becomes a thick ring inside the outline, reaching the
-          // middle: the same look as a filled ellipse.
-          if (s.fill case final fill?)
-            ...lines(
-              [ring(rx / 2, ry / 2)],
-              width: math.max(rx, ry),
-              color: fill,
-            ),
-          ...lines([ring(rx, ry)]),
+          line(
+            ring(rx, ry),
+            color: s.color,
+            width: s.width,
+            alpha: s.alpha,
+            highlighter: s.highlighter,
+            dashed: s.dashed,
+            fill: switch (s.fill) {
+              final fill? => msColor(fill).withValues(alpha: s.alpha),
+              null => null,
+            },
+          ),
         ];
       case MsShapeKind.arrow:
         final [tail, tip] = s.points;

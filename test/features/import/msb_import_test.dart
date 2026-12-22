@@ -16,6 +16,7 @@ import 'package:encore_sheets/features/import/other_apps/other_app.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/shared_layers.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
@@ -458,5 +459,57 @@ void main() {
     expect(line.points.first.dx, closeTo(0.5, 0.01));
     expect(line.points.first.dy, closeTo(0.5, 0.01));
     expect(line.points.last.dx, closeTo(1, 0.01));
+  });
+
+  test('a track with an odd name comes in, the song keeps its place', () async {
+    final f = MsbFixture(await _dir.createTemp('fx'));
+    final a = f.song('Asks');
+    f
+      ..file(a, 'asks.pdf', bytes: await fixturePdf(1, label: 'Asks'))
+      ..audio(a, '/x/What now?.mp3', Uint8List(500));
+    final b = f.song('Follows');
+    f.file(b, 'follows.pdf', bytes: await fixturePdf(1, label: 'Follows'));
+    f.group('Setlists', 'SetlistSong', 'SetlistId', 'Odd gig', [a, b]);
+    final backup = await openMobileSheetsBackup(
+      f.write(),
+      name: 'x',
+      temp: _dir,
+    );
+    await backup.source!.run(
+      OtherAppChoices(parts: OtherAppPart.values.toSet()),
+      progress: (_) {},
+      cancelled: () => false,
+    );
+    final library = Library.shared;
+    final gig = library.setlists.firstWhere((l) => l.name == 'Odd gig');
+    expect(gig.scoreIds.map((id) => library.byId(id).title), [
+      'Asks',
+      'Follows',
+    ]);
+    final track = AudioLibrary.shared.items.singleWhere(
+      (t) => t.scores.contains(gig.scoreIds.first),
+    );
+    expect(track.name, 'What now?');
+  });
+
+  test('a filled ellipse is one shape, filled inside its outline', () {
+    final items = convertMark(
+      const MsShape(
+        page: 0,
+        layer: 0,
+        alpha: 0.5,
+        kind: MsShapeKind.ellipse,
+        points: [(x: 100, y: 100), (x: 300, y: 140)],
+        color: 0xFF0000FF,
+        width: 2,
+        fill: 0xFFFF0000,
+      ),
+      (width: 612, height: 792, left: 0, top: 0),
+      layer: 0,
+    );
+    final i = items.single;
+    expect(i.isFilledShape, isTrue);
+    expect(i.style.fill!.a, closeTo(0.5, 0.01));
+    expect(i.width, lessThan(3));
   });
 }

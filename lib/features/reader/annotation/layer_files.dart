@@ -5,11 +5,13 @@ import 'package:file_selector/file_selector.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/app_work.dart';
+import '../../share/share_export.dart';
 import 'ink/ink_model.dart';
 import 'layers/annotation_layer.dart';
 
 /// Shares layer [l]'s ink on this score as a `.encorelayer` file.
 Future<void> shareLayer(ScoreInk ink, AnnotationLayer l) async {
+  final name = '${safeFileName(l.name)}.encorelayer';
   final bytes = utf8.encode(jsonEncode(ink.exportLayer(l.id, l.name)));
   await AppWork.during(
     () => SharePlus.instance.share(
@@ -17,11 +19,11 @@ Future<void> shareLayer(ScoreInk ink, AnnotationLayer l) async {
         files: [
           XFile.fromData(
             Uint8List.fromList(bytes),
-            name: '${l.name}.encorelayer',
+            name: name,
             mimeType: 'application/json',
           ),
         ],
-        fileNameOverrides: ['${l.name}.encorelayer'],
+        fileNameOverrides: [name],
       ),
     ),
   );

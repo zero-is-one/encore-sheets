@@ -145,4 +145,16 @@ void main() {
       ['apple', 'Étude', 'Yellow', 'zebra'],
     );
   });
+
+  test('Undo of a sort keeps scores added since, and not removed ones', () {
+    final m = SetlistEditorModel(setlist: grade3);
+    expect(_ids(m), [1, 7, 8, 9]);
+    final undo = m.applyOrder(PlayOrder.leastRecent);
+    m
+      ..add(3)
+      ..remove(m.entries.firstWhere((e) => e.scoreId == 7).key);
+    undo();
+    expect(_ids(m), [1, 3, 8, 9]);
+    expect(m.playOrder, PlayOrder.manual);
+  });
 }

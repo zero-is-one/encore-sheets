@@ -86,13 +86,15 @@ abstract final class ScoreEditTools {
     }
     BackupTools.guard(args, by);
     final library = Library.shared;
-    final changed = <Score>[];
+    final changed = <int>{};
     library.batch(() {
       for (final (s, change) in edits) {
-        final after = _apply(s, change);
-        if (after != null) changed.add(after);
+        // As it is now: a change before this one may be to the same score.
+        final after = _apply(library.byId(s.id), change);
+        if (after == null) continue;
+        library.update(after);
+        changed.add(s.id);
       }
-      library.updateAll(changed);
     });
     if (changed.isNotEmpty) {
       AiStore.shared.report(
@@ -103,7 +105,7 @@ abstract final class ScoreEditTools {
     }
     return {
       'changed': changed.length,
-      'scores': [for (final s in changed) scoreJson(library.byId(s.id))],
+      'scores': [for (final id in changed) scoreJson(library.byId(id))],
     };
   }
 

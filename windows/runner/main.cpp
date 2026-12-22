@@ -15,7 +15,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     CreateAndAttachConsole();
   }
 
-  // Files opened with the app go to the copy already running, if any.
+  // Only one copy runs: it gets the files opened with this one, or just
+  // comes forward.
   const std::vector<std::wstring> files = IncomingFiles::FromCommandLine();
   if (IncomingFiles::HandOver(files)) return EXIT_SUCCESS;
   // Listening from here on, before anything slow.

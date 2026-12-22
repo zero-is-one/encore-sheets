@@ -56,12 +56,23 @@ class EnginePianoOutput extends PianoOutput {
   @override
   void prepare(Iterable<int> midis) {
     final list = midis.toList();
+    for (final midi in list) {
+      final wav = _unloaded.remove(midi);
+      if (wav != null) unawaited(_rendered(midi, wav));
+    }
     unawaited(_sampler.start().then((_) => _sampler.want(list)));
   }
 
+  /// Notes rendered while the output couldn't be opened, for another try
+  /// when they are wanted again.
+  final _unloaded = <int, Uint8List>{};
+
   Future<void> _rendered(int midi, Uint8List wav) async {
     final source = await _engine.loadBytes(('piano', midi), wav);
-    if (source == null) return;
+    if (source == null) {
+      _unloaded[midi] = wav;
+      return;
+    }
     _keys[midi] = source;
     onReady?.call(midi);
   }

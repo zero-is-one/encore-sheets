@@ -149,6 +149,8 @@ class ScanCamera extends ChangeNotifier {
   /// Quarter turns clockwise that stand the camera's image upright, as
   /// the live view shows it.
   int _quarterTurns() {
+    // On iOS the camera package turns the frames upright itself.
+    if (Platform.isIOS) return 0;
     final lens = _lens;
     final sensor = lens?.sensorOrientation ?? 0;
     final device = _orientations[_camera?.value.deviceOrientation] ?? 0;

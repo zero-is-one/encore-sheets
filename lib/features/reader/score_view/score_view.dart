@@ -103,6 +103,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   ({PdfDocument document, Object? revision, ScrollPages pages})?
   _scrollPagesCache;
   double? _scrollTarget;
+
+  /// The page the list was last sent to ([_Run._scrollReading]).
+  int? _scrollAsked;
   int _scrollRevision = 0;
   bool _drawAheadScheduled = false;
 
@@ -206,6 +209,10 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   /// The paged view's size, once laid out (for zooms kept as fractions).
   Size? _viewSize;
 
+  /// The page and place on it ([_Zoom._tallPlace]) when the view was
+  /// resized, until its zoom follows.
+  ({int page, double? place})? _resizedFrom;
+
   /// The zoom when a pinch or pan began.
   Matrix4? _zoomAtStart;
   bool get _canHold => _holdSet(ReaderGesture.hold);
@@ -256,7 +263,14 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
         oldWidget.layout.halfView != widget.layout.halfView ||
         oldWidget.scrollMode != widget.scrollMode ||
         (oldWidget.canvasZoom && !widget.canvasZoom)) {
-      _applyZoom();
+      // The same page stays where it was, as far down.
+      final from =
+          _resizedFrom ??
+          (
+            page: oldWidget.page,
+            place: oldWidget.layout.tallPage ? _tallPlace() : null,
+          );
+      _applyZoom(place: from.page == widget.page ? from.place : null);
     }
     if (oldWidget.canvasZoom != widget.canvasZoom) _syncPan();
     if ((oldWidget.page != widget.page && widget.page != _dragTurnPage) ||
@@ -269,7 +283,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
       cancelPageSlide();
     }
     if (widget.scrollMode && widget.page != _scrollPage && _scroll.hasClients) {
-      _scrollPage = widget.page;
+      _scrollPage = _scrollAsked = widget.page;
       _scrollTo(_pageTop(widget.page), jump: widget.jumped);
     }
     if (widget.scrollMode &&
@@ -293,6 +307,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   /// otherwise the page turns in. Its zoom, reflow and scroll position are
   /// its own.
   void _documentChanged() {
+    _resizedFrom = null;
     // Scrolled on into this piece ([_Run]): the list already shows it
     // where it is, and goes on moving as it was.
     final into = _scrollingInto;

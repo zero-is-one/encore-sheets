@@ -69,6 +69,13 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
 
   @override
   void dispose() {
+    // Closed mid-edit (another category, Back): save after this frame, not
+    // while the tree is being torn down.
+    final to = _name.text.trim();
+    if (to.isNotEmpty && to != _c.name) {
+      final (lib, library, uid) = (_lib, widget.libraryUid, _c.uid);
+      Future.microtask(() => lib.editCategory(library, uid, name: to));
+    }
     _name.dispose();
     _nameFocus.dispose();
     _add.dispose();

@@ -110,9 +110,9 @@ extension _ToolActions on _ReaderScreenState {
     final tabs = ReaderTabs.shared;
     switch (a) {
       case ReaderAction.nextTab:
-        _selectTab(tabs.beside(1));
+        _selectTab((tabs..dropDead()).beside(1));
       case ReaderAction.previousTab:
-        _selectTab(tabs.beside(-1));
+        _selectTab((tabs..dropDead()).beside(-1));
       case ReaderAction.newTab:
         _addTab();
       case ReaderAction.closeTab:

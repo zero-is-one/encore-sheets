@@ -199,8 +199,13 @@ class AudioLibrary extends ChangeNotifier {
   }
 
   /// Copies [picked] into the library and puts it on [score].
-  Future<LibraryAudio> importFile(XFile picked, {required int score}) async {
-    final name = picked.name.replaceAll(RegExp(r'\.[^.]+$'), '');
+  Future<LibraryAudio> importFile(
+    XFile picked, {
+    required int score,
+    String? fileName,
+  }) async {
+    fileName ??= picked.name;
+    final name = fileName.replaceAll(RegExp(r'\.[^.]+$'), '');
     if (!persistent || !AppStorage.persistent) {
       return adopt(
         name: name,
@@ -209,7 +214,7 @@ class AudioLibrary extends ChangeNotifier {
         scores: {score},
       );
     }
-    final ext = picked.name.contains('.') ? picked.name.split('.').last : 'm4a';
+    final ext = audioFileExtension(fileName);
     final id = _newId();
     final rel = 'audio/library/$id.$ext';
     final f = AppStorage.file(rel);
@@ -260,3 +265,8 @@ class AudioLibrary extends ChangeNotifier {
     _save();
   }
 }
+
+/// The extension a copy of the track [name] is kept under: its own, or m4a
+/// when that isn't a plain one.
+String audioFileExtension(String name) =>
+    RegExp(r'\.([A-Za-z0-9]{1,8})$').firstMatch(name)?.group(1) ?? 'm4a';
