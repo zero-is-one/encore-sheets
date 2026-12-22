@@ -37,7 +37,8 @@ extension ScoreLayers on ScoreInk {
 
   /// Indexes of the [items] on shown layers, in the order they're drawn:
   /// the bottom layer's first, each layer's in the order they were made.
-  List<int> drawOrder(List<InkItem> items) {
+  /// Given [only], the ones on those layers instead, shown or not.
+  List<int> drawOrder(List<InkItem> items, {Set<int>? only}) {
     // How high each shown layer is; blended neighbors are level.
     final height = <int, int>{};
     final heights = <int>{};
@@ -46,7 +47,7 @@ extension ScoreLayers on ScoreInk {
     for (final l in layers.reversed) {
       if (!(l.blended && (below?.blended ?? false))) at++;
       below = l;
-      if (!l.visible) continue;
+      if (!(only?.contains(l.id) ?? l.visible)) continue;
       height[l.id] = at;
       heights.add(at);
     }

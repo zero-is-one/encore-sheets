@@ -120,4 +120,42 @@ extension _ToolActions on _ReaderScreenState {
       default:
     }
   }
+
+  /// Opens the Scores list, asked for from elsewhere
+  /// ([ScoreBrowse.openAsked]).
+  void _openScores() {
+    if (!_inFront) return _whenBackInFront(#scores, _openScores);
+    if (_annotating) _annotation.finishText();
+    if (_session.performing) _leavePerformance();
+    _update(() {
+      if (_cardOpen) _closeCards();
+      if (_editor != null) _closeEditor();
+      _annotating = _display = false;
+    });
+    if (_crop != null) _leaveCrop();
+    if (_pop != ReaderPop.scores) _openToolPop(ReaderPop.scores);
+  }
+
+  /// The practice tool pinned to the page, between the controls while they
+  /// show. While performing, touches go through it: only turns count then.
+  Widget _pinnedTool(EdgeInsets safe, {required bool aboveSeek}) {
+    final performing = _session.performing;
+    return IgnorePointer(
+      ignoring: performing,
+      child: PinnedToolLayer(
+        tools: _practice,
+        insets: EdgeInsets.fromLTRB(
+          12 + safe.left,
+          safe.top + (_controls && !performing ? 62 + _tabsHeight : 12),
+          12 + safe.right,
+          safe.bottom + (aboveSeek && !performing ? 76 : 12),
+        ),
+        hidden: _pop == ReaderPop.practice ? _practice.selected : null,
+        onOpen: (tool) {
+          _practice.select(tool);
+          _openToolPop(ReaderPop.practice);
+        },
+      ),
+    );
+  }
 }

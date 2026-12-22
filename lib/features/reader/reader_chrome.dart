@@ -84,6 +84,11 @@ extension _Chrome on _ReaderScreenState {
 
     return [
       _connectionNotice(safe),
+      if (!_annotating && !editing)
+        Positioned.fill(
+          key: const ValueKey('pinned-tool'),
+          child: _pinnedTool(safe, aboveSeek: showSeek),
+        ),
       SlideInControls(
         visible:
             (_controls || _reflowPaused) &&

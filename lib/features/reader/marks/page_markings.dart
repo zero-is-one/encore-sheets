@@ -18,6 +18,7 @@ class PageMarkings extends StatelessWidget {
     required this.document,
     required this.page,
     this.paper = Paper.white,
+    this.layers,
     super.key,
   });
 
@@ -32,6 +33,9 @@ class PageMarkings extends StatelessWidget {
   /// takes its text tone.
   final Paper paper;
 
+  /// Draws just these layers (by id) instead of the visible ones.
+  final Set<int>? layers;
+
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: Stack(
@@ -43,7 +47,12 @@ class PageMarkings extends StatelessWidget {
           page: page,
           paper: paper.color,
         ),
-        InkLayer(ink: ScoreInk.of(scoreId), page: page, tone: paper.inkTone),
+        InkLayer(
+          ink: ScoreInk.of(scoreId),
+          page: page,
+          tone: paper.inkTone,
+          layers: layers,
+        ),
       ],
     ),
   );

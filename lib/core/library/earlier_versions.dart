@@ -8,10 +8,12 @@ import '../error_log.dart';
 import '../models/score.dart';
 import '../storage/app_storage.dart';
 import 'library.dart';
+import 'pdf_sources.dart';
 
 /// A score as it was before its PDF was rewritten (a page edit here, or
 /// one that arrived by sync): its [pages] then, and when it was replaced.
-/// [uid], [title] and [composer] are the score's.
+/// [uid], [title] and [composer] are the score's, and [source] is where
+/// that PDF came from (null: not known).
 class EarlierVersion {
   const EarlierVersion({
     required this.id,
@@ -21,6 +23,7 @@ class EarlierVersion {
     required this.pages,
     required this.changedAt,
     required this.bytes,
+    this.source,
   });
 
   factory EarlierVersion._fromJson(Map<String, Object?> j) => EarlierVersion(
@@ -31,6 +34,10 @@ class EarlierVersion {
     pages: j['pages'] as int? ?? 1,
     changedAt: DateTime.parse(j['changedAt']! as String),
     bytes: j['bytes'] as int? ?? 0,
+    source: switch (j['source']) {
+      final Map<Object?, Object?> s => PdfSource.fromJson(s.cast()),
+      _ => null,
+    },
   );
 
   final int id;
@@ -42,6 +49,7 @@ class EarlierVersion {
 
   /// The room its files take.
   final int bytes;
+  final PdfSource? source;
 
   Map<String, Object?> _toJson() => {
     'id': id,
@@ -51,6 +59,7 @@ class EarlierVersion {
     'pages': pages,
     'changedAt': changedAt.toIso8601String(),
     'bytes': bytes,
+    'source': ?source?.toJson(),
   };
 
   EarlierVersion _withUid(String uid) => EarlierVersion(
@@ -61,6 +70,7 @@ class EarlierVersion {
     pages: pages,
     changedAt: changedAt,
     bytes: bytes,
+    source: source,
   );
 }
 
@@ -174,6 +184,7 @@ class EarlierVersions extends ChangeNotifier {
       pages: s.pages,
       changedAt: now,
       bytes: bytes,
+      source: PdfSources.shared.of(s.uid),
     );
 
     final EarlierVersion kept;

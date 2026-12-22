@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/library/library.dart';
 import '../../../core/library/library_import.dart';
+import '../../../core/library/pdf_sources.dart';
 import '../../../core/models/score.dart';
 import '../../../core/models/setlist.dart';
 import '../../reader/marks/bookmark_import.dart';
@@ -195,6 +196,7 @@ class ImportJob {
       libraries: g.libraries
           .where((uid) => library.libraryByUid(uid) != null)
           .toList(),
+      source: fileSources[unit.files.first] ?? PdfSource.file(unit.fileName),
     );
     if (g.genres.isNotEmpty || g.key.isNotEmpty) {
       library.update(

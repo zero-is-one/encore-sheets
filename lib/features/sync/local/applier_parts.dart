@@ -55,6 +55,7 @@ extension on LocalApplier {
     if (s.file != rel || !AppStorage.file(rel).existsSync()) return;
     if ((await fingerprints.of(rel))?.hash == pdf.hash) return;
     await keepEarlierVersion(s);
+    PdfSources.shared.replaced(s.uid, null);
   }
 
   /// A new score can be shown: it's an item, a bundled asset, or its PDF

@@ -9,6 +9,7 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../../settings/prefs_store.dart';
 import '../annotation_session.dart';
 import '../ink/ink_model.dart';
+import '../layers/layers_window_prefs.dart';
 import '../layers/score_layers.dart';
 import '../toolbar_parts.dart';
 import 'rail_prefs.dart';
@@ -40,7 +41,8 @@ void clearInkPage(BuildContext context, AnnotationSession s, int page) {
 }
 
 /// The rail's More menu: the tools left off the rail, then Ruler and
-/// Layers (unless they're on the rail), Clear page and Customize toolbar.
+/// Layers (unless they're on the rail), the Layers window, Clear page and
+/// Customize toolbar.
 class MoreMenu extends StatelessWidget {
   const MoreMenu({required this.session, required this.page, super.key});
 
@@ -59,6 +61,7 @@ class MoreMenu extends StatelessWidget {
         if (!prefs.shows(t)) t,
     ];
     final layer = s.ink?.activeLayer.name ?? '';
+    final window = LayersWindowPrefs.shared;
     return FrostedPanel(
       width: 240,
       padding: const EdgeInsets.all(6),
@@ -92,6 +95,16 @@ class MoreMenu extends StatelessWidget {
               trailing: layer,
               onTap: s.openLayers,
             ),
+          MenuRow(
+            icon: TablerIcons.picture_in_picture,
+            label: l10n.layersWindow,
+            trailing: window.open ? l10n.commonOn : l10n.commonOff,
+            onTap: () {
+              window.show(on: !window.open);
+              PrefsStore.save();
+              s.update(s.closePopovers);
+            },
+          ),
           MenuRow(
             icon: TablerIcons.trash,
             label: l10n.annotationClearPage,

@@ -22,6 +22,8 @@ Before files come in, **Import settings** asks how to treat them, and remembers 
 
 With **Use the PDF’s own title** on, a PDF's title field shows the title saved inside it, if it has one; a title you type is kept either way.
 
+After several scores come in, a message says how many were added. Tap **Show them** to open **Scores** on just those, ready to check or edit together. Tap the **Just added** chip to see the whole list again.
+
 If a file can't be imported, the results say why, and **Retry failed** tries again. A PDF with a password has to have it removed first.
 
 ### Scan paper music

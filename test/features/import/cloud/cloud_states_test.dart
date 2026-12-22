@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/library/pdf_sources.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_drive.dart';
@@ -119,6 +120,9 @@ class _Drive implements CloudDrive {
 
   @override
   Future<List<CloudEntry>> list(CloudEntry? folder) => _answer(const []);
+
+  @override
+  Future<CloudEntry?> latest(CloudEntry file) => _answer(file);
 
   @override
   Future<Uint8List> download(CloudEntry file) => _answer(Uint8List(0));
@@ -252,7 +256,8 @@ void main() {
           }
           final id = r.url.pathSegments.last;
           if (id == 'about') return _anna();
-          if (r.url.queryParameters['fields'] == 'name') {
+          if (r.url.queryParameters['fields'] case final f?
+              when f.startsWith('name')) {
             final name = id == 'f1' ? 'Sonata.pdf' : 'notes.xlsx';
             return http.Response(jsonEncode({'name': name}), 200);
           }
@@ -264,6 +269,9 @@ void main() {
 
     final files = result()!;
     expect(files.map((f) => f.name), ['Sonata.pdf']);
+    // Where to look for a newer copy later.
+    final source = fileSources[files.single]!;
+    expect((source.account, source.file), (old.id, 'f1'));
     expect(await files.single.readAsString(), '%PDF');
     // The .xlsx was looked at, never downloaded.
     expect(asked.where((u) => u.contains('alt=media')), hasLength(1));
@@ -293,7 +301,7 @@ void main() {
           if (id == 'about') return _anna();
           asked.add(r.url);
           if (id == 'f2') return http.Response('', 404);
-          if (r.url.queryParameters['fields'] == 'name') {
+          if (r.url.queryParameters.containsKey('fields')) {
             return http.Response(jsonEncode({'name': '$id.pdf'}), 200);
           }
           return http.Response('%PDF', 200);

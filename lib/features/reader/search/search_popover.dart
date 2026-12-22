@@ -17,6 +17,7 @@ import '../open_reader.dart';
 import '../settings/setting_entries.dart';
 import '../widgets/reader_tools.dart';
 import 'library_search.dart';
+import 'note_search.dart';
 import 'recent_searches.dart';
 import 'search_grip.dart';
 import 'search_pills.dart';
@@ -29,7 +30,7 @@ import 'search_results.dart';
 /// used lately as one line of pills ([SearchPills]), then recent scores
 /// and the setlists: side by side when there's room, one above the other
 /// when not. Typing lists the best match first, then every match of
-/// each kind under its heading. ↑ ↓ step through the rows and Enter
+/// each kind under its heading, with what the user wrote in the scores. ↑ ↓ step through the rows and Enter
 /// opens the tinted one.
 ///
 /// A score or setlist opens in the reader, a tool opens as from the Tools
@@ -92,6 +93,9 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
   /// Pages whose printed text matches [_query], once the index answers.
   List<PageHit> _pages = const [];
   Timer? _pageSearch;
+
+  /// What the user wrote that matches [_query].
+  List<WrittenNote> _notes = const [];
 
   /// The row picked with ↑ ↓; null until then (while searching, the first
   /// row is tinted instead).
@@ -172,6 +176,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
       _query = q;
       _selected = null;
       _pages = const [];
+      _notes = const [];
     });
     _findPages(q);
   }
@@ -188,13 +193,17 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
         const [];
   }
 
-  /// Asks the text index for pages matching [q], a moment after typing
-  /// stops.
+  /// Looks for [q] in what the user wrote, then asks the text index for
+  /// pages matching it, a moment after typing stops.
   void _findPages(String q) {
     _pageSearch?.cancel();
     final search = widget.searchPages ?? _searchHere;
-    if (q.trim().length < 3) return;
+    final length = q.trim().length;
+    if (length < 2) return;
     _pageSearch = Timer(const Duration(milliseconds: 200), () async {
+      _notes = WrittenNotes.shared.find(q);
+      if (_notes.isNotEmpty) rebuildWhenShown();
+      if (length < 3) return;
       final request = _pageSearch;
       final List<PageHit> hits;
       try {
@@ -340,6 +349,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
       recent: _recent,
       recentTick: _recentTick,
       pages: _pages,
+      notes: _notes,
     );
     final at = _selection(items, searching);
     final selected = at == null ? null : items[at];

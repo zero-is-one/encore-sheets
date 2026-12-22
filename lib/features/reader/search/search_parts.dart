@@ -12,6 +12,7 @@ import '../reader_models.dart';
 import '../settings/setting_entries.dart';
 import '../widgets/reader_tools.dart';
 import 'library_search.dart';
+import 'note_search.dart';
 
 /// A section's heading in capitals.
 class SearchHeading extends StatelessWidget {
@@ -94,8 +95,8 @@ class SearchItemRow extends StatelessWidget {
     final l10n = context.l10n;
     final item = this.item;
     final _RowParts parts = switch (item) {
-      (score: final Score s, setlist: _, tool: _, setting: _, hit: final _?) =>
-        (null, s.title, '', null, false),
+      (score: final Score s, setlist: _, tool: _, setting: _, hit: final h?) =>
+        (_noteTile(h.note), s.title, '', null, false),
       (score: final Score s, setlist: _, tool: _, setting: _, hit: _) => _score(
         l10n,
         s,
@@ -147,7 +148,15 @@ class SearchItemRow extends StatelessWidget {
               if (leading != null) ...[leading, const SizedBox(width: 12)],
               Expanded(
                 child: switch (item.hit) {
-                  final h? => _hitTexts(title, l10n.findPage(h.page + 1), h),
+                  final h? when h.note != null => _noteTexts(
+                    _noteWhere(l10n, title, h),
+                    h,
+                  ),
+                  final h? => _hitTexts(
+                    title,
+                    l10n.findPage((h.page ?? 0) + 1),
+                    h,
+                  ),
                   null => _texts(title, sub, lit: lit),
                 },
               ),
@@ -157,6 +166,26 @@ class SearchItemRow extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The picture for what a note is; null for a printed page's match.
+  static Widget? _noteTile(NoteKind? kind) => switch (kind) {
+    null => null,
+    NoteKind.text => const _IconTile(TablerIcons.typography),
+    NoteKind.bookmark => const _IconTile(TablerIcons.bookmark),
+    NoteKind.practice => const _IconTile(TablerIcons.note),
+    NoteKind.button => const _IconTile(TablerIcons.square_rounded),
+  };
+
+  /// What a note is, the score it's in and its page.
+  static String _noteWhere(AppLocalizations l10n, String title, TextHit h) {
+    final what = switch (h.note!) {
+      NoteKind.text => l10n.searchNoteTyped(title),
+      NoteKind.bookmark => l10n.searchNoteBookmark(title),
+      NoteKind.practice => l10n.searchNotePractice(title),
+      NoteKind.button => l10n.searchNoteButton(title),
+    };
+    return [what, if (h.page case final p?) l10n.findPage(p + 1)].join(' · ');
   }
 
   static const _RowParts _nothing = (null, '', '', null, false);
@@ -274,6 +303,47 @@ class _IconTile extends StatelessWidget {
   );
 }
 
+/// [snippet] in pieces, its matches in amber.
+List<TextSpan> _snippetSpans(String snippet) {
+  const amber = TextStyle(color: EncoreColors.amber);
+  final spans = <TextSpan>[];
+  for (final (i, part) in snippet.split(hitStart).indexed) {
+    final end = i == 0 ? -1 : part.indexOf(hitEnd);
+    if (end >= 0) {
+      spans.add(TextSpan(text: part.substring(0, end), style: amber));
+    }
+    spans.add(TextSpan(text: part.substring(end + 1)));
+  }
+  return spans;
+}
+
+/// A note's lines: its words, the match in amber, then [where] it is.
+Widget _noteTexts(String where, TextHit hit) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Text.rich(
+      TextSpan(children: _snippetSpans(hit.snippet)),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: EncoreText.sans(
+        size: TextSize.body,
+        weight: FontWeight.w500,
+        color: Colors.white,
+      ),
+    ),
+    Text(
+      where,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: EncoreText.sans(
+        size: TextSize.footnote,
+        color: EncoreColors.textMuted,
+      ),
+    ),
+  ],
+);
+
 /// A page hit's lines: the score's title, then the page and the words
 /// around the match, the match in amber.
 Widget _hitTexts(String title, String page, TextHit hit) {
@@ -281,22 +351,7 @@ Widget _hitTexts(String title, String page, TextHit hit) {
     size: TextSize.footnote,
     color: EncoreColors.textMuted,
   );
-  final spans = <TextSpan>[TextSpan(text: '$page · ')];
-  for (final (i, part) in hit.snippet.split(hitStart).indexed) {
-    if (i == 0) {
-      spans.add(TextSpan(text: part));
-      continue;
-    }
-    final end = part.indexOf(hitEnd);
-    spans
-      ..add(
-        TextSpan(
-          text: end < 0 ? part : part.substring(0, end),
-          style: muted.copyWith(color: EncoreColors.amber),
-        ),
-      )
-      ..add(TextSpan(text: end < 0 ? '' : part.substring(end + 1)));
-  }
+  final spans = [TextSpan(text: '$page · '), ..._snippetSpans(hit.snippet)];
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,

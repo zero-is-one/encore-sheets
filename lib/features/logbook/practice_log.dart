@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/storage/app_storage.dart';
@@ -147,6 +149,47 @@ class PracticeLog extends ChangeNotifier {
       if (day.isEmpty) _days.remove(key);
     }
     return gone;
+  }
+
+  /// The player's own correction of an entry (the Logbook's pencil): its
+  /// [minutes] or [views] that day, saved. Returns what undoes it, which
+  /// keeps anything played since; null when nothing changed.
+  VoidCallback? fix(DateTime date, String id, {int? minutes, int? views}) {
+    final t = _sample ? null : _days[_key(date)]?[id];
+    if (t == null) return null;
+    final (seconds, opens) = (t.seconds, t.views);
+    // Shown rounded: the same minutes again keep the seconds.
+    final same = minutes == null || minutes == (seconds / 60).round();
+    correct(date, id, minutes: same ? null : minutes, views: views);
+    final (lessSeconds, lessViews) = (seconds - t.seconds, opens - t.views);
+    if (lessSeconds == 0 && lessViews == 0) return null;
+    changed();
+    return () => _putBack(date, id, t.title, lessSeconds, lessViews);
+  }
+
+  /// Takes out what's logged for [id] on [date], and saves. Returns what
+  /// undoes it, as [fix] does.
+  VoidCallback? remove(DateTime date, String id) {
+    final t = _sample ? null : _days[_key(date)]?[id];
+    if (t == null) return null;
+    erase(date: date, id: id);
+    changed();
+    return () => _putBack(date, id, t.title, t.seconds, t.views);
+  }
+
+  void _putBack(
+    DateTime date,
+    String id,
+    String title,
+    int seconds,
+    int views,
+  ) {
+    final day = _days.putIfAbsent(_key(date), () => {});
+    final t = day.putIfAbsent(id, () => _Tally(title));
+    t
+      ..seconds = math.max(0, t.seconds + seconds)
+      ..views = math.max(0, t.views + views);
+    changed();
   }
 
   /// The last [days] days, oldest first, ending today: by default every

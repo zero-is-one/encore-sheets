@@ -147,7 +147,9 @@ class IncomingImports {
     if (added.length == 1 && after != AfterImport.stay) {
       return opener(state, added.first, after == AfterImport.details);
     }
-    if (added.isNotEmpty) toast(l10n.browseScoresAdded(added.length));
+    if (state.overlay case final overlay? when added.isNotEmpty) {
+      showScoresAdded(overlay, l10n, added);
+    }
     // The welcome screen has nothing left to ask.
     if (wasEmpty) {
       final library = Library.shared;

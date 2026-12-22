@@ -4,6 +4,7 @@ import 'dart:io';
 import '../../core/library/earlier_versions.dart';
 import '../../core/library/library.dart';
 import '../../core/library/library_import.dart';
+import '../../core/library/pdf_sources.dart';
 import '../../core/models/score.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
@@ -63,15 +64,15 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
   final content = await EarlierVersions.shared.read(v);
   final revision = Library.revisionOf(score.id);
   // The limits wait until [v] is back: it may be the one over them.
-  final replaced = await keepEarlierVersion(
-    score,
-    settle: const Duration(minutes: 1),
-  );
+  // A PDF that's gone missing can't be kept, but can be put back.
+  final replaced = Library.isMissing(score)
+      ? null
+      : await keepEarlierVersion(score, settle: const Duration(minutes: 1));
   try {
-    await _putBack(score, content, v.changedAt);
+    await _putBack(score, content, v);
   } on Object {
     // Nothing was replaced: a copy of what's there needn't push [v] out.
-    if (Library.revisionOf(score.id) == revision) {
+    if (replaced != null && Library.revisionOf(score.id) == revision) {
       EarlierVersions.shared.remove(replaced);
     }
     rethrow;
@@ -87,17 +88,19 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
 Future<void> undoToEarlierVersion(EarlierVersion v) async {
   final score = scoreOfVersion(v);
   if (score == null) return;
-  await _putBack(score, await EarlierVersions.shared.read(v), v.changedAt);
+  await _putBack(score, await EarlierVersions.shared.read(v), v);
   EarlierVersions.shared.remove(v);
 }
 
 Future<void> _putBack(
   Score score,
   EarlierContent content,
-  DateTime changedAt,
+  EarlierVersion version,
 ) async {
   final library = Library.shared;
+  final changedAt = version.changedAt;
   await library.replacePdf(score, content.pdf);
+  PdfSources.shared.replaced(score.uid, version.source);
   ScoreInk.of(score.id).restorePackage(content.ink);
   final marks = marksFromJson(score.id, content.marks);
   if (content.marks[_audioCues] case final Map<Object?, Object?> cues) {
@@ -158,6 +161,7 @@ Future<Score> earlierVersionAsScore(
     composer: v.composer,
     tags: from?.tags ?? const [],
     libraries: from?.libraries ?? const [],
+    source: v.source,
   );
   if (from != null) library.update(made.copyWith(era: from.era));
   ScoreInk.of(made.id).readPackage(content.ink);

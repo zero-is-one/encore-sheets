@@ -1,0 +1,128 @@
+import 'dart:typed_data';
+
+import 'package:file_selector/file_selector.dart';
+
+import '../../../../core/library/earlier_versions.dart';
+import '../../../../core/library/library.dart';
+import '../../../../core/library/library_import.dart';
+import '../../../../core/library/pdf_pages.dart';
+import '../../../../core/library/pdf_sources.dart';
+import '../../../../core/library/pick_pdf.dart';
+import '../../../../core/models/score.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../pages/page_editor_actions.dart';
+import '../../../trash/earlier_version_actions.dart';
+import '../../annotation/ink/ink_model.dart';
+import '../../marks/score_marks.dart';
+import '../../practice/practice_cues.dart';
+
+/// A PDF chosen to take the place of a score's.
+class NewPdf {
+  const NewPdf({
+    required this.bytes,
+    required this.pages,
+    required this.source,
+  });
+
+  final Uint8List bytes;
+  final int pages;
+  final PdfSource source;
+}
+
+/// A chosen file that can't be a score's PDF: damaged, not a PDF, or
+/// ([locked]) one that asks for a password.
+class UnreadablePdf implements Exception {
+  const UnreadablePdf({required this.locked});
+
+  final bool locked;
+}
+
+/// [bytes] as a [NewPdf]. Throws an [UnreadablePdf].
+Future<NewPdf> newPdf(Uint8List bytes, PdfSource source) async {
+  final (:pages, :locked) = await checkPdf(bytes);
+  if (pages == null) throw UnreadablePdf(locked: locked);
+  return NewPdf(bytes: bytes, pages: pages, source: source);
+}
+
+/// Asks for a PDF; null when cancelled. Throws an [UnreadablePdf].
+Future<NewPdf?> pickNewPdf([Future<XFile?> Function() pick = pickPdf]) async {
+  final file = await pick();
+  if (file == null) return null;
+  return newPdf(await file.readAsBytes(), PdfSource.file(file.name));
+}
+
+/// The score whose PDF [score] shows: itself, or for a piece inside a
+/// bigger PDF, the score that has it.
+Score pdfOwner(Score score) => Library.shared.parentOf(score) ?? score;
+
+/// For each of a new PDF's [pages], the page of the [old] one it takes the
+/// place of, when old page 0 is new page [shift] (which may be negative:
+/// the new PDF starts further on).
+List<int?> matchedPages({
+  required int old,
+  required int pages,
+  required int shift,
+}) => [
+  for (var i = 0; i < pages; i++)
+    if (i - shift >= 0 && i - shift < old) i - shift else null,
+];
+
+/// How many of [score]'s pages with something on them have no page in a
+/// new PDF matched as [order].
+int markedPagesLost(Score score, List<int?> order) {
+  final kept = {...order.nonNulls};
+  final ink = ScoreInk.of(score.id);
+  final marks = ScoreMarks.of(score.id);
+  final marked = {
+    for (final MapEntry(:key, :value) in ink.pages.entries)
+      if (value.isNotEmpty) key,
+    for (final b in marks.bookmarks) b.start,
+    for (final b in marks.buttons) b.page,
+    for (final l in marks.links) ...[l.from, l.to],
+  };
+  return marked.where((p) => !kept.contains(p)).length;
+}
+
+/// Whether [score] has pages cropped or straightened.
+bool hasCrops(Score score) {
+  final marks = ScoreMarks.of(score.id);
+  return marks.crops.isNotEmpty || marks.angles.isNotEmpty;
+}
+
+/// Gives [score] the PDF [to], old page 0 being its page [shift]. Ink,
+/// marks and the audio's page turns follow their pages. What was measured
+/// from the old pages (crops, the systems Reflow found) starts over. The
+/// score as it was is kept as an earlier version, which is returned; null
+/// when its PDF was missing, so there was nothing to keep.
+Future<EarlierVersion?> replaceScorePdf(
+  Score score,
+  NewPdf to, {
+  int shift = 0,
+}) async {
+  final now = Library.shared.liveScore(score.id);
+  if (now == null) throw StateError('The score is gone');
+  if (!pagesInHand.add(now.id)) {
+    throw StateError('Its pages are being changed');
+  }
+  try {
+    final before = Library.isMissing(now)
+        ? null
+        : await keepEarlierVersion(
+            now,
+            settle: undoToastDuration + const Duration(seconds: 1),
+          );
+    await Library.shared.replacePdf(now, to.bytes);
+    PdfSources.shared.replaced(now.uid, to.source.copyWith(at: DateTime.now()));
+    final order = matchedPages(old: now.pages, pages: to.pages, shift: shift);
+    ScoreInk.of(now.id).remapPages(order);
+    ScoreMarks.of(now.id)
+      ..crops.clear()
+      ..angles.clear()
+      ..zones.clear()
+      ..remapPages(order);
+    PracticeCues.remapPages(now.id, order);
+    return before;
+  } finally {
+    pagesInHand.remove(now.id);
+  }
+}

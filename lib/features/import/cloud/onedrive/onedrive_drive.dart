@@ -90,6 +90,21 @@ class OneDriveDrive implements CloudDrive {
   }
 
   @override
+  Future<CloudEntry?> latest(CloudEntry file) => _guard(() async {
+    final (j, r) = await _graph.getJson(GraphClient.item(file.id));
+    if (j == null) {
+      if (r.statusCode == 404) return null;
+      _fail(r);
+    }
+    return CloudEntry(
+      id: file.id,
+      name: j['name'] as String? ?? file.name,
+      size: (j['size'] as num?)?.toInt(),
+      modified: DateTime.tryParse(j['lastModifiedDateTime'] as String? ?? ''),
+    );
+  });
+
+  @override
   Future<Uint8List> download(CloudEntry file) => _guard(() async {
     final (j, r) = await _graph.getJson(GraphClient.item(file.id));
     if (j == null) _fail(r);

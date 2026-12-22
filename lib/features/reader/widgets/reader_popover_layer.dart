@@ -337,6 +337,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
       ),
       ReaderPop.practice => PracticePopover(
         tools: at.practice,
+        onPinned: does.onDismiss,
         notes: NotesPanel(
           // A setlist's next piece has notes, and a half-typed one, of its
           // own.

@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/library/pdf_sources.dart';
 import '../../../../core/net/moving_send.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
@@ -18,6 +19,7 @@ import '../../job/import_units.dart';
 import '../cloud_accounts.dart';
 import '../cloud_drive.dart';
 import '../cloud_service.dart';
+import '../cloud_source.dart';
 import '../oauth/oauth.dart';
 import '../widgets/cloud_dialog.dart';
 import 'google_drive.dart';
@@ -79,6 +81,7 @@ class GooglePickView extends StatefulWidget {
 
 class _GooglePickViewState extends State<GooglePickView> {
   static const _api = 'https://www.googleapis.com/drive/v3';
+  static const _fields = 'name,size,modifiedTime';
 
   /// Files on shared drives (a school's, a church's) too: without it Drive
   /// says there are none.
@@ -117,15 +120,20 @@ class _GooglePickViewState extends State<GooglePickView> {
           () => oauthAuthorize(googlePickerConfig(account: widget.account)))();
       if (run != _run) return;
       signedIn = true;
-      await _keepAccount(tokens, run);
-      if (run != _run) return;
+      final account = await _keepAccount(tokens, run);
+      if (account == null || run != _run) return;
       final ids = (answer['picked_file_ids'] ?? '')
           .split(',')
           .map((s) => s.trim())
           .where((s) => s.isNotEmpty)
           .toList();
       if (ids.isEmpty) throw const OAuthFailed('nothing picked');
-      final (:files, :failed) = await _download(ids, tokens.access, run);
+      final (:files, :failed) = await _download(
+        ids,
+        tokens.access,
+        account,
+        run,
+      );
       if (run != _run || !mounted) return;
       if (files.isEmpty) throw const OAuthFailed('nothing importable');
       if (failed > 0) {
@@ -146,14 +154,15 @@ class _GooglePickViewState extends State<GooglePickView> {
   }
 
   /// Connects the account signed in with, even when nothing was picked.
-  Future<void> _keepAccount(OAuthTokens tokens, int run) async {
+  /// Null when cancelled meanwhile.
+  Future<CloudAccount?> _keepAccount(OAuthTokens tokens, int run) async {
     final fallback = context.l10n.cloudServiceGoogleDrive;
     final name = await GoogleDrive.accountName(
       tokens.access,
       client: widget.client,
     );
-    if (run != _run) return;
-    await widget.accounts.signedIn(
+    if (run != _run) return null;
+    return widget.accounts.signedIn(
       service: CloudService.googleDrive,
       name: name.isEmpty ? fallback : name,
       secret: jsonEncode(tokens.toJson()),
@@ -165,6 +174,7 @@ class _GooglePickViewState extends State<GooglePickView> {
   Future<({List<XFile> files, int failed})> _download(
     List<String> ids,
     String access,
+    CloudAccount account,
     int run,
   ) async {
     final c = widget.client ?? http.Client();
@@ -179,18 +189,23 @@ class _GooglePickViewState extends State<GooglePickView> {
         try {
           final meta = await _get(
             c,
-            '$_api/files/$id?fields=name$_all',
+            '$_api/files/$id?fields=$_fields$_all',
             headers,
           );
-          final name =
-              (jsonDecode(utf8.decode(meta)) as Map)['name'] as String? ?? id;
+          final entry = GoogleDrive.entryOf(
+            id,
+            (jsonDecode(utf8.decode(meta)) as Map).cast(),
+          );
+          final name = entry.name;
           if (!ImportKind.importable.contains(extensionOf(name))) continue;
           final bytes = await _get(
             c,
             '$_api/files/$id?alt=media$_all',
             headers,
           );
-          out.add(cloudFile(name, bytes));
+          final file = cloudFile(name, bytes);
+          fileSources[file] = cloudSource(account, entry);
+          out.add(file);
         } on Object catch (e) {
           debugPrint('Google Drive picker: $e');
           problem = e;

@@ -46,12 +46,29 @@ class _LogbookScreenState extends State<LogbookScreen> {
   var _tab = 0;
 
   /// Every day logged, for goals and reports.
-  late final _logs = widget.logs ?? PracticeLog.shared.days();
+  late List<DayLog> _logs = _read();
+
+  List<DayLog> _read() => widget.logs ?? PracticeLog.shared.days();
 
   /// The days the Analytics tab charts.
-  late final _recent = _logs.length > logbookChartDays
+  List<DayLog> get _recent => _logs.length > logbookChartDays
       ? _logs.sublist(_logs.length - logbookChartDays)
       : _logs;
+
+  @override
+  void initState() {
+    super.initState();
+    PracticeLog.shared.addListener(_logChanged);
+  }
+
+  @override
+  void dispose() {
+    PracticeLog.shared.removeListener(_logChanged);
+    super.dispose();
+  }
+
+  /// An entry was corrected: the charts, goals and reports follow.
+  void _logChanged() => setState(() => _logs = _read());
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +76,10 @@ class _LogbookScreenState extends State<LogbookScreen> {
     final content = IndexedStack(
       index: _tab,
       children: [
-        AnalyticsTab(logs: _recent),
+        AnalyticsTab(
+          logs: _recent,
+          editable: widget.logs == null && !PracticeLog.shared.isSample,
+        ),
         GoalsTab(logs: _logs),
         ReportsTab(logs: _logs),
       ],

@@ -109,8 +109,38 @@ class GoogleDrive implements CloudDrive {
   }
 
   @override
-  Future<Uint8List> download(CloudEntry file) async =>
-      (await _get(Uri.parse('$_api/files/${file.id}?alt=media'))).bodyBytes;
+  Future<CloudEntry?> latest(CloudEntry file) async {
+    final http.Response r;
+    try {
+      r = await _get(
+        Uri.parse(
+          // On a shared drive too, where a picked file may be.
+          '$_api/files/${file.id}?fields=id,name,size,modifiedTime,trashed'
+          '&supportsAllDrives=true',
+        ),
+      );
+    } on CloudError catch (e) {
+      if (e.status == 404) return null;
+      rethrow;
+    }
+    final m = (jsonDecode(utf8.decode(r.bodyBytes)) as Map)
+        .cast<String, Object?>();
+    if (m['trashed'] == true) return null;
+    return entryOf(file.id, m);
+  }
+
+  /// The file [id] as Drive's answer [m] describes it.
+  static CloudEntry entryOf(String id, Map<String, Object?> m) => CloudEntry(
+    id: id,
+    name: m['name'] as String? ?? id,
+    size: int.tryParse('${m['size'] ?? ''}'),
+    modified: DateTime.tryParse('${m['modifiedTime'] ?? ''}'),
+  );
+
+  @override
+  Future<Uint8List> download(CloudEntry file) async => (await _get(
+    Uri.parse('$_api/files/${file.id}?alt=media&supportsAllDrives=true'),
+  )).bodyBytes;
 
   /// The signed-in user's email (or name), read with a fresh [access]
   /// token.

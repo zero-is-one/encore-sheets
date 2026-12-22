@@ -121,4 +121,37 @@ void main() {
     expect(find.text('Share PDF'), findsOneWidget);
     expect(find.text('PERIOD'), findsOneWidget);
   });
+
+  testWidgets('the pencil on an entry changes its minutes, with Undo', (
+    tester,
+  ) async {
+    final log = PracticeLog.shared..enabled = true;
+    addTearDown(() => log.enabled = false);
+    int minutes() => log
+        .days(days: 1)
+        .single
+        .items
+        .where((e) => e.id == 's9020')
+        .fold(0, (sum, e) => sum + e.minutes);
+    log.record(scoreId: 9020, title: 'Gavotte', seconds: 600);
+    await _pump(tester, const Size(1280, 1600));
+    await tester.tap(find.byTooltip('Edit Gavotte'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '42');
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    expect(minutes(), 42);
+    expect(find.text('Entry changed'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(minutes(), 10);
+
+    await tester.tap(find.byTooltip('Edit Gavotte'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(minutes(), 0);
+    expect(find.byTooltip('Edit Gavotte'), findsNothing);
+    await tester.pump(const Duration(seconds: 20));
+  });
 }

@@ -9,6 +9,7 @@ import '../score_sections.dart';
 import 'created_filter_section.dart';
 import 'filter_choices.dart';
 import 'filter_header_controls.dart';
+import 'missing_filter.dart';
 import 'pages_filter_section.dart';
 import 'score_filters.dart';
 
@@ -156,6 +157,12 @@ List<Widget> scoreFilterSections({
           onToggle: (t) => onChange(f.copyWith(tags: toggled(f.tags, t))),
         ),
       ),
+    ?missingFilterSection(
+      l10n: l10n,
+      scores: scores,
+      selected: f.missing,
+      onChange: (m) => onChange(f.copyWith(missing: m)),
+    ),
     if (onManageCategories != null)
       Align(
         alignment: AlignmentDirectional.centerStart,
@@ -177,6 +184,19 @@ List<ActiveFilter> scoreActiveFilters({
 }) {
   final f = filters;
   return [
+    if (f.justAdded != null)
+      (
+        label: l10n.browseFilterJustAdded,
+        onRemove: () => onChange(f.copyWith(clearJustAdded: true)),
+      ),
+    if (f.missing.isNotEmpty)
+      (
+        label: [
+          for (final d in MissingDetail.values)
+            if (f.missing.contains(d)) d.label(l10n),
+        ].join(', '),
+        onRemove: () => onChange(f.copyWith(missing: {})),
+      ),
     if (f.genres.isNotEmpty)
       (
         label: f.genres.join(', '),

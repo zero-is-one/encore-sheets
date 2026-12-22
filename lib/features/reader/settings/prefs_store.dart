@@ -6,6 +6,7 @@ import '../../../core/values/recent_values.dart';
 import '../../face/face_settings.dart';
 import '../annotation/annotation_session.dart';
 import '../annotation/drawing_presets.dart';
+import '../annotation/layers/layers_window_prefs.dart';
 import '../annotation/layers/shared_layers.dart';
 import '../annotation/rail/rail_prefs.dart';
 import '../annotation/rail/tool_settings.dart';
@@ -107,6 +108,7 @@ abstract final class PrefsStore {
     'stamps': StampPrefs.shared.toJson(),
     'recentValues': RecentValues.shared.toJson(),
     'annotationRail': RailPrefs.shared.toJson(),
+    'layersWindow': LayersWindowPrefs.shared.toJson(),
     'annotationTools': ToolSettings.shared.toJson(),
     'linkLook': LinkLook.shared.toJson(),
     'pinnedTools': pinnedToolsToJson(),
@@ -173,6 +175,7 @@ abstract final class PrefsStore {
     StampPrefs.shared.fromJson(map(j['stamps']));
     RecentValues.shared.fromJson(map(j['recentValues']));
     RailPrefs.shared.fromJson(map(j['annotationRail']));
+    LayersWindowPrefs.shared.fromJson(map(j['layersWindow']));
     ToolSettings.shared.fromJson(map(j['annotationTools']));
     LinkLook.shared.fromJson(map(j['linkLook']));
     pinnedToolsFromJson(j['pinnedTools']);

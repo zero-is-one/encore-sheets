@@ -29,6 +29,7 @@ import '../theme/category_colors.dart';
 import '../values/value_match.dart';
 import 'earlier_versions.dart';
 import 'last_played.dart';
+import 'pdf_sources.dart';
 
 part 'library_changes.dart';
 part 'library_adopt.dart';

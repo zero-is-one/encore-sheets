@@ -156,6 +156,16 @@ class WebDavDrive implements CloudDrive {
   }
 
   @override
+  Future<CloudEntry?> latest(CloudEntry file) async {
+    try {
+      return (await _propfindAt(Uri.parse(file.id), '0')).firstOrNull;
+    } on CloudError catch (e) {
+      if (e.status == 404) return null;
+      rethrow;
+    }
+  }
+
+  @override
   Future<Uint8List> download(CloudEntry file) async {
     final r = await _send('GET', Uri.parse(file.id));
     if (r.statusCode >= 300) _throwFor(r);

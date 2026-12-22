@@ -6,6 +6,7 @@ import 'package:image/image.dart' as img;
 
 import '../../../../core/library/library.dart';
 import '../../../../core/library/library_import.dart';
+import '../../../../core/library/pdf_sources.dart';
 import '../../../../core/models/score.dart';
 import '../../../../core/storage/app_storage.dart';
 import '../../../../core/theme/encore_colors.dart';
@@ -216,6 +217,11 @@ class MsbImportJob {
           bytes,
           fileName: file.name,
           pages: stored.pages,
+          source: PdfSource(
+            origin: PdfOrigin.otherApp,
+            name: file.name,
+            from: OtherApp.mobileSheets.name,
+          ),
         );
         source.fingerprints.remember(stored.sha, score);
         return (
@@ -260,6 +266,10 @@ class MsbImportJob {
           fileName: '${song.title}.pdf',
           title: song.title,
           pages: built.pages,
+          source: PdfSource(
+            origin: PdfOrigin.otherApp,
+            from: OtherApp.mobileSheets.name,
+          ),
         );
         source.fingerprints.remember(plan.fingerprint, score);
         return (
@@ -286,6 +296,11 @@ class MsbImportJob {
         bytes,
         fileName: file.name,
         pages: stored.pages,
+        source: PdfSource(
+          origin: PdfOrigin.otherApp,
+          name: file.name,
+          from: OtherApp.mobileSheets.name,
+        ),
       );
       source.fingerprints.remember(stored.sha, parent);
     }

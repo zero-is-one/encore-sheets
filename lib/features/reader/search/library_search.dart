@@ -5,13 +5,15 @@ import '../../../core/window_mode.dart';
 import '../browse/score_filter.dart';
 import '../settings/setting_entries.dart';
 import '../widgets/reader_tools.dart';
+import 'note_search.dart';
 
-/// Where a score's printed text matched: its 0-based [page], and the
-/// words around the match (the match marked, see `hitStart`).
-typedef TextHit = ({int page, String snippet});
+/// Where a score's printed text matched, or something written in it (what
+/// [note] is): its 0-based [page] (null: a note for the whole score), and
+/// the words around the match (the match marked, see `hitStart`).
+typedef TextHit = ({int? page, String snippet, NoteKind? note});
 
 /// One thing the search popover lists: a score, setlist, tool or setting,
-/// or a score's page whose text matched ([hit]).
+/// or a score's page whose text or notes matched ([hit]).
 typedef SearchItem = ({
   Score? score,
   Setlist? setlist,
