@@ -57,6 +57,14 @@ void main() {
   });
 
   group('editing values of several scores', () {
+    test('of very many, the first show, and those all scores have', () {
+      final counts = {for (var i = 0; i < 9; i++) 'v$i': i == 7 ? 5 : 1};
+      expect(
+        [for (final e in shownValues(counts, 5, 3)) e.key],
+        ['v0', 'v1', 'v2', 'v7'],
+      );
+    });
+
     test('counts values across scores, case-insensitively', () {
       expect(
         countValues([

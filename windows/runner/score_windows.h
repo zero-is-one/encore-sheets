@@ -18,6 +18,7 @@
 // Closing it lets the app save what's still open first
 // (lib/core/unsaved_work.dart, "encore/app_exit"): the engine asks Dart about
 // closing only for the last window, and tells it nothing in time otherwise.
+// So does the end of the Windows session.
 class MainWindow : public FlutterWindow {
  public:
   MainWindow(const flutter::DartProject& project, IncomingFiles* incoming);
@@ -36,9 +37,23 @@ class MainWindow : public FlutterWindow {
   IncomingFiles* incoming_;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> exit_;
+
+  // Has the app save (`closing`): Saved follows, once it has.
+  void Save(HWND hwnd);
+  void Saved(HWND hwnd);
+
+  // The session is ending, and the process with it once this returns: waits
+  // for the app to save, for a few seconds at most.
+  void EndSession(HWND hwnd);
+
   // Whether Dart has started and answers `closing`.
   bool exit_ready_ = false;
   bool closing_ = false;
+  // In EndSession.
+  bool ending_ = false;
+  // The last save asked for, and whether it's done.
+  WPARAM save_ = 0;
+  bool saved_ = false;
 };
 
 // One score window: its own Flutter engine, run from `scoreWindowMain` with

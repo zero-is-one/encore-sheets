@@ -1,11 +1,14 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/known_problem.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/core/storage/backup_parts.dart';
+import 'package:encore_sheets/core/storage/db/library_db.dart' show LibraryDb;
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:encore_sheets/features/sync/backup/backup_peer.dart';
@@ -16,6 +19,7 @@ import 'package:encore_sheets/features/sync/run/peer_memory.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import '../cloud/cloud_peer_test.dart' show FakeDrive;
 import 'sync_session_test.dart' show Prompter;
@@ -284,5 +288,65 @@ void main() {
     final snap = await s.local.snapshot();
     expect(snap.isComing(uid, ScoreSection.document), isTrue);
     expect(snap.isComing(uid, ScoreSection.audio), isFalse);
+  });
+
+  test('merging a copy without the recordings leaves the tracks, and needs '
+      'no writing beside it', () async {
+    await on('a');
+    await import();
+    final id = Library.shared.scores.single.id;
+    final track = AppStorage.file('audio/$id/track.m4a');
+    track.parent.createSync(recursive: true);
+    track.writeAsBytesSync(music(100));
+    void named(String name) => AppStorage.write('practice/$id', {
+      'track': {'path': 'audio/$id/track.m4a', 'name': name, 'ms': 9000},
+    });
+    named('Take 1');
+    await Backups.snapshot(Backups.beforeSync, include: BackupContents.light());
+    final zip = (await Backups.snapshots()).first.file;
+    final options = SyncRules.effective(
+      SyncRules.defaults(SyncMode.backup),
+      SyncMode.backup,
+    ).copyWith(audio: AudioMode.transfer);
+    final beside = <String>[];
+    final watch = zip.parent.watch().listen((e) => beside.add(e.path));
+    final same = SyncSession(BackupPeer(zip, label: 'Before sync'), options);
+    addTearDown(same.dispose);
+    await same.prepare();
+    expect(same.failure, isNull);
+    expect(same.preview!.changes, 0);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await watch.cancel();
+    expect(beside.where((p) => p.endsWith('.tmp')), isEmpty);
+
+    named('Take 2');
+    Library.shared.update(
+      Library.shared.scores.single.copyWith(title: 'Renamed'),
+    );
+    await sync(BackupPeer(zip, label: 'Before sync'), options);
+    final now = (AppStorage.read('practice/$id')!['track']! as Map);
+    expect(now['path'], 'audio/$id/track.m4a');
+    expect(track.readAsBytesSync(), music(100));
+  });
+
+  test('a backup from a newer version isn\'t merged', () async {
+    await on('a');
+    await import();
+    final db = File('${tmp.path}/newer.db');
+    await Library.copySavedTo(db);
+    sqlite3.open(db.path)
+      ..execute('PRAGMA user_version = ${LibraryDb.version + 1}')
+      ..close();
+    final zip = File('${tmp.path}/newer.zip');
+    await Backups.pack(
+      zip,
+      {LibraryDb.fileName: db.path},
+      settings: false,
+      bindings: false,
+    );
+    final s = SyncSession(BackupPeer(zip, label: 'Newer'), usual);
+    addTearDown(s.dispose);
+    await s.prepare();
+    expect(s.failure, isA<BackupTooNew>());
   });
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:encore_sheets/core/known_problem.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
@@ -668,5 +669,31 @@ void main() {
     final p = place();
     expect(p.last, isNotNull);
     expect(p.keep, 9);
+  });
+
+  test('an edit backed up to one place is still to come for the others, '
+      'whether that works or not', () async {
+    await save();
+    await backup.save('device');
+    // Nothing looked for changes since the last ones were noted.
+    await save();
+    await backup.save('device');
+    expect(place().changed, isFalse);
+    expect(backup.byId('device')!.changed, isFalse);
+
+    Library.shared.add(const Score(id: 900, title: 'New', composer: ''));
+    expect(await backup.save('device'), isTrue);
+    expect(backup.byId('device')!.changed, isFalse);
+    expect(place().changed, isTrue);
+    expect(await save(), isTrue);
+    expect(place().changed, isFalse);
+
+    // The one asked for can't be reached: the edit isn't taken for seen.
+    Library.shared.add(const Score(id: 901, title: 'Newer', composer: ''));
+    drive.error = const DriveError(DriveProblem.unreachable);
+    expect(await save(), isFalse);
+    drive.error = null;
+    expect(await backup.save('device'), isTrue);
+    expect(place().changed, isTrue);
   });
 }

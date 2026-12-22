@@ -66,7 +66,7 @@ extension _Text on _InkCanvasState {
   /// standard width.
   InkItem _noteAt(Offset at) {
     final look = ToolSettings.shared.textLook;
-    final style = look.style(boxWidth: 240);
+    final style = look.style(boxWidth: TextLook.boxWidth);
     final box = inkTextSize('', look.size, style);
     final inset = inkTextInset(look.size);
     final x = switch (look.align) {

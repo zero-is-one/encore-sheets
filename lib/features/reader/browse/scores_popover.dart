@@ -10,6 +10,7 @@ import '../../library/categories/categories_dialog.dart';
 import '../../library/widgets/library_picker.dart';
 import '../../share/share_score_pdfs.dart';
 import '../open_reader.dart';
+import '../tabs/reader_tabs.dart';
 import 'batch_edit_layer.dart';
 import 'browse_controls.dart';
 import 'browse_header.dart';
@@ -200,6 +201,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       return;
     }
     if (s.id == widget.current.id && !widget.inSetlist) {
+      ReaderTabs.shared.fill();
       widget.onDismiss();
       return;
     }

@@ -4,6 +4,7 @@ import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
 
+import '../../../core/known_problem.dart';
 import '../../../core/library/library.dart';
 import '../../../core/storage/db/docs_db.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
@@ -134,8 +135,10 @@ typedef _BackupRead = ({
 /// [twins] are this device's PDF fingerprints by score uid.
 Future<_BackupRead> _readBackup(String path, Map<String, FileRef> twins) async {
   final input = InputFileStream(path);
-  // The backup's database, unpacked here while it's read.
-  final libFile = File('$path.encore-library.tmp');
+  // Files are unpacked here while they're read: the app may not be allowed
+  // to write beside the backup.
+  final scratch = await Directory.systemTemp.createTemp('encore-merge-');
+  final libFile = File('${scratch.path}/library.db');
   DocsDb? db;
   try {
     final Map<String, ArchiveFile> entries;
@@ -150,12 +153,13 @@ Future<_BackupRead> _readBackup(String path, Map<String, FileRef> twins) async {
     final saved = entries[LibraryDb.fileName];
     if (saved == null) throw const BackupError(BackupProblem.noScores);
     _unpack(saved, libFile);
+    if (LibraryDb.isNewer(libFile)) throw const BackupTooNew();
     final lib = await Library.readFrom(libFile, copy: true);
     db = DocsDb.open(libFile.path, readOnly: true);
     final docs = _ZipDocs(entries, db);
     if (lib.scores.isEmpty) throw const BackupError(BackupProblem.noScores);
     final byHash = <String, String>{};
-    final tmp = File('$path.encore-hash.tmp');
+    final tmp = File('${scratch.path}/file');
     Future<FileRef?> fingerprint(String rel) async {
       final f = entries[rel];
       if (f == null) return null;
@@ -190,11 +194,12 @@ Future<_BackupRead> _readBackup(String path, Map<String, FileRef> twins) async {
     return (snapshot: snap, byHash: byHash, skipped: docs.skipped);
   } finally {
     db?.close();
-    for (final end in ['', '-wal', '-shm']) {
-      final f = File('${libFile.path}$end');
-      if (f.existsSync()) f.deleteSync();
-    }
     await input.close();
+    try {
+      await scratch.delete(recursive: true);
+    } on FileSystemException {
+      // A temporary folder: the system clears it.
+    }
   }
 }
 

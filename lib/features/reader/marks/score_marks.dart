@@ -188,15 +188,45 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
     notifyListeners();
   }
 
-  /// Pastes [p], keeping the cut it's from, if it was cut.
-  void pastePrinted(PastedMusic p) {
+  /// Pastes [p], keeping the cut it's from, if it was cut: returns that.
+  ({int page, Rect rect})? pastePrinted(PastedMusic p) {
     pastes.add(p);
-    if (cutting case final c? when c == (page: p.from, rect: p.rect)) {
-      cuts.add(c);
+    final cut = cutting;
+    final kept = cut != null && cut == (page: p.from, rect: p.rect);
+    if (kept) {
+      cuts.add(cut);
       cutting = null;
     }
     changed();
+    return kept ? cut : null;
   }
+
+  /// Undoes [pastePrinted], which returned [cut]. False when [p] isn't here
+  /// any more (sync brought other marks): nothing changes then.
+  bool takeBackPaste(PastedMusic p, ({int page, Rect rect})? cut) {
+    final at = pastes.lastIndexWhere(p.sameAs);
+    if (at < 0) return false;
+    pastes.removeAt(at);
+    if (cut != null) {
+      final n = _cutAt(cut);
+      if (n >= 0) cuts.removeAt(n);
+    }
+    changed();
+    return true;
+  }
+
+  /// Pastes [p] again after [takeBackPaste]. False when it's here already.
+  bool pasteAgain(PastedMusic p, ({int page, Rect rect})? cut) {
+    if (pastes.any(p.sameAs)) return false;
+    pastes.add(p);
+    if (cut != null && _cutAt(cut) < 0) cuts.add(cut);
+    changed();
+    return true;
+  }
+
+  int _cutAt(({int page, Rect rect}) cut) => cuts.lastIndexWhere(
+    (c) => c.page == cut.page && sameBox(c.rect, cut.rect),
+  );
 
   /// Puts back [box], cut from score [id] and never pasted.
   static void takeBackCut(int id, ({int page, Rect rect}) box) {

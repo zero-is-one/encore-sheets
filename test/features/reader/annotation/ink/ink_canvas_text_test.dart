@@ -6,6 +6,7 @@ import 'package:encore_sheets/features/reader/annotation/color/color_views.dart'
 import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/text_editor.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/text_look.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -298,5 +299,41 @@ void main() {
     await tester.pump();
     expect(TextEditor.boxOn(_s.textEdit!, r.size), before);
     expect(_s.textEdit!.controller.selection.isCollapsed, isFalse);
+  });
+
+  testWidgets('Wrap in box before typing gives a box of the standard width', (
+    tester,
+  ) async {
+    final r = await _pump(tester);
+    for (final align in InkAlign.values) {
+      ToolSettings.shared.textLook = TextLook(align: align);
+      await _press(tester, r.center);
+      final edit = _s.textEdit!;
+      double anchor() {
+        final b = edit.draft.boundsOn(_w / _h);
+        return switch (align) {
+          InkAlign.left => b.left,
+          InkAlign.center => b.center.dx,
+          InkAlign.right => b.right,
+        };
+      }
+
+      final at = anchor();
+      edit.look = edit.look.copyWith(autoSize: false);
+      expect(edit.draft.style.boxWidth, TextLook.boxWidth);
+      expect(edit.draft.style.boxHeight, isNull);
+      expect(anchor(), closeTo(at, 1e-6), reason: '$align');
+      _s.finishText();
+    }
+    // With words in it, a note keeps the box it has.
+    ToolSettings.shared.textLook = const TextLook();
+    await _press(tester, r.center);
+    await tester.enterText(find.byType(TextField), 'dolce');
+    final edit = _s.textEdit!;
+    final width = edit.draft.boundsOn(_w / _h).width;
+    edit.look = edit.look.copyWith(autoSize: false);
+    expect(edit.draft.style.boxWidth, closeTo(width * 800, 1e-6));
+    _s.finishText();
+    await tester.pump();
   });
 }

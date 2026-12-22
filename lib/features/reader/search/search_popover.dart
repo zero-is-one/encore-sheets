@@ -15,6 +15,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../open_reader.dart';
 import '../settings/setting_entries.dart';
+import '../tabs/reader_tabs.dart';
 import '../widgets/reader_tools.dart';
 import 'library_search.dart';
 import 'note_search.dart';
@@ -234,6 +235,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
       case (score: final Score s, setlist: _, tool: _, setting: _, hit: _):
         _recent.add(_query);
         if (s.id == widget.current.id && widget.setlist == null) {
+          ReaderTabs.shared.fill();
           widget.onDismiss();
           return;
         }

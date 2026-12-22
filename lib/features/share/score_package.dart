@@ -110,8 +110,24 @@ Future<Uint8List> setlistPackage(Setlist l) async {
 
 /// Opens a `.encorescore` or `.encoresetlist` file: its scores join the
 /// library with their ink and marks (and the setlist, if any). Returns
-/// the new scores.
+/// the new scores. All or nothing: when it fails part way, the scores
+/// already added go again, so opening the file once more doesn't add them
+/// twice.
 Future<List<Score>> importPackage(Uint8List bytes) async {
+  final made = <int>[];
+  try {
+    return await _importPackage(bytes, made);
+  } on Object {
+    if (made.isNotEmpty) {
+      final library = Library.shared..trashScores(made);
+      made.forEach(library.eraseFromTrash);
+    }
+    rethrow;
+  }
+}
+
+/// [importPackage], noting each new score in [ids] as soon as it's made.
+Future<List<Score>> _importPackage(Uint8List bytes, List<int> ids) async {
   final a = ZipDecoder().decodeBytes(bytes);
   Map<String, Object?> json(String name) {
     final f = a.findFile(name);
@@ -151,6 +167,7 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
       fileName: '${meta.title}.pdf',
       title: meta.title,
     );
+    ids.add(made.id);
     final full = made.copyWith(
       composer: meta.composer,
       era: meta.era,

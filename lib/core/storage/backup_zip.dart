@@ -51,6 +51,38 @@ abstract final class _BackupZip {
     );
   });
 
+  /// The recordings in the library folder at [root] that putting [zip] back
+  /// takes out or changes: all but the [kept] ones and those it holds as
+  /// they are here.
+  static Future<Set<String>> recordingsGoing(
+    _Zip zip,
+    String root,
+    Set<String> kept,
+  ) => open(zip, (a) async {
+    final inZip = {for (final f in a.files) f.name: f};
+    final out = <String>{};
+    for (final e in Directory(root).listSync(recursive: true)) {
+      if (e is! File) continue;
+      final rel = e.path
+          .substring(root.length + 1)
+          .replaceAll(Platform.pathSeparator, '/');
+      if (!BackupContents.isAudio(rel) || kept.contains(rel)) continue;
+      final f = inZip[rel];
+      if (f == null || f.size != e.lengthSync() || f.crc32 != await _crc(e)) {
+        out.add(rel);
+      }
+    }
+    return out;
+  });
+
+  static Future<int> _crc(File f) async {
+    var crc = 0;
+    await for (final piece in f.openRead()) {
+      crc = getCrc32(piece, crc);
+    }
+    return crc;
+  }
+
   static Future<void> putBack(
     _Zip zip,
     String root, {
@@ -75,7 +107,10 @@ abstract final class _BackupZip {
       final unpacked = <String>[];
       final prefs = File('$root/${BackupContents.prefsFile}');
       final prefsHere = prefs.existsSync() ? prefs.readAsBytesSync() : null;
-      for (final f in a.files) {
+      // The library first: one that can't be used needn't be unpacked
+      // whole.
+      final library = a.findFile(LibraryDb.fileName);
+      for (final f in [?library, ...a.files.where((f) => f != library)]) {
         if (!f.isFile || kept.contains(f.name)) continue;
         final out = File('${staging.path}/${f.name}');
         if (f.name == BackupContents.prefsFile) {
@@ -93,6 +128,9 @@ abstract final class _BackupZip {
           }
           if (out.lengthSync() != f.size) {
             throw FormatException('Damaged backup: ${f.name}');
+          }
+          if (f.name == LibraryDb.fileName && LibraryDb.isNewer(out)) {
+            throw const BackupTooNew();
           }
         }
         unpacked.add(f.name);

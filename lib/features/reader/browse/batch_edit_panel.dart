@@ -51,6 +51,13 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
     for (final k in _kinds) k: countValues(widget.scores.map(k.of)),
   };
 
+  /// What the library uses, worked out once: each change builds the fields
+  /// again.
+  late final Map<ValueKind, Map<String, int>> _vocab = {
+    for (final k in _kinds)
+      k: valueVocab(Library.shared.scores.where((s) => !s.isItem), k.of),
+  };
+
   /// And as edited.
   late final Map<ValueKind, ValueCounts> _values = {..._before};
 
@@ -100,7 +107,6 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
 
   /// [kind]'s row: its values, suggesting what the library uses.
   Widget _list(ValueKind kind, IconData icon, String label) {
-    final scores = Library.shared.scores.where((s) => !s.isItem);
     return BatchField(
       icon: icon,
       label: label,
@@ -108,7 +114,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
         label: label,
         counts: _values[kind]!,
         of: widget.scores.length,
-        vocab: valueVocab(scores, kind.of),
+        vocab: _vocab[kind]!,
         recentKey: kind.name,
         accent: kind == ValueKind.composers,
         onChanged: (v) => _edit(() => _values[kind] = v),

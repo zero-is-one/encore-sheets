@@ -23,7 +23,65 @@ List<String> splitAbcTunes(String abc) {
 /// ABC tune [text] as staves, one per voice, each named from its `V:`
 /// line's `name=` (or `nm=`). Throws [FormatException] without a `K:`
 /// line.
-StaffSystem abcStaves(String text) => _named(staffSystemFromAbc(text), text);
+StaffSystem abcStaves(String text) {
+  final tune = withoutAbcProse(text);
+  return _named(staffSystemFromAbc(tune), tune);
+}
+
+final _abcField = RegExp(r'^\s*[A-Za-z]:');
+
+/// Tune [text] without the free text after it. A blank line ends a tune,
+/// and what comes before the next `X:` is text, whose letters would be
+/// read as notes. Some files have blank lines inside a tune, though, so
+/// what's still music after one stays, and so do fields (`w:`, `V:`),
+/// which hold no notes.
+String withoutAbcProse(String text) {
+  final lines = text.split('\n');
+  final key = lines.indexWhere((l) => l.trimLeft().startsWith('K:'));
+  if (key < 0) return text;
+  final kept = lines.sublist(0, key + 1);
+  var ended = false, music = false;
+  for (var i = key + 1; i < lines.length;) {
+    if (lines[i].trim().isEmpty) {
+      ended = true;
+      kept.add(lines[i++]);
+      continue;
+    }
+    var end = i;
+    while (end < lines.length && lines[end].trim().isNotEmpty) {
+      end++;
+    }
+    final block = lines.sublist(i, end);
+    // Before any music, it needn't have a bar line.
+    if (!ended || block.any((l) => _isAbcMusic(l, barred: music))) {
+      kept.addAll(block);
+      music =
+          music ||
+          block.any(
+            (l) => !_abcField.hasMatch(l) && !l.trimLeft().startsWith('%'),
+          );
+    } else {
+      kept.addAll(block.where(_abcField.hasMatch));
+    }
+    i = end;
+  }
+  // No music in a form known here: left for the reader to make sense of.
+  return music ? kept.join('\n') : text;
+}
+
+/// Whether [line] can only be ABC music: notes or rests, with a bar line
+/// when [barred], and none of the letters ABC has no use for, which hardly
+/// any sentence does without.
+bool _isAbcMusic(String line, {required bool barred}) {
+  if (_abcField.hasMatch(line)) return false;
+  // Chord names, decorations, inline fields and comments hold any letter.
+  final bare = line
+      .replaceAll(RegExp(r'"[^"]*"|![^!]*!|\[[A-Za-z]:[^\]]*\]'), ' ')
+      .replaceFirst(RegExp('%.*'), '');
+  return bare.contains(RegExp('[A-Ga-gxzXZ]')) &&
+      (!barred || bare.contains('|')) &&
+      !bare.contains(RegExp('[h-tw]'));
+}
 
 /// [system] with its staves named from the `V:` lines in [text], which
 /// print beside the first system (crisp_notation_core leaves them out).

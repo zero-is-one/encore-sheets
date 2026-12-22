@@ -9,6 +9,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../face/face_turner.dart';
+import '../../midi/midi_hub.dart';
 import '../../reader/settings/app_prefs.dart';
 import '../../reader/settings/double_press.dart';
 import '../ensemble_peer.dart';
@@ -19,13 +21,17 @@ import 'go_to_page_dialog.dart';
 import 'remote_scores_sheet.dart';
 
 /// The remote control: this device leads without showing a score. Arrows
-/// turn every follower's pages (the arrow keys too), the page number
+/// turn every follower's pages (the arrow keys and pedals too), the page number
 /// sends them all to a page, Scores picks one every device has, and a tap
 /// on a device along the bottom shows its screen here.
 ///
 /// Closing it ends the session.
 class RemoteScreen extends StatefulWidget {
   const RemoteScreen({super.key});
+
+  /// It's up: page turns are the players', not the reader's under it.
+  static bool get showing => _showing > 0;
+  static int _showing = 0;
 
   static Future<void> open(BuildContext context) =>
       Navigator.of(context)
@@ -46,10 +52,34 @@ class _RemoteScreenState extends State<RemoteScreen> {
     } else {
       _e.update(() => _e.remote = true);
     }
+    RemoteScreen._showing++;
+    // MIDI pedals and face gestures.
+    _turns = [
+      for (final actions in [MidiHub.shared.actions, FaceTurner.shared.actions])
+        actions.listen(_outside),
+    ];
   }
+
+  late final List<StreamSubscription<ReaderAction>> _turns;
+
+  /// Not under the score list or the page number, as the keys.
+  void _outside(ReaderAction a) {
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    if (_commandOf(a) case final c?) _send(c);
+  }
+
+  static RemoteCommand? _commandOf(ReaderAction a) => switch (a) {
+    ReaderAction.next => RemoteCommand.next,
+    ReaderAction.previous => RemoteCommand.previous,
+    _ => null,
+  };
 
   @override
   void dispose() {
+    RemoteScreen._showing--;
+    for (final s in _turns) {
+      unawaited(s.cancel());
+    }
     unawaited(_e.leave());
     super.dispose();
   }
@@ -78,9 +108,7 @@ class _RemoteScreenState extends State<RemoteScreen> {
     final c = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowUp => RemoteCommand.up,
       LogicalKeyboardKey.arrowDown => RemoteCommand.down,
-      _ when set == ReaderAction.next => RemoteCommand.next,
-      _ when set == ReaderAction.previous => RemoteCommand.previous,
-      _ when set != null => null,
+      _ when set != null => _commandOf(set),
       LogicalKeyboardKey.arrowRight ||
       LogicalKeyboardKey.pageDown ||
       LogicalKeyboardKey.space ||

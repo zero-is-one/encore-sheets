@@ -43,8 +43,8 @@ Future<EarlierVersion> savePageEdits(
 /// Rewrites [score]'s PDF as [picks], and moves its ink, marks and
 /// audio's page turns to follow their pages. The score as it was goes to the Trash: returns that
 /// version, for Undo ([undoToEarlierVersion]). See [EarlierVersions.keep]
-/// for [settle]. The ink and marks of its pieces move too. There must be a
-/// page left.
+/// for [settle]. The ink and marks of its pieces move too, those in the
+/// Trash included. There must be a page left.
 Future<EarlierVersion> rewritePages(
   Score score,
   List<PagePick> picks, {
@@ -60,9 +60,12 @@ Future<EarlierVersion> rewritePages(
   final bytes = await assemblePdf(now, picks, files: files);
   final before = await keepEarlierVersion(now, settle: settle);
   await library.replacePdf(now, bytes);
-  final starts = {for (final i in library.itemsOf(now)) i.id: i.from};
   // Inserted pages have no ink or marks of this score's.
   final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
+  final starts = {
+    for (final i in [...library.itemsOf(now), ...library.trashedItemsOf(now)])
+      if (movedRange(i.from, i.to, order) != null) i.id: i.from,
+  };
   ScoreInk.of(score.id).remapPages(order);
   ScoreMarks.of(score.id).remapPages(order);
   PracticeCues.remapPages(score.id, order);
@@ -70,7 +73,7 @@ Future<EarlierVersion> rewritePages(
     turnScoreInk(ScoreInk.of(score.id), order, turns, aspects);
     turnScoreMarks(ScoreMarks.of(score.id), turns);
     for (final MapEntry(key: id, value: from) in starts.entries) {
-      final piece = library.liveScore(id);
+      final piece = library.tryById(id);
       if (piece == null) continue;
       final own = turns.skip(piece.from).toList();
       if (own.take(piece.pages).every((t) => t == 0)) continue;

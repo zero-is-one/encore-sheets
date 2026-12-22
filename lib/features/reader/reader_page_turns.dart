@@ -41,8 +41,9 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   /// skip the pages marked to turn whole). Otherwise halves are 50/50.
   bool get _atSplits;
 
-  /// After every page turn (teaches the audio its page turns).
-  void _pageTurned();
+  /// After every page turn (teaches the audio its page turns). Not [moved]:
+  /// the same page still shows, as half-way through a turn.
+  void _pageTurned({bool moved = true});
 
   /// Audio is playing with "Stay on this score": turns past the score's
   /// ends are held back.
@@ -311,12 +312,13 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
         return _turnPastEnd(dir, half: dir < 0 && !_half);
       }
       final full = _turnShowsElsewhere;
+      final moved = t.page != _page;
       _page = t.page;
       // Half-way only through a page that fits the screen.
       _half = t.half && _halfView;
       _direction = dir;
       _showTurn(full);
-      return _pageTurned();
+      return _pageTurned(moved: moved);
     }
     // Page advance: two-up turns a whole spread unless set to single pages
     // or alternate sides. With another device showing the facing page
@@ -359,7 +361,12 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
     if (l == null) {
       // Flip through the library, A–Z by title.
       if (flip != FlipScores.library) return _showToast(edge, edge: true);
-      if (!_openInLibrary(dir, perform: _session.performing)) {
+      // Turning back, on its last page: the one before this.
+      if (!_openInLibrary(
+        dir,
+        page: dir > 0 ? 0 : -1,
+        perform: _session.performing,
+      )) {
         _showToast(edge, edge: true);
       }
       return;
@@ -370,7 +377,7 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
         (_twoUp || _spreadTurns) && !_opts.continuous && !_opts.reflow;
     if (across && _spreadTurns && dir > 0 && _page == _pageCount - 1) {
       final next = _adjacent(_pieceIndex, 1);
-      if (next < _pieces!.scores.length && _pieces.documentAt(next) == null) {
+      if (next < _pieces!.scores.length && _pieces!.documentAt(next) == null) {
         unawaited(_awaitTurn((piece: next, page: 0), dir, half, facing: true));
         return;
       }
@@ -385,7 +392,7 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
       );
     }
     final landing = target ?? (piece: i, page: dir > 0 ? 0 : -1);
-    if (_pieces.documentAt(i) == null) {
+    if (_pieces!.documentAt(i) == null) {
       unawaited(_awaitTurn(landing, dir, half));
       return;
     }
@@ -397,16 +404,16 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
         !_opts.reflow &&
         dir > 0 &&
         (_page < _pageCount - 1 ||
-            (_pieces.pagesIn(i) == 1 &&
-                _adjacent(i, 1) >= _pieces.scores.length))) {
+            (_pieces!.pagesIn(i) == 1 &&
+                _adjacent(i, 1) >= _pieces!.scores.length))) {
       if (_page < _pageCount - 1 && _bridgesOn(_pieceIndex)) {
         return _turn(dir, _pageCount);
       }
       // The last page shows beside the next piece's first, once that's open.
       final next = _adjacent(_pieceIndex, 1);
       if (_page < _pageCount - 1 &&
-          next < _pieces.scores.length &&
-          _pieces.documentAt(next) == null) {
+          next < _pieces!.scores.length &&
+          _pieces!.documentAt(next) == null) {
         unawaited(_awaitTurn((piece: next, page: 0), dir, half));
         return;
       }

@@ -4,6 +4,7 @@ import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/score_view/reflow_layout.dart';
 import 'package:encore_sheets/features/reader/score_view/score_layout.dart';
 import 'package:encore_sheets/features/reader/score_view/score_view.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -183,6 +184,58 @@ void main() {
     await tester.pumpAndSettle();
     expect(zoom().getMaxScaleOnAxis(), closeTo(whole, 0.001));
     expect(-zoom().getTranslation().y, closeTo(math.min(down * 1600, 900), 1));
+  });
+
+  testWidgets('scrolling keeps its place when a crop is undone', (
+    tester,
+  ) async {
+    size(tester, const Size(800, 1200));
+    final document = _Document(20, 600, 800);
+    const crop = Rect.fromLTRB(0, 0, 1, 0.5);
+    ScrollPosition list() =>
+        tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    await tester.pumpWidget(view(document, scroll: true, page: 10, crop: crop));
+    await tester.pumpAndSettle();
+    // Cropped, a page is 533 px tall and 12 from the next; whole, 1067.
+    expect(list().pixels, closeTo(10 * (800 / 1.5 + 12), 1));
+    await tester.pumpWidget(view(document, scroll: true, page: 10));
+    await tester.pumpAndSettle();
+    expect(list().pixels, closeTo(10 * (800 / 0.75 + 12), 1));
+    expect(pages.where((p) => p != 10), isEmpty);
+    // Built again at the same heights: a scroll under way goes on.
+    list().jumpTo(5000);
+    await tester.pumpWidget(view(document, scroll: true, page: pages.last));
+    await tester.pumpAndSettle();
+    expect(list().pixels, 5000);
+  });
+
+  testWidgets("a trackpad's swipe turns the page, its pinch doesn't", (
+    tester,
+  ) async {
+    size(tester, const Size(1200, 800));
+    final document = _Document(5, 600, 800);
+    Future<void> gesture({double scale = 1}) async {
+      final g = await tester.createGesture(kind: PointerDeviceKind.trackpad);
+      await g.panZoomStart(const Offset(600, 400));
+      for (var i = 1; i <= 10; i++) {
+        await g.panZoomUpdate(
+          const Offset(600, 400),
+          pan: Offset(-50.0 * i, 0),
+          // Back at 1 by the end: a pinch all the same.
+          scale: i < 10 ? scale : 1,
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await g.panZoomEnd();
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(view(document, page: 1));
+    await tester.pumpAndSettle();
+    await gesture(scale: 1.3);
+    expect(turns, 0);
+    await gesture();
+    expect(turns, 1);
   });
 
   testWidgets('quick Reflow turns add up', (tester) async {

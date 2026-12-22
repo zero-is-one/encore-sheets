@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/storage/pending_files.dart';
+import '../../../core/unsaved_work.dart';
 import 'audio/mic.dart';
 import 'audio_library.dart';
 import 'audio_track.dart';
@@ -248,7 +249,10 @@ class ScoreAudio extends ChangeNotifier {
       if (take.path == null) {
         if (current == null) ensureCurrent();
       } else {
-        unawaited(_recorder.stop().then((_) => _takeWritten(take)));
+        _finishing = _recorder
+            .stop()
+            .then((_) => _takeWritten(take))
+            .whenComplete(_finished);
       }
       notifyListeners();
     } else {
@@ -276,7 +280,10 @@ class ScoreAudio extends ChangeNotifier {
       }
       // Only now is anything recorded: the system may have asked for the
       // microphone first.
-      if (_recordingTo == path) _startClock();
+      if (_recordingTo == path) {
+        UnsavedWork.closers.add(finishRecording);
+        _startClock();
+      }
     }
     return true;
   }
@@ -287,6 +294,27 @@ class ScoreAudio extends ChangeNotifier {
       recording = recording! + const Duration(seconds: 1);
       notifyListeners();
     });
+  }
+
+  /// The last take's file being completed, until it is.
+  Future<void>? _finishing;
+
+  void _finished() {
+    _finishing = null;
+    UnsavedWork.closers.remove(finishRecording);
+  }
+
+  /// The app is closing: stops and keeps the take being recorded, or waits
+  /// for one just stopped. A recorder that doesn't answer in time holds up
+  /// nothing else: its take is saved as it is.
+  Future<void>? finishRecording() {
+    if (recording != null && !_startingRecording) unawaited(toggleRecording());
+    return _finishing?.timeout(
+      const Duration(seconds: 2),
+      onTimeout: () {
+        if (!_closed) onSaved?.call();
+      },
+    );
   }
 
   /// [take]'s file is complete: only now can it be loaded.
@@ -464,10 +492,9 @@ class ScoreAudio extends ChangeNotifier {
     _clock?.cancel();
     _recordingTo = null;
     // Stopped first, so a take under way is finished off in its file.
+    if (_stillRecording) _finishing = _recorder.stop().whenComplete(_finished);
     unawaited(
-      _stillRecording
-          ? _recorder.stop().whenComplete(_recorder.dispose)
-          : _recorder.dispose(),
+      _finishing?.whenComplete(_recorder.dispose) ?? _recorder.dispose(),
     );
     super.dispose();
   }

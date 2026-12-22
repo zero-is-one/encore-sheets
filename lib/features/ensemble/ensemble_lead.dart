@@ -200,7 +200,11 @@ extension EnsembleLead on Ensemble {
         if (!p.watched) return;
         p.frame = base64Decode(m['png'] as String? ?? '');
       case EnsembleMsg.turn:
-        onFollowerTurn?.call((m['dir'] as num?)?.toInt() ?? 1);
+        final action = m['action'];
+        onFollowerTurn?.call(
+          (m['dir'] as num?)?.toInt() ?? 1,
+          action is String ? action : null,
+        );
         return;
       case EnsembleMsg.tap:
         onFollowerTap?.call(

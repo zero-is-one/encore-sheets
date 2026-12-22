@@ -94,6 +94,15 @@ class ReaderTabs extends ChangeNotifier {
     return tab;
   }
 
+  /// What the current tab already shows was picked for it: no longer a
+  /// blank one.
+  void fill() {
+    final tab = current;
+    if (tab == null || !tab.blank) return;
+    tab.blank = false;
+    notifyListeners();
+  }
+
   /// Adds a tab for [score] just after the current one and makes it
   /// current.
   ReaderTab add(

@@ -4,6 +4,7 @@ import '../error_log.dart';
 import '../library/library.dart';
 import 'app_storage.dart';
 import 'backup.dart';
+import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
 import 'library_check.dart';
 import 'save_trouble.dart';
@@ -54,16 +55,11 @@ abstract final class DailySnapshot {
         ErrorLog.record('daily check', StateError(problem));
         return;
       }
-      await Backups.snapshot(Backups.daily, include: _kept);
+      await Backups.snapshot(Backups.daily, include: BackupContents.light());
     } on Object catch (e, stack) {
       ErrorLog.record('daily snapshot', e, stack);
     } finally {
       _running = false;
     }
   }
-
-  /// Recordings and thumbnails stay out: they're on the device anyway.
-  static bool _kept(String relative) =>
-      !relative.startsWith('thumbs/') &&
-      (!relative.startsWith('audio/') || relative.endsWith('.json'));
 }

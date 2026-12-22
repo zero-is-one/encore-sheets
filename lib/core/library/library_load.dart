@@ -23,7 +23,9 @@ Future<void> _load() async {
     return;
   }
   if (!AppStorage.readOnly) {
-    await finishReplacing(Directory(AppStorage.file('scores').path));
+    for (final folder in ['scores', 'papers']) {
+      await finishReplacing(Directory(AppStorage.file(folder).path));
+    }
   }
   final store = LibraryStore(
     db.LibraryDb.open(_dbFile, readOnly: AppStorage.readOnly),

@@ -9,6 +9,7 @@ import 'package:encore_sheets/features/reader/search/search_popover.dart';
 import 'package:encore_sheets/features/reader/search/search_results.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/settings/setting_entries.dart';
+import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -74,6 +75,20 @@ void main() {
       ..setHeight(null)
       ..add('nocturne')
       ..used(const RecentPick.tool(ReaderTool.crop));
+  });
+
+  testWidgets('picking the open score fills a new tab', (tester) async {
+    final score = Library.shared.scores.first;
+    final tabs = ReaderTabs.shared
+      ..reset()
+      ..add(score, blank: true);
+    addTearDown(tabs.reset);
+    await _pump(tester, const Size(1280, 800));
+    await _type(tester, score.title);
+    expect(tabs.current!.blank, isTrue);
+    await tester.tap(_row(score.title).first);
+    await tester.pumpAndSettle();
+    expect(tabs.current!.blank, isFalse);
   });
 
   testWidgets('wide, nothing typed: pills, then scores beside setlists', (

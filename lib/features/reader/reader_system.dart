@@ -1,5 +1,8 @@
 part of 'reader_screen.dart';
 
+/// All readers as one: the next is open before the last has closed.
+const _awakeOwner = 'reader';
+
 /// What the reader does with the system and the stylus: keeping the screen
 /// awake, the status bar, hiding the controls, page turns from outside
 /// the screen, starting and ending markup.
@@ -37,9 +40,12 @@ extension _System on _ReaderScreenState {
   }
 
   /// Page turns are the other page's while this tablet shows that
-  /// ([MirrorScreen]).
+  /// ([MirrorScreen]), and the players' while it's the remote control.
   void _onOutsideAction(ReaderAction a) {
-    if (MirrorScreen.showing && _turnActions.contains(a)) return;
+    if ((MirrorScreen.showing || RemoteScreen.showing) &&
+        _turnActions.contains(a)) {
+      return;
+    }
     _onAction(a);
   }
 
@@ -61,11 +67,7 @@ extension _System on _ReaderScreenState {
   /// keeps the system status bar over the reader.
   void _applySystemSettings() {
     final g = GeneralSettings.shared;
-    unawaited(
-      (g.autoLock ? WakelockPlus.disable() : WakelockPlus.enable()).catchError(
-        (Object _) {},
-      ),
-    );
+    KeepAwake.set(_awakeOwner, on: !g.autoLock);
     g.applySystemBars(reading: true);
   }
 
@@ -136,6 +138,7 @@ extension _System on _ReaderScreenState {
     if (Restrictions.shared.locksTool(LockedTool.annotate)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
+    if (_cleanPage()) return;
     // The stylus touching the page says so after this ([_byStylus]).
     _forgetStylus();
     AnnotationSession.takeFirstPen();
@@ -148,6 +151,26 @@ extension _System on _ReaderScreenState {
       _controls = false;
       _pop = null;
     });
+  }
+
+  /// Whether a clean page is mirrored to an audience: markings, links and
+  /// buttons are hidden here too, so there's no editing them. Says so.
+  bool _cleanPage() {
+    if (!Presenter.shared.hidesMarkings) return false;
+    _showToast(context.l10n.presentCleanPageNoEditing);
+    return true;
+  }
+
+  /// Presenting started, stopped or changed what it shows. A clean page ends
+  /// marking up and editing: neither would show what it changes.
+  void _presenterChanged() {
+    if (!mounted) return;
+    if ((_annotating || _editor != null) && _cleanPage()) {
+      _forgetStylus();
+      _annotating = false;
+      _closeEditor();
+    }
+    _update(() {});
   }
 
   /// Another whole screen came over the pages, or went. The other page of a

@@ -1,9 +1,37 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/encore_colors.dart';
+import '../scan_models.dart';
 
-/// US Letter, portrait.
-const scanPageAspect = 8.5 / 11;
+/// A captured [photo], filling its box. Decoded at about the size it's
+/// shown at: a camera photo takes some 50 MB whole, and the strip shows
+/// many at once.
+class ScanPicture extends StatelessWidget {
+  const ScanPicture(this.photo, {super.key});
+
+  final Uint8List photo;
+
+  /// Decoded widths go up in steps of this many pixels, so resizing the
+  /// window doesn't decode the photo again all the time.
+  static const _step = 256;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (_, box) => Image.memory(
+        photo,
+        fit: BoxFit.fill,
+        gaplessPlayback: true,
+        cacheWidth: box.maxWidth.isFinite && box.maxWidth > 0
+            ? (box.maxWidth * ratio / _step).ceil() * _step
+            : _step,
+      ),
+    );
+  }
+}
 
 /// Simulated camera photo of a sheet of music lying on a desk: the page
 /// tilted a little, optionally in perspective and outlined by the dashed
@@ -17,11 +45,15 @@ class ScanPhoto extends StatelessWidget {
     this.filter,
     this.inset = 18,
     this.real = false,
+    this.aspect = scanPageAspect,
     super.key,
   });
 
   /// [page] is a real photo: shown as it is, with no desk or tilt.
   final bool real;
+
+  /// The shape of a [real] photo ([ScanPage.aspect]).
+  final double aspect;
 
   /// Desk visible round the page.
   final double inset;
@@ -46,7 +78,7 @@ class ScanPhoto extends StatelessWidget {
     }
     if (real) {
       return AspectRatio(
-        aspectRatio: scanPageAspect,
+        aspectRatio: aspect,
         child: detectedEdges
             ? CustomPaint(
                 foregroundPainter: const _DashedEdgePainter(),

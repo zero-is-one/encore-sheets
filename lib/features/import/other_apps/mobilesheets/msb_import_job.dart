@@ -14,6 +14,7 @@ import '../../../reader/annotation/stamps/custom_stamps.dart';
 import '../../../reader/annotation/stamps/stamp_images.dart';
 import '../../../reader/marks/score_marks.dart';
 import '../../../reader/practice/audio_library.dart';
+import '../../job/import_units.dart';
 import '../other_app.dart';
 import 'msb_details.dart';
 import 'msb_file.dart';
@@ -216,6 +217,8 @@ class MsbImportJob {
         final score = await library.importPdf(
           bytes,
           fileName: file.name,
+          // Not guessed from the file's name: the backup's own, or none.
+          composer: '',
           pages: stored.pages,
           source: PdfSource(
             origin: PdfOrigin.otherApp,
@@ -296,6 +299,10 @@ class MsbImportJob {
       parent = await source.library.importPdf(
         bytes,
         fileName: file.name,
+        title: stemOf(file.name).trim(),
+        // The backup has none for the book itself; its pieces would all
+        // take one guessed from the file's name.
+        composer: '',
         pages: stored.pages,
         source: PdfSource(
           origin: PdfOrigin.otherApp,

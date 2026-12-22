@@ -88,7 +88,10 @@ abstract final class PracticeStore {
     final loopA = player?['loopA'] as int?;
     final loopB = player?['loopB'] as int?;
     if (loopA != null) track.loopA = Duration(milliseconds: loopA);
-    if (loopB != null) track.loopB = Duration(milliseconds: loopB);
+    // An end at the start was saved once: the track would never play on.
+    if (loopB != null && loopB > (loopA ?? 0)) {
+      track.loopB = Duration(milliseconds: loopB);
+    }
   }
 
   static void _loadTools(Map<String, Object?> j, PracticeTools t) {

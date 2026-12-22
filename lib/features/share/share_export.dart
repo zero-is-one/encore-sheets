@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -81,9 +82,27 @@ Future<void> _addMarkedPages(
   }
 }
 
-/// Page [i] at about [dpi] (150 unless set) with its markings, as a PNG:
-/// boxes cut out of the music, music pasted from other pages, then the
-/// visible ink (or just the ink on [layers]) on top.
+/// The longest side [pageWithInk] draws, in pixels: more than A3 has at 150
+/// dpi. Some scans have pages of a point for every pixel, which would take
+/// hundreds of MB each.
+const _longestSide = 3500;
+
+/// The size in pixels [pageWithInk] draws [page] at for [dpi].
+({int width, int height}) inkPageSize(PdfPage page, double dpi) {
+  final scale = math.min(
+    dpi / 72,
+    _longestSide / math.max(page.width, page.height),
+  );
+  return (
+    width: math.max(1, (page.width * scale).round()),
+    height: math.max(1, (page.height * scale).round()),
+  );
+}
+
+/// Page [i] at about [dpi] (150 unless set, less for a huge page: see
+/// [inkPageSize]) with its markings, as a PNG: boxes cut out of the music,
+/// music pasted from other pages, then the visible ink (or just the ink on
+/// [layers]) on top.
 Future<Uint8List> pageWithInk(
   PdfPage page,
   ScoreInk ink,
@@ -91,9 +110,7 @@ Future<Uint8List> pageWithInk(
   double dpi = 150,
   Set<int>? layers,
 }) async {
-  final scale = dpi / 72;
-  final w = (page.width * scale).round();
-  final h = (page.height * scale).round();
+  final (width: w, height: h) = inkPageSize(page, dpi);
   final img = await page.render(
     fullWidth: w.toDouble(),
     fullHeight: h.toDouble(),
@@ -304,7 +321,12 @@ Future<void> _paintPrintedMarks(
     final fullW = size.width;
     final fullH = size.width * from.height / from.width;
     final w = (p.rect.width * fullW).round();
-    final h = (p.rect.height * fullH).round();
+    // (No further than this page: one from a long, narrow page may go far
+    // past its end.)
+    final h = math.min(
+      (p.rect.height * fullH).round(),
+      ((1 - p.at.dy) * size.height).ceil(),
+    );
     if (w <= 0 || h <= 0) continue;
     final img = await from.render(
       x: (p.rect.left * fullW).round(),

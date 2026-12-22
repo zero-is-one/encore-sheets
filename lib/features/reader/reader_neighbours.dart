@@ -148,7 +148,10 @@ extension _Neighbours on _ReaderScreenState {
       continuous: opts.continuous,
       layout: layout,
       paper: opts.paper,
-      geometryRevision: (marks, marks.revision),
+      // Until it's measured its page shapes are guesses: not to be kept.
+      geometryRevision: pagesMeasured(document)
+          ? (marks, marks.revision)
+          : null,
       zoom: zooms[first],
       // As this score's own pages show: its ink on the paper's tones, its
       // links and buttons.

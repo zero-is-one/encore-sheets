@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -89,5 +90,54 @@ void main() {
       keepAliveEvery: const Duration(hours: 1),
     );
     await expectLater(c.done, throwsA(isA<DeviceError>()));
+  });
+
+  test('a frame that takes long to arrive is waited for, one that stalls '
+      'is not', () async {
+    final input = StreamController<List<int>>();
+    final c = DeviceConnection(
+      PipeEnd(input, StreamController<List<int>>()),
+      idleTimeout: const Duration(milliseconds: 300),
+      keepAliveEvery: const Duration(hours: 1),
+    );
+    final got = c.messages.first;
+    final bytes = Frame(FrameType.json, utf8.encode('{"t":"hello"}')).encode();
+    // Longer in all than the time without anything.
+    for (final b in bytes) {
+      input.add([b]);
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+    }
+    expect((await got)['t'], 'hello');
+    expect(c.isOpen, isTrue);
+    input.add(bytes.sublist(0, 12));
+    await expectLater(c.done, throwsA(isA<DeviceError>()));
+  });
+
+  test('a large frame in small pieces is joined once', () async {
+    final payload = Uint8List.fromList(
+      List.generate(12 * 1024 * 1024, (i) => i % 251),
+    );
+    final bytes = [
+      ...Frame(FrameType.gzJson, payload).encode(),
+      ...Frame(FrameType.keepAlive, Uint8List(0)).encode(),
+    ];
+    final all = Uint8List.fromList(bytes);
+    final time = Stopwatch()..start();
+    final frames = await const FrameReader()
+        .bind(
+          Stream.fromIterable([
+            for (var i = 0; i < all.length; i += 1000)
+              Uint8List.sublistView(
+                all,
+                i,
+                i + 1000 > all.length ? all.length : i + 1000,
+              ),
+          ]),
+        )
+        .toList();
+    expect(frames.map((f) => f.type), [FrameType.gzJson, FrameType.keepAlive]);
+    expect(frames.first.payload, payload);
+    // Copying it all again for each piece takes minutes.
+    expect(time.elapsed, lessThan(const Duration(seconds: 15)));
   });
 }

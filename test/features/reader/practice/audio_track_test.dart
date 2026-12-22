@@ -85,6 +85,11 @@ void main() {
     expect(t.looping, isFalse);
   });
 
+  test("a loop's end at the very start is ignored", () {
+    final t = track()..setLoopEnd(Duration.zero);
+    expect((t.loopA, t.loopB, t.looping), (null, null, false));
+  });
+
   test('switching the loop off keeps its points; skip back follows it', () {
     final t = track()
       ..setLoopStart(const Duration(seconds: 12))

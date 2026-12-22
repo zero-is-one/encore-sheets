@@ -207,6 +207,8 @@ class CloudPeer extends SyncPeer {
         size: now.size,
         rev: now.rev,
         modified: now.modified,
+        // The user's own file still stays where it is.
+        source: e.value.source,
       );
       if (ref.hash != e.key) swap[e.key] = ref;
     }

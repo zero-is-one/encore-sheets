@@ -1,7 +1,12 @@
 import 'package:encore_sheets/features/import/scan/scan_models.dart';
 import 'package:encore_sheets/features/import/scan/scan_screen.dart';
+import 'package:encore_sheets/features/import/scan/widgets/corner_editor.dart';
+import 'package:encore_sheets/features/import/scan/widgets/review_view.dart';
+import 'package:encore_sheets/features/import/scan/widgets/scan_page_strip.dart';
+import 'package:encore_sheets/features/import/scan/widgets/scan_photo.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
@@ -150,6 +155,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
     expect(find.text('Review scan'), findsNothing);
+  });
+
+  testWidgets('photos are shown in their shape, decoded small', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final photo = img.encodePng(img.Image(width: 1600, height: 1200));
+    final session = ScanSession(sourcePages: 1)
+      ..addPhoto(photo, detectedCorners, 4 / 3);
+    addTearDown(session.dispose);
+    final name = TextEditingController();
+    addTearDown(name.dispose);
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: ReviewView(
+            session: session,
+            page: (_, n) => ScanPicture(session.photos[n - 1]),
+            name: name,
+            onClose: () {},
+            onAddPage: () {},
+            onSave: () {},
+          ),
+        ),
+      ),
+    );
+    void expectShape(Type part) {
+      final size = tester.getSize(
+        find.descendant(
+          of: find.byType(part),
+          matching: find.byType(ScanPicture),
+        ),
+      );
+      expect(size.aspectRatio, closeTo(4 / 3, 0.01), reason: '$part');
+    }
+
+    expectShape(CornerEditor);
+    expectShape(ScanPageStrip);
+    final thumb = tester.widget<Image>(
+      find.descendant(
+        of: find.byType(ScanPageStrip),
+        matching: find.byType(Image),
+      ),
+    );
+    expect((thumb.image as ResizeImage).width, 256);
   });
 
   testWidgets('Back with no pages just leaves', (tester) async {

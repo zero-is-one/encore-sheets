@@ -9,6 +9,7 @@ import '../marks/score_marks.dart';
 import 'annotation_session.dart';
 import 'ink/ink_canvas.dart';
 import 'ink/ink_model.dart';
+import 'printed_paste.dart';
 
 /// Laid over page [page] while annotating, for the tools that act on the
 /// page itself:
@@ -80,7 +81,9 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
   void _tap(Offset at) {
     if (_printed && _s.copied != null) {
       final c = _s.copied!;
-      widget.marks.pastePrinted(
+      pasteWithUndo(
+        widget.ink,
+        widget.marks,
         PastedMusic(from: c.page, rect: c.rect, page: widget.page, at: at),
       );
       _s.update(() => _s.copied = null);

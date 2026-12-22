@@ -48,8 +48,18 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
   /// Turn by half page on a single page that fits the screen: the next
   /// page's top shows over this page's bottom first.
   @override
-  bool get _halfView =>
-      _opts.halfTurns && !_cropping && !_twoUp && !_scrollMode && !_tallPage;
+  bool get _halfView => _halvesWith(_opts, _currentAspect);
+
+  /// Not with another device showing the facing page (Ensemble spread):
+  /// turns go two pages at a time, and the next page's top is there.
+  bool _halvesWith(DisplayOptions opts, double aspect) =>
+      opts.halfTurns &&
+      !_cropping &&
+      !opts.twoUp &&
+      !opts.reflow &&
+      !opts.continuous &&
+      !Ensemble.shared.leadsSpread &&
+      !_isTallPage(opts, aspect);
 
   @override
   bool get _atSplits => _opts.turnBy == TurnBy.splits;
@@ -115,7 +125,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
     final scroll = opts.reflow || opts.continuous;
     return ScoreLayout(
       fit: opts.fit,
-      halfView: opts.halfTurns && !_cropping && !opts.twoUp && !scroll && !tall,
+      halfView: _halvesWith(opts, aspect),
       half: half,
       alternate: opts.twoUp && opts.advance == PageAdvance.alternate,
       halfTurns: opts.halfTurns && (scroll || tall) && !opts.reflow,

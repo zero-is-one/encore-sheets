@@ -79,19 +79,20 @@ void main() {
   });
 
   test('a spread follower turns the leader and asks for copies', () async {
-    final turns = <int>[];
+    final turns = <(int, String?)>[];
     final wanted = <String>[];
     leader
-      ..onFollowerTurn = turns.add
+      ..onFollowerTurn = ((dir, action) => turns.add((dir, action)))
       ..onCopyWanted = ((_, title) => wanted.add(title))
       ..publish((title: 'Nowhere here', uid: 'zz', page: 0));
     await until(() => follower.state != null);
     expect(follower.leaderScore, isNull);
     follower
       ..turnSpread(-1)
+      ..turnSpread(1, action: 'jumpOrTurn')
       ..askForCopy();
     await until(() => wanted.isNotEmpty);
-    expect(turns, [-1]);
+    expect(turns, [(-1, null), (1, 'jumpOrTurn')]);
     expect(wanted, ['Nowhere here']);
     expect(leader.peers.single.wants?.title, 'Nowhere here');
   });

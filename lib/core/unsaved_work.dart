@@ -11,12 +11,18 @@ import 'storage/app_storage.dart';
 /// takes them away: a link, or the app closing.
 ///
 /// Closing a desktop app sends no "hidden" or "paused" that arrives in
-/// time, so there the native side holds the close and asks first
-/// ("encore/app_exit": `closing`), for a few seconds at most.
+/// time, so there the native side holds the close (or the end of the
+/// Windows session) and asks first ("encore/app_exit": `closing`), for a few
+/// seconds at most.
 abstract final class UnsavedWork {
   /// Each saves its screen's work: null when that's done at once (or
   /// there's none), else a future of whether it could be saved.
   static final List<Future<bool>? Function()> savers = [];
+
+  /// Each ends what only the app closing ends (a take being recorded): a
+  /// link may leave the reader as it is, so [save] doesn't run these. Null
+  /// when there's nothing to wait for.
+  static final List<Future<void>? Function()> closers = [];
 
   static const _channel = MethodChannel('encore/app_exit');
 
@@ -33,7 +39,10 @@ abstract final class UnsavedWork {
   /// The app is closing: saves everything there is.
   static Future<void> saveAll() async {
     try {
-      await save();
+      await Future.wait<void>([
+        for (final c in [...closers]) ?c(),
+        ?save(),
+      ]);
     } on Object catch (e) {
       debugPrint('Closing: could not save all open work: $e');
     }

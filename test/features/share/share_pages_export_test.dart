@@ -119,6 +119,35 @@ void main() {
     ]);
   });
 
+  test('a huge page is drawn smaller, and stays its size', () async {
+    final doc = pw.Document()
+      ..addPage(
+        pw.Page(
+          pageFormat: const PdfPageFormat(2550, 3300),
+          build: (_) => pw.SizedBox(),
+        ),
+      );
+    final scan = await Library.shared.importPdf(
+      await doc.save(),
+      fileName: 'scan.pdf',
+    );
+    final out = await PdfDocument.openData(await markedPdf(scan));
+    addTearDown(out.dispose);
+    final page = out.pages.single;
+    expect((page.width, page.height), (2550, 3300));
+    expect(inkPageSize(page, 150), (width: 2705, height: 3500));
+    final png = await pageWithInk(page, ScoreInk.of(scan.id), 0);
+    // Its header says how big it is.
+    final head = ByteData.sublistView(png, 16, 24);
+    expect((head.getUint32(0), head.getUint32(4)), (2705, 3500));
+  });
+
+  test('an ordinary page is drawn at the dpi asked for', () async {
+    final doc = await PdfDocument.openData(await _sixPages());
+    addTearDown(doc.dispose);
+    expect(inkPageSize(doc.pages.first, 150), (width: 208, height: 417));
+  });
+
   test('only the picked layers are drawn', () async {
     _mark(book, 1);
     Future<bool> red(Set<int>? layers) async =>

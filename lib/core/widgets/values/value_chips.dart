@@ -111,6 +111,36 @@ class ValueChip extends StatelessWidget {
   }
 }
 
+/// "+470", after the first chips of very many: how many more there are.
+/// [onTap] shows more of them (null: it only says so).
+class MoreValuesButton extends StatelessWidget {
+  const MoreValuesButton({required this.count, this.onTap, super.key});
+
+  final int count;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = Container(
+      height: 32,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Text(
+        context.l10n.searchMorePills(count),
+        style: EncoreText.sans(
+          size: TextSize.footnote,
+          color: EncoreColors.textSecondary,
+        ),
+      ),
+    );
+    return IntrinsicWidth(
+      child: onTap == null
+          ? label
+          : Tap(onTap: onTap, radius: 16, child: label),
+    );
+  }
+}
+
 /// The outlined "+ Add" pill that starts adding values.
 class AddValueButton extends StatelessWidget {
   const AddValueButton({required this.onTap, super.key});

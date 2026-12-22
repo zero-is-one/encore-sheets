@@ -2,17 +2,20 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/known_problem.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/core/storage/daily_snapshot.dart';
+import 'package:encore_sheets/core/storage/db/library_db.dart' show LibraryDb;
 import 'package:encore_sheets/core/storage/library_check.dart';
 import 'package:encore_sheets/core/storage/library_recovery.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/copy_zip.dart';
 import 'package:encore_sheets/features/backup/places/place_drives.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 String _name(int id) => 'Recovered score $id';
 
@@ -235,5 +238,50 @@ void main() {
     );
     expect(done, (scores: 2, fromPdfs: 0));
     expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'pdf 1');
+  });
+
+  test('a library or a copy from a newer version is refused, not changed '
+      'nor called damaged', () async {
+    await fill(1);
+    Future<void> version(File f, int v) async => sqlite3.open(f.path)
+      ..execute('PRAGMA user_version = $v')
+      ..close();
+    int versionOf(File f) {
+      final d = sqlite3.open(f.path);
+      final v = d.userVersion;
+      d.close();
+      return v;
+    }
+
+    const newer = LibraryDb.version + 1;
+    final copy = File('${tmp.path}/copy.db');
+    await Library.copySavedTo(copy);
+    await version(copy, newer);
+    final zip = File('${tmp.path}/copy.zip');
+    await Backups.pack(
+      zip,
+      {LibraryDb.fileName: copy.path},
+      settings: false,
+      bindings: false,
+    );
+    await quit();
+    await expectLater(
+      LibraryRecovery.restore(zip, nameFor: _name),
+      throwsA(isA<BackupTooNew>()),
+    );
+
+    await version(db, newer);
+    final failure = await LibraryRecovery.open(dir: tmp);
+    expect(failure?.trouble, LibraryTrouble.unreachable);
+    expect(failure?.error, isA<BackupTooNew>());
+    expect(versionOf(db), newer);
+    // Also on the way in without that look first (a score window).
+    await expectLater(Library.load(), throwsA(anything));
+    await Library.close();
+    expect(versionOf(db), newer);
+
+    await version(db, LibraryDb.version);
+    expect(await LibraryRecovery.open(dir: tmp), isNull);
+    expect(Library.shared.scores, hasLength(1));
   });
 }

@@ -291,6 +291,7 @@ class _CaptureViewState extends State<CaptureView> {
     return ScanPhoto(
       real: true,
       detectedEdges: true,
+      aspect: p.aspect,
       page: widget.page(context, p.sourcePage),
     );
   }

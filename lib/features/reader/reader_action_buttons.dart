@@ -19,6 +19,7 @@ extension _ActionButtons on _ReaderScreenState {
     if (Restrictions.shared.locksTool(LockedTool.actionButtons)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
+    if (_cleanPage()) return;
     _cancelWait();
     _update(() {
       _closeEditor();
@@ -43,8 +44,15 @@ extension _ActionButtons on _ReaderScreenState {
   }
 
   /// The pages showing now (0-based): two in a spread, or half-way
-  /// through a half-page turn.
-  Set<int> get _visiblePages => {_page, if (_twoUp || _half) _page + 1};
+  /// through a half-page turn. Those other devices show beside this one
+  /// (Ensemble spread) count too: turns go past them.
+  Set<int> get _visiblePages => {
+    _page,
+    if (_twoUp || _half) _page + 1,
+    if (Ensemble.shared.leadsSpread && !_opts.continuous && !_opts.reflow)
+      for (final side in Ensemble.shared.spreadSides)
+        if (_page + side case final p when p >= 0 && p < _pageCount) p,
+  };
 
   /// Follows [l]: to its landing (near the top of the screen), or back to
   /// its start with [back]. Automatic scrolling holds for a moment; the
@@ -252,29 +260,30 @@ extension _ActionButtons on _ReaderScreenState {
         // Editing: a tap on an empty spot opens the menu there. Under the
         // marks, which take their own taps.
         if (e != null) SpotCatcher(onSpot: (at) => e.tapSpot(i, at)),
-        PageMarksLayer(
-          marks: _marks,
-          page: i,
-          // The split line, where turns stop: with Turn by Page splits, and
-          // not half-way through a turn.
-          halfPage:
-              _atSplits &&
-              (_halfView && !_half || _layout(_marks).halfTurns) &&
-              !_annotating,
-          zoom: _view.currentState?.zoom,
-          night: _opts.paper == Paper.night,
-          editor: e,
-          onJump: _jump,
-          onButton: _runButton,
-          waiting: _waiting,
-          onHold: _annotating ? null : _holdMark,
-          flash: _flash,
-          chrome: _chromeTick,
-          splitShown: () => _controls && !_session.performing,
-          pageCount: document.pages.length,
-          lines: () => _splitLines(document, i),
-          onSplitsOff: _stopAtSplitsOff,
-        ),
+        if (!Presenter.shared.hidesMarkings)
+          PageMarksLayer(
+            marks: _marks,
+            page: i,
+            // The split line, where turns stop: with Turn by Page splits, and
+            // not half-way through a turn.
+            halfPage:
+                _atSplits &&
+                (_halfView && !_half || _layout(_marks).halfTurns) &&
+                !_annotating,
+            zoom: _view.currentState?.zoom,
+            night: _opts.paper == Paper.night,
+            editor: e,
+            onJump: _jump,
+            onButton: _runButton,
+            waiting: _waiting,
+            onHold: _annotating ? null : _holdMark,
+            flash: _flash,
+            chrome: _chromeTick,
+            splitShown: () => _controls && !_session.performing,
+            pageCount: document.pages.length,
+            lines: () => _splitLines(document, i),
+            onSplitsOff: _stopAtSplitsOff,
+          ),
         // Picking a jump changes only the editor, not the reader: the
         // catcher for the next tap listens to it.
         if (e != null)

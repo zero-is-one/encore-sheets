@@ -30,12 +30,24 @@ class _RulerLayerState extends State<RulerLayer> {
   /// fingers.
   double _labelAlong = 0;
 
+  /// The screen's size when the ruler was last seen to be on it.
+  Size? _size;
+
   RulerGuide get _r => widget.ruler;
 
   @override
   void didUpdateWidget(RulerLayer old) {
     super.didUpdateWidget(old);
     if (old.ruler != widget.ruler) _drag = RulerDrag(_r);
+  }
+
+  /// Shown again, or on a screen of a new size (the tablet turned): a ruler
+  /// out of reach goes back to the middle.
+  void _bringBack() {
+    final box = mounted ? context.findRenderObject() : null;
+    if (box is! RenderBox || !box.hasSize) return;
+    final screen = box.localToGlobal(Offset.zero) & box.size;
+    if (!_r.reaches(screen)) _r.placeAt(screen.center);
   }
 
   void _showAngle(Offset focal) {
@@ -60,6 +72,11 @@ class _RulerLayerState extends State<RulerLayer> {
               ) ??
               Offset.zero;
           _r.centre = origin + box.biggest.center(Offset.zero);
+        }
+        if (_size != box.biggest) {
+          _size = box.biggest;
+          // Where the layer is on screen is known once it's laid out.
+          WidgetsBinding.instance.addPostFrameCallback((_) => _bringBack());
         }
         return ListenableBuilder(
           listenable: _r,

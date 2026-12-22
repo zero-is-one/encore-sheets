@@ -1,3 +1,4 @@
+import '../../../core/known_problem.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/models/score_section.dart';
 import '../backup/backup_peer.dart';
@@ -142,6 +143,7 @@ extension SyncTexts on AppLocalizations {
       BackupProblem.notBackup => syncErrNotBackup,
       BackupProblem.noScores => syncErrBackupEmpty,
     },
+    BackupTooNew() => cloudRestoreTooNew,
     SyncConflict() => syncErrConflict,
     _ => syncErrOther(
       '$e'

@@ -75,7 +75,10 @@ void turnScoreInk(
     final aspect = from < aspects.length ? aspects[from] : 1.0;
     ink.pages[page] = turnInk(ink.on(page), turns[page], aspect);
   }
-  ink.saveLayers();
+  // Undone, a step would put back ink as it was before the turn.
+  ink
+    ..forgetSteps()
+    ..saveLayers();
 }
 
 /// The same for [marks], already moved to their new pages. What belongs

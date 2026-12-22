@@ -52,68 +52,45 @@ class _TrashCardState extends State<TrashCard> {
     );
   }
 
-  Widget _card(AppLocalizations l10n, TextStyle muted, List<Object> entries) =>
-      ReaderDialog(
-        eyebrow: l10n.trashEyebrow,
-        title: l10n.trashTitle,
-        width: 480,
-        onClose: widget.onClose,
-        children: [
-          const SizedBox(height: 12),
-          Text(
-            l10n.trashAbout(Trash.keepDays),
-            style: muted.copyWith(height: 1.45),
+  Widget _card(AppLocalizations l10n, TextStyle muted, List<Object> entries) {
+    // Rows keep their state (Delete asking) as others go.
+    final places = {for (final (i, e) in entries.indexed) _keyOf(e): i};
+    return ReaderDialog(
+      eyebrow: l10n.trashEyebrow,
+      title: l10n.trashTitle,
+      width: 480,
+      onClose: widget.onClose,
+      slivers: [
+        DecoratedSliver(
+          decoration: BoxDecoration(
+            color: EncoreColors.fill,
+            borderRadius: BorderRadius.circular(14),
           ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.trashVersionsIntro(EarlierVersions.maxPerScore),
-            style: muted.copyWith(height: 1.45),
-          ),
-          const SizedBox(height: 16),
-          if (_confirmEmpty)
-            InlineConfirm(
-              message: _emptyMessage(l10n),
-              confirmLabel: l10n.trashEmpty,
-              destructive: true,
-              onCancel: () => setState(() => _confirmEmpty = false),
-              onConfirm: () {
-                _trash.empty();
-                setState(() => _confirmEmpty = false);
-                widget.onToast?.call(l10n.trashEmptied);
-              },
-            ),
-          Container(
-            margin: const EdgeInsets.only(top: 8),
-            decoration: BoxDecoration(
-              color: EncoreColors.fill,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(
-              children: [
-                for (final (i, e) in entries.indexed) ...[
-                  if (i > 0) Divider(height: 1, color: EncoreColors.divider),
-                  switch (e) {
-                    final EarlierVersion v => EarlierVersionRow(
-                      key: ValueKey(v.id),
-                      version: v,
-                      onToast: widget.onToast,
-                      onOpen: widget.onOpen,
-                    ),
-                    final TrashItem t => _deleted(l10n, t),
-                    final TrashSetlist t => _setlist(l10n, t),
-                    _ => const SizedBox.shrink(),
-                  },
-                ],
-                if (entries.isEmpty)
-                  SizedBox(
+          sliver: entries.isEmpty
+              ? SliverToBoxAdapter(
+                  child: SizedBox(
                     height: 64,
                     child: Center(child: Text(l10n.trashIsEmpty, style: muted)),
                   ),
-              ],
-            ),
-          ),
-          if (entries.isNotEmpty && !_confirmEmpty)
-            Align(
+                )
+              // Only the rows in view: a large delete puts hundreds here.
+              : SliverList.builder(
+                  itemCount: entries.length,
+                  findChildIndexCallback: (key) => places[key],
+                  itemBuilder: (_, i) => Column(
+                    key: _keyOf(entries[i]),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (i > 0)
+                        Divider(height: 1, color: EncoreColors.divider),
+                      _row(l10n, entries[i]),
+                    ],
+                  ),
+                ),
+        ),
+        if (entries.isNotEmpty && !_confirmEmpty)
+          SliverToBoxAdapter(
+            child: Align(
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
                 onPressed: () => setState(() => _confirmEmpty = true),
@@ -126,8 +103,54 @@ class _TrashCardState extends State<TrashCard> {
                 ),
               ),
             ),
-        ],
-      );
+          ),
+      ],
+      children: [
+        const SizedBox(height: 12),
+        Text(
+          l10n.trashAbout(Trash.keepDays),
+          style: muted.copyWith(height: 1.45),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.trashVersionsIntro(EarlierVersions.maxPerScore),
+          style: muted.copyWith(height: 1.45),
+        ),
+        const SizedBox(height: 16),
+        if (_confirmEmpty)
+          InlineConfirm(
+            message: _emptyMessage(l10n),
+            confirmLabel: l10n.trashEmpty,
+            destructive: true,
+            onCancel: () => setState(() => _confirmEmpty = false),
+            onConfirm: () {
+              _trash.empty();
+              setState(() => _confirmEmpty = false);
+              widget.onToast?.call(l10n.trashEmptied);
+            },
+          ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  static Key _keyOf(Object entry) => ValueKey(switch (entry) {
+    final EarlierVersion v => v.id,
+    final TrashItem t => ('score', t.score.id),
+    final TrashSetlist t => ('setlist', t.setlist.id),
+    _ => entry,
+  });
+
+  Widget _row(AppLocalizations l10n, Object entry) => switch (entry) {
+    final EarlierVersion v => EarlierVersionRow(
+      version: v,
+      onToast: widget.onToast,
+      onOpen: widget.onOpen,
+    ),
+    final TrashItem t => _deleted(l10n, t),
+    final TrashSetlist t => _setlist(l10n, t),
+    _ => const SizedBox.shrink(),
+  };
 
   String _emptyMessage(AppLocalizations l10n) => switch ((
     _trash.items.length,
@@ -157,7 +180,6 @@ class _TrashCardState extends State<TrashCard> {
   };
 
   Widget _deleted(AppLocalizations l10n, TrashItem t) => TrashEntryRow(
-    key: ValueKey(('score', t.score.id)),
     icon: TablerIcons.file_music,
     title: t.score.title,
     subtitle: l10n.trashItemSubtitle(
@@ -177,13 +199,9 @@ class _TrashCardState extends State<TrashCard> {
   );
 
   Widget _setlist(AppLocalizations l10n, TrashSetlist t) => TrashEntryRow(
-    key: ValueKey(('setlist', t.setlist.id)),
     icon: TablerIcons.playlist,
     title: t.setlist.name,
-    subtitle: l10n.trashSetlistSubtitle(
-      _when(l10n, t.daysAgo),
-      t.daysLeft,
-    ),
+    subtitle: l10n.trashSetlistSubtitle(_when(l10n, t.daysAgo), t.daysLeft),
     onRecover: () {
       _trash.recoverSetlist(t.setlist);
       widget.onToast?.call(l10n.trashRecovered(t.setlist.name));

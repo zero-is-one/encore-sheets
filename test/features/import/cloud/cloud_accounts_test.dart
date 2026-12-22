@@ -72,7 +72,10 @@ void main() {
     expect(source['account'], here.id);
     final sync = AppStorage.read('sync_options')!;
     expect(sync['mode'], 'cloud');
-    expect((sync['folders']! as Map)[''], {'account': here.id, 'path': 'Music'});
+    expect((sync['folders']! as Map)[''], {
+      'account': here.id,
+      'path': 'Music',
+    });
   });
 
   test('marks an account signed out, and signs it back in in place', () async {

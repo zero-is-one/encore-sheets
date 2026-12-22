@@ -49,15 +49,19 @@ class TextEdit extends ChangeNotifier {
   TextLook get look => TextLook.of(_draft);
 
   /// Gives the note [l]: turning Auto-size off keeps the box it has
-  /// now, as a fixed one.
+  /// now, as a fixed one, or with nothing typed yet, one of the standard
+  /// width (it's only a character wide).
   set look(TextLook l) {
     final aspect = ink.aspectOn(page);
     final box = _draft.boundsOn(aspect);
     final keep = _draft.style;
+    final widened = !l.autoSize && keep.boxWidth == null && _draft.text.isEmpty;
     final fixed = l.autoSize
         ? null
         : keep.boxWidth != null
         ? (w: keep.boxWidth!, h: keep.boxHeight)
+        : widened
+        ? (w: TextLook.boxWidth, h: null)
         : (w: box.width * 800, h: box.height * 800 / aspect);
     _redraw(
       _draft.copyWith(
@@ -66,6 +70,7 @@ class TextEdit extends ChangeNotifier {
         width: l.size,
         style: l.style(boxWidth: fixed?.w, boxHeight: fixed?.h, keep: keep),
       ),
+      widened: widened,
     );
   }
 
@@ -77,11 +82,14 @@ class TextEdit extends ChangeNotifier {
     _redraw(_draft.copyWith(text: controller.text));
   }
 
-  /// Puts [next] in place of the draft. A note fitted to its text keeps
+  /// Puts [next] in place of the draft. A note fitted to its text, or just
+  /// [widened] to a box of the standard width, keeps
   /// the side it grows from where it was: its left edge when left-aligned,
   /// its middle when centred, its right edge when right-aligned.
-  void _redraw(InkItem next, {bool anchored = true}) {
-    if (anchored && !next.style.fixedBox && _draft.points.isNotEmpty) {
+  void _redraw(InkItem next, {bool anchored = true, bool widened = false}) {
+    if (anchored &&
+        (widened || !next.style.fixedBox) &&
+        _draft.points.isNotEmpty) {
       final aspect = ink.aspectOn(page);
       final was = _draft.boundsOn(aspect);
       final now = next.boundsOn(aspect);

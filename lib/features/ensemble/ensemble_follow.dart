@@ -301,8 +301,9 @@ extension EnsembleFollow on Ensemble {
 
   /// Spread: this device's page was turned (or swiped) by [dir]. False
   /// while the leader can't be reached.
-  bool turnSpread(int dir) =>
-      _leader?.send({'t': EnsembleMsg.turn, 'dir': dir}) ?? false;
+  bool turnSpread(int dir, {String? action}) =>
+      _leader?.send({'t': EnsembleMsg.turn, 'dir': dir, 'action': ?action}) ??
+      false;
 
   /// Spread: a tap on the mirrored page at [at] (page fractions), for a
   /// link or button there.

@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart' show Database;
 
+import '../../known_problem.dart';
 import 'search_db.dart';
 
 part 'library_db.g.dart';
@@ -67,6 +69,21 @@ class LibraryDb extends _$LibraryDb {
   /// The version of its tables.
   static const version = 5;
 
+  /// Whether the database file [f] (one nothing has open) was written by a
+  /// newer version of the app, going by its header (`user_version`).
+  static bool isNewer(File f) {
+    if (!f.existsSync()) return false;
+    final open = f.openSync();
+    try {
+      final head = open.readSync(64);
+      return head.length == 64 &&
+          String.fromCharCodes(head, 0, 15) == 'SQLite format 3' &&
+          ByteData.sublistView(head).getInt32(60) > version;
+    } finally {
+      open.closeSync();
+    }
+  }
+
   @override
   int get schemaVersion => version;
 
@@ -84,6 +101,9 @@ class LibraryDb extends _$LibraryDb {
       await createSearchTables();
     },
     onUpgrade: (m, from, to) async {
+      // Its tables would stay as they are but be taken for this version's,
+      // and the next update would then fail on them.
+      if (from > to) throw const BackupTooNew();
       // 2: the search indexes (filled as scores are saved and read).
       if (from < 2) await createSearchTables();
       // 3: page text rows numbered by score and page ([SearchDb.pageRowId]).

@@ -128,6 +128,40 @@ void main() {
     });
   });
 
+  group('text between tunes', () {
+    const tune = 'X:1\nT:A\nM:4/4\nL:1/4\nK:C\nCDEF|GABc|]\n';
+    int bars(String abc) => abcStaves(abc).staves.first.measures.length;
+
+    test('is not read as notes', () {
+      for (final text in [
+        'The second tune was collected in Donegal\nby A. Byrne | a friend.',
+        '<br>',
+        '----------',
+        'N: a dance',
+      ]) {
+        expect(bars('$tune\n$text\n'), 2, reason: text);
+      }
+    });
+
+    test('goes, but music after a blank line stays', () {
+      expect(bars('$tune\nPlayed twice.\n\nW:Words\n\ncBAG|FEDC|]\n'), 4);
+      expect(bars('$tune\n"Am"!trill!A2 [K:Dm]c2| % the end\n'), 3);
+      expect(bars('X:1\nL:1/4\nK:C\n\nCDEF\n'), 1);
+      // Each voice after a blank line of its own.
+      final voices = abcStaves(
+        'X:1\nL:1/4\nK:C\nV:1\nCDEF|\n\nV:2\n\nC,D,E,F,|\n\nThe end.\n',
+      );
+      expect([for (final s in voices.staves) s.measures.length], [1, 1]);
+    });
+
+    test('still counts in the tune’s fingerprint', () {
+      const text = '$tune\nSome text.\n';
+      final tunes = engrave(NotationFormat.abc, utf8.encode('$text$tune'));
+      expect(tunes.first.source, splitAbcTunes('$text$tune').first);
+      expect(tunes.first.source, contains('Some text.'));
+    });
+  });
+
   group('ABC', () {
     test('engraves every tune of a book to its own PDF', () {
       final tunes = engrave(NotationFormat.abc, utf8.encode(_book));

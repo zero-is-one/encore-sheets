@@ -99,6 +99,13 @@ enum ReaderAction {
   };
 }
 
+/// The actions that follow the score's links, or turn where there's none.
+const linkActions = {
+  ReaderAction.jumpOrTurn,
+  ReaderAction.nextLink,
+  ReaderAction.previousLink,
+};
+
 /// Keys (pedals send keys too) bound to each [ReaderAction]. App-wide, for
 /// saved with the preferences (`PrefsStore`).
 class InputBindings extends ChangeNotifier {

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/encore_colors.dart';
+import 'ink_geometry.dart' show lineMeets;
 import 'ink_model.dart';
 
 /// Whether [p] lies inside the closed outline [loop] (even-odd rule).
@@ -27,6 +28,14 @@ bool lassoTakes(InkItem i, List<Offset> loop, double aspect) {
   }
   return insideLoop(i.boundsOn(aspect).center, loop);
 }
+
+/// Whether [box] (page fractions), dragged out by Select or the eraser,
+/// touches [i] on a page of [aspect]: a line only where it runs, not the
+/// paper inside its curve.
+bool boxTouches(InkItem i, Rect box, double aspect) =>
+    !i.isStroke || i.style.box || i.isFilledShape
+    ? box.overlaps(i.boundsOn(aspect))
+    : lineMeets(box, i.points);
 
 /// The lasso drawn while selecting: its outline so far, closed back to
 /// where it began, over an amber tint.

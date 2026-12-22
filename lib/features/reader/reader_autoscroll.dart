@@ -53,6 +53,9 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   GlobalKey<ScoreViewState> get _view;
 
+  /// Another whole screen covers this one.
+  bool get _covered;
+
   static const _tick = Duration(milliseconds: 50);
 
   /// The most one step moves on: after a stall (the app in the background)
@@ -170,11 +173,12 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   }
 
   void _advance(double dt) {
-    // Cropping holds the page still.
+    // Cropping holds the page still, and so does another screen over it.
     if (_cropping ||
+        _covered ||
         _pendingTurn != null ||
         _view.currentState == null ||
-        (_pieces != null && _pieces.documentAt(_pieceIndex) == null)) {
+        (_pieces != null && _pieces!.documentAt(_pieceIndex) == null)) {
       return;
     }
     if (_opts.reflow && !_opts.reflowScroll) {
@@ -203,8 +207,8 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
         _pieceIndex >= 0 &&
         GeneralSettings.shared.flip != FlipScores.off) {
       final next = _adjacent(_pieceIndex, 1);
-      if (next < _pieces!.scores.length && _pieces.documentAt(next) == null) {
-        _pieces.prioritize(next);
+      if (next < _pieces!.scores.length && _pieces!.documentAt(next) == null) {
+        _pieces!.prioritize(next);
         return;
       }
     }
@@ -259,6 +263,14 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     _pageElapsed = 0;
     _pageExtra = 0;
     _showCountdown();
+  }
+
+  /// A turn by hand moved the music without leaving the page: what shows
+  /// now gets its full time too.
+  void _steppedByHand() {
+    if (!_session.scrolling) return;
+    _lastMove = null;
+    _restartPageTimer();
   }
 
   void _showCountdown() => _turnCountdown.value = (

@@ -24,13 +24,13 @@ class _Token implements PdfPageRenderCancellationToken {
 }
 
 /// A page that never finishes drawing.
-class _Page extends Fake implements PdfPage {
+class FakePage extends Fake implements PdfPage {
   @override
   double get width => 600;
   @override
-  double get height => 800;
+  double height = 800;
   @override
-  bool get isLoaded => true;
+  bool isLoaded = true;
   @override
   PdfPageRenderCancellationToken createCancellationToken() => _Token();
   @override
@@ -43,9 +43,9 @@ class _Page extends Fake implements PdfPage {
 }
 
 class FakePdf extends Fake implements PdfDocument {
-  FakePdf(int count) : pages = [for (var i = 0; i < count; i++) _Page()];
+  FakePdf(int count) : pages = [for (var i = 0; i < count; i++) FakePage()];
   @override
-  final List<PdfPage> pages;
+  final List<FakePage> pages;
   bool disposed = false;
   @override
   Stream<PdfDocumentEvent> get events => const Stream.empty();

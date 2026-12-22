@@ -5,6 +5,7 @@ import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/backup/widgets/inline_confirm.dart';
 import 'package:encore_sheets/features/trash/trash.dart';
 import 'package:encore_sheets/features/trash/trash_card.dart';
+import 'package:encore_sheets/features/trash/widgets/trash_entry_row.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,6 +51,51 @@ void main() {
     await tester.pump();
     expect(find.text('Trash is empty'), findsOneWidget);
     expect(Trash.shared.items, isEmpty);
+  });
+
+  testWidgets('a large delete: in order, and only rows in view are built', (
+    tester,
+  ) async {
+    final lib = Library.shared;
+    lib.batch(() {
+      for (var i = 0; i < 300; i++) {
+        lib.add(
+          Score(
+            id: 9000 + i,
+            uid: 'u$i',
+            title: 'Score $i',
+            composer: '',
+            pages: 1,
+          ),
+        );
+      }
+    });
+    lib.trashScores([for (var i = 0; i < 300; i++) 9000 + i]);
+    List<String> titles() => [
+      for (final e in Trash.shared.entries.take(300))
+        if (e case (score: final Score s, daysAgo: _, daysLeft: _)) s.title,
+    ];
+    // Added one after another, each in front.
+    expect(titles().take(300), [for (var i = 299; i >= 0; i--) 'Score $i']);
+
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(body: TrashCard(onClose: () {})),
+      ),
+    );
+    expect(find.byType(TrashEntryRow).evaluate().length, lessThan(30));
+    expect(find.text('Score 299'), findsOneWidget);
+    await tester.tap(find.text('Recover').first);
+    await tester.pump();
+    expect(find.text('Score 299'), findsNothing);
+    expect(titles().first, 'Score 298');
+    // The last of them and Empty Trash are still reached.
+    await tester.scrollUntilVisible(
+      find.text('Score 0'),
+      1000,
+      maxScrolls: 100,
+    );
+    await tester.scrollUntilVisible(find.text('Empty Trash'), 200);
   });
 
   testWidgets('Delete on a row asks, then erases just that one', (

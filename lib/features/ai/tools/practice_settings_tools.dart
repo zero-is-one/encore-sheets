@@ -100,7 +100,8 @@ abstract final class PracticeSettingsTools {
       player = {
         'speed': 1,
         'pitch': 0,
-        ...?((j['player'] ?? j['track']) as Map?)?.cast<String, Object?>(),
+        // As the reader reads them: sync writes the track's only.
+        ...?((j['track'] ?? j['player']) as Map?)?.cast<String, Object?>(),
       };
     }
     return {

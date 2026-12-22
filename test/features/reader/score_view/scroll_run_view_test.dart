@@ -66,6 +66,12 @@ class _SetlistState extends State<_Setlist> {
       ..addAll(pieces);
   });
 
+  /// A piece left out before this one takes its place.
+  void arrive(PdfDocument document) => setState(() {
+    widget.documents.insert(0, document);
+    piece++;
+  });
+
   @override
   Widget build(BuildContext context) => ScoreView(
     key: widget.view,
@@ -219,6 +225,27 @@ void main() {
     );
     expect(after.top, lessThan(1200));
     expect(after.height, moreOrLessEquals(pageHeight));
+  });
+
+  testWidgets('a piece arriving before this one moves nothing', (tester) async {
+    final documents = [_Document(2), _Document(2), _Document(2)];
+    final view = GlobalKey<ScoreViewState>();
+    final setlist = await pump(tester, documents, view);
+    view.currentState!.step(1);
+    await tester.pumpAndSettle();
+    final second = pageOf(documents[0], 2);
+    final before = tester.getRect(second);
+    setlist.arrive(_Document(3));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(second), before);
+    expect(setlist.moves, isEmpty);
+    expect(setlist.piece, 1);
+    // Turning back twice: this piece's first page, then the new one's last.
+    for (var i = 0; i < 2; i++) {
+      view.currentState!.step(-1);
+      await tester.pumpAndSettle();
+    }
+    expect(setlist.piece, 0);
   });
 
   testWidgets('a long setlist lists only the pieces near the one showing', (

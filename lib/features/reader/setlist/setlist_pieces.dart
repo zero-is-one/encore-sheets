@@ -18,15 +18,22 @@ import 'document_window.dart';
 class SetlistPieces extends ChangeNotifier
     with WidgetsBindingObserver
     implements OpenDocumentHolder {
-  SetlistPieces(Setlist setlist)
-    : entries = [
-        for (final e in setlist.availableEntries)
-          if (!Library.isMissing(e.score)) e,
-      ] {
+  SetlistPieces(Setlist setlist) : entries = _entriesOf(setlist) {
     _versions = [for (final s in scores) documentVersion(s)];
     WidgetsBinding.instance.addObserver(this);
     OpenDocuments.add(this);
     _library.addListener(_libraryChanged);
+  }
+
+  static List<({int slot, Score score})> _entriesOf(Setlist setlist) => [
+    for (final e in setlist.availableEntries)
+      if (!Library.isMissing(e.score)) e,
+  ];
+
+  /// A piece of [setlist] left out as this opened has its PDF now.
+  bool lacksArrived(Setlist setlist) {
+    final slots = {for (final e in entries) e.slot};
+    return _entriesOf(setlist).any((e) => !slots.contains(e.slot));
   }
 
   final _library = Library.shared;

@@ -164,7 +164,11 @@ void addSongInk(
 
 /// [i] as it's saved, so a mark read back from storage matches the same
 /// mark made again.
-String _inkKey(InkItem i) => jsonEncode(inkToJson({0: [i]})['0']);
+String _inkKey(InkItem i) => jsonEncode(
+  inkToJson({
+    0: [i],
+  })['0'],
+);
 
 /// The id of the layer of score [ink] for a MobileSheets layer called
 /// [name]. MobileSheets keeps layers with each song, so a named one becomes
@@ -186,7 +190,8 @@ int encoreLayer(ScoreInk ink, String name) {
 
 /// Saves [song]'s tempo and time signature as score [id]'s metronome,
 /// and its first track's player settings. [existing]: the score was
-/// already in the library; a tempo or meter it has stays.
+/// already in the library; a tempo or meter it has stays, and so does the
+/// track it plays, with its settings.
 void addPractice(
   MsSong song,
   int id, {
@@ -206,12 +211,21 @@ void addPractice(
   // Later entries win: the backup's over what's kept, or the other way
   // round for a score that was already here.
   final metronome = existing ? {...read, ...kept} : {...kept, ...read};
+  final player = {...?(had['player'] as Map?)?.cast<String, Object?>()};
+  final plays =
+      audioId != null && audio != null && !(existing && _hasTrack(id, had));
+  if (player['current'] != 'lib:$audioId') {
+    // Another track's.
+    player
+      ..remove('loopA')
+      ..remove('loopB');
+  }
   AppStorage.write(doc, {
     ...had,
     if (metronome.isNotEmpty) 'metronome': metronome,
-    if (audioId != null && audio != null)
+    if (plays)
       'player': {
-        ...?(had['player'] as Map?)?.cast<String, Object?>(),
+        ...player,
         'speed': audio.speed.clamp(0.25, 2.0),
         'pitch': audio.pitch.round().clamp(-12, 12),
         'loopOn': audio.loopOn,
@@ -222,7 +236,17 @@ void addPractice(
         'current': 'lib:$audioId',
       },
   });
-  PracticeStore.takeImported(id, track: audioId != null && audio != null);
+  PracticeStore.takeImported(id, track: plays);
+}
+
+/// Whether score [id] has a track or take to play in its [saved] practice
+/// settings (one still on it).
+bool _hasTrack(int id, Map<String, Object?> saved) {
+  if (saved['track'] is Map) return true;
+  final current = (saved['player'] as Map?)?['current'];
+  if (current is! String) return false;
+  return !current.startsWith('lib:') ||
+      AudioLibrary.shared.onScore(id).any((a) => 'lib:${a.id}' == current);
 }
 
 /// The id of a track called [name] already on score [id] (an earlier

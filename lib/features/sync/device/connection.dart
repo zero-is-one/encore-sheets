@@ -71,7 +71,14 @@ class DeviceConnection {
     // Bound, not `transform`: a socket is a stream of `Uint8List`, which
     // refuses a transformer of `List<int>`.
     _sub = const FrameReader()
-        .bind(link.input)
+        .bind(
+          link.input.map((bytes) {
+            // Each piece counts: a whole library is one frame, which may
+            // take minutes, with no keep-alive getting past it.
+            if (bytes.isNotEmpty) _touch();
+            return bytes;
+          }),
+        )
         .listen(
           _frame,
           onError: (Object e) => _fail(e),
@@ -119,6 +126,7 @@ class DeviceConnection {
 
   void _touch() {
     _idle?.cancel();
+    if (_error != null) return;
     _idle = Timer(idleTimeout, () {
       _fail(const DeviceError(DeviceProblem.lost, 'timeout'));
     });
@@ -188,7 +196,6 @@ class DeviceConnection {
   }
 
   void _frame(Frame f) {
-    _touch();
     switch (f.type) {
       case FrameType.json:
         _message(utf8.decode(f.payload));

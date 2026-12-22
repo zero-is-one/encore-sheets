@@ -22,11 +22,6 @@ import 'library_pack.dart';
 import 'restore_list.dart';
 import 'restore_swap.dart';
 
-/// The backup was made by a newer version of the app.
-class BackupTooNew implements KnownProblem {
-  const BackupTooNew();
-}
-
 /// A file of the backup isn't in the place any more, or isn't what
 /// the backup says.
 class BackupFileLost implements KnownProblem {

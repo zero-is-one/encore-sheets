@@ -26,12 +26,13 @@ extension AudioTrackLoopAndCues on AudioTrack {
     _changed();
   }
 
-  /// Puts the loop's end at [at], if that's after the start. A new loop
+  /// Puts the loop's end at [at], if that's after the start (the track's
+  /// own, when there's none yet). A new loop
   /// (both points set where they weren't) is switched on, so an earlier
   /// "off" can't silently keep it from playing.
   void setLoopEnd(Duration at) {
     final b = _clamp(at);
-    if (loopA case final a? when b <= a) return;
+    if (b <= (loopA ?? Duration.zero)) return;
     final isNew = !hasLoopPoints;
     loopA ??= Duration.zero;
     loopB = b;

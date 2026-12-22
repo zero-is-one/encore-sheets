@@ -9239,6 +9239,10 @@
   "@presentCleanPageDescription": {
     "description": "Present card: explanation under the segmented choice when 'Clean page' is selected."
   },
+  "presentCleanPageNoEditing": "Clean page hides your markings. Choose Mirror in Present to edit them.",
+  "@presentCleanPageNoEditing": {
+    "description": "Reader toast when marking up or editing links and buttons is asked for (or ends) while presenting with Clean page. Mirror and Clean page are the Present card's two choices (presentMirror, presentCleanPage)."
+  },
   "presentMirrorDescription": "Exactly what this screen shows, markings and controls included.",
   "@presentMirrorDescription": {
     "description": "Present card: explanation under the segmented choice when 'Mirror' is selected."

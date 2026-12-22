@@ -77,6 +77,12 @@ abstract final class BackupContents {
   static bool isAudio(String relative) =>
       relative.startsWith('audio/') && !relative.endsWith('.json');
 
+  /// Which files go in a small copy of the library: no thumbnails, and no
+  /// recordings but the ones [going], about to be deleted or replaced. The
+  /// others stay on this device anyway.
+  static bool Function(String relative) light([Set<String> going = const {}]) =>
+      (p) => !p.startsWith('thumbs/') && (!isAudio(p) || going.contains(p));
+
   /// Whether a backup with [info] and the files [names] holds the library's
   /// recordings and tracks as they were (which may be none). Older backups
   /// don't say: one without any is taken for one that left them out.

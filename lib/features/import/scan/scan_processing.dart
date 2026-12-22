@@ -5,16 +5,21 @@ import 'package:image/image.dart' as img;
 
 import 'scan_models.dart';
 
-/// The page's corners in [photo] (fractions, clockwise from top-left; see
-/// [pageCorners]). Falls back to [detectedCorners] when no page stands
-/// out.
-Future<List<Offset>> findPageCorners(Uint8List photo) =>
-    compute(_findCorners, photo);
+/// The page found in a photo: its corners (see [pageCorners];
+/// [detectedCorners] when no page stands out), and the upright photo's
+/// width over its height.
+typedef FoundPage = ({List<Offset> corners, double aspect});
 
-List<Offset> _findCorners(Uint8List photo) {
+/// Finds the page in [photo].
+Future<FoundPage> findPage(Uint8List photo) => compute(_findPage, photo);
+
+FoundPage _findPage(Uint8List photo) {
   final src = img.decodeImage(photo);
-  if (src == null) return List.of(detectedCorners);
-  final small = img.copyResize(img.bakeOrientation(src), width: 240);
+  if (src == null) {
+    return (corners: List.of(detectedCorners), aspect: scanPageAspect);
+  }
+  final upright = img.bakeOrientation(src);
+  final small = img.copyResize(upright, width: 240);
   final w = small.width, h = small.height;
   final lum = Float64List(w * h);
   for (var y = 0; y < h; y++) {
@@ -23,7 +28,10 @@ List<Offset> _findCorners(Uint8List photo) {
       lum[y * w + x] = img.getLuminanceRgb(p.r, p.g, p.b).toDouble();
     }
   }
-  return pageCorners(lum, w, h) ?? List.of(detectedCorners);
+  return (
+    corners: pageCorners(lum, w, h) ?? List.of(detectedCorners),
+    aspect: upright.width / upright.height,
+  );
 }
 
 /// The page's corners in an RGB image (3 bytes a pixel, [width]×[height]),
@@ -100,8 +108,10 @@ Uint8List _process((Uint8List, ScanLook) job) {
   final w = page.width - 1, h = page.height - 1;
   img.Point at(Offset f) => img.Point(f.dx * w, f.dy * h);
   final c = look.corners;
-  final top = (c[1] - c[0]).distance * w;
-  final side = (c[3] - c[0]).distance * h;
+  // In pixels: a fraction is longer across than down in a landscape photo.
+  double length(Offset d) => Offset(d.dx * w, d.dy * h).distance;
+  final top = length(c[1] - c[0]);
+  final side = length(c[3] - c[0]);
   final outW = top.round().clamp(200, 4000);
   final outH = side.round().clamp(200, 5000);
   page = img.copyRectify(

@@ -156,18 +156,21 @@ extension _Steps on ScoreViewState {
               .clamp(p.minScrollExtent, p.maxScrollExtent);
       if ((target - offset).abs() < 1) return;
       final screens = (target - offset).abs() / viewport;
-      return _scrollTo(
+      _scrollTo(
         target,
         duration: Duration(
           milliseconds: (200 + 250 * screens).round().clamp(200, 600),
         ),
+        turn: true,
       );
+      return widget.onStepped?.call();
     }
     final tall = _tallExtent();
     if (tall == null) return;
     final target = dir < 0 ? 0.0 : tall.max;
     if ((target - tall.offset).abs() < 1) return;
     _glideTall(target);
+    widget.onStepped?.call();
   }
 
   /// Auto-scroll's stepped moves: [fraction] of a screen down, stopping
@@ -189,7 +192,7 @@ extension _Steps on ScoreViewState {
     final at = run.locate(offset);
     final next = run.pageTop(at.slot, at.page + 1);
     if (next > offset + 1 && next < target) target = next;
-    _scrollTo(target, duration: const Duration(milliseconds: 600));
+    _scrollTo(target, duration: const Duration(milliseconds: 600), turn: true);
     return (target - offset) / viewport;
   }
 }

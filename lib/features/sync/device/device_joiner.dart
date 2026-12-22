@@ -52,6 +52,10 @@ class DeviceJoiner extends ChangeNotifier {
   StreamSubscription<List<NearbyHost>>? _search;
   DeviceConnection? _conn;
 
+  /// Goes up with each try to connect, and when one is given up.
+  int _attempt = 0;
+  bool _disposed = false;
+
   bool get busy =>
       phase == JoinPhase.connecting ||
       phase == JoinPhase.pairing ||
@@ -81,12 +85,20 @@ class DeviceJoiner extends ChangeNotifier {
   }
 
   /// Connects to a host by its address.
-  Future<void> connectAddress(String address, int port) async {
+  Future<void> connectAddress(String address, int port) =>
+      connect(() => TcpLink.connect(address, port));
+
+  /// Joins over the link [open] makes. One that's there only after this was
+  /// cancelled or closed is let go of again.
+  Future<void> connect(Future<ByteLink> Function() open) async {
     _start();
+    final attempt = ++_attempt;
     try {
-      await join(await TcpLink.connect(address, port));
+      final link = await open();
+      if (attempt != _attempt) return await link.close();
+      await join(link);
     } on Object catch (e) {
-      _failed(e);
+      if (attempt == _attempt) _failed(e);
     }
   }
 
@@ -111,7 +123,8 @@ class DeviceJoiner extends ChangeNotifier {
     conn.messages.listen(_message);
     unawaited(
       conn.done.catchError((Object e) {
-        if (busy) _failed(e);
+        // Not when it was ended here.
+        if (busy && identical(_conn, conn)) _failed(e);
       }),
     );
     final r = await conn.request({
@@ -238,6 +251,7 @@ class DeviceJoiner extends ChangeNotifier {
 
   /// Stops the sync from this side.
   Future<void> cancel() async {
+    _attempt++;
     _conn?.send({'t': 'cancel'});
     await _close();
     phase = JoinPhase.idle;
@@ -257,8 +271,16 @@ class DeviceJoiner extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A sync still finishing here after the screen closed tells nobody.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
   @override
   void dispose() {
+    _disposed = true;
+    _attempt++;
     unawaited(stopSearching());
     unawaited(_close());
     super.dispose();

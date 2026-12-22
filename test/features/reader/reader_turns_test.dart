@@ -2,14 +2,19 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:encore_sheets/core/pdf/page_shapes.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_protocol.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
+import 'package:encore_sheets/features/reader/browse/browse_models.dart'
+    show ScoreSort;
+import 'package:encore_sheets/features/reader/browse/score_sort.dart';
 import 'package:encore_sheets/features/reader/display_modes.dart';
 import 'package:encore_sheets/features/reader/reader_gestures.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
+import 'package:encore_sheets/features/reader/score_view/score_view.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/widgets/autoscroll_transport.dart';
@@ -22,6 +27,31 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../helpers/localized_app.dart';
 import '../ensemble/ensemble_helpers.dart';
 import 'reader_turns_helpers.dart';
+
+/// Opened with the size of its pages guessed; measured, they are twice as
+/// tall.
+class _Guessed extends FakePdf {
+  _Guessed() : super(2) {
+    for (final p in pages) {
+      p.isLoaded = false;
+    }
+  }
+  final measured = Completer<void>();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName != #loadPagesProgressively) {
+      return super.noSuchMethod(invocation);
+    }
+    return measured.future.then((_) {
+      for (final p in pages) {
+        p
+          ..height = 1600
+          ..isLoaded = true;
+      }
+    });
+  }
+}
 
 void main() {
   late Score a;
@@ -356,6 +386,66 @@ void main() {
       await follower.leave();
       await leader.leave();
     });
+  });
+
+  testWidgets('scrolling: a piece takes its real size once measured', (
+    tester,
+  ) async {
+    PageShapes.reset();
+    addTearDown(PageShapes.reset);
+    final next = _Guessed();
+    openPdf(a, FakePdf(1));
+    openPdf(b, next);
+    await pumpReader(
+      tester,
+      [a, b],
+      display: (o) => o
+        ..twoUp = false
+        ..continuous = true,
+    );
+    double end() => tester
+        .stateList<ScrollableState>(
+          find.descendant(
+            of: find.byType(ScoreView),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .first
+        .position
+        .maxScrollExtent;
+    final guessed = end();
+    next.measured.complete();
+    await settleReader(tester);
+    // Its two pages are 1200 wide: 1600 tall as guessed, 3200 really.
+    expect(end(), closeTo(guessed + 3200, 1));
+    await closeReader(tester);
+  });
+
+  testWidgets('back through the library lands on the last page', (
+    tester,
+  ) async {
+    GeneralSettings.shared.flip = FlipScores.library;
+    addTearDown(GeneralSettings.shared.reset);
+    final all = [...Library.shared.visibleScores];
+    sortScores(all, ScoreSort.title);
+    Library.bumpRevision(all[1].id);
+    openPdf(all[0], FakePdf(4));
+    openPdf(all[1], FakePdf(3));
+    await pumpReader(
+      tester,
+      [all[1]],
+      display: (o) => o
+        ..twoUp = false
+        ..halfTurns = false,
+    );
+    int shown() =>
+        tester.widget<ReaderScreen>(find.byType(ReaderScreen)).score.id;
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+    await settleReader(tester);
+    expect((shown(), page(tester)), (all[0].id, 3));
+    await next(tester);
+    expect((shown(), page(tester)), (all[1].id, 0));
+    await closeReader(tester);
   });
 
   testWidgets("a track's page cue leaves the open popover open", (

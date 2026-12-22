@@ -36,6 +36,25 @@ class RulerGuide extends ChangeNotifier {
     return d.dx * n.dx + d.dy * n.dy;
   }
 
+  /// Whether enough of the band is within [screen] (global) to take hold of.
+  bool reaches(Rect screen) {
+    bool within(double Function(Offset corner) along, double half) {
+      final at = [
+        along(screen.topLeft),
+        along(screen.topRight),
+        along(screen.bottomLeft),
+        along(screen.bottomRight),
+      ];
+      const grip = 24.0;
+      return at.reduce(math.min) < half - grip &&
+          at.reduce(math.max) > grip - half;
+    }
+
+    final (c, d) = (centre ?? Offset.zero, direction);
+    return within(offsetOf, thickness / 2) &&
+        within((p) => (p.dx - c.dx) * d.dx + (p.dy - c.dy) * d.dy, length / 2);
+  }
+
   /// [p] moved across the ruler until it's [distance] from the middle line.
   Offset across(Offset p, double distance) =>
       p - normal * (offsetOf(p) - distance);

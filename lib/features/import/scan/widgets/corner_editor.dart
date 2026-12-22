@@ -21,7 +21,7 @@ class CornerEditor extends StatelessWidget {
       child: RotatedBox(
         quarterTurns: p.quarterTurns,
         child: AspectRatio(
-          aspectRatio: scanPageAspect,
+          aspectRatio: p.aspect,
           child: LayoutBuilder(
             builder: (context, box) {
               final size = box.biggest;
@@ -34,6 +34,7 @@ class CornerEditor extends StatelessWidget {
                     child: ScanPhoto(
                       page: page(context, p.sourcePage),
                       real: session.real,
+                      aspect: p.aspect,
                       filter: scanFilter(
                         contrast: session.contrast,
                         bw: session.blackAndWhite,

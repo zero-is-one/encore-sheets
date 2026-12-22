@@ -27,15 +27,16 @@ extension _PieceMarks on _ReaderScreenState {
             },
             onUrl: _openUrl,
           ),
-        PageMarksLayer(
-          marks: marks,
-          page: page,
-          halfPage: false,
-          night: _opts.paper == Paper.night,
-          pageCount: document.pages.length,
-          onJump: (l) => then(() => _jump(l)),
-          onButton: (b) => then(() => _runButton(b)),
-        ),
+        if (!Presenter.shared.hidesMarkings)
+          PageMarksLayer(
+            marks: marks,
+            page: page,
+            halfPage: false,
+            night: _opts.paper == Paper.night,
+            pageCount: document.pages.length,
+            onJump: (l) => then(() => _jump(l)),
+            onButton: (b) => then(() => _runButton(b)),
+          ),
       ],
     );
   }

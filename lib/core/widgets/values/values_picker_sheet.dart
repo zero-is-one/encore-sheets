@@ -180,16 +180,23 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
   Map<String, int> get _vocab => {
     ...widget.vocab,
     for (final v in [..._counts.keys, ..._added])
-      if (vocabSpelling(widget.vocab, v) == null) v: 0,
+      if (!_known.contains(foldValue(v))) v: 0,
   };
+
+  /// [ValuesPickerSheet.vocab]'s values, folded.
+  late final Set<String> _known = {
+    for (final v in widget.vocab.keys) foldValue(v),
+  };
+
+  /// Chips above the list at most, but for values all the scores have.
+  static const _maxChips = 12;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final on = [
-      for (final e in _counts.entries)
-        if (e.value > 0) e.key,
-    ];
+    final on = _counts.values.where((n) => n > 0).length;
+    final shown = shownValues(_counts, widget.of, _maxChips);
+    final vocab = _vocab;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -216,14 +223,14 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
           ),
         ),
         _searchBox(l10n),
-        if (on.isNotEmpty)
+        if (on > 0)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: Wrap(
               spacing: 6,
               runSpacing: 6,
               children: [
-                for (final v in on)
+                for (final MapEntry(key: v) in shown)
                   ValueChip(
                     value: v,
                     accent: true,
@@ -234,6 +241,9 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
                     onTap: () => _pickOn(v),
                     onRemove: () => _set(withoutValue(_counts, v)),
                   ),
+                // The rest are ticked in the list below.
+                if (shown.length < on)
+                  MoreValuesButton(count: on - shown.length),
               ],
             ),
           ),
@@ -241,7 +251,7 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
         Expanded(
           child: ValuesPickerRows(
             query: _search.text,
-            vocab: _vocab,
+            vocab: vocab,
             counts: _counts,
             of: widget.of,
             recent: widget.recentKey == null

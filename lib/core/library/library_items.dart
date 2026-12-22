@@ -15,6 +15,37 @@ extension LibraryItems on Library {
       if (x.isItem && x.parent == s.uid) x,
   ]..sort((a, b) => a.from.compareTo(b.from));
 
+  /// The items made from [s]'s bookmarks that are in the Trash.
+  List<Score> trashedItemsOf(Score s) => [
+    for (final t in _trash)
+      if (t.score.isItem && t.score.parent == s.uid) t.score,
+  ];
+
+  /// Puts [items] in place in the Trash, where they stay: which pages they
+  /// show was changed, or what's on those. Dated now, so once recovered
+  /// they sync as they are here.
+  void updateTrashedItems(List<Score> items) {
+    if (items.isEmpty) return;
+    final byId = {for (final s in items) s.id: s};
+    final now = DateTime.now();
+    for (final (i, t) in _trash.indexed.toList()) {
+      final s = byId[t.score.id];
+      if (s == null) continue;
+      _trash[i] = (
+        score: s.stamped(const [
+          ScoreSection.document,
+          ScoreSection.details,
+          ScoreSection.annotations,
+          ScoreSection.audio,
+        ], now),
+        deletedAt: t.deletedAt,
+        arrivedAt: t.arrivedAt,
+      );
+      Library.documentChanged?.call(s.id);
+    }
+    _changed();
+  }
+
   /// Adds an item showing pages [from]–[to] (0-based) of [parent], named
   /// [title]. It starts with the parent's composer, genre, tags and
   /// libraries. Returns it.
