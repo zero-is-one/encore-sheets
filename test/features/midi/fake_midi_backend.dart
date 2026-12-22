@@ -41,11 +41,28 @@ class FakeMidiBackend implements MidiBackend {
   void press(List<int> bytes, {String from = 'u1'}) =>
       _input.add((bytes: bytes, device: from));
 
+  /// The devices here now, as the platform would tell of a change.
+  void nowHere(List<MidiDeviceInfo> devices) {
+    list = devices;
+    _changes.add(null);
+  }
+
+  /// Connections asked for, by device id.
+  final asked = <String>[];
+
+  /// Connecting fails (and, as platforms do, tells of a change).
+  bool refuses = false;
+
   @override
   Future<List<MidiDeviceInfo>> devices() async => list;
 
   @override
-  Future<void> connect(String id) async => _set(id, connected: true);
+  Future<void> connect(String id) async {
+    asked.add(id);
+    _changes.add(null);
+    if (refuses) throw StateError('refused');
+    _set(id, connected: true);
+  }
 
   @override
   void disconnect(String id) => _set(id, connected: false);

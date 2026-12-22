@@ -1,0 +1,199 @@
+import '../local/applier.dart' show FileSource;
+import '../model/snapshot.dart';
+import '../model/sync_event.dart';
+import '../run/sync_peer.dart';
+import 'cloud_folder.dart';
+import 'sync_drive.dart';
+
+/// The scores' files in a sync folder, kept in step with its [index].
+///
+/// What the folder's `library.json` says is there must be there, even when
+/// a sync stops half-way. So new files go in first without touching the
+/// others ([send]); renaming and deleting wait until the library is
+/// written ([tidy]). A sync that stops while tidying is picked up by the
+/// next one ([settle]).
+class CloudFiles {
+  CloudFiles(this.drive, this.index);
+
+  final SyncDrive drive;
+  final FolderIndex index;
+
+  /// Where each of [snap]'s files belongs, by content hash. Scores with the
+  /// same file share it, under the first one's name.
+  static Map<String, String> wanted(Snapshot snap) {
+    final want = <String, String>{};
+    void add(FileRef? f, String kind, String name, String uid) {
+      if (f == null) return;
+      want.putIfAbsent(
+        f.hash,
+        () => CloudFolder.pathFor(kind, name, uid, f.ext),
+      );
+    }
+
+    for (final s in snap.scores.values) {
+      add(s.pdf, 'scores', s.title, s.uid);
+      add(s.audio, 'audio', s.title, s.uid);
+    }
+    for (final p in snap.papers.values) {
+      add(p.pdf, 'papers', p.name, p.uid);
+    }
+    return want;
+  }
+
+  /// Uploads the files of [want] the folder hasn't got. One whose place is
+  /// still taken by another file waits beside it until [tidy]. [before] is
+  /// what the folder's library wanted until now.
+  Future<void> send(
+    Map<String, String> want,
+    Set<String> before,
+    FileSource local,
+    SyncLog log,
+    SyncProgress progress,
+  ) async {
+    for (final hash in want.keys) {
+      final entry = index.files[hash];
+      if (entry == null || before.contains(hash) || local(hash) == null) {
+        continue;
+      }
+      // Left over from a deleted score, and used again: it may be gone.
+      if (await drive.stat(entry.path) == null) index.files.remove(hash);
+    }
+    final taken = {for (final f in index.files.values) f.path};
+    final upload = [
+      for (final e in want.entries)
+        if (!index.files.containsKey(e.key)) e,
+    ];
+    for (final (i, e) in upload.indexed) {
+      final file = local(e.key);
+      if (file == null) continue;
+      log(
+        SyncEvent(
+          SyncEventKind.sending,
+          index: i + 1,
+          count: upload.length,
+          name: e.value.split('/').last,
+        ),
+      );
+      final path = taken.contains(e.value)
+          ? CloudFolder.beside(e.value, e.key)
+          : e.value;
+      final rev = await drive.upload(path, file);
+      taken.add(path);
+      index.files[e.key] = IndexEntry(
+        path: path,
+        size: file.lengthSync(),
+        rev: rev,
+        modified: DateTime.now(),
+      );
+      progress(i + 1, upload.length);
+    }
+  }
+
+  /// Deletes the files nothing in [want] uses and gives the others their
+  /// names. True when the [index] changed. What can't be done now is left
+  /// for the next sync.
+  Future<bool> tidy(Map<String, String> want) async {
+    var changed = false;
+    for (final MapEntry(key: hash, value: f) in <MapEntry<String, IndexEntry>>[
+      ...index.files.entries,
+    ]) {
+      if (want.containsKey(hash) || f.source) continue;
+      final shared = index.files.entries.any(
+        (e) => e.key != hash && e.value.path == f.path,
+      );
+      if (!shared && !await _delete(f.path)) continue;
+      index.files.remove(hash);
+      changed = true;
+    }
+    final moved = await _place(want, (f, to) async {
+      try {
+        await drive.move(f.path, to);
+        return f.rev;
+      } on Object {
+        return _movedTo(f, to);
+      }
+    });
+    return moved || changed;
+  }
+
+  /// Finds files an earlier sync moved without getting to say so in the
+  /// folder's library.
+  Future<void> settle(Map<String, String> want) => _place(want, (f, to) async {
+    try {
+      return await _movedTo(f, to);
+    } on Object {
+      return null;
+    }
+  });
+
+  /// Tries [place] on each file not at its place in [want], if no other
+  /// file is there; it returns the file's rev once it is there. Placing one
+  /// can make room for the next. True when any was placed.
+  Future<bool> _place(
+    Map<String, String> want,
+    Future<String?> Function(IndexEntry f, String to) place,
+  ) async {
+    final taken = {for (final f in index.files.values) f.path};
+    var left = [
+      for (final MapEntry(key: hash, value: to) in want.entries)
+        if (index.files[hash] case final f? when !f.source && f.path != to)
+          (hash: hash, to: to),
+    ];
+    var any = false;
+    for (var again = true; again;) {
+      again = false;
+      final blocked = <({String hash, String to})>[];
+      for (final m in left) {
+        if (taken.contains(m.to)) {
+          blocked.add(m);
+          continue;
+        }
+        final f = index.files[m.hash]!;
+        final rev = await place(f, m.to);
+        if (rev == null) continue;
+        index.files[m.hash] = IndexEntry(
+          path: m.to,
+          size: f.size,
+          rev: rev,
+          modified: f.modified,
+        );
+        taken
+          ..remove(f.path)
+          ..add(m.to);
+        any = again = true;
+      }
+      left = blocked;
+    }
+    return any;
+  }
+
+  /// [f]'s rev at [to] when it's there instead of at its old place, else
+  /// null.
+  Future<String?> _movedTo(IndexEntry f, String to) async {
+    try {
+      final old = await drive.stat(f.path);
+      if (old != null &&
+          (old.rev.isEmpty || f.rev.isEmpty || old.rev == f.rev)) {
+        return null;
+      }
+      final now = await drive.stat(to);
+      return now != null && now.size == f.size ? now.rev : null;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Whether the file at [path] is gone now.
+  Future<bool> _delete(String path) async {
+    try {
+      await drive.delete(path);
+      return true;
+    } on Object {
+      try {
+        return await drive.stat(path) == null;
+      } on Object {
+        return false;
+      }
+    }
+  }
+}

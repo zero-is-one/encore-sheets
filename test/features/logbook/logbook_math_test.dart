@@ -24,6 +24,12 @@ final _logs = [
 void main() {
   setUpAll(initializeDateFormatting);
 
+  test('a report looks back no further than its period allows', () {
+    const daily = ReportTemplate(name: '', period: ReportPeriod.day, span: 90);
+    expect(daily.copyWith(period: ReportPeriod.month).span, 24);
+    expect(daily.copyWith(span: 200).span, 90);
+  });
+
   test('formats minutes', () {
     expect(formatMinutes(_l10n, 38), '38m');
     expect(formatMinutes(_l10n, 120), '2h');

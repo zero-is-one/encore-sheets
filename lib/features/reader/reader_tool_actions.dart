@@ -91,6 +91,7 @@ extension _ToolActions on _ReaderScreenState {
     if (_sharedOnly(_score)) return;
     final l10n = context.l10n;
     final audio = _practice.audio;
+    if (audio.startingRecording) return;
     final starting = audio.recording == null;
     final ok = await audio.toggleRecording();
     if (!mounted) return;

@@ -21,6 +21,7 @@ import '../stamps/resize_handle.dart';
 import '../stamps/stamps.dart';
 import 'ink_edit.dart';
 import 'ink_erase.dart';
+import 'ink_geometry.dart' show lineMeets;
 import 'ink_hover.dart';
 import 'ink_lasso.dart';
 import 'ink_live_stroke.dart';

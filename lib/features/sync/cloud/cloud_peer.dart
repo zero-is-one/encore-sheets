@@ -15,6 +15,7 @@ import '../model/sync_memory.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
 import '../run/sync_peer.dart';
+import 'cloud_files.dart';
 import 'cloud_folder.dart';
 import 'cloud_import.dart';
 import 'folder_imports.dart';
@@ -118,11 +119,13 @@ class CloudPeer extends SyncPeer {
     var snap = parsed.snapshot;
     _index = parsed.index;
     _writes = parsed.writes;
+    final files = CloudFiles(drive, _index);
+    await files.settle(CloudFiles.wanted(snap));
     if (checkChanged && drive.seesAllFiles) {
       snap = await _changedFiles(snap, log, progress);
     }
     if (searchNew && running && drive.seesAllFiles) {
-      await _newFiles(log);
+      await _newFiles(log, CloudFiles.wanted(snap).values);
     }
     progress(1, 1);
     return _snap = snap;
@@ -206,11 +209,12 @@ class CloudPeer extends SyncPeer {
 
   /// Files dropped into the folder by hand become scores here; they stay
   /// where they are in the folder.
-  Future<void> _newFiles(SyncLog log) async {
-    final known = {for (final e in _index.files.values) e.path};
+  Future<void> _newFiles(SyncLog log, Iterable<String> wanted) async {
+    final known = {for (final e in _index.files.values) e.path, ...wanted};
     for (final item in await drive.listAll()) {
       if (CloudFolder.own.contains(item.path) ||
           known.contains(item.path) ||
+          CloudFolder.isBeside(item.path) ||
           !importableInFolder(item.name)) {
         continue;
       }
@@ -257,92 +261,41 @@ class CloudPeer extends SyncPeer {
     SyncLog log,
     SyncProgress progress,
   ) async {
-    final snap = (_snap ?? Snapshot()).copy();
+    final old = _snap ?? Snapshot();
+    final snap = old.copy();
     applyToSnapshot(snap, plan);
-    final want = <String, String>{};
-    for (final s in snap.scores.values) {
-      if (s.pdf case final f?) {
-        want.putIfAbsent(
-          f.hash,
-          () => CloudFolder.pathFor('scores', s.title, s.uid, f.ext),
-        );
-      }
-      if (s.audio case final f?) {
-        want.putIfAbsent(
-          f.hash,
-          () => CloudFolder.pathFor('audio', s.title, s.uid, f.ext),
-        );
-      }
-    }
-    for (final p in snap.papers.values) {
-      if (p.pdf case final f?) {
-        want.putIfAbsent(
-          f.hash,
-          () => CloudFolder.pathFor('papers', p.name, p.uid, f.ext),
-        );
-      }
-    }
-    final upload = [
-      for (final e in want.entries)
-        if (!_index.files.containsKey(e.key)) e,
-    ];
-    for (final (i, e) in upload.indexed) {
-      final file = local(e.key);
-      if (file == null) continue;
-      log(
-        SyncEvent(
-          SyncEventKind.sending,
-          index: i + 1,
-          count: upload.length,
-          name: e.value.split('/').last,
-        ),
-      );
-      final rev = await drive.upload(e.value, file);
-      _index.files[e.key] = IndexEntry(
-        path: e.value,
-        size: file.lengthSync(),
-        rev: rev,
-        modified: DateTime.now(),
-      );
-      progress(i + 1, upload.length);
-    }
-    // Renamed scores' files follow their names.
-    for (final e in want.entries) {
-      final entry = _index.files[e.key];
-      if (entry == null || entry.source || entry.path == e.value) continue;
-      try {
-        await drive.move(entry.path, e.value);
-        _index.files[e.key] = IndexEntry(
-          path: e.value,
-          size: entry.size,
-          rev: entry.rev,
-          modified: entry.modified,
-        );
-      } on Object {
-        // Keeps its old name.
-      }
-    }
-    // Files nothing uses any more.
-    for (final e in [..._index.files.entries]) {
-      if (want.containsKey(e.key) || e.value.source) continue;
-      _index.files.remove(e.key);
-      // A changed file went up over the old one: the path is in use still.
-      if (_index.files.values.any((f) => f.path == e.value.path)) continue;
-      try {
-        await drive.delete(e.value.path);
-      } on Object {
-        // Already gone.
-      }
-    }
+    final want = CloudFiles.wanted(snap);
+    final files = CloudFiles(drive, _index);
+    await files.send(
+      want,
+      {...CloudFiles.wanted(old).keys},
+      local,
+      log,
+      progress,
+    );
     await _writeLibrary(snap);
     FolderImports.saved(id);
+    // Only now: until the library was written, the folder's old one still
+    // led to these files.
+    if (!await files.tidy(want)) return;
+    try {
+      await _writeLibrary(snap, again: true);
+    } on Object {
+      // The sync is done; the next one finds the moved files.
+    }
   }
 
-  Future<void> _writeLibrary(Snapshot snap) async {
-    final writes = [
-      ..._writes.skip(max(0, _writes.length - CloudFolder.keepWrites + 1)),
-      newUid(),
-    ];
+  /// Writes [snap] and the index. [again]: only the index changed since the
+  /// last time, so it isn't another write of the library.
+  Future<void> _writeLibrary(Snapshot snap, {bool again = false}) async {
+    final writes = again
+        ? _writes
+        : [
+            ..._writes.skip(
+              max(0, _writes.length - CloudFolder.keepWrites + 1),
+            ),
+            newUid(),
+          ];
     final body = Uint8List.fromList(
       utf8.encode(
         jsonEncode({
@@ -360,6 +313,7 @@ class CloudPeer extends SyncPeer {
       throw const SyncConflict();
     }
     _writes = writes;
+    if (again) return;
     final manifest = Uint8List.fromList(
       utf8.encode(
         jsonEncode({

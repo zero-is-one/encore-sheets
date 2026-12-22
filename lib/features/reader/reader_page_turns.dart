@@ -411,8 +411,9 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   /// with another screen in front (a MIDI pedal pressed there).
   bool _openInLibrary(int dir, {int? page, bool perform = false}) {
     if (!_inFront) return true;
-    final all = [...Library.shared.visibleScores]
-      ..sort((a, b) => a.title.compareTo(b.title));
+    final all = [...Library.shared.visibleScores];
+    // The order the library lists them in.
+    sortScores(all, ScoreSort.title);
     final here = all.indexWhere((s) => s.id == _current.id);
     final i = here + dir;
     if (here < 0 || i < 0 || i >= all.length) return false;

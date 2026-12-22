@@ -176,7 +176,8 @@ void main() {
     test('stopped part way is paused until resumed', () async {
       await put('scores/1.pdf', 'one');
       void pause() {
-        if (backup.running != null) backup.pause(id);
+        // Once: pausing notifies too, and would call this again and again.
+        if (backup.running != null && !place().paused) backup.pause(id);
       }
 
       backup.addListener(pause);

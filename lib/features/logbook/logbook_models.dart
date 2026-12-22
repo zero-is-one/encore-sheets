@@ -133,6 +133,13 @@ enum ReportPeriod {
   week,
   month;
 
+  /// The most of them a report looks back.
+  int get maxSpan => switch (this) {
+    day => 90,
+    week => 52,
+    month => 24,
+  };
+
   /// "Day", "Week", "Month".
   String label(AppLocalizations l10n) => switch (this) {
     day => l10n.logbookDay,
@@ -202,15 +209,18 @@ class ReportTemplate {
     bool? items,
     bool? setlists,
     ({String? id, String? title})? target,
-  }) => ReportTemplate(
-    name: name ?? this.name,
-    period: period ?? this.period,
-    span: span ?? this.span,
-    items: items ?? this.items,
-    setlists: setlists ?? this.setlists,
-    targetId: target == null ? targetId : target.id,
-    targetTitle: target == null ? targetTitle : target.title,
-  );
+  }) {
+    final of = period ?? this.period;
+    return ReportTemplate(
+      name: name ?? this.name,
+      period: of,
+      span: (span ?? this.span).clamp(1, of.maxSpan),
+      items: items ?? this.items,
+      setlists: setlists ?? this.setlists,
+      targetId: target == null ? targetId : target.id,
+      targetTitle: target == null ? targetTitle : target.title,
+    );
+  }
 }
 
 /// "1h 12m", "38m", "2h".

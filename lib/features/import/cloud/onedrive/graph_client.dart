@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../../../../core/known_problem.dart';
+import '../../../../core/net/moving_send.dart';
 import '../oauth/oauth.dart';
 
 /// Microsoft Graph couldn't be reached, after retrying.
@@ -73,7 +74,7 @@ class GraphClient {
           final token = await tokens.accessToken(forceRefresh: refreshed);
           r.headers['Authorization'] = 'Bearer $token';
         }
-        resp = await client.send(r).timeout(_timeout);
+        resp = await sendWhileMoving(client, r, _timeout);
       } on SocketException {
         if (attempt >= attempts) throw const GraphOffline();
         await _sleep(_backoff(attempt));
@@ -113,7 +114,7 @@ class GraphClient {
   }) async {
     final r = await send(build, auth: auth);
     try {
-      return await http.Response.fromStream(r).timeout(_timeout);
+      return await readWhileMoving(r, _timeout);
     } on TimeoutException {
       throw const GraphOffline();
     } on http.ClientException {

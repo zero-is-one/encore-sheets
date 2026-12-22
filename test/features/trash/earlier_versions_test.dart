@@ -11,6 +11,8 @@ import 'package:encore_sheets/features/pages/page_editor_model.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/practice/practice_cues.dart';
+import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
@@ -102,6 +104,36 @@ void main() {
       ..changed();
     return Library.shared.byId(s.id);
   }
+
+  test("audio's page turns follow a page edit, and its undo", () async {
+    for (final open in [true, false]) {
+      final s = await import();
+      const key = 'lib:7';
+      AppStorage.write('practice/${s.id}', {
+        'cues': {
+          key: [
+            {'page': 1, 'ms': 0},
+            {'page': pages, 'ms': 60000},
+          ],
+        },
+      });
+      final tools = open ? PracticeTools(scoreId: s.id) : null;
+      List<Object?> cues() => [
+        for (final c in (PracticeCues.toJson(s.id)[key] as List?) ?? const [])
+          ((c as Map)['page'], c['ms']),
+      ];
+      // The last page to the front.
+      final before = await rewritePages(s, [
+        (source: 'self', page: pages, quarterTurns: 0),
+        for (var p = 1; p < pages; p++)
+          (source: 'self', page: p, quarterTurns: 0),
+      ]);
+      expect(cues(), [(2, 0), (1, 60000)]);
+      await undoToEarlierVersion(before);
+      expect(cues(), [(1, 0), (pages, 60000)]);
+      tools?.dispose();
+    }
+  });
 
   /// Deletes the last page in the page editor, and saves.
   Future<EarlierVersion> cut(Score s) {

@@ -255,8 +255,12 @@ Future<PdfFacts> inspectPdf(
 }
 
 /// [songSheetPdf], made in a background isolate.
-Future<Uint8List> _songSheetPdf(SongSheet sheet, String fallbackTitle) =>
-    _offMain(() => songSheetPdf(sheet, fallbackTitle: fallbackTitle));
+Future<Uint8List> _songSheetPdf(SongSheet sheet, String fallbackTitle) async {
+  final text = await SheetText.of(sheet, fallbackTitle: fallbackTitle);
+  return _offMain(
+    () => songSheetPdf(sheet, text, fallbackTitle: fallbackTitle),
+  );
+}
 
 /// [docxPdf], made in a background isolate.
 Future<Uint8List> _docxPdf(DocxDocument doc, DocxFonts fonts) =>

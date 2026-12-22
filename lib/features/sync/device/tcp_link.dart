@@ -13,16 +13,38 @@ class TcpLink implements ByteLink {
   @override
   Stream<List<int>> get input => socket;
 
-  @override
-  void write(List<int> bytes) => socket.add(bytes);
+  /// A socket takes no writes while it flushes: they're [_held] until then.
+  Future<void>? _flushing;
+  final _held = <List<int>>[];
 
   @override
-  Future<void> flush() => socket.flush();
+  void write(List<int> bytes) =>
+      _flushing == null ? socket.add(bytes) : _held.add(bytes);
+
+  @override
+  Future<void> flush() => _flushing ??= _flush().whenComplete(() {
+    _flushing = null;
+    _release();
+  });
+
+  Future<void> _flush() async {
+    await socket.flush();
+    while (_held.isNotEmpty) {
+      _release();
+      await socket.flush();
+    }
+  }
+
+  void _release() {
+    final held = [..._held];
+    _held.clear();
+    held.forEach(socket.add);
+  }
 
   @override
   Future<void> close() async {
     try {
-      await socket.flush();
+      await flush();
     } on Object {
       // Already gone.
     }

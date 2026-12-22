@@ -223,7 +223,13 @@ Future<OAuthTokens> _exchange(
   final r = await (client ?? http.Client())
       .post(c.token, body: body)
       .timeout(const Duration(seconds: 60));
-  if (r.statusCode >= 300) {
+  final s = r.statusCode;
+  if (s >= 500 || s == 429 || s == 408) {
+    // The service's trouble, not the sign-in's: callers try again, as when
+    // it can't be reached.
+    throw http.ClientException('token $s', c.token);
+  }
+  if (s >= 300) {
     throw OAuthFailed('token ${r.statusCode}');
   }
   final j = (jsonDecode(r.body) as Map).cast<String, Object?>();
@@ -261,7 +267,8 @@ class OAuthTokenStore {
   OAuthTokens? _tokens;
 
   /// A valid access token, refreshed if needed. Throws [OAuthFailed] when
-  /// the account must sign in again.
+  /// the account must sign in again, and a network error (such as
+  /// [http.ClientException]) when the service can't answer now.
   Future<String> accessToken({bool forceRefresh = false}) async {
     var t = _tokens;
     if (t == null) {

@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../../../core/net/moving_send.dart';
 import '../../import/cloud/oauth/oauth.dart';
 import 'sync_drive.dart';
 
@@ -69,7 +70,7 @@ class GoogleDriveApi {
         final r = http.Request(method, uri)
           ..headers.addAll({'Authorization': 'Bearer $token', ...headers});
         if (body != null) r.bodyBytes = body;
-        resp = await _http.send(r).timeout(const Duration(minutes: 5));
+        resp = await sendWhileMoving(_http, r, const Duration(minutes: 5));
       } on OAuthFailed catch (e) {
         throw DriveError(DriveProblem.auth, detail: e.reason);
       } on Object catch (e) {

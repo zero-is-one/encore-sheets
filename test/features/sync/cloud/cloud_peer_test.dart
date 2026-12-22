@@ -21,6 +21,16 @@ class FakeDrive extends SyncDrive {
   final files = <String, ({Uint8List bytes, String rev})>{};
   int _rev = 0;
 
+  /// Writes and moves that still work; then the connection is gone.
+  int? left;
+
+  void _use() {
+    if (left case final n?) {
+      if (n == 0) throw const DriveError(DriveProblem.unreachable);
+      left = n - 1;
+    }
+  }
+
   @override
   Future<bool> prepare() async => false;
 
@@ -49,6 +59,7 @@ class FakeDrive extends SyncDrive {
 
   @override
   Future<String> write(String path, Uint8List bytes, {String? ifRev}) async {
+    _use();
     final now = files[path];
     if (ifRev != null && (now?.rev ?? '') != ifRev) throw DriveConflict(path);
     final rev = 'r${++_rev}';
@@ -61,10 +72,14 @@ class FakeDrive extends SyncDrive {
       write(path, await source.readAsBytes());
 
   @override
-  Future<void> delete(String path) async => files.remove(path);
+  Future<void> delete(String path) async {
+    _use();
+    files.remove(path);
+  }
 
   @override
   Future<void> move(String from, String to) async {
+    _use();
     files[to] = files.remove(from)!;
   }
 }
@@ -239,6 +254,144 @@ void main() {
     await put(await hashFile(changed), changed);
     const path = 'scores/Clair de Lune (3f2a91c0).pdf';
     expect(drive.files[path]?.bytes, [9, 8, 7, 6, 5]);
+  });
+
+  group('files and their library agree', () {
+    const x = '11111111-aaaa-bbbb-cccc-000000000000';
+    const y = '22222222-aaaa-bbbb-cccc-000000000000';
+    late File edited;
+    late String editedHash;
+    late FakeDrive drive;
+
+    setUp(() async {
+      edited = File('${tmp.path}/b.pdf')..writeAsBytesSync([9, 8, 7]);
+      editedHash = await hashFile(edited);
+      drive = FakeDrive();
+    });
+
+    PutScore put(String uid, String title, String pdf, {bool isNew = false}) =>
+        PutScore(
+          SideScore(
+            uid: uid,
+            title: title,
+            sections: {
+              ScoreSection.document: SectionValue(
+                at: DateTime.utc(2026),
+                data: {
+                  'pages': 1,
+                  'pdf': FileRef(hash: pdf, size: pdf == hash ? 5 : 3).toJson(),
+                },
+              ),
+            },
+          ),
+          isNew: isNew,
+        );
+
+    Future<void> sync(List<SyncOp> ops) async {
+      final peer = CloudPeer(drive, id: 'f', name: 'Folder');
+      await peer.snapshot(noLog, (_, _) {});
+      await peer.apply(
+        SidePlan()..ops.addAll(ops),
+        (h) => h == hash
+            ? pdfFile
+            : h == editedHash
+            ? edited
+            : null,
+        noLog,
+        (_, _) {},
+      );
+    }
+
+    /// What another device downloads for each score.
+    Future<Map<String, List<int>>> seen({bool checkChanged = false}) async {
+      final peer = CloudPeer(
+        drive,
+        id: 'f',
+        name: 'Folder',
+        options: () => SyncOptions(checkChanged: checkChanged),
+      );
+      final snap = await peer.snapshot(noLog, (_, _) {});
+      final out = <String, List<int>>{};
+      for (final s in snap.scores.values) {
+        final dest = File('${tmp.path}/got-${s.uid}');
+        await peer.fetch(s.pdf!, dest);
+        out[s.title] = dest.readAsBytesSync();
+      }
+      return out;
+    }
+
+    Iterable<String> pdfs() =>
+        drive.files.keys.where((f) => f.endsWith('.pdf'));
+
+    test('editing one of two scores with the same PDF keeps both', () async {
+      await sync([
+        put(x, 'X', hash, isNew: true),
+        put(y, 'Y', hash, isNew: true),
+      ]);
+      expect(pdfs(), hasLength(1));
+      await sync([put(x, 'X', editedHash)]);
+      expect(
+        pdfs(),
+        unorderedEquals(['scores/X (11111111).pdf', 'scores/Y (22222222).pdf']),
+      );
+      const right = {
+        'X': [9, 8, 7],
+        'Y': [1, 2, 3, 4, 5],
+      };
+      expect(await seen(), right);
+      expect(await seen(checkChanged: true), right);
+    });
+
+    test('a sync stopped anywhere leaves every score its PDF', () async {
+      for (var steps = 0; steps < 8; steps++) {
+        drive = FakeDrive();
+        await sync([
+          put(x, 'X', hash, isNew: true),
+          put(y, 'Y', hash, isNew: true),
+        ]);
+        final ops = [put(x, 'New', editedHash)];
+        drive.left = steps;
+        try {
+          await sync(ops);
+        } on DriveError {
+          // Stopped before the library was written.
+        }
+        drive.left = null;
+        final after = await seen(checkChanged: true);
+        expect(after['Y'], [1, 2, 3, 4, 5], reason: 'after $steps steps');
+        expect(
+          after['New'] ?? after['X'],
+          after.containsKey('New') ? [9, 8, 7] : [1, 2, 3, 4, 5],
+          reason: 'after $steps steps',
+        );
+        // The next sync finishes it.
+        await sync(ops);
+        expect(await seen(), {
+          'New': [9, 8, 7],
+          'Y': [1, 2, 3, 4, 5],
+        });
+        expect(pdfs(), hasLength(2), reason: 'after $steps steps');
+      }
+    });
+
+    test('a file moved by a sync that stopped before is found', () async {
+      await sync([put(x, 'Old', hash, isNew: true)]);
+      await drive.move(
+        'scores/Old (11111111).pdf',
+        'scores/New (11111111).pdf',
+      );
+      await sync([put(x, 'New', hash)]);
+      expect(await seen(), {
+        'New': [1, 2, 3, 4, 5],
+      });
+    });
+
+    test('a file waiting beside another is not imported', () {
+      final at = CloudFolder.beside('scores/A (1111).pdf', editedHash);
+      expect(at, endsWith('.pdf'));
+      expect(CloudFolder.isBeside(at), isTrue);
+      expect(CloudFolder.isBeside('scores/A (1111).pdf'), isFalse);
+    });
   });
 
   test('a file dropped in the folder is imported once, even when the sync '

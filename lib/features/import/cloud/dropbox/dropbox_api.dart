@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../../../../core/known_problem.dart';
+import '../../../../core/net/moving_send.dart';
 import '../oauth/oauth.dart';
 
 /// Gives an access token; [forceRefresh] renews it first. Throws
@@ -156,7 +157,11 @@ class DropboxApi {
         }
         final req = _request(uri, body)
           ..headers.addAll({...headers, 'Authorization': 'Bearer $access'});
-        final r = await _client.send(req).timeout(const Duration(minutes: 5));
+        final r = await sendWhileMoving(
+          _client,
+          req,
+          const Duration(minutes: 5),
+        );
         final s = r.statusCode;
         if (s < 300) return r;
         final text = await r.stream.bytesToString();

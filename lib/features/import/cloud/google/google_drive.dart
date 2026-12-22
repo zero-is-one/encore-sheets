@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/net/moving_send.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -36,9 +37,12 @@ class GoogleDrive implements CloudDrive {
     try {
       for (var refresh = false; ; refresh = true) {
         final token = await tokens.accessToken(forceRefresh: refresh);
-        final r = await c
-            .get(uri, headers: {'Authorization': 'Bearer $token'})
-            .timeout(_timeout);
+        final r = await getWhileMoving(
+          c,
+          uri,
+          _timeout,
+          headers: {'Authorization': 'Bearer $token'},
+        );
         if (r.statusCode == 401 && !refresh) continue;
         if (r.statusCode == 401) throw const CloudError(CloudProblem.badLogin);
         if (r.statusCode >= 300) {

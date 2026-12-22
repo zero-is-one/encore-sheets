@@ -115,6 +115,28 @@ void main() {
     );
   }
 
+  test('only a refused refresh means signed out', () async {
+    Future<Object?> refreshed(int status) async {
+      final d = await drive();
+      final store = OAuthTokenStore(
+        accounts,
+        d.tokens.account,
+        config: d.tokens.config,
+        client: MockClient((_) async => http.Response('', status)),
+      );
+      try {
+        await store.accessToken(forceRefresh: true);
+        return null;
+      } on Object catch (e) {
+        return e;
+      }
+    }
+
+    expect(await refreshed(503), isA<http.ClientException>());
+    expect(await refreshed(429), isA<http.ClientException>());
+    expect(await refreshed(400), isA<OAuthFailed>());
+  });
+
   test(
     'lists the top: folders first, then importable files, by name',
     () async {

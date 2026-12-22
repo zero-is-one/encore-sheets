@@ -17,7 +17,15 @@ XFile _file(String name, [String body = 'x']) => XFile.fromData(
   path: name,
 );
 
+/// Song [text] printed.
+Future<Uint8List> printed(String text) async {
+  final sheet = parseSongSheet(text);
+  return songSheetPdf(sheet, await SheetText.of(sheet));
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('importUnits', () {
     test('joins numbered images in number order', () {
       final units = importUnits([
@@ -133,7 +141,7 @@ void main() {
     });
 
     test('prints to a PDF', () async {
-      final pdf = await songSheetPdf(parseSongSheet('[C]Hi ☃'));
+      final pdf = await printed('[C]Hi ☃');
       expect(latin1.decode(pdf.sublist(0, 5)), '%PDF-');
     });
   });

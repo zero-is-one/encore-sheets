@@ -270,6 +270,31 @@ class LibraryRestore extends ChangeNotifier {
     }
   }
 
+  /// Runs [replace], which puts another library in place of this one: the
+  /// files still to come were this one's, so they no longer are. They go on
+  /// coming if it fails.
+  Future<void> replacedBy(Future<void> Function() replace) async {
+    _stopDownloading();
+    notifyListeners();
+    try {
+      await replace();
+    } on Object {
+      unawaited(_download());
+      rethrow;
+    }
+    _forget();
+    if (AppStorage.root != null) _saveLeft();
+    notifyListeners();
+  }
+
+  void _forget() {
+    _left = [];
+    _error = null;
+    _from = null;
+    _totalFiles = _totalBytes = _lost = 0;
+    PendingFiles.shared.replace(const []);
+  }
+
   Timer? _retry;
 
   /// Goes on downloading, now or after a failure.
@@ -344,10 +369,6 @@ class LibraryRestore extends ChangeNotifier {
   void reset() {
     _stopDownloading();
     _starting = false;
-    _left = [];
-    _error = null;
-    _from = null;
-    _totalFiles = _totalBytes = _lost = 0;
-    PendingFiles.shared.replace(const []);
+    _forget();
   }
 }

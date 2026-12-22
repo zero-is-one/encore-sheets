@@ -270,7 +270,7 @@ extension _Stroke on _InkCanvasState {
       if (!i.isStroke || i.style.box || i.isFilledShape) {
         return box.overlaps(i.boundsOn(_aspect));
       }
-      return i.points.any(box.contains);
+      return lineMeets(box, i.points);
     }
 
     final kept = [

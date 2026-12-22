@@ -8,6 +8,7 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/app_toast.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/marks/score_marks.dart';
+import '../reader/practice/practice_cues.dart';
 import '../trash/earlier_version_actions.dart';
 import 'page_editor_model.dart';
 import 'turn_marks.dart';
@@ -33,8 +34,8 @@ Future<EarlierVersion> savePageEdits(
   settle: undoToastDuration + const Duration(seconds: 1),
 );
 
-/// Rewrites [score]'s PDF as [picks], and moves its ink and marks to follow
-/// their pages. The score as it was goes to the Trash: returns that
+/// Rewrites [score]'s PDF as [picks], and moves its ink, marks and
+/// audio's page turns to follow their pages. The score as it was goes to the Trash: returns that
 /// version, for Undo ([undoToEarlierVersion]). See [EarlierVersions.keep]
 /// for [settle].
 Future<EarlierVersion> rewritePages(
@@ -54,6 +55,7 @@ Future<EarlierVersion> rewritePages(
   final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
   ScoreInk.of(score.id).remapPages(order);
   ScoreMarks.of(score.id).remapPages(order);
+  PracticeCues.remapPages(score.id, order);
   if (turned) {
     turnScoreInk(ScoreInk.of(score.id), order, turns, aspects);
     turnScoreMarks(ScoreMarks.of(score.id), turns);
