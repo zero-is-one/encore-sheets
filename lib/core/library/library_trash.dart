@@ -167,6 +167,7 @@ extension LibraryTrash on Library {
     _goneScores[t.score.uid] = t.deletedAt;
     _Files.invalidate(t.score.file);
     EarlierVersions.shared.removeFor(t.score.uid);
+    PdfSources.shared.remove(t.score.uid);
     _deleteFiles(t.score);
   }
 

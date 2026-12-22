@@ -10,14 +10,16 @@ import '../models/score.dart';
 import '../models/score_section.dart';
 import '../storage/app_storage.dart';
 import 'library.dart';
+import 'pdf_sources.dart';
 
 /// Adding scores to the library from files.
 extension LibraryImport on Library {
   /// Copies the PDF [bytes] into the library as a new score named after
   /// [fileName] ("Clair de lune - Debussy.pdf" → title and composer), or
   /// [title] and [composer] when given. [pages] saves counting them again;
-  /// [tags] and [libraries] go on the score as they are. Returns the new
-  /// score as the library keeps it (with its uid).
+  /// [tags] and [libraries] go on the score as they are, and [source] is
+  /// where the PDF came from. Returns the new score as the library keeps
+  /// it (with its uid).
   Future<Score> importPdf(
     Uint8List bytes, {
     required String fileName,
@@ -26,6 +28,7 @@ extension LibraryImport on Library {
     int? pages,
     List<String> tags = const [],
     List<String> libraries = const [],
+    PdfSource? source,
   }) async {
     pages ??= await _countPages(bytes);
     final id = reserveScoreId();
@@ -47,7 +50,9 @@ extension LibraryImport on Library {
       file: AppStorage.persistent ? file : null,
     );
     add(score);
-    return byId(id);
+    final added = byId(id);
+    if (source != null) PdfSources.shared.added(added.uid, source);
+    return added;
   }
 
   /// Imports a PDF file from disk.
@@ -57,9 +62,16 @@ extension LibraryImport on Library {
 
   /// Turns photos or images ([images], encoded PNG or JPEG) into a PDF, one
   /// page each, and imports it as [title].
-  Future<Score> importImages(List<Uint8List> images, {required String title}) =>
-      imagesToPdf(images)
-          .then((pdf) => importPdf(pdf, fileName: '$title.pdf', title: title));
+  Future<Score> importImages(
+    List<Uint8List> images, {
+    required String title,
+    PdfSource? source,
+  }) async => importPdf(
+    await imagesToPdf(images),
+    fileName: '$title.pdf',
+    title: title,
+    source: source,
+  );
 
   /// Rewrites score [s]'s PDF with [bytes] (page edits), updating its page
   /// count. Open views reload it.

@@ -38,4 +38,30 @@ void main() {
     expect(days.first.date.isAfter(old), isFalse);
     expect(days.any((d) => d.items.any((e) => e.id == 's9002')), isTrue);
   });
+
+  test('an entry can be changed or removed, and put back', () {
+    log.enabled = true;
+    final now = DateTime.now();
+    int minutes(String id) => log
+        .days(days: 1)
+        .single
+        .items
+        .where((e) => e.id == id)
+        .fold(0, (sum, e) => sum + e.minutes);
+    log.record(scoreId: 9010, title: 'Waltz', seconds: 600);
+    final undo = log.fix(now, 's9010', minutes: 25)!;
+    expect(minutes('s9010'), 25);
+    // Played on meanwhile: undo keeps that.
+    log.record(scoreId: 9010, title: 'Waltz', seconds: 300);
+    undo();
+    expect(minutes('s9010'), 15);
+    // The same minutes again are no change.
+    expect(log.fix(now, 's9010', minutes: 15), isNull);
+
+    final back = log.remove(now, 's9010')!;
+    expect(minutes('s9010'), 0);
+    back();
+    expect(minutes('s9010'), 15);
+    expect(log.remove(now, 's404'), isNull);
+  });
 }

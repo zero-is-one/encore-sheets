@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/library/library.dart';
 import '../../../../core/library/library_import.dart';
+import '../../../../core/library/pdf_sources.dart';
 import '../../../../core/models/score.dart';
 import '../../../../core/storage/app_storage.dart';
 import '../../../../core/theme/encore_colors.dart';
@@ -109,6 +110,11 @@ class FsbImportJob {
       fileName: extensionOf(pdf.file) == 'pdf' ? pdf.file : '${pdf.file}.pdf',
       title: title,
       pages: pdf.pages,
+      source: PdfSource(
+        origin: PdfOrigin.otherApp,
+        name: pdf.file,
+        from: OtherApp.forScore.name,
+      ),
     );
     source.remember(pdf, score);
     return _parents[pdf] = score;

@@ -25,6 +25,7 @@ class InkLayer extends StatefulWidget {
     this.extra,
     this.session,
     this.tone,
+    this.layers,
     super.key,
   });
 
@@ -37,6 +38,9 @@ class InkLayer extends StatefulWidget {
 
   /// The ink's colors on the paper (see [InkTone]).
   final InkTone? tone;
+
+  /// Draws just these layers (by id) instead of the visible ones.
+  final Set<int>? layers;
 
   @override
   State<InkLayer> createState() => _InkLayerState();
@@ -89,7 +93,7 @@ class _InkLayerState extends State<InkLayer> {
           final chosen = s?.inkPage == page ? s!.inkSelection : const <int>{};
           final items = <InkItem>[];
           final selected = <int>{};
-          for (final n in widget.ink.drawOrder(all)) {
+          for (final n in widget.ink.drawOrder(all, only: widget.layers)) {
             final i = all[n];
             if (identical(i, s?.textEdit?.original)) continue;
             if (chosen.contains(n)) selected.add(items.length);

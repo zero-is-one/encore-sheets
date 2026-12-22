@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
+import 'layers/layers_window.dart';
 import 'rail/annotation_rail.dart';
 import 'rail/options_handle.dart';
 import 'rail/pen_manager.dart';
@@ -19,6 +20,9 @@ export 'annotation_session.dart';
 
 /// Room a flat rail takes along the top of the screen.
 const _flatRail = 64.0;
+
+/// Room the rail at an edge takes there, with its options handle.
+const _railRoom = 76.0;
 
 /// The annotation controls over the page: the [AnnotationRail], with its
 /// panels beside it. The check at the rail's end finishes annotating.
@@ -85,6 +89,18 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
     12,
     math.max(12, MediaQuery.viewPaddingOf(context).bottom),
   );
+
+  /// The margin the Layers window keeps: [_insets], and clear of the rail
+  /// where that's at an edge.
+  EdgeInsets get _windowInsets =>
+      _insets +
+      switch (RailPrefs.shared.edge) {
+        RailEdge.left => const EdgeInsets.only(left: _railRoom),
+        RailEdge.right => const EdgeInsets.only(right: _railRoom),
+        RailEdge.top => const EdgeInsets.only(top: _railRoom),
+        RailEdge.bottom => const EdgeInsets.only(bottom: _railRoom),
+        null => EdgeInsets.zero,
+      };
 
   Size? get _railSize =>
       (_rail.currentContext?.findRenderObject() as RenderBox?)?.size;
@@ -217,6 +233,12 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
               widget.topInset + (prefs.edge == RailEdge.top ? _flatRail : 0);
           return Stack(
             children: [
+              // Under the rail and its panels.
+              if (_session.ink case final ink?)
+                Positioned.fill(
+                  key: const ValueKey(#layers),
+                  child: LayersWindow(ink: ink, insets: _windowInsets),
+                ),
               if (_grab != null)
                 Positioned.fill(child: RailDropZones(drop: _drop)),
               Positioned.fill(

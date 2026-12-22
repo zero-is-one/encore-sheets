@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -6,18 +7,26 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../report/problem_messages.dart';
+import '../../trash/earlier_version_actions.dart';
 import 'details_header.dart';
 import 'details_midi.dart';
 import 'details_properties.dart';
 import 'details_sections.dart';
+import 'file/details_file.dart';
+import 'file/file_tab_actions.dart';
+import 'file/replace_pdf.dart';
+import 'file/replace_pdf_view.dart';
 
 /// Sections of the score details, as tabs under its header.
 enum DetailsSection {
   properties(TablerIcons.info_circle),
   setlists(TablerIcons.playlist),
   libraries(TablerIcons.books),
-  midi(TablerIcons.adjustments_horizontal);
+  midi(TablerIcons.adjustments_horizontal),
+  file(TablerIcons.file_text);
 
   const DetailsSection(this.icon);
   final IconData icon;
@@ -28,6 +37,7 @@ enum DetailsSection {
     libraries => l10n.detailsSectionLibraries,
     // A brand name: the same in every language.
     midi => 'MIDI',
+    file => l10n.detailsSectionFile,
   };
 }
 
@@ -42,6 +52,7 @@ class ScoreDetailsCard extends StatefulWidget {
     this.onNewWindow,
     this.onPreview,
     this.onEditSetlist,
+    this.fileActions = const FileTabActions(),
     this.page,
     this.pageCount,
     super.key,
@@ -71,12 +82,79 @@ class ScoreDetailsCard extends StatefulWidget {
   /// opens the new setlist in the setlist editor.
   final ValueChanged<Setlist>? onEditSetlist;
 
+  /// What the File tab opens in the reader.
+  final FileTabActions fileActions;
+
   @override
   State<ScoreDetailsCard> createState() => _ScoreDetailsCardState();
 }
 
 class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
   DetailsSection _section = DetailsSection.properties;
+
+  /// The PDF being compared with the score's, before it takes its place;
+  /// [_picked]: from the file picker, so another can be chosen.
+  NewPdf? _newPdf;
+  bool _picked = false;
+
+  /// Compares the score's PDF with [to], or with one the user chooses.
+  Future<void> _compare(NewPdf? to) async {
+    final l10n = context.l10n;
+    final NewPdf? found;
+    try {
+      found = to ?? await pickNewPdf();
+    } on UnreadablePdf catch (e) {
+      if (mounted) showAppToast(context, unreadableText(l10n, e));
+      return;
+    } on Object catch (e, stack) {
+      if (mounted) _failed(appOverlay(context), 'choosing a PDF', e, stack);
+      return;
+    }
+    if (found == null || !mounted) return;
+    setState(() {
+      _newPdf = found;
+      _picked = to == null;
+    });
+  }
+
+  Future<void> _replace(Score owner, NewPdf to, int shift) async {
+    final l10n = context.l10n;
+    final overlay = appOverlay(context);
+    try {
+      final before = await replaceScorePdf(owner, to, shift: shift);
+      if (mounted) setState(() => _newPdf = null);
+      if (overlay == null || !overlay.mounted) return;
+      if (before == null) return showAppToastIn(overlay, l10n.fileReplaced);
+      showActionToastIn(
+        overlay,
+        l10n.fileReplaced,
+        action: l10n.commonUndo,
+        onAction: () => unawaited(
+          undoToEarlierVersion(before).onError<Object>(
+            (e, stack) => _failed(overlay, 'undoing a new PDF', e, stack),
+          ),
+        ),
+      );
+    } on Object catch (e, stack) {
+      _failed(overlay, 'replacing a PDF', e, stack);
+    }
+  }
+
+  static void _failed(
+    OverlayState? overlay,
+    String where,
+    Object e,
+    StackTrace stack,
+  ) {
+    if (overlay == null || !overlay.mounted) return;
+    showProblemToast(
+      overlay,
+      where,
+      e,
+      stack,
+      overlay.context.l10n.fileReplaceFailed,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -112,14 +190,18 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                       onClose: widget.onClose,
                       onPreview: widget.onPreview,
                     ),
-                    DetailsTabs(
-                      score: widget.score,
-                      section: _section,
-                      onSection: (s) => setState(() => _section = s),
-                      onNewTab: widget.onNewTab,
-                      onNewWindow: widget.onNewWindow,
-                    ),
-                    Expanded(child: _pane()),
+                    if (_newPdf case final to?)
+                      Expanded(child: _replacing(to))
+                    else ...[
+                      DetailsTabs(
+                        score: widget.score,
+                        section: _section,
+                        onSection: (s) => setState(() => _section = s),
+                        onNewTab: widget.onNewTab,
+                        onNewWindow: widget.onNewWindow,
+                      ),
+                      Expanded(child: _pane()),
+                    ],
                   ],
                 ),
               ),
@@ -127,6 +209,19 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _replacing(NewPdf to) {
+    final score = Library.shared.tryById(widget.score.id) ?? widget.score;
+    final owner = pdfOwner(score);
+    return ReplacePdfView(
+      score: owner,
+      to: to,
+      page: (score.isItem ? score.from : 0) + (widget.page ?? 0),
+      onReplace: (shift) => _replace(owner, to, shift),
+      onCancel: () => setState(() => _newPdf = null),
+      onPickOther: _picked ? () => unawaited(_compare(null)) : null,
     );
   }
 
@@ -149,6 +244,12 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
     ),
     DetailsSection.libraries => DetailsLibraries(score: widget.score),
     DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
+    DetailsSection.file => DetailsFile(
+      key: ValueKey(widget.score.id),
+      score: widget.score,
+      onReplace: (to) => unawaited(_compare(to)),
+      actions: widget.fileActions,
+    ),
   };
 }
 

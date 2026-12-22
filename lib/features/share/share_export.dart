@@ -22,31 +22,37 @@ import 'score_package.dart';
 import 'share_formats.dart';
 
 /// [s]'s pages as you see them: each page rendered with its visible ink
-/// on top, one image per page. Just [pages] when given.
-Future<Uint8List> markedPdf(Score s, {PageRange? pages}) async {
+/// on top, one image per page. Just [pages] when given, and just the ink on
+/// [layers] (ids) instead of the visible ones.
+Future<Uint8List> markedPdf(
+  Score s, {
+  PageRange? pages,
+  Set<int>? layers,
+}) async {
   final out = pw.Document(title: s.title, author: s.composer);
-  await _addMarkedPages(out, s, pages: pages);
+  await _addMarkedPages(out, s, pages: pages, layers: layers);
   return out.save();
 }
 
 /// Every score of [l] in order, as you see them (with markings), in one
-/// PDF.
-Future<Uint8List> markedSetlistPdf(Setlist l) async {
+/// PDF. Just the ink on [layers] (ids) when given.
+Future<Uint8List> markedSetlistPdf(Setlist l, {Set<int>? layers}) async {
   final scores = l.scores;
   if (scores.isEmpty) throw StateError('The setlist is empty');
   final out = pw.Document(title: l.name);
   for (final s in scores) {
-    await _addMarkedPages(out, s);
+    await _addMarkedPages(out, s, layers: layers);
   }
   return out.save();
 }
 
 /// Adds [s]'s pages (or just [pages]) to [out], each with its visible ink
-/// on top.
+/// (or just the ink on [layers]) on top.
 Future<void> _addMarkedPages(
   pw.Document out,
   Score s, {
   PageRange? pages,
+  Set<int>? layers,
 }) async {
   final doc = await openScoreDocument(s);
   final ink = ScoreInk.of(s.id);
@@ -58,7 +64,7 @@ Future<void> _addMarkedPages(
     );
     for (var i = from; i <= to; i++) {
       final page = all[i];
-      final png = await pageWithInk(page, ink, i);
+      final png = await pageWithInk(page, ink, i, layers: layers);
       out.addPage(
         pw.Page(
           pageFormat: pw_pdf.PdfPageFormat(page.width, page.height),
@@ -74,12 +80,13 @@ Future<void> _addMarkedPages(
 
 /// Page [i] at about [dpi] (150 unless set) with its markings, as a PNG:
 /// boxes cut out of the music, music pasted from other pages, then the
-/// visible ink on top.
+/// visible ink (or just the ink on [layers]) on top.
 Future<Uint8List> pageWithInk(
   PdfPage page,
   ScoreInk ink,
   int i, {
   double dpi = 150,
+  Set<int>? layers,
 }) async {
   final scale = dpi / 72;
   final w = (page.width * scale).round();
@@ -101,7 +108,9 @@ Future<Uint8List> pageWithInk(
     i,
     Size(w.toDouble(), h.toDouble()),
   );
-  final items = [for (final n in ink.drawOrder(ink.on(i))) ink.on(i)[n]];
+  final items = [
+    for (final n in ink.drawOrder(ink.on(i), only: layers)) ink.on(i)[n],
+  ];
   if (items.isNotEmpty) {
     InkPainter(items: items).paint(canvas, Size(w.toDouble(), h.toDouble()));
   }
@@ -178,18 +187,20 @@ String scoreFileName(AppLocalizations l10n, Score s, {PageRange? pages}) =>
     });
 
 /// Builds and shares [format] for a score (just its [pages], when given and
-/// the format can) or a setlist; [l10n] words the text list.
+/// the format can) or a setlist; [l10n] words the text list. A marked PDF
+/// has just the markings on [layers] (ids) when given.
 Future<void> shareFormat(
   ShareFormat format, {
   required AppLocalizations l10n,
   Score? score,
   PageRange? pages,
+  Set<int>? layers,
   Setlist? setlist,
 }) async {
   switch (format) {
     case ShareFormat.markedPdf:
       await shareBytes(
-        await markedPdf(score!, pages: pages),
+        await markedPdf(score!, pages: pages, layers: layers),
         '${scoreFileName(l10n, score, pages: pages)}.pdf',
         'application/pdf',
       );
@@ -229,20 +240,22 @@ Future<void> shareFormat(
 }
 
 /// Opens the system print dialog for [score] (just its [pages], when
-/// given), or for every score of [setlist] when given, with their markings unless [markings] is false
-/// (the Tools menu's Print).
+/// given), or for every score of [setlist] when given, with their markings
+/// (just those on [layers], when given) unless [markings] is false (the
+/// Tools menu's Print).
 Future<void> printScores({
   required AppLocalizations l10n,
   required Score score,
   PageRange? pages,
   Setlist? setlist,
   bool markings = true,
+  Set<int>? layers,
 }) => Printing.layoutPdf(
   name: setlist?.name ?? scoreFileName(l10n, score, pages: pages),
   onLayout: (_) => switch ((setlist, markings)) {
-    (final l?, true) => markedSetlistPdf(l),
+    (final l?, true) => markedSetlistPdf(l, layers: layers),
     (final l?, false) => combinedPdf(l),
-    (null, true) => markedPdf(score, pages: pages),
+    (null, true) => markedPdf(score, pages: pages, layers: layers),
     (null, false) => scorePdfBytes(score, pages: pages),
   },
 );

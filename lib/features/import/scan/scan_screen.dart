@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/app_work.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library_import.dart';
+import '../../../core/library/pdf_sources.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../face/face_turner.dart';
@@ -245,7 +246,11 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
       final title = s.name.trim().isEmpty
           ? defaultScanName(DateTime.now())
           : s.name.trim();
-      final score = await Library.shared.importImages(pages, title: title);
+      final score = await Library.shared.importImages(
+        pages,
+        title: title,
+        source: const PdfSource(origin: PdfOrigin.scan),
+      );
       if (!mounted) return;
       showFloatingToast(context, s.savedMessage(context.l10n));
       Navigator.of(context).pop();

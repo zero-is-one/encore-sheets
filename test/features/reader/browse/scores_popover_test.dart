@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/browse/browse_models.dart';
 import 'package:encore_sheets/features/reader/browse/filters/filter_drawer.dart';
 import 'package:encore_sheets/features/reader/browse/menu_page_preview.dart';
 import 'package:encore_sheets/features/reader/browse/row_menu.dart';
@@ -398,6 +399,23 @@ void main() {
     // No new tab or window given: no items for them.
     expect(find.text('Open in tab'), findsNothing);
     expect(find.text('Open in window'), findsNothing);
+  });
+
+  testWidgets('Show them lists just the added scores, till the chip goes', (
+    tester,
+  ) async {
+    Library.shared = Library.sample();
+    final added = Library.shared.visibleScores.take(2).toList();
+    final asked = ScoreBrowse.openAsked.value;
+    ScoreBrowse.showJustAdded(added);
+    expect(ScoreBrowse.openAsked.value, asked + 1);
+    await _pump(tester);
+    expect(find.byType(ScoreListRow), findsNWidgets(2));
+    expect(find.text('Just added'), findsOneWidget);
+    await tester.tap(find.text('Just added'));
+    await tester.pumpAndSettle();
+    expect(find.text('Just added'), findsNothing);
+    expect(tester.widgetList(find.byType(ScoreListRow)).length, greaterThan(2));
   });
 }
 

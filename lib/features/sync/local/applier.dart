@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../../../core/library/library.dart';
+import '../../../core/library/pdf_sources.dart';
 import '../../../core/midi/midi_message.dart';
 import '../../../core/models/music_library.dart';
 import '../../../core/models/score.dart';

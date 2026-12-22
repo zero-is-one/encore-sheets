@@ -118,4 +118,13 @@ void main() {
       (140, false),
     ]);
   });
+
+  test('only the picked layers are drawn', () async {
+    _mark(book, 1);
+    Future<bool> red(Set<int>? layers) async =>
+        (await _read(await markedPdf(book, layers: layers)))[1].$2;
+    expect(await red(null), isTrue);
+    expect(await red({0}), isTrue);
+    expect(await red({7}), isFalse);
+  });
 }

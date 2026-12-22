@@ -67,8 +67,18 @@ void main() {
       }),
       isTrue,
     );
-    expect(match({'instrument': ['Piano']}), isFalse);
-    expect(match({'occasion': ['Wedding']}), isFalse);
+    expect(
+      match({
+        'instrument': ['Piano'],
+      }),
+      isFalse,
+    );
+    expect(
+      match({
+        'occasion': ['Wedding'],
+      }),
+      isFalse,
+    );
     // A value in another category doesn't count.
     expect(
       match({
@@ -77,9 +87,18 @@ void main() {
       }),
       isFalse,
     );
-    f = toggledInCategory(toggledInCategory(f, 'occasion', 'Wedding'), 'x', 'y');
+    f = toggledInCategory(
+      toggledInCategory(f, 'occasion', 'Wedding'),
+      'x',
+      'y',
+    );
     f = toggledInCategory(f, 'x', 'y');
-    expect(match({'instrument': ['Piano']}), isTrue);
+    expect(
+      match({
+        'instrument': ['Piano'],
+      }),
+      isTrue,
+    );
     expect(
       toggledInCategory(
         toggledInCategory(ScoreFilters.none, 'g', 'a'),
@@ -160,5 +179,34 @@ void main() {
       expect(f.matches(list(perform: true), now: _now), isTrue);
       expect(f.matches(list(), now: _now), isFalse);
     });
+  });
+
+  test('Missing matches scores without any of the picked details', () {
+    const f = ScoreFilters(missing: {MissingDetail.composer});
+    expect(f.isEmpty, isFalse);
+    expect(f.matches(_score(), now: _now), isTrue);
+    expect(f.matches(_score(composer: 'Bach'), now: _now), isFalse);
+    const either = ScoreFilters(
+      missing: {MissingDetail.composer, MissingDetail.genre},
+    );
+    expect(either.matches(_score(composer: 'Bach'), now: _now), isTrue);
+    expect(
+      either.matches(
+        _score(composer: 'Bach', era: 'Baroque'),
+        now: _now,
+      ),
+      isFalse,
+    );
+  });
+
+  test('Just added keeps to those scores until it is cleared', () {
+    const f = ScoreFilters(justAdded: {1});
+    expect(f.matches(_score(), now: _now), isTrue);
+    expect(
+      const ScoreFilters(justAdded: {2}).matches(_score(), now: _now),
+      isFalse,
+    );
+    expect(f.copyWith(minRating: 2).justAdded, {1});
+    expect(f.copyWith(clearJustAdded: true).isEmpty, isTrue);
   });
 }

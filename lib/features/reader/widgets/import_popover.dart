@@ -208,7 +208,7 @@ class ImportPopover extends StatelessWidget {
       );
     }
     if (added.isNotEmpty) {
-      showAppToast(context, context.l10n.browseScoresAdded(added.length));
+      showScoresAdded(appOverlay(context), context.l10n, added);
     }
     onDismiss();
   }

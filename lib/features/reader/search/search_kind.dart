@@ -6,6 +6,9 @@ enum SearchKind {
   best,
   scores,
 
+  /// What the user wrote: typed text, bookmarks and notes.
+  notes,
+
   /// Pages whose printed text matches.
   pages,
   setlists,
@@ -15,6 +18,7 @@ enum SearchKind {
   String label(AppLocalizations l10n) => switch (this) {
     best => l10n.searchBestMatch,
     scores => l10n.toolbarScores,
+    notes => l10n.searchYourNotes,
     pages => l10n.searchInScores,
     setlists => l10n.setlistsTitle,
     tools => l10n.toolsTitle,

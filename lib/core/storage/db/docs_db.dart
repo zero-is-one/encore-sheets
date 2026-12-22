@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:sqlite3/sqlite3.dart';
 
+part 'written_text.dart';
+
 /// A map inside a document whose entries are kept as rows of their own:
 /// document [doc]'s key [key].
 typedef _Split = ({String doc, String key});

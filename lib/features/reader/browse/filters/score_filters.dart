@@ -1,7 +1,9 @@
 import '../../../../core/sample_data/sample_library.dart';
 import 'created_filter.dart';
+import 'missing_filter.dart';
 import 'pages_filter.dart';
 
+export 'missing_filter.dart' show MissingDetail;
 export 'pages_filter.dart';
 
 /// The Scores popover's filters. Values within a group widen the match
@@ -17,6 +19,8 @@ class ScoreFilters {
     this.minRating = 0,
     this.pages,
     this.created,
+    this.missing = const {},
+    this.justAdded,
   });
 
   static const none = ScoreFilters();
@@ -42,6 +46,12 @@ class ScoreFilters {
   /// When the score was added to the library.
   final CreatedFilter? created;
 
+  /// Without any of these details.
+  final Set<MissingDetail> missing;
+
+  /// Ids of the scores the last import added ("Show them" on its message).
+  final Set<int>? justAdded;
+
   bool get isEmpty =>
       genres.isEmpty &&
       composers.isEmpty &&
@@ -50,7 +60,9 @@ class ScoreFilters {
       difficulties.isEmpty &&
       minRating == 0 &&
       pages == null &&
-      created == null;
+      created == null &&
+      missing.isEmpty &&
+      justAdded == null;
 
   bool matches(Score s, {required DateTime now}) {
     if (genres.isNotEmpty && !genres.contains(s.era)) return false;
@@ -70,6 +82,8 @@ class ScoreFilters {
     if (created case final c? when !c.matches(s.addedAt, now: now)) {
       return false;
     }
+    if (missing.isNotEmpty && !missing.any((d) => d.isMissing(s))) return false;
+    if (justAdded case final ids? when !ids.contains(s.id)) return false;
     return true;
   }
 
@@ -84,6 +98,8 @@ class ScoreFilters {
     bool clearPages = false,
     CreatedFilter? created,
     bool clearCreated = false,
+    Set<MissingDetail>? missing,
+    bool clearJustAdded = false,
   }) => ScoreFilters(
     genres: genres ?? this.genres,
     composers: composers ?? this.composers,
@@ -93,6 +109,8 @@ class ScoreFilters {
     minRating: minRating ?? this.minRating,
     pages: clearPages ? null : pages ?? this.pages,
     created: clearCreated ? null : created ?? this.created,
+    missing: missing ?? this.missing,
+    justAdded: clearJustAdded ? null : justAdded,
   );
 }
 

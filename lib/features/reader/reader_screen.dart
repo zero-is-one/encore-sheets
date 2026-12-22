@@ -45,6 +45,7 @@ import '../setlists/setlist_editor_screen.dart';
 import '../share/page_choice.dart';
 import '../share/share_card.dart';
 import '../share/share_export.dart';
+import '../share/share_score_pdfs.dart';
 import '../share/widgets/print_choice_dialog.dart';
 import '../sync/ui/sync_card.dart';
 import '../trash/trash.dart';
@@ -61,7 +62,7 @@ import 'annotation/stamps/stamp_maker.dart';
 import 'annotation/stylus/pencil_gestures.dart';
 import 'annotation/stylus/stylus_run.dart';
 import 'annotation/undo_outline.dart';
-import 'browse/browse_models.dart' show ScoreSort;
+import 'browse/browse_models.dart' show ScoreBrowse, ScoreSort;
 import 'browse/score_sort.dart';
 import 'display_modes.dart';
 import 'find/find_bar.dart';
@@ -93,11 +94,13 @@ import 'marks/zone_editor.dart';
 import 'open_reader.dart';
 import 'practice/piano/piano_controller.dart';
 import 'practice/piano/piano_dock.dart';
+import 'practice/pinned_tool_layer.dart';
 import 'practice/practice_tools.dart';
 import 'practice/visible_pulse.dart';
 import 'reader_gestures.dart';
 import 'reader_models.dart';
 import 'reader_shortcuts.dart';
+import 'score_details/file/file_tab_actions.dart';
 import 'score_details/score_details_card.dart';
 import 'score_preview/score_preview_card.dart';
 import 'score_view/page_motion.dart';
@@ -304,6 +307,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// [_openTrash], as one listener to add and remove.
   late final VoidCallback _trashAsked = _openTrash;
 
+  /// [_openScores], likewise.
+  late final VoidCallback _scoresAsked = _openScores;
+
   /// Readers alive: two for a moment as one replaces another.
   static int _readers = 0;
 
@@ -338,6 +344,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     Presenter.shared.addListener(_libraryChanged);
     ReaderTabs.shared.addListener(_tabsChanged);
     Trash.openAsked.addListener(_trashAsked);
+    ScoreBrowse.openAsked.addListener(_scoresAsked);
     _listenForTurns();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -383,6 +390,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _keepTabPage();
     ReaderTabs.shared.removeListener(_tabsChanged);
     Trash.openAsked.removeListener(_trashAsked);
+    ScoreBrowse.openAsked.removeListener(_scoresAsked);
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
     DisplayModes.changed.removeListener(_displayReceived);
@@ -450,6 +458,9 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   void _openInTab(Score score) => _newTab(score);
+
+  @override
+  FileTabActions _fileActions(Score score) => _fileTab(score);
 
   @override
   void _openSetlistEditor(Setlist setlist) => unawaited(_editSetlist(setlist));

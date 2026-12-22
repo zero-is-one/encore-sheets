@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/library/pdf_sources.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -11,6 +12,7 @@ import '../../../backup/backup_actions.dart';
 import '../../../report/problem_messages.dart';
 import '../cloud_drive.dart';
 import '../cloud_service.dart';
+import '../cloud_source.dart';
 import '../cloud_thumbnails.dart';
 import 'cloud_browser_parts.dart';
 import 'cloud_dialog.dart';
@@ -70,6 +72,9 @@ class _CloudBrowserState extends State<CloudBrowser> {
   /// Ticked files by id, from any folder.
   final _picked = <String, CloudEntry>{};
 
+  /// The folder each was ticked in, as its source says it.
+  final _folders = <String, String>{};
+
   final _filter = TextEditingController();
   String _query = '';
 
@@ -101,7 +106,10 @@ class _CloudBrowserState extends State<CloudBrowser> {
 
   void _refresh() => setState(() => _entries = _load());
 
+  String get _here => _path.map((f) => f.name).join(' › ');
+
   void _toggle(CloudEntry file) => setState(() {
+    _folders[file.id] = _here;
     if (_picked.remove(file.id) == null) _picked[file.id] = file;
   });
 
@@ -110,6 +118,7 @@ class _CloudBrowserState extends State<CloudBrowser> {
     final all = files.every((f) => _picked.containsKey(f.id));
     for (final f in files) {
       all ? _picked.remove(f.id) : _picked[f.id] = f;
+      _folders[f.id] = _here;
     }
   });
 
@@ -124,7 +133,13 @@ class _CloudBrowserState extends State<CloudBrowser> {
       for (final f in files) {
         // Off the web an XFile's name comes from its path.
         final bytes = await _thumbs.download(f);
-        out.add(XFile.fromData(bytes, name: f.name, path: f.name));
+        final file = XFile.fromData(bytes, name: f.name, path: f.name);
+        fileSources[file] = cloudSource(
+          widget.account,
+          f,
+          folder: _folders[f.id] ?? '',
+        );
+        out.add(file);
         if (mounted) setState(() => _done = out.length);
       }
       if (mounted) Navigator.of(context).pop(out);

@@ -38,17 +38,7 @@ extension _Actions on _ReaderScreenState {
           _controls = false;
         });
       case ReaderTool.rearrange:
-        // An item has no PDF of its own: rearrange the book it's in.
-        final score = _current.isItem
-            ? Library.shared.parentOf(_current) ?? _current
-            : _current;
-        if (score.isItem) return;
-        _update(() => _rearranging = true);
-        unawaited(
-          PageEditorScreen.open(context, score: score).whenComplete(() {
-            if (mounted) _update(() => _rearranging = false);
-          }),
-        );
+        _rearrange(_current);
       case ReaderTool.share:
         _update(() => _toolCard = ToolCard.shareScore);
       case ReaderTool.print:
@@ -109,6 +99,7 @@ extension _Actions on _ReaderScreenState {
         pages: choice.pages,
         setlist: choice.wholeSetlist ? setlist : null,
         markings: choice.markings,
+        layers: choice.layers,
       );
     } on Object {
       if (mounted) _showToast(l10n.shareCouldNotPrint);

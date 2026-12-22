@@ -28,6 +28,9 @@ class _FakeDrive implements CloudDrive {
       : const [CloudEntry(id: 'root/in.pdf', name: 'Inside.pdf')];
 
   @override
+  Future<CloudEntry?> latest(CloudEntry file) async => file;
+
+  @override
   Future<Uint8List> download(CloudEntry file) async =>
       Uint8List.fromList(file.name.codeUnits);
 }

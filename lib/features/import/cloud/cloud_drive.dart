@@ -87,6 +87,10 @@ abstract class CloudDrive {
   /// folders first, each group by name. Throws a [CloudError].
   Future<List<CloudEntry>> list(CloudEntry? folder);
 
+  /// [file] as it is in the account now, null when it's gone. Throws a
+  /// [CloudError].
+  Future<CloudEntry?> latest(CloudEntry file);
+
   /// The file's bytes. Throws a [CloudError].
   Future<Uint8List> download(CloudEntry file);
 }
@@ -119,6 +123,10 @@ class _WatchedDrive implements CloudDrive {
   @override
   Future<List<CloudEntry>> list(CloudEntry? folder) =>
       _watch(() => _drive.list(folder));
+
+  @override
+  Future<CloudEntry?> latest(CloudEntry file) =>
+      _watch(() => _drive.latest(file));
 
   @override
   Future<Uint8List> download(CloudEntry file) =>

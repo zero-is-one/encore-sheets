@@ -336,6 +336,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
       ),
       ReaderPop.practice => PracticePopover(
         tools: at.practice,
+        onPinned: does.onDismiss,
         notes: NotesPanel(
           marks: at.marks,
           page: at.page,

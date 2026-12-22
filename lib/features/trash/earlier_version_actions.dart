@@ -3,6 +3,7 @@ import 'dart:io';
 import '../../core/library/earlier_versions.dart';
 import '../../core/library/library.dart';
 import '../../core/library/library_import.dart';
+import '../../core/library/pdf_sources.dart';
 import '../../core/models/score.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
@@ -46,8 +47,9 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
   final score = scoreOfVersion(v);
   if (score == null) return false;
   final content = await EarlierVersions.shared.read(v);
-  await keepEarlierVersion(score);
-  await _putBack(score, content, v.changedAt);
+  // A PDF that's gone missing can't be kept, but can be put back.
+  if (!Library.isMissing(score)) await keepEarlierVersion(score);
+  await _putBack(score, content, v);
   EarlierVersions.shared.remove(v);
   return true;
 }
@@ -57,17 +59,18 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
 Future<void> undoToEarlierVersion(EarlierVersion v) async {
   final score = scoreOfVersion(v);
   if (score == null) return;
-  await _putBack(score, await EarlierVersions.shared.read(v), v.changedAt);
+  await _putBack(score, await EarlierVersions.shared.read(v), v);
   EarlierVersions.shared.remove(v);
 }
 
 Future<void> _putBack(
   Score score,
   EarlierContent content,
-  DateTime changedAt,
+  EarlierVersion version,
 ) async {
   final library = Library.shared;
   await library.replacePdf(score, content.pdf);
+  PdfSources.shared.replaced(score.uid, version.source);
   ScoreInk.of(score.id).restorePackage(content.ink);
   final marks = marksFromJson(score.id, content.marks);
   if (content.marks[_audioCues] case final Map<Object?, Object?> cues) {
@@ -82,7 +85,8 @@ Future<void> _putBack(
     final item = library.scoreByUid(b.item);
     if (item == null) {
       b.item = '';
-    } else if (trashedAt[b.item] case final at? when !at.isBefore(changedAt)) {
+    } else if (trashedAt[b.item] case final at?
+        when !at.isBefore(version.changedAt)) {
       library.recover(item.id);
     }
   }
@@ -107,6 +111,7 @@ Future<Score> earlierVersionAsScore(
     composer: v.composer,
     tags: from?.tags ?? const [],
     libraries: from?.libraries ?? const [],
+    source: v.source,
   );
   if (from != null) library.update(made.copyWith(era: from.era));
   ScoreInk.of(made.id).readPackage(content.ink);

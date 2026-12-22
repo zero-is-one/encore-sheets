@@ -17,6 +17,7 @@ File get _dbFile => AppStorage.file(db.LibraryDb.fileName);
 Future<void> _load() async {
   await _close();
   await EarlierVersions.shared.load();
+  PdfSources.shared.load();
   if (!AppStorage.persistent) {
     Library.shared = Library._(scores: const [], setlists: const []);
     return;

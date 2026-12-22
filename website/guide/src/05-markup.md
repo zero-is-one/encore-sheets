@@ -18,7 +18,7 @@
 - **See where you'll draw**: on a tablet that senses its pen just above the glass, or with a mouse, the page shows where the mark will land before you touch it. You see a dot for a pen, a ring for the eraser, or a faint copy of the stamp.
 - With an **Apple Pencil** that senses it, double-tap to switch between pen and eraser, or squeeze to show your pens, while you mark up. At first both do what the iPad's own Apple Pencil settings say; **Settings** › **Stylus** changes each one, and what a stylus's **Side button** does: eraser, first or last flat pen, or undo.
 - Undo and redo are always on the rail. With a keyboard, use Ctrl+Z and Ctrl+Y (Cmd+Z and Cmd+Shift+Z on a Mac). If the change is on a page that isn't showing, Encore goes to that page and outlines the spot for a moment. To return to the page you were on, tap the button with its number, such as **p. 5**, at the bottom of the screen. It stays for a few seconds.
-- **More** on the rail has the ruler, layers, **Clear page**, and **Customize toolbar**, which chooses the tools the rail shows.
+- **More** on the rail has the ruler, layers, the **Layers window**, **Clear page**, and **Customize toolbar**, which chooses the tools the rail shows.
 
 ### Pens and highlighters
 
@@ -74,6 +74,13 @@ Layers keep teacher, fingering and performance markings apart. Open the list wit
 
 - **This score** holds layers only the open score has, such as one for each student who plays it. Hiding, renaming or deleting one changes nothing in your other scores.
 - **Every score** holds layers all your scores share. Hiding, renaming or deleting one does so everywhere. The layers you had before there were two groups are here.
+
+To see which layer you're on while you draw, turn on **Layers window**, also under **More**. It's a small window that stays on the page:
+
+- Tap a layer's name to draw on it, or its eye to show or hide it.
+- The arrow at the top folds the window to just the name of your layer. Tap the name to see them all again.
+- Drag the window anywhere. It keeps clear of the rail at an edge of the screen, and opens the way you left it.
+- The ✕ turns it off, as does **Layers window** under **More**.
 
 What you can do in the list:
 

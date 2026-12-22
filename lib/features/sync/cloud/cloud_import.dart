@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 
 import '../../../core/library/library.dart';
 import '../../../core/library/library_import.dart';
+import '../../../core/library/pdf_sources.dart';
 import '../../import/job/import_readers.dart';
 import '../../import/job/import_units.dart';
 
@@ -34,6 +35,7 @@ Future<String?> importFolderFile(File file, String name) async {
       fileName: name,
       title: read.title.isEmpty ? null : read.title,
       composer: read.composer.isEmpty ? null : read.composer,
+      source: PdfSource(origin: PdfOrigin.syncFolder, name: name),
     );
     return s.uid;
   } on Object {

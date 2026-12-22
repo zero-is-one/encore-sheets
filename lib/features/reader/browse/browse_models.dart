@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart' show ValueNotifier;
+
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
+import '../../../core/models/score.dart';
 import '../../../core/models/setlist_folders.dart';
 import '../../../core/storage/app_storage.dart';
 import 'filters/score_filters.dart';
@@ -68,6 +71,22 @@ class ScoreBrowse {
   void sortBy(ScoreSort s) {
     sort = s;
     ascending = s.startsAscending;
+  }
+
+  /// Moves on when the list should open on what [showJustAdded] was given:
+  /// the reader in front opens it.
+  static final openAsked = ValueNotifier(0);
+
+  /// Opens the Scores list on [added] alone, whatever it was filtered by.
+  static void showJustAdded(Iterable<Score> added) {
+    final ids = {for (final s in added) s.id};
+    final library = Library.shared;
+    // Added to another library than the one showing: All Libraries has them.
+    if (!library.visibleScores.any((s) => ids.contains(s.id))) {
+      library.switchLibrary('');
+    }
+    of(library.current).filters = ScoreFilters(justAdded: ids);
+    openAsked.value++;
   }
 
   /// By library uid, for each [Library] (a new or restored one starts
