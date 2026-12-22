@@ -67,12 +67,21 @@ extension _System on _ReaderScreenState {
     _stylusReturn = Timer(Duration(seconds: s.returnDelay), () {
       // Not while a note is being typed.
       if (mounted && _annotating && _annotation.textEdit == null) {
-        _update(() {
-          _annotating = false;
-          _byStylus = false;
-        });
+        _stopAnnotating();
       }
     });
+  }
+
+  /// Markup ends, by hand or a moment after the stylus lifted.
+  void _stopAnnotating() {
+    _forgetStylus();
+    _update(() => _annotating = false);
+  }
+
+  /// The stylus no longer decides when markup ends.
+  void _forgetStylus() {
+    _byStylus = false;
+    _stylusReturn?.cancel();
   }
 
   /// A double-tap or squeeze of the Apple Pencil: what Settings › Stylus
@@ -108,6 +117,8 @@ extension _System on _ReaderScreenState {
     if (Restrictions.shared.locksTool(LockedTool.annotate)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
+    // The stylus touching the page says so after this ([_byStylus]).
+    _forgetStylus();
     AnnotationSession.takeFirstPen();
     _annotation
       ..stylusDown = false

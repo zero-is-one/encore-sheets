@@ -129,6 +129,12 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     }
   }
 
+  /// A jump called off the turn auto-advance had stopped for: it goes on
+  /// from where the jump lands.
+  void _keepTicking() {
+    if (_session.scrolling && _scrollTick == null && !_gliding) _startTicking();
+  }
+
   void _stopTicking() {
     _scrollTick?.cancel();
     _scrollTick = null;

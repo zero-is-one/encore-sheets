@@ -224,7 +224,8 @@ abstract final class PracticeStore {
   }
 
   /// Asks for audio files, copies them into the library, puts them on
-  /// score [id] and loads the first. False when cancelled.
+  /// score [id] and loads the first. False when cancelled. The score may be
+  /// closed by then, or open in other tools than [t]'s: those get it.
   static Future<bool> pickTrack(
     int id,
     PracticeTools t, {
@@ -255,8 +256,11 @@ abstract final class PracticeStore {
       final item = await t.audio.library.importFile(f, score: id);
       firstId ??= item.id;
     }
-    t.audio.added(firstId!);
-    save(id, t);
+    // Closed: the library has put them on the score already.
+    if (PracticeTools.openFor(id) case final open?) {
+      open.audio.added(firstId!);
+      save(id, open);
+    }
     return true;
   }
 }

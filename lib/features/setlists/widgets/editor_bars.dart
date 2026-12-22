@@ -113,6 +113,10 @@ class _EditorTopBarState extends State<EditorTopBar> {
                     focusNode: _focus,
                     autofocus: true,
                     style: EncoreText.serif(size: TextSize.title),
+                    // At once: a tap on Done, on a touchscreen, leaves the
+                    // field without ending the edit first.
+                    onChanged: (v) =>
+                        widget.model.update(() => widget.model.name = v),
                     onSubmitted: (_) => _finish(),
                   )
                 : _heading(l10n),

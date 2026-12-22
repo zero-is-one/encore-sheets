@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -174,7 +175,8 @@ class _SeekBarState extends State<SeekBar> {
     if (bar != null && track != null && track.hasSize) {
       final origin = track.localToGlobal(Offset.zero, ancestor: bar).dx;
       final x = origin + _scrub.xOf(target, track.size.width);
-      left = x.clamp(80.0, bar.size.width - 80) - 80;
+      // A bar narrower than the preview has it at its start.
+      left = x.clamp(80.0, math.max(80.0, bar.size.width - 80)) - 80;
     }
 
     return Positioned(

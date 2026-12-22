@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
 import 'package:encore_sheets/features/reader/tabs/tab_documents.dart';
@@ -79,6 +82,34 @@ void main() {
       [for (final l in left) l.document.disposed],
       [true, true, false, false, false, false],
     );
+  });
+
+  testWidgets('a PDF found too late is not held for good', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('encore-tab-');
+    await tester.runAsync(() => AppStorage.init(dir: dir));
+    addTearDown(() {
+      AppStorage.reset();
+      Library.invalidateFiles();
+      dir.deleteSync(recursive: true);
+    });
+    Library.invalidateFiles();
+    const score = Score(id: 801, title: 'Slow', file: 'scores/801.pdf');
+    AppStorage.file(score.file!)
+      ..parent.createSync(recursive: true)
+      ..writeAsBytesSync([0]);
+    var shown = 0;
+    // The disk answers only once real time passes.
+    documents.ready(score, () => shown++);
+    await tester.pump(const Duration(seconds: 2));
+    expect(shown, 1);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    expect(Library.fileChecked(score), isTrue);
+    final reader = _open(score);
+    reader.close();
+    expect(reader.document.disposed, isTrue);
   });
 
   test('files about to be replaced, or low memory, let go of all', () {

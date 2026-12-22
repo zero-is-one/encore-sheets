@@ -29,6 +29,12 @@ abstract final class _BackupZip {
     if (info == null) {
       throw const FormatException("That file isn't an Encore backup");
     }
+    // Before anything here is touched.
+    for (final f in a.files) {
+      if (!BackupContents.isInside(f.name)) {
+        throw FormatException('Damaged backup: ${f.name}');
+      }
+    }
     return (
       info: jsonDecode(utf8.decode(info.content)) as Map,
       names: [
@@ -63,9 +69,8 @@ abstract final class _BackupZip {
 
     // Unpacked beside the library first: a full disk or a damaged backup
     // stops it here, with everything still in place.
-    final staging = Directory('$root.restoring');
-    if (staging.existsSync()) staging.deleteSync(recursive: true);
-    staging.createSync(recursive: true);
+    final swap = RestoreFiles(root)..begin();
+    final staging = swap.staging;
     try {
       final unpacked = <String>[];
       for (final f in a.files) {
@@ -95,25 +100,27 @@ abstract final class _BackupZip {
         }
         unpacked.add(f.name);
       }
-      _clear(root, full: full, stays: (p) => kept.contains(p) || stays(p));
-      for (final name in unpacked) {
-        final to = File('$root/$name');
-        await to.parent.create(recursive: true);
-        if (to.existsSync()) to.deleteSync();
-        File('${staging.path}/$name').renameSync(to.path);
-      }
+      swap.swap(
+        old: _replaced(
+          root,
+          full: full,
+          stays: (p) => kept.contains(p) || stays(p),
+        ),
+        incoming: unpacked,
+      );
     } finally {
-      if (staging.existsSync()) staging.deleteSync(recursive: true);
+      swap.end();
     }
   });
 
-  /// Deletes the library files at [root] a restore replaces: all but those
+  /// The library files at [root] a restore replaces: all but those
   /// that stay, and the PDFs when the backup isn't a [full] one.
-  static void _clear(
+  static List<String> _replaced(
     String root, {
     required bool full,
     required bool Function(String relative) stays,
   }) {
+    final out = <String>[];
     for (final e in Directory(root).listSync(recursive: true)) {
       if (e is! File) continue;
       final name = e.path.toLowerCase();
@@ -122,7 +129,8 @@ abstract final class _BackupZip {
           .replaceAll(Platform.pathSeparator, '/');
       if (stays(relative)) continue;
       if (!full && name.endsWith('.pdf')) continue;
-      e.deleteSync();
+      out.add(relative);
     }
+    return out;
   }
 }

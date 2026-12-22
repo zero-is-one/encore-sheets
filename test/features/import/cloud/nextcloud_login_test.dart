@@ -179,4 +179,43 @@ void main() {
     );
     expect(login.name, 'bob@nc.example.org');
   });
+
+  test('keeps asking when a request fails on the way', () async {
+    final server = _server(pendingPolls: 0);
+    var polls = 0;
+    final signIn = NextcloudSignIn(
+      client: MockClient((r) async {
+        if (r.url.path != '/nc/login/v2/poll') {
+          return http.Response.fromStream(await server.send(r));
+        }
+        return switch (polls++) {
+          0 => throw http.ClientException('Connection abort'),
+          1 => http.Response('', 503),
+          _ => http.Response.fromStream(
+            await server.send(
+              http.Request('POST', r.url)..bodyFields = r.bodyFields,
+            ),
+          ),
+        };
+      }),
+      interval: Duration.zero,
+    );
+    final login = await signIn.poll(
+      Uri.parse('https://cloud.example.com/nc/login/v2/poll'),
+      'tok123',
+    );
+    expect(polls, 3);
+    expect(login.appPassword, 'app-pass-xyz');
+  });
+
+  test('stops when the server refuses', () async {
+    final signIn = NextcloudSignIn(client: _server(), interval: Duration.zero);
+    await expectLater(
+      signIn.poll(
+        Uri.parse('https://cloud.example.com/nc/login/v2/poll'),
+        'wrong',
+      ),
+      throwsA(isA<CloudError>().having((e) => e.status, 'status', 403)),
+    );
+  });
 }

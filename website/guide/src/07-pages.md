@@ -7,7 +7,7 @@
 - Hold a page and drag it to move it. Hold it near the top or bottom edge to scroll through a long score.
 - Select several pages, then hold and drag any one of them to move them all together.
 - Tap pages to select them, then rotate, duplicate or delete them, or make a new score from them with **Extract to new score**. A score always keeps at least one page.
-- **Insert pages** adds pages from another score or a file, or blank ones.
+- **Insert pages** adds pages from another score or a file, or blank ones. A PDF with a password has to have it removed first.
 - **Undo** takes back your changes one at a time. With a keyboard, use Ctrl+Z (Cmd+Z on a Mac).
 - Pasted music follows the pages you rearrange. Deleting either the original page or the page you pasted onto removes the paste.
 - **Done** saves the changes, and ink and marks follow their pages. Tap **Undo** right after to take it all back. Later, the version from before is in [Trash](#sync).

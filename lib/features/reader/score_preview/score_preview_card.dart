@@ -115,6 +115,7 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
                             ),
                           )
                         : _content(doc),
+                    errorBuilder: (context, _, retry) => _failed(retry),
                   ),
                 ),
               ),
@@ -122,6 +123,44 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
           ),
         ],
       ),
+    );
+  }
+
+  /// The PDF won't open: says so, where the page would be.
+  Widget _failed(VoidCallback retry) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _header(),
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 14,
+                children: [
+                  const AppIcon(
+                    TablerIcons.file_alert,
+                    size: 40,
+                    color: EncoreColors.amber,
+                  ),
+                  Text(
+                    l10n.scorePdfWontOpenTitle(widget.score.title),
+                    textAlign: TextAlign.center,
+                    style: EncoreText.serif(size: TextSize.headline),
+                  ),
+                  SoftButton(
+                    label: l10n.commonRetry,
+                    icon: TablerIcons.refresh,
+                    onTap: retry,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

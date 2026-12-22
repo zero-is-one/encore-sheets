@@ -12,6 +12,7 @@ import '../../core/pdf/page_shape.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/score_document.dart';
+import '../import/job/import_report.dart';
 import '../import/paper/widgets/paper_dialog.dart';
 import '../reader/marks/page_markings.dart';
 import '../reader/settings/pages/ask_passcode.dart';
@@ -171,10 +172,17 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     setState(() => _insertOpen = false);
     // Rearrange may be open while Import is still locked.
     if (!await askPasscode(context, LockedTool.import) || !mounted) return;
-    final f = await pickPdfToInsert();
-    if (f == null || !mounted) return;
-    _files[f.key] = f.bytes;
-    _insert(f.name, f.pages, f.key);
+    final overlay = appOverlay(context);
+    try {
+      final f = await pickPdfToInsert();
+      if (f == null || !mounted) return;
+      _files[f.key] = f.bytes;
+      _insert(f.name, f.pages, f.key);
+    } on ImportFailure catch (e) {
+      if (mounted) showAppToast(context, e.problem.reason(context.l10n));
+    } on Object catch (e, stack) {
+      showProblemToast(overlay, 'inserting a file', e, stack, (r) => r);
+    }
   }
 
   Future<void> _insertBlank() async {

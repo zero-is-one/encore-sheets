@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/ink_colors.dart';
+import '../marks/score_marks.dart';
 import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
 import 'ink/ink_paint_parts.dart';
@@ -51,6 +52,7 @@ class AnnotationSession extends ChangeNotifier {
   @override
   void dispose() {
     _live.remove(this);
+    takeBackCut();
     super.dispose();
   }
 
@@ -93,6 +95,14 @@ class AnnotationSession extends ChangeNotifier {
   PageRect? selection;
   PageRect? copied;
 
+  /// Printed music cut and not pasted is put back: leaving its pages, it
+  /// can't be pasted any more.
+  void takeBackCut() {
+    if ((ink?.id, copied) case (final id?, final box?)) {
+      ScoreMarks.takeBackCut(id, box);
+    }
+  }
+
   /// The score's ink (set by the reader) and the undo step this session
   /// started at, for Discard changes.
   ScoreInk? ink;
@@ -126,6 +136,10 @@ class AnnotationSession extends ChangeNotifier {
   int? inkPage;
   Set<int> inkSelection = {};
   List<InkItem>? copiedInk;
+
+  /// The width over height of the page [copiedInk] is from (null: as the
+  /// page it's pasted on).
+  double? copiedAspect;
 
   /// While a selection is being resized: a page's ink as it would land,
   /// drawn in place of what's saved until the drag ends.
@@ -173,20 +187,21 @@ class AnnotationSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The score's ink was read again from storage: on with [now], leaving
-  /// what was picked up or being typed on the old.
-  void inkReplaced(ScoreInk now) => update(() {
-    if (textEdit case final e?) {
-      textEdit = null;
-      keyboardLift.value = 0;
-      WidgetsBinding.instance.addPostFrameCallback((_) => e.dispose());
-    }
-    ink = now;
-    startedAt = now.checkpoint();
-    selection = null;
-    inkPage = null;
-    inkSelection = {};
-  });
+  /// The score's ink was read again from storage, changed by another
+  /// device: on with [now], leaving what was picked up on the old. A note
+  /// being typed is done, and goes on the new ink.
+  void inkReplaced(ScoreInk now) {
+    if (identical(now, ink)) return;
+    textEdit?.moveTo(now);
+    finishText(select: false);
+    update(() {
+      ink = now;
+      startedAt = now.checkpoint();
+      selection = null;
+      inkPage = null;
+      inkSelection = {};
+    });
+  }
 
   /// The eraser, or back from it to the pen in hand.
   void switchEraser() => choose(

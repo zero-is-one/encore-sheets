@@ -86,6 +86,7 @@ Future<Snapshot> snapshotOf(
     );
   }
   snap.gonePapers.addAll(OwnPapers.goneIn(papers));
+  snap.coming.addAll(reader.coming);
   snap.stamps.addAll(reader.stamps.used);
   snap.layers.addAll(reader.sharedLayers);
   return snap;

@@ -280,10 +280,13 @@ void main() {
         label: '',
       );
       expect(e.changeTo(const JumpChoice(LinkTile.repeat), l10n), isNull);
-      expect(m.buttons, isEmpty);
       expect(e.placing, Placing.linkLanding);
+      // Kept (unseen) until then: closing the editor here loses nothing.
+      expect(m.buttons, [b]);
+      expect(e.converting, b);
       final l = e.tapPage(0, const Offset(0.2, 0.5))!;
       expect((l.from, l.at, l.to, l.label), (2, b.at, 0, 'Repeat'));
+      expect(m.buttons, isEmpty);
       // One step back: the button as it was.
       e.undo();
       expect(m.links, isEmpty);

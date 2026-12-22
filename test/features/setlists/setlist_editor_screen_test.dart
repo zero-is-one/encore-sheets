@@ -89,6 +89,7 @@ Finder _count(String pieces) => find.textContaining(
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUp(() => Library.shared = Library.sample());
 
   testWidgets(
     'a new setlist opens with the Scores list; adding updates the totals',

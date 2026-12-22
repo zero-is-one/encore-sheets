@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart';
@@ -79,10 +80,29 @@ class ScoreInk extends ChangeNotifier {
   static final _covers = <int, ScoreInk>{};
   static const _keepCovers = 200;
 
-  /// Forgets loaded ink (after a restore).
+  /// Forgets loaded ink: sync or a restore wrote behind it. Ink in use that
+  /// is as it's saved stays, with its undo steps.
   static void clearCache() {
+    final had = [..._all.values];
     _all.clear();
     _covers.clear();
+    if (!AppStorage.persistent) return;
+    for (final ink in had) {
+      if (ink.hasListeners && ink._asSaved) _all[ink.id] = ink;
+    }
+  }
+
+  /// What's saved is this ink.
+  bool get _asSaved {
+    final saved = ScoreInk._(id).._read(AppStorage.read('ink/$id') ?? const {});
+    String all(ScoreInk i) {
+      final j = i.toJson();
+      return jsonEncode({
+        for (final k in [...j.keys]..sort()) k: j[k],
+      });
+    }
+
+    return all(saved) == all(this);
   }
 
   /// Forgets score [id]'s loaded ink: the score is gone, or its ink was

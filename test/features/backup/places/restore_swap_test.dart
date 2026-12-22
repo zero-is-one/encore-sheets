@@ -1,0 +1,212 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/pending_files.dart';
+import 'package:encore_sheets/core/storage/secret_store.dart';
+import 'package:encore_sheets/features/backup/places/backup_folder.dart';
+import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/library_restore.dart';
+import 'package:encore_sheets/features/backup/places/restore_swap.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'memory_drive.dart';
+
+/// A restore the app is closed in the middle of, or that finds a PDF of the
+/// replaced library open.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory tmp;
+  late BackupWhere cloud;
+  late CloudAccount account;
+  late BackupPlaces backup;
+  late LibraryRestore restore;
+  late BackupCopy copy;
+
+  File pdf(String path) => AppStorage.file(path);
+  File list() => File('${tmp.path}/backup-restore.json');
+
+  Future<void> put(String path, String text) async {
+    await pdf(path).parent.create(recursive: true);
+    await pdf(path).writeAsString(text);
+  }
+
+  /// Scores 1 and 2, backed up; then 1's PDF is another, and there's a 9.
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('encore_restore_swap');
+    SecretStore.fake = {};
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    await Library.replaceWith(Library.fromJson({'scores': <Object?>[]}));
+    for (final (id, music) in [(1, 'one'), (2, 'two')]) {
+      Library.shared.add(
+        Score(id: id, title: music, composer: '', file: 'scores/$id.pdf'),
+      );
+      await put('scores/$id.pdf', music);
+    }
+    account = await CloudAccounts.shared.add(
+      service: CloudService.webDav,
+      name: 'me',
+    );
+    cloud = (kind: PlaceKind.cloud, ref: account.id);
+    final drive = MemoryDrive();
+    backup = BackupPlaces(
+      open: (w) async => w.kind == PlaceKind.device ? MemoryDrive() : drive,
+      metered: () async => false,
+    );
+    final id = backup.add(cloud).id;
+    backup.stop();
+    expect(await backup.save(id), isTrue);
+    copy = (await (await backup.openFolder(cloud)).list()).first;
+    Library.shared.add(
+      const Score(id: 9, title: 'new', composer: '', file: 'scores/9.pdf'),
+    );
+    await put('scores/1.pdf', 'other music');
+    await put('scores/9.pdf', 'not in the backup');
+    restore = LibraryRestore(places: backup);
+  });
+
+  tearDown(() async {
+    RestoreSwap.resetDelete();
+    backup.stop();
+    await backup.settled();
+    restore.reset();
+    await CloudAccounts.shared.remove(account);
+    await Library.close();
+    AppStorage.reset();
+    SecretStore.fake = null;
+    await tmp.delete(recursive: true);
+  });
+
+  Future<void> done(LibraryRestore r) async {
+    for (var i = 0; i < 300 && (r.active || r.downloading); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(r.active, isFalse);
+  }
+
+  /// The app is closed and opened again.
+  Future<LibraryRestore> again() async {
+    restore.reset();
+    await AppStorage.flush();
+    await Library.close();
+    AppStorage.reset();
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    return restore = LibraryRestore(places: backup)..load();
+  }
+
+  String musicOf(int id) =>
+      File(Library.pathOf(Library.shared.byId(id))!).readAsStringSync();
+
+  test('PDFs open in the reader: the restore goes through, no score shows '
+      'the wrong music, and they go once closed', () async {
+    final open = {'1.pdf', '9.pdf'};
+    RestoreSwap.delete = (f) {
+      if (open.contains(f.uri.pathSegments.last)) {
+        throw FileSystemException('open', f.path);
+      }
+      f.deleteSync();
+    };
+    await restore.start(cloud, copy);
+    expect(Library.shared.scores, hasLength(2));
+    expect(Library.shared.byId(1).file, isNot('scores/1.pdf'));
+    await done(restore);
+    expect(musicOf(1), 'one');
+    expect(musicOf(2), 'two');
+    expect(pdf('scores/1.pdf').readAsStringSync(), 'other music');
+
+    // Restarted with one closed, and the other name in use again.
+    open.remove('1.pdf');
+    await put('scores/9.pdf', 'imported since');
+    final r = await again();
+    expect(pdf('scores/1.pdf').existsSync(), isFalse);
+    expect(pdf('scores/9.pdf').readAsStringSync(), 'imported since');
+    expect(musicOf(1), 'one');
+    expect(r.active, isFalse);
+    expect(list().existsSync(), isFalse);
+  });
+
+  test('closed right after the library was swapped: the next launch '
+      'finishes', () async {
+    RestoreSwap.delete = (_) => throw StateError('closed');
+    await expectLater(restore.start(cloud, copy), throwsStateError);
+    // Nothing is backed up in between.
+    expect(PendingFiles.shared.isNotEmpty, isTrue);
+    RestoreSwap.resetDelete();
+    final r = await again();
+    expect(Library.shared.scores, hasLength(2));
+    expect(pdf('scores/1.pdf').existsSync(), isFalse);
+    expect(pdf('scores/9.pdf').existsSync(), isFalse);
+    expect(musicOf(2), 'two');
+    expect(r.active, isTrue);
+    expect(pdf(RestoreSwap.marker).existsSync(), isFalse);
+    await r.resume();
+    await done(r);
+    expect(musicOf(1), 'one');
+    expect(list().existsSync(), isFalse);
+  });
+
+  Map<String, Object?> swapping(String token) => {
+    'from': whereToJson(cloud),
+    'files': 2,
+    'bytes': 6,
+    'left': [
+      for (final f in copy.files)
+        if (f.path == 'scores/1.pdf') {'p': f.path, 'h': f.hash, 's': f.size},
+    ],
+    'swapping': token,
+    'keep': ['scores/2.pdf'],
+  };
+
+  test('closed before the swap: the library here is untouched, with the '
+      'files it still had to get', () async {
+    list().writeAsStringSync(
+      jsonEncode({
+        ...swapping('t1'),
+        'was': {
+          'from': whereToJson(cloud),
+          'files': 5,
+          'bytes': 9,
+          'left': [
+            {'p': 'scores/7.pdf', 'h': 'x', 's': 3},
+          ],
+        },
+      }),
+    );
+    final r = await again();
+    expect(Library.shared.scores, hasLength(3));
+    expect(musicOf(1), 'other music');
+    expect(musicOf(9), 'not in the backup');
+    expect(r.totalFiles, 5);
+    expect(PendingFiles.shared.contains('scores/7.pdf'), isTrue);
+    expect(PendingFiles.shared.contains('scores/1.pdf'), isFalse);
+  });
+
+  test('closed with only the database moved in: the rest follows', () async {
+    list().writeAsStringSync(jsonEncode(swapping('t2')));
+    final staging = Directory('${AppStorage.root!.path}.restoring')
+      ..createSync();
+    File('${staging.path}/${RestoreSwap.marker}').writeAsStringSync('t2');
+    File('${staging.path}/stamps.json').writeAsStringSync('{}');
+    final r = await again();
+    expect(staging.existsSync(), isFalse);
+    expect(pdf('stamps.json').existsSync(), isTrue);
+    expect(pdf('scores/1.pdf').existsSync(), isFalse);
+    expect(pdf('scores/2.pdf').existsSync(), isTrue);
+    expect(r.active, isTrue);
+  });
+
+  test('the database not moved in yet: not swapped', () async {
+    final staging = Directory('${AppStorage.root!.path}.restoring')
+      ..createSync();
+    File('${staging.path}/${RestoreSwap.marker}').writeAsStringSync('t3');
+    File('${staging.path}/library.db').writeAsStringSync('x');
+    expect(RestoreSwap.done('t3'), isFalse);
+  });
+}

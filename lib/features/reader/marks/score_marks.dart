@@ -1,19 +1,20 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
-import '../../../core/midi/midi_message.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
-import '../../../core/theme/encore_colors.dart';
 import '../../../core/window_mode.dart';
 import '../score_view/score_layout.dart';
 import 'bookmark.dart';
 import 'bookmark_import.dart';
 import 'bookmark_items.dart';
 import 'button_action.dart';
+import 'mark_models.dart';
 import 'page_analysis.dart';
 import 'piece_pages.dart';
 import 'practice_notes.dart';
@@ -21,114 +22,8 @@ import 'score_marks_json.dart';
 
 export 'bookmark.dart';
 export 'button_action.dart';
+export 'mark_models.dart';
 export 'practice_notes.dart';
-
-/// A repeat or coda jump: tapping its start marker on page [from] at [at]
-/// (page fractions) jumps to page [to], with [landing] near the top of
-/// the screen. Drawn as a numbered circle in [color] at both ends; [size]
-/// is its radius on screen (null: the app's default, [LinkLook.size]).
-/// The score's list order is the order "next link" follows.
-class JumpLink {
-  JumpLink({
-    required this.label,
-    required this.from,
-    required this.at,
-    required this.to,
-    this.landing = const Offset(0.08, 0.1),
-    this.color = EncoreColors.amber,
-    this.size,
-  });
-
-  String label;
-  int from;
-  Offset at;
-  int to;
-  Offset landing;
-  Color color;
-  double? size;
-}
-
-/// A tappable button placed on a page.
-class PageButton {
-  PageButton({
-    required this.page,
-    required this.at,
-    required this.label,
-    required this.action,
-    this.color = EncoreColors.sky,
-    this.value = '',
-    this.size = ButtonSize.medium,
-    this.wait = 0,
-    this.waitUnit = WaitUnit.seconds,
-    List<MidiMessage>? midi,
-  }) : midi = midi ?? [];
-
-  int page;
-  Offset at;
-  String label;
-  ButtonAction action;
-  Color color;
-  ButtonSize size;
-
-  /// The action's setting (see [ButtonAction.value]): a tempo, a pitch,
-  /// a written note, a page number, a web address, a file path, a start
-  /// time or a score.
-  String value;
-
-  /// How long it waits after a tap before it acts, in [waitUnit]s (0: it
-  /// acts at once). Kept, but not used, while its action can't wait.
-  int wait;
-  WaitUnit waitUnit;
-
-  bool get waits => wait > 0 && action.canWait;
-
-  /// The messages [ButtonAction.midi] sends, in order.
-  final List<MidiMessage> midi;
-}
-
-/// A region of printed music ([rect] on page [from], in page fractions)
-/// pasted on [page] with its top-left at [at].
-class PastedMusic {
-  PastedMusic({
-    required this.from,
-    required this.rect,
-    required this.page,
-    required this.at,
-  });
-
-  final int from;
-  final Rect rect;
-  int page;
-  Offset at;
-}
-
-/// Link colours, taken in turn as links are added ([nextLinkColor]).
-const linkColors = [
-  Color(0xFFF5B841),
-  Color(0xFF38BDF8),
-  Color(0xFF34D399),
-  Color(0xFFFB7185),
-  Color(0xFFA78BFA),
-  Color(0xFFF97316),
-  Color(0xFF22D3EE),
-  Color(0xFFA3E635),
-  Color(0xFFF472B6),
-  Color(0xFF818CF8),
-  Color(0xFFFACC15),
-  Color(0xFF2DD4BF),
-];
-
-/// The colour for a score's next link, after the [count] it has.
-Color nextLinkColor(int count) => linkColors[count % linkColors.length];
-
-/// Colours offered for bookmarks and buttons.
-const markColors = [
-  EncoreColors.amber,
-  EncoreColors.sky,
-  EncoreColors.emerald,
-  EncoreColors.rose,
-  Color(0xFFA78BFA),
-];
 
 /// Bookmarks, jump links, on-page buttons, half-page splits and practice
 /// notes of one score ([of]), saved to `marks/<id>.json` on every [changed].
@@ -170,16 +65,84 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
     if (!AppStorage.persistent) return ScoreMarks._sample(id);
     final json = AppStorage.read('marks/$id');
     if (json == null) return ScoreMarks._(id);
-    final m = marksFromJson(id, json);
+    final m = marksFromJson(id, json).._saved = json;
     return m..ownedPieces.addAll(pieceUids(m));
   });
 
-  /// Forgets loaded marks (after a restore).
-  static void clearCache() => _all.clear();
+  /// Forgets loaded marks: sync or a restore wrote behind them. Marks in
+  /// use that are still as saved stay (an edit about to be saved, too);
+  /// marks that changed are read again, with what wasn't saved yet put in
+  /// them. The old ones save nothing any more ([_drop]).
+  static void clearCache() {
+    final had = [..._all.values];
+    _all.clear();
+    for (final m in had) {
+      if (!AppStorage.persistent || !m._inUse) {
+        m._drop();
+        continue;
+      }
+      final now = AppStorage.read('marks/${m.id}');
+      if (m._said(now) == m._said(m._saved)) {
+        _all[m.id] = m;
+        continue;
+      }
+      if (now != null) of(m.id)._takeOver(m);
+      m._drop();
+    }
+  }
 
-  /// Forgets score [id]'s loaded marks: the score is gone, or they were
-  /// written behind this.
-  static void forget(int id) => _all.remove(id);
+  /// Forgets score [id]'s loaded marks: the score is gone, or its id is
+  /// another's now.
+  static void forget(int id) => _all.remove(id)?._drop();
+
+  /// The marks as last read or saved; null when there were none.
+  Map<String, Object?>? _saved;
+
+  /// Marks [j] as text, to tell whether they changed.
+  String _said(Map<String, Object?>? j) =>
+      jsonEncode(marksToJson(marksFromJson(id, j ?? const {})));
+
+  /// Shown somewhere, or holding what isn't saved yet.
+  bool get _inUse =>
+      hasListeners ||
+      typing ||
+      _zoomSave != null ||
+      findingZones ||
+      cutting != null ||
+      noteDraft.isNotEmpty;
+
+  /// Forgotten ([clearCache], [forget]): another holds this score's marks,
+  /// and these would be saved over them.
+  bool _dropped = false;
+
+  void _drop() {
+    _dropped = true;
+    _zoomSave?.cancel();
+    _zoomSave = null;
+    dropTyped();
+    _endZoneSearch();
+  }
+
+  /// Goes on from [old], which was changed behind: what wasn't saved there
+  /// yet (notes being typed, zooms, a cut not pasted) is put in these.
+  void _takeOver(ScoreMarks old) {
+    final was = marksFromJson(id, old._saved ?? const {});
+    takeOverNotes(old, was.notes);
+    cutting = old.cutting;
+    if (old._zoomSave == null) return;
+    for (final (now, mine, before) in [
+      (zooms, old.zooms, was.zooms),
+      (landscapeZooms, old.landscapeZooms, was.landscapeZooms),
+    ]) {
+      String? say(PageZoom? z) => z == null ? null : jsonEncode(z.toJson());
+      for (final p in {...mine.keys, ...before.keys}) {
+        if (say(mine[p]) == say(before[p])) continue;
+        final z = mine[p];
+        z == null ? now.remove(p) : now[p] = z;
+      }
+    }
+    zoomed();
+  }
 
   int revision = 0;
   final int id;
@@ -195,6 +158,40 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   /// cut out of the printed music (painted over in the paper colour).
   final List<PastedMusic> pastes = [];
   final List<({int page, Rect rect})> cuts = [];
+
+  /// Printed music cut and not pasted yet: gone from the page, but not
+  /// saved, so it's back if it never is (see [takeBackCut]).
+  ({int page, Rect rect})? cutting;
+
+  /// Cuts [box] out of the printed music, to be pasted.
+  void cutPrinted(({int page, Rect rect}) box) {
+    cutting = box;
+    revision++;
+    notifyListeners();
+  }
+
+  /// Pastes [p], keeping the cut it's from, if it was cut.
+  void pastePrinted(PastedMusic p) {
+    pastes.add(p);
+    if (cutting case final c? when c == (page: p.from, rect: p.rect)) {
+      cuts.add(c);
+      cutting = null;
+    }
+    changed();
+  }
+
+  /// Puts back [box], cut from score [id] and never pasted.
+  static void takeBackCut(int id, ({int page, Rect rect}) box) {
+    final m = _all[id];
+    if (m == null || m.cutting != box) return;
+    m.cutting = null;
+    m.revision++;
+    // The reader may be closing: not while its widgets are taken down.
+    final binding = WidgetsBinding.instance;
+    binding.schedulerPhase == SchedulerPhase.persistentCallbacks
+        ? binding.addPostFrameCallback((_) => m.notifyListeners())
+        : m.notifyListeners();
+  }
 
   /// Reflow: the systems found on each page (page fractions, top to
   /// bottom), detected from the rendered page (see `detectSystems`) or
@@ -357,6 +354,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   /// Marks on deleted pages go (a bookmark once none of its pages is left);
   /// a page shown twice keeps its marks on the first copy.
   void remapPages(List<int?> order) {
+    cutting = null;
     final to = <int, int>{};
     for (final (i, from) in order.indexed) {
       if (from != null) to.putIfAbsent(from, () => i);
@@ -454,7 +452,10 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
   }
 
   @override
-  void saveMarks() => AppStorage.write('marks/$id', marksToJson(this));
+  void saveMarks() {
+    if (_dropped) return;
+    AppStorage.write('marks/$id', _saved = marksToJson(this));
+  }
 
   Timer? _zoomSave;
 
@@ -468,7 +469,9 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes {
     _zoomSave = null;
     revision++;
     saveMarks();
-    if (!WindowMode.scoreWindow) syncBookmarkItems(this, order: order);
+    if (!WindowMode.scoreWindow && !_dropped) {
+      syncBookmarkItems(this, order: order);
+    }
     notifyListeners();
   }
 

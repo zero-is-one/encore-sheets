@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/encore_widgets.dart';
+import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/reader/score_preview/score_preview_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -43,4 +44,28 @@ void main() {
       expect(closed, 1);
     });
   }
+
+  testWidgets("a PDF that won't open says so, and can be closed", (
+    tester,
+  ) async {
+    final score = Library.shared.scores.first;
+    void keepOpen() {}
+    final open = scoreDocumentRef(score).resolveListenable()
+      ..addListener(keepOpen)
+      ..setError(StateError('damaged'));
+    addTearDown(() => open.removeListener(keepOpen));
+    var closed = 0;
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: ScorePreviewCard(score: score, onClose: () => closed++),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    expect(closed, 1);
+  });
 }

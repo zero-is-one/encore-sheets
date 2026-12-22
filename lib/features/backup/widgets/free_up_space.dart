@@ -46,12 +46,20 @@ BackupWhere deviceBackups(BackupPlaces places) =>
     (kind: PlaceKind.device, ref: '');
 
 typedef _Found = ({
-  BackupFolder folder,
   List<BackupCopy> all,
   List<BackupCopy> older,
   int? free,
   bool here,
 });
+
+/// This device's own backups in [all] (newest first) from before its latest
+/// one. A copy dated after [now] was made while the clock was ahead: it
+/// isn't the latest, and is left alone.
+@visibleForTesting
+List<BackupCopy> olderBackups(List<BackupCopy> all, DateTime now) => [
+  for (final c in all)
+    if (!c.kept && c.deviceId == DeviceId.current && !c.made.isAfter(now)) c,
+].skip(1).toList();
 
 /// What the app can free on a full device: the checkpoints among the
 /// backups kept on it. Shows how much the backups take, and deletes those
@@ -85,14 +93,9 @@ class _FreeUpSpaceState extends State<FreeUpSpace> {
       final here = AppStorage.root?.path ?? at;
       final folder = await _places.openFolder(where);
       final all = await folder.list();
-      final mine = [
-        for (final c in all)
-          if (!c.kept && c.deviceId == DeviceId.current) c,
-      ];
       final found = (
-        folder: folder,
         all: all,
-        older: mine.skip(1).toList(),
+        older: olderBackups(all, DateTime.now()),
         free: await DiskSpace.freeAt(here),
         here: DiskSpace.sameDrive(at, here),
       );
@@ -109,10 +112,11 @@ class _FreeUpSpaceState extends State<FreeUpSpace> {
       _deleting = true;
     });
     try {
-      await _places.hold(
-        () => found.folder.remove(found.older),
-        changed: false,
-      );
+      await _places.hold(() async {
+        // Listed again: a backup may have been made since.
+        final folder = await _places.openFolder(deviceBackups(_places));
+        await folder.remove(found.older);
+      }, changed: false);
     } on Object catch (e) {
       debugPrint('Could not delete backups: $e');
     }

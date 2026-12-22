@@ -165,12 +165,13 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   }
 
   /// Turns go a whole spread at a time: two-up by Page advance's default,
-  /// or with another device showing the facing page (Ensemble spread).
+  /// or with another device showing the facing page (Ensemble spread), in
+  /// pages, not scrolling.
   bool get _spreadTurns =>
       (_twoUp &&
           _opts.advance != PageAdvance.single &&
           _opts.advance != PageAdvance.alternate) ||
-      Ensemble.shared.leadsSpread;
+      (Ensemble.shared.leadsSpread && !_opts.continuous && !_opts.reflow);
 
   PiecePage? _destination(int dir) {
     final pieces = _pieces;
@@ -254,6 +255,7 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
 
   Future<void> _awaitTurn(PiecePage target, int dir, bool half) async {
     final revision = _pieceRevision;
+    final page = _page;
     setState(() => _pendingTurn = target);
     final pieces = _pieces!;
     await pieces.ensureAvailable(target.piece);
@@ -266,7 +268,7 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
       _turnPastEnd(dir, half: half);
     }
     if (_pendingTurn == null) {
-      if (_pieceRevision == revision) _stopAtEdge();
+      if (_pieceRevision == revision && _page == page) _stopAtEdge();
       _resumeTurns();
     }
   }
@@ -377,6 +379,14 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
                 _adjacent(i, 1) >= _pieces.scores.length))) {
       if (_page < _pageCount - 1 && _bridgesOn(_pieceIndex)) {
         return _turn(dir, _pageCount);
+      }
+      // The last page shows beside the next piece's first, once that's open.
+      final next = _adjacent(_pieceIndex, 1);
+      if (_page < _pageCount - 1 &&
+          next < _pieces.scores.length &&
+          _pieces.documentAt(next) == null) {
+        unawaited(_awaitTurn((piece: next, page: 0), dir, half));
+        return;
       }
       return _showToast(l10n.readerSetlistEnd, edge: true);
     }

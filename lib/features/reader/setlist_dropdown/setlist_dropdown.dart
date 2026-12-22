@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -141,6 +142,9 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
   Rect? _setlistMenu;
   final _edits = ScoreEdits();
 
+  /// The running order the slots kept here ([_selected], [_menu]) are of.
+  late List<int> _order;
+
   /// Saving here: the open slot is set from the change itself.
   bool _saving = false;
 
@@ -185,6 +189,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
   @override
   void initState() {
     super.initState();
+    _order = _setlist.scoreIds;
     _showOpenPiece();
     Library.shared.addListener(_libraryChanged);
   }
@@ -228,7 +233,9 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
       if (!_saving) {
         final at = _setlist.slotNear(_openId, _openSlot);
         if (at >= 0) _openSlot = at;
+        _followOrder();
       }
+      _order = _setlist.scoreIds;
     });
     if (!_saving && _changed) widget.onEdited(_openSlot);
   }

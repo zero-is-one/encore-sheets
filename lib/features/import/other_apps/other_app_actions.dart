@@ -39,7 +39,7 @@ Future<void> pickOtherAppBackup(BuildContext context, OtherApp app) async {
     ),
   );
   if (file == null || !context.mounted) return;
-  return showOtherAppFile(context, _read(file));
+  return showOtherAppFile(context, readOtherAppFile(file));
 }
 
 /// Reviews and imports the backup [file] (dropped or opened), after
@@ -48,22 +48,37 @@ Future<void> importOtherAppFile(BuildContext context, XFile file) async {
   final app = otherAppOf(file.name) ?? OtherApp.mobileSheets;
   if (!await confirmExperimentalImport(context, app)) return;
   if (!context.mounted) return;
-  return showOtherAppFile(context, _read(file));
+  return showOtherAppFile(context, readOtherAppFile(file));
 }
 
-Future<OtherAppBackup> _read(XFile file) async {
+/// Opens the backup [file]. A copy made of it, in [temp] (null: the
+/// system's temporary folder), goes when its source is disposed of, or now
+/// if it can't be opened: a backup can be gigabytes.
+Future<OtherAppBackup> readOtherAppFile(XFile file, {Directory? temp}) async {
   var path = file.path;
+  Directory? copy;
   // Some pickers give bytes without a file to read from: save a copy.
   if (path.isEmpty || !File(path).existsSync()) {
-    final dir = await (await getTemporaryDirectory()).createTemp('backup');
-    path = '${dir.path}${Platform.pathSeparator}${file.name}';
-    await file.saveTo(path);
+    copy = await (temp ?? await getTemporaryDirectory()).createTemp('backup');
+    path = '${copy.path}${Platform.pathSeparator}${file.name}';
   }
   final name = file.name.contains('.')
       ? file.name.substring(0, file.name.lastIndexOf('.'))
       : file.name;
-  return switch (otherAppOf(file.name)) {
-    OtherApp.forScore => openForScoreBackup(path, name: name),
-    OtherApp.mobileSheets || null => openMobileSheetsBackup(path, name: name),
-  };
+  try {
+    if (copy != null) await file.saveTo(path);
+    return await switch (otherAppOf(file.name)) {
+      OtherApp.forScore => openForScoreBackup(
+        path,
+        name: name,
+        temp: temp,
+        copy: copy,
+      ),
+      OtherApp.mobileSheets ||
+      null => openMobileSheetsBackup(path, name: name, temp: temp, copy: copy),
+    };
+  } on Object {
+    await deleteTemporary(copy);
+    rethrow;
+  }
 }

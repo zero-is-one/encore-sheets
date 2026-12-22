@@ -153,7 +153,8 @@ object IncomingFiles {
         // ("Op.27" has no extension of a PDF.)
         val full = if (known == null || ext in known) base else "$base.${known.first()}"
         if (full.length <= MAX_NAME) return full
-        val end = full.substringAfterLast('.', "").take(12)
+        // (The longest one the app opens is "encoresetlist".)
+        val end = full.substringAfterLast('.', "").take(16)
         return full.take(MAX_NAME - end.length - 1) + "." + end
     }
 

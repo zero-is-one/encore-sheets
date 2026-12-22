@@ -280,10 +280,3 @@ extension ProfileActions on Profiles {
     ].join(' · ').replaceFirstMapped(RegExp('^.'), (m) => m[0]!.toUpperCase());
   }
 }
-
-/// Puts reader gestures and key bindings back to their first-run values.
-void resetReaderPrefs() {
-  readerFromJson(ReaderPrefs.shared, readerToJson(ReaderPrefs()));
-  InputBindings.shared.restoreDefaults();
-  DoublePress.shared.milliseconds = 0;
-}

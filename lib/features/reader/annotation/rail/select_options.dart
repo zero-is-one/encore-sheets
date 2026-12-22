@@ -128,16 +128,16 @@ class _SelectOptionsState extends State<SelectOptions> {
       ToolbarButton(
         icon: TablerIcons.copy,
         tooltip: l10n.annotationSelectionCopy,
-        onTap: () => s.update(() {
-          s.copiedInk = chosen;
-          s.inkSelection = {};
-        }),
+        onTap: () {
+          s.copyInk(chosen);
+          s.update(() => s.inkSelection = {});
+        },
       ),
       ToolbarButton(
         icon: TablerIcons.scissors,
         tooltip: l10n.annotationSelectionCut,
         onTap: () {
-          s.update(() => s.copiedInk = chosen);
+          s.copyInk(chosen);
           _remove();
         },
       ),

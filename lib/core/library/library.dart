@@ -29,6 +29,7 @@ import '../values/value_match.dart';
 import 'earlier_versions.dart';
 
 part 'library_changes.dart';
+part 'library_adopt.dart';
 part 'library_arriving.dart';
 part 'library_categories.dart';
 part 'library_erase.dart';
@@ -407,35 +408,10 @@ class Library extends ChangeNotifier {
   /// Takes [fresh]'s scores, setlists and libraries in place, keeping
   /// which score is open, and rebuilds listeners without saving: a score
   /// window picking up what the main app saved.
+  /// Scores whose pages the main app edited get a new [revisionOf], as
+  /// there, so what shows them opens the new PDF.
   void adopt(Library fresh) {
-    _scores = fresh._scores;
-    _setlists = fresh._setlists;
-    _libraries = fresh._libraries;
-    _current = fresh._current;
-    _trash
-      ..clear()
-      ..addAll(fresh._trash);
-    _setlistTrash
-      ..clear()
-      ..addAll(fresh._setlistTrash);
-    for (final (mine, theirs) in [
-      (_goneScores, fresh._goneScores),
-      (_goneSetlists, fresh._goneSetlists),
-      (_goneLibraries, fresh._goneLibraries),
-    ]) {
-      mine
-        ..clear()
-        ..addAll(theirs);
-    }
-    _recents
-      ..clear()
-      ..addAll(fresh._recents);
-    activeSetlistId = fresh.activeSetlistId;
-    activePosition = fresh.activePosition;
-    lastSetlistId = fresh.lastSetlistId;
-    lastPosition = fresh.lastPosition;
-    _revision++;
-    Library.invalidateFiles();
+    _adopt(this, fresh);
     notifyListeners();
   }
 

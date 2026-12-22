@@ -21,6 +21,8 @@ extension on Planner {
     };
     // Whose PDF both sides get, when theirs differ.
     SyncSide? pdfFrom;
+    // A side keeps its document though the other's is different.
+    var pdfHeld = false;
     for (final section in comparedSections(options)) {
       // A score and an item aren't compared page for page.
       if (section == ScoreSection.document && a.isItem != b.isItem) continue;
@@ -28,49 +30,82 @@ extension on Planner {
       final vb = _view(section, b.sections[section]);
       // A part one side lacks counts as empty.
       if (_keyOf(va) == _keyOf(vb)) continue;
+      if (_missesFile(a, b, section)) {
+        if (section == ScoreSection.document) {
+          pdfFrom = _documentWithFile(a, b);
+          pdfHeld = pdfFrom == null || !writable(pdfFrom.other);
+          if (pdfFrom case final winner?) _write(a, b, section, winner, writes);
+        } else {
+          await _trackWithFile(a, b, writes);
+        }
+        continue;
+      }
       final ink = section == ScoreSection.annotations;
       if (ink && sameInk(va, vb)) continue;
+      // Made for the pages of a PDF this sync can't bring.
+      if (ink && pdfHeld && !_linedUp(a, b)) continue;
       if (ink &&
           options.rule == MergeRule.newest &&
           options.direction == SyncDirection.twoWay) {
         _mergeInk(a, b, pdfFrom, writes);
         continue;
       }
-      final winner = await _decide(
-        MergeQuestion(
-          kind: QuestionKind.section,
-          uid: a.uid,
-          title: a.title,
-          section: section,
-          here: va,
-          there: vb,
-          hereAt: va?.at,
-          thereAt: vb?.at,
-        ),
-        changed: ink
-            ? _onlyInkChanged(a.uid, va, vb)
-            : Planner._onlyChanged(
-                _was(a.uid, SyncMemory.partName(section, options.audio)),
-                va?.shortKey ?? '',
-                vb?.shortKey ?? '',
-              ),
-      );
+      final winner = await _settle(a, section, va, vb);
       if (section == ScoreSection.document) pdfFrom = winner;
-      if (winner == null || !writable(winner.other)) continue;
-      final from = (winner == SyncSide.here ? a : b).sections[section];
-      final into = (winner == SyncSide.here ? b : a).sections[section];
-      if (ink &&
-          !options.rule.asks &&
-          losesNewerInk(into, from, _inkWas(a.uid))) {
-        plan.replacedInk[winner.other]!.add(a.uid);
-      }
-      writes[winner.other]![section] = _signed(
-        winner.other,
-        section,
-        _outdating(_keepFile(section, from, into), into),
-      );
+      if (winner == null) continue;
+      _write(a, b, section, winner, writes);
     }
     _writeParts(a, b, writes);
+  }
+
+  /// Which side's [section] of [score] wins: [va] here or [vb] there.
+  Future<SyncSide?> _settle(
+    SideScore score,
+    ScoreSection section,
+    SectionValue? va,
+    SectionValue? vb,
+  ) => _decide(
+    MergeQuestion(
+      kind: QuestionKind.section,
+      uid: score.uid,
+      title: score.title,
+      section: section,
+      here: va,
+      there: vb,
+      hereAt: va?.at,
+      thereAt: vb?.at,
+    ),
+    changed: section == ScoreSection.annotations
+        ? _onlyInkChanged(score.uid, va, vb)
+        : Planner._onlyChanged(
+            _was(score.uid, SyncMemory.partName(section, options.audio)),
+            va?.shortKey ?? '',
+            vb?.shortKey ?? '',
+          ),
+  );
+
+  /// Writes the [winner]'s [section] over the other side's, if that may
+  /// change.
+  void _write(
+    SideScore a,
+    SideScore b,
+    ScoreSection section,
+    SyncSide winner,
+    Map<SyncSide, Map<ScoreSection, SectionValue>> writes,
+  ) {
+    if (!writable(winner.other)) return;
+    final from = (winner == SyncSide.here ? a : b).sections[section];
+    final into = (winner == SyncSide.here ? b : a).sections[section];
+    if (section == ScoreSection.annotations &&
+        !options.rule.asks &&
+        losesNewerInk(into, from, _inkWas(a.uid))) {
+      plan.replacedInk[winner.other]!.add(a.uid);
+    }
+    writes[winner.other]![section] = _signed(
+      winner.other,
+      section,
+      _outdating(_keepFile(section, from, into), into),
+    );
   }
 
   void _writeParts(

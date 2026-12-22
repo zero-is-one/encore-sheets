@@ -10,7 +10,7 @@ import 'ink_tone.dart';
 
 /// A page's settled ink, recorded once as a picture and replayed on every
 /// paint until what it shows changes: its items, selection, size, paper
-/// tone or variable width, a face loading (when it has text) or a stamp's
+/// tone or variable width, a face loading (when it has text or stamps) or a stamp's
 /// picture decoding (when it has picture stamps). Owned by one layer;
 /// [dispose] it with that.
 class InkPictureCache {
@@ -35,7 +35,9 @@ class InkPictureCache {
     required bool outlined,
     required void Function(Canvas canvas) record,
   }) {
-    final text = items.any((i) => i.kind == InkKind.text);
+    final text = items.any(
+      (i) => i.kind == InkKind.text || i.kind == InkKind.stamp,
+    );
     final pictures = items.any(
       (i) =>
           i.kind == InkKind.stamp && StampImages.shared.forId(i.text) != null,

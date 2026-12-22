@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -63,6 +64,43 @@ mixin ScoreNotes on ChangeNotifier {
   void noteTyped() {
     _typed?.cancel();
     _typed = Timer(const Duration(milliseconds: 600), notesChanged);
+  }
+
+  /// Words are being typed and not saved yet.
+  @protected
+  bool get typing => _typed != null;
+
+  /// Lets go of words waiting to be saved.
+  @protected
+  void dropTyped() {
+    _typed?.cancel();
+    _typed = null;
+  }
+
+  /// These notes were read again from storage, changed there: goes on with
+  /// [old]'s, as saved in [was]. What [old] changed since is put in these,
+  /// its draft too, and notes that say the same stay the same objects, so
+  /// one being edited stays on screen.
+  @protected
+  void takeOverNotes(ScoreNotes old, List<PracticeNote> was) {
+    String say(PracticeNote n) => jsonEncode(n.toJson());
+    noteDraft = old.noteDraft;
+    final mine = {for (final n in old.notes) say(n): n};
+    final before = {for (final n in was) say(n)};
+    final theirs = {for (final n in notes) say(n)};
+    final merged = [
+      for (final e in mine.entries)
+        if (!before.contains(e.key) && !theirs.contains(e.key)) e.value,
+      for (final n in notes)
+        if (mine[say(n)] case final same?)
+          same
+        else if (!before.contains(say(n)))
+          n,
+    ];
+    notes
+      ..clear()
+      ..addAll(merged);
+    if (old.typing) noteTyped();
   }
 
   /// Takes [list] as the notes, without saving: the main app's copy, once

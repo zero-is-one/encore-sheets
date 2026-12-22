@@ -97,9 +97,11 @@ class TabDocuments with WidgetsBindingObserver {
   Future<void> _open(Score score, int turn, VoidCallback show) async {
     void held() {}
     PdfDocumentListenable? open;
+    var over = false;
     Future<void> load() async {
       if (!Library.fileChecked(score)) await Library.warmFiles([score]);
-      if (turn != _turn || Library.isMissing(score)) return;
+      // Too late: the reader opens it itself, and nothing would let go.
+      if (over || turn != _turn || Library.isMissing(score)) return;
       open = scoreDocumentRef(score).resolveListenable()..addListener(held);
       await open!.load();
     }
@@ -109,6 +111,7 @@ class TabDocuments with WidgetsBindingObserver {
     } on Object {
       // Slow, or it won't open: the reader says so itself.
     }
+    over = true;
     if (turn == _turn) {
       show();
       // Held until the new reader's first frame has hold of it.

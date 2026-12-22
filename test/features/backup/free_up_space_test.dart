@@ -5,6 +5,7 @@ import 'package:encore_sheets/core/device_id.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/disk_space.dart';
+import 'package:encore_sheets/core/widgets/encore_widgets.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/folder_drive.dart';
@@ -47,10 +48,12 @@ void main() {
     return f;
   }
 
-  /// A copy made on the [day]th, with a file of its own.
-  Future<void> put(int day, {bool kept = false}) async {
+  /// A copy made on the [day]th, with a file of its own, or the one of
+  /// [fileOf]'s.
+  Future<void> put(int day, {bool kept = false, int? fileOf}) async {
     final f = await folder();
-    final file = (path: 'scores/$day.pdf', hash: 'h$day', size: 1024 * 1024);
+    final n = fileOf ?? day;
+    final file = (path: 'scores/$n.pdf', hash: 'h$n', size: 1024 * 1024);
     await f.drive.write(BackupFolder.fileAt(file.hash), Uint8List(file.size));
     await f.add(
       BackupCopy(
@@ -112,6 +115,37 @@ void main() {
     expect(Directory('${tmp.path}/backups/files').listSync(), hasLength(2));
     expect(find.textContaining('no older backups to delete'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a backup made meanwhile keeps its files', (tester) async {
+    await tester.runAsync(() async {
+      await put(1);
+      await put(2);
+    });
+    await open(tester);
+    // It holds again what only the oldest had.
+    await tester.runAsync(() => put(3, fileOf: 1));
+    await tester.tap(find.byType(AmberButton));
+    await tester.pump();
+    await tester.tap(find.text('Delete'));
+    await settle(tester);
+    expect(File('${tmp.path}/backups/files/h1').existsSync(), isTrue);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  test('a copy dated in the future isn’t taken for the latest', () {
+    BackupCopy on(int day) => BackupCopy(
+      deviceId: DeviceId.current,
+      deviceName: '',
+      made: DateTime(2026, 1, day),
+      scores: 1,
+      setlists: 0,
+      files: const [],
+    );
+    final older = olderBackups([
+      for (final day in [9, 3, 2, 1]) on(day),
+    ], DateTime(2026, 1, 4));
+    expect([for (final c in older) c.made.day], [2, 1]);
   });
 
   testWidgets('the only backup is not offered', (tester) async {

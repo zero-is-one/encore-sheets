@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/ink_colors.dart';
 import 'stamp_draft.dart';
 import 'stamp_draw.dart';
@@ -156,7 +157,7 @@ class _StaffPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
-      ..color = const Color(0xFF8D8D93)
+      ..color = EncoreColors.staffSample
       ..strokeWidth = 1;
     for (var i = 0; i < 5; i++) {
       final y = top + i * _space;

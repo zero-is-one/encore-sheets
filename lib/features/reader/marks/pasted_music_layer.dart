@@ -28,7 +28,10 @@ class PastedMusicLayer extends StatelessWidget {
     return ListenableBuilder(
       listenable: marks,
       builder: (context, _) {
-        final cuts = marks.cuts.where((c) => c.page == page).toList();
+        final cuts = [
+          for (final c in [...marks.cuts, ?marks.cutting])
+            if (c.page == page) c,
+        ];
         final doc = document;
         final pastes = [
           if (doc != null) ...marks.pastes.where((p) => p.page == page),

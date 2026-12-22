@@ -67,17 +67,31 @@ void main() {
     expect(_painted(tester), hasLength(1));
   });
 
-  testWidgets('paints boxes cut out of the music in the paper', (
-    tester,
-  ) async {
-    ScoreMarks.of(
-      _id,
-    ).cuts.add((page: 0, rect: const Rect.fromLTWH(0.1, 0.2, 0.5, 0.25)));
+  testWidgets('paints boxes cut out of the music in the paper', (tester) async {
+    ScoreMarks.of(_id).cuts
+        .add((page: 0, rect: const Rect.fromLTWH(0.1, 0.2, 0.5, 0.25)));
     await _pump(tester);
     final box = find.byWidgetPredicate(
       (w) => w is ColoredBox && w.color == Paper.white.color,
     );
     expect(box, findsOneWidget);
     expect(tester.getSize(box), const Size(42.5, 27.5));
+  });
+
+  testWidgets('music cut and not pasted is off the page until it’s put back', (
+    tester,
+  ) async {
+    const box = (page: 0, rect: Rect.fromLTWH(0.1, 0.2, 0.5, 0.25));
+    await _pump(tester);
+    final cut = find.byWidgetPredicate(
+      (w) => w is ColoredBox && w.color == Paper.white.color,
+    );
+    ScoreMarks.of(_id).cutPrinted(box);
+    await tester.pump();
+    expect(cut, findsOneWidget);
+    ScoreMarks.takeBackCut(_id, box);
+    await tester.pump();
+    await tester.pump();
+    expect(cut, findsNothing);
   });
 }

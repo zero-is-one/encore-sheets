@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
-import '../../../core/storage/app_storage.dart';
 import '../annotation/ink/ink_model.dart';
 import '../annotation/layers/score_layers.dart';
 import 'piece_pages.dart';
@@ -93,7 +92,7 @@ void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
     library.trashScores([for (final i in gone) i.id]);
   }
   // Save the new items' uids on their bookmarks, and new bookmarks.
-  if (created) AppStorage.write('marks/${marks.id}', marksToJson(marks));
+  if (created) marks.saveMarks();
 }
 
 /// The uids of the items made from [marks]' bookmarks.

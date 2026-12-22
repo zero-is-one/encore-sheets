@@ -44,6 +44,10 @@ class SharedSession {
   SharedEntry? entryFor(String uid) =>
       entries.where((e) => e.uid == uid && !e.leaving).firstOrNull;
 
+  /// Whether a newer version of the same score came after [e].
+  bool replaced(SharedEntry e) =>
+      !identical(entries.lastWhere((o) => o.uid == e.uid, orElse: () => e), e);
+
   Map<String, Object?> toJson() => {
     'id': id,
     'leader': leader,

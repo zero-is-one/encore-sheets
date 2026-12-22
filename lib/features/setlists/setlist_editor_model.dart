@@ -91,10 +91,13 @@ class SetlistEditorModel extends ChangeNotifier {
   PlayOrder playOrder;
   bool perform;
 
-  /// Nothing has been added and the name is untouched (a new setlist left
-  /// as it was isn't saved).
+  /// Nothing has been added or written and the name is untouched, or empty
+  /// (a new setlist left as it was isn't saved).
   bool get isBlank =>
-      id == 'new' && entries.isEmpty && name == 'Untitled setlist';
+      id == 'new' &&
+      entries.isEmpty &&
+      (name.trim().isEmpty || name.trim() == 'Untitled setlist') &&
+      [label, folder, notes].every((t) => t.trim().isEmpty);
 
   final entries = <SetlistEntry>[];
 

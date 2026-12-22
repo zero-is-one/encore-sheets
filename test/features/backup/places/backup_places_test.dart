@@ -193,6 +193,35 @@ void main() {
     expect(drive.files, isNot(contains(at(first, 'library.db.gz'))));
   });
 
+  test('pausing a place that waits its turn stops its first backup', () async {
+    final first = save();
+    backup.pause(id);
+    expect(await first, isFalse);
+    expect(place().last, isNull);
+    expect(drive.uploads, isEmpty);
+    expect(await backup.resume(id), isTrue);
+  });
+
+  test('what goes in, changed while a backup is made, is in the next '
+      'one', () async {
+    await put('scores/1.pdf', 'one');
+    expect(await save(), isTrue);
+    expect(place().changed, isFalse);
+    var asked = false;
+    backup = BackupPlaces(
+      open: (_) async {
+        if (!asked) backup.change(id, (p) => p.audio = !p.audio);
+        asked = true;
+        return drive;
+      },
+      metered: () async => false,
+    )..load();
+    expect(await save(), isTrue);
+    expect(place().changed, isTrue);
+    expect(await save(), isTrue);
+    expect(place().changed, isFalse);
+  });
+
   test('nothing is written when nothing changed', () async {
     await put('scores/1.pdf', 'one');
     await save();

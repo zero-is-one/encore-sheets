@@ -99,7 +99,7 @@ class PageMarksLayer extends StatelessWidget {
                 if (l.from == page) _link(size, l, i, look),
               ],
               for (final b in marks.buttons)
-                if (b.page == page)
+                if (b.page == page && !identical(b, editor?.converting))
                   editor == null && identical(waiting?.button, b)
                       ? _countdown(size, b)
                       : _button(context, size, b, k),

@@ -12,6 +12,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../reader/marks/score_marks.dart';
 import '../../../reader/practice/audio_library.dart';
 import '../../job/import_units.dart';
+import '../existing_item.dart';
 import '../mobilesheets/msb_details.dart';
 import '../mobilesheets/msb_marks.dart';
 import '../mobilesheets/msb_model.dart';
@@ -79,6 +80,12 @@ class FsbImportJob {
         continue;
       }
       if (choices.skipTitles.contains(u.title)) continue;
+      if ((u.item, u.pdf.existing) case (_?, final book?)
+          when bookChanged(library, book, u.pdf.pages)) {
+        // Its page numbers would name other pages of the book here.
+        result.note(OtherAppNote.pagesDiffer);
+        continue;
+      }
       try {
         await (u.item == null ? _whole(u) : _item(u));
       } on Object catch (e) {

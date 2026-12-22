@@ -271,11 +271,13 @@ class BackupFolder {
   /// Deletes [deviceId]'s copies that [Checkpoints] doesn't keep (never
   /// one the user keeps, or whose name doesn't say when it was made), then
   /// the files nothing names any more. The last one from before the library
-  /// was [replaced] by a restore stays for [undo].
+  /// was [replaced] by a restore stays for [undo], and [current] whatever
+  /// its date: an older one made while the clock was ahead has a later one.
   Future<void> prune(
     String deviceId, {
     required CheckpointEvery? every,
     required int keep,
+    BackupCopy? current,
     DateTime? replaced,
     DateTime? now,
   }) async {
@@ -292,13 +294,16 @@ class BackupFolder {
     }
     await _remove([
       for (final MapEntry(key: p, value: at) in made.entries)
-        if (!stay.contains(at)) p,
+        if (!stay.contains(at) && (current == null || p != pathOf(current))) p,
     ], now: now);
   }
 
-  /// Deletes [copies], and the files only they had.
-  Future<void> remove(Iterable<BackupCopy> copies) =>
-      _remove([for (final c in copies) pathOf(c)]);
+  /// Deletes [copies], and the files only they had. Only in a folder just
+  /// opened: files of a copy made since would seem to be nobody's.
+  Future<void> remove(Iterable<BackupCopy> copies) => _remove([
+    for (final c in copies)
+      if (_items.containsKey(pathOf(c))) pathOf(c),
+  ]);
 
   Future<void> _remove(List<String> paths, {DateTime? now}) async {
     if (paths.isEmpty) return;

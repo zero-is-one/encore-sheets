@@ -11,7 +11,8 @@ import '../../library/widgets/library_options.dart';
 
 /// Popover listing setlists, then libraries, with membership checks for
 /// the given scores. [except] (the setlist the scores come from) isn't
-/// listed, and [libraries] false leaves the libraries out.
+/// listed, and [libraries] false leaves the libraries out. The lists
+/// scroll when there are more than fit.
 class AddToSetlistMenu extends StatelessWidget {
   const AddToSetlistMenu({
     required this.scoreIds,
@@ -35,7 +36,7 @@ class AddToSetlistMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final what = scoreIds.length == 1
-        ? scoreById(scoreIds.first).title
+        ? Library.shared.tryById(scoreIds.first)?.title ?? ''
         : l10n.commonScoreCount(scoreIds.length);
     return ListenableBuilder(
       listenable: Library.shared,
@@ -72,17 +73,27 @@ class AddToSetlistMenu extends StatelessWidget {
               ],
             ),
           ),
-          for (final l in Library.shared.visibleSetlists)
-            if (l.id != except) _SetlistOption(setlist: l, scoreIds: scoreIds),
-          const SizedBox(height: 4),
-          NewSetlistWithThisButton(
-            onTap: () {
-              final saved = newSetlistWith(scoreIds);
-              onDone();
-              onCreated?.call(saved);
-            },
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final l in Library.shared.visibleSetlists)
+                    if (l.id != except)
+                      _SetlistOption(setlist: l, scoreIds: scoreIds),
+                  const SizedBox(height: 4),
+                  NewSetlistWithThisButton(
+                    onTap: () {
+                      final saved = newSetlistWith(scoreIds, l10n);
+                      onDone();
+                      onCreated?.call(saved);
+                    },
+                  ),
+                  if (libraries) ScoreLibraryOptions(scoreIds: scoreIds),
+                ],
+              ),
+            ),
           ),
-          if (libraries) ScoreLibraryOptions(scoreIds: scoreIds),
         ],
       ),
     );
@@ -90,17 +101,19 @@ class AddToSetlistMenu extends StatelessWidget {
 }
 
 /// Saves a new setlist holding [scoreIds], named after the score when
-/// there is one, and returns it.
-Setlist newSetlistWith(List<int> scoreIds) => Library.shared.saveSetlist(
-  Setlist(
-    id: 'new',
-    name: scoreIds.length == 1
-        ? scoreById(scoreIds.first).title
-        : 'New setlist',
-    meta: 'Setlist',
-    scoreIds: scoreIds,
-  ),
-);
+/// there is one ("New setlist" in [l10n]'s language when there are more),
+/// and returns it.
+Setlist newSetlistWith(List<int> scoreIds, AppLocalizations l10n) =>
+    Library.shared.saveSetlist(
+      Setlist(
+        id: 'new',
+        name: scoreIds.length == 1
+            ? scoreById(scoreIds.first).title
+            : l10n.setlistNew,
+        meta: 'Setlist',
+        scoreIds: scoreIds,
+      ),
+    );
 
 /// The dashed "+ New setlist with this" button.
 class NewSetlistWithThisButton extends StatelessWidget {

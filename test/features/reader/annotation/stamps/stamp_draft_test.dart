@@ -8,6 +8,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 void main() {
+  test('the drawing scales with its area, in Undo too', () {
+    final d = StampDraft()
+      ..pad = const Size(400, 170)
+      ..startStroke(const Offset(300, 100))
+      ..extendStroke(const Offset(380, 100))
+      ..startStroke(const Offset(40, 40));
+    final before = d.drawnInk;
+    d.pad = const Size(200, 170);
+    expect(d.strokes.first.points, const [Offset(150, 50), Offset(190, 50)]);
+    // The same stamp comes of it.
+    for (final (n, i) in d.drawnInk.indexed) {
+      expect(i.width, closeTo(before[n].width, 1e-9));
+      expect(
+        (i.points.first - before[n].points.first).distance,
+        closeTo(0, 1e-9),
+      );
+    }
+    d.undo();
+    expect(d.strokes.single.points.last, const Offset(190, 50));
+  });
+
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   final stamps = CustomStamps.shared;
   setUp(() {
@@ -69,10 +90,7 @@ void main() {
       ..extendStroke(const Offset(280, 0));
     // A long flat line: its width is what's fitted.
     final fit = d.drawFit!;
-    expect(
-      fit.box.width * fit.scale,
-      closeTo(d.size * drawWidthFor, 1e-9),
-    );
+    expect(fit.box.width * fit.scale, closeTo(d.size * drawWidthFor, 1e-9));
     final made = save(d);
     expect(made.name, 'Drawing');
     expect(made.keepColours, isFalse);

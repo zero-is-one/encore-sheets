@@ -79,12 +79,12 @@ class _ZoneEditorState extends State<ZoneEditor> {
   void _delete(int i) {
     final zones = _zones;
     final before = [...zones];
+    final page = _page;
     final marks = widget.marks;
     _save([...zones]..removeAt(i));
     showUndoToast(context, context.l10n.reflowZoneDeleted, () {
-      zones
-        ..clear()
-        ..addAll(before);
+      // Not into [zones]: Reset may have put another list in its place.
+      marks.zones[page] = before;
       marks.changed();
       if (mounted) setState(() => _selected = null);
     });

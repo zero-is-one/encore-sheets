@@ -279,7 +279,7 @@ extension _Body on _ReaderScreenState {
                     });
                   },
                   onAnnotate: _startAnnotating,
-                  onStylusMarkup: () => _byStylus = true,
+                  onStylusMarkup: () => _byStylus = _annotating,
                   // The page being cropped shows whole, under the handles;
                   // the other page of a spread at the box it has so far.
                   geometryRevision: (
@@ -338,7 +338,7 @@ extension _Body on _ReaderScreenState {
             session: _annotation,
             topInset: 8 + safe.top,
             back: _backPill(),
-            onDone: () => _update(() => _annotating = false),
+            onDone: _stopAnnotating,
           ),
         ),
         // New stamp: the stamp maker, over everything while it's open.

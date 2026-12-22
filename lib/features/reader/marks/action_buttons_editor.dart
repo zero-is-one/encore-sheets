@@ -77,9 +77,11 @@ class ActionButtonsEditor extends ChangeNotifier {
   /// opened it); null: under the bar.
   Offset? anchor;
 
-  /// Cancelling the landing takes back the change that started it (a
-  /// button turned into a jump), and finishing it adds no second undo step.
-  bool _converting = false;
+  /// The button being turned into a jump, until the landing is chosen. It
+  /// stays among the marks (not shown) until then, so leaving halfway loses
+  /// nothing.
+  PageButton? get converting => _converting;
+  PageButton? _converting;
 
   bool get canUndo => _undo.isNotEmpty;
 
@@ -120,15 +122,12 @@ class ActionButtonsEditor extends ChangeNotifier {
     linkStart = null;
     target = null;
     landsAtStart = false;
-    _converting = false;
+    _converting = null;
   }
 
-  /// The placing bar's Cancel: also takes back a button that was being
-  /// turned into a jump.
-  void cancelByUser() {
-    if (_converting) return undo();
-    update(cancelPlacing);
-  }
+  /// The placing bar's Cancel: a button that was being turned into a jump
+  /// stays a button.
+  void cancelByUser() => update(cancelPlacing);
 
   /// An empty spot tapped: the menu opens there.
   void tapSpot(int page, Offset at) => update(() {
@@ -254,10 +253,10 @@ class ActionButtonsEditor extends ChangeNotifier {
         changed();
         return null;
       case JumpChoice(:final tile):
-        record();
-        marks.buttons.remove(b);
         final start = (page: b.page, at: b.at);
         if (tile.landsAtStart) {
+          record();
+          marks.buttons.remove(b);
           final l = JumpLink(
             label: tile.defaultName(l10n),
             from: start.page,
@@ -281,9 +280,8 @@ class ActionButtonsEditor extends ChangeNotifier {
           linkStart = start;
           landingPage = start.page;
           placing = Placing.linkLanding;
-          _converting = true;
+          _converting = b;
         });
-        marks.changed();
         return null;
     }
   }
@@ -310,7 +308,8 @@ class ActionButtonsEditor extends ChangeNotifier {
   }
 
   JumpLink _finishLink(({int page, Offset at}) start, int page, Offset at) {
-    if (!_converting) record();
+    record();
+    if (_converting case final b?) marks.buttons.remove(b);
     final JumpLink l;
     if (target case final t?) {
       l = t
@@ -373,6 +372,7 @@ class ActionButtonsEditor extends ChangeNotifier {
   }
 
   void undo() {
+    if (_converting != null) return cancelByUser();
     if (_undo.isEmpty) return;
     _restore(_undo.removeLast());
   }

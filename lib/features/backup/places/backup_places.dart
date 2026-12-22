@@ -74,6 +74,10 @@ class BackupPlaces extends ChangeNotifier {
 
   String? _running;
   bool _stop = false;
+
+  /// How many times each place was told to hold something else: a save
+  /// under way may not have it.
+  final _edits = <String, int>{};
   int _held = 0;
   int _doneBytes = 0;
   int _totalBytes = 0;
@@ -228,7 +232,10 @@ class BackupPlaces extends ChangeNotifier {
     final p = byId(id);
     if (p == null) return;
     f(p);
-    if (contents || !p.manual) p.changed = true;
+    if (contents || !p.manual) {
+      p.changed = true;
+      _edits[id] = (_edits[id] ?? 0) + 1;
+    }
     _timing.touched();
     _save();
     if (now) unawaited(save(id));
@@ -324,9 +331,10 @@ class BackupPlaces extends ChangeNotifier {
   ];
 
   /// Stops the first backup of the place [id] after the file being
-  /// uploaded, until [resume].
+  /// uploaded (or before it began), until [resume].
   void pause(String id) {
     if (_running == id) _stop = true;
+    _dropJobs((j) => j.place == id);
     byId(id)?.paused = true;
     _save();
   }
@@ -418,6 +426,7 @@ class BackupPlaces extends ChangeNotifier {
     _doneBytes = _totalBytes = 0;
     notifyListeners();
     final where = place.where;
+    final edits = _edits[place.id];
     var readAt = AppStorage.revision;
     SavedCopy? made;
     PlaceProblem? problem;
@@ -467,7 +476,7 @@ class BackupPlaces extends ChangeNotifier {
       p
         ..last = DateTime.now()
         ..skipped = made.skipped
-        ..changed = AppStorage.revision != readAt
+        ..changed = AppStorage.revision != readAt || _edits[p.id] != edits
         ..problem = null;
     } else if (problem != null) {
       p.problem = problem;

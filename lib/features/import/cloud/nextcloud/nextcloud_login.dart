@@ -84,19 +84,29 @@ class NextcloudSignIn {
 
   /// Waits until the user has granted access in the browser. Throws
   /// [NextcloudCancelled] after [cancel] or [timeout], a [CloudError] if
-  /// the server fails.
+  /// the server refuses. A request that fails on the way (the app was in
+  /// the background while the browser was up, the network changed, the
+  /// server is busy) is made again.
   Future<NextcloudLogin> poll(Uri endpoint, String token) async {
     final until = DateTime.now().add(timeout);
     while (true) {
       if (_cancelled || DateTime.now().isAfter(until)) {
         throw const NextcloudCancelled();
       }
-      final r = await _post(endpoint, {'token': token});
+      http.Response? r;
+      try {
+        r = await _post(endpoint, {'token': token});
+      } on CloudError catch (e) {
+        if (e.problem != CloudProblem.unreachable) rethrow;
+      }
       if (_cancelled) throw const NextcloudCancelled();
-      // 404 until the user grants access.
-      if (r.statusCode == 200) return _finish(r.body);
-      if (r.statusCode != 404) {
-        throw CloudError(CloudProblem.status, status: r.statusCode);
+      if (r != null) {
+        final status = r.statusCode;
+        if (status == 200) return _finish(r.body);
+        // 404 until the user grants access.
+        if (status != 404 && status != 429 && status < 500) {
+          throw CloudError(CloudProblem.status, status: status);
+        }
       }
       await Future<void>.delayed(interval);
     }

@@ -70,4 +70,24 @@ void main() {
       throwsA(isA<TimeoutException>()),
     );
   });
+
+  test('an answer that stands still is given up, read or piped', () async {
+    http.StreamedResponse stalled() => whileArriving(
+      http.StreamedResponse(
+        (StreamController<List<int>>()..add([1])).stream,
+        200,
+      ),
+      quiet,
+    );
+    await expectLater(
+      stalled().stream.toBytes(),
+      throwsA(isA<http.ClientException>()),
+    );
+    final dir = Directory.systemTemp.createTempSync('encore_net');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    await expectLater(
+      stalled().stream.pipe(File('${dir.path}/f').openWrite()),
+      throwsA(isA<TimeoutException>()),
+    );
+  });
 }
