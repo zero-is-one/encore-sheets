@@ -90,8 +90,15 @@ class _CloudBrowserState extends State<CloudBrowser> {
     super.dispose();
   }
 
-  Future<List<CloudEntry>> _load() async =>
-      (await _drive).list(_path.isEmpty ? null : _path.last);
+  Future<List<CloudEntry>> _load() async {
+    final drive = await _drive;
+    final entries = await drive.list(_path.isEmpty ? null : _path.last);
+    // Ticked files that changed since are imported as they are now.
+    for (final e in entries) {
+      if (_picked.containsKey(e.id)) _picked[e.id] = e;
+    }
+    return entries;
+  }
 
   void _show(void Function() change) => setState(() {
     change();
@@ -104,7 +111,9 @@ class _CloudBrowserState extends State<CloudBrowser> {
 
   void _goTo(int depth) => _show(() => _path.removeRange(depth, _path.length));
 
-  void _refresh() => setState(() => _entries = _load());
+  void _refresh() => setState(() {
+    _entries = _load();
+  });
 
   String get _here => _path.map((f) => f.name).join(' › ');
 

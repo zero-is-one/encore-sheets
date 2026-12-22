@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/storage/pending_files.dart';
 import 'audio/mic.dart';
 import 'audio_library.dart';
 import 'audio_track.dart';
@@ -44,6 +46,7 @@ class ScoreAudio extends ChangeNotifier {
        _recorder = recorder ?? TakeRecorder() {
     player.addListener(notifyListeners);
     this.library.addListener(_libraryChanged);
+    PendingFiles.shared.addListener(filesArrived);
   }
 
   final int? scoreId;
@@ -65,6 +68,19 @@ class ScoreAudio extends ChangeNotifier {
 
   final List<Take> takes = [];
 
+  /// The files of the [takes] that aren't here (still on their way from a
+  /// backup, or lost): kept and saved with the rest, but not among the
+  /// [sources].
+  final Set<String> awayTakes = {};
+
+  /// Lists the [awayTakes] whose files have come.
+  void filesArrived() {
+    if (awayTakes.isEmpty && player.failedPath == null) return;
+    awayTakes.removeWhere((path) => File(path).existsSync());
+    if (current == null && !_released) ensureCurrent();
+    notifyListeners();
+  }
+
   /// Each source's learnt page turns, by [AudioSource.key] (the loaded
   /// one's live in the player).
   final Map<String, List<PageCue>> cueMap = {};
@@ -85,14 +101,15 @@ class ScoreAudio extends ChangeNotifier {
         take: null,
       ),
     for (final t in takes)
-      (
-        key: takeKey(t),
-        name: t.name,
-        length: t.length,
-        path: t.path,
-        libraryId: null,
-        take: t,
-      ),
+      if (!awayTakes.contains(t.path))
+        (
+          key: takeKey(t),
+          name: t.name,
+          length: t.length,
+          path: t.path,
+          libraryId: null,
+          take: t,
+        ),
   ];
 
   /// By where its file is in the library folder, which itself may move (an
@@ -138,7 +155,10 @@ class ScoreAudio extends ChangeNotifier {
 
   /// Loads [s] into the player (the one loaded keeps its page turns).
   void choose(AudioSource s) {
-    if (s.key == currentKey && player.linked) return;
+    if (s.key == currentKey && player.linked) {
+      if (player.failedPath != null) unawaited(player.retry());
+      return;
+    }
     if (currentKey case final k?) cueMap[k] = [...player.cues];
     currentKey = s.key;
     final id = s.libraryId;
@@ -408,6 +428,7 @@ class ScoreAudio extends ChangeNotifier {
 
   /// Loads newly added library track [id].
   void added(String id) {
+    if (currentKey case final k?) cueMap[k] = [...player.cues];
     currentKey = null;
     ensureCurrent(preferred: 'lib:$id');
   }
@@ -438,6 +459,7 @@ class ScoreAudio extends ChangeNotifier {
   void dispose() {
     _closed = true;
     library.removeListener(_libraryChanged);
+    PendingFiles.shared.removeListener(filesArrived);
     if (!_released) player.dispose();
     _clock?.cancel();
     _recordingTo = null;

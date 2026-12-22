@@ -3,6 +3,7 @@ import 'dart:ui' show IsolateNameServer;
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/display_modes.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
@@ -317,6 +318,25 @@ void main() {
         [WindowEdit.marks, WindowEdit.display, 'reread', WindowEdit.display],
       );
       expect(heard.first['uid'], book.uid);
+    });
+
+    test('before the library is replaced the windows close, and it waits '
+        'until they have let go', () async {
+      ScoreWindowLink.listen();
+      final inbox = ReceivePort();
+      addTearDown(inbox.close);
+      final main = IsolateNameServer.lookupPortByName(mainPortName)!
+        ..send({'type': 'hello', 'inbox': inbox.sendPort});
+      await pumpEventQueue();
+      var closed = false;
+      final asked = inbox.first;
+      final done = Backups.beforeReplacing!().then((_) => closed = true);
+      expect(((await asked) as Map)['type'], 'close');
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(closed, isFalse);
+      main.send({'type': 'bye', 'inbox': inbox.sendPort});
+      await done;
+      expect(closed, isTrue);
     });
 
     test('a window hands bookmark edits over by itself', () async {

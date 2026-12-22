@@ -1,5 +1,14 @@
 part of 'library.dart';
 
+extension TrashedScoreDays on TrashedScore {
+  /// When its [Library.keepDays] in this device's Trash began: when sync
+  /// brought the deletion here, if that was later.
+  DateTime get keptSince => _laterOf(deletedAt, arrivedAt);
+}
+
+DateTime _laterOf(DateTime at, DateTime? other) =>
+    other != null && other.isAfter(at) ? other : at;
+
 /// The Trash: deleting, recovering and erasing scores (setlists: see
 /// [LibrarySetlistTrash]). Erasing leaves a tombstone so sync knows the
 /// score was deleted.
@@ -26,7 +35,7 @@ extension LibraryTrash on Library {
     final kept = <Score>[];
     for (final score in _scores) {
       if (set.contains(score.id)) {
-        moved.add((score: score, deletedAt: now));
+        moved.add((score: score, deletedAt: now, arrivedAt: null));
       } else {
         kept.add(score);
       }
@@ -65,9 +74,30 @@ extension LibraryTrash on Library {
       Library.documentChanged?.call(t.score.id);
     }
     final now = DateTime.now();
-    _scores = [..._scores, for (final x in back) _outOfTrash(x.score, now)];
+    final scores = [..._scores];
+    for (final x in back) {
+      scores.insert(_placeAmong(scores, x.score), _outOfTrash(x.score, now));
+    }
+    _scores = scores;
     fillWaitingSlots();
     _changed();
+  }
+
+  /// Where recovered [s] goes in [scores] (most recently opened first): a
+  /// score never opened counts from when it was added.
+  static int _placeAmong(List<Score> scores, Score s) {
+    final at = s.openedAt ?? s.addedAt;
+    if (at == null) return scores.length;
+    bool before(DateTime? other) => other == null || other.isBefore(at);
+    var i = scores.indexWhere((x) => x.openedAt != null && before(x.openedAt));
+    if (i < 0) i = scores.length;
+    // Then ahead of the never opened ones just before, if added earlier.
+    while (i > 0 &&
+        scores[i - 1].openedAt == null &&
+        before(scores[i - 1].addedAt)) {
+      i--;
+    }
+    return i;
   }
 
   /// [s] as recovered at [now], out of the libraries that are gone.
@@ -140,18 +170,22 @@ extension LibraryTrash on Library {
     ];
     for (final (i, t) in _setlistTrash.indexed.toList()) {
       if (!t.setlist.scoreIds.any(gone)) continue;
-      _setlistTrash[i] = (setlist: without(t.setlist), deletedAt: t.deletedAt);
+      _setlistTrash[i] = (
+        setlist: without(t.setlist),
+        deletedAt: t.deletedAt,
+        arrivedAt: t.arrivedAt,
+      );
       _changes.reconcile = true;
     }
   }
 
-  /// Erases what was trashed more than [Library.keepDays] ago, and forgets
+  /// Erases what's been in the Trash over [Library.keepDays], and forgets
   /// tombstones older than [Library.keepTombstoneDays]. Setlists lose the
   /// erased scores, and any erased before that still had a place in one.
   void purgeExpired() {
     final now = DateTime.now();
     final cutoff = now.subtract(const Duration(days: Library.keepDays));
-    final old = _trash.where((t) => t.deletedAt.isBefore(cutoff)).toList();
+    final old = _trash.where((t) => t.keptSince.isBefore(cutoff)).toList();
     final stoneCutoff = now.subtract(
       const Duration(days: Library.keepTombstoneDays),
     );
@@ -179,8 +213,9 @@ extension LibraryTrash on Library {
 
   void _erase(TrashedScore t) {
     _nextId = null;
-    if (t.score.id > _lastErasedId) {
-      AppStorage.write(_idsDoc, {'erased': t.score.id});
+    final id = t.score.id;
+    if (id > _lastErasedId || _heldIds.contains(id)) {
+      _saveIds(id, [..._heldIds.where((x) => x != id)]);
     }
     _goneScores[t.score.uid] = t.deletedAt;
     _Files.invalidate(t.score.file);
@@ -191,7 +226,18 @@ extension LibraryTrash on Library {
 
   static const _idsDoc = 'score_ids';
 
-  /// The highest id an erased score had.
+  /// The highest id an erased score had, or sync held.
   static int get _lastErasedId =>
       AppStorage.read(_idsDoc)?['erased'] as int? ?? 0;
+
+  /// Ids sync took for new scores it hasn't finished saving
+  /// ([LibrarySync.holdScoreIds]).
+  static List<int> get _heldIds => [
+    ...?(AppStorage.read(_idsDoc)?['held'] as List?)?.cast<int>(),
+  ];
+
+  static void _saveIds(int id, List<int> held) => AppStorage.write(_idsDoc, {
+    'erased': math.max(id, _lastErasedId),
+    if (held.isNotEmpty) 'held': held,
+  });
 }

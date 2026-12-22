@@ -23,6 +23,7 @@ Library _libraryFromJson(Map<String, Object?> j) {
           deletedAt:
               DateTime.tryParse(t['deletedAt'] as String? ?? '') ??
               DateTime.now(),
+          arrivedAt: _parse(t['arrivedAt'] as String?),
         ),
     ],
     setlistTrash: [
@@ -32,6 +33,7 @@ Library _libraryFromJson(Map<String, Object?> j) {
           deletedAt:
               DateTime.tryParse(t['deletedAt'] as String? ?? '') ??
               DateTime.now(),
+          arrivedAt: _parse(t['arrivedAt'] as String?),
         ),
     ],
     libraries: [
@@ -64,13 +66,18 @@ Map<String, Object?> _libraryToJson(Library l) => {
   'setlists': [for (final x in l._setlists) x.toJson()],
   'trash': [
     for (final t in l._trash)
-      {'score': t.score.toJson(), 'deletedAt': t.deletedAt.toIso8601String()},
+      {
+        'score': t.score.toJson(),
+        'deletedAt': t.deletedAt.toIso8601String(),
+        'arrivedAt': ?_date(t.arrivedAt),
+      },
   ],
   'setlistTrash': [
     for (final t in l._setlistTrash)
       {
         'setlist': t.setlist.toJson(),
         'deletedAt': t.deletedAt.toIso8601String(),
+        'arrivedAt': ?_date(t.arrivedAt),
       },
   ],
   'libraries': [for (final x in l._libraries) x.toJson()],

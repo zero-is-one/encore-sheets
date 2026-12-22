@@ -33,7 +33,11 @@ extension _EnsembleReader on _ReaderScreenState {
       ..drawPage = _drawForSpread
       ..addListener(_links.ensembleChanged);
     // Following into this score: start where the leader is.
-    if (_followsHere) _page = e.state!.page;
+    if (e.followsPages &&
+        !(e.leaderRemote && e.beenOnLeaders) &&
+        _followsHere) {
+      _page = e.state!.page;
+    }
     _ink.addListener(_inkListener);
     // One shared for a session isn't taken away while it's read.
     SharedScores.shared
@@ -408,6 +412,7 @@ extension _EnsembleReader on _ReaderScreenState {
       e.publish(page);
       if (redraw && !_marks.findingZones) e.redrawMirrors();
     } else if (e.role == EnsembleRole.follow) {
+      if (e.isLeaderScore(_score)) e.beenOnLeaders = true;
       e.report(
         PeerStatus(
           name: '',

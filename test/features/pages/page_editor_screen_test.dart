@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/unsaved_work.dart';
+import 'package:encore_sheets/core/widgets/app_toast.dart';
 import 'package:encore_sheets/core/widgets/encore_widgets.dart';
 import 'package:encore_sheets/features/links/deep_links.dart';
+import 'package:encore_sheets/features/pages/page_editor_actions.dart';
 import 'package:encore_sheets/features/pages/page_editor_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +62,38 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   _escapeSavesTest();
   _linkSavesTest();
+
+  testWidgets("opening hides Undo of the same score's pages only", (
+    tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final score = sampleScores.first;
+    for (final (about, stays) in [
+      (pagesToast(score.id), false),
+      (pagesToast(score.id + 1), true),
+      (null, true),
+    ]) {
+      showUndoToast(context, 'Changed', () {}, about: about);
+      await tester.pump();
+      expect(find.text('Undo'), findsOneWidget);
+      unawaited(PageEditorScreen.open(context, score: score));
+      await tester.pump();
+      expect(find.text('Changed'), stays ? findsOneWidget : findsNothing);
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pump(const Duration(seconds: 8));
+  });
 
   testWidgets('shows every page with its position', (tester) async {
     await _pump(tester);

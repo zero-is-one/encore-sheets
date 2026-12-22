@@ -206,6 +206,7 @@ extension EnsembleFollow on Ensemble {
         _opened = opened;
         if (st.uid != state?.uid) _asked.clear();
         state = st;
+        if (!again) beenOnLeaders = false;
         _leaderPdf = m['pdf'] as String? ?? '';
         _pump();
         // The remote control's says only which score was opened: heard again

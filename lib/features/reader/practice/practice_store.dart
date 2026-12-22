@@ -23,11 +23,13 @@ abstract final class PracticeStore {
       for (final take in (j['takes'] as List?) ?? const []) {
         final m = (take as Map).cast<String, Object?>();
         final path = m['path'] as String?;
-        if (path == null || !AppStorage.file(path).existsSync()) continue;
+        if (path == null) continue;
+        final file = AppStorage.file(path);
+        if (!file.existsSync()) a.awayTakes.add(file.path);
         a.takes.add((
           name: m['name'] as String? ?? 'Take',
           length: Duration(milliseconds: m['ms'] as int? ?? 0),
-          path: AppStorage.file(path).path,
+          path: file.path,
         ));
       }
       if (j['cues'] case final Map<Object?, Object?> m) {
@@ -42,7 +44,10 @@ abstract final class PracticeStore {
 
     _joinTrack(id, track, a);
     final current = player?['current'] as String?;
-    a.ensureCurrent(preferred: current == null ? null : a.keyNow(current));
+    final key = current == null ? null : a.keyNow(current);
+    a.ensureCurrent(preferred: key);
+    // The loop is the saved one's, which may not be here.
+    if (key != null && a.currentKey != key) return;
     final loopA = player?['loopA'] as int?;
     final loopB = player?['loopB'] as int?;
     if (loopA != null) t.track.loopA = Duration(milliseconds: loopA);
@@ -60,7 +65,9 @@ abstract final class PracticeStore {
     final track = (j['track'] as Map?)?.cast<String, Object?>();
     if (track != null) _restoreSettings(t.track, track);
     _joinTrack(id, track, t.audio);
-    t.audio.ensureCurrent();
+    t.audio
+      ..filesArrived()
+      ..ensureCurrent();
   }
 
   static void _loadTools(Map<String, Object?> j, PracticeTools t) {
@@ -163,9 +170,12 @@ abstract final class PracticeStore {
         if (p.loopB case final l?) 'loopB': l.inMilliseconds,
       },
       'cues': {
-        for (final s in a.sources)
-          if (a.cuesFor(s.key) case final c when c.isNotEmpty)
-            s.key: cuesToJson(c),
+        for (final key in [
+          for (final s in a.sources) s.key,
+          for (final take in a.takes)
+            if (a.awayTakes.contains(take.path)) ScoreAudio.takeKey(take),
+        ])
+          if (a.cuesFor(key) case final c when c.isNotEmpty) key: cuesToJson(c),
       },
       'track': first == null
           ? null

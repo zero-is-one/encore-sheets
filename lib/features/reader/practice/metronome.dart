@@ -262,6 +262,7 @@ class Metronome extends ChangeNotifier {
     final app = clock.stopwatch()..start();
     Duration now() => from == null ? app.elapsed : AudioEngine.shared.now;
     final start = from ?? Duration.zero;
+    final run = _run;
     var n = 0;
     void next() {
       n++;
@@ -275,13 +276,17 @@ class Metronome extends ChangeNotifier {
         final before = _pagesPlayed;
         beatsCounted += missed;
         // A page that ended among them still turns (once: [next] turns).
-        if (autoturn && _pagesPlayed > before) onAutoTurn?.call();
+        if (autoturn && _pagesPlayed > before) {
+          onAutoTurn?.call();
+          // The turn stopped it: on to a setlist's next piece.
+          if (run != _run) return;
+        }
         wait += length * missed;
       }
       if (wait > length * 2) wait = length;
       _tick = Timer(wait.isNegative ? Duration.zero : wait, () {
         next();
-        _onBeat();
+        if (run == _run) _onBeat();
       });
     }
 

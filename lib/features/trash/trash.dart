@@ -50,7 +50,7 @@ class Trash extends ChangeNotifier {
       (
         score: t.score,
         daysAgo: daysSinceDeletion(t.deletedAt),
-        daysLeft: _daysLeft(t.deletedAt),
+        daysLeft: _daysLeft(t.keptSince),
       ),
   ];
 
@@ -59,7 +59,7 @@ class Trash extends ChangeNotifier {
       (
         setlist: t.setlist,
         daysAgo: daysSinceDeletion(t.deletedAt),
-        daysLeft: _daysLeft(t.deletedAt),
+        daysLeft: _daysLeft(t.keptSince),
       ),
   ];
 

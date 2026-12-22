@@ -150,7 +150,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
       await restoreBackupFile(file);
       if (!mounted) return;
       showAppToast(context, l10n.backupRestored);
-      await reloadAfterRestore(context);
+      await reloadAfterRestore(Navigator.of(context, rootNavigator: true));
     } on Object catch (e, stack) {
       if (!mounted) return;
       showProblemToast(
@@ -213,7 +213,11 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
                     from: _found == null ? null : _iCloud,
                     onCancel: welcome,
                     onFile: () => unawaited(_restoreFile()),
-                    onOpen: () => unawaited(reloadAfterRestore(context)),
+                    onOpen: () => unawaited(
+                      reloadAfterRestore(
+                        Navigator.of(context, rootNavigator: true),
+                      ),
+                    ),
                     onBusy: (busy) => setState(() => _busy = busy),
                   ),
               ],

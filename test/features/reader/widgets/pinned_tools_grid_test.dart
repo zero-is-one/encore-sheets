@@ -1,3 +1,4 @@
+import 'package:encore_sheets/features/face/face_turner.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools_menu.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,6 +166,42 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
     await tester.pumpAndSettle();
     expect(pinnedTools.value.take(2), [ReaderTool.crop, ReaderTool.piano]);
+  });
+
+  testWidgets('pins not on this device keep their places', (tester) async {
+    // Face gestures is only on phones and tablets.
+    final face = FaceTurner.shared;
+    FaceTurner.shared = FaceTurner(supported: false);
+    addTearDown(() => FaceTurner.shared = face);
+    pinnedTools.value = [
+      ReaderTool.crop,
+      ReaderTool.faceGestures,
+      ReaderTool.piano,
+      ReaderTool.logbook,
+    ];
+    await _pump(tester);
+    final g = await _pickUp(tester, 'Logbook', tester.getCenter(_tile('Crop')));
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value, [
+      ReaderTool.logbook,
+      ReaderTool.faceGestures,
+      ReaderTool.crop,
+      ReaderTool.piano,
+    ]);
+    // One place on, past the one not shown.
+    Focus.of(tester.element(_tile('Logbook'))).requestFocus();
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value, [
+      ReaderTool.crop,
+      ReaderTool.faceGestures,
+      ReaderTool.logbook,
+      ReaderTool.piano,
+    ]);
   });
 
   testWidgets('editing pins: a pin drags at once and its tap opens nothing', (

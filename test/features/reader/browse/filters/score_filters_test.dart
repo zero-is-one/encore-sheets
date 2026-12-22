@@ -1,8 +1,15 @@
-import 'package:encore_sheets/core/models/score.dart';
-import 'package:encore_sheets/core/models/setlist.dart';
+import 'package:encore_sheets/core/l10n/l10n.dart';
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/browse/filters/filter_choices.dart';
+import 'package:encore_sheets/features/reader/browse/filters/filter_list_picker.dart';
+import 'package:encore_sheets/features/reader/browse/filters/score_filter_drawer.dart';
 import 'package:encore_sheets/features/reader/browse/filters/score_filters.dart';
 import 'package:encore_sheets/features/reader/browse/filters/setlist_filters.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../helpers/localized_app.dart';
 
 final _now = DateTime(2026, 12, 1);
 
@@ -116,6 +123,83 @@ void main() {
       ).isEmpty,
       isTrue,
     );
+  });
+
+  test('All Libraries joins values that libraries spell differently', () {
+    final lib = Library.shared = Library.sample();
+    addTearDown(() => Library.shared = Library.sample());
+    final band = lib.addLibrary('Band');
+    lib.switchLibrary('');
+    final uids = [
+      for (final (l, v) in [
+        (lib.libraries.first.uid, 'Flûte'),
+        (band.uid, 'flute'),
+      ])
+        () {
+          final uid = lib.addCategory(l, 'Instrument')!.uid;
+          lib.addCategoryValue(l, uid, v);
+          return uid;
+        }(),
+    ];
+    final [a, b, both, ...] = lib.scores;
+    lib.updateAll([
+      a.copyWith(
+        categories: {
+          uids[0]: ['Flûte'],
+        },
+      ),
+      b.copyWith(
+        categories: {
+          uids[1]: ['flute'],
+        },
+      ),
+      both.copyWith(
+        categories: {
+          uids[0]: ['Flûte'],
+          uids[1]: ['flute'],
+        },
+      ),
+    ]);
+    final f = toggledInCategory(ScoreFilters.none, uids[0], 'Flûte');
+    expect(
+      {
+        for (final s in lib.scores)
+          if (f.matches(s, now: _now)) s.id,
+      },
+      {a.id, b.id, both.id},
+    );
+    expect(lib.categoryValuesOf(lib.byId(both.id), uids[0]), ['Flûte']);
+    final section = scoreFilterSections(
+      l10n: lookupAppLocalizations(const Locale('en')),
+      scores: lib.scores,
+      filters: f,
+      onChange: (_) {},
+      categories: lib.visibleCategories,
+    ).whereType<FilterSection>().singleWhere((s) => s.title == 'Instrument');
+    final choices = section.child as FilterChoices<String>;
+    expect(choices.options, [('Flûte', 'Flûte')]);
+    expect(choices.counts, {'Flûte': 3});
+  });
+
+  testWidgets('searching a long checklist ignores accents', (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: FilterListPicker(
+            options: const [('d', 'Dvořák'), ('b', 'Bach')],
+            selected: const {},
+            onToggle: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Any'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'dvorak');
+    await tester.pumpAndSettle();
+    expect(find.text('Dvořák'), findsOneWidget);
+    expect(find.text('Bach'), findsNothing);
   });
 
   test('rating is a minimum, pages a band', () {

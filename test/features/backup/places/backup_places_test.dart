@@ -175,9 +175,13 @@ void main() {
     String at(BackupCopy c, String p) =>
         BackupFolder.fileAt(c.files.firstWhere((f) => f.path == p).hash);
     // Another device's unfinished upload, and one long abandoned.
+    final fresh = BackupFolder.fileAt('f' * 40);
+    final old = BackupFolder.fileAt('0' * 40);
     drive
-      ..put('files/fresh', 'x', DateTime.now())
-      ..put('files/old', 'x', DateTime(2020));
+      ..put(fresh, 'x', DateTime.now())
+      ..put(old, 'x', DateTime(2020))
+      // The user's own, in a folder of theirs.
+      ..put('files/taxes.pdf', 'x', DateTime(2020));
     await put('scores/1.pdf', 'second edition');
     Library.shared.add(const Score(id: 900, title: 'New', composer: ''));
     expect(await save(), isTrue);
@@ -186,8 +190,9 @@ void main() {
       hasLength(1),
     );
     expect((await newest()).scores, first.scores + 1);
-    expect(drive.files, contains('files/fresh'));
-    expect(drive.files, isNot(contains('files/old')));
+    expect(drive.files, contains(fresh));
+    expect(drive.files, isNot(contains(old)));
+    expect(drive.files, contains('files/taxes.pdf'));
     // Unused, but newer than the grace period.
     expect(drive.files, contains(at(first, 'scores/1.pdf')));
     expect(drive.files, isNot(contains(at(first, 'library.db.gz'))));
@@ -398,11 +403,11 @@ void main() {
   test('an unreadable backup keeps every file: they may be its own', () async {
     drive
       ..put('backups/other/2020.json', 'broken', DateTime(2020))
-      ..put('files/old', 'x', DateTime(2020));
+      ..put(BackupFolder.fileAt('0' * 40), 'x', DateTime(2020));
     for (var i = 0; i < 4; i++) {
       await save();
     }
-    expect(drive.files, contains('files/old'));
+    expect(drive.files, contains(BackupFolder.fileAt('0' * 40)));
     expect(drive.files, contains('backups/other/2020.json'));
   });
 

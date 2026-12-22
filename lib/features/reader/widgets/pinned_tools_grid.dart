@@ -60,7 +60,7 @@ class _PinnedToolsGridState extends State<PinnedToolsGrid> {
   /// Dropped among the pins: the order shown is the order kept.
   void _drop() {
     final p = _preview;
-    if (p != null) pinnedTools.value = p;
+    if (p != null) reorderPins(p);
   }
 
   void _start(ReaderTool t) {
@@ -125,7 +125,7 @@ class _PinnedToolsGridState extends State<PinnedToolsGrid> {
     final right = rtl ? i - 1 : i + 1;
     final last = widget.pins.length - 1;
     void moveTo(int to) {
-      if (to >= 0 && to <= last) movePin(t, to);
+      if (to >= 0 && to <= last) reorderPins(movedPin(widget.pins, t, to));
     }
 
     final editing = widget.editing;

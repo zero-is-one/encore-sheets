@@ -356,5 +356,7 @@ class ReaderSession {
 /// Where each score was left, for this run of the app.
 abstract final class ReaderMemory {
   /// 0-based page each score (by id) was on when it was last closed.
-  static final lastPage = <int, int>{};
+  /// Another map once another library is in place: a reader still closing
+  /// keeps its page in the one it opened with.
+  static var lastPage = <int, int>{};
 }

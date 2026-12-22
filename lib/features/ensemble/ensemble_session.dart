@@ -229,6 +229,11 @@ class Ensemble extends ChangeNotifier {
   /// Following: the leader is the remote control.
   bool leaderRemote = false;
 
+  /// Following: this device has been on the score the leader opened last. A
+  /// remote control's state goes on saying its first page, so from then on
+  /// that isn't where to start (set by the reader).
+  bool beenOnLeaders = false;
+
   /// Following: this device's storage is too full for the leader's scores.
   bool noSpace = false;
 
@@ -328,7 +333,7 @@ class Ensemble extends ChangeNotifier {
     _stoppedForOther = false;
     sessionId = null;
     reads = EnsembleReads.own;
-    leaderRemote = false;
+    leaderRemote = beenOnLeaders = false;
     noSpace = false;
     _playing = const [];
     _playingAs = const [];

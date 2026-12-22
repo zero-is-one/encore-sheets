@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/storage/pending_files.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -20,6 +23,14 @@ class AudioPanel extends StatelessWidget {
   const AudioPanel({required this.tools, super.key});
 
   final PracticeTools tools;
+
+  /// Why the loaded track or take doesn't play.
+  static String _failedNote(AppLocalizations l10n, String path, String name) =>
+      PendingFiles.shared.contains(AudioLibrary.relative(path))
+      ? l10n.scorePdfArrivingTitle(name)
+      : File(path).existsSync()
+      ? l10n.errorFileOther
+      : l10n.errorFileMissing;
 
   @override
   Widget build(BuildContext context) {
@@ -61,11 +72,14 @@ class AudioPanel extends StatelessWidget {
           StillPlayingRow(tools: tools),
           const SizedBox(height: 10),
         ],
-        if (a.micDenied)
+        for (final note in [
+          if (a.micDenied) l10n.practiceRecorderMicDenied,
+          if (t.failedPath case final path?) _failedNote(l10n, path, t.name!),
+        ])
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              l10n.practiceRecorderMicDenied,
+              note,
               textAlign: TextAlign.center,
               style: EncoreText.sans(
                 size: TextSize.caption,

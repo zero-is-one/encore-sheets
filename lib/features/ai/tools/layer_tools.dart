@@ -141,8 +141,10 @@ abstract final class LayerTools {
   /// Saves the layers on every score, redraws the pages and tells the user.
   static Map<String, Object?> _done(Score s, ScoreInk ink, AiAssistant by) {
     PrefsStore.save();
-    ink.touch();
+    // The layer may be on every score.
+    ScoreInk.touchAll();
     AnnotationSession.inkEditedElsewhere(s.id);
+    AnnotationSession.layersChanged();
     AiStore.shared.report(by, AiActivityKind.markingsChanged, name: s.title);
     return {'score_id': s.id, 'layers': describe(ink)};
   }

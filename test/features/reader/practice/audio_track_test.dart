@@ -230,4 +230,19 @@ void main() {
     t.pause();
     expect(turned, [1]);
   });
+
+  test('a turn made by following a cue is not learnt', () {
+    final t = track()
+      ..clearCues()
+      ..play()
+      ..seek(const Duration(seconds: 40))
+      ..addCue(2)
+      ..seek(Duration.zero);
+    // Two pages: page 2's cue shows the spread page 1 is on.
+    t
+      ..onCue = ((_) => t.addCue(1))
+      ..advance(const Duration(seconds: 50))
+      ..pause();
+    expect(t.cues.map((c) => c.page), [2]);
+  });
 }

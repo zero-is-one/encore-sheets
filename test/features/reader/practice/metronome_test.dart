@@ -134,4 +134,25 @@ void main() {
     expect(turns, 1);
     m.toggle();
   });
+
+  testWidgets('a late turn that closes it leaves nothing ticking', (
+    tester,
+  ) async {
+    var turns = 0;
+    var now = DateTime(2026);
+    late final Metronome m;
+    m = Metronome()
+      ..onAutoTurn = (() {
+        turns++;
+        m.dispose();
+      })
+      ..setBpm(120)
+      ..setAutoturn(on: true, beats: 4);
+    withClock(Clock(() => now), m.toggle);
+    await tester.pump();
+    now = now.add(const Duration(milliseconds: 3500));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(seconds: 5));
+    expect(turns, 1);
+  });
 }

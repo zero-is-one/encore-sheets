@@ -66,10 +66,10 @@ extension AudioTrackLoopAndCues on AudioTrack {
 
   /// Learns that [page] (1-based) starts at the play head. The reader
   /// calls this on each page turn; it only counts while playing with
-  /// [turnPages] on, for a page with no cue yet (so turns made by
-  /// following cues change nothing).
+  /// [turnPages] on, for a page with no cue yet, and not a turn made by
+  /// following cues (Two pages may show an earlier page than the cue's).
   void addCue(int page) {
-    if (!turnPages || !playing) return;
+    if (!turnPages || !playing || _following) return;
     if (cues.any((c) => c.page == page)) return;
     cues
       ..add((page: page, at: position))

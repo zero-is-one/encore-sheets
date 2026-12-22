@@ -62,6 +62,54 @@ void main() {
     expect(lib.isTrashed(a.id), isFalse);
   });
 
+  test('recovered scores go back where they were among the recents', () {
+    final lib = Library.shared;
+    List<int> order() => [for (final s in lib.scores) s.id];
+    final all = order();
+    final now = DateTime.now();
+    lib.updateAll([
+      for (final (i, id) in all.indexed)
+        lib.byId(id).copyWith(openedAt: now.subtract(Duration(hours: i + 1))),
+    ]);
+    // Never opened: one added since, with a piece of the last opened.
+    lib.add(
+      Score(
+        id: lib.nextScoreId,
+        title: 'New',
+        addedAt: now.subtract(const Duration(minutes: 1)),
+      ),
+    );
+    final piece = lib.addItem(lib.byId(all.first), title: 'A', from: 0, to: 0);
+    final before = order();
+    for (final id in [before[1], all.first, all[3], all.last]) {
+      lib
+        ..trashScores([id])
+        ..recover(id);
+      expect(order(), before);
+    }
+    lib
+      ..trashScores([all.first])
+      ..recover(piece.id);
+    expect(order(), before);
+  });
+
+  test('a score opened after an import goes back ahead of it', () {
+    final lib = Library.shared;
+    final old = lib.scores[4].id;
+    lib
+      ..add(
+        Score(
+          id: lib.nextScoreId,
+          title: 'New',
+          addedAt: DateTime.now().subtract(const Duration(minutes: 1)),
+        ),
+      )
+      ..opened(old)
+      ..trashScores([old])
+      ..recover(old);
+    expect(lib.scores.first.id, old);
+  });
+
   test('trashing an item leaves its book', () {
     final lib = Library.shared;
     final parent = lib.scores.first;

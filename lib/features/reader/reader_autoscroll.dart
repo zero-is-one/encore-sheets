@@ -241,6 +241,11 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// page top waits less), so the speed stays [DisplayOptions.scrollSeconds]
   /// a screen.
   void _advanceInSteps(double dt, double fraction) {
+    // Dragged: the wait starts over where the pages come to rest.
+    if (_view.currentState?.dragged ?? false) {
+      _pageElapsed = 0;
+      return;
+    }
     _pageElapsed += dt;
     if (_pageElapsed < _opts.scrollSeconds * (_lastMove ?? fraction)) return;
     _pageElapsed = 0;

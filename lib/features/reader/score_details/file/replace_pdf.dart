@@ -83,11 +83,13 @@ int markedPagesLost(Score score, List<int?> order) {
   return marked.where((p) => !kept.contains(p)).length;
 }
 
-/// Whether [score] has pages cropped or straightened.
-bool hasCrops(Score score) {
-  final marks = ScoreMarks.of(score.id);
-  return marks.crops.isNotEmpty || marks.angles.isNotEmpty;
-}
+/// Whether [score], or a piece made from it, has pages cropped or
+/// straightened.
+bool hasCrops(Score score) =>
+    [score, ...Library.shared.itemsOf(score)].any((s) {
+      final marks = ScoreMarks.of(s.id);
+      return marks.crops.isNotEmpty || marks.angles.isNotEmpty;
+    });
 
 /// Gives [score] the PDF [to], old page 0 being its page [shift]. Ink,
 /// marks and the audio's page turns follow their pages. What was measured
@@ -115,10 +117,13 @@ Future<EarlierVersion?> replaceScorePdf(
     PdfSources.shared.replaced(now.uid, to.source.copyWith(at: DateTime.now()));
     final order = matchedPages(old: now.pages, pages: to.pages, shift: shift);
     ScoreInk.of(now.id).remapPages(order);
+    // Its pieces have marks of their own.
+    for (final piece in Library.shared.itemsOf(now)) {
+      final marks = ScoreMarks.of(piece.id);
+      if (marks.dropMeasured()) marks.changed();
+    }
     ScoreMarks.of(now.id)
-      ..crops.clear()
-      ..angles.clear()
-      ..zones.clear()
+      ..dropMeasured()
       ..remapPages(order);
     PracticeCues.remapPages(now.id, order);
     return before;

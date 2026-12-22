@@ -101,14 +101,14 @@ extension _Select on _InkCanvasState {
   /// After a pick-up: Select keeps the item selected (for its actions),
   /// and so does a tap with the Stamps tool. Otherwise it's let go, and
   /// a tap on text with the Text tool opens it to edit.
-  void _dropGrabbed({required bool moved}) {
+  void _dropGrabbed({required bool tapped}) {
     final n = _grabbed;
     _grabbed = null;
     if (n == null || _active == AnnotationTool.select) return;
     // The Stamps tool: a tap keeps the stamp chosen, for its actions.
-    if (_active == AnnotationTool.stamps && !moved) return;
+    if (_active == AnnotationTool.stamps && tapped) return;
     _s.update(() => _s.inkSelection = {});
-    if (!moved && _active == AnnotationTool.text) unawaited(_editText(n));
+    if (tapped && _active == AnnotationTool.text) unawaited(_editText(n));
   }
 
   /// A selected item's grip or handle was tapped, never dragged: on a small

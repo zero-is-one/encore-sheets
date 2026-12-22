@@ -42,7 +42,7 @@ extension _PieceSwitch on _ReaderScreenState {
 
     // Leave this piece. A note being typed is done, and what's picked up
     // with Select was on its pages.
-    ReaderMemory.lastPage[_current.id] = _page;
+    _lastPages[_current.id] = _page;
     _logPractice(defer: true);
     _annotation.finishText(select: false);
     // Printed music cut and not pasted yet can't be pasted in another

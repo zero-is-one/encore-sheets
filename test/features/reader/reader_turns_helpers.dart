@@ -63,11 +63,12 @@ void openPdf(Score score, PdfDocument document) {
 }
 
 /// A reader in landscape on the first of [scores] (a setlist when there
-/// are several), every display mode set by [display].
+/// are several, from [slot]), every display mode set by [display].
 Future<void> pumpReader(
   WidgetTester tester,
   List<Score> scores, {
   void Function(DisplayOptions o)? display,
+  int slot = 0,
 }) async {
   // Where pdfrx caches, asked for as it starts.
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -99,7 +100,7 @@ Future<void> pumpReader(
   await tester.pumpWidget(
     LocalizedApp(
       home: ReaderScreen(
-        score: scores.first,
+        score: scores[slot],
         page: 0,
         setlist: several
             ? Setlist(
@@ -109,7 +110,7 @@ Future<void> pumpReader(
                 scoreIds: [for (final s in scores) s.id],
               )
             : null,
-        setlistSlot: several ? 0 : null,
+        setlistSlot: several ? slot : null,
       ),
     ),
   );

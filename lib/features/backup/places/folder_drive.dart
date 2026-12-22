@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/storage/disk_space.dart';
 import '../../sync/cloud/sync_drive.dart';
+import 'backup_folder.dart';
 
 /// A folder on this device, a USB drive or a network share, used like a
 /// cloud folder. Each file is written beside its place and then renamed,
@@ -66,17 +67,26 @@ class FolderDrive extends SyncDrive {
     return Isolate.run(() => _list(path));
   });
 
-  static List<DriveItem> _list(String root) {
-    final dir = Directory(root);
+  /// The files in the folders backups are in: others may hold anything.
+  static List<DriveItem> _list(String root) => [
+    for (final name in BackupFolder.folders) ..._listIn(root, name),
+  ];
+
+  static List<DriveItem> _listIn(String root, String name) {
+    final dir = Directory('$root/$name');
     if (!dir.existsSync()) return const [];
     final before = DateTime.now().subtract(const Duration(days: 1));
     final out = <DriveItem>[];
     for (final e in dir.listSync(recursive: true)) {
       if (e is! File) continue;
       final stat = e.statSync();
-      if (e.path.endsWith(_partial)) {
+      final path =
+          '$name/'
+          '${e.path.substring(dir.path.length + 1).replaceAll(r'\', '/')}';
+      if (path.endsWith(_partial)) {
         // Left when the app was closed, or another device's in the making.
-        if (stat.modified.isBefore(before)) {
+        final whole = path.substring(0, path.length - _partial.length);
+        if (BackupFolder.isOurs(whole) && stat.modified.isBefore(before)) {
           try {
             e.deleteSync();
           } on FileSystemException {
@@ -85,13 +95,7 @@ class FolderDrive extends SyncDrive {
         }
         continue;
       }
-      out.add(
-        DriveItem(
-          path: e.path.substring(root.length + 1).replaceAll(r'\', '/'),
-          size: stat.size,
-          modified: stat.modified,
-        ),
-      );
+      out.add(DriveItem(path: path, size: stat.size, modified: stat.modified));
     }
     return out;
   }

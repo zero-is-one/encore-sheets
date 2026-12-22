@@ -153,6 +153,18 @@ void main() {
     expect(lib.libraries.first.folders.updatedAt, isNotNull);
   });
 
+  test('a folder stays when its last setlist moves to another library', () {
+    final here = lib.libraries.first.uid;
+    final choir = lib.addLibrary('Choir');
+    lib.switchLibrary(here);
+    lib.moveSetlistToLibrary(made['Advent']!.id, here);
+    expect(lib.libraryByUid(here)!.folders.kept, isEmpty);
+    lib.moveSetlistToLibrary(made['Advent']!.id, choir.uid);
+    expect(lib.folderTree.find('Church')?.children, isEmpty);
+    lib.switchLibrary(choir.uid);
+    expect(lib.folderTree.find('Church')?.children, hasLength(1));
+  });
+
   test('one library\'s folders stay out of another\'s', () {
     lib.addLibrary('Choir');
     expect(lib.folderTree.children, isEmpty);

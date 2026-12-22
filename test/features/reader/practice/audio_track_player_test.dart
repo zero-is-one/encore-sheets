@@ -10,6 +10,9 @@ class _Player extends Fake implements AudioPlayer {
   final _positions = StreamController<Duration>.broadcast();
   final seeks = <Duration>[];
 
+  /// Its files aren't there.
+  bool gone = false;
+
   @override
   bool playing = false;
 
@@ -35,7 +38,7 @@ class _Player extends Fake implements AudioPlayer {
     Duration? initialPosition,
     bool preload = true,
     dynamic tag,
-  }) async => const Duration(minutes: 1);
+  }) async => gone ? throw Exception('no file') : const Duration(minutes: 1);
 
   @override
   Future<void> seek(Duration? position, {int? index}) async {
@@ -152,5 +155,40 @@ void main() {
     await pumpEventQueue();
     expect(player.seeks.last, const Duration(seconds: 30));
     expect((track.playing, player.playing), (true, true));
+  });
+
+  test('Play tries a file that could not be loaded again', () async {
+    player.gone = true;
+    await track.load(
+      file: 'late.mp3',
+      title: 'Late',
+      length: const Duration(minutes: 1),
+    );
+    track
+      ..setLoopStart(const Duration(seconds: 10))
+      ..setLoopEnd(const Duration(seconds: 20))
+      ..play();
+    await pumpEventQueue();
+    expect((track.playing, track.failedPath), (false, 'late.mp3'));
+
+    player.gone = false;
+    track.play();
+    await pumpEventQueue();
+    expect((track.playing, player.playing), (true, true));
+    expect((track.path, track.failedPath), ('late.mp3', null));
+    expect(track.loopB, const Duration(seconds: 20));
+  });
+
+  test('played before the file turns out gone, it stops', () async {
+    player.gone = true;
+    final loading = track.load(
+      file: 'late.mp3',
+      title: 'Late',
+      length: const Duration(minutes: 1),
+    );
+    track.play();
+    await loading;
+    await pumpEventQueue();
+    expect((track.playing, player.playing), (false, false));
   });
 }

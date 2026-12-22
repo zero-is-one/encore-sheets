@@ -213,6 +213,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   /// resized, until its zoom follows.
   ({int page, double? place})? _resizedFrom;
 
+  /// The page's shape (width over height) its zoom was last set for.
+  double? _zoomAspect;
+
   /// The zoom when a pinch or pan began.
   Matrix4? _zoomAtStart;
   bool get _canHold => _holdSet(ReaderGesture.hold);
@@ -262,13 +265,14 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
         oldWidget.layout.tallPage != widget.layout.tallPage ||
         oldWidget.layout.halfView != widget.layout.halfView ||
         oldWidget.scrollMode != widget.scrollMode ||
-        (oldWidget.canvasZoom && !widget.canvasZoom)) {
+        (oldWidget.canvasZoom && !widget.canvasZoom) ||
+        _reshaped) {
       // The same page stays where it was, as far down.
       final from =
           _resizedFrom ??
           (
             page: oldWidget.page,
-            place: oldWidget.layout.tallPage ? _tallPlace() : null,
+            place: oldWidget.layout.tallPage ? _tallPlace(_zoomAspect) : null,
           );
       _applyZoom(place: from.page == widget.page ? from.place : null);
     }
@@ -414,6 +418,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   void pageEdge(int dir) => _pageEdge(dir);
   double? scrollMove(double fraction, {bool onward = false}) =>
       _scrollMove(fraction, onward: onward);
+
+  /// A drag, or the fling after it, is moving the pages.
+  bool get dragged => _scrollHeld && _scrollTarget == null;
 
   /// A turn on still has some of this page to show: a tall page not yet
   /// at its bottom.

@@ -123,10 +123,15 @@ List<ReaderTool> movedPin(List<ReaderTool> pins, ReaderTool t, int index) {
   return out..insert(index.clamp(0, out.length), t);
 }
 
-/// Moves pinned [t] to [index] among the pins.
-void movePin(ReaderTool t, int index) {
-  if (!pinnedTools.value.contains(t)) return;
-  pinnedTools.value = movedPin(pinnedTools.value, t, index);
+/// Saves the pins' new order, [shown]: those the menu shows. The others
+/// (not on this device, or in a score window) keep their places.
+void reorderPins(List<ReaderTool> shown) {
+  final pins = pinnedTools.value;
+  final next = shown.where(pins.contains).iterator;
+  pinnedTools.value = [
+    for (final t in pins)
+      if (shown.contains(t) && next.moveNext()) next.current else t,
+  ];
 }
 
 /// [pinnedTools] as saved in `prefs.json`: the tools' names.

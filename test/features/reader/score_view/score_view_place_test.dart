@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/score_view/reflow_layout.dart';
 import 'package:encore_sheets/features/reader/score_view/score_layout.dart';
@@ -57,6 +59,7 @@ void main() {
     bool scroll = false,
     ScoreLayout layout = const ScoreLayout(),
     List<ReflowZone>? reflow,
+    Rect? crop,
   }) => LocalizedApp(
     home: ScoreView(
       key: key,
@@ -67,6 +70,7 @@ void main() {
       twoUp: false,
       scrollMode: scroll,
       layout: layout,
+      pageCrop: (_) => (rect: crop, angle: 0),
       reflow: reflow,
       paper: Paper.white,
       prefs: ReaderPrefs(),
@@ -152,6 +156,33 @@ void main() {
     await tester.pumpWidget(view(document, page: 1, layout: layout));
     await tester.pumpAndSettle();
     expect(down(), 0);
+  });
+
+  testWidgets('a crop undone fits the page to the width again', (tester) async {
+    size(tester, const Size(1200, 700));
+    final document = _Document(3, 600, 800);
+    const layout = ScoreLayout(fit: FitMode.width, tallPage: true);
+    Matrix4 zoom() => tester
+        .widget<InteractiveViewer>(find.byType(InteractiveViewer).first)
+        .transformationController!
+        .value;
+    await tester.pumpWidget(view(document, layout: layout));
+    await tester.pumpAndSettle();
+    final whole = zoom().getMaxScaleOnAxis();
+    key = GlobalKey();
+    const crop = Rect.fromLTRB(0.2, 0, 0.8, 1);
+    await tester.pumpWidget(view(document, layout: layout, crop: crop));
+    await tester.pumpAndSettle();
+    expect(zoom().getMaxScaleOnAxis(), greaterThan(whole + 0.1));
+    key.currentState!.step(1);
+    await tester.pumpAndSettle();
+    // 2667 px tall cropped, 1600 whole.
+    final down = -zoom().getTranslation().y / (1200 / 0.45);
+    expect(down, greaterThan(0.1));
+    await tester.pumpWidget(view(document, layout: layout));
+    await tester.pumpAndSettle();
+    expect(zoom().getMaxScaleOnAxis(), closeTo(whole, 0.001));
+    expect(-zoom().getTranslation().y, closeTo(math.min(down * 1600, 900), 1));
   });
 
   testWidgets('quick Reflow turns add up', (tester) async {

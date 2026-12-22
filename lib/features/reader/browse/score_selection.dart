@@ -1,3 +1,4 @@
+import '../../../core/library/library.dart' show changedSections;
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/values/values_edit.dart';
 
@@ -32,29 +33,34 @@ class ScoreEdits {
 
   int difficulty(int id) => _library.tryById(id)?.difficulty ?? 0;
 
-  /// Applies [edit] to each of [ids].
+  /// Applies [edit] to each of [ids]. A score it changes nothing of isn't
+  /// counted as edited.
   void apply(Iterable<int> ids, BatchEdit edit) {
     _library.updateAll([
       for (final id in ids)
         if (_library.tryById(id) case final s?)
-          s.copyWith(
-            composer: switch (edit.composers) {
-              final c? => applyValuesChange(s.composers, c).join(', '),
-              null => null,
-            },
-            era: switch (edit.genres) {
-              final c? => applyValuesChange(s.genres, c).join(', '),
-              null => null,
-            },
-            tags: switch (edit.tags) {
-              final c? => applyValuesChange(s.tags, c),
-              null => null,
-            },
-            rating: edit.rating,
-            difficulty: edit.difficulty,
-          ),
+          if (_edited(s, edit) case final e
+              when changedSections(s, e).isNotEmpty)
+            e,
     ]);
   }
+
+  static Score _edited(Score s, BatchEdit edit) => s.copyWith(
+    composer: switch (edit.composers) {
+      final c? => applyValuesChange(s.composers, c).join(', '),
+      null => null,
+    },
+    era: switch (edit.genres) {
+      final c? => applyValuesChange(s.genres, c).join(', '),
+      null => null,
+    },
+    tags: switch (edit.tags) {
+      final c? => applyValuesChange(s.tags, c),
+      null => null,
+    },
+    rating: edit.rating,
+    difficulty: edit.difficulty,
+  );
 }
 
 /// The value every one of [values] shares, or null when they differ.

@@ -133,10 +133,9 @@ extension _Scroll on ScoreViewState {
       // A seek can call this during didUpdateWidget. Publish the jump
       // after layout so its scroll notification can update the reader.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || revision != _scrollRevision || !_scroll.hasClients) {
-          return;
-        }
+        if (!mounted || revision != _scrollRevision) return;
         _clearScrollTarget();
+        if (!_scroll.hasClients) return;
         final now = _scroll.position;
         _scroll.jumpTo(target.clamp(now.minScrollExtent, now.maxScrollExtent));
       });
@@ -184,7 +183,14 @@ extension _Scroll on ScoreViewState {
     });
   }
 
-  /// Automatic scrolling ([ScoreViewState.scrollBy]). With [onward] it
+  /// Something else is moving the pages: a drag, a fling, or a turn.
+  /// Asked of the list itself, so it ends when the movement does.
+  bool get _scrollHeld =>
+      _scroll.hasClients &&
+      (_scrollTarget != null || _scroll.position.isScrollingNotifier.value);
+
+  /// Automatic scrolling ([ScoreViewState.scrollBy]). It waits while the
+  /// pages move otherwise ([_scrollHeld]). With [onward] it
   /// runs on into the setlist's next piece, as through a page ([_Run]);
   /// otherwise it stops at the end of this score's music.
   bool _scrollBy(double fraction, {bool onward = false}) {
@@ -192,10 +198,10 @@ extension _Scroll on ScoreViewState {
       return _strip.currentState?.scrollBy(fraction) ?? true;
     }
     if (!widget.scrollMode || !_scroll.hasClients) return false;
+    if (_scrollHeld) return true;
     final p = _scroll.position;
     final max = onward ? p.maxScrollExtent : _ownMax(p);
     if (p.pixels >= max - 1) return false;
-    _clearScrollTarget();
     _scrollAsked = null;
     _scroll.jumpTo(
       (p.pixels + p.viewportDimension * fraction).clamp(p.minScrollExtent, max),

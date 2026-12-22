@@ -253,7 +253,14 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   void _resumeTurns();
   void _stopAtEdge();
 
-  Future<void> _awaitTurn(PiecePage target, int dir, bool half) async {
+  /// Turns once [target]'s piece is open. [facing]: its first page belongs
+  /// beside this piece's last one, and showing it there is the whole turn.
+  Future<void> _awaitTurn(
+    PiecePage target,
+    int dir,
+    bool half, {
+    bool facing = false,
+  }) async {
     final revision = _pieceRevision;
     final page = _page;
     setState(() => _pendingTurn = target);
@@ -263,6 +270,10 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
       return;
     }
     setState(() => _pendingTurn = null);
+    if (facing && _bridgesOn(_pieceIndex)) {
+      // It shows beside this last page now: that was the turn.
+      return _resumeTurns();
+    }
     if (pieces.documentAt(target.piece) != null ||
         pieces.failed(target.piece)) {
       _turnPastEnd(dir, half: half);
@@ -353,6 +364,13 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
     // A piece whose PDF won't open is passed over, as a missing one is.
     final across =
         (_twoUp || _spreadTurns) && !_opts.continuous && !_opts.reflow;
+    if (across && _spreadTurns && dir > 0 && _page == _pageCount - 1) {
+      final next = _adjacent(_pieceIndex, 1);
+      if (next < _pieces!.scores.length && _pieces.documentAt(next) == null) {
+        unawaited(_awaitTurn((piece: next, page: 0), dir, half, facing: true));
+        return;
+      }
+    }
     final target = across ? _destination(dir) : null;
     final i = across ? target?.piece ?? -1 : _adjacent(_pieceIndex, dir);
     if (i < 0 || i >= _pieces!.scores.length) {

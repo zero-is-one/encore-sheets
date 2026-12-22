@@ -116,7 +116,7 @@ abstract final class TrashTools {
             'title': t.score.title,
             if (t.score.composer.isNotEmpty) 'composer': t.score.composer,
             'deleted': day(t.deletedAt),
-            'days_left': left(t.deletedAt),
+            'days_left': left(t.keptSince),
           },
       ],
       'setlists': [
@@ -126,7 +126,7 @@ abstract final class TrashTools {
             'name': t.setlist.name,
             'scores': t.setlist.scoreIds.length,
             'deleted': day(t.deletedAt),
-            'days_left': left(t.deletedAt),
+            'days_left': left(t.keptSince),
           },
       ],
       'earlier_versions': [

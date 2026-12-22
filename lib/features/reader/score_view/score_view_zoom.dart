@@ -80,12 +80,14 @@ extension _Zoom on ScoreViewState {
 
   /// A [ScoreLayout.tallPage]: how far down it is (where a step under way
   /// is heading), the screen's height, how far down it can go, and its
-  /// height on screen. Null for other pages.
-  ({double offset, double viewport, double max, double shown})? _tallExtent() {
+  /// height on screen, drawn at [aspect] (its own). Null for other pages.
+  ({double offset, double viewport, double max, double shown})? _tallExtent([
+    double? aspect,
+  ]) {
     final size = _viewSize;
     if (size == null || !widget.layout.tallPage) return null;
     final m = _zoom.value;
-    final aspect = _aspectAt(widget.page);
+    aspect ??= _aspectAt(widget.page);
     final shown =
         m.getMaxScaleOnAxis() * math.min(size.height, size.width / aspect);
     return (
@@ -169,11 +171,20 @@ extension _Zoom on ScoreViewState {
 
   /// How far down its page (a share of the page's height) the top of the
   /// screen is on a [ScoreLayout.tallPage]; null at its top or on others.
-  double? _tallPlace() {
-    final tall = _tallExtent();
+  /// [aspect] is the shape the page still shows at, if it just changed.
+  double? _tallPlace([double? aspect]) {
+    final tall = _tallExtent(aspect);
     if (tall == null || tall.shown <= 0 || tall.offset <= 0) return null;
     return tall.offset / tall.shown;
   }
+
+  /// A [ScoreLayout.tallPage] has another shape than its zoom was set for
+  /// (a crop undone, or synced in). Annotating keeps its canvas zoom.
+  bool get _reshaped =>
+      widget.layout.tallPage &&
+      !widget.canvasZoom &&
+      _zoomAspect != null &&
+      _zoomAspect != _aspectAt(widget.page);
 
   /// Shows the page at its zoom. [place] ([_tallPlace]) keeps a page that
   /// stays on screen where it was, instead of back at its top.
@@ -182,6 +193,7 @@ extension _Zoom on ScoreViewState {
     // puts it.
     _coast.stop();
     _stopTallStep();
+    _zoomAspect = _aspectAt(widget.page);
     _zoom.value = _zoomFor(widget.page);
     if (place != null) {
       if (_tallExtent() case final tall?) {

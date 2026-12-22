@@ -6,9 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
+import '../../core/storage/backup.dart';
 import '../../core/widgets/app_toast.dart';
 import '../reader/display_modes.dart';
 import '../reader/marks/score_marks.dart';
+import 'score_window_host.dart';
 import 'window_edits.dart';
 
 /// The main app's port, as score windows look it up.
@@ -51,6 +53,7 @@ abstract final class ScoreWindowLink {
     port.listen((m) {
       if (m is Map) _received(m);
     });
+    Backups.beforeReplacing = closeWindows;
     ScoreMarks.onSaved = (marks) {
       if (_windows.isEmpty) return;
       final uid = Library.shared.tryById(marks.id)?.uid ?? '';
@@ -66,6 +69,17 @@ abstract final class ScoreWindowLink {
     };
   }
 
+  /// Closes the score windows, and waits (a while) until each has let go of
+  /// the library's files.
+  static Future<void> closeWindows() async {
+    _tell({'type': 'close'});
+    for (var i = 0; i < 100 && _windows.isNotEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    // One that never answered has gone.
+    _windows.clear();
+  }
+
   static void _tell(Map<String, Object?> message) {
     for (final w in _windows) {
       w.send(message);
@@ -79,6 +93,7 @@ abstract final class ScoreWindowLink {
     _main?.close();
     _main = null;
     _windows.clear();
+    Backups.beforeReplacing = null;
     ScoreMarks.onSaved = null;
     ScoreMarks.onReread = null;
     DisplayModes.relay = null;
@@ -186,11 +201,13 @@ abstract final class ScoreWindowLink {
     _mainPort?.send({'type': 'ask', 'uid': uid, 'inbox': inbox.sendPort});
   }
 
-  /// The window is closing: the main app stops passing it edits.
-  static void stop() {
+  /// The window is closing: it takes no more edits. The main app hears of
+  /// it once the returned call is made, when the library's files are let
+  /// go of.
+  static VoidCallback stop() {
     final inbox = _inbox;
-    if (inbox == null) return;
-    _mainPort?.send({'type': 'bye', 'inbox': inbox.sendPort});
+    if (inbox == null) return () {};
+    final bye = {'type': 'bye', 'inbox': inbox.sendPort};
     inbox.close();
     _inbox = null;
     ScoreMarks.relay = null;
@@ -201,6 +218,7 @@ abstract final class ScoreWindowLink {
       p.done.complete(false);
     }
     _pending.clear();
+    return () => _mainPort?.send(bye);
   }
 
   static SendPort? get _mainPort =>
@@ -232,6 +250,10 @@ abstract final class ScoreWindowLink {
   /// The main app answered an edit (`seq`), or changed something itself.
   static void _answered(Map<Object?, Object?> m) {
     if (m['type'] == 'reread') return ScoreMarks.loaded.forEach(_ask);
+    if (m['type'] == 'close') {
+      unawaited(ScoreWindowHost.close());
+      return;
+    }
     final seq = m['seq'];
     if (seq is int) {
       final ok = m['ok'] == true;

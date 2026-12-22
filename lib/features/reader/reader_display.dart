@@ -135,6 +135,10 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
       _half = false;
     });
     _modeMaybeChanged();
+    _saveDisplay();
+  }
+
+  void _saveDisplay() {
     PrefsStore.save();
     // A score window saves nothing: the main app saves it.
     DisplayModes.relay?.call();

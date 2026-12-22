@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/theme/sticky_colors.dart';
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks_json.dart';
+import 'package:encore_sheets/features/reader/score_view/score_layout.dart';
 import 'package:encore_sheets/features/windows/window_edits.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,5 +100,29 @@ void main() {
     expect(m.notes[2], same(b));
     m.adoptNotes([PracticeNote(text: 'B')]);
     expect(m.notes.single, same(b));
+  });
+
+  test('closing the app saves a note being typed and a zoom', () async {
+    final dir = await Directory.systemTemp.createTemp('practice_notes_test');
+    await AppStorage.init(dir: dir);
+    addTearDown(() async {
+      ScoreMarks.forget(1);
+      ScoreMarks.forget(2);
+      UnsavedWork.savers.clear();
+      AppStorage.reset();
+      await dir.delete(recursive: true);
+    });
+    var told = 0;
+    ScoreMarks.of(1)
+      ..notes.add(PracticeNote(text: 'Typed'))
+      ..addListener(() => told++)
+      ..noteTyped();
+    ScoreMarks.of(2)
+      ..zooms[0] = const PageZoom(2, -0.5, -0.5)
+      ..zoomed();
+    await UnsavedWork.saveAll();
+    expect(AppStorage.read('marks/1')?['notes'], hasLength(1));
+    expect(AppStorage.read('marks/2')?['zooms'], hasLength(1));
+    expect(told, 0);
   });
 }

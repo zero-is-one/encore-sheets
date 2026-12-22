@@ -35,7 +35,12 @@ void clearInkPage(BuildContext context, AnnotationSession s, int page) {
     if (s.ink?.id == ink.id && now.lastStep == step) {
       s.undo();
     } else {
+      final before = now.on(page - 1);
       now.takeBackRemoval(step);
+      // It went under the ink drawn since, which may be chosen.
+      if (identical(s.ink, now) && s.inkPage == page - 1) {
+        s.keepSelection(before, now.on(page - 1));
+      }
     }
   });
 }

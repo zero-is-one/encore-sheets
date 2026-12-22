@@ -211,16 +211,47 @@ void main() {
 
   test('a version opens as a separate score, the first left alone', () async {
     final s = await import();
+    Library.shared.update(
+      s.copyWith(
+        categories: {
+          'mood': ['Calm'],
+        },
+        rating: 4,
+        difficulty: 2,
+        keySignature: 'G',
+        seconds: 90,
+      ),
+    );
     final before = await cut(s);
     final edited = onDisk(s);
     final made = await earlierVersionAsScore(before, title: 'Minuet (earlier)');
     expect(made.id, isNot(s.id));
     expect(made.uid, isNot(s.uid));
     expect((made.title, made.composer), ('Minuet (earlier)', 'Bach'));
+    expect(made.valuesIn('mood'), ['Calm']);
+    expect(
+      (made.rating, made.difficulty, made.keySignature, made.seconds),
+      (4, 2, 'G', 90),
+    );
     whole(made);
     expect(onDisk(s), edited);
     expect(ScoreMarks.of(s.id).bookmarks, isEmpty);
     expect(versions.all.single.id, before.id);
+  });
+
+  test('pages extracted keep the category values', () async {
+    final s = await import();
+    Library.shared.update(
+      s.copyWith(
+        categories: {
+          'mood': ['Calm'],
+        },
+      ),
+    );
+    final model = PageEditorModel(pageCount: pages, scoreTitle: s.title)
+      ..toggle(1);
+    final made = await extractPages(Library.shared.byId(s.id), model, {});
+    expect(Library.shared.byId(made.id).valuesIn('mood'), ['Calm']);
   });
 
   test("a piece made from a bookmark goes and comes back with its book's "

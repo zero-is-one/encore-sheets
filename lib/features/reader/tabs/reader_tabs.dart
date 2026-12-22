@@ -175,8 +175,7 @@ class ReaderTabs extends ChangeNotifier {
   /// [ReaderPrefs.alwaysShowTabs] changed: the bar shows or hides.
   void prefsChanged() => notifyListeners();
 
-  /// Forgets every tab (tests, and leaving the reader for good).
-  @visibleForTesting
+  /// Forgets every tab (another library was put in place; tests).
   void reset() {
     tabs.clear();
     _active = 0;

@@ -44,6 +44,9 @@ class ButtonValueField extends StatefulWidget {
 
 class _ButtonValueFieldState extends State<ButtonValueField> {
   String _search = '';
+
+  /// Typed as Open score's page, but no page yet (the field emptied).
+  String? _pageText;
   bool _adding = false;
   bool _learning = false;
 
@@ -177,14 +180,26 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
           ),
         if (chosen != null) ...[
           const SizedBox(height: 8),
-          PanelField(
-            value: '${(at?.page ?? 0) + 1}',
-            hint: l10n.marksValuePageHint,
-            keyboard: TextInputType.number,
-            onChanged: (v) {
-              final p = (int.tryParse(v) ?? 1) - 1;
-              widget.onChanged(() => _b.value = formatScoreAt(chosen.uid, p));
+          // Left without a page: the saved one shows again.
+          Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onFocusChange: (on) {
+              if (!on && mounted) setState(() => _pageText = null);
             },
+            child: PanelField(
+              value: _pageText ?? '${(at?.page ?? 0) + 1}',
+              hint: l10n.marksValuePageHint,
+              keyboard: TextInputType.number,
+              onChanged: (v) {
+                final p = int.tryParse(v) ?? 0;
+                setState(() => _pageText = p < 1 ? v : null);
+                if (p < 1) return;
+                widget.onChanged(
+                  () => _b.value = formatScoreAt(chosen.uid, p - 1),
+                );
+              },
+            ),
           ),
         ],
       ],

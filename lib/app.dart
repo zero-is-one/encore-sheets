@@ -17,6 +17,7 @@ import 'features/import/incoming/incoming_drop_overlay.dart';
 import 'features/import/incoming/incoming_imports.dart';
 import 'features/library/empty_library_screen.dart';
 import 'features/links/deep_links.dart';
+import 'features/reader/marks/score_marks.dart';
 import 'features/reader/reader_models.dart';
 import 'features/reader/reader_screen.dart';
 import 'features/reader/settings/app_prefs.dart';
@@ -41,12 +42,17 @@ class _EncoreAppState extends State<EncoreApp> {
 
   // Pending saves are written when the app goes to the background.
   late final _lifecycle = AppLifecycleListener(
-    onPause: AppStorage.flush,
-    onHide: AppStorage.flush,
-    onDetach: AppStorage.flush,
+    onPause: _save,
+    onHide: _save,
+    onDetach: _save,
     // Playing together: the connection may have died while the app was away.
     onResume: Ensemble.shared.resumed,
   );
+
+  static void _save() {
+    ScoreMarks.saveWaiting();
+    unawaited(AppStorage.flush());
+  }
 
   // Picked once: a language switch must not swap the open screen.
   late final Widget _home = homeScreen();

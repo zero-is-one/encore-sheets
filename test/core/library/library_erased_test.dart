@@ -4,6 +4,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/trash/trash.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -42,20 +43,55 @@ void main() {
   });
 
   test('a score that expires in the Trash leaves its setlists', () async {
-    final lib = Library.shared;
+    var lib = Library.shared;
     final kept = add('Kept');
     final gone = add('Gone');
     lib
       ..saveSetlist(
         Setlist(id: 'new', name: 'Gig', meta: '', scoreIds: [gone.id, kept.id]),
       )
-      ..trashSyncedScore(
-        gone.uid,
-        DateTime.now().subtract(const Duration(days: Library.keepDays + 1)),
-      )
-      ..purgeExpired();
+      ..trashScores([gone.id]);
+    final j = lib.toJson();
+    ((j['trash']! as List).single as Map)['deletedAt'] = DateTime.now()
+        .subtract(const Duration(days: Library.keepDays + 1))
+        .toIso8601String();
+    lib = Library.shared = Library.fromJson(j)..purgeExpired();
     expect(lib.trash, isEmpty);
     expect(lib.setlists.single.scoreIds, [kept.id]);
+  });
+
+  test('a deletion synced late gets its days in the Trash from then', () async {
+    final s = add('Late');
+    final l = Library.shared.saveSetlist(
+      const Setlist(id: 'new', name: 'Gig', meta: '', scoreIds: []),
+    );
+    final deleted = DateTime.now().subtract(
+      const Duration(days: Library.keepDays + 10),
+    );
+    Library.shared
+      ..trashSyncedScore(s.uid, deleted)
+      ..trashSyncedSetlist(l.uid, deleted)
+      ..syncApplied();
+    await AppStorage.flush();
+    await Library.load();
+    final lib = Library.shared;
+    expect(lib.trash.single.deletedAt, deleted);
+    expect(lib.trashedSetlists.single.deletedAt, deleted);
+    expect(Trash.shared.items.single.daysLeft, Library.keepDays);
+    expect(Trash.shared.setlists.single.daysLeft, Library.keepDays);
+
+    // Once those are over, sync still hears when it was deleted.
+    final j = lib.toJson();
+    for (final kind in ['trash', 'setlistTrash']) {
+      ((j[kind]! as List).single as Map)['arrivedAt'] = DateTime.now()
+          .subtract(const Duration(days: Library.keepDays + 1))
+          .toIso8601String();
+    }
+    final later = Library.shared = Library.fromJson(j)..purgeExpired();
+    expect(later.trash, isEmpty);
+    expect(later.trashedSetlists, isEmpty);
+    expect(later.erasedScores, {s.uid: deleted});
+    expect(later.erasedSetlists, {l.uid: deleted});
   });
 
   test('a recovered score leaves a library deleted meanwhile', () {

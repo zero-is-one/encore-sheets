@@ -57,6 +57,11 @@ class AudioTrack extends ChangeNotifier {
 
   /// The loaded file, when it's a real recording.
   String? path;
+
+  /// The loaded file, when it can't be played: gone, damaged, or still on
+  /// its way from a backup. [play] tries it again.
+  String? get failedPath => _failedPath;
+  String? _failedPath;
   Duration length;
 
   bool playing = false;
@@ -138,6 +143,7 @@ class AudioTrack extends ChangeNotifier {
     final turn = ++_loads;
     unawaited(_sound.stop());
     path = file;
+    _failedPath = null;
     name = title;
     this.length = length;
     position = Duration.zero;
@@ -160,13 +166,32 @@ class AudioTrack extends ChangeNotifier {
     } on Object {
       // Interrupted by the next track's: that one's is the path now.
       if (turn != _loads) return false;
+      // Play was tapped before it was known.
+      pause();
       // The file is gone or unplayable: keep it listed so it can go.
       path = null;
+      _failedPath = file;
       notifyListeners();
       return false;
     }
     notifyListeners();
     return true;
+  }
+
+  /// Loads the file that couldn't be played ([failedPath]) again, keeping
+  /// the loop and the play head. False if it still can't be.
+  Future<bool> retry() {
+    final (a, b, at) = (loopA, loopB, position);
+    final loading = load(
+      file: _failedPath,
+      title: name!,
+      length: length,
+      cues: [...cues],
+    );
+    loopA = a;
+    loopB = b;
+    position = at;
+    return loading;
   }
 
   /// Counts the tracks loaded, so one overtaken by the next stops there.
@@ -229,6 +254,7 @@ class AudioTrack extends ChangeNotifier {
     _loads++;
     name = null;
     path = null;
+    _failedPath = null;
     position = Duration.zero;
     loopA = loopB = null;
     cues.clear();
@@ -240,6 +266,14 @@ class AudioTrack extends ChangeNotifier {
 
   void play() {
     if (!linked || playing) return;
+    if (_failedPath != null) {
+      unawaited(
+        retry().then((loaded) {
+          if (loaded) play();
+        }),
+      );
+      return;
+    }
     if (position >= length) position = looping ? loopA! : Duration.zero;
     playing = true;
     _heldBySystem = false;
@@ -296,8 +330,20 @@ class AudioTrack extends ChangeNotifier {
   /// Turns to the page of a cue passed between [from] and [to].
   void _followCues(Duration from, Duration to) {
     if (!turnPages || to <= from) return;
-    for (final c in cues) {
-      if (c.at > from && c.at <= to) onCue?.call(c.page);
+    for (final c in [...cues]) {
+      if (c.at > from && c.at <= to) _turnTo(c.page);
+    }
+  }
+
+  /// A cue is turning the page: that turn isn't learnt.
+  bool _following = false;
+
+  void _turnTo(int page) {
+    _following = true;
+    try {
+      onCue?.call(page);
+    } finally {
+      _following = false;
     }
   }
 
@@ -306,7 +352,7 @@ class AudioTrack extends ChangeNotifier {
     final page = _pageAt(loopA!);
     final turns = turnPages && page != null && page != _pageAt(position);
     position = loopA!;
-    if (turns) onCue?.call(page);
+    if (turns) _turnTo(page);
   }
 
   /// The page [at] is on: the last cue's at or before it. Before the first
@@ -398,6 +444,7 @@ class AudioTrack extends ChangeNotifier {
 
   @override
   void dispose() {
+    _loads++;
     _timer?.cancel();
     unawaited(_positions?.cancel());
     unawaited(_states?.cancel());

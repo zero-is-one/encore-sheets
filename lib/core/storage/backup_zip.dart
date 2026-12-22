@@ -73,16 +73,13 @@ abstract final class _BackupZip {
     final staging = swap.staging;
     try {
       final unpacked = <String>[];
+      final prefs = File('$root/${BackupContents.prefsFile}');
+      final prefsHere = prefs.existsSync() ? prefs.readAsBytesSync() : null;
       for (final f in a.files) {
         if (!f.isFile || kept.contains(f.name)) continue;
         final out = File('${staging.path}/${f.name}');
         if (f.name == BackupContents.prefsFile) {
-          final here = File('$root/${f.name}');
-          final merged = BackupContents.mergePrefs(
-            here.existsSync() ? here.readAsBytesSync() : null,
-            f.content,
-            parts,
-          );
+          final merged = BackupContents.mergePrefs(prefsHere, f.content, parts);
           if (merged == null) continue;
           out.writeAsBytesSync(merged, flush: true);
         } else {
@@ -99,6 +96,18 @@ abstract final class _BackupZip {
           }
         }
         unpacked.add(f.name);
+      }
+      if (a.findFile(BackupContents.prefsFile) == null) {
+        final merged = BackupContents.mergePrefs(
+          prefsHere,
+          utf8.encode('{}'),
+          parts,
+        );
+        if (merged != null) {
+          File('${staging.path}/${BackupContents.prefsFile}')
+              .writeAsBytesSync(merged, flush: true);
+          unpacked.add(BackupContents.prefsFile);
+        }
       }
       swap.swap(
         old: _replaced(

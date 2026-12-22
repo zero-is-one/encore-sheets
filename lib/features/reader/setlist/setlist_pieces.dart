@@ -7,6 +7,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
 import '../../../core/models/setlist.dart';
+import '../../../core/pdf/open_documents.dart';
 import '../../../core/pdf/page_shape.dart';
 import '../../../core/pdf/page_shapes.dart';
 import '../../../core/widgets/score_document.dart';
@@ -14,7 +15,9 @@ import 'document_window.dart';
 
 /// Nearby documents are pinned while the reader uses them. Counts and
 /// shapes outlive those pins, so eviction cannot move the seek bar.
-class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
+class SetlistPieces extends ChangeNotifier
+    with WidgetsBindingObserver
+    implements OpenDocumentHolder {
   SetlistPieces(Setlist setlist)
     : entries = [
         for (final e in setlist.availableEntries)
@@ -22,6 +25,7 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
       ] {
     _versions = [for (final s in scores) documentVersion(s)];
     WidgetsBinding.instance.addObserver(this);
+    OpenDocuments.add(this);
     _library.addListener(_libraryChanged);
   }
 
@@ -46,6 +50,9 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
   /// this opens: first read after an edit, it would already be the new one.
   late final List<DocumentVersion> _versions;
   bool _disposed = false;
+
+  /// The files are closed for a moment ([OpenDocuments]).
+  bool _closed = false;
   bool _notifyScheduled = false;
   bool _restRunning = false;
   List<int>? _pageStarts;
@@ -151,7 +158,7 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
   // A completed load is not proof that the shared PDF is still alive.
   // Reacquire once, then skip this entry if it still cannot open.
   Future<void> ensureAvailable(int i) async {
-    if (_disposed || failed(i)) return;
+    if (_disposed || _closed || failed(i)) return;
     if (_docs[i] != null && documentAt(i) == null && !_loading.contains(i)) {
       _docs[i]?.removeListener(_listeners[i]);
       _docs[i] = null;
@@ -213,6 +220,27 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  @override
+  void closeDocuments() {
+    _closed = true;
+    for (final (i, d) in _docs.indexed) {
+      d?.removeListener(_listeners[i]);
+      _docs[i] = null;
+      _opening[i] = null;
+    }
+    _resident.clear();
+    _loading.clear();
+  }
+
+  @override
+  void reopenDocuments() {
+    _closed = false;
+    if (focused case final i?) _open(i);
+    _planNear();
+    _loaded();
+    if (focused != null) activity();
+  }
+
   /// A background consumer may outlive a turn. Pin until it finishes.
   Future<T?> use<T>(int i, Future<T> Function(PdfDocument) read) async {
     if (_disposed || failed(i)) return null;
@@ -238,6 +266,7 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
 
   void _open(int i, {bool background = false}) {
     if (_disposed ||
+        _closed ||
         i < 0 ||
         i >= scores.length ||
         _docs[i] != null ||
@@ -406,6 +435,7 @@ class SetlistPieces extends ChangeNotifier with WidgetsBindingObserver {
     _disposed = true;
     _idle?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    OpenDocuments.remove(this);
     _library.removeListener(_libraryChanged);
     for (final (i, d) in _docs.indexed) {
       d?.removeListener(_listeners[i]);

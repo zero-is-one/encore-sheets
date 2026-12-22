@@ -37,6 +37,7 @@ extension _Stamp on _InkCanvasState {
     if (_grab(at)) return;
     if (sel.isNotEmpty) {
       _s.update(() => _s.inkSelection = {});
+      if (_stylus) _droppedStylus = _pointer;
       _pointer = null;
       return;
     }

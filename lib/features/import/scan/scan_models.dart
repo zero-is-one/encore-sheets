@@ -162,22 +162,26 @@ String defaultScanName(DateTime d) => 'Scan ${d.day} ${_months[d.month - 1]}';
 
 /// Contrast around mid-grey, optionally desaturated to black and white
 /// (with an extra contrast push, like a document scanner's B&W mode).
-ColorFilter scanFilter({required double contrast, required bool bw}) {
+ColorFilter scanFilter({required double contrast, required bool bw}) =>
+    ColorFilter.matrix(scanMatrix(contrast: contrast, bw: bw));
+
+/// [scanFilter]'s color matrix, which the saved page goes through too.
+List<double> scanMatrix({required double contrast, required bool bw}) {
   final c = bw ? contrast * 1.8 : contrast;
   final t = 128 * (1 - c);
   if (!bw) {
-    return ColorFilter.matrix([
+    return [
       c, 0, 0, 0, t, //
       0, c, 0, 0, t, //
       0, 0, c, 0, t, //
       0, 0, 0, 1, 0, //
-    ]);
+    ];
   }
   final r = 0.2126 * c, g = 0.7152 * c, b = 0.0722 * c;
-  return ColorFilter.matrix([
+  return [
     r, g, b, 0, t, //
     r, g, b, 0, t, //
     r, g, b, 0, t, //
     0, 0, 0, 1, 0, //
-  ]);
+  ];
 }

@@ -1,7 +1,17 @@
 part of 'library.dart';
 
-/// A setlist in the Trash and when it was deleted.
-typedef TrashedSetlist = ({Setlist setlist, DateTime deletedAt});
+/// A setlist in the Trash, when it was deleted, and when sync brought that
+/// here (null: deleted on this device).
+typedef TrashedSetlist = ({
+  Setlist setlist,
+  DateTime deletedAt,
+  DateTime? arrivedAt,
+});
+
+extension TrashedSetlistDays on TrashedSetlist {
+  /// See [TrashedScoreDays.keptSince].
+  DateTime get keptSince => _laterOf(deletedAt, arrivedAt);
+}
 
 /// Setlists just deleted, each with its old index, and the setlist that
 /// was playing then (see [LibrarySetlistTrash.restoreSetlists]).
@@ -42,8 +52,9 @@ extension LibrarySetlistTrash on Library {
     return (setlists: gone, active: active);
   }
 
-  /// Moves [gone] from the library to the Trash, as deleted [at].
-  void _toSetlistTrash(List<Setlist> gone, DateTime at) {
+  /// Moves [gone] from the library to the Trash, as deleted [at] (on
+  /// another device, when sync brought it here at [arrivedAt]).
+  void _toSetlistTrash(List<Setlist> gone, DateTime at, {DateTime? arrivedAt}) {
     final ids = {for (final l in gone) l.id};
     _setlists = [
       for (final l in _setlists)
@@ -51,7 +62,7 @@ extension LibrarySetlistTrash on Library {
     ];
     if (ids.contains(activeSetlistId)) activeSetlistId = null;
     _setlistTrash.insertAll(0, [
-      for (final l in gone) (setlist: l, deletedAt: at),
+      for (final l in gone) (setlist: l, deletedAt: at, arrivedAt: arrivedAt),
     ]);
     _newestFirst(_setlistTrash);
   }
@@ -131,6 +142,7 @@ extension LibrarySetlistTrash on Library {
       _setlistTrash[i] = (
         setlist: l.copyWith(folder: folderMoved(path, from, to)),
         deletedAt: t.deletedAt,
+        arrivedAt: t.arrivedAt,
       );
     }
   }
@@ -145,12 +157,12 @@ extension LibrarySetlistTrash on Library {
     _changed();
   }
 
-  /// Erases the trashed setlists deleted before [cutoff] (null: all).
+  /// Erases the setlists in the Trash since before [cutoff] (null: all).
   /// Returns whether there were any. Doesn't save.
   bool _eraseSetlists([DateTime? cutoff]) {
     final old = [
       for (final t in _setlistTrash)
-        if (cutoff == null || t.deletedAt.isBefore(cutoff)) t,
+        if (cutoff == null || t.keptSince.isBefore(cutoff)) t,
     ];
     for (final t in old) {
       _setlistTrash.remove(t);

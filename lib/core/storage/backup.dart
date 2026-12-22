@@ -29,6 +29,10 @@ abstract final class Backups {
   static const keepSnapshots = 10;
   static const keepDaily = 7;
 
+  /// Closes what else in the app has the library's files open (the score
+  /// windows, each with its database): they're about to be replaced.
+  static Future<void> Function()? beforeReplacing;
+
   /// The reasons of snapshots ([Snapshot.reason], part of their file name).
   static const daily = 'Daily';
   static const beforeSync = 'Before sync';
@@ -373,21 +377,26 @@ abstract final class Backups {
   );
 
   /// [restore] from the backup file at [file], read a part at a time.
+  /// [replaced] is called as soon as its files are in place, before
+  /// anything else could save what's in memory over them.
   static Future<void> restoreFile(
     File file, {
     bool settings = true,
     bool bindings = true,
     bool Function(String relative)? keep,
+    void Function()? replaced,
   }) => _restore(
     (bytes: null, path: file.path),
     parts: _parts(settings: settings, bindings: bindings),
     keep: keep,
+    replaced: replaced,
   );
 
   static Future<void> _restore(
     _Zip zip, {
     required Set<BackupPart> parts,
     bool Function(String relative)? keep,
+    void Function()? replaced,
   }) async {
     final root = AppStorage.root!;
     final rootPath = root.path;
@@ -407,9 +416,11 @@ abstract final class Backups {
     await snapshot(beforeRestore);
     // The database file is replaced: closed while that happens, opened
     // again after (on what was restored, or on what's left on failure).
+    await beforeReplacing?.call();
     Library.filesReplacing?.call();
     await Library.close();
     AppStorage.closeDatabase();
+    var done = false;
     try {
       await Isolate.run(
         () => _BackupZip.putBack(
@@ -420,10 +431,15 @@ abstract final class Backups {
           kept: kept,
         ),
       );
+      done = true;
     } finally {
       AppStorage.discardPending();
       AppStorage.openDatabase();
-      await Library.load();
+      try {
+        if (done) replaced?.call();
+      } finally {
+        await Library.load();
+      }
     }
   }
 

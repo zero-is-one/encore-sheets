@@ -181,6 +181,30 @@ void main() {
     expect({for (final s in Library.shared.scores) s.title}, {'One', 'Two'});
   });
 
+  test('keeping on: what is drawn while the others are copied', () async {
+    await share(keep: true);
+    final s = follower.leaderScore!;
+    store.reading(s.id, shown: true);
+    onlyTheLeaderHas();
+    await leader.leave();
+    await until(() => store.pending != null);
+    final library = Library.shared;
+    var drawn = false;
+    void other() {
+      if (drawn || library.scores.every((s) => s.title != 'Two')) return;
+      drawn = true;
+      draw(s);
+    }
+
+    library.addListener(other);
+    addTearDown(() => library.removeListener(other));
+    final to = await store.keepAll(store.pending!);
+    expect(drawn, isTrue);
+    expect(ScoreInk.of(to[s.id]!).on(1), hasLength(1));
+    store.reading(s.id, shown: false);
+    expect(store.sessions, isEmpty);
+  });
+
   test('keeping on: an older version still open is not kept too', () async {
     await share(keep: true);
     final old = follower.leaderScore!;

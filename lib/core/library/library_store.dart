@@ -129,6 +129,11 @@ class LibraryStore {
     'position': l.activePosition,
     'last': l.lastSetlistId,
     'lastPosition': l.lastPosition,
+    // When sync brought what's in the Trash there, by uid.
+    'arrived': {
+      for (final t in l._trash) t.score.uid: ?_date(t.arrivedAt),
+      for (final t in l._setlistTrash) t.setlist.uid: ?_date(t.arrivedAt),
+    },
   });
 
   Future<void> _save(_Taken t) async {

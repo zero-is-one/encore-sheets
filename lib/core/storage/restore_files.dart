@@ -33,10 +33,20 @@ class RestoreFiles {
   /// that can't be done.
   void swap({required Iterable<String> old, required List<String> incoming}) {
     _leaving.createSync(recursive: true);
+    final waited = Stopwatch()..start();
     try {
       for (final name in {...old, ...incoming}) {
         final f = File('$root/$name');
-        if (f.existsSync()) _to(f, '${_leaving.path}/$name');
+        if (!f.existsSync()) continue;
+        while (true) {
+          try {
+            _to(f, '${_leaving.path}/$name');
+            break;
+          } on FileSystemException catch (e) {
+            if (!_inUse(e) || waited.elapsed > _patience) rethrow;
+            sleep(const Duration(milliseconds: 50));
+          }
+        }
       }
       _leaving.renameSync(_left.path);
     } on Object {
@@ -60,6 +70,13 @@ class RestoreFiles {
     }
     _delete(_left);
   }
+
+  /// How long [swap] waits for files still being closed (Windows): a PDF
+  /// just let go of is closed by PDFium's worker, a moment later.
+  static const _patience = Duration(seconds: 5);
+
+  static bool _inUse(FileSystemException e) =>
+      Platform.isWindows && const [32, 33].contains(e.osError?.errorCode);
 
   /// Finishes, or takes back, a swap the app was closed in the middle of.
   void finish() {

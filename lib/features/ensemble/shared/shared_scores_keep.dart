@@ -21,7 +21,17 @@ extension KeepShared on SharedScores {
         for (final e in all)
           if (s.replaced(e)) e,
       };
-      for (final e in all.where((e) => !old.contains(e))) {
+      final left = [
+        for (final e in all)
+          if (!old.contains(e)) e,
+      ];
+      // One being read goes last: its reader moves on to the library's copy
+      // only at the end, and what's drawn until then goes along.
+      bool read(SharedEntry e) =>
+          s.entries.any((o) => o.uid == e.uid && _open.containsKey(o.id));
+      while (left.isNotEmpty) {
+        final e = left.firstWhere((e) => !read(e), orElse: () => left.first);
+        left.remove(e);
         final had = await _inLibrary(e);
         if (had != null) {
           _stashOwn(e);

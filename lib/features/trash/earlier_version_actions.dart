@@ -163,7 +163,18 @@ Future<Score> earlierVersionAsScore(
     libraries: from?.libraries ?? const [],
     source: v.source,
   );
-  if (from != null) library.update(made.copyWith(era: from.era));
+  if (from != null) {
+    library.update(
+      made.copyWith(
+        era: from.era,
+        categories: from.categories,
+        rating: from.rating,
+        difficulty: from.difficulty,
+        keySignature: from.keySignature,
+        seconds: from.seconds,
+      ),
+    );
+  }
   ScoreInk.of(made.id).readPackage(content.ink);
   final marks = marksFromJson(made.id, content.marks);
   // The pieces made from its bookmarks stay the first score's.

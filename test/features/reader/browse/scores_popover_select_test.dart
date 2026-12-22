@@ -2,6 +2,7 @@ import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/score_cover.dart';
 import 'package:encore_sheets/features/reader/browse/batch_edit_fields.dart';
 import 'package:encore_sheets/features/reader/browse/batch_edit_panel.dart';
+import 'package:encore_sheets/features/reader/browse/score_selection.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:encore_sheets/features/reader/browse/select_bar.dart';
 import 'package:encore_sheets/features/reader/browse/select_check.dart';
@@ -232,6 +233,21 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
   );
+
+  test('a batch edit dates only the scores it changes', () {
+    final lib = Library.shared;
+    final [a, b, ...] = lib.scores;
+    lib
+      ..update(a.copyWith(rating: 4))
+      ..update(b.copyWith(rating: 2));
+    final before = [lib.byId(a.id), lib.byId(b.id)];
+    ScoreEdits().apply([a.id, b.id], const BatchEdit());
+    expect([lib.byId(a.id), lib.byId(b.id)], before);
+    ScoreEdits().apply([a.id, b.id], const BatchEdit(rating: 4));
+    expect(lib.byId(a.id), same(before.first));
+    expect(lib.byId(b.id).rating, 4);
+    expect(lib.byId(b.id), isNot(same(before.last)));
+  });
 
   testWidgets('tapping beside edited details asks before discarding', (
     tester,

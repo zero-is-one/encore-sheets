@@ -8,6 +8,8 @@ extension LibraryStoreRead on LibraryStore {
       base.libraryState,
     )..where((r) => r.key.equals('state'))).getSingleOrNull();
     if (state == null) return null;
+    final j = (jsonDecode(state.value) as Map).cast<String, Object?>();
+    final arrived = (j['arrived'] as Map?) ?? const {};
     final libraryLinks = <int, List<String>>{};
     for (final r in await (base.select(
       base.scoreLibraries,
@@ -46,7 +48,11 @@ extension LibraryStoreRead on LibraryStore {
         libraries: libraryLinks[r.id] ?? const [],
       );
       if (_parse(r.trashedAt) case final at?) {
-        trash.add((score: s, deletedAt: at));
+        trash.add((
+          score: s,
+          deletedAt: at,
+          arrivedAt: _parse(arrived[r.uid] as String?),
+        ));
         saved.trashKeys[r.id] = r.sortKey;
       } else {
         scores.add(s);
@@ -66,7 +72,11 @@ extension LibraryStoreRead on LibraryStore {
     )..orderBy([(r) => drift.OrderingTerm(expression: r.sortKey)])).get()) {
       final l = _setlistOf(r, entries[r.id] ?? const []);
       if (_parse(r.trashedAt) case final at?) {
-        setlistTrash.add((setlist: l, deletedAt: at));
+        setlistTrash.add((
+          setlist: l,
+          deletedAt: at,
+          arrivedAt: _parse(arrived[r.uid] as String?),
+        ));
       } else {
         setlists.add(l);
         saved.setlistKeys[r.id] = r.sortKey;
@@ -82,7 +92,6 @@ extension LibraryStoreRead on LibraryStore {
       final at = _parse(r.at);
       if (at != null) (stones[r.kind] ??= {})[r.uid] = at;
     }
-    final j = (jsonDecode(state.value) as Map).cast<String, Object?>();
     final lib = Library._(
       scores: scores,
       setlists: setlists,
