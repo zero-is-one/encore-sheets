@@ -78,8 +78,9 @@ abstract final class RestoreSource {
   /// Where to get [left] from: [from], or when that's out of reach (its
   /// account was connected again under another id, or its folder is
   /// elsewhere now), another of the [backup]'s places that holds them all.
-  /// One that holds only some will do when [from]'s account is gone.
-  static Future<BackupWhere?> find(
+  /// One that holds only some will do when [from]'s account is gone: `some`
+  /// then says which, and the others may be elsewhere yet.
+  static Future<({BackupWhere where, Set<BackupFile>? some})?> find(
     BackupPlaces backup,
     BackupWhere? from,
     List<BackupFile> left,
@@ -92,20 +93,22 @@ abstract final class RestoreSource {
       PlaceKind.device => true,
       PlaceKind.folder => Directory(from.ref).existsSync(),
     };
-    if (reached) return from;
+    if (reached) return (where: from, some: null);
     BackupWhere? best;
-    var most = 0;
+    var most = <BackupFile>{};
     for (final where in [for (final p in backup.places) p.where]) {
       if (where == from) continue;
       try {
         final folder = await backup.openFolder(where);
-        final has = left.where(folder.has).length;
-        if (has == left.length) return where;
-        if (has > most) (best, most) = (where, has);
+        final has = left.where(folder.has).toSet();
+        if (has.length == left.length) return (where: where, some: null);
+        if (has.length > most.length) (best, most) = (where, has);
       } on Object catch (e) {
         debugPrint('Could not look for the restore’s files: $e');
       }
     }
-    return gone ? best ?? from : from;
+    return gone && best != null
+        ? (where: best, some: most)
+        : (where: from, some: null);
   }
 }

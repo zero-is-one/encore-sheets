@@ -441,7 +441,9 @@ class LibraryRestore extends ChangeNotifier {
     if (_downloading || _starting) return;
     _clearStale();
     final waits = {for (final s in _stale) s.path};
-    bool ready(BackupFile f) => !waits.contains(f.path);
+    Set<BackupFile>? some;
+    bool ready(BackupFile f) =>
+        !waits.contains(f.path) && (some?.contains(f) ?? true);
     if (!_left.any(ready)) {
       _retry?.cancel();
       if (_stale.isNotEmpty) {
@@ -460,14 +462,15 @@ class LibraryRestore extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final from = await RestoreSource.find(_backup, _from, _left);
+      final source = await RestoreSource.find(_backup, _from, _left);
       if (turn != _turn) return;
-      if (from == null) throw const DriveError(DriveProblem.auth);
-      if (from != _from) {
-        _from = from;
+      if (source == null) throw const DriveError(DriveProblem.auth);
+      some = source.some;
+      if (some == null && source.where != _from) {
+        _from = source.where;
         _saveLeft();
       }
-      final drive = await _backup.openDrive(from);
+      final drive = await _backup.openDrive(source.where);
       await drive.prepare();
       while (_left.any(ready) && turn == _turn) {
         // The score the user opened comes first.
@@ -486,6 +489,11 @@ class LibraryRestore extends ChangeNotifier {
         } on BackupFileLost catch (e) {
           debugPrint('$e');
           if (turn != _turn) return;
+          if (some != null) {
+            // Another place may have it.
+            some = {...some}..remove(f);
+            continue;
+          }
           _failed.add(f);
         } finally {
           if (part.existsSync()) part.deleteSync();
@@ -499,6 +507,10 @@ class LibraryRestore extends ChangeNotifier {
         if (target.existsSync()) ArrivingScores.arrived(f.path);
         PendingFiles.shared.done(f.path);
         notifyListeners();
+      }
+      // The rest is where this place couldn't be asked.
+      if (some != null && _left.any((f) => !waits.contains(f.path))) {
+        throw const DriveError(DriveProblem.auth);
       }
     } on Object catch (e) {
       if (turn != _turn) return;

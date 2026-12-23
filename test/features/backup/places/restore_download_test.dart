@@ -53,6 +53,9 @@ void main() {
 
   /// What other accounts than [account] open.
   late SyncDrive other;
+
+  /// What an account of its own opens, by the account's id.
+  final drives = <String, SyncDrive>{};
   late BackupPlaces backup;
   late LibraryRestore restore;
   late BackupCopy copy;
@@ -93,7 +96,7 @@ void main() {
         if (w.kind == PlaceKind.cloud && BackupPlaces.accountOf(w) == null) {
           throw const DriveError(DriveProblem.auth);
         }
-        return w == cloud ? drive : other;
+        return w == cloud ? drive : drives[w.ref] ?? other;
       },
       metered: () async => false,
     );
@@ -208,6 +211,58 @@ void main() {
     expect(restore.incomplete, isFalse);
     expect(pdf(1).readAsStringSync(), 'one');
     expect(pdf(2).readAsStringSync(), 'two');
+  });
+
+  testWidgets('a place with only some of the files gives those; Try again gets '
+      'the rest once the right account is back', (tester) async {
+    var opened = 0;
+    await tester.runAsync(() async {
+      await otherAccount();
+      final two = BackupFolder.fileAt(
+        copy.files.firstWhere((f) => f.path == 'scores/2.pdf').hash,
+      );
+      (other as MemoryDrive).files[two] = drive.files[two]!;
+      await restore.resume();
+    });
+    expect(pdf(2).readAsStringSync(), 'two');
+    expect(pdf(1).existsSync(), isFalse);
+    expect(restore.incomplete, isFalse);
+    expect(restore.lost, 0);
+    expect(restore.error, isA<DriveError>());
+
+    LibraryRestore.shared = restore;
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(body: BackupNotice(onSetUp: () => opened++)),
+      ),
+    );
+    Future<void> tryAgain() async {
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Try again'));
+        await until(() => !restore.downloading);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pump();
+    }
+
+    await tryAgain();
+    expect(opened, 1);
+    await tester.runAsync(() async {
+      final right = await CloudAccounts.shared.add(
+        service: CloudService.webDav,
+        name: 'the right one',
+      );
+      drives[right.id] = MemoryDrive()..files.addAll(drive.files);
+      backup
+        ..add((kind: PlaceKind.cloud, ref: right.id))
+        ..stop();
+    });
+    await tester.pump();
+    await tryAgain();
+    expect(opened, 1);
+    expect(restore.active, isFalse);
+    expect(restore.incomplete, isFalse);
+    expect(pdf(1).readAsStringSync(), 'one');
   });
 
   testWidgets('a stopped download can be given up, after a question', (

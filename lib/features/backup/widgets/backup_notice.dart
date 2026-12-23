@@ -100,6 +100,16 @@ class BackupNotice extends StatelessWidget {
     );
   }
 
+  /// Goes on with the restore, also from an account connected since. Still
+  /// signed out: Backup has Sign in again.
+  Future<void> _retry(BuildContext context) async {
+    final restore = LibraryRestore.shared;
+    await restore.resume();
+    if (context.mounted && restore.error != null && _signedOut(restore.from)) {
+      onSetUp();
+    }
+  }
+
   static bool _signedOut(BackupWhere? from) =>
       from?.kind == PlaceKind.cloud &&
       (BackupPlaces.accountOf(from!)?.signedOut ?? true);
@@ -167,13 +177,7 @@ class BackupNotice extends StatelessWidget {
             restore.totalFiles,
           ),
         ),
-        if (stopped)
-          _Stopped(
-            // Signed out: Backup has Sign in again.
-            onRetry: _signedOut(restore.from)
-                ? onSetUp
-                : () => unawaited(restore.resume()),
-          ),
+        if (stopped) _Stopped(onRetry: () => unawaited(_retry(context))),
       ],
     );
   }
