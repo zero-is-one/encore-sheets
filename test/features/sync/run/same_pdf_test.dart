@@ -4,6 +4,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -139,6 +140,33 @@ void main() {
       },
     );
   }
+
+  test('stays one score when another device only sends to the '
+      'folder', () async {
+    await d.on('a');
+    final uid = (await d.import()).uid;
+    await d.sync();
+    await d.on('b');
+    await d.import();
+    d.lib.update(d.score.copyWith(composer: 'Bach'));
+    final toFolder = Devices.usual.copyWith(direction: SyncDirection.toOther);
+    await d.sync(options: toFolder);
+    expect(d.score.uid, uid);
+    expect(d.score.composer, 'Bach');
+
+    // The first device moves its pages before it hears of the other.
+    await d.on('a');
+    await d.repage(d.score, Devices.music(200));
+    await d.sync();
+    expect(d.score.uid, uid);
+    expect(d.pdfOf(d.score).readAsBytesSync(), Devices.music(200));
+    await d.on('b');
+    await d.sync(options: toFolder);
+    expect(d.lib.scores, hasLength(1));
+    await d.on('a');
+    await d.sync();
+    expect(d.lib.scores, hasLength(1));
+  });
 
   test('edited on both, the newer details win', () async {
     await d.on('a');
