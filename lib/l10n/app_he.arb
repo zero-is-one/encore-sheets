@@ -750,6 +750,7 @@
   "pagesExtracted": "{count, plural, =1{עמוד אחד חולץ} two{שני עמודים חולצו} other{{count} עמודים חולצו}} אל ״{name}״",
   "pagesInserted": "{count, plural, =1{עמוד אחד נוסף} two{שני עמודים נוספו} other{{count} עמודים נוספו}} מ־{source}",
   "pagesSaveFailed": "לא ניתן לשמור את העמודים: {error}",
+  "pagesStillChanging": "העמודים עדיין משתנים. כדאי לנסות שוב בעוד רגע.",
   "importFromFilesTitle": "מהקבצים",
   "importScanTitle": "סריקה במצלמה",
   "importScanDetail": "חיתוך ויישור אוטומטיים",

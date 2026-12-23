@@ -750,6 +750,7 @@
   "pagesExtracted": "Wyodrębniono {count, plural, one{{count} stronę} few{{count} strony} many{{count} stron} other{{count} strony}} do „{name}”",
   "pagesInserted": "Wstawiono {count, plural, one{{count} stronę} few{{count} strony} many{{count} stron} other{{count} strony}} z: {source}",
   "pagesSaveFailed": "Nie udało się zapisać stron: {error}",
+  "pagesStillChanging": "Strony są jeszcze zmieniane. Spróbuj ponownie za chwilę.",
   "importFromFilesTitle": "Z plików",
   "importScanTitle": "Skanuj aparatem",
   "importScanDetail": "Automatyczne kadrowanie i prostowanie",

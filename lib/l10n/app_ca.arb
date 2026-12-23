@@ -750,6 +750,7 @@
   "pagesExtracted": "{count, plural, =1{S’ha extret 1 pàgina} other{S’han extret {count} pàgines}} a «{name}»",
   "pagesInserted": "{count, plural, =1{S’ha inserit 1 pàgina} other{S’han inserit {count} pàgines}} de {source}",
   "pagesSaveFailed": "No s’han pogut desar les pàgines: {error}",
+  "pagesStillChanging": "Encara s’estan canviant les pàgines. Torna-ho a provar d’aquí a un moment.",
   "importFromFilesTitle": "Des de Fitxers",
   "importScanTitle": "Escaneja amb la càmera",
   "importScanDetail": "Retall i redreçament automàtics",

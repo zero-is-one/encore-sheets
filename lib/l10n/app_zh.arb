@@ -750,6 +750,7 @@
   "pagesExtracted": "已将 {count, plural, =1{1 页} other{{count} 页}}提取到“{name}”",
   "pagesInserted": "已从 {source} 插入 {count, plural, =1{1 页} other{{count} 页}}",
   "pagesSaveFailed": "无法保存页面：{error}",
+  "pagesStillChanging": "页面仍在更改中。请稍后再试。",
   "importFromFilesTitle": "从文件",
   "importScanTitle": "用摄像头扫描",
   "importScanDetail": "自动裁剪和校正",

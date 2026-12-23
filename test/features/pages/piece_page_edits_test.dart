@@ -192,6 +192,19 @@ void main() {
     },
   );
 
+  test('one change of the pages at a time, Undo too', () async {
+    final before = await rewritePages(book, own([1, 2, 3, 5, 6]));
+    final undo = withPagesInHand(before, () => undoToEarlierVersion(before));
+    expect(pagesInHand, {book.id});
+    await expectLater(
+      withPagesInHand(before, () async => fail('ran')),
+      throwsStateError,
+    );
+    await undo;
+    expect(pagesInHand, isEmpty);
+    asItWas();
+  });
+
   test('its first page deleted, a piece starts on the next', () async {
     final before = await rewritePages(book, own([1, 2, 4, 5, 6]));
     expect(lib().isTrashed(piece.id), isFalse);

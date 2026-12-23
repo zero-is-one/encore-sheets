@@ -51,9 +51,12 @@ class PageEditorScreen extends StatelessWidget {
   /// Draws a page; tests pass one to skip loading and rendering the PDF.
   final PageThumbBuilder? thumbBuilder;
 
-  static Future<void> open(BuildContext context, {required Score score}) {
+  static Future<void> open(BuildContext context, {required Score score}) async {
+    if (pagesInHand.contains(score.id)) {
+      return showAppToast(context, context.l10n.pagesStillChanging);
+    }
     hideToastAbout(pagesToast(score.id));
-    return Navigator.of(context).push(
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => PageEditorScreen(score: score)),
     );
   }
@@ -133,10 +136,26 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   @override
   void initState() {
     super.initState();
-    pagesInHand.add(widget.score.id);
+    _inHand = pagesInHand.add(widget.score.id);
+    if (!_inHand) _leaveSoon();
     Restrictions.shared.addListener(_locksChanged);
     UnsavedWork.savers.add(_saveNow);
   }
+
+  /// The score's pages are this editor's to change ([pagesInHand]).
+  bool _inHand = false;
+
+  void _letGo() {
+    if (_inHand) pagesInHand.remove(widget.score.id);
+    _inHand = false;
+  }
+
+  /// Something else began changing the pages while they opened here.
+  void _leaveSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    showAppToast(context, context.l10n.pagesStillChanging);
+    Navigator.of(context).pop();
+  });
 
   /// Rearrange locked again (the app was in the background): saves and
   /// leaves, like Done, once the app is back in front.
@@ -176,7 +195,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   void dispose() {
     UnsavedWork.savers.remove(_saveNow);
     Restrictions.shared.removeListener(_locksChanged);
-    pagesInHand.remove(widget.score.id);
+    _letGo();
     _model.dispose();
     super.dispose();
   }
@@ -250,8 +269,9 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   /// Done, Back, Android Back and Escape: writes the pages back to the
   /// score (if anything changed), offers Undo, and leaves.
   Future<void> _done() async {
-    if (_busy) return;
+    if (_busy || !_inHand) return;
     if (!_model.changed) {
+      _letGo();
       Navigator.of(context).pop();
       return;
     }
@@ -262,6 +282,8 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       if (!mounted) return;
       final l10n = context.l10n;
       final overlay = Overlay.of(context, rootOverlay: true);
+      // Undo may come before this has slid away.
+      _letGo();
       showUndoToast(context, l10n.pagesChangesSaved, () {
         if (before != null) unawaited(_undo(before, overlay, l10n));
       }, about: pagesToast(widget.score.id));
@@ -276,7 +298,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     AppLocalizations l10n,
   ) async {
     try {
-      await undoToEarlierVersion(before);
+      await withPagesInHand(before, () => undoToEarlierVersion(before));
     } on Object catch (e, stack) {
       showProblemToast(
         overlay,

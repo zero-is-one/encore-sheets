@@ -750,6 +750,7 @@
   "pagesExtracted": "{count, plural, =1{1 sayfa} other{{count} sayfa}} “{name}” notasına çıkarıldı",
   "pagesInserted": "{count, plural, =1{1 sayfa} other{{count} sayfa}} eklendi (kaynak: {source})",
   "pagesSaveFailed": "Sayfalar kaydedilemedi: {error}",
+  "pagesStillChanging": "Sayfalar hâlâ değiştiriliyor. Birazdan yeniden deneyin.",
   "importFromFilesTitle": "Dosyalardan",
   "importScanTitle": "Kamerayla tara",
   "importScanDetail": "Otomatik kırpma ve düzeltme",

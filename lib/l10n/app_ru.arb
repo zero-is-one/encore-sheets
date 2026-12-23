@@ -750,6 +750,7 @@
   "pagesExtracted": "{count, plural, one{{count} страница скопирована} few{{count} страницы скопированы} many{{count} страниц скопировано} other{{count} страницы скопированы}} в «{name}»",
   "pagesInserted": "{count, plural, one{Вставлена {count} страница} few{Вставлено {count} страницы} many{Вставлено {count} страниц} other{Вставлено {count} страницы}}. Источник: {source}",
   "pagesSaveFailed": "Не удалось сохранить страницы: {error}",
+  "pagesStillChanging": "Страницы ещё изменяются. Повторите попытку чуть позже.",
   "importFromFilesTitle": "Из файлов",
   "importScanTitle": "Сканировать камерой",
   "importScanDetail": "Автообрезка и выравнивание",

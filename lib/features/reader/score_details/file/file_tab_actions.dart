@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/library/earlier_versions.dart';
 import '../../../../core/models/score.dart';
+import '../../../pages/page_editor_actions.dart';
 import '../../../report/problem_messages.dart';
 import '../../../trash/earlier_version_actions.dart';
 import 'replace_pdf.dart';
@@ -44,7 +45,7 @@ Future<void> undoRestore(
   AppLocalizations l10n,
 ) async {
   try {
-    await restoreEarlierVersion(replaced);
+    await withPagesInHand(replaced, () => restoreEarlierVersion(replaced));
   } on Object catch (e, stack) {
     showProblemToast(
       overlay,

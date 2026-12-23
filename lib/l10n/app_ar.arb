@@ -750,6 +750,7 @@
   "pagesExtracted": "استُخرجت {count, plural, zero{{count} صفحة} one{صفحة واحدة} two{صفحتان} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}} إلى «{name}»",
   "pagesInserted": "أُدرجت {count, plural, zero{{count} صفحة} one{صفحة واحدة} two{صفحتان} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}} من {source}",
   "pagesSaveFailed": "تعذّر حفظ الصفحات: {error}",
+  "pagesStillChanging": "ما زالت الصفحات قيد التغيير. حاول مرة أخرى بعد قليل.",
   "importFromFilesTitle": "من الملفات",
   "importScanTitle": "المسح بالكاميرا",
   "importScanDetail": "قص وتقويم تلقائيان",

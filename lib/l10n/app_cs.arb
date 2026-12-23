@@ -750,6 +750,7 @@
   "pagesExtracted": "{count, plural, one{{count} stránka vyjmuta} few{{count} stránky vyjmuty} many{{count} stránky vyjmuto} other{{count} stránek vyjmuto}} do „{name}“",
   "pagesInserted": "{count, plural, one{Vložena {count} stránka} few{Vloženy {count} stránky} many{Vloženo {count} stránky} other{Vloženo {count} stránek}} z: {source}",
   "pagesSaveFailed": "Stránky nelze uložit: {error}",
+  "pagesStillChanging": "Stránky se ještě mění. Zkuste to za chvíli znovu.",
   "importFromFilesTitle": "Ze souborů",
   "importScanTitle": "Skenovat fotoaparátem",
   "importScanDetail": "Automatický ořez a narovnání",

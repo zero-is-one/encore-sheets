@@ -750,6 +750,7 @@
   "pagesExtracted": "{count, plural, =1{1 página extraída} other{{count} páginas extraídas}} a “{name}”",
   "pagesInserted": "{count, plural, =1{1 página insertada} other{{count} páginas insertadas}} de {source}",
   "pagesSaveFailed": "No se pudieron guardar las páginas: {error}",
+  "pagesStillChanging": "Las páginas aún se están modificando. Inténtalo de nuevo en un momento.",
   "importFromFilesTitle": "Desde Archivos",
   "importScanTitle": "Escanear con la cámara",
   "importScanDetail": "Recorte y enderezado automáticos",

@@ -750,6 +750,7 @@
   "pagesExtracted": "{count, plural, =1{1 ページ} other{{count} ページ}}を「{name}」に抽出しました",
   "pagesInserted": "{source} から{count, plural, =1{1 ページ} other{{count} ページ}}を挿入しました",
   "pagesSaveFailed": "ページを保存できませんでした：{error}",
+  "pagesStillChanging": "ページはまだ変更中です。少し待ってからもう一度お試しください。",
   "importFromFilesTitle": "ファイルから",
   "importScanTitle": "カメラでスキャン",
   "importScanDetail": "自動トリミングと傾き補正",

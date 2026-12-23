@@ -750,6 +750,7 @@
   "pagesExtracted": "{count, plural, =1{1 pagina} other{{count} pagina’s}} uitgehaald naar “{name}”",
   "pagesInserted": "{count, plural, =1{1 pagina} other{{count} pagina’s}} ingevoegd uit {source}",
   "pagesSaveFailed": "Kon de pagina’s niet bewaren: {error}",
+  "pagesStillChanging": "De pagina’s worden nog gewijzigd. Probeer het zo nog eens.",
   "importFromFilesTitle": "Uit Bestanden",
   "importScanTitle": "Scan met camera",
   "importScanDetail": "Automatisch bijsnijden en rechtzetten",

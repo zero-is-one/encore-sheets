@@ -11566,6 +11566,10 @@
       }
     }
   },
+  "pagesStillChanging": "The pages are still being changed. Try again in a moment.",
+  "@pagesStillChanging": {
+    "description": "Toast when Rearrange is opened while an Undo, a restored version or an AI assistant is still rewriting the score's pages: the page editor doesn't open."
+  },
   "importFromFilesTitle": "From Files",
   "@importFromFilesTitle": {
     "description": "Import menu item: pick files to import (PDFs, images, documents, music notation) from the device."

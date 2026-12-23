@@ -750,6 +750,7 @@
   "pagesExtracted": "Udtrak {count, plural, =1{1 side} other{{count} sider}} til »{name}«",
   "pagesInserted": "Indsatte {count, plural, =1{1 side} other{{count} sider}} fra {source}",
   "pagesSaveFailed": "Kunne ikke gemme siderne: {error}",
+  "pagesStillChanging": "Siderne er stadig ved at blive ændret. Prøv igen om lidt.",
   "importFromFilesTitle": "Fra Filer",
   "importScanTitle": "Scan med kamera",
   "importScanDetail": "Automatisk beskæring og opretning",

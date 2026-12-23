@@ -750,6 +750,7 @@
   "pagesExtracted": "{count, plural, =1{1 sivu erotettu} other{{count} sivua erotettu}} nuotiksi ”{name}”",
   "pagesInserted": "{count, plural, =1{1 sivu lisätty} other{{count} sivua lisätty}} · lähde: {source}",
   "pagesSaveFailed": "Sivuja ei voitu tallentaa: {error}",
+  "pagesStillChanging": "Sivuja muutetaan vielä. Yritä hetken kuluttua uudelleen.",
   "importFromFilesTitle": "Tiedostoista",
   "importScanTitle": "Skannaa kameralla",
   "importScanDetail": "Automaattinen rajaus ja suoristus",

@@ -750,6 +750,7 @@
   "pagesExtracted": "Εξαγωγή {count, plural, =1{1 σελίδας} other{{count} σελίδων}} στο «{name}»",
   "pagesInserted": "Εισαγωγή {count, plural, =1{1 σελίδας} other{{count} σελίδων}} από: {source}",
   "pagesSaveFailed": "Δεν ήταν δυνατή η αποθήκευση των σελίδων: {error}",
+  "pagesStillChanging": "Οι σελίδες αλλάζουν ακόμη. Δοκιμάστε ξανά σε λίγο.",
   "importFromFilesTitle": "Από αρχεία",
   "importScanTitle": "Σάρωση με κάμερα",
   "importScanDetail": "Αυτόματη περικοπή και ίσιωμα",

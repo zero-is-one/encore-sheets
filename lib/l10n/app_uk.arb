@@ -750,6 +750,7 @@
   "pagesExtracted": "{count, plural, one{{count} сторінку винесено} few{{count} сторінки винесено} many{{count} сторінок винесено} other{{count} сторінки винесено}} в «{name}»",
   "pagesInserted": "{count, plural, one{Вставлено {count} сторінку} few{Вставлено {count} сторінки} many{Вставлено {count} сторінок} other{Вставлено {count} сторінки}} з: {source}",
   "pagesSaveFailed": "Не вдалося зберегти сторінки: {error}",
+  "pagesStillChanging": "Сторінки ще змінюються. Спробуйте ще раз за мить.",
   "importFromFilesTitle": "З файлів",
   "importScanTitle": "Сканувати камерою",
   "importScanDetail": "Автообрізка й вирівнювання",

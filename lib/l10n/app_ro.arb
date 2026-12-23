@@ -750,6 +750,7 @@
   "pagesExtracted": "{count, plural, =1{1 pagină extrasă} few{{count} pagini extrase} other{{count} de pagini extrase}} în „{name}”",
   "pagesInserted": "{count, plural, =1{1 pagină inserată} few{{count} pagini inserate} other{{count} de pagini inserate}} din {source}",
   "pagesSaveFailed": "Paginile nu au putut fi salvate: {error}",
+  "pagesStillChanging": "Paginile sunt încă în curs de modificare. Încearcă din nou în câteva momente.",
   "importFromFilesTitle": "Din Fișiere",
   "importScanTitle": "Scanează cu camera",
   "importScanDetail": "Decupare și îndreptare automate",

@@ -131,7 +131,10 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
         l10n.fileReplaced,
         action: l10n.commonUndo,
         onAction: () => unawaited(
-          undoToEarlierVersion(before).onError<Object>(
+          withPagesInHand(
+            before,
+            () => undoToEarlierVersion(before),
+          ).onError<Object>(
             (e, stack) => _failed(overlay, 'undoing a new PDF', e, stack),
           ),
         ),
