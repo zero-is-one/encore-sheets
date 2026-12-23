@@ -69,6 +69,14 @@ void main() {
       .widgetList<ReaderScreen>(find.byType(ReaderScreen, skipOffstage: false))
       .toList();
 
+  /// What the one reader shows now.
+  ReaderPopoverContext reading(WidgetTester tester) {
+    expect(readers(tester), hasLength(1));
+    return tester
+        .widget<ReaderPopoverLayer>(find.byType(ReaderPopoverLayer))
+        .at;
+  }
+
   // Not pumpAndSettle: the reader can keep a frame scheduled.
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 15; i++) {
@@ -180,9 +188,8 @@ void main() {
       scoreIds: setlist.scoreIds.reversed.toList(),
     );
     Library.shared.saveSetlist(undone);
-    SetlistDropdown.putBack.value = undone;
     await settle(tester);
-    final back = readers(tester).single;
+    final back = reading(tester);
     expect(back.score.id, pieces[1].id);
     expect(back.setlist!.scoreIds, undone.scoreIds);
     await close(tester);
@@ -194,7 +201,7 @@ void main() {
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await settle(tester);
     expect(find.byType(SetlistEditorScreen), findsNothing);
-    final back = readers(tester).single;
+    final back = reading(tester);
     expect(back.score.id, pieces[1].id);
     expect(back.page, 7);
     expect(back.setlist!.scoreIds, setlist.scoreIds.reversed);
@@ -239,12 +246,12 @@ void main() {
         );
     await settle(tester);
     expect(find.byType(ShareCard), findsOneWidget);
-    expect(readers(tester).single.setlist!.scoreIds, setlist.scoreIds);
+    expect(reading(tester).setlist!.scoreIds, setlist.scoreIds);
 
     tester.widget<ShareCard>(find.byType(ShareCard)).onClose();
     await settle(tester);
     expect(find.byType(ShareCard), findsNothing);
-    final back = readers(tester).single;
+    final back = reading(tester);
     expect(back.score.id, pieces[1].id);
     expect(back.setlist!.scoreIds, setlist.scoreIds.reversed);
     await close(tester);

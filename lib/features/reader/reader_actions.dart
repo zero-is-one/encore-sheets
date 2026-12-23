@@ -87,7 +87,7 @@ extension _Actions on _ReaderScreenState {
   Future<void> _print() async {
     final l10n = context.l10n;
     final score = _current;
-    final setlist = widget.setlist;
+    final setlist = _savedSetlist;
     final choice = await askPrintChoice(
       context,
       score: score,
@@ -124,7 +124,6 @@ extension _Actions on _ReaderScreenState {
     switch (result.action) {
       case SetlistEditorAction.share:
         // The order as edited is read once the Share card shuts.
-        _setlistEditedSlot ??= _pieceSlot;
         _shareSetlist(result.setlist);
       case SetlistEditorAction.play:
         final first = result.setlist.firstEntry;
@@ -139,52 +138,6 @@ extension _Actions on _ReaderScreenState {
           perform: result.perform,
         );
     }
-  }
-
-  /// Undo put pieces back in a setlist after the title dropdown shut. (While
-  /// it's open it says so itself, once it shuts.)
-  void _setlistPutBack() {
-    if (!mounted ||
-        _pop == ReaderPop.info ||
-        SetlistDropdown.putBack.value?.id != widget.setlist?.id) {
-      return;
-    }
-    _setlistEditedSlot ??= _pieceSlot;
-    // A card is left to finish first.
-    if (!_cardOpen) _readEditedSetlist();
-  }
-
-  /// The setlist being read was changed (its running order, from the title
-  /// dropdown or the editor): a new reader reads it as saved now, on the
-  /// same piece and page. Nothing to do if the order is unchanged, or the
-  /// open piece is no longer in it. With another screen in front (the
-  /// setlist editor), it waits: [replaceReader] would put the new reader in
-  /// that screen's place and leave this one alive under it.
-  void _readEditedSetlist() {
-    if (!mounted || !_inFront) return;
-    final slot = _setlistEditedSlot;
-    _setlistEditedSlot = null;
-    final was = widget.setlist;
-    if (was == null) return;
-    final now = Library.shared.setlistById(was.id);
-    if (now == null || now.sameOrderAs(was)) return;
-    final at =
-        slot != null &&
-            slot >= 0 &&
-            slot < now.scoreIds.length &&
-            now.scoreIds[slot] == _score.id
-        ? slot
-        : now.slotNear(_score.id, _pieceSlot);
-    if (at < 0) return;
-    replaceReader(
-      context,
-      _score,
-      setlist: now,
-      setlistSlot: at,
-      page: _page,
-      instant: true,
-      controls: true,
-    );
   }
 
   /// A touch on the page with an action of its own ([ReaderPrefs.gestures]).
@@ -251,7 +204,7 @@ extension _Actions on _ReaderScreenState {
   /// the library's score outside one, on its first page. Asked for
   /// outright, so "Flip between scores" doesn't matter.
   void _stepScore(int dir) {
-    if (widget.setlist != null && _pieceSlot >= 0) {
+    if (_setlist != null && _pieceSlot >= 0) {
       final i = _pieceToward(dir);
       if (i != null) _openPiece(i, direction: dir, controls: _controls);
       return;
@@ -303,7 +256,7 @@ extension _Actions on _ReaderScreenState {
     if (!mounted || !_inFront || id == _current.id) return;
     final score = Library.shared.tryById(id);
     if (score == null) return;
-    final l = widget.setlist;
+    final l = _setlist;
     final inSetlist = l != null && l.scoreIds.contains(id);
     // A piece of this setlist: move on to it in place.
     final index = _pieces?.indexOf(score) ?? -1;

@@ -100,7 +100,7 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
     if (!alreadyShown) _setChrome(() => _piecePill = true);
     // Screen readers hear it too: the page label alone only says the
     // count started again.
-    if (widget.setlist case final l?
+    if (_setlist case final l?
         when SemanticsBinding.instance.semanticsEnabled) {
       final where = context.l10n.readerSetlistPosition(
         _pieceSlot + 1,
@@ -357,7 +357,7 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
     }
     final flip = GeneralSettings.shared.flip;
     if (flip == FlipScores.off) return _showToast(edge, edge: true);
-    final l = widget.setlist;
+    final l = _setlist;
     if (l == null) {
       // Flip through the library, A–Z by title.
       if (flip != FlipScores.library) return _showToast(edge, edge: true);

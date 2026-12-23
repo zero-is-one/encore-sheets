@@ -35,8 +35,8 @@ extension _TabActions on _ReaderScreenState {
     // After the first frame: the reader this one replaces still listens.
     _tab = ReaderTabs.shared.showing(
       widget.score,
-      setlist: widget.setlist,
-      slot: widget.setlist == null ? null : widget.setlistSlot,
+      setlist: _setlist,
+      slot: _setlist == null ? null : _slot,
       page: _page,
       // Opened on a popover (a blank tab's search): nothing picked yet.
       keepBlank: widget.pop != null,
@@ -49,8 +49,8 @@ extension _TabActions on _ReaderScreenState {
     final library = Library.shared;
     library.batch(() {
       // A setlist's pieces don't become recent scores.
-      library.opened(_current.id, recent: widget.setlist == null);
-      if (widget.setlist case final l?) {
+      library.opened(_current.id, recent: _setlist == null);
+      if (_setlist case final l?) {
         library.play(l.id, _pieceSlot + 1);
       } else {
         library.closeSetlist();
@@ -138,8 +138,8 @@ extension _TabActions on _ReaderScreenState {
     openInNewTab(
       context,
       _current,
-      setlist: widget.setlist,
-      slot: widget.setlist == null ? null : _pieceSlot,
+      setlist: _setlist,
+      slot: _setlist == null ? null : _pieceSlot,
       page: _page,
       blank: true,
     );

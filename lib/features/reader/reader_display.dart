@@ -8,8 +8,7 @@ part of 'reader_screen.dart';
 /// matches, or the one pinned on the card. Every score reads the same.
 mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
   @override
-  DisplayOptions get _opts =>
-      DisplayModes.resolve(inSetlist: widget.setlist != null);
+  DisplayOptions get _opts => DisplayModes.resolve(inSetlist: _setlist != null);
 
   /// The mode this reader last laid pages out for.
   DisplayMode? _modeShown;
@@ -169,7 +168,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
   Widget _displayCard() => Positioned.fill(
     child: DisplayOptionsCard(
       options: _opts,
-      inSetlist: widget.setlist != null,
+      inSetlist: _setlist != null,
       runsOn: _scrollMode || _tallPage,
       onChanged: _changedDisplay,
       onClose: () => setState(() => _display = false),

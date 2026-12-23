@@ -125,7 +125,6 @@ import 'seek/page_grid_card.dart';
 import 'seek/seek_pages.dart';
 import 'setlist/page_sequence.dart';
 import 'setlist/setlist_pieces.dart';
-import 'setlist_dropdown/setlist_dropdown.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
 import 'settings/general_settings.dart';
@@ -176,6 +175,7 @@ part 'reader_page_turns.dart';
 part 'reader_piece_marks.dart';
 part 'reader_reflow.dart';
 part 'reader_setlist.dart';
+part 'reader_setlist_edits.dart';
 part 'reader_spread.dart';
 part 'reader_switch.dart';
 part 'reader_system.dart';
@@ -281,8 +281,8 @@ class _ReaderScreenState extends State<ReaderScreen>
   void _shut(LockedTool t) => _shutTool(t);
 
   /// The setlist's running order was changed from the title dropdown, the
-  /// open piece now at this slot: the reader reads the changed setlist
-  /// once the dropdown closes (see [_Actions._readEditedSetlist]).
+  /// open piece now at this slot, for when the reader takes in the new
+  /// order ([_SetlistEdits._readEditedSetlist]).
   int? _setlistEditedSlot;
   Timer? _autoHide;
 
@@ -396,7 +396,6 @@ class _ReaderScreenState extends State<ReaderScreen>
       onResume: () => _practiceFrom = clock.now(),
     );
     _ticks.addListener(_links.coverChanged);
-    SetlistDropdown.putBack.addListener(_links.setlistPutBack);
     _hideLater();
   }
 
@@ -412,7 +411,6 @@ class _ReaderScreenState extends State<ReaderScreen>
     _keepTabPage();
     ReaderTabs.shared.removeListener(_links.tabsChanged);
     _ticks.removeListener(_links.coverChanged);
-    SetlistDropdown.putBack.removeListener(_links.setlistPutBack);
     Trash.openAsked.removeListener(_trashAsked);
     ScoreBrowse.openAsked.removeListener(_scoresAsked);
     PendingFiles.shared.removeListener(_filesCame);

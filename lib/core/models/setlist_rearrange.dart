@@ -39,6 +39,32 @@ extension SetlistRearrange on Setlist {
     return best;
   }
 
+  /// Where the piece at [slot] of [was], this setlist before a change, is
+  /// now (-1 if it was taken out). A repeated score is told apart by which
+  /// time it comes, unless there are more or fewer of it now.
+  int slotFrom(Setlist was, int slot) {
+    if (slot < 0 || slot >= was.scoreIds.length) return -1;
+    final id = was.scoreIds[slot];
+    List<int> slotsIn(Setlist l) => [
+      for (final (i, x) in l.scoreIds.indexed)
+        if (x == id) i,
+    ];
+    final (before, now) = (slotsIn(was), slotsIn(this));
+    return before.length == now.length
+        ? now[before.indexOf(slot)]
+        : slotNear(id, slot);
+  }
+
+  /// The slot right after the piece that came before [slot] in [was], this
+  /// setlist before a change (the nearest one still here; 0 if none is).
+  int slotAfter(Setlist was, int slot) {
+    for (var s = slot.clamp(0, was.scoreIds.length) - 1; s >= 0; s--) {
+      final at = slotNear(was.scoreIds[s], s);
+      if (at >= 0) return at + 1;
+    }
+    return 0;
+  }
+
   /// Whether [other] has the same running order (scores and empty slots).
   bool sameOrderAs(Setlist other) {
     if (scoreIds.length != other.scoreIds.length ||

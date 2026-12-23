@@ -82,4 +82,20 @@ void main() {
     expect(l.playedAt, isNotNull);
     expect(lib.duplicateSetlist(l).playedAt, isNull);
   });
+
+  test('slotFrom follows a repeated score by which time it comes', () {
+    const was = Setlist(id: 'y', name: 'Y', meta: '', scoreIds: [9, 1, 1, 2]);
+    final now = was.rearranged([1, 2, 3]);
+    expect(now.slotFrom(was, 1), 0);
+    expect(now.slotFrom(was, 2), 1);
+    expect(now.slotFrom(was, 0), -1);
+    expect(now.slotFrom(was, 7), -1);
+  });
+
+  test('slotAfter is right after the piece that came before', () {
+    expect(_l.rearranged([0, 1, 3]).slotAfter(_l, 2), 2);
+    expect(_l.rearranged([0, 3]).slotAfter(_l, 2), 1);
+    expect(_l.rearranged([1, 2, 3]).slotAfter(_l, 0), 0);
+    expect(_l.rearranged([3, 1, 0]).slotAfter(_l, 2), 2);
+  });
 }

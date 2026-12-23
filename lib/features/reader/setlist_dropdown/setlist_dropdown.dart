@@ -72,9 +72,6 @@ class SetlistDropdown extends StatefulWidget {
     super.key,
   });
 
-  /// The setlist as Undo last put it back, for the reader playing it.
-  static final putBack = ValueNotifier<Setlist?>(null);
-
   /// The dropdown's least width, where the screen has it: room for the
   /// name beside the buttons.
   static const minWidth = 520.0;
@@ -130,8 +127,9 @@ typedef _Menu = ({
 });
 
 class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
-  /// The open piece's slot in the setlist as saved now.
-  late int _openSlot = widget.slot;
+  /// The open piece's slot in the setlist as saved now; -1 once it was
+  /// taken out of it.
+  late int _openSlot = _setlist.slotFrom(widget.setlist, widget.slot);
 
   /// Selected slots in select mode; null outside it.
   Set<int>? _selected;
@@ -204,8 +202,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
     if (widget.slot != old.slot || widget.setlist.id != old.setlist.id) {
       // Its slot as saved now: the reader still counts by the order before
       // a change made here.
-      final at = _setlist.slotNear(_openId, widget.slot);
-      _openSlot = at < 0 ? widget.slot : at;
+      _openSlot = _setlist.slotFrom(widget.setlist, widget.slot);
     }
   }
 
@@ -237,8 +234,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
     setState(() {
       // Changed elsewhere (Undo, the editor): follow the open piece.
       if (!_saving) {
-        final at = _setlist.slotNear(_openId, _openSlot);
-        if (at >= 0) _openSlot = at;
+        _openSlot = _setlist.slotNear(_openId, _openSlot);
         _followOrder();
       }
       _order = _setlist.scoreIds;

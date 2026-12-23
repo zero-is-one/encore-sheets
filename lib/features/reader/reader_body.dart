@@ -46,7 +46,7 @@ extension _Body on _ReaderScreenState {
   bool get _popTypes => switch (_pop) {
     ReaderPop.scores || ReaderPop.setlists || ReaderPop.search => true,
     // In a setlist the title dropdown is a list popover too.
-    ReaderPop.info => widget.setlist != null,
+    ReaderPop.info => _setlist != null,
     ReaderPop.practice => _practice.selected == PracticeTool.notes,
     _ => false,
   };
