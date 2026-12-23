@@ -72,6 +72,25 @@ class _SlowPdf extends _SharedPdf {
   }
 }
 
+/// A PDF that fails to open until it's tried again.
+class _FailingPdf extends _SharedPdf {
+  @override
+  Object? error = 'broken';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => invocation.memberName == #load
+      ? Future<PdfDownloadReport?>.value()
+      : super.noSuchMethod(invocation);
+
+  void retried() {
+    error = null;
+    document = _Doc(3);
+    for (final l in [...listeners]) {
+      l();
+    }
+  }
+}
+
 /// Twenty entries, of which the second is a PDF of its own ([second]).
 class _TwoPdfs extends _Pieces {
   _TwoPdfs(this.second, Library lib)
@@ -115,6 +134,24 @@ void main() {
     pieces.focus(1);
     await tester.pump();
     expect(pieces.pagesIn(1), 3);
+    pieces.dispose();
+  });
+
+  testWidgets('a piece that opens when tried again counts', (tester) async {
+    final lib = Library.shared = Library.sample();
+    addTearDown(() {
+      PageShapes.reset();
+      Library.shared = Library.sample();
+    });
+    final second = _FailingPdf();
+    final pieces = _TwoPdfs(second, lib)..focus(0);
+    await tester.pump();
+    expect(pieces.failed(1), isTrue);
+    pieces.focus(1);
+    await tester.pump();
+    expect((pieces.failed(1), pieces.pagesIn(1)), (true, 0));
+    second.retried();
+    expect((pieces.failed(1), pieces.pagesIn(1)), (false, 3));
     pieces.dispose();
   });
 

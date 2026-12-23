@@ -48,7 +48,11 @@ class SetlistPieces extends ChangeNotifier
   late final _listeners = List<VoidCallback>.generate(
     scores.length,
     (i) => () {
-      if (_docs[i] != null) _loaded();
+      final open = _docs[i];
+      if (open == null) return;
+      // Opened after all (Try again).
+      if (open.document?.pages.isNotEmpty ?? false) _failed.remove(i);
+      _loaded();
     },
   );
   late final _opening = List<Future<void>?>.filled(scores.length, null);
@@ -125,6 +129,9 @@ class SetlistPieces extends ChangeNotifier
     _requested = null;
     _generation++;
     _pending.clear();
+    // Shown all the same, it's followed again, so that it's known here once
+    // Try again opens it.
+    if (_docs[index] == null) _failed.remove(index);
     _open(index);
     _planNear();
     _reversal.removeAll(_near);
