@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
@@ -136,6 +139,44 @@ void main() {
     expect(ink.ownLayers.single.name, 'Cues');
     expect(SharedLayers.all.single.name, 'Performance');
     await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('Import goes on ink that sync brought during the pick', (
+    tester,
+  ) async {
+    const line = InkItem(
+      kind: InkKind.pen,
+      layer: 0,
+      color: Color(0xFF000000),
+      width: 2,
+      points: [Offset(0.2, 0.5), Offset(0.8, 0.5)],
+    );
+    final dir = Directory.systemTemp.createTempSync('import_layer');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/anna.encorelayer')
+      ..writeAsStringSync(
+        jsonEncode((ScoreInk.of(4)..add(0, line)).exportLayer(0, 'Anna')),
+      );
+    const channel = MethodChannel('plugins.flutter.io/file_selector');
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(channel, (_) async {
+        // Meanwhile sync brings another device's ink.
+        ScoreInk.forget(3);
+        ScoreInk.of(3).add(1, line);
+        return [file.path];
+      });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await pump(tester);
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Import…'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    final now = ScoreInk.of(3);
+    expect(now.ownLayers.single.name, 'Anna');
+    expect(now.on(0), hasLength(1));
+    expect(now.on(1), hasLength(1));
   });
 
   testWidgets('the last layer can’t be deleted; a long list scrolls', (

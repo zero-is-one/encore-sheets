@@ -5,6 +5,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/library/library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -218,11 +219,16 @@ class _LayersPopoverState extends State<LayersPopover> {
 
   Future<void> _import() async {
     final l10n = context.l10n;
-    final ink = _ink;
+    final id = _ink.id;
+    final library = Library.shared;
     if (!await askPasscode(context, LockedTool.import)) return;
     try {
       final json = await pickLayerFile(l10n.layersFileType);
       if (json == null || !mounted) return;
+      // Its id may be another score's in another library.
+      if (!identical(library, Library.shared)) return;
+      // Sync may have brought other ink meanwhile: on with that.
+      final ink = ScoreInk.of(id);
       // Saved, user-renamable name: the fallback stays in English.
       final layer = AnnotationLayer(json['name'] as String? ?? 'Imported');
       ink
