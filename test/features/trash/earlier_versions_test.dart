@@ -145,6 +145,40 @@ void main() {
     return savePageEdits(s, model, {});
   }
 
+  test('page turns learnt since a page edit stay with the version they were '
+      'learnt on', () async {
+    for (final had in [true, false]) {
+      final s = await import();
+      void learnt(Map<String, List<int>> turns) =>
+          AppStorage.write('practice/${s.id}', {
+            'cues': {
+              for (final MapEntry(:key, value: [page, ms]) in turns.entries)
+                key: [
+                  {'page': page, 'ms': ms},
+                ],
+            },
+          });
+      if (had) {
+        learnt({
+          'lib:7': [1, 500],
+        });
+      }
+      final was = PracticeCues.toJson(s.id);
+      await cut(s);
+      // A track linked since.
+      learnt({
+        if (had) 'lib:7': [1, 500],
+        'lib:8': [1, 900],
+      });
+      final since = PracticeCues.toJson(s.id);
+      await restoreEarlierVersion(versions.all.single);
+      expect(PracticeCues.toJson(s.id), was);
+      await restoreEarlierVersion(versions.all.single);
+      expect(PracticeCues.toJson(s.id), since);
+      versions.clear();
+    }
+  });
+
   Uint8List onDisk(Score s) =>
       File(Library.pathOf(Library.shared.byId(s.id))!).readAsBytesSync();
 

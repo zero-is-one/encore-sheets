@@ -72,13 +72,12 @@ abstract final class PracticeCues {
     return json;
   }
 
-  /// Puts back the page turns [json] has.
+  /// Puts back the page turns [json] has, and no others: ones learnt since
+  /// are for the pages of now.
   static void restore(int id, Map<String, Object?> json) {
-    if (json.isEmpty) return;
     _edit(
       id,
-      (cues) => {
-        ...cues,
+      (_) => {
         for (final MapEntry(:key, :value) in json.entries)
           key: PracticeStore.cuesFromJson(value),
       },
