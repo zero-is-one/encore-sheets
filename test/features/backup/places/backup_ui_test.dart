@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/device_id.dart';
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/backup_card.dart';
@@ -85,6 +86,10 @@ void main() {
   ) async {
     final state = File('${tmp.path}/backup-restore.json');
     await tester.runAsync(() async {
+      Library.shared.add(
+        const Score(id: 900, title: 'Lost', file: 'scores/900.pdf'),
+      );
+      await AppStorage.flush();
       state.writeAsStringSync(
         jsonEncode({
           'from': whereToJson(cloud),
@@ -363,9 +368,29 @@ void main() {
     await tester.tap(find.byType(BackupRow).at(1));
     await tester.pump();
     expect(find.text('TAKE IT FROM'), findsOneWidget);
+    // Not while a restore still takes files from there.
+    final state = File('${tmp.path}/backup-restore.json')
+      ..writeAsStringSync(
+        jsonEncode({
+          'from': whereToJson(cloud),
+          'left': [
+            {'p': 'scores/1.pdf', 'h': 'x', 's': 3},
+          ],
+        }),
+      );
     await tap(tester, 'Delete this copy');
     await tap(tester, 'Delete');
     await settle(tester, () => said.length > 1);
+    expect(said.last, 'The copy couldn’t be deleted everywhere');
+    expect((kept(drive), kept(here)), (1, 0));
+
+    state.deleteSync();
+    await settle(tester, () => shows('KEPT BY YOU'));
+    await tester.tap(find.byType(BackupRow).at(1));
+    await tester.pump();
+    await tap(tester, 'Delete this copy');
+    await tap(tester, 'Delete');
+    await settle(tester, () => said.length > 2);
     expect(said.last, 'Copy deleted');
     expect((kept(drive), kept(here)), (0, 0));
     await written(tester);

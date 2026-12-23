@@ -1,0 +1,178 @@
+import '../../../core/values/value_match.dart';
+import 'canonical.dart';
+import 'snapshot.dart';
+
+/// Parts of a library settled piece by piece, so changes to different
+/// pieces on two sides are all kept: a fingerprint by name for each. One
+/// that isn't there is empty. They're remembered beside the whole
+/// (`<whole>/<piece>`), with [piecesKnown] among them.
+typedef Pieces = Map<String, String>;
+
+/// Remembered with the pieces: those that aren't there were empty.
+const piecesKnown = '';
+
+/// What a piece is remembered as when it isn't known.
+const pieceUnknown = '?';
+
+/// The fingerprint of a piece that is [v].
+String pieceKey(Object? v) => shortKey(contentKey(v));
+
+/// What a piece was after the last sync ('' : empty); null when that isn't
+/// known.
+typedef PieceWas = String? Function(String piece);
+
+/// Whether [a] and [b] have the same pieces.
+bool samePieces(Pieces a, Pieces b) =>
+    a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
+
+/// Whether the pieces [now] of [whole] (with fingerprint [key]) are as they
+/// were after the last sync, by what's remembered ([old]).
+bool piecesUntouched(
+  Map<String, String?>? old,
+  String whole,
+  String key,
+  Pieces now,
+) {
+  final was = _known(old, whole, (key, now), (key, now));
+  return was != null &&
+      {...was.keys, ...now.keys}.every((n) => (was[n] ?? '') == (now[n] ?? ''));
+}
+
+/// The categories in library data [d], as they're written.
+List<Map<String, Object?>> categoriesIn(Map<String, Object?> d) => [
+  for (final c in (d['categories'] as List?) ?? const [])
+    (c as Map).cast<String, Object?>(),
+];
+
+/// The values of category [c].
+List<String> valuesOf(Map<String, Object?> c) => [
+  ...?(c['values'] as List?)?.cast<String>(),
+];
+
+/// The pieces of library [g]: its name, each category and each value in
+/// it, and their order.
+Pieces libraryPieces(SideGroup g) {
+  final cats = categoriesIn(g.data);
+  final name = '${g.data['name'] ?? ''}';
+  return {
+    piecesKnown: '',
+    if (name.isNotEmpty) 'name': pieceKey(name),
+    if (cats.isNotEmpty)
+      'order': pieceKey([
+        for (final c in cats) [c['uid'], valuesOf(c).map(foldValue).toList()],
+      ]),
+    for (final c in cats) ...categoryPieces(c),
+  };
+}
+
+/// The pieces of category [c]: itself and its values.
+Pieces categoryPieces(Map<String, Object?> c) => {
+  'category/${c['uid']}': pieceKey({...c}..remove('values')),
+  for (final v in valuesOf(c)) valuePiece(c, v): pieceKey(v),
+};
+
+/// The name of [value]'s piece in category [c].
+String valuePiece(Map<String, Object?> c, String value) =>
+    'value/${c['uid']}/${foldValue(value)}';
+
+/// Where a setlist is: these fields of it.
+const setlistPlace = {'folder', 'library'};
+
+/// The pieces of setlist [g]: where it is, its notes, and the rest (its
+/// name and running order).
+Pieces setlistPieces(SideGroup g) {
+  final notes = [
+    g.data['notes'] ?? '',
+    for (final e in g.entries)
+      if (e['u'] == null) e['n'] ?? '',
+  ];
+  return {
+    piecesKnown: '',
+    'place': pieceKey([for (final k in setlistPlace) g.data[k] ?? '']),
+    if (notes.any((n) => n != '')) 'notes': pieceKey(notes),
+    'list': pieceKey({
+      for (final e in g.data.entries)
+        if (!setlistPlace.contains(e.key) && e.key != 'notes') e.key: e.value,
+      'entries': [for (final e in g.entries) e['u']],
+    }),
+  };
+}
+
+/// What the pieces of [whole] were, by what's remembered ([old]). When only
+/// the whole is (by an older version of the app), it's what the side that
+/// still has it has: [a] or [b], each with the whole's fingerprint.
+PieceWas piecesWere(
+  Map<String, String?>? old,
+  String whole,
+  (String, Pieces) a,
+  (String, Pieces) b,
+) {
+  final known = _known(old, whole, a, b);
+  if (known == null) return (_) => null;
+  return (piece) => switch (known[piece]) {
+    pieceUnknown => null,
+    final v => v ?? '',
+  };
+}
+
+Map<String, String?>? _known(
+  Map<String, String?>? old,
+  String whole,
+  (String, Pieces) a,
+  (String, Pieces) b,
+) {
+  if (old == null) return null;
+  final prefix = '$whole/';
+  if (old.containsKey('$prefix$piecesKnown')) return _piecesIn(old, prefix);
+  return switch (old[whole]) {
+    null => null,
+    final w when w == a.$1 => a.$2,
+    final w when w == b.$1 => b.$2,
+    _ => null,
+  };
+}
+
+Map<String, String?> _piecesIn(Map<String, String?> m, String prefix) => {
+  for (final e in m.entries)
+    if (e.key.startsWith(prefix)) e.key.substring(prefix.length): e.value,
+};
+
+/// The pieces of [whole] to remember, by name: what both sides ([a], [b])
+/// have, and where they differ what was remembered ([old]), or that it
+/// isn't known. Empty when a side doesn't say what its pieces are.
+Map<String, String> rememberedPieces(
+  String whole, {
+  required Map<String, String?>? old,
+  required Map<String, String?> a,
+  required Map<String, String?> b,
+}) {
+  final prefix = '$whole/';
+  final marker = '$prefix$piecesKnown';
+  final alike = a[whole] != null && a[whole] == b[whole];
+  final pa = _piecesIn(a.containsKey(marker) || !alike ? a : b, prefix);
+  final pb = _piecesIn(b.containsKey(marker) || !alike ? b : a, prefix);
+  if (!pa.containsKey(piecesKnown) || !pb.containsKey(piecesKnown)) {
+    // Said by an older version of the app.
+    return {
+      for (final e in _piecesIn(old ?? const {}, prefix).entries)
+        '$prefix${e.key}': e.value ?? pieceUnknown,
+    };
+  }
+  final known = _known(
+    old,
+    whole,
+    (a[whole] ?? '', pa.cast()),
+    (b[whole] ?? '', pb.cast()),
+  );
+  final out = <String, String>{};
+  for (final name in {...pa.keys, ...pb.keys, ...?known?.keys}) {
+    final now = pa[name] ?? '';
+    final value = now == (pb[name] ?? '')
+        ? now
+        : known == null
+        ? pieceUnknown
+        : known[name] ?? '';
+    if (value.isNotEmpty || name == piecesKnown) out['$prefix$name'] = value;
+  }
+  return out;
+}

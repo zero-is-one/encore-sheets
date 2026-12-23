@@ -11578,6 +11578,14 @@
   "@pagesStillChanging": {
     "description": "Toast when Rearrange is opened while an Undo, a restored version or an AI assistant is still rewriting the score's pages: the page editor doesn't open."
   },
+  "pagesChangedMeanwhile": "The pages changed while you were rearranging them, so your edits weren’t saved. Open them again.",
+  "@pagesChangedMeanwhile": {
+    "description": "Toast when the page editor (Rearrange) closes without saving, because the score's pages were changed under it, by a sync for example."
+  },
+  "scoreInTrash": "This score is in the Trash. Recover it to make changes.",
+  "@scoreInTrash": {
+    "description": "Toast, or note in the score's details, next to a Recover button: the open score was deleted (it still plays in its setlists), so its pages and details can't be changed."
+  },
   "importFromFilesTitle": "From Files",
   "@importFromFilesTitle": {
     "description": "Import menu item: pick files to import (PDFs, images, documents, music notation) from the device."

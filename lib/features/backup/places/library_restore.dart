@@ -9,6 +9,7 @@ import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
+import '../../../core/storage/library_lock.dart';
 import '../../../core/storage/pending_files.dart';
 import '../../import/cloud/cloud_accounts.dart';
 import '../../reader/annotation/stamps/custom_stamps.dart';
@@ -41,7 +42,8 @@ class LibraryRestore extends ChangeNotifier {
   final BackupPlaces? places;
   BackupPlaces get _backup => places ?? BackupPlaces.shared;
 
-  bool _starting = false;
+  /// Where the library being brought back comes from.
+  BackupWhere? _source;
   bool _downloading = false;
   Object? _error;
   BackupWhere? _from;
@@ -64,6 +66,16 @@ class LibraryRestore extends ChangeNotifier {
 
   /// The library itself is being brought back and swapped in.
   bool get starting => _starting;
+  bool get _starting => _source != null;
+
+  /// Whether a restore is still to take files from [where], also one that
+  /// stopped, or that lacks some and can be tried again: the copies there
+  /// must stay.
+  bool reads(BackupWhere where) =>
+      where == _source ||
+      // The list may not have been written.
+      _left.length + _failed.length > 0 && RestoreList.mayTake(_from, where) ||
+      RestoreList.waitsFor(where);
 
   /// Where the files come from; null when none are to come.
   BackupWhere? get from => active ? _from : null;
@@ -134,7 +146,7 @@ class LibraryRestore extends ChangeNotifier {
   }) async {
     if (_starting) return;
     if (info.tooNew) throw const BackupTooNew();
-    _starting = true;
+    _source = where;
     _spared = 0;
     _stopDownloading();
     notifyListeners();
@@ -142,7 +154,7 @@ class LibraryRestore extends ChangeNotifier {
       await _ended;
       await _backup.hold(() => _start(where, info, settings, bindings));
     } finally {
-      _starting = false;
+      _source = null;
       notifyListeners();
       unawaited(_download());
     }
@@ -184,63 +196,68 @@ class LibraryRestore extends ChangeNotifier {
         for (final f in files)
           if (_later(f.path)) f,
       ];
-      final here = await RestoreSource.here(later);
-      final left = [
-        for (final f in later)
-          if (!here.contains(f.path)) f,
-      ];
+      // Which are is only sure once no sync is changing them.
+      await LibraryLock.run(() async {
+        final here = await RestoreSource.here(later);
+        final left = [
+          for (final f in later)
+            if (!here.contains(f.path)) f,
+        ];
 
-      final zip = File('${staging.path}${Platform.pathSeparator}library.zip');
-      final settings = withSettings && info.parts.contains(BackupPart.settings);
-      final bindings = withBindings && info.parts.contains(BackupPart.bindings);
-      await Backups.pack(zip, first, settings: settings, bindings: bindings);
-      final list = RestoreList(
-        from: where,
-        files: later.length,
-        bytes: later.fold(0, (sum, f) => sum + f.size),
-        left: left,
-      );
-      final spare = RestoreSwap.unlisted(info);
-      final before = RestoreList.read();
-      RestoreList.write({
-        ...list.toJson(),
-        'swapping': token,
-        'keep': [...here],
-        'going': RestoreList.staleToJson(RestoreSwap.others(here)),
-        if (spare.isNotEmpty) 'spare': spare,
-        'was': ?before,
-      });
-      try {
-        await CloudAccounts.shared.through(
-          () => Backups.restoreFile(
-            zip,
-            settings: settings,
-            bindings: bindings,
-            keep: (p) => here.contains(p) || (!info.audio && isAudioFile(p)),
-            // Before anything saves: what's in memory is the replaced
-            // library's (on a new device, the defaults). Stamps first: the
-            // preferences only keep favorites there are.
-            replaced: () {
-              CustomStamps.shared.reload();
-              PrefsStore.load();
-            },
-          ),
+        final zip = File('${staging.path}${Platform.pathSeparator}library.zip');
+        final settings =
+            withSettings && info.parts.contains(BackupPart.settings);
+        final bindings =
+            withBindings && info.parts.contains(BackupPart.bindings);
+        await Backups.pack(zip, first, settings: settings, bindings: bindings);
+        final list = RestoreList(
+          from: where,
+          files: later.length,
+          bytes: later.fold(0, (sum, f) => sum + f.size),
+          left: left,
         );
-      } on Object {
-        if (RestoreSwap.done(token)) {
-          _unfinished(left);
-        } else {
-          RestoreList.write(before);
+        final spare = RestoreSwap.unlisted(info);
+        final before = RestoreList.read();
+        RestoreList.write({
+          ...list.toJson(),
+          'swapping': token,
+          'keep': [...here],
+          'going': RestoreList.staleToJson(RestoreSwap.others(here)),
+          if (spare.isNotEmpty) 'spare': spare,
+          'was': ?before,
+        });
+        try {
+          await CloudAccounts.shared.through(
+            () => Backups.restoreFile(
+              zip,
+              settings: settings,
+              bindings: bindings,
+              keep: (p) => here.contains(p) || (!info.audio && isAudioFile(p)),
+              // Before anything saves: what's in memory is the replaced
+              // library's (on a new device, the defaults). Stamps first: the
+              // preferences only keep favorites there are.
+              replaced: () {
+                CustomStamps.shared.reload();
+                PrefsStore.load();
+              },
+            ),
+          );
+        } on Object {
+          if (RestoreSwap.done(token)) {
+            _unfinished(left);
+          } else {
+            RestoreList.write(before);
+          }
+          rethrow;
         }
-        rethrow;
-      }
-      try {
-        _finishSwap(list, token, here, spare);
-        await AppStorage.flush();
-      } on Object {
-        _unfinished(left);
-        rethrow;
-      }
+        try {
+          _finishSwap(list, token, here, spare);
+          await AppStorage.flush();
+        } on Object {
+          _unfinished(left);
+          rethrow;
+        }
+      });
       // A new device goes on backing up where its library came from.
       if (where.kind == PlaceKind.cloud && !_backup.places.any((p) => p.away)) {
         _backup.add(where);
@@ -290,7 +307,7 @@ class LibraryRestore extends ChangeNotifier {
         renamed: renamed,
       ),
     );
-    _saveLeft();
+    _writeLeft();
     RestoreSwap.rename(renamed);
     RestoreSwap.removeMarker();
     PendingFiles.shared.replace([for (final f in _left) f.path]);
@@ -307,7 +324,22 @@ class LibraryRestore extends ChangeNotifier {
     _renamed = list.renamed;
   }
 
-  void _saveLeft() => RestoreList.write(
+  /// Saves what's left, again later when that can't be now: the files here
+  /// are, whatever the list says.
+  void _saveLeft() {
+    _saveAgain?.cancel();
+    _saveAgain = null;
+    try {
+      _writeLeft();
+    } on FileSystemException catch (e) {
+      debugPrint('Could not save what a restore has left: $e');
+      _saveAgain = Timer(const Duration(seconds: 20), _saveLeft);
+    }
+  }
+
+  Timer? _saveAgain;
+
+  void _writeLeft() => RestoreList.write(
     _left.isEmpty && _failed.isEmpty && _stale.isEmpty
         ? null
         : RestoreList(
@@ -430,6 +462,9 @@ class LibraryRestore extends ChangeNotifier {
   void _stopDownloading() {
     _turn++;
     _retry?.cancel();
+    // Before another restore writes its own list.
+    _saveAgain?.cancel();
+    _saveAgain = null;
     _downloading = false;
   }
 
@@ -444,6 +479,7 @@ class LibraryRestore extends ChangeNotifier {
   Future<void> _download() async {
     if (_downloading || _starting) return;
     _clearStale();
+    if (_saveAgain != null) _saveLeft();
     final waits = {for (final s in _stale) s.path};
     Set<BackupFile>? some;
     bool ready(BackupFile f) =>
@@ -486,10 +522,14 @@ class LibraryRestore extends ChangeNotifier {
         final target = AppStorage.file(f.path);
         final part = File('${target.path}.tmp');
         try {
-          await target.parent.create(recursive: true);
-          await RestoreSource.fetch(drive, f, part);
+          if (!RestoreSwap.isErased(f.path)) {
+            await target.parent.create(recursive: true);
+            await RestoreSource.fetch(drive, f, part);
+          }
           if (turn != _turn) return;
-          if (!target.existsSync()) await part.rename(target.path);
+          if (!target.existsSync() && !RestoreSwap.isErased(f.path)) {
+            await part.rename(target.path);
+          }
         } on BackupFileLost catch (e) {
           debugPrint('$e');
           if (turn != _turn) return;
@@ -537,7 +577,7 @@ class LibraryRestore extends ChangeNotifier {
   @visibleForTesting
   void reset() {
     _stopDownloading();
-    _starting = false;
+    _source = null;
     _stale = [];
     _forget();
   }

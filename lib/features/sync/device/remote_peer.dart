@@ -74,7 +74,14 @@ class RemoteDevicePeer extends SyncPeer {
   ) async {
     conn.onFile = (hash) async => local(hash);
     await sending?.call(null);
-    final r = await conn.request({'t': 'apply', 'plan': plan.toJson()});
+    final Map<String, Object?> r;
+    try {
+      r = await conn.request({'t': 'apply', 'plan': plan.toJson()});
+    } on DeviceError catch (e) {
+      // How the joining device refuses changes that don't fit any more.
+      if (e.detail != '${const SyncConflict()}') rethrow;
+      throw const SyncConflict(edited: true);
+    }
     // Nothing said: nothing is known to have landed.
     _applied = SyncMemory.fromJson(((r['has'] as Map?) ?? const {}).cast());
     progress(1, 1);

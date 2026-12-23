@@ -40,6 +40,7 @@ void main() {
       dir: Directory('${tmp.path}/$name')..createSync(recursive: true),
     );
     await Library.load();
+    SectionStamper.install();
   }
 
   setUpAll(() async {
@@ -53,7 +54,6 @@ void main() {
   setUp(() async {
     tmp = Directory.systemTemp.createTempSync('encore-versions-');
     SharedLayers.reset();
-    SectionStamper.install();
     await openIn('a');
   });
 
@@ -145,6 +145,40 @@ void main() {
     return savePageEdits(s, model, {});
   }
 
+  test('page turns learnt since a page edit stay with the version they were '
+      'learnt on', () async {
+    for (final had in [true, false]) {
+      final s = await import();
+      void learnt(Map<String, List<int>> turns) =>
+          AppStorage.write('practice/${s.id}', {
+            'cues': {
+              for (final MapEntry(:key, value: [page, ms]) in turns.entries)
+                key: [
+                  {'page': page, 'ms': ms},
+                ],
+            },
+          });
+      if (had) {
+        learnt({
+          'lib:7': [1, 500],
+        });
+      }
+      final was = PracticeCues.toJson(s.id);
+      await cut(s);
+      // A track linked since.
+      learnt({
+        if (had) 'lib:7': [1, 500],
+        'lib:8': [1, 900],
+      });
+      final since = PracticeCues.toJson(s.id);
+      await restoreEarlierVersion(versions.all.single);
+      expect(PracticeCues.toJson(s.id), was);
+      await restoreEarlierVersion(versions.all.single);
+      expect(PracticeCues.toJson(s.id), since);
+      versions.clear();
+    }
+  });
+
   Uint8List onDisk(Score s) =>
       File(Library.pathOf(Library.shared.byId(s.id))!).readAsBytesSync();
 
@@ -229,6 +263,21 @@ void main() {
     SaveTrouble.shared.saved('test');
   });
 
+  test('a score in the Trash keeps its pages until it is recovered', () async {
+    final s = await import();
+    final picks = [(source: 'self', page: pages, quarterTurns: 0)];
+    final before = await rewritePages(s, picks);
+    Library.shared.trashScores([s.id]);
+    await expectLater(rewritePages(s, picks), throwsStateError);
+    expect(versions.all, [before]);
+    // Undo says it can't, and the version stays.
+    expect(await undoToEarlierVersion(before), isFalse);
+    expect(versions.all, [before]);
+    Library.shared.recover(s.id);
+    expect(await undoToEarlierVersion(before), isTrue);
+    expect(Library.shared.byId(s.id).pages, pages);
+  });
+
   test('Undo does not lose an older version to the limit', () async {
     final s = await import();
     for (var i = 0; i < EarlierVersions.maxPerScore; i++) {
@@ -280,7 +329,13 @@ void main() {
     );
     final model = PageEditorModel(pageCount: pages, scoreTitle: s.title)
       ..toggle(1);
-    final made = await extractPages(Library.shared.byId(s.id), model, {});
+    final made = await extractPages(
+      Library.shared.byId(s.id),
+      model,
+      {},
+      Library.revisionOf(s.id),
+      const {},
+    );
     expect(Library.shared.byId(made.id).valuesIn('mood'), ['Calm']);
   });
 
@@ -387,6 +442,36 @@ void main() {
     await openIn('a');
     expect(versions.all, isEmpty);
     expect(kept(), isEmpty);
+  });
+
+  test('the library opens when an earlier version’s date can’t be '
+      'saved', () async {
+    final before = await cut(await import());
+    final info = kept().singleWhere(
+      (f) => f.path.endsWith('${before.id}.json'),
+    );
+    final old = before.changedAt.subtract(
+      const Duration(days: Library.keepDays + 1),
+    );
+    // Kept while the clock was behind.
+    final json = info.readAsStringSync().replaceFirst(
+      before.changedAt.toIso8601String(),
+      old.toIso8601String(),
+    );
+    info.writeAsStringSync(json);
+    Future<void> lock(bool on) => Platform.isWindows
+        ? Process.run('attrib', [on ? '+R' : '-R', info.path])
+        : Process.run('chmod', [on ? '400' : '600', info.path]);
+    await lock(true);
+    addTearDown(() => lock(false));
+    await openIn('a');
+    expect(Library.shared.scores, hasLength(1));
+    expect(versions.all.single.id, before.id);
+    await lock(false);
+    // Saved the next time.
+    await openIn('a');
+    expect(info.readAsStringSync(), isNot(json));
+    expect(kept().where((f) => f.path.endsWith('.tmp')), isEmpty);
   });
 
   test("a deleted score's versions wait for it, and are erased with "

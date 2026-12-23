@@ -433,8 +433,14 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
 
   /// The setlist piece [dir] steps to; null, with a toast, at its ends.
   int? _pieceToward(int dir) {
+    var from = _pieceIndex;
+    if (from < 0) {
+      // On a piece whose PDF is missing: from between the ones beside it.
+      final before = _pieces!.entries.where((e) => e.slot < _pieceSlot).length;
+      from = dir > 0 ? before - 1 : before;
+    }
     // A piece whose PDF won't open is passed over, as a missing one is.
-    final i = _adjacent(_pieceIndex, dir);
+    final i = _adjacent(from, dir);
     if (i >= 0 && i < _pieces!.scores.length) return i;
     // The setlist itself has run out, not only this score.
     final l10n = context.l10n;

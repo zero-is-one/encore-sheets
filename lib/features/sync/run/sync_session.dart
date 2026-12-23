@@ -73,10 +73,6 @@ class SyncSession extends ChangeNotifier {
   /// remembered, or either side doesn't come from it any more.
   SyncMemory? _memory;
 
-  /// [AppStorage.revision] when this device was read: a later change
-  /// here means reading it again before syncing.
-  int _readAt = -1;
-
   /// "Ask me" answers given before syncing (per difference or per lane).
   final MergeAnswers answers = MergeAnswers();
 
@@ -91,6 +87,10 @@ class SyncSession extends ChangeNotifier {
   SyncReport? report;
 
   bool _cancel = false;
+
+  /// Changes made on the other side by this run, also by a try that didn't
+  /// get further ([SyncConflict]).
+  int _sent = 0;
 
   /// How many scores each side has (after [prepare]).
   int get hereScores => _here?.scores.length ?? 0;
@@ -216,7 +216,7 @@ class SyncSession extends ChangeNotifier {
 
   /// Whether this device changed since it was read, or the other side
   /// must be read again to run (it imports files when it really syncs).
-  bool get _stale => AppStorage.revision != _readAt || peer.rereadForRun;
+  bool get _stale => AppStorage.edits != local.readAt || peer.rereadForRun;
 
   /// Whether a run may do something even with no changes in the [preview]:
   /// import files dropped into the folder, or put right what it says of
@@ -241,7 +241,6 @@ class SyncSession extends ChangeNotifier {
     _here = await local.snapshot(
       onScore: (d, t) => _progress(0.1 + 0.1 * d / (t == 0 ? 1 : t)),
     );
-    _readAt = AppStorage.revision;
     final known = PeerMemory.of(peer.id);
     final sent = known?.sent;
     _memory = known == null || !peer.follows(known.mark)
@@ -259,6 +258,7 @@ class SyncSession extends ChangeNotifier {
   Future<SyncReport?> _run(SyncPrompter prompter) async {
     phase = SyncPhase.running;
     _cancel = false;
+    _sent = 0;
     failure = null;
     notifyListeners();
     if (options.keepScreenOn) KeepAwake.set(this, on: true);
@@ -268,16 +268,17 @@ class SyncSession extends ChangeNotifier {
     try {
       for (var attempt = 0; ; attempt++) {
         // The preview's reading is reused unless something changed since
-        // (or a retry after another device wrote the folder).
+        // (or a retry after another device wrote the folder, or this one
+        // was edited).
         if (attempt > 0 || _here == null || _there == null || _stale) {
           await _read();
         }
         try {
           report = await _once(prompter);
           break;
-        } on SyncConflict {
+        } on SyncConflict catch (e) {
           if (attempt >= 2) rethrow;
-          _event(SyncEvent(SyncEventKind.retrying));
+          if (!e.edited) _event(SyncEvent(SyncEventKind.retrying));
         }
       }
       phase = SyncPhase.done;
@@ -359,6 +360,7 @@ class SyncSession extends ChangeNotifier {
           _progress(0.6 + 0.3 * d / (t == 0 ? 1 : t));
         },
       );
+      _sent += plan.there.changes;
     }
     _check();
     _event(SyncEvent(SyncEventKind.applying, side: SyncSide.here));
@@ -366,7 +368,7 @@ class SyncSession extends ChangeNotifier {
       files: source,
       fingerprints: local.fingerprints,
       onEvent: _event,
-    ).apply(plan.here);
+    ).apply(plan.here, check: local.check);
     await staging.clear();
     final kept = plan.keptInk.length;
     if (kept > 0) _event(SyncEvent(SyncEventKind.keptInk, count: kept));
@@ -379,11 +381,7 @@ class SyncSession extends ChangeNotifier {
     );
     _here = null;
     _there = null;
-    return (
-      here: changedHere,
-      there: peer.readOnly ? 0 : plan.there.changes,
-      kept: kept,
-    );
+    return (here: changedHere, there: _sent, kept: kept);
   }
 
   /// Receives the files this side needs, reusing ones already staged.

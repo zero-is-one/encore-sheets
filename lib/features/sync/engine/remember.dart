@@ -1,4 +1,5 @@
 import '../../../core/models/score_section.dart';
+import '../model/pieces.dart';
 import '../model/sync_memory.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
@@ -58,18 +59,37 @@ SyncMemory remembered({
         final key = a[name];
         if (key != null && key == b[name]) next[name] = key;
       }
+      next
+        ..removeWhere((name, _) => name.startsWith('${section.name}/'))
+        ..addAll(rememberedPieces(section.name, old: old, a: a, b: b));
     }
     if (next.isNotEmpty) out.scores[uid] = next;
   }
   for (final MapEntry(key: name, value: key) in here.groups.entries) {
     final theirs = there.groups[name];
-    if (theirs == null) continue;
+    // Pieces go with their group.
+    if (theirs == null || '/'.allMatches(name).length > 1) continue;
     final settled =
         options.groups &&
         (options.notes || !name.startsWith('${GroupKind.setlist.name}/')) &&
         (!onlyWritten || writtenGroups.contains(name));
     final value = settled && key == theirs ? key : before?.groups[name];
     if (value != null) out.groups[name] = value;
+    if (options.groups && (!onlyWritten || writtenGroups.contains(name))) {
+      out.groups.addAll(
+        rememberedPieces(
+          name,
+          old: before?.groups,
+          a: here.groups,
+          b: there.groups,
+        ),
+      );
+    } else if (before != null) {
+      out.groups.addAll({
+        for (final e in before.groups.entries)
+          if (e.key.startsWith('$name/')) e.key: e.value,
+      });
+    }
   }
   return out;
 }

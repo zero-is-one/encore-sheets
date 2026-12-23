@@ -163,6 +163,10 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
 
   @override
   int revision = 0;
+
+  /// How often the pages were changed under these marks (rearranged, or an
+  /// earlier version put back): marks copied before are for other pages.
+  int pageChanges = 0;
   final int id;
   final List<Bookmark> bookmarks = [];
 
@@ -281,6 +285,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   /// Marks on deleted pages go (a bookmark once none of its pages is left);
   /// a page shown twice keeps its marks on the first copy.
   void remapPages(List<int?> order) {
+    pageChanges++;
     cutting = null;
     final to = <int, int>{};
     for (final (i, from) in order.indexed) {

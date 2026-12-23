@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../../core/library/library.dart';
 import '../../../../core/library/pdf_pages.dart';
 import '../../../../core/models/score.dart';
+import '../../../../core/models/score_section.dart';
 import '../../job/import_fingerprints.dart';
 import '../existing_item.dart';
 import '../other_app.dart';
@@ -75,6 +76,10 @@ class MsbSource implements OtherAppSource {
 
   /// Library scores already made from a stored file, by its SHA-1.
   final existing = <String, Score>{};
+
+  /// What the library's score no longer holds the PDF of, its pages
+  /// changed: stored files (by SHA-1) and built songs (by fingerprint).
+  final _changed = <String>{};
   final plans = <int, MsPlan>{};
 
   /// Songs the library already has, by song id.
@@ -107,6 +112,7 @@ class MsbSource implements OtherAppSource {
       if (pdf) {
         if (await fingerprints.find(sha, pdf: bytes) case final score?) {
           existing[sha] = score;
+          if (!await fingerprints.stillHolds(score, sha)) _changed.add(sha);
         }
       }
     }
@@ -119,17 +125,56 @@ class MsbSource implements OtherAppSource {
     }
     for (final song in ms.songs) {
       final plan = plans[song.id] = planSong(song, stored, users);
-      if (_existing(plan, song) case final score?) duplicates[song.id] = score;
+      if (_existing(plan, song) case final score?) {
+        duplicates[song.id] = score;
+        fingerprints.look(score);
+        if (plan case MsBuilt(:final fingerprint)) {
+          final made = fingerprints.madePdf(fingerprint);
+          // Imported before that was remembered: pages edited since count.
+          if (made == null
+              ? _pagesEdited(score)
+              : !await fingerprints.stillHolds(score, made)) {
+            _changed.add(fingerprint);
+          }
+        }
+      }
     }
   }
+
+  /// Whether the pages of [score] were edited since it was added, which
+  /// dates them too, a moment after.
+  static bool _pagesEdited(Score score) => switch (score.addedAt) {
+    final added? =>
+      score.editedAt(ScoreSection.document).difference(added) >
+          const Duration(seconds: 1),
+    null => false,
+  };
 
   /// Whether [plan] is a song of a book the library has with other pages.
   bool inChangedBook(MsPlan? plan) => switch (plan) {
     MsItem(:final stored) => switch (existing[stored.sha]) {
-      final book? => bookChanged(library, book, stored.pages),
+      final book? => bookChanged(
+        library,
+        book,
+        stored.pages,
+        samePdf:
+            !_changed.contains(stored.sha) && !fingerprints.movedSince(book),
+      ),
       null => false,
     },
     _ => false,
+  };
+
+  /// Whether the pages of [had], the library's score for [plan], were
+  /// changed, up to now.
+  bool pagesChanged(MsPlan? plan, Score had) =>
+      fingerprints.movedSince(had) || _pagesChanged(plan);
+
+  bool _pagesChanged(MsPlan? plan) => switch (plan) {
+    MsItem() => inChangedBook(plan),
+    MsWhole(:final stored) => _changed.contains(stored.sha),
+    MsBuilt(:final fingerprint) => _changed.contains(fingerprint),
+    MsMissing() || null => false,
   };
 
   /// What the item made of [song], a part of [file], is called.
@@ -155,6 +200,7 @@ class MsbSource implements OtherAppSource {
           from: from,
           to: to,
           pages: stored.pages,
+          samePdf: !_changed.contains(stored.sha),
           title: itemTitle(song, file),
           taken: {for (final s in duplicates.values) s.id},
           titles: _titles,

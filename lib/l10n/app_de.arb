@@ -755,6 +755,8 @@
   "pagesInserted": "{count, plural, =1{1 Seite} other{{count} Seiten}} aus {source} eingefügt",
   "pagesSaveFailed": "Seiten konnten nicht gespeichert werden: {error}",
   "pagesStillChanging": "Die Seiten werden noch geändert. Versuche es gleich noch einmal.",
+  "pagesChangedMeanwhile": "Die Seiten haben sich geändert, während du sie angeordnet hast. Deine Änderungen wurden nicht gespeichert. Öffne sie noch einmal.",
+  "scoreInTrash": "Diese Partitur ist im Papierkorb. Stelle sie wieder her, um sie zu ändern.",
   "importFromFilesTitle": "Aus Dateien",
   "importScanTitle": "Mit Kamera scannen",
   "importScanDetail": "Autom. zuschneiden & begradigen",

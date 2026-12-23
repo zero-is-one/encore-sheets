@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -11,6 +12,7 @@ import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/pages/page_editor_actions.dart';
+import 'package:encore_sheets/features/pages/page_editor_model.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/text_edit.dart';
@@ -231,12 +233,91 @@ void main() {
     }
   });
 
+  test('ink chosen on a piece is let go as its book is rearranged', () async {
+    final session = AnnotationSession()
+      ..ink = ScoreInk.of(piece.id)
+      ..inkPage = 0
+      ..inkSelection = {0};
+    addTearDown(session.dispose);
+    await rewritePages(book, own([1, 2, 5, 4, 3, 6]));
+    session.deleteInkSelection();
+    expect(inked(), (2, 0));
+  });
+
+  test('an earlier version put back ends the marking up', () async {
+    final before = await rewritePages(book, own([1, 2, 3, 5, 4, 6]));
+    final ink = ScoreInk.of(piece.id);
+    final session = AnnotationSession()..ink = ink;
+    addTearDown(session.dispose);
+    ink.add(
+      1,
+      InkItem(
+        layer: ink.activeLayer.id,
+        kind: InkKind.text,
+        color: const Color(0xFF000000),
+        width: 14,
+        points: const [Offset(0.5, 0.5)],
+        text: 'Slower',
+      ),
+    );
+    session
+      ..inkPage = 1
+      ..inkSelection = {0}
+      ..textEdit = TextEdit.open(ink, 1, ink.on(1).last);
+    await restoreEarlierVersion(before);
+    expect(session.textEdit, isNull);
+    expect(session.inkSelection, isEmpty);
+    asItWas();
+  });
+
   test('a detail edited while the PDF is rewritten stays', () async {
     final edit = rewritePages(book, own([1, 2, 3]));
     lib().update(lib().byId(book.id).copyWith(composer: 'Petzold'));
     await edit;
     expect(lib().byId(book.id).composer, 'Petzold');
     expect(lib().byId(book.id).pages, 3);
+  });
+
+  test('pages picked from a PDF that is replaced meanwhile are not '
+      'written', () async {
+    final ink = ScoreInk.of(piece.id).on(0).length;
+    final kept = EarlierVersions.shared.all.length;
+    final edit = rewritePages(book, own([6, 5]));
+    // As a sync does it.
+    AppStorage.file(book.file!).writeAsBytesSync(pdf);
+    Library.bumpRevision(book.id);
+    await expectLater(edit, throwsA(isA<PagesChanged>()));
+    expect(AppStorage.file(book.file!).readAsBytesSync(), pdf);
+    expect(lib().byId(piece.id).from, 2);
+    expect(ScoreInk.of(piece.id).on(0), hasLength(ink));
+    expect(EarlierVersions.shared.all, hasLength(kept));
+  });
+
+  test('nor are they when it changes, or the score is deleted, as the '
+      'version before is kept', () async {
+    final versions = EarlierVersions.shared;
+    final before = AppStorage.file(book.file!).readAsBytesSync();
+    Future<void> refused(void Function() change, Matcher why) async {
+      void once() {
+        versions.removeListener(once);
+        scheduleMicrotask(change);
+      }
+
+      versions.addListener(once);
+      await expectLater(rewritePages(book, own([1, 2])), throwsA(why));
+      expect(versions.all, isEmpty);
+      expect(lib().tryById(book.id)!.pages, 6);
+      expect(ScoreInk.of(piece.id).on(0), hasLength(1));
+    }
+
+    await refused(() => lib().trashScores([book.id]), isStateError);
+    expect(AppStorage.file(book.file!).readAsBytesSync(), before);
+    lib().recover(book.id);
+    await refused(() {
+      AppStorage.file(book.file!).writeAsBytesSync(pdf);
+      Library.bumpRevision(book.id);
+    }, isA<PagesChanged>());
+    expect(AppStorage.file(book.file!).readAsBytesSync(), pdf);
   });
 
   test('one change of the pages at a time, Undo too', () async {
@@ -487,5 +568,38 @@ void main() {
     expect(at.right, closeTo(1 - was.top, 0.01));
     expect(at.top, closeTo(was.left, 0.01));
     expect(at.bottom, closeTo(was.right, 0.01));
+  });
+
+  test('pages of another score that is replaced meanwhile are not '
+      'written', () async {
+    final other = await lib().importPdf(pdf, fileName: 'Other.pdf');
+    final picks = [
+      ...own([1]),
+      (source: 'score:${other.id}', page: 2, quarterTurns: 0),
+    ];
+    final before = AppStorage.file(book.file!).readAsBytesSync();
+    final sources = versionsOf(picks);
+    final edit = rewritePages(book, picks);
+    Library.bumpRevision(other.id);
+    await expectLater(edit, throwsA(isA<PagesChanged>()));
+    // Replaced before that.
+    await expectLater(
+      rewritePages(book, picks, sources: sources),
+      throwsA(isA<PagesChanged>()),
+    );
+    final model = PageEditorModel(pageCount: 6, scoreTitle: 'Book');
+    addTearDown(model.dispose);
+    model.insertFrom('Other', 2, source: 'score:${other.id}');
+    final revision = Library.revisionOf(book.id);
+    model.toggle(model.pages.firstWhere((p) => !p.isOwn).id);
+    await expectLater(
+      extractPages(book, model, const {}, revision, sources),
+      throwsA(isA<PagesChanged>()),
+    );
+    expect(AppStorage.file(book.file!).readAsBytesSync(), before);
+    expect(EarlierVersions.shared.all, isEmpty);
+    // One no page is taken from any more doesn't matter.
+    await rewritePages(book, own([1, 2]), sources: sources);
+    expect(lib().byId(book.id).pages, 2);
   });
 }

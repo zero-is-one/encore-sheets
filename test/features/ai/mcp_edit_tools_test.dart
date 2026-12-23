@@ -188,6 +188,7 @@ void main() {
       await error('remove_markings', {
         'score_id': score.id,
         'page': 1,
+        'fingerprint': page['fingerprint'],
         'indexes': [0],
       }),
       contains('create_backup'),
@@ -199,9 +200,10 @@ void main() {
       ..inkPage = 0
       ..inkSelection = {3};
     addTearDown(session.dispose);
-    await ok('update_markings', {
+    final changed = await ok('update_markings', {
       'score_id': score.id,
       'page': 1,
+      'fingerprint': page['fingerprint'],
       'changes': [
         {
           'index': 0,
@@ -217,6 +219,7 @@ void main() {
       await error('update_markings', {
         'score_id': score.id,
         'page': 1,
+        'fingerprint': changed['fingerprint'],
         'changes': [
           {'index': 0, 'text': 'One'},
           {'index': 0, 'text': 'Two'},
@@ -232,6 +235,7 @@ void main() {
     await ok('remove_markings', {
       'score_id': score.id,
       'page': 1,
+      'fingerprint': changed['fingerprint'],
       'indexes': [1, 3],
     });
     expect([for (final i in ink.on(0)) i.kind], [InkKind.text, InkKind.pen]);
@@ -437,7 +441,7 @@ void main() {
   });
 
   test('bookmarks are changed in place', () async {
-    await ok('add_bookmarks', {
+    final added = await ok('add_bookmarks', {
       'score_id': score.id,
       'bookmarks': [
         {'title': 'Tune', 'first_page': 1, 'own_item': true},
@@ -445,8 +449,9 @@ void main() {
     });
     final b = ScoreMarks.of(score.id).bookmarks.single;
     final item = Library.shared.scoreByUid(b.item)!;
-    await ok('update_bookmarks', {
+    final renamed = await ok('update_bookmarks', {
       'score_id': score.id,
+      'fingerprint': added['fingerprint'],
       'changes': [
         {'index': 0, 'title': 'Trio'},
       ],
@@ -455,6 +460,7 @@ void main() {
     expect(Library.shared.byId(item.id).title, 'Trio');
     await ok('update_bookmarks', {
       'score_id': score.id,
+      'fingerprint': renamed['fingerprint'],
       'changes': [
         {'index': 0, 'own_item': false},
       ],

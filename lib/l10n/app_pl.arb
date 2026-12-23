@@ -755,6 +755,8 @@
   "pagesInserted": "Wstawiono {count, plural, one{{count} stronę} few{{count} strony} many{{count} stron} other{{count} strony}} z: {source}",
   "pagesSaveFailed": "Nie udało się zapisać stron: {error}",
   "pagesStillChanging": "Strony są jeszcze zmieniane. Spróbuj ponownie za chwilę.",
+  "pagesChangedMeanwhile": "Strony zmieniły się podczas zmiany ich układu, więc Twoje zmiany nie zostały zapisane. Otwórz je ponownie.",
+  "scoreInTrash": "Ta partytura jest w koszu. Przywróć ją, aby wprowadzić zmiany.",
   "importFromFilesTitle": "Z plików",
   "importScanTitle": "Skanuj aparatem",
   "importScanDetail": "Automatyczne kadrowanie i prostowanie",

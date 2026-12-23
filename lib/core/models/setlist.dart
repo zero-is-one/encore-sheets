@@ -133,13 +133,22 @@ class Setlist {
       >();
 
   /// Resume on the stored slot, or the closest remaining entry after it.
-  ({int slot, Score score})? get resumeEntry {
+  ({int slot, Score score})? get resumeEntry => _entryFrom(position - 1);
+
+  /// Where playing it from the top starts.
+  ({int slot, Score score})? get firstEntry => _entryFrom(0);
+
+  /// The first entry from [slot] on whose PDF is here, else the last one
+  /// before it. With no PDF here at all, the entry at [slot].
+  ({int slot, Score score})? _entryFrom(int slot) {
     final entries = availableEntries;
     if (entries.isEmpty) return null;
-    return entries.firstWhere(
-      (entry) => entry.slot >= position - 1,
-      orElse: () => entries.last,
-    );
+    bool here(({int slot, Score score}) e) => !Library.isMissing(e.score);
+    final on = entries.where((e) => e.slot >= slot);
+    return on.where(here).firstOrNull ??
+        entries.reversed.where(here).firstOrNull ??
+        on.firstOrNull ??
+        entries.last;
   }
 
   /// Total length: the scores' seconds added up, then rounded once

@@ -278,7 +278,10 @@ abstract final class AppStorage {
   static void _put(String name, Object pending) {
     if (_root == null || readOnly) return;
     if (!_isShared(name)) {
-      if (!name.startsWith('sync')) _revision++;
+      if (!name.startsWith('sync')) {
+        _revision++;
+        if (name != 'prefs') _edits++;
+      }
       for (final w in onWrite) {
         w(name);
       }
@@ -295,11 +298,23 @@ abstract final class AppStorage {
     );
   }
 
+  /// Whether document [name] has a version still to be written, also while
+  /// an older one is.
+  static bool hasNewer(String name) => _latest.containsKey(name);
+
   static int _revision = 0;
 
   /// Counts a change saved somewhere other than a document (the library's
   /// database) in [revision].
-  static void noteChange() => _revision++;
+  static void noteChange() {
+    _revision++;
+    _edits++;
+  }
+
+  /// As [revision], for sync: with the documents deleted ([removals]), but
+  /// without the preferences, which every [flush] writes.
+  static int get edits => _edits + _removals;
+  static int _edits = 0;
 
   /// Run by [flush] after the documents: savers of their own (the
   /// library's database) writing what's pending.

@@ -42,10 +42,14 @@ Future<void> _load() async {
   if (!AppStorage.flushers.contains(_flushStore)) {
     AppStorage.flushers.add(_flushStore);
   }
+  // Before reading: what's saved meanwhile is looked at again.
+  final seen = AppStorage.readOnly
+      ? (await store.base.dataVersion(), await store.savedMark())
+      : null;
   final saved = await _readAtLaunch(store, _dbFile);
-  if (AppStorage.readOnly) {
-    _seenVersion = await store.base.dataVersion();
-    _seenMark = await store.savedMark();
+  if (seen != null) {
+    _seenVersion = seen.$1;
+    _seenMark = seen.$2;
   } else {
     // Documents (marks, ink…) save through this connection too: off the
     // UI isolate, those flushed together in one transaction. (One asked
@@ -128,14 +132,15 @@ Future<void> _reloadIfChanged() async {
   try {
     final version = await store.base.dataVersion();
     if (version == _seenVersion) return;
-    _seenVersion = version;
     final mark = await store.savedMark();
-    if (mark == _seenMark) return;
-    _seenMark = mark;
-    final fresh = await store.read();
-    if (fresh != null && identical(store, _store)) {
-      Library.shared.adopt(fresh);
+    if (mark != _seenMark) {
+      final fresh = await store.read();
+      if (!identical(store, _store)) return;
+      if (fresh != null) Library.shared.adopt(fresh);
     }
+    // Only now: failing that, the next look tries again.
+    _seenVersion = version;
+    _seenMark = mark;
   } on Object catch (e) {
     debugPrint('Could not reload the library: $e');
   }

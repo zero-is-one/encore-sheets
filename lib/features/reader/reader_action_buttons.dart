@@ -21,6 +21,8 @@ extension _ActionButtons on _ReaderScreenState {
     }
     if (_cleanPage()) return;
     _cancelWait();
+    // Its Undo would change the pages being edited.
+    hideToastAbout(pagesToast(pdfOwner(_current).id));
     _update(() {
       _closeEditor();
       _note = null;

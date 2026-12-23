@@ -97,4 +97,70 @@ void main() {
       expect(order(), [z, x, y], reason: name);
     }
   });
+
+  test('it comes back between two places of the same score', () async {
+    await d.on('a');
+    await gig([101, 102]);
+    var list = d.lib.setlists.single;
+    final [x, y] = list.scoreIds;
+    d.lib.saveSetlist(list.copyWith(scoreIds: [x, y, x]));
+    final whole = order();
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+
+    await d.on('a');
+    d.lib.trashScores([d.byTitle(whole[1]).id]);
+    d.lib.emptyTrash();
+    list = d.lib.setlists.single;
+    d.lib.saveSetlist(list.copyWith(name: 'Late gig'));
+    await d.sync();
+    await d.on('b');
+    d.lib.update(d.byTitle(whole[1]).copyWith(composer: 'Bach'));
+    for (final name in ['b', 'a', 'b']) {
+      await d.on(name);
+      await d.sync();
+      expect(order(), whole, reason: name);
+      expect(d.lib.setlists.single.name, 'Late gig');
+    }
+  });
+
+  test('a song added stays when the folder is renamed on another '
+      'device', () async {
+    for (final (i, options) in [
+      Devices.usual,
+      Devices.usual.copyWith(notes: false),
+    ].indexed) {
+      await d.on('a$i');
+      final ids = [
+        for (final p in [101, 102]) (await d.import(p)).id,
+      ];
+      d.lib.saveSetlist(
+        Setlist(
+          id: '',
+          name: 'Gig $i',
+          meta: '',
+          folder: 'Old',
+          scoreIds: ids.take(1).toList(),
+        ),
+      );
+      Setlist gig() => d.lib.setlists.firstWhere((l) => l.name == 'Gig $i');
+      await d.sync(options: options);
+      await d.on('b$i');
+      await d.sync(options: options);
+      await d.on('a$i');
+      d.lib.saveSetlist(gig().copyWith(scoreIds: ids));
+      await d.sync(options: options);
+      await d.on('b$i');
+      expect(d.lib.renameSetlistFolder('Old', 'New $i'), isTrue);
+      for (final name in ['b$i', 'a$i', 'b$i']) {
+        await d.on(name);
+        await d.sync(options: options);
+        expect(gig().scoreIds, hasLength(2), reason: name);
+        expect(gig().folder, 'New $i', reason: name);
+      }
+      d.lib.deleteSetlist(gig().id);
+      await d.sync(options: options);
+    }
+  });
 }

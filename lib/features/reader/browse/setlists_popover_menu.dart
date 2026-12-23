@@ -40,9 +40,8 @@ extension _SetlistMenu on _SetlistsPopoverState {
   /// Reads [l] from its first score (a row's ⋯ › Open). Already on that
   /// score of it: just closes.
   void _openFromStart(Setlist l) {
-    final entries = l.availableEntries;
-    if (entries.isEmpty) return;
-    final first = entries.first;
+    final first = l.firstEntry;
+    if (first == null) return;
     final same = widget.setlist?.id == l.id;
     if (same && first.slot == l.resumeEntry?.slot) return widget.onDismiss();
     replaceReader(

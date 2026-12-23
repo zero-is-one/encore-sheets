@@ -39,6 +39,14 @@ class _DetailsTitleState extends State<DetailsTitle> {
   Widget build(BuildContext context) {
     final score = widget.score;
     final style = EncoreText.serif(size: TextSize.display, height: 1.1);
+    final title = Text(
+      score.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+    // Not renamed in the Trash: that wouldn't stay.
+    if (Library.shared.isTrashed(score.id)) return title;
     if (_editing) {
       return SavedField(
         initial: score.title,
@@ -59,14 +67,7 @@ class _DetailsTitleState extends State<DetailsTitle> {
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
-          Flexible(
-            child: Text(
-              score.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: style,
-            ),
-          ),
+          Flexible(child: title),
           AppIcon(
             TablerIcons.pencil,
             size: 16,

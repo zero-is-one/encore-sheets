@@ -47,6 +47,15 @@ extension LibrarySync on Library {
     ];
   }
 
+  /// Puts [s] in place of its copy in the Trash, deleted when that was.
+  void putInTrash(Score s) {
+    final i = _trash.indexWhere((t) => t.score.id == s.id);
+    if (i < 0) return;
+    final t = _trash[i];
+    _trash[i] = (score: s, deletedAt: t.deletedAt, arrivedAt: t.arrivedAt);
+    _changes.reconcile = true;
+  }
+
   /// Moves score [uid] to the Trash, as deleted [at]. Its days there start
   /// now.
   void trashSyncedScore(String uid, DateTime at) {

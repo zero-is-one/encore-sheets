@@ -755,6 +755,8 @@
   "pagesInserted": "{count, plural, =1{1 oldal} other{{count} oldal}} beszúrva innen: {source}",
   "pagesSaveFailed": "Nem sikerült menteni az oldalakat: {error}",
   "pagesStillChanging": "Az oldalak módosítása még folyamatban van. Próbáld újra egy kis idő múlva.",
+  "pagesChangedMeanwhile": "Az oldalak megváltoztak, miközben átrendezted őket, ezért a módosításaid nem lettek mentve. Nyisd meg őket újra.",
+  "scoreInTrash": "Ez a kotta a kukában van. A módosításához állítsd vissza.",
   "importFromFilesTitle": "Fájlokból",
   "importScanTitle": "Szkennelés kamerával",
   "importScanDetail": "Automatikus vágás és kiegyenesítés",

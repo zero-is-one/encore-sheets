@@ -6,11 +6,15 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/import/import_options.dart';
+import 'package:encore_sheets/features/import/job/import_job.dart';
+import 'package:encore_sheets/features/import/job/import_units.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/share/score_package.dart';
 import 'package:encore_sheets/features/share/share_score_pdfs.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -87,6 +91,37 @@ void main() {
     expect(Directory(AppStorage.file('scores').path).listSync(), hasLength(2));
   });
 
+  test('a package import cancelled part way adds nothing', () async {
+    final lib = Library.shared;
+    final a = await lib.importPdf(pdf, fileName: 'A.pdf', pages: 1);
+    final b = await lib.importPdf(pdf, fileName: 'B.pdf', pages: 1);
+    final bytes = await setlistPackage(
+      Setlist(id: 'x', name: 'S', meta: '', scoreIds: [a.id, b.id]),
+    );
+    // While the file is read, after its first score, and after its last.
+    for (final scores in [2, 3, 4]) {
+      final job = ImportJob([
+        ImportUnit(ImportKind.package, [
+          XFile.fromData(bytes, name: 's.encoresetlist'),
+        ], name: 's.encoresetlist'),
+      ], const ImportOptions());
+      void stop() {
+        if (lib.scores.length >= scores) job.cancel();
+      }
+
+      lib.addListener(stop);
+      final running = job.run();
+      stop();
+      final report = await running;
+      lib.removeListener(stop);
+      expect(report.cancelled, isTrue);
+      expect(report.outcomes, isEmpty);
+      expect({for (final s in lib.scores) s.id}, {a.id, b.id});
+      expect(lib.trash, isEmpty);
+      expect(lib.setlists, isEmpty);
+    }
+  });
+
   test('packages preserve repeats and named empty slots', () async {
     final lib = Library.shared;
     final score = await lib.importPdf(pdf, fileName: 'piece.pdf');
@@ -156,6 +191,43 @@ void main() {
     final got = lib.visibleSetlists.single;
     expect(got.name, 'Shared');
     expect(got.playedAt, isNull);
+  });
+
+  test('bookmarks counted while a setlist opens are not lost', () async {
+    final lib = Library.shared;
+    final ids = <int>[];
+    for (final title in ['A', 'B', 'C']) {
+      final s = await lib.importPdf(pdf, fileName: '$title.pdf', pages: 1);
+      ScoreMarks.of(s.id)
+        ..bookmarks.add(
+          Bookmark(
+            title: 'Coda',
+            start: 0,
+            end: 0,
+            color: const Color(0xFFFFB020),
+          ),
+        )
+        ..changed();
+      ids.add(s.id);
+    }
+    final bytes = await setlistPackage(
+      Setlist(id: 'x', name: 'S', meta: '', scoreIds: ids),
+    );
+    void count() {
+      for (final s in lib.scores) {
+        ScoreMarks.of(s.id).bookmarks.length;
+      }
+    }
+
+    lib.addListener(count);
+    final added = await importPackage(bytes);
+    lib.removeListener(count);
+    expect(added, hasLength(3));
+    for (final s in added) {
+      ScoreMarks.of(s.id).changed();
+      ScoreMarks.forget(s.id);
+      expect(ScoreMarks.of(s.id).bookmarks.map((b) => b.title), ['Coda']);
+    }
   });
 
   test('a button still opens its score once shared', () async {

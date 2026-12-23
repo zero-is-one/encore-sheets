@@ -157,9 +157,8 @@ extension _TabActions on _ReaderScreenState {
   /// Opens [setlist] in a new tab on its first score (a Setlists row's ⋯ ›
   /// Open in tab).
   void _newSetlistTab(Setlist setlist) {
-    final entries = setlist.availableEntries;
-    if (entries.isEmpty) return;
-    final first = entries.first;
+    final first = setlist.firstEntry;
+    if (first == null) return;
     _openTab(first.score, setlist: setlist, slot: first.slot, page: 0);
   }
 }

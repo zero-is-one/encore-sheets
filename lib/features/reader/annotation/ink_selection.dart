@@ -37,11 +37,14 @@ extension InkSelection on AnnotationSession {
   }
 
   /// Deletes the chosen ink ([inkSelection] on [inkPage]) as one undoable
-  /// step, and clears the selection.
+  /// step, and clears the selection. Scrolled out of sight since, it's only
+  /// let go.
   void deleteInkSelection() {
     final ink = this.ink;
     final page = inkPage;
     if (ink == null || page == null || inkSelection.isEmpty) return;
+    dropUnseenSelection();
+    if (inkSelection.isEmpty) return;
     ink.setPage(page, [
       for (final (n, i) in ink.on(page).indexed)
         if (!inkSelection.contains(n)) i,
@@ -81,6 +84,14 @@ extension InkSelection on AnnotationSession {
           if (chosen.contains(i)) n,
       },
     );
+  }
+
+  /// Lets go of chosen ink on a page that no longer shows.
+  void dropUnseenSelection() {
+    final page = inkPage;
+    if (page == null || inkSelection.isEmpty) return;
+    if (showsPage?.call(page) ?? true) return;
+    update(() => inkSelection = {});
   }
 
   /// Lets go of chosen ink on a layer that no longer shows.

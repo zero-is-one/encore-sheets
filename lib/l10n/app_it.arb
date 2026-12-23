@@ -755,6 +755,8 @@
   "pagesInserted": "{count, plural, =1{1 pagina inserita} other{{count} pagine inserite}} da {source}",
   "pagesSaveFailed": "Impossibile salvare le pagine: {error}",
   "pagesStillChanging": "Le pagine sono ancora in fase di modifica. Riprova tra un momento.",
+  "pagesChangedMeanwhile": "Le pagine sono cambiate mentre le riordinavi, quindi le tue modifiche non sono state salvate. Aprile di nuovo.",
+  "scoreInTrash": "Questo spartito è nel cestino. Recuperalo per modificarlo.",
   "importFromFilesTitle": "Da File",
   "importScanTitle": "Scansiona con la fotocamera",
   "importScanDetail": "Ritaglio e raddrizzamento automatici",

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/app_work.dart';
+import 'package:encore_sheets/core/keep_awake.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
@@ -17,11 +19,15 @@ import 'package:encore_sheets/features/sync/model/sync_memory.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:encore_sheets/features/sync/run/peer_memory.dart';
+import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../run/sync_session_test.dart' show Prompter, pen;
 import 'connection_test.dart' show pipe;
+
+/// How a joining device's sync ends.
+typedef End = Future<void> Function(DeviceJoiner joiner, DeviceConnection host);
 
 /// A joining device held in memory, over a real connection.
 class FakeJoiner {
@@ -148,6 +154,94 @@ void main() {
     await sync(other);
     expect(Library.shared.scores.single.title, before);
     expect(other.library.scores.values.single.title, before);
+  });
+
+  test('joining: a score edited since the host read it is not replaced, '
+      'and the host reads it again', () async {
+    final (a, b) = pipe();
+    final host = DeviceConnection(a)
+      ..onRequest = (_) async => {'t': 'pair', 'code': '1', 'device': 'st'};
+    final joiner = DeviceJoiner();
+    await joiner.join(b);
+    final peer = RemoteDevicePeer(host, name: 'Anna', device: 'anna');
+    Future<void> title(String name) async {
+      final snap = await peer.snapshot((_) {}, (_, _) {});
+      final score = snap.scores.values.single;
+      final details = score.sections[ScoreSection.details]!;
+      final plan = SidePlan()
+        ..ops.add(
+          PutScore(
+            score.copyWith(
+              sections: {
+                ScoreSection.details: SectionValue(
+                  at: DateTime.utc(2027),
+                  data: {
+                    ...details.data! as Map<String, Object?>,
+                    'title': name,
+                  },
+                ),
+              },
+            ),
+            isNew: false,
+          ),
+        );
+      if (name == 'Late') {
+        // Its marks go with the details.
+        AppStorage.write('marks/${Library.shared.scores.single.id}', {
+          'bookmarks': [
+            {'title': 'Coda', 'page': 0},
+          ],
+        });
+      }
+      await peer.apply(plan, (_) => null, (_) {}, (_, _) {});
+    }
+
+    await expectLater(title('Late'), throwsA(isA<SyncConflict>()));
+    final s = Library.shared.scores.single;
+    expect(s.title, isNot('Late'));
+    expect(AppStorage.read('marks/${s.id}'), isNotNull);
+    await title('Again');
+    expect(Library.shared.scores.single.title, 'Again');
+    await joiner.cancel();
+    joiner.dispose();
+    await host.close();
+  });
+
+  test('joining: the screen stays on while the host syncs', () async {
+    var awake = false;
+    KeepAwake.toggle = (on) async => awake = on;
+    addTearDown(KeepAwake.resetToggle);
+    Future<void> heard() => Future<void>.delayed(Duration.zero);
+    Future<(DeviceJoiner, DeviceConnection)> joined({bool on = true}) async {
+      final (a, b) = pipe();
+      final host = DeviceConnection(a)
+        ..onRequest = (_) async => {'t': 'pair', 'code': '1', 'device': 'st'};
+      final joiner = DeviceJoiner(keepScreenOn: () => on);
+      await joiner.join(b);
+      expect(awake, isFalse);
+      host.send({'t': 'accepted'});
+      await heard();
+      expect(joiner.phase, JoinPhase.syncing);
+      expect(awake, on);
+      expect(AppWork.busy, isTrue);
+      return (joiner, host);
+    }
+
+    for (final end in <End>[
+      (_, host) async => host.send({'t': 'done', 'ok': true}),
+      (_, host) async => host.send({'t': 'done', 'ok': false}),
+      (_, host) => host.close(),
+      (joiner, _) => joiner.cancel(),
+      (joiner, _) async => joiner.dispose(),
+    ].indexed) {
+      final (joiner, host) = await joined(on: end.$1 != 1);
+      await end.$2(joiner, host);
+      await heard();
+      expect(awake, isFalse, reason: '${end.$1}');
+      expect(AppWork.busy, isFalse, reason: '${end.$1}');
+      if (end.$1 != 4) joiner.dispose();
+      await host.close();
+    }
   });
 
   test('joining: gives its mark, says what it has, remembers', () async {

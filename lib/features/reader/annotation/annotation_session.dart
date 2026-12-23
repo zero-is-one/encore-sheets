@@ -50,8 +50,8 @@ class AnnotationSession extends ChangeNotifier {
     }
   }
 
-  /// Ends the notes being typed on the scores [ids]: their pages are about
-  /// to move, and the notes are to go along.
+  /// Ends the notes being typed on the scores [ids]: their pages or ink are
+  /// about to change, and the notes are to go along.
   static void finishTyping(Set<int> ids) {
     for (final s in [..._live]) {
       if (ids.contains(s.textEdit?.ink.id)) s.finishText(select: false);
@@ -123,6 +123,9 @@ class AnnotationSession extends ChangeNotifier {
   /// Called after each undo or redo with what it changed: the reader goes
   /// to that page if it isn't showing, and returns whether it did.
   bool Function(InkChange change)? onStep;
+
+  /// Whether a page is on screen (set by the reader; null: they all are).
+  bool Function(int page)? showsPage;
 
   /// Called by the page when a stylus touches or lifts (the reader uses
   /// them to return to reading after the stylus is put down).

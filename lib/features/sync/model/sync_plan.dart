@@ -180,7 +180,9 @@ class SidePlan {
       for (final e in ((j['stamps'] as Map?) ?? const {}).entries)
         e.key as String: (e.value as Map).cast(),
     })
-    ..layers.addAll(((j['layers'] as Map?) ?? const {}).cast());
+    ..layers.addAll(((j['layers'] as Map?) ?? const {}).cast())
+    ..audio = j['audio'] != false
+    ..oldTurns.addAll([...?(j['oldTurns'] as List?)?.cast<String>()]);
 
   final List<SyncOp> ops = [];
 
@@ -193,6 +195,14 @@ class SidePlan {
   /// Names of the shared layers (by id, top first) the annotations it gets
   /// are on, for those it doesn't have.
   final Map<String, String> layers = {};
+
+  /// Whether tracks are compared: a score that gets other pages gets the
+  /// page turns of its track with them.
+  bool audio = true;
+
+  /// Scores whose track was left out of it: the page turns they have are
+  /// for the pages they had.
+  final Set<String> oldTurns = {};
 
   bool get isEmpty => ops.isEmpty;
 
@@ -238,6 +248,8 @@ class SidePlan {
     'files': [for (final f in files.values) f.toJson()],
     'stamps': stamps,
     'layers': layers,
+    if (!audio) 'audio': false,
+    if (oldTurns.isNotEmpty) 'oldTurns': [...oldTurns],
   };
 }
 
@@ -254,12 +266,14 @@ Lane laneOf(ScoreSection section) => switch (section) {
 
 /// A score whose two sides show different pages. [to]: the side that gets
 /// the other's; null when each keeps its own. [had]: the score and its
-/// pieces as each side has them, by uid.
+/// pieces as each side has them, by uid. [lost]: the pieces that go to the
+/// Trash there only because the pages it gets are without theirs.
 class OtherPages {
-  const OtherPages({required this.to, required this.had});
+  const OtherPages({required this.to, required this.had, this.lost = const {}});
 
   final SyncSide? to;
   final Map<SyncSide, Map<String, SideScore>> had;
+  final Set<String> lost;
 }
 
 /// What a sync will do to each side.
@@ -287,6 +301,16 @@ class SyncPlan {
 
   /// Scores that don't show the same pages on both sides, by uid.
   final Map<String, OtherPages> otherPages = {};
+
+  /// The categories of a library that took another uid on each side: the
+  /// other side has one of the same name.
+  final Map<SyncSide, List<({String library, String from, String to})>>
+  categoryUids = {for (final s in SyncSide.values) s: []};
+
+  /// Each side's scores with values in those, under the new uids, by uid.
+  final Map<SyncSide, Map<String, SideScore>> renamedValues = {
+    for (final s in SyncSide.values) s: {},
+  };
 
   /// Lines for the status log, in order.
   final List<SyncEvent> log = [];

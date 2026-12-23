@@ -81,6 +81,19 @@ void main() {
     expect(b.title, 'New name');
   });
 
+  test('renaming an item gives a recovered one its bookmark back', () {
+    final gone = add('Naima', 1);
+    final kept = Library.shared.scoreByUid(add('Old name', 3).item)!;
+    final id = Library.shared.scoreByUid(gone.item)!.id;
+    marks.bookmarks.remove(gone);
+    marks.changed();
+    Library.shared.recover(id);
+    renameItemBookmark(kept, 'New name');
+    expect([
+      for (final b in marks.bookmarks) b.title,
+    ], unorderedEquals(['New name', 'Naima']));
+  });
+
   test("bookmarks inside an item don't make items", () {
     final b = add('Piece', 0, 1);
     final item = Library.shared.scoreByUid(b.item)!;

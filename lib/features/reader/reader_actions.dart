@@ -7,6 +7,7 @@ extension _Actions on _ReaderScreenState {
   /// when a [stray] touch may have asked for it.
   void _onTool(ReaderTool t, {bool stray = false}) {
     if (!t.available) return;
+    if (_needPdf.contains(t) && _saidNoPdf()) return;
     if (t.locked) {
       return stray
           ? _sayLocked(t)
@@ -126,14 +127,15 @@ extension _Actions on _ReaderScreenState {
         _setlistEditedSlot ??= _pieceSlot;
         _shareSetlist(result.setlist);
       case SetlistEditorAction.play:
-        final scores = result.setlist.scores;
-        if (scores.isEmpty) {
+        final first = result.setlist.firstEntry;
+        if (first == null) {
           return _showToast(context.l10n.readerAddScoreToPlay);
         }
         replaceReader(
           context,
-          scores.first,
+          first.score,
           setlist: result.setlist,
+          setlistSlot: first.slot,
           perform: result.perform,
         );
     }
@@ -249,7 +251,7 @@ extension _Actions on _ReaderScreenState {
   /// the library's score outside one, on its first page. Asked for
   /// outright, so "Flip between scores" doesn't matter.
   void _stepScore(int dir) {
-    if (widget.setlist != null && _pieceIndex >= 0) {
+    if (widget.setlist != null && _pieceSlot >= 0) {
       final i = _pieceToward(dir);
       if (i != null) _openPiece(i, direction: dir, controls: _controls);
       return;
@@ -376,18 +378,36 @@ extension _Actions on _ReaderScreenState {
       page: _page,
       saved: (p) =>
           (rect: m.crops[p] ?? CropDraft.initial, angle: m.angles[p] ?? 0),
+      version: documentVersion(_score),
     );
   }
 
-  /// Moving on to another piece with Crop open: the pages whose box or
-  /// angle was changed here are saved, as their own score's.
+  /// The pages changed (an assistant, sync) since [c] was started: its
+  /// boxes may be on other pages now, so they're not saved.
+  bool _cropOutdated(CropDraft c) => c.version != documentVersion(_score);
+
+  /// Moving on to another piece with Crop open, or Crop locking: the pages
+  /// whose box or angle was changed here are saved, as their own score's.
+  /// With All pages chosen, every page gets the box being edited.
   void _saveCropEdits(CropDraft c) {
+    if (_cropOutdated(c)) return;
+    if (c.scope == 1) {
+      _saveCropToAll(c, _shownDocument?.pages.length ?? _score.pages);
+      return _marks.changed();
+    }
     final edited = c.edited;
     if (edited.isEmpty) return;
     for (final p in edited) {
       _saveCrop(_marks, p, c.boxes[p]!);
     }
     _marks.changed();
+  }
+
+  void _saveCropToAll(CropDraft c, int count) {
+    final box = c.boxes[c.page]!;
+    for (var p = 0; p < count; p++) {
+      _saveCrop(_marks, p, box);
+    }
   }
 
   void _saveCrop(ScoreMarks m, int p, CropBox b) {
@@ -442,6 +462,7 @@ extension _Actions on _ReaderScreenState {
   /// one being edited for all pages, or (Auto all) fits each page to its
   /// printed area. The toast's Undo puts back the crops from before.
   Future<void> _applyCrop(CropDraft c, PdfDocument document) async {
+    if (_cropOutdated(c)) return _cancelCrop();
     final m = _marks;
     final crops = Map.of(m.crops), angles = Map.of(m.angles);
     void save(int p, CropBox b) => _saveCrop(m, p, b);
@@ -457,21 +478,23 @@ extension _Actions on _ReaderScreenState {
             ? context.l10n.readerCropSavedPages(pages[0] + 1, pages[1] + 1)
             : context.l10n.readerCropSavedPage(pages.first + 1);
       case 1:
-        final box = c.boxes[c.page]!;
-        for (var p = 0; p < document.pages.length; p++) {
-          save(p, box);
-        }
+        _saveCropToAll(c, document.pages.length);
         done = context.l10n.readerCropSavedAll;
       default:
         _showToast(context.l10n.readerCropFinding);
         final fitted = await _fitCrops();
         // Cancelled, or moved on to another piece, meanwhile.
         if (!mounted || !identical(_crop, c)) return;
+        if (_cropOutdated(c)) return _cancelCrop();
         m.crops.addAll(fitted);
         done = context.l10n.readerCropAutoFitted;
     }
     m.changed();
+    final score = _score;
     showUndoToast(context, done, () {
+      // The pages changed since: those crops may be other pages'.
+      final now = Library.shared.tryById(score.id) ?? score;
+      if (c.version != documentVersion(now)) return;
       m.crops
         ..clear()
         ..addAll(crops);

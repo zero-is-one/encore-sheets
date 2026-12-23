@@ -88,6 +88,8 @@ void main() {
     await until(() => follower.state != null);
     expect(follower.leaderScore, isNull);
     follower
+      ..spread = true
+      ..reportSpread()
       ..turnSpread(-1)
       ..turnSpread(1, action: 'jumpOrTurn')
       ..askForCopy();
@@ -95,5 +97,21 @@ void main() {
     expect(turns, [(-1, null), (1, 'jumpOrTurn')]);
     expect(wanted, ['Nowhere here']);
     expect(leader.peers.single.wants?.title, 'Nowhere here');
+  });
+
+  test("a player that isn't the other page doesn't turn it", () async {
+    final asked = <Object>[];
+    leader
+      ..onFollowerTurn = ((dir, _) => asked.add(dir))
+      ..onFollowerTap = ((page, _) => asked.add(page))
+      ..onCopyWanted = ((_, title) => asked.add(title))
+      ..publish((title: 'Nowhere here', uid: 'zz', page: 0));
+    await until(() => follower.state != null);
+    follower
+      ..turnSpread(1)
+      ..tapSpread(0, Offset.zero)
+      ..askForCopy();
+    await until(() => asked.contains('Nowhere here'));
+    expect(asked, ['Nowhere here']);
   });
 }

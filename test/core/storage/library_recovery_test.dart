@@ -203,6 +203,28 @@ void main() {
     expect(LibraryArrival.isHere, isFalse);
   });
 
+  test('a PDF named after a piece of the copy becomes a score', () async {
+    await fill(1);
+    final book = Library.shared.byId(1);
+    Library.shared.add(
+      Score(id: 2, title: 'Piece', parent: book.uid, from: 1, to: 1),
+    );
+    await AppStorage.flush();
+    final zip = File('${tmp.path}/b.zip');
+    await Backups.writeFull(zip);
+    // This device's own library, which can't be read.
+    AppStorage.file('scores/2.pdf').writeAsStringSync('mine');
+    await quit();
+    wreck();
+    expect(await LibraryRecovery.open(dir: tmp), isNotNull);
+
+    final done = await LibraryRecovery.restore(zip, nameFor: _name);
+    expect(done, (scores: 3, fromPdfs: 1));
+    expect(Library.shared.byId(2).parent, book.uid);
+    final found = Library.shared.byId(3);
+    expect(File(Library.pathOf(found)!).readAsStringSync(), 'mine');
+  });
+
   test('a second try still names the scores as the damaged library did, and '
       'so does the next launch', () async {
     await fill(2);

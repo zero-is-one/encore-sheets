@@ -59,7 +59,7 @@ Future<void> _addScore(
 }) async {
   final pdf = await scorePdfBytes(s);
   final meta = utf8.encode(jsonEncode(s.toJson()));
-  final ink = utf8.encode(jsonEncode(ScoreInk.of(s.id).toPackage()));
+  final inked = ScoreInk.of(s.id).toPackage();
   final saved = ScoreMarks.of(s.id);
   final kept = marksToJson(saved);
   // A piece that was deleted isn't made again where this is opened.
@@ -67,6 +67,12 @@ Future<void> _addScore(
     if (!hasOwnItem(saved.bookmarks[i])) (b as Map)['ownItem'] = false;
   }
   if (!notes) kept.remove('notes');
+  if (s.isItem) {
+    // What it keeps for pages of its book it no longer shows.
+    clipMarks(kept, s.pages);
+    inked.removeWhere((p, _) => (int.tryParse(p) ?? -1) >= s.pages);
+  }
+  final ink = utf8.encode(jsonEncode(inked));
   final marks = utf8.encode(jsonEncode(kept));
   a
     ..addFile(ArchiveFile('${prefix}score.json', meta.length, meta))
@@ -112,22 +118,31 @@ Future<Uint8List> setlistPackage(Setlist l) async {
 /// library with their ink and marks (and the setlist, if any). Returns
 /// the new scores. All or nothing: when it fails part way, the scores
 /// already added go again, so opening the file once more doesn't add them
-/// twice.
-Future<List<Score>> importPackage(Uint8List bytes) async {
+/// twice. The same, with none returned, when [cancelled] says to stop.
+Future<List<Score>> importPackage(
+  Uint8List bytes, {
+  bool Function()? cancelled,
+}) async {
   final made = <int>[];
+  List<Score>? added;
   try {
-    return await _importPackage(bytes, made);
-  } on Object {
-    if (made.isNotEmpty) {
+    added = await _importPackage(bytes, made, cancelled ?? () => false);
+    return added ?? const [];
+  } finally {
+    if (added == null && made.isNotEmpty) {
       final library = Library.shared..trashScores(made);
       made.forEach(library.eraseFromTrash);
     }
-    rethrow;
   }
 }
 
 /// [importPackage], noting each new score in [ids] as soon as it's made.
-Future<List<Score>> _importPackage(Uint8List bytes, List<int> ids) async {
+/// Null when [cancelled].
+Future<List<Score>?> _importPackage(
+  Uint8List bytes,
+  List<int> ids,
+  bool Function() cancelled,
+) async {
   final a = ZipDecoder().decodeBytes(bytes);
   Map<String, Object?> json(String name) {
     final f = a.findFile(name);
@@ -162,6 +177,7 @@ Future<List<Score>> _importPackage(Uint8List bytes, List<int> ids) async {
     final meta = Score.fromJson({'id': 0, ...json('${p}score.json')});
     // Older packages stored a PDF for every occurrence in the setlist.
     if (idMap.containsKey(meta.id)) continue;
+    if (cancelled()) return null;
     final made = await Library.shared.importPdf(
       Uint8List.fromList(pdf.content as List<int>),
       fileName: '${meta.title}.pdf',
@@ -187,6 +203,7 @@ Future<List<Score>> _importPackage(Uint8List bytes, List<int> ids) async {
     packed[full.id] = json('${p}pieces.json');
     added.add(full);
   }
+  if (cancelled()) return null;
   if (AppStorage.persistent) {
     // Once every score is here, as buttons may open one another. One that
     // isn't in the file keeps its uid, in case this library has it.
@@ -194,6 +211,9 @@ Future<List<Score>> _importPackage(Uint8List bytes, List<int> ids) async {
     final UnpackedPieces pieces = [];
     for (final MapEntry(key: id, value: marks) in marked.entries) {
       AppStorage.write('marks/$id', renameButtonScores(marks, here));
+      // Something may have asked for them already (Support counts every
+      // score's bookmarks): those are empty.
+      ScoreMarks.forget(id);
       // Its bookmark items are the sender's: make this library's own.
       final m = ScoreMarks.of(id);
       final bookmarks = [...m.bookmarks];

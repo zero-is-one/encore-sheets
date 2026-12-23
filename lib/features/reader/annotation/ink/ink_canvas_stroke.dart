@@ -330,11 +330,15 @@ extension _Stroke on _InkCanvasState {
     if (kept.length != items.length) _s.eraseTo(widget.ink, widget.page, kept);
   }
 
+  /// The stylus's side button is held (on a mouse, the same bit is the
+  /// middle button).
+  static bool _sideButton(PointerEvent e) =>
+      e.kind == PointerDeviceKind.stylus &&
+      e.buttons & kSecondaryStylusButton != 0;
+
   /// The stylus's side button is held, and set to Undo.
   bool _undoButton(PointerEvent e) =>
-      e.kind != PointerDeviceKind.invertedStylus &&
-      e.buttons & kSecondaryStylusButton != 0 &&
-      StylusPrefs.shared.button == StylusAction.undo;
+      _sideButton(e) && StylusPrefs.shared.button == StylusAction.undo;
 
   /// The tool for this touch: an inverted stylus (its eraser end) erases,
   /// and the side button does what Settings › Stylus says.
@@ -352,7 +356,7 @@ extension _Stroke on _InkCanvasState {
     if (e.kind == PointerDeviceKind.invertedStylus) {
       return (tool: AnnotationTool.eraser, pen: null);
     }
-    if (e.buttons & kSecondaryStylusButton != 0) {
+    if (_sideButton(e)) {
       final flat = AnnotationSession.presets.where((p) => p.flat);
       switch (StylusPrefs.shared.button) {
         case StylusAction.eraser:

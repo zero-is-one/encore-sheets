@@ -82,6 +82,7 @@ class ImportJob {
                 unit.name,
                 scores: await importPackage(
                   await unit.files.single.readAsBytes(),
+                  cancelled: () => _cancelled,
                 ),
               )
             : await _import(unit, fingerprints);

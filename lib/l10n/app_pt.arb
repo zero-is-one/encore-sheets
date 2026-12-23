@@ -755,6 +755,8 @@
   "pagesInserted": "{count, plural, =1{1 página inserida} other{{count} páginas inseridas}} de {source}",
   "pagesSaveFailed": "Não foi possível salvar as páginas: {error}",
   "pagesStillChanging": "As páginas ainda estão sendo alteradas. Tente de novo em instantes.",
+  "pagesChangedMeanwhile": "As páginas mudaram enquanto você as reorganizava, por isso suas alterações não foram salvas. Abra-as de novo.",
+  "scoreInTrash": "Esta partitura está na lixeira. Recupere-a para fazer alterações.",
   "importFromFilesTitle": "De Arquivos",
   "importScanTitle": "Digitalizar com a câmera",
   "importScanDetail": "Recorte e endireitamento automáticos",

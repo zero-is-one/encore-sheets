@@ -1,13 +1,14 @@
 import 'dart:typed_data';
 
+import '../../core/known_problem.dart';
 import '../../core/library/earlier_versions.dart';
+import '../../core/library/library.dart';
 import '../../core/library/library_import.dart';
 import '../../core/library/pdf_pages.dart';
 import '../../core/library/pick_pdf.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/app_toast.dart';
 import '../import/job/import_report.dart';
-import '../reader/annotation/annotation_session.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/marks/bookmark_items.dart';
 import '../reader/marks/piece_pages.dart';
@@ -45,15 +46,58 @@ Future<T> withPagesInHand<T>(
 /// editor hides it when it opens: Undo would change the pages under it.
 Object pagesToast(int id) => (pagesOf: id);
 
+/// A score's PDF was replaced (by a sync) while its pages were being
+/// rearranged: the page numbers are those of the PDF before.
+class PagesChanged implements KnownProblem {
+  const PagesChanged();
+}
+
+/// Throws [PagesChanged] unless score [id] still has the PDF it had at
+/// [revision], and the ones pages are taken from theirs ([sources]).
+void _checkPages(int id, int revision, SourceVersions sources) {
+  if (Library.revisionOf(id) != revision ||
+      sources.entries.any((e) => versionOfSource(e.key) != e.value)) {
+    throw const PagesChanged();
+  }
+}
+
+/// The pages of other scores that were picked from, by [PagePick.source].
+typedef SourceVersions = Map<String, DocumentVersion>;
+
+/// What [source] shows now; null unless it's another score.
+DocumentVersion? versionOfSource(String source) {
+  final id = scoreOfSource(source);
+  final s = id == null ? null : Library.shared.tryById(id);
+  return s == null ? null : documentVersion(s);
+}
+
+/// [versionOfSource] for each source of [picks].
+SourceVersions versionsOf(List<PagePick> picks) => {
+  for (final p in picks) p.source: ?versionOfSource(p.source),
+};
+
+/// Those of [sources] that [picks] still take pages from.
+SourceVersions _only(SourceVersions sources, List<PagePick> picks) {
+  final used = {for (final p in picks) p.source};
+  return {
+    for (final e in sources.entries)
+      if (used.contains(e.key)) e.key: e.value,
+  };
+}
+
 /// Rewrites [score]'s PDF as the editor has it: see [rewritePages].
 Future<EarlierVersion> savePageEdits(
   Score score,
   PageEditorModel model,
-  PickedPdfs files,
-) => rewritePages(
+  PickedPdfs files, {
+  int? revision,
+  SourceVersions? sources,
+}) => rewritePages(
   score,
   model.picks,
   files: files,
+  revision: revision,
+  sources: sources,
   // Until Undo is gone.
   settle: undoToastDuration + const Duration(seconds: 1),
 );
@@ -62,30 +106,52 @@ Future<EarlierVersion> savePageEdits(
 /// audio's page turns to follow their pages. The score as it was goes to the Trash: returns that
 /// version, for Undo ([undoToEarlierVersion]). See [EarlierVersions.keep]
 /// for [settle]. The ink and marks of its pieces move too, those in the
-/// Trash included. There must be a page left.
+/// Trash included. There must be a page left, and the score must be in the
+/// library: one in the Trash is only changed once it is recovered. The
+/// picks are of the PDF the score had at [revision] ([Library.revisionOf];
+/// now, without it), and the scores in [sources] had then: throws
+/// [PagesChanged] when one has another by the time this one is written.
 Future<EarlierVersion> rewritePages(
   Score score,
   List<PagePick> picks, {
   PickedPdfs files = const {},
   Duration settle = Duration.zero,
+  int? revision,
+  SourceVersions? sources,
 }) async {
   if (picks.isEmpty) throw ArgumentError.value(picks, 'picks', 'no pages');
+  final from = revision ?? Library.revisionOf(score.id);
+  final others = _only(sources ?? versionsOf(picks), picks);
+  _checkPages(score.id, from, others);
   final library = Library.shared;
-  final now = library.liveScore(score.id) ?? score;
+  Score live() =>
+      library.liveScore(score.id) ?? (throw StateError('The score is gone'));
+  final now = live();
   final turns = [for (final p in picks) p.quarterTurns % 4];
   final turned = turns.any((t) => t != 0);
   final aspects = turned ? await pageAspects(now) : const <double>[];
   final bytes = await assemblePdf(now, picks, files: files);
+  live();
   adoptStrayPieces(now);
-  void finishNotes() => AnnotationSession.finishTyping({
-    now.id,
-    for (final i in library.itemsOf(now)) i.id,
-  });
-  finishNotes();
+  letGoOfInk(now);
   final before = await keepEarlierVersion(now, settle: settle);
-  await library.replacePdf(now, bytes);
-  // One begun while the PDF was written.
-  finishNotes();
+  var checked = false;
+  try {
+    await library.replacePdf(
+      now,
+      bytes,
+      check: () {
+        _checkPages(score.id, from, others);
+        live();
+        checked = true;
+      },
+    );
+  } on Object {
+    if (!checked) EarlierVersions.shared.remove(before);
+    rethrow;
+  }
+  // Again, for what was begun while the PDF was written.
+  letGoOfInk(now);
   // Inserted pages have no ink or marks of this score's.
   final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
   final starts = {
@@ -115,13 +181,19 @@ Future<EarlierVersion> rewritePages(
   return before;
 }
 
-/// Makes a new score of the selected pages, named [model.extractName].
+/// Makes a new score of the selected pages, named [model.extractName]. See
+/// [rewritePages] for [revision] and [sources].
 Future<Score> extractPages(
   Score score,
   PageEditorModel model,
   PickedPdfs files,
+  int revision,
+  SourceVersions sources,
 ) async {
+  final others = _only(sources, model.selectedPicks);
+  _checkPages(score.id, revision, others);
   final bytes = await assemblePdf(score, model.selectedPicks, files: files);
+  _checkPages(score.id, revision, others);
   final title = model.extractName;
   final made = await Library.shared.importPdf(
     bytes,

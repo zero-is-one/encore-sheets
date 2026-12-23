@@ -16,6 +16,7 @@ import 'backup.dart';
 import 'db/library_db.dart' show LibraryDb;
 import 'library_arrival.dart';
 import 'library_check.dart';
+import 'library_lock.dart';
 import 'library_recovery_files.dart';
 import 'library_replaced.dart';
 import 'recovery_plan.dart';
@@ -229,7 +230,7 @@ abstract final class LibraryRecovery {
     File copy, {
     required String Function(int id) nameFor,
     RecoveryCopy? of,
-  }) async {
+  }) => LibraryLock.run(() async {
     await _close();
     final zip = copy.path;
     final made = of?.made ?? (await Backups.infoOf(copy)).made;
@@ -239,17 +240,21 @@ abstract final class LibraryRecovery {
         LibraryReplaced.isOther(made, since, before: before);
     return _replace(zip, made: made, other: other, (fresh) async {
       final to = fresh.path;
-      await Isolate.run(() => RecoveryFiles.unpackDb(zip, to));
+      await _unpackDb(zip, to);
       final problem = await LibraryCheck.problemIn(fresh);
       if (problem != null) throw DamagedCopy(problem);
     }, nameFor);
-  }
+  });
+
+  /// Apart, so the isolate is sent these two paths and nothing around them.
+  static Future<void> _unpackDb(String zip, String to) =>
+      Isolate.run(() => RecoveryFiles.unpackDb(zip, to));
 
   /// Starts a new library holding every PDF still on this device, without
   /// markings or setlists, for when there's no copy to go back to.
   static Future<Recovered> rebuildFromPdfs({
     required String Function(int id) nameFor,
-  }) async {
+  }) => LibraryLock.run(() async {
     await _close();
     return _replace(null, (fresh) async {
       final db = LibraryDb.open(fresh, background: false);
@@ -260,7 +265,7 @@ abstract final class LibraryRecovery {
         await db.close();
       }
     }, nameFor);
-  }
+  });
 
   /// Puts the database [make] writes in place of the damaged one, with the
   /// other files of the backup [zip], and opens it. [other]: whether that's

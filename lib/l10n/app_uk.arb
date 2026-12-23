@@ -755,6 +755,8 @@
   "pagesInserted": "{count, plural, one{Вставлено {count} сторінку} few{Вставлено {count} сторінки} many{Вставлено {count} сторінок} other{Вставлено {count} сторінки}} з: {source}",
   "pagesSaveFailed": "Не вдалося зберегти сторінки: {error}",
   "pagesStillChanging": "Сторінки ще змінюються. Спробуйте ще раз за мить.",
+  "pagesChangedMeanwhile": "Сторінки змінилися, поки ви їх упорядковували, тому ваші правки не збережено. Відкрийте їх знову.",
+  "scoreInTrash": "Ця партитура в кошику. Відновіть її, щоб внести зміни.",
   "importFromFilesTitle": "З файлів",
   "importScanTitle": "Сканувати камерою",
   "importScanDetail": "Автообрізка й вирівнювання",

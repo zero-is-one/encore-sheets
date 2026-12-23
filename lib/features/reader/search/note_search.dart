@@ -49,9 +49,18 @@ class WrittenNotes {
     final order = {
       for (final (i, s) in Library.shared.visibleScores.indexed) s.id: i,
     };
+    // A piece keeps marks for pages of its book it no longer shows.
+    final pages = {
+      for (final s in Library.shared.visibleScores)
+        if (s.isItem) s.id: s.pages,
+    };
+    bool shows(WrittenNote n) => switch (pages[n.scoreId]) {
+      final count? => (n.page ?? 0) < count,
+      null => true,
+    };
     final found = [
       for (final n in all)
-        if (order.containsKey(n.scoreId))
+        if (order.containsKey(n.scoreId) && shows(n))
           if (foldValue(n.text) case final t when words.every(t.contains)) n,
     ];
     return found..sort((a, b) {

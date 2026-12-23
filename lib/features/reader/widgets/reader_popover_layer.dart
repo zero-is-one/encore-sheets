@@ -25,12 +25,13 @@ import 'reader_top_bar.dart';
 import 'score_dropdown.dart';
 
 /// What the toolbar popovers need from the reader. `lastPage` is the
-/// second page of a spread, else the same as `page`.
+/// second page of a spread, else the same as `page`. `document` is null
+/// when the score's PDF isn't here: then there are no bookmarks.
 typedef ReaderPopoverContext = ({
   Score score,
   Setlist? setlist,
   int setlistSlot,
-  PdfDocument document,
+  PdfDocument? document,
   int page,
   int lastPage,
   ScoreMarks marks,
@@ -327,14 +328,17 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
           onEditSetlist: does.onEditSetlist,
         ),
       },
-      ReaderPop.bookmarks => BookmarksPopover(
-        marks: at.marks,
-        document: at.document,
-        page: at.page,
-        top: top,
-        onGoTo: does.onGoTo,
-        onToast: does.onToast,
-      ),
+      ReaderPop.bookmarks => switch (at.document) {
+        final document? => BookmarksPopover(
+          marks: at.marks,
+          document: document,
+          page: at.page,
+          top: top,
+          onGoTo: does.onGoTo,
+          onToast: does.onToast,
+        ),
+        null => const SizedBox.shrink(),
+      },
       ReaderPop.practice => PracticePopover(
         tools: at.practice,
         onPinned: does.onDismiss,

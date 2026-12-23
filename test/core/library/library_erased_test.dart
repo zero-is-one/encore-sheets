@@ -42,6 +42,21 @@ void main() {
     expect(Library.shared.nextScoreId, greaterThan(gone.id));
   });
 
+  test('an erased score’s PDF doesn’t come back from a save that failed '
+      'before', () async {
+    final s = add('Gone');
+    final pdf = AppStorage.file('scores/${s.id}.pdf')
+      ..createSync(recursive: true);
+    Library.shared.update(s.copyWith(file: 'scores/${s.id}.pdf'));
+    File('${pdf.path}.before.tmp').writeAsStringSync('old');
+    Library.shared
+      ..trashScores([s.id])
+      ..emptyTrash();
+    await AppStorage.flush();
+    await Library.load();
+    expect(pdf.parent.listSync(), isEmpty);
+  });
+
   test('a score that expires in the Trash leaves its setlists', () async {
     var lib = Library.shared;
     final kept = add('Kept');

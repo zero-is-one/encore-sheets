@@ -5,6 +5,7 @@ import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:sqlite3/sqlite3.dart';
 
 import '../known_problem.dart';
+import '../library/library.dart';
 import 'app_storage.dart';
 
 /// Finding damage in the library's database. A full check reads the whole
@@ -64,6 +65,34 @@ abstract final class LibraryCheck {
       return 'SqliteException(${e.extendedResultCode}): ${e.message}';
     } finally {
       db?.close();
+    }
+  }
+
+  /// Whether the sound database file [db], a copy nothing has open, holds a
+  /// library the app can read: one without its state opens as if nothing
+  /// had ever been saved, and one with a value that can't be read not at
+  /// all. Brings it up to this version of the app.
+  static Future<bool> hasLibrary(File db) async {
+    if (!_hasState(db)) return false;
+    try {
+      await Library.readFrom(db, copy: true);
+      return true;
+    } on Object catch (e) {
+      if (!isDamage(e)) rethrow;
+      return false;
+    }
+  }
+
+  static bool _hasState(File db) {
+    final base = sqlite3.open(db.path, mode: OpenMode.readOnly);
+    try {
+      return base
+          .select("SELECT 1 FROM library_state WHERE key = 'state'")
+          .isNotEmpty;
+    } on SqliteException {
+      return false;
+    } finally {
+      base.close();
     }
   }
 

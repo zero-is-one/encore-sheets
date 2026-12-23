@@ -86,8 +86,9 @@ If the download stops, the app tries again by itself, or tap **Try again**. If y
 ### Trash
 
 - **Today** and **yesterday** in Trash follow the local calendar.
-- Deleted scores and setlists wait in **Trash** for 30 days, then they are erased for good. Tap **Recover** to bring one back, or **Delete** to erase just that one now and free its space; **Empty Trash** erases everything. After you delete something, the message at the bottom also has **Undo** and **Open Trash**.
+- Deleted scores and setlists wait in **Trash** for 30 days, then they are erased for good. Tap **Recover** to bring one back, or **Delete** to erase just that one now and free its space; **Empty Trash** erases everything. After you delete something, the message at the bottom also has **Undo** and **Open Trash**. When no scores are left, **Open Trash** is on the welcome screen too.
 - A score comes back with its markings, bookmarks and setlist places.
+- A deleted score keeps its place in its setlists and still plays there. To rearrange its pages or edit its details, recover it first.
 - A setlist comes back with its running order, empty slots, notes and details, in the folder it was in. If that folder is gone, it goes to the one above it. Scores of it that are still in Trash keep their places; scores erased since then are left out.
 - **Trash** also keeps a score as it was before you changed its pages or replaced its PDF, marked **Earlier version** with its page count and when it was changed. It holds the PDF with the ink, buttons, links and bookmarks it had then.
   **Restore** puts that version back in the score. The version it replaces goes to Trash in its turn, with any markings made since, so you can switch back. **Open as a separate score** makes a new score from it and leaves the current one alone. **Delete** erases it.

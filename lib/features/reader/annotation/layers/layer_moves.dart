@@ -1,3 +1,4 @@
+import '../annotation_session.dart';
 import '../ink/ink_model.dart';
 import 'score_layers.dart';
 
@@ -87,8 +88,14 @@ extension LayerMoves on ScoreInk {
     required int at,
   }) {
     if (owns(l) == own) return own ? _reorderOwn(l, at) : _reorderShared(l, at);
+    _finishTyping(l);
     return own ? _makeOwn(l, at) : _makeShared(l, at);
   }
+
+  /// Ends the notes being typed on any score with ink on [l]: moving it
+  /// makes that ink anew, and an open note would no longer find its own.
+  void _finishTyping(AnnotationLayer l) =>
+      AnnotationSession.finishTyping({id, ...ScoreInk.mayUse(l.id)});
 
   LayerChange _reorderOwn(AnnotationLayer l, int at) {
     final was = ownLayers.indexOf(l);
@@ -160,7 +167,9 @@ extension LayerMoves on ScoreInk {
       layer: l,
       copies: 0,
       undo: () {
-        if (!SharedLayers.all.remove(l)) return;
+        if (!SharedLayers.all.contains(l)) return;
+        _finishTyping(l);
+        SharedLayers.all.remove(l);
         _blend(blended);
         // Drawn on in another score meanwhile: that ink keeps a layer too.
         _handOut(l, except: id);
@@ -185,6 +194,7 @@ extension LayerMoves on ScoreInk {
       copies: copies.length,
       undo: () {
         if (SharedLayers.byId(l.id) != null) return;
+        AnnotationSession.finishTyping({id, ...copies.keys});
         // Renamed or hidden since: it stays so.
         l
           ..name = mine.name

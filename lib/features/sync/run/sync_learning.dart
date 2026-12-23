@@ -45,7 +45,8 @@ Future<void> rememberSync({
   // After sending, what's saved isn't [before] any more.
   if (plan.there.isEmpty && before != null && memory.sameAs(before)) return;
   final mark = await peer.remember(memory);
-  if (mark == null) return;
+  // What a restore put in place meanwhile doesn't come from this sync.
+  if (mark == null || !local.isCurrent) return;
   await PeerMemory.save(peer.id, mark: mark, memory: memory);
 }
 
@@ -60,7 +61,10 @@ SyncMemory withoutSent(SyncMemory known, SidePlan plan, Snapshot there) {
         final parts = {...?scores[score.uid]};
         for (final MapEntry(key: section, value: v) in score.sections.entries) {
           if (section != ScoreSection.annotations) {
-            parts.remove(section.name);
+            parts.removeWhere(
+              (name, _) =>
+                  name == section.name || name.startsWith('${section.name}/'),
+            );
             if (section == ScoreSection.audio) {
               parts.remove(SyncMemory.audioSettings);
             }
@@ -82,13 +86,16 @@ SyncMemory withoutSent(SyncMemory known, SidePlan plan, Snapshot there) {
           ..remove(from)
           ..remove(to);
       case PutGroup(:final kind, :final group):
-        groups.remove(SyncMemory.groupPart(kind, group.uid));
+        _forgetGroup(groups, SyncMemory.groupPart(kind, group.uid));
       case DeleteGroup(:final kind, :final uid):
-        groups.remove(SyncMemory.groupPart(kind, uid));
+        _forgetGroup(groups, SyncMemory.groupPart(kind, uid));
     }
   }
   return SyncMemory(scores: scores, groups: groups);
 }
+
+void _forgetGroup(Map<String, String> groups, String name) =>
+    groups.removeWhere((k, _) => k == name || k.startsWith('$name/'));
 
 /// [expected] with what a side [said] it really has: for the [touched]
 /// scores (null: all of them), and every group.

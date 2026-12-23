@@ -3,8 +3,10 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/app_work.dart';
 import '../../../core/device_id.dart';
 import '../../../core/device_name.dart';
+import '../../../core/keep_awake.dart';
 import '../local/applier.dart';
 import '../local/local_side.dart';
 import '../model/sync_event.dart';
@@ -14,6 +16,7 @@ import '../run/peer_memory.dart';
 import '../run/peer_records.dart';
 import '../run/staging.dart';
 import '../run/sync_learning.dart';
+import '../run/sync_peer.dart' show SyncCancelled;
 import 'connection.dart';
 import 'discovery.dart';
 import 'protocol.dart';
@@ -26,9 +29,13 @@ enum JoinPhase { idle, connecting, pairing, syncing, done, failed }
 /// show the pairing code, then follow along while the host does the work,
 /// giving it this library and its files and making the changes it sends.
 class DeviceJoiner extends ChangeNotifier {
-  DeviceJoiner({LocalSide? local}) : local = local ?? LocalSide();
+  DeviceJoiner({LocalSide? local, this.keepScreenOn})
+    : local = local ?? LocalSide();
 
   final LocalSide local;
+
+  /// Whether the screen is to stay on during a sync (null: yes).
+  final bool Function()? keepScreenOn;
 
   JoinPhase phase = JoinPhase.idle;
 
@@ -202,6 +209,8 @@ class DeviceJoiner extends ChangeNotifier {
         final plan = SidePlan.fromJson(
           ((m['plan'] as Map?) ?? const {}).cast(),
         );
+        // Edited here since the host read it: it reads it again.
+        await local.check(plan);
         // The host may never hear that they were made.
         if (PeerMemory.of(_peerId)?.memory case final known?) {
           final now = await local.saved(only: plan.touched);
@@ -221,6 +230,8 @@ class DeviceJoiner extends ChangeNotifier {
           'has': fingerprintsOf(now).toJson(),
         };
       case 'remember':
+        // A restore put another library here meanwhile.
+        if (!local.isCurrent) throw const SyncCancelled();
         await PeerMemory.save(
           _peerId,
           mark: m['mark']! as String,
@@ -248,7 +259,7 @@ class DeviceJoiner extends ChangeNotifier {
         log.add(e);
         notifyListeners();
       },
-    ).apply(plan);
+    ).apply(plan, check: local.check);
     await staging.clear();
     return n;
   }
@@ -282,15 +293,36 @@ class DeviceJoiner extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Ends the sync's hold on the app ([_hold]); null when it has none.
+  Completer<void>? _held;
+
+  /// While syncing, the screen stays on (a device that sleeps loses its
+  /// link), and the background isn't leaving the app.
+  void _hold() {
+    final on = phase == JoinPhase.syncing && !_disposed;
+    if (on == (_held != null)) return;
+    if (on) {
+      final held = _held = Completer<void>();
+      unawaited(AppWork.during(() => held.future));
+      if (keepScreenOn?.call() ?? true) KeepAwake.set(this, on: true);
+    } else {
+      _held?.complete();
+      _held = null;
+      KeepAwake.set(this, on: false);
+    }
+  }
+
   /// A sync still finishing here after the screen closed tells nobody.
   @override
   void notifyListeners() {
+    _hold();
     if (!_disposed) super.notifyListeners();
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _hold();
     _attempt++;
     unawaited(stopSearching());
     unawaited(_close());

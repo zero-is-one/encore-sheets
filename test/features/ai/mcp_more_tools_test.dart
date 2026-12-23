@@ -55,6 +55,49 @@ void main() {
     return (jsonDecode(r.body) as Map).cast();
   }
 
+  test('a long call gets through; one too long is told so', () async {
+    final token = await pair();
+    Future<Reply> call(int length) => client.rpc(
+      'tools/call',
+      token: token,
+      params: {
+        'name': 'list_scores',
+        'arguments': {'query': 'x' * length},
+      },
+    );
+    expect((await call(3 * 1024 * 1024)).status, 200);
+    final r = await call(9 * 1024 * 1024);
+    expect(r.status, 413);
+    final error = (jsonDecode(r.body) as Map)['error'] as Map;
+    expect(error['message'], contains('Split it into several calls'));
+    // Other pages stay small.
+    final other = await client.send('POST', '/pair', body: 'x' * 300 * 1024);
+    expect(other.status, isNot(200));
+  });
+
+  test('one bookmark changed twice at once is refused whole', () async {
+    final token = await pair();
+    final book = Library.shared.scores.firstWhere((s) => !s.isItem);
+    final marks = ScoreMarks.of(book.id);
+    marks.bookmarks
+      ..clear()
+      ..add(Bookmark(title: 'Trio', start: 0, color: const Color(0xFFF5B841)));
+    addTearDown(() => ScoreMarks.forget(book.id));
+    final listed = await client.tool('list_bookmarks', token, {
+      'score_id': book.id,
+    });
+    final r = await client.tool('update_bookmarks', token, {
+      'score_id': book.id,
+      'fingerprint': listed['fingerprint'],
+      'changes': [
+        {'index': 0, 'title': 'Minuet'},
+        {'index': 0, 'first_page': 1},
+      ],
+    });
+    expect(r['error'], contains('twice'));
+    expect(marks.bookmarks.single.title, 'Trio');
+  });
+
   test('bookmarks: add pieces of a book, list, remove', () async {
     final token = await pair();
     final book = Library.shared.scores.firstWhere(
@@ -90,8 +133,48 @@ void main() {
     expect(Library.shared.scores.length, before + 1);
     expect(Library.shared.byId(itemId).title, 'Blue Tune');
 
+    // The user adds one before it meanwhile: the index is another's now.
+    final theirs = Bookmark(
+      title: 'A tune',
+      start: 0,
+      color: const Color(0xFF111111),
+    );
+    ScoreMarks.of(book.id)
+      ..bookmarks.add(theirs)
+      ..changed();
+    final had = ScoreMarks.of(book.id).bookmarks.length;
+    for (final (tool, what) in [
+      (
+        'remove_bookmarks',
+        {
+          'indexes': [mine['index']],
+        },
+      ),
+      (
+        'update_bookmarks',
+        {
+          'changes': [
+            {'index': mine['index'], 'title': 'Other'},
+          ],
+        },
+      ),
+    ]) {
+      final refused = await client.tool(tool, token, {
+        'score_id': book.id,
+        'fingerprint': added['fingerprint'],
+        'skip_backup': true,
+        ...what,
+      });
+      expect(refused['error'], contains('list_bookmarks'));
+    }
+    expect(ScoreMarks.of(book.id).bookmarks, hasLength(had));
+    ScoreMarks.of(book.id)
+      ..bookmarks.remove(theirs)
+      ..changed();
+
     final removed = await client.tool('remove_bookmarks', token, {
       'score_id': book.id,
+      'fingerprint': added['fingerprint'],
       'indexes': [mine['index']],
       'skip_backup': true,
     });

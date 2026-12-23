@@ -90,10 +90,13 @@ abstract class SyncPeer {
   Future<void> close() async {}
 }
 
-/// The other side changed while this sync ran: read it again and merge
+/// Either side changed while this sync ran: read them again and merge
 /// again.
 class SyncConflict implements Exception {
-  const SyncConflict();
+  const SyncConflict({this.edited = false});
+
+  /// It's a device that was edited, not a folder another device wrote.
+  final bool edited;
 
   @override
   String toString() => 'SyncConflict';

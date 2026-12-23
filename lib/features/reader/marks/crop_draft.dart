@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/library/library.dart' show DocumentVersion;
+
 /// A page's crop box (page fractions) and straightening angle.
 typedef CropBox = ({Rect rect, double angle});
 
@@ -7,12 +9,17 @@ typedef CropBox = ({Rect rect, double angle});
 /// page whose handles show ([page]). In Two pages, tapping the other page
 /// of the spread makes it the one being edited; each keeps its own box.
 class CropDraft extends ChangeNotifier {
-  CropDraft({required int page, required this.saved}) : _page = page {
+  CropDraft({required int page, required this.saved, this.version})
+    : _page = page {
     _visit(page);
     changed.add(page);
   }
 
   static const initial = Rect.fromLTRB(0.06, 0.04, 0.94, 0.96);
+
+  /// The pages this was started on: a box is a place on one of them, and
+  /// may be on another once they change.
+  final DocumentVersion? version;
 
   /// Page p's box to start from: its saved one.
   final CropBox Function(int p) saved;

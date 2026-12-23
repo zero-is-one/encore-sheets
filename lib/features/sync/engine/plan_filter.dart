@@ -2,6 +2,7 @@ import '../../../core/models/score_section.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
+import 'category_uids.dart';
 import 'hold_pages.dart';
 import 'planner.dart' show sharedLayerIdsIn, stampIdsIn;
 
@@ -21,7 +22,9 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
       out.contains((side: side, lane: lane, uid: uid));
   for (final side in SyncSide.values) {
     final from = plan.of(side);
-    final to = result.of(side);
+    final to = result.of(side)
+      ..audio = from.audio
+      ..oldTurns.addAll(from.oldTurns);
     final droppedNew = <String>{};
     final books = {
       for (final op in from.ops)
@@ -43,6 +46,10 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
           }
           to.ops.add(op);
         case PutScore(:final score):
+          if (score.sections.containsKey(ScoreSection.audio) &&
+              left(side, Lane.audio, score.uid)) {
+            to.oldTurns.add(score.uid);
+          }
           final parts = {
             for (final e in score.sections.entries)
               if (!left(side, laneOf(e.key), score.uid)) e.key: e.value,
@@ -67,9 +74,11 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   for (final MapEntry(key: uid, value: pages) in plan.otherPages.entries) {
     final to = pages.to;
     if (to == null) continue;
-    // Left out itself, or something on the old pages that has to move along.
+    // Left out itself, or something on the old pages that has to move along
+    // or go.
     final theirs = pages.had[to.other]!;
     if (!left(to, Lane.details, uid) &&
+        !leavesPieces(uid, result.of(to).ops, pages.had[to]!, theirs) &&
         !pages.had[to]!.values.any(
           (s) =>
               left(to, Lane.annotations, s.uid) &&
@@ -80,10 +89,26 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
         )) {
       continue;
     }
+    // On the pages that stay, they aren't gone.
+    result
+        .of(to)
+        .ops
+        .removeWhere((o) => o is TrashScore && pages.lost.contains(o.uid));
     for (final side in SyncSide.values) {
       holdPages(uid, result.of(side).ops, pages.had[side]!);
     }
   }
+  // Its scores go by the categories a side's library has then.
+  for (final side in SyncSide.values) {
+    result.categoryUids[side]!.addAll(plan.categoryUids[side]!);
+    result.renamedValues[side]!.addAll(plan.renamedValues[side]!);
+    undoCategoryUids(
+      result,
+      side,
+      (library) => left(side, Lane.groups, library),
+    );
+  }
+  keepCategoryUids(result);
   for (final side in SyncSide.values) {
     final from = plan.of(side);
     final to = result.of(side);

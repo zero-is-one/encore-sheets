@@ -172,7 +172,7 @@ Future<CloudAccount?> connectOneDrive(
       final name = await OneDriveDrive.whoAmI(tokens.access, client: client);
       return (tokens: tokens, name: name);
     },
-    save: (tokens, name) => (accounts ?? CloudAccounts.shared).add(
+    save: (tokens, name) => (accounts ?? CloudAccounts.shared).connected(
       service: CloudService.oneDrive,
       name: name,
       secret: jsonEncode(tokens.toJson()),

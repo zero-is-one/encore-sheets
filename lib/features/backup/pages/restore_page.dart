@@ -166,6 +166,9 @@ class _RestorePageState extends State<RestorePage> {
         try {
           final places = BackupPlaces.shared;
           await places.hold(() async {
+            if (LibraryRestore.shared.reads(place.where)) {
+              throw StateError('A restore still takes files from there');
+            }
             // Opened with nothing being saved: it must know every copy.
             final folder = await places.openFolder(place.where);
             await folder.remove([copy]);

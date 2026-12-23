@@ -50,7 +50,7 @@ void main() {
     final store = CloudAccounts.load();
     final here = await store.add(
       service: CloudService.dropbox,
-      name: 'Anna',
+      name: 'anna@example.com',
       secret: 'token',
     );
     AppStorage.write('cloud-accounts', {
@@ -141,6 +141,58 @@ void main() {
     expect(saved.readAsStringSync(), contains('Anna'));
   });
 
+  test('connecting the same login again keeps the account, whatever refers '
+      'to it', () async {
+    final store = CloudAccounts.load();
+    Future<CloudAccount> dropbox(String name, String secret) async {
+      // Ids are made of the time.
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      return store.connected(
+        service: CloudService.dropbox,
+        name: name,
+        secret: secret,
+      );
+    }
+
+    final anna = await dropbox('anna@example.com', 'one');
+    store.setSignedOut(anna.id, true);
+    final again = await dropbox('anna@example.com', 'two');
+    expect((again.id, again.signedOut), (anna.id, false));
+    expect(await store.secret(anna), 'two');
+    // As when it was signed in again from its place.
+    expect((await store.reconnect(anna, again))!.id, anna.id);
+    expect(await store.secret(anna), 'two');
+
+    // Another one, and names two people may have.
+    final bo = await dropbox('bo@example.com', 'three');
+    final some = await dropbox('Dropbox', 'four');
+    final other = await dropbox('Dropbox', 'five');
+    expect({anna.id, bo.id, some.id, other.id}, hasLength(4));
+
+    // Signed in as Bo in Anna's place: hers doesn't become his, whose
+    // folder two places would then clear.
+    store.setSignedOut(anna.id, true);
+    expect(await store.reconnect(anna, bo, known: true), isNull);
+    final still = store.byId(anna.id)!;
+    expect((still.name, still.signedOut), ('anna@example.com', true));
+    expect(await store.secret(anna), 'two');
+    // Nor does one whose name doesn't say whose it is.
+    expect(await store.reconnect(some, bo, known: true), isNull);
+    expect(store.byId(some.id)!.name, 'Dropbox');
+    expect(await store.secret(some), 'four');
+
+    Future<CloudAccount> server(String host, String name) => store.connected(
+      service: CloudService.nextcloud,
+      name: name,
+      server: 'https://$host/dav/anna/',
+      user: 'anna',
+      secret: 'password',
+    );
+    final home = await server('home', 'anna@home');
+    expect((await server('home', 'Anna (home)')).id, home.id);
+    expect((await server('work', 'anna@home')).server, contains('work'));
+  });
+
   test('marks an account signed out, and signs it back in in place', () async {
     final store = CloudAccounts.load();
     final old = await store.add(
@@ -163,7 +215,7 @@ void main() {
     );
     final back = await store.reconnect(store.byId(old.id)!, fresh);
 
-    expect(back.id, old.id);
+    expect(back!.id, old.id);
     expect(back.signedOut, isFalse);
     expect(back.name, 'Anna (cloud.example.com)');
     await AppStorage.flush();
@@ -171,5 +223,47 @@ void main() {
     expect(again.all.map((a) => a.id), [old.id]);
     expect(await again.secret(again.all.single), 'new-app-password');
     expect(secrets.values, ['new-app-password']);
+  });
+
+  test('an account that may be another is kept apart, restored or signed '
+      'in', () async {
+    final store = CloudAccounts.load();
+    final home = await store.add(
+      service: CloudService.webDav,
+      name: 'anna@cloud.example.com',
+      server: 'https://cloud.example.com/home/',
+      user: 'anna',
+    );
+    final sources = {
+      'some-score': {'from': 'cloud', 'account': 'work'},
+    };
+    AppStorage.write('cloud-accounts', {
+      'accounts': [
+        {
+          ...home.toJson(),
+          'id': 'work',
+          'server': 'https://cloud.example.com/work/',
+        },
+      ],
+    });
+    AppStorage.write('pdf-sources', sources);
+    store.mergeRestored();
+    expect([for (final a in store.all) a.id], [home.id, 'work']);
+    expect(AppStorage.read('pdf-sources'), sources);
+
+    Future<CloudAccount> google(String name, String secret) async {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      return store.signedIn(
+        service: CloudService.googleDrive,
+        name: name,
+        secret: secret,
+      );
+    }
+
+    final one = await google('Google Drive', 'one');
+    expect((await google('Google Drive', 'two')).id, isNot(one.id));
+    expect(await store.secret(one), 'one');
+    final anna = await google('anna@example.com', 'three');
+    expect((await google('anna@example.com', 'four')).id, anna.id);
   });
 }

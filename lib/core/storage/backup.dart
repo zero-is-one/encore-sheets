@@ -11,6 +11,8 @@ import 'app_storage.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
 import 'library_arrival.dart';
+import 'library_check.dart';
+import 'library_lock.dart';
 import 'library_replaced.dart';
 import 'restore_files.dart';
 
@@ -86,6 +88,8 @@ abstract final class Backups {
     final out = <String, String>{};
     for (final e in Directory(root).listSync(recursive: true)) {
       if (e is! File || e.path.endsWith('.tmp')) continue;
+      // On its way in by a sync.
+      if (e.path.endsWith('.sync')) continue;
       // The database goes in as a copy taken at once ([_withLibrary]).
       if (e.uri.pathSegments.last.startsWith(LibraryDb.fileName)) continue;
       if (!full && e.path.toLowerCase().endsWith('.pdf')) continue;
@@ -393,10 +397,12 @@ abstract final class Backups {
     bool settings = true,
     bool bindings = true,
     bool Function(String relative)? keep,
-  }) => _restore(
-    (bytes: zip, path: null),
-    parts: _parts(settings: settings, bindings: bindings),
-    keep: keep,
+  }) => LibraryLock.run(
+    () => _restore(
+      (bytes: zip, path: null),
+      parts: _parts(settings: settings, bindings: bindings),
+      keep: keep,
+    ),
   );
 
   /// [restore] from the backup file at [file], read a part at a time.
@@ -408,11 +414,13 @@ abstract final class Backups {
     bool bindings = true,
     bool Function(String relative)? keep,
     void Function()? replaced,
-  }) => _restore(
-    (bytes: null, path: file.path),
-    parts: _parts(settings: settings, bindings: bindings),
-    keep: keep,
-    replaced: replaced,
+  }) => LibraryLock.run(
+    () => _restore(
+      (bytes: null, path: file.path),
+      parts: _parts(settings: settings, bindings: bindings),
+      keep: keep,
+      replaced: replaced,
+    ),
   );
 
   static Future<void> _restore(

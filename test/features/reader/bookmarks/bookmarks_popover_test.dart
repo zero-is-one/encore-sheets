@@ -131,6 +131,30 @@ void main() {
     expect(find.text('No bookmark matches “zzz”'), findsOneWidget);
   });
 
+  testWidgets('after the editor, the search is empty and lists them all', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      _b('Exposition', 0, 3),
+      _b('Development', 4, 7),
+    ], id: _nextId--);
+    for (final open in [
+      find.byIcon(TablerIcons.dots),
+      find.text('Bookmark this page'),
+    ]) {
+      await tester.enterText(find.byType(TextField), 'dev');
+      await tester.pump();
+      expect(find.text('Exposition'), findsNothing);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(find.byType(BookmarkEditor), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.text('dev'), findsNothing);
+      expect(find.text('Exposition'), findsOneWidget);
+    }
+  });
+
   testWidgets('a songbook is a wide index; title sort adds the rail', (
     tester,
   ) async {

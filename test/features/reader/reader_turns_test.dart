@@ -11,6 +11,7 @@ import 'package:encore_sheets/features/reader/browse/browse_models.dart'
     show ScoreSort;
 import 'package:encore_sheets/features/reader/browse/score_sort.dart';
 import 'package:encore_sheets/features/reader/display_modes.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_gestures.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
@@ -445,6 +446,42 @@ void main() {
     expect((shown(), page(tester)), (all[0].id, 3));
     await next(tester);
     expect((shown(), page(tester)), (all[1].id, 0));
+    await closeReader(tester);
+  });
+
+  testWidgets('scrolling, half a page back from the top goes to the score '
+      'before', (tester) async {
+    GeneralSettings.shared.flip = FlipScores.library;
+    addTearDown(GeneralSettings.shared.reset);
+    final all = [...Library.shared.visibleScores];
+    sortScores(all, ScoreSort.title);
+    Library.bumpRevision(all[1].id);
+    openPdf(all[0], FakePdf(4));
+    openPdf(all[1], FakePdf(3));
+    ScoreMarks.of(all[1].id).buttons
+      ..clear()
+      ..add(
+        PageButton(
+          page: 0,
+          at: const Offset(0.5, 0.2),
+          label: 'Half back',
+          action: ButtonAction.halfBack,
+        ),
+      );
+    addTearDown(() => ScoreMarks.forget(all[1].id));
+    await pumpReader(tester, [all[1]], display: (o) => o.continuous = true);
+    int shown() =>
+        tester.widget<ReaderScreen>(find.byType(ReaderScreen)).score.id;
+    // Further down it goes back half a screen.
+    final view = tester.state<ScoreViewState>(find.byType(ScoreView));
+    expect(view.scrollBy(0.2), isTrue);
+    await tester.pump();
+    await tester.tap(find.text('Half back'));
+    await settleReader(tester);
+    expect(shown(), all[1].id);
+    await tester.tap(find.text('Half back'));
+    await settleReader(tester);
+    expect(shown(), all[0].id);
     await closeReader(tester);
   });
 

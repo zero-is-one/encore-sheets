@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -129,6 +130,51 @@ void main() {
     expect(await tester.runAsync(days), [4, 3]);
     expect(Directory('${tmp.path}/backups/files').listSync(), hasLength(2));
     expect(find.textContaining('no older backups to delete'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the older copies stay while a restore needs one', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await put(1);
+      await put(2);
+    });
+    final state = File('${tmp.path}/backup-restore.json');
+    final waiting = {
+      'from': whereToJson((kind: PlaceKind.device, ref: '')),
+      'files': 1,
+      'bytes': 1,
+      'left': [
+        {'p': 'scores/1.pdf', 'h': _hash(1), 's': 1024 * 1024},
+      ],
+    };
+    // Begun after they were found.
+    await open(tester);
+    state.writeAsStringSync(jsonEncode(waiting));
+    await tester.tap(find.byType(AmberButton));
+    await tester.pump();
+    await tester.tap(find.text('Delete'));
+    await settle(tester);
+    expect(File('${tmp.path}/backups/files/${_hash(1)}').existsSync(), isTrue);
+    expect(find.byType(AmberButton), findsNothing);
+
+    // One that replaces a library which still needs it.
+    state.writeAsStringSync(
+      jsonEncode({
+        'from': whereToJson((kind: PlaceKind.cloud, ref: 'x')),
+        'left': <Object?>[],
+        'was': waiting,
+      }),
+    );
+    await tester.pumpWidget(const SizedBox());
+    await open(tester);
+    expect(find.byType(AmberButton), findsNothing);
+
+    state.deleteSync();
+    await tester.pumpWidget(const SizedBox());
+    await open(tester);
+    expect(find.byType(AmberButton), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
   });
 

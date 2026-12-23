@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/display_modes.dart';
+import 'package:encore_sheets/features/reader/practice/piano/piano_controller.dart';
 import 'package:encore_sheets/features/reader/reader_gestures.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/score_view/score_view.dart';
@@ -183,6 +184,28 @@ void main() {
     expect(readerView(tester).page, 0);
     await ticks(8);
     expect(readerView(tester).page, greaterThan(0));
+    await closeReader(tester);
+  });
+
+  testWidgets("the metronome's turns leave Reflow's scroll speed alone", (
+    tester,
+  ) async {
+    openPdf(a, FakePdf(3));
+    await pumpReader(
+      tester,
+      [a],
+      display: (o) => o
+        ..view = ViewMode.reflow
+        ..reflowScroll = true,
+    );
+    final speed = DisplayModes.live.reflowSpeed;
+    PianoController.shared.tuning!.metronome.onAutoTurn!();
+    await tester.pump();
+    expect(DisplayModes.live.reflowSpeed, speed);
+    // A pedal still changes it.
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pump();
+    expect(DisplayModes.live.reflowSpeed, speed + 1);
     await closeReader(tester);
   });
 

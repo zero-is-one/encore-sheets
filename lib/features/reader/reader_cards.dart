@@ -264,6 +264,9 @@ extension _FileTab on _ReaderScreenState {
   void _rearrange(Score of) {
     final score = Library.shared.parentOf(of) ?? of;
     if (score.isItem) return;
+    if (Library.shared.isTrashed(score.id)) {
+      return showInTrashToast(Overlay.of(context, rootOverlay: true), score);
+    }
     _update(() => _rearranging = true);
     unawaited(
       PageEditorScreen.open(context, score: score).whenComplete(() {

@@ -39,6 +39,10 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
   final _add = TextEditingController();
   final _addFocus = FocusNode();
 
+  /// Each value's row, kept through a rename: the tap that ends the
+  /// rename can be on the row's own menu.
+  final _rows = <String, Key>{};
+
   Library get _lib => Library.shared;
   ScoreCategory get _c => widget.category;
 
@@ -195,12 +199,14 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
             proxyDecorator: (child, _, _) =>
                 Material(color: Colors.transparent, child: child),
             itemBuilder: (context, i) => CategoryValueRow(
-              key: ValueKey('value:${_c.values[i]}'),
+              key: _rows[_c.values[i]] ??= UniqueKey(),
               libraryUid: widget.libraryUid,
               category: _c,
               value: _c.values[i],
               index: i,
               color: color,
+              onRenaming: (to) =>
+                  _rows[to] = _rows.remove(_c.values[i]) ?? UniqueKey(),
             ),
           ),
         ),

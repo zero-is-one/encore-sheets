@@ -72,7 +72,8 @@ extension on Planner {
     final d = (v.data as Map?) ?? const {};
     final marks = (d['marks'] as Map?) ?? const {};
     final found = [marks['crops'], marks['bookmarks'], d['era'], d['key']];
-    final own = [d['rating'], d['difficulty'], d['practice']];
+    final practice = practiceView(d['practice'], d['key']);
+    final own = [d['rating'], d['difficulty'], practice];
     return found.any(_has) && !own.any(_has) ? 1 : 2;
   }
 
@@ -84,7 +85,9 @@ extension on Planner {
       final marks = (d['marks'] as Map?) ?? const {};
       return {
         for (final MapEntry(:key, :value) in d.entries)
-          if (!const {'marks', 'era', 'key'}.contains(key)) key: value,
+          if (!const {'marks', 'era', 'key', 'practice'}.contains(key))
+            key: value,
+        'practice': practiceView(d['practice'], d['key']),
         for (final MapEntry(:key, :value) in marks.entries)
           if (!const {'crops', 'bookmarks'}.contains(key)) 'marks/$key': value,
       };

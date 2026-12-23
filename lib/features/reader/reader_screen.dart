@@ -12,13 +12,16 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/keep_awake.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/library/library.dart' show DocumentVersion, documentVersion;
+import '../../core/library/library.dart'
+    show ArrivingScores, DocumentVersion, documentVersion;
 import '../../core/models/setlist_rearrange.dart';
 import '../../core/pdf/page_shape.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/storage/pending_files.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../core/widgets/arriving_pdf_notice.dart';
+import '../../core/widgets/missing_pdf_notice.dart';
 import '../../core/widgets/save_warning.dart';
 import '../../core/widgets/score_document.dart';
 import '../../core/widgets/score_thumbnails.dart';
@@ -54,6 +57,7 @@ import '../share/share_export.dart';
 import '../share/share_score_pdfs.dart';
 import '../share/widgets/print_choice_dialog.dart';
 import '../sync/ui/sync_card.dart';
+import '../trash/in_trash_toast.dart';
 import '../trash/trash.dart';
 import '../trash/trash_card.dart';
 import '../windows/score_windows.dart';
@@ -166,6 +170,7 @@ part 'reader_in_front.dart';
 part 'reader_locks.dart';
 part 'reader_marks.dart';
 part 'reader_neighbours.dart';
+part 'reader_no_pdf.dart';
 part 'reader_note.dart';
 part 'reader_page_turns.dart';
 part 'reader_piece_marks.dart';
@@ -365,7 +370,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     _annotation
       ..onStylusDown = (() => _stylusReturn?.cancel())
       ..onStylusUp = _stylusLifted
-      ..onStep = _followUndo;
+      ..onStep = _followUndo
+      ..showsPage = _showsPage;
     _applySystemSettings();
     GeneralSettings.shared.addListener(_settingsChanged);
     DisplayModes.changed.addListener(_displayReceived);
@@ -467,7 +473,14 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// Builds again (the marks, the presenter, and the library once it
   /// really changed).
   void _libraryChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (_crop case final c? when _cropOutdated(c)) _cancelCrop();
+    setState(() {
+      if (_editor?.outdated ?? false) {
+        _closeEditor();
+        _editor = ActionButtonsEditor(_marks);
+      }
+    });
   }
 
   @override
@@ -587,7 +600,9 @@ class _ReaderScreenState extends State<ReaderScreen>
     // this one goes.
     _lastPages[_current.id] = _page;
     // A note being typed is done once its page turns away.
-    _annotation.finishText();
+    _annotation
+      ..finishText()
+      ..dropUnseenSelection();
     _closeNote();
     _cropFollows();
     if (full || _turnShowsElsewhere) return setState(() {});

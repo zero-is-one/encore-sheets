@@ -82,7 +82,12 @@ class FsbImportJob {
       }
       if (choices.skipTitles.contains(u.title)) continue;
       if ((u.item, u.pdf.existing) case (_?, final book?)
-          when bookChanged(library, book, u.pdf.pages)) {
+          when bookChanged(
+            library,
+            book,
+            u.pdf.pages,
+            samePdf: u.pdf.samePdf,
+          )) {
         // Its page numbers would name other pages of the book here.
         result.note(OtherAppNote.pagesDiffer);
         continue;
@@ -101,6 +106,11 @@ class FsbImportJob {
     await library.releaseIdsAhead();
     return result;
   }
+
+  /// Whether [had] holds [pdf], still, with the pages it had when the
+  /// import looked.
+  bool _samePdf(FsPdf pdf, Score had) =>
+      pdf.samePdf && !source.fingerprints.movedSince(had);
 
   /// Notes the score [u] became, as soon as it's made: a part that can't
   /// be read after that doesn't cost it its place in the setlists.
@@ -144,7 +154,7 @@ class FsbImportJob {
   }
 
   /// Puts the chosen parts of [u] onto [had], the library's score for it.
-  /// Bookmarks only go on when [had] still has the PDF's number of pages.
+  /// Bookmarks only go on when [had] still has the PDF's pages.
   Future<void> _onExisting(FsUnit u, Score had) async {
     final meta = u.pdf.meta;
     if (u.item == null && meta == null) return;
@@ -157,10 +167,15 @@ class FsbImportJob {
     }
     final pageMarks = meta.bookmarks.any((b) => !b.isRange);
     if (choices.has(OtherAppPart.bookmarks) && pageMarks) {
-      if (library.byId(had.id).pages == u.pdf.pages) {
-        _bookmarks(u, meta, had.id);
-      } else {
+      if (bookChanged(
+        library,
+        had,
+        u.pdf.pages,
+        samePdf: _samePdf(u.pdf, had),
+      )) {
         result.note(OtherAppNote.pagesDiffer);
+      } else {
+        _bookmarks(u, meta, had.id);
       }
     }
     final (audioId, audio) = await _audio(meta, had.id);

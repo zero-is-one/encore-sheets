@@ -755,6 +755,8 @@
   "pagesInserted": "{count, plural, =1{עמוד אחד נוסף} two{שני עמודים נוספו} other{{count} עמודים נוספו}} מ־{source}",
   "pagesSaveFailed": "לא ניתן לשמור את העמודים: {error}",
   "pagesStillChanging": "העמודים עדיין משתנים. כדאי לנסות שוב בעוד רגע.",
+  "pagesChangedMeanwhile": "העמודים השתנו בזמן הסידור מחדש, ולכן העריכות שלך לא נשמרו. יש לפתוח אותם שוב.",
+  "scoreInTrash": "היצירה הזו באשפה. יש לשחזר אותה כדי לערוך שינויים.",
   "importFromFilesTitle": "מהקבצים",
   "importScanTitle": "סריקה במצלמה",
   "importScanDetail": "חיתוך ויישור אוטומטיים",

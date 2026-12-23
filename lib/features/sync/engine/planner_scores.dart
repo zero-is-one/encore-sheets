@@ -66,9 +66,23 @@ extension on Planner {
         options.rule == MergeRule.newest &&
         !(back?.isAfter(goneAt) ?? false) &&
         _untouched(x);
+    // Its page went with it from the pages both sides get. What was changed
+    // of it since goes to the Trash too.
+    final book = _moved[x.parent];
+    final lostPage =
+        goneAt != null &&
+        options.rule == MergeRule.newest &&
+        book != null &&
+        !book.held &&
+        book.from == other;
+    if (lostPage) _lostPages.add(x.uid);
     final deleted =
-        goneAt != null && (untouched || goneAt.isAfter(x.lastEdited));
-    if (goneAt != null && options.rule == MergeRule.newest && !untouched) {
+        goneAt != null &&
+        (untouched || lostPage || goneAt.isAfter(x.lastEdited));
+    if (goneAt != null &&
+        options.rule == MergeRule.newest &&
+        !untouched &&
+        !lostPage) {
       plan.byClock.add((lane: Lane.trash, uid: x.uid));
     }
     // true: give it to the other side; false: delete it here; null: skip.
@@ -110,7 +124,7 @@ extension on Planner {
         x,
         goneAt == null
             ? now.toUtc()
-            : untouched
+            : untouched || lostPage
             ? _after(goneAt, x.lastEdited)
             : goneAt,
       );
@@ -135,6 +149,16 @@ extension on Planner {
                 name.substring(SyncMemory.ink.length + 1),
           };
           if (keys.any((k) => was(k) != (v.inkKeys[k] ?? ''))) return false;
+        case ScoreSection.details:
+          if (_paired.contains(x.uid) ||
+              !piecesUntouched(
+                memory?.scores[x.uid],
+                section.name,
+                v.shortKey,
+                sectionPiecesOf(section, v),
+              )) {
+            return false;
+          }
         default:
           if (_was(x.uid, section.name) != v.shortKey) return false;
       }

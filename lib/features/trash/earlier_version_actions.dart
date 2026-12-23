@@ -8,6 +8,7 @@ import '../../core/library/pdf_sources.dart';
 import '../../core/models/score.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/storage/save_trouble.dart';
+import '../reader/annotation/annotation_session.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
 import '../reader/marks/bookmark_items.dart';
@@ -68,6 +69,19 @@ Map<String, Object?> _pieceContent(Score piece) => {
   _audioCues: PracticeCues.toJson(piece.id),
 };
 
+/// The pages of [score] are about to change: ends the notes being typed on
+/// it and its pieces, and lets go of the ink chosen there, which is known by
+/// its place on its page.
+void letGoOfInk(Score score) {
+  final ids = {
+    score.id,
+    for (final i in Library.shared.itemsOf(score)) i.id,
+    for (final i in Library.shared.trashedItemsOf(score)) i.id,
+  };
+  AnnotationSession.finishTyping(ids);
+  ids.forEach(AnnotationSession.inkEditedElsewhere);
+}
+
 /// The score [v] is a version of, if it's in the library (not the Trash).
 Score? scoreOfVersion(EarlierVersion v) {
   final s = Library.shared.scoreByUid(v.uid);
@@ -81,6 +95,8 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
   if (score == null) return false;
   final content = await EarlierVersions.shared.read(v);
   final revision = Library.revisionOf(score.id);
+  // Kept with what's replaced.
+  letGoOfInk(score);
   // The limits wait until [v] is back: it may be the one over them.
   // A PDF that's gone missing can't be kept, but can be put back.
   final replaced = Library.isMissing(score)
@@ -100,12 +116,13 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
 }
 
 /// Undoes the page edit that [v] was kept for, leaving nothing in the
-/// Trash.
-Future<void> undoToEarlierVersion(EarlierVersion v) async {
+/// Trash. False when the score isn't in the library.
+Future<bool> undoToEarlierVersion(EarlierVersion v) async {
   final score = scoreOfVersion(v);
-  if (score == null) return;
+  if (score == null) return false;
   await _putBack(score, await EarlierVersions.shared.read(v), v);
   await _removeSaved(v);
+  return true;
 }
 
 /// Erases [v], whose ink and marks were just put back, once they're saved
@@ -126,6 +143,7 @@ Future<void> _putBack(
   final changedAt = version.changedAt;
   await library.replacePdf(score, content.pdf);
   PdfSources.shared.replaced(score.uid, version.source);
+  letGoOfInk(score);
   ScoreInk.of(score.id).restorePackage(content.ink);
   final marks = marksFromJson(score.id, content.marks);
   if (content.marks[_audioCues] case final Map<Object?, Object?> cues) {
@@ -196,7 +214,11 @@ void _putBackTrashed(
 /// False when [piece] still was as it [was].
 bool _putBackPiece(Score piece, Map<String, Object?> was) {
   // A book may have hundreds: only those that changed are saved.
-  if (jsonEncode(_pieceContent(piece)) == jsonEncode(was)) return false;
+  if (jsonEncode(_pieceContent(piece)) == jsonEncode(was)) {
+    // Its pages may be others all the same.
+    ScoreMarks.of(piece.id).forgetZoneSearch();
+    return false;
+  }
   ScoreInk.of(piece.id).restorePackage((was['ink']! as Map).cast());
   PracticeCues.restore(piece.id, (was[_audioCues]! as Map).cast());
   ScoreMarks.of(piece.id)

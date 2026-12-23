@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import '../../../core/device_name.dart';
+import '../../../core/library/pdf_pages.dart';
 import '../../../core/models/item_uid.dart';
 import '../../../core/models/score_section.dart';
 import '../engine/snapshot_ops.dart';
@@ -24,6 +25,10 @@ import 'folder_imports.dart';
 import 'sync_drive.dart';
 
 export 'cloud_library.dart' show FolderError, FolderProblem;
+
+/// A file replaced by hand: what's there now, and how many [pages] a PDF
+/// has (null: not a PDF, or one that doesn't open).
+typedef _Replaced = ({FileRef ref, int? pages});
 
 /// A cloud folder as the other side of a sync (see [CloudFolder]).
 class CloudPeer extends SyncPeer {
@@ -221,7 +226,7 @@ class CloudPeer extends SyncPeer {
     SyncProgress progress,
   ) async {
     final entries = [..._index.files.entries];
-    final swap = <String, FileRef>{};
+    final swap = <String, _Replaced>{};
     for (final (i, e) in entries.indexed) {
       progress(i, entries.length);
       final now = await drive.stat(e.value.path);
@@ -232,7 +237,7 @@ class CloudPeer extends SyncPeer {
         continue;
       }
       if (now.rev.isEmpty || now.rev == e.value.rev) continue;
-      final ref = await _fingerprint(e.value.path, now);
+      final (:ref, :pages) = await _fingerprint(e.value.path, now);
       _outdated = true;
       _index.files.remove(e.key);
       _index.files[ref.hash] = IndexEntry(
@@ -243,7 +248,7 @@ class CloudPeer extends SyncPeer {
         // The user's own file still stays where it is.
         source: e.value.source,
       );
-      if (ref.hash != e.key) swap[e.key] = ref;
+      if (ref.hash != e.key) swap[e.key] = (ref: ref, pages: pages);
     }
     if (swap.isEmpty) return snap;
     final at = DateTime.now().toUtc();
@@ -259,7 +264,11 @@ class CloudPeer extends SyncPeer {
           if (repl == null) continue;
           parts[section] = SectionValue(
             at: at,
-            data: {...d.cast<String, Object?>(), key: repl.toJson()},
+            data: {
+              ...d.cast<String, Object?>(),
+              key: repl.ref.toJson(),
+              if (key == 'pdf') 'pages': ?repl.pages,
+            },
           );
           changed = true;
         }
@@ -273,13 +282,13 @@ class CloudPeer extends SyncPeer {
         uid: p.uid,
         name: p.name,
         at: at,
-        data: {...p.data, 'pdf': repl.toJson()},
+        data: {...p.data, 'pdf': repl.ref.toJson(), 'pages': ?repl.pages},
       );
     }
     return snap;
   }
 
-  Future<FileRef> _fingerprint(String path, DriveItem item) async {
+  Future<_Replaced> _fingerprint(String path, DriveItem item) async {
     final tmp = File(
       '${Directory.systemTemp.path}/encore-sync-${item.rev.hashCode}',
     );
@@ -287,7 +296,12 @@ class CloudPeer extends SyncPeer {
       await drive.download(path, tmp);
       final hash = await hashFile(tmp);
       final ext = path.contains('.') ? path.split('.').last.toLowerCase() : '';
-      return FileRef(hash: hash, size: tmp.lengthSync(), ext: ext);
+      return (
+        ref: FileRef(hash: hash, size: tmp.lengthSync(), ext: ext),
+        pages: ext == 'pdf'
+            ? (await checkPdf(await tmp.readAsBytes())).pages
+            : null,
+      );
     } finally {
       if (tmp.existsSync()) tmp.deleteSync();
     }

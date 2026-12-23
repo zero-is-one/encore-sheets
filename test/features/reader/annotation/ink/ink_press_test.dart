@@ -85,6 +85,55 @@ void main() {
     expect(s.stylusDown, isFalse);
   });
 
+  testWidgets('only a mouse’s main button draws', (tester) async {
+    final button = StylusPrefs.shared.button;
+    addTearDown(() => StylusPrefs.shared.button = button);
+    ink.add(0, _line(0.5));
+    final r = await pump(tester);
+    Future<void> press(int buttons) async {
+      final mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+        buttons: buttons,
+      );
+      await mouse.down(r.center);
+      await mouse.moveBy(const Offset(40, 0));
+      await mouse.up();
+      await tester.pump();
+    }
+
+    for (final action in [StylusAction.eraser, StylusAction.undo]) {
+      StylusPrefs.shared.button = action;
+      await press(kMiddleMouseButton);
+      await press(kSecondaryMouseButton);
+      expect(ink.on(0), hasLength(1));
+    }
+    await press(kPrimaryMouseButton);
+    expect(ink.on(0), hasLength(2));
+  });
+
+  testWidgets('the stylus’s eraser end and side button still erase', (
+    tester,
+  ) async {
+    final button = StylusPrefs.shared.button;
+    StylusPrefs.shared.button = StylusAction.eraser;
+    addTearDown(() => StylusPrefs.shared.button = button);
+    final r = await pump(tester);
+    for (final (kind, buttons) in [
+      (PointerDeviceKind.invertedStylus, kPrimaryButton),
+      (PointerDeviceKind.stylus, kPrimaryButton | kSecondaryStylusButton),
+    ]) {
+      ink.setPage(0, [_line(0.5)]);
+      final pen = await tester.createGesture(kind: kind, buttons: buttons);
+      await pen.down(r.center);
+      await pen.moveBy(const Offset(40, 0));
+      await pen.up();
+      await tester.pump();
+      // Rubbed out in the middle: two ends are left.
+      expect(ink.on(0), hasLength(2));
+      expect(ink.on(0).where((i) => i.bounds.center.dx == 0.5), isEmpty);
+    }
+  });
+
   group('pasting', () {
     setUp(() {
       s

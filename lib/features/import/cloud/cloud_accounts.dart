@@ -61,21 +61,41 @@ class CloudAccounts extends ChangeNotifier {
     return account;
   }
 
-  /// Keeps a sign-in to [service] as [name]: the account already connected
-  /// under that name takes [secret] (and is signed in again), or a new one
-  /// is added.
+  /// Keeps a sign-in to [service] as [name], like [connected].
   Future<CloudAccount> signedIn({
     required CloudService service,
     required String name,
     required String secret,
+  }) => connected(service: service, name: name, secret: secret);
+
+  /// Keeps an account the user just connected: the one connected already
+  /// with the same login takes [secret] (and is signed in again), so what
+  /// refers to it goes on, or a new one is added. The login is the [server]
+  /// and [user], or else [name] when that's an email address: any other name
+  /// may be somebody else's too.
+  Future<CloudAccount> connected({
+    required CloudService service,
+    required String name,
+    required String secret,
+    String server = '',
+    String user = '',
   }) async {
     for (final a in _all) {
-      if (a.service != service || a.name != name) continue;
+      if (a.service != service || a.server != server || a.user != user) {
+        continue;
+      }
+      if (server.isEmpty && (a.name != name || !name.contains('@'))) continue;
       await setSecret(a, secret);
       setSignedOut(a.id, false);
       return byId(a.id) ?? a;
     }
-    return add(service: service, name: name, secret: secret);
+    return add(
+      service: service,
+      name: name,
+      server: server,
+      user: user,
+      secret: secret,
+    );
   }
 
   /// Forgets [account] and its secret. Nothing on the service changes.
@@ -111,13 +131,19 @@ class CloudAccounts extends ChangeNotifier {
 
   /// Signs [account] back in with [fresh], an account just connected to
   /// the same service: [account] keeps its id (sync folders refer to it)
-  /// and takes [fresh]'s login; [fresh] is dropped. Returns the account.
-  Future<CloudAccount> reconnect(
+  /// and takes [fresh]'s login; [fresh] is dropped, unless it was [known]
+  /// before. Returns the account; null, with nothing changed, when that's
+  /// another connected account's login: two accounts would lead to one folder, and
+  /// each place in it would clear the other's backups.
+  Future<CloudAccount?> reconnect(
     CloudAccount account,
-    CloudAccount fresh,
-  ) async {
+    CloudAccount fresh, {
+    bool known = false,
+  }) async {
+    if (fresh.id == account.id) return fresh;
+    if (known && _otherLogin(account, fresh)) return null;
     await setSecret(account, await secret(fresh));
-    await SecretStore.write(_secretKey(fresh), null);
+    if (!known) await SecretStore.write(_secretKey(fresh), null);
     final updated = account.copyWith(
       name: fresh.name,
       server: fresh.server,
@@ -126,11 +152,18 @@ class CloudAccounts extends ChangeNotifier {
     );
     _all = [
       for (final a in _all)
-        if (a.id != fresh.id) a.id == account.id ? updated : a,
+        if (known || a.id != fresh.id) a.id == account.id ? updated : a,
     ];
     _save();
     return updated;
   }
+
+  /// Whether [a] and [b] may be two logins: a name that's no email address
+  /// says nothing.
+  static bool _otherLogin(CloudAccount a, CloudAccount b) =>
+      a.server != b.server ||
+      a.user != b.user ||
+      a.server.isEmpty && (!a.name.contains('@') || a.name != b.name);
 
   /// This device's accounts while a restore is under way, beside the
   /// library folder.
@@ -213,7 +246,7 @@ class CloudAccounts extends ChangeNotifier {
     bool known(CloudAccount a) {
       if (_all.any((b) => b.id == a.id)) return true;
       final same = _all
-          .where((b) => b.service == a.service && b.name == a.name)
+          .where((b) => b.service == a.service && !_otherLogin(a, b))
           .firstOrNull;
       if (same != null) ids[a.id] = same.id;
       return same != null;

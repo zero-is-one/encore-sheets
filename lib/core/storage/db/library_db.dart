@@ -131,6 +131,18 @@ class LibraryDb extends _$LibraryDb {
     }
   }
 
+  /// Runs [read] on the database as it is now, whatever other connections
+  /// save meanwhile. (A drift transaction is one for writing, which a
+  /// read-only connection can't begin.)
+  Future<T> reading<T>(Future<T> Function() read) async {
+    await customStatement('BEGIN');
+    try {
+      return await read();
+    } finally {
+      await customStatement('COMMIT');
+    }
+  }
+
   /// Goes up each time any connection commits a change: a reader can tell
   /// whether the app saved since it last looked.
   Future<int> dataVersion() async {

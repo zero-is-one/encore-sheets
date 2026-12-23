@@ -6,6 +6,7 @@ import '../../../core/pdf/page_shape.dart';
 import '../../../core/values/value_match.dart';
 import '../../pages/turn_marks.dart';
 import '../../reader/annotation/annotation_session.dart';
+import '../../reader/annotation/ink/ink_json.dart';
 import '../../reader/annotation/ink/ink_model.dart';
 import '../../reader/annotation/layers/score_layers.dart';
 import '../../reader/annotation/stamps/stamps.dart';
@@ -38,7 +39,8 @@ abstract final class MarkingTools {
           'by index, with its type (pen, highlighter, text, stamp; shapes '
           'are pen strokes), layer, color, size and box (fractions of the '
           'page, 0–1 from the top left). include_points adds the points of '
-          'strokes. To see them drawn, use get_page_image with markings.',
+          'strokes. fingerprint goes with the indexes when changing or '
+          'removing some. To see them drawn, use get_page_image with markings.',
       properties: {
         'score_id': Schema.scoreId,
         'page': Schema.integer('1-based', min: 1),
@@ -96,13 +98,15 @@ abstract final class MarkingTools {
       name: 'update_markings',
       title: 'Update markings',
       description:
-          'Changes markings on one page by their index in list_markings. '
+          'Changes markings on one page by their index in list_markings, '
+          'with its fingerprint. '
           'Give only what changes. move_by moves it by fractions of the '
           'page ([0.1, 0] is right by a tenth). text only for text. Needs a '
           'recent backup: see get_backup_status.',
       properties: {
         'score_id': Schema.scoreId,
         'page': Schema.integer('1-based', min: 1),
+        'fingerprint': Schema.fingerprint,
         'changes': {
           'type': 'array',
           'maxItems': maxMarkings,
@@ -127,7 +131,7 @@ abstract final class MarkingTools {
         },
         'skip_backup': Schema.skipBackup,
       },
-      required: ['score_id', 'page', 'changes'],
+      required: ['score_id', 'page', 'fingerprint', 'changes'],
       destructive: true,
       run: _update,
     ),
@@ -135,19 +139,20 @@ abstract final class MarkingTools {
       name: 'remove_markings',
       title: 'Remove markings',
       description:
-          'Removes markings from one page by their index in list_markings '
-          '(all in one call: indexes don\'t shift between them). Needs a '
+          'Removes markings from one page by their index in list_markings, '
+          'with its fingerprint (all in one call: indexes don\'t shift between them). Needs a '
           'recent backup: see get_backup_status.',
       properties: {
         'score_id': Schema.scoreId,
         'page': {'type': 'integer', 'minimum': 1, 'description': '1-based'},
+        'fingerprint': Schema.fingerprint,
         'indexes': {
           'type': 'array',
           'items': {'type': 'integer', 'minimum': 0},
         },
         'skip_backup': Schema.skipBackup,
       },
-      required: ['score_id', 'page', 'indexes'],
+      required: ['score_id', 'page', 'fingerprint', 'indexes'],
       destructive: true,
       run: _remove,
     ),
@@ -211,6 +216,7 @@ abstract final class MarkingTools {
     return {
       'score_id': s.id,
       'page': page + 1,
+      'fingerprint': _fingerprint(ink, page),
       'markings': [
         for (final (n, i) in ink.on(page).indexed)
           // Ink on a deleted layer is kept for its undo only.
@@ -219,6 +225,9 @@ abstract final class MarkingTools {
       ],
     };
   }
+
+  static String _fingerprint(ScoreInk ink, int page) =>
+      fingerprintOf(inkToJson({page: ink.on(page)}));
 
   /// The layer of [ink] called [name], made on this score when there's
   /// none.
@@ -299,7 +308,9 @@ abstract final class MarkingTools {
     final s = args.score('score_id');
     final page = _page(args, s);
     final aspects = await _aspects(s);
+    AnnotationSession.finishTyping({s.id});
     final ink = ScoreInk.of(s.id);
+    args.checkFingerprint(_fingerprint(ink, page), 'list_markings');
     final changes = args.each('changes', max: maxMarkings, (m) {
       final item = _item(ink, page, m['index']);
       return (
@@ -358,7 +369,9 @@ abstract final class MarkingTools {
       throw ToolError('indexes must list at least one marking');
     }
     final aspects = await _aspects(s);
+    AnnotationSession.finishTyping({s.id});
     final ink = ScoreInk.of(s.id);
+    args.checkFingerprint(_fingerprint(ink, page), 'list_markings');
     final gone = Set<InkItem>.identity()
       ..addAll([for (final r in raw) _item(ink, page, r)]);
     BackupTools.guard(args, by);

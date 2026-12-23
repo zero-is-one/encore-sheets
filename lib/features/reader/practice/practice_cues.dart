@@ -27,6 +27,27 @@ abstract final class PracticeCues {
     );
   }
 
+  /// Another device's pages replaced the score's: only the page turns of
+  /// the track sync carries came with them, unless tracks are left out of
+  /// it ([track]). The rest go, also where the score is open.
+  static void keepSynced(int id, {bool track = true}) {
+    if (!track) return _edit(id, (_) => {});
+    final doc = 'practice/$id';
+    final j = AppStorage.read(doc);
+    final file = (j?['track'] as Map?)?['path'] as String?;
+    final item = file == null ? null : AudioLibrary.shared.byFile(file);
+    final key = item == null ? null : 'lib:${item.id}';
+    if (PracticeTools.openFor(id)?.audio case final open?) {
+      open.setCues({?key: open.cuesFor(key)});
+    }
+    final cues = (j?['cues'] as Map?)?.cast<String, Object?>();
+    if (cues == null || cues.keys.every((k) => k == key)) return;
+    AppStorage.write(doc, {
+      ...j!,
+      'cues': {?key: ?cues[key]},
+    });
+  }
+
   /// The 0-based pages turned to.
   static Set<int> pagesOf(int id) {
     final pages = <int>{};
@@ -52,13 +73,12 @@ abstract final class PracticeCues {
     return json;
   }
 
-  /// Puts back the page turns [json] has.
+  /// Puts back the page turns [json] has, and no others: ones learnt since
+  /// are for the pages of now.
   static void restore(int id, Map<String, Object?> json) {
-    if (json.isEmpty) return;
     _edit(
       id,
-      (cues) => {
-        ...cues,
+      (_) => {
         for (final MapEntry(:key, :value) in json.entries)
           key: PracticeStore.cuesFromJson(value),
       },

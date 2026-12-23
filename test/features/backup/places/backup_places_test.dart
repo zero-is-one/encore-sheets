@@ -8,10 +8,13 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/db/search_db.dart';
+import 'package:encore_sheets/core/storage/library_replaced.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
+import 'package:encore_sheets/features/backup/places/backup_lock.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/backup_upload.dart';
 import 'package:encore_sheets/features/backup/places/checkpoints.dart';
 import 'package:encore_sheets/features/backup/places/copy_zip.dart';
 import 'package:encore_sheets/features/backup/places/library_pack.dart';
@@ -109,10 +112,16 @@ void main() {
     expect(left.existsSync(), isFalse);
   });
 
+  /// Writes a file of the library; "scores/1.pdf" is score 1's.
   Future<void> put(String path, String text) async {
     final f = AppStorage.file(path);
     await f.parent.create(recursive: true);
     await f.writeAsString(text);
+    for (final s in Library.shared.scores) {
+      if (path != 'scores/${s.id}.pdf' || s.file == path) continue;
+      Library.shared.update(s.copyWith(file: path));
+      break;
+    }
   }
 
   Future<BackupCopy> newest() async =>
@@ -166,6 +175,36 @@ void main() {
     await save();
     expect(place().problem, isNull);
     expect(await newest(), isNotNull);
+  });
+
+  test('a PDF gone from here stays in the backup, and counts as '
+      'missing', () async {
+    Library.shared.add(
+      const Score(id: 900, title: 'A', composer: '', file: 'scores/900.pdf'),
+    );
+    await put('scores/900.pdf', 'music');
+    await save();
+    expect(place().skipped, 0);
+    BackupFile? pdf(BackupCopy c) =>
+        c.files.where((f) => f.path == 'scores/900.pdf').firstOrNull;
+    final file = pdf(await newest());
+
+    AppStorage.file('scores/900.pdf').deleteSync();
+    for (final title in ['B', 'C']) {
+      Library.shared.update(Library.shared.byId(900).copyWith(title: title));
+      expect(await save(), isTrue);
+      expect(place().skipped, 1);
+      expect(pdf(await newest()), file);
+      expect(drive.files, contains(BackupFolder.fileAt(file!.hash)));
+    }
+
+    // The one in the place is another library's once this one is replaced.
+    LibraryReplaced.add(tmp.path, DateTime.now());
+    addTearDown(() => File('${tmp.path}/library-replaced.json').deleteSync());
+    Library.shared.update(Library.shared.byId(900).copyWith(title: 'D'));
+    expect(await save(), isTrue);
+    expect(place().skipped, 1);
+    expect(pdf(await newest()), isNull);
   });
 
   test('one copy is kept current, and what only the last one had goes: '
@@ -715,5 +754,35 @@ void main() {
     drive.error = null;
     expect(await backup.save('device'), isTrue);
     expect(place().changed, isTrue);
+  });
+
+  test('a PDF that goes as the backup is made stays in it, as one gone '
+      'before', () async {
+    Library.shared.add(
+      const Score(id: 900, title: 'A', composer: '', file: 'scores/900.pdf'),
+    );
+    await put('scores/900.pdf', 'music');
+    await save();
+    BackupFile? pdf(BackupCopy c) =>
+        c.files.where((f) => f.path == 'scores/900.pdf').firstOrNull;
+    final file = pdf(await newest());
+    expect(file, isNotNull);
+    final lock = BackupLock.take()!;
+    addTearDown(lock.release);
+    final made = await uploadBackup(
+      folder: await backup.openFolder(cloud),
+      lock: lock,
+      place: place(),
+      // Asked once what goes in is listed.
+      stopped: () {
+        final f = AppStorage.file('scores/900.pdf');
+        if (f.existsSync()) f.deleteSync();
+        return false;
+      },
+      onRead: () {},
+      onProgress: (_, _) {},
+    );
+    expect(made!.skipped, 1);
+    expect(pdf(made.copy), file);
   });
 }

@@ -314,10 +314,51 @@ void main() {
       final there = [book('old'), pieceMarked.last];
       final alone = [moved.first];
       expectOld((await merged(alone, there, options: noInk)).there);
-      // Nothing is left out, or nothing is marked.
-      expect(fileOf((await merged(alone, there)).there), 'new');
-      final free = [book('old'), piece(0, 1)];
-      expect(fileOf((await merged(alone, free, options: noInk)).there), 'new');
+      // It can't be told which of the new pages it's on.
+      for (final r in [
+        await merged(alone, there),
+        await merged(alone, [book('old'), piece(0, 1)]),
+      ]) {
+        expectOld(r.there);
+        expect(fileOf(r.here), 'new');
+        expect(r.here.scores.keys, ['a']);
+        expect(r.plan.keptInk, isEmpty);
+        expect(r.plan.changes, 0);
+      }
+    });
+
+    test('unless it goes to the Trash, deleted with its page', () async {
+      final here = snap([book('new', pages: 3, mark: 2)], gone: {'i': t(3)});
+      final edited = piece(
+        0,
+        9,
+        ink: {
+          '0': [pen(.2)],
+        },
+      );
+      final there = snap([book('old'), edited]);
+      final p = await Planner(here.copy(), there.copy(), twoWayNewest).run();
+      expect(p.here.ops, isEmpty);
+      final trashed = p.there.ops.whereType<TrashScore>().single;
+      expect(trashed.uid, 'i');
+      expect(trashed.at.isAfter(t(9)), isTrue);
+      applyToSnapshot(there, p.there);
+      expect(fileOf(there), 'new');
+
+      // Kept after all: with the pages it's on.
+      final kept = withoutLeftOut(p, {
+        (side: SyncSide.there, lane: Lane.trash, uid: 'i'),
+      });
+      expect(kept.changes, 0);
+
+      // Another piece holds the book: this one stays too.
+      final two = snap([
+        book('old'),
+        edited,
+        score('i2', title: 'Another', parent: 'a'),
+      ]);
+      final held = await Planner(here, two, twoWayNewest).run();
+      expect(held.changes, 0);
     });
 
     test('with bookmarks left out', () async {
@@ -351,6 +392,48 @@ void main() {
       expect(left.there.changes, 0);
       expect(left.there.files, isEmpty);
     });
+  });
+
+  test('a piece deleted with its page stays when the new pages are left '
+      'out', () async {
+    final plan = await Planner(
+      snap([book('new', pages: 3)], gone: {'i': t(3)}),
+      snap([book('old'), piece(0, 9)]),
+      twoWayNewest,
+    ).run();
+    expect(plan.there.ops.whereType<TrashScore>().single.uid, 'i');
+    final left = withoutLeftOut(plan, {
+      (side: SyncSide.there, lane: Lane.details, uid: 'a'),
+    });
+    expect(left.there.ops, isEmpty);
+  });
+
+  test('a track left out is noted: its page turns are for the old '
+      'pages', () async {
+    SideScore side(String file, int day) {
+      final b = book(file, pages: day);
+      return b.copyWith(
+        sections: {
+          ...b.sections,
+          ScoreSection.audio: SectionValue(
+            at: t(day),
+            data: {'name': 'Track', 'ms': day},
+          ),
+        },
+      );
+    }
+
+    final plan = await Planner(
+      snap([side('new', 3)]),
+      snap([side('old', 1)]),
+      twoWayNewest,
+    ).run();
+    expect(plan.there.oldTurns, isEmpty);
+    final left = withoutLeftOut(plan, {
+      (side: SyncSide.there, lane: Lane.audio, uid: 'a'),
+    });
+    expect(left.there.oldTurns, {'a'});
+    expect(SidePlan.fromJson(left.there.toJson()).oldTurns, {'a'});
   });
 
   test('a new piece waits for the pages it was made on', () async {

@@ -43,9 +43,13 @@ class AnnotationLayer {
 
   static const _keptIds = 1 << 51;
 
-  /// This layer again, as a layer of its own.
-  AnnotationLayer copy({String? name}) =>
-      AnnotationLayer(name ?? this.name, visible: visible);
+  /// This layer again, as a layer of its own. Another device's version
+  /// ([isKept]) stays one, so its copy starts out hidden elsewhere too.
+  AnnotationLayer copy({String? name}) => AnnotationLayer(
+    name ?? this.name,
+    visible: visible,
+    id: isKept(id) ? _keptIds + (newId() & 0xFFFFFFFFFFFF) : null,
+  );
 
   Map<String, Object?> toJson() => {
     'id': id,

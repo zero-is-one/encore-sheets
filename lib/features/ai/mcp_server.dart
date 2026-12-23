@@ -240,10 +240,11 @@ class AiServer extends ChangeNotifier {
     }
     AiStore.shared.seen(who);
     who.server = base;
-    final text = await readBody(req);
+    final text = await readBody(req, max: maxCall);
+    if (text == null) return sendJson(req, 413, McpRpc.tooLarge());
     Object? message;
     try {
-      message = jsonDecode(text ?? '');
+      message = jsonDecode(text);
     } on FormatException {
       return sendJson(req, 400, McpRpc.parseError());
     }

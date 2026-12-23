@@ -257,6 +257,7 @@ extension _Scroll on ScoreViewState {
     final p = _scroll.position;
     final max = onward || fraction < 0 ? p.maxScrollExtent : _ownMax(p);
     if (fraction > 0 && p.pixels >= max - 1) return false;
+    if (fraction < 0 && p.pixels <= p.minScrollExtent + 1) return false;
     _scrollAsked = null;
     _movingOn = true;
     _scroll.jumpTo(

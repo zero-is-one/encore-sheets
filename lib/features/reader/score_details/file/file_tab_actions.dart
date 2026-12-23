@@ -6,6 +6,7 @@ import '../../../../core/models/score.dart';
 import '../../../pages/page_editor_actions.dart';
 import '../../../report/problem_messages.dart';
 import '../../../trash/earlier_version_actions.dart';
+import '../../../trash/in_trash_toast.dart';
 import 'replace_pdf.dart';
 
 /// What the File tab opens elsewhere in the reader. Each null one has no
@@ -45,7 +46,11 @@ Future<void> undoRestore(
   AppLocalizations l10n,
 ) async {
   try {
-    await withPagesInHand(replaced, () => restoreEarlierVersion(replaced));
+    final undone = await withPagesInHand(
+      replaced,
+      () => restoreEarlierVersion(replaced),
+    );
+    if (!undone && overlay != null) sayScoreDeleted(overlay, replaced);
   } on Object catch (e, stack) {
     showProblemToast(
       overlay,

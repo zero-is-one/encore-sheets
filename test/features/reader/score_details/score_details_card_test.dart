@@ -78,6 +78,25 @@ void main() {
     });
   }
 
+  testWidgets('a score in the Trash is recovered before it is edited', (
+    tester,
+  ) async {
+    Library.shared = Library.sample();
+    addTearDown(() => Library.shared = Library.sample());
+    final score = Library.shared.scores.first;
+    await pump(tester, const Size(820, 1180));
+    Library.shared.trashScores([score.id]);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('in the Trash'), findsOneWidget);
+    expect(find.text('Properties'), findsNothing);
+    expect(find.byTooltip('Rename'), findsNothing);
+    await tester.tap(find.text('Recover'));
+    await tester.pumpAndSettle();
+    expect(Library.shared.isTrashed(score.id), isFalse);
+    expect(find.text('Properties'), findsOneWidget);
+    expect(find.byTooltip('Rename'), findsOneWidget);
+  });
+
   testWidgets('tapping the title in the header renames the score', (
     tester,
   ) async {

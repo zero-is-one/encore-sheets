@@ -75,6 +75,14 @@ abstract final class RestoreSource {
     return here;
   }
 
+  /// Whether files can be asked for in [from] itself: not when its account
+  /// is gone or signed out, or its folder is elsewhere now.
+  static bool reaches(BackupWhere from) => switch (from.kind) {
+    PlaceKind.cloud => !(BackupPlaces.accountOf(from)?.signedOut ?? true),
+    PlaceKind.device => true,
+    PlaceKind.folder => Directory(from.ref).existsSync(),
+  };
+
   /// Where to get [left] from: [from], or when that's out of reach (its
   /// account was connected again under another id, or its folder is
   /// elsewhere now), another of the [backup]'s places that holds them all.
@@ -86,14 +94,9 @@ abstract final class RestoreSource {
     List<BackupFile> left,
   ) async {
     if (from == null) return null;
-    final account = BackupPlaces.accountOf(from);
-    final gone = from.kind == PlaceKind.cloud && account == null;
-    final reached = switch (from.kind) {
-      PlaceKind.cloud => account != null && !account.signedOut,
-      PlaceKind.device => true,
-      PlaceKind.folder => Directory(from.ref).existsSync(),
-    };
-    if (reached) return (where: from, some: null);
+    final gone =
+        from.kind == PlaceKind.cloud && BackupPlaces.accountOf(from) == null;
+    if (reaches(from)) return (where: from, some: null);
     BackupWhere? best;
     var most = <BackupFile>{};
     for (final where in [for (final p in backup.places) p.where]) {

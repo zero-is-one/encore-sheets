@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/library_lock.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
@@ -164,6 +165,7 @@ void main() {
     expect(PendingFiles.shared.isNotEmpty, isTrue);
     restore.giveUp();
     expect(restore.active, isFalse);
+    expect(restore.reads(backup.places.first.where), isFalse);
     expect(PendingFiles.shared.isEmpty, isTrue);
     expect(File('${tmp.path}/backup-restore.json').existsSync(), isFalse);
     expect(await backup.save(backup.places.first.id), isTrue);
@@ -180,6 +182,53 @@ void main() {
     expect(restore.starting, isTrue);
     go.complete();
     await second;
+    await until(() => !restore.active);
+    expect(pdf(1).readAsStringSync(), 'one');
+    expect(pdf(2).readAsStringSync(), 'two');
+  });
+
+  test('the list of what is left can’t be written: the files still come, and '
+      'the library can be backed up', () async {
+    final go = drive.go = Completer();
+    await restore.start(cloud, copy);
+    await until(() => drive.open);
+    final list = File('${tmp.path}/backup-restore.json');
+    // As a virus scanner does (Windows neither replaces nor deletes it).
+    final held = list.openSync();
+    go.complete();
+    await until(() => !restore.active);
+    expect(restore.error, isNull);
+    expect(pdf(1).readAsStringSync(), 'one');
+    expect(pdf(2).readAsStringSync(), 'two');
+    expect(PendingFiles.shared.isEmpty, isTrue);
+    expect(await backup.save(backup.places.first.id), isTrue);
+    held.closeSync();
+    await restore.resume();
+    expect(list.existsSync(), isFalse);
+  });
+
+  test('the PDF of a score erased meanwhile doesn’t come, one in the Trash '
+      'does', () async {
+    void erase(int id) => Library.shared
+      ..trashScores([id])
+      ..emptyTrash();
+    final go = drive.go = Completer();
+    await restore.start(cloud, copy);
+    // One on its way, and one still to come.
+    await until(() => drive.open);
+    [1, 2].forEach(erase);
+    go.complete();
+    await until(() => !restore.active);
+    expect(restore.incomplete, isFalse);
+    expect(PendingFiles.shared.isEmpty, isTrue);
+    expect(pdf(1).parent.listSync(), isEmpty);
+
+    drive
+      ..go = null
+      ..hold = true;
+    await restore.start(cloud, copy);
+    Library.shared.trashScores([1]);
+    drive.release();
     await until(() => !restore.active);
     expect(pdf(1).readAsStringSync(), 'one');
     expect(pdf(2).readAsStringSync(), 'two');
@@ -229,6 +278,12 @@ void main() {
     expect(restore.incomplete, isFalse);
     expect(restore.lost, 0);
     expect(restore.error, isA<DriveError>());
+    // It may still need what's in any of them, also when only it knows.
+    final again = backup.places.last.where;
+    expect(restore.reads(again), isTrue);
+    expect(LibraryRestore(places: backup).reads(again), isTrue);
+    File('${tmp.path}/backup-restore.json').deleteSync();
+    expect(restore.reads(again), isTrue);
 
     LibraryRestore.shared = restore;
     await tester.pumpWidget(
@@ -282,5 +337,22 @@ void main() {
     await tester.pump();
     expect(restore.active, isFalse);
     expect(find.text('Restoring your library'), findsNothing);
+  });
+
+  test('a PDF a sync still changes is not one to keep', () async {
+    await pdf(1).writeAsString('one');
+    final go = Completer<void>();
+    final sync = LibraryLock.run(() async {
+      await go.future;
+      // As long as the one in the backup.
+      await pdf(1).writeAsString('NEW');
+    });
+    final done = restore.start(cloud, copy);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    go.complete();
+    await sync;
+    await done;
+    await until(() => !restore.active);
+    expect(await pdf(1).readAsString(), 'one');
   });
 }

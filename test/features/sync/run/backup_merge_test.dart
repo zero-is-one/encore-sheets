@@ -108,4 +108,20 @@ void main() {
     expect(AppStorage.read('marks/${s.id}'), marks(2));
     expect(AppStorage.read('ink/${s.id}')!.keys, ['2']);
   });
+
+  test('a piece erased since does not come back on the pages its book has '
+      'now', () async {
+    await d.on('a');
+    final s = await d.import();
+    final piece = d.lib.addItem(s, title: 'Aria', from: 2, to: 2);
+    final before = await d.snapshot();
+    d.lib
+      ..trashScores([piece.id])
+      ..eraseFromTrash(piece.id);
+    await d.repage(d.lib.byId(s.id), Devices.music(200), pages: 1);
+    d.lib.trashScores([s.id]);
+    await d.merge(before);
+    expect(d.score.uid, s.uid);
+    expect(d.score.pages, 1);
+  });
 }

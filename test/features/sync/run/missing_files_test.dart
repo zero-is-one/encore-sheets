@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:encore_sheets/core/known_problem.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/library/pdf_pages.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
@@ -19,6 +20,7 @@ import 'package:encore_sheets/features/sync/run/peer_memory.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdfrx/pdfrx.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../cloud/cloud_peer_test.dart' show FakeDrive;
@@ -169,6 +171,39 @@ void main() {
       expect((await cloud(drive)).failure, isNull);
       expect(pdf().readAsBytesSync(), music(200, 2100));
     });
+  });
+
+  test('one replaced in the folder comes with its own page count', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await pdfrxInitialize();
+    final drive = FakeDrive();
+    await on('a');
+    await import();
+    final whole = File('assets/test_scores/minuet_in_g.pdf').readAsBytesSync();
+    final two = await assemblePdf(
+      Library.shared.scores.single,
+      [
+        for (final p in [1, 2]) (source: 'file', page: p, quarterTurns: 0),
+      ],
+      files: {'file': whole},
+    );
+    await cloud(drive);
+    final path = inFolder(drive, 'scores').single;
+    for (final (bytes, pages) in [
+      (two, 2),
+      // Doesn't open: the last count is the best there is.
+      (music(200, 2100), 2),
+    ]) {
+      await drive.write(path, bytes);
+      await on('a');
+      await cloud(drive, usual.copyWith(checkChanged: true));
+      for (final name in ['a', 'b']) {
+        await on(name);
+        await cloud(drive);
+        expect(pdf().readAsBytesSync(), bytes, reason: name);
+        expect(Library.shared.scores.single.pages, pages, reason: name);
+      }
+    }
   });
 
   test('files the folder lists but has not got don\'t stop a sync, and are '

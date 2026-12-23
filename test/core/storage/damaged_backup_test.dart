@@ -6,6 +6,7 @@ import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 void main() {
   test('restoring a damaged backup leaves the library as it is', () async {
@@ -47,6 +48,32 @@ void main() {
     await expectLater(Backups.restoreFile(zip), throwsA(anything));
     expect(Library.shared.byId(id).title, 'Waltz');
     expect(await pdf.readAsBytes(), music);
+
+    final stateless = File('${tmp.path}/stateless.db');
+    await Library.copySavedTo(stateless);
+    sqlite3.open(stateless.path)
+      ..execute("DELETE FROM library_state WHERE key = 'state'")
+      ..close();
+    final unreadable = await stateless.copy('${tmp.path}/unreadable.db');
+    sqlite3.open(unreadable.path)
+      ..execute("INSERT INTO library_state VALUES ('state', '!')")
+      ..close();
+    // One without its library, or with one that can't be read or would
+    // open empty.
+    for (final library in <List<int>?>[
+      null,
+      [for (var i = 0; i < 9000; i++) i % 251],
+      await stateless.readAsBytes(),
+      await unreadable.readAsBytes(),
+    ]) {
+      final bad = Archive()
+        ..add(ArchiveFile.bytes('backup.json', '{"full":true}'.codeUnits));
+      if (library != null) bad.add(ArchiveFile.bytes('library.db', library));
+      await zip.writeAsBytes(ZipEncoder().encodeBytes(bad));
+      await expectLater(Backups.restoreFile(zip), throwsFormatException);
+      expect(Library.shared.byId(id).title, 'Waltz');
+      expect(await pdf.readAsBytes(), music);
+    }
 
     // One that would write outside the library folder.
     for (final path in ['../../out.txt', r'..\out.txt', '/out.txt', 'C:/x']) {

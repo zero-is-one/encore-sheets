@@ -106,7 +106,7 @@ class _NextcloudConnectViewState extends State<NextcloudConnectView> {
       ).check();
       // Cancelled while the server was answering: keep nothing.
       if (!mounted || run != _run) return;
-      final account = await widget.accounts.add(
+      final account = await widget.accounts.connected(
         service: CloudService.nextcloud,
         name: login.name,
         server: login.dav.toString(),

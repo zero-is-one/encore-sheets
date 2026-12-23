@@ -31,6 +31,18 @@ void main() {
     expect(lib.visibleSetlists.length, lib.setlists.length);
   });
 
+  test('nor does it leave out what is in one deleted elsewhere', () {
+    final [s, t, ...] = lib.scores;
+    lib
+      ..update(s.copyWith(libraries: ['gone']))
+      ..update(t.copyWith(libraries: ['gone', _my]))
+      ..saveSetlist(lib.setlists.first.copyWith(library: 'gone'))
+      ..addLibrary('Band');
+    expect(lib.byId(s.id).libraries, [_my]);
+    expect(lib.byId(t.id).libraries, ['gone', _my]);
+    expect(lib.setlists.map((l) => l.library), everyElement(_my));
+  });
+
   test('the last library cannot be deleted; one left shows all', () {
     lib.deleteLibrary(_my);
     expect(lib.libraries.map((l) => l.uid), [_my]);

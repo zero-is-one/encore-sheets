@@ -15,6 +15,7 @@ import 'package:encore_sheets/features/reader/annotation/ink/ink_painter.dart';
 import 'package:encore_sheets/features/reader/display_modes.dart';
 import 'package:encore_sheets/features/reader/open_reader.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/reader_shortcuts.dart';
 import 'package:encore_sheets/features/reader/score_view/score_view.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';

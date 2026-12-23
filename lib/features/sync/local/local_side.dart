@@ -8,10 +8,12 @@ import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../../core/storage/pending_files.dart';
 import '../model/snapshot.dart';
 import '../model/sync_plan.dart';
+import '../run/sync_peer.dart' show SyncCancelled, SyncConflict;
 import 'fingerprints.dart';
 import 'library_snapshot.dart';
 import 'score_sections.dart';
 import 'stamp_sync.dart';
+import 'still_fits.dart';
 
 /// This device's side of a sync: its library as a [Snapshot], and its
 /// files by content (to send them, or to reuse one it already has).
@@ -29,11 +31,50 @@ class LocalSide {
   /// Library files by hash ("scores/3.pdf"), filled by [snapshot].
   final Map<String, String> _paths = {};
 
-  /// Reads the library ([onScore] hears progress).
+  /// [AppStorage.edits] when [snapshot] began reading: any later and what
+  /// it read may be out of date.
+  int readAt = -1;
+
+  /// The library [snapshot] read.
+  Library? _library;
+
+  /// Whether that's still the one here: not when a restore put another in
+  /// its place.
+  bool get isCurrent => identical(_library, Library.shared);
+
+  /// Checks that [plan], made from what [snapshot] read, still fits: throws
+  /// [SyncConflict] when what it changes here was edited since, and
+  /// [SyncCancelled] when another library took this one's place.
+  Future<void> check(SidePlan plan) async {
+    if (!isCurrent) throw const SyncCancelled();
+    final read = _read;
+    if (read == null || readAt == AppStorage.edits) return;
+    final over = PlannedOver(plan, read);
+    if (!over.sameIn(await saved(only: over.scores))) {
+      throw const SyncConflict(edited: true);
+    }
+  }
+
+  /// What [snapshot] read.
+  Snapshot? _read;
+
+  /// Reads the library ([onScore] hears progress); once more if it changed
+  /// meanwhile.
   Future<Snapshot> snapshot({
     void Function(int done, int total)? onScore,
   }) async {
-    await AppStorage.flush();
+    final read = await _snapshot(onScore);
+    return _read = readAt == AppStorage.edits ? read : await _snapshot(onScore);
+  }
+
+  Future<Snapshot> _snapshot(void Function(int, int)? onScore) async {
+    // Saving dates what was edited, a change in turn: until there's none.
+    for (var i = 0; i < 5; i++) {
+      readAt = AppStorage.edits;
+      await AppStorage.flush();
+      if (readAt == AppStorage.edits) break;
+    }
+    _library = Library.shared;
     _paths.clear();
     final root = AppStorage.root;
     if (root == null) return _readHere(onScore);

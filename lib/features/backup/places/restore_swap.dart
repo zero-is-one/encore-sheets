@@ -6,6 +6,7 @@ import '../../../core/device_id.dart';
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
+import '../../../core/storage/recovery_plan.dart';
 import '../../import/paper/own_papers.dart';
 import 'backup_folder.dart';
 
@@ -108,6 +109,14 @@ abstract final class RestoreSwap {
       ))
         p.file: [p.uid],
     };
+  }
+
+  /// Whether [path] is the PDF of a score that's gone, also from the Trash.
+  static bool isErased(String path) {
+    final library = Library.shared;
+    return RecoveryPlan.isOwn(path) &&
+        !library.scores.any((s) => s.file == path) &&
+        !library.trash.any((t) => t.score.file == path);
   }
 
   /// PDFs this device's own backup [copy] couldn't read, and whose they are.

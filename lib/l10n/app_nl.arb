@@ -755,6 +755,8 @@
   "pagesInserted": "{count, plural, =1{1 pagina} other{{count} pagina’s}} ingevoegd uit {source}",
   "pagesSaveFailed": "Kon de pagina’s niet bewaren: {error}",
   "pagesStillChanging": "De pagina’s worden nog gewijzigd. Probeer het zo nog eens.",
+  "pagesChangedMeanwhile": "De pagina’s zijn gewijzigd terwijl je ze herschikte, dus je bewerkingen zijn niet opgeslagen. Open ze opnieuw.",
+  "scoreInTrash": "Deze partituur staat in de prullenmand. Zet hem terug om hem te wijzigen.",
   "importFromFilesTitle": "Uit Bestanden",
   "importScanTitle": "Scan met camera",
   "importScanDetail": "Automatisch bijsnijden en rechtzetten",

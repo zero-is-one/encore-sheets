@@ -146,27 +146,35 @@ void main() {
   });
 
   group('an older version', () {
-    test(
-      'that follows may stay silent, and leaves the list when gone',
-      () async {
-        final s = await Socket.connect('127.0.0.1', leader.port!);
-        final heard = <Object?>[];
-        s
-            .cast<List<int>>()
-            .transform(utf8.decoder)
-            .transform(const LineSplitter())
-            .listen((l) => heard.add((jsonDecode(l) as Map)['t']));
-        s.write('${jsonEncode({'t': 'hello', 'name': 'Old tablet'})}\n');
-        await until(() => heard.contains('welcome'));
-        await Future<void>.delayed(quick.lost * 2);
-        expect(leader.peers.single.connected, isTrue);
-        expect(leader.peers.single.version, 1);
-        s.destroy();
-        await until(() => leader.peers.isEmpty);
-      },
-    );
+    /// What the leader answers to [hello].
+    Future<Map<String, Object?>> answerTo(Map<String, Object?> hello) async {
+      final s = await Socket.connect('127.0.0.1', leader.port!);
+      s.write(
+        '${jsonEncode({'t': 'hello', 'name': 'Old tablet', ...hello})}\n',
+      );
+      final line = await s
+          .cast<List<int>>()
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .firstWhere((l) => (jsonDecode(l) as Map)['t'] != 'ping');
+      s.destroy();
+      return (jsonDecode(line) as Map).cast();
+    }
 
-    test('that leads may stay silent too', () async {
+    test('that sends no session code is not let in', () async {
+      final old = await answerTo({});
+      expect((old['t'], old['why']), ('refused', 'update'));
+      final silent = await answerTo({'v': 2, 'min': 1});
+      expect((silent['t'], silent['why']), ('refused', 'code'));
+      expect(leader.peers, isEmpty);
+    });
+
+    test('that knows the code still comes in', () async {
+      final welcome = await answerTo({'v': 2, 'min': 1, 'code': leader.code});
+      expect(welcome['t'], 'welcome');
+    });
+
+    test('that leads needs an update', () async {
       final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((s) {
         s.listen((_) {});
@@ -177,11 +185,7 @@ void main() {
         addresses: ['127.0.0.1'],
         port: server.port,
       );
-      expect(went, EnsembleJoin.joined);
-      expect(follower.leaderVersion, 1);
-      await Future<void>.delayed(quick.lost * 2);
-      expect(follower.away, isFalse);
-      await follower.leave();
+      expect(went, EnsembleJoin.update);
       await server.close();
     });
 

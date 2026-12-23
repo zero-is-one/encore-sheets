@@ -10,6 +10,7 @@ import 'package:encore_sheets/features/pages/page_editor_screen.dart';
 import 'package:encore_sheets/features/present/present_card.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
 import 'package:encore_sheets/features/reader/marks/crop_bar.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
@@ -253,6 +254,23 @@ void main() {
     await code(tester);
     await background(tester);
     expect(find.byType(AnnotationToolbarLayer), findsNothing);
+    await leave(tester);
+  });
+
+  testWidgets('Crop for all pages is saved for all of them as it locks', (
+    tester,
+  ) async {
+    await pumpReader(tester);
+    final marks = ScoreMarks.of(sampleScores.first.id);
+    marks.crops.clear();
+    await openTool(tester, 'Crop');
+    await tester.tap(find.text('All pages'));
+    await settle(tester);
+    await background(tester);
+    expect(find.byType(CropBar), findsNothing);
+    expect(marks.crops.keys, unorderedEquals([0, 1, 2]));
+    expect(marks.crops.values.toSet(), hasLength(1));
+    marks.crops.clear();
     await leave(tester);
   });
 

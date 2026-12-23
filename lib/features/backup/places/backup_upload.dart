@@ -12,6 +12,7 @@ import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../../core/storage/library_check.dart';
 import '../../../core/storage/library_recovery.dart' show DamagedCopy;
+import '../../../core/storage/library_replaced.dart';
 import '../../sync/cloud/sync_drive.dart';
 import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
@@ -19,6 +20,7 @@ import 'backup_lock.dart';
 import 'backup_place.dart';
 import 'folder_drive.dart';
 import 'library_pack.dart';
+import 'restore_swap.dart';
 
 /// What a save came to: the library as it is in the place now, how many
 /// files belonged in it but couldn't be read, and how many bytes went up.
@@ -67,6 +69,24 @@ bool _leftOut(String path) =>
 /// Whether [path] is a recording or practice track.
 bool isAudioFile(String path) => BackupContents.isAudio(path);
 
+/// The files at [paths], gone from this device, as this library's newest
+/// copy in [folder] has them.
+Future<List<BackupFile>> _lastKnown(
+  BackupFolder folder,
+  Set<String> paths,
+) async {
+  final last = await folder.latest(DeviceId.current);
+  // Another library may have had other music under the same name.
+  if (last == null ||
+      LibraryReplaced.isOther(last.made, LibraryReplaced.dates.lastOrNull)) {
+    return const [];
+  }
+  return [
+    for (final f in last.files)
+      if (paths.contains(f.path) && folder.has(f)) f,
+  ];
+}
+
 /// Brings [folder] up to date with the library, holding what [place] asks
 /// for: puts in the files it lacks, then the copy naming them, and clears
 /// the copy before it unless that stays as a checkpoint. Nothing is written
@@ -76,7 +96,8 @@ bool isAudioFile(String path) => BackupContents.isAudio(path);
 /// what goes in has been decided: a later change isn't in it.
 ///
 /// A file that can't be read is left out and counted, rather than keeping
-/// everything else from being backed up. The library itself isn't: without
+/// everything else from being backed up. So is a PDF that's gone, but the
+/// one in the place stays in the backup. The library itself isn't: without
 /// it there's no backup. Throws a [LibraryChanged] when a file changed or
 /// went before it was in.
 Future<SavedCopy?> uploadBackup({
@@ -94,6 +115,7 @@ Future<SavedCopy?> uploadBackup({
   final prints = Fingerprints.load();
   var scores = 0;
   var setlists = 0;
+  var pdfs = <String>{};
   return Backups.withContents(
     settings: settings,
     bindings: bindings,
@@ -101,6 +123,10 @@ Future<SavedCopy?> uploadBackup({
     onRead: () {
       scores = Library.shared.scores.length;
       setlists = Library.shared.setlists.length;
+      pdfs = {
+        for (final f in RestoreSwap.owners().keys)
+          if (!f.startsWith('asset:')) f,
+      };
       onRead();
     },
     (onDisk, made) async {
@@ -121,6 +147,7 @@ Future<SavedCopy?> uploadBackup({
       ];
       final source = <String, File>{};
       final stamps = <String, (int, DateTime)>{};
+      final vanished = <String>{};
       var skipped = 0;
       for (final MapEntry(key: path, value: at) in onDisk.entries) {
         if (stopped()) return null;
@@ -146,9 +173,19 @@ Future<SavedCopy?> uploadBackup({
         } on FileSystemException catch (e) {
           if (path == LibraryPack.path) rethrow;
           debugPrint('Left out of the backup: $path ($e)');
-          skipped++;
+          // Gone since it was listed: as one that was gone already.
+          if (pdfs.contains(path) && !f.existsSync()) {
+            vanished.add(path);
+          } else {
+            skipped++;
+          }
         }
         lock.touch();
+      }
+      final gone = pdfs.difference({...onDisk.keys})..addAll(vanished);
+      if (gone.isNotEmpty) {
+        skipped += gone.length;
+        files.addAll(await _lastKnown(folder, gone));
       }
       await prints.save();
 

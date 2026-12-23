@@ -755,6 +755,8 @@
   "pagesInserted": "Indsatte {count, plural, =1{1 side} other{{count} sider}} fra {source}",
   "pagesSaveFailed": "Kunne ikke gemme siderne: {error}",
   "pagesStillChanging": "Siderne er stadig ved at blive ændret. Prøv igen om lidt.",
+  "pagesChangedMeanwhile": "Siderne blev ændret, mens du omarrangerede dem, så dine ændringer blev ikke gemt. Åbn dem igen.",
+  "scoreInTrash": "Dette partitur er i papirkurven. Gendan det for at ændre det.",
   "importFromFilesTitle": "Fra Filer",
   "importScanTitle": "Scan med kamera",
   "importScanDetail": "Automatisk beskæring og opretning",

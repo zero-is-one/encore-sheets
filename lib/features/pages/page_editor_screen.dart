@@ -6,6 +6,8 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/library/earlier_versions.dart';
+import '../../core/library/library.dart';
+import '../../core/library/pdf_pages.dart';
 import '../../core/models/score.dart';
 import '../../core/pdf/measured_pages.dart';
 import '../../core/pdf/page_shape.dart';
@@ -20,6 +22,7 @@ import '../reader/settings/pages/ask_passcode.dart';
 import '../reader/settings/restrictions.dart';
 import '../report/problem_messages.dart';
 import '../trash/earlier_version_actions.dart';
+import '../trash/in_trash_toast.dart';
 import 'page_editor_actions.dart';
 import 'page_editor_model.dart';
 import 'widgets/floating_toast.dart';
@@ -127,6 +130,9 @@ class PageEditorBody extends StatefulWidget {
 }
 
 class _PageEditorBodyState extends State<PageEditorBody> {
+  /// The PDF the pages are of ([Library.revisionOf]).
+  late final int _revision;
+
   late final _model = PageEditorModel(
     pageCount: widget.pageCount,
     scoreTitle: widget.score.title,
@@ -136,6 +142,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   @override
   void initState() {
     super.initState();
+    _revision = Library.revisionOf(widget.score.id);
     _inHand = pagesInHand.add(widget.score.id);
     if (!_inHand) _leaveSoon();
     Restrictions.shared.addListener(_locksChanged);
@@ -203,6 +210,10 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   /// PDFs picked to insert pages from.
   final PickedPdfs _files = {};
 
+  /// Scores pages were inserted from, as they were each time: Undo may
+  /// bring back any of those pages.
+  final SourceVersions _sources = {};
+
   /// Writing the PDF (Done or Extract).
   bool _busy = false;
 
@@ -210,6 +221,27 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     _model.insertFrom(label, pages, source: source);
     setState(() => _insertOpen = false);
     showFloatingToast(context, context.l10n.pagesInserted(pages, label));
+  }
+
+  void _insertScore(Score s) {
+    if (Library.isMissing(s)) {
+      setState(() => _insertOpen = false);
+      return showAppToast(context, context.l10n.scorePdfMissingTitle(s.title));
+    }
+    final source = 'score:${s.id}@${_sources.length}';
+    if (versionOfSource(source) case final v?) _sources[source] = v;
+    _insert(s.title, s.pages, source);
+  }
+
+  /// The title of a score with pages inserted here whose PDF has gone since.
+  String? get _goneSource {
+    for (final p in _model.pages) {
+      final id = scoreOfSource(p.source);
+      if (id == null) continue;
+      final s = Library.shared.tryById(id);
+      if (s == null || Library.isMissing(s)) return p.sourceLabel;
+    }
+    return null;
   }
 
   Future<void> _insertFile() async {
@@ -244,15 +276,28 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     setState(() => _busy = true);
     try {
       await work();
+    } on PagesChanged {
+      if (!mounted) return;
+      showAppToast(context, context.l10n.pagesChangedMeanwhile);
+      _letGo();
+      Navigator.of(context).pop();
     } on Object catch (e, stack) {
       if (mounted) {
-        showProblemToast(
-          appOverlay(context),
-          'saving pages',
-          e,
-          stack,
-          context.l10n.pagesSaveFailed,
-        );
+        final l10n = context.l10n;
+        if (_goneSource case final title?) {
+          showAppToast(
+            context,
+            l10n.pagesSaveFailed(l10n.scorePdfMissingTitle(title)),
+          );
+        } else {
+          showProblemToast(
+            appOverlay(context),
+            'saving pages',
+            e,
+            stack,
+            l10n.pagesSaveFailed,
+          );
+        }
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -260,7 +305,9 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   }
 
   Future<void> _extract() => _run(() async {
-    if (widget.writes) await extractPages(widget.score, _model, _files);
+    if (widget.writes) {
+      await extractPages(widget.score, _model, _files, _revision, _sources);
+    }
     if (mounted) {
       showFloatingToast(context, _model.extractSelected(context.l10n));
     }
@@ -277,7 +324,13 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     }
     await _run(() async {
       final before = widget.writes
-          ? await savePageEdits(widget.score, _model, _files)
+          ? await savePageEdits(
+              widget.score,
+              _model,
+              _files,
+              revision: _revision,
+              sources: _sources,
+            )
           : null;
       if (!mounted) return;
       final l10n = context.l10n;
@@ -298,7 +351,11 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     AppLocalizations l10n,
   ) async {
     try {
-      await withPagesInHand(before, () => undoToEarlierVersion(before));
+      final undone = await withPagesInHand(
+        before,
+        () => undoToEarlierVersion(before),
+      );
+      if (!undone) sayScoreDeleted(overlay, before);
     } on Object catch (e, stack) {
       showProblemToast(
         overlay,
@@ -415,7 +472,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                   end: 12,
                   child: InsertPagesMenu(
                     currentScoreId: widget.score.id,
-                    onScore: (s) => _insert(s.title, s.pages, 'score:${s.id}'),
+                    onScore: _insertScore,
                     onFile: _insertFile,
                     onBlank: _insertBlank,
                   ),

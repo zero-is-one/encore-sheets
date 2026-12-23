@@ -4,13 +4,16 @@ import '../l10n/l10n.dart';
 import '../models/score.dart';
 import '../theme/encore_colors.dart';
 import '../theme/encore_theme.dart';
+import 'missing_pdf_notice.dart';
 
 /// Shown in place of a score whose PDF is still downloading from a
-/// restore. It goes away by itself once the PDF is here.
+/// restore. It goes away by itself once the PDF is here. Until then it has
+/// the ways out of [MissingPdfNotice].
 class ArrivingPdfNotice extends StatelessWidget {
-  const ArrivingPdfNotice({required this.score, super.key});
+  const ArrivingPdfNotice({required this.score, this.onOpenLibrary, super.key});
 
   final Score score;
+  final VoidCallback? onOpenLibrary;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +44,8 @@ class ArrivingPdfNotice extends StatelessWidget {
                       color: EncoreColors.textTertiary,
                     ),
                   ),
+                  const SizedBox(height: 6),
+                  NoticeWaysOut(onOpenLibrary: onOpenLibrary),
                 ],
               ),
             ),

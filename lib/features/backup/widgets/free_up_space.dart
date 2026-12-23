@@ -16,6 +16,7 @@ import '../../report/problem_messages.dart';
 import '../backup_actions.dart';
 import '../places/backup_folder.dart';
 import '../places/backup_places.dart';
+import '../places/library_restore.dart';
 import '../places/place_drives.dart';
 import 'inline_confirm.dart';
 
@@ -95,7 +96,10 @@ class _FreeUpSpaceState extends State<FreeUpSpace> {
       final all = await folder.list();
       final found = (
         all: all,
-        older: olderBackups(all, DateTime.now()),
+        // A restore may need what only an older one has.
+        older: LibraryRestore.shared.reads(where)
+            ? const <BackupCopy>[]
+            : olderBackups(all, DateTime.now()),
         free: await DiskSpace.freeAt(here),
         here: DiskSpace.sameDrive(at, here),
       );
@@ -113,8 +117,11 @@ class _FreeUpSpaceState extends State<FreeUpSpace> {
     });
     try {
       await _places.hold(() async {
+        final where = deviceBackups(_places);
+        // A restore may have begun since.
+        if (LibraryRestore.shared.reads(where)) return;
         // Listed again: a backup may have been made since.
-        final folder = await _places.openFolder(deviceBackups(_places));
+        final folder = await _places.openFolder(where);
         await folder.remove(found.older);
       }, changed: false);
     } on Object catch (e) {

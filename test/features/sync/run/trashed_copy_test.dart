@@ -104,6 +104,82 @@ void main() {
     expect(inkOf(d.score), ['2']);
   });
 
+  test('a bookmark added in a setlist to a deleted score is kept when '
+      'another device recovers it', () async {
+    await d.on('a');
+    await d.import();
+    AppStorage.write('marks/${d.score.id}', marks(0));
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    await d.on('a');
+    d.lib.trashScores([d.score.id]);
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    final gone = d.lib.trash.single;
+    AppStorage.write('marks/${gone.score.id}', marks(2));
+    await AppStorage.flush();
+    await d.on('b');
+    final now = d.lib.trash.single;
+    expect(now.deletedAt, gone.deletedAt);
+    expect(now.arrivedAt, gone.arrivedAt);
+    expect(now.score.edited.keys, gone.score.edited.keys);
+    await d.on('a');
+    d.lib.recover(d.lib.trash.single.score.id);
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    for (final name in ['b', 'a', 'b']) {
+      await d.on(name);
+      await d.sync();
+      expect(AppStorage.read('marks/${d.score.id}'), marks(2), reason: name);
+    }
+  });
+
+  test('markings another device adds to a deleted score join the ones here, '
+      'also in the syncs after', () async {
+    Map<String, Object?> stroke(double x) => {
+      'k': 'pen',
+      'l': 0,
+      'c': 4278190080,
+      'w': 2.0,
+      'p': [x, x, 0.9, 0.9],
+    };
+    await d.on('a');
+    await d.import();
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    await d.on('a');
+    AppStorage.write('ink/${d.score.id}', {
+      '0': [stroke(0.1)],
+      '1': [stroke(0.2)],
+    });
+    await d.sync();
+    d.lib.trashScores([d.score.id]);
+    await d.sync();
+    await d.on('b');
+    AppStorage.write('ink/${d.score.id}', {
+      '0': [stroke(0.3)],
+    });
+    await d.sync();
+    for (final name in ['a', 'a', 'b', 'a', 'b']) {
+      await d.on(name);
+      await d.sync();
+      final ink = AppStorage.read('ink/${d.score.id}')!;
+      Set<Object?> on(String page) => {
+        for (final i in ink[page] as List? ?? const [])
+          ((i as Map)['p'] as List).first,
+      };
+      expect(on('0'), {0.1, 0.3}, reason: name);
+      expect(on('1'), {0.2}, reason: name);
+      expect((ink['layers']! as List).length, 1, reason: name);
+      // The later one shows.
+      expect(((ink['0']! as List).first as Map)['p'], stroke(0.3)['p']);
+    }
+  });
+
   test('a backup that is merged replaces it', () async {
     await d.on('a');
     await d.import();
@@ -113,5 +189,32 @@ void main() {
     d.lib.trashScores([d.score.id]);
     await d.merge(before);
     expect(inkOf(d.score), ['0']);
+  });
+
+  test('a backup without PDFs leaves pages moved since with what is on them, '
+      'and brings the rest', () async {
+    await d.on('a');
+    await d.import();
+    d.lib.update(d.score.copyWith(composer: 'Bach'));
+    AppStorage.write('ink/${d.score.id}', ink(0));
+    AppStorage.write('marks/${d.score.id}', marks(0));
+    final piece = d.lib.addItem(d.score, title: 'Aria', from: 1, to: 1);
+    final before = await d.snapshot();
+    final book = d.lib.scores.firstWhere((s) => !s.isItem);
+    await d.repage(book, Devices.music(200), pages: 4);
+    d.lib.update(d.lib.byId(book.id).copyWith(composer: 'Handel'));
+    d.lib.update(d.lib.byId(piece.id).copyWith(from: 2, to: 2));
+    AppStorage.write('ink/${book.id}', ink(1));
+    AppStorage.write('marks/${book.id}', marks(1));
+    await AppStorage.flush();
+    d.lib.trashScores([book.id, piece.id]);
+    await d.merge(before);
+    final back = d.lib.byId(book.id);
+    expect(d.pdfOf(back).readAsBytesSync(), Devices.music(200));
+    expect(back.pages, 4);
+    expect(inkOf(back), ['1']);
+    expect(AppStorage.read('marks/${back.id}'), marks(1));
+    expect(back.composer, 'Bach');
+    expect(d.lib.byId(piece.id).from, 2);
   });
 }

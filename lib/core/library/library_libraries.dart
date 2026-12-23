@@ -35,19 +35,27 @@ extension LibraryLibraries on Library {
   /// [s] shows in the current library.
   bool inCurrent(Score s) => current.isEmpty || s.libraries.contains(current);
 
-  /// Resume without constructing and sorting the entire visible menu.
+  /// The score to open the app on: the last opened whose PDF is here, in
+  /// the current library first. With none here, the last opened.
   Score? get resumeScore {
+    final order = _resumeOrder;
+    return order.where((s) => !Library.isMissing(s)).firstOrNull ??
+        order.firstOrNull;
+  }
+
+  /// Without constructing and sorting the entire visible menu.
+  Iterable<Score> get _resumeOrder sync* {
     final here = current;
     if (here.isNotEmpty) {
       for (final id in _recents[here] ?? const <int>[]) {
         final score = _live(id);
-        if (score != null && score.libraries.contains(here)) return score;
+        if (score != null && score.libraries.contains(here)) yield score;
       }
       for (final score in _scores) {
-        if (score.libraries.contains(here)) return score;
+        if (score.libraries.contains(here)) yield score;
       }
     }
-    return _scores.firstOrNull;
+    yield* _scores;
   }
 
   /// The current library's scores, most recently opened (in it) first.
@@ -111,11 +119,13 @@ extension LibraryLibraries on Library {
     _changed();
   }
 
-  /// Puts every score and setlist that's in no library into [uid].
+  /// Puts every score and setlist that's in no library into [uid], also
+  /// those in one that doesn't exist (any more).
   void _adoptLoose(String uid, DateTime now) {
+    final known = {for (final l in _libraries) l.uid};
     _scores = [
       for (final s in _scores)
-        s.libraries.isEmpty
+        !s.libraries.any(known.contains)
             ? s.copyWith(libraries: [uid], updatedAt: now).stamped(const [
                 ScoreSection.groups,
               ], now)
@@ -123,7 +133,9 @@ extension LibraryLibraries on Library {
     ];
     _setlists = [
       for (final l in _setlists)
-        l.library.isEmpty ? l.copyWith(library: uid, updatedAt: now) : l,
+        !known.contains(l.library)
+            ? l.copyWith(library: uid, updatedAt: now)
+            : l,
     ];
   }
 
