@@ -110,10 +110,16 @@ void main() {
     expect(left.existsSync(), isFalse);
   });
 
+  /// Writes a file of the library; "scores/1.pdf" is score 1's.
   Future<void> put(String path, String text) async {
     final f = AppStorage.file(path);
     await f.parent.create(recursive: true);
     await f.writeAsString(text);
+    for (final s in Library.shared.scores) {
+      if (path != 'scores/${s.id}.pdf' || s.file == path) continue;
+      Library.shared.update(s.copyWith(file: path));
+      break;
+    }
   }
 
   Future<BackupCopy> newest() async =>

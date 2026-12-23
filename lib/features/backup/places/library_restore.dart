@@ -513,10 +513,14 @@ class LibraryRestore extends ChangeNotifier {
         final target = AppStorage.file(f.path);
         final part = File('${target.path}.tmp');
         try {
-          await target.parent.create(recursive: true);
-          await RestoreSource.fetch(drive, f, part);
+          if (!RestoreSwap.isErased(f.path)) {
+            await target.parent.create(recursive: true);
+            await RestoreSource.fetch(drive, f, part);
+          }
           if (turn != _turn) return;
-          if (!target.existsSync()) await part.rename(target.path);
+          if (!target.existsSync() && !RestoreSwap.isErased(f.path)) {
+            await part.rename(target.path);
+          }
         } on BackupFileLost catch (e) {
           debugPrint('$e');
           if (turn != _turn) return;

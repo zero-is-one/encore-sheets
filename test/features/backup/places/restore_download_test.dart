@@ -205,6 +205,33 @@ void main() {
     expect(list.existsSync(), isFalse);
   });
 
+  test('the PDF of a score erased meanwhile doesn’t come, one in the Trash '
+      'does', () async {
+    void erase(int id) => Library.shared
+      ..trashScores([id])
+      ..emptyTrash();
+    final go = drive.go = Completer();
+    await restore.start(cloud, copy);
+    // One on its way, and one still to come.
+    await until(() => drive.open);
+    [1, 2].forEach(erase);
+    go.complete();
+    await until(() => !restore.active);
+    expect(restore.incomplete, isFalse);
+    expect(PendingFiles.shared.isEmpty, isTrue);
+    expect(pdf(1).parent.listSync(), isEmpty);
+
+    drive
+      ..go = null
+      ..hold = true;
+    await restore.start(cloud, copy);
+    Library.shared.trashScores([1]);
+    drive.release();
+    await until(() => !restore.active);
+    expect(pdf(1).readAsStringSync(), 'one');
+    expect(pdf(2).readAsStringSync(), 'two');
+  });
+
   test('a drive unplugged part way: the rest comes once it’s back', () async {
     final usb = Directory('${tmp.path}/usb');
     final away = Directory('${tmp.path}/unplugged');

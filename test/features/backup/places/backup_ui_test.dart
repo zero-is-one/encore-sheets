@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/device_id.dart';
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/backup_card.dart';
@@ -85,6 +86,10 @@ void main() {
   ) async {
     final state = File('${tmp.path}/backup-restore.json');
     await tester.runAsync(() async {
+      Library.shared.add(
+        const Score(id: 900, title: 'Lost', file: 'scores/900.pdf'),
+      );
+      await AppStorage.flush();
       state.writeAsStringSync(
         jsonEncode({
           'from': whereToJson(cloud),
