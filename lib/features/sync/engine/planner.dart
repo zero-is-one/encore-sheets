@@ -19,6 +19,7 @@ part 'planner_groups.dart';
 part 'planner_match.dart';
 part 'planner_pages.dart';
 part 'planner_parts.dart';
+part 'planner_places.dart';
 part 'planner_scores.dart';
 
 /// Works out what a sync changes on each side ([SyncPlan]) from the two

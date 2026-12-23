@@ -63,29 +63,7 @@ extension on Planner {
           await _paper(ga, gb);
           continue;
         }
-        if (_keyOf(ga) == _keyOf(gb)) continue;
-        final winner = await _decide(
-          MergeQuestion(
-            kind: QuestionKind.group,
-            uid: ga.uid,
-            title: ga.name,
-            groupKind: kind,
-            here: ga,
-            there: gb,
-            hereAt: ga.at,
-            thereAt: gb.at,
-          ),
-          changed: _changedGroup(kind, ga, gb),
-        );
-        if (winner == null || !writable(winner.other)) continue;
-        final from = winner == SyncSide.here ? ga : gb;
-        final into = winner == SyncSide.here ? gb : ga;
-        _putGroup(
-          winner.other,
-          kind,
-          _notesKept(_outdatingGroup(from, into), into),
-          isNew: false,
-        );
+        await _setlist(ga, gb);
       } else {
         final side = ga != null ? SyncSide.here : SyncSide.there;
         final g = (ga ?? gb)!;
