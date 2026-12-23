@@ -90,11 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.encoresheets" "\0"
-            VALUE "FileDescription", "encore_sheets" "\0"
+            VALUE "FileDescription", "Encore Sheets" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "encore_sheets" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.encoresheets. All rights reserved." "\0"
             VALUE "OriginalFilename", "encore_sheets.exe" "\0"
+            // Names the folder of the library (path_provider): not to change.
             VALUE "ProductName", "encore_sheets" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
