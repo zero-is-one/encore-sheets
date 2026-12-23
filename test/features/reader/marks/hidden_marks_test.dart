@@ -4,6 +4,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/ai/tools/bookmark_tools.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/bookmarks/bookmarks_popover.dart';
@@ -129,6 +130,14 @@ void main() {
     expect(bookmarks(piece), unorderedEquals(['Solo one', 'Solo two']));
     expect(ScoreInk.of(piece.id).on(0).single.text, 'Solo first');
     expect(ScoreMarks.of(piece.id).links.single.to, 0);
+  });
+
+  test('an assistant is told only of what shows', () {
+    final told = BookmarkTools.list(piece);
+    expect(
+      [for (final b in told['bookmarks']! as List) (b as Map)['title']],
+      ['Solo two'],
+    );
   });
 
   testWidgets('Bookmarks leaves it out', (tester) async {

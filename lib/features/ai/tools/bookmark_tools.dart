@@ -1,4 +1,5 @@
 import '../../../core/models/score.dart';
+import '../../reader/bookmarks/bookmark_index.dart' show bookmarksShown;
 import '../../reader/marks/bookmark_items.dart';
 import '../../reader/marks/score_marks.dart';
 import '../ai_models.dart';
@@ -121,7 +122,7 @@ abstract final class BookmarkTools {
   ];
 
   static Map<String, Object?> list(Score s) {
-    final sorted = _sorted(ScoreMarks.of(s.id));
+    final sorted = _sorted(s);
     return {
       'score_id': s.id,
       'title': s.title,
@@ -141,16 +142,17 @@ abstract final class BookmarkTools {
     };
   }
 
-  /// [marks]' bookmarks as the tools number them: by first page, then
-  /// title.
-  static List<Bookmark> _sorted(ScoreMarks marks) =>
-      [...marks.bookmarks]..sort((a, b) {
+  /// The bookmarks on [s]'s pages as the tools number them: by first page,
+  /// then title.
+  static List<Bookmark> _sorted(Score s) =>
+      bookmarksShown(ScoreMarks.of(s.id).bookmarks, pagesOf(s))..sort((a, b) {
         final c = a.start.compareTo(b.start);
         return c != 0 ? c : a.title.compareTo(b.title);
       });
 
   static String _fingerprint(List<Bookmark> sorted) => fingerprintOf([
-    for (final b in sorted) [b.title, b.start, b.end],
+    for (final b in sorted)
+      [b.title, b.start, b.end, if (b.ownItem) liveItemOf(b)?.uid],
   ]);
 
   static Map<String, Object?> _add(Map<String, Object?> args, AiAssistant by) {
@@ -219,7 +221,7 @@ abstract final class BookmarkTools {
     final s = args.score('score_id');
     final pages = pagesOf(s);
     final marks = ScoreMarks.of(s.id);
-    final sorted = _sorted(marks);
+    final sorted = _sorted(s);
     args.checkFingerprint(_fingerprint(sorted), 'list_bookmarks');
     // Check everything first: a mistake anywhere changes nothing.
     final edits = args.each('changes', max: maxBookmarks, (m) {
@@ -290,7 +292,7 @@ abstract final class BookmarkTools {
       throw ToolError('indexes must list at least one bookmark');
     }
     final marks = ScoreMarks.of(s.id);
-    final sorted = _sorted(marks);
+    final sorted = _sorted(s);
     args.checkFingerprint(_fingerprint(sorted), 'list_bookmarks');
     final gone = <Bookmark>{};
     for (final r in raw) {
