@@ -379,15 +379,27 @@ extension _Actions on _ReaderScreenState {
     );
   }
 
-  /// Moving on to another piece with Crop open: the pages whose box or
-  /// angle was changed here are saved, as their own score's.
+  /// Moving on to another piece with Crop open, or Crop locking: the pages
+  /// whose box or angle was changed here are saved, as their own score's.
+  /// With All pages chosen, every page gets the box being edited.
   void _saveCropEdits(CropDraft c) {
+    if (c.scope == 1) {
+      _saveCropToAll(c, _shownDocument?.pages.length ?? _score.pages);
+      return _marks.changed();
+    }
     final edited = c.edited;
     if (edited.isEmpty) return;
     for (final p in edited) {
       _saveCrop(_marks, p, c.boxes[p]!);
     }
     _marks.changed();
+  }
+
+  void _saveCropToAll(CropDraft c, int count) {
+    final box = c.boxes[c.page]!;
+    for (var p = 0; p < count; p++) {
+      _saveCrop(_marks, p, box);
+    }
   }
 
   void _saveCrop(ScoreMarks m, int p, CropBox b) {
@@ -457,10 +469,7 @@ extension _Actions on _ReaderScreenState {
             ? context.l10n.readerCropSavedPages(pages[0] + 1, pages[1] + 1)
             : context.l10n.readerCropSavedPage(pages.first + 1);
       case 1:
-        final box = c.boxes[c.page]!;
-        for (var p = 0; p < document.pages.length; p++) {
-          save(p, box);
-        }
+        _saveCropToAll(c, document.pages.length);
         done = context.l10n.readerCropSavedAll;
       default:
         _showToast(context.l10n.readerCropFinding);
