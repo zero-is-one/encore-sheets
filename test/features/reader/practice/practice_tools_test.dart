@@ -1,7 +1,40 @@
+import 'package:encore_sheets/features/reader/practice/audio/mic.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:record/record.dart';
+
+class _Ear extends PitchListener {
+  int stops = 0;
+
+  @override
+  Future<bool> start(void Function(double? hz) onPitch) async => true;
+
+  @override
+  Future<void> stop() async => stops++;
+}
 
 void main() {
+  testWidgets('the tuner stops when its microphone goes', (tester) async {
+    final ear = _Ear();
+    final tools = PracticeTools(ear: ear);
+    await tools.listen(true);
+    ear.onState!(RecordState.pause);
+    await tester.pump(const Duration(seconds: 1));
+    ear.onState!(RecordState.record);
+    await tester.pump(const Duration(seconds: 5));
+    expect((tools.listening, ear.stops), (true, 0));
+
+    ear.onState!(RecordState.pause);
+    await tester.pump(const Duration(seconds: 5));
+    expect((tools.listening, ear.stops), (false, 1));
+
+    await tools.listen(true);
+    ear.onState!(RecordState.stop);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect((tools.listening, ear.stops), (false, 2));
+    tools.dispose();
+  });
+
   test('stopping a recording adds it as the newest take', () {
     final t = PracticeTools();
     addTearDown(t.dispose);

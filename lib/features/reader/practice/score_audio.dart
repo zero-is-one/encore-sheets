@@ -2,27 +2,16 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:record/record.dart';
 
 import '../../../core/storage/pending_files.dart';
 import '../../../core/unsaved_work.dart';
 import 'audio/mic.dart';
 import 'audio_library.dart';
 import 'audio_track.dart';
+import 'take.dart';
 
-/// A finished recording, and its file (none for the sample takes).
-typedef Take = ({String name, Duration length, String? path});
-
-/// The name for a new take: one past the highest "Take N" among [takes],
-/// so deleting an earlier take never repeats a name.
-String nextTakeName(List<Take> takes) {
-  var highest = 0;
-  for (final t in takes) {
-    final n = RegExp(r'^Take (\d+)$').firstMatch(t.name)?.group(1);
-    final i = n == null ? null : int.tryParse(n);
-    if (i != null && i > highest) highest = i;
-  }
-  return 'Take ${highest + 1}';
-}
+export 'take.dart';
 
 /// Something on the score to play: a library track ([libraryId]) or one
 /// of the score's own takes ([take]).
@@ -48,6 +37,7 @@ class ScoreAudio extends ChangeNotifier {
     player.addListener(notifyListeners);
     this.library.addListener(_libraryChanged);
     PendingFiles.shared.addListener(filesArrived);
+    _recorder.onState = _recorderState;
   }
 
   final int? scoreId;
@@ -294,6 +284,22 @@ class ScoreAudio extends ChangeNotifier {
       recording = recording! + const Duration(seconds: 1);
       notifyListeners();
     });
+  }
+
+  /// The recorder paused or ended by itself (a call, the microphone
+  /// unplugged): the clock stops with it, and the take is finished unless
+  /// it soon goes on.
+  void _recorderState(RecordState state) {
+    if (recording == null || _startingRecording) return;
+    _clock?.cancel();
+    switch (state) {
+      case RecordState.record:
+        _startClock();
+      case RecordState.pause:
+        _clock = Timer(Mic.goesOnWithin, () => unawaited(finishRecording()));
+      case RecordState.stop:
+        unawaited(finishRecording());
+    }
   }
 
   /// The last take's file being completed, until it is.

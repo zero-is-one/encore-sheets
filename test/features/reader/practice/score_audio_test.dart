@@ -5,9 +5,10 @@ import 'package:encore_sheets/features/reader/practice/audio/mic.dart';
 import 'package:encore_sheets/features/reader/practice/audio/one_at_a_time.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:record/record.dart';
 
 /// A recorder whose microphone opens, and file closes, when told to.
-class _SlowRecorder implements TakeRecorder {
+class _SlowRecorder extends TakeRecorder {
   final opened = Completer<bool>();
   final written = Completer<String?>();
   int starts = 0;
@@ -277,5 +278,47 @@ void main() {
     await a.toggleRecording();
     expect(a.takes.single.length, const Duration(seconds: 3));
     a.dispose();
+  });
+
+  group('the recorder', () {
+    Future<(_SlowRecorder, ScoreAudio)> record(WidgetTester tester) async {
+      final rec = _SlowRecorder()..opened.complete(true);
+      final a = ScoreAudio(scoreId: 1, recorder: rec)
+        ..newTakePath = () => 'take.m4a';
+      await a.toggleRecording();
+      await tester.pump(const Duration(seconds: 2));
+      return (rec, a);
+    }
+
+    testWidgets('pausing by itself stops the clock', (tester) async {
+      final (rec, a) = await record(tester);
+      rec.onState!(RecordState.pause);
+      await tester.pump(const Duration(seconds: 2));
+      expect(a.recording, const Duration(seconds: 2));
+      rec.onState!(RecordState.record);
+      await tester.pump(const Duration(seconds: 4));
+      expect(a.recording, const Duration(seconds: 6));
+      a.dispose();
+    });
+
+    testWidgets('staying paused finishes the take', (tester) async {
+      final (rec, a) = await record(tester);
+      rec.onState!(RecordState.pause);
+      await tester.pump(const Duration(seconds: 4));
+      expect(a.recording, isNull);
+      expect(a.takes.single.length, const Duration(seconds: 2));
+      expect(rec.stops, 1);
+      a.dispose();
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('ending by itself finishes the take', (tester) async {
+      final (rec, a) = await record(tester);
+      rec.onState!(RecordState.stop);
+      expect(a.recording, isNull);
+      expect(a.takes, hasLength(1));
+      a.dispose();
+      await tester.pump(const Duration(seconds: 2));
+    });
   });
 }
