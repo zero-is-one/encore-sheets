@@ -110,6 +110,13 @@ void addSongInk(
   result.note(OtherAppNote.unreadMarks, read.skipped);
   final ink = ScoreInk.of(t.scoreId);
   final pages = <int, List<InkItem>>{};
+  // The layers whose marks show in MobileSheets, on some page at least.
+  final shown = {
+    for (final m in read.marks)
+      if (read.layers[m.page]?.elementAtOrNull(m.layer) case final l?
+          when l.visible)
+        l.name.toLowerCase(),
+  };
   for (final m in read.marks) {
     final page = t.layout[m.page];
     if (page == null || page >= t.sizes.length) {
@@ -142,7 +149,12 @@ void addSongInk(
           convertMark(
             m,
             frame,
-            layer: encoreLayer(ink, layerName),
+            layer: encoreLayer(
+              ink,
+              layerName,
+              visible:
+                  layers.isEmpty || shown.contains(layerName.toLowerCase()),
+            ),
             imageStamp: imageStamp,
             skipped: (_) => result.note(OtherAppNote.unknownStamps),
           ),
@@ -174,8 +186,9 @@ String _inkKey(InkItem i) => jsonEncode(
 /// [name]. MobileSheets keeps layers with each song, so a named one becomes
 /// the score's own, made when there's none of that name; a shared layer of
 /// that name is used if there is one (earlier imports made those). The
-/// usual single layer is the shared default, or the bottom one.
-int encoreLayer(ScoreInk ink, String name) {
+/// usual single layer is the shared default, or the bottom one. Only a
+/// layer made here can start hidden (not [visible]).
+int encoreLayer(ScoreInk ink, String name, {bool visible = true}) {
   final n = name.trim();
   if (n.isEmpty || RegExp(r'^layer\s*1$', caseSensitive: false).hasMatch(n)) {
     return (SharedLayers.byId(0) ?? ink.layers.last).id;
@@ -183,7 +196,7 @@ int encoreLayer(ScoreInk ink, String name) {
   for (final l in ink.layers) {
     if (l.name.toLowerCase() == n.toLowerCase()) return l.id;
   }
-  final l = AnnotationLayer(n);
+  final l = AnnotationLayer(n, visible: visible);
   ink.addOwnLayer(l);
   return l.id;
 }

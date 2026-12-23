@@ -6,6 +6,8 @@ import 'package:encore_sheets/features/import/other_apps/mobilesheets/msb_marks.
 import 'package:encore_sheets/features/import/other_apps/mobilesheets/msb_model.dart';
 import 'package:encore_sheets/features/import/other_apps/mobilesheets/msb_source.dart';
 import 'package:encore_sheets/features/import/other_apps/other_app.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -62,6 +64,54 @@ void main() {
       final s = library.scores.singleWhere((s) => s.title == title);
       expect(s.composer, '', reason: title);
     }
+  });
+
+  test('a layer hidden in MobileSheets comes in hidden', () async {
+    final f = MsbFixture(await _dir.createTemp('fx'));
+    final song = f.song('Layered');
+    f.file(song, 'l.pdf', bytes: await fixturePdf(2, label: 'Layered'));
+    final layers = [
+      ('Fingerings', false, false),
+      ('Bowings', false, true),
+      ('Cues', true, true),
+      // The one every score shares, and one this score already has.
+      ('Layer 1', false, false),
+      ('Mine', false, false),
+    ];
+    for (final (i, (name, first, second)) in layers.indexed) {
+      for (final (page, visible) in [first, second].indexed) {
+        f
+          ..layer(song, page, name, index: i, visible: visible)
+          ..draw(
+            f.mark(song, page, 1, [1, 4, 2, 10, 10.0 + i, 20, 20], layer: i),
+          );
+      }
+    }
+    // Shown where it has nothing: still hidden.
+    f.layer(song, 5, 'Fingerings');
+    final path = f.write(name: 'layers.msb');
+    Future<void> import(Set<OtherAppPart> parts) async {
+      final backup = await openMobileSheetsBackup(path, name: 'x', temp: _dir);
+      await backup.source!.run(
+        OtherAppChoices(parts: parts),
+        progress: (_) {},
+        cancelled: () => false,
+      );
+      await backup.source!.dispose();
+    }
+
+    await import({OtherAppPart.scores});
+    final score = Library.shared.scores.singleWhere(
+      (s) => s.title == 'Layered',
+    );
+    final ink = ScoreInk.of(score.id)..addOwnLayer(AnnotationLayer('Mine'));
+    await import({OtherAppPart.markings});
+    expect(
+      {for (final l in ink.ownLayers) l.name: l.visible},
+      {'Fingerings': false, 'Bowings': true, 'Cues': true, 'Mine': true},
+    );
+    expect(ink.on(0), hasLength(5));
+    expect(SharedLayers.all.single.visible, isTrue);
   });
 
   group('audio put on a score already here', () {

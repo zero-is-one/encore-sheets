@@ -178,10 +178,16 @@ class MsbFixture {
         [_next(), base, file.isEmpty ? 2 : 0, file, font, symbol],
       );
 
-  void layer(int songId, int page, String name) => db.execute(
+  void layer(
+    int songId,
+    int page,
+    String name, {
+    int index = 0,
+    bool visible = true,
+  }) => db.execute(
     'INSERT INTO Layers (Id, SongId, Page, LayerIndex, Name, Visible) '
-    'VALUES (?, ?, ?, 0, ?, 1)',
-    [_next(), songId, page, name],
+    'VALUES (?, ?, ?, ?, ?, ?)',
+    [_next(), songId, page, index, name, visible ? 1 : 0],
   );
 
   void customStamp(String name, Uint8List png) => _stamps[name] = png;
