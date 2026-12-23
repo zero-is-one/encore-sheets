@@ -35,6 +35,7 @@ extension on Planner {
         await _oneSide(SyncSide.there, b!, here.goneScores[uid]);
       }
     }
+    _holdPages();
     // Listed by title all the same.
     final place = {for (final (i, uid) in uids.indexed) uid: i};
     int placeOf(SyncOp o) => switch (o) {

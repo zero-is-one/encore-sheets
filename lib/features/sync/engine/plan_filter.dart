@@ -2,6 +2,7 @@ import '../../../core/models/score_section.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
+import 'hold_pages.dart';
 import 'planner.dart' show sharedLayerIdsIn, stampIdsIn;
 
 /// A change the user left out: what [side] would get in [lane] for the
@@ -10,7 +11,8 @@ typedef LeftOut = ({SyncSide side, Lane lane, String uid});
 
 /// [plan] without the changes in [out]. A score left out of "New scores"
 /// takes the items made from it along; files, stamps and layers nothing
-/// uses any more are dropped.
+/// uses any more are dropped. A score whose new pages are left out keeps
+/// what was made on its own ([holdPages]).
 SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   if (out.isEmpty) return plan;
   final result = SyncPlan()..unanswered = plan.unanswered;
@@ -54,6 +56,17 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
           to.ops.add(op);
       }
     }
+  }
+  for (final MapEntry(key: uid, value: pages) in plan.otherPages.entries) {
+    final to = pages.to;
+    if (to == null || !left(to, Lane.details, uid)) continue;
+    for (final side in SyncSide.values) {
+      holdPages(result.of(side).ops, pages.had[side]!);
+    }
+  }
+  for (final side in SyncSide.values) {
+    final from = plan.of(side);
+    final to = result.of(side);
     final used = <String>{};
     final stamps = <String>{};
     final layers = <String>{};
@@ -108,6 +121,7 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
     }
     result.log.add(e);
   }
+  dropUndone(result);
   return result;
 }
 

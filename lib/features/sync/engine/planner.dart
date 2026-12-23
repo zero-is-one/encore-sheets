@@ -9,6 +9,7 @@ import '../model/sync_event.dart';
 import '../model/sync_memory.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
+import 'hold_pages.dart';
 import 'ink_merge.dart';
 import 'merge_asker.dart';
 import 'snapshot_ops.dart';

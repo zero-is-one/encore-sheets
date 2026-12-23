@@ -2,6 +2,7 @@ import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/annotation_layer.dart';
 import 'package:encore_sheets/features/sync/engine/answers.dart';
 import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
+import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/engine/snapshot_ops.dart';
 import 'package:encore_sheets/features/sync/model/ink_parts.dart';
@@ -197,6 +198,64 @@ void main() {
       }
     }
     expect(r.plan.keptInk, {'a', 'i'});
+  });
+
+  test('new pages left out of the sync leave what was made on them '
+      'behind', () async {
+    SideScore audible(SideScore s, String name, int page) {
+      final data = {
+        'name': name,
+        'ms': 9,
+        'cues': [
+          {'page': page, 'at': 5},
+        ],
+      };
+      return s.copyWith(
+        sections: {
+          ...s.sections,
+          ScoreSection.audio: SectionValue(at: t(page), data: data),
+        },
+      );
+    }
+
+    Future<Map<ScoreSection, SectionValue>> sent(String track) async {
+      final here = snap([
+        audible(
+          book(
+            'new',
+            pages: 3,
+            mark: 2,
+            edited: 3,
+            ink: {
+              '2': [pen(.1)],
+            },
+            inked: 3,
+          ),
+          track,
+          3,
+        ),
+        piece(2, 3),
+      ]);
+      final there = snap([audible(book('old'), 'Take 1', 1), piece(0, 1)]);
+      final plan = withoutLeftOut(
+        await Planner(here, there, twoWayNewest).run(),
+        {(side: SyncSide.there, lane: Lane.details, uid: 'a')},
+      );
+      expect(plan.there.files, isEmpty);
+      expect([
+        for (final e in plan.log) e.lane,
+      ], isNot(contains(Lane.annotations)));
+      return {
+        for (final o in plan.there.ops) ...(o as PutScore).score.sections,
+      };
+    }
+
+    // The same audio: all that's new are its page turns.
+    expect(await sent('Take 1'), isEmpty);
+    // Other audio goes, without page turns for the other pages.
+    final other = await sent('Take 2');
+    expect(other.keys, [ScoreSection.audio]);
+    expect(other[ScoreSection.audio]!.data, {'name': 'Take 2', 'ms': 9});
   });
 
   test('only missing its file, a score takes everything as before', () async {

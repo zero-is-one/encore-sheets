@@ -237,6 +237,16 @@ Lane laneOf(ScoreSection section) => switch (section) {
   ScoreSection.audio => Lane.audio,
 };
 
+/// A score whose two sides show different pages. [to]: the side that gets
+/// the other's; null when each keeps its own. [had]: the score and its
+/// pieces as each side has them, by uid.
+class OtherPages {
+  const OtherPages({required this.to, required this.had});
+
+  final SyncSide? to;
+  final Map<SyncSide, Map<String, SideScore>> had;
+}
+
 /// What a sync will do to each side.
 class SyncPlan {
   final SidePlan here = SidePlan();
@@ -259,6 +269,9 @@ class SyncPlan {
   /// What was settled by comparing the two sides' dates, so by their
   /// clocks.
   final Set<({Lane lane, String uid})> byClock = {};
+
+  /// Scores that don't show the same pages on both sides, by uid.
+  final Map<String, OtherPages> otherPages = {};
 
   /// Lines for the status log, in order.
   final List<SyncEvent> log = [];

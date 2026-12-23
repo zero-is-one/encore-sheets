@@ -38,6 +38,39 @@ extension on Planner {
     return pages;
   }
 
+  /// Tells [plan] of the scores whose sides show different pages, and takes
+  /// out of it what doesn't fit the pages a side keeps.
+  void _holdPages() {
+    if (_moved.isEmpty) return;
+    final pieces = {
+      for (final side in SyncSide.values) side: <String, List<SideScore>>{},
+    };
+    for (final side in SyncSide.values) {
+      for (final s in _snap(side).scores.values) {
+        if (s.isItem) (pieces[side]![s.parent] ??= []).add(s);
+      }
+    }
+    for (final MapEntry(key: uid, value: pages) in _moved.entries) {
+      final other = OtherPages(
+        to: pages.held ? null : pages.from!.other,
+        had: {
+          for (final side in SyncSide.values)
+            side: {
+              uid: _snap(side).scores[uid]!,
+              for (final s in pieces[side]![uid] ?? const <SideScore>[])
+                s.uid: s,
+            },
+        },
+      );
+      plan.otherPages[uid] = other;
+      if (!pages.held) continue;
+      for (final side in SyncSide.values) {
+        holdPages(plan.of(side).ops, other.had[side]!);
+      }
+    }
+    dropUndone(plan);
+  }
+
   /// Whether [a] here and [b] there, whose documents aren't alike, show the
   /// same pages all the same: one is only missing its file.
   bool _samePages(SideScore a, SideScore b) {
@@ -92,17 +125,4 @@ extension on Planner {
       writes[side]![section] = _outdating(v, own);
     }
   }
-}
-
-/// Details [v] with the marks (bookmarks, links, crops…) of [marks], as
-/// changed [at]; without any when that's null.
-SectionValue? marksOfDetails(
-  SectionValue? v,
-  SectionValue? marks, {
-  DateTime? at,
-}) {
-  if (v == null || v.data is! Map) return v;
-  final data = {...(v.data! as Map).cast<String, Object?>()}..remove('marks');
-  if (marks?.data case {'marks': final Object m}) data['marks'] = m;
-  return SectionValue(at: at ?? v.at, data: data, by: v.by);
 }
