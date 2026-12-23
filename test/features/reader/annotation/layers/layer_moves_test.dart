@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/text_edit.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/layer_moves.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:flutter/painting.dart';
@@ -48,6 +50,31 @@ void main() {
     final ink = ScoreInk.of(id);
     return ink.pages.values.fold(0, (n, l) => n + ink.drawOrder(l).length);
   }
+
+  test('a note being typed on a deleted layer goes on one that’s left', () {
+    final ink = ScoreInk.of(3);
+    final note = TextEdit.create(
+      ink,
+      0,
+      const InkItem(
+        kind: InkKind.text,
+        layer: 2,
+        color: Color(0xFF111111),
+        width: 14,
+        points: [Offset(0.5, 0.5)],
+      ),
+    )..controller.text = 'Slower';
+    final session = AnnotationSession()
+      ..ink = ink
+      ..textEdit = note;
+    ink.deleteLayer(teacher);
+    AnnotationSession.layersChanged();
+    note.commit();
+    expect(ink.on(0).single.layer, 0);
+    expect(shown(3), 1);
+    session.dispose();
+    note.dispose();
+  });
 
   test('a score’s own layers are saved with it', () async {
     final l = ScoreInk.of(3).addLayer(own: true)..name = 'Anna';

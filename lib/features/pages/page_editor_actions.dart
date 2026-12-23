@@ -7,6 +7,7 @@ import '../../core/library/pick_pdf.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/app_toast.dart';
 import '../import/job/import_report.dart';
+import '../reader/annotation/annotation_session.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/marks/bookmark_items.dart';
 import '../reader/marks/piece_pages.dart';
@@ -76,8 +77,15 @@ Future<EarlierVersion> rewritePages(
   final aspects = turned ? await pageAspects(now) : const <double>[];
   final bytes = await assemblePdf(now, picks, files: files);
   adoptStrayPieces(now);
+  void finishNotes() => AnnotationSession.finishTyping({
+    now.id,
+    for (final i in library.itemsOf(now)) i.id,
+  });
+  finishNotes();
   final before = await keepEarlierVersion(now, settle: settle);
   await library.replacePdf(now, bytes);
+  // One begun while the PDF was written.
+  finishNotes();
   // Inserted pages have no ink or marks of this score's.
   final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
   final starts = {

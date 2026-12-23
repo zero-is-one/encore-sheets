@@ -11,7 +11,9 @@ import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/pages/page_editor_actions.dart';
+import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/text_edit.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/find/score_search.dart';
 import 'package:encore_sheets/features/reader/marks/button_score.dart';
@@ -191,6 +193,43 @@ void main() {
       asItWas();
     },
   );
+
+  test('a note being typed goes with its page', () async {
+    for (final (score, page) in [(book, 5), (piece, 2)]) {
+      final ink = ScoreInk.of(score.id);
+      final session = AnnotationSession()..ink = ink;
+      session.startText(
+        TextEdit.create(
+          ink,
+          page,
+          InkItem(
+            layer: ink.activeLayer.id,
+            kind: InkKind.text,
+            color: const Color(0xFF000000),
+            width: 14,
+            points: const [Offset(0.5, 0.5)],
+          ),
+        ),
+      );
+      session.textEdit!.controller.text = 'Slower';
+      final before = await rewritePages(book, own([6, 5, 1, 2, 3, 4]));
+      expect(session.textEdit, isNull);
+      final notes = [
+        for (final s in [book, piece])
+          for (final MapEntry(key: p, value: items) in ScoreInk.of(
+            s.id,
+          ).pages.entries)
+            for (final i in items)
+              if (i.kind == InkKind.text) (s.id, lib().byId(s.id).from + p),
+      ];
+      expect(notes, [(score.id, score == book ? 0 : 1)]);
+      // And what Undo puts back has it.
+      await undoToEarlierVersion(before);
+      expect(ScoreInk.of(score.id).on(page).last.text, 'Slower');
+      ScoreInk.of(score.id).setPage(page, const []);
+      session.dispose();
+    }
+  });
 
   test('a detail edited while the PDF is rewritten stays', () async {
     final edit = rewritePages(book, own([1, 2, 3]));
