@@ -5,6 +5,7 @@ import '../../../core/library/library.dart';
 import '../../../core/models/score_section.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/db/docs_db.dart' show DocChange;
+import '../model/details_view.dart';
 import 'score_sections.dart' show layersForSync;
 
 /// Dates the parts of scores as the app saves them: bookmarks and marks
@@ -109,8 +110,12 @@ abstract final class SectionStamper {
           final c = changes.single;
           final old = _decode(c.before);
           final now = _decode(c.after);
+          final key = Library.shared.tryById(id)?.keySignature;
           _stamp(id, [
-            if (_differs(old, now, const ['metronome', 'tuner']))
+            if (_differs(practiceView(old, key), practiceView(now, key), const [
+              'metronome',
+              'tuner',
+            ]))
               ScoreSection.details,
             if (_differs(old, now, const ['track'])) ScoreSection.audio,
           ]);

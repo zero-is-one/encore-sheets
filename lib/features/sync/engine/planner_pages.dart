@@ -125,7 +125,8 @@ extension on Planner {
   ) async {
     const section = ScoreSection.details;
     final (va, vb) = (a.sections[section], b.sections[section]);
-    String fields(SectionValue? v) => contentKey(marksOfDetails(v, null)?.data);
+    String fields(SectionValue? v) =>
+        contentKey(detailsView(marksOfDetails(v, null)?.data));
     final winner = fields(va) == fields(vb)
         ? null
         : await _settle(a, section, va, vb, edited: _editedOne(a, b, section));

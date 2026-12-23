@@ -13,6 +13,9 @@ extension on Planner {
 
   static String _keyOf(SectionValue? v) => v == null || v.isEmpty ? '' : v.key;
 
+  static bool _sameDetails(SectionValue? a, SectionValue? b) =>
+      contentKey(detailsView(a?.data)) == contentKey(detailsView(b?.data));
+
   /// Settles each compared part of a score both sides have.
   Future<void> _both(SideScore a, SideScore b) async {
     if (options.rule == MergeRule.onlyNew) return;
@@ -30,6 +33,7 @@ extension on Planner {
       final vb = _view(section, b.sections[section]);
       // A part one side lacks counts as empty.
       if (_keyOf(va) == _keyOf(vb)) continue;
+      if (section == ScoreSection.details && _sameDetails(va, vb)) continue;
       if (section == ScoreSection.audio && _ownTracks(a, b)) {
         if (_folderLacksTrack(a, b)) {
           _write(a, b, section, SyncSide.here, writes);

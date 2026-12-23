@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 
 import '../../../core/storage/app_storage.dart';
 import 'practice_tools.dart';
@@ -178,14 +179,21 @@ abstract final class PracticeStore {
       'loopOn': p.loopOn,
     };
     // The track sync carries stays the same one while it's on the score.
-    final carried = (AppStorage.read(_doc(id))?['track'] as Map?)?['path'];
+    final saved = AppStorage.read(_doc(id));
+    final carried = (saved?['track'] as Map?)?['path'];
     final tracks = a.library.onScore(id).where((i) => i.file != null);
     final first =
         tracks.where((i) => i.file == carried).firstOrNull ??
         tracks.firstOrNull;
+    final metronome = t.metronome.toJson();
+    final tuner = t.tunerJson();
     AppStorage.write(_doc(id), {
-      'metronome': t.metronome.toJson(),
-      'tuner': t.tunerJson(),
+      // Only once they're set: recording a take says nothing about them.
+      if (saved?['metronome'] != null ||
+          !mapEquals(metronome, t.freshMetronome))
+        'metronome': metronome,
+      if (saved?['tuner'] != null || !mapEquals(tuner, t.freshTuner))
+        'tuner': tuner,
       'takes': [for (final take in a.takes) ?_takeJson(take)],
       'player': {
         ...settings,

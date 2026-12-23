@@ -62,6 +62,8 @@ class PracticeTools extends ChangeNotifier {
               ? PracticeStore.putBackTake(id, take, at, cues)
               : open.putBack(take, at, cues);
         };
+      freshMetronome = metronome.toJson();
+      freshTuner = tunerJson();
       PracticeStore.load(id, this);
       audio.onSaved = _save;
       track.onSaved = _save;
@@ -103,6 +105,11 @@ class PracticeTools extends ChangeNotifier {
 
   final int? scoreId;
   final metronome = Metronome();
+
+  /// The metronome and tuner settings these started with, before those saved
+  /// with the score.
+  Map<String, Object?> freshMetronome = const {};
+  Map<String, Object?> freshTuner = const {};
 
   /// The score's tracks and takes, and recording.
   final ScoreAudio audio;
