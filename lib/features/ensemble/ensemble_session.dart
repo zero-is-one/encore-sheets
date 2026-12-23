@@ -257,6 +257,9 @@ class Ensemble extends ChangeNotifier {
   ({String uid, FileFetch? fetch})? _fetching;
   bool _stoppedForOther = false;
 
+  /// Following: a copy was asked for and hasn't come yet.
+  bool _copyAsked = false;
+
   /// Following: which PDF each of this library's scores is, once read.
   final Map<(int, DocumentVersion), String> _myKeys = {};
   final Set<(int, DocumentVersion)> _reading = {};
@@ -338,7 +341,7 @@ class Ensemble extends ChangeNotifier {
   void _forgetSession() {
     _fetching?.fetch?.stop();
     _fetching = null;
-    _stoppedForOther = false;
+    _stoppedForOther = _copyAsked = false;
     sessionId = null;
     reads = EnsembleReads.own;
     leaderRemote = beenOnLeaders = false;
