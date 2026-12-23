@@ -34,11 +34,11 @@ A setlist is a running order of scores that plays like one long score.
 
 ### Today’s setlist on the home screen
 
-On Android tablets and iPad, the **Today’s setlist** widget shows the setlist you opened last on your home screen: its first pieces, how long each one is (if its **Duration** is set), and how many more there are.
+On Android tablets, the **Today’s setlist** widget shows the setlist you opened last on your home screen: its first pieces, how long each one is (if its **Duration** is set), and how many more there are.
 
-- On Android, touch and hold an empty spot on the home screen, choose **Widgets**, then find Encore Sheets. On iPad, touch and hold the home screen, tap **Edit** (or **+**), then **Add Widget**.
+- Touch and hold an empty spot on the home screen, choose **Widgets**, then find Encore Sheets.
 - Tap a piece to open it in the setlist. Tap the setlist’s name to carry on where you left off.
-- Make the widget bigger to see more pieces. On iPad, choose the medium or the large size.
+- Make the widget bigger to see more pieces.
 - It follows your changes when you rename, reorder or delete the setlist. Until you open a setlist, tapping the widget shows your list of setlists.
 
 ### Folders and order
