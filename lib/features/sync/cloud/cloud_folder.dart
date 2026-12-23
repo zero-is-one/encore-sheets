@@ -52,6 +52,13 @@ abstract final class CloudFolder {
         : '${path.substring(0, dot)}$tag${path.substring(dot)}';
   }
 
+  static final _named = RegExp(
+    r'^(scores|audio|papers)/[^/]* \([0-9a-f]{8}\)(\.[^./]*)?$',
+  );
+
+  /// Whether [path] is one [pathFor] made: not dropped in by hand either.
+  static bool isNamed(String path) => _named.hasMatch(path);
+
   static final _beside = RegExp(r'\([^()]*\) ~[0-9a-f]{8}(\.[^./]*)?$');
 
   /// Whether [path] is one [beside] made. A sync that stopped may leave it

@@ -317,6 +317,7 @@ class CloudPeer extends SyncPeer {
       if (CloudFolder.own.contains(item.path) ||
           known.contains(item.path) ||
           CloudFolder.isBeside(item.path) ||
+          CloudFolder.isNamed(item.path) ||
           !importableInFolder(item.name)) {
         continue;
       }

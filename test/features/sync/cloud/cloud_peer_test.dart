@@ -646,6 +646,38 @@ void main() {
     expect(imported, 1);
   });
 
+  test('a file a stopped sync left is not imported', () async {
+    final drive = FakeDrive();
+    final first = CloudPeer(drive, id: 'f', name: 'Folder');
+    await first.snapshot(noLog, (_, _) {});
+    await first.apply(SidePlan(), (_) => null, noLog, (_, _) {});
+    final left = CloudFolder.pathFor(
+      'scores',
+      'Clair de Lune',
+      '3f2a91c0-aaaa-bbbb-cccc-000000000000',
+      'pdf',
+    );
+    for (final path in [left, CloudFolder.beside(left, hash), 'My own.pdf']) {
+      drive.files[path] = (
+        bytes: Uint8List.fromList(path.codeUnits),
+        rev: path,
+      );
+    }
+    final imported = <String>[];
+    final peer = CloudPeer(
+      drive,
+      id: 'f',
+      name: 'Folder',
+      options: () => const SyncOptions(searchNew: true),
+      importer: (_, name) async {
+        imported.add(name);
+        return null;
+      },
+    )..running = true;
+    await peer.snapshot(noLog, (_, _) {});
+    expect(imported, ['My own.pdf']);
+  });
+
   test('a copy of a file the folder has is not another score; one moved by '
       'hand is found', () async {
     final drive = FakeDrive();
