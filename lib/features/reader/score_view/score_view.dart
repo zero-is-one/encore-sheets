@@ -128,6 +128,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   })?
   _runCache;
   int? _scrollingInto;
+
+  /// The piece under the reading line, not open yet ([_Run._readPending]).
+  int? _runPending;
   bool _reanchorDue = false;
 
   /// This drag's pull past the list's end, and whether it has moved on.
@@ -305,6 +308,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     if (!widget.scrollMode || widget.reflow != null) {
       _clearScrollTarget();
       _scrollSize = null;
+    }
+    if (_runPending != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _readPending());
     }
     _syncTurn();
   }

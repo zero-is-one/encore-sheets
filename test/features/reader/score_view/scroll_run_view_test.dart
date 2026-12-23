@@ -227,6 +227,31 @@ void main() {
     expect(after.height, moreOrLessEquals(pageHeight));
   });
 
+  testWidgets('a piece that opens once the scrolling stopped is moved into', (
+    tester,
+  ) async {
+    final documents = [_Document(1), _Document(2), _Document(1)];
+    final view = GlobalKey<ScoreViewState>();
+    final setlist = await pump(tester, documents, view);
+    setlist.close({1});
+    await tester.pump();
+    final gesture = await tester.startGesture(const Offset(400, 1100));
+    for (var i = 0; i < 25; i++) {
+      await gesture.moveBy(const Offset(0, -50));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(setlist.moves, isEmpty);
+
+    setlist.close({});
+    await tester.pump();
+    final before = tester.getRect(pageOf(documents[1], 1));
+    await tester.pumpAndSettle();
+    expect(setlist.moves, [1]);
+    expect(tester.getRect(pageOf(documents[1], 1)), before);
+  });
+
   testWidgets('a piece arriving before this one moves nothing', (tester) async {
     final documents = [_Document(2), _Document(2), _Document(2)];
     final view = GlobalKey<ScoreViewState>();
