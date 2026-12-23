@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
 
 import '../../../core/library/library.dart';
 import '../../../core/models/music_library.dart';
@@ -92,6 +95,12 @@ abstract final class Schema {
     'minimum': ?min,
     'maximum': ?max,
   };
+  static const fingerprint = {
+    'type': 'string',
+    'description':
+        'The fingerprint that came with the indexes, so nothing else is '
+        'changed if the user changed the list since',
+  };
   static const strings = {
     'type': 'array',
     'items': {'type': 'string'},
@@ -142,6 +151,16 @@ extension ToolArgs on Map<String, Object?> {
   }
 
   bool flag(String key) => this[key] == true;
+
+  /// Refuses a change by index when the list the indexes are from ([tool]'s)
+  /// isn't as it was given out: [now] is its [fingerprintOf].
+  void checkFingerprint(String now, String tool) {
+    if (requiredText('fingerprint') == now) return;
+    throw ToolError(
+      'Nothing was changed: it changed since you listed it, so the indexes '
+      'may name others now. Use $tool again.',
+    );
+  }
 
   /// Each object listed in [key] (at least one, [max] at most) put through
   /// [read], whose errors say which one is wrong.
@@ -229,6 +248,10 @@ extension ToolArgs on Map<String, Object?> {
     return l;
   }
 }
+
+/// Tells whether [list], what a tool gives out by index, is still the same.
+String fingerprintOf(Object? list) =>
+    sha1.convert(utf8.encode(jsonEncode(list))).toString().substring(0, 16);
 
 /// [l]'s name as the app shows it ("My library" for the unnamed first).
 String libraryName(MusicLibrary l) => l.name.isEmpty ? 'My library' : l.name;

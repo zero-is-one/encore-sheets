@@ -21,7 +21,9 @@ abstract final class BookmarkTools {
       description:
           'The bookmarks of one score, in page order: index, title, first '
           'and last page (1-based), and item_id when the bookmark is also a '
-          'score of its own (a piece inside a book, usable in setlists).',
+          'score of its own (a piece inside a book, usable in setlists). '
+          'fingerprint goes with the indexes when changing or removing '
+          'some.',
       properties: {'score_id': Schema.scoreId},
       required: ['score_id'],
       readOnly: true,
@@ -63,13 +65,14 @@ abstract final class BookmarkTools {
       name: 'update_bookmarks',
       title: 'Update bookmarks',
       description:
-          'Changes bookmarks of a score by their index in list_bookmarks '
-          '(all in one call: indexes don\'t shift between them). Give only '
+          'Changes bookmarks of a score by their index in list_bookmarks, '
+          'with its fingerprint (all in one call: indexes don\'t shift between them). Give only '
           'what changes. The score made from a bookmark (item_id) follows '
           'its title and pages; own_item true makes one, false moves it to '
           'the Trash. Needs a recent backup: see get_backup_status.',
       properties: {
         'score_id': Schema.scoreId,
+        'fingerprint': Schema.fingerprint,
         'changes': {
           'type': 'array',
           'maxItems': maxBookmarks,
@@ -90,7 +93,7 @@ abstract final class BookmarkTools {
         },
         'skip_backup': Schema.skipBackup,
       },
-      required: ['score_id', 'changes'],
+      required: ['score_id', 'fingerprint', 'changes'],
       destructive: true,
       run: _update,
     ),
@@ -99,31 +102,33 @@ abstract final class BookmarkTools {
       title: 'Remove bookmarks',
       description:
           'Removes bookmarks from a score by their index in '
-          'list_bookmarks (all in one call: indexes don\'t shift between '
+          'list_bookmarks, with its fingerprint (all in one call: indexes don\'t shift between '
           'them). The scores made from removed bookmarks (item_id) go to '
           'the Trash. Needs a recent backup: see get_backup_status.',
       properties: {
         'score_id': Schema.scoreId,
+        'fingerprint': Schema.fingerprint,
         'indexes': {
           'type': 'array',
           'items': {'type': 'integer', 'minimum': 0},
         },
         'skip_backup': Schema.skipBackup,
       },
-      required: ['score_id', 'indexes'],
+      required: ['score_id', 'fingerprint', 'indexes'],
       destructive: true,
       run: _remove,
     ),
   ];
 
   static Map<String, Object?> list(Score s) {
-    final marks = ScoreMarks.of(s.id);
+    final sorted = _sorted(ScoreMarks.of(s.id));
     return {
       'score_id': s.id,
       'title': s.title,
       'pages': pagesOf(s),
+      'fingerprint': _fingerprint(sorted),
       'bookmarks': [
-        for (final (i, b) in _sorted(marks).indexed)
+        for (final (i, b) in sorted.indexed)
           {
             'index': i,
             'title': b.title,
@@ -143,6 +148,10 @@ abstract final class BookmarkTools {
         final c = a.start.compareTo(b.start);
         return c != 0 ? c : a.title.compareTo(b.title);
       });
+
+  static String _fingerprint(List<Bookmark> sorted) => fingerprintOf([
+    for (final b in sorted) [b.title, b.start, b.end],
+  ]);
 
   static Map<String, Object?> _add(Map<String, Object?> args, AiAssistant by) {
     final s = args.score('score_id');
@@ -211,6 +220,7 @@ abstract final class BookmarkTools {
     final pages = pagesOf(s);
     final marks = ScoreMarks.of(s.id);
     final sorted = _sorted(marks);
+    args.checkFingerprint(_fingerprint(sorted), 'list_bookmarks');
     // Check everything first: a mistake anywhere changes nothing.
     final edits = args.each('changes', max: maxBookmarks, (m) {
       final i = m.integer('index', min: 0);
@@ -275,6 +285,7 @@ abstract final class BookmarkTools {
     }
     final marks = ScoreMarks.of(s.id);
     final sorted = _sorted(marks);
+    args.checkFingerprint(_fingerprint(sorted), 'list_bookmarks');
     final gone = <Bookmark>{};
     for (final r in raw) {
       final i = r is num ? r.toInt() : int.tryParse('$r');

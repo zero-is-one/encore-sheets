@@ -90,8 +90,48 @@ void main() {
     expect(Library.shared.scores.length, before + 1);
     expect(Library.shared.byId(itemId).title, 'Blue Tune');
 
+    // The user adds one before it meanwhile: the index is another's now.
+    final theirs = Bookmark(
+      title: 'A tune',
+      start: 0,
+      color: const Color(0xFF111111),
+    );
+    ScoreMarks.of(book.id)
+      ..bookmarks.add(theirs)
+      ..changed();
+    final had = ScoreMarks.of(book.id).bookmarks.length;
+    for (final (tool, what) in [
+      (
+        'remove_bookmarks',
+        {
+          'indexes': [mine['index']],
+        },
+      ),
+      (
+        'update_bookmarks',
+        {
+          'changes': [
+            {'index': mine['index'], 'title': 'Other'},
+          ],
+        },
+      ),
+    ]) {
+      final refused = await client.tool(tool, token, {
+        'score_id': book.id,
+        'fingerprint': added['fingerprint'],
+        'skip_backup': true,
+        ...what,
+      });
+      expect(refused['error'], contains('list_bookmarks'));
+    }
+    expect(ScoreMarks.of(book.id).bookmarks, hasLength(had));
+    ScoreMarks.of(book.id)
+      ..bookmarks.remove(theirs)
+      ..changed();
+
     final removed = await client.tool('remove_bookmarks', token, {
       'score_id': book.id,
+      'fingerprint': added['fingerprint'],
       'indexes': [mine['index']],
       'skip_backup': true,
     });
