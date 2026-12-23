@@ -27,12 +27,18 @@ extension on Planner {
     if (missing.isEmpty) return mine;
     bool same(Map<String, Object?> a, Map<String, Object?> b) =>
         a['u'] == null ? b['u'] == null && a['n'] == b['n'] : a['u'] == b['u'];
-    // Each after what's before it there.
+    // Each after what's before it there: the same one, when that's in it
+    // more than once.
     final entries = [...own];
     for (final i in missing) {
       var at = 0;
       for (var k = i - 1; k >= 0 && at == 0; k--) {
-        at = entries.lastIndexWhere((e) => same(e, other[k])) + 1;
+        final nth = other.take(k).where((e) => same(e, other[k])).length;
+        final places = [
+          for (final (n, e) in entries.indexed)
+            if (same(e, other[k])) n + 1,
+        ];
+        if (places.isNotEmpty) at = places.elementAtOrNull(nth) ?? places.last;
       }
       entries.insert(at, other[i]);
     }

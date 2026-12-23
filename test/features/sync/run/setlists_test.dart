@@ -98,6 +98,33 @@ void main() {
     }
   });
 
+  test('it comes back between two places of the same score', () async {
+    await d.on('a');
+    await gig([101, 102]);
+    var list = d.lib.setlists.single;
+    final [x, y] = list.scoreIds;
+    d.lib.saveSetlist(list.copyWith(scoreIds: [x, y, x]));
+    final whole = order();
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+
+    await d.on('a');
+    d.lib.trashScores([d.byTitle(whole[1]).id]);
+    d.lib.emptyTrash();
+    list = d.lib.setlists.single;
+    d.lib.saveSetlist(list.copyWith(name: 'Late gig'));
+    await d.sync();
+    await d.on('b');
+    d.lib.update(d.byTitle(whole[1]).copyWith(composer: 'Bach'));
+    for (final name in ['b', 'a', 'b']) {
+      await d.on(name);
+      await d.sync();
+      expect(order(), whole, reason: name);
+      expect(d.lib.setlists.single.name, 'Late gig');
+    }
+  });
+
   test('a song added stays when the folder is renamed on another '
       'device', () async {
     for (final (i, options) in [
