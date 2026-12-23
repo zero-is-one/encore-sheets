@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'ai_models.dart';
 import 'ai_store.dart';
+import 'mcp_http.dart';
 import 'mcp_resources.dart';
 import 'mcp_tools.dart';
 
@@ -156,4 +157,11 @@ abstract final class McpRpc {
 
   static Map<String, Object?> parseError() =>
       _error(null, -32700, 'Parse error');
+
+  static Map<String, Object?> tooLarge() => _error(
+    null,
+    -32600,
+    'Request too large: the most is ${maxCall ~/ (1024 * 1024)} MB. Split it '
+    'into several calls, such as fewer markings in each.',
+  );
 }

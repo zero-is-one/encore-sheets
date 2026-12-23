@@ -1,8 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 /// Largest request body read (assistant requests are small).
 const maxBody = 256 * 1024;
+
+/// Largest `/mcp` request read: handwriting is long lists of points.
+const maxCall = 8 * 1024 * 1024;
+
+/// A body too large is still taken in this far, so that the answer saying
+/// so gets through instead of the connection dropping.
+const _maxSkipped = 64 * 1024 * 1024;
 
 Future<void> sendJson(
   HttpRequest req,
@@ -38,14 +46,21 @@ Future<void> sendEmpty(
   await req.response.close();
 }
 
-/// The body as text, or null when it's larger than [maxBody].
-Future<String?> readBody(HttpRequest req) async {
-  final bytes = <int>[];
+/// The body as text, or null when it's larger than [max].
+Future<String?> readBody(HttpRequest req, {int max = maxBody}) async {
+  final bytes = BytesBuilder(copy: false);
+  var length = 0;
   await for (final chunk in req) {
-    bytes.addAll(chunk);
-    if (bytes.length > maxBody) return null;
+    length += chunk.length;
+    if (length > _maxSkipped) return null;
+    if (length <= max) {
+      bytes.add(chunk);
+    } else {
+      bytes.clear();
+    }
   }
-  return utf8.decode(bytes, allowMalformed: true);
+  if (length > max) return null;
+  return utf8.decode(bytes.takeBytes(), allowMalformed: true);
 }
 
 /// The body as a JSON object, or null.

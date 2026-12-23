@@ -55,6 +55,26 @@ void main() {
     return (jsonDecode(r.body) as Map).cast();
   }
 
+  test('a long call gets through; one too long is told so', () async {
+    final token = await pair();
+    Future<Reply> call(int length) => client.rpc(
+      'tools/call',
+      token: token,
+      params: {
+        'name': 'list_scores',
+        'arguments': {'query': 'x' * length},
+      },
+    );
+    expect((await call(3 * 1024 * 1024)).status, 200);
+    final r = await call(9 * 1024 * 1024);
+    expect(r.status, 413);
+    final error = (jsonDecode(r.body) as Map)['error'] as Map;
+    expect(error['message'], contains('Split it into several calls'));
+    // Other pages stay small.
+    final other = await client.send('POST', '/pair', body: 'x' * 300 * 1024);
+    expect(other.status, isNot(200));
+  });
+
   test('bookmarks: add pieces of a book, list, remove', () async {
     final token = await pair();
     final book = Library.shared.scores.firstWhere(
