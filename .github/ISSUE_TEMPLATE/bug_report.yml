@@ -19,5 +19,5 @@ body:
     id: details
     attributes:
       label: Details
-      description: The app fills this in. Otherwise, copy them from Tools › Support › Report a problem, or write your app version and device.
+      description: The app fills this in. Otherwise, copy them from Settings › Support › Report a problem, or write your app version and device.
       render: text
