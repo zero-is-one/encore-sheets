@@ -8,8 +8,8 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/score_cover.dart';
 import '../setlist_editor_model.dart';
 
-/// One running-order row: number, cover, title and composer, remove and
-/// the grip that drags it. An [entry] with no score (one that hasn't
+/// One running-order row: the grip that drags it, number, cover, title and
+/// composer, and remove. An [entry] with no score (one that hasn't
 /// synced here yet) is drawn dashed; it can be moved and removed.
 class OrderRow extends StatelessWidget {
   const OrderRow({
@@ -57,6 +57,7 @@ class OrderRow extends StatelessWidget {
         height: height,
         child: Row(
           children: [
+            OrderGrip(index: dragIndex),
             SizedBox(
               width: compact ? 32 : 46,
               child: Text(
@@ -94,8 +95,7 @@ class OrderRow extends StatelessWidget {
                 foreground: EncoreColors.textSecondary,
                 onTap: onRemove,
               ),
-            OrderGrip(index: dragIndex),
-            const SizedBox(width: 4),
+            const SizedBox(width: 8),
           ],
         ),
       ),
