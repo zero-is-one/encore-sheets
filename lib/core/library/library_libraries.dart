@@ -35,19 +35,27 @@ extension LibraryLibraries on Library {
   /// [s] shows in the current library.
   bool inCurrent(Score s) => current.isEmpty || s.libraries.contains(current);
 
-  /// Resume without constructing and sorting the entire visible menu.
+  /// The score to open the app on: the last opened whose PDF is here, in
+  /// the current library first. With none here, the last opened.
   Score? get resumeScore {
+    final order = _resumeOrder;
+    return order.where((s) => !Library.isMissing(s)).firstOrNull ??
+        order.firstOrNull;
+  }
+
+  /// Without constructing and sorting the entire visible menu.
+  Iterable<Score> get _resumeOrder sync* {
     final here = current;
     if (here.isNotEmpty) {
       for (final id in _recents[here] ?? const <int>[]) {
         final score = _live(id);
-        if (score != null && score.libraries.contains(here)) return score;
+        if (score != null && score.libraries.contains(here)) yield score;
       }
       for (final score in _scores) {
-        if (score.libraries.contains(here)) return score;
+        if (score.libraries.contains(here)) yield score;
       }
     }
-    return _scores.firstOrNull;
+    yield* _scores;
   }
 
   /// The current library's scores, most recently opened (in it) first.

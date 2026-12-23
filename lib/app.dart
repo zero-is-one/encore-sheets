@@ -136,14 +136,17 @@ class _EncoreAppState extends State<EncoreApp> {
 }
 
 /// The reader is the home screen: it opens on the setlist being played at
-/// its current piece, or else the most recently opened score. An empty
+/// its current piece, or else the most recently opened score, rather one
+/// whose PDF is here. An empty
 /// library asks for a first import. [pop] opens the reader with that toolbar
 /// popover open.
 Widget homeScreen({ReaderPop? pop}) {
   final library = Library.shared;
   final setlist = library.activeSetlist;
   final entry = setlist?.resumeEntry;
-  if (entry != null) {
+  final recent = library.resumeScore;
+  bool here(Score? s) => s != null && !Library.isMissing(s);
+  if (entry != null && (here(entry.score) || !here(recent))) {
     return ReaderScreen(
       score: entry.score,
       setlist: setlist,
@@ -151,7 +154,6 @@ Widget homeScreen({ReaderPop? pop}) {
       pop: pop,
     );
   }
-  final recent = library.resumeScore;
   if (recent != null) return ReaderScreen(score: recent, pop: pop);
   return const EmptyLibraryScreen();
 }

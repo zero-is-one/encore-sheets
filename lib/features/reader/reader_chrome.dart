@@ -337,7 +337,7 @@ extension _Chrome on _ReaderScreenState {
     ];
   }
 
-  Widget _popovers(PdfDocument document, double safeTop) {
+  Widget _popovers(PdfDocument? document, double safeTop) {
     // Like opening one, shutting it builds only the controls.
     void close() => _closePop();
     // The title dropdown shut after changing the running order. A card it
@@ -359,7 +359,8 @@ extension _Chrome on _ReaderScreenState {
         setlistSlot: _pieceSlot,
         document: document,
         page: _page,
-        lastPage: _twoUp && !_opts.continuous && !_opts.reflow
+        lastPage:
+            document != null && _twoUp && !_opts.continuous && !_opts.reflow
             ? math.min(_page + 1, document.pages.length - 1)
             : _page,
         marks: _marks,

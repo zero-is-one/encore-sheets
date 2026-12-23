@@ -27,6 +27,7 @@ extension _Body on _ReaderScreenState {
               final document? => _body(document),
               null => PdfOpenFailedNotice(score: _current, onRetry: retry),
             },
+        missingBuilder: _withoutPdf,
       ),
     );
   }

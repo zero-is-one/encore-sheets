@@ -8,11 +8,14 @@ import '../theme/encore_theme.dart';
 import 'encore_widgets.dart';
 
 /// Shown in place of a score whose PDF is missing from the library folder,
-/// so other music never shows under its title. Back leaves the screen.
+/// so other music never shows under its title. Back leaves the screen, when
+/// there's somewhere to go back to; Open library ([onOpenLibrary], given by
+/// the reader) picks another score.
 class MissingPdfNotice extends StatelessWidget {
-  const MissingPdfNotice({required this.score, super.key});
+  const MissingPdfNotice({required this.score, this.onOpenLibrary, super.key});
 
   final Score score;
+  final VoidCallback? onOpenLibrary;
 
   @override
   Widget build(BuildContext context) {
@@ -48,11 +51,7 @@ class MissingPdfNotice extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  SoftButton(
-                    label: l10n.commonBack,
-                    icon: TablerIcons.arrow_left,
-                    onTap: () => Navigator.of(context).maybePop(),
-                  ),
+                  NoticeWaysOut(onOpenLibrary: onOpenLibrary),
                 ],
               ),
             ),
@@ -61,4 +60,33 @@ class MissingPdfNotice extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Back (when there's somewhere to go back to) and Open library, under a
+/// notice shown in place of a score.
+class NoticeWaysOut extends StatelessWidget {
+  const NoticeWaysOut({required this.onOpenLibrary, super.key});
+
+  final VoidCallback? onOpenLibrary;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 10,
+    runSpacing: 10,
+    children: [
+      if (Navigator.of(context).canPop())
+        SoftButton(
+          label: context.l10n.commonBack,
+          icon: TablerIcons.arrow_left,
+          onTap: () => Navigator.of(context).maybePop(),
+        ),
+      if (onOpenLibrary case final open?)
+        AmberButton(
+          label: context.l10n.scorePdfOpenLibrary,
+          icon: TablerIcons.books,
+          onTap: open,
+        ),
+    ],
+  );
 }

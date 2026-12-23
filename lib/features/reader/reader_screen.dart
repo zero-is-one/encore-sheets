@@ -12,13 +12,16 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/keep_awake.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/library/library.dart' show DocumentVersion, documentVersion;
+import '../../core/library/library.dart'
+    show ArrivingScores, DocumentVersion, documentVersion;
 import '../../core/models/setlist_rearrange.dart';
 import '../../core/pdf/page_shape.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/storage/pending_files.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../core/widgets/arriving_pdf_notice.dart';
+import '../../core/widgets/missing_pdf_notice.dart';
 import '../../core/widgets/save_warning.dart';
 import '../../core/widgets/score_document.dart';
 import '../../core/widgets/score_thumbnails.dart';
@@ -167,6 +170,7 @@ part 'reader_in_front.dart';
 part 'reader_locks.dart';
 part 'reader_marks.dart';
 part 'reader_neighbours.dart';
+part 'reader_no_pdf.dart';
 part 'reader_note.dart';
 part 'reader_page_turns.dart';
 part 'reader_piece_marks.dart';

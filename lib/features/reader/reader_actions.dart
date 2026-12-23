@@ -7,6 +7,7 @@ extension _Actions on _ReaderScreenState {
   /// when a [stray] touch may have asked for it.
   void _onTool(ReaderTool t, {bool stray = false}) {
     if (!t.available) return;
+    if (_needPdf.contains(t) && _saidNoPdf()) return;
     if (t.locked) {
       return stray
           ? _sayLocked(t)

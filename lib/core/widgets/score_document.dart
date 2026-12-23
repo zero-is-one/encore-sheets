@@ -12,7 +12,8 @@ import 'missing_pdf_notice.dart';
 /// Opens [score]'s PDF and builds with it. The document is null while it
 /// loads, which it doesn't when something already holds it open (as the
 /// reader does for a setlist's other pieces). A PDF that's missing from
-/// the library folder shows [MissingPdfNotice] instead. One that fails to
+/// the library folder shows [MissingPdfNotice] (or [ArrivingPdfNotice])
+/// instead, or what [missingBuilder] makes. One that fails to
 /// open (damaged, password protected, still copying) builds [errorBuilder]
 /// when given; without one, [builder] keeps getting null.
 class ScoreDocumentBuilder extends StatefulWidget {
@@ -20,6 +21,7 @@ class ScoreDocumentBuilder extends StatefulWidget {
     required this.score,
     required this.builder,
     this.errorBuilder,
+    this.missingBuilder,
     super.key,
   });
 
@@ -27,12 +29,21 @@ class ScoreDocumentBuilder extends StatefulWidget {
   final PdfDocumentViewBuilderFunction builder;
   final DocumentErrorBuilder? errorBuilder;
 
+  /// Builds in place of the notices for a PDF that isn't here: still
+  /// [arriving], or missing.
+  final Widget Function(BuildContext context, {required bool arriving})?
+  missingBuilder;
+
   @override
   State<ScoreDocumentBuilder> createState() => _ScoreDocumentBuilderState();
 }
 
 class _ScoreDocumentBuilderState extends State<ScoreDocumentBuilder> {
   Future<void>? _checking;
+
+  /// The PDF was missing as this last built. Looked for again, it still
+  /// shows as missing meanwhile.
+  bool _missing = false;
 
   @override
   void initState() {
@@ -47,6 +58,7 @@ class _ScoreDocumentBuilderState extends State<ScoreDocumentBuilder> {
         oldWidget.score.file != widget.score.file ||
         oldWidget.score.parent != widget.score.parent) {
       _checking = null;
+      _missing = false;
     }
     _check();
   }
@@ -66,15 +78,17 @@ class _ScoreDocumentBuilderState extends State<ScoreDocumentBuilder> {
 
   @override
   Widget build(BuildContext context) {
-    if (_checking != null) return widget.builder(context, null);
+    if (_checking != null && !_missing) return widget.builder(context, null);
     final score = widget.score;
+    _missing = Library.isMissing(score);
     if (ArrivingScores.has(score)) {
       ArrivingScores.hurry(score);
       // Opens by itself once it has come.
       return ListenableBuilder(
         listenable: PendingFiles.shared,
         builder: (context, _) => ArrivingScores.has(score)
-            ? ArrivingPdfNotice(score: score)
+            ? widget.missingBuilder?.call(context, arriving: true) ??
+                  ArrivingPdfNotice(score: score)
             : _document(score),
       );
     }
@@ -83,7 +97,8 @@ class _ScoreDocumentBuilderState extends State<ScoreDocumentBuilder> {
 
   Widget _document(Score score) {
     return Library.isMissing(score)
-        ? MissingPdfNotice(score: score)
+        ? widget.missingBuilder?.call(context, arriving: false) ??
+              MissingPdfNotice(score: score)
         : DocumentBuilder(
             documentRef: scoreDocumentRef(score),
             builder: widget.builder,
