@@ -23,6 +23,7 @@ Future<void> _load() async {
     return;
   }
   if (!AppStorage.readOnly) {
+    LibraryTrash._spendIdsAhead();
     for (final folder in ['scores', 'papers']) {
       await finishReplacing(Directory(AppStorage.file(folder).path));
     }

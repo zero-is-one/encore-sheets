@@ -287,8 +287,45 @@ extension LibraryTrash on Library {
     ...?(AppStorage.read(_idsDoc)?['held'] as List?)?.cast<int>(),
   ];
 
-  static void _saveIds(int id, List<int> held) => AppStorage.write(_idsDoc, {
-    'erased': math.max(id, _lastErasedId),
-    if (held.isNotEmpty) 'held': held,
-  });
+  static void _saveIds(int id, List<int> held, {int? ahead}) =>
+      AppStorage.write(_idsDoc, {
+        'erased': math.max(id, _lastErasedId),
+        if (held.isNotEmpty) 'held': held,
+        'ahead': ?ahead ?? _idsAhead,
+      });
+
+  /// The last of the ids an import held ([holdIdsAhead]).
+  static int? get _idsAhead => AppStorage.read(_idsDoc)?['ahead'] as int?;
+
+  /// How many songs an import from another app adds between two calls of
+  /// [holdIdsAhead].
+  static const songsAtOnce = 10;
+
+  /// Saves what an import has added so far, and holds the ids of its next
+  /// [songsAtOnce] songs (each may take a book's and its own): their
+  /// markings may be saved before the scores, and if the app closes in
+  /// between no other score gets an id with them.
+  Future<void> holdIdsAhead() async {
+    if (!AppStorage.persistent) return;
+    _saveIds(0, _heldIds, ahead: nextScoreId + 2 * songsAtOnce);
+    await AppStorage.flush();
+  }
+
+  /// The import is done: what it added is saved.
+  Future<void> releaseIdsAhead() async {
+    await AppStorage.flush();
+    if (_idsAhead == null || SaveTrouble.shared.unsaved) return;
+    AppStorage.write(_idsDoc, {...?AppStorage.read(_idsDoc)}..remove('ahead'));
+  }
+
+  /// The ids an import held when the app was closed aren't used again.
+  static void _spendIdsAhead() {
+    final ahead = _idsAhead;
+    if (ahead == null) return;
+    AppStorage.write(
+      _idsDoc,
+      {...?AppStorage.read(_idsDoc), 'erased': math.max(ahead, _lastErasedId)}
+        ..remove('ahead'),
+    );
+  }
 }

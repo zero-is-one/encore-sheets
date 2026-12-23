@@ -116,12 +116,14 @@ abstract final class RecoveryFiles {
     return (same: same, incoming: incoming, used: used);
   }
 
-  /// The highest id an erased score had (`LibraryTrash`).
+  /// The highest id an erased score had, or an import held
+  /// (`LibraryTrash`).
   static const _ids = 'score_ids.json';
 
   static int _erasedIn(List<int> json) {
     try {
-      return (jsonDecode(utf8.decode(json)) as Map)['erased'] as int? ?? 0;
+      final j = jsonDecode(utf8.decode(json)) as Map;
+      return math.max(j['erased'] as int? ?? 0, j['ahead'] as int? ?? 0);
     } on Object {
       return 0;
     }

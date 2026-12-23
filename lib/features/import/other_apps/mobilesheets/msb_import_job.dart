@@ -8,7 +8,6 @@ import '../../../../core/library/library.dart';
 import '../../../../core/library/library_import.dart';
 import '../../../../core/library/pdf_sources.dart';
 import '../../../../core/models/score.dart';
-import '../../../../core/storage/app_storage.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../reader/annotation/stamps/custom_stamps.dart';
 import '../../../reader/annotation/stamps/stamp_images.dart';
@@ -56,6 +55,7 @@ class MsbImportJob {
         result.cancelled = true;
         break;
       }
+      if (i % LibraryTrash.songsAtOnce == 0) await library.holdIdsAhead();
       progress((done: i, total: songs.length, name: song.title));
       if (source.duplicates[song.id] case final had?) {
         // Already here: not added again, but what's chosen of the song's
@@ -92,7 +92,7 @@ class MsbImportJob {
     }
     progress((done: songs.length, total: songs.length, name: ''));
     library.batch(() => result.setlists = details.addGroups(source.ms, scores));
-    await AppStorage.flush();
+    await library.releaseIdsAhead();
     return result;
   }
 
