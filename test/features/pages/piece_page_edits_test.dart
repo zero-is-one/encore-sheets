@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -289,6 +290,33 @@ void main() {
     expect(lib().byId(piece.id).from, 2);
     expect(ScoreInk.of(piece.id).on(0), hasLength(ink));
     expect(EarlierVersions.shared.all, hasLength(kept));
+  });
+
+  test('nor are they when it changes, or the score is deleted, as the '
+      'version before is kept', () async {
+    final versions = EarlierVersions.shared;
+    final before = AppStorage.file(book.file!).readAsBytesSync();
+    Future<void> refused(void Function() change, Matcher why) async {
+      void once() {
+        versions.removeListener(once);
+        scheduleMicrotask(change);
+      }
+
+      versions.addListener(once);
+      await expectLater(rewritePages(book, own([1, 2])), throwsA(why));
+      expect(versions.all, isEmpty);
+      expect(lib().tryById(book.id)!.pages, 6);
+      expect(ScoreInk.of(piece.id).on(0), hasLength(1));
+    }
+
+    await refused(() => lib().trashScores([book.id]), isStateError);
+    expect(AppStorage.file(book.file!).readAsBytesSync(), before);
+    lib().recover(book.id);
+    await refused(() {
+      AppStorage.file(book.file!).writeAsBytesSync(pdf);
+      Library.bumpRevision(book.id);
+    }, isA<PagesChanged>());
+    expect(AppStorage.file(book.file!).readAsBytesSync(), pdf);
   });
 
   test('one change of the pages at a time, Undo too', () async {

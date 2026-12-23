@@ -77,8 +77,13 @@ extension LibraryImport on Library {
 
   /// Rewrites score [s]'s PDF with [bytes] (page edits), updating its page
   /// count. Open views reload it.
-  Future<Score> replacePdf(Score s, Uint8List bytes) async {
+  Future<Score> replacePdf(
+    Score s,
+    Uint8List bytes, {
+    void Function()? check,
+  }) async {
     final pages = await _countPages(bytes);
+    check?.call();
     var file = s.file;
     if (AppStorage.persistent) {
       if (file == null || file.startsWith('asset:')) {

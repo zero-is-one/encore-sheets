@@ -103,13 +103,21 @@ Future<EarlierVersion> rewritePages(
   adoptStrayPieces(now);
   letGoOfInk(now);
   final before = await keepEarlierVersion(now, settle: settle);
+  var checked = false;
   try {
-    _checkPages(score.id, from);
-  } on PagesChanged {
-    EarlierVersions.shared.remove(before);
+    await library.replacePdf(
+      now,
+      bytes,
+      check: () {
+        _checkPages(score.id, from);
+        live();
+        checked = true;
+      },
+    );
+  } on Object {
+    if (!checked) EarlierVersions.shared.remove(before);
     rethrow;
   }
-  await library.replacePdf(now, bytes);
   // Again, for what was begun while the PDF was written.
   letGoOfInk(now);
   // Inserted pages have no ink or marks of this score's.
