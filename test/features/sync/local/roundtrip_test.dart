@@ -459,8 +459,13 @@ void main() {
     await lib.replacePdf(lib.byId(two.id), pdf1);
     final (second, _) = await taken();
     await useFolder(b);
+    // Left by a save there that failed.
+    final path = Library.pathOf(Library.shared.scores.first)!;
+    File('$path.before.tmp').writeAsStringSync('old');
     // Nothing comes over: B has both files already, in each other's place.
     await bring(second, const {});
+    expect(music(), {'One': before['Two'], 'Two': before['One']});
+    await useFolder(b);
     expect(music(), {'One': before['Two'], 'Two': before['One']});
   });
 

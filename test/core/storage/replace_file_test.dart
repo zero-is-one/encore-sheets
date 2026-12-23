@@ -71,6 +71,21 @@ void main() {
     skip: !Platform.isWindows,
   );
 
+  test('what a save that failed left is not put back over a later one, nor '
+      'over a file deleted since', () async {
+    final before = File('${file.path}.before.tmp')..writeAsStringSync('old');
+    await replaceFile(file, next);
+    expect(tmp.listSync(), hasLength(1));
+    await finishReplacing(tmp);
+    expect(file.readAsStringSync(), 'new');
+
+    before.writeAsStringSync('old');
+    file.deleteSync();
+    forgetReplaced(file);
+    await finishReplacing(tmp);
+    expect(tmp.listSync(), isEmpty);
+  });
+
   test('a file closed on half-written goes back to the old one', () async {
     file.renameSync('${file.path}.before.tmp');
     file.writeAsStringSync('n');

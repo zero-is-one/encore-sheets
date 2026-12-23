@@ -53,6 +53,7 @@ extension _LibraryErase on Library {
       try {
         final file = AppStorage.file(f);
         if (file.existsSync()) file.deleteSync();
+        forgetReplaced(file);
       } on FileSystemException catch (e) {
         debugPrint('Could not delete $f yet: $e');
         stuck.add(f);

@@ -25,8 +25,9 @@ Future<void> replaceFile(File file, Uint8List bytes) async {
       await made.rename(file.path);
     } on FileSystemException {
       if (!file.existsSync()) rethrow;
-      await _writeOver(file, bytes);
+      return await _writeOver(file, bytes);
     }
+    forgetReplaced(file);
   } finally {
     _delete(made);
   }
@@ -53,16 +54,20 @@ Future<void> _writeOver(File file, Uint8List bytes) async {
   } on Object {
     // Left for [finishReplacing] if it can't go back now.
     await file.writeAsBytes(await before.readAsBytes(), flush: true);
-    await _drop(before, done);
+    forgetReplaced(file);
     rethrow;
   }
-  await _drop(before, done);
+  forgetReplaced(file);
 }
 
-/// Deletes [before], or leaves the mark [done] when that can't be now.
-Future<void> _drop(File before, File done) async {
+/// Deletes the copy of [file] a [replaceFile] kept, also one that failed
+/// before: [file] has been replaced or deleted since. Marked to go at a later
+/// launch when it can't be now.
+void forgetReplaced(File file) {  final before = File('${file.path}$_before');
   _delete(before);
-  if (before.existsSync()) await done.writeAsBytes([1], flush: true);
+  if (before.existsSync()) {
+    File('${file.path}$_done').writeAsBytesSync([1], flush: true);
+  }
 }
 
 /// Puts back the files in [dir] the app was closed in the middle of writing

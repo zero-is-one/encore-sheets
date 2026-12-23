@@ -143,6 +143,7 @@ extension on LocalApplier {
     await _setAside(rel, target);
     if (target.existsSync()) await target.delete();
     await tmp.rename(target.path);
+    forgetReplaced(target);
     fingerprints.record(rel, ref.hash);
     return true;
   }
