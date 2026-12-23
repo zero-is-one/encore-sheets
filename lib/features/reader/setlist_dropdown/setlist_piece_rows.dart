@@ -17,7 +17,7 @@ typedef SetlistPiece = ({int slot, Score score, int number});
 /// led by their number, with a second line of what their details say
 /// ([ScoreInfoLine]); the ones before the open piece are dimmed. The open one ([openSlot]) is tinted amber with its
 /// OPEN pill; every row ends in its ⋯ menu. In select mode ([selected] not
-/// null) rows lead with a check, and, when [onReorder] is given, end in a
+/// null) rows lead with a check, and, when [onReorder] is given, before it a
 /// grip that drags them to a new place.
 class SetlistPieceRows extends StatelessWidget {
   const SetlistPieceRows({
@@ -80,22 +80,22 @@ class SetlistPieceRows extends StatelessWidget {
     final open = piece.slot == openSlot;
     final menu = onMenu;
     final long = onLongPress;
+    final grip = selected == null || onReorder == null
+        ? null
+        : ReorderableDragStartListener(index: i, child: const _Grip());
     return ScoreListRow(
       score: piece.score,
       open: open,
       tinted: open && selected == null,
       played: selected == null && piece.slot < openSlot,
       info: ScoreInfoLine(score: piece.score),
+      grip: grip,
       leading: _Number(number: piece.number, open: open),
       selected: selected?.contains(piece.slot),
       onTap: () => onTap(piece),
       onLongPress: long == null ? null : (r) => long(piece, r),
       onMenu: menu == null ? null : (r) => menu(piece, r),
-      trailing: selected != null
-          ? onReorder == null
-                ? null
-                : ReorderableDragStartListener(index: i, child: const _Grip())
-          : null,
+      trailing: grip == null ? null : const SizedBox.shrink(),
     );
   }
 }
@@ -121,7 +121,7 @@ class _Number extends StatelessWidget {
   );
 }
 
-/// Drag handle at a row's end in select mode.
+/// Drag handle at a row's start in select mode.
 class _Grip extends StatelessWidget {
   const _Grip();
 

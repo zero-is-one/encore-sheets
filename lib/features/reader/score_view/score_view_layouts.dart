@@ -224,15 +224,41 @@ extension _Transitions on ScoreViewState {
     return g.reduceMotion || Motion.reduced ? PageTransition.off : g.transition;
   }
 
+  /// The pages showing half-way through a half-page turn, as [_spread]
+  /// puts them together: this one, and the next (after the last, the next
+  /// piece's first). Empty otherwise.
+  Set<(PdfDocument, int)> get _halves {
+    final l = widget.layout;
+    if (!l.halfView || !l.half) return const {};
+    final next = widget.nextPiece;
+    return {
+      (widget.document, widget.page),
+      if (widget.page + 1 < _pageCount)
+        (widget.document, widget.page + 1)
+      else if (next != null)
+        (next.document, 0),
+    };
+  }
+
   /// A new spread showing ([_turnShown]) turns in, unless a swipe already
   /// brought it ([_dragTurnPage]), transitions are off, or it's an
   /// alternate turn (one side changes only: the other page stays still).
+  /// Nor does a half-page turn to or from its half-way point: half the
+  /// screen stays as it is, and turning it in again would flash the music
+  /// being read.
   void _syncTurn() {
+    final halvesBefore = _halvesShown;
+    final halves = _halvesShown = _halves;
+    final before = _turnShown;
     final shown = (widget.document, widget.page, widget.twoUp);
-    if (shown == _turnShown) return;
+    if (shown == before) return;
     _turnShown = shown;
+    final keepsHalf =
+        halvesBefore.contains((shown.$1, shown.$2)) ||
+        before != null && halves.contains((before.$1, before.$2));
     final kind = _transition;
     if (kind == PageTransition.off ||
+        keepsHalf ||
         widget.layout.alternate ||
         widget.scrollMode ||
         widget.page == _dragTurnPage) {

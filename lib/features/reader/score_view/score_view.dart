@@ -204,7 +204,11 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     parent: _turn,
     curve: const Cubic(0.2, 0.8, 0.2, 1),
   );
-  Object? _turnShown;
+  (PdfDocument, int, bool)? _turnShown;
+
+  /// The two pages showing half-way through a half-page turn
+  /// ([_Transitions._halves]) when [_turnShown] was last looked at.
+  Set<(PdfDocument, int)> _halvesShown = const {};
 
   int get _pageCount => widget.document.pages.length;
 

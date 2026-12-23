@@ -38,8 +38,8 @@ bool get _pointerDrag => switch (defaultTargetPlatform) {
 
 /// The setlist editor's Scores dropdown: the Scores popover's list (library
 /// picker, count, sort, search, Filters, letter sections and the index
-/// rail) in the same panel, sharing its sort and filters. Each row ends in
-/// + to add the score, or its place in the order ("#3"), which takes it
+/// rail) in the same panel, sharing its sort and filters. Each row starts
+/// with + to add the score, or its place in the order ("#3"), which takes it
 /// out again. Tapping a row adds it too. It stays open while adding.
 ///
 /// With [beside], the running order shows next to it: rows drag into it.
@@ -202,7 +202,7 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
               onOpen: (s) {
                 if (!widget.model.contains(s.id)) _add(s);
               },
-              trailing: (s) => _AddButton(
+              leading: (s) => _AddButton(
                 score: s,
                 model: widget.model,
                 onAdd: () => _add(s),
@@ -290,8 +290,9 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
   }
 }
 
-/// A row's end: + adds the score; once it's in the order, its place
-/// ("✓ #3"), which takes it out again.
+/// A row's start: + adds the score; once it's in the order, its place
+/// ("#3"), which takes it out again. Both take the same width, so titles
+/// line up and stay put.
 class _AddButton extends StatelessWidget {
   const _AddButton({
     required this.score,
@@ -304,7 +305,12 @@ class _AddButton extends StatelessWidget {
   final VoidCallback onAdd;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(end: 10),
+    child: SizedBox(width: 44, child: Center(child: _button(context))),
+  );
+
+  Widget _button(BuildContext context) {
     final l10n = context.l10n;
     final at = model.positionOf(score.id);
     if (at == null) {
@@ -327,27 +333,18 @@ class _AddButton extends StatelessWidget {
         color: EncoreColors.amber.withValues(alpha: 0.15),
         child: Container(
           height: 36,
-          constraints: const BoxConstraints(minWidth: 36),
-          padding: const EdgeInsets.symmetric(horizontal: 9),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 3,
-            children: [
-              const AppIcon(
-                TablerIcons.check,
-                size: 12,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          alignment: Alignment.center,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              l10n.setlistPosition(at),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                weight: FontWeight.w600,
                 color: EncoreColors.amber,
               ),
-              Text(
-                l10n.setlistPosition(at),
-                style: EncoreText.sans(
-                  size: TextSize.footnote,
-                  weight: FontWeight.w600,
-                  color: EncoreColors.amber,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
