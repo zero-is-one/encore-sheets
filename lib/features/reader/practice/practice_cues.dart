@@ -28,9 +28,10 @@ abstract final class PracticeCues {
   }
 
   /// Another device's pages replaced the score's: only the page turns of
-  /// the track sync carries came with them. The rest go, also where the
-  /// score is open.
-  static void keepSynced(int id) {
+  /// the track sync carries came with them, unless tracks are left out of
+  /// it ([track]). The rest go, also where the score is open.
+  static void keepSynced(int id, {bool track = true}) {
+    if (!track) return _edit(id, (_) => {});
     final doc = 'practice/$id';
     final j = AppStorage.read(doc);
     final file = (j?['track'] as Map?)?['path'] as String?;

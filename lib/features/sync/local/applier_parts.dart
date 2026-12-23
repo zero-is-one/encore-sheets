@@ -10,6 +10,10 @@ extension on LocalApplier {
       await _saveEdits(['marks/$id', 'ink/$id', 'practice/$id']);
     }
     var parts = await _partsOf(puts, op, plan);
+    if (_deletedSince(puts, incoming.uid) ||
+        incoming.isItem && _deletedSince(puts, incoming.parent)) {
+      return false;
+    }
     final existing = puts.byUid(incoming.uid);
     // What the user edited since this began is the later, and goes by the
     // next sync; not on pages that go.
@@ -23,7 +27,10 @@ extension on LocalApplier {
     }
     if (existing == null &&
         !(_canShow(parts[ScoreSection.document]) &&
-            (!incoming.isItem || puts.byUid(incoming.parent) != null))) {
+            (!incoming.isItem ||
+                puts.byUid(incoming.parent) != null &&
+                    // Its book kept other pages than it's of.
+                    _pagesTaken[incoming.parent] != false))) {
       onEvent?.call(SyncEvent(SyncEventKind.noPdf, name: incoming.title));
       return false;
     }
@@ -72,6 +79,14 @@ extension on LocalApplier {
     return true;
   }
 
+  /// Whether the user deleted score [uid] since this began: that's the
+  /// later, and goes by the next sync.
+  bool _deletedSince(_ScorePuts puts, String uid) {
+    if (!_had.containsKey(uid) || _hadTrashed.contains(uid)) return false;
+    final s = puts.byUid(uid);
+    return s == null || puts.lib.isTrashed(s.id);
+  }
+
   /// The parts of [op]'s score that are put in.
   Future<Map<ScoreSection, SectionValue>> _partsOf(
     _ScorePuts puts,
@@ -109,6 +124,39 @@ extension on LocalApplier {
     PdfSources.shared.replaced(s.uid, null);
   }
 
+  /// When what's on the pages of [s] and of its pieces was edited.
+  String _pagesDate(Score s) {
+    final lib = Library.shared;
+    return [
+      for (final x in [
+        lib.tryById(s.id) ?? s,
+        ...lib.itemsOf(s),
+        ...lib.trashedItemsOf(s),
+      ])
+        for (final section in const [
+          ScoreSection.details,
+          ScoreSection.annotations,
+        ])
+          x.editedAt(section),
+    ].join(' ');
+  }
+
+  /// Keeps [s] once more, as [doc] is about to replace its pages, when
+  /// they were marked since [_keepVersion].
+  Future<void> _keepEdits(Score s, SectionValue doc) async {
+    final lib = Library.shared;
+    await _saveEdits([
+      for (final x in [s, ...lib.itemsOf(s), ...lib.trashedItemsOf(s)]) ...[
+        'marks/${x.id}',
+        'ink/${x.id}',
+      ],
+    ]);
+    final had = _versions[s.uid];
+    if (had == null || had == _pagesDate(s)) return;
+    _versions[s.uid] = _pagesDate(s);
+    await _keepVersion(lib.tryById(s.id) ?? s, doc);
+  }
+
   /// The library file with [s]'s PDF: one a restore couldn't put in place
   /// (on Windows, while it was open) has another name.
   String? _ownFile(Score s) => switch (s.file) {
@@ -140,9 +188,15 @@ extension on LocalApplier {
     } else if (FileRef.inData(d, 'pdf') case final pdf?) {
       final rel = _ownFile(s) ?? 'scores/${s.id}.pdf';
       final was = (await fingerprints.of(rel))?.hash;
-      if (await _place(pdf, rel)) {
+      if (await _place(pdf, rel, before: () => _keepEdits(s, v))) {
         out = out.copyWith(file: rel);
-        if (was != null && was != pdf.hash) {
+        // One that was missing comes back dated as the pages here, or just
+        // after them.
+        final since = v.at.difference(s.editedAt(ScoreSection.document));
+        final other = was == null
+            ? out.pages != s.pages || since > const Duration(milliseconds: 1)
+            : was != pdf.hash;
+        if (other) {
           final lib = Library.shared;
           _repaged.addAll([
             s.id,
@@ -156,8 +210,12 @@ extension on LocalApplier {
   }
 
   /// Puts the file [ref] at library path [rel]. False when it isn't
-  /// available.
-  Future<bool> _place(FileRef ref, String rel) async {
+  /// available. [before] is called just before another one there goes.
+  Future<bool> _place(
+    FileRef ref,
+    String rel, {
+    Future<void> Function()? before,
+  }) async {
     final target = AppStorage.file(rel);
     if (target.existsSync() && (await fingerprints.of(rel))?.hash == ref.hash) {
       return true;
@@ -168,6 +226,7 @@ extension on LocalApplier {
     final tmp = File('${target.path}.sync');
     Library.filesReplacing?.call();
     await source.copy(tmp.path);
+    await before?.call();
     await _setAside(rel, target);
     if (target.existsSync()) await _deleteOpen(target);
     await tmp.rename(target.path);
@@ -334,11 +393,10 @@ extension on LocalApplier {
 
   Future<Score> _audio(Score s, SectionValue v) async {
     final d = (v.data as Map?)?.cast<String, Object?>();
-    final doc = {...?AppStorage.read('practice/${s.id}')};
-    final old = (doc['track'] as Map?)?.cast<String, Object?>();
-    if (d == null) {
-      doc.remove('track');
-    } else {
+    Map<String, Object?>? read() => AppStorage.read('practice/${s.id}');
+    final old = (read()?['track'] as Map?)?.cast<String, Object?>();
+    Map<String, Object?>? put;
+    if (d != null) {
       var path = old?['path'] as String?;
       if (FileRef.inData(d, 'file') case final ref?) {
         path = await _trackOf(s.id, ref) ?? await _newTrack(s.id, ref) ?? path;
@@ -347,16 +405,12 @@ extension on LocalApplier {
         for (final e in d.entries)
           if (e.key != 'file') e.key: e.value,
       };
-      if (path != null) {
-        doc['track'] = {...track, 'path': path};
-      } else {
-        doc.remove('track');
-      }
+      if (path != null) put = {...track, 'path': path};
     }
     // The reader lists a score's tracks from the audio library: one
     // removed or replaced on the other side leaves the score there too.
     final was = old?['path'] as String?;
-    if (was != null && was != (doc['track'] as Map?)?['path']) {
+    if (was != null && was != put?['path']) {
       final audio = AudioLibrary.shared;
       if (audio.byFile(was) case final item?) {
         audio.detach(item.id, s.id);
@@ -365,7 +419,14 @@ extension on LocalApplier {
         await _dropFile(was);
       }
     }
-    _writePractice(s.id, doc);
+    // As it is by now: a take may have been recorded meanwhile.
+    await _saveEdits(['practice/${s.id}']);
+    _writePractice(
+      s.id,
+      {...?read()}
+        ..remove('track')
+        ..addAll({'track': ?put}),
+    );
     return s;
   }
 

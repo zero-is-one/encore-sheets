@@ -54,6 +54,27 @@ void main() {
     expect(cats.first.values, ['Harp']);
   });
 
+  test('a score in the Trash keeps its values when their category becomes '
+      "the other device's", () async {
+    await d.on('a');
+    d.lib.addCategory(mine, 'Instrument');
+    await d.sync();
+    await d.on('b');
+    await d.import();
+    final own = d.lib.addCategory(mine, 'Instrument')!;
+    d.lib
+      ..addCategoryValue(mine, own.uid, 'Harp')
+      ..update(d.score.withCategory(own.uid, ['Harp']))
+      ..trashScores([d.score.id]);
+    await d.sync();
+    final now = d.lib.categoriesOf(mine).single.uid;
+    expect(now, isNot(own.uid));
+    // Also once the app was closed.
+    await d.on('b');
+    d.lib.recover(d.lib.trash.single.score.id);
+    expect(d.score.valuesIn(now), ['Harp']);
+  });
+
   group('changed on two devices between syncs,', () {
     late String band;
     late String choir;

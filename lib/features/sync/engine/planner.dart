@@ -113,6 +113,9 @@ class Planner {
   };
 
   Future<SyncPlan> run() async {
+    for (final side in SyncSide.values) {
+      plan.of(side).audio = options.audio != AudioMode.ignore;
+    }
     await _match();
     _matchCategories();
     await _scores();

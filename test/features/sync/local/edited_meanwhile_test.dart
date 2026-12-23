@@ -6,6 +6,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
+import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
@@ -192,5 +193,132 @@ void main() {
         lib.byId(x.id).editedAt(ScoreSection.annotations);
     expect(dated(other).isAfter(before), isTrue);
     expect(dated(s).toUtc(), at);
+  });
+
+  /// Applies [ops], doing [meanwhile] once a file is looked for.
+  Future<void> apply(List<SyncOp> ops, void Function() meanwhile) async {
+    final file = File('${tmp.path}/in.pdf')..writeAsBytesSync(pdf(99));
+    var asked = false;
+    await LocalApplier(
+      files: (_) {
+        if (!asked) meanwhile();
+        asked = true;
+        return file;
+      },
+      fingerprints: LocalSide().fingerprints,
+    ).apply(SidePlan()..ops.addAll(ops));
+    await AppStorage.flush();
+  }
+
+  PutScore put(
+    String uid,
+    Map<ScoreSection, SectionValue> parts, {
+    bool isNew = false,
+    String parent = '',
+  }) => PutScore(
+    SideScore(uid: uid, title: 'New', parent: parent, sections: parts),
+    isNew: isNew,
+  );
+
+  SectionValue document() => value({
+    'pages': 1,
+    'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
+  });
+
+  test('a score deleted or erased before its turn stays so', () async {
+    final lib = Library.shared;
+    for (final erased in [false, true]) {
+      final s = await import(251);
+      final uid = 'new $erased';
+      await apply(
+        [
+          put(uid, {ScoreSection.document: document()}, isNew: true),
+          put(s.uid, {ScoreSection.annotations: value(ink(0.1))}),
+          // A piece of it.
+          put(
+            'piece $erased',
+            {
+              ScoreSection.document: value({
+                'pages': 1,
+                'item': {'parent': s.uid, 'from': 0, 'to': 0},
+              }),
+            },
+            isNew: true,
+            parent: s.uid,
+          ),
+        ],
+        () {
+          lib.trashScores([s.id]);
+          if (erased) lib.eraseFromTrash(s.id);
+        },
+      );
+      expect(lib.liveScore(s.id), isNull, reason: '$erased');
+      expect(lib.trash.any((t) => t.score.id == s.id), !erased);
+      expect(lib.scoreByUid(uid), isNotNull);
+      expect(lib.scoreByUid('piece $erased'), isNull);
+    }
+  });
+
+  test('a take recorded while a track comes is kept', () async {
+    final s = await import(251);
+    await apply(
+      [
+        put(s.uid, {
+          ScoreSection.audio: value({
+            'name': 'Track',
+            'ms': 2,
+            'file': const FileRef(hash: 'new', size: 2000, ext: 'm4a').toJson(),
+          }),
+        }),
+      ],
+      () {
+        AppStorage.write('practice/${s.id}', {
+          'takes': [
+            {'name': 'Mine', 'path': 'audio/${s.id}/take_1.m4a', 'ms': 2400},
+          ],
+        });
+      },
+    );
+    final doc = AppStorage.read('practice/${s.id}')!;
+    expect(doc['takes'], hasLength(1));
+    expect((doc['track']! as Map)['name'], 'Track');
+  });
+
+  test('a setlist changed or deleted meanwhile is left as it is', () async {
+    final s = await import(251);
+    final lib = Library.shared;
+    for (final deleted in [false, true]) {
+      final l = lib.saveSetlist(
+        const Setlist(id: '', name: 'Gig', meta: '', scoreIds: []),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await apply(
+        [
+          put('for $deleted', {ScoreSection.document: document()}, isNew: true),
+          PutGroup(
+            GroupKind.setlist,
+            SideGroup(
+              uid: l.uid,
+              name: 'Theirs',
+              at: at,
+              data: const {'name': 'Theirs', 'entries': <Object?>[]},
+            ),
+            isNew: false,
+          ),
+        ],
+        () {
+          deleted
+              ? lib.deleteSetlists([l.id])
+              : lib.saveSetlist(l.copyWith(scoreIds: [s.id]));
+        },
+      );
+      final now = lib.setlistByUid(l.uid);
+      if (deleted) {
+        expect(now, isNull);
+      } else {
+        expect(now!.name, 'Gig');
+        expect(now.scoreIds, [s.id]);
+      }
+    }
   });
 }

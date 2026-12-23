@@ -22,7 +22,7 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
       out.contains((side: side, lane: lane, uid: uid));
   for (final side in SyncSide.values) {
     final from = plan.of(side);
-    final to = result.of(side);
+    final to = result.of(side)..audio = from.audio;
     final droppedNew = <String>{};
     final books = {
       for (final op in from.ops)

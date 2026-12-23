@@ -16,6 +16,7 @@ import '../../../core/storage/backup.dart';
 import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/library_lock.dart';
 import '../../../core/storage/replace_file.dart';
+import '../../../core/values/value_match.dart' show sameValue;
 import '../../import/paper/own_papers.dart';
 import '../../import/paper/paper.dart';
 import '../../midi/midi_hub.dart';
@@ -75,6 +76,20 @@ class LocalApplier {
   /// The scores that get changes, as they were before any, by uid.
   final _had = <String, Score>{};
 
+  /// Which of those were in the Trash.
+  final _hadTrashed = <String>{};
+
+  /// The setlists, libraries and papers that get changes, as [_groupDate]
+  /// had them before any.
+  final _hadGroups = <(GroupKind, String), String?>{};
+
+  /// When what's on the pages of a book, whose version was kept, was edited
+  /// ([_pagesDate]), by uid.
+  final _versions = <String, String>{};
+
+  /// Whether the page turns of a score's track come with its pages.
+  bool _carriesTurns = true;
+
   /// Scores whose practice settings or track were written.
   final _practice = <int>{};
 
@@ -109,6 +124,7 @@ class LocalApplier {
     Future<void> Function(SidePlan plan)? check,
   ) async {
     _needed = _filesIn(plan);
+    _carriesTurns = plan.audio;
     await AppStorage.flush();
     await Backups.snapshot(
       Backups.beforeSync,
@@ -135,6 +151,9 @@ class LocalApplier {
       _parts.clear();
       _pagesTaken.clear();
       _had.clear();
+      _hadTrashed.clear();
+      _hadGroups.clear();
+      _versions.clear();
       try {
         await _asideDir?.delete(recursive: true);
       } on FileSystemException {
@@ -153,7 +172,13 @@ class LocalApplier {
       renamed[from] = to;
     }
     for (final op in plan.ops.whereType<PutScore>()) {
-      if (puts.byUid(op.score.uid) case final s?) _had[s.uid] = s;
+      if (puts.byUid(op.score.uid) case final s?) {
+        _had[s.uid] = s;
+        if (lib.isTrashed(s.id)) _hadTrashed.add(s.uid);
+      }
+    }
+    for (final op in plan.ops) {
+      if (_groupOf(op) case final g?) _hadGroups[g] = _groupDate(lib, g);
     }
     bool book(SyncOp op) => op is PutScore && !op.score.isItem;
     final books = plan.ops.where(book).cast<PutScore>();
@@ -163,6 +188,7 @@ class LocalApplier {
       if (puts.byUid(op.score.uid) case final s?) {
         final parts = await _partsOf(puts, op, plan);
         await _keepVersion(s, parts[ScoreSection.document]);
+        _versions[s.uid] = _pagesDate(s);
       }
     }
     for (final op in [
@@ -172,6 +198,11 @@ class LocalApplier {
     ]) {
       // Scores put in a row go into the library together.
       if (op is! PutScore) puts.flush();
+      // What the user changed since this began is the later, and goes by the
+      // next sync.
+      if (_groupOf(op) case final g? when _groupDate(lib, g) != _hadGroups[g]) {
+        continue;
+      }
       switch (op) {
         case ReUid():
           break;
@@ -186,6 +217,7 @@ class LocalApplier {
           lib.trashSyncedScore(uid, at);
           changed++;
         case PutGroup(kind: GroupKind.library, :final group):
+          _renameInTrash(lib, group);
           lib.putSyncedLibrary(
             MusicLibrary(
               uid: group.uid,
@@ -236,6 +268,29 @@ class LocalApplier {
     return changed;
   }
 
+  /// The setlist, library or paper [op] changes.
+  static (GroupKind, String)? _groupOf(SyncOp op) => switch (op) {
+    PutGroup(:final kind, :final group) => (kind, group.uid),
+    DeleteGroup(:final kind, :final uid) => (kind, uid),
+    _ => null,
+  };
+
+  /// When [g] was edited here; null when it isn't here.
+  static String? _groupDate(Library lib, (GroupKind, String) g) {
+    final (kind, uid) = g;
+    switch (kind) {
+      case GroupKind.setlist:
+        final l = lib.setlistByUid(uid);
+        return l == null ? null : '${l.updatedAt}';
+      case GroupKind.library:
+        final l = lib.libraries.where((l) => l.uid == uid).firstOrNull;
+        return l == null ? null : '${l.updatedAt} ${l.folders.updatedAt}';
+      case GroupKind.paper:
+        final p = OwnPapers.shared.byUid(uid);
+        return p == null ? null : '${p.updatedAt}';
+    }
+  }
+
   /// Has what's open show what was written.
   void _refresh() {
     ScoreMarks.clearCache();
@@ -244,7 +299,9 @@ class LocalApplier {
       SectionStamper.quietlySync(() => PracticeTools.openFor(id)?.reload());
     }
     for (final id in _repaged) {
-      SectionStamper.quietlySync(() => PracticeCues.keepSynced(id));
+      SectionStamper.quietlySync(
+        () => PracticeCues.keepSynced(id, track: _carriesTurns),
+      );
     }
     _repaged.clear();
     SectionStamper.quietlySync(Library.shared.syncApplied);

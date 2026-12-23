@@ -1,13 +1,21 @@
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:encore_sheets/core/library/earlier_versions.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/practice/practice_store.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
+import 'package:encore_sheets/features/sync/local/applier.dart';
+import 'package:encore_sheets/features/sync/local/local_side.dart';
+import 'package:encore_sheets/features/sync/model/snapshot.dart';
+import 'package:encore_sheets/features/sync/model/sync_options.dart';
+import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -170,5 +178,137 @@ void main() {
     expect(pages.where((k) => int.tryParse('$k') != null), ['0']);
     final button = (marks['openers']! as List).single as Map;
     expect((button['button'] as Map)['value'], formatScoreAt(book.uid, 0));
+  });
+
+  test('has what was marked as the new pages came', () async {
+    await d.on('a');
+    final s = await d.import();
+    final file = File('${d.tmp.path}/in.pdf')
+      ..writeAsBytesSync(Devices.music(99));
+    var asked = 0;
+    await LocalApplier(
+      files: (_) {
+        // The version is kept by the time it's looked for again.
+        if (++asked == 2) {
+          ScoreInk.of(s.id).add(
+            1,
+            InkItem(
+              layer: 0,
+              kind: InkKind.pen,
+              color: const Color(0xFF000000),
+              width: 2,
+              points: const [Offset(.1, .1), Offset(.2, .2)],
+            ),
+          );
+        }
+        return file;
+      },
+      fingerprints: LocalSide().fingerprints,
+    ).apply(
+      SidePlan()
+        ..ops.add(
+          PutScore(
+            SideScore(
+              uid: s.uid,
+              title: s.title,
+              sections: {
+                ScoreSection.document: SectionValue(
+                  at: DateTime.now(),
+                  data: {
+                    'pages': 1,
+                    'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
+                  },
+                ),
+                ScoreSection.annotations: SectionValue(
+                  at: DateTime.now(),
+                  data: ink(0),
+                ),
+              },
+            ),
+            isNew: false,
+          ),
+        ),
+    );
+    expect(AppStorage.read('ink/${s.id}')!.keys, ['0']);
+    final kept = await EarlierVersions.shared.read(
+      EarlierVersions.shared.all.first,
+    );
+    expect(kept.ink.keys, contains('1'));
+  });
+
+  group('page turns learnt here', () {
+    const take = 'take:audio/1/take_1.m4a';
+    List<Object?> turns() => [
+      {'page': 3, 'ms': 1000},
+    ];
+    Map<String, Object?>? doc() => AppStorage.read('practice/${d.score.id}');
+
+    /// Device b with the score of a, and turns; then [change]d on a.
+    Future<void> learnt(
+      Map<String, Object?> practice,
+      Future<void> Function() change, {
+      SyncOptions? options,
+      bool missing = false,
+    }) async {
+      await d.on('a');
+      await d.import();
+      await d.sync(options: options);
+      await d.on('b');
+      await d.sync(options: options);
+      AppStorage.file('audio/library/t.m4a')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync([1, 2, 3]);
+      AppStorage.write('practice/${d.score.id}', practice);
+      if (missing) d.pdfOf(d.score).deleteSync();
+      await d.on('a');
+      await change();
+      await d.sync(options: options);
+      await d.on('b');
+      await d.sync(options: options);
+      expect(d.pdfOf(d.score).existsSync(), isTrue);
+    }
+
+    Future<void> repage() => d.repage(d.score, Devices.music(200), pages: 1);
+
+    test('go with the pages of a PDF that was missing', () async {
+      await learnt(
+        {
+          'cues': {take: turns()},
+        },
+        repage,
+        missing: true,
+      );
+      expect(d.score.pages, 1);
+      expect(doc()?['cues'], anyOf(isNull, isEmpty));
+    });
+
+    test('stay when it comes back with the same pages', () async {
+      await learnt(
+        {
+          'cues': {take: turns()},
+        },
+        () async {},
+        missing: true,
+      );
+      expect((doc()!['cues']! as Map)[take], turns());
+    });
+
+    test('go from its track too when tracks are left out', () async {
+      await learnt(
+        {
+          'track': {
+            'path': 'audio/library/t.m4a',
+            'name': 't',
+            'ms': 9000,
+            'cues': turns(),
+          },
+        },
+        repage,
+        options: Devices.usual.copyWith(audio: AudioMode.ignore),
+      );
+      final track = doc()!['track']! as Map;
+      expect(track['name'], 't');
+      expect(track['cues'], anyOf(isNull, isEmpty));
+    });
   });
 }

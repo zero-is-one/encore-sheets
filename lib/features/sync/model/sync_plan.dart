@@ -180,7 +180,8 @@ class SidePlan {
       for (final e in ((j['stamps'] as Map?) ?? const {}).entries)
         e.key as String: (e.value as Map).cast(),
     })
-    ..layers.addAll(((j['layers'] as Map?) ?? const {}).cast());
+    ..layers.addAll(((j['layers'] as Map?) ?? const {}).cast())
+    ..audio = j['audio'] != false;
 
   final List<SyncOp> ops = [];
 
@@ -193,6 +194,10 @@ class SidePlan {
   /// Names of the shared layers (by id, top first) the annotations it gets
   /// are on, for those it doesn't have.
   final Map<String, String> layers = {};
+
+  /// Whether tracks are compared: a score that gets other pages gets the
+  /// page turns of its track with them.
+  bool audio = true;
 
   bool get isEmpty => ops.isEmpty;
 
@@ -238,6 +243,7 @@ class SidePlan {
     'files': [for (final f in files.values) f.toJson()],
     'stamps': stamps,
     'layers': layers,
+    if (!audio) 'audio': false,
   };
 }
 
