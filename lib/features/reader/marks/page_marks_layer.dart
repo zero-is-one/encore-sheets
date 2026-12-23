@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../pages_shown.dart';
 import 'action_buttons_editor.dart';
 import 'button_wait.dart';
 import 'link_look.dart';
@@ -82,7 +83,7 @@ class PageMarksLayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = LinkLook.shared;
-    return ListenableBuilder(
+    final layer = ListenableBuilder(
       // Not the zoom: a pinch or pan would build every mark again each frame.
       // Only the circles follow it, keeping their size ([_CounterScale]).
       listenable: Listenable.merge([marks, look, ?editor, ?chrome, ?waiting]),
@@ -95,11 +96,13 @@ class PageMarksLayer extends StatelessWidget {
             children: [
               if (halfPage) _split(k),
               for (final (i, l) in marks.links.indexed) ...[
-                if (l.to == page) _link(size, l, i, look, landing: true),
-                if (l.from == page) _link(size, l, i, look),
+                if (l.to == page || _held(l, landing: true))
+                  _link(size, l, i, look, landing: true),
+                if (l.from == page || _held(l)) _link(size, l, i, look),
               ],
               for (final b in marks.buttons)
-                if (b.page == page && !identical(b, editor?.converting))
+                if ((b.page == page || _held(b)) &&
+                    !identical(b, editor?.converting))
                   editor == null && identical(waiting?.button, b)
                       ? _countdown(size, b)
                       : _button(context, size, b, k),
@@ -111,7 +114,17 @@ class PageMarksLayer extends StatelessWidget {
         },
       ),
     );
+    return ShownPageArea(pages: editor?.drag.pages, page: page, child: layer);
   }
+
+  /// [mark] was picked up on this page and is still held, wherever it has
+  /// been dragged to.
+  bool _held(Object mark, {bool landing = false}) =>
+      editor?.drag.holds(mark, page, landing: landing) ?? false;
+
+  /// [child] is unseen while it's only held here, dragged to page [on].
+  Widget _unlessAway(int on, Widget child) =>
+      Opacity(opacity: on == page ? 1 : 0, child: child);
 
   /// The split line, fading in and out with the reader's bars.
   Widget _split(double k) {
@@ -158,13 +171,18 @@ class PageMarksLayer extends StatelessWidget {
   }) {
     final e = editor;
     final at = landing ? l.landing : l.at;
-    void move(Offset d) {
-      final p = landing ? l.landing : l.at;
-      final moved = Offset(
-        (p.dx + d.dx / size.width).clamp(0.02, 0.98),
-        (p.dy + d.dy / size.height).clamp(0.02, 0.98),
-      );
-      landing ? l.landing = moved : l.at = moved;
+    void move(Offset finger) {
+      final to = e?.drag.moved(landing ? l.to : l.from, finger);
+      if (to == null) return;
+      if (landing) {
+        l
+          ..to = to.page
+          ..landing = to.at;
+      } else {
+        l
+          ..from = to.page
+          ..at = to.at;
+      }
       marks.moving();
     }
 
@@ -188,16 +206,30 @@ class PageMarksLayer extends StatelessWidget {
         onLongPress: e == null && !landing && onHold != null
             ? () => onHold!(l)
             : null,
-        onDragStart: e?.record,
-        onDrag: e == null ? null : (d) => move(d / _scaleOf(zoom)),
-        onDragEnd: e?.changed,
+        onDragStart: e == null
+            ? null
+            : (finger) {
+                e.record();
+                e.drag.start(l, page, at, finger, landing: landing);
+              },
+        onDrag: e == null ? null : move,
+        onDragEnd: e == null
+            ? null
+            : () {
+                e.drag.end();
+                e.changed();
+              },
       ),
     );
     // A landing isn't something to tap while reading.
     return _at(
       size,
       at,
-      e == null && landing ? IgnorePointer(child: marker) : marker,
+      e != null
+          ? _unlessAway(landing ? l.to : l.from, marker)
+          : landing
+          ? IgnorePointer(child: marker)
+          : marker,
     );
   }
 
@@ -248,16 +280,23 @@ class PageMarksLayer extends StatelessWidget {
       size,
       b.at,
       GestureDetector(
-        onPanStart: (_) => e.record(),
+        onPanStart: (d) {
+          e.record();
+          e.drag.start(b, page, b.at, d.globalPosition);
+        },
         onPanUpdate: (d) {
-          b.at = Offset(
-            (b.at.dx + d.delta.dx / size.width).clamp(0.02, 0.98),
-            (b.at.dy + d.delta.dy / size.height).clamp(0.02, 0.98),
-          );
+          final to = e.drag.moved(b.page, d.globalPosition);
+          if (to == null) return;
+          b
+            ..page = to.page
+            ..at = to.at;
           marks.moving();
         },
-        onPanEnd: (_) => e.changed(),
-        child: chip,
+        onPanEnd: (_) {
+          e.drag.end();
+          e.changed();
+        },
+        child: _unlessAway(b.page, chip),
       ),
     );
   }

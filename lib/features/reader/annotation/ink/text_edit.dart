@@ -10,8 +10,9 @@ import 'ink_model.dart';
 /// [original] being changed. Typing and style changes go to [draft]; the
 /// page gets it in one undo step when the edit ends ([commit]).
 class TextEdit extends ChangeNotifier {
-  TextEdit._(this._ink, this.page, this._original, this._draft)
-    : controller = TextEditingController(text: _draft.text) {
+  TextEdit._(this._ink, this._page, this._original, this._draft)
+    : _home = _page,
+      controller = TextEditingController(text: _draft.text) {
     controller
       ..selection = TextSelection.collapsed(offset: _draft.text.length)
       ..addListener(_typed);
@@ -27,7 +28,15 @@ class TextEdit extends ChangeNotifier {
 
   ScoreInk get ink => _ink;
   ScoreInk _ink;
-  final int page;
+
+  /// The page it's on now.
+  int get page => _page;
+  int _page;
+
+  /// The page undoing the edit goes back to: where [original] is, or for a
+  /// new note the one it's on.
+  int get home => _original == null ? _page : _home;
+  final int _home;
 
   /// The note as it was before the edit; null for a new one.
   InkItem? get original => _original;
@@ -78,6 +87,12 @@ class TextEdit extends ChangeNotifier {
   /// Moves the note by [by] (page fractions).
   void moveBy(Offset by) => _redraw(_draft.moved(by), anchored: false);
 
+  /// Dragged onto page [page], where it's [item].
+  void goTo(int page, InkItem item) {
+    _page = page;
+    _redraw(item, anchored: false);
+  }
+
   void _typed() {
     if (controller.text == _draft.text) return;
     _redraw(_draft.copyWith(text: controller.text));
@@ -113,14 +128,19 @@ class TextEdit extends ChangeNotifier {
   int? commit() {
     final text = controller.text.trimRight();
     final done = _draft.copyWith(text: text);
-    final items = ink.on(page);
+    final items = ink.on(home);
     final at = original == null
         ? -1
         : items.indexWhere((i) => identical(i, original));
     final empty = text.trim().isEmpty;
     if (at >= 0) {
       if (empty) {
-        ink.setPage(page, [...items]..removeAt(at));
+        ink.setPage(home, [...items]..removeAt(at));
+      } else if (page != home) {
+        ink.moveAcross(home, [...items]..removeAt(at), page, [
+          ...ink.on(page),
+          done,
+        ]);
       } else if (!_same(done, original!)) {
         ink.setPage(page, [...items]..[at] = done);
       }
@@ -140,7 +160,7 @@ class TextEdit extends ChangeNotifier {
       // Both as saved: one drawn since the app opened isn't rounded yet.
       final saved = asSaved(was);
       final at = now
-          .on(page)
+          .on(home)
           .where(
             (i) =>
                 i.kind == was.kind &&

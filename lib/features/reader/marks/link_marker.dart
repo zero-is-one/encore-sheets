@@ -45,7 +45,9 @@ class LinkMarker extends StatefulWidget {
   final int flash;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
-  final VoidCallback? onDragStart;
+
+  /// Dragging it: where the finger is on screen.
+  final ValueChanged<Offset>? onDragStart;
   final ValueChanged<Offset>? onDrag;
   final VoidCallback? onDragEnd;
 
@@ -92,8 +94,10 @@ class _LinkMarkerState extends State<LinkMarker>
       onTapCancel: () => _press(false),
       onTap: w.onTap,
       onLongPress: w.onLongPress,
-      onPanStart: w.onDrag == null ? null : (_) => w.onDragStart?.call(),
-      onPanUpdate: w.onDrag == null ? null : (d) => w.onDrag!(d.delta),
+      onPanStart: w.onDrag == null
+          ? null
+          : (d) => w.onDragStart?.call(d.globalPosition),
+      onPanUpdate: w.onDrag == null ? null : (d) => w.onDrag!(d.globalPosition),
       onPanEnd: w.onDrag == null ? null : (_) => w.onDragEnd?.call(),
       child: SizedBox(
         width: box,
