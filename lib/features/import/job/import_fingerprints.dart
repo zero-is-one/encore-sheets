@@ -80,32 +80,52 @@ class ImportFingerprints {
   Future<Map<String, int>> _measure() {
     final paths = [
       for (final s in library.scores)
-        if (s.file case final f?
-            when !s.isItem && !f.startsWith('asset:'))
+        if (s.file case final f? when !s.isItem && !f.startsWith('asset:'))
           AppStorage.file(f).path,
     ];
     return _sizesIn(paths);
   }
 
-  static Future<Map<String, int>> _sizesIn(List<String> paths) =>
-      Isolate.run(() => {
-        for (final p in paths)
-          p: () {
-            try {
-              return File(p).lengthSync();
-            } on Object {
-              return -1;
-            }
-          }(),
-      });
-
-  static Future<String> _hashIn(String path) => Isolate.run(
-    () => sha1.convert(File(path).readAsBytesSync()).toString(),
+  static Future<Map<String, int>> _sizesIn(List<String> paths) => Isolate.run(
+    () => {
+      for (final p in paths)
+        p: () {
+          try {
+            return File(p).lengthSync();
+          } on Object {
+            return -1;
+          }
+        }(),
+    },
   );
 
-  /// Remembers that [score] was made from [fingerprint].
-  void remember(String fingerprint, Score score) {
+  static Future<String> _hashIn(String path) =>
+      Isolate.run(() => sha1.convert(File(path).readAsBytesSync()).toString());
+
+  /// Whether [score]'s PDF is still the one with SHA-1 [sha], as far as it
+  /// can be told: not when the file isn't here.
+  Future<bool> stillHolds(Score score, String sha) async {
+    final f = score.file;
+    if (!AppStorage.persistent || f == null || f.startsWith('asset:')) {
+      return true;
+    }
+    final path = AppStorage.file(f).path;
+    try {
+      return (_hashes[path] ??= await _hashIn(path)) == sha;
+    } on Object {
+      return true;
+    }
+  }
+
+  /// The SHA-1 of the PDF put together from [fingerprint], when it was
+  /// remembered (null: imported before it was).
+  String? madePdf(String fingerprint) => _uids['$fingerprint pdf'];
+
+  /// Remembers that [score] was made from [fingerprint]; put together from
+  /// it, also the SHA-1 of the PDF that [made].
+  void remember(String fingerprint, Score score, {String? made}) {
     _uids[fingerprint] = score.uid;
+    if (made != null) _uids['$fingerprint pdf'] = made;
     AppStorage.write(_doc, Map.of(_uids));
   }
 }

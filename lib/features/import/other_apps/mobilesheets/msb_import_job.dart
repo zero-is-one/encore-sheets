@@ -13,6 +13,7 @@ import '../../../reader/annotation/stamps/custom_stamps.dart';
 import '../../../reader/annotation/stamps/stamp_images.dart';
 import '../../../reader/marks/score_marks.dart';
 import '../../../reader/practice/audio_library.dart';
+import '../../job/import_fingerprints.dart';
 import '../../job/import_units.dart';
 import '../other_app.dart';
 import 'msb_details.dart';
@@ -128,7 +129,7 @@ class MsbImportJob {
 
   /// Puts the chosen parts of [song] onto [had], the library's score for
   /// it. Markings, bookmarks and crops only go on when [had] still has
-  /// the backup's number of pages.
+  /// the backup's pages.
   Future<void> _onExisting(MsSong song, Score had) async {
     final library = source.library;
     library.update(details.apply(library.byId(had.id), song, existing: true));
@@ -161,10 +162,10 @@ class MsbImportJob {
   }
 
   /// [song]'s pages as they'd be laid out on score [id] (one the library
-  /// already has): null when the score's page count differs.
+  /// already has): null when the score's pages differ.
   Future<MsTarget?> _existingTarget(MsSong song, int id) async {
     final pages = source.library.byId(id).pages;
-    if (source.inChangedBook(source.plans[song.id])) return null;
+    if (source.pagesChanged(source.plans[song.id])) return null;
     switch (source.plans[song.id]) {
       case MsWhole(:final stored):
         if (stored.pages != pages) return null;
@@ -275,7 +276,11 @@ class MsbImportJob {
             from: OtherApp.mobileSheets.name,
           ),
         );
-        source.fingerprints.remember(plan.fingerprint, score);
+        source.fingerprints.remember(
+          plan.fingerprint,
+          score,
+          made: await ImportFingerprints.ofAsync([built.pdf]),
+        );
         return (
           scoreId: score.id,
           layout: built.layout,

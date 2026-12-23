@@ -32,6 +32,9 @@ class FsPdf {
 
   /// The library's score holding the same PDF.
   Score? existing;
+
+  /// [existing] still holds this very PDF (its pages weren't changed).
+  bool samePdf = true;
 }
 
 /// One score the import makes: a PDF, or an item (a bookmarked range of
@@ -179,20 +182,25 @@ class FsbSource implements OtherAppSource {
         unread++;
       }
     }
-    _plan();
+    await _plan();
   }
 
   static bool _isMarking(String name) =>
       name.contains('|') &&
       RegExp(r'\.(png|4se)$', caseSensitive: false).hasMatch(name);
 
-  void _plan() {
+  Future<void> _plan() async {
     final scores = fs?.scores ?? const {};
     final byLower = {for (final s in scores.values) s.file.toLowerCase(): s};
     for (final pdf in pdfs) {
       pdf.meta = scores[pdf.file] ?? byLower[pdf.file.toLowerCase()];
     }
     _dropCopies();
+    for (final pdf in pdfs) {
+      if (pdf.existing case final had?) {
+        pdf.samePdf = await fingerprints.stillHolds(had, pdf.sha);
+      }
+    }
     for (final pdf in pdfs) {
       final meta = pdf.meta;
       final title = meta?.title.isNotEmpty ?? false
@@ -283,6 +291,7 @@ class FsbSource implements OtherAppSource {
       from: b.first,
       to: b.last < pdf.pages ? b.last : pdf.pages - 1,
       pages: pdf.pages,
+      samePdf: pdf.samePdf,
       title: u.title,
       taken: {
         for (final other in units)

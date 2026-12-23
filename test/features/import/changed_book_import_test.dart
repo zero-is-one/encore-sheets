@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/library/pdf_pages.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/import/other_apps/forscore/fsb_source.dart';
@@ -48,6 +50,23 @@ void main() {
     marks.bookmarks.single
       ..start = 1
       ..end = 2;
+    marks.changed();
+  }
+
+  /// [s]'s last page comes first, and its pieces move down one: as many
+  /// pages as before, in another order.
+  Future<void> moveLastPage(Score s) async {
+    final now = lib.byId(s.id);
+    final pdf = await assemblePdf(now, [
+      for (final p in [now.pages, for (var i = 1; i < now.pages; i++) i])
+        (source: 'self', page: p, quarterTurns: 0),
+    ]);
+    await lib.replacePdf(now, pdf);
+    final marks = ScoreMarks.of(s.id);
+    for (final m in marks.bookmarks) {
+      m.start += 1;
+      if (m.end case final end?) m.end = end + 1;
+    }
     marks.changed();
   }
 
@@ -121,6 +140,92 @@ void main() {
     // Song A, and Song B's drawing.
     expect(again.notes[OtherAppNote.pagesDiffer], 2);
     expect(ScoreInk.of(song.id).on(0), isEmpty);
+  });
+
+  test('forScore: pages moved', () async {
+    final path =
+        await (FsbFixture()
+              ..add(
+                'A.4sb',
+                writeBplist({
+                  'Moved.pdf|title': 'Moved book',
+                  'Moved.pdf|bookmarks': [
+                    {'Title': 'Song A', 'First Page': 1, 'Last Page': 2},
+                    {'Title': 'Coda', 'First Page': 5, 'Last Page': 5},
+                  ],
+                }),
+              )
+              ..add(
+                '{%DOCUMENTS_DIR%}/Moved.pdf',
+                await fixturePdf(6, label: 'moved'),
+              ))
+            .write(await dir.createTemp('fx'));
+    Future<OtherAppResult> import() async =>
+        run(await openForScoreBackup(path, name: 'x', temp: dir));
+
+    await import();
+    final b = book('Moved book');
+    expect(pieces(b), [('Song A', 0, 1)]);
+    await moveLastPage(b);
+    final had = [for (final m in ScoreMarks.of(b.id).bookmarks) m.start];
+    final again = await import();
+    expect(pieces(b), [('Song A', 1, 2)]);
+    expect((again.scores, again.duplicates), (0, 2));
+    expect([for (final m in ScoreMarks.of(b.id).bookmarks) m.start], had);
+  });
+
+  test('MobileSheets: pages moved', () async {
+    final f = MsbFixture(await dir.createTemp('fx'));
+    void draw(int song) =>
+        f.draw(f.mark(song, 0, 1, [1, 4, 2, 10, 10, 20, 20]));
+    final a = f.song('Moved A');
+    f.file(
+      a,
+      'Order.pdf',
+      bytes: await fixturePdf(6, label: 'order'),
+      pageOrder: '1-2',
+    );
+    draw(a);
+    f.file(f.song('Moved B'), 'Order.pdf', pageOrder: '3-4');
+    // A PDF of its own, and one put together.
+    final whole = f.song('Whole');
+    f.file(whole, 'Whole.pdf', bytes: await fixturePdf(2, label: 'whole'));
+    draw(whole);
+    final built = f.song('Built');
+    f.file(
+      built,
+      'Built.pdf',
+      bytes: await fixturePdf(3, label: 'built'),
+      pageOrder: '2,1',
+    );
+    draw(built);
+    final path = f.write(name: 'moved.msb');
+    Future<OtherAppResult> import() async =>
+        run(await openMobileSheetsBackup(path, name: 'x', temp: dir));
+    int inkOn(Score s) =>
+        ScoreInk.of(s.id).on(0).length + ScoreInk.of(s.id).on(1).length;
+
+    expect((await import()).scores, 4);
+    final order = book('Order');
+    // Not changed, nothing is left out.
+    expect((await import()).notes[OtherAppNote.pagesDiffer], isNull);
+    final scores = [
+      lib.itemsOf(order).firstWhere((s) => s.title == 'Moved A'),
+      book('Whole'),
+      book('Built'),
+    ];
+    expect(scores.map(inkOn), [1, 1, 1]);
+    for (final s in scores) {
+      ScoreInk.of(s.id).setPage(0, const []);
+    }
+    for (final s in [order, ...scores.skip(1)]) {
+      await moveLastPage(s);
+    }
+    final again = await import();
+    expect(pieces(order), [('Moved A', 1, 2), ('Moved B', 3, 4)]);
+    expect((again.scores, again.duplicates), (0, 4));
+    expect(again.notes[OtherAppNote.pagesDiffer], 3);
+    expect(scores.map(inkOn), [0, 0, 0]);
   });
 
   test('MobileSheets: songs on the same pages, and custom stamps', () async {

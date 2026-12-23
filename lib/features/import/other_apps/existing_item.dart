@@ -2,10 +2,15 @@ import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
 
 /// Whether [book], a library score made from a backup's PDF of [pages]
-/// pages, has had pages added or removed since: the backup's page numbers
-/// no longer name the same pages in it.
-bool bookChanged(Library library, Score book, int pages) =>
-    library.byId(book.id).pages != pages;
+/// pages, has had its pages changed since: the backup's page numbers may no
+/// longer name the same pages in it. [samePdf]: it still holds that PDF
+/// (`ImportFingerprints.stillHolds`); moving pages leaves their number.
+bool bookChanged(
+  Library library,
+  Score book,
+  int pages, {
+  required bool samePdf,
+}) => !samePdf || library.byId(book.id).pages != pages;
 
 /// The item of [book] (made from a PDF of [pages] pages) that a backup's
 /// song on pages [from]–[to] already is. In a book whose pages changed
@@ -20,11 +25,12 @@ Score? existingItem(
   required int from,
   required int to,
   required int pages,
+  required bool samePdf,
   required String title,
   Set<int> taken = const {},
   Set<String> titles = const {},
 }) {
-  final changed = bookChanged(library, book, pages);
+  final changed = bookChanged(library, book, pages, samePdf: samePdf);
   final name = title.trim().toLowerCase();
   String named(Score i) => i.title.trim().toLowerCase();
   final there = [
