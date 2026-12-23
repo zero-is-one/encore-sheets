@@ -65,7 +65,47 @@ extension on Planner {
       if (winner == null) continue;
       _write(a, b, section, winner, writes);
     }
+    if (options.audio != AudioMode.ignore) _cuesWithPages(a, b, pages, writes);
     _writeParts(a, b, writes);
+  }
+
+  /// On different [pages], the track's page turns go with the pages they
+  /// turn to: each side gets those made for the PDF it gets, whoever's track
+  /// it is. None are known for another track.
+  void _cuesWithPages(
+    SideScore a,
+    SideScore b,
+    _Pages pages,
+    Map<SyncSide, Map<ScoreSection, SectionValue>> writes,
+  ) {
+    if (pages.same || pages.held) return;
+    const section = ScoreSection.audio;
+    final (va, vb) = (a.sections[section], b.sections[section]);
+    final on = pages.from == SyncSide.here ? va : vb;
+    String cues(SectionValue? v) =>
+        contentKey((v?.data as Map?)?['cues'] ?? const <Object?>[]);
+    for (final (side, own) in [(SyncSide.here, va), (SyncSide.there, vb)]) {
+      if (!writable(side)) continue;
+      final got = writes[side]![section] ?? own;
+      final w = partOnPages(section, got, on);
+      if (w == null || cues(w) == cues(got)) continue;
+      // Said when there are none, or a device keeps its own.
+      final v = SectionValue(
+        at: w.at,
+        data: {'cues': const <Object?>[], ...w.data! as Map},
+      );
+      if (v.key == own?.key) {
+        writes[side]!.remove(section);
+      } else {
+        writes[side]![section] = _outdating(
+          SectionValue(
+            at: v.key == on?.key ? on!.at : _after(va?.at, vb?.at),
+            data: v.data,
+          ),
+          own,
+        );
+      }
+    }
   }
 
   /// Which side's [section] of [score] wins: [va] here or [vb] there.
