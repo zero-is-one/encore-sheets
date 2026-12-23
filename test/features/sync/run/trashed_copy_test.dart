@@ -104,6 +104,39 @@ void main() {
     expect(inkOf(d.score), ['2']);
   });
 
+  test('a bookmark added in a setlist to a deleted score is kept when '
+      'another device recovers it', () async {
+    await d.on('a');
+    await d.import();
+    AppStorage.write('marks/${d.score.id}', marks(0));
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    await d.on('a');
+    d.lib.trashScores([d.score.id]);
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    final gone = d.lib.trash.single;
+    AppStorage.write('marks/${gone.score.id}', marks(2));
+    await AppStorage.flush();
+    await d.on('b');
+    final now = d.lib.trash.single;
+    expect(now.deletedAt, gone.deletedAt);
+    expect(now.arrivedAt, gone.arrivedAt);
+    expect(now.score.edited.keys, gone.score.edited.keys);
+    await d.on('a');
+    d.lib.recover(d.lib.trash.single.score.id);
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    for (final name in ['b', 'a', 'b']) {
+      await d.on(name);
+      await d.sync();
+      expect(AppStorage.read('marks/${d.score.id}'), marks(2), reason: name);
+    }
+  });
+
   test('markings another device adds to a deleted score join the ones here, '
       'also in the syncs after', () async {
     Map<String, Object?> stroke(double x) => {

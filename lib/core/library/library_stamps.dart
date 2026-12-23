@@ -60,13 +60,25 @@ bool _same(Object? a, Object? b) => switch ((a, b)) {
 /// Dating parts of scores as they're saved elsewhere (marks, ink, MIDI…).
 extension LibraryStamps on Library {
   /// Sets [sections] of score [id] as changed [at] (now if not given),
-  /// saving soon. Doesn't notify: nothing on screen shows these times.
+  /// saving soon. One in the Trash too: a setlist still plays it. Doesn't
+  /// notify: nothing on screen shows these times.
   void stampSections(int id, Iterable<ScoreSection> sections, [DateTime? at]) {
     final list = sections.toList();
-    final score = _live(id);
+    final score = tryById(id);
     if (list.isEmpty || score == null) return;
     final when = at ?? DateTime.now();
-    _replace(score.stamped(list, when));
+    final now = score.stamped(list, when);
+    if (_live(id) != null) {
+      _replace(now);
+    } else {
+      final i = _trash.indexWhere((t) => t.score.id == id);
+      final (score: _, :deletedAt, :arrivedAt) = _trash[i];
+      _trash[i] = _changes.trash[id] = (
+        score: now,
+        deletedAt: deletedAt,
+        arrivedAt: arrivedAt,
+      );
+    }
     if (list.contains(ScoreSection.document)) Library.documentChanged?.call(id);
     if (_batchDepth > 0) {
       _batchChanged = true;
