@@ -251,7 +251,7 @@ extension _Actions on _ReaderScreenState {
   /// the library's score outside one, on its first page. Asked for
   /// outright, so "Flip between scores" doesn't matter.
   void _stepScore(int dir) {
-    if (widget.setlist != null && _pieceIndex >= 0) {
+    if (widget.setlist != null && _pieceSlot >= 0) {
       final i = _pieceToward(dir);
       if (i != null) _openPiece(i, direction: dir, controls: _controls);
       return;

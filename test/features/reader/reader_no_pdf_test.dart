@@ -1,11 +1,15 @@
 import 'dart:io';
 
 import 'package:encore_sheets/app.dart';
+import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
+import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
+import 'package:encore_sheets/features/reader/score_view/score_view.dart';
+import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/app_settings_card.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools_menu.dart';
 import 'package:flutter/services.dart';
@@ -125,6 +129,52 @@ void main() {
     );
     lib.play(l.id, 1);
     expect(home().title, 'Reel');
+    await close(tester);
+  });
+
+  testWidgets('Next and Previous score from a missing piece stay in the '
+      'setlist', (tester) async {
+    final scores = await library(
+      tester,
+      // By title, the library's next and previous would be others.
+      ['Reel', 'Waltz', 'Jig', 'Xote'],
+      without: {1, 3},
+    );
+    openPdf(scores[0], FakePdf(2));
+    openPdf(scores[2], FakePdf(3));
+    final hub = MidiHub.shared;
+    final next = (bytes: [0xB0, 20, 127], device: 'Pedal');
+    final previous = (bytes: [0xB0, 21, 127], device: 'Pedal');
+    hub
+      ..bind(ReaderAction.nextScore, MidiMessage.fromBytes(next.bytes))
+      ..bind(ReaderAction.previousScore, MidiMessage.fromBytes(previous.bytes));
+    addTearDown(() {
+      hub.bindings
+        ..[ReaderAction.nextScore] = []
+        ..[ReaderAction.previousScore] = [];
+    });
+    Future<void> from(int slot, ({List<int> bytes, String device}) m) async {
+      await pumpReader(tester, scores, slot: slot);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await settleReader(tester);
+      expect(find.byType(ScoreView), findsNothing);
+      hub.receive(m);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await from(1, next);
+    expect(readerView(tester).document.pages, hasLength(3));
+    await closeReader(tester);
+    await from(1, previous);
+    expect(readerView(tester).document.pages, hasLength(2));
+    await closeReader(tester);
+    // Nothing after it: it stays, and says so.
+    await from(3, next);
+    expect(find.text('End of setlist'), findsOneWidget);
+    expect(find.text('The PDF of “Xote” is missing'), findsOneWidget);
     await close(tester);
   });
 
