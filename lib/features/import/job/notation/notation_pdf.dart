@@ -51,10 +51,14 @@ class Engraved {
   final String composer;
 }
 
+/// What a notation file held: its [scores], and how many tunes of an ABC
+/// book couldn't be read ([leftOut]).
+typedef EngravedFile = ({List<Engraved> scores, int leftOut});
+
 /// Engraves notation file [name] ([bytes]) on A4 pages, off the UI
 /// thread: one score, or one per tune of an ABC book. Throws
 /// [FormatException] when there's nothing to print.
-Future<List<Engraved>> engraveNotation(String name, Uint8List bytes) async {
+Future<EngravedFile> engraveNotation(String name, Uint8List bytes) async {
   final format = NotationFormat.of(name);
   if (format == null) throw const FormatException('not a notation file');
   final font = await rootBundle.load(_musicFont);
@@ -68,7 +72,7 @@ const _fontMetadata = 'assets/fonts/bravura/bravura_metadata.json';
 
 /// [engraveNotation] with the music font and its SMuFL metadata JSON
 /// given.
-List<Engraved> engraveNotationWith(
+EngravedFile engraveNotationWith(
   NotationFormat format,
   Uint8List bytes,
   Uint8List musicFont,
@@ -81,14 +85,30 @@ List<Engraved> engraveNotationWith(
     // The PDF prints text in the standard Times faces: space for them.
     textWidth: timesTextWidth,
   );
-  Engraved? engrave(MultiPartScore Function() read, {String? source}) {
+  Engraved? engrave(MultiPartScore Function() read) {
     final MultiPartScore score;
     try {
       score = read();
     } on FormatException {
       return null;
     }
-    return _engrave(score, settings, musicFont, source: source);
+    return _engrave(score, settings, musicFont);
+  }
+
+  var leftOut = 0;
+  // One tune that can't be read or drawn doesn't stop the rest.
+  Engraved? engraveTune(String tune) {
+    try {
+      return _engrave(
+        MultiPartScore.fromStaffSystem(abcStaves(tune)),
+        settings,
+        musicFont,
+        source: tune,
+      );
+    } on Object {
+      leftOut++;
+      return null;
+    }
   }
 
   final List<Engraved?> out;
@@ -96,10 +116,7 @@ List<Engraved> engraveNotationWith(
     case NotationFormat.abc:
       out = [
         for (final tune in splitAbcTunes(decodeTextFile(bytes)))
-          engrave(
-            () => MultiPartScore.fromStaffSystem(abcStaves(tune)),
-            source: tune,
-          ),
+          engraveTune(tune),
       ];
     case NotationFormat.musicXml:
       // Reads plain MusicXML too (UTF-8 or UTF-16), not only the zip.
@@ -120,7 +137,7 @@ List<Engraved> engraveNotationWith(
   }
   final scores = out.nonNulls.toList();
   if (scores.isEmpty) throw const FormatException('no music to print');
-  return scores;
+  return (scores: scores, leftOut: leftOut);
 }
 
 /// [score] engraved, or null when it holds no notes or rests.

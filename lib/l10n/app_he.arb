@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "שם, אקורדים ו־8 חמשות",
   "importFileTypePackages": "יצירה או סטליסט של Encore",
   "importFileTypeImages": "תמונות",
+  "importTunesLeftOut": "{count, plural, =1{לא ניתן היה לקרוא לחן אחד והוא הושמט} two{לא ניתן היה לקרוא שני לחנים והם הושמטו} other{לא ניתן היה לקרוא {count} לחנים והם הושמטו}}",
   "scanCameraUnavailable": "המצלמה לא זמינה: {error}",
   "scanPhotosFailed": "לא ניתן לפתוח את התמונות: {error}",
   "scanSaveFailed": "לא ניתן לשמור את הסריקה: {error}",

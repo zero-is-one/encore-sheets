@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Nimi, soinnut ja 8 viivastoa",
   "importFileTypePackages": "Encore-nuotti tai -settilista",
   "importFileTypeImages": "Kuvat",
+  "importTunesLeftOut": "{count, plural, =1{1 sävelmää ei voitu lukea, ja se jätettiin pois} other{{count} sävelmää ei voitu lukea, ja ne jätettiin pois}}",
   "scanCameraUnavailable": "Kamera ei ole käytettävissä: {error}",
   "scanPhotosFailed": "Kuvia ei voitu avata: {error}",
   "scanSaveFailed": "Skannausta ei voitu tallentaa: {error}",

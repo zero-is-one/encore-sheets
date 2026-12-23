@@ -12535,6 +12535,16 @@
   "@importResultsAllAdded": {
     "description": "Import results dialog: shown when no file failed or was skipped."
   },
+  "importTunesLeftOut": "{count, plural, =1{1 tune couldn’t be read and was left out} other{{count} tunes couldn’t be read and were left out}}",
+  "@importTunesLeftOut": {
+    "description": "Import results, under an ABC music notation file's name: how many of its tunes (pieces of music) couldn't be read. Its other tunes were imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "importProblemEmpty": "The file is empty",
   "@importProblemEmpty": {
     "description": "Import results: why a file wasn't imported."

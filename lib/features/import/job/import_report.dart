@@ -42,6 +42,7 @@ class ImportOutcome {
   const ImportOutcome(
     this.name, {
     this.scores = const [],
+    this.leftOut = 0,
     this.problem,
     this.detail = '',
     this.error,
@@ -50,6 +51,9 @@ class ImportOutcome {
 
   final String name;
   final List<Score> scores;
+
+  /// How many tunes of an ABC book couldn't be read.
+  final int leftOut;
   final ImportProblem? problem;
   final String detail;
 
@@ -84,9 +88,10 @@ class ImportReport {
 
   int get succeeded => outcomes.where((o) => o.added).length;
 
+  /// The files that weren't imported, or not whole.
   List<ImportOutcome> get problems => [
     for (final o in outcomes)
-      if (!o.added) o,
+      if (!o.added || o.leftOut > 0) o,
   ];
 
   List<ImportOutcome> get retryable => [

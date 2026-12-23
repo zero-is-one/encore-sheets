@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Titel, Akkorde und 8 Notensysteme",
   "importFileTypePackages": "Encore-Partitur oder -Setlist",
   "importFileTypeImages": "Bilder",
+  "importTunesLeftOut": "{count, plural, =1{1 Melodie konnte nicht gelesen werden und wurde ausgelassen} other{{count} Melodien konnten nicht gelesen werden und wurden ausgelassen}}",
   "scanCameraUnavailable": "Kamera nicht verfügbar: {error}",
   "scanPhotosFailed": "Fotos konnten nicht geöffnet werden: {error}",
   "scanSaveFailed": "Scan konnte nicht gespeichert werden: {error}",

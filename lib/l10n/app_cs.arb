@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Název, akordy a 8 osnov",
   "importFileTypePackages": "Partitura nebo setlist Encore",
   "importFileTypeImages": "Obrázky",
+  "importTunesLeftOut": "{count, plural, one{{count} melodii nešlo přečíst a byla vynechána} few{{count} melodie nešlo přečíst a byly vynechány} many{{count} melodie nešlo přečíst a byly vynechány} other{{count} melodií nešlo přečíst a bylo vynecháno}}",
   "scanCameraUnavailable": "Kamera není k dispozici: {error}",
   "scanPhotosFailed": "Fotky nelze otevřít: {error}",
   "scanSaveFailed": "Sken nelze uložit: {error}",

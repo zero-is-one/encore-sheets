@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Titolo, accordi e 8 pentagrammi",
   "importFileTypePackages": "Spartito o scaletta Encore",
   "importFileTypeImages": "Immagini",
+  "importTunesLeftOut": "{count, plural, =1{1 melodia non è stata letta ed è stata esclusa} other{{count} melodie non sono state lette e sono state escluse}}",
   "scanCameraUnavailable": "Fotocamera non disponibile: {error}",
   "scanPhotosFailed": "Impossibile aprire le foto: {error}",
   "scanSaveFailed": "Impossibile salvare la scansione: {error}",

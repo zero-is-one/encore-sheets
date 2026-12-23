@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "제목, 코드, 오선 8단",
   "importFileTypePackages": "Encore 악보 또는 세트리스트",
   "importFileTypeImages": "이미지",
+  "importTunesLeftOut": "{count, plural, other{{count}곡을 읽을 수 없어 제외했습니다}}",
   "scanCameraUnavailable": "카메라를 사용할 수 없어요: {error}",
   "scanPhotosFailed": "사진을 열지 못했어요: {error}",
   "scanSaveFailed": "스캔을 저장하지 못했어요: {error}",

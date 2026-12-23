@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "タイトル、コード、8 段",
   "importFileTypePackages": "Encore の楽譜またはセットリスト",
   "importFileTypeImages": "画像",
+  "importTunesLeftOut": "{count, plural, other{{count} 曲を読み取れなかったため、除外しました}}",
   "scanCameraUnavailable": "カメラを使用できません：{error}",
   "scanPhotosFailed": "写真を開けませんでした：{error}",
   "scanSaveFailed": "スキャンを保存できませんでした：{error}",

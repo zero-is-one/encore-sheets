@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Название, аккорды и 8 нотоносцев",
   "importFileTypePackages": "Партитура или сет-лист Encore",
   "importFileTypeImages": "Изображения",
+  "importTunesLeftOut": "{count, plural, one{Не удалось прочитать {count} мелодию, она пропущена} few{Не удалось прочитать {count} мелодии, они пропущены} many{Не удалось прочитать {count} мелодий, они пропущены} other{Не удалось прочитать {count} мелодии, они пропущены}}",
   "scanCameraUnavailable": "Камера недоступна: {error}",
   "scanPhotosFailed": "Не удалось открыть фото: {error}",
   "scanSaveFailed": "Не удалось сохранить скан: {error}",

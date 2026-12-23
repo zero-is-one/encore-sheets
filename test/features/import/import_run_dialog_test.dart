@@ -37,6 +37,20 @@ class _Job extends ImportJob {
         );
 }
 
+/// A book of tunes, two of which couldn't be read.
+class _Book extends ImportJob {
+  _Book()
+    : super(
+        [ImportUnit(ImportKind.notation, const [], name: 'book.abc')],
+        const ImportOptions(),
+        library: Library.sample(),
+      );
+
+  @override
+  Future<ImportReport> run() async =>
+      ImportReport([ImportOutcome(units.single.name, leftOut: 2)], total: 1);
+}
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -60,5 +74,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Retry failed'), findsNothing);
     expect(find.text(stopped), findsOneWidget);
+  });
+
+  testWidgets('says how many tunes of a book were left out', (tester) async {
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(body: ImportRunView(job: _Book())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('book.abc'), findsOneWidget);
+    expect(
+      find.text('2 tunes couldn’t be read and were left out'),
+      findsOneWidget,
+    );
+    expect(find.text('Every file was added.'), findsNothing);
+    expect(find.text('Retry failed'), findsNothing);
   });
 }

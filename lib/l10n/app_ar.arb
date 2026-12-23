@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "عنوان وأكوردات و8 مدرجات",
   "importFileTypePackages": "نوتة أو قائمة عزف من Encore",
   "importFileTypeImages": "الصور",
+  "importTunesLeftOut": "{count, plural, zero{لم يُستبعد أي لحن} one{تعذّرت قراءة لحن واحد فاستُبعد} two{تعذّرت قراءة لحنين فاستُبعدا} few{تعذّرت قراءة {count} ألحان فاستُبعدت} many{تعذّرت قراءة {count} لحنًا فاستُبعدت} other{تعذّرت قراءة {count} لحن فاستُبعدت}}",
   "scanCameraUnavailable": "الكاميرا غير متاحة: {error}",
   "scanPhotosFailed": "تعذّر فتح الصور: {error}",
   "scanSaveFailed": "تعذّر حفظ المسح: {error}",

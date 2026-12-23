@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Titel, akkoorden en 8 notenbalken",
   "importFileTypePackages": "Encore-partituur of -setlijst",
   "importFileTypeImages": "Afbeeldingen",
+  "importTunesLeftOut": "{count, plural, =1{1 melodie kon niet worden gelezen en is weggelaten} other{{count} melodieën konden niet worden gelezen en zijn weggelaten}}",
   "scanCameraUnavailable": "Camera niet beschikbaar: {error}",
   "scanPhotosFailed": "Kon foto’s niet openen: {error}",
   "scanSaveFailed": "Kon de scan niet bewaren: {error}",

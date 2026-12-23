@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Τίτλος, συγχορδίες και 8 πεντάγραμμα",
   "importFileTypePackages": "Παρτιτούρα ή σετλίστ Encore",
   "importFileTypeImages": "Εικόνες",
+  "importTunesLeftOut": "{count, plural, =1{1 μελωδία δεν ήταν δυνατό να διαβαστεί και παραλείφθηκε} other{{count} μελωδίες δεν ήταν δυνατό να διαβαστούν και παραλείφθηκαν}}",
   "scanCameraUnavailable": "Η κάμερα δεν είναι διαθέσιμη: {error}",
   "scanPhotosFailed": "Δεν ήταν δυνατό το άνοιγμα των φωτογραφιών: {error}",
   "scanSaveFailed": "Δεν ήταν δυνατή η αποθήκευση της σάρωσης: {error}",

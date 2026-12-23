@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Titre, accords et 8 portées",
   "importFileTypePackages": "Partition ou setlist Encore",
   "importFileTypeImages": "Images",
+  "importTunesLeftOut": "{count, plural, =1{1 air n’a pas pu être lu et a été laissé de côté} other{{count} airs n’ont pas pu être lus et ont été laissés de côté}}",
   "scanCameraUnavailable": "Caméra indisponible : {error}",
   "scanPhotosFailed": "Impossible d’ouvrir les photos : {error}",
   "scanSaveFailed": "Impossible d’enregistrer le scan : {error}",

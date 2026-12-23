@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Título, acordes y 8 pentagramas",
   "importFileTypePackages": "Partitura o setlist de Encore",
   "importFileTypeImages": "Imágenes",
+  "importTunesLeftOut": "{count, plural, =1{No se pudo leer 1 melodía y se omitió} other{No se pudieron leer {count} melodías y se omitieron}}",
   "scanCameraUnavailable": "Cámara no disponible: {error}",
   "scanPhotosFailed": "No se pudieron abrir las fotos: {error}",
   "scanSaveFailed": "No se pudo guardar el escaneo: {error}",

@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Tytuł, akordy i 8 pięciolinii",
   "importFileTypePackages": "Partytura lub setlista Encore",
   "importFileTypeImages": "Obrazy",
+  "importTunesLeftOut": "{count, plural, one{Nie udało się odczytać {count} melodii i została pominięta} few{Nie udało się odczytać {count} melodii i zostały pominięte} many{Nie udało się odczytać {count} melodii i zostały pominięte} other{Nie udało się odczytać {count} melodii i zostały pominięte}}",
   "scanCameraUnavailable": "Kamera niedostępna: {error}",
   "scanPhotosFailed": "Nie udało się otworzyć zdjęć: {error}",
   "scanSaveFailed": "Nie udało się zapisać skanu: {error}",

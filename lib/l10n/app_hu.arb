@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Cím, akkordok és 8 kottasor",
   "importFileTypePackages": "Encore-kotta vagy -setlista",
   "importFileTypeImages": "Képek",
+  "importTunesLeftOut": "{count, plural, =1{1 dallamot nem sikerült beolvasni, ezért kimaradt} other{{count} dallamot nem sikerült beolvasni, ezért kimaradtak}}",
   "scanCameraUnavailable": "A kamera nem érhető el: {error}",
   "scanPhotosFailed": "Nem sikerült megnyitni a fotókat: {error}",
   "scanSaveFailed": "Nem sikerült menteni a szkennelést: {error}",

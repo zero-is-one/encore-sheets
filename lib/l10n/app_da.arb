@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Titel, akkorder og 8 nodesystemer",
   "importFileTypePackages": "Encore-partitur eller -setliste",
   "importFileTypeImages": "Billeder",
+  "importTunesLeftOut": "{count, plural, =1{1 melodi kunne ikke læses og blev udeladt} other{{count} melodier kunne ikke læses og blev udeladt}}",
   "scanCameraUnavailable": "Kameraet er ikke tilgængeligt: {error}",
   "scanPhotosFailed": "Kunne ikke åbne fotos: {error}",
   "scanSaveFailed": "Kunne ikke gemme scanningen: {error}",

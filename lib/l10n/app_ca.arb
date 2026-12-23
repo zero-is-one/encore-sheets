@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "Títol, acords i 8 pentagrames",
   "importFileTypePackages": "Partitura o repertori d’Encore",
   "importFileTypeImages": "Imatges",
+  "importTunesLeftOut": "{count, plural, =1{No s’ha pogut llegir 1 melodia i s’ha omès} other{No s’han pogut llegir {count} melodies i s’han omès}}",
   "scanCameraUnavailable": "Càmera no disponible: {error}",
   "scanPhotosFailed": "No s’han pogut obrir les fotos: {error}",
   "scanSaveFailed": "No s’ha pogut desar l’escaneig: {error}",

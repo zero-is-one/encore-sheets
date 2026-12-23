@@ -768,6 +768,7 @@
   "importTemplateLeadDetail": "标题、和弦和 8 行谱表",
   "importFileTypePackages": "Encore 乐谱或曲目单",
   "importFileTypeImages": "图片",
+  "importTunesLeftOut": "{count, plural, other{有 {count} 首曲子无法读取，已略过}}",
   "scanCameraUnavailable": "摄像头不可用：{error}",
   "scanPhotosFailed": "无法打开相册：{error}",
   "scanSaveFailed": "无法保存扫描件：{error}",

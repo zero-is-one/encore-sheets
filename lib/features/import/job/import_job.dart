@@ -126,7 +126,12 @@ class ImportJob {
     ImportUnit unit,
     ImportFingerprints fingerprints,
   ) async {
-    final reads = await readUnits(unit, pdfTitles: options.pdfTitle);
+    var leftOut = 0;
+    final reads = await readUnits(
+      unit,
+      pdfTitles: options.pdfTitle,
+      onLeftOut: (tunes) => leftOut = tunes,
+    );
     final fresh = options.duplicates == DuplicateRule.skip
         ? [
             for (final r in reads)
@@ -152,7 +157,7 @@ class ImportJob {
       );
       if (score != null) scores.add(score);
     }
-    return ImportOutcome(unit.name, scores: scores);
+    return ImportOutcome(unit.name, scores: scores, leftOut: leftOut);
   }
 
   /// Adds [read] (tune [number] of its file, 0 : the only one) as a score.
