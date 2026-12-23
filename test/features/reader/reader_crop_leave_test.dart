@@ -186,6 +186,38 @@ void main() {
     await leave(tester);
   });
 
+  group('pages changed while cropping:', () {
+    final id = sampleScores.first.id;
+
+    Future<ScoreMarks> cropping(WidgetTester tester) async {
+      final marks = await pumpReader(tester);
+      await openCrop(tester);
+      await straighten(tester);
+      return marks;
+    }
+
+    testWidgets('Crop closes and saves nothing', (tester) async {
+      final marks = await cropping(tester);
+      Library.bumpRevision(id);
+      marks.remapPages([2, 0, 1]);
+      await tester.pump();
+      expect(find.byType(CropBar), findsNothing);
+      expect(marks.angles, isEmpty);
+      await leave(tester);
+    });
+
+    testWidgets('nor does Done, before the reader has heard', (tester) async {
+      final marks = await cropping(tester);
+      Library.bumpRevision(id);
+      tester.widget<CropBar>(find.byType(CropBar)).onDone();
+      await settle(tester);
+      expect(find.byType(CropBar), findsNothing);
+      expect(marks.angles, isEmpty);
+      expect(find.textContaining('Crop saved'), findsNothing);
+      await leave(tester);
+    });
+  });
+
   testWidgets('markup does not open over Crop', (tester) async {
     await pumpReader(tester);
     await openCrop(tester);

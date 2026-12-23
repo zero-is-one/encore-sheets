@@ -376,13 +376,19 @@ extension _Actions on _ReaderScreenState {
       page: _page,
       saved: (p) =>
           (rect: m.crops[p] ?? CropDraft.initial, angle: m.angles[p] ?? 0),
+      version: documentVersion(_score),
     );
   }
+
+  /// The pages changed (an assistant, sync) since [c] was started: its
+  /// boxes may be on other pages now, so they're not saved.
+  bool _cropOutdated(CropDraft c) => c.version != documentVersion(_score);
 
   /// Moving on to another piece with Crop open, or Crop locking: the pages
   /// whose box or angle was changed here are saved, as their own score's.
   /// With All pages chosen, every page gets the box being edited.
   void _saveCropEdits(CropDraft c) {
+    if (_cropOutdated(c)) return;
     if (c.scope == 1) {
       _saveCropToAll(c, _shownDocument?.pages.length ?? _score.pages);
       return _marks.changed();
@@ -454,6 +460,7 @@ extension _Actions on _ReaderScreenState {
   /// one being edited for all pages, or (Auto all) fits each page to its
   /// printed area. The toast's Undo puts back the crops from before.
   Future<void> _applyCrop(CropDraft c, PdfDocument document) async {
+    if (_cropOutdated(c)) return _cancelCrop();
     final m = _marks;
     final crops = Map.of(m.crops), angles = Map.of(m.angles);
     void save(int p, CropBox b) => _saveCrop(m, p, b);
@@ -476,6 +483,7 @@ extension _Actions on _ReaderScreenState {
         final fitted = await _fitCrops();
         // Cancelled, or moved on to another piece, meanwhile.
         if (!mounted || !identical(_crop, c)) return;
+        if (_cropOutdated(c)) return _cancelCrop();
         m.crops.addAll(fitted);
         done = context.l10n.readerCropAutoFitted;
     }

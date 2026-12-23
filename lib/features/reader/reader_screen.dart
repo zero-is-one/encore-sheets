@@ -470,6 +470,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// really changed).
   void _libraryChanged() {
     if (!mounted) return;
+    if (_crop case final c? when _cropOutdated(c)) _cancelCrop();
     setState(() {
       if (_editor?.outdated ?? false) {
         _closeEditor();
