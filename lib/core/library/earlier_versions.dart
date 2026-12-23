@@ -279,11 +279,20 @@ class EarlierVersions extends ChangeNotifier {
     _erase(old);
   }
 
-  /// Puts [v] in the place of the version at [index], and saves it.
+  /// Puts [v] in the place of the version at [index], and saves it. When it
+  /// can't be saved, what was saved of it stays.
   void _replace(int index, EarlierVersion v) {
     _all[index] = v;
     if (_dir == null) return;
-    _file(v.id, '.json').writeAsStringSync(jsonEncode(v._toJson()));
+    final part = _file(v.id, '.json.tmp');
+    try {
+      part
+        ..writeAsStringSync(jsonEncode(v._toJson()), flush: true)
+        ..renameSync(_file(v.id, '.json').path);
+    } on FileSystemException catch (e, stack) {
+      ErrorLog.record('saving an earlier version', e, stack);
+      _delete(part);
+    }
   }
 
   /// Score [from] is now known as [to] (see

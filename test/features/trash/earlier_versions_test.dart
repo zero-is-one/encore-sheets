@@ -389,6 +389,36 @@ void main() {
     expect(kept(), isEmpty);
   });
 
+  test('the library opens when an earlier version’s date can’t be '
+      'saved', () async {
+    final before = await cut(await import());
+    final info = kept().singleWhere(
+      (f) => f.path.endsWith('${before.id}.json'),
+    );
+    final old = before.changedAt.subtract(
+      const Duration(days: Library.keepDays + 1),
+    );
+    // Kept while the clock was behind.
+    final json = info.readAsStringSync().replaceFirst(
+      before.changedAt.toIso8601String(),
+      old.toIso8601String(),
+    );
+    info.writeAsStringSync(json);
+    Future<void> lock(bool on) => Platform.isWindows
+        ? Process.run('attrib', [on ? '+R' : '-R', info.path])
+        : Process.run('chmod', [on ? '400' : '600', info.path]);
+    await lock(true);
+    addTearDown(() => lock(false));
+    await openIn('a');
+    expect(Library.shared.scores, hasLength(1));
+    expect(versions.all.single.id, before.id);
+    await lock(false);
+    // Saved the next time.
+    await openIn('a');
+    expect(info.readAsStringSync(), isNot(json));
+    expect(kept().where((f) => f.path.endsWith('.tmp')), isEmpty);
+  });
+
   test("a deleted score's versions wait for it, and are erased with "
       'it', () async {
     final s = await import();
