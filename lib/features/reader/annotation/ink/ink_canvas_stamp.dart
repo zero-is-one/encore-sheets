@@ -112,7 +112,10 @@ extension _Stamp on _InkCanvasState {
     );
     final last = _loupe.value;
     if (last != null && (spot - last).distance < loupeStep) return;
-    _pageRect = MatrixUtils.transformRect(m, Offset.zero & size);
+    final over = _carrier.over;
+    _pageRect =
+        (over == null ? null : PagesShown.visibleRect(over.context)) ??
+        MatrixUtils.transformRect(m, Offset.zero & size);
     _loupe.value = spot;
     if (!_loupePortal.isShowing) _loupePortal.show();
   }
@@ -161,6 +164,7 @@ extension _Stamp on _InkCanvasState {
       _aim = raw;
       _aimInk = ink;
     });
+    _carryTo(ink, raw, raw, faint: true);
     if (_loupeOn) _showLoupe(_aim!, size);
   }
 
@@ -172,10 +176,11 @@ extension _Stamp on _InkCanvasState {
     aspect: _aspect,
   );
 
-  /// The finger lifts: the stamp lands where it was aimed (not when the
-  /// touch was cancelled).
+  /// The finger lifts: the stamp lands where it was aimed, on whichever
+  /// page that is (not when the touch was cancelled).
   void _endAim({required bool place}) {
     final at = _aim;
+    final landed = _carrier.end(_s, widget.ink, _aimInk);
     _hideLoupe();
     _set(() {
       _aim = null;
@@ -183,12 +188,13 @@ extension _Stamp on _InkCanvasState {
       _aimInk = const [];
     });
     if (!place || at == null) return;
-    final before = widget.ink.on(widget.page).length;
-    final placed = _stampItems(at);
-    widget.ink.setPage(widget.page, [...widget.ink.on(widget.page), ...placed]);
+    final page = landed?.page ?? widget.page;
+    final before = widget.ink.on(page).length;
+    final placed = landed?.items ?? _stampItems(at);
+    widget.ink.setPage(page, [...widget.ink.on(page), ...placed]);
     StampPrefs.shared.used(_s.stamp);
     if (ToolSettings.shared.selectAfterCreate && placed.isNotEmpty) {
-      _s.selectPlaced(widget.page, {
+      _s.selectPlaced(page, {
         for (var n = before; n < before + placed.length; n++) n,
       });
     }

@@ -67,5 +67,8 @@ class _Band extends CustomClipper<Rect> {
       Rect.fromLTRB(0, from * size.height, size.width, to * size.height);
 
   @override
+  Rect getApproximateClipRect(Size size) => getClip(size);
+
+  @override
   bool shouldReclip(_Band old) => old.from != from || old.to != to;
 }

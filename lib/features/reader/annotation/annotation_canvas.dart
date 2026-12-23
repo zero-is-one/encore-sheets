@@ -46,15 +46,14 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
   @override
   void initState() {
     super.initState();
-    _s.pageScales.add(context);
+    _s.pageScales.add(context, widget.page);
   }
 
   @override
   void didUpdateWidget(AnnotationCanvas old) {
     super.didUpdateWidget(old);
-    if (old.session == _s) return;
-    old.session.pageScales.remove(context);
-    _s.pageScales.add(context);
+    if (old.session != _s) old.session.pageScales.remove(context);
+    _s.pageScales.add(context, widget.page);
   }
 
   @override

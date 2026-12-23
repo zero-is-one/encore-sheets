@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/unsaved_work.dart';
+import '../../pages_shown.dart';
 import '../annotation_session.dart';
+import 'ink_carry.dart';
 import 'ink_model.dart';
 import 'ink_paint_parts.dart';
 import 'ink_text_metrics.dart';
@@ -119,6 +121,7 @@ class _TextEditorState extends State<TextEditor> {
 
   @override
   void dispose() {
+    _carrier.drop(widget.session);
     UnsavedWork.savers.remove(_keep);
     widget.edit.removeListener(_changed);
     _life.dispose();
@@ -131,17 +134,54 @@ class _TextEditorState extends State<TextEditor> {
   /// The note is being dragged: the page keeps still under it.
   bool _dragging = false;
 
-  /// Moves the note by [by] pixels, its middle staying on the page.
+  final _carrier = InkCarrier();
+
+  /// Where the drag has the note's middle, in pixels, off the page too.
+  Offset _middle = Offset.zero;
+
+  void _dragStart() {
+    _dragging = true;
+    _middle = TextEditor.boxOn(widget.edit, widget.size).center;
+  }
+
+  /// Moves the note by [by] pixels. Its middle stays on the page, unless
+  /// it has come to another one.
   void _drag(Offset by) {
-    final size = widget.size;
-    final c = TextEditor.boxOn(widget.edit, size).center;
-    final to = Offset(
-      (c.dx + by.dx).clamp(0, size.width),
-      (c.dy + by.dy).clamp(0, size.height),
-    );
-    widget.edit.moveBy(
-      Offset((to.dx - c.dx) / size.width, (to.dy - c.dy) / size.height),
-    );
+    _middle += by;
+    final (edit, size) = (widget.edit, widget.size);
+    final aspect = edit.ink.aspectOn(edit.page);
+    final draft = edit.draft;
+    final from = draft.boundsOn(aspect).center;
+    var to = Offset(_middle.dx / size.width, _middle.dy / size.height);
+    if (PagesShown.globalOf(context, to) case final global?) {
+      _carrier.move(
+        widget.session,
+        CarriedInk(
+          from: edit.page,
+          items: [draft],
+          aspect: aspect,
+          grip: from,
+          at: global,
+        ),
+        global,
+      );
+    }
+    if (_carrier.over == null) {
+      to = Offset(to.dx.clamp(0, 1), to.dy.clamp(0, 1));
+    }
+    edit.moveBy(to - from);
+  }
+
+  /// Let go: over another page, the note goes on there.
+  void _dragEnd() {
+    setState(() => _dragging = false);
+    final (s, edit) = (widget.session, widget.edit);
+    final landed = _carrier.end(s, edit.ink, _carrier.items);
+    if (landed == null) return;
+    final note = landed.items.single;
+    final c = note.boundsOn(edit.ink.aspectOn(landed.page)).center;
+    final on = Offset(c.dx.clamp(0, 1), c.dy.clamp(0, 1));
+    s.update(() => edit.goTo(landed.page, note.moved(on - c)));
   }
 
   KeyEventResult _key(FocusNode _, KeyEvent e) {
@@ -262,9 +302,9 @@ class _TextEditorState extends State<TextEditor> {
           rect: hold,
           child: TextDragArea(
             field: field.shift(-hold.topLeft),
-            onStart: () => _dragging = true,
+            onStart: _dragStart,
             onMove: _drag,
-            onEnd: () => setState(() => _dragging = false),
+            onEnd: _dragEnd,
           ),
         ),
       ],

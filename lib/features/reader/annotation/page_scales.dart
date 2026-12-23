@@ -1,21 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../pages_shown.dart';
+
 /// The pages laid out for marking up, and how large ink shows on them:
 /// the pen editor's sample stroke is drawn at the size it has there.
-class PageScales {
-  final _pages = <BuildContext>{};
-
-  void add(BuildContext page) => _pages.add(page);
-
-  void remove(BuildContext page) => _pages.remove(page);
-
+class PageScales extends PagesShown {
   /// Logical pixels on screen per point of ink (a page is 800 wide), zoom
   /// included, on the page that fills most of [screen]; 1 without one.
   /// Reads laid out boxes, so call it while painting or after.
   double onScreen(Size screen) {
     var scale = 1.0;
     var most = 0.0;
-    for (final page in _pages) {
+    for (final page in contexts) {
       final box = page.findRenderObject();
       if (box is! RenderBox || !box.attached || !box.hasSize) continue;
       final shown = MatrixUtils.transformRect(

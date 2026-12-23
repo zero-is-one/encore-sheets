@@ -6,6 +6,27 @@ extension _Select on _InkCanvasState {
   bool get _lassoing =>
       _active == AnnotationTool.select && ToolSettings.shared.lasso;
 
+  /// Select's press at [at]: pastes, or takes hold of a handle, the
+  /// selection or an item. False on empty page, where a box or lasso
+  /// begins.
+  bool _selectDown(PointerDownEvent e, Offset at, Size size) {
+    if (_s.copiedInk != null) {
+      _pasteAt = _frac(e.localPosition, size);
+      return true;
+    }
+    if (_startTextResize(e.localPosition, size)) return true;
+    if (_startResize(e.localPosition, size)) return true;
+    if (_s.inkPage == widget.page &&
+        _s.inkSelection.isNotEmpty &&
+        _selectionBounds().inflate(0.02).contains(at)) {
+      _moveFrom = at;
+      return true;
+    }
+    if (_grab(at, strokes: true)) return true;
+    _s.update(() => _s.inkSelection = {});
+    return false;
+  }
+
   void _selectBox() {
     if (_points.length < 2) return;
     final box = Rect.fromPoints(_points.first, _points.last);
@@ -91,21 +112,73 @@ extension _Select on _InkCanvasState {
       _loupeOn = _wantsMoveLoupe(e, size);
     }
     _set(() => _moveBy = by);
-    if (_loupeOn) _showLoupe(_selectionBounds().center + _moveBy, size);
+    final from = _selectionBounds().center;
+    _carryTo(_chosenInk, from, from + by);
+    if (_loupeOn) _showLoupe(from + by, size);
   }
 
-  /// Ends a move: the selection lands where it was dragged. False when it
-  /// barely moved (a tap), which leaves it where it was, as [drop] does.
+  /// The selected ink on this page.
+  List<InkItem> get _chosenInk => [
+    for (final (n, i) in widget.ink.on(widget.page).indexed)
+      if (_s.inkSelection.contains(n)) i,
+  ];
+
+  /// [items], with their middle [grip] (page fractions) dragged to [at],
+  /// maybe over another page showing.
+  void _carryTo(
+    List<InkItem> items,
+    Offset grip,
+    Offset at, {
+    bool faint = false,
+  }) {
+    final global = PagesShown.globalOf(context, at);
+    if (global == null) return;
+    _carrier.move(
+      _s,
+      CarriedInk(
+        from: widget.page,
+        items: items,
+        aspect: _aspect,
+        grip: grip,
+        at: global,
+        faint: faint,
+      ),
+      global,
+    );
+  }
+
+  /// Ends a move: the selection lands where it was dragged, on the page its
+  /// middle is over. False when it barely moved (a tap), which leaves it where it was, as [drop] does.
   bool _commitMove({bool drop = false}) {
     final by = _moveBy;
     _set(() {
       _moveFrom = null;
       _moveBy = Offset.zero;
     });
+    final landed = _carrier.end(_s, widget.ink, _chosenInk);
     if (drop || by == Offset.zero) return false;
     final t = ToolSettings.shared;
     if (!t.selectHintSeen) t.set(() => t.selectHintSeen = true);
     final items = widget.ink.on(widget.page);
+    if (landed != null) {
+      final there = widget.ink.on(landed.page);
+      final kept = [
+        for (final (n, i) in items.indexed)
+          if (!_s.inkSelection.contains(n)) i,
+      ];
+      widget.ink.moveAcross(widget.page, kept, landed.page, [
+        ...there,
+        ...landed.items,
+      ]);
+      // Still chosen, on its new page.
+      _s.update(() {
+        _s.inkPage = landed.page;
+        _s.inkSelection = {
+          for (var n = 0; n < landed.items.length; n++) there.length + n,
+        };
+      });
+      return true;
+    }
     widget.ink.setPage(widget.page, [
       for (final (n, i) in items.indexed)
         _s.inkSelection.contains(n) ? i.moved(by) : i,

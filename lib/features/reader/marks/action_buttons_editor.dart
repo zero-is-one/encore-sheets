@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import 'mark_choice.dart';
+import 'mark_drag.dart';
 import 'score_marks.dart';
 import 'score_marks_json.dart';
 
@@ -45,6 +46,9 @@ class ActionButtonsEditor extends ChangeNotifier {
   bool get outdated => marks.pageChanges != _pages;
   final Map<String, Object?> _opened;
   final List<Map<String, Object?>> _undo = [];
+
+  /// The mark being dragged, and the pages it can go on.
+  final drag = MarkDrag();
 
   EditorDrawer drawer = EditorDrawer.none;
   Placing placing = Placing.nothing;

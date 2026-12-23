@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../pages_shown.dart';
 import '../../settings/app_prefs.dart';
 import '../../settings/general_settings.dart';
 import '../../settings/stylus_actions.dart';
@@ -19,6 +20,7 @@ import '../rail/tool_settings.dart';
 import '../ruler/ruler_guide.dart';
 import '../stamps/resize_handle.dart';
 import '../stamps/stamps.dart';
+import 'ink_carry.dart';
 import 'ink_edit.dart';
 import 'ink_erase.dart';
 import 'ink_hover.dart';
@@ -92,6 +94,9 @@ class _InkCanvasState extends State<InkCanvas> {
   /// Where the press drawing went down, on screen (global pixels).
   Offset _pressedAt = Offset.zero;
 
+  /// Takes a dragged selection or stamp over the page beside this one.
+  final _carrier = InkCarrier();
+
   /// The page's width over height, for how far down it text and stamps
   /// reach.
   double get _aspect => widget.ink.aspectOn(widget.page);
@@ -155,6 +160,7 @@ class _InkCanvasState extends State<InkCanvas> {
   @override
   void dispose() {
     _s.touches.leave(this);
+    _carrier.drop(_s);
     _hover.dispose();
     _loupe.dispose();
     _drawn.dispose();
@@ -285,21 +291,7 @@ class _InkCanvasState extends State<InkCanvas> {
     final at = _point(e, size);
     switch (_active!) {
       case AnnotationTool.select:
-        if (_s.copiedInk != null) {
-          _pasteAt = _frac(e.localPosition, size);
-          return;
-        }
-        if (_startTextResize(e.localPosition, size)) return;
-        if (_startResize(e.localPosition, size)) return;
-        final sel = _s.inkSelection;
-        if (_s.inkPage == widget.page &&
-            sel.isNotEmpty &&
-            _selectionBounds().inflate(0.02).contains(at)) {
-          _moveFrom = at;
-          return;
-        }
-        if (_grab(at, strokes: true)) return;
-        _s.update(() => _s.inkSelection = {});
+        if (_selectDown(e, at, size)) return;
       case AnnotationTool.stamps:
         _stampDown(e, at, size);
         return;
@@ -491,6 +483,7 @@ class _InkCanvasState extends State<InkCanvas> {
                     ),
                   ),
                 ),
+              CarriedInkLayer(session: _s, ink: widget.ink, page: widget.page),
               HoverLayer(_hover.mark),
               ..._stampLayers(),
               ..._textLayers(size),
