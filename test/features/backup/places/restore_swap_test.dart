@@ -152,6 +152,27 @@ void main() {
     expect(list().existsSync(), isFalse);
   });
 
+  test('finished only at the next launch, PDFs imported since stay', () async {
+    RestoreSwap.delete = (_) => throw StateError('closed');
+    await expectLater(restore.start(cloud, copy), throwsStateError);
+    RestoreSwap.resetDelete();
+    // The second takes the name of one of the replaced library's.
+    for (final id in [3, 9]) {
+      await put('scores/$id.pdf', 'imported as $id');
+      Library.shared.add(
+        Score(id: id, title: '$id', composer: '', file: 'scores/$id.pdf'),
+      );
+    }
+    final r = await again();
+    expect(musicOf(3), 'imported as 3');
+    expect(musicOf(9), 'imported as 9');
+    expect(pdf('scores/1.pdf').existsSync(), isFalse);
+    await r.resume();
+    await done(r);
+    expect(musicOf(1), 'one');
+    expect(musicOf(2), 'two');
+  });
+
   group('a PDF the backup couldn’t read', () {
     late BackupCopy lacking;
 

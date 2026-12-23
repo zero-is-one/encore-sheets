@@ -2,14 +2,15 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/device_id.dart';
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../import/paper/own_papers.dart';
+import 'backup_folder.dart';
 
-/// A PDF of the replaced library that couldn't be deleted (open in the
-/// reader, on Windows), as it was then: another one written under its
-/// name since isn't it.
+/// A PDF of the replaced library that's to be deleted, as it was then:
+/// another one written under its name since isn't it.
 typedef StaleFile = ({String path, int size, int modified});
 
 /// The step of a restore that can't be taken back: another library's
@@ -105,6 +106,16 @@ abstract final class RestoreSwap {
     };
   }
 
+  /// PDFs this device's own backup [copy] couldn't read, and whose they are.
+  static Map<String, String> unlisted(BackupCopy copy) {
+    if (copy.deviceId != DeviceId.current) return const {};
+    final listed = {for (final f in copy.files) f.path};
+    return {
+      for (final e in owners().entries)
+        if (!listed.contains(e.key)) e.key: e.value,
+    };
+  }
+
   /// The PDFs in [spare] (path and whose it was before the restore) that are
   /// still that score's: the backup lacks them, so there may be no other.
   static Set<String> stillOwned(Map<String, String> spare) {
@@ -116,28 +127,44 @@ abstract final class RestoreSwap {
     };
   }
 
-  /// Deletes the replaced library's PDFs, all but [keep]: a score of the
-  /// restored one may have the same file name, and would show the other's
-  /// music. Returns those that couldn't be deleted.
-  static List<StaleFile> clearOthers(Set<String> keep) {
+  /// The PDFs here but [keep], as they are now.
+  static List<StaleFile> others(Set<String> keep) {
     final root = AppStorage.root!;
-    final stale = <StaleFile>[];
+    final out = <StaleFile>[];
     for (final e in root.listSync(recursive: true)) {
       if (e is! File || !e.path.toLowerCase().endsWith('.pdf')) continue;
       final path = e.path
           .substring(root.path.length + 1)
           .replaceAll(Platform.pathSeparator, '/');
       if (keep.contains(path)) continue;
+      final stat = e.statSync();
+      out.add((
+        path: path,
+        size: stat.size,
+        modified: stat.modified.millisecondsSinceEpoch,
+      ));
+    }
+    return out;
+  }
+
+  /// Deletes the replaced library's PDFs, all but [keep]: a score of the
+  /// restored one may have the same file name, and would show the other's
+  /// music. With [going], what [others] gave before the swap, only those as
+  /// they were then: one that came since is the user's. Returns those that
+  /// couldn't be deleted (open in the reader, on Windows).
+  static List<StaleFile> clearOthers(
+    Set<String> keep, {
+    List<StaleFile>? going,
+  }) {
+    final was = going?.toSet();
+    final stale = <StaleFile>[];
+    for (final f in others(keep)) {
+      if (was != null && !was.contains(f)) continue;
       try {
-        delete(e);
+        delete(AppStorage.file(f.path));
       } on FileSystemException catch (error) {
-        debugPrint('Deleted later: $path ($error)');
-        final stat = e.statSync();
-        stale.add((
-          path: path,
-          size: stat.size,
-          modified: stat.modified.millisecondsSinceEpoch,
-        ));
+        debugPrint('Deleted later: ${f.path} ($error)');
+        stale.add(f);
       }
     }
     return stale;

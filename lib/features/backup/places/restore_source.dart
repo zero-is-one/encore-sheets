@@ -4,10 +4,12 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/known_problem.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../sync/cloud/sync_drive.dart';
 import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
 import 'backup_places.dart';
+import 'library_pack.dart';
 
 /// A file of the backup isn't in the place any more, or isn't what
 /// the backup says.
@@ -32,6 +34,28 @@ abstract final class RestoreSource {
       rethrow;
     }
     if (await hashFile(to) != f.hash) throw BackupFileLost(f.path);
+  }
+
+  /// Downloads the [files] of the library itself to [staging]: where each
+  /// is now, by its path in the library folder.
+  static Future<Map<String, String>> library(
+    SyncDrive drive,
+    List<BackupFile> files,
+    Directory staging,
+  ) async {
+    final got = <String, String>{};
+    for (final (i, f) in files.indexed) {
+      final to = File('${staging.path}${Platform.pathSeparator}$i');
+      await fetch(drive, f, to);
+      if (f.path == LibraryPack.path) {
+        final db = File('${to.path}.db');
+        await LibraryPack.unpack(to, db);
+        got[LibraryDb.fileName] = db.path;
+      } else {
+        got[f.path] = to.path;
+      }
+    }
+    return got;
   }
 
   /// Which of [files] are here already, unchanged. Replacements can

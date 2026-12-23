@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../core/device_id.dart';
 import '../../../core/known_problem.dart';
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
@@ -18,7 +17,6 @@ import '../../sync/cloud/sync_drive.dart';
 import 'backup_folder.dart';
 import 'backup_places.dart';
 import 'backup_upload.dart';
-import 'library_pack.dart';
 import 'restore_list.dart';
 import 'restore_source.dart';
 import 'restore_swap.dart';
@@ -170,18 +168,10 @@ class LibraryRestore extends ChangeNotifier {
       final token = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
       final marker = File('${staging.path}${Platform.pathSeparator}token')
         ..writeAsStringSync(token);
-      final got = <String, String>{};
-      for (final (i, f) in files.where((f) => !_later(f.path)).indexed) {
-        final to = File('${staging.path}${Platform.pathSeparator}$i');
-        await RestoreSource.fetch(folder.drive, f, to);
-        if (f.path == LibraryPack.path) {
-          final db = File('${to.path}.db');
-          await LibraryPack.unpack(to, db);
-          got[LibraryDb.fileName] = db.path;
-        } else {
-          got[f.path] = to.path;
-        }
-      }
+      final got = await RestoreSource.library(folder.drive, [
+        for (final f in files)
+          if (!_later(f.path)) f,
+      ], staging);
       // Moved in in this order: see [RestoreSwap.done].
       final first = {
         LibraryDb.fileName: ?got.remove(LibraryDb.fileName),
@@ -210,18 +200,13 @@ class LibraryRestore extends ChangeNotifier {
         bytes: later.fold(0, (sum, f) => sum + f.size),
         left: left,
       );
-      // PDFs this device's own backup couldn't read, and whose they are.
-      final listed = {for (final f in files) f.path};
-      final spare = {
-        if (info.deviceId == DeviceId.current)
-          for (final e in RestoreSwap.owners().entries)
-            if (!listed.contains(e.key)) e.key: e.value,
-      };
+      final spare = RestoreSwap.unlisted(info);
       final before = RestoreList.read();
       RestoreList.write({
         ...list.toJson(),
         'swapping': token,
         'keep': [...here],
+        'going': RestoreList.staleToJson(RestoreSwap.others(here)),
         if (spare.isNotEmpty) 'spare': spare,
         'was': ?before,
       });
@@ -279,16 +264,18 @@ class LibraryRestore extends ChangeNotifier {
 
   /// The library of [list], restored as [token], is in place: takes out the
   /// replaced one's PDFs, all but [keep] and those of [spare] that are still
-  /// the same score's, and waits for its own.
+  /// the same score's, and waits for its own. At a later launch, only those
+  /// that were [going] before it was put in place.
   void _finishSwap(
     RestoreList list,
     String token,
     Set<String> keep,
-    Map<String, String> spare,
-  ) {
+    Map<String, String> spare, {
+    List<StaleFile>? going,
+  }) {
     final spared = RestoreSwap.stillOwned(spare);
     _spared = spared.length;
-    final stale = RestoreSwap.clearOthers({...keep, ...spared});
+    final stale = RestoreSwap.clearOthers({...keep, ...spared}, going: going);
     final renamed = RestoreSwap.renames(stale, token);
     _take(
       RestoreList(
@@ -365,9 +352,13 @@ class LibraryRestore extends ChangeNotifier {
       final list = RestoreList.fromJson(j);
       if (j['swapping'] case final String token) {
         PrefsStore.load();
-        _finishSwap(list, token, {
-          ...(j['keep']! as List).cast<String>(),
-        }, ((j['spare'] as Map?) ?? const {}).cast());
+        _finishSwap(
+          list,
+          token,
+          {...(j['keep']! as List).cast<String>()},
+          ((j['spare'] as Map?) ?? const {}).cast(),
+          going: RestoreList.staleFrom(j['going']),
+        );
         Library.invalidateFiles();
         return;
       }
