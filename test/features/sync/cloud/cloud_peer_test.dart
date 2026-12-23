@@ -17,12 +17,26 @@ import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// What a drive says of its files' revs.
+enum Revs {
+  /// A new one with each write.
+  kept,
+
+  /// A new one when a file moves, too.
+  moved,
+
+  /// Files other than the library have none.
+  none,
+}
+
 /// A folder in memory; revs count up with each write.
 class FakeDrive extends SyncDrive {
-  FakeDrive({this.ignoresCase = false});
+  FakeDrive({this.ignoresCase = false, this.revs = Revs.kept});
 
   @override
   final bool ignoresCase;
+
+  final Revs revs;
 
   final files = <String, ({Uint8List bytes, String rev})>{};
   int _rev = 0;
@@ -52,7 +66,9 @@ class FakeDrive extends SyncDrive {
       : DriveItem(
           path: path,
           size: files[path]!.bytes.length,
-          rev: files[path]!.rev,
+          rev: revs == Revs.none && path != CloudFolder.library
+              ? ''
+              : files[path]!.rev,
         );
 
   @override
@@ -74,8 +90,10 @@ class FakeDrive extends SyncDrive {
   }
 
   @override
-  Future<String> upload(String path, File source) async =>
-      write(path, await source.readAsBytes());
+  Future<String> upload(String path, File source) async {
+    final rev = await write(path, await source.readAsBytes());
+    return revs == Revs.none ? '' : rev;
+  }
 
   @override
   Future<void> delete(String path) async {
@@ -86,7 +104,11 @@ class FakeDrive extends SyncDrive {
   @override
   Future<void> move(String from, String to) async {
     _use();
-    files[to] = files.remove(from)!;
+    final file = files.remove(from);
+    if (file == null) throw const DriveError(DriveProblem.status, status: 404);
+    files[to] = revs == Revs.moved
+        ? (bytes: file.bytes, rev: 'r${++_rev}')
+        : file;
   }
 }
 
@@ -415,6 +437,37 @@ void main() {
         expect(pdfs(), hasLength(2), reason: 'after $steps steps');
       }
     });
+
+    for (final revs in Revs.values) {
+      test('a sync stopped after replacing a PDF, then one that sends '
+          'something else (revs: ${revs.name})', () async {
+        for (var steps = 0; steps < 8; steps++) {
+          drive = FakeDrive(revs: revs);
+          await sync([put(x, 'X', hash, isNew: true)]);
+          drive.left = steps;
+          try {
+            await sync([put(x, 'X', editedHash)]);
+          } on DriveError {
+            // Stopped there.
+          }
+          drive.left = null;
+          final before = (await seen())['X'];
+          await sync([
+            PutGroup(
+              GroupKind.setlist,
+              SideGroup(
+                uid: y,
+                name: 'Set',
+                at: DateTime.utc(2026),
+                data: const {'name': 'Set'},
+              ),
+              isNew: true,
+            ),
+          ]);
+          expect(await seen(), {'X': before}, reason: 'after $steps steps');
+        }
+      });
+    }
 
     test('a file moved by a sync that stopped before is found', () async {
       await sync([put(x, 'Old', hash, isNew: true)]);

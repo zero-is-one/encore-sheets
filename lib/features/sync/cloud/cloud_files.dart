@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import '../local/applier.dart' show FileSource;
+import '../local/fingerprints.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../run/sync_peer.dart';
@@ -104,38 +107,51 @@ class CloudFiles {
       final shared = index.files.entries.any(
         (e) => e.key != hash && _key(e.value.path) == _key(f.path),
       );
-      if (!shared && !await _delete(f.path)) continue;
+      if (!shared) {
+        // Another file may have its place since: that one stays.
+        final there = await _isAt(f.path, hash, f);
+        if (there == null || there && !await _delete(f.path)) continue;
+      }
       index.files.remove(hash);
       changed = true;
     }
-    final moved = await _place(want, (f, to) async {
+    final moved = await _place(want, (hash, f, to, _) async {
       try {
         await drive.move(f.path, to);
-        return f.rev;
       } on Object {
-        return _movedTo(f, to);
+        return _movedTo(hash, f, to);
+      }
+      try {
+        // Some services give a moved file a new one.
+        return (await drive.stat(to))?.rev ?? f.rev;
+      } on Object {
+        return f.rev;
       }
     });
     return moved || changed;
   }
 
   /// Finds files an earlier sync moved without getting to say so in the
-  /// folder's library.
-  Future<void> settle(Map<String, String> want) => _place(want, (f, to) async {
-    try {
-      return await _movedTo(f, to);
-    } on Object {
-      return null;
-    }
-  });
+  /// folder's library, also over one that [want] has no use for.
+  Future<void> settle(Map<String, String> want) =>
+      _place(want, _movedTo, over: true);
 
   /// Tries [place] on each file not at its place in [want], if no other
   /// file is there; it returns the file's rev once it is there. Placing one
-  /// can make room for the next. True when any was placed.
+  /// can make room for the next. With [over], the files listed at a place
+  /// that aren't wanted any more don't keep it, and are given to [place].
+  /// True when any was placed.
   Future<bool> _place(
     Map<String, String> want,
-    Future<String?> Function(IndexEntry f, String to) place,
-  ) async {
+    Future<String?> Function(
+      String hash,
+      IndexEntry f,
+      String to,
+      List<IndexEntry> old,
+    )
+    place, {
+    bool over = false,
+  }) async {
     final taken = {for (final f in index.files.values) _key(f.path)};
     var left = [
       for (final MapEntry(key: hash, value: to) in want.entries)
@@ -150,12 +166,22 @@ class CloudFiles {
         final f = index.files[m.hash]!;
         final from = _key(f.path), to = _key(m.to);
         // Only its capitals change: the place is its own.
-        if (to != from && taken.contains(to)) {
+        final there = {
+          if (to != from && taken.contains(to))
+            for (final e in index.files.entries)
+              if (_key(e.value.path) == to) e.key: e.value,
+        };
+        if (there.isNotEmpty &&
+            (!over ||
+                there.entries.any(
+                  (e) => e.value.source || want.containsKey(e.key),
+                ))) {
           blocked.add(m);
           continue;
         }
-        final rev = await place(f, m.to);
+        final rev = await place(m.hash, f, m.to, [...there.values]);
         if (rev == null) continue;
+        there.keys.forEach(index.files.remove);
         index.files[m.hash] = IndexEntry(
           path: m.to,
           size: f.size,
@@ -172,19 +198,50 @@ class CloudFiles {
     return any;
   }
 
-  /// [f]'s rev at [to] when it's there instead of at its old place, else
-  /// null.
-  Future<String?> _movedTo(IndexEntry f, String to) async {
+  /// The rev at [to] of file [hash], listed as [f], when it's there instead
+  /// of at its old place, else null. [old] are the files listed at [to].
+  Future<String?> _movedTo(
+    String hash,
+    IndexEntry f,
+    String to, [
+    List<IndexEntry> old = const [],
+  ]) async {
     try {
-      final old = await drive.stat(f.path);
-      if (old != null &&
-          (old.rev.isEmpty || f.rev.isEmpty || old.rev == f.rev)) {
-        return null;
-      }
+      if (await _isAt(f.path, hash, f) != false) return null;
       final now = await drive.stat(to);
-      return now != null && now.size == f.size ? now.rev : null;
+      if (now == null || now.size != f.size) return null;
+      final sure = now.rev.isNotEmpty && now.rev == f.rev;
+      if (old.isNotEmpty && !sure && await _hashAt(to) != hash) return null;
+      return now.rev;
     } on Object {
       return null;
+    }
+  }
+
+  /// Whether the file at [path] is [hash], listed as [f]; null when it
+  /// can't be told now.
+  Future<bool?> _isAt(String path, String hash, IndexEntry f) async {
+    try {
+      final now = await drive.stat(path);
+      if (now == null || now.size != f.size) return false;
+      if (now.rev.isNotEmpty && now.rev == f.rev) return true;
+      // The content is in the name.
+      if (CloudFolder.isBeside(path)) return true;
+      // The service gives no revs, or a new one to a file it moved.
+      return await _hashAt(path) == hash;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<String> _hashAt(String path) async {
+    final dir = await Directory.systemTemp.createTemp('encore-check-');
+    try {
+      final file = File('${dir.path}/file');
+      await drive.download(path, file);
+      return await hashFile(file);
+    } finally {
+      await dir.delete(recursive: true);
     }
   }
 
