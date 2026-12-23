@@ -17,7 +17,13 @@ extension on Planner {
   Future<void> _scores() async {
     final uids = {...here.scores.keys, ...there.scores.keys}.toList()
       ..sort((a, b) => _titleOf(a).compareTo(_titleOf(b)));
-    for (final uid in uids) {
+    // Books first: their pieces go by the pages the book gets.
+    bool piece(String uid) => (here.scores[uid] ?? there.scores[uid])!.isItem;
+    for (final uid in [
+      for (final uid in uids)
+        if (!piece(uid)) uid,
+      ...uids.where(piece),
+    ]) {
       final a = here.scores[uid];
       final b = there.scores[uid];
       _log(SyncEventKind.comparing, name: (a ?? b)!.title);
@@ -28,6 +34,19 @@ extension on Planner {
       } else {
         await _oneSide(SyncSide.there, b!, here.goneScores[uid]);
       }
+    }
+    // Listed by title all the same.
+    final place = {for (final (i, uid) in uids.indexed) uid: i};
+    int placeOf(SyncOp o) => switch (o) {
+      PutScore(:final score) => place[score.uid]!,
+      TrashScore(:final uid) => place[uid]!,
+      _ => -1,
+    };
+    for (final side in SyncSide.values) {
+      mergeSort(
+        plan.of(side).ops,
+        compare: (a, b) => placeOf(a).compareTo(placeOf(b)),
+      );
     }
   }
 

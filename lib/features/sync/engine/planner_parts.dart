@@ -19,13 +19,13 @@ extension on Planner {
     final writes = {
       for (final s in SyncSide.values) s: <ScoreSection, SectionValue>{},
     };
-    // Whose PDF both sides get, when theirs differ.
-    SyncSide? pdfFrom;
-    // A side keeps its document though the other's is different.
-    var pdfHeld = false;
+    final pages = await _settlePages(a, b, writes);
     for (final section in comparedSections(options)) {
-      // A score and an item aren't compared page for page.
-      if (section == ScoreSection.document && a.isItem != b.isItem) continue;
+      if (section == ScoreSection.document) continue;
+      if (section == ScoreSection.details && !pages.same) {
+        await _detailsApart(a, b, pages, writes);
+        continue;
+      }
       final va = _view(section, a.sections[section]);
       final vb = _view(section, b.sections[section]);
       // A part one side lacks counts as empty.
@@ -37,23 +37,17 @@ extension on Planner {
         continue;
       }
       if (_missesFile(a, b, section)) {
-        if (section == ScoreSection.document) {
-          pdfFrom = _documentWithFile(a, b);
-          pdfHeld = pdfFrom == null || !writable(pdfFrom.other);
-          if (pdfFrom case final winner?) _write(a, b, section, winner, writes);
-        } else {
-          await _trackWithFile(a, b, writes);
-        }
+        await _trackWithFile(a, b, writes);
         continue;
       }
       final ink = section == ScoreSection.annotations;
       if (ink && sameInk(va, vb)) continue;
-      // Made for the pages of a PDF this sync can't bring.
-      if (ink && pdfHeld && !_linedUp(a, b)) continue;
+      // Made for pages the other side doesn't get.
+      if (ink && pages.held) continue;
       if (ink &&
           options.rule == MergeRule.newest &&
           options.direction == SyncDirection.twoWay) {
-        _mergeInk(a, b, pdfFrom, writes);
+        _mergeInk(a, b, pages.from, writes);
         continue;
       }
       final winner = await _settle(
@@ -63,7 +57,6 @@ extension on Planner {
         vb,
         edited: _editedOne(a, b, section),
       );
-      if (section == ScoreSection.document) pdfFrom = winner;
       if (winner == null) continue;
       _write(a, b, section, winner, writes);
     }
@@ -220,15 +213,10 @@ extension on Planner {
     }
   }
 
-  static int _pagesOf(SideScore s) {
-    final pages = (s.sections[ScoreSection.document]?.data as Map?)?['pages'];
-    return pages is int ? pages : 0;
-  }
-
   /// Whether page 3 here is page 3 there: both show as many pages, and an
   /// item the same ones of its score. (A PDF swapped for another with as
   /// many pages, such as a better scan, still lines up.)
-  static bool _linedUp(SideScore a, SideScore b) {
+  bool _linedUp(SideScore a, SideScore b) {
     Object? range(SideScore s) {
       final d = s.sections[ScoreSection.document]?.data;
       final item = d is Map ? d['item'] : null;

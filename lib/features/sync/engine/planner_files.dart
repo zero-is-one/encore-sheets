@@ -40,7 +40,7 @@ extension on Planner {
 
   /// [v] names no file though it should. (Pieces show their score's PDF,
   /// and bundled scores have none of their own.)
-  static bool _lacksFile(ScoreSection section, SectionValue? v) {
+  bool _lacksFile(ScoreSection section, SectionValue? v) {
     final d = v?.data;
     if (d is! Map) return false;
     return section == ScoreSection.audio

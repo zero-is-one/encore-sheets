@@ -1,0 +1,189 @@
+import 'package:encore_sheets/core/models/score_section.dart';
+import 'package:encore_sheets/features/sync/engine/answers.dart';
+import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
+import 'package:encore_sheets/features/sync/engine/planner.dart';
+import 'package:encore_sheets/features/sync/engine/snapshot_ops.dart';
+import 'package:encore_sheets/features/sync/model/snapshot.dart';
+import 'package:encore_sheets/features/sync/model/sync_options.dart';
+import 'package:encore_sheets/features/sync/model/sync_plan.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'ink_fixtures.dart' show pen;
+import 'planner_test.dart' show score, snap, t, twoWayNewest;
+
+/// Bookmarks and markings go where the pages they were made on go.
+const _doc = ScoreSection.document;
+const _details = ScoreSection.details;
+const _ink = ScoreSection.annotations;
+
+/// Score "a" with PDF [file], changed on day [pages], and details from day
+/// [edited]: composer [by], a bookmark on page [mark].
+SideScore book(
+  String file, {
+  int pages = 1,
+  String by = '',
+  int mark = 0,
+  int edited = 1,
+  Map<String, Object?>? ink,
+  int inked = 1,
+}) => score(
+  'a',
+  title: 'Book',
+  pdfHash: file,
+  parts: {
+    _details: {
+      'composer': by,
+      'marks': {
+        'bookmarks': [
+          {'title': 'Coda', 'page': mark},
+        ],
+      },
+    },
+    _ink: ink,
+  },
+  times: {_doc: pages, _details: edited, _ink: inked},
+);
+
+/// Piece "i" of it, on page [page] since day [at].
+SideScore piece(int page, int at, {Map<String, Object?>? ink}) {
+  final s = score('i', title: 'A piece', parent: 'a', parts: {_ink: ink});
+  return s.copyWith(
+    sections: {
+      ...s.sections,
+      _doc: SectionValue(
+        at: t(at),
+        data: {
+          'pages': 1,
+          'item': {'parent': 'a', 'from': page, 'to': page},
+        },
+      ),
+    },
+  );
+}
+
+/// The two sides after a sync that made all its changes.
+Future<({Snapshot here, Snapshot there, SyncPlan plan})> merged(
+  List<SideScore> here,
+  List<SideScore> there, {
+  SyncOptions options = twoWayNewest,
+  MergeAsker? asker,
+}) async {
+  final (a, b) = (snap(here), snap(there));
+  final p = await Planner(a.copy(), b.copy(), options, asker: asker).run();
+  applyToSnapshot(a, p.here);
+  applyToSnapshot(b, p.there);
+  return (here: a, there: b, plan: p);
+}
+
+String fileOf(Snapshot s) => s.scores['a']!.pdf!.hash;
+Map<Object?, Object?> detailsOf(Snapshot s) =>
+    s.scores['a']!.sections[_details]!.data! as Map;
+int markOn(Snapshot s) =>
+    (((detailsOf(s)['marks']! as Map)['bookmarks'] as List).single
+            as Map)['page']
+        as int;
+int pageOfPiece(Snapshot s) =>
+    ((s.scores['i']!.sections[_doc]!.data! as Map)['item'] as Map)['from']
+        as int;
+Object? inkOf(Snapshot s, [String uid = 'a']) =>
+    s.scores[uid]!.sections[_ink]!.data;
+
+void main() {
+  test('pages moved on one device, details edited later on another: both '
+      'have both', () async {
+    final r = await merged(
+      [book('new', pages: 3, mark: 2, edited: 3)],
+      [book('old', by: 'Bach', edited: 5)],
+    );
+    for (final s in [r.here, r.there]) {
+      expect(fileOf(s), 'new');
+      expect(markOn(s), 2);
+      expect(detailsOf(s)['composer'], 'Bach');
+    }
+    final again = await Planner(r.here, r.there, twoWayNewest).run();
+    expect(again.changes, 0);
+  });
+
+  test('a piece shows the pages its book moved it to', () async {
+    final r = await merged(
+      [book('new', pages: 3, mark: 2), piece(2, 3)],
+      [book('old'), piece(0, 5)],
+    );
+    expect([pageOfPiece(r.here), pageOfPiece(r.there)], [2, 2]);
+  });
+
+  test('pages that can\'t go across keep what was made on them', () async {
+    final here = [
+      book(
+        'old',
+        by: 'Bach',
+        edited: 5,
+        ink: {
+          '0': [pen(.1)],
+        },
+        inked: 9,
+      ),
+      piece(
+        0,
+        9,
+        ink: {
+          '0': [pen(.2)],
+        },
+      ),
+    ];
+    List<SideScore> there() => [book('new', pages: 3, mark: 2), piece(2, 3)];
+    void expectKept(Snapshot s) {
+      expect(fileOf(s), 'new');
+      expect(markOn(s), 2);
+      expect(inkOf(s), isNull);
+      expect(inkOf(s, 'i'), isNull);
+      expect(pageOfPiece(s), 2);
+    }
+
+    // One way, and the pages there are the newer.
+    final oneWay = await merged(
+      here,
+      there(),
+      options: const SyncOptions(
+        direction: SyncDirection.toOther,
+        rule: MergeRule.newest,
+      ),
+    );
+    expectKept(oneWay.there);
+    expect(detailsOf(oneWay.there)['composer'], 'Bach');
+
+    // Asked whose pages, and left as they are.
+    final skipped = await merged(
+      here,
+      there(),
+      options: const SyncOptions(rule: MergeRule.ask),
+      asker: AnsweringAsker(MergeAnswers(), _SkipsPages()),
+    );
+    expectKept(skipped.there);
+    expect(fileOf(skipped.here), 'old');
+    expect(detailsOf(skipped.there)['composer'], 'Bach');
+  });
+
+  test('only missing its file, a score takes everything as before', () async {
+    final whole = book('p', mark: 1, edited: 5);
+    final lacks = book('p', mark: 0);
+    lacks.sections[_doc] = SectionValue(at: t(1), data: {'pages': 2});
+    final r = await merged([lacks], [whole]);
+    expect(fileOf(r.here), 'p');
+    expect(markOn(r.here), 1);
+  });
+}
+
+/// Skips the question about the pages; this device's everything else.
+class _SkipsPages implements MergeAsker {
+  @override
+  Future<MergeAnswer> ask(MergeQuestion q) async =>
+      (pick: q.section == _doc ? null : SyncSide.here, forAll: false);
+
+  @override
+  Future<String?> whichScore(
+    SideScore score,
+    SyncSide side,
+    List<SideScore> candidates,
+  ) async => null;
+}

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show mergeSort;
+
 import '../../../core/models/score_section.dart';
 import '../../reader/annotation/stamps/carried_images.dart'
     show carriedImagePrefix;
@@ -14,6 +16,7 @@ import 'snapshot_ops.dart';
 part 'planner_files.dart';
 part 'planner_groups.dart';
 part 'planner_match.dart';
+part 'planner_pages.dart';
 part 'planner_parts.dart';
 part 'planner_scores.dart';
 
@@ -65,6 +68,9 @@ class Planner {
   /// Scores the sides had under different uids until now: what's remembered
   /// under those isn't about this pair.
   final Set<String> _paired = {};
+
+  /// Scores whose sides show different pages, by uid.
+  final Map<String, _Pages> _moved = {};
 
   final SyncPlan plan = SyncPlan();
 
