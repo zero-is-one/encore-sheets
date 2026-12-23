@@ -51,6 +51,64 @@ void main() {
     return ink.pages.values.fold(0, (n, l) => n + ink.drawOrder(l).length);
   }
 
+  test('a note being typed is not doubled as its layer moves', () {
+    final note = InkItem(
+      kind: InkKind.text,
+      layer: teacher.id,
+      color: const Color(0xFF111111),
+      width: 18,
+      points: const [Offset(0.1, 0.1)],
+      text: 'Breathe',
+    );
+    // On the score whose layer list is open, and on another.
+    final sessions = [
+      for (final id in [3, 4])
+        AnnotationSession()..ink = (ScoreInk.of(id)..add(0, note)),
+    ];
+    addTearDown(() {
+      for (final s in sessions) {
+        s.dispose();
+      }
+    });
+    var typed = 'Breathe';
+    void type() {
+      typed += '!';
+      for (final s in sessions) {
+        final ink = s.ink!;
+        s.startText(TextEdit.open(ink, 0, ink.on(0).single));
+        s.textEdit!.controller.text = typed;
+      }
+    }
+
+    void finished() {
+      for (final s in sessions) {
+        s.finishText(select: false);
+        expect([for (final i in s.ink!.on(0)) i.text], [typed]);
+        expect(s.ink!.drawOrder(s.ink!.on(0)), hasLength(1));
+      }
+    }
+
+    final ink = ScoreInk.of(3);
+    type();
+    final own = ink.placeLayer(teacher, own: true, at: 0);
+    finished();
+    type();
+    own.undo();
+    finished();
+
+    // The other way round: this score's own to every score.
+    SharedLayers.all.remove(teacher);
+    ScoreInk.of(4).pages.clear();
+    sessions.removeLast().dispose();
+    ink.addOwnLayer(teacher);
+    type();
+    final shared = ink.placeLayer(teacher, own: false, at: 0);
+    finished();
+    type();
+    shared.undo();
+    finished();
+  });
+
   test('a note being typed on a deleted layer goes on one that’s left', () {
     final ink = ScoreInk.of(3);
     final note = TextEdit.create(
