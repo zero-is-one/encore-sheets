@@ -231,6 +231,17 @@ void main() {
     }
   });
 
+  test('ink chosen on a piece is let go as its book is rearranged', () async {
+    final session = AnnotationSession()
+      ..ink = ScoreInk.of(piece.id)
+      ..inkPage = 0
+      ..inkSelection = {0};
+    addTearDown(session.dispose);
+    await rewritePages(book, own([1, 2, 5, 4, 3, 6]));
+    session.deleteInkSelection();
+    expect(inked(), (2, 0));
+  });
+
   test('an earlier version put back ends the marking up', () async {
     final before = await rewritePages(book, own([1, 2, 3, 5, 4, 6]));
     final ink = ScoreInk.of(piece.id);
