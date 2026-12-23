@@ -1,8 +1,10 @@
 import 'package:encore_sheets/core/models/score_section.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/annotation_layer.dart';
 import 'package:encore_sheets/features/sync/engine/answers.dart';
 import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/engine/snapshot_ops.dart';
+import 'package:encore_sheets/features/sync/model/ink_parts.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
@@ -162,6 +164,39 @@ void main() {
     expectKept(skipped.there);
     expect(fileOf(skipped.here), 'old');
     expect(detailsOf(skipped.there)['composer'], 'Bach');
+  });
+
+  test('markings made on another PDF go on a layer of their own, however '
+      'alike the two are', () async {
+    final r = await merged(
+      [book('new', pages: 3), piece(0, 1)],
+      [
+        book(
+          'old',
+          ink: {
+            '1': [pen(.3)],
+          },
+          inked: 9,
+        ),
+        piece(
+          0,
+          1,
+          ink: {
+            '0': [pen(.4)],
+          },
+        ),
+      ],
+    );
+    for (final s in [r.here, r.there]) {
+      for (final uid in ['a', 'i']) {
+        final ink = inkOf(s, uid);
+        final layer = inkLayersOf(ink).single;
+        expect(AnnotationLayer.isKept(layer['id']! as int), isTrue);
+        final mark = inkPagesOf(ink).values.single.single! as Map;
+        expect(mark['l'], layer['id']);
+      }
+    }
+    expect(r.plan.keptInk, {'a', 'i'});
   });
 
   test('only missing its file, a score takes everything as before', () async {

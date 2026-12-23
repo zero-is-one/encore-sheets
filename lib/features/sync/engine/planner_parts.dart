@@ -47,7 +47,7 @@ extension on Planner {
       if (ink &&
           options.rule == MergeRule.newest &&
           options.direction == SyncDirection.twoWay) {
-        _mergeInk(a, b, pages.from, writes);
+        _mergeInk(a, b, pages, writes);
         continue;
       }
       final winner = await _settle(
@@ -166,12 +166,11 @@ extension on Planner {
   }
 
   /// Merges the annotations of [a] here and [b] there, and writes the
-  /// result to each side that hasn't got it. [pdfFrom]: whose PDF both
-  /// sides get, if theirs differ.
+  /// result to each side that hasn't got it.
   void _mergeInk(
     SideScore a,
     SideScore b,
-    SyncSide? pdfFrom,
+    _Pages pages,
     Map<SyncSide, Map<ScoreSection, SectionValue>> writes,
   ) {
     const section = ScoreSection.annotations;
@@ -186,11 +185,9 @@ extension on Planner {
       shown: shown,
       pages: _pagesOf(shown == SyncSide.there ? b : a),
     );
-    var m = merge(null);
-    // Pages that don't line up aren't merged: the ink made on the PDF both
-    // sides get is the one that shows.
-    if (!_linedUp(a, b)) m = merge(pdfFrom ?? m.newer);
-    final merged = m.run();
+    // Page 3 of another PDF may be other music, however alike the two are
+    // (a better scan too): the ink made on the one both sides get shows.
+    final merged = merge(pages.same ? null : pages.from).run();
     if (merged.kept) plan.keptInk.add(a.uid);
     if (merged.byClock) plan.byClock.add((lane: Lane.annotations, uid: a.uid));
     final content = SectionValue(at: DateTime.utc(1970), data: merged.data);
@@ -211,19 +208,6 @@ extension on Planner {
         ),
       );
     }
-  }
-
-  /// Whether page 3 here is page 3 there: both show as many pages, and an
-  /// item the same ones of its score. (A PDF swapped for another with as
-  /// many pages, such as a better scan, still lines up.)
-  bool _linedUp(SideScore a, SideScore b) {
-    Object? range(SideScore s) {
-      final d = s.sections[ScoreSection.document]?.data;
-      final item = d is Map ? d['item'] : null;
-      return item is Map ? (item['from'], item['to']) : null;
-    }
-
-    return _pagesOf(a) == _pagesOf(b) && range(a) == range(b);
   }
 
   /// [v] as written over [old] in the "newest" rule: dated after it, even

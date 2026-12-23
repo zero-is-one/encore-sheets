@@ -24,7 +24,7 @@ When two devices sync directly, the host's options count.
 
 Sync works both ways unless you choose otherwise: what you change on one device reaches the others, and a score or setlist you delete goes to Trash on them too. Recover it on one device and it comes back on the others. Encore remembers what both sides had after the last sync, so with **Newest change wins** the side you changed since then wins, even if a device's clock is wrong.
 
-**Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. Before you sync, and again afterwards, Encore says how many scores this happened to.
+**Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. If one device has other pages by then (you rearranged them, or replaced the PDF), the markings made on the old ones go to such a hidden layer too. Before you sync, and again afterwards, Encore says how many scores this happened to.
 
 If updating only one side would replace newer markings, or a sync would delete many scores, Encore asks first.
 
