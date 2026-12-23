@@ -264,4 +264,39 @@ void main() {
     expect(marks(), [1, 1]);
     expect(CustomStamps.shared.items.length, stamps);
   });
+
+  test('MobileSheets: pages moved in a PDF put together before its '
+      'fingerprint was kept', () async {
+    final f = MsbFixture(await dir.createTemp('fx'));
+    final song = f.song('Early');
+    f
+      ..file(
+        song,
+        'Early.pdf',
+        bytes: await fixturePdf(3, label: 'early'),
+        pageOrder: '2,1',
+      )
+      ..draw(f.mark(song, 0, 1, [1, 4, 2, 10, 10, 20, 20]));
+    final path = f.write(name: 'early.msb');
+    Future<OtherAppResult> import() async {
+      final r = await run(
+        await openMobileSheetsBackup(path, name: 'x', temp: dir),
+      );
+      AppStorage.write(
+        'import-sources',
+        {...AppStorage.read('import-sources')!}
+          ..removeWhere((k, _) => k.endsWith(' pdf')),
+      );
+      return r;
+    }
+
+    await import();
+    expect((await import()).notes[OtherAppNote.pagesDiffer], isNull);
+    final s = book('Early');
+    ScoreInk.of(s.id).setPage(0, const []);
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
+    await moveLastPage(s);
+    expect((await import()).notes[OtherAppNote.pagesDiffer], 1);
+    expect(ScoreInk.of(s.id).on(0), isEmpty);
+  });
 }

@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../../core/library/library.dart';
 import '../../../../core/library/pdf_pages.dart';
 import '../../../../core/models/score.dart';
+import '../../../../core/models/score_section.dart';
 import '../../job/import_fingerprints.dart';
 import '../existing_item.dart';
 import '../other_app.dart';
@@ -128,13 +129,25 @@ class MsbSource implements OtherAppSource {
         duplicates[song.id] = score;
         if (plan case MsBuilt(:final fingerprint)) {
           final made = fingerprints.madePdf(fingerprint);
-          if (made != null && !await fingerprints.stillHolds(score, made)) {
+          // Imported before that was remembered: pages edited since count.
+          if (made == null
+              ? _pagesEdited(score)
+              : !await fingerprints.stillHolds(score, made)) {
             _changed.add(fingerprint);
           }
         }
       }
     }
   }
+
+  /// Whether the pages of [score] were edited since it was added, which
+  /// dates them too, a moment after.
+  static bool _pagesEdited(Score score) => switch (score.addedAt) {
+    final added? =>
+      score.editedAt(ScoreSection.document).difference(added) >
+          const Duration(seconds: 1),
+    null => false,
+  };
 
   /// Whether [plan] is a song of a book the library has with other pages.
   bool inChangedBook(MsPlan? plan) => switch (plan) {
