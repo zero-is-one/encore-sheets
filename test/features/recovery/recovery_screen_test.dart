@@ -6,12 +6,41 @@ import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/core/storage/library_recovery.dart';
 import 'package:encore_sheets/features/recovery/recovery_screen.dart';
+import 'package:encore_sheets/features/recovery/widgets/recovery_copy_list.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/localized_app.dart';
 
 void main() {
+  testWidgets('a copy of another device’s library says whose it is', (
+    tester,
+  ) async {
+    RecoveryCopy copy(String? device) => (
+      device: device,
+      made: DateTime(2026, 5, 4),
+      kind: RecoveryKind.automatic,
+      scores: 2,
+      open: () => throw UnimplementedError(),
+    );
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Material(
+          child: RecoveryCopyList(
+            copies: [copy(null), copy('Anna’s iPad')],
+            onOpen: (_) {},
+            onBrowse: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Automatic backup · 2 scores'), findsOneWidget);
+    expect(
+      find.text('Anna’s iPad · Automatic backup · 2 scores'),
+      findsOneWidget,
+    );
+  });
+
   for (final size in const [Size(390, 800), Size(800, 1280), Size(1280, 700)]) {
     testWidgets('a damaged library comes back from a snapshot at $size', (
       tester,

@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/device_id.dart';
+import 'package:encore_sheets/core/device_name.dart';
 import 'package:encore_sheets/core/known_problem.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
@@ -471,6 +473,30 @@ void main() {
       BackupPlaces.shared.byId('device')!.where,
     );
     expect([for (final c in await folder.list()) c.scores], [5, 2]);
+  });
+
+  test('another device’s backups come after this one’s, and say so', () async {
+    PlaceDrives.debugDeviceFolder = Directory('${tmp.path}/backups');
+    addTearDown(() {
+      PlaceDrives.debugDeviceFolder = null;
+      BackupPlaces.shared = BackupPlaces();
+      LibraryRecovery.backups = null;
+      DeviceId.forget();
+    });
+    LibraryRecovery.backups = recoveryCopies;
+    // Another device saves to the same folder, later.
+    for (final (device, more) in [('mine', 2), ('other', 1)]) {
+      AppStorage.write('device', {'id': device});
+      DeviceId.forget();
+      await fill(more);
+      expect(await BackupPlaces.shared.save('device'), isTrue);
+    }
+    AppStorage.write('device', {'id': 'mine'});
+    DeviceId.forget();
+    expect(
+      [for (final c in await LibraryRecovery.copies()) (c.scores, c.device)],
+      [(2, null), (3, DeviceName.current)],
+    );
   });
 
   test('a library or a copy from a newer version is refused, not changed '

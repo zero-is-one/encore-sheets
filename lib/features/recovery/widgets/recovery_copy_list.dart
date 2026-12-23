@@ -9,7 +9,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../backup/backup_labels.dart';
 import '../../reader/settings/settings_rows.dart';
 
-/// The copies of the library to go back to, newest first (the newest
+/// The copies of the library to go back to, this device's first (the first
 /// [shown] until Show all), then choosing a backup file.
 class RecoveryCopyList extends StatefulWidget {
   const RecoveryCopyList({
@@ -41,7 +41,8 @@ class _RecoveryCopyListState extends State<RecoveryCopyList> {
       title: l10n.recoveryCopiesHeader,
       note: copies.isEmpty ? l10n.recoveryNoCopies : null,
       rows: [
-        for (final (i, c) in list.indexed) _row(l10n, c, newest: i == 0),
+        for (final (i, c) in list.indexed)
+          _row(l10n, c, newest: i == 0 && c.device == null),
         if (list.length < copies.length)
           SettingsRow(
             icon: TablerIcons.chevron_down,
@@ -66,6 +67,7 @@ class _RecoveryCopyListState extends State<RecoveryCopyList> {
       RecoveryKind.automatic => l10n.recoveryKindAutomatic,
       RecoveryKind.manual => l10n.recoveryKindManual,
     };
+    final line = l10n.backupSavedLine(kind, l10n.supportStatScores(c.scores));
     void open() => widget.onOpen(c);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 10, 10),
@@ -80,7 +82,10 @@ class _RecoveryCopyListState extends State<RecoveryCopyList> {
                   style: EncoreText.sans(size: TextSize.subhead),
                 ),
                 Text(
-                  l10n.backupSavedLine(kind, l10n.supportStatScores(c.scores)),
+                  switch (c.device) {
+                    final device? => l10n.backupOfDevice(device, line),
+                    _ => line,
+                  },
                   style: EncoreText.sans(
                     size: TextSize.footnote,
                     color: EncoreColors.textTertiary,

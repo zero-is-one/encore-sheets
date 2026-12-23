@@ -41,8 +41,10 @@ class LibraryFailure {
 enum RecoveryKind { daily, beforeSync, beforeRestore, automatic, manual }
 
 /// A copy of the library to go back to, a snapshot or a backup: [open]
-/// gives it as a backup file.
+/// gives it as a backup file. [device] is the name of the other device it's
+/// of (null: this one).
 typedef RecoveryCopy = ({
+  String? device,
   DateTime made,
   RecoveryKind kind,
   int scores,
@@ -143,12 +145,14 @@ abstract final class LibraryRecovery {
   /// library open (set at launch by the backup feature).
   static Future<List<RecoveryCopy>> Function()? backups;
 
-  /// The copies on this device that hold any scores, newest first.
+  /// The copies on this device that hold any scores: this device's own
+  /// first, then other devices', each newest first.
   static Future<List<RecoveryCopy>> copies() async {
     final out = <RecoveryCopy>[
       for (final s in await Backups.snapshots())
         if (s.scores > 0)
           (
+            device: null,
             open: () async => s.file,
             made: s.taken,
             kind: switch (s.reason) {
@@ -164,7 +168,12 @@ abstract final class LibraryRecovery {
     } on Object catch (e, stack) {
       ErrorLog.record('listing backups', e, stack);
     }
-    return out..sort((a, b) => b.made.compareTo(a.made));
+    return out..sort((a, b) {
+      if ((a.device == null) != (b.device == null)) {
+        return a.device == null ? -1 : 1;
+      }
+      return b.made.compareTo(a.made);
+    });
   }
 
   /// The library's PDFs on this device ("scores/3.pdf").

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import '../../../core/device_id.dart';
 import '../../../core/known_problem.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
@@ -94,6 +95,7 @@ Future<List<RecoveryCopy>> recoveryCopies() async {
     for (final c in found) {
       if (c.scores == 0 || c.tooNew) continue;
       out.add((
+        device: c.deviceId == DeviceId.current ? null : c.deviceName,
         made: c.made,
         kind: c.kept ? RecoveryKind.manual : RecoveryKind.automatic,
         scores: c.scores,
