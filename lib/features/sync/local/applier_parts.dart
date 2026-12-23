@@ -7,11 +7,7 @@ extension on LocalApplier {
   Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
     final existing = puts.byUid(incoming.uid);
-    final trashed =
-        op.isNew && existing != null && puts.lib.isTrashed(existing.id);
-    final parts = op.keepsNewer && trashed
-        ? await _newerThan(existing, incoming)
-        : incoming.sections;
+    final parts = await _partsOf(puts, op);
     if (existing == null &&
         !(_canShow(parts[ScoreSection.document]) &&
             (!incoming.isItem || puts.byUid(incoming.parent) != null))) {
@@ -26,12 +22,6 @@ extension on LocalApplier {
           uid: incoming.uid,
           addedAt: DateTime.now(),
         );
-    if (existing != null) {
-      await _keepVersion(existing, parts[ScoreSection.document]);
-      if (!op.isNew && !s.isItem && parts.containsKey(ScoreSection.document)) {
-        _pagesTaken[s.uid] = true;
-      }
-    }
     for (final MapEntry(key: section, value: v) in parts.entries) {
       s = switch (section) {
         ScoreSection.document => await _document(s, v),
@@ -64,6 +54,26 @@ extension on LocalApplier {
     }
     puts.put(s);
     return true;
+  }
+
+  /// The parts of [op]'s score that are put in.
+  Future<Map<ScoreSection, SectionValue>> _partsOf(
+    _ScorePuts puts,
+    PutScore op,
+  ) async {
+    if (_parts[op] case final done?) return done;
+    final existing = puts.byUid(op.score.uid);
+    final sent = op.score.sections;
+    if (existing != null && op.isNew) {
+      if (op.keepsNewer && puts.lib.isTrashed(existing.id)) {
+        return _parts[op] = await _newerThan(existing, op.score);
+      }
+    } else if (existing != null &&
+        !op.score.isItem &&
+        sent.containsKey(ScoreSection.document)) {
+      _pagesTaken[op.score.uid] = true;
+    }
+    return _parts[op] = sent;
   }
 
   /// Keeps [s] in the Trash as an earlier version when [doc] brings

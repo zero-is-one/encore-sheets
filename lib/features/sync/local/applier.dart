@@ -55,6 +55,9 @@ class LocalApplier {
   /// Ids for the new scores ([LibrarySync.holdScoreIds]).
   List<int> _newIds = const [];
 
+  /// What's put in of each score ([_partsOf]).
+  final _parts = <PutScore, Map<ScoreSection, SectionValue>>{};
+
   /// Scores that came back over a copy in the Trash with other pages, by
   /// uid: whether they got the ones sent.
   final _pagesTaken = <String, bool>{};
@@ -89,19 +92,30 @@ class LocalApplier {
       final puts = _ScorePuts(lib);
       var changed = 0;
       final renamed = <String, String>{};
+      for (final ReUid(:from, :to) in plan.ops.whereType<ReUid>()) {
+        lib.renameScoreUid(from, to);
+        renamed[from] = to;
+      }
       bool book(SyncOp op) => op is PutScore && !op.score.isItem;
+      final books = plan.ops.where(book).cast<PutScore>();
+      // A version holds its pieces too, and the buttons that open it: all of
+      // them first, as they are.
+      for (final op in books) {
+        if (puts.byUid(op.score.uid) case final s?) {
+          final parts = await _partsOf(puts, op);
+          await _keepVersion(s, parts[ScoreSection.document]);
+        }
+      }
       for (final op in [
-        ...plan.ops.whereType<ReUid>(),
         // Before their pieces, which show their pages.
-        ...plan.ops.where(book),
-        ...plan.ops.where((o) => o is! ReUid && !book(o)),
+        ...books,
+        ...plan.ops.where((o) => !book(o)),
       ]) {
         // Scores put in a row go into the library together.
         if (op is! PutScore) puts.flush();
         switch (op) {
-          case ReUid(:final from, :final to):
-            lib.renameScoreUid(from, to);
-            renamed[from] = to;
+          case ReUid():
+            break;
           case PutScore():
             if (await _putScore(puts, op, plan)) changed++;
           case TrashScore(:final uid, :final at):
@@ -158,6 +172,8 @@ class LocalApplier {
       return changed;
     }).whenComplete(() async {
       _aside.clear();
+      _parts.clear();
+      _pagesTaken.clear();
       try {
         await _asideDir?.delete(recursive: true);
       } on FileSystemException {
