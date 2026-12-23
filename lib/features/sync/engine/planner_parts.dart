@@ -57,6 +57,7 @@ extension on Planner {
         vb,
         edited: _editedOne(a, b, section),
       );
+      if (ink && winner != pages.from && _keepsPages(a, b, pages)) continue;
       if (winner == null) continue;
       _write(a, b, section, winner, writes);
     }

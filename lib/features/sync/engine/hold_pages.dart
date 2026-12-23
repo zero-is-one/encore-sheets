@@ -1,7 +1,10 @@
 import '../../../core/models/score_section.dart';
+import '../model/canonical.dart';
+import '../model/ink_parts.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
+import 'ink_merge.dart' show sameInk;
 
 /// Details [v] with the marks (bookmarks, links, crops…) of [marks], as
 /// changed [at]; without any when that's null.
@@ -23,6 +26,25 @@ SectionValue? _withPart(
     if (m[part] case final p?) data[part] = p;
   }
   return SectionValue(at: at ?? v.at, data: data, by: v.by);
+}
+
+/// Whether score [mine] has markings ([ink]) or marks of its own that would
+/// end up on other music with the other side's PDF: not the ones that side
+/// ([theirs]) has.
+bool marksWouldMove(SideScore mine, SideScore? theirs, {required bool ink}) {
+  if (theirs == null) return false;
+  if (ink) {
+    const section = ScoreSection.annotations;
+    final (a, b) = (mine.sections[section], theirs.sections[section]);
+    return inkPagesOf(a?.data).isNotEmpty && !sameInk(a, b);
+  }
+  Object? marks(SideScore s) =>
+      switch (s.sections[ScoreSection.details]?.data) {
+        {'marks': final Map<Object?, Object?> m} when m.isNotEmpty => m,
+        _ => null,
+      };
+  final own = marks(mine);
+  return own != null && contentKey(own) != contentKey(marks(theirs));
 }
 
 /// Changes [ops] for a side that keeps the pages its scores show ([had]: a

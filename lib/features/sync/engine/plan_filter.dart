@@ -12,7 +12,8 @@ typedef LeftOut = ({SyncSide side, Lane lane, String uid});
 /// [plan] without the changes in [out]. A score left out of "New scores"
 /// takes the items made from it along; files, stamps and layers nothing
 /// uses any more are dropped. A score whose new pages are left out keeps
-/// what was made on its own ([holdPages]).
+/// what was made on its own ([holdPages]), and one whose markings are left
+/// out keeps the pages they're on.
 SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   if (out.isEmpty) return plan;
   final result = SyncPlan()..unanswered = plan.unanswered;
@@ -59,7 +60,20 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   }
   for (final MapEntry(key: uid, value: pages) in plan.otherPages.entries) {
     final to = pages.to;
-    if (to == null || !left(to, Lane.details, uid)) continue;
+    if (to == null) continue;
+    // Left out itself, or something on the old pages that has to move along.
+    final theirs = pages.had[to.other]!;
+    if (!left(to, Lane.details, uid) &&
+        !pages.had[to]!.values.any(
+          (s) =>
+              left(to, Lane.annotations, s.uid) &&
+                  marksWouldMove(s, theirs[s.uid], ink: true) ||
+              left(to, Lane.details, s.uid) &&
+                  (_showsOthers(s, theirs[s.uid]) ||
+                      marksWouldMove(s, theirs[s.uid], ink: false)),
+        )) {
+      continue;
+    }
     for (final side in SyncSide.values) {
       holdPages(result.of(side).ops, pages.had[side]!);
     }
@@ -124,6 +138,13 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   dropUndone(result);
   return result;
 }
+
+/// Whether a piece is on other pages of its book in [theirs] than in [mine].
+bool _showsOthers(SideScore mine, SideScore? theirs) =>
+    theirs != null &&
+    mine.isItem &&
+    mine.sections[ScoreSection.document]?.key !=
+        theirs.sections[ScoreSection.document]?.key;
 
 Lane? _laneOf(SyncEvent e) => switch (e.kind) {
   SyncEventKind.adding => Lane.newScores,

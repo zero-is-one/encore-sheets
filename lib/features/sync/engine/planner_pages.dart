@@ -31,7 +31,11 @@ extension on Planner {
         ? _documentWithFile(a, b)
         : await _settle(a, section, a.sections[section], b.sections[section]);
     final same = _samePages(a, b);
-    final held = !same && (from == null || !writable(from.other));
+    final held =
+        !same &&
+        (from == null ||
+            !writable(from.other) ||
+            _leavesMarks(a, b, from.other));
     if (from != null && !held) _write(a, b, section, from, writes);
     final pages = (same: same, from: from, held: held);
     if (!same) _moved[a.uid] = pages;
@@ -42,14 +46,6 @@ extension on Planner {
   /// out of it what doesn't fit the pages a side keeps.
   void _holdPages() {
     if (_moved.isEmpty) return;
-    final pieces = {
-      for (final side in SyncSide.values) side: <String, List<SideScore>>{},
-    };
-    for (final side in SyncSide.values) {
-      for (final s in _snap(side).scores.values) {
-        if (s.isItem) (pieces[side]![s.parent] ??= []).add(s);
-      }
-    }
     for (final MapEntry(key: uid, value: pages) in _moved.entries) {
       final other = OtherPages(
         to: pages.held ? null : pages.from!.other,
@@ -57,7 +53,7 @@ extension on Planner {
           for (final side in SyncSide.values)
             side: {
               uid: _snap(side).scores[uid]!,
-              for (final s in pieces[side]![uid] ?? const <SideScore>[])
+              for (final s in _pieces[side]![uid] ?? const <SideScore>[])
                 s.uid: s,
             },
         },
@@ -69,6 +65,33 @@ extension on Planner {
       }
     }
     dropUndone(plan);
+  }
+
+  /// Whether [side] can't get the other's PDF for score [a] here and [b]
+  /// there because this sync leaves out what's marked on its own: that would
+  /// stay on the old page numbers.
+  bool _leavesMarks(SideScore a, SideScore b, SyncSide side) {
+    if (a.isItem) return false;
+    final theirs = _snap(side.other).scores;
+    bool moves(SideScore s, {required bool ink}) =>
+        marksWouldMove(s, theirs[s.uid], ink: ink);
+    return [side == SyncSide.here ? a : b, ...?_pieces[side]![a.uid]].any(
+      (s) =>
+          !options.annotations && moves(s, ink: true) ||
+          !options.details && moves(s, ink: false),
+    );
+  }
+
+  /// The side that gets the other's [pages] keeps its own markings on [a]
+  /// here or [b] there: if those wouldn't fit the pages, it keeps its own
+  /// PDF too. Returns whether it does.
+  bool _keepsPages(SideScore a, SideScore b, _Pages pages) {
+    final uid = _moved.containsKey(a.parent) ? a.parent : a.uid;
+    if (pages.same || uid == a.uid && a.isItem) return false;
+    final (mine, theirs) = pages.from == SyncSide.there ? (a, b) : (b, a);
+    if (!marksWouldMove(mine, theirs, ink: true)) return false;
+    _moved[uid] = (same: false, from: pages.from, held: true);
+    return true;
   }
 
   /// Whether [a] here and [b] there, whose documents aren't alike, show the

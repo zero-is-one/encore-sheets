@@ -73,6 +73,15 @@ class Planner {
   /// Scores whose sides show different pages, by uid.
   final Map<String, _Pages> _moved = {};
 
+  /// Each side's pieces, by their book's uid.
+  late final Map<SyncSide, Map<String, List<SideScore>>> _pieces = {
+    for (final side in SyncSide.values)
+      side: _snap(side).scores.values.where((s) => s.isItem).fold({}, (m, s) {
+        (m[s.parent] ??= []).add(s);
+        return m;
+      }),
+  };
+
   final SyncPlan plan = SyncPlan();
 
   /// An answer given for every remaining difference.

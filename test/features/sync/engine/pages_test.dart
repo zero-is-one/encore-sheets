@@ -7,6 +7,7 @@ import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/engine/snapshot_ops.dart';
 import 'package:encore_sheets/features/sync/model/ink_parts.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
+import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -258,6 +259,90 @@ void main() {
     expect(other[ScoreSection.audio]!.data, {'name': 'Take 2', 'ms': 9});
   });
 
+  group('new pages stay out where markings on the old ones would be left '
+      'behind', () {
+    final moved = [
+      book(
+        'new',
+        pages: 3,
+        mark: 2,
+        ink: {
+          '2': [pen(.1)],
+        },
+      ),
+      piece(2, 3),
+    ];
+    final marked = [
+      book(
+        'old',
+        ink: {
+          '0': [pen(.1)],
+        },
+      ),
+      piece(0, 1),
+    ];
+    // Only a piece of it is marked, on another page of its two.
+    final pieceMarked = [
+      book('old'),
+      piece(
+        0,
+        1,
+        ink: {
+          '0': [pen(.2)],
+        },
+      ),
+    ];
+    const noInk = SyncOptions(annotations: false);
+
+    void expectOld(Snapshot s) {
+      expect(fileOf(s), 'old');
+      expect(markOn(s), 0);
+      expect(pageOfPiece(s), 0);
+    }
+
+    test('with annotations left out', () async {
+      expectOld((await merged(moved, marked, options: noInk)).there);
+      expectOld((await merged(moved, pieceMarked, options: noInk)).there);
+      final free = [book('old'), piece(0, 1)];
+      final r = await merged(moved, free, options: noInk);
+      expect(fileOf(r.there), 'new');
+      expect(pageOfPiece(r.there), 2);
+      expect(inkOf(r.there), isNull);
+    });
+
+    test('with bookmarks left out', () async {
+      const options = SyncOptions(details: false);
+      expectOld((await merged(moved, marked, options: options)).there);
+    });
+
+    test('with only the PDF taken when asked', () async {
+      for (final there in [marked, pieceMarked]) {
+        final r = await merged(
+          moved,
+          there,
+          options: const SyncOptions(rule: MergeRule.ask),
+          asker: _OnlyPages(),
+        );
+        expectOld(r.there);
+        expect(r.plan.changes, 0);
+        expect(
+          r.plan.log.where((e) => e.kind == SyncEventKind.updating),
+          isEmpty,
+        );
+      }
+    });
+
+    test('with its markings unticked', () async {
+      final plan = await Planner(snap(moved), snap(marked), twoWayNewest).run();
+      expect(plan.there.changes, 2);
+      final left = withoutLeftOut(plan, {
+        (side: SyncSide.there, lane: Lane.annotations, uid: 'a'),
+      });
+      expect(left.there.changes, 0);
+      expect(left.there.files, isEmpty);
+    });
+  });
+
   test('only missing its file, a score takes everything as before', () async {
     final whole = book('p', mark: 1, edited: 5);
     final lacks = book('p', mark: 0);
@@ -266,6 +351,13 @@ void main() {
     expect(fileOf(r.here), 'p');
     expect(markOn(r.here), 1);
   });
+}
+
+/// This device's pages, and nothing else.
+class _OnlyPages extends _SkipsPages {
+  @override
+  Future<MergeAnswer> ask(MergeQuestion q) async =>
+      (pick: q.section == _doc ? SyncSide.here : null, forAll: false);
 }
 
 /// Skips the question about the pages; this device's everything else.
