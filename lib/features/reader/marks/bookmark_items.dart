@@ -219,12 +219,15 @@ void renameItemBookmark(Score item, String title) {
   final parent = Library.shared.parentOf(item);
   if (parent == null) return;
   final marks = ScoreMarks.of(parent.id);
+  var renamed = false;
   for (final b in marks.bookmarks) {
     if (b.item == item.uid && b.title != title) {
       b.title = title;
-      marks.changed();
+      renamed = true;
     }
   }
+  // After the loop: it may add bookmarks.
+  if (renamed) marks.changed();
 }
 
 /// Adds the item for bookmark [b] of [score], with a copy of the ink and
