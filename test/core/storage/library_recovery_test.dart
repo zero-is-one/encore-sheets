@@ -201,6 +201,29 @@ void main() {
     expect(LibraryArrival.isHere, isFalse);
   });
 
+  test('a second try still names the scores as the damaged library did, and '
+      'so does the next launch', () async {
+    await fill(2);
+    await quit();
+    Library.documentChanged = (_) => throw const FileSystemException('full');
+    addTearDown(() => Library.documentChanged = null);
+    await expectLater(
+      LibraryRecovery.rebuildFromPdfs(nameFor: _name),
+      throwsA(isA<FileSystemException>()),
+    );
+    Library.documentChanged = null;
+    final frozen = freeze();
+    const named = {1: 'Study 1', 2: 'Study 2'};
+    Map<int, String> titles() => {
+      for (final s in Library.shared.scores) s.id: s.title,
+    };
+    await LibraryRecovery.rebuildFromPdfs(nameFor: _name);
+    expect(titles(), named);
+    await quit();
+    expect(await LibraryRecovery.open(dir: frozen), isNull);
+    expect(titles(), named);
+  });
+
   test('a background backup makes no library where it is missing', () async {
     await fill(1);
     await quit();

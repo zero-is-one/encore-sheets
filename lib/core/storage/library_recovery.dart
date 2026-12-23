@@ -254,14 +254,17 @@ abstract final class LibraryRecovery {
   ) async {
     final fresh = File('${_base.path}${_sep}library-recovered.db');
     _delete(fresh);
+    final root = AppStorage.root!.path;
+    // One that failed after its library went in.
+    final earlier = LibraryArrival.read(root);
     try {
       await make(fresh);
-      final root = AppStorage.root!.path;
+      if (earlier?.aside != null) _bringBack(earlier!);
       final db = fresh.path;
       final found = zip == null
           ? (same: const <String>{}, incoming: const <String>{}, used: 0)
           : await Isolate.run(() => RecoveryFiles.compare(zip, root));
-      final plan = await _plan(db, found, nameFor);
+      final plan = await _plan(db, found, earlier?.pdfs ?? const [], nameFor);
       final arrival = LibraryArrival(
         aside: DateTime.now().toIso8601String().replaceAll(':', '.'),
         pdfs: await _counted(plan),
@@ -310,16 +313,32 @@ abstract final class LibraryRecovery {
   }
 
   /// What to do with this device's PDFs as the database [fresh] comes in.
+  /// [earlier]: what the damaged library said of them, when the one here
+  /// now is of a recovery that didn't finish.
   static Future<RecoveryPlan> _plan(
     String fresh,
     ({Set<String> same, Set<String> incoming, int used}) found,
+    List<DevicePdf> earlier,
     String Function(int id) nameFor,
   ) async {
     final old = _db.path;
     final (known, copy) = await Isolate.run(
       () => (RecoveryFiles.salvage(old), RecoveryFiles.salvage(fresh)),
     );
-    final byFile = {for (final s in known.values) ?s.file: s};
+    final byFile = <String, KnownScore>{
+      for (final s in known.values) ?s.file: s,
+      for (final p in earlier)
+        if (p.uid.isNotEmpty)
+          p.path: (
+            id: p.id,
+            uid: p.uid,
+            title: p.title,
+            composer: p.composer,
+            pages: p.pages ?? 1,
+            added: null,
+            file: p.path,
+          ),
+    };
     return RecoveryPlan(
       here: {for (final path in _pdfs()) path: byFile[path]},
       copy: copy.values,
