@@ -41,10 +41,14 @@ class TcpLink implements ByteLink {
     held.forEach(socket.add);
   }
 
+  /// How long [close] waits for what's still going out.
+  static const _lastWait = Duration(seconds: 2);
+
   @override
   Future<void> close() async {
     try {
-      await flush();
+      // The other device may be out of reach, and nothing goes out any more.
+      await flush().timeout(_lastWait);
     } on Object {
       // Already gone.
     }
