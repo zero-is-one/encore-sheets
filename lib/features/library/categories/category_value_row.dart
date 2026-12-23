@@ -23,6 +23,7 @@ class CategoryValueRow extends StatefulWidget {
     required this.value,
     required this.index,
     required this.color,
+    required this.onRenaming,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class CategoryValueRow extends StatefulWidget {
   /// Its place in the list, for dragging.
   final int index;
   final Color color;
+
+  /// The value is about to get this name: the row should stay its row.
+  final ValueChanged<String> onRenaming;
 
   @override
   State<CategoryValueRow> createState() => _CategoryValueRowState();
@@ -112,6 +116,8 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
         _name.text = widget.value;
         return;
       }
+    } else {
+      widget.onRenaming(to);
     }
     _lib.renameCategoryValue(
       widget.libraryUid,

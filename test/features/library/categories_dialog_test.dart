@@ -1,6 +1,8 @@
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/features/library/categories/categories_dialog.dart';
+import 'package:encore_sheets/features/library/categories/category_value_row.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,6 +82,47 @@ void main() {
     await tester.tap(find.text('Delete').last);
     await tester.pumpAndSettle();
     expect(Library.shared.categoriesOf(_my), isEmpty);
+  });
+
+  testWidgets("a rename not entered yet, then the row's menu", (tester) async {
+    final lib = Library.shared;
+    final a = lib.addCategory(_my, 'Instrument')!;
+    for (final v in ['Violin', 'Cello', 'Flute']) {
+      lib.addCategoryValue(_my, a.uid, v);
+    }
+    await _pump(tester, const Size(1100, 800));
+    List<String> values() => lib.categoriesOf(_my).single.values;
+    Future<void> menu(String of, String pick, PointerDeviceKind kind) async {
+      final row = find.ancestor(
+        of: find.widgetWithText(TextField, of),
+        matching: find.byType(CategoryValueRow),
+      );
+      await tester.tap(
+        find.descendant(of: row, matching: find.byTooltip('Value options')),
+        kind: kind,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(pick));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.enterText(find.widgetWithText(TextField, 'Violin'), 'Viola');
+    await menu('Viola', 'Delete value', PointerDeviceKind.touch);
+    expect(values(), ['Cello', 'Flute']);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Cello'), 'Bass');
+    await menu('Bass', 'Merge into Flute', PointerDeviceKind.mouse);
+    expect(values(), ['Flute']);
+
+    // The old name again is a value of its own, also moved.
+    lib
+      ..addCategoryValue(_my, a.uid, 'Cello')
+      ..moveCategoryValue(_my, a.uid, 1, 0);
+    await tester.pumpAndSettle();
+    expect(values(), ['Cello', 'Flute']);
+    expect(find.widgetWithText(TextField, 'Cello'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
   });
 
   testWidgets('names typed are kept when another category is picked', (
