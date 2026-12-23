@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/kept_popover.dart';
+import '../../../core/window_mode.dart';
 import '../../library/categories/categories_dialog.dart';
 import '../../library/widgets/library_picker.dart';
 import '../../share/share_score_pdfs.dart';
@@ -298,7 +299,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
               onOpen: _open,
               onLongPress: selected != null
                   ? null
-                  : widget.onNewTab == null
+                  : widget.onNewTab == null && !WindowMode.scoreWindow
                   ? (s, _) => _setSelecting(true, s)
                   : (s, r) => setState(
                       () => _menu = (

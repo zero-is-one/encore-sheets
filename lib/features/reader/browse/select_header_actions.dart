@@ -5,11 +5,13 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/window_mode.dart';
 import 'filters/filter_header_controls.dart';
 
 /// Right end of the Scores and Setlists popovers' heading: the Select icon
 /// after [trailing] (the create button); in select mode, "Select all" (or
-/// "Select none" once [allSelected]) and "Cancel" in their place.
+/// "Select none" once [allSelected]) and "Cancel" in their place. Nothing
+/// in a score window, which only reads the library.
 class SelectHeaderActions extends StatelessWidget {
   const SelectHeaderActions({
     required this.selecting,
@@ -38,6 +40,7 @@ class SelectHeaderActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (WindowMode.scoreWindow) return const SizedBox.shrink();
     final l10n = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
