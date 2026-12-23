@@ -3,6 +3,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../annotation/ink/ink_model.dart';
+import '../annotation/layers/score_layers.dart';
 import '../annotation/stamps/stamps.dart';
 import '../marks/score_marks.dart';
 
@@ -128,6 +129,11 @@ List<FindHit> findInScore(
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return const [];
   String label(String s) => title == null ? s : '$title  -  $s';
+  // Ink on a deleted layer shows nowhere.
+  final layers = {
+    if (ink != null)
+      for (final l in ink.layers) l.id,
+  };
   final hits = <FindHit>[
     for (final w in text?.lines ?? const <PageWords>[])
       if (w.text.toLowerCase().contains(q))
@@ -141,7 +147,8 @@ List<FindHit> findInScore(
     if (ink != null)
       for (final e in ink.pages.entries)
         for (final i in e.value)
-          if (_words(i) case final words? when words.toLowerCase().contains(q))
+          if (_words(i) case final words?
+              when words.toLowerCase().contains(q) && layers.contains(i.layer))
             (
               piece: piece,
               page: e.key,
