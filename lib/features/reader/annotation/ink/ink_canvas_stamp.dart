@@ -206,6 +206,7 @@ extension _Stamp on _InkCanvasState {
     if (!_onGrip(local, size)) return false;
     final b = _selectionBounds();
     final c = Offset(b.center.dx * size.width, b.center.dy * size.height);
+    _resizeOn = widget.ink.on(widget.page);
     _set(
       () => _resize = (
         centre: b.center,

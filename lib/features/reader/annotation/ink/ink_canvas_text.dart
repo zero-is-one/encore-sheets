@@ -191,6 +191,7 @@ extension _Text on _InkCanvasState {
       final off = (local - spot).distance;
       if (off > _TextHandlePainter.radius + 12) continue;
       if (off > (local - middle).distance) continue;
+      _resizeOn = widget.ink.on(widget.page);
       _set(
         () => _textResize = (
           n: h.n,

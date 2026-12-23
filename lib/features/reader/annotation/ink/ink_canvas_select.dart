@@ -47,6 +47,25 @@ extension _Select on _InkCanvasState {
     _pointer = null;
   }
 
+  /// Drops a resize when the page's ink isn't the one it began on (sync or
+  /// an assistant changed it): landing would put the old ink back.
+  bool _dropOutdatedResize({bool building = false}) {
+    if (_resize == null && _textResize == null) return false;
+    if (identical(widget.ink.on(widget.page), _resizeOn)) return false;
+    final preview = _s.inkPreview;
+    final shown = preview.value;
+    if (building) {
+      _letGoResize();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (identical(preview.value, shown)) preview.value = null;
+      });
+    } else {
+      _set(_letGoResize);
+      preview.value = null;
+    }
+    return true;
+  }
+
   Rect _selectionBounds() {
     final items = _pageInk;
     Rect? r;

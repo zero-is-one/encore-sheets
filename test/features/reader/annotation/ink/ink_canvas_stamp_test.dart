@@ -283,4 +283,23 @@ void main() {
     expect(_s.inkPreview.value, isNull);
     expect(tester.takeException(), isNull);
   });
+
+  for (final rebuilt in [true, false]) {
+    testWidgets('ink that arrives during a resize stays, '
+        '${rebuilt ? 'the page built again' : 'changed in place'}', (
+      tester,
+    ) async {
+      final to = await resizing(tester);
+      _ink.add(0, _stamp(const Offset(0.2, 0.2)));
+      if (rebuilt) {
+        _s.update(() {});
+        await tester.pump();
+        expect(_s.inkPreview.value, isNull);
+      }
+      await to(3);
+      await to(3, up: true);
+      expect(_s.inkPreview.value, isNull);
+      expect([for (final i in _ink.on(0)) i.width], [36, 36]);
+    });
+  }
 }
