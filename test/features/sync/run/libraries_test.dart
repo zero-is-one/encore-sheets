@@ -1,5 +1,7 @@
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -101,6 +103,32 @@ void main() {
       await everywhere(
         (name) => expect(d.score.libraries, [choir], reason: name),
       );
+    });
+
+    test('nothing stays in a library that was deleted', () async {
+      await both(() => d.lib.deleteLibrary(band));
+      d.lib.switchLibrary(band);
+      await d.import(101);
+      d.lib.saveSetlist(
+        Setlist(
+          id: '',
+          name: 'Gig',
+          meta: '',
+          scoreIds: const [],
+          library: band,
+        ),
+      );
+      Score fresh() => d.byTitle('Piece 101');
+      expect(fresh().libraries, [band]);
+      for (final name in ['b', 'a', 'b']) {
+        await d.on(name);
+        final s = await d.sync();
+        if (name != 'b') expect(s.report!.there, 0);
+        expect(d.lib.libraryByUid(band), isNull, reason: name);
+        expect(fresh().libraries, isEmpty, reason: name);
+        expect(d.lib.setlists.single.library, isEmpty, reason: name);
+      }
+      expect((await d.sync()).report, (here: 0, there: 0, kept: 0));
     });
 
     test('a score keeps its new title when a value it has is '

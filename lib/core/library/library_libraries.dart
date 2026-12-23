@@ -111,11 +111,13 @@ extension LibraryLibraries on Library {
     _changed();
   }
 
-  /// Puts every score and setlist that's in no library into [uid].
+  /// Puts every score and setlist that's in no library into [uid], also
+  /// those in one that doesn't exist (any more).
   void _adoptLoose(String uid, DateTime now) {
+    final known = {for (final l in _libraries) l.uid};
     _scores = [
       for (final s in _scores)
-        s.libraries.isEmpty
+        !s.libraries.any(known.contains)
             ? s.copyWith(libraries: [uid], updatedAt: now).stamped(const [
                 ScoreSection.groups,
               ], now)
@@ -123,7 +125,9 @@ extension LibraryLibraries on Library {
     ];
     _setlists = [
       for (final l in _setlists)
-        l.library.isEmpty ? l.copyWith(library: uid, updatedAt: now) : l,
+        !known.contains(l.library)
+            ? l.copyWith(library: uid, updatedAt: now)
+            : l,
     ];
   }
 

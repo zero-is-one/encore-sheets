@@ -122,6 +122,7 @@ class Planner {
       await _groups(GroupKind.library);
       await _groups(GroupKind.setlist);
       await _groups(GroupKind.paper);
+      _dropGoneLibraries();
     }
     _filesAndStamps();
     return plan;

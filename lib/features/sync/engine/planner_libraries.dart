@@ -246,4 +246,104 @@ extension on Planner {
       plan.renamedValues[side]![s.uid] = snap.scores[s.uid]!;
     }
   }
+
+  /// Takes scores and setlists out of libraries neither side has once this
+  /// sync is done: one put in a library another device had deleted would
+  /// show in none.
+  void _dropGoneLibraries() {
+    if (options.direction != SyncDirection.twoWay) return;
+    Set<String> after(SyncSide side) =>
+        {
+          ..._snap(side).libraries.keys,
+          for (final o in plan.of(side).ops)
+            if (o case PutGroup(kind: GroupKind.library, :final group))
+              group.uid,
+        }..removeAll([
+          for (final o in plan.of(side).ops)
+            if (o case DeleteGroup(kind: GroupKind.library, :final uid)) uid,
+        ]);
+    final known = after(SyncSide.here).union(after(SyncSide.there));
+    if (known.isEmpty) return;
+    for (final side in SyncSide.values) {
+      _dropFromScores(side, known);
+      _dropFromSetlists(side, known);
+    }
+  }
+
+  void _dropFromScores(SyncSide side, Set<String> known) {
+    const section = ScoreSection.groups;
+    final ops = plan.of(side).ops;
+    final puts = {
+      for (final (i, o) in ops.indexed)
+        if (o is PutScore) o.score.uid: i,
+    };
+    final trashed = {
+      for (final o in ops)
+        if (o is TrashScore) o.uid,
+    };
+    for (final uid in {..._snap(side).scores.keys, ...puts.keys}) {
+      if (trashed.contains(uid)) continue;
+      final i = puts[uid];
+      final op = i == null ? null : ops[i] as PutScore;
+      final own = _snap(side).scores[uid];
+      final v = op?.score.sections[section] ?? own?.sections[section];
+      final had = librariesIn(v?.data);
+      if (v == null || known.containsAll(had)) continue;
+      final now = {
+        section: SectionValue(
+          at: _after(v.at, null),
+          data: {'libraries': had.intersection(known).toList()..sort()},
+        ),
+      };
+      if (op != null) {
+        ops[i!] = PutScore(
+          op.score.copyWith(sections: {...op.score.sections, ...now}),
+          isNew: op.isNew,
+          keepsNewer: op.keepsNewer,
+        );
+      } else {
+        ops.add(PutScore(own!.copyWith(sections: now), isNew: false));
+        _log(
+          SyncEventKind.updating,
+          name: own.title,
+          uid: uid,
+          side: side,
+          lane: Lane.groups,
+        );
+      }
+    }
+  }
+
+  void _dropFromSetlists(SyncSide side, Set<String> known) {
+    final ops = plan.of(side).ops;
+    final puts = {
+      for (final (i, o) in ops.indexed)
+        if (o case PutGroup(kind: GroupKind.setlist, :final group))
+          group.uid: i,
+    };
+    final trashed = {
+      for (final o in ops)
+        if (o case DeleteGroup(kind: GroupKind.setlist, :final uid)) uid,
+    };
+    for (final uid in {..._snap(side).setlists.keys, ...puts.keys}) {
+      if (trashed.contains(uid)) continue;
+      final i = puts[uid];
+      final op = i == null ? null : ops[i] as PutGroup;
+      final g = op?.group ?? _snap(side).setlists[uid]!;
+      final library = g.data['library'] ?? '';
+      if (library == '' || known.contains(library)) continue;
+      final now = SideGroup(
+        uid: uid,
+        name: g.name,
+        at: _after(g.at, null),
+        recovered: g.recovered,
+        data: {...g.data}..remove('library'),
+      );
+      if (op != null) {
+        ops[i!] = PutGroup(GroupKind.setlist, now, isNew: op.isNew);
+      } else {
+        _putGroup(side, GroupKind.setlist, now, isNew: false);
+      }
+    }
+  }
 }
