@@ -210,12 +210,15 @@ class BackupFolder {
   /// Lists the folder, made first if it isn't there.
   Future<void> open() async {
     await drive.prepare();
+    await _list();
+    _known.removeWhere((p, _) => !_items.containsKey(p));
+  }
+
+  Future<void> _list() async {
+    final found = await drive.listAll();
     _items
       ..clear()
-      ..addEntries([
-        for (final i in await drive.listAll()) MapEntry(i.path, i),
-      ]);
-    _known.removeWhere((p, _) => !_items.containsKey(p));
+      ..addEntries([for (final i in found) MapEntry(i.path, i)]);
   }
 
   /// Whether [f]'s content is in the folder, whole.
@@ -332,11 +335,20 @@ class BackupFolder {
       _items.remove(p);
       _known.remove(p);
     }
+    // Listed again: another device may have added a copy since, naming files
+    // that were nobody's. (A listing can be a moment behind: the copies known
+    // stay, and the ones just deleted are gone.)
+    final known = [..._paths()];
+    await _list();
+    paths.forEach(_items.remove);
     final used = <String>{};
-    for (final p in _paths()) {
+    for (final p in {...known, ..._paths()}) {
       final copy = await _read(p);
-      // Any file may be its own.
-      if (copy == null) return;
+      // Any file may be its own, unless it's gone.
+      if (copy == null) {
+        if (_items.containsKey(p)) return;
+        continue;
+      }
       used.addAll([for (final f in copy.files) fileAt(f.hash)]);
     }
     // The library itself is this device's alone, and a new one comes with
