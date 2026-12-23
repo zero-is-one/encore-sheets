@@ -8,6 +8,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/db/search_db.dart';
+import 'package:encore_sheets/core/storage/library_replaced.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
@@ -166,6 +167,36 @@ void main() {
     await save();
     expect(place().problem, isNull);
     expect(await newest(), isNotNull);
+  });
+
+  test('a PDF gone from here stays in the backup, and counts as '
+      'missing', () async {
+    Library.shared.add(
+      const Score(id: 900, title: 'A', composer: '', file: 'scores/900.pdf'),
+    );
+    await put('scores/900.pdf', 'music');
+    await save();
+    expect(place().skipped, 0);
+    BackupFile? pdf(BackupCopy c) =>
+        c.files.where((f) => f.path == 'scores/900.pdf').firstOrNull;
+    final file = pdf(await newest());
+
+    AppStorage.file('scores/900.pdf').deleteSync();
+    for (final title in ['B', 'C']) {
+      Library.shared.update(Library.shared.byId(900).copyWith(title: title));
+      expect(await save(), isTrue);
+      expect(place().skipped, 1);
+      expect(pdf(await newest()), file);
+      expect(drive.files, contains(BackupFolder.fileAt(file!.hash)));
+    }
+
+    // The one in the place is another library's once this one is replaced.
+    LibraryReplaced.add(tmp.path, DateTime.now());
+    addTearDown(() => File('${tmp.path}/library-replaced.json').deleteSync());
+    Library.shared.update(Library.shared.byId(900).copyWith(title: 'D'));
+    expect(await save(), isTrue);
+    expect(place().skipped, 1);
+    expect(pdf(await newest()), isNull);
   });
 
   test('one copy is kept current, and what only the last one had goes: '
