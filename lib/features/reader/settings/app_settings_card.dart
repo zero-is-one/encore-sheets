@@ -60,15 +60,21 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
   /// on each build: the page may change the language, or its own name.
   final _pages = <({String Function(AppLocalizations) title, Widget body})>[];
 
+  /// [AppSettingsCard.open]'s page has been opened.
+  bool _started = false;
+
   /// Reset asks first.
   bool _confirmReset = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Once: this runs again when the language changes.
+    if (_started) return;
+    _started = true;
     // Opened at a setting with a page: start on that page.
     final open = widget.open;
-    if (_pages.isEmpty && open != null && open.kind == SettingKind.page) {
+    if (open != null && open.kind == SettingKind.page) {
       _pages.add((title: open.label, body: _pageFor(open)));
     }
   }

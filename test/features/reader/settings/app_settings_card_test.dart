@@ -4,6 +4,7 @@ import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/search/recent_searches.dart';
 import 'package:encore_sheets/features/reader/settings/app_settings_card.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
+import 'package:encore_sheets/features/reader/settings/pages/language_page.dart';
 import 'package:encore_sheets/features/reader/settings/setting_entries.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,6 +98,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Language'), findsNothing);
     expect(find.text('Sprache'), findsWidgets);
+    // Closed, it stays closed in another language.
+    await tester.tap(find.text('Allgemein').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(LanguagePage), findsNothing);
+    locale.value = const Locale('en');
+    await tester.pumpAndSettle();
+    expect(find.byType(LanguagePage), findsNothing);
   });
 
   testWidgets('opened at a choice: the rows of its category', (tester) async {
