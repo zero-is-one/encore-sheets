@@ -24,6 +24,7 @@ class LibraryArrival {
     this.pdfs = const [],
     this.moved = const {},
     this.downloads = false,
+    this.since,
   });
 
   /// Where a recovery keeps what it replaced: a folder in [damaged], beside
@@ -41,6 +42,10 @@ class LibraryArrival {
   /// The recovered library is the one here before at another time, so the
   /// PDFs a restore was still downloading are its own.
   final bool downloads;
+
+  /// When the library a recovery replaced had taken the place of another
+  /// one itself (`LibraryReplaced`), as far as known.
+  final DateTime? since;
 
   static const fileName = 'arrived.json';
   static const damaged = 'damaged';
@@ -60,6 +65,7 @@ class LibraryArrival {
         aside: j['aside'] as String?,
         moved: ((j['moved'] as Map?) ?? const {}).cast(),
         downloads: j['downloads'] == true,
+        since: DateTime.tryParse(j['since'] as String? ?? ''),
         pdfs: [
           for (final p in (j['pdfs'] as List?) ?? const [])
             (
@@ -83,6 +89,7 @@ class LibraryArrival {
       'aside': ?aside,
       if (moved.isNotEmpty) 'moved': moved,
       if (downloads) 'downloads': true,
+      'since': ?since?.toIso8601String(),
       if (pdfs.isNotEmpty)
         'pdfs': [
           for (final p in pdfs)

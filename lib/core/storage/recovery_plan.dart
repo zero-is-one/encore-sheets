@@ -21,7 +21,9 @@ class RecoveryPlan {
   /// [here]: this device's PDFs, and what the library here says of each
   /// (null: it can't be read). [copy]: the scores of the copy, the Trash's
   /// included. [incoming]: the PDFs that come with it, but for those that
-  /// are here just so. [used]: the highest id used so far.
+  /// are here just so. [used]: the highest id used so far. [other]: the copy
+  /// is known to be of another library, so a PDF nothing can be read of is
+  /// none of its scores'.
   factory RecoveryPlan({
     required Map<String, KnownScore?> here,
     required Iterable<KnownScore> copy,
@@ -29,6 +31,7 @@ class RecoveryPlan {
     required Set<String> same,
     required String Function(int id) nameFor,
     int used = 0,
+    bool other = false,
   }) {
     final byUid = {for (final s in copy) s.uid: s};
     final byId = {for (final s in copy) s.id: s};
@@ -43,15 +46,17 @@ class RecoveryPlan {
     }
 
     // The ids don't mean the same scores in both.
-    final apart = here.entries.any(
-      (e) => switch (e.value) {
-        null => false,
-        final s => switch (inCopy(s)) {
-          null => claimed.contains(e.key),
-          final c => isOwn(c.file) && c.file != e.key,
-        },
-      },
-    );
+    final apart =
+        other ||
+        here.entries.any(
+          (e) => switch (e.value) {
+            null => false,
+            final s => switch (inCopy(s)) {
+              null => claimed.contains(e.key),
+              final c => isOwn(c.file) && c.file != e.key,
+            },
+          },
+        );
     var last = [
       used,
       ...byId.keys,

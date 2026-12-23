@@ -222,14 +222,21 @@ abstract final class LibraryRecovery {
   /// ([DamagedCopy], or a [FormatException] when it's no backup at all).
   /// This device's settings stay, and so do its PDFs: those of scores the
   /// copy doesn't know come back as scores of their own, named as the
-  /// damaged library still names them, else by [nameFor].
+  /// damaged library still names them, else by [nameFor]. [of] is what's
+  /// known of the copy, when it's one of [copies].
   static Future<Recovered> restore(
     File copy, {
     required String Function(int id) nameFor,
+    RecoveryCopy? of,
   }) async {
     await _close();
     final zip = copy.path;
-    return _replace(zip, (fresh) async {
+    final made = of?.made ?? (await Backups.infoOf(copy)).made;
+    // Taken because another library was to come.
+    final before = of?.kind == RecoveryKind.beforeRestore;
+    bool other(DateTime? since) =>
+        before || (made != null && since != null && made.isBefore(since));
+    return _replace(zip, other: other, (fresh) async {
       final to = fresh.path;
       await Isolate.run(() => RecoveryFiles.unpackDb(zip, to));
       final problem = await LibraryCheck.problemIn(fresh);
@@ -255,12 +262,15 @@ abstract final class LibraryRecovery {
   }
 
   /// Puts the database [make] writes in place of the damaged one, with the
-  /// other files of the backup [zip], and opens it.
+  /// other files of the backup [zip], and opens it. [other]: whether that's
+  /// of another library than the damaged one, which was put here at `since`
+  /// (null: as far as known, it was always here).
   static Future<Recovered> _replace(
     String? zip,
     Future<void> Function(File fresh) make,
-    String Function(int id) nameFor,
-  ) async {
+    String Function(int id) nameFor, {
+    bool Function(DateTime? since)? other,
+  }) async {
     final fresh = File('${_base.path}${_sep}library-recovered.db');
     _delete(fresh);
     final root = AppStorage.root!.path;
@@ -273,11 +283,16 @@ abstract final class LibraryRecovery {
       final found = zip == null
           ? (same: const <String>{}, incoming: const <String>{}, used: 0)
           : await Isolate.run(() => RecoveryFiles.compare(zip, root));
+      // A recovery that didn't finish has added a date of its own.
+      final since = earlier?.aside != null
+          ? earlier!.since
+          : LibraryReplaced.dates.lastOrNull;
       final (plan, sameLibrary) = await _plan(
         db,
         found,
-        earlier?.pdfs ?? const [],
+        earlier,
         nameFor,
+        other: other?.call(since) ?? false,
       );
       final arrival = LibraryArrival(
         aside: DateTime.now().toIso8601String().replaceAll(':', '.'),
@@ -285,6 +300,7 @@ abstract final class LibraryRecovery {
         moved: plan.moved,
         downloads:
             sameLibrary && (earlier?.aside == null || earlier!.downloads),
+        since: since,
       );
       final out = plan.out;
       // Backups keep the last copy of the library that's going.
@@ -330,21 +346,23 @@ abstract final class LibraryRecovery {
 
   /// What to do with this device's PDFs as the database [fresh] comes in.
   /// [earlier]: what the damaged library said of them, when the one here
-  /// now is of a recovery that didn't finish.
+  /// now is of a recovery that didn't finish. [other]: the dates say the
+  /// copy is of another library than the damaged one.
   /// Also whether that's the same library at another time.
   static Future<(RecoveryPlan, bool)> _plan(
     String fresh,
     ({Set<String> same, Set<String> incoming, int used}) found,
-    List<DevicePdf> earlier,
-    String Function(int id) nameFor,
-  ) async {
+    LibraryArrival? earlier,
+    String Function(int id) nameFor, {
+    required bool other,
+  }) async {
     final old = _db.path;
     final (known, copy) = await Isolate.run(
       () => (RecoveryFiles.salvage(old), RecoveryFiles.salvage(fresh)),
     );
     final byFile = <String, KnownScore>{
       for (final s in known.values) ?s.file: s,
-      for (final p in earlier)
+      for (final p in earlier?.pdfs ?? const <DevicePdf>[])
         if (p.uid.isNotEmpty)
           p.path: (
             id: p.id,
@@ -356,6 +374,7 @@ abstract final class LibraryRecovery {
             file: p.path,
           ),
     };
+    final sameLibrary = RecoveryPlan.sameLibrary(known.values, copy.values);
     final plan = RecoveryPlan(
       here: {for (final path in _pdfs()) path: byFile[path]},
       copy: copy.values,
@@ -363,8 +382,10 @@ abstract final class LibraryRecovery {
       same: found.same,
       nameFor: nameFor,
       used: [found.used, ...known.keys].reduce(math.max),
+      // What the damaged library still says itself goes before the dates.
+      other: other && (earlier?.aside != null || !sameLibrary),
     );
-    return (plan, RecoveryPlan.sameLibrary(known.values, copy.values));
+    return (plan, sameLibrary);
   }
 
   /// The PDFs of [plan] that become scores, with their pages counted.

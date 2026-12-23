@@ -369,6 +369,108 @@ void main() {
     }
   });
 
+  group('nothing can be read of the damaged library:', () {
+    Map<String, String?> music() => {
+      for (final s in Library.shared.scores)
+        s.title: switch (Library.pathOf(s)) {
+          final path? => File(path).readAsStringSync(),
+          _ => null,
+        },
+    };
+    Future<Recovered> back(RecoveryKind kind) async {
+      final copy = (await LibraryRecovery.copies()).firstWhere(
+        (c) => c.kind == kind,
+      );
+      return LibraryRecovery.restore(
+        await copy.open(),
+        nameFor: _name,
+        of: copy,
+      );
+    }
+
+    /// Another library is put here, with the same ids.
+    Future<void> theirs() async {
+      final zip = File('${tmp.path}/other.zip');
+      final mine = Library.shared.scores;
+      await Library.replaceWith(
+        Library.fromJson({
+          'scores': [
+            for (var i = 1; i <= 2; i++)
+              Score(
+                id: i,
+                title: 'Theirs $i',
+                composer: '',
+                file: 'scores/$i.pdf',
+              ).toJson(),
+          ],
+        }),
+      );
+      await Backups.writeFull(zip);
+      await Library.replaceWith(
+        Library.fromJson({
+          'scores': [for (final s in mine) s.toJson()],
+        }),
+      );
+      await Backups.restoreFile(zip);
+      for (var i = 1; i <= 2; i++) {
+        AppStorage.file('scores/$i.pdf').writeAsStringSync('their $i');
+      }
+      await AppStorage.flush();
+    }
+
+    const apart = {
+      'Study 1': null,
+      'Study 2': null,
+      'Recovered score 3': 'their 1',
+      'Recovered score 4': 'their 2',
+    };
+
+    test('a copy from before another one came gets none of its PDFs, also on '
+        'a second try', () async {
+      await fill(2);
+      await Backups.snapshot(Backups.daily);
+      await theirs();
+      await quit();
+      wreck();
+      final frozen = freeze();
+      Library.documentChanged = (_) => throw const FileSystemException('full');
+      addTearDown(() => Library.documentChanged = null);
+      await expectLater(
+        back(RecoveryKind.daily),
+        throwsA(isA<FileSystemException>()),
+      );
+      Library.documentChanged = null;
+      await back(RecoveryKind.daily);
+      expect(music(), apart);
+      await quit();
+
+      // Without the date, as after a month, the snapshot's reason tells.
+      File('${frozen.path}/library-replaced.json').deleteSync();
+
+      await AppStorage.locate(dir: frozen);
+      await back(RecoveryKind.beforeRestore);
+      expect(music(), apart);
+    });
+
+    test('a copy of the library itself keeps them, also after starting '
+        'again from the PDFs failed', () async {
+      await fill(1);
+      await theirs();
+      await Backups.snapshot(Backups.daily);
+      await quit();
+      wreck();
+      Library.documentChanged = (_) => throw const FileSystemException('full');
+      addTearDown(() => Library.documentChanged = null);
+      await expectLater(
+        LibraryRecovery.rebuildFromPdfs(nameFor: _name),
+        throwsA(isA<FileSystemException>()),
+      );
+      Library.documentChanged = null;
+      await back(RecoveryKind.daily);
+      expect(music(), {'Theirs 1': 'their 1', 'Theirs 2': 'their 2'});
+    });
+  });
+
   test('a copy that is damaged, or no backup, changes nothing', () async {
     await fill(1);
     await quit();
