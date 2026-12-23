@@ -13,6 +13,7 @@ import '../model/sync_plan.dart';
 import '../run/peer_memory.dart';
 import '../run/peer_records.dart';
 import '../run/staging.dart';
+import '../run/sync_learning.dart';
 import 'connection.dart';
 import 'discovery.dart';
 import 'protocol.dart';
@@ -201,6 +202,16 @@ class DeviceJoiner extends ChangeNotifier {
         final plan = SidePlan.fromJson(
           ((m['plan'] as Map?) ?? const {}).cast(),
         );
+        // The host may never hear that they were made.
+        if (PeerMemory.of(_peerId)?.memory case final known?) {
+          final now = await local.saved(only: plan.touched);
+          await PeerMemory.sending(
+            _peerId,
+            mark: null,
+            before: known,
+            memory: withoutSent(known, plan, now),
+          );
+        }
         changed = await _apply(plan);
         notifyListeners();
         final now = await local.saved(only: plan.touched);

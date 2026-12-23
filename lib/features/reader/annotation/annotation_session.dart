@@ -50,6 +50,14 @@ class AnnotationSession extends ChangeNotifier {
     }
   }
 
+  /// Ends the notes being typed on the scores [ids]: their pages are about
+  /// to move, and the notes are to go along.
+  static void finishTyping(Set<int> ids) {
+    for (final s in [..._live]) {
+      if (ids.contains(s.textEdit?.ink.id)) s.finishText(select: false);
+    }
+  }
+
   @override
   void dispose() {
     _live.remove(this);
@@ -216,9 +224,10 @@ class AnnotationSession extends ChangeNotifier {
 
   /// The layers changed (hidden, deleted, moved; one may be every score's):
   /// ink that no longer shows isn't kept chosen, or Delete would take it
-  /// unseen.
+  /// unseen. A note being typed on a deleted layer goes on one that's left.
   static void layersChanged() {
     for (final s in [..._live]) {
+      s.textEdit?.keepLayer();
       s.dropHiddenSelection();
     }
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/library/library.dart';
 import '../../core/midi/midi_backend.dart';
 import '../../core/midi/midi_message.dart';
 import '../../core/storage/app_storage.dart';
@@ -272,12 +273,15 @@ class MidiHub extends ChangeNotifier {
   }
 
   /// The score [m] opens. None while locked: that's automation, and
-  /// presses then only run their bound actions.
+  /// presses then only run their bound actions. One in the Trash keeps its
+  /// trigger, but doesn't open.
   int? scoreFor(MidiMessage m) {
     if (_automationLocked) return null;
     final key = triggerKey(m);
     for (final MapEntry(key: id, value: s) in scores.entries) {
-      if (s.trigger case final t? when triggerKey(t) == key) return id;
+      if (s.trigger case final t? when triggerKey(t) == key) {
+        if (Library.shared.liveScore(id) != null) return id;
+      }
     }
     return null;
   }

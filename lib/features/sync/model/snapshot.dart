@@ -143,22 +143,48 @@ class SideGroup {
     required this.name,
     required this.at,
     required this.data,
+    this.recovered,
     String? key,
   }) : key = key ?? contentKey(_keyed(data));
 
-  factory SideGroup.fromJson(String uid, Map<String, Object?> j) => SideGroup(
-    uid: uid,
-    name: j['name'] as String? ?? '',
-    at:
+  factory SideGroup.fromJson(String uid, Map<String, Object?> j) {
+    final at =
         DateTime.tryParse(j['at'] as String? ?? '')?.toUtc() ??
-        DateTime.utc(1970),
-    data: ((j['d'] as Map?) ?? const {}).cast(),
-    key: j['k'] as String?,
-  );
+        DateTime.utc(1970);
+    final edited = DateTime.tryParse(j['edited'] as String? ?? '')?.toUtc();
+    return SideGroup(
+      uid: uid,
+      name: j['name'] as String? ?? '',
+      at: edited ?? at,
+      recovered: edited == null ? null : at,
+      data: ((j['d'] as Map?) ?? const {}).cast(),
+      key: j['k'] as String?,
+    );
+  }
 
   final String uid;
   final String name;
   final DateTime at;
+
+  /// When a setlist was last recovered from the Trash, or brought back by a
+  /// sync: it wins over a deletion before that, but it's no edit.
+  final DateTime? recovered;
+
+  /// What a deletion has to be later than: [at], or [recovered].
+  DateTime get lastEdited => switch (recovered) {
+    final r? when r.isAfter(at) => r,
+    _ => at,
+  };
+
+  /// This, as recovered at [when].
+  SideGroup recoveredAt(DateTime? when) => SideGroup(
+    uid: uid,
+    name: name,
+    at: at,
+    data: data,
+    recovered: when,
+    key: key,
+  );
 
   /// A setlist: its fields and `entries` ({u: score uid, t: title, n: slot
   /// note}); a library: its name, any `categories` and
@@ -175,9 +201,11 @@ class SideGroup {
     for (final e in (data['entries'] as List?) ?? const []) (e as Map).cast(),
   ];
 
+  /// Older devices only read `at`: they get the date the deletion goes by.
   Map<String, Object?> toJson() => {
     'name': name,
-    'at': at.toUtc().toIso8601String(),
+    'at': lastEdited.toUtc().toIso8601String(),
+    if (lastEdited != at) 'edited': at.toUtc().toIso8601String(),
     'k': key,
     'd': data,
   };

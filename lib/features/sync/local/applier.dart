@@ -23,6 +23,7 @@ import '../../reader/marks/score_marks.dart';
 import '../../reader/practice/practice_tools.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../trash/earlier_version_actions.dart';
+import '../engine/hold_pages.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
@@ -32,6 +33,7 @@ import 'section_stamper.dart';
 import 'stamp_sync.dart';
 
 part 'applier_parts.dart';
+part 'applier_trashed.dart';
 
 /// A file sync can put in the library: received (staged) or already here.
 typedef FileSource = File? Function(String hash);
@@ -52,6 +54,13 @@ class LocalApplier {
 
   /// Ids for the new scores ([LibrarySync.holdScoreIds]).
   List<int> _newIds = const [];
+
+  /// What's put in of each score ([_partsOf]).
+  final _parts = <PutScore, Map<ScoreSection, SectionValue>>{};
+
+  /// Scores that came back over a copy in the Trash with other pages, by
+  /// uid: whether they got the ones sent.
+  final _pagesTaken = <String, bool>{};
 
   /// Scores whose practice settings or track were written.
   final _practice = <int>{};
@@ -83,13 +92,30 @@ class LocalApplier {
       final puts = _ScorePuts(lib);
       var changed = 0;
       final renamed = <String, String>{};
-      for (final op in plan.ops) {
+      for (final ReUid(:from, :to) in plan.ops.whereType<ReUid>()) {
+        lib.renameScoreUid(from, to);
+        renamed[from] = to;
+      }
+      bool book(SyncOp op) => op is PutScore && !op.score.isItem;
+      final books = plan.ops.where(book).cast<PutScore>();
+      // A version holds its pieces too, and the buttons that open it: all of
+      // them first, as they are.
+      for (final op in books) {
+        if (puts.byUid(op.score.uid) case final s?) {
+          final parts = await _partsOf(puts, op);
+          await _keepVersion(s, parts[ScoreSection.document]);
+        }
+      }
+      for (final op in [
+        // Before their pieces, which show their pages.
+        ...books,
+        ...plan.ops.where((o) => !book(o)),
+      ]) {
         // Scores put in a row go into the library together.
         if (op is! PutScore) puts.flush();
         switch (op) {
-          case ReUid(:final from, :final to):
-            lib.renameScoreUid(from, to);
-            renamed[from] = to;
+          case ReUid():
+            break;
           case PutScore():
             if (await _putScore(puts, op, plan)) changed++;
           case TrashScore(:final uid, :final at):
@@ -107,7 +133,10 @@ class LocalApplier {
             );
             changed++;
           case PutGroup(kind: GroupKind.setlist, :final group):
-            lib.putSyncedSetlist(setlistFromGroup(group, lib));
+            lib.putSyncedSetlist(
+              setlistFromGroup(group, lib),
+              recoveredAt: group.recovered,
+            );
             changed++;
           case PutGroup(kind: GroupKind.paper, :final group):
             if (await _putPaper(group)) changed++;
@@ -143,6 +172,8 @@ class LocalApplier {
       return changed;
     }).whenComplete(() async {
       _aside.clear();
+      _parts.clear();
+      _pagesTaken.clear();
       try {
         await _asideDir?.delete(recursive: true);
       } on FileSystemException {

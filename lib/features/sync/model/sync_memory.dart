@@ -109,7 +109,7 @@ Map<String, String?> _partsOf(SideScore s, SideScore? like) {
   final out = <String, String?>{};
   for (final MapEntry(key: section, value: v) in s.sections.entries) {
     switch (section) {
-      // No longer compared.
+      // Only a date.
       case ScoreSection.display:
         break;
       case ScoreSection.annotations:

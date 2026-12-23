@@ -22,7 +22,7 @@ void main() {
     for (final e in l.runningOrder) e.scoreId ?? e.slot!.note,
   ];
 
-  test('a recovered setlist is complete, and an edit', () {
+  test('a recovered setlist is complete, and stays though it was deleted', () {
     final l = made(folder: 'Weddings');
     lib.deleteSetlist(l.id);
     expect(lib.setlistById(l.id), isNull);
@@ -35,7 +35,8 @@ void main() {
       (back.uid, back.name, back.meta, back.notes, back.folder),
       (l.uid, 'Gig', 'Apr 12', 'Bring the capo', 'Weddings'),
     );
-    expect(back.updatedAt!.isBefore(deletedAt), isFalse);
+    expect(back.updatedAt, l.updatedAt);
+    expect(lib.recoveredSetlists[l.uid]!.isAfter(deletedAt), isTrue);
     expect(lib.trashedSetlists, isEmpty);
   });
 
@@ -60,6 +61,7 @@ void main() {
       t['deletedAt'] = DateTime.now()
           .subtract(const Duration(days: Library.keepDays + 1))
           .toIso8601String();
+      (t['score']! as Map).remove('updatedAt');
     }
     lib = Library.shared = Library.fromJson(j)..purgeExpired();
     expect(lib.tryById(1), isNull);
@@ -72,9 +74,13 @@ void main() {
     lib.deleteSetlist(l.id);
     Library aged(int days) {
       final j = lib.toJson();
-      ((j['setlistTrash']! as List).single as Map)['deletedAt'] = DateTime.now()
-          .subtract(Duration(days: days))
-          .toIso8601String();
+      final t = ((j['setlistTrash']! as List).single as Map)
+        ..['deletedAt'] = DateTime.now()
+            .subtract(Duration(days: days))
+            .toIso8601String();
+      (t['setlist'] as Map)
+        ..remove('addedAt')
+        ..remove('updatedAt');
       return Library.fromJson(j)..purgeExpired();
     }
 

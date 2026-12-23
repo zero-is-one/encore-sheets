@@ -43,6 +43,7 @@ Library _libraryFromJson(Map<String, Object?> j) {
     goneScores: stones(tomb['scores']),
     goneSetlists: stones(tomb['setlists']),
     goneLibraries: stones(tomb['libraries']),
+    recoveredSetlists: stones(j['recovered']),
     current: j['current'] as String? ?? '',
     recents: {
       for (final e in ((j['recents'] as Map?) ?? const {}).entries)
@@ -86,6 +87,7 @@ Map<String, Object?> _libraryToJson(Library l) => {
     'setlists': _stonesJson(l._goneSetlists),
     'libraries': _stonesJson(l._goneLibraries),
   },
+  'recovered': _stonesJson(l.recoveredSetlists),
   'current': l._current,
   'recents': l._recents,
   'active': l.activeSetlistId,

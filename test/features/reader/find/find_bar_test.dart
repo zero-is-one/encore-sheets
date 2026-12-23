@@ -1,3 +1,5 @@
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/find/find_bar.dart';
 import 'package:encore_sheets/features/reader/find/score_search.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
@@ -30,6 +32,57 @@ void main() {
     expect(hits.any((h) => h.source == FindSource.bookmark), isTrue);
     expect(hits.any((h) => h.source == FindSource.text), isTrue);
     expect(findInScore('  ', marks), isEmpty);
+  });
+
+  group('annotations', () {
+    late ScoreInk ink;
+
+    setUp(() {
+      ScoreInk.clearCache();
+      ink = ScoreInk.of(1)..pages.clear();
+    });
+    tearDown(ScoreInk.clearCache);
+
+    void add(InkKind kind, String text, {int? layer}) =>
+        (ink.pages[0] ??= []).add(
+          InkItem(
+            kind: kind,
+            layer: layer ?? ink.layers.first.id,
+            color: const Color(0xFF000000),
+            width: 20,
+            points: const [Offset(0.5, 0.5)],
+            text: text,
+          ),
+        );
+
+    List<String> found(String q) => [
+      for (final h in findInScore(q, ScoreMarks.empty(1), ink: ink)) h.snippet,
+    ];
+
+    test('are found by the words they show, not by what names a stamp', () {
+      add(InkKind.stamp, 'smufl:dynamicForte');
+      add(InkKind.stamp, 'icon:eyeglass');
+      add(InkKind.stamp, 'text:sans,box:Tpt solo');
+      add(InkKind.stamp, 'box:A');
+      add(InkKind.stamp, 'forte');
+      add(InkKind.text, 'Forte here');
+      expect(found('forte'), ['forte', 'Forte here']);
+      expect(found('solo'), ['Tpt solo']);
+      expect(found('a'), ['A']);
+      expect(found('glass'), isEmpty);
+      expect(found('box'), isEmpty);
+    });
+
+    test("on a deleted layer aren't found, as they don't show", () {
+      final layer = ink.layers.first;
+      add(InkKind.text, 'Breathe');
+      add(InkKind.text, 'Breathe later', layer: 987654);
+      expect(found('breathe'), ['Breathe']);
+      // Hidden is still there.
+      layer.visible = false;
+      addTearDown(() => layer.visible = true);
+      expect(found('breathe'), ['Breathe']);
+    });
   });
 
   testWidgets('typing lists matches; next steps through them', (tester) async {

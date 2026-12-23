@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../../core/device_id.dart';
 import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
+import '../../../core/storage/library_replaced.dart';
 import '../../sync/cloud/sync_drive.dart';
 import 'checkpoints.dart';
 import 'library_pack.dart';
@@ -154,6 +156,11 @@ class BackupFolder {
   /// part of a backup on its way.
   final bool shared;
 
+  /// Whether another device's copies are in it: then it's [shared] whatever
+  /// kind of place it is (Documents kept in step by OneDrive).
+  bool get _hasOthers =>
+      _paths().any((p) => !p.startsWith('$_backups${DeviceId.current}/'));
+
   /// The copies read before, by path: one never changes once written.
   final Map<String, BackupCopy> _known;
 
@@ -163,9 +170,6 @@ class BackupFolder {
   /// How old an unused file must be to be deleted from a [shared] place:
   /// another device may still be uploading the backup that names it.
   static const grace = Duration(days: 7);
-
-  /// How long the copy from before a restore stays.
-  static const undo = Duration(days: 30);
 
   static const _atOnce = 4;
 
@@ -212,12 +216,15 @@ class BackupFolder {
   /// Lists the folder, made first if it isn't there.
   Future<void> open() async {
     await drive.prepare();
+    await _list();
+    _known.removeWhere((p, _) => !_items.containsKey(p));
+  }
+
+  Future<void> _list() async {
+    final found = await drive.listAll();
     _items
       ..clear()
-      ..addEntries([
-        for (final i in await drive.listAll()) MapEntry(i.path, i),
-      ]);
-    _known.removeWhere((p, _) => !_items.containsKey(p));
+      ..addEntries([for (final i in found) MapEntry(i.path, i)]);
   }
 
   /// Whether [f]'s content is in the folder, whole.
@@ -249,10 +256,14 @@ class BackupFolder {
     return out..sort((a, b) => b.made.compareTo(a.made));
   }
 
-  /// [deviceId]'s copy that's kept current; null when there's none.
+  /// [deviceId]'s copy that's kept current; null when there's none. (One
+  /// dated later than now isn't: the clock was ahead.)
   Future<BackupCopy?> latest(String deviceId) async {
     for (final p in _paths(deviceId)) {
-      if (nameOf(p)?.kept ?? true) continue;
+      final name = nameOf(p);
+      if (name == null || name.kept || name.made.isAfter(DateTime.now())) {
+        continue;
+      }
       return _read(p);
     }
     return null;
@@ -280,15 +291,17 @@ class BackupFolder {
 
   /// Deletes [deviceId]'s copies that [Checkpoints] doesn't keep (never
   /// one the user keeps, or whose name doesn't say when it was made), then
-  /// the files nothing names any more. The last one from before the library
-  /// was [replaced] by a restore stays for [undo], and [current] whatever
+  /// the files nothing names any more. The last one from before each time the
+  /// library was replaced stays for [LibraryReplaced.kept]: the one [undo]
+  /// names, or the newest from before that date. So does [current] whatever
   /// its date: an older one made while the clock was ahead has a later one.
   Future<void> prune(
     String deviceId, {
     required CheckpointEvery? every,
     required int keep,
     BackupCopy? current,
-    DateTime? replaced,
+    Map<DateTime, String?> undo = const {},
+    Iterable<BackupFile> needed = const [],
     DateTime? now,
   }) async {
     final made = {
@@ -296,16 +309,60 @@ class BackupFolder {
         if (nameOf(p) case (:final made, kept: false)) p: made,
     };
     final stay = Checkpoints.keep(made.values, every: every, keep: keep);
-    if (replaced != null &&
-        (now ?? DateTime.now()).difference(replaced) < undo) {
-      final before = made.values.where((t) => t.isBefore(replaced)).toList()
-        ..sort();
+    for (final MapEntry(key: at, value: copy) in undo.entries) {
+      if (!LibraryReplaced.recent(at, now: now)) continue;
+      if (made[copy] case final t?) {
+        stay.add(t);
+        continue;
+      }
+      final before = made.values.where((t) => t.isBefore(at)).toList()..sort();
       if (before.isNotEmpty) stay.add(before.last);
     }
-    await _remove([
-      for (final MapEntry(key: p, value: at) in made.entries)
-        if (!stay.contains(at) && (current == null || p != pathOf(current))) p,
-    ], now: now);
+    await _remove(
+      [
+        for (final MapEntry(key: p, value: at) in made.entries)
+          if (!stay.contains(at) && (current == null || p != pathOf(current)))
+            p,
+      ],
+      needed: needed,
+      now: now,
+    );
+  }
+
+  /// Clears a full place as [prune] would after a save, but before it: the
+  /// newest whole copy stays, whatever its date, and so do the files of the
+  /// backup on its way ([needed]). Without a whole copy nothing goes. Whether
+  /// anything did.
+  Future<bool> makeRoom(
+    String deviceId, {
+    required CheckpointEvery? every,
+    required int keep,
+    required Iterable<BackupFile> needed,
+    Map<DateTime, String?> undo = const {},
+  }) async {
+    final now = DateTime.now();
+    final paths = _paths(deviceId);
+    BackupCopy? good;
+    for (final p in [
+      ...paths.where((p) => !(nameOf(p)?.made.isAfter(now) ?? true)),
+      ...paths.where((p) => nameOf(p)?.made.isAfter(now) ?? false),
+    ]) {
+      final copy = await _read(p);
+      if (copy == null || !copy.files.every(has)) continue;
+      good = copy;
+      break;
+    }
+    if (good == null) return false;
+    final before = _items.length;
+    await prune(
+      deviceId,
+      every: every,
+      keep: keep,
+      current: good,
+      undo: undo,
+      needed: needed,
+    );
+    return _items.length < before;
   }
 
   /// Deletes [copies], and the files only they had. Only in a folder just
@@ -315,7 +372,11 @@ class BackupFolder {
       if (_items.containsKey(pathOf(c))) pathOf(c),
   ]);
 
-  Future<void> _remove(List<String> paths, {DateTime? now}) async {
+  Future<void> _remove(
+    List<String> paths, {
+    Iterable<BackupFile> needed = const [],
+    DateTime? now,
+  }) async {
     if (paths.isEmpty) return;
     // Read while they're still there, for what they alone had.
     final gone = <BackupFile>[
@@ -326,11 +387,20 @@ class BackupFolder {
       _items.remove(p);
       _known.remove(p);
     }
-    final used = <String>{};
-    for (final p in _paths()) {
+    // Listed again: another device may have added a copy since, naming files
+    // that were nobody's. (A listing can be a moment behind: the copies known
+    // stay, and the ones just deleted are gone.)
+    final known = [..._paths()];
+    await _list();
+    paths.forEach(_items.remove);
+    final used = {for (final f in needed) fileAt(f.hash)};
+    for (final p in {...known, ..._paths()}) {
       final copy = await _read(p);
-      // Any file may be its own.
-      if (copy == null) return;
+      // Any file may be its own, unless it's gone.
+      if (copy == null) {
+        if (_items.containsKey(p)) return;
+        continue;
+      }
       used.addAll([for (final f in copy.files) fileAt(f.hash)]);
     }
     // The library itself is this device's alone, and a new one comes with
@@ -339,11 +409,12 @@ class BackupFolder {
       for (final f in gone)
         if (LibraryPack.isLibrary(f.path)) fileAt(f.hash),
     };
+    final waits = shared || _hasOthers;
     final before = (now ?? DateTime.now()).subtract(grace);
     for (final i in [..._items.values]) {
       if (!_file.hasMatch(i.path) || used.contains(i.path)) continue;
       // Without a date it can't be told from one just uploaded.
-      if (shared &&
+      if (waits &&
           !own.contains(i.path) &&
           !(i.modified?.isBefore(before) ?? false)) {
         continue;

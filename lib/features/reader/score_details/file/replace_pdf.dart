@@ -14,6 +14,7 @@ import '../../../pages/page_editor_actions.dart';
 import '../../../trash/earlier_version_actions.dart';
 import '../../annotation/ink/ink_model.dart';
 import '../../annotation/layers/score_layers.dart';
+import '../../marks/bookmark_items.dart';
 import '../../marks/score_marks.dart';
 import '../../practice/practice_cues.dart';
 
@@ -123,6 +124,7 @@ Future<EarlierVersion?> replaceScorePdf(
     throw StateError('Its pages are being changed');
   }
   try {
+    adoptStrayPieces(now);
     final before = Library.isMissing(now)
         ? null
         : await keepEarlierVersion(

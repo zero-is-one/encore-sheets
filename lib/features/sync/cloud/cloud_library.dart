@@ -1,0 +1,44 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import '../model/snapshot.dart';
+import 'cloud_folder.dart';
+
+/// Why a folder can't be synced with.
+enum FolderProblem {
+  /// It has files but no library: not a sync folder.
+  notSyncFolder,
+
+  /// A newer app version wrote it.
+  newerVersion,
+}
+
+class FolderError implements Exception {
+  const FolderError(this.problem);
+
+  final FolderProblem problem;
+
+  @override
+  String toString() => 'FolderError: ${problem.name}';
+}
+
+/// The folder's `library.json`: its library and file index. Throws a
+/// [FolderError] when it isn't one this app can read.
+({Snapshot snapshot, FolderIndex index, List<String> writes}) parseLibrary(
+  Uint8List bytes,
+) {
+  final j = (jsonDecode(utf8.decode(bytes)) as Map).cast<String, Object?>();
+  if (j['format'] != CloudFolder.format) {
+    throw const FolderError(FolderProblem.notSyncFolder);
+  }
+  if ((j['version'] as int? ?? 0) > Snapshot.version) {
+    throw const FolderError(FolderProblem.newerVersion);
+  }
+  return (
+    snapshot: Snapshot.fromJson(((j['library'] as Map?) ?? const {}).cast()),
+    index: FolderIndex.fromJson(((j['index'] as Map?) ?? const {}).cast()),
+    writes: [
+      ...((j[CloudFolder.writes] as List?) ?? const []).whereType<String>(),
+    ],
+  );
+}

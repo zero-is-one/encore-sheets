@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/l10n/l10n.dart';
+import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
@@ -293,6 +294,20 @@ void main() {
     expect(hub.scoreOpened(3), 1);
     expect(fake.sent.single.$2, 'b1');
     expect(hub.scoreOpened(99), 0);
+  });
+
+  test("a score in the Trash doesn't take its trigger's messages", () {
+    Library.shared = Library.sample();
+    final id = Library.shared.scores.first.id;
+    final m = MidiMessage.fromBytes([0x90, 61, 1]);
+    hub
+      ..of(id).trigger = m
+      ..bind(ReaderAction.markup, m);
+    expect(hub.scoreFor(m), id);
+    Library.shared.trashScores([id]);
+    expect(hub.scoreFor(m), isNull);
+    Library.shared.recover(id);
+    expect(hub.scoreFor(m), id);
   });
 
   test('saves bindings and score MIDI', () {

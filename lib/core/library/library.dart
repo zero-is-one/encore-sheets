@@ -22,6 +22,7 @@ import '../storage/app_storage.dart';
 import '../storage/db/library_db.dart' as db;
 import '../storage/db/search_db.dart' show SearchDb;
 import '../storage/db/sort_keys.dart';
+import '../storage/library_arrival.dart';
 import '../storage/pending_files.dart';
 import '../storage/replace_file.dart';
 import '../storage/save_trouble.dart';
@@ -81,6 +82,7 @@ class Library extends ChangeNotifier {
     Map<String, DateTime> goneScores = const {},
     Map<String, DateTime> goneSetlists = const {},
     Map<String, DateTime> goneLibraries = const {},
+    Map<String, DateTime> recoveredSetlists = const {},
     String current = '',
     Map<String, List<int>> recents = const {},
     this.activeSetlistId,
@@ -112,7 +114,8 @@ class Library extends ChangeNotifier {
            ),
        ],
        _goneScores = {...goneScores},
-       _goneSetlists = {...goneSetlists};
+       _goneSetlists = {...goneSetlists},
+       _recoveredSetlists = {...recoveredSetlists};
 
   /// The sample library (16 scores, 4 setlists), all reading the bundled
   /// test score.
@@ -183,6 +186,9 @@ class Library extends ChangeNotifier {
   final List<TrashedSetlist> _setlistTrash;
   final Map<String, DateTime> _goneScores;
   final Map<String, DateTime> _goneSetlists;
+
+  /// See [LibrarySetlistTrash.recoveredSetlists].
+  final Map<String, DateTime> _recoveredSetlists;
   List<MusicLibrary> _libraries;
   final Map<String, DateTime> _goneLibraries;
 

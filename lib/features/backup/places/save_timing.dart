@@ -1,3 +1,5 @@
+import 'package:clock/clock.dart';
+
 import 'backup_place.dart';
 
 /// When a change is saved to each place: a moment after the last one, not
@@ -33,7 +35,7 @@ class SaveTiming {
 
   /// Something changed just now.
   void touched() {
-    _last = DateTime.now();
+    _last = clock.now();
     _first ??= _last;
   }
 
@@ -46,7 +48,7 @@ class SaveTiming {
 
   /// A save to the place [id] was tried, and put in [sent] bytes.
   void tried(String id, {int sent = 0}) =>
-      _tried[id] = (at: DateTime.now(), sent: sent);
+      _tried[id] = (at: clock.now(), sent: sent);
 
   void forget(String id) => _tried.remove(id);
 
@@ -58,12 +60,17 @@ class SaveTiming {
     return more > _gapMost ? _gapMost : more;
   }
 
+  /// How long ago [at] was, also after the clock was set back: a save must
+  /// not wait until it's caught up.
+  static Duration _since(DateTime at, DateTime now) =>
+      now.isBefore(at) ? _gapMost : now.difference(at);
+
   /// Whether the changes should go to [p] now. [away]: the app is being
   /// put away. [retry]: what kept it from being reached may have passed.
   bool due(BackupPlace p, {bool away = false, bool retry = false}) {
-    final now = DateTime.now();
+    final now = clock.now();
     if (_tried[p.id] case (:final at, :final sent)) {
-      final since = now.difference(at);
+      final since = _since(at, now);
       if (away) return since > const Duration(minutes: 1);
       if (retry && p.problem != null) {
         return since > const Duration(seconds: 30);
@@ -72,8 +79,8 @@ class SaveTiming {
     }
     if (away || retry) return true;
     final last = _last;
-    if (last == null || now.difference(last) >= _quiet) return true;
+    if (last == null || _since(last, now) >= _quiet) return true;
     final first = _first;
-    return first != null && now.difference(first) >= _longest;
+    return first != null && _since(first, now) >= _longest;
   }
 }

@@ -255,8 +255,8 @@ extension _Scroll on ScoreViewState {
     if (!widget.scrollMode || !_scroll.hasClients) return false;
     if (_scrollHeld) return true;
     final p = _scroll.position;
-    final max = onward ? p.maxScrollExtent : _ownMax(p);
-    if (p.pixels >= max - 1) return false;
+    final max = onward || fraction < 0 ? p.maxScrollExtent : _ownMax(p);
+    if (fraction > 0 && p.pixels >= max - 1) return false;
     _scrollAsked = null;
     _movingOn = true;
     _scroll.jumpTo(

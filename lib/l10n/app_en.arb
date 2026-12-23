@@ -8296,6 +8296,10 @@
   "@backupPlaceGone": {
     "description": "Page of a cloud place whose account was disconnected."
   },
+  "backupPlaceDamaged": "Encore found damage in your library, so the backup here stays as it was. Close Encore and open it again to repair it.",
+  "@backupPlaceDamaged": {
+    "description": "Page of a backup place: why nothing is saved there now. The library's database on this device is damaged; the app offers to repair it at the next launch. 'Encore' is the app."
+  },
   "backupOthersFine": "Your other places are up to date.",
   "@backupOthersFine": {
     "description": "Page of a place with a problem, after what is wrong."
@@ -8909,7 +8913,7 @@
   },
   "backupIncludeAppSettings": "App settings",
   "@backupIncludeAppSettings": {
-    "description": "Backup dialog, Create panel: switch; when on, backups hold the app settings (preferences, assistant connections, search history, import options). Applies to every backup, manual and automatic."
+    "description": "Backup dialog, Create panel: switch; when on, backups hold the app settings (preferences, search history, import options). Applies to every backup, manual and automatic."
   },
   "backupIncludeBindings": "Pedal & MIDI bindings",
   "@backupIncludeBindings": {
@@ -8976,6 +8980,10 @@
   "backupRestored": "Library restored",
   "@backupRestored": {
     "description": "Toast after a backup or snapshot was restored."
+  },
+  "backupRestoredKept": "Library restored. This backup lacked some PDFs, so the ones on this device were kept",
+  "@backupRestoredKept": {
+    "description": "Short note over the app after a backup was restored. Some PDFs couldn't be read when the backup was made, so it lacks them; the ones on this device were left in place."
   },
   "backupRestoreFailed": "Restore failed. {error}",
   "@backupRestoreFailed": {
@@ -11566,6 +11574,10 @@
       }
     }
   },
+  "pagesStillChanging": "The pages are still being changed. Try again in a moment.",
+  "@pagesStillChanging": {
+    "description": "Toast when Rearrange is opened while an Undo, a restored version or an AI assistant is still rewriting the score's pages: the page editor doesn't open."
+  },
   "importFromFilesTitle": "From Files",
   "@importFromFilesTitle": {
     "description": "Import menu item: pick files to import (PDFs, images, documents, music notation) from the device."
@@ -12522,6 +12534,16 @@
   "importResultsAllAdded": "Every file was added.",
   "@importResultsAllAdded": {
     "description": "Import results dialog: shown when no file failed or was skipped."
+  },
+  "importTunesLeftOut": "{count, plural, =1{1 tune couldn’t be read and was left out} other{{count} tunes couldn’t be read and were left out}}",
+  "@importTunesLeftOut": {
+    "description": "Import results, under an ABC music notation file's name: how many of its tunes (pieces of music) couldn't be read. Its other tunes were imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   },
   "importProblemEmpty": "The file is empty",
   "@importProblemEmpty": {
@@ -15273,6 +15295,14 @@
   "cloudRestoreStopped": "The download stopped. Encore tries again by itself.",
   "@cloudRestoreStopped": {
     "description": "Under cloudRestoreOngoing when downloading failed."
+  },
+  "cloudRestoreGiveUp": "Stop downloading",
+  "@cloudRestoreGiveUp": {
+    "description": "Button on the card about a restore whose downloads stopped (the account may be gone): gives up on the files that haven't come yet. Asks first (cloudRestoreGiveUpAsk). Also the confirming button. Keep short."
+  },
+  "cloudRestoreGiveUpAsk": "The PDFs and recordings that haven’t come yet will be missing here. The backup still has them, and new backups can start again.",
+  "@cloudRestoreGiveUpAsk": {
+    "description": "Question after cloudRestoreGiveUp: what giving up on a restore's downloads means. The backup itself isn't changed; nothing is backed up while a restore still waits for files."
   },
   "cloudRestoreTooNew": "This backup is from a newer version of Encore Sheets. Update the app, then try again.",
   "@cloudRestoreTooNew": {

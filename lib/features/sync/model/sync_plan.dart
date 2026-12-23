@@ -33,6 +33,7 @@ sealed class SyncOp {
       'put' => PutScore(
         SideScore.fromJson(j['uid']! as String, (j['score']! as Map).cast()),
         isNew: j['new'] == true,
+        keepsNewer: j['keep'] == true,
       ),
       'trash' => TrashScore(
         uid: j['uid']! as String,
@@ -60,10 +61,14 @@ sealed class SyncOp {
 
 /// Adds score [score], or replaces the parts of it [score] carries.
 class PutScore extends SyncOp {
-  const PutScore(this.score, {required this.isNew});
+  const PutScore(this.score, {required this.isNew, this.keepsNewer = false});
 
   final SideScore score;
   final bool isNew;
+
+  /// A new score that side has in its Trash comes back with the parts that
+  /// were changed later there. (Else it's replaced, as a backup asks for.)
+  final bool keepsNewer;
 
   Set<ScoreSection> get sections => score.sections.keys.toSet();
 
@@ -72,17 +77,27 @@ class PutScore extends SyncOp {
     'op': 'put',
     'uid': score.uid,
     'new': isNew,
+    if (keepsNewer) 'keep': true,
     'score': score.toJson(),
   };
 }
 
 /// Moves score [uid] to the Trash (it was deleted [at]).
 class TrashScore extends SyncOp {
-  const TrashScore({required this.uid, required this.title, required this.at});
+  const TrashScore({
+    required this.uid,
+    required this.title,
+    required this.at,
+    this.parent = '',
+  });
 
   final String uid;
   final String title;
   final DateTime at;
+
+  /// The score a piece is from ('' otherwise). Only for the preview: it
+  /// isn't sent.
+  final String parent;
 
   @override
   Map<String, Object?> toJson() => {
@@ -230,12 +245,22 @@ class SidePlan {
 Lane laneOf(ScoreSection section) => switch (section) {
   ScoreSection.document || ScoreSection.details => Lane.details,
   ScoreSection.groups => Lane.groups,
-  // No longer compared: scores have no display options of their own.
+  // Only a date, never compared.
   ScoreSection.display => Lane.details,
   ScoreSection.midi => Lane.midi,
   ScoreSection.annotations => Lane.annotations,
   ScoreSection.audio => Lane.audio,
 };
+
+/// A score whose two sides show different pages. [to]: the side that gets
+/// the other's; null when each keeps its own. [had]: the score and its
+/// pieces as each side has them, by uid.
+class OtherPages {
+  const OtherPages({required this.to, required this.had});
+
+  final SyncSide? to;
+  final Map<SyncSide, Map<String, SideScore>> had;
+}
 
 /// What a sync will do to each side.
 class SyncPlan {
@@ -259,6 +284,9 @@ class SyncPlan {
   /// What was settled by comparing the two sides' dates, so by their
   /// clocks.
   final Set<({Lane lane, String uid})> byClock = {};
+
+  /// Scores that don't show the same pages on both sides, by uid.
+  final Map<String, OtherPages> otherPages = {};
 
   /// Lines for the status log, in order.
   final List<SyncEvent> log = [];

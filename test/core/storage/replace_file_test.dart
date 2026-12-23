@@ -31,6 +31,46 @@ void main() {
     expect(tmp.listSync(), hasLength(1));
   });
 
+  test(
+    'a copy of the old one that cannot be deleted is not put back',
+    () async {
+      // Large, so that writing it takes a while.
+      final large = Uint8List(1 << 24);
+      final open = file.openSync();
+      // Another program looks at the copy as soon as it's there.
+      RandomAccessFile? held;
+      final before = File('${file.path}.before.tmp');
+      final writing = replaceFile(file, large);
+      while (held == null) {
+        try {
+          held = before.openSync();
+        } on FileSystemException {
+          await Future<void>.delayed(Duration.zero);
+        }
+      }
+      await writing;
+      expect(file.lengthSync(), large.length);
+      expect(before.existsSync(), isTrue);
+
+      // Still open at the next launch.
+      await finishReplacing(tmp);
+      expect(file.lengthSync(), large.length);
+
+      held.closeSync();
+      open.closeSync();
+      await finishReplacing(tmp);
+      expect(file.lengthSync(), large.length);
+      expect(tmp.listSync(), hasLength(1));
+
+      // The next one is put back again when it's cut short.
+      file.renameSync(before.path);
+      file.writeAsStringSync('n');
+      await finishReplacing(tmp);
+      expect(file.lengthSync(), large.length);
+    },
+    skip: !Platform.isWindows,
+  );
+
   test('a file closed on half-written goes back to the old one', () async {
     file.renameSync('${file.path}.before.tmp');
     file.writeAsStringSync('n');

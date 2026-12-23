@@ -53,7 +53,7 @@ SongSheet parseSongSheet(String text, {bool chords = true}) {
   final lines = <SheetLine>[];
   for (final raw
       in text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n')) {
-    final line = raw.trimRight();
+    final line = _withoutTabs(raw).trimRight();
     final directive = RegExp(r'^\s*\{([^:}]+)(?::\s*(.*?))?\s*\}\s*$')
         .firstMatch(line);
     if (directive != null) {
@@ -99,6 +99,18 @@ SongSheet parseSongSheet(String text, {bool chords = true}) {
     composer: composer,
     lines: lines,
   );
+}
+
+/// [line] with its tabs as the spaces up to the next eighth column, as text
+/// editors show them: chords stay over the words they were put over.
+String _withoutTabs(String line) {
+  if (!line.contains('\t')) return line;
+  final out = StringBuffer();
+  for (final (i, part) in line.split('\t').indexed) {
+    if (i > 0) out.write(' ' * (8 - out.length % 8));
+    out.write(part);
+  }
+  return out.toString();
 }
 
 bool _blank(SheetLine l) =>

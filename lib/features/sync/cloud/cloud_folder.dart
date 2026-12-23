@@ -41,7 +41,8 @@ abstract final class CloudFolder {
     return '$kind/$cut ($id)${ext.isEmpty ? '' : '.$ext'}';
   }
 
-  /// Where the file [hash] waits while another still has its place [path]:
+  /// Where the file [hash] is until the library with it is written; it then
+  /// gets its place [path]:
   /// `scores/<title> (<id>) ~<hash>.pdf`.
   static String beside(String path, String hash) {
     final tag = ' ~${hash.length > 8 ? hash.substring(0, 8) : hash}';
@@ -50,6 +51,13 @@ abstract final class CloudFolder {
         ? '$path$tag'
         : '${path.substring(0, dot)}$tag${path.substring(dot)}';
   }
+
+  static final _named = RegExp(
+    r'^(scores|audio|papers)/[^/]* \([0-9a-f]{8}\)(\.[^./]*)?$',
+  );
+
+  /// Whether [path] is one [pathFor] made: not dropped in by hand either.
+  static bool isNamed(String path) => _named.hasMatch(path);
 
   static final _beside = RegExp(r'\([^()]*\) ~[0-9a-f]{8}(\.[^./]*)?$');
 

@@ -52,9 +52,11 @@ void main() {
       )
       ..trashScores([gone.id]);
     final j = lib.toJson();
-    ((j['trash']! as List).single as Map)['deletedAt'] = DateTime.now()
-        .subtract(const Duration(days: Library.keepDays + 1))
-        .toIso8601String();
+    final t = ((j['trash']! as List).single as Map)
+      ..['deletedAt'] = DateTime.now()
+          .subtract(const Duration(days: Library.keepDays + 1))
+          .toIso8601String();
+    (t['score'] as Map).remove('updatedAt');
     lib = Library.shared = Library.fromJson(j)..purgeExpired();
     expect(lib.trash, isEmpty);
     expect(lib.setlists.single.scoreIds, [kept.id]);
@@ -83,15 +85,47 @@ void main() {
     // Once those are over, sync still hears when it was deleted.
     final j = lib.toJson();
     for (final kind in ['trash', 'setlistTrash']) {
-      ((j[kind]! as List).single as Map)['arrivedAt'] = DateTime.now()
-          .subtract(const Duration(days: Library.keepDays + 1))
-          .toIso8601String();
+      final t = ((j[kind]! as List).single as Map)
+        ..['arrivedAt'] = DateTime.now()
+            .subtract(const Duration(days: Library.keepDays + 1))
+            .toIso8601String();
+      for (final item in ['score', 'setlist']) {
+        (t[item] as Map?)
+          ?..remove('addedAt')
+          ..remove('updatedAt');
+      }
     }
     final later = Library.shared = Library.fromJson(j)..purgeExpired();
     expect(later.trash, isEmpty);
     expect(later.trashedSetlists, isEmpty);
     expect(later.erasedScores, {s.uid: deleted});
     expect(later.erasedSetlists, {l.uid: deleted});
+  });
+
+  test('what was deleted while the clock was behind gets its days once it is '
+      'right again', () async {
+    final s = add('Waltz');
+    final l = Library.shared.saveSetlist(
+      const Setlist(id: 'new', name: 'Gig', meta: '', scoreIds: []),
+    );
+    Library.shared
+      ..trashScores([s.id])
+      ..deleteSetlist(l.id);
+    final j = Library.shared.toJson();
+    for (final kind in ['trash', 'setlistTrash']) {
+      ((j[kind]! as List).single as Map)['deletedAt'] =
+          '2020-01-01T00:00:00.000';
+    }
+    await Library.replaceWith(Library.fromJson(j));
+    await Library.load();
+    expect(Trash.shared.items.single.daysLeft, Library.keepDays);
+    expect(Trash.shared.setlists.single.daysLeft, Library.keepDays);
+
+    // From then on, not from each launch.
+    final since = Library.shared.trash.single.keptSince;
+    await AppStorage.flush();
+    await Library.load();
+    expect(Library.shared.trash.single.keptSince, since);
   });
 
   test('a recovered score leaves a library deleted meanwhile', () {

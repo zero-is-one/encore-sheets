@@ -13,6 +13,7 @@ import '../../import/cloud/cloud_accounts.dart';
 import '../places/backup_places.dart';
 import '../places/library_restore.dart';
 import 'backup_hero.dart';
+import 'inline_confirm.dart';
 
 /// What backup has to say over the score: how far a restore's downloads
 /// are, or, once, that the library is only on this device. Nothing
@@ -99,6 +100,16 @@ class BackupNotice extends StatelessWidget {
     );
   }
 
+  /// Goes on with the restore, also from an account connected since. Still
+  /// signed out: Backup has Sign in again.
+  Future<void> _retry(BuildContext context) async {
+    final restore = LibraryRestore.shared;
+    await restore.resume();
+    if (context.mounted && restore.error != null && _signedOut(restore.from)) {
+      onSetUp();
+    }
+  }
+
   static bool _signedOut(BackupWhere? from) =>
       from?.kind == PlaceKind.cloud &&
       (BackupPlaces.accountOf(from!)?.signedOut ?? true);
@@ -166,19 +177,58 @@ class BackupNotice extends StatelessWidget {
             restore.totalFiles,
           ),
         ),
-        if (stopped)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: SoftButton(
-              label: l10n.commonRetry,
-              height: 40,
-              radius: 12,
-              // Signed out: Backup has Sign in again.
-              onTap: _signedOut(restore.from)
-                  ? onSetUp
-                  : () => unawaited(restore.resume()),
-            ),
-          ),
+        if (stopped) _Stopped(onRetry: () => unawaited(_retry(context))),
+      ],
+    );
+  }
+}
+
+/// What to do about a restore's downloads that stopped: try again, or give
+/// up on them.
+class _Stopped extends StatefulWidget {
+  const _Stopped({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  State<_Stopped> createState() => _StoppedState();
+}
+
+class _StoppedState extends State<_Stopped> {
+  bool _asking = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (_asking) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: InlineConfirm(
+          message: l10n.cloudRestoreGiveUpAsk,
+          confirmLabel: l10n.cloudRestoreGiveUp,
+          destructive: true,
+          onConfirm: LibraryRestore.shared.giveUp,
+          onCancel: () => setState(() => _asking = false),
+        ),
+      );
+    }
+    return Wrap(
+      alignment: WrapAlignment.end,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        SoftButton(
+          label: l10n.cloudRestoreGiveUp,
+          height: 40,
+          radius: 12,
+          onTap: () => setState(() => _asking = true),
+        ),
+        SoftButton(
+          label: l10n.commonRetry,
+          height: 40,
+          radius: 12,
+          onTap: widget.onRetry,
+        ),
       ],
     );
   }

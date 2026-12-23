@@ -115,6 +115,33 @@ void main() {
     expect((await folder.list()).last.scores, 16);
   });
 
+  test('files another device’s copy names since stay', () async {
+    final file = (path: 'scores/1.pdf', hash: 'a' * 40, size: 1);
+    BackupCopy copy(String device, int day, List<BackupFile> files) =>
+        BackupCopy(
+          deviceId: device,
+          deviceName: device,
+          made: DateTime(2026, 12, day),
+          scores: 1,
+          setlists: 0,
+          files: files,
+        );
+    final at = BackupFolder.fileAt(file.hash);
+    drive.put(at, 'x', DateTime(2020));
+    await folder.open();
+    await folder.add(copy('a', 1, [file]));
+    await folder.add(copy('a', 2, const []));
+    // It has the file already, so it only adds its copy.
+    final other = BackupFolder(drive);
+    await other.open();
+    final theirs = copy('b', 3, [file]);
+    await other.add(theirs);
+    await folder.prune('a', every: null, keep: 0);
+    expect(drive.files, contains(at));
+    await other.remove([theirs]);
+    expect(drive.files, isNot(contains(at)));
+  });
+
   test('leaves other devices, and names it can’t read, alone', () async {
     const odd = [
       'backups/a/2020.json',

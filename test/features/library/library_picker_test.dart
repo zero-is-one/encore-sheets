@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/window_mode.dart';
 import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +53,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Rename library…'), findsOneWidget);
     expect(find.text('Delete library…'), findsNothing);
+  });
+
+  testWidgets("a score window's menu only shows the libraries", (tester) async {
+    WindowMode.scoreWindow = true;
+    addTearDown(() => WindowMode.scoreWindow = false);
+    await _pump(tester);
+    await _openMenu(tester);
+    expect(find.text('My library'), findsNWidgets(2));
+    expect(find.text('New library…'), findsNothing);
+    expect(find.byTooltip('Library options'), findsNothing);
   });
 
   testWidgets('more libraries: a row of names that switches', (tester) async {

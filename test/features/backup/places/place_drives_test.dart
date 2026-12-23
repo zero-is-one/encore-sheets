@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:encore_sheets/core/device_id.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
 import 'package:encore_sheets/features/backup/places/backup_place.dart';
 import 'package:encore_sheets/features/backup/places/folder_drive.dart';
@@ -28,7 +29,7 @@ void main() {
   }
 
   BackupCopy copy(int day) => BackupCopy(
-    deviceId: 'me',
+    deviceId: DeviceId.current,
     deviceName: 'Here',
     made: DateTime.utc(2026, 1, day),
     scores: 1,
@@ -54,7 +55,10 @@ void main() {
     await folder.add(copy(1));
     await folder.add(copy(2));
     await folder.remove([copy(1)]);
-    expect(Directory('$at/backups/me').listSync(), hasLength(1));
+    expect(
+      Directory('$at/backups/${DeviceId.current}').listSync(),
+      hasLength(1),
+    );
     expect(mine.every((f) => f.existsSync()), isTrue);
   });
 
@@ -79,6 +83,53 @@ void main() {
     expect(File('${tmp.path}/$unused').existsSync(), isFalse);
     expect(half.existsSync(), isFalse);
     expect(mine.every((f) => f.existsSync()), isTrue);
+  });
+
+  test('a folder another device’s copies are in too keeps what’s new and '
+      'nobody’s yet', () async {
+    final folder = await open();
+    BackupCopy of(String device, int day) => BackupCopy(
+      deviceId: device,
+      deviceName: device,
+      made: DateTime.utc(2026, 1, day),
+      scores: 1,
+      setlists: 0,
+      files: const [],
+    );
+    final at = '${BackupFolder.name}/$unused';
+    for (final d in [1, 2, 3]) {
+      await folder.add(of(DeviceId.current, d));
+    }
+    await folder.add(of('other', 1));
+    final file = put(at);
+    await folder.open();
+    await folder.remove([of(DeviceId.current, 1)]);
+    expect(file.existsSync(), isTrue);
+    await folder.remove([of('other', 1), of(DeviceId.current, 2)]);
+    expect(file.existsSync(), isFalse);
+  });
+
+  test('a copy of a backups folder on another drive is found, and its own '
+      'folder there goes first', () async {
+    Future<BackupFolder> onDrive() async {
+      final where = (kind: PlaceKind.folder, ref: tmp.path);
+      final folder = BackupFolder(await PlaceDrives.open(where));
+      await folder.open();
+      return folder;
+    }
+
+    final own = Directory('${tmp.path}/${BackupFolder.name}');
+    final copied = BackupFolder(FolderDrive(tmp));
+    await copied.open();
+    await copied.add(copy(1));
+    expect(await (await onDrive()).list(), hasLength(1));
+    expect(own.existsSync(), isFalse);
+
+    final beside = BackupFolder(FolderDrive(own));
+    await beside.open();
+    await beside.add(copy(2));
+    await beside.add(copy(3));
+    expect(await (await onDrive()).list(), hasLength(2));
   });
 
   test('a folder ending in a separator, as a drive does', () async {

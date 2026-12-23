@@ -17,7 +17,13 @@ extension on Planner {
   Future<void> _scores() async {
     final uids = {...here.scores.keys, ...there.scores.keys}.toList()
       ..sort((a, b) => _titleOf(a).compareTo(_titleOf(b)));
-    for (final uid in uids) {
+    // Books first: their pieces go by the pages the book gets.
+    bool piece(String uid) => (here.scores[uid] ?? there.scores[uid])!.isItem;
+    for (final uid in [
+      for (final uid in uids)
+        if (!piece(uid)) uid,
+      ...uids.where(piece),
+    ]) {
       final a = here.scores[uid];
       final b = there.scores[uid];
       _log(SyncEventKind.comparing, name: (a ?? b)!.title);
@@ -29,6 +35,20 @@ extension on Planner {
         await _oneSide(SyncSide.there, b!, here.goneScores[uid]);
       }
     }
+    _holdPages();
+    // Listed by title all the same.
+    final place = {for (final (i, uid) in uids.indexed) uid: i};
+    int placeOf(SyncOp o) => switch (o) {
+      PutScore(:final score) => place[score.uid]!,
+      TrashScore(:final uid) => place[uid]!,
+      _ => -1,
+    };
+    for (final side in SyncSide.values) {
+      mergeSort(
+        plan.of(side).ops,
+        compare: (a, b) => placeOf(a).compareTo(placeOf(b)),
+      );
+    }
   }
 
   String _titleOf(String uid) =>
@@ -38,9 +58,14 @@ extension on Planner {
   /// it never had it, as far as it knows).
   Future<void> _oneSide(SyncSide side, SideScore x, DateTime? goneAt) async {
     final other = side.other;
-    // Unchanged since the last sync, the deletion is what's new.
+    // Unchanged since the last sync, the deletion is what's new; unless it
+    // was recovered after that.
+    final back = x.sections[ScoreSection.display]?.at;
     final untouched =
-        goneAt != null && options.rule == MergeRule.newest && _untouched(x);
+        goneAt != null &&
+        options.rule == MergeRule.newest &&
+        !(back?.isAfter(goneAt) ?? false) &&
+        _untouched(x);
     final deleted =
         goneAt != null && (untouched || goneAt.isAfter(x.lastEdited));
     if (goneAt != null && options.rule == MergeRule.newest && !untouched) {
@@ -117,14 +142,34 @@ extension on Planner {
     return memory != null;
   }
 
+  /// Whether what was deleted at [goneAt] (null: it wasn't) and brought back
+  /// with parts as old as [edited] goes to the Trash again with the next
+  /// device that hears of the deletion.
+  bool _staysGone(DateTime? goneAt, DateTime edited) =>
+      goneAt != null && !edited.isAfter(goneAt);
+
+  /// The date of a recovery made by this sync of what was deleted at
+  /// [goneAt]: after that, also when a clock is ahead.
+  DateTime _recoveredNow(DateTime goneAt) {
+    final at = _after(goneAt, null);
+    return now.isAfter(at) ? now.toUtc() : at;
+  }
+
   /// Adds [x] to [side], with only the parts the options sync.
   void _add(SyncSide side, SideScore x) {
-    final compared = comparedSections(options);
+    final compared = {...comparedSections(options), ScoreSection.display};
+    final goneAt = _snap(side).goneScores[x.uid];
     final parts = {
       for (final e in x.sections.entries)
         if (compared.contains(e.key))
           e.key: _signed(side, e.key, _keepFile(e.key, e.value, null)),
     };
+    if (_staysGone(goneAt, x.copyWith(sections: parts).lastEdited)) {
+      parts[ScoreSection.display] = SectionValue(
+        at: _recoveredNow(goneAt!),
+        data: null,
+      );
+    }
     plan
         .of(side)
         .ops
@@ -137,13 +182,17 @@ extension on Planner {
               sections: parts,
             ),
             isNew: true,
+            keepsNewer: options.rule == MergeRule.newest,
           ),
         );
     _log(SyncEventKind.adding, name: x.title, uid: x.uid, side: side);
   }
 
   void _trash(SyncSide side, SideScore x, DateTime at) {
-    plan.of(side).ops.add(TrashScore(uid: x.uid, title: x.title, at: at));
+    plan
+        .of(side)
+        .ops
+        .add(TrashScore(uid: x.uid, title: x.title, at: at, parent: x.parent));
     _log(SyncEventKind.trashing, name: x.title, uid: x.uid, side: side);
   }
 

@@ -1,12 +1,14 @@
 import 'dart:convert';
 
+import 'library_arrival.dart';
+
 /// The parts of a backup the user can leave out (when making it) or leave
 /// alone (when restoring it). Everything else is the library, which always
 /// goes in and always comes back.
 enum BackupPart {
-  /// App settings: preferences, assistant connections, cloud accounts,
-  /// search history, import and print options, the piano and tuning, how
-  /// setlists are browsed, Ensemble and sync options.
+  /// App settings: preferences, cloud accounts, search history, import and
+  /// print options, the piano and tuning, how setlists are browsed, Ensemble
+  /// and sync options.
   settings,
 
   /// Pedal and MIDI bindings: the MIDI messages and the keyboard keys
@@ -22,7 +24,6 @@ abstract final class BackupContents {
   /// in the library's database, so they stay with the library.
   static const settingsDocs = {
     'prefs',
-    'ai',
     'cloud-accounts',
     'searches',
     'import-options',
@@ -43,14 +44,18 @@ abstract final class BackupContents {
   static const keysPref = 'keys';
 
   /// Files of this device alone, never backed up or restored: its identity,
-  /// and what it remembers of the peers it synced with and its last syncs
-  /// (`PeerRecords`, `PeerMemory`).
+  /// the AI assistants paired with it (older backups hold them: one revoked
+  /// since mustn't come back), what it remembers of the peers it synced with
+  /// and its last syncs (`PeerRecords`, `PeerMemory`), and a mark only of use
+  /// here ([LibraryArrival]).
   static const deviceOnly = {
     'device.json',
+    'ai.json',
     'backup.json',
     'sync_peers.json',
     'sync_memory.json',
     'cloud_imports.json',
+    LibraryArrival.fileName,
   };
 
   /// The keys of `prefs` that go with the library whatever the parts: the

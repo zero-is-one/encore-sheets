@@ -10,7 +10,6 @@ import '../../app.dart';
 import '../../core/library/library.dart';
 import '../../core/pdf/open_documents.dart';
 import '../../core/storage/backup.dart';
-import '../ai/ai_store.dart';
 import '../import/cloud/cloud_accounts.dart';
 import '../import/paper/own_papers.dart';
 import '../logbook/practice_log.dart';
@@ -18,7 +17,7 @@ import '../midi/midi_hub.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/stamps/stamps.dart';
 import '../reader/marks/score_marks.dart';
-import '../reader/practice/audio_library.dart';
+import '../reader/practice/practice_tools.dart';
 import '../reader/search/page_text_index.dart';
 import '../reader/settings/prefs_store.dart';
 import '../reader/tabs/reader_tabs.dart';
@@ -93,15 +92,17 @@ Future<void> restoreBackupFile(
     final reopen = OpenDocuments.close();
     PageTextIndex.performing(OpenDocuments, true);
     try {
-      await Backups.restoreFile(
-        file,
-        settings: settings,
-        bindings: bindings,
-        replaced: () {
-          // First: the preferences only keep favorites it has.
-          CustomStamps.shared.reload();
-          PrefsStore.load();
-        },
+      await CloudAccounts.shared.through(
+        () => Backups.restoreFile(
+          file,
+          settings: settings,
+          bindings: bindings,
+          replaced: () {
+            // First: the preferences only keep favorites it has.
+            CustomStamps.shared.reload();
+            PrefsStore.load();
+          },
+        ),
       );
     } on Object {
       reopen();
@@ -116,11 +117,11 @@ Future<void> restoreBackupFile(
 /// bindings from disk after a restore, and reopens the home screen on them
 /// in [navigator], the app's.
 Future<void> reloadAfterRestore(NavigatorState navigator) async {
+  PracticeTools.letGo();
   ScoreMarks.clearCache();
   ScoreInk.clearCache();
   // This device's accounts stay connected, whichever the backup had.
   CloudAccounts.shared.mergeRestored();
-  AiStore.shared.load();
   CustomStamps.shared.reload();
   OwnPapers.shared.reload();
   AudioLibrary.reload();

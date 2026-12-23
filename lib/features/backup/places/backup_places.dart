@@ -8,6 +8,8 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/storage/library_check.dart';
+import '../../../core/storage/library_replaced.dart';
 import '../../../core/storage/pending_files.dart';
 import '../../../core/storage/save_trouble.dart';
 import '../../import/cloud/cloud_accounts.dart';
@@ -75,9 +77,6 @@ class BackupPlaces extends ChangeNotifier {
   String? _running;
   bool _stop = false;
 
-  /// How many times each place was told to hold something else: a save
-  /// under way may not have it.
-  final _edits = <String, int>{};
   int _held = 0;
   int _doneBytes = 0;
   int _totalBytes = 0;
@@ -141,6 +140,38 @@ class BackupPlaces extends ChangeNotifier {
   /// Reads what's saved on this device (again when the background backup
   /// may have changed it).
   void load() {
+    _readSettings();
+    var noted = _noteReplaced();
+    if (!LibraryCheck.suspect) {
+      for (final p in _places) {
+        if (p.problem != PlaceProblem.damaged) continue;
+        // Found sound again, or repaired, at launch.
+        p.problem = null;
+        noted = true;
+      }
+    }
+    if (noted) _save();
+  }
+
+  /// Notes in each place the copy to keep for each time the library was
+  /// replaced lately. Whether there was one to note.
+  bool _noteReplaced() {
+    final dates = LibraryReplaced.dates;
+    var noted = false;
+    for (final p in _places) {
+      p.undo.removeWhere((at, _) => !LibraryReplaced.recent(at));
+      for (final at in dates) {
+        if (p.undo.containsKey(at)) continue;
+        p
+          ..undo[at] = p.current
+          ..changed = true;
+        noted = true;
+      }
+    }
+    return noted;
+  }
+
+  void _readSettings() {
     final f = _settings;
     if (f == null || !f.existsSync()) return;
     // Changes that aren't in the file yet stay.
@@ -199,6 +230,7 @@ class BackupPlaces extends ChangeNotifier {
       final at = _places.indexWhere((p) => p.kind == PlaceKind.device);
       _places = [..._places]
         ..insert(at < 0 || !place.away ? _places.length : at, place);
+      _noteReplaced();
     }
     _prompted = true;
     _save();
@@ -233,8 +265,9 @@ class BackupPlaces extends ChangeNotifier {
     if (p == null) return;
     f(p);
     if (contents || !p.manual) {
-      p.changed = true;
-      _edits[id] = (_edits[id] ?? 0) + 1;
+      p
+        ..changed = true
+        ..changes += 1;
     }
     _timing.touched();
     _save();
@@ -251,7 +284,8 @@ class BackupPlaces extends ChangeNotifier {
       p
         ..where = where
         ..since = DateTime.now()
-        ..last = null;
+        ..last = null
+        ..current = null;
       _read.remove(id);
     }
     p
@@ -339,11 +373,14 @@ class BackupPlaces extends ChangeNotifier {
     _save();
   }
 
+  /// Places the user goes on with: their problem counts as over once a save
+  /// really begins.
+  final _resumed = <String>{};
+
   /// Goes on with the place [id]: after [pause], or a problem.
   Future<bool> resume(String id, {bool cellular = false}) {
-    byId(id)
-      ?..paused = false
-      ..problem = null;
+    byId(id)?.paused = false;
+    _resumed.add(id);
     _save();
     return save(id, cellular: cellular);
   }
@@ -377,8 +414,9 @@ class BackupPlaces extends ChangeNotifier {
         for (final p in _places) {
           p
             ..changed = true
-            ..replaced = DateTime.now();
+            ..changes += 1;
         }
+        _noteReplaced();
         _save();
       }
       unawaited(_work());
@@ -415,6 +453,7 @@ class BackupPlaces extends ChangeNotifier {
 
   Future<bool> _run(_Job job) async {
     final place = byId(job.place);
+    final resumed = _resumed.remove(job.place);
     if (place == null || !_ready) return false;
     final lock = BackupLock.take();
     if (lock == null) {
@@ -424,36 +463,56 @@ class BackupPlaces extends ChangeNotifier {
     _running = place.id;
     _stop = false;
     _doneBytes = _totalBytes = 0;
+    if (resumed && place.problem != null) {
+      place.problem = null;
+      _save();
+    }
     notifyListeners();
     final where = place.where;
-    final edits = _edits[place.id];
+    // What may be asked to go in from here on, or changed, may not be in it.
+    var changes = place.changes;
     int? readAt;
     SavedCopy? made;
     PlaceProblem? problem;
     try {
-      if (place.kind == PlaceKind.cloud &&
+      if (LibraryCheck.suspect) {
+        // What's there is the last good copy.
+        problem = PlaceProblem.damaged;
+      } else if (place.kind == PlaceKind.cloud &&
           !place.cellular &&
           !job.cellular &&
           await _metered()) {
         problem = PlaceProblem.needsWifi;
       } else {
-        made = await uploadBackup(
-          folder: await openFolder(where),
-          lock: lock,
-          place: place,
-          keep: job.keep,
-          stopped: () => _stop,
-          onRead: () {
-            // The other places lack what changed since the last look, too.
-            _noteChanges();
-            readAt = AppStorage.revision;
-          },
-          onProgress: (done, total) {
-            _doneBytes = done;
-            _totalBytes = total;
-            notifyListeners();
-          },
-        );
+        final folder = await openFolder(where);
+        for (var again = 2; ; again--) {
+          try {
+            made = await uploadBackup(
+              folder: folder,
+              lock: lock,
+              place: place,
+              keep: job.keep,
+              stopped: () => _stop,
+              onRead: () {
+                // The other places lack what changed since the last look,
+                // too.
+                if (_noteChanges()) changes++;
+                readAt = AppStorage.revision;
+              },
+              onProgress: (done, total) {
+                _doneBytes = done;
+                _totalBytes = total;
+                notifyListeners();
+              },
+            );
+            break;
+          } on LibraryChanged catch (e) {
+            // The user is at work on it: this save starts again.
+            debugPrint('$e');
+            if (again == 0) break;
+            changes = byId(place.id)?.changes ?? changes;
+          }
+        }
       }
     } on Object catch (e) {
       debugPrint('Could not back up: $e');
@@ -479,8 +538,9 @@ class BackupPlaces extends ChangeNotifier {
     if (made != null) {
       p
         ..last = DateTime.now()
+        ..current = BackupFolder.pathOf(made.copy)
         ..skipped = made.skipped
-        ..changed = AppStorage.revision != readAt || _edits[p.id] != edits
+        ..changed = AppStorage.revision != readAt || p.changes != changes
         ..problem = null;
     } else if (problem != null) {
       p.problem = problem;
@@ -524,15 +584,18 @@ class BackupPlaces extends ChangeNotifier {
   }
 
   /// Marks every place as having changes to come when something changed
-  /// since the last look.
-  void _noteChanges() {
-    if (!_timing.look(AppStorage.revision) || _places.every((p) => p.changed)) {
-      return;
-    }
+  /// since the last look. Whether it did.
+  bool _noteChanges() {
+    if (!_timing.look(AppStorage.revision)) return false;
+    // The background backup may have saved to them since.
+    load();
     for (final p in _places) {
-      p.changed = true;
+      p
+        ..changed = true
+        ..changes += 1;
     }
     _save();
+    return true;
   }
 
   /// Notes what changed, and saves to the places whose turn it is. [away]:

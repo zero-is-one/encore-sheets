@@ -134,6 +134,7 @@ class LibraryStore {
       for (final t in l._trash) t.score.uid: ?_date(t.arrivedAt),
       for (final t in l._setlistTrash) t.setlist.uid: ?_date(t.arrivedAt),
     },
+    'recovered': _stonesJson(l.recoveredSetlists),
   });
 
   Future<void> _save(_Taken t) async {

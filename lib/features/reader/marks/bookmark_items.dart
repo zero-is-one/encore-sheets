@@ -155,6 +155,14 @@ List<Score> strayPieces(Score score, ScoreMarks marks) {
   ];
 }
 
+/// Gives [score]'s stray pieces their bookmarks now. Before its pages
+/// change: later, they'd get them with the page numbers of before, and
+/// their ink would stay behind.
+void adoptStrayPieces(Score score) {
+  final marks = ScoreMarks.of(score.id);
+  if (strayPieces(score, marks).isNotEmpty) marks.changed();
+}
+
 /// Gives each of [strayPieces] its bookmark back, or a new one. False when
 /// there are none.
 bool _adopt(Score score, ScoreMarks marks) {

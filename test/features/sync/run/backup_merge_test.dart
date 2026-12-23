@@ -1,0 +1,111 @@
+import 'dart:io';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'devices.dart';
+
+/// Merging a backup into the library it's from.
+void main() {
+  late Devices d;
+  setUp(() => d = Devices());
+  tearDown(() => d.close());
+
+  Map<String, Object?> ink(int page) => {
+    '$page': [
+      {
+        'k': 'pen',
+        'l': 0,
+        'c': 4278190080,
+        'w': 2.0,
+        'p': [0.1, 0.1, 0.2, 0.2],
+      },
+    ],
+  };
+  Map<String, Object?> marks(int page) => {
+    'bookmarks': [
+      {'title': 'Coda', 'page': page},
+    ],
+  };
+
+  test('a snapshot from before pages were moved, which has no PDFs, leaves '
+      'the marks and pieces on the pages they are on', () async {
+    await d.on('a');
+    final s = await d.import();
+    final piece = d.lib.addItem(s, title: 'Piece', from: 0, to: 0);
+    AppStorage.write('marks/${s.id}', marks(0));
+    AppStorage.write('ink/${s.id}', ink(0));
+    AppStorage.write('ink/${piece.id}', ink(0));
+    d.lib.update(d.lib.byId(s.id).copyWith(composer: 'Bach'));
+    final before = await d.snapshot();
+
+    // As many pages, in another order.
+    await d.repage(d.lib.byId(s.id), Devices.music(200));
+    AppStorage.write('marks/${s.id}', marks(2));
+    AppStorage.write('ink/${s.id}', ink(2));
+    AppStorage.write('ink/${piece.id}', {...ink(0), ...ink(1)});
+    d.lib.updateAll([
+      d.lib.byId(s.id).copyWith(composer: 'Handel'),
+      d.lib.byId(piece.id).copyWith(from: 1, to: 2, pages: 2),
+    ]);
+    await d.merge(before);
+
+    expect(d.pdfOf(d.lib.byId(s.id)).readAsBytesSync(), Devices.music(200));
+    expect(AppStorage.read('marks/${s.id}'), marks(2));
+    expect(AppStorage.read('ink/${s.id}')!.keys, ['2']);
+    expect(AppStorage.read('ink/${piece.id}')!.keys, ['0', '1']);
+    expect(d.lib.byId(piece.id).from, 1);
+    expect(d.lib.byId(s.id).composer, 'Bach');
+  });
+
+  test('a backup from before the pages were moved brings them back, also when '
+      'the PDF is as large', () async {
+    await d.on('a');
+    final s = await d.import();
+    AppStorage.write('marks/${s.id}', marks(0));
+    AppStorage.write('ink/${s.id}', ink(0));
+    // Its files are known by a sync.
+    await d.sync();
+    final before = File('${d.tmp.path}/backup.zip');
+    await Backups.writeFull(before);
+
+    await d.repage(d.lib.byId(s.id), Devices.music(200));
+    AppStorage.write('marks/${s.id}', marks(2));
+    AppStorage.write('ink/${s.id}', ink(2));
+    await d.sync();
+    await d.merge(before);
+
+    expect(d.pdfOf(d.lib.byId(s.id)).readAsBytesSync(), Devices.music(251));
+    expect(AppStorage.read('marks/${s.id}'), marks(0));
+    expect(AppStorage.read('ink/${s.id}')!.keys, ['0']);
+  });
+
+  test('a piece whose book can not come back does not either', () async {
+    await d.on('a');
+    final s = await d.import();
+    // Before its book by title.
+    d.lib.addItem(s, title: 'A piece', from: 0, to: 0);
+    final before = await d.snapshot();
+    d.lib
+      ..trashScores([s.id])
+      ..emptyTrash();
+    await d.merge(before);
+    expect(d.lib.scores, isEmpty);
+  });
+
+  test('a snapshot from after they were moved is merged whole', () async {
+    await d.on('a');
+    final s = await d.import();
+    await d.repage(d.lib.byId(s.id), Devices.music(200));
+    AppStorage.write('marks/${s.id}', marks(2));
+    AppStorage.write('ink/${s.id}', ink(2));
+    final before = await d.snapshot();
+    AppStorage.write('marks/${s.id}', marks(1));
+    AppStorage.write('ink/${s.id}', ink(1));
+    await d.merge(before);
+    expect(AppStorage.read('marks/${s.id}'), marks(2));
+    expect(AppStorage.read('ink/${s.id}')!.keys, ['2']);
+  });
+}

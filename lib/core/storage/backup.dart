@@ -10,6 +10,8 @@ import '../library/library.dart';
 import 'app_storage.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
+import 'library_arrival.dart';
+import 'library_replaced.dart';
 import 'restore_files.dart';
 
 part 'backup_zip.dart';
@@ -118,12 +120,32 @@ abstract final class Backups {
 
   static const _copyPrefix = 'library-backup-';
 
+  /// The backup file, beside the library folder, a recovery makes of a copy
+  /// in a backup place.
+  static const recoveryZip = 'recovery.zip';
+
+  /// Deletes the [recoveryZip], once it has been used.
+  static void clearRecoveryZip() {
+    final base = AppStorage.root?.parent;
+    if (base == null) return;
+    for (final e in base.listSync()) {
+      final name = e.path.split(Platform.pathSeparator).last;
+      if (!name.startsWith(recoveryZip)) continue;
+      try {
+        e.deleteSync(recursive: true);
+      } on FileSystemException {
+        // Left for the next launch.
+      }
+    }
+  }
+
   /// Ends the name of a zip still being written.
   static const _partial = '.partial';
 
   /// Deletes copies and half-written snapshots left behind when the app was
   /// closed during a backup (at launch, before any is made).
   static void clearCopies() {
+    clearRecoveryZip();
     final base = AppStorage.root?.parent;
     final dir = _snapshotDir;
     if (base == null || dir == null) return;
@@ -481,10 +503,12 @@ abstract final class Backups {
       await _zipTo(out, c.files, made);
     });
     final isDaily = reason == daily;
-    final sameKind = (await snapshots()).where(
-      (s) => (s.reason == daily) == isDaily,
+    // This one stays whatever the dates of the others: the clock may have
+    // been ahead.
+    final others = (await snapshots()).where(
+      (s) => (s.reason == daily) == isDaily && s.file.path != out,
     );
-    for (final s in sameKind.skip(isDaily ? keepDaily : keepSnapshots)) {
+    for (final s in others.skip((isDaily ? keepDaily : keepSnapshots) - 1)) {
       s.file.deleteSync();
     }
   }

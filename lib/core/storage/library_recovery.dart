@@ -1,10 +1,10 @@
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' as math;
 
 import 'package:archive/archive_io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pdfrx/pdfrx.dart';
-import 'package:sqlite3/sqlite3.dart';
 
 import '../error_log.dart';
 import '../known_problem.dart';
@@ -13,10 +13,15 @@ import '../models/score.dart';
 import '../unseen_problem.dart';
 import 'app_storage.dart';
 import 'backup.dart';
-import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
+import 'library_arrival.dart';
 import 'library_check.dart';
+import 'library_recovery_files.dart';
+import 'library_replaced.dart';
+import 'recovery_plan.dart';
 import 'restore_files.dart';
+import 'restore_left.dart';
+import 'save_trouble.dart';
 
 /// Why the library didn't open: its database is damaged, or gone while
 /// its PDFs are still here, or can't be reached just now (in use, no
@@ -37,8 +42,10 @@ class LibraryFailure {
 enum RecoveryKind { daily, beforeSync, beforeRestore, automatic, manual }
 
 /// A copy of the library to go back to, a snapshot or a backup: [open]
-/// gives it as a backup file.
+/// gives it as a backup file. [device] is the name of the other device it's
+/// of (null: this one).
 typedef RecoveryCopy = ({
+  String? device,
   DateTime made,
   RecoveryKind kind,
   int scores,
@@ -48,9 +55,6 @@ typedef RecoveryCopy = ({
 /// The library after a recovery: its scores, and how many of them were
 /// added back from their PDF alone ([fromPdfs]).
 typedef Recovered = ({int scores, int fromPdfs});
-
-/// What the damaged database still says about a score.
-typedef _Known = ({String uid, String title, String composer, int pages});
 
 /// A copy turned out to be damaged as well.
 class DamagedCopy implements KnownProblem {
@@ -84,7 +88,7 @@ abstract final class LibraryRecovery {
       ErrorLog.openIn(_base);
       UnseenProblem.openIn(_base);
       // Looked at first: opening it would make a new, empty library.
-      if ((!_db.existsSync() || _db.lengthSync() == 0) && _pdfs().isNotEmpty) {
+      if (AppStorage.databaseMissing && _pdfs().isNotEmpty) {
         return _failed(
           LibraryTrouble.missing,
           StateError('library.db is missing or empty'),
@@ -104,6 +108,7 @@ abstract final class LibraryRecovery {
       if (LibraryDb.isNewer(_db)) throw const BackupTooNew();
       AppStorage.openDatabase();
       await Library.load();
+      await _arrive();
       return null;
     } on Object catch (e, stack) {
       await _close();
@@ -141,12 +146,14 @@ abstract final class LibraryRecovery {
   /// library open (set at launch by the backup feature).
   static Future<List<RecoveryCopy>> Function()? backups;
 
-  /// The copies on this device that hold any scores, newest first.
+  /// The copies on this device that hold any scores: this device's own
+  /// first, then other devices', each newest first.
   static Future<List<RecoveryCopy>> copies() async {
     final out = <RecoveryCopy>[
       for (final s in await Backups.snapshots())
         if (s.scores > 0)
           (
+            device: null,
             open: () async => s.file,
             made: s.taken,
             kind: switch (s.reason) {
@@ -162,22 +169,26 @@ abstract final class LibraryRecovery {
     } on Object catch (e, stack) {
       ErrorLog.record('listing backups', e, stack);
     }
-    return out..sort((a, b) => b.made.compareTo(a.made));
+    return out..sort((a, b) {
+      if ((a.device == null) != (b.device == null)) {
+        return a.device == null ? -1 : 1;
+      }
+      return b.made.compareTo(a.made);
+    });
   }
 
-  /// The library's PDFs on this device, by score id.
-  static Map<int, File> _pdfs() {
+  /// The library's PDFs on this device ("scores/3.pdf").
+  static List<String> _pdfs() {
     final dir = Directory('${AppStorage.root!.path}${_sep}scores');
-    if (!dir.existsSync()) return const {};
-    return {
+    if (!dir.existsSync()) return const [];
+    return [
       for (final e in dir.listSync())
         if (e is File)
-          if (_pdfName.firstMatch(e.uri.pathSegments.last) case final m?)
-            int.parse(m[1]!): e,
-    };
+          if ('scores/${e.uri.pathSegments.last}' case final path
+              when RecoveryPlan.isOwn(path))
+            path,
+    ];
   }
-
-  static final _pdfName = RegExp(r'^(\d+)\.pdf$');
 
   static int get pdfCount => _pdfs().length;
 
@@ -212,29 +223,26 @@ abstract final class LibraryRecovery {
   /// ([DamagedCopy], or a [FormatException] when it's no backup at all).
   /// This device's settings stay, and so do its PDFs: those of scores the
   /// copy doesn't know come back as scores of their own, named as the
-  /// damaged library still names them, else by [nameFor].
+  /// damaged library still names them, else by [nameFor]. [of] is what's
+  /// known of the copy, when it's one of [copies].
   static Future<Recovered> restore(
     File copy, {
     required String Function(int id) nameFor,
+    RecoveryCopy? of,
   }) async {
     await _close();
-    final fresh = File('${_base.path}${_sep}library-recovered.db');
-    _delete(fresh);
-    try {
-      final zip = copy.path;
+    final zip = copy.path;
+    final made = of?.made ?? (await Backups.infoOf(copy)).made;
+    // Taken because another library was to come.
+    final before = of?.kind == RecoveryKind.beforeRestore;
+    bool other(DateTime? since) =>
+        LibraryReplaced.isOther(made, since, before: before);
+    return _replace(zip, made: made, other: other, (fresh) async {
       final to = fresh.path;
-      await Isolate.run(() => _unpackDb(zip, to));
+      await Isolate.run(() => RecoveryFiles.unpackDb(zip, to));
       final problem = await LibraryCheck.problemIn(fresh);
       if (problem != null) throw DamagedCopy(problem);
-      final aside = _makeAside();
-      final root = AppStorage.root!.path;
-      await Isolate.run(() => _putFiles(zip, root, aside));
-      _moveDbTo(aside);
-      fresh.renameSync(_db.path);
-      return await _reopen(aside, nameFor);
-    } finally {
-      _delete(fresh);
-    }
+    }, nameFor);
   }
 
   /// Starts a new library holding every PDF still on this device, without
@@ -243,9 +251,92 @@ abstract final class LibraryRecovery {
     required String Function(int id) nameFor,
   }) async {
     await _close();
-    final aside = _makeAside();
-    _moveDbTo(aside);
-    return _reopen(aside, nameFor);
+    return _replace(null, (fresh) async {
+      final db = LibraryDb.open(fresh, background: false);
+      try {
+        // Makes its tables.
+        await db.customSelect('SELECT 1').get();
+      } finally {
+        await db.close();
+      }
+    }, nameFor);
+  }
+
+  /// Puts the database [make] writes in place of the damaged one, with the
+  /// other files of the backup [zip], and opens it. [other]: whether that's
+  /// of another library than the damaged one, which was put here at `since`
+  /// (null: as far as known, it was always here). [made]: when.
+  static Future<Recovered> _replace(
+    String? zip,
+    Future<void> Function(File fresh) make,
+    String Function(int id) nameFor, {
+    bool Function(DateTime? since)? other,
+    DateTime? made,
+  }) async {
+    final fresh = File('${_base.path}${_sep}library-recovered.db');
+    _delete(fresh);
+    final root = AppStorage.root!.path;
+    // One that failed after its library went in.
+    final earlier = LibraryArrival.read(root);
+    try {
+      await make(fresh);
+      if (earlier?.aside != null) _bringBack(earlier!);
+      final db = fresh.path;
+      final found = zip == null
+          ? (same: const <String>{}, incoming: const <String>{}, used: 0)
+          : await Isolate.run(() => RecoveryFiles.compare(zip, root));
+      // A recovery that didn't finish has added a date of its own.
+      final since = earlier?.aside != null
+          ? earlier!.since
+          : LibraryReplaced.dates.lastOrNull;
+      final (plan, restore) = await _plan(
+        db,
+        found,
+        earlier,
+        nameFor,
+        other: other?.call(since) ?? false,
+      );
+      final arrival = LibraryArrival(
+        aside: DateTime.now().toIso8601String().replaceAll(':', '.'),
+        pdfs: await _counted(plan),
+        moved: plan.moved,
+        restore: restore,
+        since: since,
+      );
+      final out = plan.out;
+      // Backups keep the last copy of the library that's going.
+      final base = _base.path;
+      final now = DateTime.now();
+      LibraryReplaced.add(base, now, copy: made);
+      try {
+        await Isolate.run(
+          () => RecoveryFiles.putIn(
+            root,
+            fresh: db,
+            zip: zip,
+            arrival: arrival,
+            same: found.same,
+            out: out,
+          ),
+        );
+      } on Object {
+        LibraryReplaced.remove(base, now);
+        rethrow;
+      }
+      if (earlier?.aside != null) LibraryReplaced.skipSince(base, since);
+    } finally {
+      _delete(fresh);
+    }
+    LibraryCheck.suspect = false;
+    try {
+      AppStorage.openDatabase();
+      await Library.load();
+      final added = await _arrive();
+      return (scores: Library.shared.scores.length, fromPdfs: added);
+    } on Object {
+      await _close();
+      rethrow;
+    }
   }
 
   static void _delete(File db) {
@@ -255,43 +346,90 @@ abstract final class LibraryRecovery {
     }
   }
 
-  static String _makeAside() {
-    final stamp = DateTime.now().toIso8601String().replaceAll(':', '.');
-    final dir = Directory('${_base.path}${_sep}damaged$_sep$stamp')
-      ..createSync(recursive: true);
-    return dir.path;
+  /// What to do with this device's PDFs as the database [fresh] comes in.
+  /// [earlier]: what the damaged library said of them, when the one here
+  /// now is of a recovery that didn't finish. [other]: the dates say the
+  /// copy is of another library than the damaged one.
+  /// Also what a restore still has to do for the library that comes.
+  static Future<(RecoveryPlan, Map<String, Object?>?)> _plan(
+    String fresh,
+    ({Set<String> same, Set<String> incoming, int used}) found,
+    LibraryArrival? earlier,
+    String Function(int id) nameFor, {
+    required bool other,
+  }) async {
+    final old = _db.path;
+    final (known, copy) = await Isolate.run(
+      () => (RecoveryFiles.salvage(old), RecoveryFiles.salvage(fresh)),
+    );
+    final byFile = <String, KnownScore>{
+      for (final s in known.values) ?s.file: s,
+      for (final p in earlier?.pdfs ?? const <DevicePdf>[])
+        if (p.uid.isNotEmpty)
+          p.path: (
+            id: p.id,
+            uid: p.uid,
+            title: p.title,
+            composer: p.composer,
+            pages: p.pages ?? 1,
+            added: null,
+            file: p.path,
+          ),
+    };
+    // What the damaged library still says itself goes before the dates.
+    final apart =
+        other &&
+        (earlier?.aside != null ||
+            !RecoveryPlan.sameLibrary(known.values, copy.values));
+    final plan = RecoveryPlan(
+      here: {for (final path in _pdfs()) path: byFile[path]},
+      copy: copy.values,
+      incoming: found.incoming,
+      same: found.same,
+      nameFor: nameFor,
+      used: [found.used, ...known.keys].reduce(math.max),
+      other: apart,
+    );
+    final restore = apart
+        ? null
+        : RestoreLeft.forCopy(
+            earlier?.aside != null
+                ? earlier!.restore
+                : RestoreLeft.read(AppStorage.root!.path),
+            // With nothing to read there, its PDFs go by the copy's names.
+            known: known.isEmpty ? copy.values : known.values,
+            copy: copy.values,
+            brought: {...found.incoming, ...found.same},
+          );
+    return (plan, restore);
   }
 
-  static void _moveDbTo(String aside) {
-    for (final f in _dbFiles()) {
-      f.renameSync('$aside$_sep${f.uri.pathSegments.last}');
-    }
+  /// The PDFs of [plan] that become scores, with their pages counted.
+  static Future<List<DevicePdf>> _counted(RecoveryPlan plan) async {
+    final from = {for (final e in plan.moved.entries) e.value: e.key};
+    return [
+      for (final p in plan.pdfs)
+        (
+          id: p.id,
+          path: p.path,
+          uid: p.uid,
+          title: p.title,
+          composer: p.composer,
+          pages:
+              p.pages ??
+              await _countPages(AppStorage.file(from[p.path] ?? p.path)),
+        ),
+    ];
   }
 
-  static Future<Recovered> _reopen(
-    String aside,
-    String Function(int id) nameFor,
-  ) async {
-    LibraryCheck.suspect = false;
-    try {
-      AppStorage.openDatabase();
-      await Library.load();
-      final added = await _addLostPdfs(aside, nameFor);
-      await AppStorage.flush();
-      return (scores: Library.shared.scores.length, fromPdfs: added);
-    } on Object {
-      await _close();
-      rethrow;
-    }
-  }
-
-  /// Adds a score, under its old id, for each PDF the library doesn't
-  /// know. Left alone, the next import would take the id and write over
-  /// the file.
-  static Future<int> _addLostPdfs(
-    String aside,
-    String Function(int id) nameFor,
-  ) async {
+  /// Finishes a recovery whose library was just opened, here or at the next
+  /// launch when the app was closed before: adds a score for each PDF of
+  /// this device the library doesn't know, and returns how many. Left
+  /// alone, the next import would take the id and write over the file.
+  static Future<int> _arrive() async {
+    final arrival = LibraryArrival.read(AppStorage.root!.path);
+    if (arrival?.aside == null) return 0;
+    _bringBack(arrival!);
     final lib = Library.shared;
     final ids = {
       for (final s in lib.scores) s.id,
@@ -301,33 +439,54 @@ abstract final class LibraryRecovery {
       for (final s in lib.scores) s.uid,
       for (final t in lib.trash) t.score.uid,
     };
-    final lost = {
-      for (final e in _pdfs().entries)
-        if (!ids.contains(e.key)) e.key: e.value,
-    };
-    if (lost.isEmpty) return 0;
-    final old = '$aside$_sep${LibraryDb.fileName}';
-    final known = await Isolate.run(() => _salvage(old));
-    final scores = <Score>[];
-    for (final MapEntry(key: id, value: file) in lost.entries) {
-      final k = known[id];
-      scores.add(
-        Score(
-          id: id,
-          uid: k == null || !uids.add(k.uid) ? '' : k.uid,
-          title: k?.title ?? nameFor(id),
-          composer: k?.composer ?? '',
-          pages: k?.pages ?? await _countPages(file),
-          addedAt: DateTime.now(),
-          file: 'scores/$id.pdf',
-        ),
-      );
+    final lost = [
+      for (final p in arrival.pdfs)
+        if (!ids.contains(p.id) && AppStorage.file(p.path).existsSync())
+          Score(
+            id: p.id,
+            uid: p.uid.isEmpty || !uids.add(p.uid) ? '' : p.uid,
+            title: p.title,
+            composer: p.composer,
+            pages: p.pages ?? await _countPages(AppStorage.file(p.path)) ?? 1,
+            addedAt: DateTime.now(),
+            file: p.path,
+          ),
+    ];
+    if (lost.isNotEmpty) lib.batch(() => lost.forEach(lib.add));
+    await AppStorage.flush();
+    RestoreLeft.write(AppStorage.root!.path, arrival.restore);
+    if (!SaveTrouble.shared.unsaved &&
+        !RestoreFiles(AppStorage.root!.path).unfinished) {
+      LibraryArrival.done();
     }
-    lib.batch(() => scores.forEach(lib.add));
-    return scores.length;
+    return lost.length;
   }
 
-  static Future<int> _countPages(File pdf) async {
+  /// Moves the PDFs that take another name in the recovered library back in
+  /// under it, also when what it replaced isn't put away yet.
+  static void _bringBack(LibraryArrival arrival) {
+    if (arrival.moved.isEmpty) return;
+    final aside = '${_base.path}/${LibraryArrival.damaged}/${arrival.aside}';
+    final left = RestoreFiles.replacedIn(AppStorage.root!.path).path;
+    for (final MapEntry(key: from, value: to) in arrival.moved.entries) {
+      final here = AppStorage.file(to);
+      final f = File('$aside/$from');
+      if (f.existsSync() && !here.existsSync()) f.renameSync(here.path);
+      final waiting = File('$left/$from');
+      if (!waiting.existsSync() || here.existsSync()) continue;
+      try {
+        waiting.renameSync(here.path);
+      } on FileSystemException catch (e) {
+        // Still in use: at the next launch, it isn't put away before.
+        debugPrint('Could not bring back $from: $e');
+      }
+    }
+    Library.invalidateFiles();
+  }
+
+  /// The pages of [pdf]; null when there's none.
+  static Future<int?> _countPages(File pdf) async {
+    if (!pdf.existsSync()) return null;
     try {
       final doc = await PdfDocument.openFile(pdf.path);
       final n = doc.pages.length;
@@ -335,118 +494,6 @@ abstract final class LibraryRecovery {
       return n;
     } on Object {
       return 1;
-    }
-  }
-
-  /// What can still be read of the scores in the damaged database at
-  /// [path]: from the first on until the damage, then from the last back.
-  static Map<int, _Known> _salvage(String path) {
-    final out = <int, _Known>{};
-    if (!File(path).existsSync()) return out;
-    Database? db;
-    try {
-      db = sqlite3.open(path, mode: OpenMode.readOnly);
-      for (final order in ['ASC', 'DESC']) {
-        try {
-          final rows = db.prepare(
-            'SELECT id, uid, title, composer, pages FROM scores '
-            'ORDER BY id $order',
-          );
-          try {
-            final cursor = rows.selectCursor();
-            while (cursor.moveNext()) {
-              if (cursor.current.values case [
-                final int id,
-                final String uid,
-                final String title,
-                final String composer,
-                final int pages,
-              ]) {
-                out[id] = (
-                  uid: uid,
-                  title: title,
-                  composer: composer,
-                  pages: pages < 1 ? 1 : pages,
-                );
-              }
-            }
-          } finally {
-            rows.close();
-          }
-        } on Object {
-          // The damage starts here.
-        }
-      }
-    } on Object {
-      // Nothing can be read.
-    } finally {
-      db?.close();
-    }
-    return out;
-  }
-
-  /// Unpacks the database in the backup [zip] to [to].
-  static Future<void> _unpackDb(String zip, String to) async {
-    final input = InputFileStream(zip);
-    try {
-      final a = ZipDecoder().decodeStream(input);
-      final db = a.findFile(LibraryDb.fileName);
-      if (db == null || a.findFile('backup.json') == null) {
-        throw const FormatException("That file isn't an Encore backup");
-      }
-      _write(db, to);
-      if (LibraryDb.isNewer(File(to))) throw const BackupTooNew();
-    } finally {
-      await input.close();
-    }
-  }
-
-  /// Puts the other files of the backup [zip] in [root], but for this
-  /// device's own and its settings (the shared layers aside). A file
-  /// that's there already is left when it's the same, else moved to
-  /// [aside].
-  static Future<void> _putFiles(String zip, String root, String aside) async {
-    final input = InputFileStream(zip);
-    try {
-      for (final f in ZipDecoder().decodeStream(input).files) {
-        final rel = f.name.replaceAll(r'\', '/');
-        if (!f.isFile || rel == LibraryDb.fileName) continue;
-        if (!BackupContents.isInside(rel)) continue;
-        if (BackupContents.deviceOnly.contains(rel)) continue;
-        final here = File('$root/$rel');
-        if (here.existsSync()) {
-          if (rel == BackupContents.prefsFile) {
-            // The shared layers go with the ink being restored.
-            final merged = BackupContents.mergePrefs(
-              here.readAsBytesSync(),
-              f.content,
-              const {},
-            );
-            if (merged != null) here.writeAsBytesSync(merged);
-            continue;
-          }
-          if (BackupContents.partOf(rel) != null) continue;
-          if (here.lengthSync() == f.size &&
-              getCrc32(here.readAsBytesSync()) == f.crc32) {
-            continue;
-          }
-          final old = File('$aside/$rel')..parent.createSync(recursive: true);
-          here.renameSync(old.path);
-        }
-        here.parent.createSync(recursive: true);
-        _write(f, here.path);
-      }
-    } finally {
-      await input.close();
-    }
-  }
-
-  static void _write(ArchiveFile f, String to) {
-    final out = OutputFileStream(to);
-    try {
-      f.writeContent(out);
-    } finally {
-      out.closeSync();
     }
   }
 }

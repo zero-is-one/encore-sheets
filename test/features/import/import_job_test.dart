@@ -142,6 +142,19 @@ void main() {
       expect((sheet.lines.first as LyricLine).lyrics, '[Verse]');
     });
 
+    test('tabs reach the next eighth column, so chords stay in place', () {
+      for (final chords in [false, true]) {
+        final sheet = parseSongSheet(
+          'Am\t\tG\tC\nSing\tme a song\tnow\n',
+          chords: chords,
+        );
+        expect(
+          [for (final l in sheet.lines) (l as LyricLine).lyrics],
+          ['Am              G       C', 'Sing    me a song       now'],
+        );
+      }
+    });
+
     test('prints to a PDF', () async {
       final pdf = await printed('[C]Hi ☃');
       expect(latin1.decode(pdf.sublist(0, 5)), '%PDF-');

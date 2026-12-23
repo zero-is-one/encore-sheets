@@ -67,6 +67,42 @@ class MovingDrive extends FakeDrive {
   }
 }
 
+/// A folder whose sync is stopped by the user after its [stopAt]th step.
+class StoppedDrive extends FakeDrive {
+  int stopAt = 0;
+
+  void _step() {
+    if (--stopAt == 0) SyncSession.current!.cancel();
+  }
+
+  @override
+  Future<String> upload(String path, File source) {
+    _step();
+    return super.upload(path, source);
+  }
+
+  @override
+  Future<void> move(String from, String to) {
+    _step();
+    return super.move(from, to);
+  }
+}
+
+/// A folder whose connection goes once: right after the library arrived.
+class LostDrive extends FakeDrive {
+  bool losing = false;
+
+  @override
+  Future<String> write(String path, Uint8List bytes, {String? ifRev}) async {
+    final rev = await super.write(path, bytes, ifRev: ifRev);
+    if (path == CloudFolder.library && losing) {
+      losing = false;
+      throw const DriveError(DriveProblem.unreachable);
+    }
+    return rev;
+  }
+}
+
 Map<String, Object?> pen(double x) => {
   'k': 'pen',
   'l': 0,
@@ -281,6 +317,51 @@ void main() {
     expect(marks(0), (2, 0));
   });
 
+  test('undoing a change after a sync that stopped once it was sent', () async {
+    final drive = LostDrive();
+    await on('a');
+    await import();
+    await draw({
+      '0': [pen(.1)],
+      '1': [pen(.2)],
+    });
+    void title(String t) =>
+        Library.shared.update(Library.shared.scores.single.copyWith(title: t));
+    title('Before');
+    await sync(cloud(drive));
+    title('Changed');
+    await draw({
+      '0': [pen(.1), pen(.3)],
+    });
+    drive.losing = true;
+    expect((await sync(cloud(drive))).phase, SyncPhase.failed);
+
+    // Only what was sent isn't known any more.
+    final known = PeerMemory.of('folder')!;
+    final uid = Library.shared.scores.single.uid;
+    final details = ScoreSection.details.name;
+    expect(known.memory.part(uid, details), isNotNull);
+    final sent = known.sent!.memory;
+    expect(sent.part(uid, details), isNull);
+    expect(sent.inkWas(uid, '0'), isNull);
+    expect(sent.inkWas(uid, '1'), known.memory.inkWas(uid, '1'));
+    final document = ScoreSection.document.name;
+    expect(sent.part(uid, document), known.memory.part(uid, document));
+
+    title('Before');
+    await draw({
+      '0': [pen(.1)],
+    });
+    expect((await sync(cloud(drive))).phase, SyncPhase.done);
+    expect(PeerMemory.of('folder')!.sent, isNull);
+    expect(Library.shared.scores.single.title, 'Before');
+    expect(marks(0).$1, 1);
+    await on('b');
+    await sync(cloud(drive));
+    expect(Library.shared.scores.single.title, 'Before');
+    expect(marks(0).$1, 1);
+  });
+
   test('a cancelled sync can be tried again', () async {
     await on('a');
     final s = SyncSession(
@@ -304,6 +385,29 @@ void main() {
     expect(s.phase, SyncPhase.cancelled);
     expect(drive.files, isEmpty);
     expect(SyncSession.current, isNull);
+  });
+
+  test('stopping while files are sent sends no more of them', () async {
+    final drive = StoppedDrive();
+    await on('a');
+    for (final seed in [251, 250, 249]) {
+      await import(seed);
+    }
+    Iterable<String> pdfs() => drive.files.keys.where((f) => f.endsWith('pdf'));
+    drive.stopAt = 2;
+    expect((await sync(cloud(drive))).phase, SyncPhase.cancelled);
+    expect(pdfs(), hasLength(2));
+    expect(drive.files, isNot(contains(CloudFolder.library)));
+
+    // Stopped while they get their names: what's there can be used.
+    drive.stopAt = 3 + 1;
+    expect((await sync(cloud(drive))).phase, SyncPhase.cancelled);
+    expect(pdfs().where(CloudFolder.isBeside), hasLength(2));
+    await on('b');
+    expect((await sync(cloud(drive))).phase, SyncPhase.done);
+    expect(Library.shared.scores, hasLength(3));
+    await on('a');
+    expect((await sync(cloud(drive))).phase, SyncPhase.done);
   });
 
   test('a library put back from before is not taken for edits', () async {

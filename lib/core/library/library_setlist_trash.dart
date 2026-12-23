@@ -93,9 +93,18 @@ extension LibrarySetlistTrash on Library {
     _changed();
   }
 
-  /// Moves setlist [id] from the Trash to [index] in the library. It's an
-  /// edit, so it wins over the deletion on other devices. False if it isn't
-  /// in the Trash. Doesn't save.
+  /// When the setlists recovered from the Trash (or brought back by a sync)
+  /// were, by uid: so they win over the deletion on other devices, though
+  /// that's no edit. Only of those not edited since.
+  Map<String, DateTime> get recoveredSetlists => {
+    for (final l in _setlists)
+      if (_recoveredSetlists[l.uid] case final at?
+          when at.isAfter(l.updatedAt ?? DateTime(1970)))
+        l.uid: at,
+  };
+
+  /// Moves setlist [id] from the Trash to [index] in the library, as
+  /// recovered now. False if it isn't in the Trash. Doesn't save.
   bool _takeBack(String id, int index) {
     final t = _setlistTrash.where((t) => t.setlist.id == id).firstOrNull;
     if (t == null) return false;
@@ -108,9 +117,11 @@ extension LibrarySetlistTrash on Library {
     if (folder != cleanFolder(l.folder)) {
       _forgetPlace(SetlistNode.setlistKey(l.uid));
     }
+    _recoveredSetlists[l.uid] = _recoveredNow(t.deletedAt);
+    final moved = filed.library != l.library || folder != cleanFolder(l.folder);
     // Scores it was waiting for may have arrived since.
     final back = _filled(
-      filed.copyWith(folder: folder, updatedAt: DateTime.now()),
+      filed.copyWith(folder: folder, updatedAt: moved ? DateTime.now() : null),
     );
     _setlists = [..._setlists]..insert(index.clamp(0, _setlists.length), back);
     return true;

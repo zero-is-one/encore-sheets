@@ -143,6 +143,52 @@ void main() {
     }, variant: android);
   }
 
+  testWidgets('connecting stops looking for devices; the list looks '
+      'again', (tester) async {
+    final calls = <String>[];
+    messenger
+      ..setMockMethodCallHandler(_methods, (call) async {
+        calls.add(call.method);
+        if (call.method == 'connect') throw PlatformException(code: 'gone');
+        return true;
+      })
+      ..setMockStreamHandler(
+        _scan,
+        MockStreamHandler.inline(
+          onListen: (_, sink) {
+            calls.add('scan');
+            sink.success([
+              {'name': 'Tablet', 'address': 'AA'},
+            ]);
+          },
+          onCancel: (_) => calls.add('stop'),
+        ),
+      );
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    final joiner = _Joiner();
+    addTearDown(joiner.dispose);
+    await show(tester, JoinView(joiner: joiner, prefs: prefs));
+    await settle();
+    await tester.tap(find.text('Connect'));
+    await settle();
+    expect(calls, ['ensureReady', 'scan', 'stop', 'connect']);
+    expect(joiner.phase, JoinPhase.failed);
+    // Shown again meanwhile (the window was resized).
+    await show(tester, JoinView(joiner: joiner, prefs: prefs));
+    await settle();
+    expect(calls, hasLength(4));
+    joiner.reset();
+    await settle();
+    expect(calls.skip(4), ['ensureReady', 'scan']);
+    expect(find.text('Tablet'), findsOneWidget);
+    await show(tester, const SizedBox());
+  }, variant: android);
+
   for (final works in [true, false]) {
     testWidgets('connecting shows, and gives up when closed '
         '(the link ${works ? 'comes' : 'fails'} later)', (tester) async {

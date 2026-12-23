@@ -10,6 +10,8 @@ import 'package:encore_sheets/features/backup/places/folder_drive.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'memory_drive.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -47,6 +49,42 @@ void main() {
     old.complete();
     await looking;
     expect(finder.of(p.id).single.deviceId, 'new');
+  });
+
+  test('a copy deleted while the places are looked in is gone after', () async {
+    final slow = MemoryDrive();
+    final here = MemoryDrive();
+    final wait = Completer<void>();
+    final places = BackupPlaces(
+      open: (where) async {
+        if (where.kind == PlaceKind.device) return here;
+        await wait.future;
+        return slow;
+      },
+    );
+    final folder = BackupFolder(here);
+    await folder.open();
+    final kept = BackupCopy(
+      deviceId: DeviceId.current,
+      deviceName: 'Here',
+      made: DateTime(2026),
+      scores: 1,
+      setlists: 0,
+      kept: true,
+      files: const [],
+    );
+    await folder.add(kept);
+    places.add((kind: PlaceKind.cloud, ref: 'slow'));
+    final finder = CopyFinder(places);
+    addTearDown(finder.dispose);
+    final looking = finder.look();
+    await pumpEventQueue();
+    expect(finder.of('device'), hasLength(1));
+    await folder.remove([kept]);
+    unawaited(finder.look());
+    wait.complete();
+    await looking;
+    expect(finder.of('device'), isEmpty);
   });
 
   BackupPlace place(PlaceKind kind, String ref) => BackupPlace(
@@ -137,6 +175,31 @@ void main() {
     );
   });
 
+  test('one dated later than now is never the latest', () async {
+    DateTime day(int d) => DateTime.now().add(Duration(days: d));
+    final copies = [copy(day(3)), copy(day(-1)), copy(day(-9))];
+    final groups = groupCopies({place(PlaceKind.cloud, 'a'): copies});
+    expect(
+      [for (final g in groups) (g.kind, g.copy)],
+      [
+        (CopyKind.latest, copies[1]),
+        (CopyKind.checkpoint, copies[0]),
+        (CopyKind.checkpoint, copies[2]),
+      ],
+    );
+    final folder = BackupFolder(MemoryDrive());
+    await folder.open();
+    for (final c in copies) {
+      await folder.add(c);
+    }
+    expect(await folder.latest(DeviceId.current), same(copies[1]));
+    // Still found when there's nothing else.
+    final only = groupCopies({
+      place(PlaceKind.cloud, 'a'): [copies.first],
+    });
+    expect(only.single.kind, CopyKind.latest);
+  });
+
   group('a folder on a disk', () {
     late Directory tmp;
     setUp(() async => tmp = await Directory.systemTemp.createTemp('folder'));
@@ -160,6 +223,15 @@ void main() {
       expect(out.readAsStringSync(), 'music');
       await again.remove(await again.list());
       expect(await again.list(), isEmpty);
+    });
+
+    test('dates a file from when it’s put in', () async {
+      final drive = FolderDrive(Directory('${tmp.path}/b'));
+      final source = File('${tmp.path}/1.pdf')..writeAsStringSync('music');
+      source.setLastModifiedSync(DateTime(2020));
+      await drive.upload('files/abc', source);
+      final item = (await drive.listAll()).single;
+      expect(DateTime.now().difference(item.modified!).inMinutes, 0);
     });
 
     test('on a drive that isn’t plugged in can’t be reached', () async {

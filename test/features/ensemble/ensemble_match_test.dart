@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_protocol.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
 import 'package:encore_sheets/features/ensemble/shared/shared_scores.dart';
+import 'package:encore_sheets/features/share/score_package.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ensemble_helpers.dart';
@@ -150,6 +153,22 @@ void main() {
     expect(Library.shared.scores, hasLength(2));
   });
 
+  test("a player on the leader's version gets its changed pages", () async {
+    addScore('Prelude', seed: 99);
+    await start();
+    follower.readLeaders();
+    await until(() => follower.received == (1, 1));
+    final old = follower.leaderScore!;
+    final changed = pdfOf(6000, 123);
+    AppStorage.file(score.file!).writeAsBytesSync(changed);
+    Library.shared.update(score.copyWith(pages: 7));
+    Library.bumpRevision(score.id);
+    play(Library.shared.byId(score.id));
+    await until(() => follower.leaderScore?.id != old.id, 'the new pages');
+    expect(bytesOf(follower.leaderScore!), changed);
+    expect(follower.leaderScore!.pages, 7);
+  });
+
   test('a copy asked for obeys the same rule', () async {
     for (final keep in [false, true]) {
       await start(keep: keep);
@@ -164,6 +183,36 @@ void main() {
       expect(s.removed, keep ? 0 : 1);
       keep ? follower.store.removeAll(s) : follower.store.acknowledge(s);
     }
+  });
+
+  test('a copy for the library comes only when asked for', () async {
+    final data = base64Encode(await scorePackage(score));
+    final copy = {'uid': 'theirs', 'title': 'Prelude', 'data': data};
+    var page = 0;
+    // What the leader sent before a page turn has been heard after it.
+    Future<int> added({bool asked = false}) async {
+      final before = Library.shared.scores.length;
+      if (asked) follower.askForCopy();
+      leader.peers.single.link.send({'t': EnsembleMsg.copy, ...copy});
+      play(score, ++page);
+      await until(() => follower.state?.page == page);
+      if (asked && follower.leaderVersion < 2) {
+        await until(() => Library.shared.scores.length > before, 'the copy');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      return Library.shared.scores.length - before;
+    }
+
+    await start();
+    expect(await added(), 0);
+    // This version shares it for the session instead.
+    expect(await added(asked: true), 0);
+    await follower.leave();
+    await joinVia(follower, leader, leader.port!);
+    follower.leaderVersion = 1;
+    expect(await added(), 0);
+    expect(await added(asked: true), 1);
+    expect(await added(), 0);
   });
 
   test('the remote control turns every page, as before', () async {

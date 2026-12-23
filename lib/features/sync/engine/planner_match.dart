@@ -38,14 +38,81 @@ extension on Planner {
     }
   }
 
+  /// The side whose [section] wins because the other's was never edited: of
+  /// two imports of one PDF paired just now, the one worked on isn't undone
+  /// by the later import. Null when that doesn't settle it.
+  SyncSide? _editedOne(SideScore a, SideScore b, ScoreSection section) {
+    if (options.rule != MergeRule.newest || !_paired.contains(a.uid)) {
+      return null;
+    }
+    final (here, there) = (_workedOn(a, section), _workedOn(b, section));
+    // Maybe both: what only one has was entered there.
+    if (here == there) {
+      if (here != 1) return null;
+      final (x, y) = (_hasMore(a, b), _hasMore(b, a));
+      if (x == y) return null;
+      return x ? SyncSide.here : SyncSide.there;
+    }
+    return here > there ? SyncSide.here : SyncSide.there;
+  }
+
+  /// Whether [section] of [s] was edited since its import (2), which dates
+  /// every part alike, or not (0). 1: it may be, but older versions of the
+  /// app dated the crops, bookmarks, genre and key of an import moments
+  /// later too, and it holds nothing else.
+  static int _workedOn(SideScore s, ScoreSection section) {
+    final v = s.sections[section];
+    if (v == null) return 0;
+    bool since(Duration d) =>
+        s.sections.values.any((x) => v.at.difference(x.at) > d);
+    if (!since(Duration.zero)) return 0;
+    if (section != ScoreSection.details || since(const Duration(seconds: 5))) {
+      return 2;
+    }
+    final d = (v.data as Map?) ?? const {};
+    final marks = (d['marks'] as Map?) ?? const {};
+    final found = [marks['crops'], marks['bookmarks'], d['era'], d['key']];
+    final own = [d['rating'], d['difficulty'], d['practice']];
+    return found.any(_has) && !own.any(_has) ? 1 : 2;
+  }
+
+  /// Whether the details of [a] have something in them that those of [b]
+  /// lack, but for what an import finds in the PDF by itself.
+  static bool _hasMore(SideScore a, SideScore b) {
+    Map<Object?, Object?> own(SideScore s) {
+      final d = (s.sections[ScoreSection.details]?.data as Map?) ?? const {};
+      final marks = (d['marks'] as Map?) ?? const {};
+      return {
+        for (final MapEntry(:key, :value) in d.entries)
+          if (!const {'marks', 'era', 'key'}.contains(key)) key: value,
+        for (final MapEntry(:key, :value) in marks.entries)
+          if (!const {'crops', 'bookmarks'}.contains(key)) 'marks/$key': value,
+      };
+    }
+
+    final theirs = own(b);
+    return own(a).entries.any((e) => _has(e.value) && !_has(theirs[e.key]));
+  }
+
+  static bool _has(Object? x) => switch (x) {
+    final String t => t.isNotEmpty,
+    final num n => n != 0,
+    final bool on => on,
+    final Iterable<Object?> l => l.isNotEmpty,
+    final Map<Object?, Object?> m => m.isNotEmpty,
+    _ => x != null,
+  };
+
   /// Gives this side's score [hereUid] and the other side's [thereUid] one
-  /// uid: the smaller, or the one on the side that may not change.
+  /// uid: the smaller, or the one on the side that may not change. A folder
+  /// keeps its own, also when only it may change: the other devices that
+  /// sync with it know the score by it, and here a uid is nothing one sees.
   void _unify(String hereUid, String thereUid) {
     final String uid;
-    if (!writable(SyncSide.here)) {
-      uid = hereUid;
-    } else if (!writable(SyncSide.there)) {
+    if (thereIsFolder || !writable(SyncSide.there)) {
       uid = thereUid;
+    } else if (!writable(SyncSide.here)) {
+      uid = hereUid;
     } else {
       uid = hereUid.compareTo(thereUid) <= 0 ? hereUid : thereUid;
     }

@@ -139,8 +139,13 @@ class TextEdit extends ChangeNotifier {
       if (at.isEmpty && _same(_draft, was)) controller.clear();
     }
     _ink = now;
-    if (now.layerById(_draft.layer) == null) {
-      _draft = _draft.onLayer(now.activeLayer.id);
+    keepLayer();
+  }
+
+  /// Puts the note on the active layer if its own was deleted.
+  void keepLayer() {
+    if (ink.layerById(_draft.layer) == null) {
+      _draft = _draft.onLayer(ink.activeLayer.id);
     }
   }
 

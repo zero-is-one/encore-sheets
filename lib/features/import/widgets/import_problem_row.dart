@@ -9,7 +9,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../report/problem_messages.dart';
 import '../job/import_report.dart';
 
-/// A file that wasn't imported, and why: in plain words, with an
+/// A file that wasn't imported whole, and why: in plain words, with an
 /// unexpected error's raw text under a collapsed "Technical details".
 class ImportProblemRow extends StatefulWidget {
   const ImportProblemRow(this.outcome, {super.key});
@@ -27,12 +27,12 @@ class _ImportProblemRowState extends State<ImportProblemRow> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final outcome = widget.outcome;
-    final problem = outcome.problem!;
+    final problem = outcome.problem;
     final skipped = problem == ImportProblem.duplicate;
     final error = outcome.error;
     final reason = error != null
         ? friendlyError(l10n, error)
-        : problem.reason(l10n);
+        : problem?.reason(l10n);
     final technical = [
       if (outcome.detail.isNotEmpty) outcome.detail,
       if (error != null) technicalError(error),
@@ -66,7 +66,14 @@ class _ImportProblemRowState extends State<ImportProblemRow> {
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(size: TextSize.callout),
                 ),
-                Text(reason, style: muted),
+                if (reason != null) Text(reason, style: muted),
+                if (reason != null && outcome.scores.isNotEmpty)
+                  Text(
+                    l10n.browseScoresAdded(outcome.scores.length),
+                    style: muted,
+                  ),
+                if (outcome.leftOut > 0)
+                  Text(l10n.importTunesLeftOut(outcome.leftOut), style: muted),
                 ReportLink('importing a file', error),
                 if (technical.isNotEmpty) ...[
                   Tap(

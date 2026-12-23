@@ -37,8 +37,13 @@ extension EnsembleShare on Ensemble {
     final next = [for (final s in playing) (s.uid, documentVersion(s))];
     if (listEquals(next, _playingAs)) return;
     _playingAs = next;
-    if (reads != EnsembleReads.leaders) return;
-    for (final p in connectedPeers) {
+    for (final p in peers) {
+      if (reads != EnsembleReads.leaders) {
+        // Those given one of these read its new pages too.
+        final given = playing.where((s) => p.granted.containsKey(s.uid));
+        if (given.isEmpty) continue;
+        p.granted.addAll({for (final s in given) s.uid: s});
+      }
       _offerTo(p);
     }
     unawaited(_prepare());

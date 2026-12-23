@@ -158,6 +158,30 @@ void main() {
     expect(item.name, 'New name');
   });
 
+  test('a track put on another score is named there, as sync carries it', () {
+    onBoth();
+    // One opened before, one never.
+    PracticeTools(scoreId: 3)
+      ..track.setSpeed(0.8)
+      ..metronome.setBpm(90)
+      ..dispose();
+    expect(savedTrack(3), isNull);
+    final a = PracticeTools(scoreId: 1);
+    a.audio.useWith(a.audio.sources.single, {2, 3, 4});
+    a.dispose();
+    final named = {
+      for (final id in [3, 4]) id: savedTrack(id),
+    };
+    expect(named[3]!['path'], savedTrack(1)!['path']);
+    expect(named[3]!['speed'], 0.8);
+    expect(named[4]!['name'], 'Old name');
+    // As opening the score would have saved it.
+    PracticeTools(scoreId: 3)
+      ..metronome.setBpm(100)
+      ..dispose();
+    expect(savedTrack(3), named[3]);
+  });
+
   test('a track taken off another score stays off it', () {
     final item = onBoth();
     final next = AudioLibrary.shared.adopt(

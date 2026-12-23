@@ -136,7 +136,7 @@ abstract final class TrashTools {
             'title': v.title,
             'changed': day(v.changedAt),
             'pages': v.pages,
-            'days_left': left(v.changedAt),
+            'days_left': left(v.keptSince),
           },
       ],
     };

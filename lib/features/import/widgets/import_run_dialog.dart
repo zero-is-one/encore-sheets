@@ -55,6 +55,9 @@ class _ImportRunViewState extends State<ImportRunView> {
   /// What earlier runs did with the files not tried again.
   final _earlier = <ImportOutcome>[];
 
+  /// What earlier runs did with the files being tried again.
+  var _again = const <ImportOutcome>[];
+
   /// A run was cancelled: the files it left out aren't tried again.
   bool _cancelled = false;
 
@@ -71,7 +74,14 @@ class _ImportRunViewState extends State<ImportRunView> {
     if (first && quiet) return Navigator.of(context).pop(r);
     setState(
       () => _report = ImportReport(
-        [..._earlier, ...r.outcomes],
+        [
+          ..._earlier,
+          // Books keep the tunes they had, also when stopped before them.
+          for (final (i, o) in r.outcomes.indexed)
+            i < _again.length ? o.after(_again[i].scores) : o,
+          for (final o in _again.skip(r.outcomes.length))
+            if (o.scores.isNotEmpty) o,
+        ],
         total: widget.job.units.length,
         cancelled: _cancelled,
       ),
@@ -85,6 +95,7 @@ class _ImportRunViewState extends State<ImportRunView> {
       _earlier
         ..clear()
         ..addAll(r.outcomes.where((o) => !again.contains(o)));
+      _again = again;
       _job = _job.retry([for (final o in again) o.unit!]);
       _stopping = false;
       _report = null;

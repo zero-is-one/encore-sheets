@@ -111,6 +111,7 @@ class _RestorePageState extends State<RestorePage> {
     final l10n = context.l10n;
     final nav = widget.nav;
     return _run(l10n.cloudRestoreStarting, () async {
+      var spared = false;
       if (_from case (:final place, :final copy)?) {
         await LibraryRestore.shared.start(
           place.where,
@@ -118,6 +119,7 @@ class _RestorePageState extends State<RestorePage> {
           settings: _settings,
           bindings: _bindings,
         );
+        spared = LibraryRestore.shared.spared > 0;
       } else {
         await restoreBackupFile(
           widget.file!,
@@ -126,7 +128,7 @@ class _RestorePageState extends State<RestorePage> {
         );
       }
       // Its PDFs may still be on their way: the reader says so.
-      nav.toast(l10n.backupRestored);
+      nav.toast(spared ? l10n.backupRestoredKept : l10n.backupRestored);
       await nav.reload();
     });
   }

@@ -7,7 +7,13 @@ import '../model/sync_memory.dart';
 /// What this device remembers of its last sync with a peer: the
 /// fingerprints both sides had ([SyncMemory]), and the [mark] that tells
 /// whether the other side still comes from that sync (`SyncPeer.follows`).
-typedef Remembered = ({String mark, SyncMemory memory});
+/// [sent] is what holds instead once the other side comes from a later sync
+/// that didn't finish here ([PeerMemory.sending]).
+typedef Remembered = ({
+  String mark,
+  SyncMemory memory,
+  ({String mark, SyncMemory memory})? sent,
+});
 
 /// Keeps a [Remembered] per peer, in `sync_memory.json`: never backed up,
 /// restored or synced.
@@ -34,14 +40,48 @@ abstract final class PeerMemory {
       final r = (_peers(_doc)[peerId] as Map?)?.cast<String, Object?>();
       final stamp = (_peers(_lineage)[peerId] as Map?)?['stamp'];
       if (r == null || stamp is! String || r['stamp'] != stamp) return null;
+      final sent = (r['sent'] as Map?)?.cast<String, Object?>();
       return (
         mark: r['mark']! as String,
         memory: SyncMemory.fromJson((r['memory']! as Map).cast()),
+        sent: sent == null
+            ? null
+            : (
+                mark: sent['mark']! as String,
+                memory: SyncMemory.fromJson((sent['memory']! as Map).cast()),
+              ),
       );
     } on Object {
       // Unreadable: nothing is remembered.
       return null;
     }
+  }
+
+  /// Changes are about to go to [peerId]: until the sync is over ([save]),
+  /// [memory] holds once the other side has [mark], and what was remembered
+  /// [before] while it hasn't. With no [mark] to tell, [memory] holds.
+  static Future<void> sending(
+    String peerId, {
+    required String? mark,
+    required SyncMemory before,
+    required SyncMemory memory,
+  }) async {
+    final all = _peers(_doc);
+    final record = (all[peerId] as Map?)?.cast<String, Object?>();
+    if (record == null) return;
+    AppStorage.write(_doc, {
+      'peers': {
+        ...all,
+        peerId: {
+          ...record,
+          'memory': (mark == null ? memory : before).toJson(),
+          'sent': mark == null
+              ? null
+              : {'mark': mark, 'memory': memory.toJson()},
+        },
+      },
+    });
+    await AppStorage.flush();
   }
 
   /// Remembers [memory] of [peerId], and waits until it's saved.

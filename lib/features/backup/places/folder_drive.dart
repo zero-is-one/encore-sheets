@@ -103,9 +103,12 @@ class FolderDrive extends SyncDrive {
   @override
   Future<DriveItem?> stat(String path) => _do(() async {
     final s = file(path).statSync();
-    return s.type == FileSystemEntityType.notFound
-        ? null
-        : DriveItem(path: path, size: s.size, modified: s.modified);
+    if (s.type == FileSystemEntityType.notFound) {
+      // Nothing is known of a drive that was unplugged.
+      if (!_connected) throw const DriveError(DriveProblem.unreachable);
+      return null;
+    }
+    return DriveItem(path: path, size: s.size, modified: s.modified);
   });
 
   @override
@@ -126,8 +129,11 @@ class FolderDrive extends SyncDrive {
   }
 
   @override
-  Future<String> upload(String path, File source) =>
-      _put(path, (f) => source.copy(f.path));
+  Future<String> upload(String path, File source) => _put(path, (f) async {
+    // Windows gives a copy the date of the original: one just put in must
+    // not look long unused to another device.
+    await (await source.copy(f.path)).setLastModified(DateTime.now());
+  });
 
   Future<String> _put(String path, Future<void> Function(File f) fill) =>
       _do(() async {

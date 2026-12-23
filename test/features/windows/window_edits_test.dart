@@ -9,6 +9,7 @@ import 'package:encore_sheets/features/reader/display_modes.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks_json.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/windows/score_window_host.dart';
 import 'package:encore_sheets/features/windows/score_window_link.dart';
 import 'package:encore_sheets/features/windows/window_edits.dart';
 import 'package:flutter/painting.dart';
@@ -338,6 +339,40 @@ void main() {
       await done;
       expect(closed, isTrue);
     });
+
+    testWidgets(
+      'a note being typed as its window closes is handed over',
+      (tester) => tester.runAsync(() async {
+        final marks = ScoreMarks.of(book.id)
+          ..notes.add(PracticeNote(text: 'Slow'))
+          ..notesChanged();
+        // The main app, which takes a moment to answer.
+        final heard = <String>[];
+        final main = ReceivePort()
+          ..listen((m) async {
+            if (m case {
+              'type': WindowEdit.notes,
+              'notes': final List<Object?> n,
+            }) {
+              await Future<void>.delayed(const Duration(milliseconds: 50));
+              heard.add('${(n.single! as Map)['text']}');
+              (m['inbox'] as SendPort).send({'seq': m['seq'], 'ok': false});
+            } else if (m case {'type': 'bye'}) {
+              heard.add('bye');
+            }
+          });
+        addTearDown(main.close);
+        IsolateNameServer.removePortNameMapping(mainPortName);
+        IsolateNameServer.registerPortWithName(main.sendPort, mainPortName);
+        ScoreWindowLink.start();
+        marks.notes.single.text = 'Slow here';
+        marks.noteTyped();
+        addTearDown(() => ScoreWindowHost.released.value = false);
+        await ScoreWindowHost.release();
+        await pumpEventQueue();
+        expect(heard, ['Slow here', 'bye']);
+      }),
+    );
 
     test('a window hands bookmark edits over by itself', () async {
       ScoreWindowLink.listen();

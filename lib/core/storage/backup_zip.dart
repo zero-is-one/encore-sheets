@@ -147,14 +147,25 @@ abstract final class _BackupZip {
           unpacked.add(BackupContents.prefsFile);
         }
       }
-      swap.swap(
-        old: _replaced(
-          root,
-          full: full,
-          stays: (p) => kept.contains(p) || stays(p),
-        ),
-        incoming: unpacked,
-      );
+      File('${staging.path}/${LibraryArrival.fileName}')
+          .writeAsStringSync('{}');
+      unpacked.add(LibraryArrival.fileName);
+      final base = Directory(root).parent.path;
+      final now = DateTime.now();
+      try {
+        swap.swap(
+          old: _replaced(
+            root,
+            full: full,
+            stays: (p) => kept.contains(p) || stays(p),
+          ),
+          incoming: unpacked,
+          ready: () => LibraryReplaced.add(base, now),
+        );
+      } on Object {
+        LibraryReplaced.remove(base, now);
+        rethrow;
+      }
     } finally {
       swap.end();
     }

@@ -451,6 +451,16 @@ void main() {
     expect(find.text('Restore').hitTestable(), findsOneWidget);
   });
 
+  testWidgets('a backup from while the clock was ahead isn’t the one '
+      'offered', (tester) async {
+    final now = DateTime.now();
+    putCopy(drive, now.add(const Duration(days: 2)), 100);
+    putCopy(drive, now.subtract(const Duration(days: 2)), 101);
+    await pump(tester, welcome(), const Size(820, 1180));
+    await settle(tester, () => shows('Backup found'));
+    expect(find.textContaining('101 scores'), findsOneWidget);
+  });
+
   testWidgets('a cloud without a backup says so', (tester) async {
     await pump(tester, welcome(), const Size(820, 1180));
     await settle(tester, () => shows('No backup here'));

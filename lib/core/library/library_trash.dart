@@ -9,6 +9,17 @@ extension TrashedScoreDays on TrashedScore {
 DateTime _laterOf(DateTime at, DateTime? other) =>
     other != null && other.isAfter(at) ? other : at;
 
+/// Whether [at] was read off a clock that was behind (a flat battery): it's
+/// before one of [own], the dates of the item itself. A date still to come
+/// says nothing.
+bool datedTooEarly(DateTime at, List<DateTime?> own, DateTime now) =>
+    own.any((d) => d != null && d.isAfter(at) && !d.isAfter(now));
+
+/// The date of a recovery made now of what was deleted at [deletedAt]:
+/// after that, also when another device's clock is ahead.
+DateTime _recoveredNow(DateTime deletedAt) =>
+    _laterOf(DateTime.now(), deletedAt.add(const Duration(milliseconds: 1)));
+
 /// The Trash: deleting, recovering and erasing scores (setlists: see
 /// [LibrarySetlistTrash]). Erasing leaves a tombstone so sync knows the
 /// score was deleted.
@@ -51,8 +62,9 @@ extension LibraryTrash on Library {
     _changed(reconcile: false);
   }
 
-  /// Brings score [id] back from the Trash (an edit, so it wins over the
-  /// deletion on other devices).
+  /// Brings score [id] back from the Trash, dated so it wins over the
+  /// deletion on other devices ([ScoreSection.display]). It's no edit: what
+  /// was edited elsewhere since is still the newer.
   /// An item brings back its parent; a score brings back the items
   /// deleted with it. They leave libraries deleted meanwhile, and take the
   /// places setlists kept for them.
@@ -73,10 +85,9 @@ extension LibraryTrash on Library {
     for (final t in back) {
       Library.documentChanged?.call(t.score.id);
     }
-    final now = DateTime.now();
     final scores = [..._scores];
     for (final x in back) {
-      scores.insert(_placeAmong(scores, x.score), _outOfTrash(x.score, now));
+      scores.insert(_placeAmong(scores, x.score), _outOfTrash(x));
     }
     _scores = scores;
     fillWaitingSlots();
@@ -100,16 +111,17 @@ extension LibraryTrash on Library {
     return i;
   }
 
-  /// [s] as recovered at [now], out of the libraries that are gone.
-  Score _outOfTrash(Score s, DateTime now) {
+  /// [t]'s score as recovered now, out of the libraries that are gone.
+  Score _outOfTrash(TrashedScore t) {
+    final s = t.score;
     final there = [
       for (final uid in s.libraries)
         if (libraryByUid(uid) != null) uid,
     ];
-    return Library._edited(s.copyWith(libraries: there)).stamped([
-      ScoreSection.details,
+    return s.copyWith(libraries: there).stamped([
+      ScoreSection.display,
       if (there.length != s.libraries.length) ScoreSection.groups,
-    ], now);
+    ], _recoveredNow(t.deletedAt));
   }
 
   /// Erases the trashed scores, with their files, and setlists for good.
@@ -179,12 +191,32 @@ extension LibraryTrash on Library {
     }
   }
 
+  /// The library came back from an older copy: what's in its Trash gets all
+  /// of [Library.keepDays] there, however long ago it was deleted.
+  void _restartTrash() {
+    if (_trash.isEmpty && _setlistTrash.isEmpty) return;
+    final now = DateTime.now();
+    for (final (i, t) in _trash.indexed.toList()) {
+      _trash[i] = (score: t.score, deletedAt: t.deletedAt, arrivedAt: now);
+    }
+    for (final (i, t) in _setlistTrash.indexed.toList()) {
+      _setlistTrash[i] = (
+        setlist: t.setlist,
+        deletedAt: t.deletedAt,
+        arrivedAt: now,
+      );
+    }
+    _changed();
+  }
+
   /// Erases what's been in the Trash over [Library.keepDays], and forgets
   /// tombstones older than [Library.keepTombstoneDays]. Setlists lose the
   /// erased scores, and any erased before that still had a place in one.
+  /// What was deleted while the clock was behind gets its days from now.
   void purgeExpired() {
     final now = DateTime.now();
     final cutoff = now.subtract(const Duration(days: Library.keepDays));
+    final redated = _redate(cutoff, now);
     final old = _trash.where((t) => t.keptSince.isBefore(cutoff)).toList();
     final stoneCutoff = now.subtract(
       const Duration(days: Library.keepTombstoneDays),
@@ -203,12 +235,37 @@ extension LibraryTrash on Library {
     final listed =
         _setlists.any((l) => l.scoreIds.any(gone)) ||
         _setlistTrash.any((t) => t.setlist.scoreIds.any(gone));
-    if (old.isEmpty && !oldLists && !forgot && !listed) return;
+    if (old.isEmpty && !oldLists && !forgot && !listed && !redated) return;
     if (listed) _leaveSetlists(gone);
     for (final t in old) {
       _erase(t);
     }
     _changed();
+  }
+
+  /// Gives what [purgeExpired] would erase going by a wrong date its days
+  /// from [now]. Returns whether there was any.
+  bool _redate(DateTime cutoff, DateTime now) {
+    var any = false;
+    for (final (i, t) in _trash.indexed.toList()) {
+      final own = [t.score.addedAt, t.score.updatedAt];
+      if (!t.keptSince.isBefore(cutoff)) continue;
+      if (!datedTooEarly(t.keptSince, own, now)) continue;
+      _trash[i] = (score: t.score, deletedAt: t.deletedAt, arrivedAt: now);
+      any = true;
+    }
+    for (final (i, t) in _setlistTrash.indexed.toList()) {
+      final own = [t.setlist.addedAt, t.setlist.updatedAt];
+      if (!t.keptSince.isBefore(cutoff)) continue;
+      if (!datedTooEarly(t.keptSince, own, now)) continue;
+      _setlistTrash[i] = (
+        setlist: t.setlist,
+        deletedAt: t.deletedAt,
+        arrivedAt: now,
+      );
+      any = true;
+    }
+    return any;
   }
 
   void _erase(TrashedScore t) {
@@ -236,8 +293,45 @@ extension LibraryTrash on Library {
     ...?(AppStorage.read(_idsDoc)?['held'] as List?)?.cast<int>(),
   ];
 
-  static void _saveIds(int id, List<int> held) => AppStorage.write(_idsDoc, {
-    'erased': math.max(id, _lastErasedId),
-    if (held.isNotEmpty) 'held': held,
-  });
+  static void _saveIds(int id, List<int> held, {int? ahead}) =>
+      AppStorage.write(_idsDoc, {
+        'erased': math.max(id, _lastErasedId),
+        if (held.isNotEmpty) 'held': held,
+        'ahead': ?ahead ?? _idsAhead,
+      });
+
+  /// The last of the ids an import held ([holdIdsAhead]).
+  static int? get _idsAhead => AppStorage.read(_idsDoc)?['ahead'] as int?;
+
+  /// How many songs an import from another app adds between two calls of
+  /// [holdIdsAhead].
+  static const songsAtOnce = 10;
+
+  /// Saves what an import has added so far, and holds the ids of its next
+  /// [songsAtOnce] songs (each may take a book's and its own): their
+  /// markings may be saved before the scores, and if the app closes in
+  /// between no other score gets an id with them.
+  Future<void> holdIdsAhead() async {
+    if (!AppStorage.persistent) return;
+    _saveIds(0, _heldIds, ahead: nextScoreId + 2 * songsAtOnce);
+    await AppStorage.flush();
+  }
+
+  /// The import is done: what it added is saved.
+  Future<void> releaseIdsAhead() async {
+    await AppStorage.flush();
+    if (_idsAhead == null || SaveTrouble.shared.unsaved) return;
+    AppStorage.write(_idsDoc, {...?AppStorage.read(_idsDoc)}..remove('ahead'));
+  }
+
+  /// The ids an import held when the app was closed aren't used again.
+  static void _spendIdsAhead() {
+    final ahead = _idsAhead;
+    if (ahead == null) return;
+    AppStorage.write(
+      _idsDoc,
+      {...?AppStorage.read(_idsDoc), 'erased': math.max(ahead, _lastErasedId)}
+        ..remove('ahead'),
+    );
+  }
 }

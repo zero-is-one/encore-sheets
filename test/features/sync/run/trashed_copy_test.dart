@@ -1,0 +1,117 @@
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'devices.dart';
+
+/// Scores that come back over the copy in a device's Trash.
+void main() {
+  late Devices d;
+  setUp(() => d = Devices());
+  tearDown(() => d.close());
+
+  Map<String, Object?> ink(int page) => {
+    '$page': [
+      {
+        'k': 'pen',
+        'l': 0,
+        'c': 4278190080,
+        'w': 2.0,
+        'p': [0.1, 0.1, 0.2, 0.2],
+      },
+    ],
+  };
+  Map<String, Object?> marks(int page) => {
+    'bookmarks': [
+      {'title': 'Coda', 'page': page},
+    ],
+  };
+  Iterable<String>? inkOf(Score s) =>
+      AppStorage.read('ink/${s.id}')?.keys
+          .where((k) => int.tryParse(k) != null);
+
+  /// Device b changes the score with [change] and deletes it; a recovers its
+  /// own older copy; b hears of that.
+  Future<void> comesBack(
+    Future<void> Function() change, {
+    Future<void> Function()? recovered,
+  }) async {
+    await d.on('a');
+    await d.import();
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    await change();
+    await AppStorage.flush();
+    d.lib.trashScores([for (final s in d.lib.scores) s.id]);
+    await d.sync();
+    await d.on('a');
+    await d.sync();
+    d.lib.recover(d.lib.trash.single.score.id);
+    await recovered?.call();
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+  }
+
+  test('what was changed before it was deleted is kept', () async {
+    await comesBack(() async {
+      AppStorage.write('ink/${d.score.id}', ink(1));
+      d.lib.update(d.score.copyWith(composer: 'Bach'));
+    });
+    for (final name in ['b', 'a', 'b']) {
+      await d.on(name);
+      await d.sync();
+      expect(inkOf(d.score), ['1'], reason: name);
+      expect(d.score.composer, 'Bach', reason: name);
+    }
+  });
+
+  test('pages moved before it was deleted stay with what is on them', () async {
+    await comesBack(
+      () async {
+        await d.repage(d.score, Devices.music(200));
+        AppStorage.write('ink/${d.score.id}', ink(2));
+        AppStorage.write('marks/${d.score.id}', marks(2));
+      },
+      // Later than the other's bookmark.
+      recovered: () async {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        d.lib.update(d.score.copyWith(composer: 'Handel'));
+        AppStorage.write('marks/${d.score.id}', marks(0));
+      },
+    );
+    for (final name in ['b', 'a', 'b']) {
+      await d.on(name);
+      await d.sync();
+      expect(d.pdfOf(d.score).readAsBytesSync(), Devices.music(200));
+      expect(inkOf(d.score), ['2'], reason: name);
+      expect(AppStorage.read('marks/${d.score.id}'), marks(2), reason: name);
+      expect(d.score.composer, 'Handel', reason: name);
+    }
+  });
+
+  test('pages moved since bring what is on them', () async {
+    await comesBack(
+      () async => AppStorage.write('ink/${d.score.id}', ink(1)),
+      recovered: () async {
+        await d.repage(d.score, Devices.music(200));
+        AppStorage.write('ink/${d.score.id}', ink(2));
+      },
+    );
+    expect(d.pdfOf(d.score).readAsBytesSync(), Devices.music(200));
+    expect(inkOf(d.score), ['2']);
+  });
+
+  test('a backup that is merged replaces it', () async {
+    await d.on('a');
+    await d.import();
+    AppStorage.write('ink/${d.score.id}', ink(0));
+    final before = await d.snapshot();
+    AppStorage.write('ink/${d.score.id}', ink(1));
+    d.lib.trashScores([d.score.id]);
+    await d.merge(before);
+    expect(inkOf(d.score), ['0']);
+  });
+}

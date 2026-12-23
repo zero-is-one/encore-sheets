@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import '../../../core/device_id.dart';
 import '../../../core/known_problem.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
@@ -13,7 +14,7 @@ import 'backup_folder.dart';
 import 'backup_places.dart';
 import 'folder_drive.dart';
 import 'library_pack.dart';
-import 'library_restore.dart';
+import 'restore_source.dart';
 
 /// Makes one backup file at [out] of [copy] in [folder], for what reads
 /// backup files: merging it into this library, and recovery. Files the
@@ -44,7 +45,7 @@ Future<void> zipCopy(
         files[f.path] = drive.file(at).path;
       } else {
         final to = File('${staging.path}${Platform.pathSeparator}$i');
-        await LibraryRestore.fetch(drive, f, to);
+        await RestoreSource.fetch(drive, f, to);
         files[f.path] = to.path;
       }
       if (files.remove(LibraryPack.path) case final packed?) {
@@ -94,6 +95,7 @@ Future<List<RecoveryCopy>> recoveryCopies() async {
     for (final c in found) {
       if (c.scores == 0 || c.tooNew) continue;
       out.add((
+        device: c.deviceId == DeviceId.current ? null : c.deviceName,
         made: c.made,
         kind: c.kept ? RecoveryKind.manual : RecoveryKind.automatic,
         scores: c.scores,
@@ -101,7 +103,7 @@ Future<List<RecoveryCopy>> recoveryCopies() async {
           // Beside the library: the temporary folder may be on a full disk.
           final zip = File(
             '${AppStorage.root!.parent.path}${Platform.pathSeparator}'
-            'recovery.zip',
+            '${Backups.recoveryZip}',
           );
           if (zip.existsSync()) zip.deleteSync();
           await zipCopy(folder, c, zip, library: false);

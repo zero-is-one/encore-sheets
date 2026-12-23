@@ -3,12 +3,14 @@ part of 'applier.dart';
 /// Writing each part of a score.
 extension on LocalApplier {
   /// Puts [op]'s score in the library. False when a new score can't be
-  /// added (its PDF isn't available).
+  /// added (its PDF, or a piece's book, isn't available).
   Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
     final existing = puts.byUid(incoming.uid);
-    final parts = incoming.sections;
-    if (existing == null && !_canShow(parts[ScoreSection.document])) {
+    final parts = await _partsOf(puts, op);
+    if (existing == null &&
+        !(_canShow(parts[ScoreSection.document]) &&
+            (!incoming.isItem || puts.byUid(incoming.parent) != null))) {
       onEvent?.call(SyncEvent(SyncEventKind.noPdf, name: incoming.title));
       return false;
     }
@@ -20,9 +22,6 @@ extension on LocalApplier {
           uid: incoming.uid,
           addedAt: DateTime.now(),
         );
-    if (existing != null) {
-      await _keepVersion(existing, parts[ScoreSection.document]);
-    }
     for (final MapEntry(key: section, value: v) in parts.entries) {
       s = switch (section) {
         ScoreSection.document => await _document(s, v),
@@ -32,17 +31,49 @@ extension on LocalApplier {
             ...?((v.data as Map?)?['libraries'] as List?)?.cast<String>(),
           ],
         ),
-        // Older devices' display options per score: no longer kept.
+        // Only a date.
         ScoreSection.display => s,
         ScoreSection.midi => _midi(s, v),
         ScoreSection.annotations => _annotations(s, v, plan),
         ScoreSection.audio => await _audio(s, v),
       };
-      s = s.stamped([section], v.at.toLocal());
+      // A track whose file isn't here yet: having none is no edit.
+      final none =
+          section == ScoreSection.audio &&
+          v.data != null &&
+          AppStorage.read('practice/${s.id}')?['track'] == null;
+      s = s.stamped([section], none ? DateTime.utc(1970) : v.at.toLocal());
     }
-    if (existing == null) s = s.copyWith(title: incoming.title);
+    if (existing == null) {
+      // The parts it came without are as good as never set here: the first
+      // sync that takes them in must not find them newer.
+      s = s.copyWith(title: incoming.title).stamped([
+        for (final section in ScoreSection.values)
+          if (!parts.containsKey(section)) section,
+      ], DateTime.utc(1970));
+    }
     puts.put(s);
     return true;
+  }
+
+  /// The parts of [op]'s score that are put in.
+  Future<Map<ScoreSection, SectionValue>> _partsOf(
+    _ScorePuts puts,
+    PutScore op,
+  ) async {
+    if (_parts[op] case final done?) return done;
+    final existing = puts.byUid(op.score.uid);
+    final sent = op.score.sections;
+    if (existing != null && op.isNew) {
+      if (op.keepsNewer && puts.lib.isTrashed(existing.id)) {
+        return _parts[op] = await _newerThan(existing, op.score);
+      }
+    } else if (existing != null &&
+        !op.score.isItem &&
+        sent.containsKey(ScoreSection.document)) {
+      _pagesTaken[op.score.uid] = true;
+    }
+    return _parts[op] = sent;
   }
 
   /// Keeps [s] in the Trash as an earlier version when [doc] brings
@@ -51,12 +82,19 @@ extension on LocalApplier {
   Future<void> _keepVersion(Score s, SectionValue? doc) async {
     final pdf = FileRef.inData(doc?.data, 'pdf');
     if (pdf == null || s.isItem || _source(pdf.hash) == null) return;
-    final rel = 'scores/${s.id}.pdf';
-    if (s.file != rel || !AppStorage.file(rel).existsSync()) return;
+    final rel = _ownFile(s);
+    if (rel == null || !AppStorage.file(rel).existsSync()) return;
     if ((await fingerprints.of(rel))?.hash == pdf.hash) return;
     await keepEarlierVersion(s);
     PdfSources.shared.replaced(s.uid, null);
   }
+
+  /// The library file with [s]'s PDF: one a restore couldn't put in place
+  /// (on Windows, while it was open) has another name.
+  String? _ownFile(Score s) => switch (s.file) {
+    final f? when !s.isItem && f.startsWith('scores/') => f,
+    _ => null,
+  };
 
   /// A new score can be shown: it's an item, a bundled asset, or its PDF
   /// is here.
@@ -80,7 +118,7 @@ extension on LocalApplier {
     } else if (d['asset'] case final String asset) {
       out = out.copyWith(file: asset);
     } else if (FileRef.inData(d, 'pdf') case final pdf?) {
-      final rel = 'scores/${s.id}.pdf';
+      final rel = _ownFile(s) ?? 'scores/${s.id}.pdf';
       if (await _place(pdf, rel)) {
         out = out.copyWith(file: rel);
         Library.bumpRevision(s.id);

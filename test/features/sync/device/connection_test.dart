@@ -82,6 +82,20 @@ void main() {
     tmp.deleteSync(recursive: true);
   });
 
+  test('a connection that ends while a request is encoded fails only '
+      'that', () async {
+    final (a, b) = pipe();
+    final c = DeviceConnection(a);
+    final other = DeviceConnection(b);
+    final failed = expectLater(
+      c.request({'t': 'apply', 'big': 'x' * 1000000}),
+      throwsA(isA<DeviceError>()),
+    );
+    await c.close();
+    await failed;
+    await other.close();
+  });
+
   test('a quiet connection times out', () async {
     final (a, _) = pipe();
     final c = DeviceConnection(

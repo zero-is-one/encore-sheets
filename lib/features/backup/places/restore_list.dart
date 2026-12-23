@@ -31,16 +31,7 @@ class RestoreList {
             size: f['s']! as int,
           ),
     ],
-    stale: [
-      for (final f
-          in ((j['stale'] as List?) ?? const []).cast<Map<Object?, Object?>>())
-        if (safe(f['p']! as String))
-          (
-            path: f['p']! as String,
-            size: f['s']! as int,
-            modified: f['m']! as int,
-          ),
-    ],
+    stale: staleFrom(j['stale']) ?? const [],
     renamed: ((j['renamed'] as Map?) ?? const {}).cast(),
   );
 
@@ -67,12 +58,25 @@ class RestoreList {
     'left': [
       for (final f in left) {'p': f.path, 'h': f.hash, 's': f.size},
     ],
-    if (stale.isNotEmpty)
-      'stale': [
-        for (final f in stale) {'p': f.path, 's': f.size, 'm': f.modified},
-      ],
+    if (stale.isNotEmpty) 'stale': staleToJson(stale),
     if (renamed.isNotEmpty) 'renamed': renamed,
   };
+
+  static List<StaleFile>? staleFrom(Object? json) => json is! List
+      ? null
+      : [
+          for (final f in json.cast<Map<Object?, Object?>>())
+            if (safe(f['p']! as String))
+              (
+                path: f['p']! as String,
+                size: f['s']! as int,
+                modified: f['m']! as int,
+              ),
+        ];
+
+  static List<Object?> staleToJson(List<StaleFile> files) => [
+    for (final f in files) {'p': f.path, 's': f.size, 'm': f.modified},
+  ];
 
   /// A path from a backup that stays inside the library folder.
   static bool safe(String path) =>

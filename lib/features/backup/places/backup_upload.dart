@@ -4,10 +4,15 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/device_id.dart';
 import '../../../core/device_name.dart';
+import '../../../core/error_log.dart';
 import '../../../core/library/library.dart';
+import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
+import '../../../core/storage/library_check.dart';
+import '../../../core/storage/library_recovery.dart' show DamagedCopy;
+import '../../sync/cloud/sync_drive.dart';
 import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
 import 'backup_lock.dart';
@@ -19,6 +24,17 @@ import 'library_pack.dart';
 /// files belonged in it but couldn't be read, and how many bytes went up.
 typedef SavedCopy = ({BackupCopy copy, int skipped, int sent});
 
+/// A file of the library was changed or deleted while it was being backed
+/// up: what goes in has to be looked at anew.
+class LibraryChanged implements Exception {
+  const LibraryChanged(this.path);
+
+  final String path;
+
+  @override
+  String toString() => 'LibraryChanged: $path changed during the backup';
+}
+
 /// Throws a [FileSystemException] when [f] can't be read.
 Future<void> _tryReading(File f) async {
   final open = await f.open();
@@ -27,6 +43,20 @@ Future<void> _tryReading(File f) async {
   } finally {
     await open.close();
   }
+}
+
+/// Throws a [DamagedCopy] when the library's database is damaged, and has it
+/// looked at at the next launch. (The database itself: a copy made of it can
+/// be sound, and merely lack what couldn't be read.)
+Future<void> _checkLibrary() async {
+  final problem = await LibraryCheck.problemIn(
+    AppStorage.file(LibraryDb.fileName),
+  );
+  if (problem == null) return;
+  LibraryCheck.suspect = true;
+  final damaged = DamagedCopy(problem);
+  ErrorLog.record('checking the library to back it up', damaged);
+  throw damaged;
 }
 
 /// What never goes in: pictures made again from the PDFs, and sync's notes
@@ -47,7 +77,8 @@ bool isAudioFile(String path) => BackupContents.isAudio(path);
 ///
 /// A file that can't be read is left out and counted, rather than keeping
 /// everything else from being backed up. The library itself isn't: without
-/// it there's no backup.
+/// it there's no backup. Throws a [LibraryChanged] when a file changed or
+/// went before it was in.
 Future<SavedCopy?> uploadBackup({
   required BackupFolder folder,
   required BackupLock lock,
@@ -61,13 +92,20 @@ Future<SavedCopy?> uploadBackup({
   final bindings = place.bindings;
   final audio = place.audio;
   final prints = Fingerprints.load();
+  var scores = 0;
+  var setlists = 0;
   return Backups.withContents(
     settings: settings,
     bindings: bindings,
     include: (p) => !_leftOut(p) && (audio || !isAudioFile(p)),
-    onRead: onRead,
+    onRead: () {
+      scores = Library.shared.scores.length;
+      setlists = Library.shared.setlists.length;
+      onRead();
+    },
     (onDisk, made) async {
       if (onDisk.remove(LibraryDb.fileName) case final db?) {
+        await _checkLibrary();
         await LibraryPack.pack(File(db));
         onDisk[LibraryPack.path] = db;
         lock.touch();
@@ -114,68 +152,110 @@ Future<SavedCopy?> uploadBackup({
       }
       await prints.save();
 
-      final seen = <String>{};
-      final missing = [
-        for (final f in files)
-          if (!folder.has(f) && seen.add(f.hash)) f,
-      ];
-      final total = missing.fold(0, (sum, f) => sum + f.size);
-      var done = 0;
-      onProgress(done, total);
-      if (folder.drive case final FolderDrive d when total > 0) {
-        await d.needRoom(total);
-      }
-      for (final f in missing) {
-        if (stopped()) return null;
-        final at = BackupFolder.fileAt(f.hash);
-        if (inMemory[f.path] case final bytes?) {
-          await folder.drive.write(at, bytes);
-        } else {
-          final file = source[f.path]!;
-          await folder.drive.upload(at, file);
-          final now = file.statSync();
-          if ((now.size, now.modified) != stamps[f.path]) {
-            // Edited while it uploaded: that content isn't this hash's.
-            await folder.drive.delete(at);
-            throw StateError('${f.path} changed during the backup');
-          }
+      var sent = 0;
+      // Puts in the files the place lacks; false when [stopped].
+      Future<bool> send() async {
+        final seen = <String>{};
+        final missing = [
+          for (final f in files)
+            if (!folder.has(f) && seen.add(f.hash)) f,
+        ];
+        final total = missing.fold(0, (sum, f) => sum + f.size);
+        var done = 0;
+        onProgress(done, total);
+        if (folder.drive case final FolderDrive d when total > 0) {
+          await d.needRoom(total);
         }
-        folder.added(f);
-        lock.touch();
-        onProgress(done += f.size, total);
+        for (final f in missing) {
+          if (stopped()) return false;
+          final at = BackupFolder.fileAt(f.hash);
+          if (inMemory[f.path] case final bytes?) {
+            await folder.drive.write(at, bytes);
+          } else {
+            final file = source[f.path]!;
+            bool changed() {
+              final now = file.statSync();
+              return (now.size, now.modified) != stamps[f.path];
+            }
+
+            if (changed()) throw LibraryChanged(f.path);
+            try {
+              await folder.drive.upload(at, file);
+            } on Object {
+              if (changed()) throw LibraryChanged(f.path);
+              rethrow;
+            }
+            if (changed()) {
+              // Edited while it uploaded: that content isn't this hash's.
+              await folder.drive.delete(at);
+              throw LibraryChanged(f.path);
+            }
+          }
+          folder.added(f);
+          lock.touch();
+          sent += f.size;
+          onProgress(done += f.size, total);
+        }
+        return true;
       }
-      final library = Library.shared;
-      final now = BackupCopy(
-        deviceId: DeviceId.current,
-        deviceName: DeviceName.current,
-        made: DateTime.now(),
-        scores: library.scores.length,
-        setlists: library.setlists.length,
-        parts: {
-          if (settings) BackupPart.settings,
-          if (bindings) BackupPart.bindings,
-        },
-        audio: audio,
-        schema: LibraryDb.version,
-        files: files,
-      );
-      final before = await folder.latest(now.deviceId);
-      final same = before != null && before.holdsSameAs(now);
-      if (!same) await folder.add(now);
-      if (keep != null) await folder.add(now.keep(keep));
+
+      // Puts in what's missing, and then the copy naming it all, unless the
+      // newest one says the same; null when [stopped].
+      Future<BackupCopy?> save() async {
+        if (!await send()) return null;
+        final now = BackupCopy(
+          deviceId: DeviceId.current,
+          deviceName: DeviceName.current,
+          made: DateTime.now(),
+          scores: scores,
+          setlists: setlists,
+          parts: {
+            if (settings) BackupPart.settings,
+            if (bindings) BackupPart.bindings,
+          },
+          audio: audio,
+          schema: LibraryDb.version,
+          files: files,
+        );
+        final before = await folder.latest(now.deviceId);
+        final same = before != null && before.holdsSameAs(now);
+        if (!same) await folder.add(now);
+        if (keep != null) await folder.add(now.keep(keep));
+        return same ? before : now;
+      }
+
+      BackupCopy? copy;
+      try {
+        copy = await save();
+      } on DriveError catch (e) {
+        // Older copies the settings no longer keep only go after a save:
+        // when there's no room for it, they go first.
+        if (e.problem != DriveProblem.full ||
+            !await folder.makeRoom(
+              DeviceId.current,
+              every: place.spacing,
+              keep: place.checkpoints,
+              undo: place.undo,
+              needed: files,
+            )) {
+          rethrow;
+        }
+        copy = await save();
+      }
+      if (copy == null) return null;
       try {
         await folder.prune(
-          now.deviceId,
+          copy.deviceId,
           every: place.spacing,
           keep: place.checkpoints,
-          current: same ? before : now,
-          replaced: place.replaced,
+          current: copy,
+          undo: place.undo,
         );
       } on Object catch (e) {
         // The backup is made: old ones go next time.
         debugPrint('Could not clear old backups: $e');
       }
-      return (copy: same ? before : now, skipped: skipped, sent: total);
+      return (copy: copy, skipped: skipped, sent: sent);
     },
   );
 }

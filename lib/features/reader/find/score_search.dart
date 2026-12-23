@@ -3,6 +3,8 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../annotation/ink/ink_model.dart';
+import '../annotation/layers/score_layers.dart';
+import '../annotation/stamps/stamps.dart';
 import '../marks/score_marks.dart';
 
 /// Where a match was found.
@@ -101,6 +103,18 @@ class ScoreTextIndex {
   }
 }
 
+/// The words [i] shows on the page; null for a stroke, or a stamp that
+/// draws a sign or a picture (its text is only what names it).
+String? _words(InkItem i) {
+  final text = i.text;
+  if (i.kind == InkKind.text) return text;
+  if (i.isStroke) return null;
+  if (StyledText.parse(text) case final t?) return t.text;
+  if (framedStamp(text) case final f?) return f.text;
+  const named = [smuflPrefix, iconPrefix, minePrefix, imagePrefix];
+  return named.any(text.startsWith) ? null : text;
+}
+
 /// Matches for [query] in the score's printed text ([text]), its typed
 /// annotations ([ink]) and its bookmarks ([marks]), in page order. Case
 /// doesn't matter.
@@ -115,6 +129,11 @@ List<FindHit> findInScore(
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return const [];
   String label(String s) => title == null ? s : '$title  -  $s';
+  // Ink on a deleted layer shows nowhere.
+  final layers = {
+    if (ink != null)
+      for (final l in ink.layers) l.id,
+  };
   final hits = <FindHit>[
     for (final w in text?.lines ?? const <PageWords>[])
       if (w.text.toLowerCase().contains(q))
@@ -128,12 +147,13 @@ List<FindHit> findInScore(
     if (ink != null)
       for (final e in ink.pages.entries)
         for (final i in e.value)
-          if (!i.isStroke && i.text.toLowerCase().contains(q))
+          if (_words(i) case final words?
+              when words.toLowerCase().contains(q) && layers.contains(i.layer))
             (
               piece: piece,
               page: e.key,
               source: FindSource.annotation,
-              snippet: label(i.text),
+              snippet: label(words),
               at: i.boundsOn(ink.aspectOn(e.key)),
             ),
     for (final b in marks.bookmarks)

@@ -168,6 +168,13 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   void _onTimer() {
     final dt = _sinceTick.elapsedMicroseconds / 1e6;
     _sinceTick.reset();
+    // The app is hidden or minimized: nobody sees the pages.
+    if (WidgetsBinding.instance.lifecycleState
+        case AppLifecycleState.hidden ||
+            AppLifecycleState.paused ||
+            AppLifecycleState.detached) {
+      return;
+    }
     if (_glides) return _startTicking();
     _advance(dt.clamp(0.0, _maxStep));
   }

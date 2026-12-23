@@ -17,6 +17,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/localized_app.dart';
 
+/// Saving something until [end].
+class _Busy extends BackupPlaces {
+  bool _saving = true;
+
+  @override
+  String? get running => _saving ? 'device' : null;
+
+  void end() {
+    _saving = false;
+    notifyListeners();
+  }
+}
+
 String _hash(int n) => '$n'.padLeft(40, '0');
 
 void main() {
@@ -117,6 +130,24 @@ void main() {
     expect(Directory('${tmp.path}/backups/files').listSync(), hasLength(2));
     expect(find.textContaining('no older backups to delete'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('can be deleted once a backup under way is done', (tester) async {
+    await tester.runAsync(() async {
+      await put(1);
+      await put(2);
+    });
+    final busy = _Busy();
+    BackupPlaces.shared = busy;
+    await open(tester);
+    await tester.tap(find.byType(AmberButton), warnIfMissed: false);
+    await tester.pump();
+    expect(find.text('Delete'), findsNothing);
+    busy.end();
+    await tester.pump();
+    await tester.tap(find.byType(AmberButton));
+    await tester.pump();
+    expect(find.text('Delete'), findsOneWidget);
   });
 
   testWidgets('a backup made meanwhile keeps its files', (tester) async {

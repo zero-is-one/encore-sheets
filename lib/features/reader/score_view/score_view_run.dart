@@ -274,15 +274,33 @@ extension _Run on ScoreViewState {
     final index = run.pieces[at.slot].index;
     // Not open yet: this score stays until it is.
     if (_runBlank(index)) {
+      _runPending = index;
       _source?.onPending?.call(index);
       return;
     }
+    _runPending = null;
     if (index != _here) return _scrolledInto(index, at.page);
     _scrollingInto = null;
     if (at.page != _scrollPage) {
       _scrollPage = at.page;
       widget.onPageChanged(at.page);
     }
+  }
+
+  /// The piece the music came to rest on opened since: no more scrolling
+  /// may come to move the reader on into it.
+  void _readPending() {
+    final pending = _runPending;
+    if (!mounted ||
+        pending == null ||
+        _source == null ||
+        _runBlank(pending) ||
+        !_scroll.hasClients ||
+        _scrollHeld) {
+      return;
+    }
+    final p = _scroll.position;
+    _scrollReading(p.pixels, p.viewportDimension, p.maxScrollExtent);
   }
 
   /// Scrolled on into setlist piece [index]: the reader moves on into it,
@@ -337,6 +355,7 @@ extension _Run on ScoreViewState {
     _runAnchor = null;
     _runCache = null;
     _scrollingInto = null;
+    _runPending = null;
   }
 
   /// A drag past the top (-1) or the end (1) of the list, by [by] more
@@ -370,6 +389,9 @@ extension _Run on ScoreViewState {
       if (m.pixels > m.maxScrollExtent && delta > 0) _scrollPulled(1, delta);
     } else if (n is ScrollEndNotification) {
       _reanchorSoon();
+      if (_runPending != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _readPending());
+      }
     }
   }
 }

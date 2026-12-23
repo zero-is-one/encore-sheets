@@ -337,7 +337,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
       onTap: () => _tap(l),
       onLongPress: selected != null
           ? null
-          : widget.onNewTab == null
+          : widget.onNewTab == null && !WindowMode.scoreWindow
           ? (_) => _setSelecting(true, l)
           : (r) => _openMenu(r, l),
       onMenu: (r) => _openMenu(r, l),

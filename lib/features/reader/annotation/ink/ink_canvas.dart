@@ -146,6 +146,7 @@ class _InkCanvasState extends State<InkCanvas> {
   @override
   void didUpdateWidget(InkCanvas old) {
     super.didUpdateWidget(old);
+    _dropOutdatedResize(building: true);
     if (identical(old.session, _s)) return;
     old.session.touches.leave(this);
     _joinTouches();
@@ -162,13 +163,16 @@ class _InkCanvasState extends State<InkCanvas> {
     if (_resize != null || _textResize != null) {
       final ink = widget.ink;
       final page = widget.page;
+      final on = _resizeOn;
       final preview = _s.inkPreview;
       final shown = preview.value;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (shown == null || !identical(preview.value, shown)) return;
         preview.value = null;
-        ink.setPage(page, shown.items);
+        if (identical(ink.on(page), on)) ink.setPage(page, shown.items);
       });
+      // The finger still down goes on sending its moves here.
+      _letGoResize();
     }
     super.dispose();
   }
@@ -188,6 +192,9 @@ class _InkCanvasState extends State<InkCanvas> {
   /// A handle of the one selected note is being dragged (see
   /// `_startTextResize`).
   _TextResize? _textResize;
+
+  /// The page's ink as a resize being dragged began on it.
+  List<InkItem>? _resizeOn;
 
   AnnotationSession get _s => widget.session;
 
@@ -318,6 +325,7 @@ class _InkCanvasState extends State<InkCanvas> {
 
   void _move(PointerMoveEvent e, Size size) {
     if (e.pointer != _pointer || _finishOnUp || _pasteAt != null) return;
+    if (_dropOutdatedResize()) return;
     if (_textResize != null) {
       _textResizeTo(e.localPosition, size);
       return;
@@ -348,6 +356,7 @@ class _InkCanvasState extends State<InkCanvas> {
   void _up(PointerEvent e) {
     _touches.remove(e.pointer);
     _s.touches.up(e);
+    _dropOutdatedResize();
     if (e.kind == PointerDeviceKind.stylus) _s.stylusDown = false;
     final cancelled = e is PointerCancelEvent;
     if (e.pointer == _droppedStylus) {

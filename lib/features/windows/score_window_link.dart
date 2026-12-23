@@ -201,6 +201,18 @@ abstract final class ScoreWindowLink {
     _mainPort?.send({'type': 'ask', 'uid': uid, 'inbox': inbox.sendPort});
   }
 
+  /// The window is closing: hands over a note still being typed, and waits
+  /// (a while: the native window doesn't wait long either) until the main
+  /// app has what's on its way.
+  static Future<void> handOver() async {
+    if (_inbox == null) return;
+    for (final marks in ScoreMarks.loaded) {
+      marks.saveTyped();
+    }
+    await Future.wait([for (final p in _pending.values) p.done.future])
+        .timeout(const Duration(seconds: 1), onTimeout: () => const []);
+  }
+
   /// The window is closing: it takes no more edits. The main app hears of
   /// it once the returned call is made, when the library's files are let
   /// go of.

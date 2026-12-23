@@ -17,18 +17,43 @@ import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// What a drive says of its files' revs.
+enum Revs {
+  /// A new one with each write.
+  kept,
+
+  /// A new one when a file moves, too.
+  moved,
+
+  /// Files other than the library have none.
+  none,
+}
+
 /// A folder in memory; revs count up with each write.
 class FakeDrive extends SyncDrive {
-  FakeDrive({this.ignoresCase = false});
+  FakeDrive({this.ignoresCase = false, this.revs = Revs.kept});
 
   @override
   final bool ignoresCase;
+
+  final Revs revs;
 
   final files = <String, ({Uint8List bytes, String rev})>{};
   int _rev = 0;
 
   /// Writes and moves that still work; then the connection is gone.
   int? left;
+
+  /// Happens before the drive is asked something the [meanwhileAt]th time.
+  Future<void> Function()? meanwhile;
+  int meanwhileAt = 0;
+
+  Future<void> _asked() async {
+    if (meanwhile case final f? when meanwhileAt-- == 0) {
+      meanwhile = null;
+      await f();
+    }
+  }
 
   void _use() {
     if (left case final n?) {
@@ -47,17 +72,24 @@ class FakeDrive extends SyncDrive {
   ];
 
   @override
-  Future<DriveItem?> stat(String path) async => files[path] == null
-      ? null
-      : DriveItem(
-          path: path,
-          size: files[path]!.bytes.length,
-          rev: files[path]!.rev,
-        );
+  Future<DriveItem?> stat(String path) async {
+    await _asked();
+    return files[path] == null
+        ? null
+        : DriveItem(
+            path: path,
+            size: files[path]!.bytes.length,
+            rev: revs == Revs.none && path != CloudFolder.library
+                ? ''
+                : files[path]!.rev,
+          );
+  }
 
   @override
-  Future<({Uint8List bytes, String rev})?> read(String path) async =>
-      files[path];
+  Future<({Uint8List bytes, String rev})?> read(String path) async {
+    await _asked();
+    return files[path];
+  }
 
   @override
   Future<void> download(String path, File dest) =>
@@ -74,8 +106,10 @@ class FakeDrive extends SyncDrive {
   }
 
   @override
-  Future<String> upload(String path, File source) async =>
-      write(path, await source.readAsBytes());
+  Future<String> upload(String path, File source) async {
+    final rev = await write(path, await source.readAsBytes());
+    return revs == Revs.none ? '' : rev;
+  }
 
   @override
   Future<void> delete(String path) async {
@@ -86,9 +120,16 @@ class FakeDrive extends SyncDrive {
   @override
   Future<void> move(String from, String to) async {
     _use();
-    files[to] = files.remove(from)!;
+    final file = files.remove(from);
+    if (file == null) throw const DriveError(DriveProblem.status, status: 404);
+    files[to] = revs == Revs.moved
+        ? (bytes: file.bytes, rev: 'r${++_rev}')
+        : file;
   }
 }
+
+/// How many files in [d] haven't got their name yet.
+int pdfsWaiting(FakeDrive d) => d.files.keys.where(CloudFolder.isBeside).length;
 
 void main() {
   late Directory tmp;
@@ -169,6 +210,29 @@ void main() {
       CloudPeer(drive, id: 'f', name: 'F').snapshot(noLog, (_, _) {}),
       throwsA(isA<FolderError>()),
     );
+  });
+
+  test('a first sync that stopped halfway can be tried again', () async {
+    for (var steps = 0; steps < 6; steps++) {
+      final drive = FakeDrive();
+      Future<void> sync() async {
+        final peer = CloudPeer(drive, id: 'f', name: 'Folder');
+        await peer.snapshot(noLog, (_, _) {});
+        await peer.apply(addPlan(), (_) => pdfFile, noLog, (_, _) {});
+      }
+
+      drive.left = steps;
+      try {
+        await sync();
+      } on DriveError {
+        // Stopped there.
+      }
+      drive.left = null;
+      await sync();
+      expect(drive.files.keys.where((f) => f.endsWith('.pdf')), [
+        'scores/Clair de Lune (3f2a91c0).pdf',
+      ], reason: 'after $steps steps');
+    }
   });
 
   test('names are safe and short', () {
@@ -393,6 +457,135 @@ void main() {
       }
     });
 
+    for (final revs in Revs.values) {
+      test('a sync stopped after replacing a PDF, then one that sends '
+          'something else (revs: ${revs.name})', () async {
+        for (var steps = 0; steps < 8; steps++) {
+          drive = FakeDrive(revs: revs);
+          await sync([put(x, 'X', hash, isNew: true)]);
+          drive.left = steps;
+          try {
+            await sync([put(x, 'X', editedHash)]);
+          } on DriveError {
+            // Stopped there.
+          }
+          drive.left = null;
+          final before = (await seen())['X'];
+          await sync([
+            PutGroup(
+              GroupKind.setlist,
+              SideGroup(
+                uid: y,
+                name: 'Set',
+                at: DateTime.utc(2026),
+                data: const {'name': 'Set'},
+              ),
+              isNew: true,
+            ),
+          ]);
+          expect(await seen(), {'X': before}, reason: 'after $steps steps');
+        }
+      });
+    }
+
+    for (final revs in Revs.values) {
+      test('another device syncs while this one tidies (revs: '
+          '${revs.name})', () async {
+        for (var at = 0; at < 12; at++) {
+          for (final title in ['X', 'New']) {
+            drive = FakeDrive(revs: revs);
+            await sync([put(x, 'X', hash, isNew: true)]);
+            drive
+              ..meanwhileAt = at
+              ..meanwhile = () =>
+                  sync([put(x, title, title == 'X' ? hash : editedHash)]);
+            try {
+              await sync([put(x, 'X', editedHash)]);
+            } on SyncConflict {
+              // It would read the folder again.
+            }
+            drive.meanwhile = null;
+            final reason = 'at $at, $title';
+
+            final now = await seen(checkChanged: true);
+            expect(now, hasLength(1), reason: reason);
+            expect(
+              now.values.single,
+              anyOf(equals([1, 2, 3, 4, 5]), equals([9, 8, 7])),
+              reason: reason,
+            );
+            await sync([put(x, 'Last', editedHash)]);
+            expect(await seen(), {
+              'Last': [9, 8, 7],
+            }, reason: reason);
+          }
+        }
+      });
+    }
+
+    test('a device that read the folder earlier doesn\'t write over another\'s '
+        'file', () async {
+      await sync([]);
+      final late = CloudPeer(drive, id: 'f', name: 'Folder');
+      await late.snapshot(noLog, (_, _) {});
+      await sync([put(x, 'X', hash, isNew: true)]);
+      await expectLater(
+        late.apply(
+          SidePlan()..ops.add(put(x, 'X', editedHash, isNew: true)),
+          (_) => edited,
+          noLog,
+          (_, _) {},
+        ),
+        throwsA(isA<SyncConflict>()),
+      );
+      expect(await seen(), {
+        'X': [1, 2, 3, 4, 5],
+      });
+    });
+
+    test('a large sync that stopped while naming its files is found '
+        'whole', () async {
+      final many = <String, File>{};
+      final ops = <SyncOp>[];
+      for (var i = 0; i < 30; i++) {
+        final file = File('${tmp.path}/many-$i')
+          ..writeAsBytesSync([i, ...List.filled(i, 0)]);
+        final hash = await hashFile(file);
+        many[hash] = file;
+        ops.add(
+          PutScore(
+            SideScore(
+              uid: '${10000000 + i}-aaaa-bbbb-cccc-000000000000',
+              title: 'Piece $i',
+              sections: {
+                ScoreSection.document: SectionValue(
+                  at: DateTime.utc(2026),
+                  data: {'pdf': FileRef(hash: hash, size: i + 1).toJson()},
+                ),
+              },
+            ),
+            isNew: true,
+          ),
+        );
+      }
+      // The manifest twice, the files, the library, then some names.
+      drive.left = 33 + 12;
+      final peer = CloudPeer(drive, id: 'f', name: 'Folder');
+      await peer.snapshot(noLog, (_, _) {});
+      await peer.apply(
+        SidePlan()..ops.addAll(ops),
+        (h) => many[h],
+        noLog,
+        (_, _) {},
+      );
+      expect(pdfsWaiting(drive), 18);
+      drive.left = null;
+      expect(await seen(), hasLength(30));
+      await sync([put(x, 'X', hash, isNew: true)]);
+      expect(pdfsWaiting(drive), 0);
+      expect(await seen(checkChanged: true), hasLength(31));
+    });
+
     test('a file moved by a sync that stopped before is found', () async {
       await sync([put(x, 'Old', hash, isNew: true)]);
       await drive.move(
@@ -451,6 +644,38 @@ void main() {
       await peer.snapshot(noLog, (_, _) {});
     }
     expect(imported, 1);
+  });
+
+  test('a file a stopped sync left is not imported', () async {
+    final drive = FakeDrive();
+    final first = CloudPeer(drive, id: 'f', name: 'Folder');
+    await first.snapshot(noLog, (_, _) {});
+    await first.apply(SidePlan(), (_) => null, noLog, (_, _) {});
+    final left = CloudFolder.pathFor(
+      'scores',
+      'Clair de Lune',
+      '3f2a91c0-aaaa-bbbb-cccc-000000000000',
+      'pdf',
+    );
+    for (final path in [left, CloudFolder.beside(left, hash), 'My own.pdf']) {
+      drive.files[path] = (
+        bytes: Uint8List.fromList(path.codeUnits),
+        rev: path,
+      );
+    }
+    final imported = <String>[];
+    final peer = CloudPeer(
+      drive,
+      id: 'f',
+      name: 'Folder',
+      options: () => const SyncOptions(searchNew: true),
+      importer: (_, name) async {
+        imported.add(name);
+        return null;
+      },
+    )..running = true;
+    await peer.snapshot(noLog, (_, _) {});
+    expect(imported, ['My own.pdf']);
   });
 
   test('a copy of a file the folder has is not another score; one moved by '

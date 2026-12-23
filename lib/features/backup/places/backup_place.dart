@@ -1,3 +1,4 @@
+import '../../../core/storage/library_recovery.dart' show DamagedCopy;
 import '../../sync/cloud/sync_drive.dart';
 import 'checkpoints.dart';
 
@@ -42,12 +43,16 @@ enum PlaceProblem {
 
   /// Only mobile data, which isn't allowed ([BackupPlace.cellular]).
   needsWifi,
+
+  /// The library here is damaged: the copy there stays as it was.
+  damaged,
   failed;
 
   static PlaceProblem of(Object e) => switch (e) {
     DriveError(problem: DriveProblem.auth) => signedOut,
     DriveError(problem: DriveProblem.full) => full,
     DriveError(problem: DriveProblem.unreachable) => offline,
+    DamagedCopy() => damaged,
     _ => failed,
   };
 
@@ -119,9 +124,17 @@ class BackupPlace {
         ..last = DateTime.tryParse(j['last'] as String? ?? '')
         ..skipped = j['skipped'] as int? ?? 0
         ..changed = j['changed'] != false
+        ..changes = j['changes'] as int? ?? 0
         ..paused = j['paused'] == true
         ..problem = PlaceProblem.values.asNameMap()[j['problem']]
-        ..replaced = DateTime.tryParse(j['replaced'] as String? ?? '');
+        ..current = j['current'] as String?
+        ..undo.addAll({
+          // The one date older versions kept.
+          ?DateTime.tryParse(j['replaced'] as String? ?? '')?.toUtc(): null,
+          for (final MapEntry(:key, :value)
+              in ((j['undo'] as Map?) ?? const {}).entries)
+            ?DateTime.tryParse('$key')?.toUtc(): value as String?,
+        });
 
   /// The most checkpoints a place keeps.
   static const maxKeep = 12;
@@ -165,9 +178,19 @@ class BackupPlace {
   /// Something changed since the last save.
   bool changed = true;
 
-  /// When a restore last replaced the library: the copy from just before
-  /// stays for a while, so that can be undone.
-  DateTime? replaced;
+  /// Goes up with each change noted. The app and its background backup each
+  /// have the places in memory: a save under way in one tells by it that the
+  /// other noted something since.
+  int changes = 0;
+
+  /// The copy made here last (its path, `BackupFolder.pathOf`); null when
+  /// that isn't known.
+  String? current;
+
+  /// Each time the library was replaced lately (`LibraryReplaced`), and the
+  /// copy that was [current] then: it stays for a while, so that can be
+  /// undone. By its path, as the clock may have been wrong.
+  final undo = <DateTime, String?>{};
 
   /// Stopped by the user; what was uploaded is kept.
   bool paused = false;
@@ -223,8 +246,11 @@ class BackupPlace {
     'last': ?last?.toIso8601String(),
     'skipped': skipped,
     'changed': changed,
+    'changes': changes,
     'paused': paused,
     'problem': ?problem?.name,
-    'replaced': ?replaced?.toIso8601String(),
+    'current': ?current,
+    if (undo.isNotEmpty)
+      'undo': {for (final e in undo.entries) e.key.toIso8601String(): e.value},
   };
 }

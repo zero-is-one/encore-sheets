@@ -13,7 +13,8 @@ import 'values_dropdown.dart';
 /// with a list under it of recent and most used values, then of the
 /// matches with how many scores use each, and a row adding what was
 /// typed. ↑ ↓ move, Enter or Tab picks, Esc hides the list, commas split
-/// several. Leaving the pill adds what's typed.
+/// several. Leaving the pill adds what's typed, and so does another Esc,
+/// which closes what the pill is in.
 class ValuesTyping extends StatefulWidget {
   const ValuesTyping({
     required this.hint,
@@ -212,9 +213,16 @@ class _ValuesTypingState extends State<ValuesTyping> {
       _pick(rows[_highlighted]);
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.escape && !_listHidden) {
-      setState(() => _listHidden = true);
-      return KeyEventResult.handled;
+    if (k == LogicalKeyboardKey.escape) {
+      if (!_listHidden) {
+        setState(() => _listHidden = true);
+        return KeyEventResult.handled;
+      }
+      // Goes on to close the card, and the pill goes without losing focus
+      // first.
+      _addAll([_text.text]);
+      _text.clear();
+      return KeyEventResult.ignored;
     }
     if (k == LogicalKeyboardKey.backspace && _text.text.isEmpty) {
       // Held down to clear the text: each value takes a press of its own.

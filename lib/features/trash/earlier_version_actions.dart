@@ -6,6 +6,8 @@ import '../../core/library/library.dart';
 import '../../core/library/library_import.dart';
 import '../../core/library/pdf_sources.dart';
 import '../../core/models/score.dart';
+import '../../core/storage/app_storage.dart';
+import '../../core/storage/save_trouble.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
 import '../reader/marks/bookmark_items.dart';
@@ -93,9 +95,7 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
     }
     rethrow;
   }
-  EarlierVersions.shared
-    ..remove(v)
-    ..trim();
+  if (await _removeSaved(v)) EarlierVersions.shared.trim();
   return true;
 }
 
@@ -105,7 +105,16 @@ Future<void> undoToEarlierVersion(EarlierVersion v) async {
   final score = scoreOfVersion(v);
   if (score == null) return;
   await _putBack(score, await EarlierVersions.shared.read(v), v);
+  await _removeSaved(v);
+}
+
+/// Erases [v], whose ink and marks were just put back, once they're saved
+/// there. It stays, and this is false, when they can't be (a full disk).
+Future<bool> _removeSaved(EarlierVersion v) async {
+  await AppStorage.flush();
+  if (SaveTrouble.shared.unsaved) return false;
   EarlierVersions.shared.remove(v);
+  return true;
 }
 
 Future<void> _putBack(

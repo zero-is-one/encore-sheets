@@ -65,9 +65,10 @@ extension LibrarySync on Library {
 
   /// Puts [l] in the library by uid, keeping the local id of the one it
   /// replaces, or of the one it brings back from the Trash (a new one gets
-  /// a new id).
-  void putSyncedSetlist(Setlist l) {
+  /// a new id). [recoveredAt]: see [LibrarySetlistTrash.recoveredSetlists].
+  void putSyncedSetlist(Setlist l, {DateTime? recoveredAt}) {
     _goneSetlists.remove(l.uid);
+    if (recoveredAt != null) _recoveredSetlists[l.uid] = recoveredAt.toLocal();
     final old = setlistByUid(l.uid);
     if (old != null) {
       final now = l.copyWith(id: old.id, playedAt: old.playedAt);

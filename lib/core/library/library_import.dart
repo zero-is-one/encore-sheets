@@ -86,9 +86,10 @@ extension LibraryImport on Library {
       }
       await replaceFile(AppStorage.file(file), bytes);
     }
-    final updated = s.copyWith(pages: pages, file: file).stamped([
-      ScoreSection.document,
-    ], DateTime.now());
+    // As it is by now: it may have been edited while the file was written.
+    final updated = (liveScore(s.id) ?? s)
+        .copyWith(pages: pages, file: file)
+        .stamped([ScoreSection.document], DateTime.now());
     Library.bumpRevision(s.id);
     update(updated);
     return updated;

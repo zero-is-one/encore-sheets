@@ -9,6 +9,7 @@ import '../../../core/models/music_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/window_mode.dart';
 import '../library_actions.dart';
 
 const _new = '+new';
@@ -19,7 +20,8 @@ const _delete = '+delete';
 /// Opens the library menu under [anchor]: All Libraries (once there are
 /// two or more) and every library with its score count and a check on the
 /// one shown, then New library. Each library's ⋯ opens Rename and Delete
-/// for it (no Delete for the last one).
+/// for it (no Delete for the last one). A score window only reads the
+/// library: there, the libraries alone.
 Future<void> showLibraryMenu(BuildContext anchor) async {
   final l10n = anchor.l10n;
   final library = Library.shared;
@@ -42,11 +44,13 @@ Future<void> showLibraryMenu(BuildContext anchor) async {
         count: one
             ? scores.length
             : scores.where((s) => s.libraries.contains(l.uid)).length,
-        manage: '$_manage${l.uid}',
+        manage: WindowMode.scoreWindow ? null : '$_manage${l.uid}',
         manageTooltip: l10n.libraryOptionsTooltip,
       ),
-    const PopupMenuDivider(),
-    _item(_new, l10n.libraryNew, icon: TablerIcons.plus),
+    if (!WindowMode.scoreWindow) ...[
+      const PopupMenuDivider(),
+      _item(_new, l10n.libraryNew, icon: TablerIcons.plus),
+    ],
   ]);
   if (v == null || !anchor.mounted) return;
   if (v == _new) return newLibrary(anchor);

@@ -251,4 +251,55 @@ void main() {
     _ink.undo();
     expect(_ink.on(0).single.width, 36);
   });
+
+  /// Presses on the grip of a chosen stamp and drags it to twice its size,
+  /// the finger still down; [to] drags it to another.
+  Future<Future<void> Function(double scale, {bool up})> resizing(
+    WidgetTester tester,
+  ) async {
+    final r = await _pump(tester);
+    _ink.setPage(0, [_stamp(const Offset(0.5, 0.5))]);
+    await _stroke(tester, r.center);
+    final b = _ink.on(0).single.bounds;
+    final grip = r.topLeft + Offset(b.right * _w + 4, b.bottom * _h + 4);
+    final centre = r.topLeft + Offset(b.center.dx * _w, b.center.dy * _h);
+    final finger = await tester.startGesture(grip);
+    Future<void> to(double scale, {bool up = false}) async {
+      await finger.moveTo(centre + (grip - centre) * scale);
+      if (up) await finger.up();
+      await tester.pump();
+    }
+
+    await to(2);
+    return to;
+  }
+
+  testWidgets('a resize cut short leaves no preview behind', (tester) async {
+    final to = await resizing(tester);
+    await tester.pumpWidget(const SizedBox());
+    expect(_ink.on(0).single.width, closeTo(72, 0.5));
+    // The finger goes on where the page was.
+    await to(3, up: true);
+    expect(_s.inkPreview.value, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final rebuilt in [true, false]) {
+    testWidgets('ink that arrives during a resize stays, '
+        '${rebuilt ? 'the page built again' : 'changed in place'}', (
+      tester,
+    ) async {
+      final to = await resizing(tester);
+      _ink.add(0, _stamp(const Offset(0.2, 0.2)));
+      if (rebuilt) {
+        _s.update(() {});
+        await tester.pump();
+        expect(_s.inkPreview.value, isNull);
+      }
+      await to(3);
+      await to(3, up: true);
+      expect(_s.inkPreview.value, isNull);
+      expect([for (final i in _ink.on(0)) i.width], [36, 36]);
+    });
+  }
 }

@@ -95,6 +95,46 @@ void main() {
     await tester.pump(const Duration(seconds: 8));
   });
 
+  testWidgets('stays closed while something else changes the pages', (
+    tester,
+  ) async {
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    final score = sampleScores.first;
+    Widget editor(BuildContext _) => PageEditorScreen(
+      score: score,
+      pageCount: 4,
+      thumbBuilder: (context, page) => Text('pdf $page'),
+    );
+    Future<void> refused() async {
+      await tester.pumpAndSettle();
+      expect(find.byType(PageEditorScreen), findsNothing);
+      expect(find.textContaining('still being changed'), findsOneWidget);
+      expect(pagesInHand, {score.id});
+      await tester.pump(const Duration(seconds: 8));
+    }
+
+    pagesInHand.add(score.id);
+    addTearDown(pagesInHand.clear);
+    final home = tester.element(find.text('home'));
+    unawaited(PageEditorScreen.open(home, score: score));
+    await refused();
+    // It began while the PDF was opening here.
+    nav.currentState!.push(MaterialPageRoute<void>(builder: editor)).ignore();
+    await refused();
+
+    pagesInHand.clear();
+    nav.currentState!.push(MaterialPageRoute<void>(builder: editor)).ignore();
+    await tester.pumpAndSettle();
+    expect(pagesInHand, {score.id});
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    // At once: Undo may come before it has slid away.
+    expect(pagesInHand, isEmpty);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('shows every page with its position', (tester) async {
     await _pump(tester);
     expect(find.text('Rearrange pages'), findsOneWidget);

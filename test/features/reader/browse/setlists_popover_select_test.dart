@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/window_mode.dart';
 import 'package:encore_sheets/features/reader/browse/select_check.dart';
 import 'package:encore_sheets/features/reader/browse/setlists_popover.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,6 +57,22 @@ void main() {
     expect(lib.setlists.length, count);
     expect(find.text(first.name), findsOneWidget);
     expect(find.text(second.name), findsOneWidget);
+  });
+
+  testWidgets('a score window only opens setlists: it saves nothing', (
+    tester,
+  ) async {
+    WindowMode.scoreWindow = true;
+    addTearDown(() => WindowMode.scoreWindow = false);
+    await _pump(tester);
+    expect(find.byTooltip('Select'), findsNothing);
+    expect(find.text('New setlist'), findsNothing);
+    await tester.longPress(
+      find.text(Library.shared.visibleSetlists.first.name),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SelectCheck), findsNothing);
+    expect(find.text('Open'), findsOneWidget);
   });
 
   testWidgets('search ignores accents', (tester) async {

@@ -8,7 +8,6 @@ import '../../../../core/library/library.dart';
 import '../../../../core/library/library_import.dart';
 import '../../../../core/library/pdf_sources.dart';
 import '../../../../core/models/score.dart';
-import '../../../../core/storage/app_storage.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../reader/marks/score_marks.dart';
 import '../../../reader/practice/audio_library.dart';
@@ -58,6 +57,7 @@ class FsbImportJob {
         result.cancelled = true;
         break;
       }
+      if (i % LibraryTrash.songsAtOnce == 0) await library.holdIdsAhead();
       progress((done: i, total: units.length, name: u.title));
       if (u.existing case final had?) {
         result.duplicates++;
@@ -98,7 +98,7 @@ class FsbImportJob {
     library.batch(() => result.setlists = details.addGroups(_groups(), _ids));
     result.note(OtherAppNote.otherFiles, _otherFiles());
     await _deleteAudioDir();
-    await AppStorage.flush();
+    await library.releaseIdsAhead();
     return result;
   }
 

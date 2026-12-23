@@ -39,6 +39,7 @@ class InkMerge {
     required this.there,
     required this.was,
     required this.now,
+    this.edited,
     this.shown,
     this.pages = 0,
   });
@@ -52,6 +53,9 @@ class InkMerge {
   final String? Function(String key) was;
 
   final DateTime now;
+
+  /// The only side that was marked at all, where the dates don't say so.
+  final SyncSide? edited;
   final SyncSide? shown;
 
   /// How many pages the score has ([shown]; 0: not known).
@@ -75,6 +79,7 @@ class InkMerge {
   /// The side whose annotations changed last; alike, the larger content, so
   /// both sides pick the same.
   late final SyncSide newer = () {
+    if (edited case final side?) return side;
     final a = here.value?.at ?? DateTime.utc(1970);
     final b = there.value?.at ?? DateTime.utc(1970);
     if (a != b) return a.isAfter(b) ? SyncSide.here : SyncSide.there;

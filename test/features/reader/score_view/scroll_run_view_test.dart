@@ -227,6 +227,31 @@ void main() {
     expect(after.height, moreOrLessEquals(pageHeight));
   });
 
+  testWidgets('a piece that opens once the scrolling stopped is moved into', (
+    tester,
+  ) async {
+    final documents = [_Document(1), _Document(2), _Document(1)];
+    final view = GlobalKey<ScoreViewState>();
+    final setlist = await pump(tester, documents, view);
+    setlist.close({1});
+    await tester.pump();
+    final gesture = await tester.startGesture(const Offset(400, 1100));
+    for (var i = 0; i < 25; i++) {
+      await gesture.moveBy(const Offset(0, -50));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(setlist.moves, isEmpty);
+
+    setlist.close({});
+    await tester.pump();
+    final before = tester.getRect(pageOf(documents[1], 1));
+    await tester.pumpAndSettle();
+    expect(setlist.moves, [1]);
+    expect(tester.getRect(pageOf(documents[1], 1)), before);
+  });
+
   testWidgets('a piece arriving before this one moves nothing', (tester) async {
     final documents = [_Document(2), _Document(2), _Document(2)];
     final view = GlobalKey<ScoreViewState>();
@@ -260,6 +285,25 @@ void main() {
     expect(setlist.piece, greaterThan(0));
     // A few pieces past the one showing, never the whole setlist.
     expect(setlist.asked.length, lessThan(12));
+  });
+
+  testWidgets('half a screen back from the end is half a screen', (
+    tester,
+  ) async {
+    final documents = [_Document(1), _Document(3)];
+    final view = GlobalKey<ScoreViewState>();
+    await pump(tester, documents, view);
+    while (view.currentState!.scrollBy(0.5, onward: true)) {
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    final top = tester.getRect(pageOf(documents[1], 3)).top;
+    expect(view.currentState!.scrollBy(-0.5), isTrue);
+    await tester.pump();
+    expect(
+      tester.getRect(pageOf(documents[1], 3)).top,
+      moreOrLessEquals(top + 600),
+    );
   });
 
   testWidgets('turns step from one piece onto the next', (tester) async {

@@ -24,7 +24,7 @@ When two devices sync directly, the host's options count.
 
 Sync works both ways unless you choose otherwise: what you change on one device reaches the others, and a score or setlist you delete goes to Trash on them too. Recover it on one device and it comes back on the others. Encore remembers what both sides had after the last sync, so with **Newest change wins** the side you changed since then wins, even if a device's clock is wrong.
 
-**Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. Before you sync, and again afterwards, Encore says how many scores this happened to.
+**Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. If one device has other pages by then (you rearranged them, or replaced the PDF), the markings made on the old ones go to such a hidden layer too. Before you sync, and again afterwards, Encore says how many scores this happened to.
 
 If updating only one side would replace newer markings, or a sync would delete many scores, Encore asks first.
 
@@ -43,7 +43,7 @@ Tap a place to change how it works. Each place has its own settings:
 
 - **Schedule, When to back up:** **Automatically** saves each change a moment after you make it. **Manually** saves only when you tap **Back up now**, at the top of **Backup** or on the place's page. Anything you change after that isn't in the backup until you tap it again. The bottom of the **Tools** menu shows when your last backup was.
 - **Schedule, Checkpoints:** **Keep older copies too** keeps checkpoints beside the latest copy, so you can go back to something you deleted or changed. Choose one from every **Day**, **Week**, **2 weeks** or **Month**, and **How many to keep**, up to 12. When there's a new one, the oldest goes. New places keep 5, one from every week. In a place you back up manually, the older copies are simply the backups before the latest one, so there is only **How many to keep**. With the switch off only the latest copy is kept.
-- **What goes in:** scores, markings and setlists are always in. **Recordings & practice tracks**, **App settings** (preferences, assistant connections, search history, import and print options, tuning) and **Pedal & MIDI bindings** can be left out.
+- **What goes in:** scores, markings and setlists are always in. **Recordings & practice tracks**, **App settings** (preferences, search history, import and print options, tuning) and **Pedal & MIDI bindings** can be left out. The AI assistants you connected are never in a backup: they stay on the device they were paired with, and restoring a backup doesn't change them.
 - **Backups here:** the copies in this place.
 - **Change account** and **Use cellular data**, for a cloud place. Without cellular data, backups are only made on Wi‑Fi. On Windows, **Save to** changes the folder of the other kinds. The backups go in a folder named Encore Sheets Backup inside the one you choose.
 - **Remove this place** stops backing up there. The backups already there are kept.
@@ -59,7 +59,7 @@ Good to know:
 
 Open **Tools › Backup** and choose **Restore**. The list shows every copy in your places: the **Latest** one, the ones **Kept by you** and the **Checkpoints**, with icons for the places that have them. Copies from your other devices are listed with the device's name. Tap one, then choose what should happen:
 
-- **Replace this library:** your library goes back to how it was in that copy. Open tabs and score windows close. A snapshot of your markings and setlists is kept first, and the last copy from before the restore stays in your places for 30 days. **Restore app settings** and **Restore pedal & MIDI bindings** choose whether those come back too. A copy made without recordings leaves the ones on this device alone.
+- **Replace this library:** your library goes back to how it was in that copy. Open tabs and score windows close. A snapshot of your markings and setlists is kept first, and the last copy from before the restore stays in your places for 30 days. **Restore app settings** and **Restore pedal & MIDI bindings** choose whether those come back too. A copy made without recordings leaves the ones on this device alone, and so does a copy of this device that lacks the PDF of a score you still have.
 - **Add to this library:** brings in what's missing or newer. You see every change first. This is the same as **Sync › Merge from a backup**.
 
 If you see **Restore incomplete**, some files were missing or damaged. Open the library to see how many files came back and the first missing file. **Try again** retries the missing files. **Close** clears the warning and stops retries. If the files are still missing, try an earlier copy.
@@ -70,6 +70,8 @@ If a copy is in several places, **Take it from** lets you choose one. A copy on 
 
 On a new device, pick **Restore my library** on the welcome screen and sign in to the same account. Your titles, setlists and markings come first, and you can play while the PDFs download: a score you open goes first. Search finds titles and composers at once, and the words printed inside your scores little by little, as the app reads the PDFs again.
 
+If the download stops, the app tries again by itself, or tap **Try again**. If you connected the account again or moved the backup folder, choose it under the place's **Change account** or **Save to**, and the download goes on from there. **Stop downloading** gives up on the files that haven't come yet, so the library can be backed up again.
+
 ### Save a backup file
 
 **Save a backup file…**, at the bottom of **Tools › Backup**, puts your whole library in one file that you can copy or send. Choose what goes in besides scores, markings and setlists, then tap **Save file**. The app doesn't update or delete this file. To open it again, use **Restore › Somewhere else… › A backup file**.
@@ -78,7 +80,7 @@ On a new device, pick **Restore my library** on the welcome screen and sign in t
 
 - **If your changes can't be saved**, a bar along the bottom says so and stays until they are. Encore keeps trying by itself, so keep it open. When the device is full, tap **Free up space** to see how much the backups on this device take and delete the older ones, or delete apps or files you don't need. Encore sets a little space aside for this, so the changes you've just made can usually still be saved. While the page is locked you only see a small warning sign in the corner.
 - Encore also checks your library once a day and keeps a small **daily snapshot** of it on the device: scores' details, markings and setlists, without PDFs or recordings. The newest seven are kept.
-- **If your library doesn't open**, Encore says so when it starts and lists the snapshots and backups on the device, newest first. Tap **Open** on one to go back to it, or choose a backup file. Scores added since then come back from their PDFs, without their markings. If there is no copy, **Start again from the PDFs** makes a new library from the PDFs on the device. The damaged file is never deleted, and you can save it, share the error log, or tap **Report a problem…** to [tell us](#start).
+- **If your library doesn't open**, Encore says so when it starts and lists the snapshots and backups on the device: this device's own first, then those of other devices, with their name. Tap **Open** on one to go back to it, or choose a backup file. Scores added since then come back from their PDFs, without their markings. If there is no copy, **Start again from the PDFs** makes a new library from the PDFs on the device. The damaged file is never deleted, and you can save it, share the error log, or tap **Report a problem…** to [tell us](#start).
 - **Settings › Support › Share diagnostics** sends details of your device and a short log of errors, and only when you share it. The log leaves out file names and score titles.
 
 ### Trash

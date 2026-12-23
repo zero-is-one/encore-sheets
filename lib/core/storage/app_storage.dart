@@ -81,7 +81,15 @@ abstract final class AppStorage {
   /// [closeDatabase]).
   static void openDatabase() {
     _docs?.close();
-    _docs = DocsDb.open(file(LibraryDb.fileName).path, readOnly: readOnly);
+    _docs = readOnly && databaseMissing
+        ? null
+        : DocsDb.open(file(LibraryDb.fileName).path, readOnly: readOnly);
+  }
+
+  /// There's no library's database: opening it would make an empty one.
+  static bool get databaseMissing {
+    final f = file(LibraryDb.fileName);
+    return !f.existsSync() || f.lengthSync() == 0;
   }
 
   /// Closes the documents' database (before its file is replaced, or

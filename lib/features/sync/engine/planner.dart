@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show mergeSort;
+
 import '../../../core/models/score_section.dart';
 import '../../reader/annotation/stamps/carried_images.dart'
     show carriedImagePrefix;
@@ -7,6 +9,7 @@ import '../model/sync_event.dart';
 import '../model/sync_memory.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
+import 'hold_pages.dart';
 import 'ink_merge.dart';
 import 'merge_asker.dart';
 import 'snapshot_ops.dart';
@@ -14,7 +17,9 @@ import 'snapshot_ops.dart';
 part 'planner_files.dart';
 part 'planner_groups.dart';
 part 'planner_match.dart';
+part 'planner_pages.dart';
 part 'planner_parts.dart';
+part 'planner_places.dart';
 part 'planner_scores.dart';
 
 /// Works out what a sync changes on each side ([SyncPlan]) from the two
@@ -65,6 +70,18 @@ class Planner {
   /// Scores the sides had under different uids until now: what's remembered
   /// under those isn't about this pair.
   final Set<String> _paired = {};
+
+  /// Scores whose sides show different pages, by uid.
+  final Map<String, _Pages> _moved = {};
+
+  /// Each side's pieces, by their book's uid.
+  late final Map<SyncSide, Map<String, List<SideScore>>> _pieces = {
+    for (final side in SyncSide.values)
+      side: _snap(side).scores.values.where((s) => s.isItem).fold({}, (m, s) {
+        (m[s.parent] ??= []).add(s);
+        return m;
+      }),
+  };
 
   final SyncPlan plan = SyncPlan();
 

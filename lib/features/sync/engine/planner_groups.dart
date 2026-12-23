@@ -63,29 +63,7 @@ extension on Planner {
           await _paper(ga, gb);
           continue;
         }
-        if (_keyOf(ga) == _keyOf(gb)) continue;
-        final winner = await _decide(
-          MergeQuestion(
-            kind: QuestionKind.group,
-            uid: ga.uid,
-            title: ga.name,
-            groupKind: kind,
-            here: ga,
-            there: gb,
-            hereAt: ga.at,
-            thereAt: gb.at,
-          ),
-          changed: _changedGroup(kind, ga, gb),
-        );
-        if (winner == null || !writable(winner.other)) continue;
-        final from = winner == SyncSide.here ? ga : gb;
-        final into = winner == SyncSide.here ? gb : ga;
-        _putGroup(
-          winner.other,
-          kind,
-          _notesKept(_outdatingGroup(from, into), into),
-          isNew: false,
-        );
+        await _setlist(ga, gb);
       } else {
         final side = ga != null ? SyncSide.here : SyncSide.there;
         final g = (ga ?? gb)!;
@@ -212,16 +190,29 @@ extension on Planner {
   /// too, when notes don't sync.
   SideGroup _notesKept(SideGroup from, SideGroup into) {
     if (options.notes) return from;
+    return _withNotes(from, {
+      ..._withoutNotes(from.data),
+      'notes': into.data['notes'] ?? '',
+      if (from.data['entries'] is List)
+        'entries': _slotNotesKept(from.entries, into.entries),
+    });
+  }
+
+  /// [from] with other notes, as in [data]. Without any, it's a little older
+  /// than [from] when that has some: once notes do sync, they're the newer.
+  static SideGroup _withNotes(SideGroup from, Map<String, Object?> data) {
+    bool noted(Map<String, Object?> d) =>
+        '${d['notes'] ?? ''}'.isNotEmpty ||
+        [...?(d['entries'] as List?)]
+            .any((e) => '${(e as Map)['n'] ?? ''}'.isNotEmpty);
     return SideGroup(
       uid: from.uid,
       name: from.name,
-      at: from.at,
-      data: {
-        ..._withoutNotes(from.data),
-        'notes': into.data['notes'] ?? '',
-        if (from.data['entries'] is List)
-          'entries': _slotNotesKept(from.entries, into.entries),
-      },
+      recovered: from.recovered,
+      at: noted(from.data) && !noted(data)
+          ? from.at.subtract(const Duration(milliseconds: 1))
+          : from.at,
+      data: data,
     );
   }
 
@@ -271,12 +262,15 @@ extension on Planner {
     DateTime? goneAt,
   ) async {
     final other = side.other;
-    // Unchanged since the last sync, the deletion is what's new.
+    // Unchanged since the last sync, the deletion is what's new; unless it
+    // was recovered after that.
     final untouched =
         goneAt != null &&
         options.rule == MergeRule.newest &&
+        !(g.recovered?.isAfter(goneAt) ?? false) &&
         _untouchedGroup(kind, g);
-    final deleted = goneAt != null && (untouched || goneAt.isAfter(g.at));
+    final deleted =
+        goneAt != null && (untouched || goneAt.isAfter(g.lastEdited));
     if (goneAt != null && options.rule == MergeRule.newest && !untouched) {
       plan.byClock.add((lane: Lane.groups, uid: g.uid));
     }
@@ -290,8 +284,8 @@ extension on Planner {
           groupKind: kind,
           here: side == SyncSide.here ? g : null,
           there: side == SyncSide.there ? g : null,
-          hereAt: side == SyncSide.here ? g.at : goneAt,
-          thereAt: side == SyncSide.there ? g.at : goneAt,
+          hereAt: side == SyncSide.here ? g.lastEdited : goneAt,
+          thereAt: side == SyncSide.there ? g.lastEdited : goneAt,
           onlyOn: side,
         ),
       );
@@ -312,7 +306,15 @@ extension on Planner {
     if (keep == true && kind == GroupKind.paper && g.pdf == null) return;
     if (keep == true && writable(other) && SyncRules.adds(options)) {
       final whole = options.notes || kind == GroupKind.paper;
-      _putGroup(other, kind, whole ? g : _blankNotes(g), isNew: true);
+      final put = whole ? g : _blankNotes(g);
+      _putGroup(
+        other,
+        kind,
+        kind == GroupKind.setlist && _staysGone(goneAt, g.lastEdited)
+            ? put.recoveredAt(_recoveredNow(goneAt!))
+            : put,
+        isNew: true,
+      );
     } else if (keep == false &&
         writable(side) &&
         (options.rule.asks || SyncRules.deletes(options))) {
@@ -327,7 +329,7 @@ extension on Planner {
               at: goneAt == null
                   ? now.toUtc()
                   : untouched
-                  ? _after(goneAt, g.at)
+                  ? _after(goneAt, g.lastEdited)
                   : goneAt,
             ),
           );
@@ -341,12 +343,7 @@ extension on Planner {
       (kind != GroupKind.setlist || options.notes) &&
       memory?.groups[SyncMemory.groupPart(kind, g.uid)] == groupKeyOf(kind, g);
 
-  SideGroup _blankNotes(SideGroup g) => SideGroup(
-    uid: g.uid,
-    name: g.name,
-    at: g.at,
-    data: _withoutNotes(g.data),
-  );
+  SideGroup _blankNotes(SideGroup g) => _withNotes(g, _withoutNotes(g.data));
 
   void _putGroup(
     SyncSide side,

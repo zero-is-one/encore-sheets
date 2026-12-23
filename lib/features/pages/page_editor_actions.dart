@@ -7,7 +7,9 @@ import '../../core/library/pick_pdf.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/app_toast.dart';
 import '../import/job/import_report.dart';
+import '../reader/annotation/annotation_session.dart';
 import '../reader/annotation/ink/ink_model.dart';
+import '../reader/marks/bookmark_items.dart';
 import '../reader/marks/piece_pages.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/practice/practice_cues.dart';
@@ -18,10 +20,26 @@ import 'turn_marks.dart';
 /// PDF files picked with Insert › From a file, by source key.
 typedef PickedPdfs = Map<String, Uint8List>;
 
-/// Scores (ids) whose pages are being rearranged, in the editor or by an AI
-/// assistant: only one at a time may, as each works from the pages as they
-/// were when it started.
+/// Scores (ids) whose pages are being rearranged, in the editor, by an AI
+/// assistant, or as an earlier version is put back: only one at a time may,
+/// as each works from the pages as they were when it started.
 final pagesInHand = <int>{};
+
+/// Runs [change], which puts [v] back in its score, with that score's pages
+/// in hand.
+Future<T> withPagesInHand<T>(
+  EarlierVersion v,
+  Future<T> Function() change,
+) async {
+  final id = scoreOfVersion(v)?.id;
+  if (id == null) return change();
+  if (!pagesInHand.add(id)) throw StateError('Its pages are being changed');
+  try {
+    return await change();
+  } finally {
+    pagesInHand.remove(id);
+  }
+}
 
 /// What a toast offering Undo for score [id]'s changed pages is about. The
 /// editor hides it when it opens: Undo would change the pages under it.
@@ -58,8 +76,16 @@ Future<EarlierVersion> rewritePages(
   final turned = turns.any((t) => t != 0);
   final aspects = turned ? await pageAspects(now) : const <double>[];
   final bytes = await assemblePdf(now, picks, files: files);
+  adoptStrayPieces(now);
+  void finishNotes() => AnnotationSession.finishTyping({
+    now.id,
+    for (final i in library.itemsOf(now)) i.id,
+  });
+  finishNotes();
   final before = await keepEarlierVersion(now, settle: settle);
   await library.replacePdf(now, bytes);
+  // One begun while the PDF was written.
+  finishNotes();
   // Inserted pages have no ink or marks of this score's.
   final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
   final starts = {

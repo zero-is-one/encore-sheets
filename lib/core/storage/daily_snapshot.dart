@@ -40,9 +40,14 @@ abstract final class DailySnapshot {
     try {
       final t = now ?? DateTime.now();
       final today = DateTime(t.year, t.month, t.day);
+      final tomorrow = DateTime(t.year, t.month, t.day + 1);
       final taken = await Backups.snapshots();
       if (taken.any(
-        (s) => s.reason == Backups.daily && !s.taken.isBefore(today),
+        (s) =>
+            s.reason == Backups.daily &&
+            !s.taken.isBefore(today) &&
+            // One dated later was taken while the clock was ahead.
+            s.taken.isBefore(tomorrow),
       )) {
         return;
       }

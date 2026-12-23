@@ -111,6 +111,7 @@ SideGroup setlistGroup(Setlist l, Library lib) {
     uid: l.uid,
     name: l.name,
     at: (l.updatedAt ?? l.addedAt ?? DateTime.utc(1970)).toUtc(),
+    recovered: lib.recoveredSetlists[l.uid]?.toUtc(),
     data: {
       for (final e in l.toJson().entries)
         if (!localSetlistFields.contains(e.key)) e.key: e.value,

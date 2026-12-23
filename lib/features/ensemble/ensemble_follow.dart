@@ -232,6 +232,10 @@ extension EnsembleFollow on Ensemble {
         });
         return;
       case EnsembleMsg.copy:
+        // Goes in the library for good: only when asked for, and only from
+        // an older version, which can't share it for the session.
+        if (!_copyAsked || leaderVersion >= 2) return;
+        _copyAsked = false;
         unawaited(_importCopy(m['data'] as String? ?? ''));
         return;
       case EnsembleMsg.mirror:
@@ -284,6 +288,7 @@ extension EnsembleFollow on Ensemble {
   void askForCopy() {
     final st = state;
     if (st == null) return;
+    _copyAsked = true;
     _leader?.send({'t': EnsembleMsg.need, 'uid': st.uid, 'title': st.title});
   }
 

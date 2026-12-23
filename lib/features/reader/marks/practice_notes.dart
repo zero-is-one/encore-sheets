@@ -71,6 +71,11 @@ mixin ScoreNotes on ChangeNotifier {
   @protected
   bool get typing => _typed != null;
 
+  /// Saves words still being typed now.
+  void saveTyped() {
+    if (typing) notesChanged();
+  }
+
   /// Lets go of words waiting to be saved.
   @protected
   void dropTyped() {

@@ -44,11 +44,13 @@ class ReadUnit {
 }
 
 /// Reads [unit]'s files into PDFs: one, or for an ABC book one per tune.
-/// [pdfTitles]: take a PDF's own title. Throws [ImportFailure] for files
-/// that can't make a score.
+/// [pdfTitles]: take a PDF's own title. [onLeftOut] hears how many of a
+/// book's tunes couldn't be read. Throws [ImportFailure] for files that
+/// can't make a score.
 Future<List<ReadUnit>> readUnits(
   ImportUnit unit, {
   bool pdfTitles = false,
+  void Function(int tunes)? onLeftOut,
 }) async {
   final bytes = [for (final f in unit.files) await f.readAsBytes()];
   if (bytes.any((b) => b.isEmpty)) {
@@ -59,11 +61,13 @@ Future<List<ReadUnit>> readUnits(
     return [await _read(unit, bytes, fingerprint, pdfTitles: pdfTitles)];
   }
   final List<Engraved> scores;
+  final int leftOut;
   try {
-    scores = await engraveNotation(unit.name, bytes.single);
+    (:scores, :leftOut) = await engraveNotation(unit.name, bytes.single);
   } on FormatException {
     throw const ImportFailure(ImportProblem.unreadable);
   }
+  if (leftOut > 0) onLeftOut?.call(leftOut);
   return [
     for (final s in scores)
       ReadUnit(

@@ -56,6 +56,11 @@ abstract class SyncPeer {
   /// Writes the other side's file [ref] to [dest].
   Future<void> fetch(FileRef ref, File dest);
 
+  /// Told right before [apply] makes its changes, as it may stop without
+  /// anyone here hearing whether they arrived: with the mark the other side
+  /// has once they did ([follows]), or null when that can't be told.
+  Future<void> Function(String? mark)? sending;
+
   /// Makes [plan]'s changes on the other side; [local] gives this
   /// device's files. A cloud folder another device changed meanwhile
   /// throws [SyncConflict].

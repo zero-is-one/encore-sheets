@@ -114,6 +114,7 @@ String placeProblem(AppLocalizations l10n, BackupPlace place) {
           : place.kind == PlaceKind.folder
           ? l10n.backupManualUnplugged
           : l10n.backupManualOffline(name),
+    PlaceProblem.damaged => l10n.backupPlaceDamaged,
     PlaceProblem.failed || null =>
       place.manual ? l10n.backupManualFailed : l10n.cloudBackupProblemOther,
   };

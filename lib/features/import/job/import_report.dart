@@ -37,11 +37,13 @@ class ImportFailure implements Exception {
 }
 
 /// What happened to one unit of an import: the scores it added, or the
-/// [problem] that stopped it.
+/// [problem] that stopped it. An ABC book can have both, when only some of
+/// its tunes were added.
 class ImportOutcome {
   const ImportOutcome(
     this.name, {
     this.scores = const [],
+    this.leftOut = 0,
     this.problem,
     this.detail = '',
     this.error,
@@ -50,6 +52,9 @@ class ImportOutcome {
 
   final String name;
   final List<Score> scores;
+
+  /// How many tunes of an ABC book couldn't be read.
+  final int leftOut;
   final ImportProblem? problem;
   final String detail;
 
@@ -61,6 +66,17 @@ class ImportOutcome {
   final ImportUnit? unit;
 
   bool get added => problem == null;
+
+  /// This, also with [earlier] scores of the same unit.
+  ImportOutcome after(List<Score> earlier) => ImportOutcome(
+    name,
+    scores: [...earlier, ...scores],
+    leftOut: leftOut,
+    problem: problem,
+    detail: detail,
+    error: error,
+    unit: unit,
+  );
 
   /// Something that might work when tried again: an unexpected error or an
   /// unreadable file (one still downloading, say), not a duplicate or a
@@ -84,9 +100,10 @@ class ImportReport {
 
   int get succeeded => outcomes.where((o) => o.added).length;
 
+  /// The files that weren't imported, or not whole.
   List<ImportOutcome> get problems => [
     for (final o in outcomes)
-      if (!o.added) o,
+      if (!o.added || o.leftOut > 0) o,
   ];
 
   List<ImportOutcome> get retryable => [

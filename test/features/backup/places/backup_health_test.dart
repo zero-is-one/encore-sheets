@@ -1,9 +1,16 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/library_check.dart';
+import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
+import 'package:encore_sheets/features/backup/places/backup_folder.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/save_timing.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
@@ -105,6 +112,17 @@ void main() {
       expect(t.due(p, away: true), isFalse);
     });
 
+    test('also after the clock was set back', () {
+      final p = _place(PlaceKind.cloud);
+      final t = SaveTiming()..look(3);
+      withClock(
+        Clock.fixed(DateTime.now().subtract(const Duration(days: 1))),
+        () {
+          expect(t.due(p), isTrue);
+        },
+      );
+    });
+
     test('and what the save itself wrote is no change', () {
       final t = SaveTiming()
         ..look(3)
@@ -173,6 +191,148 @@ void main() {
       expect([for (final b in kept) b.scores], [count]);
     });
 
+    Future<int> copies() async =>
+        (await (await backup.openFolder(place().where)).list()).length;
+
+    test('found damaged isn’t backed up until it’s looked at at the next '
+        'launch', () async {
+      expect(await backup.save(id), isTrue);
+      Library.shared.add(const Score(id: 900, title: 'New', composer: ''));
+      drive.uploads.clear();
+      LibraryCheck.suspect = true;
+      expect(await backup.save(id), isFalse);
+      expect(drive.uploads, isEmpty);
+      expect(place().problem, isNotNull);
+      expect(BackupPlaces.stateOf(place()), PlaceState.failing);
+      backup.load();
+      expect(place().problem, isNotNull);
+
+      LibraryCheck.suspect = false;
+      backup.load();
+      expect(place().problem, isNull);
+      expect(await backup.save(id), isTrue);
+      expect(BackupPlaces.stateOf(place()), PlaceState.ok);
+    });
+
+    test('damaged since never replaces the good copy', () async {
+      Library.shared.batch(() {
+        for (var i = 1000; i < 1400; i++) {
+          Library.shared.add(Score(id: i, title: 'Study $i', composer: 'Anna'));
+        }
+      });
+      expect(await backup.save(id), isTrue);
+      await AppStorage.flush();
+      await Library.database!.customStatement(
+        'PRAGMA wal_checkpoint(TRUNCATE)',
+      );
+      // A page of the scores in the middle.
+      final db = AppStorage.file('library.db');
+      final bytes = db.readAsBytesSync();
+      final size = ByteData.sublistView(bytes, 16, 18).getUint16(0);
+      final at = String.fromCharCodes(bytes).indexOf('Study 1200Anna');
+      expect(at, isPositive);
+      final random = Random(1);
+      final open = db.openSync(mode: FileMode.append)
+        ..setPositionSync(at ~/ size * size)
+        ..writeFromSync([for (var i = 0; i < size; i++) random.nextInt(256)]);
+      open.closeSync();
+      drive.uploads.clear();
+      expect(await backup.save(id), isFalse);
+      expect(drive.uploads, isEmpty);
+      expect(await copies(), 1);
+      expect(LibraryCheck.suspect, isTrue);
+      expect(place().problem, PlaceProblem.damaged);
+      LibraryCheck.suspect = false;
+    });
+
+    test('goes to a full place once older copies the settings no longer '
+        'keep are cleared', () async {
+      // The one on this device: what's cleared goes at once.
+      backup.remove(id);
+      id = backup.add((kind: PlaceKind.device, ref: '')).id;
+      backup
+        ..stop()
+        ..change(id, (p) => p.manual = true);
+      for (var i = 0; i < 4; i++) {
+        await put('scores/1.pdf', 'edition $i' * 1000);
+        expect(await backup.save(id), isTrue);
+      }
+      expect(await copies(), 4);
+      int used() => drive.files.values.fold(0, (n, f) => n + f.bytes.length);
+      drive.capacity = used() + 1000;
+
+      // Every one of them is to stay.
+      await put('scores/1.pdf', 'edition 5' * 1000);
+      expect(await backup.save(id), isFalse);
+      expect(place().problem, PlaceProblem.full);
+      expect(await copies(), 4);
+
+      backup.change(id, (p) => p.keep = 1);
+      expect(await copies(), 4);
+      expect(await backup.save(id), isTrue);
+      expect(place().problem, isNull);
+      final left = await (await backup.openFolder(place().where)).list();
+      expect(left, hasLength(2));
+      // Whole, the new one and the one before.
+      for (final f in [for (final c in left) ...c.files]) {
+        expect(drive.files, contains(BackupFolder.fileAt(f.hash)));
+      }
+    });
+
+    test('goes to a place with no room left but for its files, too', () async {
+      backup.remove(id);
+      id = backup.add((kind: PlaceKind.device, ref: '')).id;
+      backup
+        ..stop()
+        ..change(id, (p) => p.manual = true);
+      Future<List<BackupCopy>> saved() async =>
+          (await backup.openFolder(place().where)).list();
+
+      // Full after the files, then after the copy naming them, when one to
+      // keep is still to come.
+      for (final (at, keep) in [
+        ('files/', null),
+        ('backups/', DateTime(2026, 2)),
+      ]) {
+        drive.capacity = null;
+        backup.change(id, (p) => p.keep = 5);
+        for (var i = 0; i < 4; i++) {
+          await put('scores/1.pdf', '$at edition $i' * 1000);
+          expect(await backup.save(id), isTrue);
+        }
+        backup.change(id, (p) => p.keep = 1);
+        await put('scores/1.pdf', '$at the last' * 1000);
+        drive.onWritten = (path) {
+          if (!path.startsWith(at)) return;
+          drive
+            ..onWritten = null
+            ..capacity =
+                drive.files.values.fold<int>(0, (n, f) => n + f.bytes.length) +
+                10;
+        };
+        expect(await backup.save(id, keep: keep), isTrue);
+        expect(drive.capacity, isNotNull);
+        expect(place().problem, isNull);
+        final left = await saved();
+        expect(left.where((c) => c.kept), hasLength(keep == null ? 0 : 1));
+        expect(left.where((c) => !c.kept), hasLength(2));
+        for (final f in [for (final c in left) ...c.files]) {
+          expect(drive.files, contains(BackupFolder.fileAt(f.hash)));
+        }
+      }
+    });
+
+    test('a full place never loses its only whole copy', () async {
+      await put('scores/1.pdf', 'one' * 1000);
+      expect(await backup.save(id), isTrue);
+      backup.change(id, (p) => p.older = false);
+      drive.capacity = 0;
+      await put('scores/1.pdf', 'two' * 1000);
+      final files = {...drive.files.keys};
+      expect(await backup.save(id), isFalse);
+      expect(drive.files.keys, files);
+    });
+
     test('stopped part way is paused until resumed', () async {
       await put('scores/1.pdf', 'one');
       void pause() {
@@ -218,6 +378,43 @@ void main() {
 
       await backup.save(id);
       expect(place().skipped, 0);
+    });
+
+    test('tried again when nothing can be saved, its problem stays', () async {
+      drive.error = const DriveError(DriveProblem.full);
+      await backup.save(id);
+      drive.error = null;
+      PendingFiles.shared.replace(['scores/1.pdf']);
+      addTearDown(() => PendingFiles.shared.replace(const []));
+      expect(await backup.resume(id), isFalse);
+      expect(BackupPlaces.stateOf(place()), PlaceState.failing);
+      PendingFiles.shared.replace(const []);
+      expect(await backup.resume(id), isTrue);
+      expect(BackupPlaces.stateOf(place()), PlaceState.ok);
+    });
+
+    test('starts again when a PDF changes or goes while it’s saved', () async {
+      await put('scores/1.pdf', 'one');
+      final two = await put('scores/2.pdf', 'two');
+      final three = await put('scores/3.pdf', 'three');
+      var edited = false;
+      void edit() {
+        // The first file is in: the others still have to go up.
+        if (edited || backup.doneBytes == 0) return;
+        edited = true;
+        two.writeAsStringSync('two, rearranged');
+        three.deleteSync();
+      }
+
+      backup.addListener(edit);
+      expect(await backup.save(id), isTrue);
+      backup.removeListener(edit);
+      expect(edited, isTrue);
+      expect(place().problem, isNull);
+      final b = (await (await backup.openFolder(place().where)).list()).single;
+      final sizes = {for (final f in b.files) f.path: f.size};
+      expect(sizes['scores/2.pdf'], 'two, rearranged'.length);
+      expect(sizes, isNot(contains('scores/3.pdf')));
     });
 
     test(

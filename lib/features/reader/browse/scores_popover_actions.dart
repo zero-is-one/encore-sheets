@@ -15,8 +15,11 @@ extension _Actions on _ScoresPopoverState {
         onChange: _setFilters,
         categories: Library.shared.visibleCategories,
         onManageCategories: switch (Library.shared.categoriesLibrary) {
-          final lib? => () => showCategoriesDialog(context, lib.uid),
-          null => null,
+          final lib? when !WindowMode.scoreWindow => () => showCategoriesDialog(
+            context,
+            lib.uid,
+          ),
+          _ => null,
         },
       ),
       active: scoreActiveFilters(

@@ -9,6 +9,7 @@ import '../../core/known_problem.dart';
 import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/problem_report.dart';
+import '../../core/storage/backup.dart';
 import '../../core/storage/library_recovery.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
@@ -111,12 +112,13 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         _problem = context.l10n.recoveryStillClosed;
       });
 
-  Future<void> _restore(Future<File> Function() open) {
+  Future<void> _restore(Future<File> Function() open, [RecoveryCopy? of]) {
     final l10n = context.l10n;
     return _run(l10n.backupRestoring, () async {
       _done = await LibraryRecovery.restore(
         await open(),
         nameFor: l10n.recoveryScoreName,
+        of: of,
       );
     });
   }
@@ -236,7 +238,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       if (copies != null)
         RecoveryCopyList(
           copies: copies,
-          onOpen: (c) => unawaited(_restore(c.open)),
+          onOpen: (c) => unawaited(
+            _restore(c.open, c).whenComplete(Backups.clearRecoveryZip),
+          ),
           onBrowse: () => unawaited(_browse()),
         ),
       SettingsGroup(

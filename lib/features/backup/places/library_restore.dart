@@ -14,24 +14,14 @@ import '../../import/cloud/cloud_accounts.dart';
 import '../../reader/annotation/stamps/custom_stamps.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../sync/cloud/sync_drive.dart';
-import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
 import 'backup_places.dart';
 import 'backup_upload.dart';
-import 'library_pack.dart';
 import 'restore_list.dart';
+import 'restore_source.dart';
 import 'restore_swap.dart';
 
-/// A file of the backup isn't in the place any more, or isn't what
-/// the backup says.
-class BackupFileLost implements KnownProblem {
-  const BackupFileLost(this.path);
-
-  final String path;
-
-  @override
-  String toString() => 'BackupFileLost: $path';
-}
+export 'restore_source.dart' show BackupFileLost;
 
 /// Restores a backup from a place in two steps. [start] brings back the library
 /// itself (titles, setlists, marks, settings), which is small, and swaps
@@ -62,6 +52,12 @@ class LibraryRestore extends ChangeNotifier {
 
   /// PDFs of the replaced library still to be deleted, once closed.
   List<StaleFile> _stale = [];
+
+  int _spared = 0;
+
+  /// How many PDFs the last restore left as they are here, since the backup
+  /// lacks them (they couldn't be read when it was made).
+  int get spared => _spared;
 
   /// Files that took another name, since one of [_stale] has theirs.
   Map<String, String> _renamed = {};
@@ -100,6 +96,17 @@ class LibraryRestore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Gives up on the files still to come: the library stays as it is, and
+  /// can be backed up again.
+  void giveUp() {
+    if (_starting) return;
+    _stopDownloading();
+    _forget();
+    _saveLeft();
+    notifyListeners();
+    unawaited(_download());
+  }
+
   Future<void> retryMissing() async {
     if (!incomplete || _starting) return;
     _left = [..._failed];
@@ -128,9 +135,11 @@ class LibraryRestore extends ChangeNotifier {
     if (_starting) return;
     if (info.tooNew) throw const BackupTooNew();
     _starting = true;
+    _spared = 0;
     _stopDownloading();
     notifyListeners();
     try {
+      await _ended;
       await _backup.hold(() => _start(where, info, settings, bindings));
     } finally {
       _starting = false;
@@ -159,18 +168,10 @@ class LibraryRestore extends ChangeNotifier {
       final token = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
       final marker = File('${staging.path}${Platform.pathSeparator}token')
         ..writeAsStringSync(token);
-      final got = <String, String>{};
-      for (final (i, f) in files.where((f) => !_later(f.path)).indexed) {
-        final to = File('${staging.path}${Platform.pathSeparator}$i');
-        await fetch(folder.drive, f, to);
-        if (f.path == LibraryPack.path) {
-          final db = File('${to.path}.db');
-          await LibraryPack.unpack(to, db);
-          got[LibraryDb.fileName] = db.path;
-        } else {
-          got[f.path] = to.path;
-        }
-      }
+      final got = await RestoreSource.library(folder.drive, [
+        for (final f in files)
+          if (!_later(f.path)) f,
+      ], staging);
       // Moved in in this order: see [RestoreSwap.done].
       final first = {
         LibraryDb.fileName: ?got.remove(LibraryDb.fileName),
@@ -179,22 +180,11 @@ class LibraryRestore extends ChangeNotifier {
       };
 
       // What's here already, unchanged, isn't downloaded again.
-      // Replacements can preserve both file size and modification time.
       final later = [
         for (final f in files)
           if (_later(f.path)) f,
       ];
-      final here = <String>{};
-      for (final f in later) {
-        final local = AppStorage.file(f.path);
-        if (local.existsSync() && local.lengthSync() == f.size) {
-          try {
-            if (await hashFile(local) == f.hash) here.add(f.path);
-          } on FileSystemException {
-            // An unreadable local copy cannot be reused.
-          }
-        }
-      }
+      final here = await RestoreSource.here(later);
       final left = [
         for (final f in later)
           if (!here.contains(f.path)) f,
@@ -210,19 +200,31 @@ class LibraryRestore extends ChangeNotifier {
         bytes: later.fold(0, (sum, f) => sum + f.size),
         left: left,
       );
+      final spare = RestoreSwap.unlisted(info);
       final before = RestoreList.read();
       RestoreList.write({
         ...list.toJson(),
         'swapping': token,
         'keep': [...here],
+        'going': RestoreList.staleToJson(RestoreSwap.others(here)),
+        if (spare.isNotEmpty) 'spare': spare,
         'was': ?before,
       });
       try {
-        await Backups.restoreFile(
-          zip,
-          settings: settings,
-          bindings: bindings,
-          keep: (p) => here.contains(p) || (!info.audio && isAudioFile(p)),
+        await CloudAccounts.shared.through(
+          () => Backups.restoreFile(
+            zip,
+            settings: settings,
+            bindings: bindings,
+            keep: (p) => here.contains(p) || (!info.audio && isAudioFile(p)),
+            // Before anything saves: what's in memory is the replaced
+            // library's (on a new device, the defaults). Stamps first: the
+            // preferences only keep favorites there are.
+            replaced: () {
+              CustomStamps.shared.reload();
+              PrefsStore.load();
+            },
+          ),
         );
       } on Object {
         if (RestoreSwap.done(token)) {
@@ -233,18 +235,12 @@ class LibraryRestore extends ChangeNotifier {
         rethrow;
       }
       try {
-        // Before anything saves: what's in memory is the replaced library's
-        // (on a new device, the defaults). Stamps first: the preferences
-        // only keep favorites there are.
-        CustomStamps.shared.reload();
-        PrefsStore.load();
-        _finishSwap(list, token, here);
+        _finishSwap(list, token, here, spare);
         await AppStorage.flush();
       } on Object {
         _unfinished(left);
         rethrow;
       }
-      CloudAccounts.shared.mergeRestored();
       // A new device goes on backing up where its library came from.
       if (where.kind == PlaceKind.cloud && !_backup.places.any((p) => p.away)) {
         _backup.add(where);
@@ -267,9 +263,19 @@ class LibraryRestore extends ChangeNotifier {
   }
 
   /// The library of [list], restored as [token], is in place: takes out the
-  /// replaced one's PDFs, all but [keep], and waits for its own.
-  void _finishSwap(RestoreList list, String token, Set<String> keep) {
-    final stale = RestoreSwap.clearOthers(keep);
+  /// replaced one's PDFs, all but [keep] and those of [spare] that are still
+  /// the same score's, and waits for its own. At a later launch, only those
+  /// that were [going] before it was put in place.
+  void _finishSwap(
+    RestoreList list,
+    String token,
+    Set<String> keep,
+    Map<String, List<String>> spare, {
+    List<StaleFile>? going,
+  }) {
+    final spared = RestoreSwap.stillOwned(spare);
+    _spared = spared.length;
+    final stale = RestoreSwap.clearOthers({...keep, ...spared}, going: going);
     final renamed = RestoreSwap.renames(stale, token);
     _take(
       RestoreList(
@@ -301,18 +307,6 @@ class LibraryRestore extends ChangeNotifier {
     _renamed = list.renamed;
   }
 
-  /// Downloads [f] to [to] and checks it's what the backup says.
-  static Future<void> fetch(SyncDrive drive, BackupFile f, File to) async {
-    final at = BackupFolder.fileAt(f.hash);
-    try {
-      await drive.download(at, to);
-    } on Object {
-      if (await drive.stat(at) == null) throw BackupFileLost(f.path);
-      rethrow;
-    }
-    if (await hashFile(to) != f.hash) throw BackupFileLost(f.path);
-  }
-
   void _saveLeft() => RestoreList.write(
     _left.isEmpty && _failed.isEmpty && _stale.isEmpty
         ? null
@@ -329,6 +323,11 @@ class LibraryRestore extends ChangeNotifier {
   /// Reads what a restore before the app closed still had to do.
   void load() {
     if (AppStorage.root == null) return;
+    _loadLeft();
+    if (!AppStorage.readOnly) CloudAccounts.shared.finishRestore();
+  }
+
+  void _loadLeft() {
     var j = RestoreList.read();
     if (j == null) return;
     try {
@@ -353,7 +352,18 @@ class LibraryRestore extends ChangeNotifier {
       final list = RestoreList.fromJson(j);
       if (j['swapping'] case final String token) {
         PrefsStore.load();
-        _finishSwap(list, token, {...(j['keep']! as List).cast<String>()});
+        _finishSwap(
+          list,
+          token,
+          {...(j['keep']! as List).cast<String>()},
+          {
+            for (final MapEntry(:key, :value)
+                in ((j['spare'] as Map?) ?? const {}).entries)
+              key as String: (value as List).cast<String>(),
+          },
+          // A list an older version of the app wrote doesn't say.
+          going: RestoreList.staleFrom(j['going']) ?? RestoreSwap.older(),
+        );
         Library.invalidateFiles();
         return;
       }
@@ -385,6 +395,7 @@ class LibraryRestore extends ChangeNotifier {
     _stopDownloading();
     notifyListeners();
     try {
+      await _ended;
       await replace();
     } on Object {
       unawaited(_download());
@@ -412,6 +423,10 @@ class LibraryRestore extends ChangeNotifier {
 
   /// Raised when a running download should stop (a new restore began).
   int _turn = 0;
+
+  /// Completes when the last download is over, stopped or not: until then a
+  /// file it writes is open, and can't be moved on Windows.
+  Future<void>? _ended;
   void _stopDownloading() {
     _turn++;
     _retry?.cancel();
@@ -430,7 +445,9 @@ class LibraryRestore extends ChangeNotifier {
     if (_downloading || _starting) return;
     _clearStale();
     final waits = {for (final s in _stale) s.path};
-    bool ready(BackupFile f) => !waits.contains(f.path);
+    Set<BackupFile>? some;
+    bool ready(BackupFile f) =>
+        !waits.contains(f.path) && (some?.contains(f) ?? true);
     if (!_left.any(ready)) {
       _retry?.cancel();
       if (_stale.isNotEmpty) {
@@ -441,15 +458,23 @@ class LibraryRestore extends ChangeNotifier {
       }
       return;
     }
-    final from = _from;
     final turn = ++_turn;
     _retry?.cancel();
     _downloading = true;
+    final ended = Completer<void>();
+    _ended = ended.future;
     _error = null;
     notifyListeners();
     try {
-      if (from == null) throw const DriveError(DriveProblem.auth);
-      final drive = await _backup.openDrive(from);
+      final source = await RestoreSource.find(_backup, _from, _left);
+      if (turn != _turn) return;
+      if (source == null) throw const DriveError(DriveProblem.auth);
+      some = source.some;
+      if (some == null && source.where != _from) {
+        _from = source.where;
+        _saveLeft();
+      }
+      final drive = await _backup.openDrive(source.where);
       await drive.prepare();
       while (_left.any(ready) && turn == _turn) {
         // The score the user opened comes first.
@@ -462,15 +487,20 @@ class LibraryRestore extends ChangeNotifier {
         final part = File('${target.path}.tmp');
         try {
           await target.parent.create(recursive: true);
-          await fetch(drive, f, part);
+          await RestoreSource.fetch(drive, f, part);
           if (turn != _turn) return;
           if (!target.existsSync()) await part.rename(target.path);
         } on BackupFileLost catch (e) {
           debugPrint('$e');
           if (turn != _turn) return;
+          if (some != null) {
+            // Another place may have it.
+            some = {...some}..remove(f);
+            continue;
+          }
           _failed.add(f);
         } finally {
-          if (turn == _turn && part.existsSync()) part.deleteSync();
+          if (part.existsSync()) part.deleteSync();
         }
         if (turn != _turn) return;
         _left = [
@@ -482,6 +512,10 @@ class LibraryRestore extends ChangeNotifier {
         PendingFiles.shared.done(f.path);
         notifyListeners();
       }
+      // The rest is where this place couldn't be asked.
+      if (some != null && _left.any((f) => !waits.contains(f.path))) {
+        throw const DriveError(DriveProblem.auth);
+      }
     } on Object catch (e) {
       if (turn != _turn) return;
       debugPrint('The restore stopped: $e');
@@ -489,6 +523,7 @@ class LibraryRestore extends ChangeNotifier {
       // Signing in again, or Try again, resumes it sooner.
       _retry = Timer(const Duration(minutes: 2), () => unawaited(_download()));
     } finally {
+      ended.complete();
       if (turn == _turn) {
         _downloading = false;
         notifyListeners();

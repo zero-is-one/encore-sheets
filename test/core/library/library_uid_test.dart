@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/item_uid.dart';
 import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,7 +78,7 @@ void main() {
     expect(back.erasedSetlists.keys, [l.uid]);
   });
 
-  test('undoing a setlist delete puts it back in place, as an edit', () {
+  test('undoing a setlist delete puts it back in place', () {
     final lib = Library.shared;
     final order = [for (final l in lib.setlists) l.id];
     final l = lib.setlists[1];
@@ -91,15 +92,31 @@ void main() {
     expect([for (final x in lib.setlists) x.id], order);
     expect(lib.trashedSetlists, isEmpty);
     expect(lib.activeSetlistId, l.id);
-    expect(lib.setlistById(l.id)!.updatedAt, isNotNull);
+    expect(lib.setlistById(l.id)!.updatedAt, l.updatedAt);
+    expect(lib.recoveredSetlists.keys, [l.uid]);
   });
 
-  test('recovering from the Trash counts as an edit', () {
+  test('recovering from the Trash is dated after the deletion, not as an '
+      'edit', () {
     final lib = Library.shared;
-    final t = lib.trash.first;
-    lib.recover(t.score.id);
-    final r = lib.byId(t.score.id);
-    expect(r.updatedAt!.isAfter(t.deletedAt), isTrue);
+    final s = lib.scores.first;
+    for (final deletedAt in [
+      DateTime.now(),
+      // By a device whose clock is ahead.
+      DateTime.now().add(const Duration(hours: 1)),
+    ]) {
+      final was = lib.byId(s.id);
+      lib
+        ..trashSyncedScore(s.uid, deletedAt)
+        ..recover(s.id);
+      final r = lib.byId(s.id);
+      expect(r.lastEdited.isAfter(deletedAt), isTrue);
+      expect(r.updatedAt, was.updatedAt);
+      expect(
+        r.editedAt(ScoreSection.details),
+        was.editedAt(ScoreSection.details),
+      );
+    }
   });
 
   test('newUid looks like a UUID and differs each time', () {

@@ -1,6 +1,11 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/storage/app_storage.dart';
+import '../../../core/storage/save_trouble.dart';
 import '../../../core/storage/secret_store.dart';
 import 'cloud_service.dart';
 
@@ -9,15 +14,17 @@ import 'cloud_service.dart';
 class CloudAccounts extends ChangeNotifier {
   CloudAccounts._() {
     final j = AppStorage.read(_doc) ?? const {};
-    _all = [
-      for (final a in (j['accounts'] as List?) ?? const [])
-        if (a is Map) CloudAccount.fromJson(a.cast()),
-    ];
+    _all = _read(j);
   }
 
   /// Reads `cloud-accounts.json` afresh (tests; the app uses [shared]).
   @visibleForTesting
   factory CloudAccounts.load() => CloudAccounts._();
+
+  static List<CloudAccount> _read(Map<String, Object?> j) => [
+    for (final a in (j['accounts'] as List?) ?? const [])
+      if (a is Map) CloudAccount.fromJson(a.cast()),
+  ];
 
   static final shared = CloudAccounts._();
 
@@ -125,6 +132,76 @@ class CloudAccounts extends ChangeNotifier {
     return updated;
   }
 
+  /// This device's accounts while a restore is under way, beside the
+  /// library folder.
+  static File? get _aside {
+    final root = AppStorage.root;
+    if (root == null) return null;
+    return File(
+      '${root.parent.path}${Platform.pathSeparator}cloud-accounts-here.json',
+    );
+  }
+
+  /// Runs [restore], which may replace `cloud-accounts.json`, and then
+  /// [mergeRestored]. The accounts are kept in a file of their own
+  /// meanwhile: closed part way, the next launch merges them
+  /// ([finishRestore]).
+  Future<void> through(Future<void> Function() restore) async {
+    _dropping++;
+    _aside?.writeAsStringSync(jsonEncode(_json()), flush: true);
+    try {
+      await restore();
+    } finally {
+      mergeRestored();
+      await _dropAside();
+    }
+  }
+
+  /// At launch: merges the accounts from before a restore the app was
+  /// closed in the middle of.
+  void finishRestore() {
+    final f = _aside;
+    if (f == null || !f.existsSync()) return;
+    try {
+      _all = _read((jsonDecode(f.readAsStringSync()) as Map).cast());
+      mergeRestored();
+    } on Object catch (e) {
+      // Closed before it was written whole: nothing was replaced yet.
+      debugPrint('Could not read the accounts from before a restore: $e');
+    }
+    unawaited(_dropAside());
+  }
+
+  /// Raised by each [_dropAside], so an earlier one that still waits stops.
+  static int _dropping = 0;
+
+  /// Once they're saved with the others, however long that takes.
+  static Future<void> _dropAside() async {
+    final f = _aside;
+    final turn = ++_dropping;
+    await AppStorage.flush();
+    final trouble = SaveTrouble.shared;
+    if (trouble.unsaved) {
+      void look() {
+        if (turn == _dropping && trouble.unsaved) return;
+        trouble.removeListener(look);
+        if (turn == _dropping) _delete(f);
+      }
+
+      trouble.addListener(look);
+      return;
+    }
+    if (turn == _dropping) _delete(f);
+  }
+
+  static void _delete(File? f) {
+    try {
+      if (f != null && f.existsSync()) f.deleteSync();
+    } on FileSystemException catch (e) {
+      debugPrint('Could not delete ${f?.path}: $e');
+    }
+  }
+
   /// After a restore replaced `cloud-accounts.json`: this device's
   /// accounts stay, signed in as they were, and the ones only the backup
   /// had are added signed out (backups never hold passwords or tokens).
@@ -142,10 +219,7 @@ class CloudAccounts extends ChangeNotifier {
       return same != null;
     }
 
-    final restored = [
-      for (final a in (j['accounts'] as List?) ?? const [])
-        if (a is Map) CloudAccount.fromJson(a.cast()),
-    ];
+    final restored = _read(j);
     _all = [
       ..._all,
       for (final a in restored)
@@ -181,9 +255,11 @@ class CloudAccounts extends ChangeNotifier {
   }
 
   void _save() {
-    AppStorage.write(_doc, {
-      'accounts': [for (final a in _all) a.toJson()],
-    });
+    AppStorage.write(_doc, _json());
     notifyListeners();
   }
+
+  Map<String, Object?> _json() => {
+    'accounts': [for (final a in _all) a.toJson()],
+  };
 }

@@ -101,6 +101,10 @@ extension LibraryStoreRead on LibraryStore {
       goneScores: stones['scores']!,
       goneSetlists: stones['setlists']!,
       goneLibraries: stones['libraries']!,
+      recoveredSetlists: {
+        for (final e in ((j['recovered'] as Map?) ?? const {}).entries)
+          e.key as String: ?_parse(e.value as String?),
+      },
       current: j['current'] as String? ?? '',
       recents: {
         for (final e in ((j['recents'] as Map?) ?? const {}).entries)

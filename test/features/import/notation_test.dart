@@ -87,7 +87,12 @@ void main() {
   });
 
   List<Engraved> engrave(NotationFormat format, List<int> bytes) =>
-      engraveNotationWith(format, Uint8List.fromList(bytes), font, metadata);
+      engraveNotationWith(
+        format,
+        Uint8List.fromList(bytes),
+        font,
+        metadata,
+      ).scores;
 
   test('formats come from the extension', () {
     expect(NotationFormat.of('Tunes.ABC'), NotationFormat.abc);
@@ -276,6 +281,18 @@ void main() {
         ['The Morning Walk', 'Two Voices', ''],
       );
       expect({for (final r in reads) r.fingerprint}, hasLength(3));
+    });
+
+    test('a tune that cannot be read is left out, and counted', () async {
+      // No key, and a group of no notes.
+      const bad = 'X:7\nT:No key\n\nX:8\nT:Broken\nK:C\n(0ABC|]\n\n';
+      var leftOut = 0;
+      final reads = await readUnits(
+        ImportUnit(ImportKind.notation, [file('book.abc', '$bad$_book')]),
+        onLeftOut: (tunes) => leftOut = tunes,
+      );
+      expect(reads, hasLength(3));
+      expect(leftOut, 2);
     });
 
     test('files saved as Windows-1252 keep their accents', () async {

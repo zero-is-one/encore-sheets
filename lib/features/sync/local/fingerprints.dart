@@ -58,20 +58,6 @@ class Fingerprints {
     return FileRef(hash: hash, size: stat.size, ext: ext);
   }
 
-  /// The remembered fingerprint of [relative], if the file hasn't changed
-  /// since (no reading).
-  FileRef? cached(String relative) {
-    final known = _known[relative];
-    final f = AppStorage.file(relative);
-    if (known == null || known.hash.isEmpty || !f.existsSync()) return null;
-    final stat = f.statSync();
-    if (stat.size != known.size ||
-        stat.modified.millisecondsSinceEpoch != known.modified) {
-      return null;
-    }
-    return FileRef(hash: known.hash, size: known.size, ext: _ext(relative));
-  }
-
   /// Records that [relative] (just written by sync) has [hash].
   void record(String relative, String hash) {
     final f = AppStorage.file(relative);

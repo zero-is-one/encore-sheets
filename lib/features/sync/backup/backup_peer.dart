@@ -60,16 +60,8 @@ class BackupPeer extends SyncPeer {
   @override
   Future<Snapshot> snapshot(SyncLog log, SyncProgress progress) async {
     await close();
-    // This device's fingerprints of its scores' PDFs: a backup file of the
-    // same size counts as the same file, without unpacking it.
-    final prints = Fingerprints.load();
-    final twins = <String, FileRef>{
-      for (final s in Library.shared.scores)
-        if (s.file case final f? when !f.startsWith('asset:'))
-          s.uid: ?prints.cached(f),
-    };
     final path = file.path;
-    final r = await Isolate.run(() => _readBackup(path, twins));
+    final r = await Isolate.run(() => _readBackup(path));
     for (final name in r.skipped) {
       log(SyncEvent(SyncEventKind.skipped, name: name));
     }
@@ -132,8 +124,7 @@ typedef _BackupRead = ({
 });
 
 /// Runs in a background isolate: the backup at [path] as a snapshot.
-/// [twins] are this device's PDF fingerprints by score uid.
-Future<_BackupRead> _readBackup(String path, Map<String, FileRef> twins) async {
+Future<_BackupRead> _readBackup(String path) async {
   final input = InputFileStream(path);
   // Files are unpacked here while they're read: the app may not be allowed
   // to write beside the backup.
@@ -164,13 +155,6 @@ Future<_BackupRead> _readBackup(String path, Map<String, FileRef> twins) async {
       final f = entries[rel];
       if (f == null) return null;
       final ext = rel.contains('.') ? rel.split('.').last.toLowerCase() : '';
-      final id = int.tryParse(RegExp(r'\d+').firstMatch(rel)?.group(0) ?? '');
-      final uid = id == null ? null : lib.tryById(id)?.uid;
-      final twin = uid == null ? null : twins[uid];
-      if (twin != null && twin.size == f.size && rel.startsWith('scores/')) {
-        byHash[twin.hash] = rel;
-        return twin;
-      }
       try {
         _unpack(f, tmp);
         final hash = await hashFile(tmp);

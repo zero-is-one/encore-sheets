@@ -158,7 +158,11 @@ class _DetailsFileState extends State<DetailsFile> {
     () => unawaited(
       _run(() async {
         final newest = EarlierVersions.shared.all.firstOrNull?.id ?? 0;
-        if (!await restoreEarlierVersion(v) || !mounted) return;
+        final restored = await withPagesInHand(
+          v,
+          () => restoreEarlierVersion(v),
+        );
+        if (!restored || !mounted) return;
         _check = null;
         // The one it replaced, just kept: Undo swaps them back.
         final replaced = EarlierVersions.shared.all
@@ -355,7 +359,7 @@ class _DetailsFileState extends State<DetailsFile> {
   }
 
   Widget _version(AppLocalizations l10n, Score owner, EarlierVersion v) {
-    final days = DateTime.now().difference(v.changedAt).inDays;
+    final days = DateTime.now().difference(v.keptSince).inDays;
     final pieces = Library.shared.itemsOf(owner).length;
     return HistoryEntry(
       key: ValueKey(v.id),

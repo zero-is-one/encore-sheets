@@ -61,11 +61,13 @@ abstract final class ScoreWindowHost {
     }
   }
 
-  /// The window is closing: takes the reader down (closing its PDFs),
+  /// The window is closing: hands the main app what it hasn't yet, takes
+  /// the reader down (closing its PDFs),
   /// stops PDFium's worker and closes the library, so nothing of this
   /// engine outlives it.
   static Future<void> release() async {
     stop();
+    await ScoreWindowLink.handOver();
     final bye = ScoreWindowLink.stop();
     released.value = true;
     // The reader leaves on the next frame; its documents close with it.

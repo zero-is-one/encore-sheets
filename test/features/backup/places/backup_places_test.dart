@@ -296,6 +296,24 @@ void main() {
     expect(device.where((c) => c.kept).single.made, all.last.made);
   });
 
+  test('a copy counts the scores it holds, not one deleted while it’s '
+      'made', () async {
+    await put('scores/1.pdf', 'one');
+    final scores = Library.shared.scores.length;
+    void delete() {
+      if (backup.doneBytes == 0 || Library.shared.scores.length < scores) {
+        return;
+      }
+      Library.shared.trashScores([Library.shared.scores.last.id]);
+    }
+
+    backup.addListener(delete);
+    await save();
+    backup.removeListener(delete);
+    expect(Library.shared.scores, hasLength(scores - 1));
+    expect((await newest()).scores, scores);
+  });
+
   test('the library goes up packed, without the text of its PDFs, which '
       'is read again after a restore', () async {
     final score = Library.shared.scores.first;
@@ -669,6 +687,8 @@ void main() {
     final p = place();
     expect(p.last, isNotNull);
     expect(p.keep, 9);
+    // It may not have what was changed in the app since.
+    expect(p.changed, isTrue);
   });
 
   test('an edit backed up to one place is still to come for the others, '

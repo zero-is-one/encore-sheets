@@ -248,20 +248,28 @@ class LibraryEntry {
 /// copies keep it), or else the same title.
 bool sameScore(String uidA, String titleA, String uidB, String titleB) {
   if (uidA.isNotEmpty && uidA == uidB) return true;
-  return titleA.trim().toLowerCase() == titleB.trim().toLowerCase();
+  return _sameTitle(titleA) == _sameTitle(titleB);
 }
+
+String _sameTitle(String title) => title.trim().toLowerCase();
 
 /// The scores every library in [libraries] has, as the first one lists
 /// them, sorted by title. Empty with no libraries.
 List<LibraryEntry> sharedEntries(List<List<LibraryEntry>> libraries) {
   if (libraries.isEmpty) return const [];
+  // As [sameScore], without comparing every score with every other.
+  final others = [
+    for (final lib in libraries.skip(1))
+      (
+        uids: {for (final o in lib) o.uid}..remove(''),
+        titles: {for (final o in lib) _sameTitle(o.title)},
+      ),
+  ];
   final out = [
     for (final e in libraries.first)
-      if (libraries
-          .skip(1)
-          .every(
-            (lib) => lib.any((o) => sameScore(e.uid, e.title, o.uid, o.title)),
-          ))
+      if (others.every(
+        (o) => o.uids.contains(e.uid) || o.titles.contains(_sameTitle(e.title)),
+      ))
         e,
   ];
   out.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));

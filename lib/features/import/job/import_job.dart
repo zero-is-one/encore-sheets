@@ -4,10 +4,12 @@ import '../../../core/library/library.dart';
 import '../../../core/library/library_import.dart';
 import '../../../core/library/pdf_sources.dart';
 import '../../../core/models/score.dart';
+import '../../../core/models/score_section.dart';
 import '../../../core/models/setlist.dart';
 import '../../reader/marks/bookmark_import.dart';
 import '../../reader/marks/score_marks.dart';
 import '../../share/score_package.dart';
+import '../../sync/local/section_stamper.dart';
 import '../import_options.dart';
 import 'import_fingerprints.dart';
 import 'import_naming.dart';
@@ -41,6 +43,10 @@ class ImportJob {
   /// The setlists [ImportOptions.groups] asked for that this job made.
   final _madeSetlists = <String>[];
 
+  /// The tunes added (by their place in the file) of books not all of whose
+  /// tunes could be: trying such a book again leaves them out.
+  final _addedTunes = <ImportUnit, Set<int>>{};
+
   /// A job that imports [units] again with the same choices: into the
   /// setlists this one made rather than new ones. A typed title was for the
   /// whole import: only kept when that was one file.
@@ -58,7 +64,7 @@ class ImportJob {
               ),
       ),
       library: library,
-    );
+    ).._addedTunes.addAll(_addedTunes);
   }
 
   void cancel() => _cancelled = true;
@@ -120,16 +126,27 @@ class ImportJob {
   }
 
   /// Reads, checks and adds one unit: one score, or one per tune of an ABC
-  /// book (its duplicate tunes left out). An empty outcome that's [added]
-  /// means it was cancelled part way.
+  /// book (its duplicate tunes left out). A tune that can't be added doesn't
+  /// stop the rest: the outcome has both the scores and the problem. An
+  /// empty outcome that's [added] means it was cancelled part way.
   Future<ImportOutcome> _import(
     ImportUnit unit,
     ImportFingerprints fingerprints,
   ) async {
-    final reads = await readUnits(unit, pdfTitles: options.pdfTitle);
+    var leftOut = 0;
+    final reads = await readUnits(
+      unit,
+      pdfTitles: options.pdfTitle,
+      onLeftOut: (tunes) => leftOut = tunes,
+    );
+    final before = _addedTunes[unit] ?? const <int>{};
+    final left = [
+      for (final (i, r) in reads.indexed)
+        if (!before.contains(i)) r,
+    ];
     final fresh = options.duplicates == DuplicateRule.skip
         ? [
-            for (final r in reads)
+            for (final r in left)
               if (await fingerprints.find(
                     r.fingerprint,
                     pdf: r.original ? r.pdf : null,
@@ -137,22 +154,45 @@ class ImportJob {
                   null)
                 r,
           ]
-        : reads;
+        : left;
     if (fresh.isEmpty) throw const ImportFailure(ImportProblem.duplicate);
     final scores = <Score>[];
+    final tunes = {...before};
+    Object? failure;
     for (final read in fresh) {
       if (_cancelled) break;
-      final score = await _add(
-        unit,
-        read,
-        fingerprints,
-        // Untitled tunes of a book: "book", "book 2", "book 3" …
-        number: reads.length > 1 ? reads.indexOf(read) + 1 : 0,
-        only: units.length == 1 && reads.length == 1,
-      );
-      if (score != null) scores.add(score);
+      try {
+        final score = await _add(
+          unit,
+          read,
+          fingerprints,
+          // Untitled tunes of a book: "book", "book 2", "book 3" …
+          number: reads.length > 1 ? reads.indexOf(read) + 1 : 0,
+          only: units.length == 1 && reads.length == 1,
+        );
+        if (score == null) continue;
+        scores.add(score);
+        tunes.add(reads.indexOf(read));
+      } on Object catch (e) {
+        if (reads.length == 1) rethrow;
+        debugPrint('Import of a tune of ${unit.name} failed: $e');
+        failure ??= e;
+      }
     }
-    return ImportOutcome(unit.name, scores: scores);
+    if (failure == null) {
+      return ImportOutcome(unit.name, scores: scores, leftOut: leftOut);
+    }
+    _addedTunes[unit] = tunes;
+    final known = failure is ImportFailure ? failure : null;
+    return ImportOutcome(
+      unit.name,
+      scores: scores,
+      leftOut: leftOut,
+      problem: known?.problem ?? ImportProblem.failed,
+      detail: known?.detail ?? '',
+      error: known == null ? failure : null,
+      unit: unit,
+    );
   }
 
   /// Adds [read] (tune [number] of its file, 0 : the only one) as a score.
@@ -202,6 +242,10 @@ class ImportJob {
       library.update(
         score.copyWith(era: g.genres.join(', '), keySignature: g.key),
       );
+      // Part of the import, not an edit after it: sync tells them apart.
+      library.stampSections(score.id, const [
+        ScoreSection.details,
+      ], score.editedAt(ScoreSection.details));
       score = library.byId(score.id);
     }
     fingerprints.remember(read.fingerprint, score);
@@ -216,6 +260,7 @@ class ImportJob {
     final marks = ScoreMarks.of(score.id);
     marks.crops.addAll(facts.crops);
     marks.bookmarks.addAll(bookmarks);
-    marks.changed();
+    // Dated as the import, not as an edit after it.
+    SectionStamper.quietlySync(marks.changed);
   }
 }

@@ -19,13 +19,13 @@ extension on Planner {
     final writes = {
       for (final s in SyncSide.values) s: <ScoreSection, SectionValue>{},
     };
-    // Whose PDF both sides get, when theirs differ.
-    SyncSide? pdfFrom;
-    // A side keeps its document though the other's is different.
-    var pdfHeld = false;
+    final pages = await _settlePages(a, b, writes);
     for (final section in comparedSections(options)) {
-      // A score and an item aren't compared page for page.
-      if (section == ScoreSection.document && a.isItem != b.isItem) continue;
+      if (section == ScoreSection.document) continue;
+      if (section == ScoreSection.details && !pages.same) {
+        await _detailsApart(a, b, pages, writes);
+        continue;
+      }
       final va = _view(section, a.sections[section]);
       final vb = _view(section, b.sections[section]);
       // A part one side lacks counts as empty.
@@ -37,27 +37,27 @@ extension on Planner {
         continue;
       }
       if (_missesFile(a, b, section)) {
-        if (section == ScoreSection.document) {
-          pdfFrom = _documentWithFile(a, b);
-          pdfHeld = pdfFrom == null || !writable(pdfFrom.other);
-          if (pdfFrom case final winner?) _write(a, b, section, winner, writes);
-        } else {
-          await _trackWithFile(a, b, writes);
-        }
+        await _trackWithFile(a, b, writes);
         continue;
       }
       final ink = section == ScoreSection.annotations;
       if (ink && sameInk(va, vb)) continue;
-      // Made for the pages of a PDF this sync can't bring.
-      if (ink && pdfHeld && !_linedUp(a, b)) continue;
+      // Made for pages the other side doesn't get.
+      if (ink && pages.held) continue;
       if (ink &&
           options.rule == MergeRule.newest &&
           options.direction == SyncDirection.twoWay) {
-        _mergeInk(a, b, pdfFrom, writes);
+        _mergeInk(a, b, pages, writes);
         continue;
       }
-      final winner = await _settle(a, section, va, vb);
-      if (section == ScoreSection.document) pdfFrom = winner;
+      final winner = await _settle(
+        a,
+        section,
+        va,
+        vb,
+        edited: _editedOne(a, b, section),
+      );
+      if (ink && winner != pages.from && _keepsPages(a, b, pages)) continue;
       if (winner == null) continue;
       _write(a, b, section, winner, writes);
     }
@@ -65,12 +65,14 @@ extension on Planner {
   }
 
   /// Which side's [section] of [score] wins: [va] here or [vb] there.
+  /// [edited]: see [_editedOne].
   Future<SyncSide?> _settle(
     SideScore score,
     ScoreSection section,
     SectionValue? va,
-    SectionValue? vb,
-  ) => _decide(
+    SectionValue? vb, {
+    SyncSide? edited,
+  }) => _decide(
     MergeQuestion(
       kind: QuestionKind.section,
       uid: score.uid,
@@ -81,13 +83,15 @@ extension on Planner {
       hereAt: va?.at,
       thereAt: vb?.at,
     ),
-    changed: section == ScoreSection.annotations
-        ? _onlyInkChanged(score.uid, va, vb)
-        : Planner._onlyChanged(
-            _was(score.uid, SyncMemory.partName(section, options.audio)),
-            va?.shortKey ?? '',
-            vb?.shortKey ?? '',
-          ),
+    changed:
+        edited ??
+        (section == ScoreSection.annotations
+            ? _onlyInkChanged(score.uid, va, vb)
+            : Planner._onlyChanged(
+                _was(score.uid, SyncMemory.partName(section, options.audio)),
+                va?.shortKey ?? '',
+                vb?.shortKey ?? '',
+              )),
   );
 
   /// Writes the [winner]'s [section] over the other side's, if that may
@@ -163,12 +167,11 @@ extension on Planner {
   }
 
   /// Merges the annotations of [a] here and [b] there, and writes the
-  /// result to each side that hasn't got it. [pdfFrom]: whose PDF both
-  /// sides get, if theirs differ.
+  /// result to each side that hasn't got it.
   void _mergeInk(
     SideScore a,
     SideScore b,
-    SyncSide? pdfFrom,
+    _Pages pages,
     Map<SyncSide, Map<ScoreSection, SectionValue>> writes,
   ) {
     const section = ScoreSection.annotations;
@@ -179,14 +182,13 @@ extension on Planner {
       there: (value: vb, name: thereName, shared: there.layers.keys.toSet()),
       was: _inkWas(a.uid),
       now: now,
+      edited: _editedOne(a, b, section),
       shown: shown,
       pages: _pagesOf(shown == SyncSide.there ? b : a),
     );
-    var m = merge(null);
-    // Pages that don't line up aren't merged: the ink made on the PDF both
-    // sides get is the one that shows.
-    if (!_linedUp(a, b)) m = merge(pdfFrom ?? m.newer);
-    final merged = m.run();
+    // Page 3 of another PDF may be other music, however alike the two are
+    // (a better scan too): the ink made on the one both sides get shows.
+    final merged = merge(pages.same ? null : pages.from).run();
     if (merged.kept) plan.keptInk.add(a.uid);
     if (merged.byClock) plan.byClock.add((lane: Lane.annotations, uid: a.uid));
     final content = SectionValue(at: DateTime.utc(1970), data: merged.data);
@@ -207,24 +209,6 @@ extension on Planner {
         ),
       );
     }
-  }
-
-  static int _pagesOf(SideScore s) {
-    final pages = (s.sections[ScoreSection.document]?.data as Map?)?['pages'];
-    return pages is int ? pages : 0;
-  }
-
-  /// Whether page 3 here is page 3 there: both show as many pages, and an
-  /// item the same ones of its score. (A PDF swapped for another with as
-  /// many pages, such as a better scan, still lines up.)
-  static bool _linedUp(SideScore a, SideScore b) {
-    Object? range(SideScore s) {
-      final d = s.sections[ScoreSection.document]?.data;
-      final item = d is Map ? d['item'] : null;
-      return item is Map ? (item['from'], item['to']) : null;
-    }
-
-    return _pagesOf(a) == _pagesOf(b) && range(a) == range(b);
   }
 
   /// [v] as written over [old] in the "newest" rule: dated after it, even

@@ -47,18 +47,34 @@ class _JoinViewState extends State<JoinView> {
   @override
   void initState() {
     super.initState();
+    _j.addListener(_joinerChanged);
     _look();
   }
 
   @override
   void didUpdateWidget(JoinView old) {
     super.didUpdateWidget(old);
+    if (!identical(old.joiner, _j)) {
+      old.joiner.removeListener(_joinerChanged);
+      _j.addListener(_joinerChanged);
+    }
     _look();
+  }
+
+  void _joinerChanged() {
+    if (_overBluetooth) _look();
   }
 
   void _look() {
     if (_overBluetooth) {
       unawaited(_j.stopSearching());
+      // Looking slows a Bluetooth connection down, and may break it: only
+      // while the list shows.
+      if (_j.phase != JoinPhase.idle) {
+        unawaited(_scan?.cancel());
+        _scan = null;
+        return;
+      }
       if (_scan != null || _asking) return;
       _asking = true;
       unawaited(() async {
@@ -66,6 +82,7 @@ class _JoinViewState extends State<JoinView> {
         _asking = false;
         // Closed, or switched to Wi-Fi, while asking.
         if (!ready || !mounted || !_overBluetooth) return;
+        if (_j.phase != JoinPhase.idle) return;
         _scan = BluetoothSync.scan().listen(
           (h) => setState(() => _bluetoothHosts = h),
           onError: (Object _) {},
@@ -80,6 +97,7 @@ class _JoinViewState extends State<JoinView> {
 
   @override
   void dispose() {
+    _j.removeListener(_joinerChanged);
     unawaited(_scan?.cancel());
     unawaited(_j.stopSearching());
     super.dispose();

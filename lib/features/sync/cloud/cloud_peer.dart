@@ -19,26 +19,11 @@ import '../run/sync_peer.dart';
 import 'cloud_files.dart';
 import 'cloud_folder.dart';
 import 'cloud_import.dart';
+import 'cloud_library.dart';
 import 'folder_imports.dart';
 import 'sync_drive.dart';
 
-/// Why a folder can't be synced with.
-enum FolderProblem {
-  /// It has files but no library: not a sync folder.
-  notSyncFolder,
-
-  /// A newer app version wrote it.
-  newerVersion,
-}
-
-class FolderError implements Exception {
-  const FolderError(this.problem);
-
-  final FolderProblem problem;
-
-  @override
-  String toString() => 'FolderError: ${problem.name}';
-}
+export 'cloud_library.dart' show FolderError, FolderProblem;
 
 /// A cloud folder as the other side of a sync (see [CloudFolder]).
 class CloudPeer extends SyncPeer {
@@ -77,6 +62,15 @@ class CloudPeer extends SyncPeer {
   String _rev = '';
   bool _new = false;
 
+  /// How the library at [_rev] looks from outside, on a server whose revs
+  /// aren't to be seen there ([_current]).
+  (String, int, DateTime?)? _look;
+
+  /// Files the library at [_lostAt] lists that weren't there when this
+  /// device needed them.
+  final _lost = <String>{};
+  String _lostAt = '';
+
   /// Files replaced or deleted by hand were found: the folder's library
   /// still says what was there before.
   bool _outdated = false;
@@ -114,7 +108,7 @@ class CloudPeer extends SyncPeer {
     final made = await drive.prepare();
     final lib = await drive.read(CloudFolder.library);
     if (lib == null) {
-      if (!made && (await drive.listAll()).isNotEmpty) {
+      if (!made && !await _begun() && (await drive.listAll()).isNotEmpty) {
         throw const FolderError(FolderProblem.notSyncFolder);
       }
       _new = true;
@@ -125,14 +119,23 @@ class CloudPeer extends SyncPeer {
     }
     _new = false;
     _rev = lib.rev;
+    _look = null;
     // A large library takes a while to parse: off the screen's isolate.
     final bytes = lib.bytes;
-    final parsed = await Isolate.run(() => _parseLibrary(bytes));
+    final parsed = await Isolate.run(() => parseLibrary(bytes));
     var snap = parsed.snapshot;
     _index = parsed.index;
     _writes = parsed.writes;
-    final files = CloudFiles(drive, _index);
-    await files.settle(CloudFiles.wanted(snap));
+    if (_lostAt != _rev) _lost.clear();
+    _lost.forEach(_index.files.remove);
+    final gone = await CloudFiles(
+      drive,
+      _index,
+    ).settle(CloudFiles.wanted(snap));
+    // Another device may just be giving them other names.
+    if (gone && !await _current()) return snapshot(log, progress);
+    // So that the next device doesn't look for them.
+    if (gone || _lost.isNotEmpty) _outdated = true;
     if (checkChanged && drive.seesAllFiles) {
       snap = await _changedFiles(snap, log, progress);
     }
@@ -142,6 +145,36 @@ class CloudPeer extends SyncPeer {
     }
     progress(1, 1);
     return _snap = snap;
+  }
+
+  /// Whether the folder's library is still the one last read or written
+  /// here.
+  Future<bool> _current() async {
+    final now = await drive.stat(CloudFolder.library);
+    if (now == null) return false;
+    final look = (now.rev, now.size, now.modified);
+    if (look == _look || now.rev.isNotEmpty && now.rev == _rev) return true;
+    if ((await drive.read(CloudFolder.library))?.rev != _rev) return false;
+    _look = look;
+    return true;
+  }
+
+  /// Whether a first sync began here and stopped before the library was
+  /// written: the folder has its manifest.
+  Future<bool> _begun() async {
+    final file = await drive.read(CloudFolder.manifest);
+    if (file == null) return false;
+    final Object? j;
+    try {
+      j = jsonDecode(utf8.decode(file.bytes));
+    } on FormatException {
+      return false;
+    }
+    if (j is! Map || j['format'] != CloudFolder.format) return false;
+    if ((j['version'] as int? ?? 0) > Snapshot.version) {
+      throw const FolderError(FolderProblem.newerVersion);
+    }
+    return true;
   }
 
   /// [snap] with the files the folder hasn't got taken out of its scores
@@ -269,6 +302,7 @@ class CloudPeer extends SyncPeer {
       if (CloudFolder.own.contains(item.path) ||
           known.contains(item.path) ||
           CloudFolder.isBeside(item.path) ||
+          CloudFolder.isNamed(item.path) ||
           !importableInFolder(item.name)) {
         continue;
       }
@@ -309,7 +343,31 @@ class CloudPeer extends SyncPeer {
     if (entry == null) {
       throw DriveError(DriveProblem.status, detail: 'missing ${ref.hash}');
     }
-    await drive.download(entry.path, dest);
+    try {
+      await drive.download(entry.path, dest);
+    } on Object {
+      if (!await _isGone(entry.path)) rethrow;
+      // Another device may have given it its name since.
+      final files = CloudFiles(drive, _index);
+      await files.settle(CloudFiles.wanted(_snap!));
+      final now = _index.files[ref.hash]?.path;
+      if (now != null && now != entry.path) {
+        await drive.download(now, dest);
+        return;
+      }
+      // Read again without it, and without any other that's missing.
+      _lost.addAll([ref.hash, ...await files.missing()]);
+      _lostAt = _rev;
+      throw const SyncConflict();
+    }
+  }
+
+  Future<bool> _isGone(String path) async {
+    try {
+      return await drive.stat(path) == null;
+    } on Object {
+      return false;
+    }
   }
 
   @override
@@ -324,22 +382,34 @@ class CloudPeer extends SyncPeer {
     applyToSnapshot(snap, plan);
     final want = CloudFiles.wanted(snap);
     final files = CloudFiles(drive, _index);
+    // Before any file, so that a folder this sync stops in is still known
+    // as one.
+    if (_new) await _writeManifest();
     await files.send(
       want,
       {...CloudFiles.wanted(old).keys},
       local,
       log,
-      progress,
+      (done, total) => progress(4 * done, 5 * total),
     );
     await _writeLibrary(snap);
     FolderImports.saved(id);
     // Only now: until the library was written, the folder's old one still
     // led to these files.
-    if (!await files.tidy(want)) return;
     try {
-      await _writeLibrary(snap, again: true);
-    } on Object {
-      // The sync is done; the next one finds the moved files.
+      await files.tidy(
+        want,
+        _current,
+        (done, total) => progress(4 * total + done, 5 * total),
+      );
+    } finally {
+      if (files.changed) {
+        try {
+          await _writeLibrary(snap, again: true);
+        } on Object {
+          // The sync is done; the next one finds the moved files.
+        }
+      }
     }
   }
 
@@ -365,15 +435,26 @@ class CloudPeer extends SyncPeer {
         }),
       ),
     );
+    if (!again) await sending?.call(writes.last);
     try {
       _rev = await drive.write(CloudFolder.library, body, ifRev: _rev);
     } on DriveConflict {
       throw const SyncConflict();
     }
+    _look = null;
     _writes = writes;
     _outdated = false;
     if (again) return;
-    final manifest = Uint8List.fromList(
+    try {
+      await _writeManifest();
+    } on Object {
+      // Only informative once there's a library.
+    }
+  }
+
+  Future<void> _writeManifest() => drive.write(
+    CloudFolder.manifest,
+    Uint8List.fromList(
       utf8.encode(
         jsonEncode({
           'format': CloudFolder.format,
@@ -382,32 +463,6 @@ class CloudPeer extends SyncPeer {
           'at': DateTime.now().toUtc().toIso8601String(),
         }),
       ),
-    );
-    try {
-      await drive.write(CloudFolder.manifest, manifest);
-    } on Object {
-      // Only informative.
-    }
-  }
-}
-
-/// The folder's `library.json`: its library and file index. Throws a
-/// [FolderError] when it isn't one this app can read.
-({Snapshot snapshot, FolderIndex index, List<String> writes}) _parseLibrary(
-  Uint8List bytes,
-) {
-  final j = (jsonDecode(utf8.decode(bytes)) as Map).cast<String, Object?>();
-  if (j['format'] != CloudFolder.format) {
-    throw const FolderError(FolderProblem.notSyncFolder);
-  }
-  if ((j['version'] as int? ?? 0) > Snapshot.version) {
-    throw const FolderError(FolderProblem.newerVersion);
-  }
-  return (
-    snapshot: Snapshot.fromJson(((j['library'] as Map?) ?? const {}).cast()),
-    index: FolderIndex.fromJson(((j['index'] as Map?) ?? const {}).cast()),
-    writes: [
-      ...((j[CloudFolder.writes] as List?) ?? const []).whereType<String>(),
-    ],
+    ),
   );
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:record/record.dart' show RecordState;
 
 import '../../../core/audio/live_tone.dart';
 import '../../../core/storage/app_storage.dart';
@@ -33,11 +34,17 @@ export 'score_audio.dart';
 /// player's [instrumentKey]. [carried] is a track still playing on from
 /// the score before (see [handOnPlaying]).
 class PracticeTools extends ChangeNotifier {
-  PracticeTools({this.scoreId, String key = '', AudioTrack? carried})
-    : audio = scoreId != null && AppStorage.persistent
-          ? ScoreAudio(scoreId: scoreId, library: AudioLibrary.shared)
-          : ScoreAudio() {
+  PracticeTools({
+    this.scoreId,
+    String key = '',
+    AudioTrack? carried,
+    @visibleForTesting PitchListener? ear,
+  }) : _ear = ear ?? PitchListener(),
+       audio = scoreId != null && AppStorage.persistent
+           ? ScoreAudio(scoreId: scoreId, library: AudioLibrary.shared)
+           : ScoreAudio() {
     if (tonicOf(key) case final note?) toneNote = note;
+    _ear.onState = _earState;
     metronome.addListener(notifyListeners);
     instrumentKey.addListener(_instrumentChanged);
     audio.addListener(_audioChanged);
@@ -78,6 +85,21 @@ class PracticeTools extends ChangeNotifier {
 
   /// The tools of score [id], if a reader has it open.
   static PracticeTools? openFor(int id) => _open[id];
+
+  /// Another library is in place (a restore): the tools open on scores of
+  /// the old one save nothing any more, nor delete a take's file.
+  static void letGo() {
+    for (final t in _open.values) {
+      t
+        .._save = null
+        ..track.onSaved = null
+        ..metronome.onSettingsChanged = null
+        ..audio.onSaved = null
+        ..audio.deleteFile = null
+        ..audio.putBackClosed = null;
+    }
+    _open.clear();
+  }
 
   final int? scoreId;
   final metronome = Metronome();
@@ -223,7 +245,8 @@ class PracticeTools extends ChangeNotifier {
   /// The microphone is on for the tuner; [micDenied] if it couldn't be.
   bool listening = false;
   bool micDenied = false;
-  final _ear = PitchListener();
+  final PitchListener _ear;
+  Timer? _earLost;
 
   /// What the tuner was last asked to be: its microphone takes a moment.
   bool _earWanted = false;
@@ -361,6 +384,7 @@ class PracticeTools extends ChangeNotifier {
   Future<void> listen(bool on) async {
     if (on == _earWanted) return;
     _earWanted = on;
+    _earLost?.cancel();
     if (!on) {
       listening = false;
       await _ear.stop();
@@ -376,6 +400,17 @@ class PracticeTools extends ChangeNotifier {
     listening = _earWanted = ok;
     micDenied = !ok && Sound.available;
     notifyListeners();
+  }
+
+  /// The microphone paused or ended by itself (a call, unplugged): the
+  /// tuner stops too, unless it soon goes on.
+  void _earState(RecordState state) {
+    _earLost?.cancel();
+    if (!listening || state == RecordState.record) return;
+    _earLost = Timer(
+      state == RecordState.pause ? Mic.goesOnWithin : Duration.zero,
+      () => unawaited(listen(false)),
+    );
   }
 
   void _heard(double? hz) {
@@ -401,6 +436,7 @@ class PracticeTools extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _earLost?.cancel();
     if (audio.keepRecording() case final take?) {
       final other = _open[scoreId];
       if (other == null || other == this) {

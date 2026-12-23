@@ -1,10 +1,25 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:encore_sheets/features/sync/device/connection.dart';
 import 'package:encore_sheets/features/sync/device/tcp_link.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('closing does not wait for a device that takes nothing more', () async {
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final accepted = server.first;
+    final link = await TcpLink.connect('127.0.0.1', server.port);
+    // Never read from.
+    final other = await accepted;
+    addTearDown(() async {
+      other.destroy();
+      await server.close();
+    });
+    link.write(Uint8List(64 << 20));
+    await link.close().timeout(const Duration(seconds: 10));
+  });
+
   test('devices talk over a socket, also during a large file', () async {
     final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     final accepted = server.first;

@@ -191,6 +191,7 @@ LRESULT MainWindow::MessageHandler(HWND hwnd, UINT const message,
       if (closing_) return 0;
       if (exit_ && exit_ready_) {
         closing_ = true;
+        incoming_->Closing();
         // The session's end is saving already, and closes after.
         if (ending_) return 0;
         ::SetTimer(hwnd, kSaveTimer, kSaveTimeoutMs, nullptr);
