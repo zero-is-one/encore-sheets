@@ -14,11 +14,29 @@ const piecesKnown = '';
 /// What a piece is remembered as when it isn't known.
 const pieceUnknown = '?';
 
-String _key(Object? v) => shortKey(contentKey(v));
+/// The fingerprint of a piece that is [v].
+String pieceKey(Object? v) => shortKey(contentKey(v));
 
 /// What a piece was after the last sync ('' : empty); null when that isn't
 /// known.
 typedef PieceWas = String? Function(String piece);
+
+/// Whether [a] and [b] have the same pieces.
+bool samePieces(Pieces a, Pieces b) =>
+    a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
+
+/// Whether the pieces [now] of [whole] (with fingerprint [key]) are as they
+/// were after the last sync, by what's remembered ([old]).
+bool piecesUntouched(
+  Map<String, String?>? old,
+  String whole,
+  String key,
+  Pieces now,
+) {
+  final was = _known(old, whole, (key, now), (key, now));
+  return was != null &&
+      {...was.keys, ...now.keys}.every((n) => (was[n] ?? '') == (now[n] ?? ''));
+}
 
 /// The categories in library data [d], as they're written.
 List<Map<String, Object?>> categoriesIn(Map<String, Object?> d) => [
@@ -38,9 +56,9 @@ Pieces libraryPieces(SideGroup g) {
   final name = '${g.data['name'] ?? ''}';
   return {
     piecesKnown: '',
-    if (name.isNotEmpty) 'name': _key(name),
+    if (name.isNotEmpty) 'name': pieceKey(name),
     if (cats.isNotEmpty)
-      'order': _key([
+      'order': pieceKey([
         for (final c in cats) [c['uid'], valuesOf(c).map(foldValue).toList()],
       ]),
     for (final c in cats) ...categoryPieces(c),
@@ -49,8 +67,8 @@ Pieces libraryPieces(SideGroup g) {
 
 /// The pieces of category [c]: itself and its values.
 Pieces categoryPieces(Map<String, Object?> c) => {
-  'category/${c['uid']}': _key({...c}..remove('values')),
-  for (final v in valuesOf(c)) valuePiece(c, v): _key(v),
+  'category/${c['uid']}': pieceKey({...c}..remove('values')),
+  for (final v in valuesOf(c)) valuePiece(c, v): pieceKey(v),
 };
 
 /// The name of [value]'s piece in category [c].

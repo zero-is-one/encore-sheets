@@ -1,5 +1,6 @@
 import '../../../core/models/score_section.dart';
 import 'canonical.dart';
+import 'details_view.dart';
 import 'pieces.dart';
 import 'snapshot.dart';
 import 'sync_options.dart';
@@ -26,7 +27,8 @@ class SyncMemory {
     groups: ((j['groups'] as Map?) ?? const {}).cast<String, String>(),
   );
 
-  /// Score uid → part → fingerprint ('' : empty). With [ink] there, the
+  /// Score uid → part → fingerprint ('' : empty), and those of the pieces of
+  /// a part ([Pieces]). With [ink] there, the
   /// annotations are known: each page and the score's layers have a part of
   /// their own ([inkPart]), one that's missing is empty, and a null one
   /// isn't known.
@@ -88,6 +90,10 @@ String groupKeyOf(GroupKind kind, SideGroup g) => shortKey(
       : g.key,
 );
 
+/// The pieces of part [section] of a score that are settled apart.
+Pieces sectionPiecesOf(ScoreSection section, SectionValue v) =>
+    section == ScoreSection.details ? detailsPieces(v.data) : const {};
+
 /// The pieces of group [g] that are settled apart.
 Pieces groupPiecesOf(GroupKind kind, SideGroup g) =>
     kind == GroupKind.library ? libraryPieces(g) : const {};
@@ -134,6 +140,9 @@ Map<String, String?> _partsOf(SideScore s, SideScore? like) {
         out[SyncMemory.audioSettings] = audioWithoutFile(v).shortKey;
       default:
         out[section.name] = v.shortKey;
+        for (final e in sectionPiecesOf(section, v).entries) {
+          out['${section.name}/${e.key}'] = e.value;
+        }
     }
   }
   return out;

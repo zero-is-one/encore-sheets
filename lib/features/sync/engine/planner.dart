@@ -18,6 +18,7 @@ import 'ink_merge.dart';
 import 'merge_asker.dart';
 import 'snapshot_ops.dart';
 
+part 'planner_details.dart';
 part 'planner_files.dart';
 part 'planner_groups.dart';
 part 'planner_libraries.dart';

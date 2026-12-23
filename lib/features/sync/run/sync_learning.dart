@@ -60,7 +60,10 @@ SyncMemory withoutSent(SyncMemory known, SidePlan plan, Snapshot there) {
         final parts = {...?scores[score.uid]};
         for (final MapEntry(key: section, value: v) in score.sections.entries) {
           if (section != ScoreSection.annotations) {
-            parts.remove(section.name);
+            parts.removeWhere(
+              (name, _) =>
+                  name == section.name || name.startsWith('${section.name}/'),
+            );
             if (section == ScoreSection.audio) {
               parts.remove(SyncMemory.audioSettings);
             }

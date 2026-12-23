@@ -135,6 +135,16 @@ extension on Planner {
                 name.substring(SyncMemory.ink.length + 1),
           };
           if (keys.any((k) => was(k) != (v.inkKeys[k] ?? ''))) return false;
+        case ScoreSection.details:
+          if (_paired.contains(x.uid) ||
+              !piecesUntouched(
+                memory?.scores[x.uid],
+                section.name,
+                v.shortKey,
+                sectionPiecesOf(section, v),
+              )) {
+            return false;
+          }
         default:
           if (_was(x.uid, section.name) != v.shortKey) return false;
       }

@@ -2,6 +2,7 @@ import '../../reader/practice/practice_tools.dart'
     show Metronome, PracticeTools;
 import '../../reader/practice/tuning.dart';
 import 'canonical.dart';
+import 'pieces.dart';
 
 /// The metronome of a score that has none saved.
 final Map<String, Object?> _metronome = () {
@@ -32,13 +33,33 @@ Map<String, Object?> practiceView(Object? doc, Object? key) {
   };
 }
 
-/// Details [data] of a score as compared.
-Object? detailsView(Object? data) {
-  if (data is! Map) return data;
-  final practice = practiceView(data['practice'], data['key']);
+/// Marks [doc] as compared: without the pages' zooms, which follow each
+/// other device's edits but are none of their own, and without empty lists
+/// (a first save writes them all).
+Map<String, Object?> marksView(Object? doc) => {
+  if (doc is Map)
+    for (final MapEntry(:key, :value) in doc.entries)
+      if (key != 'zooms' &&
+          key != 'landscapeZooms' &&
+          !(value is Iterable && value.isEmpty) &&
+          !(value is Map && value.isEmpty))
+        '$key': value,
+};
+
+/// The pieces of details [data]: the score's fields, its marks, and its
+/// metronome and tuner.
+Pieces detailsPieces(Object? data) {
+  final d = data is Map ? data : const <Object?, Object?>{};
+  final marks = marksView(d['marks']);
+  final practice = practiceView(d['practice'], d['key']);
+  final fields = {
+    for (final e in d.entries)
+      if (e.key != 'marks' && e.key != 'practice') e.key: e.value,
+  };
   return {
-    for (final e in data.entries)
-      if (e.key != 'practice') e.key: e.value,
-    if (practice.isNotEmpty) 'practice': practice,
+    piecesKnown: '',
+    if (fields.isNotEmpty) 'fields': pieceKey(fields),
+    if (marks.isNotEmpty) 'marks': pieceKey(marks),
+    if (practice.isNotEmpty) 'practice': pieceKey(practice),
   };
 }

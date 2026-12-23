@@ -1,7 +1,11 @@
+import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/practice/practice_store.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/reader/practice/tuning.dart';
+import 'package:encore_sheets/features/reader/score_view/score_layout.dart';
+import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -44,9 +48,10 @@ void main() {
     }
   }
 
-  group('settings saved as they started out', () {
-    void rename() =>
+  void rename() =>
         d.lib.update(d.score.copyWith(title: 'New', composer: 'B'));
+
+  group('settings saved as they started out', () {
 
     test('are no edit, on any device\'s tuning', () async {
       await both(
@@ -75,6 +80,47 @@ void main() {
         }),
       );
       await everywhere((name) => expect(d.score.title, 'New', reason: name));
+    });
+  });
+
+  test('a page zoomed is no edit', () async {
+    await both(
+      onA: () {
+        rename();
+        ScoreMarks.of(d.score.id)
+          ..bookmarks.add(Bookmark(title: 'Coda', start: 2, color: const Color(0xFF884422)))
+          ..changed();
+      },
+      onB: () => ScoreMarks.of(d.score.id)
+        ..zooms[1] = const PageZoom(1.5, 0, 0)
+        ..saveMarks(),
+    );
+    final edited = d.score.editedAt(ScoreSection.details);
+    await AppStorage.flush();
+    expect(d.score.editedAt(ScoreSection.details), edited);
+    await everywhere((name) {
+      expect(d.score.title, 'New', reason: name);
+      expect(ScoreMarks.of(d.score.id).bookmarks, hasLength(1));
+    });
+    // Nor anything to sync.
+    ScoreMarks.of(d.score.id)
+      ..zooms[2] = const PageZoom(2, 0, 0)
+      ..saveMarks();
+    final s = await d.sync();
+    expect(s.report, (here: 0, there: 0, kept: 0));
+  });
+
+  test('a new tempo leaves the title and marks of another device', () async {
+    await both(
+      onA: rename,
+      onB: () => AppStorage.write(practice(), {
+        'metronome': {'bpm': 90},
+      }),
+    );
+    await everywhere((name) {
+      expect(d.score.title, 'New', reason: name);
+      final saved = AppStorage.read(practice())!['metronome']! as Map;
+      expect(saved['bpm'], 90, reason: name);
     });
   });
 }

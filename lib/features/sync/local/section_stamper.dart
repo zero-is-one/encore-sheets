@@ -5,6 +5,7 @@ import '../../../core/library/library.dart';
 import '../../../core/models/score_section.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/db/docs_db.dart' show DocChange;
+import '../model/canonical.dart';
 import '../model/details_view.dart';
 import 'score_sections.dart' show layersForSync;
 
@@ -103,7 +104,7 @@ abstract final class SectionStamper {
       if (id == null) return;
       switch (name.substring(0, slash)) {
         case 'marks':
-          _stamp(id, [ScoreSection.details]);
+          if (!_onlyZooms(changes)) _stamp(id, [ScoreSection.details]);
         case 'ink':
           if (!_onlyHides(changes)) _stamp(id, [ScoreSection.annotations]);
         case 'practice':
@@ -152,6 +153,14 @@ abstract final class SectionStamper {
     }
 
     return kept(before) == kept(after);
+  }
+
+  /// Whether [changes] to a score's marks only zoom pages: sync doesn't
+  /// compare zooms, so they're no edit.
+  static bool _onlyZooms(List<DocChange> changes) {
+    String kept(String? json) => contentKey(marksView(_decode(json)));
+    final c = changes.single;
+    return kept(c.before) == kept(c.after);
   }
 
   static Map<String, Object?> _decode(String? json) => json == null

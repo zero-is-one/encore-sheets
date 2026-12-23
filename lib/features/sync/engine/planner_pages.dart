@@ -114,39 +114,4 @@ extension on Planner {
     final pages = (s.sections[ScoreSection.document]?.data as Map?)?['pages'];
     return pages is int ? pages : 0;
   }
-
-  /// Settles the details of a score whose sides show different [pages]: its
-  /// fields by the rule, its marks with the pages they're on.
-  Future<void> _detailsApart(
-    SideScore a,
-    SideScore b,
-    _Pages pages,
-    Map<SyncSide, Map<ScoreSection, SectionValue>> writes,
-  ) async {
-    const section = ScoreSection.details;
-    final (va, vb) = (a.sections[section], b.sections[section]);
-    String fields(SectionValue? v) =>
-        contentKey(detailsView(marksOfDetails(v, null)?.data));
-    final winner = fields(va) == fields(vb)
-        ? null
-        : await _settle(a, section, va, vb, edited: _editedOne(a, b, section));
-    for (final (side, own, other) in [
-      (SyncSide.here, va, vb),
-      (SyncSide.there, vb, va),
-    ]) {
-      if (!writable(side)) continue;
-      final from = winner == side.other ? other : own;
-      final marks = pages.held
-          ? own
-          : pages.from == side
-          ? own ?? other
-          : other ?? own;
-      if (identical(from, own) && identical(marks, own)) continue;
-      final v = identical(from, marks)
-          ? from
-          : marksOfDetails(from, marks, at: _after(va?.at, vb?.at));
-      if (v == null || v.key == own?.key) continue;
-      writes[side]![section] = _outdating(v, own);
-    }
-  }
 }

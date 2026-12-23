@@ -59,6 +59,9 @@ SyncMemory remembered({
         final key = a[name];
         if (key != null && key == b[name]) next[name] = key;
       }
+      next
+        ..removeWhere((name, _) => name.startsWith('${section.name}/'))
+        ..addAll(rememberedPieces(section.name, old: old, a: a, b: b));
     }
     if (next.isNotEmpty) out.scores[uid] = next;
   }
