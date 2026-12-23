@@ -92,11 +92,17 @@ Future<SavedCopy?> uploadBackup({
   final bindings = place.bindings;
   final audio = place.audio;
   final prints = Fingerprints.load();
+  var scores = 0;
+  var setlists = 0;
   return Backups.withContents(
     settings: settings,
     bindings: bindings,
     include: (p) => !_leftOut(p) && (audio || !isAudioFile(p)),
-    onRead: onRead,
+    onRead: () {
+      scores = Library.shared.scores.length;
+      setlists = Library.shared.setlists.length;
+      onRead();
+    },
     (onDisk, made) async {
       if (onDisk.remove(LibraryDb.fileName) case final db?) {
         await _checkLibrary();
@@ -210,13 +216,12 @@ Future<SavedCopy?> uploadBackup({
         }
         if (!await send()) return null;
       }
-      final library = Library.shared;
       final now = BackupCopy(
         deviceId: DeviceId.current,
         deviceName: DeviceName.current,
         made: DateTime.now(),
-        scores: library.scores.length,
-        setlists: library.setlists.length,
+        scores: scores,
+        setlists: setlists,
         parts: {
           if (settings) BackupPart.settings,
           if (bindings) BackupPart.bindings,
