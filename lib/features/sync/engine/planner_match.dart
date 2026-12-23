@@ -59,12 +59,13 @@ extension on Planner {
   }
 
   /// Gives this side's score [hereUid] and the other side's [thereUid] one
-  /// uid: the smaller, or the one on the side that may not change.
+  /// uid: the smaller, or the one on the side that may not change. A folder
+  /// keeps its own: the other devices that sync with it know the score by it.
   void _unify(String hereUid, String thereUid) {
     final String uid;
     if (!writable(SyncSide.here)) {
       uid = hereUid;
-    } else if (!writable(SyncSide.there)) {
+    } else if (!writable(SyncSide.there) || thereIsFolder) {
       uid = thereUid;
     } else {
       uid = hereUid.compareTo(thereUid) <= 0 ? hereUid : thereUid;

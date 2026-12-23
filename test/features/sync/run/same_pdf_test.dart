@@ -70,6 +70,41 @@ void main() {
     }
   });
 
+  for (final delete in [false, true]) {
+    test(
+      'stays one score when the first device ${delete ? 'deletes it' : ''
+                'moves its pages'} before it hears of the other',
+      () async {
+        // The later one's uid would sort first.
+        Future<void> importAs(String uid) async {
+          d.lib.renameScoreUid((await d.import()).uid, uid);
+          d.lib.syncApplied();
+        }
+
+        await d.on('a');
+        await importAs('zz');
+        await d.sync();
+        await d.on('b');
+        await importAs('aa');
+        await d.sync();
+
+        await d.on('a');
+        if (delete) {
+          d.lib.trashScores([d.score.id]);
+        } else {
+          await d.repage(d.score, Devices.music(200));
+        }
+        for (final name in ['a', 'b', 'a']) {
+          await d.on(name);
+          await d.sync();
+          expect(d.lib.scores, hasLength(delete ? 0 : 1), reason: name);
+          if (delete) continue;
+          expect(d.pdfOf(d.score).readAsBytesSync(), Devices.music(200));
+        }
+      },
+    );
+  }
+
   test('edited on both, the newer details win', () async {
     await d.on('a');
     final s = await imported(9);
