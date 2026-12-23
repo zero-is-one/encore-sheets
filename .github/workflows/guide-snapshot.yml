@@ -17,8 +17,9 @@ on:
 permissions:
   contents: write
 
+# Not website.yml's group: a push to the site would cancel this.
 concurrency:
-  group: website
+  group: guide-snapshot
   cancel-in-progress: false
 
 jobs:
