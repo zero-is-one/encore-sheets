@@ -2,6 +2,7 @@ import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/score_cover.dart';
 import 'package:encore_sheets/features/reader/browse/batch_edit_fields.dart';
 import 'package:encore_sheets/features/reader/browse/batch_edit_panel.dart';
+import 'package:encore_sheets/features/reader/browse/delete_with_undo.dart';
 import 'package:encore_sheets/features/reader/browse/score_selection.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:encore_sheets/features/reader/browse/select_bar.dart';
@@ -167,6 +168,27 @@ void main() {
     expect(_row(_first), findsOneWidget);
     expect(_row(_second), findsOneWidget);
     expect(find.text('Moved 2 scores to Trash'), findsNothing);
+  });
+
+  testWidgets('Undo of a book deleted with one of its pieces brings back all '
+      'of them', (tester) async {
+    final lib = Library.shared;
+    final book = lib.scores.first;
+    for (final id in [901, 902]) {
+      lib.add(
+        Score(id: id, title: 'Piece $id', composer: '', parent: book.uid),
+      );
+    }
+    await _pump(tester);
+    final context = tester.element(find.byType(ScoresPopover));
+    // The piece was ticked first.
+    trashScoresWithUndo(context, [901, book.id]);
+    await tester.pumpAndSettle();
+    expect(lib.isTrashed(902), isTrue);
+    await _tap(tester, find.text('Undo'));
+    expect([
+      for (final id in [901, 902, book.id]) lib.isTrashed(id),
+    ], everyElement(isFalse));
   });
 
   testWidgets(

@@ -15,9 +15,15 @@ void trashScoresWithUndo(
   final list = ids.toList();
   if (list.isEmpty) return;
   final library = Library.shared;
+  // Undo brings a book back before its pieces: with it come those it was
+  // deleted with, but a piece brings back only the book.
+  final (pieces, books) = (<int>[], <int>[]);
+  for (final id in list) {
+    (library.liveScore(id)?.isItem ?? false ? pieces : books).add(id);
+  }
   library.trashScores(list);
   _toast(context, context.l10n.browseMovedToTrash(list.length), () {
-    for (final id in list) {
+    for (final id in books.followedBy(pieces)) {
       if (library.isTrashed(id)) library.recover(id);
     }
   }, openTrash: openTrash);
