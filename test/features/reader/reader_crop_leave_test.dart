@@ -218,6 +218,26 @@ void main() {
     });
   });
 
+  testWidgets('Undo leaves the crops alone once the pages changed', (
+    tester,
+  ) async {
+    final marks = await pumpReader(tester);
+    marks.angles[0] = 1;
+    await openCrop(tester);
+    await straighten(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+    Library.bumpRevision(sampleScores.first.id);
+    marks.remapPages([2, 0, 1]);
+    await tester.pump();
+    final now = {...marks.angles};
+    expect(now.keys, contains(1));
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    expect(marks.angles, now);
+    await leave(tester);
+  });
+
   testWidgets('markup does not open over Crop', (tester) async {
     await pumpReader(tester);
     await openCrop(tester);

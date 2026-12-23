@@ -490,7 +490,11 @@ extension _Actions on _ReaderScreenState {
         done = context.l10n.readerCropAutoFitted;
     }
     m.changed();
+    final score = _score;
     showUndoToast(context, done, () {
+      // The pages changed since: those crops may be other pages'.
+      final now = Library.shared.tryById(score.id) ?? score;
+      if (c.version != documentVersion(now)) return;
       m.crops
         ..clear()
         ..addAll(crops);
