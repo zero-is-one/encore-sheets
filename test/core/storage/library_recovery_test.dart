@@ -452,6 +452,26 @@ void main() {
       expect(music(), apart);
     });
 
+    test('the copy a recovery went back to is of this library, also when it '
+        'was of another one before', () async {
+      const mine = {'Study 1': 'pdf 1', 'Study 2': 'pdf 2'};
+      await fill(2);
+      await Backups.snapshot(Backups.daily);
+      for (var i = 0; i < 2; i++) {
+        await quit();
+        wreck();
+        await back(RecoveryKind.daily);
+        expect(music(), mine, reason: '$i');
+      }
+      await theirs();
+      for (var i = 0; i < 2; i++) {
+        await quit();
+        wreck();
+        await back(RecoveryKind.beforeRestore);
+        expect(music(), apart, reason: '$i');
+      }
+    });
+
     test('a copy of the library itself keeps them, also after starting '
         'again from the PDFs failed', () async {
       await fill(1);

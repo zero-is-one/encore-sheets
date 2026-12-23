@@ -236,8 +236,8 @@ abstract final class LibraryRecovery {
     // Taken because another library was to come.
     final before = of?.kind == RecoveryKind.beforeRestore;
     bool other(DateTime? since) =>
-        before || (made != null && since != null && made.isBefore(since));
-    return _replace(zip, other: other, (fresh) async {
+        LibraryReplaced.isOther(made, since, before: before);
+    return _replace(zip, made: made, other: other, (fresh) async {
       final to = fresh.path;
       await Isolate.run(() => RecoveryFiles.unpackDb(zip, to));
       final problem = await LibraryCheck.problemIn(fresh);
@@ -265,12 +265,13 @@ abstract final class LibraryRecovery {
   /// Puts the database [make] writes in place of the damaged one, with the
   /// other files of the backup [zip], and opens it. [other]: whether that's
   /// of another library than the damaged one, which was put here at `since`
-  /// (null: as far as known, it was always here).
+  /// (null: as far as known, it was always here). [made]: when.
   static Future<Recovered> _replace(
     String? zip,
     Future<void> Function(File fresh) make,
     String Function(int id) nameFor, {
     bool Function(DateTime? since)? other,
+    DateTime? made,
   }) async {
     final fresh = File('${_base.path}${_sep}library-recovered.db');
     _delete(fresh);
@@ -306,7 +307,7 @@ abstract final class LibraryRecovery {
       // Backups keep the last copy of the library that's going.
       final base = _base.path;
       final now = DateTime.now();
-      LibraryReplaced.add(base, now);
+      LibraryReplaced.add(base, now, copy: made);
       try {
         await Isolate.run(
           () => RecoveryFiles.putIn(
@@ -322,6 +323,7 @@ abstract final class LibraryRecovery {
         LibraryReplaced.remove(base, now);
         rethrow;
       }
+      if (earlier?.aside != null) LibraryReplaced.skipSince(base, since);
     } finally {
       _delete(fresh);
     }
