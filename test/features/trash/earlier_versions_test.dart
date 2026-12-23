@@ -6,6 +6,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/save_trouble.dart';
 import 'package:encore_sheets/features/pages/page_editor_actions.dart';
 import 'package:encore_sheets/features/pages/page_editor_model.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
@@ -197,6 +198,35 @@ void main() {
     whole(s);
     expect(versions.all, isEmpty);
     expect(kept(), isEmpty);
+  });
+
+  test('Undo and Restore let go of a version only once what it held is '
+      'saved', () async {
+    final s = await import();
+    final undone = await cut(s);
+    final unsaved = <String>{};
+    void look() => unsaved.addAll(AppStorage.unsaved);
+    versions.addListener(look);
+    addTearDown(() => versions.removeListener(look));
+    await undoToEarlierVersion(undone);
+    expect(versions.all, isEmpty);
+    expect(unsaved, isEmpty);
+    versions.removeListener(look);
+
+    final kept = await cut(s);
+    SaveTrouble.shared.failed(
+      'test',
+      'saving ink',
+      const FileSystemException('full'),
+      null,
+      () async {},
+    );
+    await undoToEarlierVersion(kept);
+    whole(s);
+    expect(versions.all.single.id, kept.id);
+    await restoreEarlierVersion(kept);
+    expect([for (final v in versions.all) v.id], contains(kept.id));
+    SaveTrouble.shared.saved('test');
   });
 
   test('Undo does not lose an older version to the limit', () async {
