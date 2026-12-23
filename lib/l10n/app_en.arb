@@ -10937,7 +10937,7 @@
   },
   "setlistPosition": "#{position}",
   "@setlistPosition": {
-    "description": "Very short place of a score in the setlist's running order, shown at the end of its row in the setlist editor's Scores list.",
+    "description": "Very short place of a score in the setlist's running order, shown at the start of its row in the setlist editor's Scores list.",
     "placeholders": {
       "position": {
         "type": "int",

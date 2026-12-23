@@ -103,7 +103,7 @@
 .fig-item { display: flex; align-items: center; gap: 10px; padding: 7px 4px; }
 .fig-item .fig-words { flex: 1; }
 .fig-item em { width: 14px; font-style: normal; text-align: center; color: #a3a5ae; }
-.fig-item b { color: #f5b841; font-size: 12px; }
+.fig-item b { flex: none; width: 18px; text-align: center; color: #f5b841; font-size: 12px; }
 .fig-item > svg, .fig-here svg { flex: none; width: 18px; fill: none; stroke: #a3a5ae; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .fig-item > .fig-cover { width: 27px; border-radius: 3px; stroke: none; }
 .fig-here { position: relative; display: flex; align-items: center; gap: 6px; padding: 6px 4px; color: #f5b841; font-size: 12px; white-space: nowrap; }
@@ -111,7 +111,7 @@
 .fig-here svg { stroke: #f5b841; width: 16px; }
 .fig-here .fig-pin { top: -12px; }
 .fig-block { display: block; }
-.fig-pin-end { top: -8px; left: auto; right: 3px; }
+.fig-pin-start { top: -8px; left: 13px; }
 .fig-list { position: relative; padding: 8px; border: 1px solid #3a3b42; border-radius: 12px; background: #15161b; }
 @container (max-width: 480px) {
   .fig-wide, .fig-order .fig-cover { display: none; }
@@ -378,7 +378,7 @@
       </ul>
       <h3>Display modes</h3>
       <ul>
-        <li>There are three display modes: <strong>Portrait</strong>, <strong>Landscape</strong> and <strong>Big screen</strong> (a desktop monitor). The one that fits your screen turns on by itself, so turning a tablet sideways can switch from one page to two.</li>
+        <li>A tablet has two display modes, <strong>Portrait</strong> and <strong>Landscape</strong>. Mac and Windows also have <strong>Big screen</strong>, for a large window. The one that fits your screen turns on by itself, so turning a tablet sideways can switch from one page to two.</li>
         <li>Tap the mode's name on the card to pick another by hand; it stays until you pick <strong>Automatic</strong>. <strong>Edit display modes…</strong> at the end of that menu opens the modes in Settings.</li>
         <li><strong>Settings</strong> › <strong>Display</strong> › <strong>Display modes</strong> changes each mode, makes modes of your own (one for setlists, say), and sets their order: the first mode whose <strong>Turns on</strong> matches is used.</li>
         <li><strong>Settings</strong> › <strong>Display</strong> › <strong>Paper</strong> sets <strong>White</strong>, <strong>Sepia</strong> or <strong>Night</strong> for every mode. On <strong>Night</strong> your markings follow the page: dark ink and stamps turn light and highlighter glows. Only how they look changes; the colors you picked stay, and prints and shared PDFs use them.</li>
@@ -742,16 +742,16 @@
     <div class="fig-group"><span class="fig-add"><i class="fig-pin">1</i><svg viewBox="0 0 24 24"><use href="#fig-i-plus"/></svg><span class="fig-wide">Add scores</span><svg viewBox="0 0 24 24"><use href="#fig-i-down"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-share"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-start"/></svg></span><span class="fig-add fig-done"><svg viewBox="0 0 24 24"><use href="#fig-i-check"/></svg><span class="fig-wide">Done</span></span></div></div>
   <div class="fig-panes">
     <div class="fig-order">
-      <div class="fig-group fig-block"><div class="fig-item"><em>1</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Evening Waltz<small>A. Marsh</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg></div><i class="fig-pin fig-pin-end">4</i></div>
-      <div class="fig-item"><em>2</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Harbor Lights<small>J. Field</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg></div>
+      <div class="fig-group fig-block"><div class="fig-item"><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg><em>1</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Evening Waltz<small>A. Marsh</small></span></div><i class="fig-pin fig-pin-start">4</i></div>
+      <div class="fig-item"><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg><em>2</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Harbor Lights<small>J. Field</small></span></div>
       <div class="fig-here"><i class="fig-pin">3</i><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg><span>Adding here</span><hr><svg viewBox="0 0 24 24"><use href="#fig-i-top"/></svg><svg viewBox="0 0 24 24"><use href="#fig-i-bottom"/></svg></div>
-      <div class="fig-item"><em>3</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Slow Air<small>Traditional</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg></div>
+      <div class="fig-item"><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg><em>3</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Slow Air<small>Traditional</small></span></div>
     </div>
     <div class="fig-list"><i class="fig-pin">2</i>
-      <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Evening Waltz<small>A. Marsh</small></span><b>#1</b></div>
-      <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Harbor Lights<small>J. Field</small></span><b>#2</b></div>
-      <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Morning March<small>L. Stone</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-plus"/></svg></div>
-      <div class="fig-item"><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Slow Air<small>Traditional</small></span><b>#3</b></div>
+      <div class="fig-item"><b>#1</b><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Evening Waltz<small>A. Marsh</small></span></div>
+      <div class="fig-item"><b>#2</b><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Harbor Lights<small>J. Field</small></span></div>
+      <div class="fig-item"><svg viewBox="0 0 24 24"><use href="#fig-i-plus"/></svg><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Morning March<small>L. Stone</small></span></div>
+      <div class="fig-item"><b>#3</b><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Slow Air<small>Traditional</small></span></div>
     </div>
   </div>
 </div>
@@ -762,13 +762,13 @@
         <li><strong>Add scores</strong> opens and closes the list of your scores.</li>
         <li>Tap a score to add it. A number shows its place in the setlist.</li>
         <li>New scores go in at the <strong>Adding here</strong> line.</li>
-        <li>Drag a piece by its dots to move it.</li>
+        <li>Drag a piece by the dots on its left to move it.</li>
       </ol>
       <ul>
         <li>Make a setlist from <strong>Setlists</strong> in the top bar, or with <strong>New setlist with this</strong> from a score.</li>
-        <li>The setlist editor shows the running order. Tap <strong>Add scores</strong> to drop down your scores, then tap each one you want, or drag it into place; tap its number to take it out again. The list stays open until you tap <strong>Add scores</strong> again.</li>
+        <li>The setlist editor shows the running order. Tap <strong>Add scores</strong> to drop down your scores, then tap the <strong>+</strong> in front of each one you want, or drag it into place; tap its number to take it out again. The list stays open until you tap <strong>Add scores</strong> again.</li>
         <li>New scores go in at the <strong>Adding here</strong> line. Drag the line, or use its two buttons to jump it to the top or bottom. In a narrow window the list covers the running order, and the same two buttons are at the top of the list.</li>
-        <li>Drag a piece by its dots to move it, or use <strong>Sort</strong> to arrange them by title, least recently played or at random. Tap the line under the setlist's name for its label, folder and notes. Tap <strong>Play</strong> to start, or <strong>Done</strong> (a check mark on a phone) to close; the setlist is saved either way.</li>
+        <li>Drag a piece by the dots on its left to move it, or use <strong>Sort</strong> to arrange them by title, least recently played or at random. Tap the line under the setlist's name for its label, folder and notes. Tap <strong>Play</strong> to start, or <strong>Done</strong> (a check mark on a phone) to close; the setlist is saved either way.</li>
         <li>A piece marked <strong>Score not here yet</strong> hasn't synced to this device. It keeps its place until the score arrives.</li>
       </ul>
       <h3>Play a setlist</h3>
@@ -783,7 +783,7 @@
       <h3>The setlist while you play</h3>
       <ul>
         <li>While you read a setlist, tap the title in the top bar to open the setlist. It opens at the piece you are on. Each piece shows its key, length, rating, difficulty and tags under its name; tap a piece to go to it, or use <strong>Next</strong> at the bottom. Search and <strong>Filters</strong> narrow a long setlist.</li>
-        <li>The amber buttons at the top are for the whole setlist: share it, edit it, or tap <strong>⋯</strong> to add scores, open it in a tab or window, duplicate it or delete it. Deleted setlists go to <a href="#sync">Trash</a>, where you can recover them for 30 days. The <strong>⋯</strong> on a piece is for that score: share it, edit its details, or take it out of the setlist. <strong>Select</strong> lets you drag pieces into a new order, or move and remove several at once.</li>
+        <li>The amber buttons at the top are for the whole setlist: share it, edit it, or tap <strong>⋯</strong> to add scores, open it in a tab or window, duplicate it or delete it. Deleted setlists go to <a href="#sync">Trash</a>, where you can recover them for 30 days. The <strong>⋯</strong> on a piece is for that score: share it, edit its details, or take it out of the setlist. <strong>Select</strong> lets you drag pieces into a new order by the dots on their left, or move and remove several at once.</li>
         <li>Changes to the setlist take effect while you play, on the page you are on. If you take out the piece you are reading, in the setlist editor or from the score’s details, it stays open until you turn past it; then the setlist goes on without it. The score itself stays in your library.</li>
         <li>Share a setlist as a list, a single PDF, or a package another Encore Sheets user can import.</li>
       </ul>

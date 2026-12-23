@@ -81,7 +81,11 @@ class _DisplayModePageState extends State<DisplayModePage> {
           SettingsBlock(
             title: l10n.displayModeWhen,
             child: ChoiceChips<ModeWhen>(
-              options: _whens,
+              options: [
+                for (final w in _whens)
+                  // One set on a computer still shows on a tablet.
+                  if (w.available || w == m.when) w,
+              ],
               selected: m.when,
               label: (w) => w.label(l10n),
               onSelect: (w) => _edited(() => m.when = w),

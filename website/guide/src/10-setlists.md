@@ -9,12 +9,12 @@ A setlist is a running order of scores that plays like one long score.
 1. **Add scores** opens and closes the list of your scores.
 2. Tap a score to add it. A number shows its place in the setlist.
 3. New scores go in at the **Adding here** line.
-4. Drag a piece by its dots to move it.
+4. Drag a piece by the dots on its left to move it.
 
 - Make a setlist from **Setlists** in the top bar, or with **New setlist with this** from a score.
-- The setlist editor shows the running order. Tap **Add scores** to drop down your scores, then tap each one you want, or drag it into place; tap its number to take it out again. The list stays open until you tap **Add scores** again.
+- The setlist editor shows the running order. Tap **Add scores** to drop down your scores, then tap the **+** in front of each one you want, or drag it into place; tap its number to take it out again. The list stays open until you tap **Add scores** again.
 - New scores go in at the **Adding here** line. Drag the line, or use its two buttons to jump it to the top or bottom. In a narrow window the list covers the running order, and the same two buttons are at the top of the list.
-- Drag a piece by its dots to move it, or use **Sort** to arrange them by title, least recently played or at random. Tap the line under the setlist's name for its label, folder and notes. Tap **Play** to start, or **Done** (a check mark on a phone) to close; the setlist is saved either way.
+- Drag a piece by the dots on its left to move it, or use **Sort** to arrange them by title, least recently played or at random. Tap the line under the setlist's name for its label, folder and notes. Tap **Play** to start, or **Done** (a check mark on a phone) to close; the setlist is saved either way.
 - A piece marked **Score not here yet** hasn't synced to this device. It keeps its place until the score arrives.
 
 ### Play a setlist
@@ -29,7 +29,7 @@ A setlist is a running order of scores that plays like one long score.
 ### The setlist while you play
 
 - While you read a setlist, tap the title in the top bar to open the setlist. It opens at the piece you are on. Each piece shows its key, length, rating, difficulty and tags under its name; tap a piece to go to it, or use **Next** at the bottom. Search and **Filters** narrow a long setlist.
-- The amber buttons at the top are for the whole setlist: share it, edit it, or tap **⋯** to add scores, open it in a tab or window, duplicate it or delete it. Deleted setlists go to [Trash](#sync), where you can recover them for 30 days. The **⋯** on a piece is for that score: share it, edit its details, or take it out of the setlist. **Select** lets you drag pieces into a new order, or move and remove several at once.
+- The amber buttons at the top are for the whole setlist: share it, edit it, or tap **⋯** to add scores, open it in a tab or window, duplicate it or delete it. Deleted setlists go to [Trash](#sync), where you can recover them for 30 days. The **⋯** on a piece is for that score: share it, edit its details, or take it out of the setlist. **Select** lets you drag pieces into a new order by the dots on their left, or move and remove several at once.
 - Changes to the setlist take effect while you play, on the page you are on. If you take out the piece you are reading, in the setlist editor or from the score’s details, it stays open until you turn past it; then the setlist goes on without it. The score itself stays in your library.
 - Share a setlist as a list, a single PDF, or a package another Encore Sheets user can import.
 

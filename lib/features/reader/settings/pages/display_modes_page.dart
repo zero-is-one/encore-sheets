@@ -33,13 +33,12 @@ class DisplayModesPage extends StatefulWidget {
 
 class _DisplayModesPageState extends State<DisplayModesPage> {
   void _move(int from, int to) {
-    final all = DisplayModes.all;
-    setState(() => all.insert(to, all.removeAt(from)));
+    setState(() => DisplayModes.move(from, to));
     displayModesEdited();
   }
 
   void _new(AppLocalizations l10n) {
-    final from = DisplayModes.inUse ?? DisplayModes.all.first;
+    final from = DisplayModes.inUse ?? DisplayModes.shown.first;
     final mode = DisplayModes.add(l10n.displayModeNewName, from);
     displayModesEdited();
     widget.onOpen(mode);
@@ -48,7 +47,6 @@ class _DisplayModesPageState extends State<DisplayModesPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final all = DisplayModes.all;
     return ListenableBuilder(
       listenable: DisplayModes.changed,
       builder: (context, _) => Column(
@@ -68,7 +66,7 @@ class _DisplayModesPageState extends State<DisplayModesPage> {
               buildDefaultDragHandles: false,
               onReorderItem: _move,
               children: [
-                for (final (i, m) in all.indexed)
+                for (final (i, m) in DisplayModes.shown.indexed)
                   _ModeRow(
                     key: ValueKey(m.uid),
                     mode: m,

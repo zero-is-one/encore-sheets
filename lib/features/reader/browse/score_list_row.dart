@@ -25,6 +25,7 @@ class ScoreListRow extends StatelessWidget {
     this.tinted = false,
     this.played = false,
     this.info,
+    this.grip,
     this.leading,
     this.selected,
     super.key,
@@ -46,8 +47,12 @@ class ScoreListRow extends StatelessWidget {
   /// composer, tags and pages columns.
   final Widget? info;
 
+  /// Starts the row, before the checkbox (36 wide): the handle that drags
+  /// a setlist's piece.
+  final Widget? grip;
+
   /// Shown before the title (after the checkbox), e.g. the piece's number
-  /// in a setlist.
+  /// in a setlist or the setlist editor's add button.
   final Widget? leading;
 
   /// In select mode, whether the row is selected: the row leads with a
@@ -62,8 +67,7 @@ class ScoreListRow extends StatelessWidget {
   /// ⋯ button.
   final ValueChanged<Rect>? onMenu;
 
-  /// Ends the row in place of the ⋯ button (36 wide), e.g. the setlist
-  /// editor's add button.
+  /// Ends the row in place of the ⋯ button and its space.
   final Widget? trailing;
 
   @override
@@ -82,9 +86,15 @@ class ScoreListRow extends StatelessWidget {
           ? EncoreColors.amber.withValues(alpha: 0.08)
           : Colors.transparent,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 16, 4),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          grip == null ? 12 : 0,
+          4,
+          16,
+          4,
+        ),
         child: Row(
           children: [
+            ?grip,
             if (selected != null) ...[
               SelectCheck(selected: selected),
               const SizedBox(width: 12),
