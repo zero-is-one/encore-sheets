@@ -200,6 +200,9 @@ Future<List<Score>> _importPackage(Uint8List bytes, List<int> ids) async {
     final UnpackedPieces pieces = [];
     for (final MapEntry(key: id, value: marks) in marked.entries) {
       AppStorage.write('marks/$id', renameButtonScores(marks, here));
+      // Something may have asked for them already (Support counts every
+      // score's bookmarks): those are empty.
+      ScoreMarks.forget(id);
       // Its bookmark items are the sender's: make this library's own.
       final m = ScoreMarks.of(id);
       final bookmarks = [...m.bookmarks];

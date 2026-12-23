@@ -158,6 +158,43 @@ void main() {
     expect(got.playedAt, isNull);
   });
 
+  test('bookmarks counted while a setlist opens are not lost', () async {
+    final lib = Library.shared;
+    final ids = <int>[];
+    for (final title in ['A', 'B', 'C']) {
+      final s = await lib.importPdf(pdf, fileName: '$title.pdf', pages: 1);
+      ScoreMarks.of(s.id)
+        ..bookmarks.add(
+          Bookmark(
+            title: 'Coda',
+            start: 0,
+            end: 0,
+            color: const Color(0xFFFFB020),
+          ),
+        )
+        ..changed();
+      ids.add(s.id);
+    }
+    final bytes = await setlistPackage(
+      Setlist(id: 'x', name: 'S', meta: '', scoreIds: ids),
+    );
+    void count() {
+      for (final s in lib.scores) {
+        ScoreMarks.of(s.id).bookmarks.length;
+      }
+    }
+
+    lib.addListener(count);
+    final added = await importPackage(bytes);
+    lib.removeListener(count);
+    expect(added, hasLength(3));
+    for (final s in added) {
+      ScoreMarks.of(s.id).changed();
+      ScoreMarks.forget(s.id);
+      expect(ScoreMarks.of(s.id).bookmarks.map((b) => b.title), ['Coda']);
+    }
+  });
+
   test('a button still opens its score once shared', () async {
     final a = await Library.shared.importPdf(pdf, fileName: 'A.pdf');
     final b = await Library.shared.importPdf(pdf, fileName: 'B.pdf');
