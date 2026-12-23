@@ -251,11 +251,13 @@ class AudioLibrary extends ChangeNotifier {
     final a = byId(id);
     if (a == null) return;
     final off = a.scores.difference(scores);
+    final on = scores.difference(a.scores);
     a.scores
       ..clear()
       ..addAll(scores);
     _save();
     off.forEach(_updateTrack(a));
+    on.forEach(_nameTrack);
   }
 
   void rename(String id, String name) {
@@ -293,6 +295,30 @@ class AudioLibrary extends ChangeNotifier {
             },
     });
   };
+
+  /// Names [score]'s first track in its saved practice settings when they
+  /// name none: sync carries it before the score is opened again.
+  void _nameTrack(int score) {
+    if (!persistent || !AppStorage.persistent) return;
+    final doc = AppStorage.read('practice/$score');
+    final a = onScore(score).where((i) => i.file != null).firstOrNull;
+    if (a == null || doc?['track'] != null) return;
+    // As the audio player was left there, but for what's loaded in it.
+    final settings = {...?(doc?['player'] as Map?)?.cast<String, Object?>()}
+      ..remove('current')
+      ..remove('loopA')
+      ..remove('loopB');
+    AppStorage.write('practice/$score', {
+      ...?doc,
+      'track': {
+        'path': a.file,
+        'name': a.name,
+        'ms': a.length.inMilliseconds,
+        ...settings,
+        'cues': (doc?['cues'] as Map?)?['lib:${a.id}'] ?? const <Object?>[],
+      },
+    });
+  }
 
   /// Records the length the player found.
   void setLength(String id, Duration length) {
