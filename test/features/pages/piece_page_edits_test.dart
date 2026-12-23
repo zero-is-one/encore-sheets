@@ -192,6 +192,14 @@ void main() {
     },
   );
 
+  test('a detail edited while the PDF is rewritten stays', () async {
+    final edit = rewritePages(book, own([1, 2, 3]));
+    lib().update(lib().byId(book.id).copyWith(composer: 'Petzold'));
+    await edit;
+    expect(lib().byId(book.id).composer, 'Petzold');
+    expect(lib().byId(book.id).pages, 3);
+  });
+
   test('one change of the pages at a time, Undo too', () async {
     final before = await rewritePages(book, own([1, 2, 3, 5, 6]));
     final undo = withPagesInHand(before, () => undoToEarlierVersion(before));
