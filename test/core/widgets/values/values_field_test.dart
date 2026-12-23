@@ -163,6 +163,44 @@ void main() {
       expect(_values, ['Folk', 'Baroque']);
     }, variant: _desktop);
 
+    testWidgets('Esc that closes the card keeps what is typed', (tester) async {
+      _got = const {};
+      var open = true;
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => CallbackShortcuts(
+                bindings: {
+                  const SingleActivator(LogicalKeyboardKey.escape): () =>
+                      setState(() => open = false),
+                },
+                child: open
+                    ? ValuesField(
+                        label: 'Tags',
+                        counts: _got,
+                        vocab: _vocab,
+                        onChanged: (c) => setState(() => _got = c),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+      await _type(tester, 'Late night');
+      // The first hides the list, the next is the card's.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(open, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(open, isFalse);
+      expect(_values, ['Late night']);
+    }, variant: _desktop);
+
     testWidgets('Esc hides the list; hints are for touch only', (tester) async {
       await _pump(
         tester,
