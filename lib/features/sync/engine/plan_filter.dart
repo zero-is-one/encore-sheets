@@ -81,7 +81,7 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
       continue;
     }
     for (final side in SyncSide.values) {
-      holdPages(result.of(side).ops, pages.had[side]!);
+      holdPages(uid, result.of(side).ops, pages.had[side]!);
     }
   }
   for (final side in SyncSide.values) {

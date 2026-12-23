@@ -343,6 +343,54 @@ void main() {
     });
   });
 
+  test('a new piece waits for the pages it was made on', () async {
+    SideScore other() => score('i2', title: 'Another', parent: 'a');
+    final moved = [
+      book('new', pages: 3, mark: 2),
+      score(
+        'i2',
+        title: 'Another',
+        parent: 'a',
+        parts: {
+          _ink: {
+            '0': [pen(.1)],
+          },
+        },
+      ),
+    ];
+    final marked = [
+      book(
+        'old',
+        ink: {
+          '0': [pen(.1)],
+        },
+      ),
+    ];
+    const noInk = SyncOptions(annotations: false);
+    bool adds(SyncPlan p) => p.log.any((e) => e.kind == SyncEventKind.adding);
+
+    final held = await merged(moved, marked, options: noInk);
+    expect(fileOf(held.there), 'old');
+    expect(held.there.scores.keys, ['a']);
+    expect(adds(held.plan), isFalse);
+
+    // The pages unticked.
+    final plan = await Planner(snap(moved), snap(marked), twoWayNewest).run();
+    expect(adds(plan), isTrue);
+    final left = withoutLeftOut(plan, {
+      (side: SyncSide.there, lane: Lane.details, uid: 'a'),
+    });
+    expect(left.there.ops, isEmpty);
+    expect(adds(left), isFalse);
+
+    // With them, or on pages both have, it comes along.
+    final all = await merged(moved, marked);
+    expect(all.there.scores.keys, ['a', 'i2']);
+    final alike = await merged([book('old'), other()], marked, options: noInk);
+    expect(alike.there.scores.keys, ['a', 'i2']);
+    expect(adds(alike.plan), isTrue);
+  });
+
   test('only missing its file, a score takes everything as before', () async {
     final whole = book('p', mark: 1, edited: 5);
     final lacks = book('p', mark: 0);

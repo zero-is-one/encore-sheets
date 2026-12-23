@@ -65,13 +65,17 @@ bool marksWouldMove(SideScore mine, SideScore? theirs, {required bool ink}) {
   return own != null && contentKey(own) != contentKey(marks(theirs));
 }
 
-/// Changes [ops] for a side that keeps the pages its scores show ([had]: a
-/// score and its pieces, as they are there): what was made for the other
-/// side's pages is taken out. The rest of their details and audio still
-/// goes, with the marks and page turns they have there.
-void holdPages(List<SyncOp> ops, Map<String, SideScore> had) {
+/// Changes [ops] for a side that keeps the pages score [uid] shows ([had]:
+/// it and its pieces, as they are there): what was made for the other
+/// side's pages is taken out, new pieces too. The rest of their details and
+/// audio still goes, with the marks and page turns they have there.
+void holdPages(String uid, List<SyncOp> ops, Map<String, SideScore> had) {
   for (final (i, op) in ops.indexed.toList().reversed) {
-    if (op is! PutScore || op.isNew) continue;
+    if (op is! PutScore) continue;
+    if (op.isNew) {
+      if (op.score.parent == uid) ops.removeAt(i);
+      continue;
+    }
     final own = had[op.score.uid];
     if (own == null) continue;
     final parts = <ScoreSection, SectionValue>{};
@@ -88,19 +92,22 @@ void holdPages(List<SyncOp> ops, Map<String, SideScore> had) {
   }
 }
 
-/// Takes the log lines of changes to scores that [plan] doesn't make any
-/// more out of it.
+/// Takes the log lines of new scores and of changes to scores that [plan]
+/// doesn't make any more out of it.
 void dropUndone(SyncPlan plan) {
   final done = {
     for (final side in SyncSide.values)
       for (final o in plan.of(side).ops)
         if (o is PutScore)
-          for (final section in o.score.sections.keys)
-            (side, o.score.uid, laneOf(section)),
+          if (o.isNew)
+            (side, o.score.uid, null)
+          else
+            for (final section in o.score.sections.keys)
+              (side, o.score.uid, laneOf(section)),
   };
   plan.log.removeWhere(
     (e) =>
-        e.kind == SyncEventKind.updating &&
+        (e.kind == SyncEventKind.updating || e.kind == SyncEventKind.adding) &&
         !done.contains((e.side, e.uid, e.lane)),
   );
 }

@@ -61,7 +61,7 @@ extension on Planner {
       plan.otherPages[uid] = other;
       if (!pages.held) continue;
       for (final side in SyncSide.values) {
-        holdPages(plan.of(side).ops, other.had[side]!);
+        holdPages(uid, plan.of(side).ops, other.had[side]!);
       }
     }
     dropUndone(plan);
