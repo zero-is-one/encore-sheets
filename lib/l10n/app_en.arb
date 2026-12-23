@@ -11582,6 +11582,10 @@
   "@pagesChangedMeanwhile": {
     "description": "Toast when the page editor (Rearrange) closes without saving, because the score's pages were changed under it, by a sync for example."
   },
+  "scoreInTrash": "This score is in the Trash. Recover it to make changes.",
+  "@scoreInTrash": {
+    "description": "Toast, or note in the score's details, next to a Recover button: the open score was deleted (it still plays in its setlists), so its pages and details can't be changed."
+  },
   "importFromFilesTitle": "From Files",
   "@importFromFilesTitle": {
     "description": "Import menu item: pick files to import (PDFs, images, documents, music notation) from the device."

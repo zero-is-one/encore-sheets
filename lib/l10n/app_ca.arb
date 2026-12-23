@@ -756,6 +756,7 @@
   "pagesSaveFailed": "No s’han pogut desar les pàgines: {error}",
   "pagesStillChanging": "Encara s’estan canviant les pàgines. Torna-ho a provar d’aquí a un moment.",
   "pagesChangedMeanwhile": "Les pàgines han canviat mentre les reorganitzaves i els teus canvis no s’han desat. Torna-les a obrir.",
+  "scoreInTrash": "Aquesta partitura és a la paperera. Recupera-la per fer-hi canvis.",
   "importFromFilesTitle": "Des de Fitxers",
   "importScanTitle": "Escaneja amb la càmera",
   "importScanDetail": "Retall i redreçament automàtics",

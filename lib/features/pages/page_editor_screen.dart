@@ -21,6 +21,7 @@ import '../reader/settings/pages/ask_passcode.dart';
 import '../reader/settings/restrictions.dart';
 import '../report/problem_messages.dart';
 import '../trash/earlier_version_actions.dart';
+import '../trash/in_trash_toast.dart';
 import 'page_editor_actions.dart';
 import 'page_editor_model.dart';
 import 'widgets/floating_toast.dart';
@@ -315,7 +316,11 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     AppLocalizations l10n,
   ) async {
     try {
-      await withPagesInHand(before, () => undoToEarlierVersion(before));
+      final undone = await withPagesInHand(
+        before,
+        () => undoToEarlierVersion(before),
+      );
+      if (!undone) sayScoreDeleted(overlay, before);
     } on Object catch (e, stack) {
       showProblemToast(
         overlay,

@@ -5,13 +5,16 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/library/earlier_versions.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../pages/page_editor_actions.dart';
 import '../../report/problem_messages.dart';
 import '../../trash/earlier_version_actions.dart';
+import '../../trash/in_trash_toast.dart';
 import 'details_header.dart';
 import 'details_midi.dart';
 import 'details_properties.dart';
@@ -130,18 +133,27 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
         overlay,
         l10n.fileReplaced,
         action: l10n.commonUndo,
-        onAction: () => unawaited(
-          withPagesInHand(
-            before,
-            () => undoToEarlierVersion(before),
-          ).onError<Object>(
-            (e, stack) => _failed(overlay, 'undoing a new PDF', e, stack),
-          ),
-        ),
+        onAction: () => unawaited(_undoReplace(before, overlay)),
         about: pagesToast(owner.id),
       );
     } on Object catch (e, stack) {
       _failed(overlay, 'replacing a PDF', e, stack);
+    }
+  }
+
+  static Future<void> _undoReplace(
+    EarlierVersion before,
+    OverlayState overlay,
+  ) async {
+    try {
+      final undone = await withPagesInHand(
+        before,
+        () => undoToEarlierVersion(before),
+      );
+      if (undone || !overlay.mounted) return;
+      sayScoreDeleted(overlay, before);
+    } on Object catch (e, stack) {
+      _failed(overlay, 'undoing a new PDF', e, stack);
     }
   }
 
@@ -162,7 +174,38 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Library.shared,
+    builder: (context, _) => _content(context),
+  );
+
+  /// The score was deleted, though it still plays in its setlists: nothing
+  /// changed here would stay.
+  bool get _inTrash => Library.shared.isTrashed(widget.score.id);
+
+  Widget _recoverFirst() => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 16,
+        children: [
+          Text(
+            context.l10n.scoreInTrash,
+            textAlign: TextAlign.center,
+            style: EncoreText.sans(),
+          ),
+          AmberButton(
+            label: context.l10n.trashRecover,
+            icon: TablerIcons.arrow_back_up,
+            onTap: () => Library.shared.recover(widget.score.id),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _content(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final width = math.min(size.width - 32, 820.0);
     final height = math.min(size.height - 64, 680.0);
@@ -195,7 +238,9 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                       onClose: widget.onClose,
                       onPreview: widget.onPreview,
                     ),
-                    if (_newPdf case final to?)
+                    if (_inTrash)
+                      Expanded(child: _recoverFirst())
+                    else if (_newPdf case final to?)
                       Expanded(child: _replacing(to))
                     else ...[
                       DetailsTabs(

@@ -756,6 +756,7 @@
   "pagesSaveFailed": "ページを保存できませんでした：{error}",
   "pagesStillChanging": "ページはまだ変更中です。少し待ってからもう一度お試しください。",
   "pagesChangedMeanwhile": "並べ替えの途中でページが変更されたため、編集内容は保存されませんでした。もう一度開いてください。",
+  "scoreInTrash": "この楽譜はゴミ箱にあります。変更するには復元してください。",
   "importFromFilesTitle": "ファイルから",
   "importScanTitle": "カメラでスキャン",
   "importScanDetail": "自動トリミングと傾き補正",

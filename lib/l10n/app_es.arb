@@ -756,6 +756,7 @@
   "pagesSaveFailed": "No se pudieron guardar las páginas: {error}",
   "pagesStillChanging": "Las páginas aún se están modificando. Inténtalo de nuevo en un momento.",
   "pagesChangedMeanwhile": "Las páginas cambiaron mientras las reordenabas, así que tus cambios no se han guardado. Ábrelas de nuevo.",
+  "scoreInTrash": "Esta partitura está en la papelera. Recupérala para hacer cambios.",
   "importFromFilesTitle": "Desde Archivos",
   "importScanTitle": "Escanear con la cámara",
   "importScanDetail": "Recorte y enderezado automáticos",

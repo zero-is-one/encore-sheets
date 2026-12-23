@@ -76,9 +76,11 @@ Future<EarlierVersion> savePageEdits(
 /// audio's page turns to follow their pages. The score as it was goes to the Trash: returns that
 /// version, for Undo ([undoToEarlierVersion]). See [EarlierVersions.keep]
 /// for [settle]. The ink and marks of its pieces move too, those in the
-/// Trash included. There must be a page left. The picks are of the PDF the
-/// score had at [revision] ([Library.revisionOf]; now, without it): throws
-/// [PagesChanged] when it has another by the time this one is written.
+/// Trash included. There must be a page left, and the score must be in the
+/// library: one in the Trash is only changed once it is recovered. The
+/// picks are of the PDF the score had at [revision] ([Library.revisionOf];
+/// now, without it): throws [PagesChanged] when it has another by the time
+/// this one is written.
 Future<EarlierVersion> rewritePages(
   Score score,
   List<PagePick> picks, {
@@ -90,11 +92,14 @@ Future<EarlierVersion> rewritePages(
   final from = revision ?? Library.revisionOf(score.id);
   _checkPages(score.id, from);
   final library = Library.shared;
-  final now = library.liveScore(score.id) ?? score;
+  Score live() =>
+      library.liveScore(score.id) ?? (throw StateError('The score is gone'));
+  final now = live();
   final turns = [for (final p in picks) p.quarterTurns % 4];
   final turned = turns.any((t) => t != 0);
   final aspects = turned ? await pageAspects(now) : const <double>[];
   final bytes = await assemblePdf(now, picks, files: files);
+  live();
   adoptStrayPieces(now);
   letGoOfInk(now);
   final before = await keepEarlierVersion(now, settle: settle);

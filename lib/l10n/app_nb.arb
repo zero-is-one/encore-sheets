@@ -756,6 +756,7 @@
   "pagesSaveFailed": "Kunne ikke lagre sidene: {error}",
   "pagesStillChanging": "Sidene er fortsatt under endring. Prøv igjen om litt.",
   "pagesChangedMeanwhile": "Sidene ble endret mens du omorganiserte dem, så endringene dine ble ikke lagret. Åpne dem igjen.",
+  "scoreInTrash": "Dette notearket er i papirkurven. Gjenopprett det for å gjøre endringer.",
   "importFromFilesTitle": "Fra Filer",
   "importScanTitle": "Skann med kameraet",
   "importScanDetail": "Autobeskjæring og retting",

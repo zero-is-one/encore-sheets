@@ -756,6 +756,7 @@
   "pagesSaveFailed": "Det gick inte att spara sidorna: {error}",
   "pagesStillChanging": "Sidorna håller fortfarande på att ändras. Försök igen om en stund.",
   "pagesChangedMeanwhile": "Sidorna ändrades medan du ordnade om dem, så dina ändringar sparades inte. Öppna dem igen.",
+  "scoreInTrash": "Det här notbladet ligger i papperskorgen. Återställ det för att göra ändringar.",
   "importFromFilesTitle": "Från Filer",
   "importScanTitle": "Skanna med kameran",
   "importScanDetail": "Autobeskärning och uträtning",

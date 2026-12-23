@@ -756,6 +756,7 @@
   "pagesSaveFailed": "Sayfalar kaydedilemedi: {error}",
   "pagesStillChanging": "Sayfalar hâlâ değiştiriliyor. Birazdan yeniden deneyin.",
   "pagesChangedMeanwhile": "Siz sayfaları düzenlerken sayfalar değişti, bu yüzden düzenlemeleriniz kaydedilmedi. Sayfaları yeniden açın.",
+  "scoreInTrash": "Bu nota çöp kutusunda. Değişiklik yapmak için kurtarın.",
   "importFromFilesTitle": "Dosyalardan",
   "importScanTitle": "Kamerayla tara",
   "importScanDetail": "Otomatik kırpma ve düzeltme",

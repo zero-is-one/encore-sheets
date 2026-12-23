@@ -229,6 +229,21 @@ void main() {
     SaveTrouble.shared.saved('test');
   });
 
+  test('a score in the Trash keeps its pages until it is recovered', () async {
+    final s = await import();
+    final picks = [(source: 'self', page: pages, quarterTurns: 0)];
+    final before = await rewritePages(s, picks);
+    Library.shared.trashScores([s.id]);
+    await expectLater(rewritePages(s, picks), throwsStateError);
+    expect(versions.all, [before]);
+    // Undo says it can't, and the version stays.
+    expect(await undoToEarlierVersion(before), isFalse);
+    expect(versions.all, [before]);
+    Library.shared.recover(s.id);
+    expect(await undoToEarlierVersion(before), isTrue);
+    expect(Library.shared.byId(s.id).pages, pages);
+  });
+
   test('Undo does not lose an older version to the limit', () async {
     final s = await import();
     for (var i = 0; i < EarlierVersions.maxPerScore; i++) {

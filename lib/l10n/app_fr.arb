@@ -756,6 +756,7 @@
   "pagesSaveFailed": "Impossible d’enregistrer les pages : {error}",
   "pagesStillChanging": "Les pages sont encore en cours de modification. Réessayez dans un instant.",
   "pagesChangedMeanwhile": "Les pages ont changé pendant que vous les réorganisiez : vos modifications n’ont pas été enregistrées. Ouvrez-les à nouveau.",
+  "scoreInTrash": "Cette partition est dans la corbeille. Récupérez-la pour la modifier.",
   "importFromFilesTitle": "Depuis Fichiers",
   "importScanTitle": "Numériser avec la caméra",
   "importScanDetail": "Recadrage et redressement auto",

@@ -756,6 +756,7 @@
   "pagesSaveFailed": "Paginile nu au putut fi salvate: {error}",
   "pagesStillChanging": "Paginile sunt încă în curs de modificare. Încearcă din nou în câteva momente.",
   "pagesChangedMeanwhile": "Paginile s-au schimbat în timp ce le rearanjai, așa că modificările tale nu au fost salvate. Deschide-le din nou.",
+  "scoreInTrash": "Această partitură este în coș. Recupereaz-o pentru a face modificări.",
   "importFromFilesTitle": "Din Fișiere",
   "importScanTitle": "Scanează cu camera",
   "importScanDetail": "Decupare și îndreptare automate",

@@ -116,12 +116,13 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
 }
 
 /// Undoes the page edit that [v] was kept for, leaving nothing in the
-/// Trash.
-Future<void> undoToEarlierVersion(EarlierVersion v) async {
+/// Trash. False when the score isn't in the library.
+Future<bool> undoToEarlierVersion(EarlierVersion v) async {
   final score = scoreOfVersion(v);
-  if (score == null) return;
+  if (score == null) return false;
   await _putBack(score, await EarlierVersions.shared.read(v), v);
   await _removeSaved(v);
+  return true;
 }
 
 /// Erases [v], whose ink and marks were just put back, once they're saved

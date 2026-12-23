@@ -756,6 +756,7 @@
   "pagesSaveFailed": "Stránky nelze uložit: {error}",
   "pagesStillChanging": "Stránky se ještě mění. Zkuste to za chvíli znovu.",
   "pagesChangedMeanwhile": "Stránky se změnily, zatímco jste je uspořádávali, takže se vaše úpravy neuložily. Otevřete je znovu.",
+  "scoreInTrash": "Tato partitura je v koši. Chcete-li ji změnit, obnovte ji.",
   "importFromFilesTitle": "Ze souborů",
   "importScanTitle": "Skenovat fotoaparátem",
   "importScanDetail": "Automatický ořez a narovnání",

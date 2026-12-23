@@ -756,6 +756,7 @@
   "pagesSaveFailed": "تعذّر حفظ الصفحات: {error}",
   "pagesStillChanging": "ما زالت الصفحات قيد التغيير. حاول مرة أخرى بعد قليل.",
   "pagesChangedMeanwhile": "تغيّرت الصفحات بينما كنت تعيد ترتيبها، لذلك لم تُحفظ تعديلاتك. افتحها مرة أخرى.",
+  "scoreInTrash": "هذه النوتة في سلة المهملات. استعدها لإجراء تغييرات.",
   "importFromFilesTitle": "من الملفات",
   "importScanTitle": "المسح بالكاميرا",
   "importScanDetail": "قص وتقويم تلقائيان",

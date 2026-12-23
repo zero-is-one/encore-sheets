@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/app_toast.dart';
 import 'package:encore_sheets/features/pages/page_editor_actions.dart';
+import 'package:encore_sheets/features/pages/page_editor_screen.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/action_buttons_editor.dart';
@@ -8,7 +9,6 @@ import 'package:encore_sheets/features/reader/marks/buttons_editor_layer.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
-import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -64,6 +64,21 @@ void main() {
     await openTool(tester, 'Buttons');
     expect(find.byType(ButtonsEditorLayer), findsOneWidget);
     expect(find.text('Pages saved'), findsNothing);
+    await closeReader(tester);
+  });
+
+  testWidgets('Rearrange offers Recover for a score in the Trash', (
+    tester,
+  ) async {
+    openPdf(score, FakePdf(4));
+    await pumpReader(tester, [score]);
+    Library.shared.trashScores([score.id]);
+    await settleReader(tester);
+    await openTool(tester, 'Rearrange');
+    expect(find.byType(PageEditorScreen), findsNothing);
+    await tester.tap(find.text('Recover'));
+    await settleReader(tester);
+    expect(Library.shared.isTrashed(score.id), isFalse);
     await closeReader(tester);
   });
 

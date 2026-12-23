@@ -756,6 +756,7 @@
   "pagesSaveFailed": "Sivuja ei voitu tallentaa: {error}",
   "pagesStillChanging": "Sivuja muutetaan vielä. Yritä hetken kuluttua uudelleen.",
   "pagesChangedMeanwhile": "Sivut muuttuivat, kun järjestit niitä, joten muutoksiasi ei tallennettu. Avaa ne uudelleen.",
+  "scoreInTrash": "Tämä nuotti on roskakorissa. Palauta se, jotta voit muokata sitä.",
   "importFromFilesTitle": "Tiedostoista",
   "importScanTitle": "Skannaa kameralla",
   "importScanDetail": "Automaattinen rajaus ja suoristus",
