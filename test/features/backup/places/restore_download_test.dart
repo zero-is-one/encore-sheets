@@ -8,6 +8,7 @@ import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/folder_drive.dart';
 import 'package:encore_sheets/features/backup/places/library_restore.dart';
 import 'package:encore_sheets/features/backup/widgets/backup_notice.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
@@ -51,7 +52,7 @@ void main() {
   late _SlowDrive drive;
 
   /// What other accounts than [account] open.
-  late MemoryDrive other;
+  late SyncDrive other;
   late BackupPlaces backup;
   late LibraryRestore restore;
   late BackupCopy copy;
@@ -89,7 +90,7 @@ void main() {
     backup = BackupPlaces(
       open: (w) async {
         if (w.kind == PlaceKind.device) return MemoryDrive();
-        if (BackupPlaces.accountOf(w) == null) {
+        if (w.kind == PlaceKind.cloud && BackupPlaces.accountOf(w) == null) {
           throw const DriveError(DriveProblem.auth);
         }
         return w == cloud ? drive : other;
@@ -144,7 +145,7 @@ void main() {
 
   test('its account connected again: the files come from there', () async {
     await otherAccount();
-    other.files.addAll(drive.files);
+    (other as MemoryDrive).files.addAll(drive.files);
     await restore.resume();
     expect(restore.active, isFalse);
     expect(pdf(1).readAsStringSync(), 'one');
@@ -177,6 +178,34 @@ void main() {
     go.complete();
     await second;
     await until(() => !restore.active);
+    expect(pdf(1).readAsStringSync(), 'one');
+    expect(pdf(2).readAsStringSync(), 'two');
+  });
+
+  test('a drive unplugged part way: the rest comes once it’s back', () async {
+    final usb = Directory('${tmp.path}/usb');
+    final away = Directory('${tmp.path}/unplugged');
+    other = FolderDrive(Directory('${usb.path}/Backup'), inside: usb);
+    for (final MapEntry(key: path, value: f) in drive.files.entries) {
+      final file = File('${usb.path}/Backup/$path');
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(f.bytes);
+    }
+    void unplug() {
+      if (restore.doneFiles == 1 && usb.existsSync()) {
+        usb.renameSync(away.path);
+      }
+    }
+
+    restore.addListener(unplug);
+    await restore.start((kind: PlaceKind.folder, ref: usb.path), copy);
+    await until(() => away.existsSync() && !restore.downloading);
+    restore.removeListener(unplug);
+    expect(restore.lost, 0);
+    expect(restore.error, isA<DriveError>());
+    away.renameSync(usb.path);
+    await restore.resume();
+    expect(restore.incomplete, isFalse);
     expect(pdf(1).readAsStringSync(), 'one');
     expect(pdf(2).readAsStringSync(), 'two');
   });

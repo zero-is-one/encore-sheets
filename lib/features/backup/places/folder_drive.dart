@@ -103,9 +103,12 @@ class FolderDrive extends SyncDrive {
   @override
   Future<DriveItem?> stat(String path) => _do(() async {
     final s = file(path).statSync();
-    return s.type == FileSystemEntityType.notFound
-        ? null
-        : DriveItem(path: path, size: s.size, modified: s.modified);
+    if (s.type == FileSystemEntityType.notFound) {
+      // Nothing is known of a drive that was unplugged.
+      if (!_connected) throw const DriveError(DriveProblem.unreachable);
+      return null;
+    }
+    return DriveItem(path: path, size: s.size, modified: s.modified);
   });
 
   @override
