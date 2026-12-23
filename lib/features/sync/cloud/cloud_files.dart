@@ -105,11 +105,14 @@ class CloudFiles {
     }
   }
 
+  /// Whether [tidy] changed the [index].
+  bool changed = false;
+
   /// Deletes the files nothing in [want] uses and gives the others their
-  /// names. True when the [index] changed. What can't be done now is left
-  /// for the next sync. Stops when the folder's library isn't [ours] any
-  /// more: another device tidies by its own then.
-  Future<bool> tidy(
+  /// names. What can't be done now is left for the next sync. Stops when the
+  /// folder's library isn't [ours] any more: another device tidies by its
+  /// own then. ([progress] may throw to stop it too.)
+  Future<void> tidy(
     Map<String, String> want,
     Future<bool> Function() ours,
     SyncProgress progress,
@@ -124,7 +127,6 @@ class CloudFiles {
       }
     }
 
-    var changed = false;
     for (final MapEntry(key: hash, value: f) in <MapEntry<String, IndexEntry>>[
       ...index.files.entries,
     ]) {
@@ -136,7 +138,7 @@ class CloudFiles {
         // Another file may have its place since: that one stays.
         final there = await _isAt(f.path, hash, f);
         // Asked last: right before the folder changes.
-        if (!await goOn()) return changed;
+        if (!await goOn()) return;
         if (there == null || there && !await _delete(f.path)) continue;
       }
       index.files.remove(hash);
@@ -144,7 +146,7 @@ class CloudFiles {
     }
     final total = _misplaced(want).length;
     final moved = <String>[];
-    final placed = await _place(want, (hash, f, to, _) async {
+    await _place(want, (hash, f, to, _) async {
       if (stopped) return null;
       progress(moved.length, total);
       final there = _sent.contains(hash) ? true : await _isAt(f.path, hash, f);
@@ -159,7 +161,6 @@ class CloudFiles {
       return f.rev;
     });
     await _newRevs(moved);
-    return placed || changed;
   }
 
   /// Notes the revs of the files that [moved]: some services give them new
@@ -238,8 +239,7 @@ class CloudFiles {
   /// file is there; it returns the file's rev once it is there. Placing one
   /// can make room for the next. With [over], the files listed at a place
   /// that aren't wanted any more don't keep it, and are given to [place].
-  /// True when any was placed.
-  Future<bool> _place(
+  Future<void> _place(
     Map<String, String> want,
     Future<String?> Function(
       String hash,
@@ -252,7 +252,6 @@ class CloudFiles {
   }) async {
     final taken = {for (final f in index.files.values) _key(f.path)};
     var left = _misplaced(want);
-    var any = false;
     for (var again = true; again;) {
       again = false;
       final blocked = <({String hash, String to})>[];
@@ -285,11 +284,10 @@ class CloudFiles {
         taken
           ..remove(from)
           ..add(to);
-        any = again = true;
+        changed = again = true;
       }
       left = blocked;
     }
-    return any;
   }
 
   /// The rev at [to] of file [hash], listed as [f], when it's there instead

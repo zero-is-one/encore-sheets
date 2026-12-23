@@ -19,26 +19,11 @@ import '../run/sync_peer.dart';
 import 'cloud_files.dart';
 import 'cloud_folder.dart';
 import 'cloud_import.dart';
+import 'cloud_library.dart';
 import 'folder_imports.dart';
 import 'sync_drive.dart';
 
-/// Why a folder can't be synced with.
-enum FolderProblem {
-  /// It has files but no library: not a sync folder.
-  notSyncFolder,
-
-  /// A newer app version wrote it.
-  newerVersion,
-}
-
-class FolderError implements Exception {
-  const FolderError(this.problem);
-
-  final FolderProblem problem;
-
-  @override
-  String toString() => 'FolderError: ${problem.name}';
-}
+export 'cloud_library.dart' show FolderError, FolderProblem;
 
 /// A cloud folder as the other side of a sync (see [CloudFolder]).
 class CloudPeer extends SyncPeer {
@@ -137,7 +122,7 @@ class CloudPeer extends SyncPeer {
     _look = null;
     // A large library takes a while to parse: off the screen's isolate.
     final bytes = lib.bytes;
-    final parsed = await Isolate.run(() => _parseLibrary(bytes));
+    final parsed = await Isolate.run(() => parseLibrary(bytes));
     var snap = parsed.snapshot;
     _index = parsed.index;
     _writes = parsed.writes;
@@ -411,17 +396,20 @@ class CloudPeer extends SyncPeer {
     FolderImports.saved(id);
     // Only now: until the library was written, the folder's old one still
     // led to these files.
-    if (!await files.tidy(
-      want,
-      _current,
-      (done, total) => progress(4 * total + done, 5 * total),
-    )) {
-      return;
-    }
     try {
-      await _writeLibrary(snap, again: true);
-    } on Object {
-      // The sync is done; the next one finds the moved files.
+      await files.tidy(
+        want,
+        _current,
+        (done, total) => progress(4 * total + done, 5 * total),
+      );
+    } finally {
+      if (files.changed) {
+        try {
+          await _writeLibrary(snap, again: true);
+        } on Object {
+          // The sync is done; the next one finds the moved files.
+        }
+      }
     }
   }
 
@@ -475,26 +463,5 @@ class CloudPeer extends SyncPeer {
         }),
       ),
     ),
-  );
-}
-
-/// The folder's `library.json`: its library and file index. Throws a
-/// [FolderError] when it isn't one this app can read.
-({Snapshot snapshot, FolderIndex index, List<String> writes}) _parseLibrary(
-  Uint8List bytes,
-) {
-  final j = (jsonDecode(utf8.decode(bytes)) as Map).cast<String, Object?>();
-  if (j['format'] != CloudFolder.format) {
-    throw const FolderError(FolderProblem.notSyncFolder);
-  }
-  if ((j['version'] as int? ?? 0) > Snapshot.version) {
-    throw const FolderError(FolderProblem.newerVersion);
-  }
-  return (
-    snapshot: Snapshot.fromJson(((j['library'] as Map?) ?? const {}).cast()),
-    index: FolderIndex.fromJson(((j['index'] as Map?) ?? const {}).cast()),
-    writes: [
-      ...((j[CloudFolder.writes] as List?) ?? const []).whereType<String>(),
-    ],
   );
 }

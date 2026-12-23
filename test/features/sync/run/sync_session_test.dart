@@ -67,6 +67,27 @@ class MovingDrive extends FakeDrive {
   }
 }
 
+/// A folder whose sync is stopped by the user after its [stopAt]th step.
+class StoppedDrive extends FakeDrive {
+  int stopAt = 0;
+
+  void _step() {
+    if (--stopAt == 0) SyncSession.current!.cancel();
+  }
+
+  @override
+  Future<String> upload(String path, File source) {
+    _step();
+    return super.upload(path, source);
+  }
+
+  @override
+  Future<void> move(String from, String to) {
+    _step();
+    return super.move(from, to);
+  }
+}
+
 Map<String, Object?> pen(double x) => {
   'k': 'pen',
   'l': 0,
@@ -304,6 +325,29 @@ void main() {
     expect(s.phase, SyncPhase.cancelled);
     expect(drive.files, isEmpty);
     expect(SyncSession.current, isNull);
+  });
+
+  test('stopping while files are sent sends no more of them', () async {
+    final drive = StoppedDrive();
+    await on('a');
+    for (final seed in [251, 250, 249]) {
+      await import(seed);
+    }
+    Iterable<String> pdfs() => drive.files.keys.where((f) => f.endsWith('pdf'));
+    drive.stopAt = 2;
+    expect((await sync(cloud(drive))).phase, SyncPhase.cancelled);
+    expect(pdfs(), hasLength(2));
+    expect(drive.files, isNot(contains(CloudFolder.library)));
+
+    // Stopped while they get their names: what's there can be used.
+    drive.stopAt = 3 + 1;
+    expect((await sync(cloud(drive))).phase, SyncPhase.cancelled);
+    expect(pdfs().where(CloudFolder.isBeside), hasLength(2));
+    await on('b');
+    expect((await sync(cloud(drive))).phase, SyncPhase.done);
+    expect(Library.shared.scores, hasLength(3));
+    await on('a');
+    expect((await sync(cloud(drive))).phase, SyncPhase.done);
   });
 
   test('a library put back from before is not taken for edits', () async {

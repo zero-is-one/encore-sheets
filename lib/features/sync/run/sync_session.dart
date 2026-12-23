@@ -335,8 +335,15 @@ class SyncSession extends ChangeNotifier {
       await peer.apply(
         plan.there,
         local.file,
-        _event,
-        (d, t) => _progress(0.6 + 0.3 * d / (t == 0 ? 1 : t)),
+        // Sending may take long: it stops between two files.
+        (e) {
+          _check();
+          _event(e);
+        },
+        (d, t) {
+          _check();
+          _progress(0.6 + 0.3 * d / (t == 0 ? 1 : t));
+        },
       );
     }
     _check();
