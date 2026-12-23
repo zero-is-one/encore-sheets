@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/reader/marks/button_score.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/marks/score_openers.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -65,6 +68,33 @@ void main() {
       await AppStorage.flush();
     });
     expect(at(s.id, ScoreSection.details), first);
+  });
+
+  test('a button that follows a page of another score dates nothing', () async {
+    final [a, b, ...] = Library.shared.scores;
+    ScoreMarks.of(a.id)
+      ..buttons.add(
+        PageButton(
+          page: 0,
+          at: const Offset(.5, .5),
+          label: b.title,
+          action: ButtonAction.openScore,
+          value: formatScoreAt(b.uid, 2),
+        ),
+      )
+      ..changed();
+    await AppStorage.flush();
+    final before = at(a.id, ScoreSection.details);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    final openers = openersOf({b.uid});
+    moveOpeners({b.uid: (page) => page + 1});
+    await AppStorage.flush();
+    expect(ScoreMarks.of(a.id).buttons.single.value, formatScoreAt(b.uid, 3));
+    expect(at(a.id, ScoreSection.details), before);
+    restoreOpeners(openers);
+    await AppStorage.flush();
+    expect(ScoreMarks.of(a.id).buttons.single.value, formatScoreAt(b.uid, 2));
+    expect(at(a.id, ScoreSection.details), before);
   });
 
   test('practice dates details or audio by what changed', () async {

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../sync/local/section_stamper.dart';
 import 'button_score.dart';
 import 'score_marks.dart';
 import 'score_marks_json.dart';
@@ -43,9 +44,13 @@ void _retarget(int Function(ScoreAt at) page) {
         b.value = formatScoreAt(at.ref, page(at));
       }
     }
-    marks.changed();
+    _save(marks);
   }
 }
+
+/// Saves [marks] without dating them: following a page is no edit, and
+/// mustn't win over one made to that score on another device.
+void _save(ScoreMarks marks) => SectionStamper.quietlySync(marks.changed);
 
 /// What saved button [b] opens, if that's a score.
 ScoreAt? _at(Object? b) =>
@@ -85,7 +90,7 @@ void restoreOpeners(List<Object?> openers) {
       marks.buttons[i].value = value;
       changed = true;
     }
-    if (changed) marks.changed();
+    if (changed) _save(marks);
   }
 }
 
