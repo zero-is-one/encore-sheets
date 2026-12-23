@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../../core/known_problem.dart';
 import '../../core/library/earlier_versions.dart';
 import '../../core/library/library_import.dart';
+import '../../core/library/library.dart';
 import '../../core/library/pdf_pages.dart';
 import '../../core/library/pick_pdf.dart';
 import '../../core/sample_data/sample_library.dart';
@@ -52,9 +53,36 @@ class PagesChanged implements KnownProblem {
 }
 
 /// Throws [PagesChanged] unless score [id] still has the PDF it had at
-/// [revision].
-void _checkPages(int id, int revision) {
-  if (Library.revisionOf(id) != revision) throw const PagesChanged();
+/// [revision], and the ones pages are taken from theirs ([sources]).
+void _checkPages(int id, int revision, SourceVersions sources) {
+  if (Library.revisionOf(id) != revision ||
+      sources.entries.any((e) => versionOfSource(e.key) != e.value)) {
+    throw const PagesChanged();
+  }
+}
+
+/// The pages of other scores that were picked from, by [PagePick.source].
+typedef SourceVersions = Map<String, DocumentVersion>;
+
+/// What [source] shows now; null unless it's another score.
+DocumentVersion? versionOfSource(String source) {
+  if (!source.startsWith('score:')) return null;
+  final s = Library.shared.tryById(int.parse(source.substring(6)));
+  return s == null ? null : documentVersion(s);
+}
+
+/// [versionOfSource] for each source of [picks].
+SourceVersions versionsOf(List<PagePick> picks) => {
+  for (final p in picks) p.source: ?versionOfSource(p.source),
+};
+
+/// Those of [sources] that [picks] still take pages from.
+SourceVersions _only(SourceVersions sources, List<PagePick> picks) {
+  final used = {for (final p in picks) p.source};
+  return {
+    for (final e in sources.entries)
+      if (used.contains(e.key)) e.key: e.value,
+  };
 }
 
 /// Rewrites [score]'s PDF as the editor has it: see [rewritePages].
@@ -63,11 +91,13 @@ Future<EarlierVersion> savePageEdits(
   PageEditorModel model,
   PickedPdfs files, {
   int? revision,
+  SourceVersions? sources,
 }) => rewritePages(
   score,
   model.picks,
   files: files,
   revision: revision,
+  sources: sources,
   // Until Undo is gone.
   settle: undoToastDuration + const Duration(seconds: 1),
 );
@@ -79,18 +109,20 @@ Future<EarlierVersion> savePageEdits(
 /// Trash included. There must be a page left, and the score must be in the
 /// library: one in the Trash is only changed once it is recovered. The
 /// picks are of the PDF the score had at [revision] ([Library.revisionOf];
-/// now, without it): throws [PagesChanged] when it has another by the time
-/// this one is written.
+/// now, without it), and the scores in [sources] had then: throws
+/// [PagesChanged] when one has another by the time this one is written.
 Future<EarlierVersion> rewritePages(
   Score score,
   List<PagePick> picks, {
   PickedPdfs files = const {},
   Duration settle = Duration.zero,
   int? revision,
+  SourceVersions? sources,
 }) async {
   if (picks.isEmpty) throw ArgumentError.value(picks, 'picks', 'no pages');
   final from = revision ?? Library.revisionOf(score.id);
-  _checkPages(score.id, from);
+  final others = _only(sources ?? versionsOf(picks), picks);
+  _checkPages(score.id, from, others);
   final library = Library.shared;
   Score live() =>
       library.liveScore(score.id) ?? (throw StateError('The score is gone'));
@@ -109,7 +141,7 @@ Future<EarlierVersion> rewritePages(
       now,
       bytes,
       check: () {
-        _checkPages(score.id, from);
+        _checkPages(score.id, from, others);
         live();
         checked = true;
       },
@@ -150,16 +182,18 @@ Future<EarlierVersion> rewritePages(
 }
 
 /// Makes a new score of the selected pages, named [model.extractName]. See
-/// [rewritePages] for [revision].
+/// [rewritePages] for [revision] and [sources].
 Future<Score> extractPages(
   Score score,
   PageEditorModel model,
   PickedPdfs files,
   int revision,
+  SourceVersions sources,
 ) async {
-  _checkPages(score.id, revision);
+  final others = _only(sources, model.selectedPicks);
+  _checkPages(score.id, revision, others);
   final bytes = await assemblePdf(score, model.selectedPicks, files: files);
-  _checkPages(score.id, revision);
+  _checkPages(score.id, revision, others);
   final title = model.extractName;
   final made = await Library.shared.importPdf(
     bytes,

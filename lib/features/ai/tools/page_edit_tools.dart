@@ -153,6 +153,9 @@ abstract final class PageEditTools {
       await rewritePages(
         s,
         picks,
+        // As they were numbered; making the paper takes a moment.
+        revision: Library.revisionOf(s.id),
+        sources: versionsOf(picks),
         files: {
           for (final MapEntry(:key, :value) in blanks.entries)
             key: await paperPdf(BuiltInPaper(value.paper), value.pages),

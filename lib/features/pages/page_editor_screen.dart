@@ -209,6 +209,9 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   /// PDFs picked to insert pages from.
   final PickedPdfs _files = {};
 
+  /// Scores pages were inserted from, as they were at the first.
+  final SourceVersions _sources = {};
+
   /// Writing the PDF (Done or Extract).
   bool _busy = false;
 
@@ -223,7 +226,15 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       setState(() => _insertOpen = false);
       return showAppToast(context, context.l10n.scorePdfMissingTitle(s.title));
     }
-    _insert(s.title, s.pages, 'score:${s.id}');
+    final source = 'score:${s.id}';
+    if (versionOfSource(source) case final v?) {
+      if (_model.pages.any((p) => p.source == source)) {
+        _sources.putIfAbsent(source, () => v);
+      } else {
+        _sources[source] = v;
+      }
+    }
+    _insert(s.title, s.pages, source);
   }
 
   /// The title of a score with pages inserted here whose PDF has gone since.
@@ -298,7 +309,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
 
   Future<void> _extract() => _run(() async {
     if (widget.writes) {
-      await extractPages(widget.score, _model, _files, _revision);
+      await extractPages(widget.score, _model, _files, _revision, _sources);
     }
     if (mounted) {
       showFloatingToast(context, _model.extractSelected(context.l10n));
@@ -321,6 +332,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
               _model,
               _files,
               revision: _revision,
+              sources: _sources,
             )
           : null;
       if (!mounted) return;
