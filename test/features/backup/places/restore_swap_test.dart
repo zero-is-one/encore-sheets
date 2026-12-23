@@ -192,10 +192,14 @@ void main() {
     expect(list().existsSync(), isFalse);
   });
 
-  test('finished only at the next launch, PDFs imported since stay', () async {
+  Future<void> imported({required bool updated}) async {
     RestoreSwap.delete = (_) => throw StateError('closed');
     await expectLater(restore.start(cloud, copy), throwsStateError);
     RestoreSwap.resetDelete();
+    if (updated) {
+      final j = jsonDecode(list().readAsStringSync()) as Map;
+      list().writeAsStringSync(jsonEncode(j..remove('going')));
+    }
     // The second takes the name of one of the replaced library's.
     for (final id in [3, 9]) {
       await put('scores/$id.pdf', 'imported as $id');
@@ -211,7 +215,17 @@ void main() {
     await done(r);
     expect(musicOf(1), 'one');
     expect(musicOf(2), 'two');
-  });
+  }
+
+  test(
+    'finished only at the next launch, PDFs imported since stay',
+    () => imported(updated: false),
+  );
+
+  test(
+    'so they do when an older version of the app began it',
+    () => imported(updated: true),
+  );
 
   group('a PDF the backup couldn’t read', () {
     late BackupCopy lacking;

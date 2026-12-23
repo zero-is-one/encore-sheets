@@ -147,6 +147,21 @@ abstract final class RestoreSwap {
     return out;
   }
 
+  /// The PDFs that were here before the restored library was put in place,
+  /// which is when [marker] came: none written since. (On Windows a copy has
+  /// the date of its original, but [FileStat.changed] is when it was made.)
+  static List<StaleFile> older() {
+    final staged = File('${_staging.path}/$marker');
+    final at = (_marker.existsSync() ? _marker : staged).statSync().modified;
+    return [
+      for (final f in others(const {}))
+        if (AppStorage.file(f.path).statSync() case final s
+            when s.modified.isBefore(at) &&
+                (!Platform.isWindows || s.changed.isBefore(at)))
+          f,
+    ];
+  }
+
   /// Deletes the replaced library's PDFs, all but [keep]: a score of the
   /// restored one may have the same file name, and would show the other's
   /// music. With [going], what [others] gave before the swap, only those as

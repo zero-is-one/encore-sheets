@@ -357,7 +357,8 @@ class LibraryRestore extends ChangeNotifier {
           token,
           {...(j['keep']! as List).cast<String>()},
           ((j['spare'] as Map?) ?? const {}).cast(),
-          going: RestoreList.staleFrom(j['going']),
+          // A list an older version of the app wrote doesn't say.
+          going: RestoreList.staleFrom(j['going']) ?? RestoreSwap.older(),
         );
         Library.invalidateFiles();
         return;
