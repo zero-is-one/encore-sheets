@@ -4,10 +4,12 @@ import '../../../core/library/library.dart';
 import '../../../core/library/library_import.dart';
 import '../../../core/library/pdf_sources.dart';
 import '../../../core/models/score.dart';
+import '../../../core/models/score_section.dart';
 import '../../../core/models/setlist.dart';
 import '../../reader/marks/bookmark_import.dart';
 import '../../reader/marks/score_marks.dart';
 import '../../share/score_package.dart';
+import '../../sync/local/section_stamper.dart';
 import '../import_options.dart';
 import 'import_fingerprints.dart';
 import 'import_naming.dart';
@@ -240,6 +242,10 @@ class ImportJob {
       library.update(
         score.copyWith(era: g.genres.join(', '), keySignature: g.key),
       );
+      // Part of the import, not an edit after it: sync tells them apart.
+      library.stampSections(score.id, const [
+        ScoreSection.details,
+      ], score.editedAt(ScoreSection.details));
       score = library.byId(score.id);
     }
     fingerprints.remember(read.fingerprint, score);
@@ -254,6 +260,7 @@ class ImportJob {
     final marks = ScoreMarks.of(score.id);
     marks.crops.addAll(facts.crops);
     marks.bookmarks.addAll(bookmarks);
-    marks.changed();
+    // Dated as the import, not as an edit after it.
+    SectionStamper.quietlySync(marks.changed);
   }
 }

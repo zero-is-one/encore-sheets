@@ -45,17 +45,36 @@ extension on Planner {
     if (options.rule != MergeRule.newest || !_paired.contains(a.uid)) {
       return null;
     }
-    final (here, there) = (_asImported(a, section), _asImported(b, section));
+    final (here, there) = (_workedOn(a, section), _workedOn(b, section));
     if (here == there) return null;
-    return here ? SyncSide.there : SyncSide.here;
+    return here > there ? SyncSide.here : SyncSide.there;
   }
 
-  /// Whether [section] of [s] is as the import left it: an import dates
-  /// every part alike (the crops and bookmarks it finds, moments later), and
-  /// an edit dates its own later.
-  static bool _asImported(SideScore s, ScoreSection section) {
-    final at = s.sections[section]?.at.subtract(const Duration(seconds: 5));
-    return at == null || s.sections.values.every((v) => v.at.isAfter(at));
+  /// Whether [section] of [s] was edited since its import (2), which dates
+  /// every part alike, or not (0). 1: it may be, but older versions of the
+  /// app dated the crops, bookmarks, genre and key of an import moments
+  /// later too, and it holds nothing else.
+  static int _workedOn(SideScore s, ScoreSection section) {
+    final v = s.sections[section];
+    if (v == null) return 0;
+    bool since(Duration d) =>
+        s.sections.values.any((x) => v.at.difference(x.at) > d);
+    if (!since(Duration.zero)) return 0;
+    if (section != ScoreSection.details || since(const Duration(seconds: 5))) {
+      return 2;
+    }
+    final d = (v.data as Map?) ?? const {};
+    final marks = (d['marks'] as Map?) ?? const {};
+    bool has(Object? x) => switch (x) {
+      final String t => t.isNotEmpty,
+      final num n => n != 0,
+      final Iterable<Object?> l => l.isNotEmpty,
+      final Map<Object?, Object?> m => m.isNotEmpty,
+      _ => x != null,
+    };
+    final found = [marks['crops'], marks['bookmarks'], d['era'], d['key']];
+    final own = [d['rating'], d['difficulty'], d['practice']];
+    return found.any(has) && !own.any(has) ? 1 : 2;
   }
 
   /// Gives this side's score [hereUid] and the other side's [thereUid] one

@@ -1,6 +1,9 @@
+import 'dart:ui';
+
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -68,6 +71,38 @@ void main() {
       expect(ink['0'], hasLength(1), reason: name);
       expect(ink['layers'], isNull, reason: name);
     }
+  });
+
+  test('so does what was entered right after the import', () async {
+    await d.on('a');
+    final s = await d.import();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    d.lib.update(d.lib.byId(s.id).copyWith(composer: 'Bach'));
+    await d.sync();
+    await d.on('b');
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await d.import();
+    for (final name in ['b', 'a']) {
+      await d.on(name);
+      await d.sync();
+      expect(d.score.composer, 'Bach', reason: name);
+    }
+  });
+
+  test('crops an older version dated after its import lose to it', () async {
+    await d.on('a');
+    final s = await imported(9);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    d.lib.update(s.copyWith(composer: 'Bach', rating: 4));
+    await d.sync();
+    await d.on('b');
+    final other = await d.import();
+    ScoreMarks.of(other.id)
+      ..crops[1] = const Rect.fromLTRB(0.1, 0.1, 0.9, 0.9)
+      ..changed();
+    await d.sync();
+    expect(d.score.composer, 'Bach');
+    expect(d.score.rating, 4);
   });
 
   for (final delete in [false, true]) {
