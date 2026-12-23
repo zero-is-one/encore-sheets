@@ -82,12 +82,19 @@ extension on LocalApplier {
   Future<void> _keepVersion(Score s, SectionValue? doc) async {
     final pdf = FileRef.inData(doc?.data, 'pdf');
     if (pdf == null || s.isItem || _source(pdf.hash) == null) return;
-    final rel = 'scores/${s.id}.pdf';
-    if (s.file != rel || !AppStorage.file(rel).existsSync()) return;
+    final rel = _ownFile(s);
+    if (rel == null || !AppStorage.file(rel).existsSync()) return;
     if ((await fingerprints.of(rel))?.hash == pdf.hash) return;
     await keepEarlierVersion(s);
     PdfSources.shared.replaced(s.uid, null);
   }
+
+  /// The library file with [s]'s PDF: one a restore couldn't put in place
+  /// (on Windows, while it was open) has another name.
+  String? _ownFile(Score s) => switch (s.file) {
+    final f? when !s.isItem && f.startsWith('scores/') => f,
+    _ => null,
+  };
 
   /// A new score can be shown: it's an item, a bundled asset, or its PDF
   /// is here.
@@ -111,7 +118,7 @@ extension on LocalApplier {
     } else if (d['asset'] case final String asset) {
       out = out.copyWith(file: asset);
     } else if (FileRef.inData(d, 'pdf') case final pdf?) {
-      final rel = 'scores/${s.id}.pdf';
+      final rel = _ownFile(s) ?? 'scores/${s.id}.pdf';
       if (await _place(pdf, rel)) {
         out = out.copyWith(file: rel);
         Library.bumpRevision(s.id);

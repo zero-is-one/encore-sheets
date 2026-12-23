@@ -1,4 +1,4 @@
-import 'dart:ui' show Offset;
+import 'dart:io';
 
 import 'package:encore_sheets/core/library/earlier_versions.dart';
 import 'package:encore_sheets/core/library/library.dart';
@@ -26,6 +26,37 @@ void main() {
       },
     ],
   };
+
+  test(
+    'is kept, too, of a PDF that has another name since a restore',
+    () async {
+      await d.on('a');
+      await d.import();
+      await d.sync();
+      await d.on('b');
+      await d.sync();
+      final s = d.score;
+      final renamed = s.copyWith(file: 'scores/${s.id}-x1.pdf');
+      d.pdfOf(s).renameSync(AppStorage.file(renamed.file!).path);
+      d.lib
+        ..putSyncedScore(renamed)
+        ..syncApplied();
+
+      await d.on('a');
+      await d.repage(d.score, Devices.music(200));
+      await d.sync();
+      await d.on('b');
+      await d.sync();
+      expect(d.pdfOf(d.score).readAsBytesSync(), Devices.music(200));
+      final kept = EarlierVersions.shared.all.single;
+      expect((await EarlierVersions.shared.read(kept)).pdf, Devices.music(251));
+      // Nothing is left of the old one.
+      expect(
+        Directory(AppStorage.file('scores').path).listSync(),
+        hasLength(1),
+      );
+    },
+  );
 
   test('holds its pieces and the buttons that open it as they were, '
       'whatever their titles', () async {
