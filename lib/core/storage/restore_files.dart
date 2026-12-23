@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import 'library_arrival.dart';
+
 /// Swaps a restored backup's files, unpacked beside the library folder
 /// ([staging]), for the ones there. The old files are moved aside before
 /// anything new comes in, and deleted last, so a file that's in use or the
@@ -9,7 +11,8 @@ import 'package:flutter/foundation.dart';
 /// old one, or on to the new one ([finish], at launch).
 ///
 /// Which of the two is told by the name of the folder with the old files:
-/// [_leaving] while they're being moved out, [_left] once all are.
+/// [_leaving] while they're being moved out, [_left] once all are. Those a
+/// recovery replaces are kept, not deleted ([LibraryArrival.aside]).
 class RestoreFiles {
   RestoreFiles(this.root);
 
@@ -74,7 +77,31 @@ class RestoreFiles {
       _back();
       rethrow;
     }
-    _delete(_left);
+    _putAway();
+  }
+
+  /// Deletes the old files, or keeps them where the new library says.
+  void _putAway() {
+    final aside = LibraryArrival.read(root)?.aside;
+    if (aside == null || _left.listSync().isEmpty) return _delete(_left);
+    final kept = Directory(
+      '${_left.parent.path}/${LibraryArrival.damaged}/$aside',
+    );
+    final waited = Stopwatch()..start();
+    while (true) {
+      try {
+        kept.parent.createSync(recursive: true);
+        _left.renameSync(kept.path);
+        return;
+      } on FileSystemException catch (e) {
+        if (waited.elapsed > _patience) {
+          // Left for the next launch.
+          debugPrint('Could not put away ${_left.path}: $e');
+          return;
+        }
+        sleep(const Duration(milliseconds: 50));
+      }
+    }
   }
 
   /// How long [swap] waits for files still being closed (Windows): a PDF
@@ -92,11 +119,14 @@ class RestoreFiles {
       for (final name in _namesIn(staging)) {
         _to(File('${staging.path}/$name'), '$root/$name');
       }
-      _delete(_left);
+      _putAway();
     }
     // Also what was left when the app closed while still unpacking.
     _delete(staging);
   }
+
+  /// The old files are still to be put away.
+  bool get unfinished => _left.existsSync();
 
   /// Readies [staging], empty, for another backup's files.
   void begin() {

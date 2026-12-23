@@ -27,6 +27,13 @@ Future<void> _load() async {
       await finishReplacing(Directory(AppStorage.file(folder).path));
     }
   }
+  // Only the app itself starts a library, or finishes putting one in place:
+  // until then a background backup has none to save.
+  if (AppStorage.readOnly &&
+      (LibraryArrival.isHere || AppStorage.databaseMissing)) {
+    Library.shared = Library._(scores: const [], setlists: const []);
+    return;
+  }
   final store = LibraryStore(
     db.LibraryDb.open(_dbFile, readOnly: AppStorage.readOnly),
   );
@@ -59,7 +66,8 @@ Future<void> _load() async {
     if (arrived) saved._restartTrash();
     saved.purgeExpired();
     if (!AppStorage.readOnly) store.indexInBackground(Library.shared);
-    if (arrived) {
+    // (A recovery isn't over yet: see `LibraryRecovery`.)
+    if (arrived && LibraryArrival.read(AppStorage.root!.path)?.aside == null) {
       await store.flush();
       if (!SaveTrouble.shared.unsaved) LibraryArrival.done();
     }

@@ -9,6 +9,7 @@ import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/core/storage/daily_snapshot.dart';
 import 'package:encore_sheets/core/storage/db/library_db.dart' show LibraryDb;
+import 'package:encore_sheets/core/storage/library_arrival.dart';
 import 'package:encore_sheets/core/storage/library_check.dart';
 import 'package:encore_sheets/core/storage/library_recovery.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
@@ -60,6 +61,18 @@ void main() {
     for (final e in Directory('${tmp.path}/damaged').listSync(recursive: true))
       if (e is File && e.uri.pathSegments.last == name) e,
   ];
+
+  /// What's on disk now, as the app being closed would leave it.
+  Directory freeze() {
+    final to = Directory('${tmp.path}/frozen');
+    for (final e in tmp.listSync(recursive: true)) {
+      if (e is! File) continue;
+      File('${to.path}${e.path.substring(tmp.path.length)}')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(e.readAsBytesSync());
+    }
+    return to;
+  }
 
   setUp(() async {
     tmp = await Directory.systemTemp.createTemp('encore_recovery');
@@ -154,6 +167,74 @@ void main() {
     expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'pdf 1');
     expect(AppStorage.file('scores/2.pdf').readAsStringSync(), 'pdf 2');
     expect(aside('2.pdf').single.readAsStringSync(), 'cropped');
+  });
+
+  test('closed in the middle of a recovery, the next launch still adds the '
+      'scores of the PDFs', () async {
+    await fill(3);
+    await quit();
+    wreck();
+    expect(await LibraryRecovery.open(dir: tmp), isNotNull);
+    // The new library is in place, the PDFs aren't in it yet.
+    Directory? frozen;
+    void closed() => frozen ??= freeze();
+    Library.replaced.addListener(closed);
+    addTearDown(() => Library.replaced.removeListener(closed));
+    await LibraryRecovery.rebuildFromPdfs(nameFor: _name);
+    Library.replaced.removeListener(closed);
+    await quit();
+
+    // The background backup finds nothing to save meanwhile, and leaves
+    // the library alone.
+    AppStorage.readOnly = true;
+    await AppStorage.init(dir: frozen);
+    await Library.load();
+    expect(Library.shared.scores, isEmpty);
+    await Library.close();
+    AppStorage.reset();
+
+    expect(await LibraryRecovery.open(dir: frozen), isNull);
+    expect(
+      {for (final s in Library.shared.scores) s.id: s.title},
+      {for (var i = 1; i <= 3; i++) i: 'Recovered score $i'},
+    );
+    expect(LibraryArrival.isHere, isFalse);
+  });
+
+  test('a background backup makes no library where it is missing', () async {
+    await fill(1);
+    await quit();
+    db.deleteSync();
+    AppStorage.readOnly = true;
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    expect(Library.shared.scores, isEmpty);
+    await Library.close();
+    AppStorage.reset();
+    expect(db.existsSync(), isFalse);
+    final failure = await LibraryRecovery.open(dir: tmp);
+    expect(failure?.trouble, LibraryTrouble.missing);
+  });
+
+  test('a recovery that fails part way leaves the PDFs as they were', () async {
+    await fill(2);
+    final zip = File('${tmp.path}/b.zip');
+    await Backups.writeFull(zip);
+    AppStorage.file('scores/1.pdf').writeAsStringSync('cropped');
+    await quit();
+    // Stands for a disk that's full by the second one.
+    AppStorage.file('scores/2.pdf').deleteSync();
+    Directory(AppStorage.file('scores/2.pdf').path).createSync();
+    wreck();
+    expect(await LibraryRecovery.open(dir: tmp), isNotNull);
+    final before = db.readAsBytesSync();
+    await expectLater(
+      LibraryRecovery.restore(zip, nameFor: _name),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'cropped');
+    expect(db.readAsBytesSync(), before);
+    expect(Directory('${tmp.path}/damaged').existsSync(), isFalse);
   });
 
   test('a copy that is damaged, or no backup, changes nothing', () async {
