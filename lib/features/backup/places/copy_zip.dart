@@ -103,7 +103,7 @@ Future<List<RecoveryCopy>> recoveryCopies() async {
           // Beside the library: the temporary folder may be on a full disk.
           final zip = File(
             '${AppStorage.root!.parent.path}${Platform.pathSeparator}'
-            'recovery.zip',
+            '${Backups.recoveryZip}',
           );
           if (zip.existsSync()) zip.deleteSync();
           await zipCopy(folder, c, zip, library: false);

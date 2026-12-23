@@ -56,6 +56,19 @@ void main() {
         Library.shared.add(const Score(id: 1, title: 'Study', composer: ''));
         AppStorage.file('scores/1.pdf').createSync(recursive: true);
         await Backups.snapshot(Backups.daily);
+        // Of a copy in a backup place.
+        final made = (await Backups.snapshots()).single.file;
+        final zip = await made.copy('${tmp.path}/${Backups.recoveryZip}');
+        LibraryRecovery.backups = () async => [
+          (
+            device: null,
+            made: DateTime.now().add(const Duration(hours: 1)),
+            kind: RecoveryKind.manual,
+            scores: 1,
+            open: () async => zip,
+          ),
+        ];
+        addTearDown(() => LibraryRecovery.backups = null);
         await Library.close();
         AppStorage.closeDatabase();
         AppStorage.file('library.db').writeAsStringSync('junk' * 1000);
@@ -93,11 +106,15 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pump();
 
-      await tester.ensureVisible(find.text('Open'));
-      await tester.tap(find.text('Open'));
+      await tester.ensureVisible(find.text('Open').first);
+      await tester.tap(find.text('Open').first);
       await tester.pump();
       await until(find.text('Your library is back'));
       expect(find.text('It holds 1 score.'), findsOneWidget);
+      expect(File('${tmp.path}/${Backups.recoveryZip}').existsSync(), isFalse);
+      await tester.runAsync(() async {
+        expect(await Backups.snapshots(), hasLength(1));
+      });
       await tester.tap(find.text('Open library'));
       expect(opened, 1);
       expect(tester.takeException(), isNull);

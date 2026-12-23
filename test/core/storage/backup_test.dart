@@ -109,6 +109,16 @@ void main() {
     },
   );
 
+  test('what a recovery left behind goes at the next launch', () {
+    final zip = File('${tmp.path}/${Backups.recoveryZip}')..createSync();
+    final files = Directory('${zip.path}.files')..createSync();
+    final mine = File('${tmp.path}/mine.zip')..createSync();
+    Backups.clearCopies();
+    expect(zip.existsSync(), isFalse);
+    expect(files.existsSync(), isFalse);
+    expect(mine.existsSync(), isTrue);
+  });
+
   test('recordings stay when the backup left them out', () async {
     AppStorage.file('audio/1/take.m4a')
       ..createSync(recursive: true)

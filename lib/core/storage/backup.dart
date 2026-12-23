@@ -120,12 +120,32 @@ abstract final class Backups {
 
   static const _copyPrefix = 'library-backup-';
 
+  /// The backup file, beside the library folder, a recovery makes of a copy
+  /// in a backup place.
+  static const recoveryZip = 'recovery.zip';
+
+  /// Deletes the [recoveryZip], once it has been used.
+  static void clearRecoveryZip() {
+    final base = AppStorage.root?.parent;
+    if (base == null) return;
+    for (final e in base.listSync()) {
+      final name = e.path.split(Platform.pathSeparator).last;
+      if (!name.startsWith(recoveryZip)) continue;
+      try {
+        e.deleteSync(recursive: true);
+      } on FileSystemException {
+        // Left for the next launch.
+      }
+    }
+  }
+
   /// Ends the name of a zip still being written.
   static const _partial = '.partial';
 
   /// Deletes copies and half-written snapshots left behind when the app was
   /// closed during a backup (at launch, before any is made).
   static void clearCopies() {
+    clearRecoveryZip();
     final base = AppStorage.root?.parent;
     final dir = _snapshotDir;
     if (base == null || dir == null) return;

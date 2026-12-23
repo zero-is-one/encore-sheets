@@ -9,6 +9,7 @@ import '../../core/known_problem.dart';
 import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/problem_report.dart';
+import '../../core/storage/backup.dart';
 import '../../core/storage/library_recovery.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
@@ -236,7 +237,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       if (copies != null)
         RecoveryCopyList(
           copies: copies,
-          onOpen: (c) => unawaited(_restore(c.open)),
+          onOpen: (c) => unawaited(
+            _restore(c.open).whenComplete(Backups.clearRecoveryZip),
+          ),
           onBrowse: () => unawaited(_browse()),
         ),
       SettingsGroup(
