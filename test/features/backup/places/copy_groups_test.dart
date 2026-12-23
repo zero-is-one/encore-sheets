@@ -189,6 +189,15 @@ void main() {
       expect(await again.list(), isEmpty);
     });
 
+    test('dates a file from when it’s put in', () async {
+      final drive = FolderDrive(Directory('${tmp.path}/b'));
+      final source = File('${tmp.path}/1.pdf')..writeAsStringSync('music');
+      source.setLastModifiedSync(DateTime(2020));
+      await drive.upload('files/abc', source);
+      final item = (await drive.listAll()).single;
+      expect(DateTime.now().difference(item.modified!).inMinutes, 0);
+    });
+
     test('on a drive that isn’t plugged in can’t be reached', () async {
       final chosen = Directory('${tmp.path}/gone');
       final drive = FolderDrive(Directory('${chosen.path}/b'), inside: chosen);

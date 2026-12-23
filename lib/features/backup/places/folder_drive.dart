@@ -126,8 +126,11 @@ class FolderDrive extends SyncDrive {
   }
 
   @override
-  Future<String> upload(String path, File source) =>
-      _put(path, (f) => source.copy(f.path));
+  Future<String> upload(String path, File source) => _put(path, (f) async {
+    // Windows gives a copy the date of the original: one just put in must
+    // not look long unused to another device.
+    await (await source.copy(f.path)).setLastModified(DateTime.now());
+  });
 
   Future<String> _put(String path, Future<void> Function(File f) fill) =>
       _do(() async {
