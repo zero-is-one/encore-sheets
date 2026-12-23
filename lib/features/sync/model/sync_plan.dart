@@ -181,7 +181,8 @@ class SidePlan {
         e.key as String: (e.value as Map).cast(),
     })
     ..layers.addAll(((j['layers'] as Map?) ?? const {}).cast())
-    ..audio = j['audio'] != false;
+    ..audio = j['audio'] != false
+    ..oldTurns.addAll([...?(j['oldTurns'] as List?)?.cast<String>()]);
 
   final List<SyncOp> ops = [];
 
@@ -198,6 +199,10 @@ class SidePlan {
   /// Whether tracks are compared: a score that gets other pages gets the
   /// page turns of its track with them.
   bool audio = true;
+
+  /// Scores whose track was left out of it: the page turns they have are
+  /// for the pages they had.
+  final Set<String> oldTurns = {};
 
   bool get isEmpty => ops.isEmpty;
 
@@ -244,6 +249,7 @@ class SidePlan {
     'stamps': stamps,
     'layers': layers,
     if (!audio) 'audio': false,
+    if (oldTurns.isNotEmpty) 'oldTurns': [...oldTurns],
   };
 }
 
@@ -260,12 +266,14 @@ Lane laneOf(ScoreSection section) => switch (section) {
 
 /// A score whose two sides show different pages. [to]: the side that gets
 /// the other's; null when each keeps its own. [had]: the score and its
-/// pieces as each side has them, by uid.
+/// pieces as each side has them, by uid. [lost]: the pieces that go to the
+/// Trash there only because the pages it gets are without theirs.
 class OtherPages {
-  const OtherPages({required this.to, required this.had});
+  const OtherPages({required this.to, required this.had, this.lost = const {}});
 
   final SyncSide? to;
   final Map<SyncSide, Map<String, SideScore>> had;
+  final Set<String> lost;
 }
 
 /// What a sync will do to each side.

@@ -394,6 +394,48 @@ void main() {
     });
   });
 
+  test('a piece deleted with its page stays when the new pages are left '
+      'out', () async {
+    final plan = await Planner(
+      snap([book('new', pages: 3)], gone: {'i': t(3)}),
+      snap([book('old'), piece(0, 9)]),
+      twoWayNewest,
+    ).run();
+    expect(plan.there.ops.whereType<TrashScore>().single.uid, 'i');
+    final left = withoutLeftOut(plan, {
+      (side: SyncSide.there, lane: Lane.details, uid: 'a'),
+    });
+    expect(left.there.ops, isEmpty);
+  });
+
+  test('a track left out is noted: its page turns are for the old '
+      'pages', () async {
+    SideScore side(String file, int day) {
+      final b = book(file, pages: day);
+      return b.copyWith(
+        sections: {
+          ...b.sections,
+          ScoreSection.audio: SectionValue(
+            at: t(day),
+            data: {'name': 'Track', 'ms': day},
+          ),
+        },
+      );
+    }
+
+    final plan = await Planner(
+      snap([side('new', 3)]),
+      snap([side('old', 1)]),
+      twoWayNewest,
+    ).run();
+    expect(plan.there.oldTurns, isEmpty);
+    final left = withoutLeftOut(plan, {
+      (side: SyncSide.there, lane: Lane.audio, uid: 'a'),
+    });
+    expect(left.there.oldTurns, {'a'});
+    expect(SidePlan.fromJson(left.there.toJson()).oldTurns, {'a'});
+  });
+
   test('a new piece waits for the pages it was made on', () async {
     SideScore other() => score('i2', title: 'Another', parent: 'a');
     final moved = [

@@ -59,7 +59,11 @@ extension on Planner {
       final held =
           to == null ||
           leavesPieces(uid, plan.of(to).ops, had[to]!, had[to.other]!);
-      plan.otherPages[uid] = OtherPages(to: held ? null : to, had: had);
+      plan.otherPages[uid] = OtherPages(
+        to: held ? null : to,
+        had: had,
+        lost: held ? const {} : _lostPages.intersection({...had[to]!.keys}),
+      );
       if (!held) continue;
       for (final side in SyncSide.values) {
         final ops = plan.of(side).ops

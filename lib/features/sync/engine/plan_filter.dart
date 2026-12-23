@@ -22,7 +22,9 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
       out.contains((side: side, lane: lane, uid: uid));
   for (final side in SyncSide.values) {
     final from = plan.of(side);
-    final to = result.of(side)..audio = from.audio;
+    final to = result.of(side)
+      ..audio = from.audio
+      ..oldTurns.addAll(from.oldTurns);
     final droppedNew = <String>{};
     final books = {
       for (final op in from.ops)
@@ -44,6 +46,10 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
           }
           to.ops.add(op);
         case PutScore(:final score):
+          if (score.sections.containsKey(ScoreSection.audio) &&
+              left(side, Lane.audio, score.uid)) {
+            to.oldTurns.add(score.uid);
+          }
           final parts = {
             for (final e in score.sections.entries)
               if (!left(side, laneOf(e.key), score.uid)) e.key: e.value,
@@ -83,6 +89,11 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
         )) {
       continue;
     }
+    // On the pages that stay, they aren't gone.
+    result
+        .of(to)
+        .ops
+        .removeWhere((o) => o is TrashScore && pages.lost.contains(o.uid));
     for (final side in SyncSide.values) {
       holdPages(uid, result.of(side).ops, pages.had[side]!);
     }
