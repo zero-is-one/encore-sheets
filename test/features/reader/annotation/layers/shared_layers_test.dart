@@ -23,6 +23,17 @@ const _old = {
 };
 
 void main() {
+  test("a copy of another device's version is one too", () {
+    final kept = AnnotationLayer(
+      'From iPad',
+      id: AnnotationLayer.keptId('f' * 12),
+    );
+    final copies = [for (var i = 0; i < 20; i++) kept.copy().id];
+    expect(copies.every(AnnotationLayer.isKept), isTrue);
+    expect({...copies, kept.id}, hasLength(21));
+    expect(AnnotationLayer.isKept(AnnotationLayer('Mine').copy().id), isFalse);
+  });
+
   setUp(() {
     Library.shared = Library.sample();
     ScoreInk.clearCache();
