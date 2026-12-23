@@ -159,6 +159,33 @@ void main() {
     await closeReader(tester);
   });
 
+  testWidgets('pages stay put while the app is hidden', (tester) async {
+    void app(List<AppLifecycleState> states) =>
+        states.forEach(tester.binding.handleAppLifecycleStateChanged);
+    app([AppLifecycleState.resumed]);
+    openPdf(a, FakePdf(12));
+    await pumpReader(tester, [a]);
+    DisplayModes.live.pageSeconds = 1;
+    readerView(tester).onGesture!(ReaderGesture.hold);
+    // Timed by real time, a fifth of a second at most a tick.
+    Future<void> ticks(int count) async {
+      for (var i = 0; i < count; i++) {
+        sleep(const Duration(milliseconds: 210));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    app([AppLifecycleState.inactive, AppLifecycleState.hidden]);
+    await ticks(8);
+    app([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    // Turns that came due meanwhile would show now.
+    await frames(tester, 30);
+    expect(readerView(tester).page, 0);
+    await ticks(8);
+    expect(readerView(tester).page, greaterThan(0));
+    await closeReader(tester);
+  });
+
   testWidgets('in steps, a drag is left alone and its wait starts over', (
     tester,
   ) async {
