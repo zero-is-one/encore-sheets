@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:archive/archive_io.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -7,16 +9,15 @@ import '../known_problem.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
 import 'library_arrival.dart';
+import 'recovery_plan.dart';
 import 'restore_files.dart';
-
-/// What a library's database says about a score.
-typedef KnownScore = ({String uid, String title, String composer, int pages});
 
 /// The files of a recovery (`LibraryRecovery`): reading them, and putting
 /// the recovered library in place. Runs in background isolates.
 abstract final class RecoveryFiles {
-  /// What can still be read of the scores in the damaged database at
-  /// [path]: from the first on until the damage, then from the last back.
+  /// What can still be read of the scores (the Trash's included) in the
+  /// database at [path], by id: from the first on until the damage, then
+  /// from the last back.
   static Map<int, KnownScore> salvage(String path) {
     final out = <int, KnownScore>{};
     if (!File(path).existsSync()) return out;
@@ -26,8 +27,8 @@ abstract final class RecoveryFiles {
       for (final order in ['ASC', 'DESC']) {
         try {
           final rows = db.prepare(
-            'SELECT id, uid, title, composer, pages FROM scores '
-            'ORDER BY id $order',
+            'SELECT id, uid, title, composer, pages, added_at, file '
+            'FROM scores ORDER BY id $order',
           );
           try {
             final cursor = rows.selectCursor();
@@ -38,12 +39,17 @@ abstract final class RecoveryFiles {
                 final String title,
                 final String composer,
                 final int pages,
+                final String? added,
+                final String? file,
               ]) {
                 out[id] = (
+                  id: id,
                   uid: uid,
                   title: title,
                   composer: composer,
                   pages: pages < 1 ? 1 : pages,
+                  added: added,
+                  file: file ?? 'scores/$id.pdf',
                 );
               }
             }
@@ -78,16 +84,62 @@ abstract final class RecoveryFiles {
     }
   }
 
+  /// The files the backup [zip] would put in [root]: those there just so
+  /// already ([same]), and the PDFs among the others ([incoming]). [used]
+  /// is the highest score id either has used.
+  static Future<({Set<String> same, Set<String> incoming, int used})> compare(
+    String zip,
+    String root,
+  ) async {
+    final same = <String>{};
+    final incoming = <String>{};
+    final ids = File('$root/$_ids');
+    var used = ids.existsSync() ? _erasedIn(ids.readAsBytesSync()) : 0;
+    final input = InputFileStream(zip);
+    try {
+      for (final f in ZipDecoder().decodeStream(input).files) {
+        final rel = f.name.replaceAll(r'\', '/');
+        if (!f.isFile || !BackupContents.isInside(rel)) continue;
+        if (rel == _ids) used = math.max(used, _erasedIn(f.content));
+        final here = File('$root/$rel');
+        if (here.existsSync() &&
+            here.lengthSync() == f.size &&
+            getCrc32(here.readAsBytesSync()) == f.crc32) {
+          same.add(rel);
+        } else if (RecoveryPlan.idOf(rel) != null) {
+          incoming.add(rel);
+        }
+      }
+    } finally {
+      await input.close();
+    }
+    return (same: same, incoming: incoming, used: used);
+  }
+
+  /// The highest id an erased score had (`LibraryTrash`).
+  static const _ids = 'score_ids.json';
+
+  static int _erasedIn(List<int> json) {
+    try {
+      return (jsonDecode(utf8.decode(json)) as Map)['erased'] as int? ?? 0;
+    } on Object {
+      return 0;
+    }
+  }
+
   /// Puts the database [fresh] in the library folder [root], with the other
-  /// files of the backup [zip] (null: none) and the mark [arrival]. All of
-  /// it is unpacked beside the library first, and what it replaces is kept
-  /// ([LibraryArrival.aside]): when it fails, or the app is closed part-way,
-  /// everything is as it was, or in place.
+  /// files of the backup [zip] (null: none), but for those in [same], and
+  /// the mark [arrival]; [out] makes room. All of it is unpacked beside the
+  /// library first, and what it replaces is kept ([LibraryArrival.aside]):
+  /// when it fails, or the app is closed part-way, everything is as it was,
+  /// or in place.
   static Future<void> putIn(
     String root, {
     required String fresh,
     required String? zip,
     required LibraryArrival arrival,
+    Set<String> same = const {},
+    List<String> out = const [],
   }) async {
     final swap = RestoreFiles(root)..begin();
     final staging = swap.staging.path;
@@ -96,10 +148,11 @@ abstract final class RecoveryFiles {
       arrival.write(staging);
       final others = zip == null
           ? const <String>[]
-          : await _unpackOthers(zip, root, staging);
+          : await _unpackOthers(zip, root, staging, same);
       swap.swap(
         old: [
           for (final end in ['', '-wal', '-shm']) '${LibraryDb.fileName}$end',
+          ...out,
         ],
         incoming: [LibraryDb.fileName, LibraryArrival.fileName, ...others],
       );
@@ -110,11 +163,12 @@ abstract final class RecoveryFiles {
 
   /// Unpacks the other files of the backup [zip] in [staging], but for this
   /// device's own and its settings (the shared layers aside), and those in
-  /// [root] already. Returns their names.
+  /// [root] already ([same]). Returns their names.
   static Future<List<String>> _unpackOthers(
     String zip,
     String root,
     String staging,
+    Set<String> same,
   ) async {
     final out = <String>[];
     final input = InputFileStream(zip);
@@ -124,6 +178,8 @@ abstract final class RecoveryFiles {
         if (!f.isFile || rel == LibraryDb.fileName) continue;
         if (!BackupContents.isInside(rel)) continue;
         if (BackupContents.deviceOnly.contains(rel)) continue;
+        // The PDFs it lists for deleting may be other scores' here.
+        if (rel == 'files_to_erase.json' || same.contains(rel)) continue;
         final here = File('$root/$rel');
         final to = File('$staging/$rel')..parent.createSync(recursive: true);
         if (here.existsSync()) {
@@ -140,10 +196,6 @@ abstract final class RecoveryFiles {
             continue;
           }
           if (BackupContents.partOf(rel) != null) continue;
-          if (here.lengthSync() == f.size &&
-              getCrc32(here.readAsBytesSync()) == f.crc32) {
-            continue;
-          }
         }
         _write(f, to.path);
         out.add(rel);

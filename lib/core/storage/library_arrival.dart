@@ -19,15 +19,23 @@ typedef DevicePdf = ({
 /// and saved: what a library needs then is done at the next launch when the
 /// app is closed before.
 class LibraryArrival {
-  const LibraryArrival({this.aside, this.pdfs = const []});
+  const LibraryArrival({
+    this.aside,
+    this.pdfs = const [],
+    this.moved = const {},
+  });
 
   /// Where a recovery keeps what it replaced: a folder in [damaged], beside
   /// the library folder. Null for a restore, which deletes it.
   final String? aside;
 
-  /// This device's PDFs: those the recovered library doesn't know become
-  /// scores of their own.
+  /// The PDFs on this device the recovered library doesn't know: they
+  /// become scores of their own.
   final List<DevicePdf> pdfs;
+
+  /// This device's PDFs that come back from [aside] under another name,
+  /// their own being another score's in the recovered library.
+  final Map<String, String> moved;
 
   static const fileName = 'arrived.json';
   static const damaged = 'damaged';
@@ -45,6 +53,7 @@ class LibraryArrival {
       final j = jsonDecode(f.readAsStringSync()) as Map;
       return LibraryArrival(
         aside: j['aside'] as String?,
+        moved: ((j['moved'] as Map?) ?? const {}).cast(),
         pdfs: [
           for (final p in (j['pdfs'] as List?) ?? const [])
             (
@@ -66,6 +75,7 @@ class LibraryArrival {
   void write(String dir) => File('$dir/$fileName').writeAsStringSync(
     jsonEncode({
       'aside': ?aside,
+      if (moved.isNotEmpty) 'moved': moved,
       if (pdfs.isNotEmpty)
         'pdfs': [
           for (final p in pdfs)

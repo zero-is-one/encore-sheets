@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' as math;
 
 import 'package:archive/archive_io.dart';
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,7 @@ import 'library_arrival.dart';
 import 'library_check.dart';
 import 'library_recovery_files.dart';
 import 'library_replaced.dart';
+import 'recovery_plan.dart';
 import 'restore_files.dart';
 import 'save_trouble.dart';
 
@@ -165,19 +167,18 @@ abstract final class LibraryRecovery {
     return out..sort((a, b) => b.made.compareTo(a.made));
   }
 
-  /// The library's PDFs on this device, by score id.
-  static Map<int, File> _pdfs() {
+  /// The library's PDFs on this device ("scores/3.pdf").
+  static List<String> _pdfs() {
     final dir = Directory('${AppStorage.root!.path}${_sep}scores');
-    if (!dir.existsSync()) return const {};
-    return {
+    if (!dir.existsSync()) return const [];
+    return [
       for (final e in dir.listSync())
         if (e is File)
-          if (_pdfName.firstMatch(e.uri.pathSegments.last) case final m?)
-            int.parse(m[1]!): e,
-    };
+          if ('scores/${e.uri.pathSegments.last}' case final path
+              when RecoveryPlan.isOwn(path))
+            path,
+    ];
   }
-
-  static final _pdfName = RegExp(r'^(\d+)\.pdf$');
 
   static int get pdfCount => _pdfs().length;
 
@@ -255,20 +256,32 @@ abstract final class LibraryRecovery {
     _delete(fresh);
     try {
       await make(fresh);
-      final arrival = LibraryArrival(
-        aside: DateTime.now().toIso8601String().replaceAll(':', '.'),
-        pdfs: await _named(nameFor),
-      );
       final root = AppStorage.root!.path;
       final db = fresh.path;
+      final found = zip == null
+          ? (same: const <String>{}, incoming: const <String>{}, used: 0)
+          : await Isolate.run(() => RecoveryFiles.compare(zip, root));
+      final plan = await _plan(db, found, nameFor);
+      final arrival = LibraryArrival(
+        aside: DateTime.now().toIso8601String().replaceAll(':', '.'),
+        pdfs: await _counted(plan),
+        moved: plan.moved,
+      );
+      final out = plan.out;
       // Backups keep the last copy of the library that's going.
       final base = _base.path;
       final now = DateTime.now();
       LibraryReplaced.add(base, now);
       try {
         await Isolate.run(
-          () =>
-              RecoveryFiles.putIn(root, fresh: db, zip: zip, arrival: arrival),
+          () => RecoveryFiles.putIn(
+            root,
+            fresh: db,
+            zip: zip,
+            arrival: arrival,
+            same: found.same,
+            out: out,
+          ),
         );
       } on Object {
         LibraryReplaced.remove(base, now);
@@ -296,20 +309,41 @@ abstract final class LibraryRecovery {
     }
   }
 
-  /// This device's PDFs, named as the damaged library still names them, else
-  /// by [nameFor].
-  static Future<List<DevicePdf>> _named(String Function(int id) nameFor) async {
+  /// What to do with this device's PDFs as the database [fresh] comes in.
+  static Future<RecoveryPlan> _plan(
+    String fresh,
+    ({Set<String> same, Set<String> incoming, int used}) found,
+    String Function(int id) nameFor,
+  ) async {
     final old = _db.path;
-    final known = await Isolate.run(() => RecoveryFiles.salvage(old));
+    final (known, copy) = await Isolate.run(
+      () => (RecoveryFiles.salvage(old), RecoveryFiles.salvage(fresh)),
+    );
+    final byFile = {for (final s in known.values) ?s.file: s};
+    return RecoveryPlan(
+      here: {for (final path in _pdfs()) path: byFile[path]},
+      copy: copy.values,
+      incoming: found.incoming,
+      same: found.same,
+      nameFor: nameFor,
+      used: [found.used, ...known.keys].reduce(math.max),
+    );
+  }
+
+  /// The PDFs of [plan] that become scores, with their pages counted.
+  static Future<List<DevicePdf>> _counted(RecoveryPlan plan) async {
+    final from = {for (final e in plan.moved.entries) e.value: e.key};
     return [
-      for (final MapEntry(key: id, value: file) in _pdfs().entries)
+      for (final p in plan.pdfs)
         (
-          id: id,
-          path: 'scores/${file.uri.pathSegments.last}',
-          uid: known[id]?.uid ?? '',
-          title: known[id]?.title ?? nameFor(id),
-          composer: known[id]?.composer ?? '',
-          pages: known[id]?.pages ?? await _countPages(file),
+          id: p.id,
+          path: p.path,
+          uid: p.uid,
+          title: p.title,
+          composer: p.composer,
+          pages:
+              p.pages ??
+              await _countPages(AppStorage.file(from[p.path] ?? p.path)),
         ),
     ];
   }
@@ -321,6 +355,7 @@ abstract final class LibraryRecovery {
   static Future<int> _arrive() async {
     final arrival = LibraryArrival.read(AppStorage.root!.path);
     if (arrival?.aside == null) return 0;
+    _bringBack(arrival!);
     final lib = Library.shared;
     final ids = {
       for (final s in lib.scores) s.id,
@@ -331,14 +366,14 @@ abstract final class LibraryRecovery {
       for (final t in lib.trash) t.score.uid,
     };
     final lost = [
-      for (final p in arrival!.pdfs)
+      for (final p in arrival.pdfs)
         if (!ids.contains(p.id) && AppStorage.file(p.path).existsSync())
           Score(
             id: p.id,
             uid: p.uid.isEmpty || !uids.add(p.uid) ? '' : p.uid,
             title: p.title,
             composer: p.composer,
-            pages: p.pages ?? 1,
+            pages: p.pages ?? await _countPages(AppStorage.file(p.path)) ?? 1,
             addedAt: DateTime.now(),
             file: p.path,
           ),
@@ -352,7 +387,22 @@ abstract final class LibraryRecovery {
     return lost.length;
   }
 
-  static Future<int> _countPages(File pdf) async {
+  /// Moves the PDFs that take another name in the recovered library back in
+  /// under it.
+  static void _bringBack(LibraryArrival arrival) {
+    if (arrival.moved.isEmpty) return;
+    final aside = '${_base.path}/${LibraryArrival.damaged}/${arrival.aside}';
+    for (final MapEntry(key: from, value: to) in arrival.moved.entries) {
+      final f = File('$aside/$from');
+      final here = AppStorage.file(to);
+      if (f.existsSync() && !here.existsSync()) f.renameSync(here.path);
+    }
+    Library.invalidateFiles();
+  }
+
+  /// The pages of [pdf]; null when there's none.
+  static Future<int?> _countPages(File pdf) async {
+    if (!pdf.existsSync()) return null;
     try {
       final doc = await PdfDocument.openFile(pdf.path);
       final n = doc.pages.length;

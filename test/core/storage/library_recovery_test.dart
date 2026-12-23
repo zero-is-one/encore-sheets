@@ -237,6 +237,54 @@ void main() {
     expect(Directory('${tmp.path}/damaged').existsSync(), isFalse);
   });
 
+  test('a copy of another library never takes this one’s PDFs, with or '
+      'without its own', () async {
+    Map<String, String?> music() => {
+      for (final s in Library.shared.scores)
+        s.title: switch (Library.pathOf(s)) {
+          final path? => File(path).readAsStringSync(),
+          _ => null,
+        },
+    };
+    await fill(2);
+    final zip = File('${tmp.path}/b.zip');
+    await Backups.writeFull(zip);
+    await Backups.snapshot(Backups.beforeRestore);
+    // Another library since, with the same ids.
+    await Library.replaceWith(
+      Library.fromJson({
+        'scores': [
+          for (var i = 1; i <= 3; i++)
+            Score(
+              id: i,
+              title: 'Theirs $i',
+              composer: '',
+              file: 'scores/$i.pdf',
+            ).toJson(),
+        ],
+      }),
+    );
+    for (var i = 1; i <= 3; i++) {
+      AppStorage.file('scores/$i.pdf').writeAsStringSync('their $i');
+    }
+    await quit();
+    final theirs = {for (var i = 1; i <= 3; i++) 'Theirs $i': 'their $i'};
+    final other = freeze();
+    for (final (copy, dir, mine) in [
+      ((await Backups.snapshots()).single.file, tmp, null),
+      (zip, other, 'pdf'),
+    ]) {
+      await AppStorage.locate(dir: dir);
+      final done = await LibraryRecovery.restore(copy, nameFor: _name);
+      expect(done, (scores: 5, fromPdfs: 3));
+      expect(music(), {
+        for (var i = 1; i <= 2; i++) 'Study $i': mine == null ? null : 'pdf $i',
+        ...theirs,
+      });
+      await quit();
+    }
+  });
+
   test('a copy that is damaged, or no backup, changes nothing', () async {
     await fill(1);
     await quit();
