@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:crypto/crypto.dart';
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/features/ai/ai_models.dart';
 import 'package:encore_sheets/features/ai/ai_store.dart';
@@ -186,6 +188,32 @@ void main() {
     final result = (jsonDecode(init.body) as Map)['result'] as Map;
     expect(result['protocolVersion'], '2025-06-18');
     expect(AiStore.shared.assistants.single.name, 'Claude Desktop');
+  });
+
+  test('the code page says who asks and all it may do', () async {
+    final reg = await client.send(
+      'POST',
+      '/register',
+      body: jsonEncode({
+        'client_name': '<b>Claude</b>',
+        'redirect_uris': ['http://localhost:3334/oauth/callback'],
+      }),
+    );
+    final query = {
+      'response_type': 'code',
+      'client_id': (jsonDecode(reg.body) as Map)['client_id'] as String,
+      'redirect_uri': 'http://localhost:3334/oauth/callback',
+      'code_challenge': 'x',
+      'code_challenge_method': 'S256',
+    };
+    final page = await client.send(
+      'GET',
+      '/authorize?${Uri(queryParameters: query).query}',
+    );
+    expect(page.body, contains('calls itself “&lt;b&gt;Claude&lt;'));
+    expect(page.body, isNot(contains('<b>')));
+    final about = lookupAppLocalizations(const Locale('en')).settingsAiAbout;
+    expect(page.body, contains(const HtmlEscape().convert(about)));
   });
 
   test('tools/list, notifications and list_scores', () async {

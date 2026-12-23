@@ -1,6 +1,12 @@
 import 'dart:convert';
+import 'dart:ui';
+
+import '../../core/l10n/l10n.dart';
 
 const _esc = HtmlEscape();
+
+/// These pages are in English.
+final _l10n = lookupAppLocalizations(const Locale('en'));
 
 const _style = '''
 <style>
@@ -27,8 +33,14 @@ String _page(String title, String body) =>
 
 /// The browser page where the user types the connection code to let an
 /// assistant in. [params] are the authorization request's, sent back with
-/// the code.
-String codePage(Map<String, String> params, {String? error}) {
+/// the code. [client] is what the app asking calls itself, which nothing
+/// vouches for.
+String codePage(Map<String, String> params, {String? client, String? error}) {
+  var name = (client ?? '').trim();
+  if (name.length > 80) name = '${name.substring(0, 80)}…';
+  final who = name.isEmpty
+      ? 'An app that doesn’t give its name'
+      : 'An app that calls itself “${_esc.convert(name)}”';
   final hidden = [
     for (final e in params.entries)
       if (e.key != 'code')
@@ -38,10 +50,10 @@ String codePage(Map<String, String> params, {String? error}) {
   return _page(
     'Connect to Encore Sheets',
     '<h1>Connect to Encore Sheets</h1>'
+        '<p>$who asks to connect. Only let it in if you started this.</p>'
         '<p>Enter the connection code shown in Encore Sheets › Tools › '
-        'Connect an AI. The assistant will be able to '
-        'see score and setlist titles, make and change setlists and '
-        'scores’ details, and back up your library.</p>'
+        'Connect an AI.</p>'
+        '<p>${_esc.convert(_l10n.settingsAiAbout)}</p>'
         '${error == null ? '' : '<p class="error">${_esc.convert(error)}</p>'}'
         '<form method="post" action="/authorize">$hidden'
         '<input type="text" name="code" placeholder="123 456" '

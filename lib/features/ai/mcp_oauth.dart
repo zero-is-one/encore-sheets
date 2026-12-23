@@ -26,7 +26,7 @@ typedef _Grant = ({
 class McpOAuth {
   /// Registered clients' names and redirect addresses (in memory: clients
   /// register again after the app restarts).
-  final Map<String, ({String name, List<String> redirects})> _clients = {};
+  final Map<String, ({String? name, List<String> redirects})> _clients = {};
   final Map<String, _Grant> _grants = {};
 
   /// Handles [req] if it's a pairing address; false if it isn't one.
@@ -78,8 +78,9 @@ class McpOAuth {
       return sendJson(req, 400, {'error': 'invalid_client_metadata'});
     }
     final id = randomToken(16);
-    final name = body['client_name'] as String? ?? 'Assistant';
-    _clients[id] = (name: name, redirects: redirects);
+    final given = body['client_name'] as String?;
+    final name = given ?? 'Assistant';
+    _clients[id] = (name: given, redirects: redirects);
     await sendJson(req, 201, {
       'client_id': id,
       'client_name': name,
@@ -112,7 +113,10 @@ class McpOAuth {
         q['response_type'] != 'code') {
       return sendHtml(req, 400, errorPage('This connection link is invalid.'));
     }
-    if (req.method == 'GET') return sendHtml(req, 200, codePage(q));
+    final client = _clients[q['client_id']]?.name;
+    if (req.method == 'GET') {
+      return sendHtml(req, 200, codePage(q, client: client));
+    }
     final store = AiStore.shared;
     if (!store.redeemCode(q['code'] ?? '')) {
       return sendHtml(
@@ -120,6 +124,7 @@ class McpOAuth {
         200,
         codePage(
           q,
+          client: client,
           error: store.codeValid
               ? "That code doesn't match. Check it in Encore Sheets."
               : 'No connection code is active. Generate one in Encore '
@@ -131,7 +136,7 @@ class McpOAuth {
     _grants[grant] = (
       redirectUri: redirect,
       challenge: challenge,
-      name: _clients[q['client_id']]?.name ?? 'Assistant',
+      name: client ?? 'Assistant',
       expires: DateTime.now().add(const Duration(minutes: 5)),
     );
     final back = Uri.parse(redirect);
