@@ -6,6 +6,8 @@ import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/marks/score_openers.dart';
+import 'package:encore_sheets/features/reader/practice/practice_store.dart';
+import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -138,5 +140,36 @@ void main() {
     await AppStorage.flush();
     expect(at(s.id, ScoreSection.audio), audio);
     expect(at(s.id, ScoreSection.details).isAfter(audio), isTrue);
+  });
+
+  test('a first save of settings as they start out dates no details', () async {
+    final s = Library.shared.scores.first;
+    final before = at(s.id, ScoreSection.details);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    final m = Metronome();
+    addTearDown(m.dispose);
+    // As older versions of the app save them.
+    AppStorage.write('practice/${s.id}', {
+      'metronome': m.toJson(),
+      'takes': <Object?>[],
+    });
+    await AppStorage.flush();
+    expect(at(s.id, ScoreSection.details), before);
+    AppStorage.write('practice/${s.id}', {
+      'metronome': {...m.toJson(), 'bpm': 133},
+      'takes': <Object?>[],
+    });
+    await AppStorage.flush();
+    expect(at(s.id, ScoreSection.details).isAfter(before), isTrue);
+  });
+
+  test('recording a take saves no settings nobody changed', () {
+    final s = Library.shared.scores.first;
+    final t = PracticeTools(scoreId: s.id);
+    addTearDown(t.dispose);
+    PracticeStore.save(s.id, t);
+    final saved = AppStorage.read('practice/${s.id}')!;
+    expect(saved.keys, isNot(contains('metronome')));
+    expect(saved.keys, isNot(contains('tuner')));
   });
 }
