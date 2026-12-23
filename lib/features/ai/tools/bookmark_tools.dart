@@ -258,6 +258,12 @@ abstract final class BookmarkTools {
         own: own,
       );
     });
+    if ({for (final e in edits) e.bookmark}.length < edits.length) {
+      throw ToolError(
+        'The same index is given twice: put everything to change about a '
+        'bookmark in one change',
+      );
+    }
     BackupTools.guard(args, by);
     for (final e in edits) {
       e.bookmark

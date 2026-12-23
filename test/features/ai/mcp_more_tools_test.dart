@@ -75,6 +75,29 @@ void main() {
     expect(other.status, isNot(200));
   });
 
+  test('one bookmark changed twice at once is refused whole', () async {
+    final token = await pair();
+    final book = Library.shared.scores.firstWhere((s) => !s.isItem);
+    final marks = ScoreMarks.of(book.id);
+    marks.bookmarks
+      ..clear()
+      ..add(Bookmark(title: 'Trio', start: 0, color: const Color(0xFFF5B841)));
+    addTearDown(() => ScoreMarks.forget(book.id));
+    final listed = await client.tool('list_bookmarks', token, {
+      'score_id': book.id,
+    });
+    final r = await client.tool('update_bookmarks', token, {
+      'score_id': book.id,
+      'fingerprint': listed['fingerprint'],
+      'changes': [
+        {'index': 0, 'title': 'Minuet'},
+        {'index': 0, 'first_page': 1},
+      ],
+    });
+    expect(r['error'], contains('twice'));
+    expect(marks.bookmarks.single.title, 'Trio');
+  });
+
   test('bookmarks: add pieces of a book, list, remove', () async {
     final token = await pair();
     final book = Library.shared.scores.firstWhere(
