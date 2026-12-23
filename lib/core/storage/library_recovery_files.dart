@@ -27,7 +27,7 @@ abstract final class RecoveryFiles {
       for (final order in ['ASC', 'DESC']) {
         try {
           final rows = db.prepare(
-            'SELECT id, uid, title, composer, pages, added_at, file '
+            'SELECT id, uid, title, composer, pages, added_at, file, parent '
             'FROM scores ORDER BY id $order',
           );
           try {
@@ -41,6 +41,7 @@ abstract final class RecoveryFiles {
                 final int pages,
                 final String? added,
                 final String? file,
+                final String parent,
               ]) {
                 out[id] = (
                   id: id,
@@ -49,7 +50,8 @@ abstract final class RecoveryFiles {
                   composer: composer,
                   pages: pages < 1 ? 1 : pages,
                   added: added,
-                  file: file ?? 'scores/$id.pdf',
+                  // A piece shows its book's.
+                  file: file ?? (parent.isEmpty ? 'scores/$id.pdf' : null),
                 );
               }
             }
