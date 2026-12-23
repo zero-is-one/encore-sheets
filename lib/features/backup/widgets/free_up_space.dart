@@ -193,16 +193,19 @@ class _FreeUpSpaceState extends State<FreeUpSpace> {
             onCancel: () => setState(() => _asking = false),
           )
         else
-          AmberButton(
-            label: l10n.freeUpDelete(older.length, size(_spare(found))),
-            height: 44,
-            radius: 12,
-            expand: true,
-            // Not while something is being saved: that deletes older ones
-            // itself.
-            onTap: _deleting || _places.running != null
-                ? null
-                : () => setState(() => _asking = true),
+          ListenableBuilder(
+            listenable: _places,
+            builder: (context, _) => AmberButton(
+              label: l10n.freeUpDelete(older.length, size(_spare(found))),
+              height: 44,
+              radius: 12,
+              expand: true,
+              // Not while something is being saved: that deletes older ones
+              // itself.
+              onTap: _deleting || _places.running != null
+                  ? null
+                  : () => setState(() => _asking = true),
+            ),
           ),
         if (found.all.any((c) => c.kept)) ...[
           const SizedBox(height: 10),
