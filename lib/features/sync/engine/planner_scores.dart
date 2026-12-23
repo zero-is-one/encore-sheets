@@ -177,6 +177,7 @@ extension on Planner {
               sections: parts,
             ),
             isNew: true,
+            keepsNewer: options.rule == MergeRule.newest,
           ),
         );
     _log(SyncEventKind.adding, name: x.title, uid: x.uid, side: side);

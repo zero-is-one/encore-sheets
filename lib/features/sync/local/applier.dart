@@ -23,6 +23,7 @@ import '../../reader/marks/score_marks.dart';
 import '../../reader/practice/practice_tools.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../trash/earlier_version_actions.dart';
+import '../engine/hold_pages.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
@@ -32,6 +33,7 @@ import 'section_stamper.dart';
 import 'stamp_sync.dart';
 
 part 'applier_parts.dart';
+part 'applier_trashed.dart';
 
 /// A file sync can put in the library: received (staged) or already here.
 typedef FileSource = File? Function(String hash);
@@ -52,6 +54,10 @@ class LocalApplier {
 
   /// Ids for the new scores ([LibrarySync.holdScoreIds]).
   List<int> _newIds = const [];
+
+  /// Scores that came back over a copy in the Trash with other pages, by
+  /// uid: whether they got the ones sent.
+  final _pagesTaken = <String, bool>{};
 
   /// Scores whose practice settings or track were written.
   final _practice = <int>{};
@@ -83,7 +89,13 @@ class LocalApplier {
       final puts = _ScorePuts(lib);
       var changed = 0;
       final renamed = <String, String>{};
-      for (final op in plan.ops) {
+      bool book(SyncOp op) => op is PutScore && !op.score.isItem;
+      for (final op in [
+        ...plan.ops.whereType<ReUid>(),
+        // Before their pieces, which show their pages.
+        ...plan.ops.where(book),
+        ...plan.ops.where((o) => o is! ReUid && !book(o)),
+      ]) {
         // Scores put in a row go into the library together.
         if (op is! PutScore) puts.flush();
         switch (op) {

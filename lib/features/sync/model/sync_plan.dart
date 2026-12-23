@@ -33,6 +33,7 @@ sealed class SyncOp {
       'put' => PutScore(
         SideScore.fromJson(j['uid']! as String, (j['score']! as Map).cast()),
         isNew: j['new'] == true,
+        keepsNewer: j['keep'] == true,
       ),
       'trash' => TrashScore(
         uid: j['uid']! as String,
@@ -60,10 +61,14 @@ sealed class SyncOp {
 
 /// Adds score [score], or replaces the parts of it [score] carries.
 class PutScore extends SyncOp {
-  const PutScore(this.score, {required this.isNew});
+  const PutScore(this.score, {required this.isNew, this.keepsNewer = false});
 
   final SideScore score;
   final bool isNew;
+
+  /// A new score that side has in its Trash comes back with the parts that
+  /// were changed later there. (Else it's replaced, as a backup asks for.)
+  final bool keepsNewer;
 
   Set<ScoreSection> get sections => score.sections.keys.toSet();
 
@@ -72,6 +77,7 @@ class PutScore extends SyncOp {
     'op': 'put',
     'uid': score.uid,
     'new': isNew,
+    if (keepsNewer) 'keep': true,
     'score': score.toJson(),
   };
 }

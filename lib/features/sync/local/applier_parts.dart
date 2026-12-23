@@ -7,7 +7,11 @@ extension on LocalApplier {
   Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
     final existing = puts.byUid(incoming.uid);
-    final parts = incoming.sections;
+    final trashed =
+        op.isNew && existing != null && puts.lib.isTrashed(existing.id);
+    final parts = op.keepsNewer && trashed
+        ? await _newerThan(existing, incoming)
+        : incoming.sections;
     if (existing == null && !_canShow(parts[ScoreSection.document])) {
       onEvent?.call(SyncEvent(SyncEventKind.noPdf, name: incoming.title));
       return false;
@@ -22,6 +26,9 @@ extension on LocalApplier {
         );
     if (existing != null) {
       await _keepVersion(existing, parts[ScoreSection.document]);
+      if (!op.isNew && !s.isItem && parts.containsKey(ScoreSection.document)) {
+        _pagesTaken[s.uid] = true;
+      }
     }
     for (final MapEntry(key: section, value: v) in parts.entries) {
       s = switch (section) {

@@ -28,6 +28,24 @@ SectionValue? _withPart(
   return SectionValue(at: at ?? v.at, data: data, by: v.by);
 }
 
+/// Part [section] of a score ([v]) with what's made for its pages, bookmarks
+/// and page turns, as in [on]: those pages are the ones shown.
+SectionValue? partOnPages(
+  ScoreSection section,
+  SectionValue? v,
+  SectionValue? on,
+) => switch (section) {
+  ScoreSection.document || ScoreSection.annotations => on,
+  ScoreSection.details => marksOfDetails(v, on),
+  ScoreSection.audio => _withPart(
+    v,
+    v != null && _sameTrack(v, on) ? on : null,
+    'cues',
+    null,
+  ),
+  _ => v,
+};
+
 /// Whether score [mine] has markings ([ink]) or marks of its own that would
 /// end up on other music with the other side's PDF: not the ones that side
 /// ([theirs]) has.
@@ -59,17 +77,7 @@ void holdPages(List<SyncOp> ops, Map<String, SideScore> had) {
     final parts = <ScoreSection, SectionValue>{};
     for (final MapEntry(key: section, value: v) in op.score.sections.entries) {
       final was = own.sections[section];
-      final now = switch (section) {
-        ScoreSection.document || ScoreSection.annotations => null,
-        ScoreSection.details => marksOfDetails(v, was),
-        ScoreSection.audio => _withPart(
-          v,
-          _sameTrack(v, was) ? was : null,
-          'cues',
-          null,
-        ),
-        _ => v,
-      };
+      final now = partOnPages(section, v, was);
       if (now != null && now.key != was?.key) parts[section] = now;
     }
     if (parts.isEmpty) {
