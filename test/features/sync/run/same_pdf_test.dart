@@ -106,6 +106,29 @@ void main() {
     expect(d.score.rating, 4);
   });
 
+  test('what was entered right away wins over such an import, also when it '
+      'has such crops itself', () async {
+    Future<void> crop(Score s) async {
+      ScoreMarks.of(s.id)
+        ..crops[1] = const Rect.fromLTRB(0.1, 0.1, 0.9, 0.9)
+        ..changed();
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+
+    await d.on('a');
+    final s = await d.import();
+    await crop(s);
+    d.lib.update(d.lib.byId(s.id).copyWith(composer: 'Bach'));
+    await d.sync();
+    await d.on('b');
+    await crop(await d.import());
+    for (final name in ['b', 'a']) {
+      await d.on(name);
+      await d.sync();
+      expect(d.score.composer, 'Bach', reason: name);
+    }
+  });
+
   for (final delete in [false, true]) {
     test(
       'stays one score when the first device ${delete ? 'deletes it' : ''

@@ -46,7 +46,13 @@ extension on Planner {
       return null;
     }
     final (here, there) = (_workedOn(a, section), _workedOn(b, section));
-    if (here == there) return null;
+    // Maybe both: what only one has was entered there.
+    if (here == there) {
+      if (here != 1) return null;
+      final (x, y) = (_hasMore(a, b), _hasMore(b, a));
+      if (x == y) return null;
+      return x ? SyncSide.here : SyncSide.there;
+    }
     return here > there ? SyncSide.here : SyncSide.there;
   }
 
@@ -65,17 +71,37 @@ extension on Planner {
     }
     final d = (v.data as Map?) ?? const {};
     final marks = (d['marks'] as Map?) ?? const {};
-    bool has(Object? x) => switch (x) {
-      final String t => t.isNotEmpty,
-      final num n => n != 0,
-      final Iterable<Object?> l => l.isNotEmpty,
-      final Map<Object?, Object?> m => m.isNotEmpty,
-      _ => x != null,
-    };
     final found = [marks['crops'], marks['bookmarks'], d['era'], d['key']];
     final own = [d['rating'], d['difficulty'], d['practice']];
-    return found.any(has) && !own.any(has) ? 1 : 2;
+    return found.any(_has) && !own.any(_has) ? 1 : 2;
   }
+
+  /// Whether the details of [a] have something in them that those of [b]
+  /// lack, but for what an import finds in the PDF by itself.
+  static bool _hasMore(SideScore a, SideScore b) {
+    Map<Object?, Object?> own(SideScore s) {
+      final d = (s.sections[ScoreSection.details]?.data as Map?) ?? const {};
+      final marks = (d['marks'] as Map?) ?? const {};
+      return {
+        for (final MapEntry(:key, :value) in d.entries)
+          if (!const {'marks', 'era', 'key'}.contains(key)) key: value,
+        for (final MapEntry(:key, :value) in marks.entries)
+          if (!const {'crops', 'bookmarks'}.contains(key)) 'marks/$key': value,
+      };
+    }
+
+    final theirs = own(b);
+    return own(a).entries.any((e) => _has(e.value) && !_has(theirs[e.key]));
+  }
+
+  static bool _has(Object? x) => switch (x) {
+    final String t => t.isNotEmpty,
+    final num n => n != 0,
+    final bool on => on,
+    final Iterable<Object?> l => l.isNotEmpty,
+    final Map<Object?, Object?> m => m.isNotEmpty,
+    _ => x != null,
+  };
 
   /// Gives this side's score [hereUid] and the other side's [thereUid] one
   /// uid: the smaller, or the one on the side that may not change. A folder
