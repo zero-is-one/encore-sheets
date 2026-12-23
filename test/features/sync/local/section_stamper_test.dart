@@ -61,13 +61,44 @@ void main() {
     AppStorage.write('marks/${s.id}', {'bookmarks': <Object?>[]});
     await AppStorage.flush();
     expect(at(s.id, ScoreSection.details), first);
-    await SectionStamper.quietly(() async {
-      AppStorage.write('marks/${s.id}', {
-        'bookmarks': <Object?>[1],
-      });
-      await AppStorage.flush();
+    SectionStamper.writeSynced('marks/${s.id}', {
+      'bookmarks': <Object?>[1],
     });
+    await AppStorage.flush();
     expect(at(s.id, ScoreSection.details), first);
+  });
+
+  test('an edit of a document sync just wrote is dated, what sync wrote '
+      'in it is not', () async {
+    final [a, b, ...] = Library.shared.scores;
+    final before = {for (final x in ScoreSection.values) x: at(a.id, x)};
+    final midi = at(b.id, ScoreSection.midi);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    SectionStamper.writeSynced('practice/${a.id}', {
+      'metronome': 90,
+      'track': {'name': 'Theirs'},
+    });
+    SectionStamper.writeSynced('midi', {
+      'scores': {
+        '${b.id}': {'output': 'Theirs'},
+      },
+    });
+    AppStorage.write('practice/${a.id}', {
+      'metronome': 100,
+      'track': {'name': 'Theirs'},
+    });
+    AppStorage.write('midi', {
+      'scores': {
+        '${a.id}': {'output': 'Mine'},
+        '${b.id}': {'output': 'Theirs'},
+      },
+    });
+    await AppStorage.flush();
+    bool dated(ScoreSection x) => at(a.id, x).isAfter(before[x]!);
+    expect(dated(ScoreSection.details), isTrue);
+    expect(dated(ScoreSection.midi), isTrue);
+    expect(dated(ScoreSection.audio), isFalse);
+    expect(at(b.id, ScoreSection.midi), midi);
   });
 
   test('a button that follows a page of another score dates nothing', () async {

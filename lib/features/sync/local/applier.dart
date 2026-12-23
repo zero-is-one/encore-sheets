@@ -27,6 +27,7 @@ import '../../reader/settings/prefs_store.dart';
 import '../../trash/earlier_version_actions.dart';
 import '../engine/hold_pages.dart';
 import '../engine/ink_merge.dart';
+import '../model/canonical.dart' show contentKey;
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
@@ -36,6 +37,7 @@ import 'section_stamper.dart';
 import 'stamp_sync.dart';
 
 part 'applier_parts.dart';
+part 'applier_puts.dart';
 part 'applier_trashed.dart';
 
 /// A file sync can put in the library: received (staged) or already here.
@@ -65,6 +67,9 @@ class LocalApplier {
   /// uid: whether they got the ones sent.
   final _pagesTaken = <String, bool>{};
 
+  /// The scores that get changes, as they were before any, by uid.
+  final _had = <String, Score>{};
+
   /// Scores whose practice settings or track were written.
   final _practice = <int>{};
 
@@ -90,139 +95,119 @@ class LocalApplier {
           .where((o) => Library.shared.scoreByUid(o.score.uid) == null)
           .length,
     );
-    return SectionStamper.quietly(() async {
-      final lib = Library.shared;
-      final puts = _ScorePuts(lib);
-      var changed = 0;
-      final renamed = <String, String>{};
-      for (final ReUid(:from, :to) in plan.ops.whereType<ReUid>()) {
-        lib.renameScoreUid(from, to);
-        renamed[from] = to;
-      }
-      bool book(SyncOp op) => op is PutScore && !op.score.isItem;
-      final books = plan.ops.where(book).cast<PutScore>();
-      // A version holds its pieces too, and the buttons that open it: all of
-      // them first, as they are.
-      for (final op in books) {
-        if (puts.byUid(op.score.uid) case final s?) {
-          final parts = await _partsOf(puts, op, plan);
-          await _keepVersion(s, parts[ScoreSection.document]);
-        }
-      }
-      for (final op in [
-        // Before their pieces, which show their pages.
-        ...books,
-        ...plan.ops.where((o) => !book(o)),
-      ]) {
-        // Scores put in a row go into the library together.
-        if (op is! PutScore) puts.flush();
-        switch (op) {
-          case ReUid():
-            break;
-          case PutScore():
-            if (await _putScore(puts, op, plan)) changed++;
-          case TrashScore(:final uid, :final at):
-            lib.trashSyncedScore(uid, at);
-            changed++;
-          case PutGroup(kind: GroupKind.library, :final group):
-            lib.putSyncedLibrary(
-              MusicLibrary(
-                uid: group.uid,
-                name: group.name,
-                updatedAt: group.at,
-                categories: categoriesFromJson(group.data['categories']),
-                folders: SetlistFolders.fromJson(group.data[libraryFoldersKey]),
-              ),
-            );
-            changed++;
-          case PutGroup(kind: GroupKind.setlist, :final group):
-            lib.putSyncedSetlist(
-              setlistFromGroup(group, lib),
-              recoveredAt: group.recovered,
-            );
-            changed++;
-          case PutGroup(kind: GroupKind.paper, :final group):
-            if (await _putPaper(group)) changed++;
-          case DeleteGroup(kind: GroupKind.paper, :final uid, :final at):
-            OwnPapers.shared.putGone(uid, at);
-            changed++;
-          case DeleteGroup(kind: GroupKind.library, :final uid, :final at):
-            lib.deleteSyncedLibrary(uid, at);
-            changed++;
-          case DeleteGroup(kind: GroupKind.setlist, :final uid, :final at):
-            lib.trashSyncedSetlist(uid, at);
-            changed++;
-        }
-      }
-      puts.flush();
-      if (renamed.isNotEmpty) {
-        renameSavedButtonScores((ref) => renamed[ref] ?? ref);
-      }
-      if (_midiChanged) MidiHub.shared.save();
-      // Layers the ink just written is on, made on the other side.
-      if (SharedLayers.adopt(plan.layers)) PrefsStore.save();
-      ScoreMarks.clearCache();
-      ScoreInk.clearCache();
-      for (final id in _practice) {
-        PracticeTools.openFor(id)?.reload();
-      }
-      lib.syncApplied();
-      await fingerprints.save();
-      // Every document written above lands in one transaction, on the
-      // library's background connection.
-      await AppStorage.flush();
-      lib.releaseScoreIds();
-      return changed;
-    }).whenComplete(() async {
+    try {
+      return await _apply(plan);
+    } finally {
       _aside.clear();
       _parts.clear();
       _pagesTaken.clear();
+      _had.clear();
       try {
         await _asideDir?.delete(recursive: true);
       } on FileSystemException {
         // A temporary folder: the system clears it.
       }
       _asideDir = null;
-    });
-  }
-}
-
-/// Scores sync puts in the library, kept here until [flush] so each put
-/// doesn't copy the library. They're found by uid ([byUid]).
-class _ScorePuts {
-  _ScorePuts(this.lib);
-
-  final Library lib;
-  final _pending = <int, Score>{};
-  Map<String, Score>? _byUid;
-
-  Map<String, Score> get _index {
-    if (_byUid case final m?) return m;
-    // As [LibrarySync.scoreByUid]: the library's first, then the Trash's.
-    final m = <String, Score>{};
-    for (final t in lib.trash) {
-      m.putIfAbsent(t.score.uid, () => t.score);
     }
-    final live = <String, Score>{};
-    for (final s in lib.scores) {
-      live.putIfAbsent(s.uid, () => s);
+  }
+
+  Future<int> _apply(SidePlan plan) async {
+    final lib = Library.shared;
+    final puts = _ScorePuts(lib);
+    var changed = 0;
+    final renamed = <String, String>{};
+    for (final ReUid(:from, :to) in plan.ops.whereType<ReUid>()) {
+      lib.renameScoreUid(from, to);
+      renamed[from] = to;
     }
-    return _byUid = m..addAll(live);
+    for (final op in plan.ops.whereType<PutScore>()) {
+      if (puts.byUid(op.score.uid) case final s?) _had[s.uid] = s;
+    }
+    bool book(SyncOp op) => op is PutScore && !op.score.isItem;
+    final books = plan.ops.where(book).cast<PutScore>();
+    // A version holds its pieces too, and the buttons that open it: all of
+    // them first, as they are.
+    for (final op in books) {
+      if (puts.byUid(op.score.uid) case final s?) {
+        final parts = await _partsOf(puts, op, plan);
+        await _keepVersion(s, parts[ScoreSection.document]);
+      }
+    }
+    for (final op in [
+      // Before their pieces, which show their pages.
+      ...books,
+      ...plan.ops.where((o) => !book(o)),
+    ]) {
+      // Scores put in a row go into the library together.
+      if (op is! PutScore) puts.flush();
+      switch (op) {
+        case ReUid():
+          break;
+        case PutScore():
+          if (await _putScore(puts, op, plan)) changed++;
+        case TrashScore(:final uid, :final at):
+          lib.trashSyncedScore(uid, at);
+          changed++;
+        case PutGroup(kind: GroupKind.library, :final group):
+          lib.putSyncedLibrary(
+            MusicLibrary(
+              uid: group.uid,
+              name: group.name,
+              updatedAt: group.at,
+              categories: categoriesFromJson(group.data['categories']),
+              folders: SetlistFolders.fromJson(group.data[libraryFoldersKey]),
+            ),
+          );
+          changed++;
+        case PutGroup(kind: GroupKind.setlist, :final group):
+          lib.putSyncedSetlist(
+            setlistFromGroup(group, lib),
+            recoveredAt: group.recovered,
+          );
+          changed++;
+        case PutGroup(kind: GroupKind.paper, :final group):
+          if (await _putPaper(group)) changed++;
+        case DeleteGroup(kind: GroupKind.paper, :final uid, :final at):
+          OwnPapers.shared.putGone(uid, at);
+          changed++;
+        case DeleteGroup(kind: GroupKind.library, :final uid, :final at):
+          lib.deleteSyncedLibrary(uid, at);
+          changed++;
+        case DeleteGroup(kind: GroupKind.setlist, :final uid, :final at):
+          lib.trashSyncedSetlist(uid, at);
+          changed++;
+      }
+    }
+    puts.flush();
+    if (renamed.isNotEmpty) {
+      SectionStamper.quietlySync(
+        () => renameSavedButtonScores((ref) => renamed[ref] ?? ref),
+      );
+    }
+    if (_midiChanged) {
+      await _saveEdits(const ['midi']);
+      SectionStamper.writeSynced('midi', MidiHub.shared.toJson());
+    }
+    // Layers the ink just written is on, made on the other side.
+    if (SharedLayers.adopt(plan.layers)) PrefsStore.save();
+    ScoreMarks.clearCache();
+    ScoreInk.clearCache();
+    for (final id in _practice) {
+      SectionStamper.quietlySync(() => PracticeTools.openFor(id)?.reload());
+    }
+    SectionStamper.quietlySync(lib.syncApplied);
+    await fingerprints.save();
+    // Every document written above lands in one transaction, on the
+    // library's background connection.
+    await AppStorage.flush();
+    lib.releaseScoreIds();
+    return changed;
   }
 
-  Score? byUid(String uid) => _index[uid];
-
-  void put(Score s) {
-    _pending[s.id] = s;
-    _index[s.uid] = s;
-  }
-
-  /// Puts the scores waiting into the library.
-  void flush() {
-    if (_pending.isEmpty) return;
-    lib.putSyncedScores([..._pending.values]);
-    _pending.clear();
-    _byUid = null;
+  /// Saves the user's own edits of [docs] made while this runs, with their
+  /// dates, before these documents are written.
+  Future<void> _saveEdits(List<String> docs) async {
+    if (docs.any(SectionStamper.waiting)) await AppStorage.flush();
   }
 }
 

@@ -6,8 +6,21 @@ extension on LocalApplier {
   /// added (its PDF, or a piece's book, isn't available).
   Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
+    if (puts.byUid(incoming.uid)?.id case final id?) {
+      await _saveEdits(['marks/$id', 'ink/$id', 'practice/$id']);
+    }
+    var parts = await _partsOf(puts, op, plan);
     final existing = puts.byUid(incoming.uid);
-    final parts = await _partsOf(puts, op, plan);
+    // What the user edited since this began is the later, and goes by the
+    // next sync; not on pages that go.
+    if (_had[incoming.uid]?.edited case final had?
+        when !parts.containsKey(ScoreSection.document)) {
+      parts = {
+        for (final e in parts.entries)
+          if (existing?.edited[e.key] == had[e.key]) e.key: e.value,
+      };
+      if (parts.isEmpty) return false;
+    }
     if (existing == null &&
         !(_canShow(parts[ScoreSection.document]) &&
             (!incoming.isItem || puts.byUid(incoming.parent) != null))) {
@@ -52,7 +65,10 @@ extension on LocalApplier {
           if (!parts.containsKey(section)) section,
       ], DateTime.utc(1970));
     }
-    puts.put(s);
+    if (existing != null && puts.lib.isTrashed(existing.id)) {
+      puts.back(existing.id);
+    }
+    puts.put(s, was: existing, sections: parts.keys.toSet());
     return true;
   }
 
@@ -213,7 +229,7 @@ extension on LocalApplier {
     if (marks.isEmpty) {
       AppStorage.remove('marks/${s.id}');
     } else {
-      AppStorage.write('marks/${s.id}', marks);
+      SectionStamper.writeSynced('marks/${s.id}', marks);
     }
     final practice = (d['practice'] as Map?)?.cast<String, Object?>();
     final doc = {...?AppStorage.read('practice/${s.id}')};
@@ -267,7 +283,7 @@ extension on LocalApplier {
     };
     bool visible(Object? id) =>
         shown[id] ?? !(id is int && AnnotationLayer.isKept(id));
-    AppStorage.write('ink/${s.id}', {
+    SectionStamper.writeSynced('ink/${s.id}', {
       ...ink,
       if (ink['layers'] case final List<Object?> layers)
         'layers': [
@@ -394,7 +410,7 @@ extension on LocalApplier {
     if (doc.isEmpty) {
       AppStorage.remove('practice/$id');
     } else {
-      AppStorage.write('practice/$id', doc);
+      SectionStamper.writeSynced('practice/$id', doc);
     }
   }
 }
