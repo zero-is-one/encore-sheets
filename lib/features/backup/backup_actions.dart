@@ -93,15 +93,17 @@ Future<void> restoreBackupFile(
     final reopen = OpenDocuments.close();
     PageTextIndex.performing(OpenDocuments, true);
     try {
-      await Backups.restoreFile(
-        file,
-        settings: settings,
-        bindings: bindings,
-        replaced: () {
-          // First: the preferences only keep favorites it has.
-          CustomStamps.shared.reload();
-          PrefsStore.load();
-        },
+      await CloudAccounts.shared.through(
+        () => Backups.restoreFile(
+          file,
+          settings: settings,
+          bindings: bindings,
+          replaced: () {
+            // First: the preferences only keep favorites it has.
+            CustomStamps.shared.reload();
+            PrefsStore.load();
+          },
+        ),
       );
     } on Object {
       reopen();

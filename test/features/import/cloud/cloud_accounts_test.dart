@@ -78,6 +78,43 @@ void main() {
     });
   });
 
+  test('closed while a restore replaces the file, the accounts here are '
+      'merged at the next launch', () async {
+    final store = CloudAccounts.load();
+    final here = await store.add(
+      service: CloudService.dropbox,
+      name: 'Anna',
+      secret: 'token',
+    );
+    await AppStorage.flush();
+    final aside = File(
+      '${AppStorage.root!.parent.path}/cloud-accounts-here.json',
+    );
+    final old = {
+      'accounts': [
+        {...here.toJson(), 'id': 'old', 'name': 'Bo'},
+      ],
+    };
+    late String kept;
+    await store.through(() async => kept = aside.readAsStringSync());
+    expect(aside.existsSync(), isFalse);
+
+    // As it is on the disk when closed just after the swap.
+    aside.writeAsStringSync(kept);
+    AppStorage.write('cloud-accounts', old);
+    final again = CloudAccounts.load()..finishRestore();
+    expect(
+      [for (final a in again.all) (a.name, a.signedOut)],
+      [('Anna', false), ('Bo', true)],
+    );
+    await AppStorage.flush();
+    expect(CloudAccounts.load().all, hasLength(2));
+    for (var i = 0; aside.existsSync() && i < 100; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(aside.existsSync(), isFalse);
+  });
+
   test('marks an account signed out, and signs it back in in place', () async {
     final store = CloudAccounts.load();
     final old = await store.add(

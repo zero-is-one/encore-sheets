@@ -7,6 +7,7 @@ import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/library_restore.dart';
+import 'package:encore_sheets/features/backup/places/restore_swap.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -112,6 +113,55 @@ void main() {
     }
     // Before each of the two.
     expect(await counts(), [4, 3, 5]);
+  });
+
+  test('stays when the app is closed right after the library was swapped; '
+      'an account connected since the backup too', () async {
+    addScore(1);
+    await save();
+    await backup.keepCopy(ids: [id]);
+    final wrong = (await copies()).firstWhere((c) => c.kept);
+    addScore(2);
+    final since = await CloudAccounts.shared.add(
+      service: CloudService.dropbox,
+      name: 'since',
+    );
+    addTearDown(() => CloudAccounts.shared.remove(since));
+    await save();
+    // What's on the disk then.
+    final closed = Directory('${tmp.path}/closed');
+    addTearDown(RestoreSwap.resetDelete);
+    await AppStorage.file('scores/9.pdf').create(recursive: true);
+    RestoreSwap.delete = (f) {
+      if (closed.existsSync()) return f.deleteSync();
+      for (final e in tmp.listSync(recursive: true)) {
+        if (e is! File || e.path.startsWith(closed.path)) continue;
+        if (e.path.contains('library-backup-')) continue;
+        final to = File('${closed.path}${e.path.substring(tmp.path.length)}');
+        to.parent.createSync(recursive: true);
+        e.copySync(to.path);
+      }
+      f.deleteSync();
+    };
+    await restore.start(cloud, wrong);
+    backup.stop();
+    await backup.settled();
+    restore.reset();
+    await Library.close();
+    AppStorage.reset();
+
+    // The next launch.
+    await AppStorage.init(dir: closed);
+    await Library.load();
+    backup = fresh()..load();
+    restore = LibraryRestore(places: backup)..load();
+    expect(CloudAccounts.load().byId(since.id), isNotNull);
+    expect(backup.byId(id)!.changed, isTrue);
+    for (var i = 20; i < 23; i++) {
+      addScore(i);
+      await save();
+    }
+    expect(await counts(), [4, 2]);
   });
 
   test('is known by its name, whatever the clock said', () async {

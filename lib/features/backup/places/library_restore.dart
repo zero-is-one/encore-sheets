@@ -218,11 +218,20 @@ class LibraryRestore extends ChangeNotifier {
         'was': ?before,
       });
       try {
-        await Backups.restoreFile(
-          zip,
-          settings: settings,
-          bindings: bindings,
-          keep: (p) => here.contains(p) || (!info.audio && isAudioFile(p)),
+        await CloudAccounts.shared.through(
+          () => Backups.restoreFile(
+            zip,
+            settings: settings,
+            bindings: bindings,
+            keep: (p) => here.contains(p) || (!info.audio && isAudioFile(p)),
+            // Before anything saves: what's in memory is the replaced
+            // library's (on a new device, the defaults). Stamps first: the
+            // preferences only keep favorites there are.
+            replaced: () {
+              CustomStamps.shared.reload();
+              PrefsStore.load();
+            },
+          ),
         );
       } on Object {
         if (RestoreSwap.done(token)) {
@@ -233,18 +242,12 @@ class LibraryRestore extends ChangeNotifier {
         rethrow;
       }
       try {
-        // Before anything saves: what's in memory is the replaced library's
-        // (on a new device, the defaults). Stamps first: the preferences
-        // only keep favorites there are.
-        CustomStamps.shared.reload();
-        PrefsStore.load();
         _finishSwap(list, token, here);
         await AppStorage.flush();
       } on Object {
         _unfinished(left);
         rethrow;
       }
-      CloudAccounts.shared.mergeRestored();
       // A new device goes on backing up where its library came from.
       if (where.kind == PlaceKind.cloud && !_backup.places.any((p) => p.away)) {
         _backup.add(where);
@@ -329,6 +332,11 @@ class LibraryRestore extends ChangeNotifier {
   /// Reads what a restore before the app closed still had to do.
   void load() {
     if (AppStorage.root == null) return;
+    _loadLeft();
+    if (!AppStorage.readOnly) CloudAccounts.shared.finishRestore();
+  }
+
+  void _loadLeft() {
     var j = RestoreList.read();
     if (j == null) return;
     try {
