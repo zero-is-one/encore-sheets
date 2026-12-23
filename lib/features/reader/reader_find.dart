@@ -54,6 +54,7 @@ extension _ReaderFind on _ReaderScreenState {
         query,
         _marks,
         ink: _ink,
+        pages: pagesOfPiece(_score),
         text: _indices[_indexKey(_current)],
       );
     }
@@ -65,6 +66,7 @@ extension _ReaderFind on _ReaderScreenState {
             ScoreMarks.of(score.id),
             text: _indices[_indexKey(score)],
             ink: ScoreInk.of(score.id),
+            pages: pagesOfPiece(Library.shared.tryById(score.id) ?? score),
             piece: i,
             title: score.title,
           ),

@@ -59,7 +59,7 @@ Future<void> _addScore(
 }) async {
   final pdf = await scorePdfBytes(s);
   final meta = utf8.encode(jsonEncode(s.toJson()));
-  final ink = utf8.encode(jsonEncode(ScoreInk.of(s.id).toPackage()));
+  final inked = ScoreInk.of(s.id).toPackage();
   final saved = ScoreMarks.of(s.id);
   final kept = marksToJson(saved);
   // A piece that was deleted isn't made again where this is opened.
@@ -67,6 +67,12 @@ Future<void> _addScore(
     if (!hasOwnItem(saved.bookmarks[i])) (b as Map)['ownItem'] = false;
   }
   if (!notes) kept.remove('notes');
+  if (s.isItem) {
+    // What it keeps for pages of its book it no longer shows.
+    clipMarks(kept, s.pages);
+    inked.removeWhere((p, _) => (int.tryParse(p) ?? -1) >= s.pages);
+  }
+  final ink = utf8.encode(jsonEncode(inked));
   final marks = utf8.encode(jsonEncode(kept));
   a
     ..addFile(ArchiveFile('${prefix}score.json', meta.length, meta))

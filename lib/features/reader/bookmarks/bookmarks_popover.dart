@@ -99,11 +99,13 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
   String _composerOf(Bookmark b) =>
       b.item.isEmpty ? '' : Library.shared.scoreByUid(b.item)?.composer ?? '';
 
+  List<Bookmark> get _shown => bookmarksShown(_marks.bookmarks, _pageCount);
+
   List<BookmarkEntry> _entries() => bookmarkEntries(
-    bookmarks: _marks.bookmarks,
+    bookmarks: _shown,
     query: _query,
     sort: _browse.sort,
-    recent: _browse.recent(_marks.bookmarks),
+    recent: _browse.recent(_shown),
     pageCount: _pageCount,
     composerOf: _composerOf,
   );
@@ -211,7 +213,8 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
           MediaQuery.viewInsetsOf(context).bottom,
         ) -
         16;
-    final wide = _marks.bookmarks.length > BookmarksPopover.wideFrom;
+    final all = _shown.length;
+    final wide = all > BookmarksPopover.wideFrom;
     // It hangs from 96 px in from the end edge (under its button).
     final width = math.min(wide ? 540.0 : 340.0, screen.width - 108);
     final entries = _entries();
@@ -267,8 +270,8 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
           count: !wide
               ? null
               : _query.isEmpty
-              ? l10n.toolbarBookmarksCount(_marks.bookmarks.length)
-              : l10n.toolbarBookmarksMatchCount(shown, _marks.bookmarks.length),
+              ? l10n.toolbarBookmarksCount(all)
+              : l10n.toolbarBookmarksMatchCount(shown, all),
           onAdd: _add,
           onImportOutline: _importOutline,
           onImportCsv: _canMakeItems ? _importCsv : null,
@@ -379,7 +382,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
     child: Text(
       _query.isNotEmpty
           ? l10n.toolbarBookmarksNoMatch(_query)
-          : _marks.bookmarks.isEmpty
+          : _shown.isEmpty
           ? l10n.toolbarBookmarksNone
           : l10n.toolbarBookmarksRecentEmpty,
       textAlign: TextAlign.center,

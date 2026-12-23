@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/models/score.dart';
 import '../annotation/ink/ink_model.dart';
 import '../annotation/layers/score_layers.dart';
 import '../annotation/stamps/stamps.dart';
@@ -115,14 +116,19 @@ String? _words(InkItem i) {
   return named.any(text.startsWith) ? null : text;
 }
 
+/// How many pages [score] has, for a piece of a book: it keeps marks for
+/// pages it no longer shows. Null for any other score, which has none.
+int? pagesOfPiece(Score score) => score.isItem ? score.pages : null;
+
 /// Matches for [query] in the score's printed text ([text]), its typed
 /// annotations ([ink]) and its bookmarks ([marks]), in page order. Case
-/// doesn't matter.
+/// doesn't matter. Only those on its first [pages] pages, when given.
 List<FindHit> findInScore(
   String query,
   ScoreMarks marks, {
   ScoreTextIndex? text,
   ScoreInk? ink,
+  int? pages,
   int? piece,
   String? title,
 }) {
@@ -166,5 +172,6 @@ List<FindHit> findInScore(
           at: const Rect.fromLTWH(0.04, 0.02, 0.92, 0.06),
         ),
   ]..sort((a, b) => a.page.compareTo(b.page));
+  if (pages != null) hits.removeWhere((h) => h.page >= pages);
   return hits;
 }

@@ -84,6 +84,13 @@ bool bookmarkMatches(Bookmark b, String composer, String query) {
       .every(hay.contains);
 }
 
+/// Those of [bookmarks] on the score's [pageCount] pages. A piece also keeps
+/// the ones on pages it no longer shows, for when it gets them back.
+List<Bookmark> bookmarksShown(List<Bookmark> bookmarks, int pageCount) => [
+  for (final b in bookmarks)
+    if (b.start < pageCount) b,
+];
+
 /// The bookmark [page] (0-based) is in: the one covering fewest pages.
 Bookmark? bookmarkAt(List<Bookmark> bookmarks, int page) {
   Bookmark? best;

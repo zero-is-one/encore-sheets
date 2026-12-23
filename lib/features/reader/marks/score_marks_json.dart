@@ -87,6 +87,30 @@ Map<String, Object?> marksToJson(ScoreMarks m) => {
   if (m.notes.isNotEmpty) 'notes': [for (final n in m.notes) n.toJson()],
 };
 
+/// Leaves out of [marks] ([marksToJson]) what's on or goes to a page from
+/// [pages] (0-based) on, for a copy that has no such page: a piece keeps
+/// marks for the pages it no longer shows.
+void clipMarks(Map<String, Object?> marks, int pages) {
+  bool past(Object? page) => page is int && page >= pages;
+  void drop(String key, bool Function(Map<Object?, Object?> m) gone) =>
+      (marks[key] as List?)?.removeWhere((m) => gone(m as Map));
+  drop('bookmarks', (b) => past(b['start']));
+  for (final b in (marks['bookmarks'] as List?) ?? const []) {
+    if (past((b as Map)['end'])) b['end'] = pages - 1;
+  }
+  drop('links', (l) => past(l['from']) || past(l['to']));
+  drop('buttons', (b) => past(b['page']));
+  drop('pastes', (p) => past(p['from']) || past(p['page']));
+  drop('cuts', (c) => past(c['page']));
+  drop('notes', (n) => past(n['page']));
+  for (final key in const [
+    'zones', 'crops', 'angles', 'splits', 'zooms', 'landscapeZooms', //
+  ]) {
+    (marks[key] as Map?)?.removeWhere((p, _) => past(int.parse('$p')));
+  }
+  (marks['noStops'] as List?)?.removeWhere(past);
+}
+
 extension CopyMarks on ScoreMarks {
   /// Replaces every mark with a copy of [other]'s (not saved: call
   /// [ScoreMarks.changed] or a page remap after).
