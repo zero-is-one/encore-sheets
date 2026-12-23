@@ -50,7 +50,7 @@ void main() {
     final store = CloudAccounts.load();
     final here = await store.add(
       service: CloudService.dropbox,
-      name: 'Anna',
+      name: 'anna@example.com',
       secret: 'token',
     );
     AppStorage.write('cloud-accounts', {
@@ -223,5 +223,47 @@ void main() {
     expect(again.all.map((a) => a.id), [old.id]);
     expect(await again.secret(again.all.single), 'new-app-password');
     expect(secrets.values, ['new-app-password']);
+  });
+
+  test('an account that may be another is kept apart, restored or signed '
+      'in', () async {
+    final store = CloudAccounts.load();
+    final home = await store.add(
+      service: CloudService.webDav,
+      name: 'anna@cloud.example.com',
+      server: 'https://cloud.example.com/home/',
+      user: 'anna',
+    );
+    final sources = {
+      'some-score': {'from': 'cloud', 'account': 'work'},
+    };
+    AppStorage.write('cloud-accounts', {
+      'accounts': [
+        {
+          ...home.toJson(),
+          'id': 'work',
+          'server': 'https://cloud.example.com/work/',
+        },
+      ],
+    });
+    AppStorage.write('pdf-sources', sources);
+    store.mergeRestored();
+    expect([for (final a in store.all) a.id], [home.id, 'work']);
+    expect(AppStorage.read('pdf-sources'), sources);
+
+    Future<CloudAccount> google(String name, String secret) async {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      return store.signedIn(
+        service: CloudService.googleDrive,
+        name: name,
+        secret: secret,
+      );
+    }
+
+    final one = await google('Google Drive', 'one');
+    expect((await google('Google Drive', 'two')).id, isNot(one.id));
+    expect(await store.secret(one), 'one');
+    final anna = await google('anna@example.com', 'three');
+    expect((await google('anna@example.com', 'four')).id, anna.id);
   });
 }

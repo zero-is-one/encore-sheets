@@ -61,22 +61,12 @@ class CloudAccounts extends ChangeNotifier {
     return account;
   }
 
-  /// Keeps a sign-in to [service] as [name]: the account already connected
-  /// under that name takes [secret] (and is signed in again), or a new one
-  /// is added.
+  /// Keeps a sign-in to [service] as [name], like [connected].
   Future<CloudAccount> signedIn({
     required CloudService service,
     required String name,
     required String secret,
-  }) async {
-    for (final a in _all) {
-      if (a.service != service || a.name != name) continue;
-      await setSecret(a, secret);
-      setSignedOut(a.id, false);
-      return byId(a.id) ?? a;
-    }
-    return add(service: service, name: name, secret: secret);
-  }
+  }) => connected(service: service, name: name, secret: secret);
 
   /// Keeps an account the user just connected: the one connected already
   /// with the same login takes [secret] (and is signed in again), so what
@@ -256,7 +246,7 @@ class CloudAccounts extends ChangeNotifier {
     bool known(CloudAccount a) {
       if (_all.any((b) => b.id == a.id)) return true;
       final same = _all
-          .where((b) => b.service == a.service && b.name == a.name)
+          .where((b) => b.service == a.service && !_otherLogin(a, b))
           .firstOrNull;
       if (same != null) ids[a.id] = same.id;
       return same != null;
