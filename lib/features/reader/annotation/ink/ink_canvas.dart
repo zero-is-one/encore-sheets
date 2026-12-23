@@ -214,7 +214,8 @@ class _InkCanvasState extends State<InkCanvas> {
         !StylusPrefs.shared.fingerDraws) {
       return false;
     }
-    return true;
+    // A right or middle click isn't drawing.
+    return e.kind != PointerDeviceKind.mouse || e.buttons & kPrimaryButton != 0;
   }
 
   AnnotationTool? _active;
