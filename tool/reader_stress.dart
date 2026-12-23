@@ -19,8 +19,7 @@ Future<void> _prepareFiles() async {
 }
 
 void _action(ScoreViewState view, ReaderAction action) {
-  final shortcuts = view.context
-      .findAncestorWidgetOfExactType<CallbackShortcuts>()!;
+  final shortcuts = view.context.findAncestorWidgetOfExactType<ReaderKeys>()!;
   shortcuts.bindings.entries
       .firstWhere(
         (e) =>
