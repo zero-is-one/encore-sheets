@@ -336,6 +336,30 @@ void main() {
       expect(place().skipped, 0);
     });
 
+    test('starts again when a PDF changes or goes while it’s saved', () async {
+      await put('scores/1.pdf', 'one');
+      final two = await put('scores/2.pdf', 'two');
+      final three = await put('scores/3.pdf', 'three');
+      var edited = false;
+      void edit() {
+        // The first file is in: the others still have to go up.
+        if (edited || backup.doneBytes == 0) return;
+        edited = true;
+        two.writeAsStringSync('two, rearranged');
+        three.deleteSync();
+      }
+
+      backup.addListener(edit);
+      expect(await backup.save(id), isTrue);
+      backup.removeListener(edit);
+      expect(edited, isTrue);
+      expect(place().problem, isNull);
+      final b = (await (await backup.openFolder(place().where)).list()).single;
+      final sizes = {for (final f in b.files) f.path: f.size};
+      expect(sizes['scores/2.pdf'], 'two, rearranged'.length);
+      expect(sizes, isNot(contains('scores/3.pdf')));
+    });
+
     test(
       'is backed up without a file another app holds',
       () async {

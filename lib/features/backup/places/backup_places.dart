@@ -476,23 +476,35 @@ class BackupPlaces extends ChangeNotifier {
           await _metered()) {
         problem = PlaceProblem.needsWifi;
       } else {
-        made = await uploadBackup(
-          folder: await openFolder(where),
-          lock: lock,
-          place: place,
-          keep: job.keep,
-          stopped: () => _stop,
-          onRead: () {
-            // The other places lack what changed since the last look, too.
-            if (_noteChanges()) changes++;
-            readAt = AppStorage.revision;
-          },
-          onProgress: (done, total) {
-            _doneBytes = done;
-            _totalBytes = total;
-            notifyListeners();
-          },
-        );
+        final folder = await openFolder(where);
+        for (var again = 2; ; again--) {
+          try {
+            made = await uploadBackup(
+              folder: folder,
+              lock: lock,
+              place: place,
+              keep: job.keep,
+              stopped: () => _stop,
+              onRead: () {
+                // The other places lack what changed since the last look,
+                // too.
+                if (_noteChanges()) changes++;
+                readAt = AppStorage.revision;
+              },
+              onProgress: (done, total) {
+                _doneBytes = done;
+                _totalBytes = total;
+                notifyListeners();
+              },
+            );
+            break;
+          } on LibraryChanged catch (e) {
+            // The user is at work on it: this save starts again.
+            debugPrint('$e');
+            if (again == 0) break;
+            changes = byId(place.id)?.changes ?? changes;
+          }
+        }
       }
     } on Object catch (e) {
       debugPrint('Could not back up: $e');

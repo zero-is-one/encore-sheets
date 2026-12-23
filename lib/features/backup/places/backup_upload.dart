@@ -24,6 +24,17 @@ import 'library_pack.dart';
 /// files belonged in it but couldn't be read, and how many bytes went up.
 typedef SavedCopy = ({BackupCopy copy, int skipped, int sent});
 
+/// A file of the library was changed or deleted while it was being backed
+/// up: what goes in has to be looked at anew.
+class LibraryChanged implements Exception {
+  const LibraryChanged(this.path);
+
+  final String path;
+
+  @override
+  String toString() => 'LibraryChanged: $path changed during the backup';
+}
+
 /// Throws a [FileSystemException] when [f] can't be read.
 Future<void> _tryReading(File f) async {
   final open = await f.open();
@@ -66,7 +77,8 @@ bool isAudioFile(String path) => BackupContents.isAudio(path);
 ///
 /// A file that can't be read is left out and counted, rather than keeping
 /// everything else from being backed up. The library itself isn't: without
-/// it there's no backup.
+/// it there's no backup. Throws a [LibraryChanged] when a file changed or
+/// went before it was in.
 Future<SavedCopy?> uploadBackup({
   required BackupFolder folder,
   required BackupLock lock,
@@ -155,12 +167,22 @@ Future<SavedCopy?> uploadBackup({
             await folder.drive.write(at, bytes);
           } else {
             final file = source[f.path]!;
-            await folder.drive.upload(at, file);
-            final now = file.statSync();
-            if ((now.size, now.modified) != stamps[f.path]) {
+            bool changed() {
+              final now = file.statSync();
+              return (now.size, now.modified) != stamps[f.path];
+            }
+
+            if (changed()) throw LibraryChanged(f.path);
+            try {
+              await folder.drive.upload(at, file);
+            } on Object {
+              if (changed()) throw LibraryChanged(f.path);
+              rethrow;
+            }
+            if (changed()) {
               // Edited while it uploaded: that content isn't this hash's.
               await folder.drive.delete(at);
-              throw StateError('${f.path} changed during the backup');
+              throw LibraryChanged(f.path);
             }
           }
           folder.added(f);
