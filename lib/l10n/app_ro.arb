@@ -604,6 +604,8 @@
   "backupCreated": "Backup creat · {size}",
   "backupFailed": "Backupul a eșuat: {error}",
   "backupRestored": "Biblioteca a fost restaurată",
+  "cloudRestoreGiveUpAsk": "PDF-urile și înregistrările care nu au sosit încă vor lipsi aici. Backupul le are în continuare, iar backupurile noi pot începe din nou.",
+  "cloudRestoreGiveUp": "Oprește descărcarea",
   "backupRestoredKept": "Biblioteca a fost restaurată. Din acest backup lipseau unele PDF-uri, așa că au fost păstrate cele de pe dispozitiv",
   "backupPlaceDamaged": "Encore a găsit deteriorări în biblioteca ta, așa că backupul de aici rămâne cum era. Închide Encore și deschide-l din nou ca să o repari.",
   "backupRestoreFailed": "Restaurarea a eșuat: {error}",

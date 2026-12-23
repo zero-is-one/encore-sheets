@@ -604,6 +604,8 @@
   "backupCreated": "Backup criado · {size}",
   "backupFailed": "Falha no backup: {error}",
   "backupRestored": "Biblioteca restaurada",
+  "cloudRestoreGiveUpAsk": "Os PDFs e as gravações que ainda não chegaram vão faltar aqui. O backup continua com eles, e novos backups podem recomeçar.",
+  "cloudRestoreGiveUp": "Parar de baixar",
   "backupRestoredKept": "Biblioteca restaurada. Faltavam alguns PDFs neste backup, por isso os deste dispositivo foram mantidos",
   "backupPlaceDamaged": "O Encore encontrou danos na sua biblioteca, por isso o backup aqui fica como estava. Feche o Encore e abra-o de novo para repará-la.",
   "backupRestoreFailed": "Falha na restauração: {error}",

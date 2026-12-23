@@ -604,6 +604,8 @@
   "backupCreated": "Sikkerhetskopi laget · {size}",
   "backupFailed": "Sikkerhetskopieringen mislyktes: {error}",
   "backupRestored": "Biblioteket er gjenopprettet",
+  "cloudRestoreGiveUpAsk": "PDF-ene og opptakene som ikke har kommet ennå, vil mangle her. Sikkerhetskopien har dem fortsatt, og nye sikkerhetskopier kan starte igjen.",
+  "cloudRestoreGiveUp": "Stopp nedlastingen",
   "backupRestoredKept": "Biblioteket er gjenopprettet. Sikkerhetskopien manglet noen PDF-er, så de på denne enheten ble beholdt",
   "backupPlaceDamaged": "Encore fant skader i biblioteket ditt, så sikkerhetskopien her blir som den var. Lukk Encore og åpne den igjen for å reparere det.",
   "backupRestoreFailed": "Gjenopprettingen mislyktes: {error}",

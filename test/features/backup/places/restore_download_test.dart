@@ -1,0 +1,165 @@
+import 'dart:io';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/pending_files.dart';
+import 'package:encore_sheets/core/storage/secret_store.dart';
+import 'package:encore_sheets/features/backup/places/backup_folder.dart';
+import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/library_restore.dart';
+import 'package:encore_sheets/features/backup/widgets/backup_notice.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/localized_app.dart';
+import 'memory_drive.dart';
+
+/// The files of a restore, which come after its library is in place: what
+/// may keep them from coming.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory tmp;
+  late CloudAccount account;
+  late BackupWhere cloud;
+  late MemoryDrive drive;
+
+  /// What other accounts than [account] open.
+  late MemoryDrive other;
+  late BackupPlaces backup;
+  late LibraryRestore restore;
+  late BackupCopy copy;
+
+  File pdf(int id) => AppStorage.file('scores/$id.pdf');
+
+  Future<void> removePdfs() async {
+    for (final id in [1, 2]) {
+      if (pdf(id).existsSync()) await pdf(id).delete();
+    }
+  }
+
+  /// Scores 1 and 2, backed up; then their PDFs are gone from here.
+  setUp(() async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    tmp = await Directory.systemTemp.createTemp('encore_restore_download');
+    SecretStore.fake = {};
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    await Library.replaceWith(Library.fromJson({'scores': <Object?>[]}));
+    for (final (id, music) in [(1, 'one'), (2, 'two')]) {
+      Library.shared.add(
+        Score(id: id, title: music, composer: '', file: 'scores/$id.pdf'),
+      );
+      await pdf(id).parent.create(recursive: true);
+      await pdf(id).writeAsString(music);
+    }
+    account = await CloudAccounts.shared.add(
+      service: CloudService.webDav,
+      name: 'me',
+    );
+    cloud = (kind: PlaceKind.cloud, ref: account.id);
+    drive = MemoryDrive();
+    other = MemoryDrive();
+    backup = BackupPlaces(
+      open: (w) async {
+        if (w.kind == PlaceKind.device) return MemoryDrive();
+        if (BackupPlaces.accountOf(w) == null) {
+          throw const DriveError(DriveProblem.auth);
+        }
+        return w == cloud ? drive : other;
+      },
+      metered: () async => false,
+    );
+    final id = backup.add(cloud).id;
+    backup.stop();
+    expect(await backup.save(id), isTrue);
+    copy = (await (await backup.openFolder(cloud)).list()).first;
+    await removePdfs();
+    restore = LibraryRestore(places: backup);
+  });
+
+  tearDown(() async {
+    backup.stop();
+    await backup.settled();
+    restore.reset();
+    LibraryRestore.shared = LibraryRestore();
+    for (final a in [...CloudAccounts.shared.all]) {
+      await CloudAccounts.shared.remove(a);
+    }
+    await Library.close();
+    AppStorage.reset();
+    SecretStore.fake = null;
+    await tmp.delete(recursive: true);
+  });
+
+  Future<void> until(bool Function() f) async {
+    for (var i = 0; i < 300 && !f(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(f(), isTrue);
+  }
+
+  /// The restore's library is here, but its account is gone, and its files
+  /// with it; the place is backed up to a new account.
+  Future<void> otherAccount() async {
+    drive.hold = true;
+    await restore.start(cloud, copy);
+    drive.error = const DriveError(DriveProblem.auth);
+    drive.release();
+    await until(() => restore.error != null);
+    await CloudAccounts.shared.remove(account);
+    final again = await CloudAccounts.shared.add(
+      service: CloudService.webDav,
+      name: 'me again',
+    );
+    final place = backup.places.firstWhere((p) => p.where == cloud);
+    backup.move(place.id, (kind: PlaceKind.cloud, ref: again.id));
+  }
+
+  test('its account connected again: the files come from there', () async {
+    await otherAccount();
+    other.files.addAll(drive.files);
+    await restore.resume();
+    expect(restore.active, isFalse);
+    expect(pdf(1).readAsStringSync(), 'one');
+    expect(pdf(2).readAsStringSync(), 'two');
+  });
+
+  test('another account without the backup doesn’t count the files as '
+      'missing; giving up on them lets the library be backed up', () async {
+    await otherAccount();
+    await restore.resume();
+    expect(restore.incomplete, isFalse);
+    expect(restore.error, isA<DriveError>());
+    expect(PendingFiles.shared.isNotEmpty, isTrue);
+    restore.giveUp();
+    expect(restore.active, isFalse);
+    expect(PendingFiles.shared.isEmpty, isTrue);
+    expect(File('${tmp.path}/backup-restore.json').existsSync(), isFalse);
+    expect(await backup.save(backup.places.first.id), isTrue);
+  });
+
+  testWidgets('a stopped download can be given up, after a question', (
+    tester,
+  ) async {
+    await tester.runAsync(otherAccount);
+    LibraryRestore.shared = restore;
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(body: BackupNotice(onSetUp: () {})),
+      ),
+    );
+    await tester.tap(find.text('Stop downloading'));
+    await tester.pump();
+    expect(restore.active, isTrue);
+    await tester.tap(find.text('Stop downloading'));
+    await tester.pump();
+    expect(restore.active, isFalse);
+    expect(find.text('Restoring your library'), findsNothing);
+  });
+}

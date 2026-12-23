@@ -15,24 +15,15 @@ import '../../import/cloud/cloud_accounts.dart';
 import '../../reader/annotation/stamps/custom_stamps.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../sync/cloud/sync_drive.dart';
-import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
 import 'backup_places.dart';
 import 'backup_upload.dart';
 import 'library_pack.dart';
 import 'restore_list.dart';
+import 'restore_source.dart';
 import 'restore_swap.dart';
 
-/// A file of the backup isn't in the place any more, or isn't what
-/// the backup says.
-class BackupFileLost implements KnownProblem {
-  const BackupFileLost(this.path);
-
-  final String path;
-
-  @override
-  String toString() => 'BackupFileLost: $path';
-}
+export 'restore_source.dart' show BackupFileLost;
 
 /// Restores a backup from a place in two steps. [start] brings back the library
 /// itself (titles, setlists, marks, settings), which is small, and swaps
@@ -107,6 +98,17 @@ class LibraryRestore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Gives up on the files still to come: the library stays as it is, and
+  /// can be backed up again.
+  void giveUp() {
+    if (_starting) return;
+    _stopDownloading();
+    _forget();
+    _saveLeft();
+    notifyListeners();
+    unawaited(_download());
+  }
+
   Future<void> retryMissing() async {
     if (!incomplete || _starting) return;
     _left = [..._failed];
@@ -170,7 +172,7 @@ class LibraryRestore extends ChangeNotifier {
       final got = <String, String>{};
       for (final (i, f) in files.where((f) => !_later(f.path)).indexed) {
         final to = File('${staging.path}${Platform.pathSeparator}$i');
-        await fetch(folder.drive, f, to);
+        await RestoreSource.fetch(folder.drive, f, to);
         if (f.path == LibraryPack.path) {
           final db = File('${to.path}.db');
           await LibraryPack.unpack(to, db);
@@ -187,22 +189,11 @@ class LibraryRestore extends ChangeNotifier {
       };
 
       // What's here already, unchanged, isn't downloaded again.
-      // Replacements can preserve both file size and modification time.
       final later = [
         for (final f in files)
           if (_later(f.path)) f,
       ];
-      final here = <String>{};
-      for (final f in later) {
-        final local = AppStorage.file(f.path);
-        if (local.existsSync() && local.lengthSync() == f.size) {
-          try {
-            if (await hashFile(local) == f.hash) here.add(f.path);
-          } on FileSystemException {
-            // An unreadable local copy cannot be reused.
-          }
-        }
-      }
+      final here = await RestoreSource.here(later);
       final left = [
         for (final f in later)
           if (!here.contains(f.path)) f,
@@ -326,18 +317,6 @@ class LibraryRestore extends ChangeNotifier {
     _error = null;
     _stale = list.stale;
     _renamed = list.renamed;
-  }
-
-  /// Downloads [f] to [to] and checks it's what the backup says.
-  static Future<void> fetch(SyncDrive drive, BackupFile f, File to) async {
-    final at = BackupFolder.fileAt(f.hash);
-    try {
-      await drive.download(at, to);
-    } on Object {
-      if (await drive.stat(at) == null) throw BackupFileLost(f.path);
-      rethrow;
-    }
-    if (await hashFile(to) != f.hash) throw BackupFileLost(f.path);
   }
 
   void _saveLeft() => RestoreList.write(
@@ -475,14 +454,19 @@ class LibraryRestore extends ChangeNotifier {
       }
       return;
     }
-    final from = _from;
     final turn = ++_turn;
     _retry?.cancel();
     _downloading = true;
     _error = null;
     notifyListeners();
     try {
+      final from = await RestoreSource.find(_backup, _from, _left);
+      if (turn != _turn) return;
       if (from == null) throw const DriveError(DriveProblem.auth);
+      if (from != _from) {
+        _from = from;
+        _saveLeft();
+      }
       final drive = await _backup.openDrive(from);
       await drive.prepare();
       while (_left.any(ready) && turn == _turn) {
@@ -496,7 +480,7 @@ class LibraryRestore extends ChangeNotifier {
         final part = File('${target.path}.tmp');
         try {
           await target.parent.create(recursive: true);
-          await fetch(drive, f, part);
+          await RestoreSource.fetch(drive, f, part);
           if (turn != _turn) return;
           if (!target.existsSync()) await part.rename(target.path);
         } on BackupFileLost catch (e) {

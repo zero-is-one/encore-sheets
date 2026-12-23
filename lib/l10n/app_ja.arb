@@ -604,6 +604,8 @@
   "backupCreated": "バックアップを作成しました · {size}",
   "backupFailed": "バックアップに失敗しました：{error}",
   "backupRestored": "ライブラリを復元しました",
+  "cloudRestoreGiveUpAsk": "まだ届いていないPDFと録音は、ここにはない状態になります。バックアップには残っており、新しいバックアップを再開できます。",
+  "cloudRestoreGiveUp": "ダウンロードをやめる",
   "backupRestoredKept": "ライブラリを復元しました。このバックアップにないPDFは、このデバイスのものを残しました",
   "backupPlaceDamaged": "ライブラリに破損が見つかったため、ここのバックアップは以前のまま残しています。Encoreを閉じて開き直すと修復できます。",
   "backupRestoreFailed": "復元に失敗しました：{error}",

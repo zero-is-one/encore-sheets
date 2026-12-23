@@ -604,6 +604,8 @@
   "backupCreated": "Copia creada · {size}",
   "backupFailed": "Error en la copia: {error}",
   "backupRestored": "Biblioteca restaurada",
+  "cloudRestoreGiveUpAsk": "Los PDF y las grabaciones que aún no han llegado faltarán aquí. La copia de seguridad los conserva y podrán volver a hacerse copias nuevas.",
+  "cloudRestoreGiveUp": "Dejar de descargar",
   "backupRestoredKept": "Biblioteca restaurada. A esta copia le faltaban algunos PDF, así que se han conservado los de este dispositivo",
   "backupPlaceDamaged": "Encore ha encontrado daños en tu biblioteca, así que la copia de seguridad de aquí se queda como estaba. Cierra Encore y vuelve a abrirlo para repararla.",
   "backupRestoreFailed": "Error al restaurar: {error}",

@@ -1,0 +1,87 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+
+import '../../../core/known_problem.dart';
+import '../../../core/storage/app_storage.dart';
+import '../../sync/cloud/sync_drive.dart';
+import '../../sync/local/fingerprints.dart';
+import 'backup_folder.dart';
+import 'backup_places.dart';
+
+/// A file of the backup isn't in the place any more, or isn't what
+/// the backup says.
+class BackupFileLost implements KnownProblem {
+  const BackupFileLost(this.path);
+
+  final String path;
+
+  @override
+  String toString() => 'BackupFileLost: $path';
+}
+
+/// Where the files of a restore come from.
+abstract final class RestoreSource {
+  /// Downloads [f] to [to] and checks it's what the backup says.
+  static Future<void> fetch(SyncDrive drive, BackupFile f, File to) async {
+    final at = BackupFolder.fileAt(f.hash);
+    try {
+      await drive.download(at, to);
+    } on Object {
+      if (await drive.stat(at) == null) throw BackupFileLost(f.path);
+      rethrow;
+    }
+    if (await hashFile(to) != f.hash) throw BackupFileLost(f.path);
+  }
+
+  /// Which of [files] are here already, unchanged. Replacements can
+  /// preserve both file size and modification time.
+  static Future<Set<String>> here(List<BackupFile> files) async {
+    final here = <String>{};
+    for (final f in files) {
+      final local = AppStorage.file(f.path);
+      if (local.existsSync() && local.lengthSync() == f.size) {
+        try {
+          if (await hashFile(local) == f.hash) here.add(f.path);
+        } on FileSystemException {
+          // An unreadable local copy cannot be reused.
+        }
+      }
+    }
+    return here;
+  }
+
+  /// Where to get [left] from: [from], or when that's out of reach (its
+  /// account was connected again under another id, or its folder is
+  /// elsewhere now), another of the [backup]'s places that holds them all.
+  /// One that holds only some will do when [from]'s account is gone.
+  static Future<BackupWhere?> find(
+    BackupPlaces backup,
+    BackupWhere? from,
+    List<BackupFile> left,
+  ) async {
+    if (from == null) return null;
+    final account = BackupPlaces.accountOf(from);
+    final gone = from.kind == PlaceKind.cloud && account == null;
+    final reached = switch (from.kind) {
+      PlaceKind.cloud => account != null && !account.signedOut,
+      PlaceKind.device => true,
+      PlaceKind.folder => Directory(from.ref).existsSync(),
+    };
+    if (reached) return from;
+    BackupWhere? best;
+    var most = 0;
+    for (final where in [for (final p in backup.places) p.where]) {
+      if (where == from) continue;
+      try {
+        final folder = await backup.openFolder(where);
+        final has = left.where(folder.has).length;
+        if (has == left.length) return where;
+        if (has > most) (best, most) = (where, has);
+      } on Object catch (e) {
+        debugPrint('Could not look for the restore’s files: $e');
+      }
+    }
+    return gone ? best ?? from : from;
+  }
+}

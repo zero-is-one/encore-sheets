@@ -15286,6 +15286,14 @@
   "@cloudRestoreStopped": {
     "description": "Under cloudRestoreOngoing when downloading failed."
   },
+  "cloudRestoreGiveUp": "Stop downloading",
+  "@cloudRestoreGiveUp": {
+    "description": "Button on the card about a restore whose downloads stopped (the account may be gone): gives up on the files that haven't come yet. Asks first (cloudRestoreGiveUpAsk). Also the confirming button. Keep short."
+  },
+  "cloudRestoreGiveUpAsk": "The PDFs and recordings that haven’t come yet will be missing here. The backup still has them, and new backups can start again.",
+  "@cloudRestoreGiveUpAsk": {
+    "description": "Question after cloudRestoreGiveUp: what giving up on a restore's downloads means. The backup itself isn't changed; nothing is backed up while a restore still waits for files."
+  },
   "cloudRestoreTooNew": "This backup is from a newer version of Encore Sheets. Update the app, then try again.",
   "@cloudRestoreTooNew": {
     "description": "Restoring: the backup can’t be read by this version."

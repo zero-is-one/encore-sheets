@@ -10,6 +10,7 @@ import '../backup_nav.dart';
 import '../places/backup_places.dart';
 import '../places/backup_texts.dart';
 import '../places/copy_groups.dart';
+import '../places/library_restore.dart';
 import '../places/place_drives.dart';
 import '../widgets/backup_rows.dart';
 import '../widgets/copy_list.dart';
@@ -160,6 +161,7 @@ class PlacePage extends StatelessWidget {
         used: usedAccounts(),
         onAccount: (a) {
           BackupPlaces.shared.move(id, (kind: PlaceKind.cloud, ref: a.id));
+          unawaited(LibraryRestore.shared.resume());
           nav.pop();
           unawaited(nav.finder.look());
         },
@@ -172,6 +174,7 @@ class PlacePage extends StatelessWidget {
     final kind = BackupPlaces.shared.byId(id)?.kind;
     if (path == null || kind == null) return;
     BackupPlaces.shared.move(id, (kind: kind, ref: path));
+    unawaited(LibraryRestore.shared.resume());
     unawaited(nav.finder.look());
   }
 }

@@ -70,6 +70,8 @@ If a copy is in several places, **Take it from** lets you choose one. A copy on 
 
 On a new device, pick **Restore my library** on the welcome screen and sign in to the same account. Your titles, setlists and markings come first, and you can play while the PDFs download: a score you open goes first. Search finds titles and composers at once, and the words printed inside your scores little by little, as the app reads the PDFs again.
 
+If the download stops, the app tries again by itself, or tap **Try again**. If you connected the account again or moved the backup folder, choose it under the place's **Change account** or **Save to**, and the download goes on from there. **Stop downloading** gives up on the files that haven't come yet, so the library can be backed up again.
+
 ### Save a backup file
 
 **Save a backup file…**, at the bottom of **Tools › Backup**, puts your whole library in one file that you can copy or send. Choose what goes in besides scores, markings and setlists, then tap **Save file**. The app doesn't update or delete this file. To open it again, use **Restore › Somewhere else… › A backup file**.

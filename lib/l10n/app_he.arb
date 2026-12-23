@@ -604,6 +604,8 @@
   "backupCreated": "הגיבוי נוצר · {size}",
   "backupFailed": "הגיבוי נכשל: {error}",
   "backupRestored": "הספרייה שוחזרה",
+  "cloudRestoreGiveUpAsk": "קובצי ה-PDF וההקלטות שעדיין לא הגיעו יהיו חסרים כאן. הם עדיין נמצאים בגיבוי, וגיבויים חדשים יוכלו להתחיל שוב.",
+  "cloudRestoreGiveUp": "הפסקת ההורדה",
   "backupRestoredKept": "הספרייה שוחזרה. בגיבוי הזה היו חסרים כמה קובצי PDF, ולכן אלה שבמכשיר נשמרו",
   "backupPlaceDamaged": "‏Encore מצא נזק בספרייה שלך, ולכן הגיבוי כאן נשאר כפי שהיה. סגרו את Encore ופתחו אותו מחדש כדי לתקן אותה.",
   "backupRestoreFailed": "השחזור נכשל: {error}",

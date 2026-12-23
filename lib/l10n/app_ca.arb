@@ -604,6 +604,8 @@
   "backupCreated": "Còpia creada · {size}",
   "backupFailed": "Ha fallat la còpia: {error}",
   "backupRestored": "Biblioteca restaurada",
+  "cloudRestoreGiveUpAsk": "Els PDF i els enregistraments que encara no han arribat faltaran aquí. La còpia de seguretat encara els té, i es podran tornar a fer còpies noves.",
+  "cloudRestoreGiveUp": "Atura la baixada",
   "backupRestoredKept": "Biblioteca restaurada. A aquesta còpia hi faltaven alguns PDF, així que s’han conservat els d’aquest dispositiu",
   "backupPlaceDamaged": "Encore ha trobat danys a la biblioteca, així que la còpia de seguretat d’aquí es queda com estava. Tanca Encore i torna’l a obrir per reparar-la.",
   "backupRestoreFailed": "Ha fallat la restauració: {error}",

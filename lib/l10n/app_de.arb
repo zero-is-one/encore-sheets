@@ -604,6 +604,8 @@
   "backupCreated": "Backup erstellt · {size}",
   "backupFailed": "Backup fehlgeschlagen: {error}",
   "backupRestored": "Bibliothek wiederhergestellt",
+  "cloudRestoreGiveUpAsk": "Die PDFs und Aufnahmen, die noch nicht angekommen sind, fehlen dann hier. Im Backup sind sie weiterhin, und neue Backups können wieder starten.",
+  "cloudRestoreGiveUp": "Download beenden",
   "backupRestoredKept": "Bibliothek wiederhergestellt. In diesem Backup fehlten einige PDFs, deshalb wurden die auf diesem Gerät behalten",
   "backupPlaceDamaged": "Encore hat Schäden in deiner Bibliothek gefunden, deshalb bleibt das Backup hier, wie es war. Schließe Encore und öffne es wieder, um sie zu reparieren.",
   "backupRestoreFailed": "Wiederherstellen fehlgeschlagen: {error}",

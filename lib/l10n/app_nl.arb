@@ -604,6 +604,8 @@
   "backupCreated": "Reservekopie gemaakt · {size}",
   "backupFailed": "Reservekopie mislukt: {error}",
   "backupRestored": "Bibliotheek hersteld",
+  "cloudRestoreGiveUpAsk": "De pdf’s en opnamen die er nog niet zijn, zullen hier ontbreken. De back-up heeft ze nog, en er kunnen weer nieuwe back-ups worden gemaakt.",
+  "cloudRestoreGiveUp": "Stoppen met downloaden",
   "backupRestoredKept": "Bibliotheek hersteld. In deze back-up ontbraken enkele pdf’s, dus die op dit apparaat zijn bewaard",
   "backupPlaceDamaged": "Encore heeft schade in je bibliotheek gevonden, dus de back-up hier blijft zoals hij was. Sluit Encore en open het opnieuw om de bibliotheek te herstellen.",
   "backupRestoreFailed": "Herstellen mislukt: {error}",

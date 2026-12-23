@@ -604,6 +604,8 @@
   "backupCreated": "백업 완료 · {size}",
   "backupFailed": "백업 실패: {error}",
   "backupRestored": "라이브러리를 복원했어요",
+  "cloudRestoreGiveUpAsk": "아직 받지 못한 PDF와 녹음은 여기에 없게 됩니다. 백업에는 그대로 남아 있으며, 새 백업을 다시 시작할 수 있습니다.",
+  "cloudRestoreGiveUp": "다운로드 중단",
   "backupRestoredKept": "라이브러리를 복원했습니다. 이 백업에 없는 PDF는 이 기기에 있던 것을 그대로 두었습니다",
   "backupPlaceDamaged": "라이브러리에서 손상이 발견되어 여기 백업은 이전 그대로 둡니다. Encore를 닫았다가 다시 열어 복구하세요.",
   "backupRestoreFailed": "복원 실패: {error}",

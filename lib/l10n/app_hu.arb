@@ -604,6 +604,8 @@
   "backupCreated": "Mentés elkészült · {size}",
   "backupFailed": "Sikertelen mentés: {error}",
   "backupRestored": "Könyvtár visszaállítva",
+  "cloudRestoreGiveUpAsk": "A még meg nem érkezett PDF-ek és felvételek hiányozni fognak innen. A mentésben továbbra is megvannak, és újra készülhetnek új mentések.",
+  "cloudRestoreGiveUp": "Letöltés leállítása",
   "backupRestoredKept": "A könyvtár visszaállítva. Ebből a mentésből hiányzott néhány PDF, ezért az eszközön lévők megmaradtak",
   "backupPlaceDamaged": "Az Encore sérülést talált a könyvtáradban, ezért az itteni biztonsági mentés változatlan marad. A javításhoz zárd be az Encore-t, majd nyisd meg újra.",
   "backupRestoreFailed": "Sikertelen visszaállítás: {error}",

@@ -604,6 +604,8 @@
   "backupCreated": "Backup creato · {size}",
   "backupFailed": "Backup non riuscito: {error}",
   "backupRestored": "Libreria ripristinata",
+  "cloudRestoreGiveUpAsk": "I PDF e le registrazioni non ancora arrivati mancheranno qui. Il backup li contiene ancora e i nuovi backup potranno ricominciare.",
+  "cloudRestoreGiveUp": "Interrompi il download",
   "backupRestoredKept": "Libreria ripristinata. In questo backup mancavano alcuni PDF, quindi sono stati tenuti quelli su questo dispositivo",
   "backupPlaceDamaged": "Encore ha trovato dei danni nella tua libreria, quindi il backup qui resta com’era. Chiudi Encore e riaprilo per ripararla.",
   "backupRestoreFailed": "Ripristino non riuscito: {error}",
