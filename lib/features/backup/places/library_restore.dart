@@ -9,6 +9,7 @@ import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
+import '../../../core/storage/library_lock.dart';
 import '../../../core/storage/pending_files.dart';
 import '../../import/cloud/cloud_accounts.dart';
 import '../../reader/annotation/stamps/custom_stamps.dart';
@@ -192,63 +193,68 @@ class LibraryRestore extends ChangeNotifier {
         for (final f in files)
           if (_later(f.path)) f,
       ];
-      final here = await RestoreSource.here(later);
-      final left = [
-        for (final f in later)
-          if (!here.contains(f.path)) f,
-      ];
+      // Which are is only sure once no sync is changing them.
+      await LibraryLock.run(() async {
+        final here = await RestoreSource.here(later);
+        final left = [
+          for (final f in later)
+            if (!here.contains(f.path)) f,
+        ];
 
-      final zip = File('${staging.path}${Platform.pathSeparator}library.zip');
-      final settings = withSettings && info.parts.contains(BackupPart.settings);
-      final bindings = withBindings && info.parts.contains(BackupPart.bindings);
-      await Backups.pack(zip, first, settings: settings, bindings: bindings);
-      final list = RestoreList(
-        from: where,
-        files: later.length,
-        bytes: later.fold(0, (sum, f) => sum + f.size),
-        left: left,
-      );
-      final spare = RestoreSwap.unlisted(info);
-      final before = RestoreList.read();
-      RestoreList.write({
-        ...list.toJson(),
-        'swapping': token,
-        'keep': [...here],
-        'going': RestoreList.staleToJson(RestoreSwap.others(here)),
-        if (spare.isNotEmpty) 'spare': spare,
-        'was': ?before,
-      });
-      try {
-        await CloudAccounts.shared.through(
-          () => Backups.restoreFile(
-            zip,
-            settings: settings,
-            bindings: bindings,
-            keep: (p) => here.contains(p) || (!info.audio && isAudioFile(p)),
-            // Before anything saves: what's in memory is the replaced
-            // library's (on a new device, the defaults). Stamps first: the
-            // preferences only keep favorites there are.
-            replaced: () {
-              CustomStamps.shared.reload();
-              PrefsStore.load();
-            },
-          ),
+        final zip = File('${staging.path}${Platform.pathSeparator}library.zip');
+        final settings =
+            withSettings && info.parts.contains(BackupPart.settings);
+        final bindings =
+            withBindings && info.parts.contains(BackupPart.bindings);
+        await Backups.pack(zip, first, settings: settings, bindings: bindings);
+        final list = RestoreList(
+          from: where,
+          files: later.length,
+          bytes: later.fold(0, (sum, f) => sum + f.size),
+          left: left,
         );
-      } on Object {
-        if (RestoreSwap.done(token)) {
-          _unfinished(left);
-        } else {
-          RestoreList.write(before);
+        final spare = RestoreSwap.unlisted(info);
+        final before = RestoreList.read();
+        RestoreList.write({
+          ...list.toJson(),
+          'swapping': token,
+          'keep': [...here],
+          'going': RestoreList.staleToJson(RestoreSwap.others(here)),
+          if (spare.isNotEmpty) 'spare': spare,
+          'was': ?before,
+        });
+        try {
+          await CloudAccounts.shared.through(
+            () => Backups.restoreFile(
+              zip,
+              settings: settings,
+              bindings: bindings,
+              keep: (p) => here.contains(p) || (!info.audio && isAudioFile(p)),
+              // Before anything saves: what's in memory is the replaced
+              // library's (on a new device, the defaults). Stamps first: the
+              // preferences only keep favorites there are.
+              replaced: () {
+                CustomStamps.shared.reload();
+                PrefsStore.load();
+              },
+            ),
+          );
+        } on Object {
+          if (RestoreSwap.done(token)) {
+            _unfinished(left);
+          } else {
+            RestoreList.write(before);
+          }
+          rethrow;
         }
-        rethrow;
-      }
-      try {
-        _finishSwap(list, token, here, spare);
-        await AppStorage.flush();
-      } on Object {
-        _unfinished(left);
-        rethrow;
-      }
+        try {
+          _finishSwap(list, token, here, spare);
+          await AppStorage.flush();
+        } on Object {
+          _unfinished(left);
+          rethrow;
+        }
+      });
       // A new device goes on backing up where its library came from.
       if (where.kind == PlaceKind.cloud && !_backup.places.any((p) => p.away)) {
         _backup.add(where);

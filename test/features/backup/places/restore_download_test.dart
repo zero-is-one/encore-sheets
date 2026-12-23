@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/library_lock.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
@@ -329,5 +330,22 @@ void main() {
     await tester.pump();
     expect(restore.active, isFalse);
     expect(find.text('Restoring your library'), findsNothing);
+  });
+
+  test('a PDF a sync still changes is not one to keep', () async {
+    await pdf(1).writeAsString('one');
+    final go = Completer<void>();
+    final sync = LibraryLock.run(() async {
+      await go.future;
+      // As long as the one in the backup.
+      await pdf(1).writeAsString('NEW');
+    });
+    final done = restore.start(cloud, copy);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    go.complete();
+    await sync;
+    await done;
+    await until(() => !restore.active);
+    expect(await pdf(1).readAsString(), 'one');
   });
 }

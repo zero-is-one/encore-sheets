@@ -9,19 +9,23 @@ abstract final class LibraryLock {
   /// The last turn taken, until it ends.
   static Future<void>? _last;
 
-  /// In the zone of a [run].
-  static final _inside = Object();
+  /// The turn a zone is part of. A timer or other work started in one may
+  /// go on after it: by then it's over, and that work waits as any other.
+  static final _turn = Object();
 
   /// Runs [work] once no other is running. Inside another's [work] it's
   /// part of that one.
   static Future<T> run<T>(Future<T> Function() work) async {
-    if (Zone.current[_inside] == true) return work();
+    if (Zone.current[_turn] case final Completer<void> turn
+        when !turn.isCompleted) {
+      return work();
+    }
     final before = _last;
     final done = Completer<void>();
     _last = done.future;
     if (before != null) await before;
     try {
-      return await runZoned(work, zoneValues: {_inside: true});
+      return await runZoned(work, zoneValues: {_turn: done});
     } finally {
       if (identical(_last, done.future)) _last = null;
       done.complete();
