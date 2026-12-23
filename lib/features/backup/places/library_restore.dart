@@ -41,7 +41,8 @@ class LibraryRestore extends ChangeNotifier {
   final BackupPlaces? places;
   BackupPlaces get _backup => places ?? BackupPlaces.shared;
 
-  bool _starting = false;
+  /// Where the library being brought back comes from.
+  BackupWhere? _source;
   bool _downloading = false;
   Object? _error;
   BackupWhere? _from;
@@ -64,6 +65,13 @@ class LibraryRestore extends ChangeNotifier {
 
   /// The library itself is being brought back and swapped in.
   bool get starting => _starting;
+  bool get _starting => _source != null;
+
+  /// Whether a restore is still to take files from [where], also one that
+  /// stopped, or that lacks some and can be tried again: the copies there
+  /// must stay.
+  bool reads(BackupWhere where) =>
+      where == _source || RestoreList.waitsFor(where);
 
   /// Where the files come from; null when none are to come.
   BackupWhere? get from => active ? _from : null;
@@ -134,7 +142,7 @@ class LibraryRestore extends ChangeNotifier {
   }) async {
     if (_starting) return;
     if (info.tooNew) throw const BackupTooNew();
-    _starting = true;
+    _source = where;
     _spared = 0;
     _stopDownloading();
     notifyListeners();
@@ -142,7 +150,7 @@ class LibraryRestore extends ChangeNotifier {
       await _ended;
       await _backup.hold(() => _start(where, info, settings, bindings));
     } finally {
-      _starting = false;
+      _source = null;
       notifyListeners();
       unawaited(_download());
     }
@@ -537,7 +545,7 @@ class LibraryRestore extends ChangeNotifier {
   @visibleForTesting
   void reset() {
     _stopDownloading();
-    _starting = false;
+    _source = null;
     _stale = [];
     _forget();
   }

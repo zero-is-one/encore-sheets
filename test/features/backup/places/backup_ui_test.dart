@@ -363,9 +363,29 @@ void main() {
     await tester.tap(find.byType(BackupRow).at(1));
     await tester.pump();
     expect(find.text('TAKE IT FROM'), findsOneWidget);
+    // Not while a restore still takes files from there.
+    final state = File('${tmp.path}/backup-restore.json')
+      ..writeAsStringSync(
+        jsonEncode({
+          'from': whereToJson(cloud),
+          'left': [
+            {'p': 'scores/1.pdf', 'h': 'x', 's': 3},
+          ],
+        }),
+      );
     await tap(tester, 'Delete this copy');
     await tap(tester, 'Delete');
     await settle(tester, () => said.length > 1);
+    expect(said.last, 'The copy couldn’t be deleted everywhere');
+    expect((kept(drive), kept(here)), (1, 0));
+
+    state.deleteSync();
+    await settle(tester, () => shows('KEPT BY YOU'));
+    await tester.tap(find.byType(BackupRow).at(1));
+    await tester.pump();
+    await tap(tester, 'Delete this copy');
+    await tap(tester, 'Delete');
+    await settle(tester, () => said.length > 2);
     expect(said.last, 'Copy deleted');
     expect((kept(drive), kept(here)), (0, 0));
     await written(tester);

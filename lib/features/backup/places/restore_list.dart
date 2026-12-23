@@ -101,6 +101,20 @@ class RestoreList {
     }
   }
 
+  /// Whether files are still to come from [where], also for the library a
+  /// restore that wasn't finished was replacing.
+  static bool waitsFor(BackupWhere where) {
+    var j = read();
+    while (j != null) {
+      if (whereFromJson(j['from']) == where &&
+          ((j['left'] as List?)?.isNotEmpty ?? false)) {
+        return true;
+      }
+      j = (j['was'] as Map?)?.cast();
+    }
+    return false;
+  }
+
   /// Written whole or not at all; null deletes it.
   static void write(Map<String, Object?>? j) {
     if (j == null) {
