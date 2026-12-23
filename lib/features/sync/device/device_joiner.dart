@@ -203,6 +203,8 @@ class DeviceJoiner extends ChangeNotifier {
         final plan = SidePlan.fromJson(
           ((m['plan'] as Map?) ?? const {}).cast(),
         );
+        // Edited here since the host read it: it reads it again.
+        await local.check(plan);
         // The host may never hear that they were made.
         if (PeerMemory.of(_peerId)?.memory case final known?) {
           final now = await local.saved(only: plan.touched);

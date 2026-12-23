@@ -17,6 +17,7 @@ import 'package:encore_sheets/features/sync/model/sync_memory.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:encore_sheets/features/sync/run/peer_memory.dart';
+import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -148,6 +149,57 @@ void main() {
     await sync(other);
     expect(Library.shared.scores.single.title, before);
     expect(other.library.scores.values.single.title, before);
+  });
+
+  test('joining: a score edited since the host read it is not replaced, '
+      'and the host reads it again', () async {
+    final (a, b) = pipe();
+    final host = DeviceConnection(a)
+      ..onRequest = (_) async => {'t': 'pair', 'code': '1', 'device': 'st'};
+    final joiner = DeviceJoiner();
+    await joiner.join(b);
+    final peer = RemoteDevicePeer(host, name: 'Anna', device: 'anna');
+    Future<void> title(String name) async {
+      final snap = await peer.snapshot((_) {}, (_, _) {});
+      final score = snap.scores.values.single;
+      final details = score.sections[ScoreSection.details]!;
+      final plan = SidePlan()
+        ..ops.add(
+          PutScore(
+            score.copyWith(
+              sections: {
+                ScoreSection.details: SectionValue(
+                  at: DateTime.utc(2027),
+                  data: {
+                    ...details.data! as Map<String, Object?>,
+                    'title': name,
+                  },
+                ),
+              },
+            ),
+            isNew: false,
+          ),
+        );
+      if (name == 'Late') {
+        // Its marks go with the details.
+        AppStorage.write('marks/${Library.shared.scores.single.id}', {
+          'bookmarks': [
+            {'title': 'Coda', 'page': 0},
+          ],
+        });
+      }
+      await peer.apply(plan, (_) => null, (_) {}, (_, _) {});
+    }
+
+    await expectLater(title('Late'), throwsA(isA<SyncConflict>()));
+    final s = Library.shared.scores.single;
+    expect(s.title, isNot('Late'));
+    expect(AppStorage.read('marks/${s.id}'), isNotNull);
+    await title('Again');
+    expect(Library.shared.scores.single.title, 'Again');
+    await joiner.cancel();
+    joiner.dispose();
+    await host.close();
   });
 
   test('joining: gives its mark, says what it has, remembers', () async {

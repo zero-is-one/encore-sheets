@@ -294,6 +294,44 @@ void main() {
     expect(await left(drive), 0);
   });
 
+  test('a score edited here while the sync sends its own keeps the edit, '
+      'with what came for it', () async {
+    final drive = MovingDrive();
+    await on('a');
+    await import();
+    await draw({
+      '0': [pen(.1)],
+    });
+    await sync(cloud(drive));
+    await on('b');
+    await sync(cloud(drive));
+    await draw({
+      '0': [pen(.1), pen(.4)],
+    });
+    Library.shared.update(Library.shared.scores.single.copyWith(title: 'B'));
+    await sync(cloud(drive));
+    await on('a');
+    final mine = id();
+    await import(200);
+    drive.beforeLibrary = () async {
+      AppStorage.write('ink/$mine', {
+        '0': [pen(.1), pen(.3)],
+      });
+      final lib = Library.shared;
+      lib.update(lib.byId(mine).copyWith(title: 'A'));
+    };
+    final s = await sync(cloud(drive));
+    expect(s.phase, SyncPhase.done);
+    expect(s.report!.there, greaterThan(0));
+    expect(Library.shared.byId(mine).title, 'A');
+    final ink = AppStorage.read('ink/$mine')!['0']! as List;
+    expect(
+      {for (final i in ink) ((i as Map)['p'] as List).first},
+      {.1, .3, .4},
+    );
+    expect(await left(drive), 0);
+  });
+
   test('a sync that fails halfway remembers nothing new', () async {
     final drive = MovingDrive();
     await on('a');

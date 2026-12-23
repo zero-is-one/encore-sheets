@@ -35,6 +35,7 @@ import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
 import 'fingerprints.dart';
+import 'local_side.dart';
 import 'score_sections.dart';
 import 'section_stamper.dart';
 import 'stamp_sync.dart';
@@ -87,23 +88,30 @@ class LocalApplier {
 
   /// Applies [plan]. Returns how many scores, setlists, libraries and
   /// papers changed. [check] throws when the library isn't as it was
-  /// planned for; it's called right before the changes.
-  Future<int> apply(SidePlan plan, {void Function()? check}) async =>
-      plan.isEmpty
+  /// planned for ([LocalSide.check]).
+  Future<int> apply(
+    SidePlan plan, {
+    Future<void> Function(SidePlan plan)? check,
+  }) async => plan.isEmpty
       ? 0
       // Not while a restore puts another library in place.
-      : LibraryLock.run(() {
-          check?.call();
-          return _start(plan);
+      : LibraryLock.run(() async {
+          await check?.call(plan);
+          return _start(plan, check);
         });
 
-  Future<int> _start(SidePlan plan) async {
+  Future<int> _start(
+    SidePlan plan,
+    Future<void> Function(SidePlan plan)? check,
+  ) async {
     _needed = _filesIn(plan);
     await AppStorage.flush();
     await Backups.snapshot(
       Backups.beforeSync,
       include: BackupContents.light(await _tracksGoing(plan)),
     );
+    // That may have taken a while.
+    await check?.call(plan);
     _newIds = await Library.shared.holdScoreIds(
       plan.ops
           .whereType<PutScore>()

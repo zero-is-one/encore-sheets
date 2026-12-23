@@ -88,6 +88,10 @@ class SyncSession extends ChangeNotifier {
 
   bool _cancel = false;
 
+  /// Changes made on the other side by this run, also by a try that didn't
+  /// get further ([SyncConflict]).
+  int _sent = 0;
+
   /// How many scores each side has (after [prepare]).
   int get hereScores => _here?.scores.length ?? 0;
   int get thereScores => _there?.scores.length ?? 0;
@@ -254,6 +258,7 @@ class SyncSession extends ChangeNotifier {
   Future<SyncReport?> _run(SyncPrompter prompter) async {
     phase = SyncPhase.running;
     _cancel = false;
+    _sent = 0;
     failure = null;
     notifyListeners();
     if (options.keepScreenOn) KeepAwake.set(this, on: true);
@@ -263,16 +268,17 @@ class SyncSession extends ChangeNotifier {
     try {
       for (var attempt = 0; ; attempt++) {
         // The preview's reading is reused unless something changed since
-        // (or a retry after another device wrote the folder).
+        // (or a retry after another device wrote the folder, or this one
+        // was edited).
         if (attempt > 0 || _here == null || _there == null || _stale) {
           await _read();
         }
         try {
           report = await _once(prompter);
           break;
-        } on SyncConflict {
+        } on SyncConflict catch (e) {
           if (attempt >= 2) rethrow;
-          _event(SyncEvent(SyncEventKind.retrying));
+          if (!e.edited) _event(SyncEvent(SyncEventKind.retrying));
         }
       }
       phase = SyncPhase.done;
@@ -354,6 +360,7 @@ class SyncSession extends ChangeNotifier {
           _progress(0.6 + 0.3 * d / (t == 0 ? 1 : t));
         },
       );
+      _sent += plan.there.changes;
     }
     _check();
     _event(SyncEvent(SyncEventKind.applying, side: SyncSide.here));
@@ -374,11 +381,7 @@ class SyncSession extends ChangeNotifier {
     );
     _here = null;
     _there = null;
-    return (
-      here: changedHere,
-      there: peer.readOnly ? 0 : plan.there.changes,
-      kept: kept,
-    );
+    return (here: changedHere, there: _sent, kept: kept);
   }
 
   /// Receives the files this side needs, reusing ones already staged.

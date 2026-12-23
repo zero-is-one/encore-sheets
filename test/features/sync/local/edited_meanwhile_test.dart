@@ -64,7 +64,7 @@ void main() {
     Score s,
     Map<ScoreSection, SectionValue> parts,
     void Function() meanwhile, {
-    void Function()? check,
+    Future<void> Function(SidePlan plan)? check,
     int added = 1,
   }) async {
     final file = File('${tmp.path}/in.pdf')..writeAsBytesSync(pdf(99));
