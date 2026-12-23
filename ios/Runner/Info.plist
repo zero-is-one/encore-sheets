@@ -10,6 +10,8 @@
 	<string>The tuner listens to your instrument, and the recorder records your practice.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Import photos of sheet music, and make stamps from your pictures.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save a picture of your practice results to Photos.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan sheet music with the camera, and turn pages with face gestures (images stay on this device).</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
