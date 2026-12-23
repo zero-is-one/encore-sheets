@@ -109,6 +109,29 @@ void main() {
     expect(file.existsSync(), isFalse);
   });
 
+  test('a copy of a backups folder on another drive is found, and its own '
+      'folder there goes first', () async {
+    Future<BackupFolder> onDrive() async {
+      final where = (kind: PlaceKind.folder, ref: tmp.path);
+      final folder = BackupFolder(await PlaceDrives.open(where));
+      await folder.open();
+      return folder;
+    }
+
+    final own = Directory('${tmp.path}/${BackupFolder.name}');
+    final copied = BackupFolder(FolderDrive(tmp));
+    await copied.open();
+    await copied.add(copy(1));
+    expect(await (await onDrive()).list(), hasLength(1));
+    expect(own.existsSync(), isFalse);
+
+    final beside = BackupFolder(FolderDrive(own));
+    await beside.open();
+    await beside.add(copy(2));
+    await beside.add(copy(3));
+    expect(await (await onDrive()).list(), hasLength(2));
+  });
+
   test('a folder ending in a separator, as a drive does', () async {
     final folder = BackupFolder(
       FolderDrive(Directory('${tmp.path}${Platform.pathSeparator}')),

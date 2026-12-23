@@ -36,7 +36,7 @@ abstract final class PlaceDrives {
         return FolderDrive(await deviceFolder(where.ref));
       case PlaceKind.folder:
         final chosen = Directory(where.ref);
-        return FolderDrive(_ownFolder(chosen), inside: chosen);
+        return FolderDrive(await _inChosen(chosen), inside: chosen);
     }
   }
 
@@ -49,6 +49,15 @@ abstract final class PlaceDrives {
           Directory('${chosen.path}/').uri
               .resolve(Uri.encodeComponent(BackupFolder.name)),
         );
+
+  /// [chosen] itself when only it holds backups: this device's folder,
+  /// copied to a USB drive, say. Else the backups' folder in it.
+  static Future<Directory> _inChosen(Directory chosen) async {
+    final own = _ownFolder(chosen);
+    return !await _holdsBackups(own) && await _holdsBackups(chosen)
+        ? chosen
+        : own;
+  }
 
   /// Whether [dir] holds backups itself, as chosen folders once did.
   static Future<bool> _holdsBackups(Directory dir) async {
