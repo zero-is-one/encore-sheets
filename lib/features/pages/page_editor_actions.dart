@@ -66,8 +66,8 @@ typedef SourceVersions = Map<String, DocumentVersion>;
 
 /// What [source] shows now; null unless it's another score.
 DocumentVersion? versionOfSource(String source) {
-  if (!source.startsWith('score:')) return null;
-  final s = Library.shared.tryById(int.parse(source.substring(6)));
+  final id = scoreOfSource(source);
+  final s = id == null ? null : Library.shared.tryById(id);
   return s == null ? null : documentVersion(s);
 }
 

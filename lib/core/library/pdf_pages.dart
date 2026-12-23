@@ -7,9 +7,15 @@ import '../widgets/score_document.dart';
 import 'library.dart';
 
 /// One page of a PDF being put together: page [page] (1-based) of
-/// [source] (`'self'`, `'score:<id>'` or a key into the extra files), turned
-/// clockwise by [quarterTurns].
+/// [source] (`'self'`, `'score:<id>'` with anything after an `@`
+/// ([scoreOfSource]) or a key into the extra files), turned clockwise by
+/// [quarterTurns].
 typedef PagePick = ({String source, int page, int quarterTurns});
+
+/// The id of the score [source] names; null when it's no `'score:<id>'`.
+int? scoreOfSource(String source) => source.startsWith('score:')
+    ? int.parse(source.substring(6).split('@').first)
+    : null;
 
 /// Builds a PDF from [picks]: pages of [self], other library scores, or
 /// [files] (PDF bytes by key).
@@ -24,9 +30,8 @@ Future<Uint8List> assemblePdf(
     final PdfDocument d;
     if (source == 'self') {
       d = await openScoreDocument(self);
-    } else if (source.startsWith('score:')) {
-      final s = Library.shared.byId(int.parse(source.substring(6)));
-      d = await openScoreDocument(s);
+    } else if (scoreOfSource(source) case final id?) {
+      d = await openScoreDocument(Library.shared.byId(id));
     } else {
       d = await PdfDocument.openData(files[source]!);
     }

@@ -7,6 +7,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/earlier_versions.dart';
 import '../../core/library/library.dart';
+import '../../core/library/pdf_pages.dart';
 import '../../core/models/score.dart';
 import '../../core/pdf/measured_pages.dart';
 import '../../core/pdf/page_shape.dart';
@@ -209,7 +210,8 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   /// PDFs picked to insert pages from.
   final PickedPdfs _files = {};
 
-  /// Scores pages were inserted from, as they were at the first.
+  /// Scores pages were inserted from, as they were each time: Undo may
+  /// bring back any of those pages.
   final SourceVersions _sources = {};
 
   /// Writing the PDF (Done or Extract).
@@ -226,22 +228,17 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       setState(() => _insertOpen = false);
       return showAppToast(context, context.l10n.scorePdfMissingTitle(s.title));
     }
-    final source = 'score:${s.id}';
-    if (versionOfSource(source) case final v?) {
-      if (_model.pages.any((p) => p.source == source)) {
-        _sources.putIfAbsent(source, () => v);
-      } else {
-        _sources[source] = v;
-      }
-    }
+    final source = 'score:${s.id}@${_sources.length}';
+    if (versionOfSource(source) case final v?) _sources[source] = v;
     _insert(s.title, s.pages, source);
   }
 
   /// The title of a score with pages inserted here whose PDF has gone since.
   String? get _goneSource {
     for (final p in _model.pages) {
-      if (!p.source.startsWith('score:')) continue;
-      final s = Library.shared.tryById(int.parse(p.source.substring(6)));
+      final id = scoreOfSource(p.source);
+      if (id == null) continue;
+      final s = Library.shared.tryById(id);
       if (s == null || Library.isMissing(s)) return p.sourceLabel;
     }
     return null;

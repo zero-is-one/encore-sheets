@@ -174,6 +174,67 @@ void main() {
     }
   });
 
+  testWidgets('pages inserted before their score was replaced are not saved '
+      'once Undo brings them back', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    nav.currentState!
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => Scaffold(
+              body: PageEditorBody(
+                score: sampleScores.first,
+                pageCount: 1,
+                thumb: (context, page) => Text('pdf $page'),
+              ),
+            ),
+          ),
+        )
+        .ignore();
+    await tester.pumpAndSettle();
+    final other = sampleScores.firstWhere((s) => s.title == 'Für Elise');
+    Future<void> insert() async {
+      await tester.tap(find.text('Insert pages').first);
+      await tester.pump();
+      await tester.tap(find.text('From another score…'));
+      await tester.pump();
+      await tester.tap(find.text('Für Elise'));
+      await tester.pumpAndSettle();
+    }
+
+    final inserted = find.textContaining('Für Elise p.');
+    await insert();
+    for (var i = 0; i < other.pages; i++) {
+      await tester.tap(inserted.at(i));
+      await tester.pump();
+    }
+    // Past the toast over the bar.
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(inserted, findsNothing);
+    Library.bumpRevision(other.id);
+    await insert();
+    for (var i = 0; i < 2; i++) {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pumpAndSettle();
+    }
+    expect(inserted, findsNWidgets(other.pages));
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('weren’t saved'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('shows every page with its position', (tester) async {
     await _pump(tester);
     expect(find.text('Rearrange pages'), findsOneWidget);
