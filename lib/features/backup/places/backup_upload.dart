@@ -12,6 +12,7 @@ import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../../core/storage/library_check.dart';
 import '../../../core/storage/library_recovery.dart' show DamagedCopy;
+import '../../sync/cloud/sync_drive.dart';
 import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
 import 'backup_lock.dart';
@@ -133,35 +134,59 @@ Future<SavedCopy?> uploadBackup({
       }
       await prints.save();
 
-      final seen = <String>{};
-      final missing = [
-        for (final f in files)
-          if (!folder.has(f) && seen.add(f.hash)) f,
-      ];
-      final total = missing.fold(0, (sum, f) => sum + f.size);
-      var done = 0;
-      onProgress(done, total);
-      if (folder.drive case final FolderDrive d when total > 0) {
-        await d.needRoom(total);
-      }
-      for (final f in missing) {
-        if (stopped()) return null;
-        final at = BackupFolder.fileAt(f.hash);
-        if (inMemory[f.path] case final bytes?) {
-          await folder.drive.write(at, bytes);
-        } else {
-          final file = source[f.path]!;
-          await folder.drive.upload(at, file);
-          final now = file.statSync();
-          if ((now.size, now.modified) != stamps[f.path]) {
-            // Edited while it uploaded: that content isn't this hash's.
-            await folder.drive.delete(at);
-            throw StateError('${f.path} changed during the backup');
-          }
+      var sent = 0;
+      // Puts in the files the place lacks; false when [stopped].
+      Future<bool> send() async {
+        final seen = <String>{};
+        final missing = [
+          for (final f in files)
+            if (!folder.has(f) && seen.add(f.hash)) f,
+        ];
+        final total = missing.fold(0, (sum, f) => sum + f.size);
+        var done = 0;
+        onProgress(done, total);
+        if (folder.drive case final FolderDrive d when total > 0) {
+          await d.needRoom(total);
         }
-        folder.added(f);
-        lock.touch();
-        onProgress(done += f.size, total);
+        for (final f in missing) {
+          if (stopped()) return false;
+          final at = BackupFolder.fileAt(f.hash);
+          if (inMemory[f.path] case final bytes?) {
+            await folder.drive.write(at, bytes);
+          } else {
+            final file = source[f.path]!;
+            await folder.drive.upload(at, file);
+            final now = file.statSync();
+            if ((now.size, now.modified) != stamps[f.path]) {
+              // Edited while it uploaded: that content isn't this hash's.
+              await folder.drive.delete(at);
+              throw StateError('${f.path} changed during the backup');
+            }
+          }
+          folder.added(f);
+          lock.touch();
+          sent += f.size;
+          onProgress(done += f.size, total);
+        }
+        return true;
+      }
+
+      try {
+        if (!await send()) return null;
+      } on DriveError catch (e) {
+        // Older copies the settings no longer keep only go after a save:
+        // when there's no room for it, they go first.
+        if (e.problem != DriveProblem.full ||
+            !await folder.makeRoom(
+              DeviceId.current,
+              every: place.spacing,
+              keep: place.checkpoints,
+              undo: place.undo,
+              needed: files,
+            )) {
+          rethrow;
+        }
+        if (!await send()) return null;
       }
       final library = Library.shared;
       final now = BackupCopy(
@@ -194,7 +219,7 @@ Future<SavedCopy?> uploadBackup({
         // The backup is made: old ones go next time.
         debugPrint('Could not clear old backups: $e');
       }
-      return (copy: same ? before : now, skipped: skipped, sent: total);
+      return (copy: same ? before : now, skipped: skipped, sent: sent);
     },
   );
 }

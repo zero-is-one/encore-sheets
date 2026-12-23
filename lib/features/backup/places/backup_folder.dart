@@ -295,6 +295,7 @@ class BackupFolder {
     required int keep,
     BackupCopy? current,
     Map<DateTime, String?> undo = const {},
+    Iterable<BackupFile> needed = const [],
     DateTime? now,
   }) async {
     final made = {
@@ -311,10 +312,51 @@ class BackupFolder {
       final before = made.values.where((t) => t.isBefore(at)).toList()..sort();
       if (before.isNotEmpty) stay.add(before.last);
     }
-    await _remove([
-      for (final MapEntry(key: p, value: at) in made.entries)
-        if (!stay.contains(at) && (current == null || p != pathOf(current))) p,
-    ], now: now);
+    await _remove(
+      [
+        for (final MapEntry(key: p, value: at) in made.entries)
+          if (!stay.contains(at) && (current == null || p != pathOf(current)))
+            p,
+      ],
+      needed: needed,
+      now: now,
+    );
+  }
+
+  /// Clears a full place as [prune] would after a save, but before it: the
+  /// newest whole copy stays, whatever its date, and so do the files of the
+  /// backup on its way ([needed]). Without a whole copy nothing goes. Whether
+  /// anything did.
+  Future<bool> makeRoom(
+    String deviceId, {
+    required CheckpointEvery? every,
+    required int keep,
+    required Iterable<BackupFile> needed,
+    Map<DateTime, String?> undo = const {},
+  }) async {
+    final now = DateTime.now();
+    final paths = _paths(deviceId);
+    BackupCopy? good;
+    for (final p in [
+      ...paths.where((p) => !(nameOf(p)?.made.isAfter(now) ?? true)),
+      ...paths.where((p) => nameOf(p)?.made.isAfter(now) ?? false),
+    ]) {
+      final copy = await _read(p);
+      if (copy == null || !copy.files.every(has)) continue;
+      good = copy;
+      break;
+    }
+    if (good == null) return false;
+    final before = _items.length;
+    await prune(
+      deviceId,
+      every: every,
+      keep: keep,
+      current: good,
+      undo: undo,
+      needed: needed,
+    );
+    return _items.length < before;
   }
 
   /// Deletes [copies], and the files only they had. Only in a folder just
@@ -324,7 +366,11 @@ class BackupFolder {
       if (_items.containsKey(pathOf(c))) pathOf(c),
   ]);
 
-  Future<void> _remove(List<String> paths, {DateTime? now}) async {
+  Future<void> _remove(
+    List<String> paths, {
+    Iterable<BackupFile> needed = const [],
+    DateTime? now,
+  }) async {
     if (paths.isEmpty) return;
     // Read while they're still there, for what they alone had.
     final gone = <BackupFile>[
@@ -341,7 +387,7 @@ class BackupFolder {
     final known = [..._paths()];
     await _list();
     paths.forEach(_items.remove);
-    final used = <String>{};
+    final used = {for (final f in needed) fileAt(f.hash)};
     for (final p in {...known, ..._paths()}) {
       final copy = await _read(p);
       // Any file may be its own, unless it's gone.

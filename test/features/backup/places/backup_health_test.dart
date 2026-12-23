@@ -9,6 +9,7 @@ import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/library_check.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
+import 'package:encore_sheets/features/backup/places/backup_folder.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/save_timing.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
@@ -241,6 +242,51 @@ void main() {
       expect(LibraryCheck.suspect, isTrue);
       expect(place().problem, PlaceProblem.damaged);
       LibraryCheck.suspect = false;
+    });
+
+    test('goes to a full place once older copies the settings no longer '
+        'keep are cleared', () async {
+      // The one on this device: what's cleared goes at once.
+      backup.remove(id);
+      id = backup.add((kind: PlaceKind.device, ref: '')).id;
+      backup
+        ..stop()
+        ..change(id, (p) => p.manual = true);
+      for (var i = 0; i < 4; i++) {
+        await put('scores/1.pdf', 'edition $i' * 1000);
+        expect(await backup.save(id), isTrue);
+      }
+      expect(await copies(), 4);
+      int used() => drive.files.values.fold(0, (n, f) => n + f.bytes.length);
+      drive.capacity = used() + 1000;
+
+      // Every one of them is to stay.
+      await put('scores/1.pdf', 'edition 5' * 1000);
+      expect(await backup.save(id), isFalse);
+      expect(place().problem, PlaceProblem.full);
+      expect(await copies(), 4);
+
+      backup.change(id, (p) => p.keep = 1);
+      expect(await copies(), 4);
+      expect(await backup.save(id), isTrue);
+      expect(place().problem, isNull);
+      final left = await (await backup.openFolder(place().where)).list();
+      expect(left, hasLength(2));
+      // Whole, the new one and the one before.
+      for (final f in [for (final c in left) ...c.files]) {
+        expect(drive.files, contains(BackupFolder.fileAt(f.hash)));
+      }
+    });
+
+    test('a full place never loses its only whole copy', () async {
+      await put('scores/1.pdf', 'one' * 1000);
+      expect(await backup.save(id), isTrue);
+      backup.change(id, (p) => p.older = false);
+      drive.capacity = 0;
+      await put('scores/1.pdf', 'two' * 1000);
+      final files = {...drive.files.keys};
+      expect(await backup.save(id), isFalse);
+      expect(drive.files.keys, files);
     });
 
     test('stopped part way is paused until resumed', () async {

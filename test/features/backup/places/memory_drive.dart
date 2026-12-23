@@ -16,6 +16,9 @@ class MemoryDrive extends SyncDrive {
   /// The storage is full after this many more writes.
   int? failAfter;
 
+  /// How many bytes it holds.
+  int? capacity;
+
   /// Thrown by everything.
   Object? error;
 
@@ -94,6 +97,10 @@ class MemoryDrive extends SyncDrive {
     if (failAfter case final n?) {
       if (n == 0) throw const DriveError(DriveProblem.full);
       failAfter = n - 1;
+    }
+    final used = files.values.fold(0, (sum, f) => sum + f.bytes.length);
+    if (used + bytes.length > (capacity ?? double.infinity)) {
+      throw const DriveError(DriveProblem.full);
     }
     uploads.add(path);
     files[path] = (bytes: bytes, at: DateTime.now());
