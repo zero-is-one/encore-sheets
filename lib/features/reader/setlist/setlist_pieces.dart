@@ -116,7 +116,7 @@ class SetlistPieces extends ChangeNotifier
   }
 
   void focus(int index) {
-    if (_disposed || focused == index) return;
+    if (_disposed || focused == index || scores.isEmpty) return;
     _reversal.clear();
     if (focused case final previous?) {
       final delta = index - previous;

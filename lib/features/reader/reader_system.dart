@@ -211,7 +211,7 @@ extension _System on _ReaderScreenState {
     _practiceFrom = now;
     // The Logbook is about the library's scores.
     if (SharedScores.has(_score)) return;
-    final l = widget.setlist;
+    final l = _setlist;
     final score = _score;
     void record() => PracticeLog.shared.record(
       scoreId: score.id,

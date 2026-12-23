@@ -132,7 +132,7 @@ extension _ActionButtons on _ReaderScreenState {
     final l10n = context.l10n;
     final ids = switch (scope) {
       SizeScope.score => [_current.id],
-      SizeScope.setlist => widget.setlist?.scoreIds ?? [_current.id],
+      SizeScope.setlist => _setlist?.scoreIds ?? [_current.id],
       SizeScope.everywhere => [for (final s in Library.shared.scores) s.id],
     };
     var n = 0;

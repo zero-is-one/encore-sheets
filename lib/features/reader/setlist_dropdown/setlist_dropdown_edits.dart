@@ -89,6 +89,9 @@ extension _Edits on _SetlistDropdownState {
     final at = switch (where) {
       SetlistMove.start => 0,
       SetlistMove.end => rest.length,
+      // An open piece taken out of the setlist is still read at its place.
+      SetlistMove.next when _openSlot < 0 =>
+        rest.where((s) => s < widget.slot).length,
       SetlistMove.next => rest.indexOf(_openSlot) + 1,
     };
     rest.insertAll(at, moving);
@@ -114,9 +117,11 @@ extension _Edits on _SetlistDropdownState {
           !listEquals(now?.scoreIds, after.scoreIds);
     }
 
-    showUndoToast(context, context.l10n.setlistPiecesRemoved(drop.length), () {
-      library.saveSetlist(before);
-      SetlistDropdown.putBack.value = before;
-    }, until: (on: library, stale: stale));
+    showUndoToast(
+      context,
+      context.l10n.setlistPiecesRemoved(drop.length),
+      () => library.saveSetlist(before),
+      until: (on: library, stale: stale),
+    );
   }
 }

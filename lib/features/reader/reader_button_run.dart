@@ -102,7 +102,7 @@ extension _ActButtons on _ReaderScreenState {
       return _showToast(context.l10n.marksNoScoreSet);
     }
     if (score.id == _current.id) return _jumpTo(at.page);
-    final i = widget.setlist == null ? -1 : _pieces?.indexOf(score) ?? -1;
+    final i = _setlist == null ? -1 : _pieces?.indexOf(score) ?? -1;
     if (i >= 0) {
       // Another piece of this setlist: with a Back pill, as a jump within
       // a score has.

@@ -103,7 +103,7 @@ extension _Chrome on _ReaderScreenState {
             ? _reflowBar()
             : ReaderTopBar(
                 score: _score,
-                setlist: widget.setlist,
+                setlist: _setlist,
                 setlistSlot: _pieceSlot,
                 openPop: _pop,
                 onPop: _pickPop,
@@ -150,7 +150,7 @@ extension _Chrome on _ReaderScreenState {
               _opts.scrollMove = m;
               _changedDisplay();
             },
-            onNext: widget.setlist == null
+            onNext: _setlist == null
                 ? null
                 : () {
                     // The pages stay as they are.
@@ -185,7 +185,7 @@ extension _Chrome on _ReaderScreenState {
                       name: Presenter.shared.display!.label(context.l10n),
                     ),
             ),
-            if (widget.setlist case final l?)
+            if (_setlist case final l?)
               PagePill(
                 lead: l10n.readerSetlistPosition(
                   _pieceSlot + 1,
@@ -243,7 +243,7 @@ extension _Chrome on _ReaderScreenState {
                         editor: e,
                         page: _page,
                         run: _linkRun,
-                        inSetlist: widget.setlist != null,
+                        inSetlist: _setlist != null,
                         onGoTo: _goTo,
                         onDone: () => _update(_closeEditor),
                         onPick: _placeAtSpot,
@@ -340,14 +340,8 @@ extension _Chrome on _ReaderScreenState {
   Widget _popovers(PdfDocument? document, double safeTop) {
     // Like opening one, shutting it builds only the controls.
     void close() => _closePop();
-    // The title dropdown shut after changing the running order. A card it
-    // opened (Share, a score's details) is left to finish first, and so is
-    // a screen in front: this builds again once the reader is back.
-    if (_pop != ReaderPop.info &&
-        _setlistEditedSlot != null &&
-        _toolCard == null &&
-        _details == null &&
-        _inFront) {
+    // Whatever holds it up builds this again as it goes.
+    if (_editedOrder() != null && _mayReadOrder) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _readEditedSetlist());
     }
     return ReaderPopoverLayer(
@@ -355,7 +349,7 @@ extension _Chrome on _ReaderScreenState {
       top: 62 + safeTop + _tabsHeight,
       at: (
         score: _score,
-        setlist: widget.setlist,
+        setlist: _setlist,
         setlistSlot: _pieceSlot,
         document: document,
         page: _page,
@@ -455,7 +449,7 @@ extension _Chrome on _ReaderScreenState {
     ReaderPop.search ||
     ReaderPop.tools => true,
     // In a setlist the title dropdown is a list popover too.
-    ReaderPop.info => widget.setlist != null,
+    ReaderPop.info => _setlist != null,
     _ => false,
   };
 

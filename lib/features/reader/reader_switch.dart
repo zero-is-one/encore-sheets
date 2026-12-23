@@ -154,7 +154,7 @@ extension _PieceSwitch on _ReaderScreenState {
     if (ticking) _practice.metronome.toggle(withCountIn: false);
     _tab = ReaderTabs.shared.showing(
       next,
-      setlist: widget.setlist,
+      setlist: _setlist,
       slot: _pieceSlot,
       page: _page,
     );
@@ -186,8 +186,8 @@ extension _PieceSwitch on _ReaderScreenState {
         final library = Library.shared;
         library.batch(() {
           // A setlist's pieces don't become recent scores.
-          library.opened(next.id, recent: widget.setlist == null);
-          if (widget.setlist case final l?) {
+          library.opened(next.id, recent: _setlist == null);
+          if (_setlist case final l?) {
             library.play(l.id, _pieceSlot + 1);
           } else {
             library.closeSetlist();

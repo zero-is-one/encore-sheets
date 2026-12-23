@@ -15,8 +15,11 @@ extension _Arrivals on _ReaderScreenState {
 
   void _takeInArrived() {
     _arrivals = null;
-    final (was, setlist) = (_pieces, widget.setlist);
-    if (!mounted || was == null || setlist == null) return;
+    if (!mounted) return;
+    // The new order's pieces have those that arrived too.
+    if (_editedOrder() != null && _mayReadOrder) return _readEditedSetlist();
+    final (was, setlist) = (_pieces, _setlist);
+    if (was == null || setlist == null) return;
     if (!was.lacksArrived(setlist)) return;
     if (_holdsPieces) {
       _arrivals = _arrivalsSoon();
@@ -35,12 +38,15 @@ extension _Arrivals on _ReaderScreenState {
   /// Something under way counts in the pieces as they are: a turn or a
   /// slide into one, the list scrolling, Find's matches, the page grid,
   /// the seek bar under a finger, or the Back pill to another piece.
-  bool get _holdsPieces =>
+  bool get _holdsPieces => _holdsOrder || _backPiece != null;
+
+  /// [_holdsPieces], but for the Back pill, which a new running order
+  /// takes away.
+  bool get _holdsOrder =>
       _pendingTurn != null ||
       pageSliding.value ||
       (_view.currentState?.scrolling ?? false) ||
       _finding ||
       _grid != null ||
-      _scrubbing ||
-      _backPiece != null;
+      _scrubbing;
 }

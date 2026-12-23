@@ -10,8 +10,7 @@ class _Links {
       sharedChanged = r._sharedChanged,
       tabsChanged = r._tabsChanged,
       coverChanged = r._coverChanged,
-      presenterChanged = r._presenterChanged,
-      setlistPutBack = r._setlistPutBack;
+      presenterChanged = r._presenterChanged;
 
   final ValueChanged<EnsembleState> leaderMoved;
   final VoidCallback ensembleChanged;
@@ -19,7 +18,6 @@ class _Links {
   final VoidCallback tabsChanged;
   final VoidCallback coverChanged;
   final VoidCallback presenterChanged;
-  final VoidCallback setlistPutBack;
 }
 
 /// The reader in an Ensemble session: leading (telling the followers
@@ -307,15 +305,10 @@ extension _EnsembleReader on _ReaderScreenState {
   }
 
   void _sendPage() {
-    WindowMode.onPage?.call(
-      _score,
-      _page,
-      setlist: widget.setlist,
-      slot: _pieceSlot,
-    );
+    WindowMode.onPage?.call(_score, _page, setlist: _setlist, slot: _pieceSlot);
     final e = Ensemble.shared;
     if (e.role == EnsembleRole.lead) {
-      e.share(_score, widget.setlist?.scores ?? const []);
+      e.share(_score, _setlist?.scores ?? const []);
       final page = (title: _score.title, uid: _score.uid, page: _page);
       final drawn = _drawnKey;
       // A move draws the page anyway.

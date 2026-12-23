@@ -55,7 +55,7 @@ extension _NoPdf on _ReaderScreenState {
                 right: 0,
                 child: ReaderTopBar(
                   score: _score,
-                  setlist: widget.setlist,
+                  setlist: _setlist,
                   setlistSlot: _pieceSlot,
                   openPop: _pop,
                   onPop: (pop) {

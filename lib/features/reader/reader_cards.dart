@@ -166,7 +166,7 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
       _card(
         PageGridCard(
           pages: pages,
-          title: widget.setlist?.name ?? _score.title,
+          title: _setlist?.name ?? _score.title,
           paper: _opts.paper,
           onClose: () => setState(() => _grid = null),
         ),
@@ -188,12 +188,12 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
       ToolCard.shareScore => ShareCard.score(
         score: _score,
         openPages: _openPages,
-        inSetlist: widget.setlist,
+        inSetlist: _savedSetlist,
         onClose: close,
         onToast: _showToast,
       ),
       ToolCard.shareSetlist => ShareCard.setlist(
-        setlist: _sharing ?? widget.setlist ?? Library.shared.setlists.first,
+        setlist: _sharing ?? _savedSetlist ?? Library.shared.setlists.first,
         onClose: close,
         onToast: _showToast,
       ),
@@ -221,7 +221,7 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
       ),
       ToolCard.ensemble => EnsembleCard(
         score: _score,
-        inSetlist: widget.setlist != null,
+        inSetlist: _setlist != null,
         onClose: close,
         onToast: _showToast,
       ),

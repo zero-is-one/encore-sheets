@@ -30,6 +30,7 @@ A setlist is a running order of scores that plays like one long score.
 
 - While you read a setlist, tap the title in the top bar to open the setlist. It opens at the piece you are on. Each piece shows its key, length, rating, difficulty and tags under its name; tap a piece to go to it, or use **Next** at the bottom. Search and **Filters** narrow a long setlist.
 - The amber buttons at the top are for the whole setlist: share it, edit it, or tap **⋯** to add scores, open it in a tab or window, duplicate it or delete it. Deleted setlists go to [Trash](#sync), where you can recover them for 30 days. The **⋯** on a piece is for that score: share it, edit its details, or take it out of the setlist. **Select** lets you drag pieces into a new order, or move and remove several at once.
+- Changes to the setlist take effect while you play, on the page you are on. If you take out the piece you are reading, in the setlist editor or from the score’s details, it stays open until you turn past it; then the setlist goes on without it. The score itself stays in your library.
 - Share a setlist as a list, a single PDF, or a package another Encore Sheets user can import.
 
 ### Today’s setlist on the home screen

@@ -7,9 +7,24 @@ part of 'reader_screen.dart';
 /// Swiping pulls the next piece in beside this one, and the seek bar runs
 /// through the whole setlist.
 mixin _SetlistPages on State<ReaderScreen> {
+  /// The setlist being read, in the running order read by. Another takes
+  /// its place when it's changed ([_SetlistEdits]); the open piece stays in
+  /// it until it's left, also once taken out of the saved one.
+  late Setlist? _setlist = widget.setlist;
+
+  /// The setlist as saved, for sharing and printing: [_setlist] can still
+  /// hold an open piece that was taken out of it.
+  Setlist? get _savedSetlist => switch (_setlist) {
+    final l? => Library.shared.setlistById(l.id) ?? l,
+    null => null,
+  };
+
+  /// The open piece's place in [_setlist], for when [_pieces] left it out.
+  late int? _slot = widget.setlistSlot;
+
   /// Another takes its place when a piece this one left out arrives
-  /// ([_Arrivals]).
-  late SetlistPieces? _pieces = switch (widget.setlist) {
+  /// ([_Arrivals]) or the running order is changed ([_SetlistEdits]).
+  late SetlistPieces? _pieces = switch (_setlist) {
     final l? => _openSetlist(l),
     null => null,
   };
@@ -135,7 +150,7 @@ mixin _SetlistPages on State<ReaderScreen> {
   }
 
   int _indexIn(SetlistPieces pieces, {int? slot}) {
-    slot ??= widget.setlistSlot;
+    slot ??= _slot;
     final entry = pieces.entries.indexWhere(
       (entry) => entry.slot == slot && entry.score.id == _current.id,
     );
@@ -146,9 +161,9 @@ mixin _SetlistPages on State<ReaderScreen> {
   /// (its PDF is missing); -1 outside a setlist.
   int get _pieceSlot {
     if (_pieceIndex >= 0) return _pieces!.entries[_pieceIndex].slot;
-    final ids = widget.setlist?.scoreIds;
+    final ids = _setlist?.scoreIds;
     if (ids == null) return -1;
-    final slot = widget.setlistSlot ?? -1;
+    final slot = _slot ?? -1;
     return slot >= 0 && slot < ids.length && ids[slot] == _current.id
         ? slot
         : ids.indexOf(_current.id);
@@ -227,7 +242,7 @@ mixin _SetlistPages on State<ReaderScreen> {
   /// Opens the setlist's piece at [slot] that [SetlistPieces] left out (its
   /// PDF is missing): a reader of its own, which says so.
   void _openLeftOut(int slot) {
-    final setlist = widget.setlist;
+    final setlist = _setlist;
     if (setlist == null || slot >= setlist.scoreIds.length) return;
     final score = Library.shared.tryById(setlist.scoreIds[slot]);
     if (score == null) return;
