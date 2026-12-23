@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -12,7 +13,8 @@ enum ModeWhen {
   /// The screen is wider than it is tall.
   landscape,
 
-  /// A big window: a desktop monitor rather than a tablet ([ModeSituation.big]).
+  /// A big window on a computer ([ModeSituation.big]). Never on a tablet,
+  /// however large ([available]).
   bigScreen,
 
   /// A setlist is being played.
@@ -48,10 +50,18 @@ enum ModeWhen {
     manual => l10n.displayBecausePicked,
   };
 
+  /// This device can have it: a tablet is only ever portrait or landscape.
+  bool get available => switch (this) {
+    bigScreen =>
+      defaultTargetPlatform != TargetPlatform.android &&
+          defaultTargetPlatform != TargetPlatform.iOS,
+    _ => true,
+  };
+
   bool matches(ModeSituation s) => switch (this) {
     portrait => !s.landscape,
     landscape => s.landscape,
-    bigScreen => s.big,
+    bigScreen => available && s.big,
     setlist => s.inSetlist,
     manual => false,
   };
@@ -72,8 +82,8 @@ class ModeSituation {
     return ModeSituation(size, inSetlist: inSetlist);
   }
 
-  /// The smallest window that counts as a big screen: wider than the
-  /// largest tablets, so only a desktop monitor or a big external display.
+  /// The smallest window that counts as a big screen on a computer. Large
+  /// tablets reach it too, so [ModeWhen.available] rules those out.
   static const bigScreen = Size(1400, 800);
 
   final Size size;
@@ -166,6 +176,26 @@ bool sameModeParts(DisplayOptions a, DisplayOptions b) =>
 /// the same way; there are no options per score.
 abstract final class DisplayModes {
   static final List<DisplayMode> all = defaults();
+
+  /// The modes to list on this device: all but a built-in one it can't
+  /// have. That one stays in [all], as settings can move between devices.
+  static List<DisplayMode> get shown => [
+    for (final m in all)
+      if (_shows(m)) m,
+  ];
+
+  static bool _shows(DisplayMode m) => !m.builtIn || m.when.available;
+
+  /// Moves a mode from place [from] to [to] in [shown]; one not shown keeps
+  /// its place in [all].
+  static void move(int from, int to) {
+    final order = shown;
+    order.insert(to, order.removeAt(from));
+    final next = order.iterator;
+    for (var i = 0; i < all.length; i++) {
+      if (_shows(all[i]) && next.moveNext()) all[i] = next.current;
+    }
+  }
 
   /// The mode picked by hand on the Display card (its uid), which beats
   /// every When until it's unpinned; null: automatic.
@@ -321,7 +351,8 @@ abstract final class DisplayModes {
       if (byUid(d.uid) == null) all.add(d);
     }
     final pin = j['pinned'];
-    pinned = pin is String && byUid(pin) != null ? pin : null;
+    // One this device doesn't list couldn't be seen or unpicked.
+    pinned = pin is String && shown.any((m) => m.uid == pin) ? pin : null;
     _applied = null;
   }
 }

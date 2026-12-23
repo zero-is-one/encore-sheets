@@ -224,7 +224,7 @@ enum SettingEntry {
     final l10n = context.l10n;
     return switch (this) {
       paper => DisplayModes.live.paper.label(l10n),
-      displayModes => '${DisplayModes.all.length}',
+      displayModes => '${DisplayModes.shown.length}',
       transitions => _g.transition.label(l10n),
       flipScores => _g.flip.label(l10n),
       pageAlign => _g.pageAlign.label(l10n),
