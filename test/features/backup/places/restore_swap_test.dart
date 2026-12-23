@@ -144,6 +144,86 @@ void main() {
     }
   });
 
+  test('a recovery keeps only what a restore still has to do for the scores '
+      'that are the same', () async {
+    await Backups.snapshot(Backups.beforeSync);
+    // As left by a restore that found PDFs open. The snapshot's score 9 isn't
+    // the one that waits for a file of that number.
+    List<Map<String, Object?>> files(List<String> paths) => [
+      for (final p in paths) {'p': p, 'h': 'h', 's': 1, 'm': 1},
+    ];
+    final library = Library.shared;
+    final added = {for (final s in library.scores) s.id: s};
+    await Library.replaceWith(
+      Library.fromJson({
+        'scores': [
+          added[1]!.toJson(),
+          added[2]!.copyWith(file: 'scores/2-x.pdf').toJson(),
+          const Score(
+            id: 12,
+            uid: 'other',
+            title: 'other',
+            composer: '',
+            file: 'scores/9-x.pdf',
+          ).toJson(),
+        ],
+      }),
+    );
+    list().writeAsStringSync(
+      jsonEncode({
+        'from': whereToJson(cloud),
+        'files': 9,
+        'bytes': 9,
+        'left': files([
+          'scores/1.pdf',
+          'scores/2-x.pdf',
+          'scores/9-x.pdf',
+          'papers/a.pdf',
+          'audio/1/a.m4a',
+          'audio/12/a.m4a',
+        ]),
+        'stale': files(['scores/2.pdf', 'scores/9.pdf', 'scores/7.pdf']),
+        'renamed': {
+          'scores/2.pdf': 'scores/2-x.pdf',
+          'scores/9.pdf': 'scores/9-x.pdf',
+        },
+      }),
+    );
+    pdf('scores/1.pdf').deleteSync();
+    await AppStorage.flush();
+    final zip = (await Backups.snapshots())
+        .firstWhere((s) => s.reason == Backups.beforeSync)
+        .file;
+    await LibraryRecovery.restore(zip, nameFor: (id) => 'Recovered $id');
+    final j = jsonDecode(list().readAsStringSync()) as Map;
+    Object paths(String key) => [
+      for (final f in j[key] as List) (f as Map)['p'],
+    ];
+    expect(paths('left'), ['scores/1.pdf', 'scores/2-x.pdf', 'audio/1/a.m4a']);
+    expect(paths('stale'), ['scores/2.pdf']);
+    expect(j['renamed'], {'scores/2.pdf': 'scores/2-x.pdf'});
+  });
+
+  test('closed right after a restore swapped the library, then recovered: '
+      'only its own music comes', () async {
+    RestoreSwap.delete = (_) => throw StateError('closed');
+    await expectLater(restore.start(cloud, copy), throwsStateError);
+    RestoreSwap.resetDelete();
+    restore.reset();
+    await AppStorage.flush();
+    await Backups.snapshot(Backups.beforeSync);
+    final zip = (await Backups.snapshots()).first.file;
+    await LibraryRecovery.restore(zip, nameFor: (id) => 'Recovered $id');
+    expect(pdf(RestoreSwap.marker).existsSync(), isFalse);
+    final r = restore = LibraryRestore(places: backup)..load();
+    await r.resume();
+    await done(r);
+    expect(musicOf(1), 'one');
+    expect(musicOf(2), 'two');
+    // Not deleted: it's a score of the recovered library now.
+    expect(musicOf(9), 'not in the backup');
+  });
+
   test('PDFs open in the reader: the restore goes through, no score shows '
       'the wrong music, and they go once closed', () async {
     final open = {'1.pdf', '9.pdf'};

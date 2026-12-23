@@ -33,17 +33,10 @@ class RecoveryPlan {
     int used = 0,
     bool other = false,
   }) {
-    final byUid = {for (final s in copy) s.uid: s};
     final byId = {for (final s in copy) s.id: s};
     final claimed = {for (final s in copy) ?s.file};
     final ids = {...byId.keys};
-    KnownScore? inCopy(KnownScore s) {
-      final twin = byId[s.id];
-      return byUid[s.uid] ??
-          (twin != null && twin.added != null && twin.added == s.added
-              ? twin
-              : null);
-    }
+    final inCopy = finder(copy);
 
     // The ids don't mean the same scores in both.
     final apart =
@@ -127,6 +120,20 @@ class RecoveryPlan {
 
   /// The PDFs that become scores of their own.
   final List<DevicePdf> pdfs;
+
+  /// Finds a score of another library in [copy]: by its uid, else by its id
+  /// and when it was added. Null when it isn't there.
+  static KnownScore? Function(KnownScore s) finder(Iterable<KnownScore> copy) {
+    final byUid = {for (final s in copy) s.uid: s};
+    final byId = {for (final s in copy) s.id: s};
+    return (s) {
+      final twin = byId[s.id];
+      return byUid[s.uid] ??
+          (twin != null && twin.added != null && twin.added == s.added
+              ? twin
+              : null);
+    };
+  }
 
   /// Whether [here] and [copy] are the same library at two times.
   static bool sameLibrary(

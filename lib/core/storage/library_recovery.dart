@@ -20,6 +20,7 @@ import 'library_recovery_files.dart';
 import 'library_replaced.dart';
 import 'recovery_plan.dart';
 import 'restore_files.dart';
+import 'restore_left.dart';
 import 'save_trouble.dart';
 
 /// Why the library didn't open: its database is damaged, or gone while
@@ -287,7 +288,7 @@ abstract final class LibraryRecovery {
       final since = earlier?.aside != null
           ? earlier!.since
           : LibraryReplaced.dates.lastOrNull;
-      final (plan, sameLibrary) = await _plan(
+      final (plan, restore) = await _plan(
         db,
         found,
         earlier,
@@ -298,8 +299,7 @@ abstract final class LibraryRecovery {
         aside: DateTime.now().toIso8601String().replaceAll(':', '.'),
         pdfs: await _counted(plan),
         moved: plan.moved,
-        downloads:
-            sameLibrary && (earlier?.aside == null || earlier!.downloads),
+        restore: restore,
         since: since,
       );
       final out = plan.out;
@@ -348,8 +348,8 @@ abstract final class LibraryRecovery {
   /// [earlier]: what the damaged library said of them, when the one here
   /// now is of a recovery that didn't finish. [other]: the dates say the
   /// copy is of another library than the damaged one.
-  /// Also whether that's the same library at another time.
-  static Future<(RecoveryPlan, bool)> _plan(
+  /// Also what a restore still has to do for the library that comes.
+  static Future<(RecoveryPlan, Map<String, Object?>?)> _plan(
     String fresh,
     ({Set<String> same, Set<String> incoming, int used}) found,
     LibraryArrival? earlier,
@@ -374,7 +374,11 @@ abstract final class LibraryRecovery {
             file: p.path,
           ),
     };
-    final sameLibrary = RecoveryPlan.sameLibrary(known.values, copy.values);
+    // What the damaged library still says itself goes before the dates.
+    final apart =
+        other &&
+        (earlier?.aside != null ||
+            !RecoveryPlan.sameLibrary(known.values, copy.values));
     final plan = RecoveryPlan(
       here: {for (final path in _pdfs()) path: byFile[path]},
       copy: copy.values,
@@ -382,10 +386,19 @@ abstract final class LibraryRecovery {
       same: found.same,
       nameFor: nameFor,
       used: [found.used, ...known.keys].reduce(math.max),
-      // What the damaged library still says itself goes before the dates.
-      other: other && (earlier?.aside != null || !sameLibrary),
+      other: apart,
     );
-    return (plan, sameLibrary);
+    final restore = apart
+        ? null
+        : RestoreLeft.forCopy(
+            earlier?.aside != null
+                ? earlier!.restore
+                : RestoreLeft.read(AppStorage.root!.path),
+            known: known.values,
+            copy: copy.values,
+            brought: {...found.incoming, ...found.same},
+          );
+    return (plan, restore);
   }
 
   /// The PDFs of [plan] that become scores, with their pages counted.
@@ -438,24 +451,12 @@ abstract final class LibraryRecovery {
     ];
     if (lost.isNotEmpty) lib.batch(() => lost.forEach(lib.add));
     await AppStorage.flush();
+    RestoreLeft.write(AppStorage.root!.path, arrival.restore);
     if (!SaveTrouble.shared.unsaved &&
         !RestoreFiles(AppStorage.root!.path).unfinished) {
-      if (!arrival.downloads) _dropRestore();
       LibraryArrival.done();
     }
     return lost.length;
-  }
-
-  /// Forgets what a restore of the library that was here still had to
-  /// download or delete (`RestoreList`, `RestoreSwap.marker`): it would do
-  /// that to the recovered one.
-  static void _dropRestore() {
-    for (final f in [
-      File('${_base.path}${_sep}backup-restore.json'),
-      AppStorage.file('restore.token'),
-    ]) {
-      if (f.existsSync()) f.deleteSync();
-    }
   }
 
   /// Moves the PDFs that take another name in the recovered library back in
