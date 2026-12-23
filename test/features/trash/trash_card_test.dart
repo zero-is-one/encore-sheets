@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:encore_sheets/core/library/earlier_versions.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/backup/widgets/inline_confirm.dart';
+import 'package:encore_sheets/features/pages/page_editor_actions.dart';
 import 'package:encore_sheets/features/trash/trash.dart';
 import 'package:encore_sheets/features/trash/trash_card.dart';
 import 'package:encore_sheets/features/trash/widgets/trash_entry_row.dart';
@@ -191,6 +192,49 @@ void main() {
     Trash.shared.empty();
     expect(lib.trashedSetlists, isEmpty);
     expect(lib.setlistById(l.id), isNull);
+  });
+
+  testWidgets('an earlier version stays put while the pages are changed', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(820, 1180);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final versions = EarlierVersions.shared;
+    addTearDown(versions.clear);
+    final score = Library.shared.scores.first;
+    await versions.keep(
+      score,
+      pdf: Uint8List(8),
+      ink: const {},
+      marks: const {},
+    );
+    final kept = versions.all.single.id;
+    pagesInHand.add(score.id);
+    addTearDown(pagesInHand.clear);
+    final toasts = <String>[];
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: TrashCard(onClose: () {}, onToast: toasts.add),
+        ),
+      ),
+    );
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text('Restore').first);
+      await tester.pumpAndSettle();
+    }
+    // Real work (opening PDFs) between frames.
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    expect(toasts, isEmpty);
+    expect(versions.all.single.id, kept);
+    expect(pagesInHand, {score.id});
+    await tester.pump(const Duration(minutes: 1));
   });
 
   for (final size in const [Size(420, 900), Size(820, 1180), Size(1180, 820)]) {

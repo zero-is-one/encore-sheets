@@ -12,6 +12,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../backup/widgets/inline_confirm.dart';
+import '../../pages/page_editor_actions.dart';
 import '../../report/problem_messages.dart';
 import '../earlier_version_actions.dart';
 
@@ -77,7 +78,11 @@ class _EarlierVersionRowState extends State<EarlierVersionRow> {
     final toast = widget.onToast;
     unawaited(
       _run(() async {
-        if (await restoreEarlierVersion(_version)) toast?.call(done);
+        final restored = await withPagesInHand(
+          _version,
+          () => restoreEarlierVersion(_version),
+        );
+        if (restored) toast?.call(done);
       }),
     );
   }
