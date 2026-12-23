@@ -6,6 +6,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/library/earlier_versions.dart';
+import '../../core/library/library.dart';
 import '../../core/models/score.dart';
 import '../../core/pdf/measured_pages.dart';
 import '../../core/pdf/page_shape.dart';
@@ -127,6 +128,9 @@ class PageEditorBody extends StatefulWidget {
 }
 
 class _PageEditorBodyState extends State<PageEditorBody> {
+  /// The PDF the pages are of ([Library.revisionOf]).
+  late final int _revision;
+
   late final _model = PageEditorModel(
     pageCount: widget.pageCount,
     scoreTitle: widget.score.title,
@@ -136,6 +140,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   @override
   void initState() {
     super.initState();
+    _revision = Library.revisionOf(widget.score.id);
     _inHand = pagesInHand.add(widget.score.id);
     if (!_inHand) _leaveSoon();
     Restrictions.shared.addListener(_locksChanged);
@@ -244,6 +249,11 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     setState(() => _busy = true);
     try {
       await work();
+    } on PagesChanged {
+      if (!mounted) return;
+      showAppToast(context, context.l10n.pagesChangedMeanwhile);
+      _letGo();
+      Navigator.of(context).pop();
     } on Object catch (e, stack) {
       if (mounted) {
         showProblemToast(
@@ -260,7 +270,9 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   }
 
   Future<void> _extract() => _run(() async {
-    if (widget.writes) await extractPages(widget.score, _model, _files);
+    if (widget.writes) {
+      await extractPages(widget.score, _model, _files, _revision);
+    }
     if (mounted) {
       showFloatingToast(context, _model.extractSelected(context.l10n));
     }
@@ -277,7 +289,12 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     }
     await _run(() async {
       final before = widget.writes
-          ? await savePageEdits(widget.score, _model, _files)
+          ? await savePageEdits(
+              widget.score,
+              _model,
+              _files,
+              revision: _revision,
+            )
           : null;
       if (!mounted) return;
       final l10n = context.l10n;

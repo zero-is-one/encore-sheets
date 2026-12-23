@@ -755,6 +755,7 @@
   "pagesInserted": "{count, plural, one{Вставлена {count} страница} few{Вставлено {count} страницы} many{Вставлено {count} страниц} other{Вставлено {count} страницы}}. Источник: {source}",
   "pagesSaveFailed": "Не удалось сохранить страницы: {error}",
   "pagesStillChanging": "Страницы ещё изменяются. Повторите попытку чуть позже.",
+  "pagesChangedMeanwhile": "Страницы изменились, пока вы их упорядочивали, поэтому ваши правки не сохранены. Откройте их снова.",
   "importFromFilesTitle": "Из файлов",
   "importScanTitle": "Сканировать камерой",
   "importScanDetail": "Автообрезка и выравнивание",

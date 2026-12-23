@@ -755,6 +755,7 @@
   "pagesInserted": "{count, plural, one{Vložena {count} stránka} few{Vloženy {count} stránky} many{Vloženo {count} stránky} other{Vloženo {count} stránek}} z: {source}",
   "pagesSaveFailed": "Stránky nelze uložit: {error}",
   "pagesStillChanging": "Stránky se ještě mění. Zkuste to za chvíli znovu.",
+  "pagesChangedMeanwhile": "Stránky se změnily, zatímco jste je uspořádávali, takže se vaše úpravy neuložily. Otevřete je znovu.",
   "importFromFilesTitle": "Ze souborů",
   "importScanTitle": "Skenovat fotoaparátem",
   "importScanDetail": "Automatický ořez a narovnání",

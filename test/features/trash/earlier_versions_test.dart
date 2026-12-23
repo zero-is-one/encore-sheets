@@ -280,7 +280,12 @@ void main() {
     );
     final model = PageEditorModel(pageCount: pages, scoreTitle: s.title)
       ..toggle(1);
-    final made = await extractPages(Library.shared.byId(s.id), model, {});
+    final made = await extractPages(
+      Library.shared.byId(s.id),
+      model,
+      {},
+      Library.revisionOf(s.id),
+    );
     expect(Library.shared.byId(made.id).valuesIn('mood'), ['Calm']);
   });
 

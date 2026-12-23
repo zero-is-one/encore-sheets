@@ -135,6 +135,45 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('closes without saving when the pages were replaced', (
+    tester,
+  ) async {
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    final score = sampleScores.first;
+    for (final button in ['Done', 'Extract to new score']) {
+      nav.currentState!
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => Scaffold(
+                body: PageEditorBody(
+                  score: score,
+                  pageCount: 4,
+                  thumb: (context, page) =>
+                      Text('pdf $page', key: ValueKey('pdf-$page')),
+                ),
+              ),
+            ),
+          )
+          .ignore();
+      await tester.pumpAndSettle();
+      await tester.tap(_page(2));
+      await tester.pumpAndSettle();
+      if (button == 'Done') await tester.tap(find.text('Duplicate'));
+      await tester.pumpAndSettle();
+      Library.bumpRevision(score.id);
+      await tester.tap(find.text(button));
+      await tester.pumpAndSettle();
+      expect(find.byType(PageEditorBody), findsNothing, reason: button);
+      expect(find.textContaining('weren’t saved'), findsOneWidget);
+      expect(pagesInHand, isEmpty);
+      await tester.pump(const Duration(seconds: 8));
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('shows every page with its position', (tester) async {
     await _pump(tester);
     expect(find.text('Rearrange pages'), findsOneWidget);

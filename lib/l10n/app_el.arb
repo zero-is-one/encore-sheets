@@ -755,6 +755,7 @@
   "pagesInserted": "Εισαγωγή {count, plural, =1{1 σελίδας} other{{count} σελίδων}} από: {source}",
   "pagesSaveFailed": "Δεν ήταν δυνατή η αποθήκευση των σελίδων: {error}",
   "pagesStillChanging": "Οι σελίδες αλλάζουν ακόμη. Δοκιμάστε ξανά σε λίγο.",
+  "pagesChangedMeanwhile": "Οι σελίδες άλλαξαν ενώ τις αναδιατάσσατε, γι’ αυτό οι αλλαγές σας δεν αποθηκεύτηκαν. Ανοίξτε τις ξανά.",
   "importFromFilesTitle": "Από αρχεία",
   "importScanTitle": "Σάρωση με κάμερα",
   "importScanDetail": "Αυτόματη περικοπή και ίσιωμα",

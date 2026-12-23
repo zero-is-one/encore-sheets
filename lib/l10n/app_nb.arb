@@ -755,6 +755,7 @@
   "pagesInserted": "Satte inn {count, plural, =1{1 side} other{{count} sider}} fra {source}",
   "pagesSaveFailed": "Kunne ikke lagre sidene: {error}",
   "pagesStillChanging": "Sidene er fortsatt under endring. Prøv igjen om litt.",
+  "pagesChangedMeanwhile": "Sidene ble endret mens du omorganiserte dem, så endringene dine ble ikke lagret. Åpne dem igjen.",
   "importFromFilesTitle": "Fra Filer",
   "importScanTitle": "Skann med kameraet",
   "importScanDetail": "Autobeskjæring og retting",

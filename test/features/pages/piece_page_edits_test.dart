@@ -239,6 +239,21 @@ void main() {
     expect(lib().byId(book.id).pages, 3);
   });
 
+  test('pages picked from a PDF that is replaced meanwhile are not '
+      'written', () async {
+    final ink = ScoreInk.of(piece.id).on(0).length;
+    final kept = EarlierVersions.shared.all.length;
+    final edit = rewritePages(book, own([6, 5]));
+    // As a sync does it.
+    AppStorage.file(book.file!).writeAsBytesSync(pdf);
+    Library.bumpRevision(book.id);
+    await expectLater(edit, throwsA(isA<PagesChanged>()));
+    expect(AppStorage.file(book.file!).readAsBytesSync(), pdf);
+    expect(lib().byId(piece.id).from, 2);
+    expect(ScoreInk.of(piece.id).on(0), hasLength(ink));
+    expect(EarlierVersions.shared.all, hasLength(kept));
+  });
+
   test('one change of the pages at a time, Undo too', () async {
     final before = await rewritePages(book, own([1, 2, 3, 5, 6]));
     final undo = withPagesInHand(before, () => undoToEarlierVersion(before));

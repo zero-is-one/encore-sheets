@@ -755,6 +755,7 @@
   "pagesInserted": "{count, plural, =1{1 sivu lisätty} other{{count} sivua lisätty}} · lähde: {source}",
   "pagesSaveFailed": "Sivuja ei voitu tallentaa: {error}",
   "pagesStillChanging": "Sivuja muutetaan vielä. Yritä hetken kuluttua uudelleen.",
+  "pagesChangedMeanwhile": "Sivut muuttuivat, kun järjestit niitä, joten muutoksiasi ei tallennettu. Avaa ne uudelleen.",
   "importFromFilesTitle": "Tiedostoista",
   "importScanTitle": "Skannaa kameralla",
   "importScanDetail": "Automaattinen rajaus ja suoristus",

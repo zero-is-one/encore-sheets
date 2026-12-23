@@ -755,6 +755,7 @@
   "pagesInserted": "أُدرجت {count, plural, zero{{count} صفحة} one{صفحة واحدة} two{صفحتان} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}} من {source}",
   "pagesSaveFailed": "تعذّر حفظ الصفحات: {error}",
   "pagesStillChanging": "ما زالت الصفحات قيد التغيير. حاول مرة أخرى بعد قليل.",
+  "pagesChangedMeanwhile": "تغيّرت الصفحات بينما كنت تعيد ترتيبها، لذلك لم تُحفظ تعديلاتك. افتحها مرة أخرى.",
   "importFromFilesTitle": "من الملفات",
   "importScanTitle": "المسح بالكاميرا",
   "importScanDetail": "قص وتقويم تلقائيان",
