@@ -45,6 +45,35 @@ void main() {
     }
   });
 
+  test('notes left out of a sync are there once they do sync', () async {
+    final without = Devices.usual.copyWith(notes: false);
+    // Which of two equally old versions wins depends on what's in them.
+    for (var i = 0; i < 6; i++) {
+      await d.on('a$i');
+      await gig([101 + i]);
+      final mine = d.lib.setlists.single;
+      d.lib.saveSetlist(mine.copyWith(notes: 'Capo $i'));
+      await d.sync(options: without);
+      await d.on('b$i');
+      await d.sync(options: without);
+      expect(d.lib.setlists.map((l) => l.notes), everyElement(isEmpty));
+      for (final name in ['b$i', 'a$i', 'b$i']) {
+        await d.on(name);
+        await d.sync();
+        final l = d.lib.setlists.firstWhere((l) => l.uid == mine.uid);
+        if (name != 'b$i' || l.notes.isNotEmpty) expect(l.notes, 'Capo $i');
+      }
+      expect(
+        d.lib.setlists.firstWhere((l) => l.uid == mine.uid).notes,
+        'Capo $i',
+      );
+      d.lib.deleteSetlist(
+        d.lib.setlists.firstWhere((l) => l.uid == mine.uid).id,
+      );
+      await d.sync();
+    }
+  });
+
   test('it comes back into a setlist put in another order meanwhile', () async {
     await d.on('a');
     await gig([101, 102, 103]);

@@ -190,16 +190,28 @@ extension on Planner {
   /// too, when notes don't sync.
   SideGroup _notesKept(SideGroup from, SideGroup into) {
     if (options.notes) return from;
+    return _withNotes(from, {
+      ..._withoutNotes(from.data),
+      'notes': into.data['notes'] ?? '',
+      if (from.data['entries'] is List)
+        'entries': _slotNotesKept(from.entries, into.entries),
+    });
+  }
+
+  /// [from] with other notes, as in [data]. Without any, it's a little older
+  /// than [from] when that has some: once notes do sync, they're the newer.
+  static SideGroup _withNotes(SideGroup from, Map<String, Object?> data) {
+    bool noted(Map<String, Object?> d) =>
+        '${d['notes'] ?? ''}'.isNotEmpty ||
+        [...?(d['entries'] as List?)]
+            .any((e) => '${(e as Map)['n'] ?? ''}'.isNotEmpty);
     return SideGroup(
       uid: from.uid,
       name: from.name,
-      at: from.at,
-      data: {
-        ..._withoutNotes(from.data),
-        'notes': into.data['notes'] ?? '',
-        if (from.data['entries'] is List)
-          'entries': _slotNotesKept(from.entries, into.entries),
-      },
+      at: noted(from.data) && !noted(data)
+          ? from.at.subtract(const Duration(milliseconds: 1))
+          : from.at,
+      data: data,
     );
   }
 
@@ -319,12 +331,7 @@ extension on Planner {
       (kind != GroupKind.setlist || options.notes) &&
       memory?.groups[SyncMemory.groupPart(kind, g.uid)] == groupKeyOf(kind, g);
 
-  SideGroup _blankNotes(SideGroup g) => SideGroup(
-    uid: g.uid,
-    name: g.name,
-    at: g.at,
-    data: _withoutNotes(g.data),
-  );
+  SideGroup _blankNotes(SideGroup g) => _withNotes(g, _withoutNotes(g.data));
 
   void _putGroup(
     SyncSide side,
