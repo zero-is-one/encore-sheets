@@ -238,6 +238,66 @@ void main() {
     await close(tester);
   });
 
+  AnnotationSession session(WidgetTester tester) => tester
+      .widget<AnnotationToolbarLayer>(find.byType(AnnotationToolbarLayer))
+      .session!;
+
+  testWidgets('Delete leaves chosen ink alone once its page turned away', (
+    tester,
+  ) async {
+    ink.add(4, _line(0.2));
+    await open(tester, page: 4);
+    session(tester).selectPlaced(4, {0});
+    await settle(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await settle(tester);
+    expect(view(tester).page, 5);
+    await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+    await settle(tester);
+    expect(ink.on(4), hasLength(1));
+    expect(session(tester).inkSelection, isEmpty);
+    await close(tester);
+  });
+
+  testWidgets('Two pages: ink stays chosen while its page shows', (
+    tester,
+  ) async {
+    ink.add(5, _line(0.2));
+    await open(tester, page: 4, mode: ViewMode.twoUp);
+    session(tester).selectPlaced(5, {0});
+    await settle(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+    await settle(tester);
+    expect(ink.on(5), isEmpty);
+    await close(tester);
+  });
+
+  testWidgets('Scroll: ink stays chosen until its page is out of sight', (
+    tester,
+  ) async {
+    ink
+      ..add(3, _line(0.9))
+      ..add(3, _line(0.8));
+    await open(tester, page: 3, mode: ViewMode.scroll);
+    final state = tester.state<ScoreViewState>(find.byType(ScoreView));
+    session(tester).selectPlaced(3, {0});
+    state.scrollBy(0.6);
+    await settle(tester);
+    expect(state.pageOnScreen(3), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+    await settle(tester);
+    expect(ink.on(3), hasLength(1));
+
+    session(tester).selectPlaced(3, {0});
+    state.scrollBy(0.6);
+    await settle(tester);
+    expect(state.pageOnScreen(3), isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+    await settle(tester);
+    expect(ink.on(3), hasLength(1));
+    await close(tester);
+  });
+
   testWidgets('the pill keeps clear of the rail at every edge', (tester) async {
     const area = Size(800, 1000);
     tester.view.physicalSize = area;

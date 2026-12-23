@@ -365,7 +365,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     _annotation
       ..onStylusDown = (() => _stylusReturn?.cancel())
       ..onStylusUp = _stylusLifted
-      ..onStep = _followUndo;
+      ..onStep = _followUndo
+      ..showsPage = _showsPage;
     _applySystemSettings();
     GeneralSettings.shared.addListener(_settingsChanged);
     DisplayModes.changed.addListener(_displayReceived);
@@ -587,7 +588,9 @@ class _ReaderScreenState extends State<ReaderScreen>
     // this one goes.
     _lastPages[_current.id] = _page;
     // A note being typed is done once its page turns away.
-    _annotation.finishText();
+    _annotation
+      ..finishText()
+      ..dropUnseenSelection();
     _closeNote();
     _cropFollows();
     if (full || _turnShowsElsewhere) return setState(() {});

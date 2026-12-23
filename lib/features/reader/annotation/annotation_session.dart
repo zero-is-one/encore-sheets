@@ -124,6 +124,9 @@ class AnnotationSession extends ChangeNotifier {
   /// to that page if it isn't showing, and returns whether it did.
   bool Function(InkChange change)? onStep;
 
+  /// Whether a page is on screen (set by the reader; null: they all are).
+  bool Function(int page)? showsPage;
+
   /// Called by the page when a stylus touches or lifts (the reader uses
   /// them to return to reading after the stylus is put down).
   VoidCallback? onStylusDown;
