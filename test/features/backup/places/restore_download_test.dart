@@ -185,6 +185,26 @@ void main() {
     expect(pdf(2).readAsStringSync(), 'two');
   });
 
+  test('the list of what is left can’t be written: the files still come, and '
+      'the library can be backed up', () async {
+    final go = drive.go = Completer();
+    await restore.start(cloud, copy);
+    await until(() => drive.open);
+    final list = File('${tmp.path}/backup-restore.json');
+    // As a virus scanner does (Windows neither replaces nor deletes it).
+    final held = list.openSync();
+    go.complete();
+    await until(() => !restore.active);
+    expect(restore.error, isNull);
+    expect(pdf(1).readAsStringSync(), 'one');
+    expect(pdf(2).readAsStringSync(), 'two');
+    expect(PendingFiles.shared.isEmpty, isTrue);
+    expect(await backup.save(backup.places.first.id), isTrue);
+    held.closeSync();
+    await restore.resume();
+    expect(list.existsSync(), isFalse);
+  });
+
   test('a drive unplugged part way: the rest comes once it’s back', () async {
     final usb = Directory('${tmp.path}/usb');
     final away = Directory('${tmp.path}/unplugged');

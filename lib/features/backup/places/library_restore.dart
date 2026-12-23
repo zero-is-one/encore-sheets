@@ -298,7 +298,7 @@ class LibraryRestore extends ChangeNotifier {
         renamed: renamed,
       ),
     );
-    _saveLeft();
+    _writeLeft();
     RestoreSwap.rename(renamed);
     RestoreSwap.removeMarker();
     PendingFiles.shared.replace([for (final f in _left) f.path]);
@@ -315,7 +315,22 @@ class LibraryRestore extends ChangeNotifier {
     _renamed = list.renamed;
   }
 
-  void _saveLeft() => RestoreList.write(
+  /// Saves what's left, again later when that can't be now: the files here
+  /// are, whatever the list says.
+  void _saveLeft() {
+    _saveAgain?.cancel();
+    _saveAgain = null;
+    try {
+      _writeLeft();
+    } on FileSystemException catch (e) {
+      debugPrint('Could not save what a restore has left: $e');
+      _saveAgain = Timer(const Duration(seconds: 20), _saveLeft);
+    }
+  }
+
+  Timer? _saveAgain;
+
+  void _writeLeft() => RestoreList.write(
     _left.isEmpty && _failed.isEmpty && _stale.isEmpty
         ? null
         : RestoreList(
@@ -438,6 +453,9 @@ class LibraryRestore extends ChangeNotifier {
   void _stopDownloading() {
     _turn++;
     _retry?.cancel();
+    // Before another restore writes its own list.
+    _saveAgain?.cancel();
+    _saveAgain = null;
     _downloading = false;
   }
 
@@ -452,6 +470,7 @@ class LibraryRestore extends ChangeNotifier {
   Future<void> _download() async {
     if (_downloading || _starting) return;
     _clearStale();
+    if (_saveAgain != null) _saveLeft();
     final waits = {for (final s in _stale) s.path};
     Set<BackupFile>? some;
     bool ready(BackupFile f) =>
