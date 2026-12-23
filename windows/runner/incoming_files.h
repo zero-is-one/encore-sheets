@@ -43,6 +43,9 @@ class IncomingFiles {
 
   // The main window |window| is up, with its engine's |messenger|.
   void Attach(flutter::BinaryMessenger* messenger, HWND window);
+  // The main window is to close, once the app has saved: files opened from
+  // now on are for the copy that opens next.
+  void Closing() { closing_ = true; }
   // The main window closes.
   void Detach();
 
@@ -58,7 +61,7 @@ class IncomingFiles {
 
   HWND listener_ = nullptr;
   HWND window_ = nullptr;
-  // The main window has closed; the process is about to end.
+  // The main window closes or has closed; the process is about to end.
   bool closing_ = false;
   DropTarget* drop_target_ = nullptr;
   std::vector<std::wstring> waiting_;
