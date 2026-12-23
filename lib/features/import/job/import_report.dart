@@ -37,7 +37,8 @@ class ImportFailure implements Exception {
 }
 
 /// What happened to one unit of an import: the scores it added, or the
-/// [problem] that stopped it.
+/// [problem] that stopped it. An ABC book can have both, when only some of
+/// its tunes were added.
 class ImportOutcome {
   const ImportOutcome(
     this.name, {
@@ -65,6 +66,17 @@ class ImportOutcome {
   final ImportUnit? unit;
 
   bool get added => problem == null;
+
+  /// This, also with [earlier] scores of the same unit.
+  ImportOutcome after(List<Score> earlier) => ImportOutcome(
+    name,
+    scores: [...earlier, ...scores],
+    leftOut: leftOut,
+    problem: problem,
+    detail: detail,
+    error: error,
+    unit: unit,
+  );
 
   /// Something that might work when tried again: an unexpected error or an
   /// unreadable file (one still downloading, say), not a duplicate or a

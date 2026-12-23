@@ -67,6 +67,11 @@ class _ImportProblemRowState extends State<ImportProblemRow> {
                   style: EncoreText.sans(size: TextSize.callout),
                 ),
                 if (reason != null) Text(reason, style: muted),
+                if (reason != null && outcome.scores.isNotEmpty)
+                  Text(
+                    l10n.browseScoresAdded(outcome.scores.length),
+                    style: muted,
+                  ),
                 if (outcome.leftOut > 0)
                   Text(l10n.importTunesLeftOut(outcome.leftOut), style: muted),
                 ReportLink('importing a file', error),
