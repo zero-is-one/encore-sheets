@@ -359,7 +359,7 @@ class _DetailsFileState extends State<DetailsFile> {
   }
 
   Widget _version(AppLocalizations l10n, Score owner, EarlierVersion v) {
-    final days = DateTime.now().difference(v.changedAt).inDays;
+    final days = DateTime.now().difference(v.keptSince).inDays;
     final pieces = Library.shared.itemsOf(owner).length;
     return HistoryEntry(
       key: ValueKey(v.id),

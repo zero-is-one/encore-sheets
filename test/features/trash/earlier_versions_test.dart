@@ -336,6 +336,24 @@ void main() {
         old.toIso8601String(),
       ),
     );
+    // Older than its score: the clock was behind when it was kept.
+    await openIn('a');
+    final since = versions.all.single.keptSince;
+    expect(DateTime.now().difference(since).inHours, 0);
+    await openIn('a');
+    expect(versions.all.single.keptSince, since);
+
+    final j = Library.shared.toJson();
+    ((j['scores']! as List).single as Map)['addedAt'] = old
+        .subtract(const Duration(days: 1))
+        .toIso8601String();
+    await Library.replaceWith(Library.fromJson(j));
+    info.writeAsStringSync(
+      info.readAsStringSync().replaceFirst(
+        since.toIso8601String(),
+        old.toIso8601String(),
+      ),
+    );
     await openIn('a');
     expect(versions.all, isEmpty);
     expect(kept(), isEmpty);

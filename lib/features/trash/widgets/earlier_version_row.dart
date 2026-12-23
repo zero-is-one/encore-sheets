@@ -109,7 +109,7 @@ class _EarlierVersionRowState extends State<EarlierVersionRow> {
     final when = DateFormat.MMMd(l10n.localeName)
         .add_jm()
         .format(_version.changedAt);
-    final daysAgo = DateTime.now().difference(_version.changedAt).inDays;
+    final daysAgo = DateTime.now().difference(_version.keptSince).inDays;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 6),
       child: Column(

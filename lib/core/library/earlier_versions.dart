@@ -24,6 +24,7 @@ class EarlierVersion {
     required this.changedAt,
     required this.bytes,
     this.source,
+    this._redated,
   });
 
   factory EarlierVersion._fromJson(Map<String, Object?> j) => EarlierVersion(
@@ -38,6 +39,7 @@ class EarlierVersion {
       final Map<Object?, Object?> s => PdfSource.fromJson(s.cast()),
       _ => null,
     },
+    redated: DateTime.tryParse(j['keptSince'] as String? ?? ''),
   );
 
   final int id;
@@ -51,6 +53,13 @@ class EarlierVersion {
   final int bytes;
   final PdfSource? source;
 
+  /// When its days here began, when [changedAt] can't be right: the clock
+  /// was behind then.
+  final DateTime? _redated;
+
+  /// When its [Library.keepDays] here began.
+  DateTime get keptSince => _redated ?? changedAt;
+
   Map<String, Object?> _toJson() => {
     'id': id,
     'uid': uid,
@@ -60,17 +69,19 @@ class EarlierVersion {
     'changedAt': changedAt.toIso8601String(),
     'bytes': bytes,
     'source': ?source?.toJson(),
+    'keptSince': ?_redated?.toIso8601String(),
   };
 
-  EarlierVersion _withUid(String uid) => EarlierVersion(
+  EarlierVersion _with({String? uid, DateTime? keptSince}) => EarlierVersion(
     id: id,
-    uid: uid,
+    uid: uid ?? this.uid,
     title: title,
     composer: composer,
     pages: pages,
     changedAt: changedAt,
     bytes: bytes,
     source: source,
+    redated: keptSince ?? _redated,
   );
 }
 
@@ -121,7 +132,8 @@ class EarlierVersions extends ChangeNotifier {
   static File _file(int id, String ending) =>
       File('${_dir!.path}${Platform.pathSeparator}$id$ending');
 
-  /// Reads what's kept, and erases what's due.
+  /// Reads what's kept. What's due goes once the library is open
+  /// ([purgeExpired]).
   Future<void> load() async {
     _settling?.cancel();
     _all.clear();
@@ -157,7 +169,6 @@ class EarlierVersions extends ChangeNotifier {
     } on Object catch (e, stack) {
       ErrorLog.record('reading the earlier versions', e, stack);
     }
-    purgeExpired();
     trim();
     notifyListeners();
   }
@@ -249,25 +260,37 @@ class EarlierVersions extends ChangeNotifier {
 
   void clear() => _erase([..._all]);
 
-  /// Erases the versions replaced more than [Library.keepDays] ago.
+  /// Erases the versions replaced more than [Library.keepDays] ago. Those
+  /// said to be from before their score was added were kept while the clock
+  /// was behind: they get their days from now.
   void purgeExpired() {
-    final cutoff = DateTime.now().subtract(
-      const Duration(days: Library.keepDays),
-    );
-    _erase([
-      for (final v in _all)
-        if (v.changedAt.isBefore(cutoff)) v,
-    ]);
+    final now = DateTime.now();
+    final cutoff = now.subtract(const Duration(days: Library.keepDays));
+    final old = <EarlierVersion>[];
+    for (final (i, v) in _all.indexed.toList()) {
+      if (!v.keptSince.isBefore(cutoff)) continue;
+      final added = Library.shared.scoreByUid(v.uid)?.addedAt;
+      if (datedTooEarly(v.keptSince, [added], now)) {
+        _replace(i, v._with(keptSince: now));
+      } else {
+        old.add(v);
+      }
+    }
+    _erase(old);
+  }
+
+  /// Puts [v] in the place of the version at [index], and saves it.
+  void _replace(int index, EarlierVersion v) {
+    _all[index] = v;
+    if (_dir == null) return;
+    _file(v.id, '.json').writeAsStringSync(jsonEncode(v._toJson()));
   }
 
   /// Score [from] is now known as [to] (see
   /// [LibrarySync.renameScoreUid]).
   void renameUid(String from, String to) {
     for (final (i, v) in _all.indexed) {
-      if (v.uid != from) continue;
-      final renamed = _all[i] = v._withUid(to);
-      if (_dir == null) continue;
-      _file(v.id, '.json').writeAsStringSync(jsonEncode(renamed._toJson()));
+      if (v.uid == from) _replace(i, v._with(uid: to));
     }
   }
 

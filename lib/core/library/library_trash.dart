@@ -9,6 +9,12 @@ extension TrashedScoreDays on TrashedScore {
 DateTime _laterOf(DateTime at, DateTime? other) =>
     other != null && other.isAfter(at) ? other : at;
 
+/// Whether [at] was read off a clock that was behind (a flat battery): it's
+/// before one of [own], the dates of the item itself. A date still to come
+/// says nothing.
+bool datedTooEarly(DateTime at, List<DateTime?> own, DateTime now) =>
+    own.any((d) => d != null && d.isAfter(at) && !d.isAfter(now));
+
 /// The Trash: deleting, recovering and erasing scores (setlists: see
 /// [LibrarySetlistTrash]). Erasing leaves a tombstone so sync knows the
 /// score was deleted.
@@ -200,9 +206,11 @@ extension LibraryTrash on Library {
   /// Erases what's been in the Trash over [Library.keepDays], and forgets
   /// tombstones older than [Library.keepTombstoneDays]. Setlists lose the
   /// erased scores, and any erased before that still had a place in one.
+  /// What was deleted while the clock was behind gets its days from now.
   void purgeExpired() {
     final now = DateTime.now();
     final cutoff = now.subtract(const Duration(days: Library.keepDays));
+    final redated = _redate(cutoff, now);
     final old = _trash.where((t) => t.keptSince.isBefore(cutoff)).toList();
     final stoneCutoff = now.subtract(
       const Duration(days: Library.keepTombstoneDays),
@@ -221,12 +229,37 @@ extension LibraryTrash on Library {
     final listed =
         _setlists.any((l) => l.scoreIds.any(gone)) ||
         _setlistTrash.any((t) => t.setlist.scoreIds.any(gone));
-    if (old.isEmpty && !oldLists && !forgot && !listed) return;
+    if (old.isEmpty && !oldLists && !forgot && !listed && !redated) return;
     if (listed) _leaveSetlists(gone);
     for (final t in old) {
       _erase(t);
     }
     _changed();
+  }
+
+  /// Gives what [purgeExpired] would erase going by a wrong date its days
+  /// from [now]. Returns whether there was any.
+  bool _redate(DateTime cutoff, DateTime now) {
+    var any = false;
+    for (final (i, t) in _trash.indexed.toList()) {
+      final own = [t.score.addedAt, t.score.updatedAt];
+      if (!t.keptSince.isBefore(cutoff)) continue;
+      if (!datedTooEarly(t.keptSince, own, now)) continue;
+      _trash[i] = (score: t.score, deletedAt: t.deletedAt, arrivedAt: now);
+      any = true;
+    }
+    for (final (i, t) in _setlistTrash.indexed.toList()) {
+      final own = [t.setlist.addedAt, t.setlist.updatedAt];
+      if (!t.keptSince.isBefore(cutoff)) continue;
+      if (!datedTooEarly(t.keptSince, own, now)) continue;
+      _setlistTrash[i] = (
+        setlist: t.setlist,
+        deletedAt: t.deletedAt,
+        arrivedAt: now,
+      );
+      any = true;
+    }
+    return any;
   }
 
   void _erase(TrashedScore t) {

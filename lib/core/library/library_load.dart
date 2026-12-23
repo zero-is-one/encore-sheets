@@ -65,6 +65,7 @@ Future<void> _load() async {
     Library.shared = saved.._eraseLeftFiles();
     if (arrived) saved._restartTrash();
     saved.purgeExpired();
+    EarlierVersions.shared.purgeExpired();
     if (!AppStorage.readOnly) store.indexInBackground(Library.shared);
     // (A recovery isn't over yet: see `LibraryRecovery`.)
     if (arrived && LibraryArrival.read(AppStorage.root!.path)?.aside == null) {
