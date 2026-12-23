@@ -7,7 +7,7 @@ extension on LocalApplier {
   Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
     final existing = puts.byUid(incoming.uid);
-    final parts = await _partsOf(puts, op);
+    final parts = await _partsOf(puts, op, plan);
     if (existing == null &&
         !(_canShow(parts[ScoreSection.document]) &&
             (!incoming.isItem || puts.byUid(incoming.parent) != null))) {
@@ -60,13 +60,14 @@ extension on LocalApplier {
   Future<Map<ScoreSection, SectionValue>> _partsOf(
     _ScorePuts puts,
     PutScore op,
+    SidePlan plan,
   ) async {
     if (_parts[op] case final done?) return done;
     final existing = puts.byUid(op.score.uid);
     final sent = op.score.sections;
     if (existing != null && op.isNew) {
       if (op.keepsNewer && puts.lib.isTrashed(existing.id)) {
-        return _parts[op] = await _newerThan(existing, op.score);
+        return _parts[op] = await _newerThan(existing, op.score, plan);
       }
     } else if (existing != null &&
         !op.score.isItem &&

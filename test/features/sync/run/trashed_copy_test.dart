@@ -104,6 +104,49 @@ void main() {
     expect(inkOf(d.score), ['2']);
   });
 
+  test('markings another device adds to a deleted score join the ones here, '
+      'also in the syncs after', () async {
+    Map<String, Object?> stroke(double x) => {
+      'k': 'pen',
+      'l': 0,
+      'c': 4278190080,
+      'w': 2.0,
+      'p': [x, x, 0.9, 0.9],
+    };
+    await d.on('a');
+    await d.import();
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    await d.on('a');
+    AppStorage.write('ink/${d.score.id}', {
+      '0': [stroke(0.1)],
+      '1': [stroke(0.2)],
+    });
+    await d.sync();
+    d.lib.trashScores([d.score.id]);
+    await d.sync();
+    await d.on('b');
+    AppStorage.write('ink/${d.score.id}', {
+      '0': [stroke(0.3)],
+    });
+    await d.sync();
+    for (final name in ['a', 'a', 'b', 'a', 'b']) {
+      await d.on(name);
+      await d.sync();
+      final ink = AppStorage.read('ink/${d.score.id}')!;
+      Set<Object?> on(String page) => {
+        for (final i in ink[page] as List? ?? const [])
+          ((i as Map)['p'] as List).first,
+      };
+      expect(on('0'), {0.1, 0.3}, reason: name);
+      expect(on('1'), {0.2}, reason: name);
+      expect((ink['layers']! as List).length, 1, reason: name);
+      // The later one shows.
+      expect(((ink['0']! as List).first as Map)['p'], stroke(0.3)['p']);
+    }
+  });
+
   test('a backup that is merged replaces it', () async {
     await d.on('a');
     await d.import();

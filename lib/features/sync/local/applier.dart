@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../../../core/device_name.dart';
 import '../../../core/library/library.dart';
 import '../../../core/library/pdf_sources.dart';
 import '../../../core/midi/midi_message.dart';
@@ -25,6 +26,7 @@ import '../../reader/practice/practice_tools.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../trash/earlier_version_actions.dart';
 import '../engine/hold_pages.dart';
+import '../engine/ink_merge.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
@@ -103,7 +105,7 @@ class LocalApplier {
       // them first, as they are.
       for (final op in books) {
         if (puts.byUid(op.score.uid) case final s?) {
-          final parts = await _partsOf(puts, op);
+          final parts = await _partsOf(puts, op, plan);
           await _keepVersion(s, parts[ScoreSection.document]);
         }
       }
