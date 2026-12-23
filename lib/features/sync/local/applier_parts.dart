@@ -40,7 +40,14 @@ extension on LocalApplier {
       };
       s = s.stamped([section], v.at.toLocal());
     }
-    if (existing == null) s = s.copyWith(title: incoming.title);
+    if (existing == null) {
+      // The parts it came without are as good as never set here: the first
+      // sync that takes them in must not find them newer.
+      s = s.copyWith(title: incoming.title).stamped([
+        for (final section in ScoreSection.values)
+          if (!parts.containsKey(section)) section,
+      ], DateTime.utc(1970));
+    }
     puts.put(s);
     return true;
   }
