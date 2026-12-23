@@ -3,7 +3,7 @@ part of 'applier.dart';
 /// Writing each part of a score.
 extension on LocalApplier {
   /// Puts [op]'s score in the library. False when a new score can't be
-  /// added (its PDF isn't available).
+  /// added (its PDF, or a piece's book, isn't available).
   Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
     final existing = puts.byUid(incoming.uid);
@@ -12,7 +12,9 @@ extension on LocalApplier {
     final parts = op.keepsNewer && trashed
         ? await _newerThan(existing, incoming)
         : incoming.sections;
-    if (existing == null && !_canShow(parts[ScoreSection.document])) {
+    if (existing == null &&
+        !(_canShow(parts[ScoreSection.document]) &&
+            (!incoming.isItem || puts.byUid(incoming.parent) != null))) {
       onEvent?.call(SyncEvent(SyncEventKind.noPdf, name: incoming.title));
       return false;
     }

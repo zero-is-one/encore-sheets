@@ -82,6 +82,19 @@ void main() {
     expect(AppStorage.read('ink/${s.id}')!.keys, ['0']);
   });
 
+  test('a piece whose book can not come back does not either', () async {
+    await d.on('a');
+    final s = await d.import();
+    // Before its book by title.
+    d.lib.addItem(s, title: 'A piece', from: 0, to: 0);
+    final before = await d.snapshot();
+    d.lib
+      ..trashScores([s.id])
+      ..emptyTrash();
+    await d.merge(before);
+    expect(d.lib.scores, isEmpty);
+  });
+
   test('a snapshot from after they were moved is merged whole', () async {
     await d.on('a');
     final s = await d.import();
