@@ -48,16 +48,15 @@ SectionValue? partOnPages(
 
 /// Whether score [mine] has markings ([ink]) or marks of its own that would
 /// end up on other music with the other side's PDF: not the ones that side
-/// ([theirs]) has.
+/// ([theirs]; null: it doesn't have the score) has.
 bool marksWouldMove(SideScore mine, SideScore? theirs, {required bool ink}) {
-  if (theirs == null) return false;
   if (ink) {
     const section = ScoreSection.annotations;
-    final (a, b) = (mine.sections[section], theirs.sections[section]);
+    final (a, b) = (mine.sections[section], theirs?.sections[section]);
     return inkPagesOf(a?.data).isNotEmpty && !sameInk(a, b);
   }
-  Object? marks(SideScore s) =>
-      switch (s.sections[ScoreSection.details]?.data) {
+  Object? marks(SideScore? s) =>
+      switch (s?.sections[ScoreSection.details]?.data) {
         {'marks': final Map<Object?, Object?> m} when m.isNotEmpty => m,
         _ => null,
       };

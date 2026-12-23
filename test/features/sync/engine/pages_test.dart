@@ -310,6 +310,16 @@ void main() {
       expect(inkOf(r.there), isNull);
     });
 
+    test('on a piece the other side never got', () async {
+      final there = [book('old'), pieceMarked.last];
+      final alone = [moved.first];
+      expectOld((await merged(alone, there, options: noInk)).there);
+      // Nothing is left out, or nothing is marked.
+      expect(fileOf((await merged(alone, there)).there), 'new');
+      final free = [book('old'), piece(0, 1)];
+      expect(fileOf((await merged(alone, free, options: noInk)).there), 'new');
+    });
+
     test('with bookmarks left out', () async {
       const options = SyncOptions(details: false);
       expectOld((await merged(moved, marked, options: options)).there);
