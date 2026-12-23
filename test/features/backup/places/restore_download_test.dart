@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
@@ -19,6 +20,26 @@ import 'package:material_ui/material_ui.dart';
 import '../../../helpers/localized_app.dart';
 import 'memory_drive.dart';
 
+/// Holds the PDFs' files open part way, as a big one is for long, until
+/// [go] completes.
+class _SlowDrive extends MemoryDrive {
+  Completer<void>? go;
+  bool open = false;
+  int downloads = 0;
+
+  @override
+  Future<void> download(String path, File dest) async {
+    downloads++;
+    if (go case final go? when files[path]!.bytes.length == 3) {
+      final f = await dest.open(mode: FileMode.write);
+      open = true;
+      await go.future;
+      await f.close();
+    }
+    await super.download(path, dest);
+  }
+}
+
 /// The files of a restore, which come after its library is in place: what
 /// may keep them from coming.
 void main() {
@@ -27,7 +48,7 @@ void main() {
   late Directory tmp;
   late CloudAccount account;
   late BackupWhere cloud;
-  late MemoryDrive drive;
+  late _SlowDrive drive;
 
   /// What other accounts than [account] open.
   late MemoryDrive other;
@@ -63,7 +84,7 @@ void main() {
       name: 'me',
     );
     cloud = (kind: PlaceKind.cloud, ref: account.id);
-    drive = MemoryDrive();
+    drive = _SlowDrive();
     other = MemoryDrive();
     backup = BackupPlaces(
       open: (w) async {
@@ -142,6 +163,22 @@ void main() {
     expect(PendingFiles.shared.isEmpty, isTrue);
     expect(File('${tmp.path}/backup-restore.json').existsSync(), isFalse);
     expect(await backup.save(backup.places.first.id), isTrue);
+  });
+
+  test('another restore begun while a PDF downloads waits for it', () async {
+    final go = drive.go = Completer();
+    await restore.start(cloud, copy);
+    await until(() => drive.open);
+    final before = drive.downloads;
+    final second = restore.start(cloud, copy);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(drive.downloads, before);
+    expect(restore.starting, isTrue);
+    go.complete();
+    await second;
+    await until(() => !restore.active);
+    expect(pdf(1).readAsStringSync(), 'one');
+    expect(pdf(2).readAsStringSync(), 'two');
   });
 
   testWidgets('a stopped download can be given up, after a question', (

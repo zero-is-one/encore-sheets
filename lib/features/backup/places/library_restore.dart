@@ -141,6 +141,7 @@ class LibraryRestore extends ChangeNotifier {
     _stopDownloading();
     notifyListeners();
     try {
+      await _ended;
       await _backup.hold(() => _start(where, info, settings, bindings));
     } finally {
       _starting = false;
@@ -398,6 +399,7 @@ class LibraryRestore extends ChangeNotifier {
     _stopDownloading();
     notifyListeners();
     try {
+      await _ended;
       await replace();
     } on Object {
       unawaited(_download());
@@ -425,6 +427,10 @@ class LibraryRestore extends ChangeNotifier {
 
   /// Raised when a running download should stop (a new restore began).
   int _turn = 0;
+
+  /// Completes when the last download is over, stopped or not: until then a
+  /// file it writes is open, and can't be moved on Windows.
+  Future<void>? _ended;
   void _stopDownloading() {
     _turn++;
     _retry?.cancel();
@@ -457,6 +463,8 @@ class LibraryRestore extends ChangeNotifier {
     final turn = ++_turn;
     _retry?.cancel();
     _downloading = true;
+    final ended = Completer<void>();
+    _ended = ended.future;
     _error = null;
     notifyListeners();
     try {
@@ -488,7 +496,7 @@ class LibraryRestore extends ChangeNotifier {
           if (turn != _turn) return;
           _failed.add(f);
         } finally {
-          if (turn == _turn && part.existsSync()) part.deleteSync();
+          if (part.existsSync()) part.deleteSync();
         }
         if (turn != _turn) return;
         _left = [
@@ -507,6 +515,7 @@ class LibraryRestore extends ChangeNotifier {
       // Signing in again, or Try again, resumes it sooner.
       _retry = Timer(const Duration(minutes: 2), () => unawaited(_download()));
     } finally {
+      ended.complete();
       if (turn == _turn) {
         _downloading = false;
         notifyListeners();
