@@ -268,6 +268,27 @@ void main() {
       recovered((1, 2), (0, 1));
     });
 
+    test('its bookmark deleted too, recovered just before', () async {
+      lib().recover(piece.id);
+      ScoreMarks.of(book.id)
+        ..bookmarks.clear()
+        ..changed();
+      lib().recover(piece.id);
+      final before = await rewritePages(book, own([2, 3, 4, 5, 6]));
+      expect((range(), inked(), button()), ((1, 3), (0, 2), 0));
+      expect(ScoreMarks.of(book.id).bookmarks.single.start, 1);
+      await undoToEarlierVersion(before);
+      asItWas();
+
+      ScoreMarks.of(book.id)
+        ..bookmarks.clear()
+        ..changed();
+      lib().recover(piece.id);
+      final to = await newPdf(pdf, const PdfSource.file('New.pdf'));
+      await replaceScorePdf(book, to, shift: -1);
+      expect((range(), inked(), button()), ((1, 3), (0, 2), 0));
+    });
+
     test('its bookmark deleted too', () async {
       lib().recover(piece.id);
       ScoreMarks.of(book.id)

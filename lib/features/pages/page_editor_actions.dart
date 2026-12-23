@@ -8,6 +8,7 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/app_toast.dart';
 import '../import/job/import_report.dart';
 import '../reader/annotation/ink/ink_model.dart';
+import '../reader/marks/bookmark_items.dart';
 import '../reader/marks/piece_pages.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/practice/practice_cues.dart';
@@ -74,6 +75,7 @@ Future<EarlierVersion> rewritePages(
   final turned = turns.any((t) => t != 0);
   final aspects = turned ? await pageAspects(now) : const <double>[];
   final bytes = await assemblePdf(now, picks, files: files);
+  adoptStrayPieces(now);
   final before = await keepEarlierVersion(now, settle: settle);
   await library.replacePdf(now, bytes);
   // Inserted pages have no ink or marks of this score's.
