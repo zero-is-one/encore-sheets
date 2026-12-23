@@ -84,7 +84,19 @@ class LocalApplier {
   /// before any change ([_goingDates]), by uid.
   final _hadGoing = <String, Map<String, String>>{};
 
-  /// Scores whose pages the user changed since this began: they keep them.
+  /// The pieces of the books that get changes then, as [_goingDates] has
+  /// them, by the book's uid.
+  final _hadPieces = <String, Map<String, String>>{};
+
+  /// When the pages of the scores that get changes, and of their books,
+  /// were changed last then, by uid.
+  final _hadPages = <String, DateTime?>{};
+
+  /// Books that got other pages.
+  final _replaced = <String>{};
+
+  /// Scores whose pages the user changed since this began, or books with a
+  /// piece they made or edited: they keep them.
   final _ownPages = <String>{};
 
   /// Scores whose track has the page turns of the pages before
@@ -169,6 +181,9 @@ class LocalApplier {
       _had.clear();
       _hadPractice.clear();
       _hadGoing.clear();
+      _hadPieces.clear();
+      _hadPages.clear();
+      _replaced.clear();
       _ownPages.clear();
       _oldTurns.clear();
       _hadTrashed.clear();
@@ -196,6 +211,12 @@ class LocalApplier {
         _had[s.uid] = s;
         _hadPractice[s.uid] = {...?AppStorage.read('practice/${s.id}')};
         if (lib.isTrashed(s.id)) _hadTrashed.add(s.uid);
+        _hadPieces[s.uid] = _editsOf(lib.itemsOf(s));
+      }
+      for (final uid in [op.score.uid, op.score.parent]) {
+        if (puts.byUid(uid) case final s?) {
+          _hadPages[uid] = s.edited[ScoreSection.document];
+        }
       }
     }
     for (final op in plan.ops.whereType<TrashScore>()) {
@@ -215,6 +236,7 @@ class LocalApplier {
         _versions[s.uid] = _pagesDate(s);
       }
     }
+    final done = <PutScore>{};
     for (final op in [
       // Before their pieces, which show their pages.
       ...books,
@@ -231,14 +253,19 @@ class LocalApplier {
         case ReUid():
           break;
         case PutScore():
-          if (await _putScore(puts, op, plan)) changed++;
+          if (await _putScore(puts, op, plan)) done.add(op);
           if (_reopen != null) {
             // What's open shows its new pages with what's on them.
             puts.flush();
             _refresh();
           }
         case TrashScore(:final uid, :final at):
-          if (await _editedSince(op, plan)) continue;
+          final book = lib.scoreByUid(uid)?.parent;
+          // Kept with the pages it's on; gone with them, whatever it is now.
+          if (_ownPages.contains(book)) continue;
+          if (!_replaced.contains(book) && await _editedSince(op, plan)) {
+            continue;
+          }
           lib.trashSyncedScore(uid, at);
           changed++;
         case PutGroup(kind: GroupKind.library, :final group):
@@ -272,6 +299,11 @@ class LocalApplier {
           changed++;
       }
     }
+    // Last: a file of theirs may fail to come, and all else is in then.
+    for (final op in plan.ops.whereType<PutScore>()) {
+      if (await _putTrack(puts, op, plan)) done.add(op);
+    }
+    changed += done.length;
     puts.flush();
     if (renamed.isNotEmpty) {
       SectionStamper.quietlySync(

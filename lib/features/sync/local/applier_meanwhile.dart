@@ -1,5 +1,11 @@
 part of 'applier.dart';
 
+/// A book keeps its pages: the user made or edited a piece of it since this
+/// began.
+class _PagesHeld implements Exception {
+  const _PagesHeld();
+}
+
 /// What the user changes while a sync makes its own changes.
 extension on LocalApplier {
   /// Whether the user deleted score [uid] since this began: that's the
@@ -28,7 +34,8 @@ extension on LocalApplier {
   }
 
   /// Keeps [s] once more, as [doc] is about to replace its pages, when
-  /// they were marked since [_keepVersion].
+  /// they were marked since [_keepVersion]. Throws [_PagesHeld] when a piece
+  /// was made or edited: which of the new pages it's on isn't known.
   Future<void> _keepEdits(Score s, SectionValue doc) async {
     final lib = Library.shared;
     await _saveEdits([
@@ -37,6 +44,12 @@ extension on LocalApplier {
         'ink/${x.id}',
       ],
     ]);
+    final pieces = _hadPieces[s.uid];
+    if (pieces != null &&
+        _editsOf(lib.itemsOf(s)).entries.any((e) => pieces[e.key] != e.value)) {
+      throw const _PagesHeld();
+    }
+    _replaced.add(s.uid);
     final had = _versions[s.uid];
     if (had == null || had == _pagesDate(s)) return;
     _versions[s.uid] = _pagesDate(s);
@@ -55,14 +68,14 @@ extension on LocalApplier {
     if (had == null) return parts;
     bool mine(ScoreSection s) => existing.edited[s] != had[s];
     final repaged = parts.containsKey(ScoreSection.document);
-    if (repaged && mine(ScoreSection.document)) {
+    // Rearranged: what comes may be for the pages before.
+    if (mine(ScoreSection.document)) {
       _ownPages.add(existing.uid);
       return const {};
     }
-    if (repaged &&
-        parts.containsKey(ScoreSection.audio) &&
-        mine(ScoreSection.audio)) {
-      _keepsOldTurns(existing);
+    // Until the track that goes with them is in.
+    if (repaged && parts.containsKey(ScoreSection.audio)) {
+      _oldTurns.add(existing.uid);
     }
     const onPages = {
       ScoreSection.document,
@@ -75,11 +88,15 @@ extension on LocalApplier {
     };
   }
 
-  /// The track of [s] stays as it is while its pages change.
-  void _keepsOldTurns(Score s) {
-    _oldTurns.add(s.uid);
-    _repaged.add(s.id);
-  }
+  /// Whether the user changed the pages of [uid] since this began.
+  bool _pagesMoved(_ScorePuts puts, String uid) =>
+      _hadPages.containsKey(uid) &&
+      puts.byUid(uid)?.edited[ScoreSection.document] != _hadPages[uid];
+
+  /// When [scores] were edited, by uid.
+  Map<String, String> _editsOf(Iterable<Score> scores) => {
+    for (final s in scores) s.uid: '${s.edited}',
+  };
 
   /// [s] with its details as they were when this began, if the user edited
   /// them since: those stay ([_ScorePuts]).
@@ -105,10 +122,7 @@ extension on LocalApplier {
     final own = lib.scoreByUid(op.uid);
     final whole = plan.ops.any((o) => o is TrashScore && o.uid == own?.parent);
     final s = whole ? lib.parentOf(own!) ?? own : own;
-    return {
-      if (s != null)
-        for (final x in [s, ...lib.itemsOf(s)]) x.uid: '${x.edited}',
-    };
+    return s == null ? const {} : _editsOf([s, ...lib.itemsOf(s)]);
   }
 
   /// Whether the user edited what [op] deletes since this began, or added a

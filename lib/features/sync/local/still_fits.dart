@@ -12,7 +12,10 @@ class PlannedOver {
         case PutScore(:final score):
           final uid = _here(score.uid);
           final pages = score.sections.containsKey(ScoreSection.document);
-          _scores[uid] = pages ? null : op.sections;
+          _scores[uid] = pages
+              ? null
+              // What it changes may be on its pages.
+              : {...op.sections, ScoreSection.document};
           if (!pages || score.isItem) continue;
           // Its pieces show its pages.
           for (final s in read.scores.values) {
@@ -45,10 +48,21 @@ class PlannedOver {
   /// The uid a score still has here.
   String _here(String uid) => _was[uid] ?? uid;
 
-  Set<String> get scores => _scores.keys.toSet();
+  Set<String> get scores => {..._scores.keys, ..._books};
+
+  /// The books of the pieces it changes: they show their pages.
+  late final Set<String> _books = {
+    for (final op in plan.ops)
+      if (op is PutScore && op.score.isItem) _here(op.score.parent),
+  };
 
   /// Whether all of it is in [now] as it was.
   bool sameIn(Snapshot now) =>
+      _books.every(
+        (uid) => _sameScore(read.scores[uid], now.scores[uid], const {
+          ScoreSection.document,
+        }),
+      ) &&
       _scores.entries.every(
         (e) => _sameScore(read.scores[e.key], now.scores[e.key], e.value),
       ) &&

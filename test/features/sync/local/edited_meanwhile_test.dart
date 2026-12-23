@@ -537,6 +537,193 @@ void main() {
       expect(lib.liveScore(piece.id) != null, i > 0, reason: '$i');
     }
   });
+
+  SectionValue pieceOf(Score book, int page) => value({
+    'pages': 1,
+    'item': {'parent': book.uid, 'from': page, 'to': page},
+  });
+
+  test('a book keeps its pages when a piece of it is made or edited as '
+      'others come', () async {
+    final lib = Library.shared;
+    for (final edited in [false, true]) {
+      final book = await lib.importPdf(
+        pdf(edited ? 251 : 200),
+        fileName: 'Book $edited.pdf',
+        pages: 4,
+      );
+      final was = AppStorage.file(book.file!).readAsBytesSync();
+      final piece = lib.addItem(book, title: 'A piece', from: 3, to: 3);
+      await AppStorage.flush();
+      await apply(
+        [
+          put(book.uid, {ScoreSection.document: document()}),
+          if (edited)
+            TrashScore(uid: piece.uid, title: '', at: at)
+          else
+            put(piece.uid, {
+              ScoreSection.document: pieceOf(book, 0),
+            }, parent: book.uid),
+        ],
+        () => edited
+            ? AppStorage.write('ink/${piece.id}', ink(0.2))
+            : lib.addItem(book, title: 'Another', from: 3, to: 3),
+      );
+      expect(AppStorage.file(book.file!).readAsBytesSync(), was);
+      expect(
+        Directory(AppStorage.file('scores').path)
+            .listSync()
+            .where((f) => f.path.endsWith('.sync')),
+        isEmpty,
+      );
+      expect(lib.byId(book.id).pages, 4);
+      expect(lib.liveScore(piece.id)?.from, 3);
+    }
+  });
+
+  test('a piece whose page went goes to the Trash, also edited just '
+      'before', () async {
+    final lib = Library.shared;
+    final book = await lib.importPdf(pdf(251), fileName: 'Book.pdf', pages: 4);
+    final piece = lib.addItem(book, title: 'A piece', from: 3, to: 3);
+    await AppStorage.flush();
+    final file = File('${tmp.path}/in.pdf')..writeAsBytesSync(pdf(99));
+    await LocalApplier(
+      files: (hash) {
+        // Looked for once the book has its pages.
+        if (hash == 'later') {
+          lib.update(lib.byId(piece.id).copyWith(title: 'Mine'));
+        }
+        return file;
+      },
+      fingerprints: LocalSide().fingerprints,
+    ).apply(
+      SidePlan()
+        ..ops.addAll([
+          put(book.uid, {ScoreSection.document: document()}),
+          put('later', {
+            ScoreSection.document: value({
+              'pages': 1,
+              'pdf': const FileRef(hash: 'later', size: 2000).toJson(),
+            }),
+          }, isNew: true),
+          TrashScore(uid: piece.uid, title: '', at: at),
+        ]),
+    );
+    expect(lib.byId(book.id).pages, 1);
+    expect(lib.liveScore(piece.id), isNull);
+    expect(lib.trash.single.score.title, 'Mine');
+  });
+
+  test('markings for pages rearranged meanwhile stay out, also of a '
+      'piece', () async {
+    final lib = Library.shared;
+    final book = await import(251);
+    final piece = lib.addItem(book, title: 'A piece', from: 0, to: 0);
+    final side = LocalSide();
+    void rearrange() {
+      AppStorage.file(book.file!).writeAsBytesSync(pdf(150));
+      Library.bumpRevision(book.id);
+      lib.update(
+        lib.byId(book.id).stamped([ScoreSection.document], DateTime.now()),
+      );
+    }
+
+    for (final s in [book, piece]) {
+      await side.snapshot();
+      final marks = put(s.uid, {
+        ScoreSection.annotations: value(ink(0.1)),
+      }, parent: s.parent);
+      await apply([
+        put('for ${s.id}', {ScoreSection.document: document()}, isNew: true),
+        marks,
+      ], rearrange);
+      expect(AppStorage.read('ink/${s.id}'), isNull);
+      await expectLater(
+        side.check(SidePlan()..ops.add(marks)),
+        throwsA(isA<SyncConflict>()),
+      );
+    }
+  });
+
+  test('a track that fails to come leaves the pieces with their '
+      'book', () async {
+    final lib = Library.shared;
+    final book = await lib.importPdf(pdf(251), fileName: 'Book.pdf', pages: 4);
+    final piece = lib.addItem(book, title: 'A piece', from: 3, to: 3);
+    await expectLater(
+      apply(
+        [
+          put(book.uid, {
+            ScoreSection.document: document(),
+            ScoreSection.audio: value({
+              'name': 'Track',
+              'ms': 2,
+              'file': const FileRef(hash: 'bad', size: 9, ext: 'm4a').toJson(),
+            }),
+          }),
+          put(piece.uid, {
+            ScoreSection.document: pieceOf(book, 0),
+          }, parent: book.uid),
+        ],
+        () {},
+        failsAt: 'bad',
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(lib.byId(book.id).pages, 1);
+    expect(lib.byId(piece.id).to, 0);
+  });
+
+  test('a track chosen while another comes is kept', () async {
+    final s = await import(251);
+    final mine = {'path': 'audio/library/m.m4a', 'name': 'Mine', 'ms': 9};
+    await AppStorage.flush();
+    await apply([
+      put(s.uid, {
+        ScoreSection.audio: value({
+          'name': 'Theirs',
+          'ms': 2,
+          'file': const FileRef(hash: 'new', size: 2000, ext: 'm4a').toJson(),
+        }),
+      }),
+    ], () => AppStorage.write('practice/${s.id}', {'track': mine}));
+    expect(AppStorage.read('practice/${s.id}')!['track'], mine);
+    expect(
+      Library.shared
+          .byId(s.id)
+          .editedAt(ScoreSection.audio)
+          .toUtc()
+          .isAfter(at),
+      isTrue,
+    );
+  });
+
+  test('page turns follow a piece that starts later in its book', () async {
+    final lib = Library.shared;
+    final book = await lib.importPdf(pdf(251), fileName: 'Book.pdf', pages: 4);
+    final piece = lib.addItem(book, title: 'A piece', from: 0, to: 2);
+    AppStorage.write('practice/${piece.id}', {
+      'cues': {
+        'take:a': [
+          for (final p in [1, 3]) {'page': p, 'ms': p * 1000},
+        ],
+      },
+    });
+    await AppStorage.flush();
+    await apply([
+      put(piece.uid, {
+        ScoreSection.document: value({
+          'pages': 2,
+          'item': {'parent': book.uid, 'from': 1, 'to': 2},
+        }),
+      }),
+    ], () {});
+    final cues = AppStorage.read('practice/${piece.id}')!['cues']! as Map;
+    expect(cues['take:a'], [
+      {'page': 2, 'ms': 3000},
+    ]);
+  });
 }
 
 /// Has the changes wait for [until] once that is set.

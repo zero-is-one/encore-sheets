@@ -298,6 +298,10 @@ abstract final class AppStorage {
     );
   }
 
+  /// Whether document [name] has a version still to be written, also while
+  /// an older one is.
+  static bool hasNewer(String name) => _latest.containsKey(name);
+
   static int _revision = 0;
 
   /// Counts a change saved somewhere other than a document (the library's

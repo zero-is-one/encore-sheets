@@ -172,4 +172,31 @@ void main() {
     expect(saved.keys, isNot(contains('metronome')));
     expect(saved.keys, isNot(contains('tuner')));
   });
+
+  test('MIDI set while what sync wrote is being saved is dated', () async {
+    final [a, b, ...] = Library.shared.scores;
+    final before = at(a.id, ScoreSection.midi);
+    final theirs = at(b.id, ScoreSection.midi);
+    final synced = {
+      '${b.id}': {'output': 'Theirs'},
+    };
+    SectionStamper.writeSynced('midi', {'scores': synced});
+    var landed = false;
+    void saved(String _, Object? _) => landed = true;
+    AppStorage.onSaved.add(saved);
+    addTearDown(() => AppStorage.onSaved.remove(saved));
+    final flushed = AppStorage.flush();
+    await pumpEventQueue(times: 1);
+    expect(landed, isFalse);
+    AppStorage.write('midi', {
+      'scores': {
+        ...synced,
+        '${a.id}': {'output': 'Mine'},
+      },
+    });
+    await flushed;
+    await AppStorage.flush();
+    expect(at(a.id, ScoreSection.midi).isAfter(before), isTrue);
+    expect(at(b.id, ScoreSection.midi), theirs);
+  });
 }

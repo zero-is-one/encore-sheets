@@ -105,7 +105,10 @@ abstract final class SectionStamper {
   /// changed ([changes]: by score id, or by entry for MIDI).
   static void _saved(String name, List<DocChange> changes) {
     final synced = _synced.remove(name);
-    if (!_loud.remove(name) || changes.isEmpty) return;
+    if (!_loud.remove(name)) return;
+    // Changed again as this was being saved: that's dated when it lands.
+    if (AppStorage.hasNewer(name)) _loud.add(name);
+    if (changes.isEmpty) return;
     final slash = name.indexOf('/');
     if (slash > 0) {
       final id = int.tryParse(name.substring(slash + 1));
