@@ -669,6 +669,8 @@ void main() {
     final p = place();
     expect(p.last, isNotNull);
     expect(p.keep, 9);
+    // It may not have what was changed in the app since.
+    expect(p.changed, isTrue);
   });
 
   test('an edit backed up to one place is still to come for the others, '

@@ -124,6 +124,7 @@ class BackupPlace {
         ..last = DateTime.tryParse(j['last'] as String? ?? '')
         ..skipped = j['skipped'] as int? ?? 0
         ..changed = j['changed'] != false
+        ..changes = j['changes'] as int? ?? 0
         ..paused = j['paused'] == true
         ..problem = PlaceProblem.values.asNameMap()[j['problem']]
         ..current = j['current'] as String?
@@ -176,6 +177,11 @@ class BackupPlace {
 
   /// Something changed since the last save.
   bool changed = true;
+
+  /// Goes up with each change noted. The app and its background backup each
+  /// have the places in memory: a save under way in one tells by it that the
+  /// other noted something since.
+  int changes = 0;
 
   /// The copy made here last (its path, `BackupFolder.pathOf`); null when
   /// that isn't known.
@@ -240,6 +246,7 @@ class BackupPlace {
     'last': ?last?.toIso8601String(),
     'skipped': skipped,
     'changed': changed,
+    'changes': changes,
     'paused': paused,
     'problem': ?problem?.name,
     'current': ?current,

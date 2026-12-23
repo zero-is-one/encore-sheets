@@ -77,9 +77,6 @@ class BackupPlaces extends ChangeNotifier {
   String? _running;
   bool _stop = false;
 
-  /// How many times each place was told to hold something else: a save
-  /// under way may not have it.
-  final _edits = <String, int>{};
   int _held = 0;
   int _doneBytes = 0;
   int _totalBytes = 0;
@@ -268,8 +265,9 @@ class BackupPlaces extends ChangeNotifier {
     if (p == null) return;
     f(p);
     if (contents || !p.manual) {
-      p.changed = true;
-      _edits[id] = (_edits[id] ?? 0) + 1;
+      p
+        ..changed = true
+        ..changes += 1;
     }
     _timing.touched();
     _save();
@@ -411,7 +409,9 @@ class BackupPlaces extends ChangeNotifier {
       _held--;
       if (changed) {
         for (final p in _places) {
-          p.changed = true;
+          p
+            ..changed = true
+            ..changes += 1;
         }
         _noteReplaced();
         _save();
@@ -461,7 +461,8 @@ class BackupPlaces extends ChangeNotifier {
     _doneBytes = _totalBytes = 0;
     notifyListeners();
     final where = place.where;
-    final edits = _edits[place.id];
+    // What may be asked to go in from here on, or changed, may not be in it.
+    var changes = place.changes;
     int? readAt;
     SavedCopy? made;
     PlaceProblem? problem;
@@ -483,7 +484,7 @@ class BackupPlaces extends ChangeNotifier {
           stopped: () => _stop,
           onRead: () {
             // The other places lack what changed since the last look, too.
-            _noteChanges();
+            if (_noteChanges()) changes++;
             readAt = AppStorage.revision;
           },
           onProgress: (done, total) {
@@ -519,7 +520,7 @@ class BackupPlaces extends ChangeNotifier {
         ..last = DateTime.now()
         ..current = BackupFolder.pathOf(made.copy)
         ..skipped = made.skipped
-        ..changed = AppStorage.revision != readAt || _edits[p.id] != edits
+        ..changed = AppStorage.revision != readAt || p.changes != changes
         ..problem = null;
     } else if (problem != null) {
       p.problem = problem;
@@ -563,15 +564,18 @@ class BackupPlaces extends ChangeNotifier {
   }
 
   /// Marks every place as having changes to come when something changed
-  /// since the last look.
-  void _noteChanges() {
-    if (!_timing.look(AppStorage.revision) || _places.every((p) => p.changed)) {
-      return;
-    }
+  /// since the last look. Whether it did.
+  bool _noteChanges() {
+    if (!_timing.look(AppStorage.revision)) return false;
+    // The background backup may have saved to them since.
+    load();
     for (final p in _places) {
-      p.changed = true;
+      p
+        ..changed = true
+        ..changes += 1;
     }
     _save();
+    return true;
   }
 
   /// Notes what changed, and saves to the places whose turn it is. [away]:
