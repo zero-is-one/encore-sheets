@@ -110,7 +110,10 @@ abstract final class _BackupZip {
       // The library first: one that can't be used needn't be unpacked
       // whole.
       final library = a.findFile(LibraryDb.fileName);
-      for (final f in [?library, ...a.files.where((f) => f != library)]) {
+      if (library == null) {
+        throw const FormatException('Damaged backup: no library');
+      }
+      for (final f in [library, ...a.files.where((f) => f != library)]) {
         if (!f.isFile || kept.contains(f.name)) continue;
         final out = File('${staging.path}/${f.name}');
         if (f.name == BackupContents.prefsFile) {
@@ -129,8 +132,11 @@ abstract final class _BackupZip {
           if (out.lengthSync() != f.size) {
             throw FormatException('Damaged backup: ${f.name}');
           }
-          if (f.name == LibraryDb.fileName && LibraryDb.isNewer(out)) {
-            throw const BackupTooNew();
+          if (f == library) {
+            if (LibraryDb.isNewer(out)) throw const BackupTooNew();
+            if (await LibraryCheck.problemIn(out) case final problem?) {
+              throw FormatException('Damaged backup: $problem');
+            }
           }
         }
         unpacked.add(f.name);

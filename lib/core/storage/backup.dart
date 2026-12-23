@@ -11,6 +11,7 @@ import 'app_storage.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
 import 'library_arrival.dart';
+import 'library_check.dart';
 import 'library_replaced.dart';
 import 'restore_files.dart';
 

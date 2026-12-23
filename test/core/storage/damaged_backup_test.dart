@@ -48,6 +48,20 @@ void main() {
     expect(Library.shared.byId(id).title, 'Waltz');
     expect(await pdf.readAsBytes(), music);
 
+    // One without its library, or with one that can't be read.
+    for (final library in <List<int>?>[
+      null,
+      [for (var i = 0; i < 9000; i++) i % 251],
+    ]) {
+      final bad = Archive()
+        ..add(ArchiveFile.bytes('backup.json', '{"full":true}'.codeUnits));
+      if (library != null) bad.add(ArchiveFile.bytes('library.db', library));
+      await zip.writeAsBytes(ZipEncoder().encodeBytes(bad));
+      await expectLater(Backups.restoreFile(zip), throwsFormatException);
+      expect(Library.shared.byId(id).title, 'Waltz');
+      expect(await pdf.readAsBytes(), music);
+    }
+
     // One that would write outside the library folder.
     for (final path in ['../../out.txt', r'..\out.txt', '/out.txt', 'C:/x']) {
       final bad = Archive()
