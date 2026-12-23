@@ -150,6 +150,22 @@ void main() {
     expect(Library.shared.scores, hasLength(2));
   });
 
+  test("a player on the leader's version gets its changed pages", () async {
+    addScore('Prelude', seed: 99);
+    await start();
+    follower.readLeaders();
+    await until(() => follower.received == (1, 1));
+    final old = follower.leaderScore!;
+    final changed = pdfOf(6000, 123);
+    AppStorage.file(score.file!).writeAsBytesSync(changed);
+    Library.shared.update(score.copyWith(pages: 7));
+    Library.bumpRevision(score.id);
+    play(Library.shared.byId(score.id));
+    await until(() => follower.leaderScore?.id != old.id, 'the new pages');
+    expect(bytesOf(follower.leaderScore!), changed);
+    expect(follower.leaderScore!.pages, 7);
+  });
+
   test('a copy asked for obeys the same rule', () async {
     for (final keep in [false, true]) {
       await start(keep: keep);
