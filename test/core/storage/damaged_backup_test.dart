@@ -54,12 +54,17 @@ void main() {
     sqlite3.open(stateless.path)
       ..execute("DELETE FROM library_state WHERE key = 'state'")
       ..close();
+    final unreadable = await stateless.copy('${tmp.path}/unreadable.db');
+    sqlite3.open(unreadable.path)
+      ..execute("INSERT INTO library_state VALUES ('state', '!')")
+      ..close();
     // One without its library, or with one that can't be read or would
     // open empty.
     for (final library in <List<int>?>[
       null,
       [for (var i = 0; i < 9000; i++) i % 251],
       await stateless.readAsBytes(),
+      await unreadable.readAsBytes(),
     ]) {
       final bad = Archive()
         ..add(ArchiveFile.bytes('backup.json', '{"full":true}'.codeUnits));
