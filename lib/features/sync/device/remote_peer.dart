@@ -73,6 +73,7 @@ class RemoteDevicePeer extends SyncPeer {
     SyncProgress progress,
   ) async {
     conn.onFile = (hash) async => local(hash);
+    await sending?.call(null);
     final r = await conn.request({'t': 'apply', 'plan': plan.toJson()});
     // Nothing said: nothing is known to have landed.
     _applied = SyncMemory.fromJson(((r['has'] as Map?) ?? const {}).cast());

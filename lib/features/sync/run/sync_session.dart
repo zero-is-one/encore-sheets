@@ -243,7 +243,12 @@ class SyncSession extends ChangeNotifier {
     );
     _readAt = AppStorage.revision;
     final known = PeerMemory.of(peer.id);
-    _memory = known != null && peer.follows(known.mark) ? known.memory : null;
+    final sent = known?.sent;
+    _memory = known == null || !peer.follows(known.mark)
+        ? null
+        : sent != null && peer.follows(sent.mark)
+        ? sent.memory
+        : known.memory;
     _check();
   }
 
@@ -332,6 +337,15 @@ class SyncSession extends ChangeNotifier {
             // The next device goes by what the folder says.
             peer.outdated && options.direction != SyncDirection.toThis)) {
       _event(SyncEvent(SyncEventKind.applying, side: SyncSide.there));
+      final known = _memory;
+      peer.sending = known == null || plan.there.isEmpty
+          ? null
+          : (mark) => PeerMemory.sending(
+              peer.id,
+              mark: mark,
+              before: known,
+              memory: withoutSent(known, plan.there, there),
+            );
       await peer.apply(
         plan.there,
         local.file,

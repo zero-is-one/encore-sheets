@@ -435,6 +435,7 @@ class CloudPeer extends SyncPeer {
         }),
       ),
     );
+    if (!again) await sending?.call(writes.last);
     try {
       _rev = await drive.write(CloudFolder.library, body, ifRev: _rev);
     } on DriveConflict {

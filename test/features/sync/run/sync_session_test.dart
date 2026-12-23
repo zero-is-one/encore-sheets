@@ -88,6 +88,21 @@ class StoppedDrive extends FakeDrive {
   }
 }
 
+/// A folder whose connection goes once: right after the library arrived.
+class LostDrive extends FakeDrive {
+  bool losing = false;
+
+  @override
+  Future<String> write(String path, Uint8List bytes, {String? ifRev}) async {
+    final rev = await super.write(path, bytes, ifRev: ifRev);
+    if (path == CloudFolder.library && losing) {
+      losing = false;
+      throw const DriveError(DriveProblem.unreachable);
+    }
+    return rev;
+  }
+}
+
 Map<String, Object?> pen(double x) => {
   'k': 'pen',
   'l': 0,
@@ -300,6 +315,51 @@ void main() {
     await on('b');
     await sync(cloud(drive));
     expect(marks(0), (2, 0));
+  });
+
+  test('undoing a change after a sync that stopped once it was sent', () async {
+    final drive = LostDrive();
+    await on('a');
+    await import();
+    await draw({
+      '0': [pen(.1)],
+      '1': [pen(.2)],
+    });
+    void title(String t) =>
+        Library.shared.update(Library.shared.scores.single.copyWith(title: t));
+    title('Before');
+    await sync(cloud(drive));
+    title('Changed');
+    await draw({
+      '0': [pen(.1), pen(.3)],
+    });
+    drive.losing = true;
+    expect((await sync(cloud(drive))).phase, SyncPhase.failed);
+
+    // Only what was sent isn't known any more.
+    final known = PeerMemory.of('folder')!;
+    final uid = Library.shared.scores.single.uid;
+    final details = ScoreSection.details.name;
+    expect(known.memory.part(uid, details), isNotNull);
+    final sent = known.sent!.memory;
+    expect(sent.part(uid, details), isNull);
+    expect(sent.inkWas(uid, '0'), isNull);
+    expect(sent.inkWas(uid, '1'), known.memory.inkWas(uid, '1'));
+    final document = ScoreSection.document.name;
+    expect(sent.part(uid, document), known.memory.part(uid, document));
+
+    title('Before');
+    await draw({
+      '0': [pen(.1)],
+    });
+    expect((await sync(cloud(drive))).phase, SyncPhase.done);
+    expect(PeerMemory.of('folder')!.sent, isNull);
+    expect(Library.shared.scores.single.title, 'Before');
+    expect(marks(0).$1, 1);
+    await on('b');
+    await sync(cloud(drive));
+    expect(Library.shared.scores.single.title, 'Before');
+    expect(marks(0).$1, 1);
   });
 
   test('a cancelled sync can be tried again', () async {

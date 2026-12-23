@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/sync/device/connection.dart';
 import 'package:encore_sheets/features/sync/device/device_joiner.dart';
@@ -31,6 +32,9 @@ class FakeJoiner {
   /// Says nothing landed (an app that stopped halfway).
   bool drops = false;
 
+  /// The connection goes once the changes are made.
+  bool goes = false;
+
   DeviceConnection connect() {
     final (a, b) = pipe();
     final conn = DeviceConnection(b)
@@ -41,6 +45,7 @@ class FakeJoiner {
           case 'apply':
             final plan = SidePlan.fromJson((m['plan']! as Map).cast());
             if (!drops) applyToSnapshot(library, plan);
+            if (goes) throw StateError('gone');
             return {'has': fingerprintsOf(library).toJson()};
           case 'remember':
             mark = m['mark']! as String;
@@ -121,6 +126,30 @@ void main() {
     expect(PeerMemory.of('device-anna')!.memory.inkWas(uid, '0'), was);
   });
 
+  test('what was sent before the connection went isn\'t remembered as it '
+      'was', () async {
+    final other = FakeJoiner();
+    await sync(other);
+    void title(String t) =>
+        Library.shared.update(Library.shared.scores.single.copyWith(title: t));
+    final before = Library.shared.scores.single.title;
+    title('Changed');
+    other.goes = true;
+    final s = SyncSession(
+      RemoteDevicePeer(other.connect(), name: 'Anna', device: 'anna'),
+      SyncRules.defaults(SyncMode.device),
+    );
+    addTearDown(s.dispose);
+    await s.prepare();
+    await s.run(Prompter());
+    expect(s.phase, SyncPhase.failed);
+    title(before);
+    other.goes = false;
+    await sync(other);
+    expect(Library.shared.scores.single.title, before);
+    expect(other.library.scores.values.single.title, before);
+  });
+
   test('joining: gives its mark, says what it has, remembers', () async {
     final (a, b) = pipe();
     final host = DeviceConnection(a);
@@ -167,6 +196,31 @@ void main() {
     await host.request({'t': 'remember', 'mark': 'm1', 'memory': has.toJson()});
     expect((await host.request({'t': 'snapshot'}))['mark'], 'm1');
     expect(PeerMemory.of('device-st')!.memory.sameAs(has), isTrue);
+
+    // Changes the host may not hear about: they aren't known on both sides.
+    final again = SidePlan()
+      ..ops.add(
+        PutScore(
+          SideScore(
+            uid: uid,
+            title: score.title,
+            sections: {
+              ScoreSection.annotations: SectionValue(
+                at: DateTime.utc(2028),
+                data: {
+                  '0': [pen(.8)],
+                },
+              ),
+            },
+          ),
+          isNew: false,
+        ),
+      );
+    await host.request({'t': 'apply', 'plan': again.toJson()});
+    final now = PeerMemory.of('device-st')!;
+    expect(now.mark, 'm1');
+    expect(now.memory.inkWas(uid, '0'), isNull);
+    expect(now.memory.inkWas(uid, '1'), has.inkWas(uid, '1'));
     await joiner.cancel();
     joiner.dispose();
     await host.close();

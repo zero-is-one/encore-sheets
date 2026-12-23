@@ -1,3 +1,4 @@
+import '../../../core/models/score_section.dart';
 import '../engine/remember.dart';
 import '../engine/snapshot_ops.dart';
 import '../local/local_side.dart';
@@ -41,10 +42,52 @@ Future<void> rememberSync({
     options: options,
     plan: plan,
   );
-  if (before != null && memory.sameAs(before)) return;
+  // After sending, what's saved isn't [before] any more.
+  if (plan.there.isEmpty && before != null && memory.sameAs(before)) return;
   final mark = await peer.remember(memory);
   if (mark == null) return;
   await PeerMemory.save(peer.id, mark: mark, memory: memory);
+}
+
+/// [known] without the parts [plan] changes on a side that was [there]: if
+/// the sync stops before it's told that they arrived, their dates decide.
+SyncMemory withoutSent(SyncMemory known, SidePlan plan, Snapshot there) {
+  final scores = {...known.scores};
+  final groups = {...known.groups};
+  for (final op in plan.ops) {
+    switch (op) {
+      case PutScore(:final score):
+        final parts = {...?scores[score.uid]};
+        for (final MapEntry(key: section, value: v) in score.sections.entries) {
+          if (section != ScoreSection.annotations) {
+            parts.remove(section.name);
+            if (section == ScoreSection.audio) {
+              parts.remove(SyncMemory.audioSettings);
+            }
+          } else if (parts.containsKey(SyncMemory.ink)) {
+            final now =
+                there.scores[score.uid]?.sections[section]?.inkKeys ?? const {};
+            for (final key in {...v.inkKeys.keys, ...now.keys}) {
+              if (v.inkKeys[key] != now[key]) {
+                parts[SyncMemory.inkPart(key)] = null;
+              }
+            }
+          }
+        }
+        if (scores.containsKey(score.uid)) scores[score.uid] = parts;
+      case TrashScore(:final uid):
+        scores.remove(uid);
+      case ReUid(:final from, :final to):
+        scores
+          ..remove(from)
+          ..remove(to);
+      case PutGroup(:final kind, :final group):
+        groups.remove(SyncMemory.groupPart(kind, group.uid));
+      case DeleteGroup(:final kind, :final uid):
+        groups.remove(SyncMemory.groupPart(kind, uid));
+    }
+  }
+  return SyncMemory(scores: scores, groups: groups);
 }
 
 /// [expected] with what a side [said] it really has: for the [touched]
