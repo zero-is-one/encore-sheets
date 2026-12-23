@@ -468,7 +468,13 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// Builds again (the marks, the presenter, and the library once it
   /// really changed).
   void _libraryChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {
+      if (_editor?.outdated ?? false) {
+        _closeEditor();
+        _editor = ActionButtonsEditor(_marks);
+      }
+    });
   }
 
   @override

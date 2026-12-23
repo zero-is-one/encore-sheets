@@ -33,9 +33,16 @@ enum Placing {
 /// since it opened. Jumps ([JumpLink]) and buttons ([PageButton]) live in
 /// [marks]; to the user both are buttons.
 class ActionButtonsEditor extends ChangeNotifier {
-  ActionButtonsEditor(this.marks) : _opened = _snapshot(marks);
+  ActionButtonsEditor(this.marks)
+    : _opened = _snapshot(marks),
+      _pages = marks.pageChanges;
 
   final ScoreMarks marks;
+  final int _pages;
+
+  /// The pages changed since it opened: what Undo has is for the old ones,
+  /// and another editor takes over.
+  bool get outdated => marks.pageChanges != _pages;
   final Map<String, Object?> _opened;
   final List<Map<String, Object?>> _undo = [];
 

@@ -92,6 +92,7 @@ extension CopyMarks on ScoreMarks {
   /// [ScoreMarks.changed] or a page remap after).
   void copyFrom(ScoreMarks other) {
     final m = marksFromJson(id, marksToJson(other));
+    pageChanges++;
     bookmarks
       ..clear()
       ..addAll(m.bookmarks);

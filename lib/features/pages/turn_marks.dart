@@ -86,6 +86,7 @@ void turnScoreInk(
 /// again by Reflow) and, turned sideways, its split.
 void turnScoreMarks(ScoreMarks marks, List<int> turns) {
   int on(int page) => page < turns.length ? turns[page] : 0;
+  marks.pageChanges++;
   for (final l in marks.links) {
     l
       ..at = turnPoint(l.at, on(l.from))
