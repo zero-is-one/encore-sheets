@@ -10,6 +10,7 @@ import 'package:encore_sheets/features/backup/backup_actions.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/library_restore.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
+import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
@@ -161,6 +162,54 @@ void main() {
     await AppStorage.flush();
     PrefsStore.load();
     expect(ReaderMemory.lastPage, {1: 2, -3: 1});
+  });
+
+  testWidgets('practice tools open behind it save nothing over what came '
+      'back', (tester) async {
+    LibraryAudio track(String name) => AudioLibrary.shared.adopt(
+      name: name,
+      file: 'audio/library/$name.mp3',
+      length: const Duration(seconds: 5),
+      scores: {1},
+    );
+    final key = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Navigator(
+          key: key,
+          onGenerateRoute: (_) => null,
+          onGenerateInitialRoutes: (_, _) => [
+            PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox()),
+          ],
+        ),
+      ),
+    );
+    final tabs = ReaderTabs.shared..add(score);
+    addTearDown(tabs.reset);
+    await tester.runAsync(() async {
+      track('kept');
+      final open = PracticeTools(scoreId: 1)..metronome.setBpm(66);
+      final practice = AppStorage.read('practice/1')!;
+      final library = AppStorage.read('audio/library')!;
+      // Changed since the backup, with another track loaded.
+      open.audio
+        ..added(track('since').id)
+        ..library.detach(AudioLibrary.shared.items.first.id, 1);
+      open.metronome.setBpm(120);
+      AppStorage.write('practice/1', practice);
+      AppStorage.write('audio/library', library);
+      reloadAfterRestore(key.currentState!).ignore();
+      for (var i = 0; i < 100 && tabs.tabs.isNotEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      open
+        ..metronome.setBpm(90)
+        ..dispose();
+      await AppStorage.flush();
+      expect(AppStorage.read('practice/1'), practice);
+    });
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('the tabs go, and MIDI of scores the backup says nothing of', (

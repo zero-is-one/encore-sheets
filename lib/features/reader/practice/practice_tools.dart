@@ -86,6 +86,21 @@ class PracticeTools extends ChangeNotifier {
   /// The tools of score [id], if a reader has it open.
   static PracticeTools? openFor(int id) => _open[id];
 
+  /// Another library is in place (a restore): the tools open on scores of
+  /// the old one save nothing any more, nor delete a take's file.
+  static void letGo() {
+    for (final t in _open.values) {
+      t
+        .._save = null
+        ..track.onSaved = null
+        ..metronome.onSettingsChanged = null
+        ..audio.onSaved = null
+        ..audio.deleteFile = null
+        ..audio.putBackClosed = null;
+    }
+    _open.clear();
+  }
+
   final int? scoreId;
   final metronome = Metronome();
 

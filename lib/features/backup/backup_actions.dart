@@ -18,7 +18,7 @@ import '../midi/midi_hub.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/stamps/stamps.dart';
 import '../reader/marks/score_marks.dart';
-import '../reader/practice/audio_library.dart';
+import '../reader/practice/practice_tools.dart';
 import '../reader/search/page_text_index.dart';
 import '../reader/settings/prefs_store.dart';
 import '../reader/tabs/reader_tabs.dart';
@@ -118,6 +118,7 @@ Future<void> restoreBackupFile(
 /// bindings from disk after a restore, and reopens the home screen on them
 /// in [navigator], the app's.
 Future<void> reloadAfterRestore(NavigatorState navigator) async {
+  PracticeTools.letGo();
   ScoreMarks.clearCache();
   ScoreInk.clearCache();
   // This device's accounts stay connected, whichever the backup had.
