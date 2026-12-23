@@ -60,7 +60,15 @@ class SectionReader {
     SectionValue v(ScoreSection section, Object? data) =>
         SectionValue(at: s.editedAt(section).toUtc(), data: data);
     final practice = docs.read('practice/$id') ?? const {};
+    // Only while nothing was edited since.
+    const back = ScoreSection.display;
+    final recovered =
+        s.edited[back] != null &&
+        ScoreSection.values.every(
+          (x) => x == back || s.editedAt(back).isAfter(s.editedAt(x)),
+        );
     return {
+      if (recovered) back: v(back, null),
       ScoreSection.document: v(ScoreSection.document, await _document(s)),
       ScoreSection.details: v(ScoreSection.details, {
         ...scoreDetailsJson(s),

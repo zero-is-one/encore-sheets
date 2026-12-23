@@ -64,6 +64,7 @@ void renameScore(Snapshot s, String from, String to) {
       uid: g.uid,
       name: g.name,
       at: g.at,
+      recovered: g.recovered,
       data: {
         ...g.data,
         'entries': [
@@ -109,7 +110,10 @@ void applyToSnapshot(Snapshot s, SidePlan plan) {
         s.scores.remove(uid);
         s.goneScores[uid] = at;
       case PutGroup(:final kind, :final group):
-        groupsOf(s, kind)[group.uid] = group;
+        final was = groupsOf(s, kind)[group.uid]?.recovered;
+        groupsOf(s, kind)[group.uid] = group.recovered == null && was != null
+            ? group.recoveredAt(was)
+            : group;
         goneOf(s, kind).remove(group.uid);
       case DeleteGroup(:final kind, :final uid, :final at):
         groupsOf(s, kind).remove(uid);

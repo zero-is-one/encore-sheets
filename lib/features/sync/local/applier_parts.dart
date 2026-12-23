@@ -32,7 +32,7 @@ extension on LocalApplier {
             ...?((v.data as Map?)?['libraries'] as List?)?.cast<String>(),
           ],
         ),
-        // Older devices' display options per score: no longer kept.
+        // Only a date.
         ScoreSection.display => s,
         ScoreSection.midi => _midi(s, v),
         ScoreSection.annotations => _annotations(s, v, plan),

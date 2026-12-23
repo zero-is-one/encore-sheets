@@ -239,7 +239,7 @@ class SidePlan {
 Lane laneOf(ScoreSection section) => switch (section) {
   ScoreSection.document || ScoreSection.details => Lane.details,
   ScoreSection.groups => Lane.groups,
-  // No longer compared: scores have no display options of their own.
+  // Only a date, never compared.
   ScoreSection.display => Lane.details,
   ScoreSection.midi => Lane.midi,
   ScoreSection.annotations => Lane.annotations,

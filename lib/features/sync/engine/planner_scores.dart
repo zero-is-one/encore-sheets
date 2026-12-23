@@ -137,14 +137,34 @@ extension on Planner {
     return memory != null;
   }
 
+  /// Whether what was deleted at [goneAt] (null: it wasn't) and brought back
+  /// with parts as old as [edited] goes to the Trash again with the next
+  /// device that hears of the deletion.
+  bool _staysGone(DateTime? goneAt, DateTime edited) =>
+      goneAt != null && !edited.isAfter(goneAt);
+
+  /// The date of a recovery made by this sync of what was deleted at
+  /// [goneAt]: after that, also when a clock is ahead.
+  DateTime _recoveredNow(DateTime goneAt) {
+    final at = _after(goneAt, null);
+    return now.isAfter(at) ? now.toUtc() : at;
+  }
+
   /// Adds [x] to [side], with only the parts the options sync.
   void _add(SyncSide side, SideScore x) {
-    final compared = comparedSections(options);
+    final compared = {...comparedSections(options), ScoreSection.display};
+    final goneAt = _snap(side).goneScores[x.uid];
     final parts = {
       for (final e in x.sections.entries)
         if (compared.contains(e.key))
           e.key: _signed(side, e.key, _keepFile(e.key, e.value, null)),
     };
+    if (_staysGone(goneAt, x.copyWith(sections: parts).lastEdited)) {
+      parts[ScoreSection.display] = SectionValue(
+        at: _recoveredNow(goneAt!),
+        data: null,
+      );
+    }
     plan
         .of(side)
         .ops

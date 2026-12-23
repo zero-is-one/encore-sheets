@@ -15,6 +15,11 @@ DateTime _laterOf(DateTime at, DateTime? other) =>
 bool datedTooEarly(DateTime at, List<DateTime?> own, DateTime now) =>
     own.any((d) => d != null && d.isAfter(at) && !d.isAfter(now));
 
+/// The date of a recovery made now of what was deleted at [deletedAt]:
+/// after that, also when another device's clock is ahead.
+DateTime _recoveredNow(DateTime deletedAt) =>
+    _laterOf(DateTime.now(), deletedAt.add(const Duration(milliseconds: 1)));
+
 /// The Trash: deleting, recovering and erasing scores (setlists: see
 /// [LibrarySetlistTrash]). Erasing leaves a tombstone so sync knows the
 /// score was deleted.
@@ -57,8 +62,9 @@ extension LibraryTrash on Library {
     _changed(reconcile: false);
   }
 
-  /// Brings score [id] back from the Trash (an edit, so it wins over the
-  /// deletion on other devices).
+  /// Brings score [id] back from the Trash, dated so it wins over the
+  /// deletion on other devices ([ScoreSection.display]). It's no edit: what
+  /// was edited elsewhere since is still the newer.
   /// An item brings back its parent; a score brings back the items
   /// deleted with it. They leave libraries deleted meanwhile, and take the
   /// places setlists kept for them.
@@ -79,10 +85,9 @@ extension LibraryTrash on Library {
     for (final t in back) {
       Library.documentChanged?.call(t.score.id);
     }
-    final now = DateTime.now();
     final scores = [..._scores];
     for (final x in back) {
-      scores.insert(_placeAmong(scores, x.score), _outOfTrash(x.score, now));
+      scores.insert(_placeAmong(scores, x.score), _outOfTrash(x));
     }
     _scores = scores;
     fillWaitingSlots();
@@ -106,16 +111,17 @@ extension LibraryTrash on Library {
     return i;
   }
 
-  /// [s] as recovered at [now], out of the libraries that are gone.
-  Score _outOfTrash(Score s, DateTime now) {
+  /// [t]'s score as recovered now, out of the libraries that are gone.
+  Score _outOfTrash(TrashedScore t) {
+    final s = t.score;
     final there = [
       for (final uid in s.libraries)
         if (libraryByUid(uid) != null) uid,
     ];
-    return Library._edited(s.copyWith(libraries: there)).stamped([
-      ScoreSection.details,
+    return s.copyWith(libraries: there).stamped([
+      ScoreSection.display,
       if (there.length != s.libraries.length) ScoreSection.groups,
-    ], now);
+    ], _recoveredNow(t.deletedAt));
   }
 
   /// Erases the trashed scores, with their files, and setlists for good.

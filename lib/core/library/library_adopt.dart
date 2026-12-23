@@ -20,6 +20,7 @@ void _adopt(Library to, Library fresh) {
     (to._goneScores, fresh._goneScores),
     (to._goneSetlists, fresh._goneSetlists),
     (to._goneLibraries, fresh._goneLibraries),
+    (to._recoveredSetlists, fresh._recoveredSetlists),
   ]) {
     mine
       ..clear()

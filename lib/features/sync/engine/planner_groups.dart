@@ -208,6 +208,7 @@ extension on Planner {
     return SideGroup(
       uid: from.uid,
       name: from.name,
+      recovered: from.recovered,
       at: noted(from.data) && !noted(data)
           ? from.at.subtract(const Duration(milliseconds: 1))
           : from.at,
@@ -266,7 +267,8 @@ extension on Planner {
         goneAt != null &&
         options.rule == MergeRule.newest &&
         _untouchedGroup(kind, g);
-    final deleted = goneAt != null && (untouched || goneAt.isAfter(g.at));
+    final deleted =
+        goneAt != null && (untouched || goneAt.isAfter(g.lastEdited));
     if (goneAt != null && options.rule == MergeRule.newest && !untouched) {
       plan.byClock.add((lane: Lane.groups, uid: g.uid));
     }
@@ -280,8 +282,8 @@ extension on Planner {
           groupKind: kind,
           here: side == SyncSide.here ? g : null,
           there: side == SyncSide.there ? g : null,
-          hereAt: side == SyncSide.here ? g.at : goneAt,
-          thereAt: side == SyncSide.there ? g.at : goneAt,
+          hereAt: side == SyncSide.here ? g.lastEdited : goneAt,
+          thereAt: side == SyncSide.there ? g.lastEdited : goneAt,
           onlyOn: side,
         ),
       );
@@ -302,7 +304,15 @@ extension on Planner {
     if (keep == true && kind == GroupKind.paper && g.pdf == null) return;
     if (keep == true && writable(other) && SyncRules.adds(options)) {
       final whole = options.notes || kind == GroupKind.paper;
-      _putGroup(other, kind, whole ? g : _blankNotes(g), isNew: true);
+      final put = whole ? g : _blankNotes(g);
+      _putGroup(
+        other,
+        kind,
+        kind == GroupKind.setlist && _staysGone(goneAt, g.lastEdited)
+            ? put.recoveredAt(_recoveredNow(goneAt!))
+            : put,
+        isNew: true,
+      );
     } else if (keep == false &&
         writable(side) &&
         (options.rule.asks || SyncRules.deletes(options))) {
@@ -317,7 +327,7 @@ extension on Planner {
               at: goneAt == null
                   ? now.toUtc()
                   : untouched
-                  ? _after(goneAt, g.at)
+                  ? _after(goneAt, g.lastEdited)
                   : goneAt,
             ),
           );

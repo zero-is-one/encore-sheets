@@ -11,8 +11,10 @@ enum ScoreSection {
   /// Which libraries the score belongs to.
   groups,
 
-  /// Display options of its own, from before display modes. No longer
-  /// kept or compared; still named so older saves and devices read.
+  /// No part of the score: dated when it was last recovered from the Trash
+  /// (or a sync brought it back), so it stays although it was deleted, and
+  /// nothing in it looks newly edited. Once the display options of its own;
+  /// older devices still go by its date.
   display,
 
   /// MIDI sent when it opens, its output, and the trigger that opens it.

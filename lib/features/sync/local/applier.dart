@@ -107,7 +107,10 @@ class LocalApplier {
             );
             changed++;
           case PutGroup(kind: GroupKind.setlist, :final group):
-            lib.putSyncedSetlist(setlistFromGroup(group, lib));
+            lib.putSyncedSetlist(
+              setlistFromGroup(group, lib),
+              recoveredAt: group.recovered,
+            );
             changed++;
           case PutGroup(kind: GroupKind.paper, :final group):
             if (await _putPaper(group)) changed++;

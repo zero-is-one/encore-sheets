@@ -423,28 +423,31 @@ void main() {
       expect(p.here.ops.single, isA<PutGroup>());
     });
 
-    test('a setlist waiting for a score goes on with the uid it gets', () async {
-      final p = await plan(
-        Snapshot(
-          scores: {'aaa': score('aaa', pdfHash: 'same')},
-          setlists: {
-            'L': list('Gig', ['bbb'], 1),
-          },
-        ),
-        Snapshot(
-          scores: {'bbb': score('bbb', pdfHash: 'same')},
-          setlists: {
-            'L': list('Gig', ['bbb'], 1),
-          },
-        ),
-        twoWayNewest,
-      );
-      final here = p.here.ops.whereType<ReUid>().single;
-      expect((here.from, here.to), ('bbb', 'aaa'));
-      final there = p.there.ops.whereType<ReUid>().single;
-      expect((there.from, there.to), ('bbb', 'aaa'));
-      expect([...p.here.ops, ...p.there.ops].whereType<PutGroup>(), isEmpty);
-    });
+    test(
+      'a setlist waiting for a score goes on with the uid it gets',
+      () async {
+        final p = await plan(
+          Snapshot(
+            scores: {'aaa': score('aaa', pdfHash: 'same')},
+            setlists: {
+              'L': list('Gig', ['bbb'], 1),
+            },
+          ),
+          Snapshot(
+            scores: {'bbb': score('bbb', pdfHash: 'same')},
+            setlists: {
+              'L': list('Gig', ['bbb'], 1),
+            },
+          ),
+          twoWayNewest,
+        );
+        final here = p.here.ops.whereType<ReUid>().single;
+        expect((here.from, here.to), ('bbb', 'aaa'));
+        final there = p.there.ops.whereType<ReUid>().single;
+        expect((there.from, there.to), ('bbb', 'aaa'));
+        expect([...p.here.ops, ...p.there.ops].whereType<PutGroup>(), isEmpty);
+      },
+    );
 
     test('a renamed score does not change the setlist', () {
       final a = SideGroup(
@@ -468,6 +471,22 @@ void main() {
         },
       );
       expect(a.key, b.key);
+    });
+
+    test('older versions of the app find a recovered setlist newer than its '
+        'deletion', () {
+      final edited = DateTime.utc(2026, 12, 1);
+      final back = DateTime.utc(2026, 12, 9);
+      final j = SideGroup(
+        uid: 'l',
+        name: 'Gig',
+        at: edited,
+        recovered: back,
+        data: const {},
+      ).toJson();
+      expect(j['at'], back.toIso8601String());
+      final read = SideGroup.fromJson('l', j);
+      expect((read.at, read.recovered), (edited, back));
     });
 
     test('groups off: setlists left alone', () async {
