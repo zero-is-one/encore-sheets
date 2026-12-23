@@ -10,6 +10,7 @@ import '../../app.dart';
 import '../../core/library/library.dart';
 import '../../core/pdf/open_documents.dart';
 import '../../core/storage/backup.dart';
+import '../../core/storage/library_lock.dart';
 import '../import/cloud/cloud_accounts.dart';
 import '../import/paper/own_papers.dart';
 import '../logbook/practice_log.dart';
@@ -86,31 +87,33 @@ Future<void> restoreBackupFile(
   bool settings = true,
   bool bindings = true,
 }) => BackupPlaces.shared.hold(
-  () => LibraryRestore.shared.replacedBy(() async {
-    // Every PDF is replaced, and an open one can't be on Windows: the
-    // reader behind this lets go of its own, and gets it back if this fails.
-    final reopen = OpenDocuments.close();
-    PageTextIndex.performing(OpenDocuments, true);
-    try {
-      await CloudAccounts.shared.through(
-        () => Backups.restoreFile(
-          file,
-          settings: settings,
-          bindings: bindings,
-          replaced: () {
-            // First: the preferences only keep favorites it has.
-            CustomStamps.shared.reload();
-            PrefsStore.load();
-          },
-        ),
-      );
-    } on Object {
-      reopen();
-      rethrow;
-    } finally {
-      PageTextIndex.performing(OpenDocuments, false);
-    }
-  }),
+  () => LibraryRestore.shared.replacedBy(
+    () => LibraryLock.run(() async {
+      // Every PDF is replaced, and an open one can't be on Windows: the
+      // reader behind this lets go of its own, and gets it back if this fails.
+      final reopen = OpenDocuments.close();
+      PageTextIndex.performing(OpenDocuments, true);
+      try {
+        await CloudAccounts.shared.through(
+          () => Backups.restoreFile(
+            file,
+            settings: settings,
+            bindings: bindings,
+            replaced: () {
+              // First: the preferences only keep favorites it has.
+              CustomStamps.shared.reload();
+              PrefsStore.load();
+            },
+          ),
+        );
+      } on Object {
+        reopen();
+        rethrow;
+      } finally {
+        PageTextIndex.performing(OpenDocuments, false);
+      }
+    }),
+  ),
 );
 
 /// Reloads the library, marks, ink, preferences and pedal and MIDI

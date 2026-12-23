@@ -8,6 +8,7 @@ import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../../core/storage/pending_files.dart';
 import '../model/snapshot.dart';
 import '../model/sync_plan.dart';
+import '../run/sync_peer.dart' show SyncCancelled;
 import 'fingerprints.dart';
 import 'library_snapshot.dart';
 import 'score_sections.dart';
@@ -33,6 +34,19 @@ class LocalSide {
   /// it read may be out of date.
   int readAt = -1;
 
+  /// The library [snapshot] read.
+  Library? _library;
+
+  /// Whether that's still the one here: not when a restore put another in
+  /// its place.
+  bool get isCurrent => identical(_library, Library.shared);
+
+  /// Throws [SyncCancelled] when it isn't: changes planned for one library
+  /// aren't made in another.
+  void check() {
+    if (!isCurrent) throw const SyncCancelled();
+  }
+
   /// Reads the library ([onScore] hears progress); once more if it changed
   /// meanwhile.
   Future<Snapshot> snapshot({
@@ -49,6 +63,7 @@ class LocalSide {
       await AppStorage.flush();
       if (readAt == AppStorage.edits) break;
     }
+    _library = Library.shared;
     _paths.clear();
     final root = AppStorage.root;
     if (root == null) return _readHere(onScore);

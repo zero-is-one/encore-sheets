@@ -45,7 +45,8 @@ Future<void> rememberSync({
   // After sending, what's saved isn't [before] any more.
   if (plan.there.isEmpty && before != null && memory.sameAs(before)) return;
   final mark = await peer.remember(memory);
-  if (mark == null) return;
+  // What a restore put in place meanwhile doesn't come from this sync.
+  if (mark == null || !local.isCurrent) return;
   await PeerMemory.save(peer.id, mark: mark, memory: memory);
 }
 

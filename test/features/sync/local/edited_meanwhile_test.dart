@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -6,11 +7,13 @@ import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
+import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// What the user edits while a sync makes its changes.
@@ -55,13 +58,15 @@ void main() {
 
   SectionValue value(Object? data) => SectionValue(at: at, data: data);
 
-  /// Puts [parts] in [s], then adds a new score, doing [meanwhile] as that
-  /// one's PDF is looked for.
+  /// Puts [parts] in [s], then adds a new score ([added] of them), doing
+  /// [meanwhile] as its PDF is looked for.
   Future<void> sync(
     Score s,
     Map<ScoreSection, SectionValue> parts,
-    void Function() meanwhile,
-  ) async {
+    void Function() meanwhile, {
+    void Function()? check,
+    int added = 1,
+  }) async {
     final file = File('${tmp.path}/in.pdf')..writeAsBytesSync(pdf(99));
     var asked = false;
     await LocalApplier(
@@ -78,23 +83,72 @@ void main() {
             SideScore(uid: s.uid, title: s.title, sections: parts),
             isNew: false,
           ),
-          PutScore(
-            SideScore(
-              uid: 'new',
-              title: 'New',
-              sections: {
-                ScoreSection.document: value({
-                  'pages': 1,
-                  'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
-                }),
-              },
+          for (var i = 0; i < added; i++)
+            PutScore(
+              SideScore(
+                uid: i == 0 ? 'new' : 'new$i',
+                title: 'New',
+                sections: {
+                  ScoreSection.document: value({
+                    'pages': 1,
+                    'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
+                  }),
+                },
+              ),
+              isNew: true,
             ),
-            isNew: true,
-          ),
         ]),
+      check: check,
     );
     await AppStorage.flush();
   }
+
+  test('a restore waits for the changes being made', () async {
+    final s = await import(251);
+    final backup = await Backups.create(full: true);
+    final before = Library.shared;
+    late Future<void> restored;
+    // Enough of them for the restore to be done first, if it didn't wait.
+    await sync(
+      s,
+      {ScoreSection.annotations: value(ink(0.1))},
+      () => restored = Zone.root.run(() => Backups.restore(backup)),
+      added: 300,
+    );
+    expect(Library.shared, same(before));
+    await restored;
+    expect(Library.shared.scores.single.uid, s.uid);
+    expect(AppStorage.read('ink/${s.id}'), isNull);
+    // The PDF that came was for the library before.
+    expect(Directory(AppStorage.file('scores').path).listSync(), hasLength(1));
+  });
+
+  test('changes planned before a restore are not made after it', () async {
+    final s = await import(251);
+    final backup = await Backups.create(full: true);
+    final side = LocalSide();
+    await side.snapshot();
+    unawaited(Backups.restore(backup));
+    await expectLater(
+      sync(
+        s,
+        {ScoreSection.annotations: value(ink(0.1))},
+        () {},
+        check: side.check,
+      ),
+      throwsA(isA<SyncCancelled>()),
+    );
+    expect(AppStorage.read('ink/${s.id}'), isNull);
+  });
+
+  test('a file on its way in is left out of a backup', () async {
+    final s = await import(251);
+    final coming = AppStorage.file('${s.file}.sync')..writeAsBytesSync(pdf(99));
+    final backup = await Backups.create(full: true);
+    coming.deleteSync();
+    await Backups.restore(backup);
+    expect(coming.existsSync(), isFalse);
+  });
 
   test('a title edited while only markings come is kept', () async {
     final s = await import(251);

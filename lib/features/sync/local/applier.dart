@@ -14,6 +14,7 @@ import '../../../core/pdf/open_documents.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/storage/backup_parts.dart';
+import '../../../core/storage/library_lock.dart';
 import '../../../core/storage/replace_file.dart';
 import '../../import/paper/own_papers.dart';
 import '../../import/paper/paper.dart';
@@ -85,9 +86,18 @@ class LocalApplier {
   void Function()? _reopen;
 
   /// Applies [plan]. Returns how many scores, setlists, libraries and
-  /// papers changed.
-  Future<int> apply(SidePlan plan) async {
-    if (plan.isEmpty) return 0;
+  /// papers changed. [check] throws when the library isn't as it was
+  /// planned for; it's called right before the changes.
+  Future<int> apply(SidePlan plan, {void Function()? check}) async =>
+      plan.isEmpty
+      ? 0
+      // Not while a restore puts another library in place.
+      : LibraryLock.run(() {
+          check?.call();
+          return _start(plan);
+        });
+
+  Future<int> _start(SidePlan plan) async {
     _needed = _filesIn(plan);
     await AppStorage.flush();
     await Backups.snapshot(

@@ -361,7 +361,7 @@ class SyncSession extends ChangeNotifier {
       files: source,
       fingerprints: local.fingerprints,
       onEvent: _event,
-    ).apply(plan.here);
+    ).apply(plan.here, check: local.check);
     await staging.clear();
     final kept = plan.keptInk.length;
     if (kept > 0) _event(SyncEvent(SyncEventKind.keptInk, count: kept));

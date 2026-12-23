@@ -14,6 +14,7 @@ import '../run/peer_memory.dart';
 import '../run/peer_records.dart';
 import '../run/staging.dart';
 import '../run/sync_learning.dart';
+import '../run/sync_peer.dart' show SyncCancelled;
 import 'connection.dart';
 import 'discovery.dart';
 import 'protocol.dart';
@@ -221,6 +222,8 @@ class DeviceJoiner extends ChangeNotifier {
           'has': fingerprintsOf(now).toJson(),
         };
       case 'remember':
+        // A restore put another library here meanwhile.
+        if (!local.isCurrent) throw const SyncCancelled();
         await PeerMemory.save(
           _peerId,
           mark: m['mark']! as String,
@@ -248,7 +251,7 @@ class DeviceJoiner extends ChangeNotifier {
         log.add(e);
         notifyListeners();
       },
-    ).apply(plan);
+    ).apply(plan, check: local.check);
     await staging.clear();
     return n;
   }
