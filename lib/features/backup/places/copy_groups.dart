@@ -126,6 +126,7 @@ class CopyFinder extends ChangeNotifier {
   /// Where each place was, and when it was last saved to, when looked in.
   final _looked = <String, (BackupWhere, DateTime?)>{};
   bool _looking = false;
+  bool _again = false;
   bool _gone = false;
 
   bool get looking => _looking;
@@ -142,12 +143,17 @@ class CopyFinder extends ChangeNotifier {
 
   List<BackupCopy> of(String id) => _found[id] ?? const [];
 
-  /// Looks in every place; what was found before shows meanwhile.
+  /// Looks in every place; what was found before shows meanwhile. Asked
+  /// for while it looks, it looks once more: a copy may just be deleted.
   Future<void> look() async {
+    _again = true;
     if (_looking) return;
     _looking = true;
     _tell();
-    await Future.wait([for (final p in _places.places) lookIn(p)]);
+    while (_again && !_gone) {
+      _again = false;
+      await Future.wait([for (final p in _places.places) lookIn(p)]);
+    }
     _looking = false;
     _tell();
     // Saved to meanwhile.

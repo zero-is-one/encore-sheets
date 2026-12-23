@@ -51,6 +51,42 @@ void main() {
     expect(finder.of(p.id).single.deviceId, 'new');
   });
 
+  test('a copy deleted while the places are looked in is gone after', () async {
+    final slow = MemoryDrive();
+    final here = MemoryDrive();
+    final wait = Completer<void>();
+    final places = BackupPlaces(
+      open: (where) async {
+        if (where.kind == PlaceKind.device) return here;
+        await wait.future;
+        return slow;
+      },
+    );
+    final folder = BackupFolder(here);
+    await folder.open();
+    final kept = BackupCopy(
+      deviceId: DeviceId.current,
+      deviceName: 'Here',
+      made: DateTime(2026),
+      scores: 1,
+      setlists: 0,
+      kept: true,
+      files: const [],
+    );
+    await folder.add(kept);
+    places.add((kind: PlaceKind.cloud, ref: 'slow'));
+    final finder = CopyFinder(places);
+    addTearDown(finder.dispose);
+    final looking = finder.look();
+    await pumpEventQueue();
+    expect(finder.of('device'), hasLength(1));
+    await folder.remove([kept]);
+    unawaited(finder.look());
+    wait.complete();
+    await looking;
+    expect(finder.of('device'), isEmpty);
+  });
+
   BackupPlace place(PlaceKind kind, String ref) => BackupPlace(
     id: ref,
     where: (kind: kind, ref: ref),
