@@ -171,6 +171,29 @@ void main() {
     );
   });
 
+  test('a first sync that stopped halfway can be tried again', () async {
+    for (var steps = 0; steps < 6; steps++) {
+      final drive = FakeDrive();
+      Future<void> sync() async {
+        final peer = CloudPeer(drive, id: 'f', name: 'Folder');
+        await peer.snapshot(noLog, (_, _) {});
+        await peer.apply(addPlan(), (_) => pdfFile, noLog, (_, _) {});
+      }
+
+      drive.left = steps;
+      try {
+        await sync();
+      } on DriveError {
+        // Stopped there.
+      }
+      drive.left = null;
+      await sync();
+      expect(drive.files.keys.where((f) => f.endsWith('.pdf')), [
+        'scores/Clair de Lune (3f2a91c0).pdf',
+      ], reason: 'after $steps steps');
+    }
+  });
+
   test('names are safe and short', () {
     expect(
       CloudFolder.pathFor('scores', 'A/B: "C"?', 'abcdef12-0000', 'pdf'),

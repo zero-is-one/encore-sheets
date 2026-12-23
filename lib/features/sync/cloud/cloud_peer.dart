@@ -114,7 +114,7 @@ class CloudPeer extends SyncPeer {
     final made = await drive.prepare();
     final lib = await drive.read(CloudFolder.library);
     if (lib == null) {
-      if (!made && (await drive.listAll()).isNotEmpty) {
+      if (!made && !await _begun() && (await drive.listAll()).isNotEmpty) {
         throw const FolderError(FolderProblem.notSyncFolder);
       }
       _new = true;
@@ -142,6 +142,24 @@ class CloudPeer extends SyncPeer {
     }
     progress(1, 1);
     return _snap = snap;
+  }
+
+  /// Whether a first sync began here and stopped before the library was
+  /// written: the folder has its manifest.
+  Future<bool> _begun() async {
+    final file = await drive.read(CloudFolder.manifest);
+    if (file == null) return false;
+    final Object? j;
+    try {
+      j = jsonDecode(utf8.decode(file.bytes));
+    } on FormatException {
+      return false;
+    }
+    if (j is! Map || j['format'] != CloudFolder.format) return false;
+    if ((j['version'] as int? ?? 0) > Snapshot.version) {
+      throw const FolderError(FolderProblem.newerVersion);
+    }
+    return true;
   }
 
   /// [snap] with the files the folder hasn't got taken out of its scores
@@ -324,6 +342,9 @@ class CloudPeer extends SyncPeer {
     applyToSnapshot(snap, plan);
     final want = CloudFiles.wanted(snap);
     final files = CloudFiles(drive, _index);
+    // Before any file, so that a folder this sync stops in is still known
+    // as one.
+    if (_new) await _writeManifest();
     await files.send(
       want,
       {...CloudFiles.wanted(old).keys},
@@ -373,7 +394,16 @@ class CloudPeer extends SyncPeer {
     _writes = writes;
     _outdated = false;
     if (again) return;
-    final manifest = Uint8List.fromList(
+    try {
+      await _writeManifest();
+    } on Object {
+      // Only informative once there's a library.
+    }
+  }
+
+  Future<void> _writeManifest() => drive.write(
+    CloudFolder.manifest,
+    Uint8List.fromList(
       utf8.encode(
         jsonEncode({
           'format': CloudFolder.format,
@@ -382,13 +412,8 @@ class CloudPeer extends SyncPeer {
           'at': DateTime.now().toUtc().toIso8601String(),
         }),
       ),
-    );
-    try {
-      await drive.write(CloudFolder.manifest, manifest);
-    } on Object {
-      // Only informative.
-    }
-  }
+    ),
+  );
 }
 
 /// The folder's `library.json`: its library and file index. Throws a
