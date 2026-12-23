@@ -171,6 +171,29 @@ void main() {
     });
   });
 
+  test('files the folder lists but has not got don\'t stop a sync, and are '
+      'sent again', () async {
+    final drive = FakeDrive();
+    await on('a');
+    for (final seed in [251, 250, 249, 248]) {
+      await import(seed);
+    }
+    await cloud(drive);
+    final all = [...inFolder(drive, 'scores')];
+    all.skip(1).forEach(drive.files.remove);
+    await on('b');
+    expect((await cloud(drive)).failure, isNull);
+    await on('a');
+    await cloud(drive);
+    expect(inFolder(drive, 'scores'), unorderedEquals(all));
+    await on('b');
+    expect((await cloud(drive)).failure, isNull);
+    expect(Library.shared.scores, hasLength(4));
+    for (final s in Library.shared.scores) {
+      expect(AppStorage.file(s.file!).existsSync(), isTrue, reason: s.title);
+    }
+  });
+
   test('a missing track comes back, with cues set meanwhile', () async {
     final options = usual.copyWith(audio: AudioMode.transfer);
     final drive = FakeDrive();

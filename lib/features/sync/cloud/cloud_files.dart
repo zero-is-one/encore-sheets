@@ -61,8 +61,11 @@ class CloudFiles {
       if (entry == null || before.contains(hash) || local(hash) == null) {
         continue;
       }
-      // Left over from a deleted score, and used again: it may be gone.
-      if (await drive.stat(entry.path) == null) index.files.remove(hash);
+      // Left over from a deleted score, and used again: it may be gone, or
+      // another file may have its place.
+      if (await _isAt(entry.path, hash, entry) == false) {
+        index.files.remove(hash);
+      }
     }
     final taken = {for (final f in index.files.values) _key(f.path)};
     final upload = [
@@ -97,8 +100,22 @@ class CloudFiles {
 
   /// Deletes the files nothing in [want] uses and gives the others their
   /// names. True when the [index] changed. What can't be done now is left
-  /// for the next sync.
-  Future<bool> tidy(Map<String, String> want) async {
+  /// for the next sync. Stops when the folder's library isn't [ours] any
+  /// more: another device tidies by its own then.
+  Future<bool> tidy(
+    Map<String, String> want,
+    Future<bool> Function() ours,
+  ) async {
+    var stopped = false;
+    Future<bool> goOn() async {
+      try {
+        return !stopped && !(stopped = !await ours());
+      } on Object {
+        stopped = true;
+        return false;
+      }
+    }
+
     var changed = false;
     for (final MapEntry(key: hash, value: f) in <MapEntry<String, IndexEntry>>[
       ...index.files.entries,
@@ -110,12 +127,18 @@ class CloudFiles {
       if (!shared) {
         // Another file may have its place since: that one stays.
         final there = await _isAt(f.path, hash, f);
+        // Asked last: right before the folder changes.
+        if (!await goOn()) return changed;
         if (there == null || there && !await _delete(f.path)) continue;
       }
       index.files.remove(hash);
       changed = true;
     }
     final moved = await _place(want, (hash, f, to, _) async {
+      if (stopped) return null;
+      final there = await _isAt(f.path, hash, f);
+      if (!await goOn() || there == null) return null;
+      if (!there) return _movedTo(hash, f, to);
       try {
         await drive.move(f.path, to);
       } on Object {
@@ -132,9 +155,30 @@ class CloudFiles {
   }
 
   /// Finds files an earlier sync moved without getting to say so in the
-  /// folder's library, also over one that [want] has no use for.
-  Future<void> settle(Map<String, String> want) =>
-      _place(want, _movedTo, over: true);
+  /// folder's library, also over one that [want] has no use for. Those in
+  /// neither place are taken out of the [index]: a device that has them
+  /// sends them again. True when there were any.
+  Future<bool> settle(Map<String, String> want) async {
+    final gone = <String>[];
+    await _place(
+      want,
+      (hash, f, to, old) =>
+          _movedTo(hash, f, to, old: old, onGone: () => gone.add(hash)),
+      over: true,
+    );
+    gone.forEach(index.files.remove);
+    return gone.isNotEmpty;
+  }
+
+  /// The files in the [index] that the folder hasn't got.
+  Future<List<String>> missing() async {
+    final there = {for (final i in await drive.listAll()) _key(i.path)};
+    return [
+      for (final MapEntry(key: hash, value: f) in index.files.entries)
+        if (!there.contains(_key(f.path)) && await drive.stat(f.path) == null)
+          hash,
+    ];
+  }
 
   /// Tries [place] on each file not at its place in [want], if no other
   /// file is there; it returns the file's rev once it is there. Placing one
@@ -200,19 +244,23 @@ class CloudFiles {
 
   /// The rev at [to] of file [hash], listed as [f], when it's there instead
   /// of at its old place, else null. [old] are the files listed at [to].
+  /// [onGone] hears when nothing is at its old place either.
   Future<String?> _movedTo(
     String hash,
     IndexEntry f,
-    String to, [
+    String to, {
     List<IndexEntry> old = const [],
-  ]) async {
+    void Function()? onGone,
+  }) async {
     try {
       if (await _isAt(f.path, hash, f) != false) return null;
       final now = await drive.stat(to);
-      if (now == null || now.size != f.size) return null;
-      final sure = now.rev.isNotEmpty && now.rev == f.rev;
-      if (old.isNotEmpty && !sure && await _hashAt(to) != hash) return null;
-      return now.rev;
+      if (now != null && now.size == f.size) {
+        final sure = now.rev.isNotEmpty && now.rev == f.rev;
+        if (old.isEmpty || sure || await _hashAt(to) == hash) return now.rev;
+      }
+      if (onGone != null && await drive.stat(f.path) == null) onGone();
+      return null;
     } on Object {
       return null;
     }

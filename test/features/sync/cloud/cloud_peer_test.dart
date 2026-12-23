@@ -44,6 +44,17 @@ class FakeDrive extends SyncDrive {
   /// Writes and moves that still work; then the connection is gone.
   int? left;
 
+  /// Happens before the drive is asked something the [meanwhileAt]th time.
+  Future<void> Function()? meanwhile;
+  int meanwhileAt = 0;
+
+  Future<void> _asked() async {
+    if (meanwhile case final f? when meanwhileAt-- == 0) {
+      meanwhile = null;
+      await f();
+    }
+  }
+
   void _use() {
     if (left case final n?) {
       if (n == 0) throw const DriveError(DriveProblem.unreachable);
@@ -61,19 +72,24 @@ class FakeDrive extends SyncDrive {
   ];
 
   @override
-  Future<DriveItem?> stat(String path) async => files[path] == null
-      ? null
-      : DriveItem(
-          path: path,
-          size: files[path]!.bytes.length,
-          rev: revs == Revs.none && path != CloudFolder.library
-              ? ''
-              : files[path]!.rev,
-        );
+  Future<DriveItem?> stat(String path) async {
+    await _asked();
+    return files[path] == null
+        ? null
+        : DriveItem(
+            path: path,
+            size: files[path]!.bytes.length,
+            rev: revs == Revs.none && path != CloudFolder.library
+                ? ''
+                : files[path]!.rev,
+          );
+  }
 
   @override
-  Future<({Uint8List bytes, String rev})?> read(String path) async =>
-      files[path];
+  Future<({Uint8List bytes, String rev})?> read(String path) async {
+    await _asked();
+    return files[path];
+  }
 
   @override
   Future<void> download(String path, File dest) =>
@@ -465,6 +481,41 @@ void main() {
             ),
           ]);
           expect(await seen(), {'X': before}, reason: 'after $steps steps');
+        }
+      });
+    }
+
+    for (final revs in Revs.values) {
+      test('another device syncs while this one tidies (revs: '
+          '${revs.name})', () async {
+        for (var at = 0; at < 12; at++) {
+          for (final title in ['X', 'New']) {
+            drive = FakeDrive(revs: revs);
+            await sync([put(x, 'X', hash, isNew: true)]);
+            drive
+              ..meanwhileAt = at
+              ..meanwhile = () =>
+                  sync([put(x, title, title == 'X' ? hash : editedHash)]);
+            try {
+              await sync([put(x, 'X', editedHash)]);
+            } on SyncConflict {
+              // It would read the folder again.
+            }
+            drive.meanwhile = null;
+            final reason = 'at $at, $title';
+
+            final now = await seen(checkChanged: true);
+            expect(now, hasLength(1), reason: reason);
+            expect(
+              now.values.single,
+              anyOf(equals([1, 2, 3, 4, 5]), equals([9, 8, 7])),
+              reason: reason,
+            );
+            await sync([put(x, 'Last', editedHash)]);
+            expect(await seen(), {
+              'Last': [9, 8, 7],
+            }, reason: reason);
+          }
         }
       });
     }

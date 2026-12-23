@@ -77,6 +77,15 @@ class CloudPeer extends SyncPeer {
   String _rev = '';
   bool _new = false;
 
+  /// How the library at [_rev] looks from outside, on a server whose revs
+  /// aren't to be seen there ([_current]).
+  (String, int, DateTime?)? _look;
+
+  /// Files the library at [_lostAt] lists that weren't there when this
+  /// device needed them.
+  final _lost = <String>{};
+  String _lostAt = '';
+
   /// Files replaced or deleted by hand were found: the folder's library
   /// still says what was there before.
   bool _outdated = false;
@@ -125,14 +134,23 @@ class CloudPeer extends SyncPeer {
     }
     _new = false;
     _rev = lib.rev;
+    _look = null;
     // A large library takes a while to parse: off the screen's isolate.
     final bytes = lib.bytes;
     final parsed = await Isolate.run(() => _parseLibrary(bytes));
     var snap = parsed.snapshot;
     _index = parsed.index;
     _writes = parsed.writes;
-    final files = CloudFiles(drive, _index);
-    await files.settle(CloudFiles.wanted(snap));
+    if (_lostAt != _rev) _lost.clear();
+    _lost.forEach(_index.files.remove);
+    final gone = await CloudFiles(
+      drive,
+      _index,
+    ).settle(CloudFiles.wanted(snap));
+    // Another device may just be giving them other names.
+    if (gone && !await _current()) return snapshot(log, progress);
+    // So that the next device doesn't look for them.
+    if (gone || _lost.isNotEmpty) _outdated = true;
     if (checkChanged && drive.seesAllFiles) {
       snap = await _changedFiles(snap, log, progress);
     }
@@ -142,6 +160,18 @@ class CloudPeer extends SyncPeer {
     }
     progress(1, 1);
     return _snap = snap;
+  }
+
+  /// Whether the folder's library is still the one last read or written
+  /// here.
+  Future<bool> _current() async {
+    final now = await drive.stat(CloudFolder.library);
+    if (now == null) return false;
+    final look = (now.rev, now.size, now.modified);
+    if (look == _look || now.rev.isNotEmpty && now.rev == _rev) return true;
+    if ((await drive.read(CloudFolder.library))?.rev != _rev) return false;
+    _look = look;
+    return true;
   }
 
   /// Whether a first sync began here and stopped before the library was
@@ -327,7 +357,31 @@ class CloudPeer extends SyncPeer {
     if (entry == null) {
       throw DriveError(DriveProblem.status, detail: 'missing ${ref.hash}');
     }
-    await drive.download(entry.path, dest);
+    try {
+      await drive.download(entry.path, dest);
+    } on Object {
+      if (!await _isGone(entry.path)) rethrow;
+      // Another device may have given it its name since.
+      final files = CloudFiles(drive, _index);
+      await files.settle(CloudFiles.wanted(_snap!));
+      final now = _index.files[ref.hash]?.path;
+      if (now != null && now != entry.path) {
+        await drive.download(now, dest);
+        return;
+      }
+      // Read again without it, and without any other that's missing.
+      _lost.addAll([ref.hash, ...await files.missing()]);
+      _lostAt = _rev;
+      throw const SyncConflict();
+    }
+  }
+
+  Future<bool> _isGone(String path) async {
+    try {
+      return await drive.stat(path) == null;
+    } on Object {
+      return false;
+    }
   }
 
   @override
@@ -356,7 +410,7 @@ class CloudPeer extends SyncPeer {
     FolderImports.saved(id);
     // Only now: until the library was written, the folder's old one still
     // led to these files.
-    if (!await files.tidy(want)) return;
+    if (!await files.tidy(want, _current)) return;
     try {
       await _writeLibrary(snap, again: true);
     } on Object {
@@ -391,6 +445,7 @@ class CloudPeer extends SyncPeer {
     } on DriveConflict {
       throw const SyncConflict();
     }
+    _look = null;
     _writes = writes;
     _outdated = false;
     if (again) return;
