@@ -47,25 +47,50 @@ extension on Planner {
   void _holdPages() {
     if (_moved.isEmpty) return;
     for (final MapEntry(key: uid, value: pages) in _moved.entries) {
-      final other = OtherPages(
-        to: pages.held ? null : pages.from!.other,
-        had: {
-          for (final side in SyncSide.values)
-            side: {
-              uid: _snap(side).scores[uid]!,
-              for (final s in _pieces[side]![uid] ?? const <SideScore>[])
-                s.uid: s,
-            },
-        },
-      );
-      plan.otherPages[uid] = other;
-      if (!pages.held) continue;
+      final had = {
+        for (final side in SyncSide.values)
+          side: {
+            uid: _snap(side).scores[uid]!,
+            for (final s in _pieces[side]![uid] ?? const <SideScore>[])
+              s.uid: s,
+          },
+      };
+      final to = pages.held ? null : pages.from!.other;
+      final held =
+          to == null ||
+          leavesPieces(uid, plan.of(to).ops, had[to]!, had[to.other]!);
+      plan.otherPages[uid] = OtherPages(to: held ? null : to, had: had);
+      if (!held) continue;
       for (final side in SyncSide.values) {
-        holdPages(uid, plan.of(side).ops, other.had[side]!);
+        final ops = plan.of(side).ops
+          ..removeWhere(
+            (o) =>
+                o is TrashScore &&
+                _lostPages.contains(o.uid) &&
+                had[side]!.containsKey(o.uid),
+          );
+        holdPages(uid, ops, had[side]!);
       }
     }
+    // Markings that go nowhere after all.
+    for (final side in SyncSide.values) {
+      plan.replacedInk[side]!.removeWhere((uid) => !_getsInk(side, uid));
+    }
+    plan.keptInk.removeWhere(
+      (uid) => !SyncSide.values.any((s) => _getsInk(s, uid)),
+    );
     dropUndone(plan);
   }
+
+  bool _getsInk(SyncSide side, String uid) => plan
+      .of(side)
+      .ops
+      .any(
+        (o) =>
+            o is PutScore &&
+            o.score.uid == uid &&
+            o.sections.contains(ScoreSection.annotations),
+      );
 
   /// Whether [side] can't get the other's PDF for score [a] here and [b]
   /// there because this sync leaves out what's marked on its own: that would

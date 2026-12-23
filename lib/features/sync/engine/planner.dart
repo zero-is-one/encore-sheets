@@ -80,6 +80,9 @@ class Planner {
   /// Scores whose sides show different pages, by uid.
   final Map<String, _Pages> _moved = {};
 
+  /// Pieces deleted because the pages their book gets are without theirs.
+  final Set<String> _lostPages = {};
+
   /// Each side's pieces, by their book's uid.
   late final Map<SyncSide, Map<String, List<SideScore>>> _pieces = {
     for (final side in SyncSide.values)

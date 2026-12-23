@@ -68,9 +68,11 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   for (final MapEntry(key: uid, value: pages) in plan.otherPages.entries) {
     final to = pages.to;
     if (to == null) continue;
-    // Left out itself, or something on the old pages that has to move along.
+    // Left out itself, or something on the old pages that has to move along
+    // or go.
     final theirs = pages.had[to.other]!;
     if (!left(to, Lane.details, uid) &&
+        !leavesPieces(uid, result.of(to).ops, pages.had[to]!, theirs) &&
         !pages.had[to]!.values.any(
           (s) =>
               left(to, Lane.annotations, s.uid) &&

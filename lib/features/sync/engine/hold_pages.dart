@@ -64,6 +64,21 @@ bool marksWouldMove(SideScore mine, SideScore? theirs, {required bool ink}) {
   return own != null && contentKey(own) != contentKey(marks(theirs));
 }
 
+/// Whether [ops] leave a piece of score [uid] where the other side's PDF
+/// goes that this side doesn't have ([theirs]; [had] there): nothing says
+/// which of the new pages it would be on.
+bool leavesPieces(
+  String uid,
+  List<SyncOp> ops,
+  Map<String, SideScore> had,
+  Map<String, SideScore> theirs,
+) => had.values.any(
+  (s) =>
+      s.parent == uid &&
+      !theirs.containsKey(s.uid) &&
+      !ops.any((o) => o is TrashScore && o.uid == s.uid),
+);
+
 /// Changes [ops] for a side that keeps the pages score [uid] shows ([had]:
 /// it and its pieces, as they are there): what was made for the other
 /// side's pages is taken out, new pieces too. The rest of their details and
