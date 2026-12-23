@@ -218,6 +218,24 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     showFloatingToast(context, context.l10n.pagesInserted(pages, label));
   }
 
+  void _insertScore(Score s) {
+    if (Library.isMissing(s)) {
+      setState(() => _insertOpen = false);
+      return showAppToast(context, context.l10n.scorePdfMissingTitle(s.title));
+    }
+    _insert(s.title, s.pages, 'score:${s.id}');
+  }
+
+  /// The title of a score with pages inserted here whose PDF has gone since.
+  String? get _goneSource {
+    for (final p in _model.pages) {
+      if (!p.source.startsWith('score:')) continue;
+      final s = Library.shared.tryById(int.parse(p.source.substring(6)));
+      if (s == null || Library.isMissing(s)) return p.sourceLabel;
+    }
+    return null;
+  }
+
   Future<void> _insertFile() async {
     setState(() => _insertOpen = false);
     // Rearrange may be open while Import is still locked.
@@ -257,13 +275,21 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       Navigator.of(context).pop();
     } on Object catch (e, stack) {
       if (mounted) {
-        showProblemToast(
-          appOverlay(context),
-          'saving pages',
-          e,
-          stack,
-          context.l10n.pagesSaveFailed,
-        );
+        final l10n = context.l10n;
+        if (_goneSource case final title?) {
+          showAppToast(
+            context,
+            l10n.pagesSaveFailed(l10n.scorePdfMissingTitle(title)),
+          );
+        } else {
+          showProblemToast(
+            appOverlay(context),
+            'saving pages',
+            e,
+            stack,
+            l10n.pagesSaveFailed,
+          );
+        }
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -437,7 +463,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                   end: 12,
                   child: InsertPagesMenu(
                     currentScoreId: widget.score.id,
-                    onScore: (s) => _insert(s.title, s.pages, 'score:${s.id}'),
+                    onScore: _insertScore,
                     onFile: _insertFile,
                     onBlank: _insertBlank,
                   ),
