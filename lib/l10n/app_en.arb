@@ -8913,7 +8913,7 @@
   },
   "backupIncludeAppSettings": "App settings",
   "@backupIncludeAppSettings": {
-    "description": "Backup dialog, Create panel: switch; when on, backups hold the app settings (preferences, assistant connections, search history, import options). Applies to every backup, manual and automatic."
+    "description": "Backup dialog, Create panel: switch; when on, backups hold the app settings (preferences, search history, import options). Applies to every backup, manual and automatic."
   },
   "backupIncludeBindings": "Pedal & MIDI bindings",
   "@backupIncludeBindings": {

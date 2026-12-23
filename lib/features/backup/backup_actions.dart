@@ -10,7 +10,6 @@ import '../../app.dart';
 import '../../core/library/library.dart';
 import '../../core/pdf/open_documents.dart';
 import '../../core/storage/backup.dart';
-import '../ai/ai_store.dart';
 import '../import/cloud/cloud_accounts.dart';
 import '../import/paper/own_papers.dart';
 import '../logbook/practice_log.dart';
@@ -123,7 +122,6 @@ Future<void> reloadAfterRestore(NavigatorState navigator) async {
   ScoreInk.clearCache();
   // This device's accounts stay connected, whichever the backup had.
   CloudAccounts.shared.mergeRestored();
-  AiStore.shared.load();
   CustomStamps.shared.reload();
   OwnPapers.shared.reload();
   AudioLibrary.reload();

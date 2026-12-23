@@ -182,6 +182,31 @@ void main() {
     });
   });
 
+  test('AI assistants stay on their device, whatever an older backup '
+      'holds', () async {
+    AppStorage.write('ai', {
+      'enabled': true,
+      'assistants': [
+        {'name': 'revoked since'},
+      ],
+    });
+    final out = File('${tmp.path}/b.zip');
+    await Backups.writeFull(out);
+    final archive = ZipDecoder().decodeBytes(out.readAsBytesSync());
+    expect(archive.findFile('ai.json'), isNull);
+
+    archive.addFile(
+      ArchiveFile.bytes(
+        'ai.json',
+        AppStorage.file('ai.json').readAsBytesSync(),
+      ),
+    );
+    out.writeAsBytesSync(ZipEncoder().encodeBytes(archive));
+    AppStorage.write('ai', {'enabled': false, 'assistants': <Object?>[]});
+    await Backups.restoreFile(out);
+    expect(AppStorage.read('ai'), {'enabled': false, 'assistants': isEmpty});
+  });
+
   test('a snapshot that fails leaves nothing; one cut short goes at '
       'launch', () async {
     final f = AppStorage.file('audio/1/take.m4a');

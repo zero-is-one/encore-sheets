@@ -4,9 +4,9 @@ import 'dart:convert';
 /// alone (when restoring it). Everything else is the library, which always
 /// goes in and always comes back.
 enum BackupPart {
-  /// App settings: preferences, assistant connections, cloud accounts,
-  /// search history, import and print options, the piano and tuning, how
-  /// setlists are browsed, Ensemble and sync options.
+  /// App settings: preferences, cloud accounts, search history, import and
+  /// print options, the piano and tuning, how setlists are browsed, Ensemble
+  /// and sync options.
   settings,
 
   /// Pedal and MIDI bindings: the MIDI messages and the keyboard keys
@@ -22,7 +22,6 @@ abstract final class BackupContents {
   /// in the library's database, so they stay with the library.
   static const settingsDocs = {
     'prefs',
-    'ai',
     'cloud-accounts',
     'searches',
     'import-options',
@@ -43,10 +42,12 @@ abstract final class BackupContents {
   static const keysPref = 'keys';
 
   /// Files of this device alone, never backed up or restored: its identity,
-  /// and what it remembers of the peers it synced with and its last syncs
+  /// the AI assistants paired with it (older backups hold them: one revoked
+  /// since mustn't come back), and what it remembers of the peers it synced with and its last syncs
   /// (`PeerRecords`, `PeerMemory`).
   static const deviceOnly = {
     'device.json',
+    'ai.json',
     'backup.json',
     'sync_peers.json',
     'sync_memory.json',
