@@ -239,14 +239,32 @@ void main() {
   ) async {
     addTearDown(DisplayModes.reset);
     await _pump(tester, open: SettingEntry.displayModes);
-    expect(find.text('Big screen'), findsOneWidget);
+    // Tests run as Android: a tablet has no Big screen.
+    expect(find.text('Big screen'), findsNothing);
     expect(find.text('Landscape'), findsOneWidget);
     expect(find.text('Portrait'), findsOneWidget);
     await tester.tap(find.text('New mode'));
     await tester.pumpAndSettle();
     expect(DisplayModes.all.first.name, 'My mode');
     expect(find.text('TURNS ON'), findsOneWidget);
+    expect(find.text('On a big screen'), findsNothing);
   });
+
+  testWidgets(
+    'Display modes has Big screen on a computer',
+    (tester) async {
+      addTearDown(DisplayModes.reset);
+      await _pump(tester, open: SettingEntry.displayModes);
+      expect(find.text('Big screen'), findsOneWidget);
+      await tester.tap(find.text('New mode'));
+      await tester.pumpAndSettle();
+      expect(find.text('On a big screen'), findsOneWidget);
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+    }),
+  );
 
   testWidgets('a setting used here joins the search recents', (tester) async {
     RecentSearches.shared.clear();

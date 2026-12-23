@@ -142,7 +142,7 @@ class DisplayModeLine extends StatelessWidget {
           checked: pinned == null,
         ),
         const PopupMenuDivider(),
-        for (final m in DisplayModes.all)
+        for (final m in DisplayModes.shown)
           _item(
             value: m.uid,
             icon: modeIcon(m),
