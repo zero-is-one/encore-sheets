@@ -147,6 +147,7 @@ Future<SavedCopy?> uploadBackup({
       ];
       final source = <String, File>{};
       final stamps = <String, (int, DateTime)>{};
+      final vanished = <String>{};
       var skipped = 0;
       for (final MapEntry(key: path, value: at) in onDisk.entries) {
         if (stopped()) return null;
@@ -172,11 +173,16 @@ Future<SavedCopy?> uploadBackup({
         } on FileSystemException catch (e) {
           if (path == LibraryPack.path) rethrow;
           debugPrint('Left out of the backup: $path ($e)');
-          skipped++;
+          // Gone since it was listed: as one that was gone already.
+          if (pdfs.contains(path) && !f.existsSync()) {
+            vanished.add(path);
+          } else {
+            skipped++;
+          }
         }
         lock.touch();
       }
-      final gone = pdfs.difference({...onDisk.keys});
+      final gone = pdfs.difference({...onDisk.keys})..addAll(vanished);
       if (gone.isNotEmpty) {
         skipped += gone.length;
         files.addAll(await _lastKnown(folder, gone));

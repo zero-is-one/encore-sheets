@@ -12,7 +12,9 @@ import 'package:encore_sheets/core/storage/library_replaced.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
+import 'package:encore_sheets/features/backup/places/backup_lock.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/backup_upload.dart';
 import 'package:encore_sheets/features/backup/places/checkpoints.dart';
 import 'package:encore_sheets/features/backup/places/copy_zip.dart';
 import 'package:encore_sheets/features/backup/places/library_pack.dart';
@@ -752,5 +754,35 @@ void main() {
     drive.error = null;
     expect(await backup.save('device'), isTrue);
     expect(place().changed, isTrue);
+  });
+
+  test('a PDF that goes as the backup is made stays in it, as one gone '
+      'before', () async {
+    Library.shared.add(
+      const Score(id: 900, title: 'A', composer: '', file: 'scores/900.pdf'),
+    );
+    await put('scores/900.pdf', 'music');
+    await save();
+    BackupFile? pdf(BackupCopy c) =>
+        c.files.where((f) => f.path == 'scores/900.pdf').firstOrNull;
+    final file = pdf(await newest());
+    expect(file, isNotNull);
+    final lock = BackupLock.take()!;
+    addTearDown(lock.release);
+    final made = await uploadBackup(
+      folder: await backup.openFolder(cloud),
+      lock: lock,
+      place: place(),
+      // Asked once what goes in is listed.
+      stopped: () {
+        final f = AppStorage.file('scores/900.pdf');
+        if (f.existsSync()) f.deleteSync();
+        return false;
+      },
+      onRead: () {},
+      onProgress: (_, _) {},
+    );
+    expect(made!.skipped, 1);
+    expect(pdf(made.copy), file);
   });
 }
