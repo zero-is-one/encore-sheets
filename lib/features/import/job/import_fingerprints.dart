@@ -102,9 +102,23 @@ class ImportFingerprints {
   static Future<String> _hashIn(String path) =>
       Isolate.run(() => sha1.convert(File(path).readAsBytesSync()).toString());
 
-  /// Whether [score]'s PDF is still the one with SHA-1 [sha], as far as it
-  /// can be told: not when the file isn't here.
+  /// The pages scores showed when the import looked at them, by uid.
+  final Map<String, DocumentVersion> _seen = {};
+
+  /// Remembers which pages [score] shows now, for [movedSince].
+  void look(Score score) =>
+      _seen[score.uid] = documentVersion(library.byId(score.id));
+
+  /// Whether [score] shows other pages than when it was looked at ([look]).
+  bool movedSince(Score score) => switch (_seen[score.uid]) {
+    final was? => documentVersion(library.byId(score.id)) != was,
+    null => false,
+  };
+
+  /// Whether [score]'s PDF is still the one with SHA-1 [sha]: not known,
+  /// so no, when the file can't be read.
   Future<bool> stillHolds(Score score, String sha) async {
+    look(score);
     final f = score.file;
     if (!AppStorage.persistent || f == null || f.startsWith('asset:')) {
       return true;
@@ -113,7 +127,7 @@ class ImportFingerprints {
     try {
       return (_hashes[path] ??= await _hashIn(path)) == sha;
     } on Object {
-      return true;
+      return false;
     }
   }
 

@@ -107,6 +107,11 @@ class FsbImportJob {
     return result;
   }
 
+  /// Whether [had] holds [pdf], still, with the pages it had when the
+  /// import looked.
+  bool _samePdf(FsPdf pdf, Score had) =>
+      pdf.samePdf && !source.fingerprints.movedSince(had);
+
   /// Notes the score [u] became, as soon as it's made: a part that can't
   /// be read after that doesn't cost it its place in the setlists.
   void _made(FsUnit u, Score score) {
@@ -162,7 +167,12 @@ class FsbImportJob {
     }
     final pageMarks = meta.bookmarks.any((b) => !b.isRange);
     if (choices.has(OtherAppPart.bookmarks) && pageMarks) {
-      if (bookChanged(library, had, u.pdf.pages, samePdf: u.pdf.samePdf)) {
+      if (bookChanged(
+        library,
+        had,
+        u.pdf.pages,
+        samePdf: _samePdf(u.pdf, had),
+      )) {
         result.note(OtherAppNote.pagesDiffer);
       } else {
         _bookmarks(u, meta, had.id);

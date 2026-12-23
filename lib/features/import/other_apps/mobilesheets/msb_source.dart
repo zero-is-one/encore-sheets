@@ -127,6 +127,7 @@ class MsbSource implements OtherAppSource {
       final plan = plans[song.id] = planSong(song, stored, users);
       if (_existing(plan, song) case final score?) {
         duplicates[song.id] = score;
+        fingerprints.look(score);
         if (plan case MsBuilt(:final fingerprint)) {
           final made = fingerprints.madePdf(fingerprint);
           // Imported before that was remembered: pages edited since count.
@@ -156,15 +157,20 @@ class MsbSource implements OtherAppSource {
         library,
         book,
         stored.pages,
-        samePdf: !_changed.contains(stored.sha),
+        samePdf:
+            !_changed.contains(stored.sha) && !fingerprints.movedSince(book),
       ),
       null => false,
     },
     _ => false,
   };
 
-  /// Whether the pages of the library's score for [plan] were changed.
-  bool pagesChanged(MsPlan? plan) => switch (plan) {
+  /// Whether the pages of [had], the library's score for [plan], were
+  /// changed, up to now.
+  bool pagesChanged(MsPlan? plan, Score had) =>
+      fingerprints.movedSince(had) || _pagesChanged(plan);
+
+  bool _pagesChanged(MsPlan? plan) => switch (plan) {
     MsItem() => inChangedBook(plan),
     MsWhole(:final stored) => _changed.contains(stored.sha),
     MsBuilt(:final fingerprint) => _changed.contains(fingerprint),

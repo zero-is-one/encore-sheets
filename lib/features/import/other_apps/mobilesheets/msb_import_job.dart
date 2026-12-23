@@ -142,7 +142,7 @@ class MsbImportJob {
         (bookmarks && (song.bookmarks.isNotEmpty || song.links.isNotEmpty));
     if (chosen || song.crops.isNotEmpty) {
       final target = await _existingTarget(song, had.id);
-      if (target == null) {
+      if (target == null || source.pagesChanged(source.plans[song.id], had)) {
         // Pages changed since (or the backup's can't be read): rather
         // than draw on the wrong pages, leave them out.
         if (chosen) result.note(OtherAppNote.pagesDiffer);
@@ -165,7 +165,6 @@ class MsbImportJob {
   /// already has): null when the score's pages differ.
   Future<MsTarget?> _existingTarget(MsSong song, int id) async {
     final pages = source.library.byId(id).pages;
-    if (source.pagesChanged(source.plans[song.id])) return null;
     switch (source.plans[song.id]) {
       case MsWhole(:final stored):
         if (stored.pages != pages) return null;
@@ -235,6 +234,10 @@ class MsbImportJob {
         );
       case MsItem(:final file, :final stored, :final from, :final to):
         final (parent, sizes) = await _parent(file, stored);
+        if (source.inChangedBook(source.plans[song.id])) {
+          result.note(OtherAppNote.pagesDiffer);
+          return null;
+        }
         final marks = ScoreMarks.of(parent.id);
         final b = Bookmark(
           title: MsbSource.itemTitle(song, file),

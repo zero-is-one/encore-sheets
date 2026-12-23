@@ -299,4 +299,36 @@ void main() {
     expect((await import()).notes[OtherAppNote.pagesDiffer], 1);
     expect(ScoreInk.of(s.id).on(0), isEmpty);
   });
+
+  test('MobileSheets: drawings stay off pages that move after the import '
+      'looked, or that it could not look at', () async {
+    final f = MsbFixture(await dir.createTemp('fx'));
+    final song = f.song('Late');
+    f
+      ..file(
+        song,
+        'Late.pdf',
+        bytes: await fixturePdf(3, label: 'late'),
+        pageOrder: '2,1',
+      )
+      ..draw(f.mark(song, 0, 1, [1, 4, 2, 10, 10, 20, 20]));
+    final path = f.write(name: 'late.msb');
+    Future<OtherAppBackup> open() =>
+        openMobileSheetsBackup(path, name: 'x', temp: dir);
+    await run(await open());
+    final s = book('Late');
+    ScoreInk.of(s.id).setPage(0, const []);
+    final before = await open();
+    await moveLastPage(s);
+    expect((await run(before)).notes[OtherAppNote.pagesDiffer], 1);
+    expect(ScoreInk.of(s.id).on(0), isEmpty);
+
+    // Its PDF can't be read as the import looks.
+    final pdf = AppStorage.file(lib.byId(s.id).file!);
+    final away = pdf.renameSync('${pdf.path}.away');
+    final unseen = await open();
+    away.renameSync(pdf.path);
+    expect((await run(unseen)).notes[OtherAppNote.pagesDiffer], 1);
+    expect(ScoreInk.of(s.id).on(0), isEmpty);
+  });
 }
