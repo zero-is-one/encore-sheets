@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../../core/device_id.dart';
 import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../../core/storage/library_replaced.dart';
@@ -154,6 +155,11 @@ class BackupFolder {
   /// Other devices may use it too, so a file nothing names yet may be
   /// part of a backup on its way.
   final bool shared;
+
+  /// Whether another device's copies are in it: then it's [shared] whatever
+  /// kind of place it is (Documents kept in step by OneDrive).
+  bool get _hasOthers =>
+      _paths().any((p) => !p.startsWith('$_backups${DeviceId.current}/'));
 
   /// The copies read before, by path: one never changes once written.
   final Map<String, BackupCopy> _known;
@@ -403,11 +409,12 @@ class BackupFolder {
       for (final f in gone)
         if (LibraryPack.isLibrary(f.path)) fileAt(f.hash),
     };
+    final waits = shared || _hasOthers;
     final before = (now ?? DateTime.now()).subtract(grace);
     for (final i in [..._items.values]) {
       if (!_file.hasMatch(i.path) || used.contains(i.path)) continue;
       // Without a date it can't be told from one just uploaded.
-      if (shared &&
+      if (waits &&
           !own.contains(i.path) &&
           !(i.modified?.isBefore(before) ?? false)) {
         continue;
