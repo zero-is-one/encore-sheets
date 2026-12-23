@@ -192,12 +192,12 @@ void main() {
         if (++asked == 2) {
           ScoreInk.of(s.id).add(
             1,
-            InkItem(
+            const InkItem(
               layer: 0,
               kind: InkKind.pen,
-              color: const Color(0xFF000000),
+              color: Color(0xFF000000),
               width: 2,
-              points: const [Offset(.1, .1), Offset(.2, .2)],
+              points: [Offset(.1, .1), Offset(.2, .2)],
             ),
           );
         }

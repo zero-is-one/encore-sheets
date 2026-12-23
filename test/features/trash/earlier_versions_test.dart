@@ -40,6 +40,7 @@ void main() {
       dir: Directory('${tmp.path}/$name')..createSync(recursive: true),
     );
     await Library.load();
+    SectionStamper.install();
   }
 
   setUpAll(() async {
@@ -53,7 +54,6 @@ void main() {
   setUp(() async {
     tmp = Directory.systemTemp.createTempSync('encore-versions-');
     SharedLayers.reset();
-    SectionStamper.install();
     await openIn('a');
   });
 
@@ -334,6 +334,7 @@ void main() {
       model,
       {},
       Library.revisionOf(s.id),
+      const {},
     );
     expect(Library.shared.byId(made.id).valuesIn('mood'), ['Calm']);
   });
