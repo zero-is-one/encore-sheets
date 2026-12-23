@@ -419,8 +419,8 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
 
   /// Automatic scrolling: moves the pages up by [fraction] of the screen,
   /// and with [onward] on into the setlist's next piece, as through a
-  /// page. False once the end is reached (or when not in scroll
-  /// mode).
+  /// page. False once the end (or going back, the top) is reached, or
+  /// when not in scroll mode.
   bool scrollBy(double fraction, {bool onward = false}) =>
       _scrollBy(fraction, onward: onward);
 
