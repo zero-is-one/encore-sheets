@@ -226,6 +226,65 @@ void main() {
     expect(titles(), named);
   });
 
+  test('what a recovery replaced stays while it cannot be put away, however '
+      'often it is tried again', () async {
+    await fill(2);
+    final zip = File('${tmp.path}/b.zip');
+    await Backups.writeFull(zip);
+    // Another library since, with the same ids.
+    await Library.replaceWith(
+      Library.fromJson({
+        'scores': [
+          for (var i = 1; i <= 2; i++)
+            Score(id: i, title: 'Theirs $i', composer: '').toJson(),
+        ],
+      }),
+    );
+    for (var i = 1; i <= 2; i++) {
+      AppStorage.file('scores/$i.pdf').writeAsStringSync('their $i');
+    }
+    await quit();
+    final damaged = File('${tmp.path}/damaged')..writeAsStringSync('');
+    Library.documentChanged = (_) => throw const FileSystemException('full');
+    addTearDown(() => Library.documentChanged = null);
+    for (var i = 0; i < 2; i++) {
+      await expectLater(
+        LibraryRecovery.restore(zip, nameFor: _name),
+        throwsA(isA<FileSystemException>()),
+      );
+    }
+    Library.documentChanged = null;
+    final old = File('${AppStorage.root!.path}.replaced/library.db');
+    expect(old.existsSync(), isTrue);
+
+    // The app opens with all of it, and restores nothing over it either.
+    expect(await LibraryRecovery.open(dir: tmp), isNull);
+    Map<String, String> music() => {
+      for (final s in Library.shared.scores)
+        s.title: File(Library.pathOf(s)!).readAsStringSync(),
+    };
+    final all = {
+      for (var i = 1; i <= 2; i++) ...{
+        'Study $i': 'pdf $i',
+        'Theirs $i': 'their $i',
+      },
+    };
+    expect(music(), all);
+    await expectLater(
+      Backups.restoreFile(zip),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(old.existsSync(), isTrue);
+    expect(music(), all);
+
+    await quit();
+    damaged.deleteSync();
+    expect(await LibraryRecovery.open(dir: tmp), isNull);
+    expect(music(), all);
+    expect(old.existsSync(), isFalse);
+    expect(aside('library.db'), hasLength(1));
+  });
+
   test('a background backup makes no library where it is missing', () async {
     await fill(1);
     await quit();

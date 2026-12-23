@@ -438,14 +438,23 @@ abstract final class LibraryRecovery {
   }
 
   /// Moves the PDFs that take another name in the recovered library back in
-  /// under it.
+  /// under it, also when what it replaced isn't put away yet.
   static void _bringBack(LibraryArrival arrival) {
     if (arrival.moved.isEmpty) return;
     final aside = '${_base.path}/${LibraryArrival.damaged}/${arrival.aside}';
+    final left = RestoreFiles.replacedIn(AppStorage.root!.path).path;
     for (final MapEntry(key: from, value: to) in arrival.moved.entries) {
-      final f = File('$aside/$from');
       final here = AppStorage.file(to);
+      final f = File('$aside/$from');
       if (f.existsSync() && !here.existsSync()) f.renameSync(here.path);
+      final waiting = File('$left/$from');
+      if (!waiting.existsSync() || here.existsSync()) continue;
+      try {
+        waiting.renameSync(here.path);
+      } on FileSystemException catch (e) {
+        // Still in use: at the next launch, it isn't put away before.
+        debugPrint('Could not bring back $from: $e');
+      }
     }
     Library.invalidateFiles();
   }

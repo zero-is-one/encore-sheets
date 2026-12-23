@@ -21,7 +21,10 @@ class RestoreFiles {
 
   Directory get staging => Directory('$root.restoring');
   Directory get _leaving => Directory('$root.replacing');
-  Directory get _left => Directory('$root.replaced');
+  Directory get _left => replacedIn(root);
+
+  /// Where the files replaced last wait to be deleted or put away.
+  static Directory replacedIn(String root) => Directory('$root.replaced');
 
   /// Moves a file; replaced in tests, by one that says it's in use.
   @visibleForTesting
@@ -128,12 +131,18 @@ class RestoreFiles {
   /// The old files are still to be put away.
   bool get unfinished => _left.existsSync();
 
-  /// Readies [staging], empty, for another backup's files.
+  /// Readies [staging], empty, for another backup's files. Throws while what
+  /// a recovery replaced can't be put away: it may hold the only copies.
   void begin() {
     finish();
     // Its old files still there would make a launch take the new ones for
     // complete.
-    if (_left.existsSync()) _left.deleteSync(recursive: true);
+    if (_left.existsSync()) {
+      if (LibraryArrival.read(root)?.aside != null) {
+        throw FileSystemException('Could not be put away', _left.path);
+      }
+      _left.deleteSync(recursive: true);
+    }
     if (staging.existsSync()) staging.deleteSync(recursive: true);
     staging.createSync(recursive: true);
   }
