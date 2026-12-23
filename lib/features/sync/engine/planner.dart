@@ -1,14 +1,17 @@
 import 'package:flutter/foundation.dart' show mergeSort;
 
 import '../../../core/models/score_section.dart';
+import '../../../core/values/value_match.dart' show foldValue, sameValue;
 import '../../reader/annotation/stamps/carried_images.dart'
     show carriedImagePrefix;
 import '../model/canonical.dart';
+import '../model/pieces.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_memory.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
+import 'category_uids.dart';
 import 'hold_pages.dart';
 import 'ink_merge.dart';
 import 'merge_asker.dart';
@@ -16,6 +19,7 @@ import 'snapshot_ops.dart';
 
 part 'planner_files.dart';
 part 'planner_groups.dart';
+part 'planner_libraries.dart';
 part 'planner_match.dart';
 part 'planner_pages.dart';
 part 'planner_parts.dart';
@@ -85,6 +89,11 @@ class Planner {
 
   final SyncPlan plan = SyncPlan();
 
+  /// Libraries whose categories took other uids on a side.
+  final Map<SyncSide, Set<String>> _renamedIn = {
+    for (final s in SyncSide.values) s: {},
+  };
+
   /// An answer given for every remaining difference.
   SyncSide? _forAll;
   bool _answeredAll = false;
@@ -100,7 +109,9 @@ class Planner {
 
   Future<SyncPlan> run() async {
     await _match();
+    _matchCategories();
     await _scores();
+    keepCategoryUids(plan);
     _parents();
     if (options.groups) {
       await _groups(GroupKind.library);
@@ -134,6 +145,35 @@ class Planner {
   static SyncSide? _onlyChanged(String? was, String here, String there) {
     if (was == null || (here == was) == (there == was)) return null;
     return here == was ? SyncSide.there : SyncSide.here;
+  }
+
+  /// Changes to different pieces ([Pieces]) of something both sides have
+  /// are all kept.
+  bool get _piecewise =>
+      options.rule == MergeRule.newest &&
+      options.direction == SyncDirection.twoWay;
+
+  /// The one side whose [names] of the pieces [a] (here) and [b] (there)
+  /// changed since the last sync, when that's known.
+  static SyncSide? _onlyChangedIn(
+    Iterable<String> names,
+    PieceWas was,
+    Pieces a,
+    Pieces b,
+  ) {
+    if (names.any((n) => was(n) == null)) return null;
+    final here = names.any((n) => was(n) != (a[n] ?? ''));
+    final there = names.any((n) => was(n) != (b[n] ?? ''));
+    return here == there ? null : (here ? SyncSide.here : SyncSide.there);
+  }
+
+  /// Which side piece [name] comes from: the one that changed it, or (with
+  /// nothing remembered) the only one that has it. Null when neither says.
+  static SyncSide? _pieceFrom(String name, PieceWas was, Pieces a, Pieces b) {
+    if (was(name) != null) return _onlyChangedIn([name], was, a, b);
+    final (x, y) = (a[name] ?? '', b[name] ?? '');
+    if (x.isEmpty == y.isEmpty) return null;
+    return x.isEmpty ? SyncSide.there : SyncSide.here;
   }
 
   /// Which side wins a difference ([q]), by the merge rule; null to leave

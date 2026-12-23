@@ -82,13 +82,16 @@ SyncMemory withoutSent(SyncMemory known, SidePlan plan, Snapshot there) {
           ..remove(from)
           ..remove(to);
       case PutGroup(:final kind, :final group):
-        groups.remove(SyncMemory.groupPart(kind, group.uid));
+        _forgetGroup(groups, SyncMemory.groupPart(kind, group.uid));
       case DeleteGroup(:final kind, :final uid):
-        groups.remove(SyncMemory.groupPart(kind, uid));
+        _forgetGroup(groups, SyncMemory.groupPart(kind, uid));
     }
   }
   return SyncMemory(scores: scores, groups: groups);
 }
+
+void _forgetGroup(Map<String, String> groups, String name) =>
+    groups.removeWhere((k, _) => k == name || k.startsWith('$name/'));
 
 /// [expected] with what a side [said] it really has: for the [touched]
 /// scores (null: all of them), and every group.

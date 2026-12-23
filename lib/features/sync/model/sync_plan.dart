@@ -288,6 +288,16 @@ class SyncPlan {
   /// Scores that don't show the same pages on both sides, by uid.
   final Map<String, OtherPages> otherPages = {};
 
+  /// The categories of a library that took another uid on each side: the
+  /// other side has one of the same name.
+  final Map<SyncSide, List<({String library, String from, String to})>>
+  categoryUids = {for (final s in SyncSide.values) s: []};
+
+  /// Each side's scores with values in those, under the new uids, by uid.
+  final Map<SyncSide, Map<String, SideScore>> renamedValues = {
+    for (final s in SyncSide.values) s: {},
+  };
+
   /// Lines for the status log, in order.
   final List<SyncEvent> log = [];
 

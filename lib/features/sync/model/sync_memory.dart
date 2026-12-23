@@ -1,5 +1,6 @@
 import '../../../core/models/score_section.dart';
 import 'canonical.dart';
+import 'pieces.dart';
 import 'snapshot.dart';
 import 'sync_options.dart';
 import 'sync_plan.dart';
@@ -31,7 +32,7 @@ class SyncMemory {
   /// isn't known.
   final Map<String, Map<String, String?>> scores;
 
-  /// [groupPart] → fingerprint.
+  /// [groupPart] → fingerprint, and those of its pieces ([Pieces]).
   final Map<String, String> groups;
 
   static const ink = 'ink';
@@ -87,6 +88,10 @@ String groupKeyOf(GroupKind kind, SideGroup g) => shortKey(
       : g.key,
 );
 
+/// The pieces of group [g] that are settled apart.
+Pieces groupPiecesOf(GroupKind kind, SideGroup g) =>
+    kind == GroupKind.library ? libraryPieces(g) : const {};
+
 /// The fingerprints of everything in [s]. Annotations that are the same in
 /// [like] take their pages' fingerprints from there.
 SyncMemory fingerprintsOf(Snapshot s, {Snapshot? like}) => SyncMemory(
@@ -100,8 +105,11 @@ SyncMemory fingerprintsOf(Snapshot s, {Snapshot? like}) => SyncMemory(
       (GroupKind.library, s.libraries),
       (GroupKind.paper, s.papers),
     ])
-      for (final g in groups.values)
+      for (final g in groups.values) ...{
         SyncMemory.groupPart(kind, g.uid): groupKeyOf(kind, g),
+        for (final e in groupPiecesOf(kind, g).entries)
+          '${SyncMemory.groupPart(kind, g.uid)}/${e.key}': e.value,
+      },
   },
 );
 

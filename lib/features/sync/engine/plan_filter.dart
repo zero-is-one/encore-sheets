@@ -2,6 +2,7 @@ import '../../../core/models/score_section.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
+import 'category_uids.dart';
 import 'hold_pages.dart';
 import 'planner.dart' show sharedLayerIdsIn, stampIdsIn;
 
@@ -84,6 +85,17 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
       holdPages(uid, result.of(side).ops, pages.had[side]!);
     }
   }
+  // Its scores go by the categories a side's library has then.
+  for (final side in SyncSide.values) {
+    result.categoryUids[side]!.addAll(plan.categoryUids[side]!);
+    result.renamedValues[side]!.addAll(plan.renamedValues[side]!);
+    undoCategoryUids(
+      result,
+      side,
+      (library) => left(side, Lane.groups, library),
+    );
+  }
+  keepCategoryUids(result);
   for (final side in SyncSide.values) {
     final from = plan.of(side);
     final to = result.of(side);
