@@ -53,8 +53,11 @@ extension _System on _ReaderScreenState {
   void _wirePractice() {
     _locked = _audioHoldsScore;
     _practice.addListener(_lockChanged);
-    // Metronome autoturn: a step forward, like a pedal press.
-    _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
+    // Metronome autoturn: a step forward, like a pedal press. In Reflow's
+    // Scroll mode a press would speed it up; it moves on by itself.
+    _practice.metronome.onAutoTurn = () {
+      if (!_reflowScrolls) _view.currentState?.step(1);
+    };
     // A linked track with page cues turns the pages as it plays, under a
     // popover left open.
     _practice.track.onCue = (page) =>
