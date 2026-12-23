@@ -113,6 +113,8 @@ extension _ActButtons on _ReaderScreenState {
       }
       return;
     }
+    // Run by a pedal with another screen in front: that one stays.
+    if (!_inFront) return;
     replaceReader(context, score, page: at.page, perform: _session.performing);
   }
 

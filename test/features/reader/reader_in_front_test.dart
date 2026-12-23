@@ -4,6 +4,7 @@ import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
 import 'package:encore_sheets/features/ensemble/mirror_screen.dart';
 import 'package:encore_sheets/features/logbook/logbook_screen.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
@@ -163,6 +164,40 @@ void main() {
     await settle(tester);
     expect(open(tester), [here], reason: 'nothing opens late');
     hub.receive(trigger);
+    await settle(tester);
+    expect([for (final s in open(tester)) s.id], [there.id]);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets("a pedal's Next button opens a score only with the reader in "
+      'front', (tester) async {
+    final context = await pumpReader(tester);
+    final marks = ScoreMarks.of(here.id);
+    final button = PageButton(
+      page: 0,
+      at: const Offset(0.5, 0.5),
+      label: 'On',
+      action: ButtonAction.openScore,
+      value: Library.shared.byId(there.id).uid,
+    );
+    marks.buttons
+      ..clear()
+      ..add(button);
+    addTearDown(() => ScoreMarks.forget(here.id));
+    final hub = MidiHub.shared;
+    final press = (bytes: [0xB0, 22, 127], device: 'Pedal');
+    hub.bind(ReaderAction.nextButton, MidiMessage.fromBytes(press.bytes));
+    addTearDown(() => hub.bindings[ReaderAction.nextButton] = []);
+    SetlistEditorScreen.open(context).ignore();
+    await settle(tester);
+    hub.receive(press);
+    await settle(tester);
+    expect(find.byType(SetlistEditorScreen), findsOneWidget);
+    expect(open(tester), [here]);
+
+    back(tester);
+    await settle(tester);
+    hub.receive(press);
     await settle(tester);
     expect([for (final s in open(tester)) s.id], [there.id]);
     await tester.pumpWidget(const SizedBox());
