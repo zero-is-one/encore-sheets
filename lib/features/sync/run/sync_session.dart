@@ -73,10 +73,6 @@ class SyncSession extends ChangeNotifier {
   /// remembered, or either side doesn't come from it any more.
   SyncMemory? _memory;
 
-  /// [AppStorage.revision] when this device was read: a later change
-  /// here means reading it again before syncing.
-  int _readAt = -1;
-
   /// "Ask me" answers given before syncing (per difference or per lane).
   final MergeAnswers answers = MergeAnswers();
 
@@ -216,7 +212,7 @@ class SyncSession extends ChangeNotifier {
 
   /// Whether this device changed since it was read, or the other side
   /// must be read again to run (it imports files when it really syncs).
-  bool get _stale => AppStorage.revision != _readAt || peer.rereadForRun;
+  bool get _stale => AppStorage.edits != local.readAt || peer.rereadForRun;
 
   /// Whether a run may do something even with no changes in the [preview]:
   /// import files dropped into the folder, or put right what it says of
@@ -241,7 +237,6 @@ class SyncSession extends ChangeNotifier {
     _here = await local.snapshot(
       onScore: (d, t) => _progress(0.1 + 0.1 * d / (t == 0 ? 1 : t)),
     );
-    _readAt = AppStorage.revision;
     final known = PeerMemory.of(peer.id);
     final sent = known?.sent;
     _memory = known == null || !peer.follows(known.mark)

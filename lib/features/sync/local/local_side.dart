@@ -29,11 +29,26 @@ class LocalSide {
   /// Library files by hash ("scores/3.pdf"), filled by [snapshot].
   final Map<String, String> _paths = {};
 
-  /// Reads the library ([onScore] hears progress).
+  /// [AppStorage.edits] when [snapshot] began reading: any later and what
+  /// it read may be out of date.
+  int readAt = -1;
+
+  /// Reads the library ([onScore] hears progress); once more if it changed
+  /// meanwhile.
   Future<Snapshot> snapshot({
     void Function(int done, int total)? onScore,
   }) async {
-    await AppStorage.flush();
+    final read = await _snapshot(onScore);
+    return readAt == AppStorage.edits ? read : _snapshot(onScore);
+  }
+
+  Future<Snapshot> _snapshot(void Function(int, int)? onScore) async {
+    // Saving dates what was edited, a change in turn: until there's none.
+    for (var i = 0; i < 5; i++) {
+      readAt = AppStorage.edits;
+      await AppStorage.flush();
+      if (readAt == AppStorage.edits) break;
+    }
     _paths.clear();
     final root = AppStorage.root;
     if (root == null) return _readHere(onScore);

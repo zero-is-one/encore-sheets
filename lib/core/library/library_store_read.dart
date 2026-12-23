@@ -2,8 +2,11 @@ part of 'library.dart';
 
 /// Reading the saved library back ([LibraryStore]).
 extension LibraryStoreRead on LibraryStore {
-  /// Reads the saved library, or null if nothing has been saved yet.
-  Future<Library?> read() async {
+  /// Reads the saved library, or null if nothing has been saved yet: in one
+  /// transaction, so a save landing meanwhile is in it whole or not at all.
+  Future<Library?> read() => base.reading(_read);
+
+  Future<Library?> _read() async {
     final state = await (base.select(
       base.libraryState,
     )..where((r) => r.key.equals('state'))).getSingleOrNull();
