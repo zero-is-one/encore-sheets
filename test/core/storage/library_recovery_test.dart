@@ -215,6 +215,34 @@ void main() {
     );
   });
 
+  test('snapshots from while the clock was ahead hold up no new one, nor '
+      'push it out', () async {
+    await fill(1);
+    final ahead = DateTime.now().add(const Duration(days: 40));
+    for (final reason in [Backups.daily, Backups.beforeRestore]) {
+      for (var i = 0; i < Backups.keepSnapshots; i++) {
+        final at = ahead.add(Duration(days: i)).millisecondsSinceEpoch;
+        File('${tmp.path}/snapshots/${at}_1_$reason.zip')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('x');
+      }
+    }
+    await DailySnapshot.runIfDue();
+    await Backups.snapshot(Backups.beforeRestore);
+    final all = await Backups.snapshots();
+    List<Snapshot> of(String reason) => [
+      for (final s in all)
+        if (s.reason == reason) s,
+    ];
+    for (final (reason, keep) in [
+      (Backups.daily, Backups.keepDaily),
+      (Backups.beforeRestore, Backups.keepSnapshots),
+    ]) {
+      expect(of(reason), hasLength(keep));
+      expect(of(reason).last.taken.isBefore(ahead), isTrue);
+    }
+  });
+
   test('a library that won’t open comes back from the backup on this '
       'device, with its PDFs', () async {
     await fill(2);

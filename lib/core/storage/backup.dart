@@ -482,10 +482,12 @@ abstract final class Backups {
       await _zipTo(out, c.files, made);
     });
     final isDaily = reason == daily;
-    final sameKind = (await snapshots()).where(
-      (s) => (s.reason == daily) == isDaily,
+    // This one stays whatever the dates of the others: the clock may have
+    // been ahead.
+    final others = (await snapshots()).where(
+      (s) => (s.reason == daily) == isDaily && s.file.path != out,
     );
-    for (final s in sameKind.skip(isDaily ? keepDaily : keepSnapshots)) {
+    for (final s in others.skip((isDaily ? keepDaily : keepSnapshots) - 1)) {
       s.file.deleteSync();
     }
   }
