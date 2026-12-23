@@ -1,6 +1,19 @@
 import 'package:encore_sheets/features/ensemble/ensemble_protocol.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// An entry that counts how often its title is looked at.
+class _Counted extends LibraryEntry {
+  const _Counted({required super.uid, required super.title});
+
+  static int looks = 0;
+
+  @override
+  String get title {
+    looks++;
+    return super.title;
+  }
+}
+
 void main() {
   const bach = LibraryEntry(
     uid: 'u1',
@@ -36,6 +49,18 @@ void main() {
       ['Gymnopédie 1', 'Prelude in C'],
     );
     expect(sharedEntries(const []), isEmpty);
+  });
+
+  test('big libraries are not compared score by score', () {
+    const n = 500;
+    List<LibraryEntry> library(String name) => [
+      for (var i = 0; i < n; i++)
+        _Counted(uid: '$name$i', title: '${i.isEven ? name : ''} $i'),
+    ];
+    final both = [library('a'), library('b')];
+    _Counted.looks = 0;
+    expect(sharedEntries(both), hasLength(n ~/ 2));
+    expect(_Counted.looks, lessThan(n * 20));
   });
 
   test('scores browse by composer, genre and tag', () {
