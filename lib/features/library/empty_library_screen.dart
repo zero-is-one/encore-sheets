@@ -21,6 +21,7 @@ import '../reader/widgets/import_popover.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import '../reader/widgets/reader_top_bar.dart';
 import '../report/problem_messages.dart';
+import '../trash/trash_card.dart';
 import 'widgets/spotlight.dart';
 import 'widgets/welcome_choices.dart';
 
@@ -28,7 +29,7 @@ import 'widgets/welcome_choices.dart';
 /// library, or restore one. A new one begins at the reader's top bar with
 /// the Import menu open and the rest dimmed; closing the menu with nothing
 /// added comes back to the choice. Once a score is added the reader opens
-/// on it.
+/// on it. What was deleted can be recovered from the Trash.
 class EmptyLibraryScreen extends StatefulWidget {
   const EmptyLibraryScreen({super.key});
 
@@ -36,7 +37,7 @@ class EmptyLibraryScreen extends StatefulWidget {
   State<EmptyLibraryScreen> createState() => _EmptyLibraryScreenState();
 }
 
-enum _At { welcome, importing, restoring }
+enum _At { welcome, importing, restoring, trash }
 
 class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
   final _stack = GlobalKey();
@@ -128,7 +129,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
     if (rect != _target) setState(() => _target = rect);
   }
 
-  /// The menu closed: if scores came in (several, or "Stay here"), open
+  /// The menu, or the Trash, closed: if scores came in (several, or "Stay here"), open
   /// the reader on the newest.
   void _dismissed() {
     if (!mounted) return;
@@ -183,9 +184,16 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
               found: _found,
               onNew: () => unawaited(_openImport()),
               onRestore: () => setState(() => _at = _At.restoring),
+              onTrash: () => setState(() => _at = _At.trash),
             ),
           if (_imported)
             Offstage(offstage: !importing, child: _importing(context)),
+          if (_at == _At.trash)
+            TrashCard(
+              onClose: _dismissed,
+              onToast: (text) => showAppToast(context, text),
+              onOpen: (score) => replaceReader(context, score),
+            ),
           if (_at == _At.restoring)
             ReaderDialog(
               title: context.l10n.cloudRestoreTitle,

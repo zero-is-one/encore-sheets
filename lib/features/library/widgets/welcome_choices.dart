@@ -8,19 +8,23 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../backup/backup_labels.dart';
 import '../../backup/places/backup_folder.dart';
+import '../../trash/trash.dart';
 
 /// First launch: "How would you like to begin?", with two boxes, side by
-/// side where there's room and one above the other where there isn't.
+/// side where there's room and one above the other where there isn't. Under
+/// them is the way to the Trash, while there's something in it.
 class WelcomeChoices extends StatelessWidget {
   const WelcomeChoices({
     required this.onNew,
     required this.onRestore,
+    required this.onTrash,
     this.found,
     super.key,
   });
 
   final VoidCallback onNew;
   final VoidCallback onRestore;
+  final VoidCallback onTrash;
 
   /// The newest backup in the device's own iCloud, which needs no sign-in
   /// to look in: the second box offers it by name.
@@ -100,6 +104,21 @@ class WelcomeChoices extends StatelessWidget {
                       spacing: 12,
                       children: boxes,
                     ),
+                  ListenableBuilder(
+                    listenable: Trash.shared,
+                    builder: (context, _) => Trash.shared.entries.isEmpty
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: Center(
+                              child: SoftButton(
+                                label: l10n.trashOpen,
+                                icon: TablerIcons.trash,
+                                onTap: onTrash,
+                              ),
+                            ),
+                          ),
+                  ),
                 ],
               ),
             ),

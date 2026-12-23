@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/backup/cloud/icloud_drive.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
@@ -8,7 +9,9 @@ import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/import/widgets/import_menu.dart';
 import 'package:encore_sheets/features/library/empty_library_screen.dart';
 import 'package:encore_sheets/features/library/widgets/spotlight.dart';
+import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_title_block.dart';
+import 'package:encore_sheets/features/trash/trash_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -102,6 +105,39 @@ void main() {
     await tester.pump();
     expect(find.text('Where is your backup?'), findsNothing);
     expect(find.text('Start a new library'), findsOneWidget);
+  });
+
+  testWidgets('what was deleted can be recovered, and then opens', (
+    tester,
+  ) async {
+    await pump(tester, const Size(560, 640));
+    expect(find.text('Open Trash'), findsNothing);
+
+    Library.shared
+      ..add(const Score(id: 1, title: 'Waltz', composer: 'Anna'))
+      ..trashScores([1]);
+    await tester.pump();
+    await tester.ensureVisible(find.text('Open Trash'));
+    await tester.tap(find.text('Open Trash'));
+    await tester.pump();
+    expect(find.text('Waltz'), findsOneWidget);
+    // Closed as it is: back to the choice.
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pump();
+    expect(find.byType(TrashCard), findsNothing);
+    expect(find.text('Start a new library'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Open Trash'));
+    await tester.tap(find.text('Open Trash'));
+    await tester.pump();
+    await tester.tap(find.text('Recover'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.widget<ReaderScreen>(find.byType(ReaderScreen)).score.id, 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('a backup found in iCloud is offered by name', (tester) async {
