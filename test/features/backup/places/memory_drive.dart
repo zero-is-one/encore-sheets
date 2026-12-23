@@ -19,6 +19,9 @@ class MemoryDrive extends SyncDrive {
   /// How many bytes it holds.
   int? capacity;
 
+  /// Called with the path of each file put in.
+  void Function(String path)? onWritten;
+
   /// Thrown by everything.
   Object? error;
 
@@ -105,6 +108,7 @@ class MemoryDrive extends SyncDrive {
     }
     uploads.add(path);
     files[path] = (bytes: bytes, at: DateTime.now());
+    onWritten?.call(path);
     return '';
   }
 

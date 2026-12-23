@@ -199,8 +199,34 @@ Future<SavedCopy?> uploadBackup({
         return true;
       }
 
-      try {
+      // Puts in what's missing, and then the copy naming it all, unless the
+      // newest one says the same; null when [stopped].
+      Future<BackupCopy?> save() async {
         if (!await send()) return null;
+        final now = BackupCopy(
+          deviceId: DeviceId.current,
+          deviceName: DeviceName.current,
+          made: DateTime.now(),
+          scores: scores,
+          setlists: setlists,
+          parts: {
+            if (settings) BackupPart.settings,
+            if (bindings) BackupPart.bindings,
+          },
+          audio: audio,
+          schema: LibraryDb.version,
+          files: files,
+        );
+        final before = await folder.latest(now.deviceId);
+        final same = before != null && before.holdsSameAs(now);
+        if (!same) await folder.add(now);
+        if (keep != null) await folder.add(now.keep(keep));
+        return same ? before : now;
+      }
+
+      BackupCopy? copy;
+      try {
+        copy = await save();
       } on DriveError catch (e) {
         // Older copies the settings no longer keep only go after a save:
         // when there's no room for it, they go first.
@@ -214,39 +240,22 @@ Future<SavedCopy?> uploadBackup({
             )) {
           rethrow;
         }
-        if (!await send()) return null;
+        copy = await save();
       }
-      final now = BackupCopy(
-        deviceId: DeviceId.current,
-        deviceName: DeviceName.current,
-        made: DateTime.now(),
-        scores: scores,
-        setlists: setlists,
-        parts: {
-          if (settings) BackupPart.settings,
-          if (bindings) BackupPart.bindings,
-        },
-        audio: audio,
-        schema: LibraryDb.version,
-        files: files,
-      );
-      final before = await folder.latest(now.deviceId);
-      final same = before != null && before.holdsSameAs(now);
-      if (!same) await folder.add(now);
-      if (keep != null) await folder.add(now.keep(keep));
+      if (copy == null) return null;
       try {
         await folder.prune(
-          now.deviceId,
+          copy.deviceId,
           every: place.spacing,
           keep: place.checkpoints,
-          current: same ? before : now,
+          current: copy,
           undo: place.undo,
         );
       } on Object catch (e) {
         // The backup is made: old ones go next time.
         debugPrint('Could not clear old backups: $e');
       }
-      return (copy: same ? before : now, skipped: skipped, sent: sent);
+      return (copy: copy, skipped: skipped, sent: sent);
     },
   );
 }

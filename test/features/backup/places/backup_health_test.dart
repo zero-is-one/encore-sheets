@@ -279,6 +279,49 @@ void main() {
       }
     });
 
+    test('goes to a place with no room left but for its files, too', () async {
+      backup.remove(id);
+      id = backup.add((kind: PlaceKind.device, ref: '')).id;
+      backup
+        ..stop()
+        ..change(id, (p) => p.manual = true);
+      Future<List<BackupCopy>> saved() async =>
+          (await backup.openFolder(place().where)).list();
+
+      // Full after the files, then after the copy naming them, when one to
+      // keep is still to come.
+      for (final (at, keep) in [
+        ('files/', null),
+        ('backups/', DateTime(2026, 2)),
+      ]) {
+        drive.capacity = null;
+        backup.change(id, (p) => p.keep = 5);
+        for (var i = 0; i < 4; i++) {
+          await put('scores/1.pdf', '$at edition $i' * 1000);
+          expect(await backup.save(id), isTrue);
+        }
+        backup.change(id, (p) => p.keep = 1);
+        await put('scores/1.pdf', '$at the last' * 1000);
+        drive.onWritten = (path) {
+          if (!path.startsWith(at)) return;
+          drive
+            ..onWritten = null
+            ..capacity =
+                drive.files.values.fold<int>(0, (n, f) => n + f.bytes.length) +
+                10;
+        };
+        expect(await backup.save(id, keep: keep), isTrue);
+        expect(drive.capacity, isNotNull);
+        expect(place().problem, isNull);
+        final left = await saved();
+        expect(left.where((c) => c.kept), hasLength(keep == null ? 0 : 1));
+        expect(left.where((c) => !c.kept), hasLength(2));
+        for (final f in [for (final c in left) ...c.files]) {
+          expect(drive.files, contains(BackupFolder.fileAt(f.hash)));
+        }
+      }
+    });
+
     test('a full place never loses its only whole copy', () async {
       await put('scores/1.pdf', 'one' * 1000);
       expect(await backup.save(id), isTrue);
