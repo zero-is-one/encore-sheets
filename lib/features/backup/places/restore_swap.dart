@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
+import '../../import/paper/own_papers.dart';
 
 /// A PDF of the replaced library that couldn't be deleted (open in the
 /// reader, on Windows), as it was then: another one written under its
@@ -85,6 +86,34 @@ abstract final class RestoreSwap {
       // It only matters to the restore it names, which is over.
       debugPrint('Could not delete $marker: $e');
     }
+  }
+
+  /// Whose each PDF of this library is, by its path: a score's, also one in
+  /// the Trash, or a paper of the user's own.
+  static Map<String, String> owners() {
+    final library = Library.shared;
+    return {
+      for (final s in [
+        ...library.scores,
+        for (final t in library.trash) t.score,
+      ])
+        if (s.file case final file? when s.uid.isNotEmpty) file: s.uid,
+      for (final p in OwnPapers.papersIn(
+        AppStorage.read(OwnPapers.doc) ?? const {},
+      ))
+        p.file: p.uid,
+    };
+  }
+
+  /// The PDFs in [spare] (path and whose it was before the restore) that are
+  /// still that score's: the backup lacks them, so there may be no other.
+  static Set<String> stillOwned(Map<String, String> spare) {
+    if (spare.isEmpty) return const {};
+    final now = owners();
+    return {
+      for (final MapEntry(key: path, value: uid) in spare.entries)
+        if (now[path] == uid && AppStorage.file(path).existsSync()) path,
+    };
   }
 
   /// Deletes the replaced library's PDFs, all but [keep]: a score of the

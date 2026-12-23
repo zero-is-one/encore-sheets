@@ -604,6 +604,7 @@
   "backupCreated": "Säkerhetskopia skapad · {size}",
   "backupFailed": "Säkerhetskopieringen misslyckades: {error}",
   "backupRestored": "Biblioteket har återställts",
+  "backupRestoredKept": "Biblioteket är återställt. Säkerhetskopian saknade några PDF-filer, så de på den här enheten behölls",
   "backupPlaceDamaged": "Encore hittade skador i ditt bibliotek, så säkerhetskopian här förblir som den var. Stäng Encore och öppna det igen för att reparera biblioteket.",
   "backupRestoreFailed": "Återställningen misslyckades: {error}",
   "backupRestore": "Återställ",

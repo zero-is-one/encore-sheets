@@ -604,6 +604,7 @@
   "backupCreated": "已创建备份 · {size}",
   "backupFailed": "备份失败：{error}",
   "backupRestored": "曲库已恢复",
+  "backupRestoredKept": "曲库已恢复。此备份缺少部分 PDF，因此保留了本设备上的文件",
   "backupPlaceDamaged": "Encore 发现你的曲库有损坏，因此这里的备份保持原样。关闭 Encore 再重新打开即可修复。",
   "backupRestoreFailed": "恢复失败：{error}",
   "backupRestore": "恢复",

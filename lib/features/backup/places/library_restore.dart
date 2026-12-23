@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/device_id.dart';
 import '../../../core/known_problem.dart';
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
@@ -62,6 +63,12 @@ class LibraryRestore extends ChangeNotifier {
 
   /// PDFs of the replaced library still to be deleted, once closed.
   List<StaleFile> _stale = [];
+
+  int _spared = 0;
+
+  /// How many PDFs the last restore left as they are here, since the backup
+  /// lacks them (they couldn't be read when it was made).
+  int get spared => _spared;
 
   /// Files that took another name, since one of [_stale] has theirs.
   Map<String, String> _renamed = {};
@@ -128,6 +135,7 @@ class LibraryRestore extends ChangeNotifier {
     if (_starting) return;
     if (info.tooNew) throw const BackupTooNew();
     _starting = true;
+    _spared = 0;
     _stopDownloading();
     notifyListeners();
     try {
@@ -210,11 +218,19 @@ class LibraryRestore extends ChangeNotifier {
         bytes: later.fold(0, (sum, f) => sum + f.size),
         left: left,
       );
+      // PDFs this device's own backup couldn't read, and whose they are.
+      final listed = {for (final f in files) f.path};
+      final spare = {
+        if (info.deviceId == DeviceId.current)
+          for (final e in RestoreSwap.owners().entries)
+            if (!listed.contains(e.key)) e.key: e.value,
+      };
       final before = RestoreList.read();
       RestoreList.write({
         ...list.toJson(),
         'swapping': token,
         'keep': [...here],
+        if (spare.isNotEmpty) 'spare': spare,
         'was': ?before,
       });
       try {
@@ -242,7 +258,7 @@ class LibraryRestore extends ChangeNotifier {
         rethrow;
       }
       try {
-        _finishSwap(list, token, here);
+        _finishSwap(list, token, here, spare);
         await AppStorage.flush();
       } on Object {
         _unfinished(left);
@@ -270,9 +286,17 @@ class LibraryRestore extends ChangeNotifier {
   }
 
   /// The library of [list], restored as [token], is in place: takes out the
-  /// replaced one's PDFs, all but [keep], and waits for its own.
-  void _finishSwap(RestoreList list, String token, Set<String> keep) {
-    final stale = RestoreSwap.clearOthers(keep);
+  /// replaced one's PDFs, all but [keep] and those of [spare] that are still
+  /// the same score's, and waits for its own.
+  void _finishSwap(
+    RestoreList list,
+    String token,
+    Set<String> keep,
+    Map<String, String> spare,
+  ) {
+    final spared = RestoreSwap.stillOwned(spare);
+    _spared = spared.length;
+    final stale = RestoreSwap.clearOthers({...keep, ...spared});
     final renamed = RestoreSwap.renames(stale, token);
     _take(
       RestoreList(
@@ -361,7 +385,9 @@ class LibraryRestore extends ChangeNotifier {
       final list = RestoreList.fromJson(j);
       if (j['swapping'] case final String token) {
         PrefsStore.load();
-        _finishSwap(list, token, {...(j['keep']! as List).cast<String>()});
+        _finishSwap(list, token, {
+          ...(j['keep']! as List).cast<String>(),
+        }, ((j['spare'] as Map?) ?? const {}).cast());
         Library.invalidateFiles();
         return;
       }

@@ -604,6 +604,7 @@
   "backupCreated": "Yedek oluşturuldu · {size}",
   "backupFailed": "Yedekleme başarısız: {error}",
   "backupRestored": "Kitaplık geri yüklendi",
+  "backupRestoredKept": "Kitaplık geri yüklendi. Bu yedekte bazı PDF’ler eksikti, bu yüzden bu cihazdakiler korundu",
   "backupPlaceDamaged": "Encore kitaplığınızda hasar buldu, bu yüzden buradaki yedek olduğu gibi kalıyor. Onarmak için Encore’u kapatıp yeniden açın.",
   "backupRestoreFailed": "Geri yükleme başarısız: {error}",
   "backupRestore": "Geri yükle",

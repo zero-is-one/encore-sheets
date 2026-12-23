@@ -604,6 +604,7 @@
   "backupCreated": "Záloha vytvořena · {size}",
   "backupFailed": "Záloha selhala: {error}",
   "backupRestored": "Knihovna obnovena",
+  "backupRestoredKept": "Knihovna obnovena. V této záloze chyběla některá PDF, proto zůstala ta z tohoto zařízení",
   "backupPlaceDamaged": "Encore našel v knihovně poškození, proto tu záloha zůstává, jak byla. Encore zavřete a znovu otevřete, aby se dala opravit.",
   "backupRestoreFailed": "Obnovení selhalo: {error}",
   "backupRestore": "Obnovit",

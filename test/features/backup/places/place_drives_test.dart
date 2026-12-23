@@ -55,7 +55,10 @@ void main() {
     await folder.add(copy(1));
     await folder.add(copy(2));
     await folder.remove([copy(1)]);
-    expect(Directory('$at/backups/${DeviceId.current}').listSync(), hasLength(1));
+    expect(
+      Directory('$at/backups/${DeviceId.current}').listSync(),
+      hasLength(1),
+    );
     expect(mine.every((f) => f.existsSync()), isTrue);
   });
 

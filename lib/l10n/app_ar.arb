@@ -604,6 +604,7 @@
   "backupCreated": "أُنشئت النسخة الاحتياطية · {size}",
   "backupFailed": "فشل النسخ الاحتياطي: {error}",
   "backupRestored": "استُعيدت المكتبة",
+  "backupRestoredKept": "تمت استعادة المكتبة. كانت بعض ملفات PDF غير موجودة في هذه النسخة، لذا احتُفظ بالملفات الموجودة على هذا الجهاز",
   "backupPlaceDamaged": "عثر Encore على تلف في مكتبتك، لذا تبقى النسخة الاحتياطية هنا كما كانت. أغلق Encore ثم افتحه من جديد لإصلاحها.",
   "backupRestoreFailed": "فشلت الاستعادة: {error}",
   "backupRestore": "استعادة",

@@ -8981,6 +8981,10 @@
   "@backupRestored": {
     "description": "Toast after a backup or snapshot was restored."
   },
+  "backupRestoredKept": "Library restored. This backup lacked some PDFs, so the ones on this device were kept",
+  "@backupRestoredKept": {
+    "description": "Short note over the app after a backup was restored. Some PDFs couldn't be read when the backup was made, so it lacks them; the ones on this device were left in place."
+  },
   "backupRestoreFailed": "Restore failed. {error}",
   "@backupRestoreFailed": {
     "description": "Toast when restoring a backup failed. The placeholder is a plain sentence saying what went wrong and what to do next.",

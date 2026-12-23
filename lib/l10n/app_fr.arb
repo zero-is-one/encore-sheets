@@ -604,6 +604,7 @@
   "backupCreated": "Sauvegarde créée · {size}",
   "backupFailed": "Échec de la sauvegarde : {error}",
   "backupRestored": "Bibliothèque restaurée",
+  "backupRestoredKept": "Bibliothèque restaurée. Il manquait des PDF dans cette sauvegarde : ceux de cet appareil ont été conservés",
   "backupPlaceDamaged": "Encore a trouvé des dommages dans votre bibliothèque : la sauvegarde ici reste donc telle quelle. Fermez Encore et rouvrez-le pour la réparer.",
   "backupRestoreFailed": "Échec de la restauration : {error}",
   "backupRestore": "Restaurer",

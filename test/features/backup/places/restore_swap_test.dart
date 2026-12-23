@@ -152,6 +152,53 @@ void main() {
     expect(list().existsSync(), isFalse);
   });
 
+  group('a PDF the backup couldn’t read', () {
+    late BackupCopy lacking;
+
+    setUp(() {
+      lacking = BackupCopy(
+        deviceId: copy.deviceId,
+        deviceName: copy.deviceName,
+        made: copy.made,
+        scores: copy.scores,
+        setlists: copy.setlists,
+        schema: copy.schema,
+        files: [
+          for (final f in copy.files)
+            if (f.path != 'scores/2.pdf') f,
+        ],
+      );
+    });
+
+    test('stays here, with the same score', () async {
+      await restore.start(cloud, lacking);
+      await done(restore);
+      expect(restore.spared, 1);
+      expect((musicOf(1), musicOf(2)), ('one', 'two'));
+      expect(pdf('scores/9.pdf').existsSync(), isFalse);
+    });
+
+    test('goes when it’s another score’s by now', () async {
+      Library.shared
+        ..trashScores([2])
+        ..eraseFromTrash(2)
+        ..add(
+          const Score(
+            id: 2,
+            uid: 'another',
+            title: 'another',
+            composer: '',
+            file: 'scores/2.pdf',
+          ),
+        );
+      await put('scores/2.pdf', 'another’s music');
+      await restore.start(cloud, lacking);
+      await done(restore);
+      expect(restore.spared, 0);
+      expect(pdf('scores/2.pdf').existsSync(), isFalse);
+    });
+  });
+
   Map<String, Object?> swapping(String token) => {
     'from': whereToJson(cloud),
     'files': 2,

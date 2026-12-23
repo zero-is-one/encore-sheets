@@ -59,7 +59,7 @@ Good to know:
 
 Open **Tools › Backup** and choose **Restore**. The list shows every copy in your places: the **Latest** one, the ones **Kept by you** and the **Checkpoints**, with icons for the places that have them. Copies from your other devices are listed with the device's name. Tap one, then choose what should happen:
 
-- **Replace this library:** your library goes back to how it was in that copy. Open tabs and score windows close. A snapshot of your markings and setlists is kept first, and the last copy from before the restore stays in your places for 30 days. **Restore app settings** and **Restore pedal & MIDI bindings** choose whether those come back too. A copy made without recordings leaves the ones on this device alone.
+- **Replace this library:** your library goes back to how it was in that copy. Open tabs and score windows close. A snapshot of your markings and setlists is kept first, and the last copy from before the restore stays in your places for 30 days. **Restore app settings** and **Restore pedal & MIDI bindings** choose whether those come back too. A copy made without recordings leaves the ones on this device alone, and so does a copy of this device that lacks the PDF of a score you still have.
 - **Add to this library:** brings in what's missing or newer. You see every change first. This is the same as **Sync › Merge from a backup**.
 
 If you see **Restore incomplete**, some files were missing or damaged. Open the library to see how many files came back and the first missing file. **Try again** retries the missing files. **Close** clears the warning and stops retries. If the files are still missing, try an earlier copy.

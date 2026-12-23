@@ -604,6 +604,7 @@
   "backupCreated": "Varmuuskopio luotu · {size}",
   "backupFailed": "Varmuuskopiointi epäonnistui: {error}",
   "backupRestored": "Kirjasto palautettu",
+  "backupRestoredKept": "Kirjasto palautettu. Varmuuskopiosta puuttui PDF-tiedostoja, joten tällä laitteella olevat säilytettiin",
   "backupPlaceDamaged": "Encore löysi kirjastostasi vaurioita, joten täällä oleva varmuuskopio pysyy ennallaan. Korjaa kirjasto sulkemalla Encore ja avaamalla se uudelleen.",
   "backupRestoreFailed": "Palautus epäonnistui: {error}",
   "backupRestore": "Palauta",
