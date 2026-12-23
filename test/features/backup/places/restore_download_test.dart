@@ -165,6 +165,7 @@ void main() {
     expect(PendingFiles.shared.isNotEmpty, isTrue);
     restore.giveUp();
     expect(restore.active, isFalse);
+    expect(restore.reads(backup.places.first.where), isFalse);
     expect(PendingFiles.shared.isEmpty, isTrue);
     expect(File('${tmp.path}/backup-restore.json').existsSync(), isFalse);
     expect(await backup.save(backup.places.first.id), isTrue);
@@ -277,6 +278,12 @@ void main() {
     expect(restore.incomplete, isFalse);
     expect(restore.lost, 0);
     expect(restore.error, isA<DriveError>());
+    // It may still need what's in any of them, also when only it knows.
+    final again = backup.places.last.where;
+    expect(restore.reads(again), isTrue);
+    expect(LibraryRestore(places: backup).reads(again), isTrue);
+    File('${tmp.path}/backup-restore.json').deleteSync();
+    expect(restore.reads(again), isTrue);
 
     LibraryRestore.shared = restore;
     await tester.pumpWidget(

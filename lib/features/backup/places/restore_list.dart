@@ -4,6 +4,7 @@ import 'dart:io';
 import '../../../core/storage/app_storage.dart';
 import 'backup_folder.dart';
 import 'backup_place.dart';
+import 'restore_source.dart';
 import 'restore_swap.dart';
 
 /// What a restore still has to do, kept in `backup-restore.json` beside
@@ -101,12 +102,18 @@ class RestoreList {
     }
   }
 
+  /// Whether a restore still to take files from [from] may take them from
+  /// [where]: any place will do while [from] is out of reach
+  /// ([RestoreSource.find]).
+  static bool mayTake(BackupWhere? from, BackupWhere where) =>
+      from != null && (from == where || !RestoreSource.reaches(from));
+
   /// Whether files are still to come from [where], also for the library a
   /// restore that wasn't finished was replacing.
   static bool waitsFor(BackupWhere where) {
     var j = read();
     while (j != null) {
-      if (whereFromJson(j['from']) == where &&
+      if (mayTake(whereFromJson(j['from']), where) &&
           ((j['left'] as List?)?.isNotEmpty ?? false)) {
         return true;
       }

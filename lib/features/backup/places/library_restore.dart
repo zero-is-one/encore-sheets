@@ -72,7 +72,10 @@ class LibraryRestore extends ChangeNotifier {
   /// stopped, or that lacks some and can be tried again: the copies there
   /// must stay.
   bool reads(BackupWhere where) =>
-      where == _source || RestoreList.waitsFor(where);
+      where == _source ||
+      // The list may not have been written.
+      _left.length + _failed.length > 0 && RestoreList.mayTake(_from, where) ||
+      RestoreList.waitsFor(where);
 
   /// Where the files come from; null when none are to come.
   BackupWhere? get from => active ? _from : null;
