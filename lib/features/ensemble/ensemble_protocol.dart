@@ -72,15 +72,14 @@ abstract final class EnsembleMsg {
   static const tap = 'tap';
 }
 
-/// The version of what Ensemble sends. Versions before 2 sent no version:
-/// they can follow and lead, but never answer a ping, so their silence
-/// means nothing.
+/// The version of what Ensemble sends. Versions before 2 sent no version,
+/// and no session code either, so they can't follow or lead any more.
 abstract final class EnsembleVersion {
   static const current = 2;
 
   /// The oldest version this one can play with. Sent along, so either side
   /// can tell that the other needs an update.
-  static const oldest = 1;
+  static const oldest = 2;
 
   /// The version (and oldest version) in a `hello` or `welcome`.
   static int of(Map<Object?, Object?> m) => (m['v'] as num?)?.toInt() ?? 1;

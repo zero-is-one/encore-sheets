@@ -84,9 +84,11 @@ extension EnsembleLead on Ensemble {
 
   void _greet(EnsemblePeer p, Map<Object?, Object?> m) {
     final version = EnsembleVersion.of(m);
-    // An older version sends no code: it found this session by asking for
-    // it.
-    if (version >= 2 && '${m['code']}'.toUpperCase() != code) {
+    final given = m['code'];
+    // A version before the oldest sends no code: it needs an update
+    // ([EnsembleVersion.fits]).
+    if (version >= EnsembleVersion.oldest &&
+        (given is! String || given.toUpperCase() != code)) {
       // Slowly, so codes can't be tried one after the other.
       unawaited(
         Future<void>.delayed(timing.retry)
@@ -124,7 +126,7 @@ extension EnsembleLead on Ensemble {
       ..connected = true
       ..id = id
       ..version = version
-      ..token = version < 2 ? '' : (peer.token.isEmpty ? newUid() : peer.token)
+      ..token = peer.token.isEmpty ? newUid() : peer.token
       ..status = was == null ? PeerStatus(name: name) : s.named(name);
     link.send({
       't': EnsembleMsg.welcome,
@@ -200,6 +202,8 @@ extension EnsembleLead on Ensemble {
         if (!p.watched) return;
         p.frame = base64Decode(m['png'] as String? ?? '');
       case EnsembleMsg.turn:
+        // Only the other page of a spread turns this device's.
+        if (!p.status.spread) return;
         final action = m['action'];
         onFollowerTurn?.call(
           (m['dir'] as num?)?.toInt() ?? 1,
@@ -207,6 +211,7 @@ extension EnsembleLead on Ensemble {
         );
         return;
       case EnsembleMsg.tap:
+        if (!p.status.spread) return;
         onFollowerTap?.call(
           (m['page'] as num?)?.toInt() ?? 0,
           Offset(
