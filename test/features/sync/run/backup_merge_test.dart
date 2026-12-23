@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -55,6 +58,28 @@ void main() {
     expect(AppStorage.read('ink/${piece.id}')!.keys, ['0', '1']);
     expect(d.lib.byId(piece.id).from, 1);
     expect(d.lib.byId(s.id).composer, 'Bach');
+  });
+
+  test('a backup from before the pages were moved brings them back, also when '
+      'the PDF is as large', () async {
+    await d.on('a');
+    final s = await d.import();
+    AppStorage.write('marks/${s.id}', marks(0));
+    AppStorage.write('ink/${s.id}', ink(0));
+    // Its files are known by a sync.
+    await d.sync();
+    final before = File('${d.tmp.path}/backup.zip');
+    await Backups.writeFull(before);
+
+    await d.repage(d.lib.byId(s.id), Devices.music(200));
+    AppStorage.write('marks/${s.id}', marks(2));
+    AppStorage.write('ink/${s.id}', ink(2));
+    await d.sync();
+    await d.merge(before);
+
+    expect(d.pdfOf(d.lib.byId(s.id)).readAsBytesSync(), Devices.music(251));
+    expect(AppStorage.read('marks/${s.id}'), marks(0));
+    expect(AppStorage.read('ink/${s.id}')!.keys, ['0']);
   });
 
   test('a snapshot from after they were moved is merged whole', () async {
