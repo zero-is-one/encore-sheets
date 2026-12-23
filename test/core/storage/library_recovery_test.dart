@@ -115,6 +115,32 @@ void main() {
     expect(Library.shared.scores, hasLength(3));
   });
 
+  test('a score in the Trash of an old snapshot keeps its PDF', () async {
+    await fill(2);
+    final day = DateTime.now().subtract(const Duration(days: 40));
+    await Library.replaceWith(
+      Library.fromJson({
+        'scores': [Library.shared.byId(1).toJson()],
+        'trash': [
+          {
+            'score': Library.shared.byId(2).toJson(),
+            'deletedAt': day.toIso8601String(),
+          },
+        ],
+      }),
+    );
+    await Backups.snapshot(Backups.daily);
+    await quit();
+    wreck();
+    expect(await LibraryRecovery.open(dir: tmp), isNotNull);
+    final copy = (await LibraryRecovery.copies()).single;
+    await LibraryRecovery.restore(await copy.open(), nameFor: _name);
+    await quit();
+    expect(await LibraryRecovery.open(dir: tmp), isNull);
+    expect(Library.shared.trash.single.score.title, 'Study 2');
+    expect(AppStorage.file('scores/2.pdf').readAsStringSync(), 'pdf 2');
+  });
+
   test('a full backup never writes over a PDF that changed since', () async {
     await fill(2);
     final zip = File('${tmp.path}/b.zip');

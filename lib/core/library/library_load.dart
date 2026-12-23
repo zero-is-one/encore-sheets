@@ -53,11 +53,16 @@ Future<void> _load() async {
       ),
     );
   }
+  final arrived = !AppStorage.readOnly && LibraryArrival.isHere;
   if (saved != null) {
-    Library.shared = saved
-      .._eraseLeftFiles()
-      ..purgeExpired();
+    Library.shared = saved.._eraseLeftFiles();
+    if (arrived) saved._restartTrash();
+    saved.purgeExpired();
     if (!AppStorage.readOnly) store.indexInBackground(Library.shared);
+    if (arrived) {
+      await store.flush();
+      if (!SaveTrouble.shared.unsaved) LibraryArrival.done();
+    }
     return;
   }
   Library.shared = Library._(scores: const [], setlists: const []);

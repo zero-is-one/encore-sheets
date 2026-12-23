@@ -147,6 +147,9 @@ abstract final class _BackupZip {
           unpacked.add(BackupContents.prefsFile);
         }
       }
+      File('${staging.path}/${LibraryArrival.fileName}')
+          .writeAsStringSync('{}');
+      unpacked.add(LibraryArrival.fileName);
       final base = Directory(root).parent.path;
       final now = DateTime.now();
       try {

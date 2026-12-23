@@ -179,6 +179,24 @@ extension LibraryTrash on Library {
     }
   }
 
+  /// The library came back from an older copy: what's in its Trash gets all
+  /// of [Library.keepDays] there, however long ago it was deleted.
+  void _restartTrash() {
+    if (_trash.isEmpty && _setlistTrash.isEmpty) return;
+    final now = DateTime.now();
+    for (final (i, t) in _trash.indexed.toList()) {
+      _trash[i] = (score: t.score, deletedAt: t.deletedAt, arrivedAt: now);
+    }
+    for (final (i, t) in _setlistTrash.indexed.toList()) {
+      _setlistTrash[i] = (
+        setlist: t.setlist,
+        deletedAt: t.deletedAt,
+        arrivedAt: now,
+      );
+    }
+    _changed();
+  }
+
   /// Erases what's been in the Trash over [Library.keepDays], and forgets
   /// tombstones older than [Library.keepTombstoneDays]. Setlists lose the
   /// erased scores, and any erased before that still had a place in one.

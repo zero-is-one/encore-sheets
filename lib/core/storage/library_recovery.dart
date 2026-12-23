@@ -15,6 +15,7 @@ import 'app_storage.dart';
 import 'backup.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
+import 'library_arrival.dart';
 import 'library_check.dart';
 import 'library_replaced.dart';
 import 'restore_files.dart';
@@ -231,6 +232,7 @@ abstract final class LibraryRecovery {
       final root = AppStorage.root!.path;
       await Isolate.run(() => _putFiles(zip, root, aside));
       _moveDbTo(aside);
+      LibraryArrival.leave();
       fresh.renameSync(_db.path);
       return await _reopen(aside, nameFor);
     } finally {

@@ -8,10 +8,12 @@ import 'package:encore_sheets/core/l10n/friendly_error.dart';
 import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/core/storage/backup_parts.dart';
 import 'package:encore_sheets/core/storage/db/library_db.dart' show LibraryDb;
+import 'package:encore_sheets/core/storage/library_arrival.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -54,6 +56,58 @@ void main() {
     // Restoring took a snapshot first.
     expect(await Backups.snapshots(), isNotEmpty);
   });
+
+  test(
+    'what is in the Trash of an old backup gets all its days again',
+    () async {
+      final day = DateTime.now().subtract(const Duration(days: 40));
+      AppStorage.file('scores/2.pdf')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('pdf');
+      await Library.replaceWith(
+        Library.fromJson({
+          'scores': [const Score(id: 1, title: 'One', composer: '').toJson()],
+          'trash': [
+            {
+              'score': const Score(
+                id: 2,
+                title: 'Two',
+                composer: '',
+                file: 'scores/2.pdf',
+              ).toJson(),
+              'deletedAt': day.toIso8601String(),
+            },
+          ],
+          'setlistTrash': [
+            {
+              'setlist': const Setlist(
+                id: 's',
+                name: 'Old',
+                meta: '',
+                scoreIds: [],
+              ).toJson(),
+              'deletedAt': day.toIso8601String(),
+            },
+          ],
+        }),
+      );
+      final out = File('${tmp.path}/old.zip');
+      await Backups.writeFull(out);
+
+      await Backups.restoreFile(out);
+      // Also after closing the app.
+      for (var i = 0; i < 2; i++) {
+        final kept = Library.shared.trash.single;
+        expect(kept.score.title, 'Two');
+        expect(kept.deletedAt, day);
+        expect(DateTime.now().difference(kept.keptSince).inHours, 0);
+        expect(Library.shared.trashedSetlists.single.setlist.name, 'Old');
+        expect(AppStorage.file('scores/2.pdf').existsSync(), isTrue);
+        expect(LibraryArrival.isHere, isFalse);
+        await Library.load();
+      }
+    },
+  );
 
   test('recordings stay when the backup left them out', () async {
     AppStorage.file('audio/1/take.m4a')

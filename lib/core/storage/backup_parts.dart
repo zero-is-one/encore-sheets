@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'library_arrival.dart';
+
 /// The parts of a backup the user can leave out (when making it) or leave
 /// alone (when restoring it). Everything else is the library, which always
 /// goes in and always comes back.
@@ -43,8 +45,9 @@ abstract final class BackupContents {
 
   /// Files of this device alone, never backed up or restored: its identity,
   /// the AI assistants paired with it (older backups hold them: one revoked
-  /// since mustn't come back), and what it remembers of the peers it synced with and its last syncs
-  /// (`PeerRecords`, `PeerMemory`).
+  /// since mustn't come back), what it remembers of the peers it synced with
+  /// and its last syncs (`PeerRecords`, `PeerMemory`), and a mark only of use
+  /// here ([LibraryArrival]).
   static const deviceOnly = {
     'device.json',
     'ai.json',
@@ -52,6 +55,7 @@ abstract final class BackupContents {
     'sync_peers.json',
     'sync_memory.json',
     'cloud_imports.json',
+    LibraryArrival.fileName,
   };
 
   /// The keys of `prefs` that go with the library whatever the parts: the
