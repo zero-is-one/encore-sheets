@@ -67,6 +67,21 @@ abstract final class LibraryCheck {
     }
   }
 
+  /// Whether the sound database file [db] holds a library: one without its
+  /// state opens as if nothing had ever been saved.
+  static bool hasLibrary(File db) {
+    final base = sqlite3.open(db.path, mode: OpenMode.readOnly);
+    try {
+      return base
+          .select("SELECT 1 FROM library_state WHERE key = 'state'")
+          .isNotEmpty;
+    } on SqliteException {
+      return false;
+    } finally {
+      base.close();
+    }
+  }
+
   /// Whether [e], thrown while opening or reading the library, means its
   /// file is damaged, and not that it couldn't be reached just now (in
   /// use, no access, a full disk).

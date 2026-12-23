@@ -6,6 +6,7 @@ import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 void main() {
   test('restoring a damaged backup leaves the library as it is', () async {
@@ -48,10 +49,17 @@ void main() {
     expect(Library.shared.byId(id).title, 'Waltz');
     expect(await pdf.readAsBytes(), music);
 
-    // One without its library, or with one that can't be read.
+    final stateless = File('${tmp.path}/stateless.db');
+    await Library.copySavedTo(stateless);
+    sqlite3.open(stateless.path)
+      ..execute("DELETE FROM library_state WHERE key = 'state'")
+      ..close();
+    // One without its library, or with one that can't be read or would
+    // open empty.
     for (final library in <List<int>?>[
       null,
       [for (var i = 0; i < 9000; i++) i % 251],
+      await stateless.readAsBytes(),
     ]) {
       final bad = Archive()
         ..add(ArchiveFile.bytes('backup.json', '{"full":true}'.codeUnits));

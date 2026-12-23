@@ -137,6 +137,9 @@ abstract final class _BackupZip {
             if (await LibraryCheck.problemIn(out) case final problem?) {
               throw FormatException('Damaged backup: $problem');
             }
+            if (!LibraryCheck.hasLibrary(out)) {
+              throw const FormatException('Damaged backup: no library in it');
+            }
           }
         }
         unpacked.add(f.name);
