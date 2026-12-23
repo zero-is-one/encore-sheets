@@ -152,7 +152,6 @@ mixin ScoreZones on ChangeNotifier {
   }
 
   /// Every page may be looked at again, and a search under way stops.
-  @protected
   void forgetZoneSearch() {
     _noSystems.clear();
     endZoneSearch();

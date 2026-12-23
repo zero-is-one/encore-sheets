@@ -132,6 +132,7 @@ extension CopyMarks on ScoreMarks {
     notes
       ..clear()
       ..addAll(m.notes);
+    forgetZoneSearch();
   }
 }
 

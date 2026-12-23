@@ -214,7 +214,11 @@ void _putBackTrashed(
 /// False when [piece] still was as it [was].
 bool _putBackPiece(Score piece, Map<String, Object?> was) {
   // A book may have hundreds: only those that changed are saved.
-  if (jsonEncode(_pieceContent(piece)) == jsonEncode(was)) return false;
+  if (jsonEncode(_pieceContent(piece)) == jsonEncode(was)) {
+    // Its pages may be others all the same.
+    ScoreMarks.of(piece.id).forgetZoneSearch();
+    return false;
+  }
   ScoreInk.of(piece.id).restorePackage((was['ink']! as Map).cast());
   PracticeCues.restore(piece.id, (was[_audioCues]! as Map).cast());
   ScoreMarks.of(piece.id)

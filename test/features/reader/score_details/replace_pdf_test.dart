@@ -145,6 +145,31 @@ void main() {
     });
   }
 
+  test('pages put back are looked at for systems again', () async {
+    final s = await added(2);
+    final marks = ScoreMarks.of(s.id)
+      ..bookmarks.add(bookmark(0)..ownItem = true)
+      ..changed();
+    final item = Library.shared.scoreByUid(marks.bookmarks.single.item)!;
+    final piece = ScoreMarks.of(item.id);
+    final before = await replaceScorePdf(s, await choice(2));
+    final blank = await PdfDocument.openData(await _pdf(1, words: false));
+    addTearDown(blank.dispose);
+    for (final m in [marks, piece]) {
+      await m.detectZones(blank);
+      // No systems there: not looked at again.
+      await m.detectZones(blank);
+      expect(m.findingZones, isFalse);
+    }
+
+    await undoToEarlierVersion(before!);
+    for (final (name, m) in [('book', marks), ('piece', piece)]) {
+      final search = m.detectZones(blank);
+      expect(m.findingZones, isTrue, reason: name);
+      await search;
+    }
+  });
+
   test('a piece that stays put is told, and its pages looked at', () async {
     final s = await added(2);
     final marks = ScoreMarks.of(s.id)
