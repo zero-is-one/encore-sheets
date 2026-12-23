@@ -78,6 +78,36 @@ class CloudAccounts extends ChangeNotifier {
     return add(service: service, name: name, secret: secret);
   }
 
+  /// Keeps an account the user just connected: the one connected already
+  /// with the same login takes [secret] (and is signed in again), so what
+  /// refers to it goes on, or a new one is added. The login is the [server]
+  /// and [user], or else [name] when that's an email address: any other name
+  /// may be somebody else's too.
+  Future<CloudAccount> connected({
+    required CloudService service,
+    required String name,
+    required String secret,
+    String server = '',
+    String user = '',
+  }) async {
+    for (final a in _all) {
+      if (a.service != service || a.server != server || a.user != user) {
+        continue;
+      }
+      if (server.isEmpty && (a.name != name || !name.contains('@'))) continue;
+      await setSecret(a, secret);
+      setSignedOut(a.id, false);
+      return byId(a.id) ?? a;
+    }
+    return add(
+      service: service,
+      name: name,
+      server: server,
+      user: user,
+      secret: secret,
+    );
+  }
+
   /// Forgets [account] and its secret. Nothing on the service changes.
   Future<void> remove(CloudAccount account) async {
     _all = [
@@ -111,13 +141,16 @@ class CloudAccounts extends ChangeNotifier {
 
   /// Signs [account] back in with [fresh], an account just connected to
   /// the same service: [account] keeps its id (sync folders refer to it)
-  /// and takes [fresh]'s login; [fresh] is dropped. Returns the account.
+  /// and takes [fresh]'s login; [fresh] is dropped, unless it was [known]
+  /// before. Returns the account.
   Future<CloudAccount> reconnect(
     CloudAccount account,
-    CloudAccount fresh,
-  ) async {
+    CloudAccount fresh, {
+    bool known = false,
+  }) async {
+    if (fresh.id == account.id) return fresh;
     await setSecret(account, await secret(fresh));
-    await SecretStore.write(_secretKey(fresh), null);
+    if (!known) await SecretStore.write(_secretKey(fresh), null);
     final updated = account.copyWith(
       name: fresh.name,
       server: fresh.server,
@@ -126,7 +159,7 @@ class CloudAccounts extends ChangeNotifier {
     );
     _all = [
       for (final a in _all)
-        if (a.id != fresh.id) a.id == account.id ? updated : a,
+        if (known || a.id != fresh.id) a.id == account.id ? updated : a,
     ];
     _save();
     return updated;

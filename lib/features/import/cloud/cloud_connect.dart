@@ -8,7 +8,7 @@ import 'nextcloud/nextcloud_connect_dialog.dart';
 import 'onedrive/onedrive_drive.dart';
 import 'widgets/webdav_connect_dialog.dart';
 
-/// Connects a new account of [service] (a sign-in, or WebDAV's form).
+/// Connects an account of [service] (a sign-in, or WebDAV's form).
 /// Null if cancelled or the service can't be connected in this build.
 Future<CloudAccount?> connectCloud(
   BuildContext context,
@@ -34,7 +34,8 @@ Future<CloudAccount?> reconnectCloud(
   CloudAccounts? accounts,
 }) async {
   final all = accounts ?? CloudAccounts.shared;
+  final before = {for (final a in all.all) a.id};
   final fresh = await connectCloud(context, account.service, accounts: all);
   if (fresh == null) return null;
-  return all.reconnect(account, fresh);
+  return all.reconnect(account, fresh, known: before.contains(fresh.id));
 }

@@ -234,7 +234,7 @@ class _GoogleConnectWaitState extends State<GoogleConnectWait> {
       );
       if (run != _run || !mounted) return;
       final fallback = context.l10n.cloudServiceGoogleDrive;
-      final account = await widget.accounts.add(
+      final account = await widget.accounts.connected(
         service: CloudService.googleDrive,
         name: name.isEmpty ? fallback : name,
         secret: jsonEncode(tokens.toJson()),

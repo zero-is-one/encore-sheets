@@ -228,6 +228,19 @@ void main() {
     final secret =
         jsonDecode(await accounts.secret(accounts.all.single)) as Map;
     expect(secret['a'], 'fresh');
+
+    // The same account again.
+    final first = result!;
+    accounts.setSignedOut(first.id, true);
+    result = null;
+    await tester.runAsync(() async {
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect((result?.id, result?.signedOut), (first.id, false));
+    expect(accounts.all, hasLength(1));
   });
 
   testWidgets('connect: a failed sign-in offers Try again; Cancel is null', (

@@ -167,7 +167,7 @@ class _DropboxConnectViewState extends State<DropboxConnectView> {
         ),
       );
       if (!mounted) return;
-      final account = await widget.accounts.add(
+      final account = await widget.accounts.connected(
         service: CloudService.dropbox,
         name: name,
         secret: jsonEncode(tokens.toJson()),

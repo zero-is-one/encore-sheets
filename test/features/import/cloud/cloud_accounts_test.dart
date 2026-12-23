@@ -141,6 +141,52 @@ void main() {
     expect(saved.readAsStringSync(), contains('Anna'));
   });
 
+  test('connecting the same login again keeps the account, whatever refers '
+      'to it', () async {
+    final store = CloudAccounts.load();
+    Future<CloudAccount> dropbox(String name, String secret) async {
+      // Ids are made of the time.
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      return store.connected(
+        service: CloudService.dropbox,
+        name: name,
+        secret: secret,
+      );
+    }
+
+    final anna = await dropbox('anna@example.com', 'one');
+    store.setSignedOut(anna.id, true);
+    final again = await dropbox('anna@example.com', 'two');
+    expect((again.id, again.signedOut), (anna.id, false));
+    expect(await store.secret(anna), 'two');
+    // As when it was signed in again from its place.
+    expect((await store.reconnect(anna, again)).id, anna.id);
+    expect(await store.secret(anna), 'two');
+
+    // Another one, and names two people may have.
+    final bo = await dropbox('bo@example.com', 'three');
+    final some = await dropbox('Dropbox', 'four');
+    final other = await dropbox('Dropbox', 'five');
+    expect({anna.id, bo.id, some.id, other.id}, hasLength(4));
+
+    // Signed in as Bo in Anna's place: Bo's account stays.
+    final now = await store.reconnect(anna, bo, known: true);
+    expect((now.id, now.name), (anna.id, 'bo@example.com'));
+    expect(await store.secret(anna), 'three');
+    expect(await store.secret(store.byId(bo.id)!), 'three');
+
+    Future<CloudAccount> server(String host, String name) => store.connected(
+      service: CloudService.nextcloud,
+      name: name,
+      server: 'https://$host/dav/anna/',
+      user: 'anna',
+      secret: 'password',
+    );
+    final home = await server('home', 'anna@home');
+    expect((await server('home', 'Anna (home)')).id, home.id);
+    expect((await server('work', 'anna@home')).server, contains('work'));
+  });
+
   test('marks an account signed out, and signs it back in in place', () async {
     final store = CloudAccounts.load();
     final old = await store.add(
