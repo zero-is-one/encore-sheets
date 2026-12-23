@@ -168,8 +168,14 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
     );
     _marks.bookmarks.add(b);
     _marks.bookmarksChanged();
-    setState(() => _editing = b);
+    _edit(b);
   }
+
+  /// [b]'s editor in place of the list, whose search starts over after.
+  void _edit(Bookmark b) => setState(() {
+    _editing = b;
+    _query = '';
+  });
 
   Future<void> _importOutline() async {
     final l10n = context.l10n;
@@ -315,7 +321,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
       wide: wide,
       here: bookmark == bookmarkAt(_marks.bookmarks, widget.page),
       onTap: () => _open(bookmark),
-      onEdit: () => setState(() => _editing = bookmark),
+      onEdit: () => _edit(bookmark),
     ),
   };
 
