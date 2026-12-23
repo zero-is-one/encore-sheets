@@ -10,6 +10,7 @@ import '../library/library.dart';
 import 'app_storage.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
+import 'library_replaced.dart';
 import 'restore_files.dart';
 
 part 'backup_zip.dart';

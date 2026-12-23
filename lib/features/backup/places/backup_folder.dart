@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
+import '../../../core/storage/library_replaced.dart';
 import '../../sync/cloud/sync_drive.dart';
 import 'checkpoints.dart';
 import 'library_pack.dart';
@@ -164,9 +165,6 @@ class BackupFolder {
   /// another device may still be uploading the backup that names it.
   static const grace = Duration(days: 7);
 
-  /// How long the copy from before a restore stays.
-  static const undo = Duration(days: 30);
-
   static const _atOnce = 4;
 
   static const _files = 'files/';
@@ -280,15 +278,16 @@ class BackupFolder {
 
   /// Deletes [deviceId]'s copies that [Checkpoints] doesn't keep (never
   /// one the user keeps, or whose name doesn't say when it was made), then
-  /// the files nothing names any more. The last one from before the library
-  /// was [replaced] by a restore stays for [undo], and [current] whatever
+  /// the files nothing names any more. The last one from before each time the
+  /// library was replaced stays for [LibraryReplaced.kept]: the one [undo]
+  /// names, or the newest from before that date. So does [current] whatever
   /// its date: an older one made while the clock was ahead has a later one.
   Future<void> prune(
     String deviceId, {
     required CheckpointEvery? every,
     required int keep,
     BackupCopy? current,
-    DateTime? replaced,
+    Map<DateTime, String?> undo = const {},
     DateTime? now,
   }) async {
     final made = {
@@ -296,10 +295,13 @@ class BackupFolder {
         if (nameOf(p) case (:final made, kept: false)) p: made,
     };
     final stay = Checkpoints.keep(made.values, every: every, keep: keep);
-    if (replaced != null &&
-        (now ?? DateTime.now()).difference(replaced) < undo) {
-      final before = made.values.where((t) => t.isBefore(replaced)).toList()
-        ..sort();
+    for (final MapEntry(key: at, value: copy) in undo.entries) {
+      if (!LibraryReplaced.recent(at, now: now)) continue;
+      if (made[copy] case final t?) {
+        stay.add(t);
+        continue;
+      }
+      final before = made.values.where((t) => t.isBefore(at)).toList()..sort();
       if (before.isNotEmpty) stay.add(before.last);
     }
     await _remove([

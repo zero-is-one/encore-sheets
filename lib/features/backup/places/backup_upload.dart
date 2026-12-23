@@ -169,7 +169,7 @@ Future<SavedCopy?> uploadBackup({
           every: place.spacing,
           keep: place.checkpoints,
           current: same ? before : now,
-          replaced: place.replaced,
+          undo: place.undo,
         );
       } on Object catch (e) {
         // The backup is made: old ones go next time.

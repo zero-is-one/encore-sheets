@@ -30,8 +30,13 @@ class RestoreFiles {
 
   /// Takes the files [old] (paths inside the library folder) out and moves
   /// [incoming] in from [staging]. Throws with the library as it was when
-  /// that can't be done.
-  void swap({required Iterable<String> old, required List<String> incoming}) {
+  /// that can't be done. [ready] is called once the old files are out, just
+  /// before the new library counts as the one there.
+  void swap({
+    required Iterable<String> old,
+    required List<String> incoming,
+    void Function()? ready,
+  }) {
     _leaving.createSync(recursive: true);
     final waited = Stopwatch()..start();
     try {
@@ -48,6 +53,7 @@ class RestoreFiles {
           }
         }
       }
+      ready?.call();
       _leaving.renameSync(_left.path);
     } on Object {
       _back();

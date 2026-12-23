@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/storage/library_replaced.dart';
 import '../../../core/storage/pending_files.dart';
 import '../../../core/storage/save_trouble.dart';
 import '../../import/cloud/cloud_accounts.dart';
@@ -141,6 +142,29 @@ class BackupPlaces extends ChangeNotifier {
   /// Reads what's saved on this device (again when the background backup
   /// may have changed it).
   void load() {
+    _readSettings();
+    if (_noteReplaced()) _save();
+  }
+
+  /// Notes in each place the copy to keep for each time the library was
+  /// replaced lately. Whether there was one to note.
+  bool _noteReplaced() {
+    final dates = LibraryReplaced.dates;
+    var noted = false;
+    for (final p in _places) {
+      p.undo.removeWhere((at, _) => !LibraryReplaced.recent(at));
+      for (final at in dates) {
+        if (p.undo.containsKey(at)) continue;
+        p
+          ..undo[at] = p.current
+          ..changed = true;
+        noted = true;
+      }
+    }
+    return noted;
+  }
+
+  void _readSettings() {
     final f = _settings;
     if (f == null || !f.existsSync()) return;
     // Changes that aren't in the file yet stay.
@@ -199,6 +223,7 @@ class BackupPlaces extends ChangeNotifier {
       final at = _places.indexWhere((p) => p.kind == PlaceKind.device);
       _places = [..._places]
         ..insert(at < 0 || !place.away ? _places.length : at, place);
+      _noteReplaced();
     }
     _prompted = true;
     _save();
@@ -251,7 +276,8 @@ class BackupPlaces extends ChangeNotifier {
       p
         ..where = where
         ..since = DateTime.now()
-        ..last = null;
+        ..last = null
+        ..current = null;
       _read.remove(id);
     }
     p
@@ -375,10 +401,9 @@ class BackupPlaces extends ChangeNotifier {
       _held--;
       if (changed) {
         for (final p in _places) {
-          p
-            ..changed = true
-            ..replaced = DateTime.now();
+          p.changed = true;
         }
+        _noteReplaced();
         _save();
       }
       unawaited(_work());
@@ -479,6 +504,7 @@ class BackupPlaces extends ChangeNotifier {
     if (made != null) {
       p
         ..last = DateTime.now()
+        ..current = BackupFolder.pathOf(made.copy)
         ..skipped = made.skipped
         ..changed = AppStorage.revision != readAt || _edits[p.id] != edits
         ..problem = null;
