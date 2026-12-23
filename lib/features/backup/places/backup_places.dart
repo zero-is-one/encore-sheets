@@ -373,11 +373,14 @@ class BackupPlaces extends ChangeNotifier {
     _save();
   }
 
+  /// Places the user goes on with: their problem counts as over once a save
+  /// really begins.
+  final _resumed = <String>{};
+
   /// Goes on with the place [id]: after [pause], or a problem.
   Future<bool> resume(String id, {bool cellular = false}) {
-    byId(id)
-      ?..paused = false
-      ..problem = null;
+    byId(id)?.paused = false;
+    _resumed.add(id);
     _save();
     return save(id, cellular: cellular);
   }
@@ -450,6 +453,7 @@ class BackupPlaces extends ChangeNotifier {
 
   Future<bool> _run(_Job job) async {
     final place = byId(job.place);
+    final resumed = _resumed.remove(job.place);
     if (place == null || !_ready) return false;
     final lock = BackupLock.take();
     if (lock == null) {
@@ -459,6 +463,10 @@ class BackupPlaces extends ChangeNotifier {
     _running = place.id;
     _stop = false;
     _doneBytes = _totalBytes = 0;
+    if (resumed && place.problem != null) {
+      place.problem = null;
+      _save();
+    }
     notifyListeners();
     final where = place.where;
     // What may be asked to go in from here on, or changed, may not be in it.

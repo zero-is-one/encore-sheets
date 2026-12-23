@@ -8,6 +8,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/library_check.dart';
+import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
@@ -334,6 +335,19 @@ void main() {
 
       await backup.save(id);
       expect(place().skipped, 0);
+    });
+
+    test('tried again when nothing can be saved, its problem stays', () async {
+      drive.error = const DriveError(DriveProblem.full);
+      await backup.save(id);
+      drive.error = null;
+      PendingFiles.shared.replace(['scores/1.pdf']);
+      addTearDown(() => PendingFiles.shared.replace(const []));
+      expect(await backup.resume(id), isFalse);
+      expect(BackupPlaces.stateOf(place()), PlaceState.failing);
+      PendingFiles.shared.replace(const []);
+      expect(await backup.resume(id), isTrue);
+      expect(BackupPlaces.stateOf(place()), PlaceState.ok);
     });
 
     test('starts again when a PDF changes or goes while it’s saved', () async {
