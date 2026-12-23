@@ -160,7 +160,7 @@ void main() {
     expect((again.id, again.signedOut), (anna.id, false));
     expect(await store.secret(anna), 'two');
     // As when it was signed in again from its place.
-    expect((await store.reconnect(anna, again)).id, anna.id);
+    expect((await store.reconnect(anna, again))!.id, anna.id);
     expect(await store.secret(anna), 'two');
 
     // Another one, and names two people may have.
@@ -169,10 +169,16 @@ void main() {
     final other = await dropbox('Dropbox', 'five');
     expect({anna.id, bo.id, some.id, other.id}, hasLength(4));
 
-    // Signed in as Bo in Anna's place: Bo's account stays.
-    final now = await store.reconnect(anna, bo, known: true);
-    expect((now.id, now.name), (anna.id, 'bo@example.com'));
-    expect(await store.secret(anna), 'three');
+    // Signed in as Bo in Anna's place: hers doesn't become his, whose
+    // folder two places would then clear.
+    store.setSignedOut(anna.id, true);
+    expect(await store.reconnect(anna, bo, known: true), isNull);
+    final still = store.byId(anna.id)!;
+    expect((still.name, still.signedOut), ('anna@example.com', true));
+    expect(await store.secret(anna), 'two');
+    // In one whose name says nothing, his may be the login.
+    final now = await store.reconnect(some, bo, known: true);
+    expect((now!.id, now.name), (some.id, 'bo@example.com'));
     expect(await store.secret(store.byId(bo.id)!), 'three');
 
     Future<CloudAccount> server(String host, String name) => store.connected(
@@ -209,7 +215,7 @@ void main() {
     );
     final back = await store.reconnect(store.byId(old.id)!, fresh);
 
-    expect(back.id, old.id);
+    expect(back!.id, old.id);
     expect(back.signedOut, isFalse);
     expect(back.name, 'Anna (cloud.example.com)');
     await AppStorage.flush();

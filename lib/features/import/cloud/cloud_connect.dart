@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_toast.dart';
 import 'cloud_accounts.dart';
 import 'cloud_service.dart';
 import 'dropbox/dropbox_drive.dart';
@@ -27,7 +29,8 @@ Future<CloudAccount?> connectCloud(
 }
 
 /// Signs a signed-out [account] in again, the same way it was connected.
-/// It keeps its id (sync folders refer to it). Null if cancelled.
+/// It keeps its id (sync folders refer to it). Null if cancelled, or when
+/// the sign-in was another connected account's.
 Future<CloudAccount?> reconnectCloud(
   BuildContext context,
   CloudAccount account, {
@@ -37,5 +40,13 @@ Future<CloudAccount?> reconnectCloud(
   final before = {for (final a in all.all) a.id};
   final fresh = await connectCloud(context, account.service, accounts: all);
   if (fresh == null) return null;
-  return all.reconnect(account, fresh, known: before.contains(fresh.id));
+  final back = await all.reconnect(
+    account,
+    fresh,
+    known: before.contains(fresh.id),
+  );
+  if (back == null && context.mounted) {
+    showAppToast(context, context.l10n.cloudRestoreWhereBody);
+  }
+  return back;
 }
