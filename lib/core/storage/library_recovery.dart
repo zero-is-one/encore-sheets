@@ -396,7 +396,8 @@ abstract final class LibraryRecovery {
             earlier?.aside != null
                 ? earlier!.restore
                 : RestoreLeft.read(AppStorage.root!.path),
-            known: known.values,
+            // With nothing to read there, its PDFs go by the copy's names.
+            known: known.isEmpty ? copy.values : known.values,
             copy: copy.values,
             brought: {...found.incoming, ...found.same},
           );

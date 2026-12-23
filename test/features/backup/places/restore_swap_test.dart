@@ -204,25 +204,36 @@ void main() {
     expect(j['renamed'], {'scores/2.pdf': 'scores/2-x.pdf'});
   });
 
-  test('closed right after a restore swapped the library, then recovered: '
-      'only its own music comes', () async {
-    RestoreSwap.delete = (_) => throw StateError('closed');
-    await expectLater(restore.start(cloud, copy), throwsStateError);
-    RestoreSwap.resetDelete();
-    restore.reset();
-    await AppStorage.flush();
-    await Backups.snapshot(Backups.beforeSync);
-    final zip = (await Backups.snapshots()).first.file;
-    await LibraryRecovery.restore(zip, nameFor: (id) => 'Recovered $id');
-    expect(pdf(RestoreSwap.marker).existsSync(), isFalse);
-    final r = restore = LibraryRestore(places: backup)..load();
-    await r.resume();
-    await done(r);
-    expect(musicOf(1), 'one');
-    expect(musicOf(2), 'two');
-    // Not deleted: it's a score of the recovered library now.
-    expect(musicOf(9), 'not in the backup');
-  });
+  for (final readable in [true, false]) {
+    test('closed right after a restore swapped the library, then recovered: '
+        'only its own music comes, the damaged one '
+        '${readable ? 'readable' : 'not'}', () async {
+      RestoreSwap.delete = (_) => throw StateError('closed');
+      await expectLater(restore.start(cloud, copy), throwsStateError);
+      RestoreSwap.resetDelete();
+      restore.reset();
+      await AppStorage.flush();
+      await Backups.snapshot(Backups.beforeSync);
+      final zip = (await Backups.snapshots()).first.file;
+      if (!readable) {
+        await Library.database!.customStatement(
+          'PRAGMA wal_checkpoint(TRUNCATE)',
+        );
+        await Library.close();
+        AppStorage.closeDatabase();
+        pdf('library.db').writeAsStringSync('no database' * 500);
+      }
+      await LibraryRecovery.restore(zip, nameFor: (id) => 'Recovered $id');
+      expect(pdf(RestoreSwap.marker).existsSync(), isFalse);
+      final r = restore = LibraryRestore(places: backup)..load();
+      await r.resume();
+      await done(r);
+      expect(musicOf(1), 'one');
+      expect(musicOf(2), 'two');
+      // Not deleted: it's a score of the recovered library now.
+      expect(musicOf(9), 'not in the backup');
+    });
+  }
 
   test('PDFs open in the reader: the restore goes through, no score shows '
       'the wrong music, and they go once closed', () async {
