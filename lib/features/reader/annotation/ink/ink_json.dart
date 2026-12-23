@@ -41,6 +41,18 @@ Map<String, Object?> inkToJson(Map<int, List<InkItem>> pages) => {
       ],
 };
 
+/// [i] as it is once saved and read again: its points are rounded.
+InkItem asSaved(InkItem i) {
+  final pages = <int, List<InkItem>>{};
+  inkFromJson(
+    pages,
+    inkToJson({
+      0: [i],
+    }),
+  );
+  return pages[0]!.single;
+}
+
 void inkFromJson(Map<int, List<InkItem>> pages, Map<String, Object?> j) {
   for (final e in j.entries) {
     final page = int.tryParse(e.key);

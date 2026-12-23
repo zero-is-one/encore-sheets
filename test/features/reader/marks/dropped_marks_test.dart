@@ -6,6 +6,7 @@ import 'package:encore_sheets/features/reader/annotation/annotation_session.dart
 import 'package:encore_sheets/features/reader/annotation/ink/ink_json.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/text_edit.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks_json.dart';
 import 'package:encore_sheets/features/reader/score_view/score_layout.dart';
@@ -181,6 +182,25 @@ void main() {
       s.startText(TextEdit.open(ink, 0, ink.on(0).last));
       s.textEdit!.controller.text = 'Breathe now';
       expect(on(synced([_note('Soft')])), ['Soft', 'Breathe now']);
+    });
+
+    test('finds a note placed since the app opened, not rounded yet', () {
+      const at = Offset(1 / 3, 2 / 3);
+      final placed = _note('Breathe').copyWith(points: const [at]);
+      old.setPage(0, [placed]);
+      s.startText(TextEdit.open(old, 0, placed));
+      s.textEdit!.controller.text = 'Breathe here';
+      expect(on(synced([placed, _note('Soft')])), ['Breathe here', 'Soft']);
+    });
+
+    test('tells a note from the same one on another layer', () {
+      SharedLayers.all.add(AnnotationLayer('Teacher', id: 2));
+      addTearDown(SharedLayers.reset);
+      final mine = _note('Breathe');
+      s.startText(TextEdit.open(old, 0, old.on(0).single));
+      s.textEdit!.controller.text = 'Breathe here';
+      final now = synced([mine.onLayer(2), mine]);
+      expect(on(now), ['Breathe', 'Breathe here']);
     });
 
     test('brings back no deleted note that wasn’t changed', () {

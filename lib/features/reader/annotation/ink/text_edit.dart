@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../layers/score_layers.dart';
 import '../rail/text_look.dart';
+import 'ink_json.dart';
 import 'ink_model.dart';
 
 /// A text note open in the inline editor on page [page]: a new one, or
@@ -136,7 +137,16 @@ class TextEdit extends ChangeNotifier {
   /// what was typed is a note of its own, and an untouched edit is nothing.
   void moveTo(ScoreInk now) {
     if (_original case final was?) {
-      final at = now.on(page).where((i) => i.kind == was.kind && _same(i, was));
+      // Both as saved: one drawn since the app opened isn't rounded yet.
+      final saved = asSaved(was);
+      final at = now
+          .on(page)
+          .where(
+            (i) =>
+                i.kind == was.kind &&
+                i.layer == was.layer &&
+                _same(asSaved(i), saved),
+          );
       _original = at.firstOrNull;
       if (at.isEmpty && _same(_draft, was)) controller.clear();
     }
