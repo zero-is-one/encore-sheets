@@ -270,7 +270,7 @@ class LibraryRestore extends ChangeNotifier {
     RestoreList list,
     String token,
     Set<String> keep,
-    Map<String, String> spare, {
+    Map<String, List<String>> spare, {
     List<StaleFile>? going,
   }) {
     final spared = RestoreSwap.stillOwned(spare);
@@ -356,7 +356,11 @@ class LibraryRestore extends ChangeNotifier {
           list,
           token,
           {...(j['keep']! as List).cast<String>()},
-          ((j['spare'] as Map?) ?? const {}).cast(),
+          {
+            for (final MapEntry(:key, :value)
+                in ((j['spare'] as Map?) ?? const {}).entries)
+              key as String: (value as List).cast<String>(),
+          },
           // A list an older version of the app wrote doesn't say.
           going: RestoreList.staleFrom(j['going']) ?? RestoreSwap.older(),
         );

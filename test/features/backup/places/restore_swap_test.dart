@@ -333,6 +333,43 @@ void main() {
       expect(pdf('scores/9.pdf').existsSync(), isFalse);
     });
 
+    test('stays when a sync gave the score another uid since', () async {
+      final s = Library.shared.byId(2);
+      final at = DateTime(2026, 5, 4, 3, 2, 1, 7);
+      await Library.replaceWith(
+        Library.fromJson({
+          'scores': [s.copyWith(addedAt: at).toJson()],
+        }),
+      );
+      await AppStorage.flush();
+      final id = backup.places.first.id;
+      expect(await backup.save(id), isTrue);
+      final made = (await (await backup.openFolder(cloud)).list()).first;
+      lacking = BackupCopy(
+        deviceId: made.deviceId,
+        deviceName: made.deviceName,
+        made: made.made,
+        scores: made.scores,
+        setlists: made.setlists,
+        schema: made.schema,
+        files: [
+          for (final f in made.files)
+            if (f.path != 'scores/2.pdf') f,
+        ],
+      );
+      Library.shared.renameScoreUid(
+        Library.shared.byId(2).uid,
+        'from-the-folder',
+      );
+      await AppStorage.flush();
+      expect(Library.shared.byId(2).uid, 'from-the-folder');
+      await restore.start(cloud, lacking);
+      await done(restore);
+      expect(Library.shared.byId(2).uid, isNot('from-the-folder'));
+      expect(restore.spared, 1);
+      expect(musicOf(2), 'two');
+    });
+
     test('goes when it’s another score’s by now', () async {
       Library.shared
         ..trashScores([2])
