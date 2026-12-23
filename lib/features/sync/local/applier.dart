@@ -42,6 +42,7 @@ import 'score_sections.dart';
 import 'section_stamper.dart';
 import 'stamp_sync.dart';
 
+part 'applier_meanwhile.dart';
 part 'applier_parts.dart';
 part 'applier_puts.dart';
 part 'applier_trashed.dart';
@@ -75,6 +76,20 @@ class LocalApplier {
 
   /// The scores that get changes, as they were before any, by uid.
   final _had = <String, Score>{};
+
+  /// Their practice settings then.
+  final _hadPractice = <String, Map<String, Object?>>{};
+
+  /// When the scores to be deleted, and their books and pieces, were edited
+  /// before any change ([_goingDates]), by uid.
+  final _hadGoing = <String, Map<String, String>>{};
+
+  /// Scores whose pages the user changed since this began: they keep them.
+  final _ownPages = <String>{};
+
+  /// Scores whose track has the page turns of the pages before
+  /// ([SidePlan.oldTurns]), by uid.
+  final _oldTurns = <String>{};
 
   /// Which of those were in the Trash.
   final _hadTrashed = <String>{};
@@ -125,6 +140,7 @@ class LocalApplier {
   ) async {
     _needed = _filesIn(plan);
     _carriesTurns = plan.audio;
+    _oldTurns.addAll(plan.oldTurns);
     await AppStorage.flush();
     await Backups.snapshot(
       Backups.beforeSync,
@@ -151,6 +167,10 @@ class LocalApplier {
       _parts.clear();
       _pagesTaken.clear();
       _had.clear();
+      _hadPractice.clear();
+      _hadGoing.clear();
+      _ownPages.clear();
+      _oldTurns.clear();
       _hadTrashed.clear();
       _hadGroups.clear();
       _versions.clear();
@@ -174,8 +194,12 @@ class LocalApplier {
     for (final op in plan.ops.whereType<PutScore>()) {
       if (puts.byUid(op.score.uid) case final s?) {
         _had[s.uid] = s;
+        _hadPractice[s.uid] = {...?AppStorage.read('practice/${s.id}')};
         if (lib.isTrashed(s.id)) _hadTrashed.add(s.uid);
       }
+    }
+    for (final op in plan.ops.whereType<TrashScore>()) {
+      _hadGoing[op.uid] = _goingDates(op, plan);
     }
     for (final op in plan.ops) {
       if (_groupOf(op) case final g?) _hadGroups[g] = _groupDate(lib, g);
@@ -214,6 +238,7 @@ class LocalApplier {
             _refresh();
           }
         case TrashScore(:final uid, :final at):
+          if (await _editedSince(op, plan)) continue;
           lib.trashSyncedScore(uid, at);
           changed++;
         case PutGroup(kind: GroupKind.library, :final group):
@@ -299,8 +324,9 @@ class LocalApplier {
       SectionStamper.quietlySync(() => PracticeTools.openFor(id)?.reload());
     }
     for (final id in _repaged) {
+      final old = _oldTurns.contains(Library.shared.tryById(id)?.uid);
       SectionStamper.quietlySync(
-        () => PracticeCues.keepSynced(id, track: _carriesTurns),
+        () => PracticeCues.keepSynced(id, track: _carriesTurns && !old),
       );
     }
     _repaged.clear();
@@ -316,6 +342,8 @@ class LocalApplier {
   /// dates, before these documents are written.
   Future<void> _saveEdits(List<String> docs) async {
     if (docs.any(SectionStamper.waiting)) await AppStorage.flush();
+    // Also of what was saved a moment ago.
+    SectionStamper.dateNow();
   }
 }
 

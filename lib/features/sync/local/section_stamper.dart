@@ -50,6 +50,9 @@ abstract final class SectionStamper {
   /// Whether document [name] has edits that weren't saved yet, so not dated.
   static bool waiting(String name) => _loud.contains(name);
 
+  /// Gives the dates of what was saved so far now, not in a moment.
+  static void dateNow() => _apply();
+
   /// Runs [f] without dating anything it saves.
   static T quietlySync<T>(T Function() f) {
     _quiet++;

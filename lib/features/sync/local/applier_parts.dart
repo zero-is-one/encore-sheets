@@ -7,22 +7,18 @@ extension on LocalApplier {
   Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
     if (puts.byUid(incoming.uid)?.id case final id?) {
-      await _saveEdits(['marks/$id', 'ink/$id', 'practice/$id']);
+      await _saveEdits(['marks/$id', 'ink/$id', 'practice/$id', 'midi']);
     }
     var parts = await _partsOf(puts, op, plan);
     if (_deletedSince(puts, incoming.uid) ||
-        incoming.isItem && _deletedSince(puts, incoming.parent)) {
+        incoming.isItem &&
+            (_deletedSince(puts, incoming.parent) ||
+                _ownPages.contains(incoming.parent))) {
       return false;
     }
     final existing = puts.byUid(incoming.uid);
-    // What the user edited since this began is the later, and goes by the
-    // next sync; not on pages that go.
-    if (_had[incoming.uid]?.edited case final had?
-        when !parts.containsKey(ScoreSection.document)) {
-      parts = {
-        for (final e in parts.entries)
-          if (existing?.edited[e.key] == had[e.key]) e.key: e.value,
-      };
+    if (existing != null) {
+      parts = _notEdited(existing, parts);
       if (parts.isEmpty) return false;
     }
     if (existing == null &&
@@ -42,27 +38,45 @@ extension on LocalApplier {
           uid: incoming.uid,
           addedAt: DateTime.now(),
         );
-    for (final MapEntry(key: section, value: v) in parts.entries) {
-      s = switch (section) {
-        ScoreSection.document => await _document(s, v),
-        ScoreSection.details => _details(s, v),
-        ScoreSection.groups => s.copyWith(
-          libraries: [
-            ...?((v.data as Map?)?['libraries'] as List?)?.cast<String>(),
-          ],
-        ),
-        // Only a date.
-        ScoreSection.display => s,
-        ScoreSection.midi => _midi(s, v),
-        ScoreSection.annotations => _annotations(s, v, plan),
-        ScoreSection.audio => await _audio(s, v),
-      };
-      // A track whose file isn't here yet: having none is no edit.
-      final none =
-          section == ScoreSection.audio &&
-          v.data != null &&
-          AppStorage.read('practice/${s.id}')?['track'] == null;
-      s = s.stamped([section], none ? DateTime.utc(1970) : v.at.toLocal());
+    final done = <ScoreSection>{};
+    try {
+      for (final MapEntry(key: section, value: v)
+          in <MapEntry<ScoreSection, SectionValue>>[
+            for (final e in parts.entries)
+              if (e.key != ScoreSection.audio) e,
+            // Last: its file may fail to come, and the rest is in then.
+            for (final e in parts.entries)
+              if (e.key == ScoreSection.audio) e,
+          ]) {
+        s = switch (section) {
+          ScoreSection.document => await _document(s, v),
+          ScoreSection.details => _details(s, v),
+          ScoreSection.groups => s.copyWith(
+            libraries: [
+              ...?((v.data as Map?)?['libraries'] as List?)?.cast<String>(),
+            ],
+          ),
+          // Only a date.
+          ScoreSection.display => s,
+          ScoreSection.midi => _midi(s, v),
+          ScoreSection.annotations => _annotations(s, v, plan),
+          ScoreSection.audio => await _audio(s, v),
+        };
+        // A track whose file isn't here yet: having none is no edit.
+        final none =
+            section == ScoreSection.audio &&
+            v.data != null &&
+            AppStorage.read('practice/${s.id}')?['track'] == null;
+        s = s.stamped([section], none ? DateTime.utc(1970) : v.at.toLocal());
+        done.add(section);
+      }
+    } on Object {
+      // Its new pages are here already: so is what was put on them.
+      if (existing != null && done.contains(ScoreSection.document)) {
+        if (parts.containsKey(ScoreSection.audio)) _keepsOldTurns(existing);
+        puts.put(s, was: _before(existing), sections: done);
+      }
+      rethrow;
     }
     if (existing == null) {
       // The parts it came without are as good as never set here: the first
@@ -75,16 +89,12 @@ extension on LocalApplier {
     if (existing != null && puts.lib.isTrashed(existing.id)) {
       puts.back(existing.id);
     }
-    puts.put(s, was: existing, sections: parts.keys.toSet());
+    puts.put(
+      s,
+      was: existing == null ? null : _before(existing),
+      sections: parts.keys.toSet(),
+    );
     return true;
-  }
-
-  /// Whether the user deleted score [uid] since this began: that's the
-  /// later, and goes by the next sync.
-  bool _deletedSince(_ScorePuts puts, String uid) {
-    if (!_had.containsKey(uid) || _hadTrashed.contains(uid)) return false;
-    final s = puts.byUid(uid);
-    return s == null || puts.lib.isTrashed(s.id);
   }
 
   /// The parts of [op]'s score that are put in.
@@ -122,39 +132,6 @@ extension on LocalApplier {
     if ((await fingerprints.of(rel))?.hash == pdf.hash) return;
     await keepEarlierVersion(s);
     PdfSources.shared.replaced(s.uid, null);
-  }
-
-  /// When what's on the pages of [s] and of its pieces was edited.
-  String _pagesDate(Score s) {
-    final lib = Library.shared;
-    return [
-      for (final x in [
-        lib.tryById(s.id) ?? s,
-        ...lib.itemsOf(s),
-        ...lib.trashedItemsOf(s),
-      ])
-        for (final section in const [
-          ScoreSection.details,
-          ScoreSection.annotations,
-        ])
-          x.editedAt(section),
-    ].join(' ');
-  }
-
-  /// Keeps [s] once more, as [doc] is about to replace its pages, when
-  /// they were marked since [_keepVersion].
-  Future<void> _keepEdits(Score s, SectionValue doc) async {
-    final lib = Library.shared;
-    await _saveEdits([
-      for (final x in [s, ...lib.itemsOf(s), ...lib.trashedItemsOf(s)]) ...[
-        'marks/${x.id}',
-        'ink/${x.id}',
-      ],
-    ]);
-    final had = _versions[s.uid];
-    if (had == null || had == _pagesDate(s)) return;
-    _versions[s.uid] = _pagesDate(s);
-    await _keepVersion(lib.tryById(s.id) ?? s, doc);
   }
 
   /// The library file with [s]'s PDF: one a restore couldn't put in place
@@ -326,7 +303,10 @@ extension on LocalApplier {
     }
     final practice = (d['practice'] as Map?)?.cast<String, Object?>();
     final doc = {...?AppStorage.read('practice/${s.id}')};
+    final had = _hadPractice[s.uid];
     for (final k in practiceDetailKeys) {
+      // Changed by the user since this began.
+      if (had != null && contentKey(doc[k]) != contentKey(had[k])) continue;
       if (practice?[k] case final v?) {
         doc[k] = v;
       } else {
