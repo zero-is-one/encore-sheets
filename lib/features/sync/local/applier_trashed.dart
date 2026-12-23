@@ -64,6 +64,45 @@ extension on LocalApplier {
     return out;
   }
 
+  /// What of [incoming] goes over [own], its copy in the Trash, when that
+  /// keeps its pages: they changed since, and the ones [incoming] is for
+  /// can't be had (the app's own snapshots hold no PDFs). What's on the
+  /// pages stays with them then.
+  Future<Map<ScoreSection, SectionValue>> _onPagesHere(
+    Score own,
+    SideScore incoming,
+  ) async {
+    const document = ScoreSection.document;
+    final theirs = incoming.sections[document];
+    final reader = SectionReader(
+      const StorageDocs(),
+      fingerprints.of,
+      StampMapper(),
+    );
+    final mine = await reader.read(own);
+    if (own.isItem) {
+      // A piece shows its book's pages.
+      if (_pagesTaken[incoming.parent] != false) return incoming.sections;
+    } else {
+      final here = mine[document];
+      if (theirs == null || _canShow(theirs) || !_hasPdf(here)) {
+        return incoming.sections;
+      }
+      // The same pages, only without their file.
+      if (theirs.at == here!.at &&
+          (theirs.data as Map?)?['pages'] == (here.data! as Map)['pages']) {
+        return incoming.sections;
+      }
+      _pagesTaken[own.uid] = false;
+    }
+    return {
+      for (final MapEntry(key: section, :value) in incoming.sections.entries)
+        if (partOnPages(section, value, mine[section]) case final v?
+            when !identical(v, mine[section]))
+          section: v,
+    };
+  }
+
   /// The markings sent for score [uid] ([theirs]) with those only its copy
   /// here has ([mine]): what the other device made since the deletion it
   /// may have made without them. [shared]: the layers all scores share.

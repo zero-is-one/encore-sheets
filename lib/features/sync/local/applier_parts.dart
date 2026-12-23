@@ -85,6 +85,9 @@ extension on LocalApplier {
       if (op.keepsNewer && puts.lib.isTrashed(existing.id)) {
         return _parts[op] = await _newerThan(existing, op.score, plan);
       }
+      if (puts.lib.isTrashed(existing.id)) {
+        return _parts[op] = await _onPagesHere(existing, op.score);
+      }
     } else if (existing != null &&
         !op.score.isItem &&
         sent.containsKey(ScoreSection.document)) {
