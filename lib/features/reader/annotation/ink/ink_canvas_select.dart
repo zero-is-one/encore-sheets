@@ -39,6 +39,14 @@ extension _Select on _InkCanvasState {
     _s.inkPreview.value = null;
   }
 
+  /// The resize being dragged is over, though the press goes on.
+  void _letGoResize() {
+    _resize = null;
+    _textResize = null;
+    if (_stylus) _droppedStylus = _pointer;
+    _pointer = null;
+  }
+
   Rect _selectionBounds() {
     final items = _pageInk;
     Rect? r;

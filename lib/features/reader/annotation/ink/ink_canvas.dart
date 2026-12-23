@@ -169,6 +169,8 @@ class _InkCanvasState extends State<InkCanvas> {
         preview.value = null;
         ink.setPage(page, shown.items);
       });
+      // The finger still down goes on sending its moves here.
+      _letGoResize();
     }
     super.dispose();
   }
