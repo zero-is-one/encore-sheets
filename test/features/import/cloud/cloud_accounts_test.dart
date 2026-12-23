@@ -176,10 +176,10 @@ void main() {
     final still = store.byId(anna.id)!;
     expect((still.name, still.signedOut), ('anna@example.com', true));
     expect(await store.secret(anna), 'two');
-    // In one whose name says nothing, his may be the login.
-    final now = await store.reconnect(some, bo, known: true);
-    expect((now!.id, now.name), (some.id, 'bo@example.com'));
-    expect(await store.secret(store.byId(bo.id)!), 'three');
+    // Nor does one whose name doesn't say whose it is.
+    expect(await store.reconnect(some, bo, known: true), isNull);
+    expect(store.byId(some.id)!.name, 'Dropbox');
+    expect(await store.secret(some), 'four');
 
     Future<CloudAccount> server(String host, String name) => store.connected(
       service: CloudService.nextcloud,

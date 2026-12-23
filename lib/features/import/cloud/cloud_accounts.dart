@@ -143,7 +143,7 @@ class CloudAccounts extends ChangeNotifier {
   /// the same service: [account] keeps its id (sync folders refer to it)
   /// and takes [fresh]'s login; [fresh] is dropped, unless it was [known]
   /// before. Returns the account; null, with nothing changed, when that's
-  /// another login than its own: two accounts would lead to one folder, and
+  /// another connected account's login: two accounts would lead to one folder, and
   /// each place in it would clear the other's backups.
   Future<CloudAccount?> reconnect(
     CloudAccount account,
@@ -168,12 +168,12 @@ class CloudAccounts extends ChangeNotifier {
     return updated;
   }
 
-  /// Whether [a] and [b] are surely two logins: a name that's no email
-  /// address says nothing.
+  /// Whether [a] and [b] may be two logins: a name that's no email address
+  /// says nothing.
   static bool _otherLogin(CloudAccount a, CloudAccount b) =>
       a.server != b.server ||
       a.user != b.user ||
-      a.server.isEmpty && a.name.contains('@') && a.name != b.name;
+      a.server.isEmpty && (!a.name.contains('@') || a.name != b.name);
 
   /// This device's accounts while a restore is under way, beside the
   /// library folder.
