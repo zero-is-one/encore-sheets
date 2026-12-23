@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/storage/app_storage.dart';
+import '../../../core/storage/save_trouble.dart';
 import '../../../core/storage/secret_store.dart';
 import 'cloud_service.dart';
 
@@ -146,6 +147,7 @@ class CloudAccounts extends ChangeNotifier {
   /// meanwhile: closed part way, the next launch merges them
   /// ([finishRestore]).
   Future<void> through(Future<void> Function() restore) async {
+    _dropping++;
     _aside?.writeAsStringSync(jsonEncode(_json()), flush: true);
     try {
       await restore();
@@ -170,10 +172,29 @@ class CloudAccounts extends ChangeNotifier {
     unawaited(_dropAside());
   }
 
-  /// Once they're saved with the others.
+  /// Raised by each [_dropAside], so an earlier one that still waits stops.
+  static int _dropping = 0;
+
+  /// Once they're saved with the others, however long that takes.
   static Future<void> _dropAside() async {
     final f = _aside;
+    final turn = ++_dropping;
     await AppStorage.flush();
+    final trouble = SaveTrouble.shared;
+    if (trouble.unsaved) {
+      void look() {
+        if (turn == _dropping && trouble.unsaved) return;
+        trouble.removeListener(look);
+        if (turn == _dropping) _delete(f);
+      }
+
+      trouble.addListener(look);
+      return;
+    }
+    if (turn == _dropping) _delete(f);
+  }
+
+  static void _delete(File? f) {
     try {
       if (f != null && f.existsSync()) f.deleteSync();
     } on FileSystemException catch (e) {

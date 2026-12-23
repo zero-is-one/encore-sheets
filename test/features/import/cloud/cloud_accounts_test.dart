@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/save_trouble.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
@@ -113,6 +114,31 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
     expect(aside.existsSync(), isFalse);
+  });
+
+  test('the accounts here stay kept while they cannot be saved after a '
+      'restore', () async {
+    addTearDown(SaveTrouble.shared.reset);
+    final store = CloudAccounts.load();
+    await store.add(service: CloudService.dropbox, name: 'Anna');
+    await AppStorage.flush();
+    final aside = File(
+      '${AppStorage.root!.parent.path}/cloud-accounts-here.json',
+    );
+    final saved = AppStorage.file('cloud-accounts.json');
+    // Nothing can be written over a folder.
+    await store.through(() async {
+      saved.deleteSync();
+      Directory('${saved.path}/x').createSync(recursive: true);
+    });
+    expect(SaveTrouble.shared.unsaved, isTrue);
+    expect(aside.existsSync(), isTrue);
+
+    Directory(saved.path).deleteSync(recursive: true);
+    await AppStorage.flush();
+    expect(SaveTrouble.shared.unsaved, isFalse);
+    expect(aside.existsSync(), isFalse);
+    expect(saved.readAsStringSync(), contains('Anna'));
   });
 
   test('marks an account signed out, and signs it back in in place', () async {
