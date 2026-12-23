@@ -160,6 +160,9 @@ class DeviceConnection {
     final id = _nextId++;
     final c = Completer<Map<String, Object?>>();
     _replies[id] = c;
+    // The connection may end while [m] is still being encoded, before anyone
+    // waits for the reply.
+    c.future.ignore();
     await _sendInBackground({...m, 'rq': id});
     final r = await (timeout == null ? c.future : c.future.timeout(timeout));
     if (r['t'] == 'error') {
