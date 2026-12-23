@@ -287,6 +287,25 @@ void main() {
     expect(setlist.asked.length, lessThan(12));
   });
 
+  testWidgets('half a screen back from the end is half a screen', (
+    tester,
+  ) async {
+    final documents = [_Document(1), _Document(3)];
+    final view = GlobalKey<ScoreViewState>();
+    await pump(tester, documents, view);
+    while (view.currentState!.scrollBy(0.5, onward: true)) {
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    final top = tester.getRect(pageOf(documents[1], 3)).top;
+    expect(view.currentState!.scrollBy(-0.5), isTrue);
+    await tester.pump();
+    expect(
+      tester.getRect(pageOf(documents[1], 3)).top,
+      moreOrLessEquals(top + 600),
+    );
+  });
+
   testWidgets('turns step from one piece onto the next', (tester) async {
     final documents = [_Document(1), _Document(1), _Document(1)];
     final view = GlobalKey<ScoreViewState>();
