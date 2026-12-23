@@ -24,6 +24,7 @@ import '../../reader/annotation/layers/annotation_layer.dart';
 import '../../reader/annotation/layers/shared_layers.dart';
 import '../../reader/marks/button_score.dart';
 import '../../reader/marks/score_marks.dart';
+import '../../reader/practice/practice_cues.dart';
 import '../../reader/practice/practice_tools.dart';
 import '../../reader/search/page_text_index.dart';
 import '../../reader/settings/prefs_store.dart';
@@ -76,6 +77,9 @@ class LocalApplier {
 
   /// Scores whose practice settings or track were written.
   final _practice = <int>{};
+
+  /// Scores that show other pages now, and pieces of them.
+  final _repaged = <int>{};
 
   /// The files this plan puts somewhere (received or here), by hash, and those of them that were in
   /// the library but had to make way for another (see [_setAside]).
@@ -239,6 +243,10 @@ class LocalApplier {
     for (final id in _practice) {
       SectionStamper.quietlySync(() => PracticeTools.openFor(id)?.reload());
     }
+    for (final id in _repaged) {
+      SectionStamper.quietlySync(() => PracticeCues.keepSynced(id));
+    }
+    _repaged.clear();
     SectionStamper.quietlySync(Library.shared.syncApplied);
     final reopen = _reopen;
     _reopen = null;

@@ -2,9 +2,12 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/library/earlier_versions.dart';
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/practice/practice_store.dart';
+import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -57,6 +60,69 @@ void main() {
       );
     },
   );
+
+  test('has the page turns of takes, which other pages than theirs '
+      'lose', () async {
+    List<Object?> turns(int page) => [
+      {'page': page, 'ms': 1000},
+    ];
+    await d.on('a');
+    final book = await d.import();
+    final piece = d.lib.addItem(book, title: 'A piece', from: 0, to: 1);
+    final track = {'path': 'audio/library/t.m4a', 'name': 't', 'ms': 9000};
+    AppStorage.file('audio/library/t.m4a')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([1, 2, 3]);
+    AppStorage.write('practice/${book.id}', {
+      'track': {...track, 'cues': turns(2)},
+    });
+    await AppStorage.flush();
+    await d.sync();
+    for (final open in [false, true]) {
+      await d.on('b');
+      await d.sync();
+      final here = d.lib.scoreByUid(book.uid)!;
+      Map<String, Object?> doc(Score s) => AppStorage.read('practice/${s.id}')!;
+      final tools = open ? PracticeTools(scoreId: here.id) : null;
+      const take = 'take:audio/1/take_1.m4a';
+      for (final s in [here, d.lib.scoreByUid(piece.uid)!]) {
+        AppStorage.write('practice/${s.id}', {
+          ...?AppStorage.read('practice/${s.id}'),
+          'cues': {take: turns(3), 'lib:other': turns(3)},
+        });
+      }
+      tools?.audio.setCues({...tools.audio.cueMap, 'lib:other': []});
+      tools?.audio.cueMap[take] = PracticeStore.cuesFromJson(turns(3));
+      await d.sync();
+      expect(doc(here)['cues'], contains(take));
+
+      // Its pages change, and with them the turns of its track.
+      await d.on('a');
+      final (page, music) = open ? (3, 101) : (1, 200);
+      AppStorage.write('practice/${book.id}', {
+        'track': {...track, 'cues': turns(page)},
+      });
+      await d.repage(d.lib.byId(book.id), Devices.music(music));
+      await d.sync();
+      await d.on('b');
+      await d.sync();
+      final now = doc(here);
+      expect((now['track']! as Map)['cues'], turns(page));
+      expect(now['cues'], anyOf(isNull, isNot(contains(take))));
+      expect(now['cues'], anyOf(isNull, isNot(contains('lib:other'))));
+      expect(doc(d.lib.scoreByUid(piece.uid)!)['cues'], isEmpty);
+      if (tools != null) {
+        expect(tools.audio.cueMap[take], isNull);
+        final key = tools.audio.currentKey!;
+        expect(tools.audio.cuesFor(key).single.page, page);
+      }
+      final kept = await EarlierVersions.shared.read(
+        EarlierVersions.shared.all.first,
+      );
+      expect((kept.marks['audioCues']! as Map)[take], turns(3));
+      tools?.dispose();
+    }
+  });
 
   test('holds its pieces and the buttons that open it as they were, '
       'whatever their titles', () async {

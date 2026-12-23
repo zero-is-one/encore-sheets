@@ -139,8 +139,16 @@ extension on LocalApplier {
       out = out.copyWith(file: asset);
     } else if (FileRef.inData(d, 'pdf') case final pdf?) {
       final rel = _ownFile(s) ?? 'scores/${s.id}.pdf';
+      final was = (await fingerprints.of(rel))?.hash;
       if (await _place(pdf, rel)) {
         out = out.copyWith(file: rel);
+        if (was != null && was != pdf.hash) {
+          final lib = Library.shared;
+          _repaged.addAll([
+            s.id,
+            for (final i in [...lib.itemsOf(s), ...lib.trashedItemsOf(s)]) i.id,
+          ]);
+        }
         Library.bumpRevision(s.id);
       }
     }
