@@ -17,7 +17,7 @@ class ScoreList extends StatelessWidget {
     required this.padding,
     required this.onOpen,
     this.onMenu,
-    this.trailing,
+    this.leading,
     this.wrapRow,
     this.onLongPress,
     this.openId,
@@ -47,8 +47,9 @@ class ScoreList extends StatelessWidget {
   /// A row's ⋯ button was tapped (see [ScoreListRow.onMenu]).
   final void Function(Score score, Rect anchor)? onMenu;
 
-  /// Ends each row in place of its ⋯ button ([ScoreListRow.trailing]).
-  final Widget Function(Score score)? trailing;
+  /// Starts each row ([ScoreListRow.leading]), e.g. with the setlist
+  /// editor's add button. These rows have no ⋯ button.
+  final Widget Function(Score score)? leading;
 
   /// Wraps each built row (e.g. to make it draggable).
   final Widget Function(Score score, Widget row)? wrapRow;
@@ -84,6 +85,9 @@ class ScoreList extends StatelessWidget {
     );
   }
 
+  /// With [leading], nothing takes up the ⋯ button's space.
+  Widget? get _trailing => leading == null ? null : const SizedBox.shrink();
+
   Widget _rows(List<Score> scores) {
     final selected = this.selected;
     return fixedRows(
@@ -98,7 +102,8 @@ class ScoreList extends StatelessWidget {
               selected: selected == null ? null : false,
               onTap: () {},
               onMenu: (_) {},
-              trailing: trailing?.call(scores.first),
+              leading: leading?.call(scores.first),
+              trailing: _trailing,
             ),
       row: (i) {
         final s = scores[i];
@@ -115,7 +120,8 @@ class ScoreList extends StatelessWidget {
             final menu? => (r) => menu(s, r),
             null => null,
           },
-          trailing: trailing?.call(s),
+          leading: leading?.call(s),
+          trailing: _trailing,
         );
         return wrapRow?.call(s, row) ?? row;
       },

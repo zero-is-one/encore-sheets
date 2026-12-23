@@ -92,7 +92,7 @@
 .fig-item { display: flex; align-items: center; gap: 10px; padding: 7px 4px; }
 .fig-item .fig-words { flex: 1; }
 .fig-item em { width: 14px; font-style: normal; text-align: center; color: #a3a5ae; }
-.fig-item b { color: #f5b841; font-size: 12px; }
+.fig-item b { flex: none; width: 18px; text-align: center; color: #f5b841; font-size: 12px; }
 .fig-item > svg, .fig-here svg { flex: none; width: 18px; fill: none; stroke: #a3a5ae; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .fig-item > .fig-cover { width: 27px; border-radius: 3px; stroke: none; }
 .fig-here { position: relative; display: flex; align-items: center; gap: 6px; padding: 6px 4px; color: #f5b841; font-size: 12px; white-space: nowrap; }
@@ -100,7 +100,7 @@
 .fig-here svg { stroke: #f5b841; width: 16px; }
 .fig-here .fig-pin { top: -12px; }
 .fig-block { display: block; }
-.fig-pin-end { top: -8px; left: auto; right: 3px; }
+.fig-pin-start { top: -8px; left: 13px; }
 .fig-list { position: relative; padding: 8px; border: 1px solid #3a3b42; border-radius: 12px; background: #15161b; }
 @container (max-width: 480px) {
   .fig-wide, .fig-order .fig-cover { display: none; }
