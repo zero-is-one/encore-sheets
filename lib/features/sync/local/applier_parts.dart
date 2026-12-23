@@ -38,7 +38,12 @@ extension on LocalApplier {
         ScoreSection.annotations => _annotations(s, v, plan),
         ScoreSection.audio => await _audio(s, v),
       };
-      s = s.stamped([section], v.at.toLocal());
+      // A track whose file isn't here yet: having none is no edit.
+      final none =
+          section == ScoreSection.audio &&
+          v.data != null &&
+          AppStorage.read('practice/${s.id}')?['track'] == null;
+      s = s.stamped([section], none ? DateTime.utc(1970) : v.at.toLocal());
     }
     if (existing == null) {
       // The parts it came without are as good as never set here: the first
