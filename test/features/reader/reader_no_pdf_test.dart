@@ -127,4 +127,33 @@ void main() {
     expect(home().title, 'Reel');
     await close(tester);
   });
+
+  testWidgets('a setlist opens on its next piece whose PDF is here', (
+    tester,
+  ) async {
+    final scores = await library(
+      tester,
+      ['Waltz', 'Reel', 'Jig'],
+      without: {0, 2},
+    );
+    final [waltz, reel, jig] = [for (final s in scores) s.id];
+    final lib = Library.shared..closeSetlist();
+    Setlist save(List<int> ids) =>
+        lib.saveSetlist(Setlist(id: 's', name: 'S', meta: '', scoreIds: ids));
+    // Slots count the pieces passed over, and one there twice.
+    final l = save([waltz, reel, jig, reel, jig]);
+    expect(l.firstEntry!.slot, 1);
+    expect(l.resumeEntry!.slot, 1);
+    lib.play(l.id, 3);
+    expect(l.resumeEntry!.slot, 3);
+    // None after it: the last before it.
+    lib.play(l.id, 5);
+    expect(l.resumeEntry!.slot, 3);
+    // None at all: where it was left, which says so.
+    final none = save([waltz, jig]);
+    lib.play(none.id, 2);
+    expect(none.resumeEntry!.slot, 1);
+    expect(none.firstEntry!.slot, 0);
+    await close(tester);
+  });
 }

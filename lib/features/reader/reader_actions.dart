@@ -127,14 +127,15 @@ extension _Actions on _ReaderScreenState {
         _setlistEditedSlot ??= _pieceSlot;
         _shareSetlist(result.setlist);
       case SetlistEditorAction.play:
-        final scores = result.setlist.scores;
-        if (scores.isEmpty) {
+        final first = result.setlist.firstEntry;
+        if (first == null) {
           return _showToast(context.l10n.readerAddScoreToPlay);
         }
         replaceReader(
           context,
-          scores.first,
+          first.score,
           setlist: result.setlist,
+          setlistSlot: first.slot,
           perform: result.perform,
         );
     }
