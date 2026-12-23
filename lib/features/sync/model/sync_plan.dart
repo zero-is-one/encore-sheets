@@ -78,11 +78,20 @@ class PutScore extends SyncOp {
 
 /// Moves score [uid] to the Trash (it was deleted [at]).
 class TrashScore extends SyncOp {
-  const TrashScore({required this.uid, required this.title, required this.at});
+  const TrashScore({
+    required this.uid,
+    required this.title,
+    required this.at,
+    this.parent = '',
+  });
 
   final String uid;
   final String title;
   final DateTime at;
+
+  /// The score a piece is from ('' otherwise). Only for the preview: it
+  /// isn't sent.
+  final String parent;
 
   @override
   Map<String, Object?> toJson() => {

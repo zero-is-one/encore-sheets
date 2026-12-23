@@ -163,7 +163,10 @@ extension on Planner {
   }
 
   void _trash(SyncSide side, SideScore x, DateTime at) {
-    plan.of(side).ops.add(TrashScore(uid: x.uid, title: x.title, at: at));
+    plan
+        .of(side)
+        .ops
+        .add(TrashScore(uid: x.uid, title: x.title, at: at, parent: x.parent));
     _log(SyncEventKind.trashing, name: x.title, uid: x.uid, side: side);
   }
 

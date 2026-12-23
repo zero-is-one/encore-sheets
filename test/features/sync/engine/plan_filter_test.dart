@@ -4,6 +4,7 @@ import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
 import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
+import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -89,6 +90,29 @@ void main() {
     expect(f.there.lanes[Lane.annotations], isEmpty);
     expect(plan.there.lanes[Lane.annotations], hasLength(1));
   });
+
+  test(
+    'a book stays when one of its pieces is left out of the Trash',
+    () async {
+      final plan = await Planner(
+        Snapshot(goneScores: {'a': t(5), 'i': t(5), 'b': t(5)}),
+        snap([score('a'), score('b'), score('i', parent: 'a')]),
+        twoWay,
+      ).run();
+      expect(plan.there.changes, 3);
+      final f = withoutLeftOut(plan, {
+        (side: SyncSide.there, lane: Lane.trash, uid: 'i'),
+      });
+      expect([for (final o in f.there.ops) (o as TrashScore).uid], ['b']);
+      expect(
+        [
+          for (final e in f.log)
+            if (e.kind == SyncEventKind.trashing) e.uid,
+        ],
+        ['b'],
+      );
+    },
+  );
 
   group('answers given ahead', () {
     final a = score(

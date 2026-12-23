@@ -13,7 +13,7 @@ typedef LeftOut = ({SyncSide side, Lane lane, String uid});
 /// takes the items made from it along; files, stamps and layers nothing
 /// uses any more are dropped. A score whose new pages are left out keeps
 /// what was made on its own ([holdPages]), and one whose markings are left
-/// out keeps the pages they're on.
+/// out keeps the pages they're on. A book stays when one of its pieces does.
 SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   if (out.isEmpty) return plan;
   final result = SyncPlan()..unanswered = plan.unanswered;
@@ -23,6 +23,10 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
     final from = plan.of(side);
     final to = result.of(side);
     final droppedNew = <String>{};
+    final books = {
+      for (final op in from.ops)
+        if (op is TrashScore && left(side, Lane.trash, op.uid)) op.parent,
+    };
     for (final op in from.ops) {
       if (op is PutScore &&
           op.isNew &&
@@ -50,7 +54,9 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
                 : PutScore(score.copyWith(sections: parts), isNew: false),
           );
         case TrashScore(:final uid):
-          if (!left(side, Lane.trash, uid)) to.ops.add(op);
+          if (!left(side, Lane.trash, uid) && !books.contains(uid)) {
+            to.ops.add(op);
+          }
         case PutGroup(group: SideGroup(:final uid)) || DeleteGroup(:final uid):
           if (!left(side, Lane.groups, uid)) to.ops.add(op);
         case ReUid():
@@ -131,6 +137,14 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
         side != null &&
         e.uid.isNotEmpty &&
         left(side, lane, e.uid)) {
+      continue;
+    }
+    if (e.kind == SyncEventKind.trashing &&
+        side != null &&
+        !result.of(side).ops.any((o) => o is TrashScore && o.uid == e.uid)) {
+      result.log.add(
+        SyncEvent(SyncEventKind.keptParent, name: e.name, side: side),
+      );
       continue;
     }
     result.log.add(e);
