@@ -46,6 +46,38 @@ class _Server {
 void main() {
   Uint8List text(String s) => Uint8List.fromList(s.codeUnits);
 
+  test('a new folder is made below the server\'s address', () async {
+    const root = '/remote.php/dav/files/ann/';
+    final folders = {root};
+    final client = MockClient((r) async {
+      final path = r.url.path;
+      if (!path.startsWith(root)) return http.Response('', 404);
+      switch (r.method) {
+        case 'PROPFIND':
+          return http.Response('', folders.contains(path) ? 207 : 404);
+        case 'MKCOL':
+          if (folders.contains(path)) return http.Response('', 405);
+          final up = path.substring(
+            0,
+            path.lastIndexOf('/', path.length - 2) + 1,
+          );
+          if (!folders.contains(up)) return http.Response('', 409);
+          folders.add(path);
+      }
+      return http.Response('', 201);
+    });
+    WebDavSyncDrive drive() => WebDavSyncDrive(
+      server: 'https://cloud.example/remote.php/dav/files/ann',
+      folder: '/Music/Encore',
+      client: client,
+    );
+    expect(await drive().prepare(), isTrue);
+    expect(folders, {root, '${root}Music/', '${root}Music/Encore/'});
+    expect(await drive().prepare(), isFalse);
+    await drive().write('scores/a.pdf', text('a'));
+    expect(folders, contains('${root}Music/Encore/scores/'));
+  });
+
   for (final (name, etag) in <(String, String? Function(int)?)>[
     ('without ETags', null),
     ('with weak ETags', (v) => 'W/"$v"'),

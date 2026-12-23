@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -23,12 +24,20 @@ class WebDavSyncDrive extends SyncDrive {
     this.password = '',
     http.Client? client,
   }) : _base = _folderUri(server, folder),
+       _server = _names(WebDavDrive.address(server)).length,
        _client = client ?? http.Client();
 
   final Uri _base;
+
+  /// How many of [_base]'s names are the account's server address.
+  final int _server;
   final String user;
   final String password;
   final http.Client _client;
+
+  static List<String> _names(Uri uri) => [
+    ...uri.pathSegments.where((s) => s.isNotEmpty),
+  ];
 
   static Uri _folderUri(String server, String folder) {
     final root = WebDavDrive.address(server);
@@ -120,22 +129,18 @@ class WebDavSyncDrive extends SyncDrive {
     final r = await _propfind(_base, depth: 0);
     if (r.statusCode < 300) return false;
     if (r.statusCode != 404) _fail(r.statusCode);
-    await _makeFolders(
-      _base.pathSegments.where((s) => s.isNotEmpty).toList(),
-      root: true,
-    );
+    // The server's address is there: a server may not answer for the folders
+    // above it.
+    final names = _names(_base);
+    final there = min(_server, max(0, names.length - 1));
+    await _makeFolders(names.sublist(0, there), names.sublist(there));
     return true;
   }
 
-  /// Makes each folder along [segs] (absolute when [root], else under the
-  /// sync folder).
-  Future<void> _makeFolders(List<String> segs, {bool root = false}) async {
-    final base = root ? _base.replace(pathSegments: const ['']) : _base;
-    final start = root
-        ? <String>[]
-        : _base.pathSegments.where((s) => s.isNotEmpty).toList();
+  /// Makes each folder along [segs], under [start].
+  Future<void> _makeFolders(List<String> start, List<String> segs) async {
     for (var i = 1; i <= segs.length; i++) {
-      final uri = base.replace(pathSegments: [...start, ...segs.take(i), '']);
+      final uri = _base.replace(pathSegments: [...start, ...segs.take(i), '']);
       final r = await _call('MKCOL', uri);
       // 405: already there.
       if (r.statusCode >= 300 && r.statusCode != 405) {
@@ -148,7 +153,9 @@ class WebDavSyncDrive extends SyncDrive {
 
   Future<void> _parents(String path) async {
     final segs = path.split('/').where((s) => s.isNotEmpty).toList();
-    if (segs.length > 1) await _makeFolders(segs.sublist(0, segs.length - 1));
+    if (segs.length > 1) {
+      await _makeFolders(_names(_base), segs.sublist(0, segs.length - 1));
+    }
   }
 
   Future<http.Response> _propfind(Uri uri, {required int depth}) => _call(
