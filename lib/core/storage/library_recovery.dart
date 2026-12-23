@@ -16,6 +16,7 @@ import 'backup.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
 import 'library_check.dart';
+import 'library_replaced.dart';
 import 'restore_files.dart';
 
 /// Why the library didn't open: its database is damaged, or gone while
@@ -259,6 +260,8 @@ abstract final class LibraryRecovery {
     final stamp = DateTime.now().toIso8601String().replaceAll(':', '.');
     final dir = Directory('${_base.path}${_sep}damaged$_sep$stamp')
       ..createSync(recursive: true);
+    // Backups keep the last copy of the library that's going.
+    LibraryReplaced.add(_base.path, DateTime.now());
     return dir.path;
   }
 

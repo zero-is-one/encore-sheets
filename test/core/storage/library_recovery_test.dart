@@ -240,6 +240,33 @@ void main() {
     expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'pdf 1');
   });
 
+  test('the backup from before a recovery outlives the backups after '
+      'it', () async {
+    PlaceDrives.debugDeviceFolder = Directory('${tmp.path}/backups');
+    addTearDown(() {
+      PlaceDrives.debugDeviceFolder = null;
+      BackupPlaces.shared = BackupPlaces();
+    });
+    await fill(2);
+    AppStorage.write('marks/1', {'key': 'kept'});
+    expect(await BackupPlaces.shared.save('device'), isTrue);
+    await quit();
+    wreck();
+    expect(await LibraryRecovery.open(dir: tmp), isNotNull);
+    await LibraryRecovery.rebuildFromPdfs(nameFor: _name);
+    // The app goes on from there.
+    BackupPlaces.shared = BackupPlaces()..load();
+    expect(BackupPlaces.shared.byId('device')!.changed, isTrue);
+    for (var i = 0; i < 3; i++) {
+      await fill(1);
+      expect(await BackupPlaces.shared.save('device'), isTrue);
+    }
+    final folder = await BackupPlaces.shared.openFolder(
+      BackupPlaces.shared.byId('device')!.where,
+    );
+    expect([for (final c in await folder.list()) c.scores], [5, 2]);
+  });
+
   test('a library or a copy from a newer version is refused, not changed '
       'nor called damaged', () async {
     await fill(1);
