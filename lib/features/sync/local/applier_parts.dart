@@ -158,11 +158,34 @@ extension on LocalApplier {
     Library.filesReplacing?.call();
     await source.copy(tmp.path);
     await _setAside(rel, target);
-    if (target.existsSync()) await target.delete();
+    if (target.existsSync()) await _deleteOpen(target);
     await tmp.rename(target.path);
     forgetReplaced(target);
     fingerprints.record(rel, ref.hash);
     return true;
+  }
+
+  /// Deletes [target], which may be the PDF in the reader: Windows doesn't
+  /// delete a file that's open, so the reader lets go of it then, until
+  /// [_refresh].
+  Future<void> _deleteOpen(File target) async {
+    for (var tries = 0; ; tries++) {
+      try {
+        await target.delete();
+        return;
+      } on FileSystemException catch (e) {
+        // ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION.
+        if (tries == 20 || !const {32, 33}.contains(e.osError?.errorCode)) {
+          rethrow;
+        }
+        if (_reopen == null) {
+          _reopen = OpenDocuments.close();
+          PageTextIndex.performing(this, true);
+        }
+        // Closing takes a moment.
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
   }
 
   /// The hash of every file [plan] puts somewhere: also the ones it lists

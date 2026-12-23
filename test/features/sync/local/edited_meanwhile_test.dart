@@ -72,25 +72,26 @@ void main() {
       },
       fingerprints: LocalSide().fingerprints,
     ).apply(
-      SidePlan()..ops.addAll([
-        PutScore(
-          SideScore(uid: s.uid, title: s.title, sections: parts),
-          isNew: false,
-        ),
-        PutScore(
-          SideScore(
-            uid: 'new',
-            title: 'New',
-            sections: {
-              ScoreSection.document: value({
-                'pages': 1,
-                'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
-              }),
-            },
+      SidePlan()
+        ..ops.addAll([
+          PutScore(
+            SideScore(uid: s.uid, title: s.title, sections: parts),
+            isNew: false,
           ),
-          isNew: true,
-        ),
-      ]),
+          PutScore(
+            SideScore(
+              uid: 'new',
+              title: 'New',
+              sections: {
+                ScoreSection.document: value({
+                  'pages': 1,
+                  'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
+                }),
+              },
+            ),
+            isNew: true,
+          ),
+        ]),
     );
     await AppStorage.flush();
   }
@@ -116,11 +117,9 @@ void main() {
   test('a score deleted while its markings come stays in the Trash', () async {
     final s = await import(251);
     final lib = Library.shared;
-    await sync(
-      s,
-      {ScoreSection.annotations: value(ink(0.1))},
-      () => lib.trashScores([s.id]),
-    );
+    await sync(s, {
+      ScoreSection.annotations: value(ink(0.1)),
+    }, () => lib.trashScores([s.id]));
     expect(lib.liveScore(s.id), isNull);
     expect(lib.trash.single.score.annotated, isTrue);
   });
@@ -132,11 +131,9 @@ void main() {
     final lib = Library.shared;
     final before = lib.byId(other.id).editedAt(ScoreSection.annotations);
     await Future<void>.delayed(const Duration(milliseconds: 5));
-    await sync(
-      s,
-      {ScoreSection.annotations: value(ink(0.1))},
-      () => AppStorage.write('ink/${other.id}', ink(0.2)),
-    );
+    await sync(s, {
+      ScoreSection.annotations: value(ink(0.1)),
+    }, () => AppStorage.write('ink/${other.id}', ink(0.2)));
     DateTime dated(Score x) =>
         lib.byId(x.id).editedAt(ScoreSection.annotations);
     expect(dated(other).isAfter(before), isTrue);

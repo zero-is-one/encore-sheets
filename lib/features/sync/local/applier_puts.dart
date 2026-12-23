@@ -30,8 +30,9 @@ class _ScorePuts {
     _byUid[s.uid] = s;
   }
 
-  /// Puts the scores waiting into the library, each over what it is by now.
-  void flush() {
+  /// Puts the scores waiting into the library, each over what it is by now;
+  /// without the new ones if not [added].
+  void flush({bool added = true}) {
     if (_pending.isEmpty) return;
     final puts = <Score>[];
     for (final MapEntry(key: id, value: p) in _pending.entries) {
@@ -39,7 +40,7 @@ class _ScorePuts {
       final now = lib.tryById(id);
       if (was == null || now == null) {
         // One erased meanwhile stays so.
-        if (was == null) puts.add(score);
+        if (was == null && added) puts.add(score);
         continue;
       }
       final s = identical(now, was) ? score : _onto(now, was, score, sections);

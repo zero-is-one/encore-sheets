@@ -10,6 +10,7 @@ import '../../../core/models/score_category.dart';
 import '../../../core/models/score_section.dart';
 import '../../../core/models/setlist.dart';
 import '../../../core/models/setlist_folders.dart';
+import '../../../core/pdf/open_documents.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/storage/backup_parts.dart';
@@ -23,6 +24,7 @@ import '../../reader/annotation/layers/shared_layers.dart';
 import '../../reader/marks/button_score.dart';
 import '../../reader/marks/score_marks.dart';
 import '../../reader/practice/practice_tools.dart';
+import '../../reader/search/page_text_index.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../trash/earlier_version_actions.dart';
 import '../engine/hold_pages.dart';
@@ -79,6 +81,9 @@ class LocalApplier {
   final _aside = <String, File>{};
   Directory? _asideDir;
 
+  /// Opens the PDFs that were closed to replace one again ([_deleteOpen]).
+  void Function()? _reopen;
+
   /// Applies [plan]. Returns how many scores, setlists, libraries and
   /// papers changed.
   Future<int> apply(SidePlan plan) async {
@@ -95,8 +100,14 @@ class LocalApplier {
           .where((o) => Library.shared.scoreByUid(o.score.uid) == null)
           .length,
     );
+    final puts = _ScorePuts(Library.shared);
     try {
-      return await _apply(plan);
+      return await _apply(plan, puts);
+    } on Object {
+      // What was done stays: scores here go with the files they got.
+      puts.flush(added: false);
+      _refresh();
+      rethrow;
     } finally {
       _aside.clear();
       _parts.clear();
@@ -111,9 +122,8 @@ class LocalApplier {
     }
   }
 
-  Future<int> _apply(SidePlan plan) async {
-    final lib = Library.shared;
-    final puts = _ScorePuts(lib);
+  Future<int> _apply(SidePlan plan, _ScorePuts puts) async {
+    final lib = puts.lib;
     var changed = 0;
     final renamed = <String, String>{};
     for (final ReUid(:from, :to) in plan.ops.whereType<ReUid>()) {
@@ -145,6 +155,11 @@ class LocalApplier {
           break;
         case PutScore():
           if (await _putScore(puts, op, plan)) changed++;
+          if (_reopen != null) {
+            // What's open shows its new pages with what's on them.
+            puts.flush();
+            _refresh();
+          }
         case TrashScore(:final uid, :final at):
           lib.trashSyncedScore(uid, at);
           changed++;
@@ -190,18 +205,28 @@ class LocalApplier {
     }
     // Layers the ink just written is on, made on the other side.
     if (SharedLayers.adopt(plan.layers)) PrefsStore.save();
-    ScoreMarks.clearCache();
-    ScoreInk.clearCache();
-    for (final id in _practice) {
-      SectionStamper.quietlySync(() => PracticeTools.openFor(id)?.reload());
-    }
-    SectionStamper.quietlySync(lib.syncApplied);
+    _refresh();
     await fingerprints.save();
     // Every document written above lands in one transaction, on the
     // library's background connection.
     await AppStorage.flush();
     lib.releaseScoreIds();
     return changed;
+  }
+
+  /// Has what's open show what was written.
+  void _refresh() {
+    ScoreMarks.clearCache();
+    ScoreInk.clearCache();
+    for (final id in _practice) {
+      SectionStamper.quietlySync(() => PracticeTools.openFor(id)?.reload());
+    }
+    SectionStamper.quietlySync(Library.shared.syncApplied);
+    final reopen = _reopen;
+    _reopen = null;
+    if (reopen == null) return;
+    PageTextIndex.performing(this, false);
+    reopen();
   }
 
   /// Saves the user's own edits of [docs] made while this runs, with their
