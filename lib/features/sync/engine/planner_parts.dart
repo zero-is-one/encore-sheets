@@ -56,7 +56,13 @@ extension on Planner {
         _mergeInk(a, b, pdfFrom, writes);
         continue;
       }
-      final winner = await _settle(a, section, va, vb);
+      final winner = await _settle(
+        a,
+        section,
+        va,
+        vb,
+        edited: _editedOne(a, b, section),
+      );
       if (section == ScoreSection.document) pdfFrom = winner;
       if (winner == null) continue;
       _write(a, b, section, winner, writes);
@@ -65,12 +71,14 @@ extension on Planner {
   }
 
   /// Which side's [section] of [score] wins: [va] here or [vb] there.
+  /// [edited]: see [_editedOne].
   Future<SyncSide?> _settle(
     SideScore score,
     ScoreSection section,
     SectionValue? va,
-    SectionValue? vb,
-  ) => _decide(
+    SectionValue? vb, {
+    SyncSide? edited,
+  }) => _decide(
     MergeQuestion(
       kind: QuestionKind.section,
       uid: score.uid,
@@ -81,13 +89,15 @@ extension on Planner {
       hereAt: va?.at,
       thereAt: vb?.at,
     ),
-    changed: section == ScoreSection.annotations
-        ? _onlyInkChanged(score.uid, va, vb)
-        : Planner._onlyChanged(
-            _was(score.uid, SyncMemory.partName(section, options.audio)),
-            va?.shortKey ?? '',
-            vb?.shortKey ?? '',
-          ),
+    changed:
+        edited ??
+        (section == ScoreSection.annotations
+            ? _onlyInkChanged(score.uid, va, vb)
+            : Planner._onlyChanged(
+                _was(score.uid, SyncMemory.partName(section, options.audio)),
+                va?.shortKey ?? '',
+                vb?.shortKey ?? '',
+              )),
   );
 
   /// Writes the [winner]'s [section] over the other side's, if that may
@@ -179,6 +189,7 @@ extension on Planner {
       there: (value: vb, name: thereName, shared: there.layers.keys.toSet()),
       was: _inkWas(a.uid),
       now: now,
+      edited: _editedOne(a, b, section),
       shown: shown,
       pages: _pagesOf(shown == SyncSide.there ? b : a),
     );
