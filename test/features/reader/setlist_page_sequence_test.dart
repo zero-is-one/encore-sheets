@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:encore_sheets/core/pdf/page_shapes.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/score_view/page_turn_math.dart';
@@ -57,7 +59,65 @@ class _Pieces extends SetlistPieces {
   PdfDocumentListenable resolve(Score score) => pdf;
 }
 
+/// A PDF that opens when told to.
+class _SlowPdf extends _SharedPdf {
+  final opened = Completer<void>();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName != #load) return super.noSuchMethod(invocation);
+    return opened.future.then((_) {
+      if (listeners.isNotEmpty) document = _Doc(3);
+    });
+  }
+}
+
+/// Twenty entries, of which the second is a PDF of its own ([second]).
+class _TwoPdfs extends _Pieces {
+  _TwoPdfs(this.second, Library lib)
+    : super(
+        Setlist(
+          id: 'two',
+          name: 'Two',
+          meta: '',
+          scoreIds: [
+            lib.scores.first.id,
+            lib.scores.last.id,
+            ...List.filled(18, lib.scores.first.id),
+          ],
+        ),
+      );
+  final _SharedPdf second;
+  @override
+  PdfDocumentListenable resolve(Score score) =>
+      score.id == scores[1].id ? second : pdf;
+}
+
 void main() {
+  testWidgets('a jump while a turn waits for a piece leaves it whole', (
+    tester,
+  ) async {
+    final lib = Library.shared = Library.sample();
+    addTearDown(() {
+      PageShapes.reset();
+      Library.shared = Library.sample();
+    });
+    final second = _SlowPdf();
+    final pieces = _TwoPdfs(second, lib)..focus(0);
+    await tester.pump();
+    final waiting = pieces.ensureAvailable(1);
+    pieces.focus(15);
+    await tester.pump();
+    second.opened.complete();
+    await waiting;
+    expect(pieces.documentAt(1), isNull);
+    expect(pieces.failed(1), isFalse);
+    pieces.focus(1);
+    await tester.pump();
+    expect(pieces.pagesIn(1), 3);
+    pieces.dispose();
+  });
+
   testWidgets('a quick reversal retains warm PDFs until memory pressure', (
     tester,
   ) async {

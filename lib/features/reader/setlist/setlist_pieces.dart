@@ -173,8 +173,11 @@ class SetlistPieces extends ChangeNotifier
       _opening[i] = null;
     }
     prioritize(i);
+    final open = _docs[i];
     await _opening[i];
-    if (!_disposed && documentAt(i) == null) {
+    // Let go while waiting (a jump elsewhere), it hasn't failed.
+    if (open == null || !identical(_docs[i], open)) return;
+    if (!_disposed && open.document == null) {
       _failed.add(i);
       _loaded();
     }
