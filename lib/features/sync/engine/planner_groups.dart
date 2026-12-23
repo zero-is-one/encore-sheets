@@ -262,10 +262,12 @@ extension on Planner {
     DateTime? goneAt,
   ) async {
     final other = side.other;
-    // Unchanged since the last sync, the deletion is what's new.
+    // Unchanged since the last sync, the deletion is what's new; unless it
+    // was recovered after that.
     final untouched =
         goneAt != null &&
         options.rule == MergeRule.newest &&
+        !(g.recovered?.isAfter(goneAt) ?? false) &&
         _untouchedGroup(kind, g);
     final deleted =
         goneAt != null && (untouched || goneAt.isAfter(g.lastEdited));

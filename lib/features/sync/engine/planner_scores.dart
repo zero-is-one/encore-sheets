@@ -58,9 +58,14 @@ extension on Planner {
   /// it never had it, as far as it knows).
   Future<void> _oneSide(SyncSide side, SideScore x, DateTime? goneAt) async {
     final other = side.other;
-    // Unchanged since the last sync, the deletion is what's new.
+    // Unchanged since the last sync, the deletion is what's new; unless it
+    // was recovered after that.
+    final back = x.sections[ScoreSection.display]?.at;
     final untouched =
-        goneAt != null && options.rule == MergeRule.newest && _untouched(x);
+        goneAt != null &&
+        options.rule == MergeRule.newest &&
+        !(back?.isAfter(goneAt) ?? false) &&
+        _untouched(x);
     final deleted =
         goneAt != null && (untouched || goneAt.isAfter(x.lastEdited));
     if (goneAt != null && options.rule == MergeRule.newest && !untouched) {

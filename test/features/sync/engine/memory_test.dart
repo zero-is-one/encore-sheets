@@ -62,6 +62,45 @@ void main() {
     expect(edited.there.ops.single, isA<PutScore>());
   });
 
+  test('unless it was recovered after the deletion', () async {
+    SideScore piece({DateTime? recovered}) {
+      final s = score('a');
+      return s.copyWith(
+        sections: {
+          ...s.sections,
+          ScoreSection.display: SectionValue(at: recovered ?? t(1), data: null),
+        },
+      );
+    }
+
+    final gig = SideGroup(uid: 'g', name: 'Gig', at: t(1), data: const {});
+    Snapshot dev(SideScore s, SideGroup g) =>
+        Snapshot(scores: {'a': s}, setlists: {'g': g});
+    final memory = (await sync(dev(piece(), gig), dev(piece(), gig))).memory;
+    // Deleted there, and heard of here through another device.
+    final gone = Snapshot(
+      scores: {},
+      goneScores: {'a': t(5)},
+      goneSetlists: {'g': t(5)},
+    );
+    final p = await plan(
+      dev(piece(recovered: t(6)), gig.recoveredAt(t(6))),
+      gone,
+      memory: memory,
+    );
+    expect(p.here.ops, isEmpty);
+    expect(p.there.ops.whereType<PutScore>(), hasLength(1));
+    expect(p.there.ops.whereType<PutGroup>(), hasLength(1));
+    // Recovered before it.
+    final before = await plan(
+      dev(piece(recovered: t(4)), gig.recoveredAt(t(4))),
+      gone,
+      memory: memory,
+    );
+    expect(before.here.ops.whereType<TrashScore>(), hasLength(1));
+    expect(before.here.ops.whereType<DeleteGroup>(), hasLength(1));
+  });
+
   test('three devices through one folder', () async {
     Snapshot dev(Map<String, Object?> ink, int at) =>
         snap([marked(ink, at: at)]);
