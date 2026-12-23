@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
@@ -107,6 +108,17 @@ void main() {
       final p = _place(PlaceKind.device);
       expect(t.due(p), isFalse);
       expect(t.due(p, away: true), isFalse);
+    });
+
+    test('also after the clock was set back', () {
+      final p = _place(PlaceKind.cloud);
+      final t = SaveTiming()..look(3);
+      withClock(
+        Clock.fixed(DateTime.now().subtract(const Duration(days: 1))),
+        () {
+          expect(t.due(p), isTrue);
+        },
+      );
     });
 
     test('and what the save itself wrote is no change', () {

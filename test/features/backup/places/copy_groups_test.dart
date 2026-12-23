@@ -10,6 +10,8 @@ import 'package:encore_sheets/features/backup/places/folder_drive.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'memory_drive.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -135,6 +137,31 @@ void main() {
         (CopyKind.checkpoint, true),
       ],
     );
+  });
+
+  test('one dated later than now is never the latest', () async {
+    DateTime day(int d) => DateTime.now().add(Duration(days: d));
+    final copies = [copy(day(3)), copy(day(-1)), copy(day(-9))];
+    final groups = groupCopies({place(PlaceKind.cloud, 'a'): copies});
+    expect(
+      [for (final g in groups) (g.kind, g.copy)],
+      [
+        (CopyKind.latest, copies[1]),
+        (CopyKind.checkpoint, copies[0]),
+        (CopyKind.checkpoint, copies[2]),
+      ],
+    );
+    final folder = BackupFolder(MemoryDrive());
+    await folder.open();
+    for (final c in copies) {
+      await folder.add(c);
+    }
+    expect(await folder.latest(DeviceId.current), same(copies[1]));
+    // Still found when there's nothing else.
+    final only = groupCopies({
+      place(PlaceKind.cloud, 'a'): [copies.first],
+    });
+    expect(only.single.kind, CopyKind.latest);
   });
 
   group('a folder on a disk', () {

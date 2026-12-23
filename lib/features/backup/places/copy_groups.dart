@@ -47,14 +47,21 @@ class CopyGroup {
 /// copies the user kept, and the checkpoints, each newest first. Places are saved
 /// to one after the other, so copies of one day are the same copy; ones the
 /// user kept are the same when they were asked for together. The ones in a
-/// manual place are backups of their own, also several on one day.
+/// manual place are backups of their own, also several on one day. A copy
+/// dated later than now, made while the clock was ahead, is no device's
+/// latest, unless there's no other.
 List<CopyGroup> groupCopies(Map<BackupPlace, List<BackupCopy>> found) {
+  final at = DateTime.now();
+  bool ahead(BackupCopy c) => c.made.isAfter(at);
   final latest = <String, BackupCopy>{};
   for (final copies in found.values) {
     for (final c in copies) {
       if (c.kept) continue;
       final now = latest[c.deviceId];
-      if (now == null || c.made.isAfter(now.made)) latest[c.deviceId] = c;
+      if (now == null ||
+          (ahead(c) == ahead(now) ? c.made.isAfter(now.made) : ahead(now))) {
+        latest[c.deviceId] = c;
+      }
     }
   }
   final groups = <Object, (CopyKind, List<CopyAt>)>{};
@@ -67,9 +74,11 @@ List<CopyGroup> groupCopies(Map<BackupPlace, List<BackupCopy>> found) {
         (kind, day) = (CopyKind.kept, c.made.millisecondsSinceEpoch);
       } else {
         // A place that fell behind has an older one: that's no latest.
-        final last = latest[c.deviceId]!.made;
+        final newestOf = latest[c.deviceId]!;
+        final last = newestOf.made;
         final byHand = place.manual && c.deviceId == DeviceId.current;
         final current =
+            ahead(c) == ahead(newestOf) &&
             newest.add(c.deviceId) &&
             _day(c.made) == _day(last) &&
             // One made by hand may lack most of the day.

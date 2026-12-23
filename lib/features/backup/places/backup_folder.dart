@@ -247,10 +247,14 @@ class BackupFolder {
     return out..sort((a, b) => b.made.compareTo(a.made));
   }
 
-  /// [deviceId]'s copy that's kept current; null when there's none.
+  /// [deviceId]'s copy that's kept current; null when there's none. (One
+  /// dated later than now isn't: the clock was ahead.)
   Future<BackupCopy?> latest(String deviceId) async {
     for (final p in _paths(deviceId)) {
-      if (nameOf(p)?.kept ?? true) continue;
+      final name = nameOf(p);
+      if (name == null || name.kept || name.made.isAfter(DateTime.now())) {
+        continue;
+      }
       return _read(p);
     }
     return null;

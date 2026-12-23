@@ -102,7 +102,11 @@ class _WelcomeRestoreState extends State<WelcomeRestore> {
     setState(() {
       _error = error;
       _backups = groupCopies({_placeAt(where): found});
-      _chosen = found.firstOrNull;
+      final now = DateTime.now();
+      // One dated later was made while the clock was ahead.
+      _chosen =
+          found.where((c) => !c.made.isAfter(now)).firstOrNull ??
+          found.firstOrNull;
       _step = _Step.found;
     });
   }
