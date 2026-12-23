@@ -26,6 +26,10 @@ extension on Planner {
         await _details(a, b, pages, writes);
         continue;
       }
+      if (section == ScoreSection.groups && _piecewise) {
+        _scoreLibraries(a, b, writes);
+        continue;
+      }
       final va = _view(section, a.sections[section]);
       final vb = _view(section, b.sections[section]);
       // A part one side lacks counts as empty.

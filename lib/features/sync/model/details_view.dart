@@ -46,20 +46,44 @@ Map<String, Object?> marksView(Object? doc) => {
         '$key': value,
 };
 
-/// The pieces of details [data]: the score's fields, its marks, and its
-/// metronome and tuner.
+/// The values a score with details [data] has, by category uid.
+Map<String, Object?> categoryValuesIn(Object? data) => {
+  if (data case {'categories': final Map<Object?, Object?> m})
+    for (final MapEntry(:key, :value) in m.entries)
+      if (value is List && value.isNotEmpty) '$key': value,
+};
+
+/// Where the pieces of details with values in a category start.
+const categoryValuesPiece = 'values/';
+
+/// The pieces of details [data]: the score's fields, its values in each
+/// category, its marks, and its metronome and tuner.
 Pieces detailsPieces(Object? data) {
   final d = data is Map ? data : const <Object?, Object?>{};
   final marks = marksView(d['marks']);
   final practice = practiceView(d['practice'], d['key']);
   final fields = {
     for (final e in d.entries)
-      if (e.key != 'marks' && e.key != 'practice') e.key: e.value,
+      if (!const {'marks', 'practice', 'categories'}.contains(e.key))
+        e.key: e.value,
   };
   return {
     piecesKnown: '',
     if (fields.isNotEmpty) 'fields': pieceKey(fields),
     if (marks.isNotEmpty) 'marks': pieceKey(marks),
     if (practice.isNotEmpty) 'practice': pieceKey(practice),
+    for (final e in categoryValuesIn(d).entries)
+      '$categoryValuesPiece${e.key}': pieceKey(e.value),
   };
 }
+
+/// Uids of the libraries a score with groups [data] is in.
+Set<String> librariesIn(Object? data) => {
+  if (data case {'libraries': final List<Object?> l}) ...l.cast<String>(),
+};
+
+/// A piece for each library a score is in.
+Pieces scoreLibraryPieces(Object? data) => {
+  piecesKnown: '',
+  for (final uid in librariesIn(data)) uid: '1',
+};

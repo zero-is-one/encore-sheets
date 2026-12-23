@@ -75,6 +75,29 @@ Pieces categoryPieces(Map<String, Object?> c) => {
 String valuePiece(Map<String, Object?> c, String value) =>
     'value/${c['uid']}/${foldValue(value)}';
 
+/// Where a setlist is: these fields of it.
+const setlistPlace = {'folder', 'library'};
+
+/// The pieces of setlist [g]: where it is, its notes, and the rest (its
+/// name and running order).
+Pieces setlistPieces(SideGroup g) {
+  final notes = [
+    g.data['notes'] ?? '',
+    for (final e in g.entries)
+      if (e['u'] == null) e['n'] ?? '',
+  ];
+  return {
+    piecesKnown: '',
+    'place': pieceKey([for (final k in setlistPlace) g.data[k] ?? '']),
+    if (notes.any((n) => n != '')) 'notes': pieceKey(notes),
+    'list': pieceKey({
+      for (final e in g.data.entries)
+        if (!setlistPlace.contains(e.key) && e.key != 'notes') e.key: e.value,
+      'entries': [for (final e in g.entries) e['u']],
+    }),
+  };
+}
+
 /// What the pieces of [whole] were, by what's remembered ([old]). When only
 /// the whole is (by an older version of the app), it's what the side that
 /// still has it has: [a] or [b], each with the whole's fingerprint.

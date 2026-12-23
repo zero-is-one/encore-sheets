@@ -1,6 +1,6 @@
 part of 'planner.dart';
 
-/// Settling a score's details, piece by piece ([detailsPieces]).
+/// Settling a score's details and libraries, piece by piece ([Pieces]).
 extension on Planner {
   /// What the pieces of [section] of [a] here and [b] there were after the
   /// last sync.
@@ -17,9 +17,9 @@ extension on Planner {
     );
   }
 
-  /// Settles the details of [a] here and [b] there. The fields and marks,
-  /// and the metronome and tuner, each go by the side that changed them
-  /// since the last sync; asked about or mirrored, they go together. On
+  /// Settles the details of [a] here and [b] there. The fields and marks, the
+  /// values in each category, and the metronome and tuner each go by the side
+  /// that changed them since the last sync; asked about or mirrored, they go together. On
   /// different [pages], the marks go with the pages they're on.
   Future<void> _details(
     SideScore a,
@@ -41,13 +41,24 @@ extension on Planner {
     final body = ['fields', if (pages.same) 'marks'];
     final SyncSide? winner;
     final SyncSide? practice;
+    final values = <String, SyncSide>{};
+    final sorted = {
+      ...pa.keys,
+      ...pb.keys,
+    }.where((n) => n.startsWith(categoryValuesPiece));
     if (_piecewise) {
       winner = await settle(body, Planner._onlyChangedIn(body, was, pa, pb));
       practice = await settle(const [
         'practice',
       ], Planner._pieceFrom('practice', was, pa, pb));
+      for (final n in sorted) {
+        final from = await settle([n], Planner._pieceFrom(n, was, pa, pb));
+        if (from != null) {
+          values[n.substring(categoryValuesPiece.length)] = from;
+        }
+      }
     } else {
-      final all = [...body, 'practice'];
+      final all = [...body, 'practice', ...sorted];
       winner = await settle(all, Planner._onlyChangedIn(all, was, pa, pb));
       practice = winner;
     }
@@ -77,6 +88,17 @@ extension on Planner {
           dataOf(played)['key'],
         );
       }
+      if (values.isNotEmpty) {
+        final categories = categoryValuesIn(data);
+        for (final MapEntry(key: uid, value: from) in values.entries) {
+          categories.remove(uid);
+          if (categoryValuesIn(dataOf(from))[uid] case final v?) {
+            categories[uid] = v;
+          }
+        }
+        data.remove('categories');
+        if (categories.isNotEmpty) data['categories'] = categories;
+      }
       if (pages.same
           ? samePieces(detailsPieces(data), side == SyncSide.here ? pa : pb)
           : contentKey(data) == contentKey(own?.data ?? const {})) {
@@ -86,6 +108,7 @@ extension on Planner {
       final whole = {
         ?winner,
         ?practice,
+        ...values.values,
         if (!pages.same && pa['marks'] != pb['marks']) marks,
       };
       final at = whole.length == 1 && whole.single != side
@@ -93,6 +116,42 @@ extension on Planner {
           : null;
       writes[side]![section] = _outdating(
         SectionValue(at: at ?? _after(va?.at, vb?.at), data: data),
+        own,
+      );
+    }
+  }
+
+  /// Settles which libraries score [a] here and [b] there is in: all either
+  /// is in, but for those it was taken out of since the last sync.
+  void _scoreLibraries(
+    SideScore a,
+    SideScore b,
+    Map<SyncSide, Map<ScoreSection, SectionValue>> writes,
+  ) {
+    const section = ScoreSection.groups;
+    final (va, vb) = (a.sections[section], b.sections[section]);
+    final (la, lb) = (librariesIn(va?.data), librariesIn(vb?.data));
+    final was = _sectionWas(a, b, section);
+    bool same(Set<String> x, Set<String> y) =>
+        x.length == y.length && x.containsAll(y);
+    if (same(la, lb)) return;
+    final merged = {
+      for (final uid in la.union(lb))
+        if (la.contains(uid) == lb.contains(uid) || (was(uid) ?? '').isEmpty)
+          uid,
+    };
+    for (final (side, own, mine, other, theirs) in [
+      (SyncSide.here, va, la, vb, lb),
+      (SyncSide.there, vb, lb, va, la),
+    ]) {
+      if (same(mine, merged)) continue;
+      writes[side]![section] = _outdating(
+        SectionValue(
+          at: same(theirs, merged) && other != null
+              ? other.at
+              : _after(va?.at, vb?.at),
+          data: {'libraries': merged.toList()..sort()},
+        ),
         own,
       );
     }

@@ -320,12 +320,16 @@ and each setlist, library and paper. Next time in "newest":
   app versions that go by dates agree;
 - both differ: a real conflict. Annotations are merged; other parts go by
   date;
+- some things are settled piece by piece (`Pieces`), each remembered on its
+  own: a library's name, categories and values; a score's libraries, its
+  fields and marks, its values in each category, its metronome and tuner; a
+  setlist's place and the rest of it. Page zooms are never compared;
 - nothing remembered: other parts go by date, and pages that differ count as
   changed on both sides;
 - a score deleted on one side and unchanged on the other since is deleted,
   whatever the dates say.
 
-Setlists are only remembered by syncs that include notes. The order of
+Setlists are only remembered as a whole by syncs that include notes. The order of
 setlist folders still goes by its own date.
 
 **What's remembered is only what's true** (`remembered`, `rememberSync`). A

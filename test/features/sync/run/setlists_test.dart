@@ -97,4 +97,43 @@ void main() {
       expect(order(), [z, x, y], reason: name);
     }
   });
+
+  test('a song added stays when the folder is renamed on another '
+      'device', () async {
+    for (final (i, options) in [
+      Devices.usual,
+      Devices.usual.copyWith(notes: false),
+    ].indexed) {
+      await d.on('a$i');
+      final ids = [
+        for (final p in [101, 102]) (await d.import(p)).id,
+      ];
+      d.lib.saveSetlist(
+        Setlist(
+          id: '',
+          name: 'Gig $i',
+          meta: '',
+          folder: 'Old',
+          scoreIds: ids.take(1).toList(),
+        ),
+      );
+      Setlist gig() => d.lib.setlists.firstWhere((l) => l.name == 'Gig $i');
+      await d.sync(options: options);
+      await d.on('b$i');
+      await d.sync(options: options);
+      await d.on('a$i');
+      d.lib.saveSetlist(gig().copyWith(scoreIds: ids));
+      await d.sync(options: options);
+      await d.on('b$i');
+      expect(d.lib.renameSetlistFolder('Old', 'New $i'), isTrue);
+      for (final name in ['b$i', 'a$i', 'b$i']) {
+        await d.on(name);
+        await d.sync(options: options);
+        expect(gig().scoreIds, hasLength(2), reason: name);
+        expect(gig().folder, 'New $i', reason: name);
+      }
+      d.lib.deleteSetlist(gig().id);
+      await d.sync(options: options);
+    }
+  });
 }

@@ -92,11 +92,18 @@ String groupKeyOf(GroupKind kind, SideGroup g) => shortKey(
 
 /// The pieces of part [section] of a score that are settled apart.
 Pieces sectionPiecesOf(ScoreSection section, SectionValue v) =>
-    section == ScoreSection.details ? detailsPieces(v.data) : const {};
+    switch (section) {
+      ScoreSection.details => detailsPieces(v.data),
+      ScoreSection.groups => scoreLibraryPieces(v.data),
+      _ => const {},
+    };
 
 /// The pieces of group [g] that are settled apart.
-Pieces groupPiecesOf(GroupKind kind, SideGroup g) =>
-    kind == GroupKind.library ? libraryPieces(g) : const {};
+Pieces groupPiecesOf(GroupKind kind, SideGroup g) => switch (kind) {
+  GroupKind.library => libraryPieces(g),
+  GroupKind.setlist => setlistPieces(g),
+  GroupKind.paper => const {},
+};
 
 /// The fingerprints of everything in [s]. Annotations that are the same in
 /// [like] take their pages' fingerprints from there.
