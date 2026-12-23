@@ -23,6 +23,7 @@ class LibraryArrival {
     this.aside,
     this.pdfs = const [],
     this.moved = const {},
+    this.downloads = false,
   });
 
   /// Where a recovery keeps what it replaced: a folder in [damaged], beside
@@ -36,6 +37,10 @@ class LibraryArrival {
   /// This device's PDFs that come back from [aside] under another name,
   /// their own being another score's in the recovered library.
   final Map<String, String> moved;
+
+  /// The recovered library is the one here before at another time, so the
+  /// PDFs a restore was still downloading are its own.
+  final bool downloads;
 
   static const fileName = 'arrived.json';
   static const damaged = 'damaged';
@@ -54,6 +59,7 @@ class LibraryArrival {
       return LibraryArrival(
         aside: j['aside'] as String?,
         moved: ((j['moved'] as Map?) ?? const {}).cast(),
+        downloads: j['downloads'] == true,
         pdfs: [
           for (final p in (j['pdfs'] as List?) ?? const [])
             (
@@ -76,6 +82,7 @@ class LibraryArrival {
     jsonEncode({
       'aside': ?aside,
       if (moved.isNotEmpty) 'moved': moved,
+      if (downloads) 'downloads': true,
       if (pdfs.isNotEmpty)
         'pdfs': [
           for (final p in pdfs)

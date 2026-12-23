@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/core/storage/library_recovery.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
@@ -27,6 +29,7 @@ void main() {
   late BackupPlaces backup;
   late LibraryRestore restore;
   late BackupCopy copy;
+  late MemoryDrive drive;
 
   File pdf(String path) => AppStorage.file(path);
   File list() => File('${tmp.path}/backup-restore.json');
@@ -54,7 +57,7 @@ void main() {
       name: 'me',
     );
     cloud = (kind: PlaceKind.cloud, ref: account.id);
-    final drive = MemoryDrive();
+    drive = MemoryDrive();
     backup = BackupPlaces(
       open: (w) async => w.kind == PlaceKind.device ? MemoryDrive() : drive,
       metered: () async => false,
@@ -103,6 +106,43 @@ void main() {
 
   String musicOf(int id) =>
       File(Library.pathOf(Library.shared.byId(id))!).readAsStringSync();
+
+  test('recovering another library ends a restore still downloading; the '
+      'same one goes on', () async {
+    await Library.replaceWith(
+      Library.fromJson({
+        'scores': [const Score(id: 1, title: 'mine', composer: '').toJson()],
+      }),
+    );
+    for (final same in [false, true]) {
+      await Backups.snapshot(Backups.beforeRestore);
+      await put('scores/1.pdf', 'other music');
+      // Closed with both PDFs still to come.
+      drive.hold = true;
+      await restore.start(cloud, copy);
+      restore.reset();
+      drive.release();
+      if (same) await Backups.snapshot(Backups.beforeSync);
+      await AppStorage.flush();
+      expect(list().existsSync(), isTrue);
+      final zip = (await Backups.snapshots())
+          .firstWhere(
+            (s) =>
+                s.reason == (same ? Backups.beforeSync : Backups.beforeRestore),
+          )
+          .file;
+      await LibraryRecovery.restore(zip, nameFor: (id) => 'Recovered $id');
+      expect(list().existsSync(), same);
+      final r = restore = LibraryRestore(places: backup)..load();
+      expect(r.active, same);
+      if (same) {
+        await r.resume();
+        await done(r);
+        expect(musicOf(1), 'one');
+        expect(musicOf(2), 'two');
+      }
+    }
+  });
 
   test('PDFs open in the reader: the restore goes through, no score shows '
       'the wrong music, and they go once closed', () async {

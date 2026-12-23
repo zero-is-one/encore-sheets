@@ -28,6 +28,7 @@ class MemoryDrive extends SyncDrive {
   /// Holds back the downloads that come after the library is open.
   set hold(bool value) {
     _held = value;
+    _listed = false;
     _go = Completer();
   }
 

@@ -264,11 +264,18 @@ abstract final class LibraryRecovery {
       final found = zip == null
           ? (same: const <String>{}, incoming: const <String>{}, used: 0)
           : await Isolate.run(() => RecoveryFiles.compare(zip, root));
-      final plan = await _plan(db, found, earlier?.pdfs ?? const [], nameFor);
+      final (plan, sameLibrary) = await _plan(
+        db,
+        found,
+        earlier?.pdfs ?? const [],
+        nameFor,
+      );
       final arrival = LibraryArrival(
         aside: DateTime.now().toIso8601String().replaceAll(':', '.'),
         pdfs: await _counted(plan),
         moved: plan.moved,
+        downloads:
+            sameLibrary && (earlier?.aside == null || earlier!.downloads),
       );
       final out = plan.out;
       // Backups keep the last copy of the library that's going.
@@ -315,7 +322,8 @@ abstract final class LibraryRecovery {
   /// What to do with this device's PDFs as the database [fresh] comes in.
   /// [earlier]: what the damaged library said of them, when the one here
   /// now is of a recovery that didn't finish.
-  static Future<RecoveryPlan> _plan(
+  /// Also whether that's the same library at another time.
+  static Future<(RecoveryPlan, bool)> _plan(
     String fresh,
     ({Set<String> same, Set<String> incoming, int used}) found,
     List<DevicePdf> earlier,
@@ -339,7 +347,7 @@ abstract final class LibraryRecovery {
             file: p.path,
           ),
     };
-    return RecoveryPlan(
+    final plan = RecoveryPlan(
       here: {for (final path in _pdfs()) path: byFile[path]},
       copy: copy.values,
       incoming: found.incoming,
@@ -347,6 +355,7 @@ abstract final class LibraryRecovery {
       nameFor: nameFor,
       used: [found.used, ...known.keys].reduce(math.max),
     );
+    return (plan, RecoveryPlan.sameLibrary(known.values, copy.values));
   }
 
   /// The PDFs of [plan] that become scores, with their pages counted.
@@ -401,9 +410,22 @@ abstract final class LibraryRecovery {
     await AppStorage.flush();
     if (!SaveTrouble.shared.unsaved &&
         !RestoreFiles(AppStorage.root!.path).unfinished) {
+      if (!arrival.downloads) _dropRestore();
       LibraryArrival.done();
     }
     return lost.length;
+  }
+
+  /// Forgets what a restore of the library that was here still had to
+  /// download or delete (`RestoreList`, `RestoreSwap.marker`): it would do
+  /// that to the recovered one.
+  static void _dropRestore() {
+    for (final f in [
+      File('${_base.path}${_sep}backup-restore.json'),
+      AppStorage.file('restore.token'),
+    ]) {
+      if (f.existsSync()) f.deleteSync();
+    }
   }
 
   /// Moves the PDFs that take another name in the recovered library back in
