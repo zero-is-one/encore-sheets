@@ -604,6 +604,7 @@
   "backupCreated": "Säkerhetskopia skapad · {size}",
   "backupFailed": "Säkerhetskopieringen misslyckades: {error}",
   "backupRestored": "Biblioteket har återställts",
+  "backupPlaceDamaged": "Encore hittade skador i ditt bibliotek, så säkerhetskopian här förblir som den var. Stäng Encore och öppna det igen för att reparera biblioteket.",
   "backupRestoreFailed": "Återställningen misslyckades: {error}",
   "backupRestore": "Återställ",
   "backupToday": "I dag, {time}",

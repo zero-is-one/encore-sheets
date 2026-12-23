@@ -604,6 +604,7 @@
   "backupCreated": "הגיבוי נוצר · {size}",
   "backupFailed": "הגיבוי נכשל: {error}",
   "backupRestored": "הספרייה שוחזרה",
+  "backupPlaceDamaged": "‏Encore מצא נזק בספרייה שלך, ולכן הגיבוי כאן נשאר כפי שהיה. סגרו את Encore ופתחו אותו מחדש כדי לתקן אותה.",
   "backupRestoreFailed": "השחזור נכשל: {error}",
   "backupRestore": "שחזור",
   "backupToday": "היום, {time}",

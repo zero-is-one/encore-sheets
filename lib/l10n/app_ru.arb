@@ -604,6 +604,7 @@
   "backupCreated": "Копия создана · {size}",
   "backupFailed": "Не удалось создать копию: {error}",
   "backupRestored": "Библиотека восстановлена",
+  "backupPlaceDamaged": "Encore обнаружил повреждение библиотеки, поэтому резервная копия здесь остаётся прежней. Закройте Encore и откройте снова, чтобы исправить её.",
   "backupRestoreFailed": "Не удалось восстановить: {error}",
   "backupRestore": "Восстановить",
   "backupToday": "Сегодня, {time}",

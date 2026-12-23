@@ -604,6 +604,7 @@
   "backupCreated": "Backup oprettet · {size}",
   "backupFailed": "Backup mislykkedes: {error}",
   "backupRestored": "Bibliotek gendannet",
+  "backupPlaceDamaged": "Encore fandt skader i dit bibliotek, så sikkerhedskopien her forbliver, som den var. Luk Encore, og åbn den igen for at reparere det.",
   "backupRestoreFailed": "Gendannelse mislykkedes: {error}",
   "backupRestore": "Gendan",
   "backupToday": "I dag, {time}",

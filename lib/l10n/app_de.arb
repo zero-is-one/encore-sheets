@@ -604,6 +604,7 @@
   "backupCreated": "Backup erstellt · {size}",
   "backupFailed": "Backup fehlgeschlagen: {error}",
   "backupRestored": "Bibliothek wiederhergestellt",
+  "backupPlaceDamaged": "Encore hat Schäden in deiner Bibliothek gefunden, deshalb bleibt das Backup hier, wie es war. Schließe Encore und öffne es wieder, um sie zu reparieren.",
   "backupRestoreFailed": "Wiederherstellen fehlgeschlagen: {error}",
   "backupRestore": "Wiederherstellen",
   "backupToday": "Heute, {time}",

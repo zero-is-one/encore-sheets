@@ -1,3 +1,4 @@
+import '../../../core/storage/library_recovery.dart' show DamagedCopy;
 import '../../sync/cloud/sync_drive.dart';
 import 'checkpoints.dart';
 
@@ -42,12 +43,16 @@ enum PlaceProblem {
 
   /// Only mobile data, which isn't allowed ([BackupPlace.cellular]).
   needsWifi,
+
+  /// The library here is damaged: the copy there stays as it was.
+  damaged,
   failed;
 
   static PlaceProblem of(Object e) => switch (e) {
     DriveError(problem: DriveProblem.auth) => signedOut,
     DriveError(problem: DriveProblem.full) => full,
     DriveError(problem: DriveProblem.unreachable) => offline,
+    DamagedCopy() => damaged,
     _ => failed,
   };
 

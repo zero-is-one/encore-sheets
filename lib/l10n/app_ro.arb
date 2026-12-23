@@ -604,6 +604,7 @@
   "backupCreated": "Backup creat · {size}",
   "backupFailed": "Backupul a eșuat: {error}",
   "backupRestored": "Biblioteca a fost restaurată",
+  "backupPlaceDamaged": "Encore a găsit deteriorări în biblioteca ta, așa că backupul de aici rămâne cum era. Închide Encore și deschide-l din nou ca să o repari.",
   "backupRestoreFailed": "Restaurarea a eșuat: {error}",
   "backupRestore": "Restaurează",
   "backupToday": "Azi, {time}",

@@ -604,6 +604,7 @@
   "backupCreated": "백업 완료 · {size}",
   "backupFailed": "백업 실패: {error}",
   "backupRestored": "라이브러리를 복원했어요",
+  "backupPlaceDamaged": "라이브러리에서 손상이 발견되어 여기 백업은 이전 그대로 둡니다. Encore를 닫았다가 다시 열어 복구하세요.",
   "backupRestoreFailed": "복원 실패: {error}",
   "backupRestore": "복원",
   "backupToday": "오늘 {time}",

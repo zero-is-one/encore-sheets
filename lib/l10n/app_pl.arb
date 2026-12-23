@@ -604,6 +604,7 @@
   "backupCreated": "Utworzono kopię zapasową · {size}",
   "backupFailed": "Kopia zapasowa nie powiodła się: {error}",
   "backupRestored": "Przywrócono bibliotekę",
+  "backupPlaceDamaged": "Encore wykrył uszkodzenie biblioteki, więc kopia zapasowa pozostaje tu bez zmian. Zamknij Encore i otwórz ponownie, aby ją naprawić.",
   "backupRestoreFailed": "Przywracanie nie powiodło się: {error}",
   "backupRestore": "Przywróć",
   "backupToday": "Dziś, {time}",

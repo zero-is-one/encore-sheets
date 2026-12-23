@@ -604,6 +604,7 @@
   "backupCreated": "Reservekopie gemaakt · {size}",
   "backupFailed": "Reservekopie mislukt: {error}",
   "backupRestored": "Bibliotheek hersteld",
+  "backupPlaceDamaged": "Encore heeft schade in je bibliotheek gevonden, dus de back-up hier blijft zoals hij was. Sluit Encore en open het opnieuw om de bibliotheek te herstellen.",
   "backupRestoreFailed": "Herstellen mislukt: {error}",
   "backupRestore": "Herstel",
   "backupToday": "Vandaag, {time}",

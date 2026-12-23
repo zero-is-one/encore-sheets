@@ -604,6 +604,7 @@
   "backupCreated": "Sauvegarde créée · {size}",
   "backupFailed": "Échec de la sauvegarde : {error}",
   "backupRestored": "Bibliothèque restaurée",
+  "backupPlaceDamaged": "Encore a trouvé des dommages dans votre bibliothèque : la sauvegarde ici reste donc telle quelle. Fermez Encore et rouvrez-le pour la réparer.",
   "backupRestoreFailed": "Échec de la restauration : {error}",
   "backupRestore": "Restaurer",
   "backupToday": "Aujourd’hui, {time}",

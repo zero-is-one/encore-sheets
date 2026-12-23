@@ -1,8 +1,12 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/library_check.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/save_timing.dart';
@@ -171,6 +175,60 @@ void main() {
       expect(place().last, last);
       final kept = await (await backup.openFolder(place().where)).list();
       expect([for (final b in kept) b.scores], [count]);
+    });
+
+    Future<int> copies() async =>
+        (await (await backup.openFolder(place().where)).list()).length;
+
+    test('found damaged isn’t backed up until it’s looked at at the next '
+        'launch', () async {
+      expect(await backup.save(id), isTrue);
+      Library.shared.add(const Score(id: 900, title: 'New', composer: ''));
+      drive.uploads.clear();
+      LibraryCheck.suspect = true;
+      expect(await backup.save(id), isFalse);
+      expect(drive.uploads, isEmpty);
+      expect(place().problem, isNotNull);
+      expect(BackupPlaces.stateOf(place()), PlaceState.failing);
+      backup.load();
+      expect(place().problem, isNotNull);
+
+      LibraryCheck.suspect = false;
+      backup.load();
+      expect(place().problem, isNull);
+      expect(await backup.save(id), isTrue);
+      expect(BackupPlaces.stateOf(place()), PlaceState.ok);
+    });
+
+    test('damaged since never replaces the good copy', () async {
+      Library.shared.batch(() {
+        for (var i = 1000; i < 1400; i++) {
+          Library.shared.add(Score(id: i, title: 'Study $i', composer: 'Anna'));
+        }
+      });
+      expect(await backup.save(id), isTrue);
+      await AppStorage.flush();
+      await Library.database!.customStatement(
+        'PRAGMA wal_checkpoint(TRUNCATE)',
+      );
+      // A page of the scores in the middle.
+      final db = AppStorage.file('library.db');
+      final bytes = db.readAsBytesSync();
+      final size = ByteData.sublistView(bytes, 16, 18).getUint16(0);
+      final at = String.fromCharCodes(bytes).indexOf('Study 1200Anna');
+      expect(at, isPositive);
+      final random = Random(1);
+      final open = db.openSync(mode: FileMode.append)
+        ..setPositionSync(at ~/ size * size)
+        ..writeFromSync([for (var i = 0; i < size; i++) random.nextInt(256)]);
+      open.closeSync();
+      drive.uploads.clear();
+      expect(await backup.save(id), isFalse);
+      expect(drive.uploads, isEmpty);
+      expect(await copies(), 1);
+      expect(LibraryCheck.suspect, isTrue);
+      expect(place().problem, PlaceProblem.damaged);
+      LibraryCheck.suspect = false;
     });
 
     test('stopped part way is paused until resumed', () async {

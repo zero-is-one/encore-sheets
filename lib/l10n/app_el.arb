@@ -604,6 +604,7 @@
   "backupCreated": "Το αντίγραφο δημιουργήθηκε · {size}",
   "backupFailed": "Η δημιουργία αντιγράφου απέτυχε: {error}",
   "backupRestored": "Η βιβλιοθήκη επαναφέρθηκε",
+  "backupPlaceDamaged": "Το Encore βρήκε φθορά στη βιβλιοθήκη σου, γι’ αυτό το αντίγραφο ασφαλείας εδώ μένει όπως ήταν. Κλείσε το Encore και άνοιξέ το ξανά για να επιδιορθωθεί.",
   "backupRestoreFailed": "Η επαναφορά απέτυχε: {error}",
   "backupRestore": "Επαναφορά",
   "backupToday": "Σήμερα, {time}",

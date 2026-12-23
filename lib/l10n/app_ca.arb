@@ -604,6 +604,7 @@
   "backupCreated": "Còpia creada · {size}",
   "backupFailed": "Ha fallat la còpia: {error}",
   "backupRestored": "Biblioteca restaurada",
+  "backupPlaceDamaged": "Encore ha trobat danys a la biblioteca, així que la còpia de seguretat d’aquí es queda com estava. Tanca Encore i torna’l a obrir per reparar-la.",
   "backupRestoreFailed": "Ha fallat la restauració: {error}",
   "backupRestore": "Restaura",
   "backupToday": "Avui, {time}",

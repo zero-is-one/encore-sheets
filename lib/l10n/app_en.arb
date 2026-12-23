@@ -8296,6 +8296,10 @@
   "@backupPlaceGone": {
     "description": "Page of a cloud place whose account was disconnected."
   },
+  "backupPlaceDamaged": "Encore found damage in your library, so the backup here stays as it was. Close Encore and open it again to repair it.",
+  "@backupPlaceDamaged": {
+    "description": "Page of a backup place: why nothing is saved there now. The library's database on this device is damaged; the app offers to repair it at the next launch. 'Encore' is the app."
+  },
   "backupOthersFine": "Your other places are up to date.",
   "@backupOthersFine": {
     "description": "Page of a place with a problem, after what is wrong."

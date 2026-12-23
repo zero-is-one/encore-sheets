@@ -604,6 +604,7 @@
   "backupCreated": "Backup criado · {size}",
   "backupFailed": "Falha no backup: {error}",
   "backupRestored": "Biblioteca restaurada",
+  "backupPlaceDamaged": "O Encore encontrou danos na sua biblioteca, por isso o backup aqui fica como estava. Feche o Encore e abra-o de novo para repará-la.",
   "backupRestoreFailed": "Falha na restauração: {error}",
   "backupRestore": "Restaurar",
   "backupToday": "Hoje, {time}",

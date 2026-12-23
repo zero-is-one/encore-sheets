@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/storage/library_check.dart';
 import '../../../core/storage/library_replaced.dart';
 import '../../../core/storage/pending_files.dart';
 import '../../../core/storage/save_trouble.dart';
@@ -143,7 +144,16 @@ class BackupPlaces extends ChangeNotifier {
   /// may have changed it).
   void load() {
     _readSettings();
-    if (_noteReplaced()) _save();
+    var noted = _noteReplaced();
+    if (!LibraryCheck.suspect) {
+      for (final p in _places) {
+        if (p.problem != PlaceProblem.damaged) continue;
+        // Found sound again, or repaired, at launch.
+        p.problem = null;
+        noted = true;
+      }
+    }
+    if (noted) _save();
   }
 
   /// Notes in each place the copy to keep for each time the library was
@@ -456,7 +466,10 @@ class BackupPlaces extends ChangeNotifier {
     SavedCopy? made;
     PlaceProblem? problem;
     try {
-      if (place.kind == PlaceKind.cloud &&
+      if (LibraryCheck.suspect) {
+        // What's there is the last good copy.
+        problem = PlaceProblem.damaged;
+      } else if (place.kind == PlaceKind.cloud &&
           !place.cellular &&
           !job.cellular &&
           await _metered()) {

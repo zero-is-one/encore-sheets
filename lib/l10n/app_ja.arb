@@ -604,6 +604,7 @@
   "backupCreated": "バックアップを作成しました · {size}",
   "backupFailed": "バックアップに失敗しました：{error}",
   "backupRestored": "ライブラリを復元しました",
+  "backupPlaceDamaged": "ライブラリに破損が見つかったため、ここのバックアップは以前のまま残しています。Encoreを閉じて開き直すと修復できます。",
   "backupRestoreFailed": "復元に失敗しました：{error}",
   "backupRestore": "復元",
   "backupToday": "今日 {time}",

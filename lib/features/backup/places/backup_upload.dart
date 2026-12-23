@@ -4,10 +4,14 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/device_id.dart';
 import '../../../core/device_name.dart';
+import '../../../core/error_log.dart';
 import '../../../core/library/library.dart';
+import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/storage/backup_parts.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
+import '../../../core/storage/library_check.dart';
+import '../../../core/storage/library_recovery.dart' show DamagedCopy;
 import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
 import 'backup_lock.dart';
@@ -27,6 +31,20 @@ Future<void> _tryReading(File f) async {
   } finally {
     await open.close();
   }
+}
+
+/// Throws a [DamagedCopy] when the library's database is damaged, and has it
+/// looked at at the next launch. (The database itself: a copy made of it can
+/// be sound, and merely lack what couldn't be read.)
+Future<void> _checkLibrary() async {
+  final problem = await LibraryCheck.problemIn(
+    AppStorage.file(LibraryDb.fileName),
+  );
+  if (problem == null) return;
+  LibraryCheck.suspect = true;
+  final damaged = DamagedCopy(problem);
+  ErrorLog.record('checking the library to back it up', damaged);
+  throw damaged;
 }
 
 /// What never goes in: pictures made again from the PDFs, and sync's notes
@@ -68,6 +86,7 @@ Future<SavedCopy?> uploadBackup({
     onRead: onRead,
     (onDisk, made) async {
       if (onDisk.remove(LibraryDb.fileName) case final db?) {
+        await _checkLibrary();
         await LibraryPack.pack(File(db));
         onDisk[LibraryPack.path] = db;
         lock.touch();

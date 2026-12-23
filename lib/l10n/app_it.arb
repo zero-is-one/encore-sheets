@@ -604,6 +604,7 @@
   "backupCreated": "Backup creato · {size}",
   "backupFailed": "Backup non riuscito: {error}",
   "backupRestored": "Libreria ripristinata",
+  "backupPlaceDamaged": "Encore ha trovato dei danni nella tua libreria, quindi il backup qui resta com’era. Chiudi Encore e riaprilo per ripararla.",
   "backupRestoreFailed": "Ripristino non riuscito: {error}",
   "backupRestore": "Ripristina",
   "backupToday": "Oggi, {time}",
