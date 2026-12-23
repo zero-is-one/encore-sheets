@@ -299,6 +299,7 @@ abstract final class MarkingTools {
     final s = args.score('score_id');
     final page = _page(args, s);
     final aspects = await _aspects(s);
+    AnnotationSession.finishTyping({s.id});
     final ink = ScoreInk.of(s.id);
     final changes = args.each('changes', max: maxMarkings, (m) {
       final item = _item(ink, page, m['index']);
@@ -358,6 +359,7 @@ abstract final class MarkingTools {
       throw ToolError('indexes must list at least one marking');
     }
     final aspects = await _aspects(s);
+    AnnotationSession.finishTyping({s.id});
     final ink = ScoreInk.of(s.id);
     final gone = Set<InkItem>.identity()
       ..addAll([for (final r in raw) _item(ink, page, r)]);

@@ -106,8 +106,9 @@ class TextEdit extends ChangeNotifier {
 
   /// Ends the edit: an empty note goes (an existing one in an undoable
   /// step), an unchanged one stays as it was, and otherwise the page gets
-  /// the note in one step. Returns the new note's index on the page, when
-  /// a new note was added.
+  /// the note in one step. One removed meanwhile comes back only if it was
+  /// changed here. Returns the new note's index on the page, when a new
+  /// note was added.
   int? commit() {
     final text = controller.text.trimRight();
     final done = _draft.copyWith(text: text);
@@ -125,6 +126,7 @@ class TextEdit extends ChangeNotifier {
       return null;
     }
     if (empty) return null;
+    if (original case final was? when _same(done, was)) return null;
     ink.add(page, done);
     return ink.on(page).length - 1;
   }

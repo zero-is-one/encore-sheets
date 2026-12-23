@@ -50,8 +50,8 @@ class AnnotationSession extends ChangeNotifier {
     }
   }
 
-  /// Ends the notes being typed on the scores [ids]: their pages are about
-  /// to move, and the notes are to go along.
+  /// Ends the notes being typed on the scores [ids]: their pages or ink are
+  /// about to change, and the notes are to go along.
   static void finishTyping(Set<int> ids) {
     for (final s in [..._live]) {
       if (ids.contains(s.textEdit?.ink.id)) s.finishText(select: false);
