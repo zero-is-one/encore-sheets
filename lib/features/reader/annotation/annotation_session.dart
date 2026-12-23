@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/ink_colors.dart';
 import '../marks/score_marks.dart';
 import 'drawing_presets.dart';
+import 'ink/ink_carry.dart';
 import 'ink/ink_model.dart';
 import 'ink/ink_paint_parts.dart';
 import 'ink/page_touches.dart';
@@ -160,6 +161,9 @@ class AnnotationSession extends ChangeNotifier {
   /// drawn in place of what's saved until the drag ends.
   final inkPreview = ValueNotifier<({int page, List<InkItem> items})?>(null);
 
+  /// Ink being dragged, for the pages beside its own to show it too.
+  final carried = ValueNotifier<CarriedInk?>(null);
+
   /// The pages being marked up, and the size ink shows at on them.
   final pageScales = PageScales();
 
@@ -277,7 +281,7 @@ class AnnotationSession extends ChangeNotifier {
     if (on != null && before != null) {
       keepSelection(before, this.ink?.on(on) ?? const []);
     }
-    final page = e?.page;
+    final page = e?.home;
     // The page of the note being typed is the one in use: it stays.
     if (change != null && change.page != page) {
       if (onStep?.call(change) ?? false) return true;

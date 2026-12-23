@@ -15,6 +15,8 @@ import 'ink_json.dart';
 export 'ink_item.dart';
 export 'ink_style.dart';
 
+part 'ink_steps.dart';
+
 /// The ink on every page of one score ([of]), with undo and redo, and the
 /// layers that belong to that score alone. Saved as `ink/<id>` after every
 /// change.
@@ -165,7 +167,8 @@ class ScoreInk extends ChangeNotifier {
   bool usesLayer(int layer, {bool undone = false}) => [
     ...pages.values,
     if (undone)
-      for (final e in [..._undo, ..._redo]) ...[e.before, e.after],
+      for (final e in [..._undo, ..._redo])
+        for (final p in e.parts) ...[p.before, p.after],
   ].any((items) => items.any((i) => i.layer == layer));
 
   /// Moves ink from each layer in [ids] to the one it maps to, in what
@@ -180,7 +183,16 @@ class ScoreInk extends ChangeNotifier {
     for (final steps in [_undo, _redo]) {
       for (final (n, e) in [...steps].indexed) {
         if (e.other != null) continue;
-        steps[n] = _Edit(e.page, put(e.before), put(e.after), step: e.step);
+        final also = e.also;
+        steps[n] = _Edit(
+          e.page,
+          put(e.before),
+          put(e.after),
+          step: e.step,
+          also: also == null
+              ? null
+              : _Edit(also.page, put(also.before), put(also.after)),
+        );
       }
     }
   }
@@ -199,14 +211,33 @@ class ScoreInk extends ChangeNotifier {
   /// so one eraser drag undoes in one go.
   void setPage(int page, List<InkItem> items, {bool join = false}) {
     final last = _undo.lastOrNull;
-    if (join && last != null && last.other == null && last.page == page) {
+    if (join &&
+        last != null &&
+        last.other == null &&
+        last.also == null &&
+        last.page == page) {
       _undo.removeLast();
       _undo.add(_Edit(page, last.before, [...items], step: last.step));
     } else {
       _undo.add(_Edit(page, [...on(page)], [...items]));
     }
     _redo.clear();
-    _put(page, items);
+    _put({page: items});
+  }
+
+  /// Moves ink from page [from], which keeps [kept], to page [to], which
+  /// then has [now]: one undoable step.
+  void moveAcross(int from, List<InkItem> kept, int to, List<InkItem> now) {
+    _undo.add(
+      _Edit(
+        from,
+        [...on(from)],
+        [...kept],
+        also: _Edit(to, [...on(to)], [...now]),
+      ),
+    );
+    _redo.clear();
+    _put({from: kept, to: now});
   }
 
   void add(int page, InkItem item) => setPage(page, [...on(page), item]);
@@ -226,7 +257,7 @@ class ScoreInk extends ChangeNotifier {
       // Nothing left of it to undo: on to the step before.
       if (e.other case final o? when !o.undo()) continue;
       _redo.add(e);
-      return _stepped(e, e.before);
+      return _stepped(e, (p) => p.before, e);
     }
     notifyListeners();
     return null;
@@ -238,19 +269,25 @@ class ScoreInk extends ChangeNotifier {
       final e = _redo.removeLast();
       if (e.other case final o? when !o.redo()) continue;
       _undo.add(e);
-      return _stepped(e, e.after);
+      return _stepped(e, (p) => p.after, e.also ?? e);
     }
     notifyListeners();
     return null;
   }
 
-  InkChange _stepped(_Edit e, List<InkItem> now) {
+  /// Leaves the pages of [e] as [now] says. Of a move across pages, the
+  /// change shown is [seen]'s.
+  InkChange _stepped(
+    _Edit e,
+    List<InkItem> Function(_Edit part) now,
+    _Edit seen,
+  ) {
     if (e.other case final o?) {
       notifyListeners();
       return (page: o.page, spot: o.spot);
     }
-    _put(e.page, now);
-    return _changeOf(e);
+    _put({for (final p in e.parts) p.page: now(p)});
+    return _changeOf(seen);
   }
 
   /// Forgets every undo and redo step: the pages they were on changed.
@@ -395,10 +432,10 @@ class ScoreInk extends ChangeNotifier {
     _save();
   }
 
-  void _put(int page, List<InkItem> items) {
-    pages[page] = items;
+  void _put(Map<int, List<InkItem>> changed) {
+    pages.addAll(changed);
     // Layers not saved yet go with the ink that's on them.
-    _save(_layersChanged ? null : [page]);
+    _save(_layersChanged ? null : [...changed.keys]);
   }
 
   /// Page [page] as saved (null: no ink).
@@ -437,34 +474,4 @@ class ScoreInk extends ChangeNotifier {
     }
     notifyListeners();
   }
-}
-
-/// Where an undo or redo changed the ink: the 0-based page, and the box (in
-/// page fractions) around what came, went or changed there.
-typedef InkChange = ({int page, Rect? spot});
-
-/// An undo step that isn't about the ink (printed music pasted): where it
-/// shows, and what undoes it and does it again. They return false when what
-/// it changed is gone since (sync brought other marks).
-typedef OtherStep = ({
-  int page,
-  Rect spot,
-  bool Function() undo,
-  bool Function() redo,
-});
-
-class _Edit {
-  _Edit(this.page, this.before, this.after, {Object? step, this.other})
-    : step = step ?? Object();
-
-  /// Set for a step that isn't about the ink; [before] and [after] are
-  /// empty then.
-  final OtherStep? other;
-
-  /// The same for this step however it's rewritten (joined, relabelled).
-  final Object step;
-
-  final int page;
-  final List<InkItem> before;
-  final List<InkItem> after;
 }
