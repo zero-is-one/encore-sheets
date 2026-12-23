@@ -21,6 +21,15 @@ class CloudFiles {
   final SyncDrive drive;
   final FolderIndex index;
 
+  /// More files than this are looked at by listing the folder.
+  static const _many = 20;
+
+  /// What [send] uploaded, by hash.
+  final _sent = <String>{};
+
+  /// The folder's files by place, while [settle] looks at [_many].
+  Map<String, DriveItem>? _listed;
+
   /// [path] as the drive tells files apart.
   String _key(String path) => drive.ignoresCase ? path.toLowerCase() : path;
 
@@ -46,9 +55,10 @@ class CloudFiles {
     return want;
   }
 
-  /// Uploads the files of [want] the folder hasn't got. One whose place is
-  /// still taken by another file waits beside it until [tidy]. [before] is
-  /// what the folder's library wanted until now.
+  /// Uploads the files of [want] the folder hasn't got. Each waits beside
+  /// its place until [tidy], under a name no other file has: another device
+  /// may have put its own there since the [index] was read. [before] is what
+  /// the folder's library wanted until now.
   Future<void> send(
     Map<String, String> want,
     Set<String> before,
@@ -67,7 +77,6 @@ class CloudFiles {
         index.files.remove(hash);
       }
     }
-    final taken = {for (final f in index.files.values) _key(f.path)};
     final upload = [
       for (final e in want.entries)
         if (!index.files.containsKey(e.key)) e,
@@ -83,11 +92,9 @@ class CloudFiles {
           name: e.value.split('/').last,
         ),
       );
-      final path = taken.contains(_key(e.value))
-          ? CloudFolder.beside(e.value, e.key)
-          : e.value;
+      final path = CloudFolder.beside(e.value, e.key);
       final rev = await drive.upload(path, file);
-      taken.add(_key(path));
+      _sent.add(e.key);
       index.files[e.key] = IndexEntry(
         path: path,
         size: file.lengthSync(),
@@ -105,6 +112,7 @@ class CloudFiles {
   Future<bool> tidy(
     Map<String, String> want,
     Future<bool> Function() ours,
+    SyncProgress progress,
   ) async {
     var stopped = false;
     Future<bool> goOn() async {
@@ -134,9 +142,12 @@ class CloudFiles {
       index.files.remove(hash);
       changed = true;
     }
-    final moved = await _place(want, (hash, f, to, _) async {
+    final total = _misplaced(want).length;
+    final moved = <String>[];
+    final placed = await _place(want, (hash, f, to, _) async {
       if (stopped) return null;
-      final there = await _isAt(f.path, hash, f);
+      progress(moved.length, total);
+      final there = _sent.contains(hash) ? true : await _isAt(f.path, hash, f);
       if (!await goOn() || there == null) return null;
       if (!there) return _movedTo(hash, f, to);
       try {
@@ -144,15 +155,42 @@ class CloudFiles {
       } on Object {
         return _movedTo(hash, f, to);
       }
-      try {
-        // Some services give a moved file a new one.
-        return (await drive.stat(to))?.rev ?? f.rev;
-      } on Object {
-        return f.rev;
-      }
+      moved.add(hash);
+      return f.rev;
     });
-    return moved || changed;
+    await _newRevs(moved);
+    return placed || changed;
   }
+
+  /// Notes the revs of the files that [moved]: some services give them new
+  /// ones.
+  Future<void> _newRevs(List<String> moved) async {
+    try {
+      final all = moved.length > _many ? await _list() : null;
+      for (final hash in moved) {
+        final f = index.files[hash]!;
+        final now = all == null ? await drive.stat(f.path) : all[_key(f.path)];
+        if (now == null || now.size != f.size) continue;
+        index.files[hash] = IndexEntry(
+          path: f.path,
+          size: f.size,
+          rev: now.rev,
+          modified: f.modified,
+        );
+      }
+    } on Object {
+      // Told by their content then.
+    }
+  }
+
+  Future<Map<String, DriveItem>> _list() async => {
+    for (final i in await drive.listAll()) _key(i.path): i,
+  };
+
+  Future<DriveItem?> _stat(String path) async => switch (_listed) {
+    null => await drive.stat(path),
+    final all => all[_key(path)],
+  };
 
   /// Finds files an earlier sync moved without getting to say so in the
   /// folder's library, also over one that [want] has no use for. Those in
@@ -160,25 +198,41 @@ class CloudFiles {
   /// sends them again. True when there were any.
   Future<bool> settle(Map<String, String> want) async {
     final gone = <String>[];
+    if (_misplaced(want).length > _many) {
+      try {
+        _listed = await _list();
+      } on Object {
+        return false;
+      }
+    }
     await _place(
       want,
       (hash, f, to, old) =>
           _movedTo(hash, f, to, old: old, onGone: () => gone.add(hash)),
       over: true,
     );
+    _listed = null;
     gone.forEach(index.files.remove);
     return gone.isNotEmpty;
   }
 
   /// The files in the [index] that the folder hasn't got.
   Future<List<String>> missing() async {
-    final there = {for (final i in await drive.listAll()) _key(i.path)};
+    final there = await _list();
     return [
       for (final MapEntry(key: hash, value: f) in index.files.entries)
-        if (!there.contains(_key(f.path)) && await drive.stat(f.path) == null)
+        if (!there.containsKey(_key(f.path)) &&
+            await drive.stat(f.path) == null)
           hash,
     ];
   }
+
+  /// The files that aren't at their place in [want].
+  List<({String hash, String to})> _misplaced(Map<String, String> want) => [
+    for (final MapEntry(key: hash, value: to) in want.entries)
+      if (index.files[hash] case final f? when !f.source && f.path != to)
+        (hash: hash, to: to),
+  ];
 
   /// Tries [place] on each file not at its place in [want], if no other
   /// file is there; it returns the file's rev once it is there. Placing one
@@ -197,11 +251,7 @@ class CloudFiles {
     bool over = false,
   }) async {
     final taken = {for (final f in index.files.values) _key(f.path)};
-    var left = [
-      for (final MapEntry(key: hash, value: to) in want.entries)
-        if (index.files[hash] case final f? when !f.source && f.path != to)
-          (hash: hash, to: to),
-    ];
+    var left = _misplaced(want);
     var any = false;
     for (var again = true; again;) {
       again = false;
@@ -254,12 +304,16 @@ class CloudFiles {
   }) async {
     try {
       if (await _isAt(f.path, hash, f) != false) return null;
-      final now = await drive.stat(to);
+      final now = await _stat(to);
       if (now != null && now.size == f.size) {
         final sure = now.rev.isNotEmpty && now.rev == f.rev;
         if (old.isEmpty || sure || await _hashAt(to) == hash) return now.rev;
       }
-      if (onGone != null && await drive.stat(f.path) == null) onGone();
+      if (onGone != null &&
+          await drive.stat(f.path) == null &&
+          (_listed == null || await drive.stat(to) == null)) {
+        onGone();
+      }
       return null;
     } on Object {
       return null;
@@ -270,7 +324,7 @@ class CloudFiles {
   /// can't be told now.
   Future<bool?> _isAt(String path, String hash, IndexEntry f) async {
     try {
-      final now = await drive.stat(path);
+      final now = await _stat(path);
       if (now == null || now.size != f.size) return false;
       if (now.rev.isNotEmpty && now.rev == f.rev) return true;
       // The content is in the name.

@@ -404,13 +404,19 @@ class CloudPeer extends SyncPeer {
       {...CloudFiles.wanted(old).keys},
       local,
       log,
-      progress,
+      (done, total) => progress(4 * done, 5 * total),
     );
     await _writeLibrary(snap);
     FolderImports.saved(id);
     // Only now: until the library was written, the folder's old one still
     // led to these files.
-    if (!await files.tidy(want, _current)) return;
+    if (!await files.tidy(
+      want,
+      _current,
+      (done, total) => progress(4 * total + done, 5 * total),
+    )) {
+      return;
+    }
     try {
       await _writeLibrary(snap, again: true);
     } on Object {

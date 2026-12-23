@@ -128,6 +128,9 @@ class FakeDrive extends SyncDrive {
   }
 }
 
+/// How many files in [d] haven't got their name yet.
+int pdfsWaiting(FakeDrive d) => d.files.keys.where(CloudFolder.isBeside).length;
+
 void main() {
   late Directory tmp;
   late File pdfFile;
@@ -519,6 +522,69 @@ void main() {
         }
       });
     }
+
+    test('a device that read the folder earlier doesn\'t write over another\'s '
+        'file', () async {
+      await sync([]);
+      final late = CloudPeer(drive, id: 'f', name: 'Folder');
+      await late.snapshot(noLog, (_, _) {});
+      await sync([put(x, 'X', hash, isNew: true)]);
+      await expectLater(
+        late.apply(
+          SidePlan()..ops.add(put(x, 'X', editedHash, isNew: true)),
+          (_) => edited,
+          noLog,
+          (_, _) {},
+        ),
+        throwsA(isA<SyncConflict>()),
+      );
+      expect(await seen(), {
+        'X': [1, 2, 3, 4, 5],
+      });
+    });
+
+    test('a large sync that stopped while naming its files is found '
+        'whole', () async {
+      final many = <String, File>{};
+      final ops = <SyncOp>[];
+      for (var i = 0; i < 30; i++) {
+        final file = File('${tmp.path}/many-$i')
+          ..writeAsBytesSync([i, ...List.filled(i, 0)]);
+        final hash = await hashFile(file);
+        many[hash] = file;
+        ops.add(
+          PutScore(
+            SideScore(
+              uid: '${10000000 + i}-aaaa-bbbb-cccc-000000000000',
+              title: 'Piece $i',
+              sections: {
+                ScoreSection.document: SectionValue(
+                  at: DateTime.utc(2026),
+                  data: {'pdf': FileRef(hash: hash, size: i + 1).toJson()},
+                ),
+              },
+            ),
+            isNew: true,
+          ),
+        );
+      }
+      // The manifest twice, the files, the library, then some names.
+      drive.left = 33 + 12;
+      final peer = CloudPeer(drive, id: 'f', name: 'Folder');
+      await peer.snapshot(noLog, (_, _) {});
+      await peer.apply(
+        SidePlan()..ops.addAll(ops),
+        (h) => many[h],
+        noLog,
+        (_, _) {},
+      );
+      expect(pdfsWaiting(drive), 18);
+      drive.left = null;
+      expect(await seen(), hasLength(30));
+      await sync([put(x, 'X', hash, isNew: true)]);
+      expect(pdfsWaiting(drive), 0);
+      expect(await seen(checkChanged: true), hasLength(31));
+    });
 
     test('a file moved by a sync that stopped before is found', () async {
       await sync([put(x, 'Old', hash, isNew: true)]);

@@ -41,7 +41,8 @@ abstract final class CloudFolder {
     return '$kind/$cut ($id)${ext.isEmpty ? '' : '.$ext'}';
   }
 
-  /// Where the file [hash] waits while another still has its place [path]:
+  /// Where the file [hash] is until the library with it is written; it then
+  /// gets its place [path]:
   /// `scores/<title> (<id>) ~<hash>.pdf`.
   static String beside(String path, String hash) {
     final tag = ' ~${hash.length > 8 ? hash.substring(0, 8) : hash}';
