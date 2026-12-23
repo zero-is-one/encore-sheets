@@ -34,20 +34,20 @@ class ScoreInk extends ChangeNotifier {
     final json = AppStorage.read('ink/$id');
     if (json != null) ink._read(json);
     _all[id] = ink;
-    _evict();
+    _evict(keep: ink);
     return ink;
   }
 
   /// Forgets the least recently used ink beyond [_keep] that nothing
-  /// holds: not drawn anywhere (no listeners), not opened in a reader
-  /// ([aspectOf]), never edited here (undo), and saved.
-  static void _evict() {
+  /// holds: not drawn anywhere (no listeners) and never edited here (undo).
+  /// Not [keep], which was just asked for.
+  static void _evict({required ScoreInk keep}) {
     var over = _all.length - _keep;
     if (over <= 0) return;
     for (final ink in [..._all.values]) {
       if (over <= 0) break;
-      if (ink.hasListeners ||
-          ink.aspectOf != null ||
+      if (identical(ink, keep) ||
+          ink.hasListeners ||
           ink._undo.isNotEmpty ||
           ink._redo.isNotEmpty) {
         continue;

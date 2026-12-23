@@ -57,6 +57,34 @@ void main() {
     expect(ink.on(1), isEmpty);
   });
 
+  test('many scores opened before do not push out the one asked for', () {
+    // Each opened in a reader, which gave it its pages' shapes.
+    for (var id = 1000; id < 1024; id++) {
+      ScoreInk.of(id).aspectOf = (_) => 1;
+    }
+    final ink = ScoreInk.of(3);
+    expect(ScoreInk.of(3), same(ink));
+    // Rearranged: what's drawn next goes on the pages as they are now.
+    ink.add(0, _stroke(0.1));
+    ScoreInk.of(3).remapPages([null, 0]);
+    expect(ScoreInk.of(3), same(ink));
+    ink.add(0, _stroke(0.5));
+    expect(ScoreInk.of(3).on(0), hasLength(1));
+    expect(ScoreInk.of(3).on(1), hasLength(1));
+  });
+
+  test('ink that is listened to or can be undone stays loaded', () {
+    void listener() {}
+    final shown = ScoreInk.of(3)..addListener(listener);
+    final edited = ScoreInk.of(4)..add(0, _stroke(0.1));
+    for (var id = 1000; id < 1040; id++) {
+      ScoreInk.of(id);
+    }
+    expect(ScoreInk.of(3), same(shown));
+    expect(ScoreInk.of(4), same(edited));
+    shown.removeListener(listener);
+  });
+
   test('ink marks the score annotated', () {
     expect(scoreById(3).annotated, isFalse);
     ScoreInk.of(3).add(0, _stroke(0.1));
