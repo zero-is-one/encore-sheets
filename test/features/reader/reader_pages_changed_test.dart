@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/app_toast.dart';
 import 'package:encore_sheets/features/pages/page_editor_actions.dart';
+import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/action_buttons_editor.dart';
 import 'package:encore_sheets/features/reader/marks/buttons_editor_layer.dart';
@@ -62,6 +63,17 @@ void main() {
     await rearranged(tester);
     await openTool(tester, 'Buttons');
     expect(find.byType(ButtonsEditorLayer), findsOneWidget);
+    expect(find.text('Pages saved'), findsNothing);
+    await closeReader(tester);
+  });
+
+  testWidgets('marking up takes away the Undo of a page edit', (tester) async {
+    openPdf(score, FakePdf(4));
+    await pumpReader(tester, [score]);
+    await rearranged(tester);
+    await tester.tap(find.byTooltip('Annotate').first);
+    await settleReader(tester);
+    expect(find.byType(AnnotationToolbarLayer), findsOneWidget);
     expect(find.text('Pages saved'), findsNothing);
     await closeReader(tester);
   });

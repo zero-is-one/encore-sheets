@@ -231,6 +231,32 @@ void main() {
     }
   });
 
+  test('an earlier version put back ends the marking up', () async {
+    final before = await rewritePages(book, own([1, 2, 3, 5, 4, 6]));
+    final ink = ScoreInk.of(piece.id);
+    final session = AnnotationSession()..ink = ink;
+    addTearDown(session.dispose);
+    ink.add(
+      1,
+      InkItem(
+        layer: ink.activeLayer.id,
+        kind: InkKind.text,
+        color: const Color(0xFF000000),
+        width: 14,
+        points: const [Offset(0.5, 0.5)],
+        text: 'Slower',
+      ),
+    );
+    session
+      ..inkPage = 1
+      ..inkSelection = {0}
+      ..textEdit = TextEdit.open(ink, 1, ink.on(1).last);
+    await restoreEarlierVersion(before);
+    expect(session.textEdit, isNull);
+    expect(session.inkSelection, isEmpty);
+    asItWas();
+  });
+
   test('a detail edited while the PDF is rewritten stays', () async {
     final edit = rewritePages(book, own([1, 2, 3]));
     lib().update(lib().byId(book.id).copyWith(composer: 'Petzold'));
