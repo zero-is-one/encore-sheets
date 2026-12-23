@@ -5,6 +5,10 @@ const _new = '.new.tmp';
 const _part = '.part.tmp';
 const _before = '.before.tmp';
 
+/// Says the file's [_before] is of no use any more, when it couldn't be
+/// deleted (another program has it open).
+const _done = '.done.tmp';
+
 /// Writes [bytes] in place of [file], which stays as it was when that fails
 /// (a full disk) or the app is closed part-way.
 ///
@@ -31,7 +35,13 @@ Future<void> replaceFile(File file, Uint8List bytes) async {
 Future<void> _writeOver(File file, Uint8List bytes) async {
   final part = File('${file.path}$_part');
   final before = File('${file.path}$_before');
+  final done = File('${file.path}$_done');
   try {
+    // Of the last time: gone first, or it would speak for the new one.
+    if (done.existsSync()) {
+      if (before.existsSync()) await before.delete();
+      await done.delete();
+    }
     await part.writeAsBytes(await file.readAsBytes(), flush: true);
     await part.rename(before.path);
   } on Object {
@@ -43,10 +53,16 @@ Future<void> _writeOver(File file, Uint8List bytes) async {
   } on Object {
     // Left for [finishReplacing] if it can't go back now.
     await file.writeAsBytes(await before.readAsBytes(), flush: true);
-    _delete(before);
+    await _drop(before, done);
     rethrow;
   }
+  await _drop(before, done);
+}
+
+/// Deletes [before], or leaves the mark [done] when that can't be now.
+Future<void> _drop(File before, File done) async {
   _delete(before);
+  if (before.existsSync()) await done.writeAsBytes([1], flush: true);
 }
 
 /// Puts back the files in [dir] the app was closed in the middle of writing
@@ -58,7 +74,17 @@ Future<void> finishReplacing(Directory dir) async {
     if (e is! File) continue;
     try {
       if (e.path.endsWith(_before)) {
-        await e.rename(e.path.substring(0, e.path.length - _before.length));
+        final path = e.path.substring(0, e.path.length - _before.length);
+        final done = File('$path$_done');
+        if (done.existsSync()) {
+          await e.delete();
+          await done.delete();
+        } else {
+          await e.rename(path);
+        }
+      } else if (e.path.endsWith(_done)) {
+        final path = e.path.substring(0, e.path.length - _done.length);
+        if (!File('$path$_before').existsSync()) await e.delete();
       } else if ((e.path.endsWith(_new) || e.path.endsWith(_part)) &&
           e.lastModifiedSync().isBefore(old)) {
         // (Not a new one: it may be on its way now.)
