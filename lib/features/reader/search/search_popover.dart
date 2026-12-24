@@ -249,7 +249,11 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
           onSame: widget.onDismiss,
         );
       case (score: _, setlist: _, tool: final ReaderTool t, setting: _, hit: _):
-        _recent.add(_query);
+        // Only a tool opened from here joins the recents, not one opened
+        // from the Tools menu.
+        _recent
+          ..add(_query)
+          ..used(RecentPick.tool(t));
         widget.onTool?.call(t);
       case (
         score: _,

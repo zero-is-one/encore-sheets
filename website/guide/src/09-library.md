@@ -17,7 +17,7 @@ Choose **Select multiple** in a row's **⋯** menu, then tick the scores. The ba
 
 ### Search everything
 
-**Search** in the top bar finds scores and setlists, the words printed inside your scores, and tools and settings too. Before you type, it shows what you used lately. With a keyboard, the up and down arrows move through the results and Enter opens one.
+**Search** in the top bar finds scores and setlists, the words printed inside your scores, and tools and settings too. Before you type, it shows your recent searches, settings, scores and setlists, plus the tools you opened from Search. With a keyboard, the up and down arrows move through the results and Enter opens one.
 
 **Your notes** lists what you've written yourself: text on pages, bookmarks, practice notes and buttons that show a note. Tap one to open its page. Two letters are enough for these.
 

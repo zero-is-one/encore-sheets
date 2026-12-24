@@ -139,6 +139,11 @@ void main() {
     expect(_tools, [ReaderTool.rearrange]);
     // The search is kept.
     expect(RecentSearches.shared.queries.first, 'rearr');
+    // And the tool joins the pills.
+    expect(
+      RecentSearches.shared.picks.first,
+      const RecentPick.tool(ReaderTool.rearrange),
+    );
   });
 
   testWidgets('a switch flips in place and joins the pills', (tester) async {
