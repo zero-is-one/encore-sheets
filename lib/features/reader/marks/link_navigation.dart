@@ -22,40 +22,74 @@ typedef LinkStep = ({JumpLink? link, bool back, bool edge});
 
 const LinkStep _turn = (link: null, back: false, edge: false);
 
+/// Whether [l] stays in the score. A piece keeps links from or to pages of
+/// its book it no longer shows, which no run takes: [pages] is how many it
+/// shows (null: all there are).
+bool _inside(JumpLink l, int? pages) =>
+    pages == null || l.from < pages && l.to < pages;
+
 /// "Jump or turn": the first link starting on a page showing ([visible],
 /// 0-based), from the run's next link on, then from the top. Moves the run
 /// past it. Turns when none starts on screen.
-LinkStep jumpOrTurn(List<JumpLink> links, LinkRun run, Set<int> visible) {
+LinkStep jumpOrTurn(
+  List<JumpLink> links,
+  LinkRun run,
+  Set<int> visible, {
+  int? pages,
+}) {
   if (run.ignore || links.isEmpty) return _turn;
   final start = run.next.clamp(0, links.length);
   for (final i in [
     for (var i = start; i < links.length; i++) i,
     for (var i = 0; i < start; i++) i,
   ]) {
-    if (visible.contains(links[i].from)) {
+    if (visible.contains(links[i].from) && _inside(links[i], pages)) {
       run.next = i + 1;
-      return (link: links[i], back: false, edge: run.next >= links.length);
+      return (link: links[i], back: false, edge: _isLast(links, run, pages));
     }
   }
   return _turn;
 }
 
+/// No link is left after those the run has taken.
+bool _isLast(List<JumpLink> links, LinkRun run, int? pages) =>
+    !links.skip(run.next).any((l) => _inside(l, pages));
+
 /// "Next link, or turn": follows the run's next link if it starts on a
 /// page showing, and moves on to the one after; else turns.
-LinkStep nextLink(List<JumpLink> links, LinkRun run, Set<int> visible) {
-  if (run.ignore || run.next >= links.length) return _turn;
+LinkStep nextLink(
+  List<JumpLink> links,
+  LinkRun run,
+  Set<int> visible, {
+  int? pages,
+}) {
+  if (run.ignore || _isLast(links, run, pages)) return _turn;
+  while (!_inside(links[run.next], pages)) {
+    run.next++;
+  }
   final l = links[run.next];
   if (!visible.contains(l.from)) return _turn;
   run.next++;
-  return (link: l, back: false, edge: run.next >= links.length);
+  return (link: l, back: false, edge: _isLast(links, run, pages));
 }
 
 /// "Previous link, or go back": from the last link taken's landing back
 /// to its start, if that landing is showing; else turns back.
-LinkStep previousLink(List<JumpLink> links, LinkRun run, Set<int> visible) {
-  if (run.ignore || run.next <= 0 || run.next > links.length) return _turn;
-  final l = links[run.next - 1];
+LinkStep previousLink(
+  List<JumpLink> links,
+  LinkRun run,
+  Set<int> visible, {
+  int? pages,
+}) {
+  if (run.ignore || run.next > links.length) return _turn;
+  bool taken() => links.take(run.next).any((l) => _inside(l, pages));
+  if (!taken()) return _turn;
+  var at = run.next - 1;
+  while (!_inside(links[at], pages)) {
+    at--;
+  }
+  final l = links[at];
   if (!visible.contains(l.to)) return _turn;
-  run.next--;
-  return (link: l, back: true, edge: run.next == 0);
+  run.next = at;
+  return (link: l, back: true, edge: !taken());
 }
