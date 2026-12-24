@@ -234,6 +234,7 @@ extension _Actions on _ReaderScreenState {
   void _showDisplay() {
     if (_session.performing || _annotating || _cardOpen) return;
     if (_editor != null || _crop != null) return;
+    if (_saidNoPdf()) return;
     _update(() {
       _pop = null;
       _display = true;

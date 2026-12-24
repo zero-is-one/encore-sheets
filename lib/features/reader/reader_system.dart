@@ -133,6 +133,7 @@ extension _System on _ReaderScreenState {
     if (WindowMode.scoreWindow) return;
     // Crop, Buttons, Display or a card has the page.
     if (_crop != null || _editor != null || _display || _cardOpen) return;
+    if (_saidNoPdf()) return;
     // Here by the stylus, a touch, a pedal or a key: those may be stray, so
     // it only says so. The top bar's pen asks for the passcode.
     if (Restrictions.shared.locksTool(LockedTool.annotate)) {

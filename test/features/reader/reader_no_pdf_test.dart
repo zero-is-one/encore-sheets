@@ -120,6 +120,24 @@ void main() {
     await close(tester);
   });
 
+  for (final action in [ReaderAction.markup, ReaderAction.display]) {
+    testWidgets('so does ${action.name} from a key', (tester) async {
+      InputBindings.shared.bind(action, LogicalKeyboardKey.f8);
+      addTearDown(
+        () => InputBindings.shared.unbind(action, LogicalKeyboardKey.f8),
+      );
+      final scores = await library(tester, ['Waltz'], without: {0});
+      await open(tester, scores);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f8);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('The PDF of “Waltz” is missing'), findsNWidgets(2));
+      // Nothing is on that a turn would have to end first.
+      expect(find.byTooltip('Annotate'), findsOneWidget);
+      await settleReader(tester);
+      await close(tester);
+    });
+  }
+
   testWidgets('the app opens on a score whose PDF is here', (tester) async {
     final scores = await library(
       tester,
