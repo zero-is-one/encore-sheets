@@ -141,4 +141,34 @@ void main() {
       expect(place().last, isNotNull);
     });
   });
+
+  test('once its account is signed in again, from wherever', () async {
+    await timed(() async {
+      backup.start();
+      await pumpEventQueue();
+      drive.error = const DriveError(DriveProblem.auth);
+      await pass(const Duration(minutes: 1));
+      expect(place().problem, PlaceProblem.signedOut);
+      expect(CloudAccounts.shared.byId(account.id)!.signedOut, isTrue);
+
+      drive.error = null;
+      CloudAccounts.shared.setSignedOut(account.id, false);
+      await backup.settled();
+      expect(place().problem, isNull);
+      expect(place().last, isNotNull);
+    });
+  });
+
+  test('one saved by hand only stops asking to sign in', () async {
+    backup.change(id, (p) => p.manual = true);
+    drive.error = const DriveError(DriveProblem.auth);
+    expect(await backup.save(id), isFalse);
+    expect(place().problem, PlaceProblem.signedOut);
+    drive.error = null;
+    CloudAccounts.shared.setSignedOut(account.id, false);
+    // As when the app was closed since.
+    backup.load();
+    expect(place().problem, isNull);
+    expect(drive.uploads, isEmpty);
+  });
 }

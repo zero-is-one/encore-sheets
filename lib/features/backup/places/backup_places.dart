@@ -142,8 +142,8 @@ class BackupPlaces extends ChangeNotifier {
   /// may have changed it).
   void load() {
     _readSettings();
-    final noted = _noteReplaced();
-    if (_noteSound() || noted) _save();
+    final noted = [_noteReplaced(), _noteSound(), _noteSignedIn().isNotEmpty];
+    if (noted.contains(true)) _save();
   }
 
   /// Clears what each place says of damage once the library was found sound
@@ -158,6 +158,30 @@ class BackupPlaces extends ChangeNotifier {
       noted = true;
     }
     return noted;
+  }
+
+  /// Clears what each place says of signing in again once its account was,
+  /// from wherever that was done. Which did.
+  List<BackupPlace> _noteSignedIn() {
+    return [
+      for (final p in _places)
+        if (p.problem == PlaceProblem.signedOut &&
+            p.kind == PlaceKind.cloud &&
+            CloudAccounts.shared.byId(p.where.ref)?.signedOut == false)
+          p..problem = null,
+    ];
+  }
+
+  /// An account changed: the places that waited for it go on.
+  void _accountsChanged() {
+    final back = _noteSignedIn();
+    if (back.isEmpty) return;
+    // However short ago it was tried without.
+    for (final p in back) {
+      _timing.forget(p.id);
+    }
+    _save();
+    _saveDue(retry: true);
   }
 
   /// Notes in each place the copy to keep for each time the library was
@@ -575,6 +599,7 @@ class BackupPlaces extends ChangeNotifier {
   Timer? _tick;
   AppLifecycleListener? _lifecycle;
   StreamSubscription<List<ConnectivityResult>>? _network;
+  bool _listens = false;
 
   /// Saves changes from now on: those from last time a minute after
   /// launch, so opening the app goes first, then each a moment after it's
@@ -591,6 +616,8 @@ class BackupPlaces extends ChangeNotifier {
       _saveDue(retry: true);
       _tick = Timer.periodic(const Duration(seconds: 5), (_) => _saveDue());
     });
+    if (!_listens) CloudAccounts.shared.addListener(_accountsChanged);
+    _listens = true;
     try {
       _network ??= Connectivity().onConnectivityChanged.listen((r) {
         if (!PlaceDrives.mobileOnly(r) &&
@@ -664,6 +691,8 @@ class BackupPlaces extends ChangeNotifier {
     _lifecycle = null;
     unawaited(_network?.cancel());
     _network = null;
+    CloudAccounts.shared.removeListener(_accountsChanged);
+    _listens = false;
     _places = [_device()];
     _read.clear();
     _prompted = false;
