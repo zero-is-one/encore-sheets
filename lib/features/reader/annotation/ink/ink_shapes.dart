@@ -88,11 +88,14 @@ List<Offset> shapePoints(
         ...corner(Offset(box.right - r, box.top + r), math.pi * 1.5),
       ];
       return [...pts, pts.first];
-    case ShapeKind.tick:
+    case ShapeKind.pedal:
+      // Along the bottom of the drag; a flat drag still gets its hooks.
+      final top = box.bottom - math.max(box.height, 0.012);
       return [
-        Offset(box.left, box.top + box.height * 0.55),
-        Offset(box.left + box.width * 0.35, box.bottom),
-        box.topRight,
+        Offset(box.left, top),
+        box.bottomLeft,
+        box.bottomRight,
+        Offset(box.right, top),
       ];
     case ShapeKind.slur:
       return _arc(a, b).$1;
@@ -106,16 +109,18 @@ List<Offset> shapePoints(
                   ) *
                   (i.isEven ? 1 : 0.4),
       ];
-    case ShapeKind.cross:
-      // Out and back along each arm, so it's one stroke.
-      final c = box.center;
+    case ShapeKind.cut:
+      // The box and both diagonals in one stroke: one diagonal goes out and
+      // back, which is drawn once. Not near either end of the stroke, where
+      // it would pass for an arrowhead.
       return [
-        box.topLeft,
-        c,
-        box.bottomRight,
-        c,
         box.topRight,
-        c,
+        box.bottomLeft,
+        box.topLeft,
+        box.bottomRight,
+        box.topLeft,
+        box.topRight,
+        box.bottomRight,
         box.bottomLeft,
       ];
     case ShapeKind.brace:

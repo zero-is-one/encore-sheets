@@ -115,7 +115,7 @@ class ShapeStyleControls extends StatelessWidget {
                 fill: () => c,
                 // Something has to draw: without a fill, the outline.
                 color: c == null && look.color == null
-                    ? () => ShapeLook.starting(kind).color
+                    ? () => const ShapeLook.starting().color
                     : null,
               ),
             ),

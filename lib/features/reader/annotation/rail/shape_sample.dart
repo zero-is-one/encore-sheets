@@ -49,13 +49,13 @@ class _SamplePainter extends CustomPainter {
       ShapeKind.twoWay => (at(-w, 10), at(w, -10)),
       ShapeKind.slur || ShapeKind.curvedArrow => (at(-w, 10), at(w, 10)),
       ShapeKind.crescendo || ShapeKind.diminuendo => (at(-w, 0), at(w, 0)),
-      ShapeKind.star ||
-      ShapeKind.cross ||
-      ShapeKind.tick => (at(-17, -16), at(17, 16)),
+      ShapeKind.star => (at(-17, -16), at(17, 16)),
+      ShapeKind.pedal => (at(-w, 10), at(w, 20)),
       ShapeKind.bracket || ShapeKind.brace => (at(-w, -16), at(-w + 9, 16)),
       ShapeKind.rectangle ||
       ShapeKind.rounded ||
       ShapeKind.ellipse ||
+      ShapeKind.cut ||
       ShapeKind.volta => (at(-w, -16), at(w, 16)),
     };
   }

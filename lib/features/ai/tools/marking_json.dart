@@ -225,7 +225,7 @@ abstract final class MarkingJson {
     if (a == b) throw ToolError('at and to must be apart');
     final color = colorOf(m, 'color');
     final fill = colorOf(m, 'fill');
-    return ShapeLook.starting(kind)
+    return const ShapeLook.starting()
         .copyWith(
           color: color == null ? null : () => color,
           size: sizeOf(m, InkKind.pen),

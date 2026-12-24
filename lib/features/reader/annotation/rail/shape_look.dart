@@ -21,10 +21,8 @@ class ShapeLook {
     this.fillOpacity = 0.3,
   });
 
-  /// What [kind] looks like until it's changed: black for the marks
-  /// printed music uses, red for the rest.
-  ShapeLook.starting(ShapeKind kind)
-    : this(color: kind.musical ? InkColors.black : InkColors.red);
+  /// What every shape looks like until it's changed.
+  const ShapeLook.starting() : this(color: InkColors.black);
 
   static const opacities = (min: 0.1, max: 1.0);
   static const sizes = (min: 0.5, max: 20.0);
@@ -94,7 +92,7 @@ class ShapeLook {
   };
 
   static ShapeLook _fromJson(ShapeKind kind, Map<String, Object?> j) {
-    final d = ShapeLook.starting(kind);
+    const d = ShapeLook.starting();
     Color? color(String k) => j[k] is int ? Color(j[k]! as int) : null;
     double size(String k, double or, ({double min, double max}) r) =>
         ((j[k] as num?)?.toDouble() ?? or).clamp(r.min, r.max);

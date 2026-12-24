@@ -106,7 +106,7 @@ class ToolSettings extends ChangeNotifier {
 
   /// How [kind] is drawn.
   ShapeLook shapeLook(ShapeKind kind) =>
-      shapeLooks[kind] ?? ShapeLook.starting(kind);
+      shapeLooks[kind] ?? const ShapeLook.starting();
 
   /// How new text looks (see [TextLook] for each).
   Color textColor = InkColors.black;
