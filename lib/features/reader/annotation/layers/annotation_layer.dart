@@ -43,6 +43,12 @@ class AnnotationLayer {
 
   static const _keptIds = 1 << 51;
 
+  /// The id of a score's own layer for ink that came on a shared layer
+  /// deleted here, from a fingerprint ([hash], hex) that is the same on
+  /// every device. Among [newId]'s.
+  static int recoveredId(String hash) =>
+      (1 << 52) + int.parse(hash.substring(0, 12), radix: 16);
+
   /// This layer again, as a layer of its own. Another device's version
   /// ([isKept]) stays one, so its copy starts out hidden elsewhere too.
   AnnotationLayer copy({String? name}) => AnnotationLayer(

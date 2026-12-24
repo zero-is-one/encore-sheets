@@ -33,6 +33,7 @@ import '../../trash/earlier_version_actions.dart';
 import '../engine/hold_pages.dart';
 import '../engine/ink_merge.dart';
 import '../model/canonical.dart' show contentKey;
+import '../model/ink_parts.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
@@ -42,6 +43,7 @@ import 'score_sections.dart';
 import 'section_stamper.dart';
 import 'stamp_sync.dart';
 
+part 'applier_layers.dart';
 part 'applier_meanwhile.dart';
 part 'applier_parts.dart';
 part 'applier_puts.dart';

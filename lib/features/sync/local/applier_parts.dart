@@ -53,6 +53,7 @@ extension on LocalApplier {
         return false;
       }
     }
+    parts = _onOwnLayers(s, parts, plan);
     for (final MapEntry(key: section, value: v) in parts.entries) {
       if (section == document) continue;
       s = switch (section) {
