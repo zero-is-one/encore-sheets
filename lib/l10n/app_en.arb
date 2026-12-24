@@ -10431,6 +10431,18 @@
   "@saveWarningFreeUp": {
     "description": "Button on the bar that says changes aren't saved because the storage is full, and the title of the window it opens, where older backups can be deleted."
   },
+  "closeUnsavedTitle": "Your latest changes aren’t saved",
+  "@closeUnsavedTitle": {
+    "description": "Title of the question on a Mac or Windows computer when the app was closed but the latest changes couldn't be saved. Below it are closeUnsavedBody and the buttons commonRetry and closeUnsavedAnyway."
+  },
+  "closeUnsavedBody": "They couldn’t be saved, so Encore stayed open. If you close it anyway, they’re lost.",
+  "@closeUnsavedBody": {
+    "description": "Under closeUnsavedTitle: why the app is still open, and what closing it does."
+  },
+  "closeUnsavedAnyway": "Close anyway",
+  "@closeUnsavedAnyway": {
+    "description": "Button under closeUnsavedBody: closes the app without saving the latest changes. Keep short."
+  },
   "freeUpBackups": "{count, plural, =0{There are no backups on this device.} =1{1 backup on this device takes {size}.} other{{count} backups on this device take {size}.}}",
   "@freeUpBackups": {
     "description": "Free up space window: how many backup files there are and how much space they take in all.",

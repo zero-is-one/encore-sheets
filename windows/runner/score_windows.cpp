@@ -22,13 +22,15 @@ constexpr UINT_PTR kReleaseTimer = 1;
 constexpr UINT kReleaseTimeoutMs = 3000;
 
 // The same for the main window, once the app has saved (wparam: which
-// save).
+// save; lparam: whether it may close).
 constexpr UINT kSaved = WM_APP + 2;
 constexpr UINT_PTR kSaveTimer = 2;
 constexpr UINT kSaveTimeoutMs = 10000;
 // At the end of the session: under the 5 seconds after which Windows takes
 // an app for hung.
 constexpr ULONGLONG kEndSessionTimeoutMs = 4000;
+// The user closes the app anyway, though not everything is saved.
+constexpr UINT kCloseAnyway = WM_APP + 3;
 
 // The score windows opened so far. A closed one has no handle any more and
 // is let go of at the next Open (never from inside its own messages).
@@ -124,6 +126,10 @@ void MainWindow::ConfigureEngine(flutter::FlutterEngine* engine) {
         if (call.method_name() == "ready") {
           exit_ready_ = true;
           result->Success();
+        } else if (call.method_name() == "close") {
+          // Not from inside the engine's own call.
+          if (HWND hwnd = GetHandle()) ::PostMessage(hwnd, kCloseAnyway, 0, 0);
+          result->Success();
         } else {
           result->NotImplemented();
         }
@@ -140,21 +146,36 @@ void MainWindow::OnDestroy() {
 void MainWindow::Save(HWND hwnd) {
   saved_ = false;
   const WPARAM save = ++save_;
-  auto done = [hwnd, save]() { ::PostMessage(hwnd, kSaved, save, 0); };
+  auto done = [hwnd, save](bool may_close) {
+    ::PostMessage(hwnd, kSaved, save, may_close ? 1 : 0);
+  };
   exit_->InvokeMethod(
       "closing", nullptr,
       std::make_unique<flutter::MethodResultFunctions<flutter::EncodableValue>>(
-          [done](const flutter::EncodableValue*) { done(); },
+          [done](const flutter::EncodableValue* value) {
+            const bool* may_close = value ? std::get_if<bool>(value) : nullptr;
+            done(!may_close || *may_close);
+          },
           [done](const std::string&, const std::string&,
-                 const flutter::EncodableValue*) { done(); },
-          [done]() { done(); }));
+                 const flutter::EncodableValue*) { done(true); },
+          [done]() { done(true); }));
 }
 
-void MainWindow::Saved(HWND hwnd) {
+void MainWindow::Saved(HWND hwnd, bool may_close) {
   ::KillTimer(hwnd, kSaveTimer);
   saved_ = true;
+  may_close_ = may_close;
   // EndSession, further up the stack, still needs the window.
-  if (closing_ && !ending_) ::DestroyWindow(hwnd);
+  if (!closing_ || ending_) return;
+  if (may_close) {
+    ::DestroyWindow(hwnd);
+    return;
+  }
+  // Stays, and Dart asks: where it can be seen.
+  closing_ = false;
+  incoming_->NotClosing();
+  if (::IsIconic(hwnd)) ::ShowWindow(hwnd, SW_RESTORE);
+  ::SetForegroundWindow(hwnd);
 }
 
 void MainWindow::EndSession(HWND hwnd) {
@@ -180,7 +201,9 @@ void MainWindow::EndSession(HWND hwnd) {
   }
   ending_ = false;
   // The close that waited goes on, should Windows let the app live on.
-  if (closing_ && exit_) ::PostMessage(hwnd, kSaved, save_, 0);
+  if (closing_ && exit_) {
+    ::PostMessage(hwnd, kSaved, save_, !saved_ || may_close_ ? 1 : 0);
+  }
 }
 
 LRESULT MainWindow::MessageHandler(HWND hwnd, UINT const message,
@@ -208,11 +231,15 @@ LRESULT MainWindow::MessageHandler(HWND hwnd, UINT const message,
       return 0;
     case WM_TIMER:
       if (wparam != kSaveTimer) break;
-      Saved(hwnd);
+      Saved(hwnd, true);
       return 0;
     case kSaved:
       // Not the late answer to an earlier save.
-      if (wparam == save_) Saved(hwnd);
+      if (wparam == save_) Saved(hwnd, lparam != 0);
+      return 0;
+    case kCloseAnyway:
+      // The session's end closes it itself.
+      if (!ending_) ::DestroyWindow(hwnd);
       return 0;
   }
   return FlutterWindow::MessageHandler(hwnd, message, wparam, lparam);

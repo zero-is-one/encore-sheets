@@ -1,8 +1,21 @@
+import 'dart:async';
+
+import 'package:encore_sheets/core/storage/save_trouble.dart';
 import 'package:encore_sheets/core/unsaved_work.dart';
+import 'package:encore_sheets/core/widgets/close_unsaved.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/localized_app.dart';
+
 void main() {
-  tearDown(UnsavedWork.savers.clear);
+  tearDown(() {
+    UnsavedWork.savers.clear();
+    UnsavedWork.closers.clear();
+    UnsavedWork.onNotSaved = null;
+    SaveTrouble.shared.reset();
+  });
 
   test('waits only for what has to be waited for', () async {
     var saved = 0;
@@ -18,5 +31,113 @@ void main() {
     UnsavedWork.savers.add(() async => false);
     expect(await UnsavedWork.save(), isFalse);
     expect(saved, 3);
+  });
+
+  group('closing the app', () {
+    test('goes ahead once all is saved', () async {
+      UnsavedWork.savers.add(() async => true);
+      UnsavedWork.onNotSaved = () => fail('nothing to ask');
+      expect(await UnsavedWork.closing(), isTrue);
+    });
+
+    test('waits when a screen could not save', () async {
+      UnsavedWork.savers.add(() async => false);
+      var asked = 0;
+      UnsavedWork.onNotSaved = () {
+        asked++;
+        return true;
+      };
+      expect(await UnsavedWork.closing(), isFalse);
+      expect(asked, 1);
+      UnsavedWork.savers
+        ..clear()
+        ..add(() => throw StateError('no'));
+      expect(await UnsavedWork.closing(), isFalse);
+    });
+
+    test('waits when a document could not be saved', () async {
+      SaveTrouble.shared.failed('it', 'test', 'full', null, () async {});
+      UnsavedWork.onNotSaved = () => true;
+      expect(await UnsavedWork.closing(), isFalse);
+    });
+
+    test('goes ahead with nowhere to ask', () async {
+      UnsavedWork.savers.add(() async => false);
+      expect(await UnsavedWork.closing(), isTrue);
+      UnsavedWork.onNotSaved = () => false;
+      expect(await UnsavedWork.closing(), isTrue);
+    });
+
+    test('a save that hangs is waited for a while only', () async {
+      final wait = UnsavedWork.wait;
+      UnsavedWork.wait = const Duration(milliseconds: 20);
+      addTearDown(() => UnsavedWork.wait = wait);
+      UnsavedWork.savers.add(() => Completer<bool>().future);
+      UnsavedWork.onNotSaved = () => true;
+      expect(await UnsavedWork.closing(), isFalse);
+    });
+  });
+
+  group('the question', () {
+    late GlobalKey<NavigatorState> navigator;
+    late int closed;
+
+    Future<void> ask(WidgetTester tester) async {
+      closed = 0;
+      const channel = MethodChannel('encore/app_exit');
+      final messenger = tester.binding.defaultBinaryMessenger
+        ..setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'close') closed++;
+          return null;
+        });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      navigator = GlobalKey();
+      await tester.pumpWidget(
+        LocalizedApp(navigatorKey: navigator, home: const Text('The page')),
+      );
+      expect(askCloseUnsaved(navigator.currentState!.overlay), isTrue);
+      // Closing again doesn't ask twice.
+      expect(askCloseUnsaved(navigator.currentState!.overlay), isTrue);
+      await tester.pump();
+      expect(find.text('Close anyway'), findsOneWidget);
+    }
+
+    testWidgets('Try again closes once saved', (tester) async {
+      var works = false;
+      UnsavedWork.savers.add(() async => works);
+      await ask(tester);
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(closed, 0);
+      expect(find.text('Close anyway'), findsOneWidget);
+      works = true;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(closed, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('Close anyway closes, even while a save hangs', (tester) async {
+      UnsavedWork.savers.add(() => Completer<bool>().future);
+      await ask(tester);
+      await tester.tap(find.text('Try again'));
+      await tester.pump();
+      await tester.tap(find.text('Close anyway'));
+      await tester.pump();
+      expect(closed, 1);
+      await tester.pump(UnsavedWork.wait);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('Escape stays in the app', (tester) async {
+      await ask(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(find.text('Close anyway'), findsNothing);
+      expect(closed, 0);
+      // And it can ask again.
+      expect(askCloseUnsaved(navigator.currentState!.overlay), isTrue);
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 }

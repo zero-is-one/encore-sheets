@@ -34,7 +34,7 @@ class MainFlutterWindow: NSWindow {
 
   /// Closes once the app has saved what's still open.
   @objc func windowShouldClose(_ sender: NSWindow) -> Bool {
-    return !AppExit.save(then: { [weak self] in self?.close() })
+    return !AppExit.save(then: { [weak self] in if $0 { self?.close() } })
   }
 }
 
