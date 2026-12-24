@@ -47,12 +47,6 @@ abstract final class SectionStamper {
   /// What sync wrote ([writeSynced]) that hasn't landed yet.
   static final _synced = <String, Map<String, Object?>>{};
 
-  /// Whether document [name] has edits that weren't saved yet, so not dated.
-  static bool waiting(String name) => _loud.contains(name);
-
-  /// Gives the dates of what was saved so far now, not in a moment.
-  static void dateNow() => _apply();
-
   /// Runs [f] without dating anything it saves.
   static T quietlySync<T>(T Function() f) {
     _quiet++;

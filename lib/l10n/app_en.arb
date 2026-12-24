@@ -10437,6 +10437,10 @@
   "@saveWarningFullComputer": {
     "description": "As saveWarningFullTablet, on a Mac or Windows computer. Keep short."
   },
+  "syncHoldsEdits": "Sync is making its changes. You can go on in a moment.",
+  "@syncHoldsEdits": {
+    "description": "Card at the bottom of any screen while a sync writes its changes to the library and the app takes no touches, if that takes longer than a moment. Keep short."
+  },
   "saveWarningOther": "Your latest changes aren’t saved yet. Keep Encore open: it goes on trying.",
   "@saveWarningOther": {
     "description": "Bar along the bottom of any screen, until the changes are saved: saving failed for a reason other than full storage. Keep short."

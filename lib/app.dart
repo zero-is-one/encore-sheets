@@ -11,6 +11,7 @@ import 'core/theme/high_contrast_scope.dart';
 import 'core/unsaved_work.dart';
 import 'core/widgets/build_badge.dart';
 import 'core/widgets/close_unsaved.dart';
+import 'core/widgets/edit_hold_frame.dart';
 import 'core/widgets/save_warning.dart';
 import 'features/ai/ai_host.dart';
 import 'features/backup/widgets/free_up_space.dart';
@@ -127,7 +128,10 @@ class _EncoreAppState extends State<EncoreApp> {
                         if (context == null) return;
                         unawaited(showFreeUpSpace(context));
                       },
-                      child: IncomingDropOverlay(child: child!),
+                      // No edits while a sync writes its changes.
+                      child: EditHoldFrame(
+                        child: IncomingDropOverlay(child: child!),
+                      ),
                     ),
                   ),
                 ),

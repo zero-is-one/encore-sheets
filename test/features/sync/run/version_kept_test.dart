@@ -1,21 +1,14 @@
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:encore_sheets/core/library/earlier_versions.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
-import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
-import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/practice/practice_store.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
-import 'package:encore_sheets/features/sync/local/applier.dart';
-import 'package:encore_sheets/features/sync/local/local_side.dart';
-import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
-import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -178,62 +171,6 @@ void main() {
     expect(pages.where((k) => int.tryParse('$k') != null), ['0']);
     final button = (marks['openers']! as List).single as Map;
     expect((button['button'] as Map)['value'], formatScoreAt(book.uid, 0));
-  });
-
-  test('has what was marked as the new pages came', () async {
-    await d.on('a');
-    final s = await d.import();
-    final file = File('${d.tmp.path}/in.pdf')
-      ..writeAsBytesSync(Devices.music(99));
-    var asked = 0;
-    await LocalApplier(
-      files: (_) {
-        // The version is kept by the time it's looked for again.
-        if (++asked == 2) {
-          ScoreInk.of(s.id).add(
-            1,
-            const InkItem(
-              layer: 0,
-              kind: InkKind.pen,
-              color: Color(0xFF000000),
-              width: 2,
-              points: [Offset(.1, .1), Offset(.2, .2)],
-            ),
-          );
-        }
-        return file;
-      },
-      fingerprints: LocalSide().fingerprints,
-    ).apply(
-      SidePlan()
-        ..ops.add(
-          PutScore(
-            SideScore(
-              uid: s.uid,
-              title: s.title,
-              sections: {
-                ScoreSection.document: SectionValue(
-                  at: DateTime.now(),
-                  data: {
-                    'pages': 1,
-                    'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
-                  },
-                ),
-                ScoreSection.annotations: SectionValue(
-                  at: DateTime.now(),
-                  data: ink(0),
-                ),
-              },
-            ),
-            isNew: false,
-          ),
-        ),
-    );
-    expect(AppStorage.read('ink/${s.id}')!.keys, ['0']);
-    final kept = await EarlierVersions.shared.read(
-      EarlierVersions.shared.all.first,
-    );
-    expect(kept.ink.keys, contains('1'));
   });
 
   group('page turns learnt here', () {

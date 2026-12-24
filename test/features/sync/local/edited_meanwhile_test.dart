@@ -6,19 +6,19 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
-import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/core/storage/edit_hold.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
-import 'package:encore_sheets/features/sync/local/fingerprints.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
+import 'package:encore_sheets/features/sync/run/staging.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// What the user edits while a sync makes its changes.
+/// What happens in the library while a sync makes its changes.
 void main() {
   late Directory tmp;
 
@@ -170,16 +170,6 @@ void main() {
     expect(lib.scoreByUid('new'), isNotNull);
   });
 
-  test('a score deleted while its markings come stays in the Trash', () async {
-    final s = await import(251);
-    final lib = Library.shared;
-    await sync(s, {
-      ScoreSection.annotations: value(ink(0.1)),
-    }, () => lib.trashScores([s.id]));
-    expect(lib.liveScore(s.id), isNull);
-    expect(lib.trash.single.score.annotated, isTrue);
-  });
-
   test('other scores marked meanwhile are dated, what came is not', () async {
     final s = await import(251);
     final other = await import(200);
@@ -236,40 +226,6 @@ void main() {
     'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
   });
 
-  test('a score deleted or erased before its turn stays so', () async {
-    final lib = Library.shared;
-    for (final erased in [false, true]) {
-      final s = await import(251);
-      final uid = 'new $erased';
-      await apply(
-        [
-          put(uid, {ScoreSection.document: document()}, isNew: true),
-          put(s.uid, {ScoreSection.annotations: value(ink(0.1))}),
-          // A piece of it.
-          put(
-            'piece $erased',
-            {
-              ScoreSection.document: value({
-                'pages': 1,
-                'item': {'parent': s.uid, 'from': 0, 'to': 0},
-              }),
-            },
-            isNew: true,
-            parent: s.uid,
-          ),
-        ],
-        () {
-          lib.trashScores([s.id]);
-          if (erased) lib.eraseFromTrash(s.id);
-        },
-      );
-      expect(lib.liveScore(s.id), isNull, reason: '$erased');
-      expect(lib.trash.any((t) => t.score.id == s.id), !erased);
-      expect(lib.scoreByUid(uid), isNotNull);
-      expect(lib.scoreByUid('piece $erased'), isNull);
-    }
-  });
-
   test('a take recorded while a track comes is kept', () async {
     final s = await import(251);
     await apply(
@@ -293,155 +249,6 @@ void main() {
     final doc = AppStorage.read('practice/${s.id}')!;
     expect(doc['takes'], hasLength(1));
     expect((doc['track']! as Map)['name'], 'Track');
-  });
-
-  test('a setlist changed or deleted meanwhile is left as it is', () async {
-    final s = await import(251);
-    final lib = Library.shared;
-    for (final deleted in [false, true]) {
-      final l = lib.saveSetlist(
-        const Setlist(id: '', name: 'Gig', meta: '', scoreIds: []),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-      await apply(
-        [
-          put('for $deleted', {ScoreSection.document: document()}, isNew: true),
-          PutGroup(
-            GroupKind.setlist,
-            SideGroup(
-              uid: l.uid,
-              name: 'Theirs',
-              at: at,
-              data: const {'name': 'Theirs', 'entries': <Object?>[]},
-            ),
-            isNew: false,
-          ),
-        ],
-        () {
-          deleted
-              ? lib.deleteSetlists([l.id])
-              : lib.saveSetlist(l.copyWith(scoreIds: [s.id]));
-        },
-      );
-      final now = lib.setlistByUid(l.uid);
-      if (deleted) {
-        expect(now, isNull);
-      } else {
-        expect(now!.name, 'Gig');
-        expect(now.scoreIds, [s.id]);
-      }
-    }
-  });
-
-  test('details edited as other pages come are kept, what is on the pages '
-      'goes', () async {
-    final s = await import(251);
-    AppStorage.write('practice/${s.id}', {'metronome': 80, 'tuner': 'A'});
-    await AppStorage.flush();
-    final lib = Library.shared;
-    await apply(
-      [
-        put(s.uid, {
-          ScoreSection.document: document(),
-          ScoreSection.details: value({
-            'title': 'Theirs',
-            'composer': 'Bach',
-            'marks': {
-              'bookmarks': [
-                {'title': 'Coda', 'page': 0},
-              ],
-            },
-            'practice': {'metronome': 90, 'tuner': 'B'},
-          }),
-          ScoreSection.annotations: value(ink(0.1)),
-          ScoreSection.groups: value({
-            'libraries': ['theirs'],
-          }),
-        }),
-      ],
-      () {
-        lib.update(lib.byId(s.id).copyWith(title: 'Mine', libraries: ['mine']));
-        AppStorage.write('practice/${s.id}', {'metronome': 100, 'tuner': 'A'});
-      },
-    );
-    final now = lib.byId(s.id);
-    expect((now.title, now.composer), ('Mine', 'Bach'));
-    expect(now.libraries, ['mine']);
-    expect(now.annotated, isTrue);
-    expect(now.editedAt(ScoreSection.document).toUtc(), at);
-    expect(now.editedAt(ScoreSection.annotations).toUtc(), at);
-    expect(now.editedAt(ScoreSection.details).toUtc().isAfter(at), isTrue);
-    expect(AppStorage.read('marks/${s.id}')!['bookmarks'], hasLength(1));
-    final practice = AppStorage.read('practice/${s.id}')!;
-    expect((practice['metronome'], practice['tuner']), (100, 'B'));
-  });
-
-  test('pages rearranged as others come stay, with what is on them', () async {
-    final s = await import(251);
-    final lib = Library.shared;
-    await AppStorage.flush();
-    await apply(
-      [
-        put(s.uid, {
-          ScoreSection.document: document(),
-          ScoreSection.annotations: value(ink(0.1)),
-        }),
-        put(
-          'piece',
-          {
-            ScoreSection.document: value({
-              'pages': 1,
-              'item': {'parent': s.uid, 'from': 0, 'to': 0},
-            }),
-          },
-          isNew: true,
-          parent: s.uid,
-        ),
-      ],
-      () {
-        AppStorage.file(s.file!).writeAsBytesSync(pdf(150));
-        Library.bumpRevision(s.id);
-        lib.update(
-          lib.byId(s.id).stamped([ScoreSection.document], DateTime.now()),
-        );
-      },
-    );
-    expect(AppStorage.file(s.file!).readAsBytesSync(), pdf(150));
-    expect(AppStorage.read('ink/${s.id}'), isNull);
-    expect(lib.scoreByUid('piece'), isNull);
-  });
-
-  test('markings saved a moment before their turn, not dated yet, are '
-      'kept', () async {
-    final s = await import(251);
-    await AppStorage.flush();
-    // Saved by itself, as when the user stops drawing.
-    final saved = Completer<void>();
-    void landed(String name, Object? _) {
-      if (name == 'ink/${s.id}' && !saved.isCompleted) saved.complete();
-    }
-
-    AppStorage.onSaved.add(landed);
-    addTearDown(() => AppStorage.onSaved.remove(landed));
-    final prints = _Waiting();
-    await LocalApplier(
-      files: (_) {
-        if (prints.until == null) {
-          AppStorage.write('ink/${s.id}', ink(0.2));
-          prints.until = saved.future;
-        }
-        return File('${tmp.path}/in.pdf')..writeAsBytesSync(pdf(99));
-      },
-      fingerprints: prints,
-    ).apply(
-      SidePlan()
-        ..ops.addAll([
-          put('new', {ScoreSection.document: document()}, isNew: true),
-          put(s.uid, {ScoreSection.annotations: value(ink(0.1))}),
-        ]),
-    );
-    expect(saved.isCompleted, isTrue);
-    expect(AppStorage.read('ink/${s.id}'), ink(0.2));
   });
 
   test('a track that fails to come leaves the new pages whole', () async {
@@ -515,135 +322,96 @@ void main() {
     expect(track['cues'], isEmpty);
   });
 
-  test('a score edited before it is deleted by the sync stays, with its '
-      'pieces', () async {
-    final lib = Library.shared;
-    for (final (i, edit) in <void Function(Score, Score)>[
-      (book, piece) {},
-      (book, piece) => lib.update(book.copyWith(title: 'Mine')),
-      (book, piece) => AppStorage.write('ink/${piece.id}', ink(0.2)),
-      (book, piece) => lib.addItem(book, title: 'Another', from: 0, to: 0),
-    ].indexed) {
-      final book = await import(251 - i);
-      final piece = lib.addItem(book, title: 'A piece', from: 0, to: 0);
-      await AppStorage.flush();
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-      await apply([
-        put('for $i', {ScoreSection.document: document()}, isNew: true),
-        TrashScore(uid: piece.uid, title: '', at: at),
-        TrashScore(uid: book.uid, title: '', at: at),
-      ], () => edit(lib.byId(book.id), piece));
-      expect(lib.liveScore(book.id) != null, i > 0, reason: '$i');
-      expect(lib.liveScore(piece.id) != null, i > 0, reason: '$i');
-    }
-  });
-
   SectionValue pieceOf(Score book, int page) => value({
     'pages': 1,
     'item': {'parent': book.uid, 'from': page, 'to': page},
   });
 
-  test('a book keeps its pages when a piece of it is made or edited as '
-      'others come', () async {
-    final lib = Library.shared;
-    for (final edited in [false, true]) {
-      final book = await lib.importPdf(
-        pdf(edited ? 251 : 200),
-        fileName: 'Book $edited.pdf',
-        pages: 4,
-      );
-      final was = AppStorage.file(book.file!).readAsBytesSync();
-      final piece = lib.addItem(book, title: 'A piece', from: 3, to: 3);
-      await AppStorage.flush();
-      await apply(
-        [
-          put(book.uid, {ScoreSection.document: document()}),
-          if (edited)
-            TrashScore(uid: piece.uid, title: '', at: at)
-          else
-            put(piece.uid, {
-              ScoreSection.document: pieceOf(book, 0),
-            }, parent: book.uid),
-        ],
-        () => edited
-            ? AppStorage.write('ink/${piece.id}', ink(0.2))
-            : lib.addItem(book, title: 'Another', from: 3, to: 3),
-      );
-      expect(AppStorage.file(book.file!).readAsBytesSync(), was);
-      expect(
-        Directory(AppStorage.file('scores').path)
-            .listSync()
-            .where((f) => f.path.endsWith('.sync')),
-        isEmpty,
-      );
-      expect(lib.byId(book.id).pages, 4);
-      expect(lib.liveScore(piece.id)?.from, 3);
-    }
-  });
-
-  test('a piece whose page went goes to the Trash, also edited just '
-      'before', () async {
-    final lib = Library.shared;
-    final book = await lib.importPdf(pdf(251), fileName: 'Book.pdf', pages: 4);
-    final piece = lib.addItem(book, title: 'A piece', from: 3, to: 3);
-    await AppStorage.flush();
-    final file = File('${tmp.path}/in.pdf')..writeAsBytesSync(pdf(99));
-    await LocalApplier(
-      files: (hash) {
-        // Looked for once the book has its pages.
-        if (hash == 'later') {
-          lib.update(lib.byId(piece.id).copyWith(title: 'Mine'));
-        }
-        return file;
-      },
-      fingerprints: LocalSide().fingerprints,
-    ).apply(
-      SidePlan()
-        ..ops.addAll([
-          put(book.uid, {ScoreSection.document: document()}),
-          put('later', {
-            ScoreSection.document: value({
-              'pages': 1,
-              'pdf': const FileRef(hash: 'later', size: 2000).toJson(),
-            }),
-          }, isNew: true),
-          TrashScore(uid: piece.uid, title: '', at: at),
-        ]),
-    );
-    expect(lib.byId(book.id).pages, 1);
-    expect(lib.liveScore(piece.id), isNull);
-    expect(lib.trash.single.score.title, 'Mine');
-  });
-
-  test('markings for pages rearranged meanwhile stay out, also of a '
-      'piece', () async {
+  test('markings planned for pages rearranged since are planned again, also '
+      'of a piece', () async {
     final lib = Library.shared;
     final book = await import(251);
     final piece = lib.addItem(book, title: 'A piece', from: 0, to: 0);
     final side = LocalSide();
-    void rearrange() {
-      AppStorage.file(book.file!).writeAsBytesSync(pdf(150));
+    for (final s in [book, piece]) {
+      await side.snapshot();
+      AppStorage.file(book.file!).writeAsBytesSync(pdf(100 + s.id));
       Library.bumpRevision(book.id);
       lib.update(
         lib.byId(book.id).stamped([ScoreSection.document], DateTime.now()),
       );
-    }
-
-    for (final s in [book, piece]) {
-      await side.snapshot();
-      final marks = put(s.uid, {
-        ScoreSection.annotations: value(ink(0.1)),
-      }, parent: s.parent);
-      await apply([
-        put('for ${s.id}', {ScoreSection.document: document()}, isNew: true),
-        marks,
-      ], rearrange);
-      expect(AppStorage.read('ink/${s.id}'), isNull);
       await expectLater(
-        side.check(SidePlan()..ops.add(marks)),
+        side.check(
+          SidePlan()
+            ..ops.add(
+              put(s.uid, {
+                ScoreSection.annotations: value(ink(0.1)),
+              }, parent: s.parent),
+            ),
+        ),
         throwsA(isA<SyncConflict>()),
       );
     }
+  });
+
+  test('edits are held off only while the changes are written, and what was '
+      'edited until then is planned again', () async {
+    final s = await import(251);
+    final side = LocalSide();
+    await side.snapshot();
+    final held = <bool>[];
+    await expectLater(
+      sync(
+        s,
+        {ScoreSection.annotations: value(ink(0.1))},
+        () {},
+        check: (plan) async {
+          held.add(EditHold.on);
+          await side.check(plan);
+          // The snapshot is kept now.
+          if (held.length == 1) AppStorage.write('ink/${s.id}', ink(0.2));
+        },
+      ),
+      throwsA(isA<SyncConflict>()),
+    );
+    expect(held, [false, true]);
+    expect(EditHold.on, isFalse);
+    expect(AppStorage.read('ink/${s.id}'), ink(0.2));
+  });
+
+  test('received files are moved in, one that goes to two places is '
+      'copied', () async {
+    final a = await import(251);
+    final b = await import(200);
+    final staging = Staging('peer');
+    addTearDown(staging.clear);
+    final files = <String, File>{};
+    for (final (hash, seed) in [('once', 99), ('twice', 98)]) {
+      files[hash] = staging.fileFor(hash)!
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(pdf(seed));
+    }
+    SectionValue shows(String hash) =>
+        value({'pages': 1, 'pdf': FileRef(hash: hash, size: 2000).toJson()});
+    await LocalApplier(
+      files: (h) => files[h],
+      fingerprints: LocalSide().fingerprints,
+    ).apply(
+      SidePlan()
+        ..ops.addAll([
+          put(a.uid, {ScoreSection.document: shows('once')}),
+          put(b.uid, {ScoreSection.document: shows('twice')}),
+          put('new', {ScoreSection.document: shows('twice')}, isNew: true),
+        ]),
+    );
+    final lib = Library.shared;
+    List<int> of(String uid) =>
+        AppStorage.file(lib.scoreByUid(uid)!.file!).readAsBytesSync();
+    expect(of(a.uid), pdf(99));
+    expect(of(b.uid), pdf(98));
+    expect(of('new'), pdf(98));
+    expect(files['once']!.existsSync(), isFalse);
+    expect(files['twice']!.existsSync(), isTrue);
   });
 
   test('a track that fails to come leaves the pieces with their '
@@ -675,30 +443,6 @@ void main() {
     expect(lib.byId(piece.id).to, 0);
   });
 
-  test('a track chosen while another comes is kept', () async {
-    final s = await import(251);
-    final mine = {'path': 'audio/library/m.m4a', 'name': 'Mine', 'ms': 9};
-    await AppStorage.flush();
-    await apply([
-      put(s.uid, {
-        ScoreSection.audio: value({
-          'name': 'Theirs',
-          'ms': 2,
-          'file': const FileRef(hash: 'new', size: 2000, ext: 'm4a').toJson(),
-        }),
-      }),
-    ], () => AppStorage.write('practice/${s.id}', {'track': mine}));
-    expect(AppStorage.read('practice/${s.id}')!['track'], mine);
-    expect(
-      Library.shared
-          .byId(s.id)
-          .editedAt(ScoreSection.audio)
-          .toUtc()
-          .isAfter(at),
-      isTrue,
-    );
-  });
-
   test('page turns follow a piece that starts later in its book', () async {
     final lib = Library.shared;
     final book = await lib.importPdf(pdf(251), fileName: 'Book.pdf', pages: 4);
@@ -724,25 +468,4 @@ void main() {
       {'page': 2, 'ms': 3000},
     ]);
   });
-}
-
-/// Has the changes wait for [until] once that is set.
-class _Waiting implements Fingerprints {
-  final _all = Fingerprints.load();
-  Future<void>? until;
-
-  @override
-  Future<FileRef?> of(String relative) async {
-    await until;
-    return _all.of(relative);
-  }
-
-  @override
-  void record(String relative, String hash) => _all.record(relative, hash);
-
-  @override
-  Future<void> save() => _all.save();
-
-  @override
-  Map<String, Object?> toJson() => _all.toJson();
 }

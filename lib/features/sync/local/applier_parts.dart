@@ -6,24 +6,15 @@ extension on LocalApplier {
   /// added (its PDF, or a piece's book, isn't available).
   Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
-    if (puts.byUid(incoming.uid)?.id case final id?) {
-      await _saveEdits(['marks/$id', 'ink/$id', 'practice/$id', 'midi']);
-    }
-    var parts = await _partsOf(puts, op, plan);
-    if (_deletedSince(puts, incoming.uid) ||
-        incoming.isItem &&
-            (_deletedSince(puts, incoming.parent) ||
-                _ownPages.contains(incoming.parent) ||
-                _pagesMoved(puts, incoming.parent))) {
-      return false;
-    }
+    var parts = {...await _partsOf(puts, op, plan)};
     final existing = puts.byUid(incoming.uid);
-    if (existing != null) {
-      parts = _notEdited(existing, parts);
-      if (parts.isEmpty) return false;
+    // Put in after all else ([_putTrack]); until then the one here has the
+    // page turns of the pages before.
+    if (parts.remove(ScoreSection.audio) != null &&
+        existing != null &&
+        parts.containsKey(ScoreSection.document)) {
+      _oldTurns.add(existing.uid);
     }
-    // Put in after all else ([_putTrack]).
-    parts = {...parts}..remove(ScoreSection.audio);
     if (parts.isEmpty) return false;
     if (existing == null &&
         !(_canShow(parts[ScoreSection.document]) &&
@@ -45,17 +36,11 @@ extension on LocalApplier {
     // The pages first: what's on them stays out if they do.
     const document = ScoreSection.document;
     if (parts[document] case final v?) {
-      try {
-        s = (await _document(
-          s,
-          v,
-          parts.keys,
-        )).stamped([document], v.at.toLocal());
-        _hadPages[s.uid] = s.edited[document];
-      } on _PagesHeld {
-        _ownPages.add(s.uid);
-        return false;
-      }
+      s = (await _document(
+        s,
+        v,
+        parts.keys,
+      )).stamped([document], v.at.toLocal());
     }
     parts = _onOwnLayers(s, parts, plan, was: existing);
     for (final MapEntry(key: section, value: v) in parts.entries) {
@@ -81,14 +66,7 @@ extension on LocalApplier {
           if (!parts.containsKey(section)) section,
       ], DateTime.utc(1970));
     }
-    if (existing != null && puts.lib.isTrashed(existing.id)) {
-      puts.back(existing.id);
-    }
-    puts.put(
-      s,
-      was: existing == null ? null : _before(existing),
-      sections: parts.keys.toSet(),
-    );
+    puts.put(s, was: existing, sections: parts.keys.toSet());
     return true;
   }
 
@@ -196,7 +174,7 @@ extension on LocalApplier {
     } else if (FileRef.inData(d, 'pdf') case final pdf?) {
       final rel = _ownFile(s) ?? 'scores/${s.id}.pdf';
       final was = (await fingerprints.of(rel))?.hash;
-      if (await _place(pdf, rel, before: () => _keepEdits(s, v))) {
+      if (await _place(pdf, rel, before: () => _replaced.add(s.uid))) {
         out = out.copyWith(file: rel);
         // One that was missing comes back dated as the pages here, or just
         // after them.
@@ -222,7 +200,7 @@ extension on LocalApplier {
   Future<bool> _place(
     FileRef ref,
     String rel, {
-    Future<void> Function()? before,
+    void Function()? before,
   }) async {
     final target = AppStorage.file(rel);
     if (target.existsSync() && (await fingerprints.of(rel))?.hash == ref.hash) {
@@ -233,19 +211,28 @@ extension on LocalApplier {
     await target.parent.create(recursive: true);
     final tmp = File('${target.path}.sync');
     Library.filesReplacing?.call();
-    await source.copy(tmp.path);
-    try {
-      await before?.call();
-    } on Object {
-      await tmp.delete();
-      rethrow;
-    }
+    await _bring(source, tmp, once: _needed[ref.hash] == 1);
+    before?.call();
     await _setAside(rel, target);
     if (target.existsSync()) await _deleteOpen(target);
     await tmp.rename(target.path);
     forgetReplaced(target);
     fingerprints.record(rel, ref.hash);
     return true;
+  }
+
+  /// Puts [source] at [to]. A received file that goes to one place ([once])
+  /// is moved: copying a library of them would hold the user up.
+  static Future<void> _bring(File source, File to, {required bool once}) async {
+    if (once && Staging.has(source)) {
+      try {
+        await source.rename(to.path);
+        return;
+      } on FileSystemException {
+        // On another volume.
+      }
+    }
+    await source.copy(to.path);
   }
 
   /// Deletes [target], which may be the PDF in the reader: Windows doesn't
@@ -271,23 +258,29 @@ extension on LocalApplier {
     }
   }
 
-  /// The hash of every file [plan] puts somewhere: also the ones it lists
-  /// no transfer for, as the library has them.
-  Set<String> _filesIn(SidePlan plan) => {
-    for (final op in plan.ops) ...[
-      if (op is PutScore) ...[
-        ?FileRef.inData(
-          op.score.sections[ScoreSection.document]?.data,
-          'pdf',
-        )?.hash,
-        ?FileRef.inData(
-          op.score.sections[ScoreSection.audio]?.data,
-          'file',
-        )?.hash,
+  /// How often [plan] puts each file somewhere, by hash: also the ones it
+  /// lists no transfer for, as the library has them.
+  Map<String, int> _filesIn(SidePlan plan) {
+    final out = <String, int>{};
+    for (final hash in [
+      for (final op in plan.ops) ...[
+        if (op is PutScore) ...[
+          ?FileRef.inData(
+            op.score.sections[ScoreSection.document]?.data,
+            'pdf',
+          )?.hash,
+          ?FileRef.inData(
+            op.score.sections[ScoreSection.audio]?.data,
+            'file',
+          )?.hash,
+        ],
+        if (op is PutGroup) ?op.group.pdf?.hash,
       ],
-      if (op is PutGroup) ?op.group.pdf?.hash,
-    ],
-  };
+    ]) {
+      out[hash] = (out[hash] ?? 0) + 1;
+    }
+    return out;
+  }
 
   /// The file with [hash]: one this sync replaced, received or here.
   File? _source(String hash) => _aside[hash] ?? files(hash);
@@ -296,7 +289,7 @@ extension on LocalApplier {
   /// when another change of this sync needs what it holds.
   Future<void> _setAside(String rel, File target) async {
     final was = (await fingerprints.of(rel))?.hash;
-    if (was == null || !_needed.contains(was) || _aside.containsKey(was)) {
+    if (was == null || !_needed.containsKey(was) || _aside.containsKey(was)) {
       return;
     }
     final dir = _asideDir ??= await Directory.systemTemp.createTemp(
@@ -339,10 +332,7 @@ extension on LocalApplier {
     }
     final practice = (d['practice'] as Map?)?.cast<String, Object?>();
     final doc = {...?AppStorage.read('practice/${s.id}')};
-    final had = _hadPractice[s.uid];
     for (final k in practiceDetailKeys) {
-      // Changed by the user since this began.
-      if (had != null && contentKey(doc[k]) != contentKey(had[k])) continue;
       if (practice?[k] case final v?) {
         doc[k] = v;
       } else {
