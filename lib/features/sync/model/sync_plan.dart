@@ -323,11 +323,8 @@ class SyncPlan {
     for (final s in SyncSide.values) s: Shelves(),
   };
 
-  /// The categories both sides had after their last sync.
-  final Set<Object?> sharedCategories = {};
-
-  /// The parts of scores, as they're remembered, that deleting a library or
-  /// category that comes back cleared: being in it, and the values in it.
+  /// The parts of scores, as they're remembered, that deleting a library
+  /// that comes back cleared: being in it.
   final Set<String> clearedParts = {};
 
   /// Where the setlists of such a library are on the side that deleted it,

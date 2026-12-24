@@ -106,11 +106,6 @@ class Planner {
     for (final s in SyncSide.values) s: {},
   };
 
-  /// Categories deleted on a side that this sync puts back there.
-  final Map<SyncSide, Set<Object?>> _categoriesBack = {
-    for (final s in SyncSide.values) s: {},
-  };
-
   /// The values scores have in each category once this sync is done
   /// ([foldValue]).
   final Map<Object?, Set<String>> _valuesUsed = {};
@@ -146,7 +141,6 @@ class Planner {
       _dropGoneLibraries();
     }
     _noteShelves();
-    keepCategoryValues(plan);
     keepValuesUsed(plan);
     _filesAndStamps();
     return plan;

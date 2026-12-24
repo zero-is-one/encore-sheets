@@ -78,14 +78,6 @@ SyncMemory remembered({
     }
     if (next.isNotEmpty) out.scores[uid] = next;
   }
-  // Without them, one deleted on a side is still to be settled.
-  if (!options.groups && before != null) {
-    bool on(SyncMemory side, String name) => side.groups.containsKey(name);
-    for (final MapEntry(key: name, :value) in before.groups.entries) {
-      final whole = SyncMemory.groupOf(name.split('/').take(2).join('/'));
-      if (on(here, whole) != on(there, whole)) out.groups[name] = value;
-    }
-  }
   for (final MapEntry(key: name, value: key) in here.groups.entries) {
     final theirs = there.groups[name];
     // Pieces go with their group.
@@ -124,9 +116,9 @@ SyncMemory remembered({
   return out;
 }
 
-/// [known] for a side that deleted a library or category [plan] puts back:
-/// what that cleared on its scores and setlists isn't a change to them, also
-/// when they don't get it back yet (it was left out).
+/// [known] for a side that deleted a library [plan] puts back: what that
+/// cleared on its scores and setlists isn't a change to them, also when they
+/// don't get it back yet (it was left out).
 SyncMemory withoutCleared(SyncMemory known, SyncPlan plan) {
   if (plan.clearedParts.isEmpty) return known;
   final scores = {

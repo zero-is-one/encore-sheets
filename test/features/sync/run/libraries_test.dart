@@ -230,46 +230,8 @@ void main() {
       }
     });
 
-    test('a category deleted on one and changed on the other comes back with '
-        'the values of its scores', () async {
-      await both(() {});
-      for (final [first, last] in [
-        ['a', 'b'],
-        ['b', 'a'],
-      ]) {
-        for (final deletedFirst in [true, false]) {
-          for (final name in [first, last, first, last]) {
-            await d.on(name);
-            await d.sync();
-          }
-          final sort = d.lib.categoriesOf(mine).single;
-          final value = 'Tuba, $first, $deletedFirst';
-          Future<void> delete() async {
-            await d.on('a');
-            d.lib.deleteCategory(mine, sort.uid);
-          }
-
-          if (deletedFirst) await delete();
-          await d.on('b');
-          d.lib.addCategoryValue(mine, sort.uid, value);
-          if (!deletedFirst) await delete();
-          for (final name in [first, last, first, last]) {
-            await d.on(name);
-            await d.sync();
-          }
-          for (final name in ['a', 'b']) {
-            await d.on(name);
-            final now = d.lib.categoriesOf(mine).single;
-            expect(now.values, containsAll(['Piano', value]), reason: name);
-            expect(d.score.valuesIn(sort.uid), ['Piano'], reason: name);
-          }
-        }
-      }
-    });
-
-    test('what a library or category that comes back held is there again '
-        'when it was left out at first', () async {
-      late String sort;
+    test('what a library that comes back held is there again when it was '
+        'left out at first', () async {
       await both(() {});
       d.lib
         ..setScoresInLibrary([d.score.id], band, on: true)
@@ -283,10 +245,8 @@ void main() {
           ),
         );
       await d.sync();
-      sort = d.lib.categoriesOf(mine).single.uid;
       final gig = d.lib.setlists.single.uid;
       final uid = d.score.uid;
-      final some = Devices.usual.copyWith(details: false);
       // Left out by the device that deleted them, or by the other.
       for (final [first, last] in [
         ['b', 'a'],
@@ -295,19 +255,14 @@ void main() {
         await everywhere((_) {});
         await d.on('a');
         await d.sync();
-        d.lib
-          ..deleteLibrary(band)
-          ..deleteCategory(mine, sort);
+        d.lib.deleteLibrary(band);
         await d.on('b');
-        d.lib
-          ..renameLibrary(band, 'Big band, $last')
-          ..addCategoryValue(mine, sort, 'Tuba, $last');
+        d.lib.renameLibrary(band, 'Big band, $last');
         await d.on(first);
         await d.sync();
         await d.on(last);
         for (var i = 0; i < 2; i++) {
           await d.sync(
-            options: some,
             leftOut: [
               for (final side in SyncSide.values)
                 for (final x in [uid, gig])
@@ -316,7 +271,6 @@ void main() {
           );
         }
         expect(d.lib.libraryByUid(band)?.name, 'Big band, $last');
-        expect(d.lib.categoriesOf(mine), hasLength(1));
         for (final name in [last, first, last]) {
           await d.on(name);
           await d.sync();
@@ -325,7 +279,6 @@ void main() {
           await d.on(name);
           expect(d.score.libraries, unorderedEquals([mine, band]));
           expect(d.lib.setlists.single.library, band, reason: name);
-          expect(d.score.valuesIn(sort), ['Piano'], reason: name);
         }
       }
     });
