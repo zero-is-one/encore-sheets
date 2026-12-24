@@ -119,16 +119,15 @@ class ImportUnit {
       joined ? '$name.${extensionOf(files.first.name)}' : files.single.name;
 }
 
-/// A numbered image name: what comes before the number ("song_" in
-/// "song_2.jpg"), lower case, and the number (of any length: some cameras
-/// and scanners write a long one).
-({String prefix, BigInt number})? numberedName(String name) {
-  final m = RegExp(r'^(.*?)(\d+)$').firstMatch(stemOf(name));
+/// A numbered image name: what comes before the number ("song" in
+/// "song_2.jpg" and "song (2).jpg"), and the number (of any length: some
+/// cameras and scanners write a long one).
+({String shared, BigInt number})? numberedName(String name) {
+  final m = RegExp(r'^(.*?)(?:(\d+)|\((\d+)\))$').firstMatch(stemOf(name));
   if (m == null) return null;
-  final prefix = m.group(1)!;
-  final trimmed = prefix.replaceAll(RegExp(r'[\s_\-.()#]+$'), '');
-  if (trimmed.isEmpty) return null;
-  return (prefix: trimmed.toLowerCase(), number: BigInt.parse(m.group(2)!));
+  final shared = m.group(1)!.replaceAll(RegExp(r'[\s_\-.()#]+$'), '');
+  if (shared.isEmpty) return null;
+  return (shared: shared, number: BigInt.parse(m.group(2) ?? m.group(3)!));
 }
 
 /// The units [files] import as, in the order picked. With [joinImages],
@@ -148,7 +147,7 @@ List<ImportUnit> importUnits(List<XFile> files, {required bool joinImages}) {
       units.add(ImportUnit(kind, [f]));
       continue;
     }
-    final key = numbered.prefix;
+    final key = numbered.shared.toLowerCase();
     final group = groups[key];
     if (group == null) {
       groups[key] = [(file: f, number: numbered.number)];
@@ -161,13 +160,9 @@ List<ImportUnit> importUnits(List<XFile> files, {required bool joinImages}) {
   for (final MapEntry(:key, value: group) in groups.entries) {
     if (group.length < 2) continue;
     group.sort((a, b) => a.number.compareTo(b.number));
-    final first = group.first.file.name;
-    final shared = RegExp(r'^(.*?)[\s_\-.()#]*\d+$')
-        .firstMatch(stemOf(first))!
-        .group(1)!;
     units[groupAt[key]!] = ImportUnit(ImportKind.image, [
       for (final g in group) g.file,
-    ], name: shared);
+    ], name: numberedName(group.first.file.name)!.shared);
   }
   return units;
 }
