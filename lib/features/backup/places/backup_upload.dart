@@ -13,6 +13,7 @@ import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../../core/storage/library_check.dart';
 import '../../../core/storage/library_recovery.dart' show DamagedCopy;
 import '../../../core/storage/library_replaced.dart';
+import '../../../core/storage/pdf_stamps.dart';
 import '../../sync/cloud/sync_drive.dart';
 import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
@@ -22,20 +23,11 @@ import 'folder_drive.dart';
 import 'library_pack.dart';
 import 'restore_swap.dart';
 
+export '../../../core/storage/pdf_stamps.dart' show LibraryChanged;
+
 /// What a save came to: the library as it is in the place now, how many
 /// files belonged in it but couldn't be read, and how many bytes went up.
 typedef SavedCopy = ({BackupCopy copy, int skipped, int sent});
-
-/// A file of the library was changed or deleted while it was being backed
-/// up: what goes in has to be looked at anew.
-class LibraryChanged implements Exception {
-  const LibraryChanged(this.path);
-
-  final String path;
-
-  @override
-  String toString() => 'LibraryChanged: $path changed during the backup';
-}
 
 /// Throws a [FileSystemException] when [f] can't be read.
 Future<void> _tryReading(File f) async {
@@ -129,7 +121,7 @@ Future<SavedCopy?> uploadBackup({
       };
       onRead();
     },
-    (onDisk, made) async {
+    (onDisk, made, pdfsBefore) async {
       if (onDisk.remove(LibraryDb.fileName) case final db?) {
         await _checkLibrary();
         await LibraryPack.pack(File(db));
@@ -160,6 +152,10 @@ Future<SavedCopy?> uploadBackup({
             continue;
           }
           final stat = f.statSync();
+          // (One that's gone isn't one that changed.)
+          if (stat.type != FileSystemEntityType.notFound) {
+            pdfsBefore.check(path, stat);
+          }
           final hash = path == LibraryPack.path
               ? await hashFile(f)
               : (await prints.of(path))?.hash;

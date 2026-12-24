@@ -11,7 +11,9 @@ import 'package:encore_sheets/core/storage/library_check.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
+import 'package:encore_sheets/features/backup/places/backup_lock.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/backup_upload.dart';
 import 'package:encore_sheets/features/backup/places/save_timing.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
@@ -415,6 +417,30 @@ void main() {
       final sizes = {for (final f in b.files) f.path: f.size};
       expect(sizes['scores/2.pdf'], 'two, rearranged'.length);
       expect(sizes, isNot(contains('scores/3.pdf')));
+    });
+
+    test('starts again when a PDF changes after its marks were read', () async {
+      final one = await put('scores/1.pdf', 'one');
+      await put('scores/2.pdf', 'two');
+      final lock = BackupLock.take()!;
+      addTearDown(lock.release);
+      var asked = 0;
+      await expectLater(
+        uploadBackup(
+          folder: await backup.openFolder(place().where),
+          lock: lock,
+          place: place(),
+          // Asked before each file is looked at.
+          stopped: () {
+            if (asked++ == 0) one.writeAsStringSync('one, rearranged');
+            return false;
+          },
+          onProgress: (_, _) {},
+          onRead: () {},
+        ),
+        throwsA(isA<LibraryChanged>()),
+      );
+      expect(drive.uploads, isEmpty);
     });
 
     test(
