@@ -75,6 +75,67 @@ void main() {
     },
   );
 
+  test('a new score that does not say its libraries is put in one, and '
+      'stays there until it does', () async {
+    const groups = ScoreSection.groups;
+    List<Object?>? of(Snapshot s) =>
+        (s.scores['a']!.sections[groups]?.data as Map?)?['libraries'] as List?;
+    final a = score('a');
+    final from = Snapshot(
+      scores: {
+        'a': a.copyWith(sections: {...a.sections}..remove(groups)),
+      },
+    );
+    for (final options in [
+      twoWayNewest,
+      twoWayNewest.copyWith(groups: false),
+    ]) {
+      var r = await sync(
+        Snapshot(libraries: {'M': library(1)}),
+        from,
+        options: options,
+      );
+      expect(of(r.here), ['M']);
+      for (var i = 0; i < 2; i++) {
+        r = await sync(r.here, r.there, memory: r.memory);
+        expect(
+          [of(r.here), of(r.there)],
+          [
+            ['M'],
+            null,
+          ],
+        );
+      }
+      final said = r.there.scores['a']!;
+      r.there
+        ..libraries['N'] = SideGroup(
+          uid: 'N',
+          name: 'Band',
+          at: t(3),
+          data: const {'name': 'Band'},
+        )
+        ..scores['a'] = said.copyWith(
+          sections: {
+            ...said.sections,
+            groups: SectionValue(
+              at: t(3),
+              data: const {
+                'libraries': ['N'],
+              },
+            ),
+          },
+        );
+      r = await sync(r.here, r.there, memory: r.memory);
+      expect(
+        [of(r.here), of(r.there)],
+        [
+          ['N'],
+          ['N'],
+        ],
+      );
+    }
+  });
+
   test('categories and values added on both sides are all kept', () async {
     final base = side(library(1, categories: [instrument]));
     final memory = (await sync(base, base)).memory;

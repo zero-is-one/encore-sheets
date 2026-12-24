@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
+import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
@@ -248,6 +249,106 @@ void main() {
     await d.on('a');
     await d.sync(options: noGroups);
     expect(d.score.valuesIn(sort), isEmpty);
+  });
+
+  group('a new score that comes without its library', () {
+    /// Device b with only a library of its own.
+    Future<String> own() async {
+      await d.on('b');
+      final l = d.lib.addLibrary('Own').uid;
+      d.lib.deleteLibrary(mine);
+      return l;
+    }
+
+    final ways = {
+      'without libraries': (noGroups, noGroups),
+      'without libraries on the sending side': (noGroups, Devices.usual),
+      'without libraries on the receiving side': (Devices.usual, noGroups),
+      'one way': (
+        noGroups,
+        noGroups.copyWith(
+          direction: SyncDirection.toThis,
+          rule: MergeRule.alwaysOther,
+        ),
+      ),
+      'asking only about differences': (
+        noGroups,
+        noGroups.copyWith(rule: MergeRule.onlyNew),
+      ),
+    };
+    for (final MapEntry(key: how, value: (sent, got)) in ways.entries) {
+      test('$how is in one there, until its own comes', () async {
+        await d.on('a');
+        await d.import();
+        await d.import(101);
+        final band = d.lib.addLibrary('Band').uid;
+        final (one, two) = (d.byTitle('Piece 251'), d.byTitle('Piece 101'));
+        // One in no library, by choice.
+        d.lib
+          ..setScoresInLibrary([one.id], band, on: true)
+          ..setScoresInLibrary([one.id, two.id], mine, on: false);
+        await d.sync(options: sent);
+        final l = await own();
+        for (var i = 0; i < 2; i++) {
+          await d.sync(options: got);
+          final here = d.byTitle('Piece 251').libraries;
+          if (d.lib.libraryByUid(band) == null) {
+            expect(here, contains(l));
+          } else {
+            expect(here, [band]);
+          }
+          expect(d.byTitle('Piece 101').libraries, isEmpty);
+        }
+        await d.on('a');
+        await d.sync(options: sent);
+        expect(d.byTitle('Piece 251').libraries, [band]);
+        // In whatever order they sync from now on.
+        for (final name in ['b', 'a', 'b', 'a']) {
+          await d.on(name);
+          await d.sync();
+          final waits = name == 'b' && d.lib.libraryByUid(band) == null;
+          expect(
+            d.byTitle('Piece 251').libraries,
+            unorderedEquals([band, if (waits) l]),
+            reason: name,
+          );
+          expect(d.byTitle('Piece 101').libraries, isEmpty, reason: name);
+        }
+      });
+    }
+
+    test('goes to the one of its libraries that is there', () async {
+      await d.on('a');
+      await d.import();
+      await d.sync(options: noGroups);
+      await d.on('b');
+      await d.sync(options: noGroups);
+      expect(d.score.libraries, [mine]);
+    });
+
+    test('keeps the ones it was in when it comes out of the Trash', () async {
+      await sorted();
+      final l = d.lib.addLibrary('Own').uid;
+      d.lib
+        ..setScoresInLibrary([d.score.id], l, on: true)
+        ..setScoresInLibrary([d.score.id], mine, on: false)
+        ..trashScores([d.score.id]);
+      await d.on('a');
+      d.lib.update(
+        d.score.copyWith(
+          title: 'New',
+          edited: {
+            ...d.score.edited,
+            ScoreSection.details: DateTime.now().add(const Duration(hours: 1)),
+          },
+        ),
+      );
+      await d.sync(options: noGroups);
+      await d.on('b');
+      await d.sync(options: noGroups);
+      expect(d.score.title, 'New');
+      expect(d.score.libraries, [l]);
+    });
   });
 
   test('a library deleted by a device that syncs without them comes back '

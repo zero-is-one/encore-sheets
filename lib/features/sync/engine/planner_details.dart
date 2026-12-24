@@ -205,6 +205,8 @@ extension on Planner {
                 .contains(uid))
           uid,
     };
+    // A side that never said any didn't take it out of the last one.
+    if (merged.isEmpty && (va == null || vb == null)) return;
     for (final (side, own, mine, other, theirs) in [
       (SyncSide.here, va, la, vb, lb),
       (SyncSide.there, vb, lb, va, la),

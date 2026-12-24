@@ -179,7 +179,8 @@ extension on Planner {
     return now.isAfter(at) ? now.toUtc() : at;
   }
 
-  /// Adds [x] to [side], with only the parts the options sync.
+  /// Adds [x] to [side], with only the parts the options sync, and the
+  /// libraries it's in: it has to be in one there ([keepLibraries]).
   void _add(SyncSide side, SideScore x) {
     final compared = {...comparedSections(options), ScoreSection.display};
     final goneAt = _snap(side).goneScores[x.uid];
@@ -188,6 +189,11 @@ extension on Planner {
         if (compared.contains(e.key))
           e.key: _signed(side, e.key, _keepFile(e.key, e.value, null)),
     };
+    const groups = ScoreSection.groups;
+    if (x.sections[groups] case final v? when !options.groups) {
+      // As good as never set there: any other is the later.
+      parts[groups] = SectionValue(at: DateTime.utc(1970), data: v.data);
+    }
     if (_staysGone(goneAt, x.copyWith(sections: parts).lastEdited)) {
       parts[ScoreSection.display] = SectionValue(
         at: _recoveredNow(goneAt!),

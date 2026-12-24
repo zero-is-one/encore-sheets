@@ -80,7 +80,11 @@ SyncMemory remembered({
     // library is there, and is never sent back.
     if (plan.lentLibraries[uid] case final library?) {
       final name = '${ScoreSection.groups.name}/$library';
-      if (a[name] != b[name]) next[name] = a[name] ?? b[name];
+      if (a[name] != b[name]) {
+        next[name] = a[name] ?? b[name];
+        // Also when libraries aren't synced (yet).
+        next.putIfAbsent('${ScoreSection.groups.name}/$piecesKnown', () => '');
+      }
     }
     if (next.isNotEmpty) out.scores[uid] = next;
   }

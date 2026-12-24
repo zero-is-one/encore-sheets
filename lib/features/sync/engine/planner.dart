@@ -147,7 +147,7 @@ class Planner {
       _dropGoneLibraries();
     }
     _noteShelves();
-    if (options.groups) keepLibraries(plan);
+    keepLibraries(plan);
     keepCategoryValues(plan);
     keepValuesUsed(plan);
     _filesAndStamps();

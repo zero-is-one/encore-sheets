@@ -84,7 +84,8 @@ extension on Planner {
     for (final side in SyncSide.values) {
       final ops = plan.of(side).ops;
       for (final o in ops.skip(had[side]!)) {
-        if (o case PutGroup(isNew: true, :final group)) {
+        if (o case PutGroup(isNew: true, :final group)
+            when _snap(side).goneLibraries.containsKey(group.uid)) {
           _librariesBack[side]!.add(group.uid);
           plan.clearedParts.add('${ScoreSection.groups.name}/${group.uid}');
           // Any of its categories may have been deleted before it was.
