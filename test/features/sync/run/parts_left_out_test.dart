@@ -125,7 +125,10 @@ void main() {
       await d.sync(options: settings);
       expect(_track(d.byTitle(s.title).id), isNull);
       // Nobody has sent the file yet.
-      await d.sync(options: files);
+      for (var n = 0; n < 2; n++) {
+        final done = await d.sync(options: files);
+        expect(done.report!.here, 0);
+      }
       for (final name in ['a', 'b', 'a']) {
         await d.on(name);
         await d.sync(options: files);

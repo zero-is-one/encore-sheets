@@ -66,6 +66,14 @@ extension on Planner {
     return winner == SyncSide.here;
   }
 
+  /// Whether the track of [winner] ([from]) can't go [into] the other side,
+  /// a device without one: nobody has sent its file yet.
+  bool _unplayable(SyncSide winner, SectionValue? from, SectionValue? into) =>
+      options.audio == AudioMode.transfer &&
+      !(thereIsFolder && winner == SyncSide.here) &&
+      _lacksFile(ScoreSection.audio, from) &&
+      into?.data is! Map;
+
   /// [v] names no file though it should. (Pieces show their score's PDF,
   /// and bundled scores have none of their own.)
   bool _lacksFile(ScoreSection section, SectionValue? v) {

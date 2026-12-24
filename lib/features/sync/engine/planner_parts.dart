@@ -169,6 +169,9 @@ extension on Planner {
     if (!writable(winner.other)) return;
     final from = (winner == SyncSide.here ? a : b).sections[section];
     final into = (winner == SyncSide.here ? b : a).sections[section];
+    if (section == ScoreSection.audio && _unplayable(winner, from, into)) {
+      return;
+    }
     if (section == ScoreSection.annotations &&
         !options.rule.asks &&
         losesNewerInk(into, from, _inkWas(a.uid))) {
