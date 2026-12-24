@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
 
 import '../../../core/known_problem.dart';
 
@@ -70,6 +73,26 @@ class DriveError implements KnownProblem {
       'DriveError: ${problem.name}${status == null ? '' : ' ($status)'}'
       '${detail.isEmpty ? '' : ' $detail'}';
 }
+
+/// [r], its body failing as [DriveProblem.unreachable] when the connection
+/// is lost while it's read.
+http.StreamedResponse offlineWhenLost(http.StreamedResponse r) =>
+    http.StreamedResponse(
+      r.stream.handleError(
+        (Object e) => throw DriveError(DriveProblem.unreachable, detail: '$e'),
+        test: (e) =>
+            e is IOException ||
+            e is TimeoutException ||
+            e is http.ClientException,
+      ),
+      r.statusCode,
+      contentLength: r.contentLength,
+      request: r.request,
+      headers: r.headers,
+      isRedirect: r.isRedirect,
+      persistentConnection: r.persistentConnection,
+      reasonPhrase: r.reasonPhrase,
+    );
 
 /// One folder on a cloud service, read and written by sync. Every path is
 /// relative to that folder; folders on the way are made as needed.

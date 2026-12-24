@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
@@ -102,6 +103,32 @@ void main() {
       fails(DriveProblem.auth),
     );
     await expectLater(drive.prepare(), fails(DriveProblem.auth));
+  });
+
+  test('a connection lost halfway an answer is being offline', () async {
+    final tmp = Directory.systemTemp.createTempSync('encore-dav-');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    final drive = WebDavSyncDrive(
+      server: 'https://nas.example/dav',
+      folder: '/Encore',
+      client: MockClient.streaming((r, _) async {
+        Stream<List<int>> body() async* {
+          yield [1, 2, 3];
+          throw http.ClientException('Connection closed', r.url);
+        }
+
+        return http.StreamedResponse(body(), 200);
+      }),
+    );
+    final offline = throwsA(
+      isA<DriveError>().having(
+        (e) => e.problem,
+        'problem',
+        DriveProblem.unreachable,
+      ),
+    );
+    await expectLater(drive.read('library.json'), offline);
+    await expectLater(drive.download('a.pdf', File('${tmp.path}/a')), offline);
   });
 
   for (final (name, etag) in <(String, String? Function(int)?)>[

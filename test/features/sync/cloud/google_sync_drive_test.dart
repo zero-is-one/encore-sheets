@@ -413,6 +413,32 @@ void main() {
     expect(utf8.decode(drive.bytes.values.single), '0123456789' * 4);
   });
 
+  test('a connection lost halfway an answer is being offline', () async {
+    final s = GoogleSyncDrive(
+      tokens: tokens,
+      folder: '/Encore Sync',
+      client: MockClient.streaming((r, _) async {
+        Stream<List<int>> body() async* {
+          yield [1, 2, 3];
+          throw http.ClientException('Connection closed', r.url);
+        }
+
+        return http.StreamedResponse(body(), 200);
+      }),
+      retryDelay: Duration.zero,
+    );
+    await expectLater(
+      s.prepare(),
+      throwsA(
+        isA<DriveError>().having(
+          (e) => e.problem,
+          'problem',
+          DriveProblem.unreachable,
+        ),
+      ),
+    );
+  });
+
   test('delete: a missing file is fine', () async {
     final s = sync();
     await s.prepare();

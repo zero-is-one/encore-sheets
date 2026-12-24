@@ -93,7 +93,7 @@ class WebDavSyncDrive extends SyncDrive {
           await Future<void>.delayed(Duration(seconds: 1 << attempt));
           continue;
         }
-        return resp;
+        return offlineWhenLost(resp);
       } on SocketException {
         if (attempt >= 2) throw const DriveError(DriveProblem.unreachable);
       } on TimeoutException {

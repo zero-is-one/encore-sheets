@@ -70,9 +70,11 @@ class GoogleDriveApi {
         final r = http.Request(method, uri)
           ..headers.addAll({'Authorization': 'Bearer $token', ...headers});
         if (body != null) r.bodyBytes = body;
-        resp = whileArriving(
-          await sendWhileMoving(_http, r, const Duration(minutes: 5)),
-          _quiet,
+        resp = offlineWhenLost(
+          whileArriving(
+            await sendWhileMoving(_http, r, const Duration(minutes: 5)),
+            _quiet,
+          ),
         );
       } on OAuthFailed catch (e) {
         throw DriveError(DriveProblem.auth, detail: e.reason);

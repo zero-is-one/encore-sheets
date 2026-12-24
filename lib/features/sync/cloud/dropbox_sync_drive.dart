@@ -186,7 +186,8 @@ class DropboxSyncDrive extends SyncDrive {
   @override
   Future<void> download(String path, File dest) => _guard(() async {
     final r = await _api.content('files/download', {'path': _path(path)});
-    await whileArriving(r, _api.quiet).stream.pipe(dest.openWrite());
+    await offlineWhenLost(whileArriving(r, _api.quiet)).stream
+        .pipe(dest.openWrite());
   });
 
   Map<String, Object?> _commit(String path, {String? ifRev}) => {
