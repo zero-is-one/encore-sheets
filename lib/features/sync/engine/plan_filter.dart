@@ -112,6 +112,7 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   keepCategoryUids(result);
   result.clearedParts.addAll(plan.clearedParts);
   result.clearedPlaces.addAll(plan.clearedPlaces);
+  result.lentLibraries.addAll(plan.lentLibraries);
   result.shelves.addAll(plan.shelves);
   keepLibraries(result);
   for (final side in SyncSide.values) {

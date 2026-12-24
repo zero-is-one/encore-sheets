@@ -76,6 +76,12 @@ SyncMemory remembered({
           ..addAll(rememberedParts(parts, whole, [a, b, old]));
       }
     }
+    // As if the other side had taken it out: it goes once the score's own
+    // library is there, and is never sent back.
+    if (plan.lentLibraries[uid] case final library?) {
+      final name = '${ScoreSection.groups.name}/$library';
+      if (a[name] != b[name]) next[name] = a[name] ?? b[name];
+    }
     if (next.isNotEmpty) out.scores[uid] = next;
   }
   for (final MapEntry(key: name, value: key) in here.groups.entries) {

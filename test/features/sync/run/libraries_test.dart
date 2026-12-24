@@ -2,6 +2,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
+import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -369,6 +370,46 @@ void main() {
           expect(d.score.libraries, unorderedEquals([mine, band]));
           expect(d.lib.setlists.single.library, band, reason: name);
           expect(d.score.valuesIn(sort), ['Piano'], reason: name);
+        }
+      }
+    });
+
+    test('a new score whose library is left out is in one there, until its '
+        'own comes', () async {
+      await both(() {});
+      // Left out by the device that has it, or by the one it goes to.
+      for (final by in ['a', 'b']) {
+        await d.on('a');
+        final big = d.lib.addLibrary('Big band, $by').uid;
+        final uid = (await d.import(by == 'a' ? 101 : 102)).uid;
+        final id = d.lib.scoreByUid(uid)!.id;
+        for (final l in [...d.lib.libraries]) {
+          d.lib.setScoresInLibrary([id], l.uid, on: l.uid == big);
+        }
+        List<LeftOut> left(SyncSide side) => [
+          (side: side, lane: Lane.groups, uid: big),
+        ];
+        Set<String> shown() => {
+          for (final l in d.lib.scoreByUid(uid)!.libraries)
+            if (d.lib.libraryByUid(l) != null) l,
+        };
+        await d.sync(leftOut: by == 'a' ? left(SyncSide.there) : const []);
+        await d.on('b');
+        for (var i = 0; i < 3; i++) {
+          final done = await d.sync(
+            leftOut: by == 'b' ? left(SyncSide.here) : const [],
+          );
+          if (i > 0) expect(done.report!.here, 0);
+          expect(shown(), hasLength(1), reason: '$by $i');
+          expect(shown(), isNot(contains(big)));
+        }
+        for (final name in ['a', 'b', 'a', 'b']) {
+          await d.on(name);
+          await d.sync();
+        }
+        for (final name in ['a', 'b']) {
+          await d.on(name);
+          expect(d.lib.scoreByUid(uid)!.libraries, [big], reason: name);
         }
       }
     });

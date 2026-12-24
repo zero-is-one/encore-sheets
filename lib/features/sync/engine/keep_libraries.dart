@@ -19,7 +19,8 @@ Set<String> _librariesAfter(SyncPlan plan, SyncSide side) =>
 /// Leaves the scores and setlists [plan] changes in a library they're in on
 /// a side, where they'd be in none it has: the one they go to doesn't come
 /// along (new ones aren't added), or the one they leave was only deleted on
-/// the other side and stays here.
+/// the other side and stays here. New scores only in libraries that don't
+/// come along are put in the side's first one meanwhile.
 void keepLibraries(SyncPlan plan) {
   final after = {for (final s in SyncSide.values) s: _librariesAfter(plan, s)};
   var dropped = false;
@@ -29,6 +30,28 @@ void keepLibraries(SyncPlan plan) {
     final ops = plan.of(side).ops;
     for (final (i, op) in ops.indexed.toList().reversed) {
       switch (op) {
+        case PutScore(isNew: true, :final score):
+          const section = ScoreSection.groups;
+          final v = score.sections[section];
+          final want = librariesIn(v?.data);
+          if (want.isEmpty || mine.isEmpty || want.any(mine.contains)) continue;
+          plan.lentLibraries[score.uid] = mine.first;
+          ops[i] = PutScore(
+            score.copyWith(
+              sections: {
+                ...score.sections,
+                // The side it comes from has the newer.
+                section: SectionValue(
+                  at: v!.at.subtract(const Duration(milliseconds: 1)),
+                  data: {
+                    'libraries': [...want, mine.first]..sort(),
+                  },
+                ),
+              },
+            ),
+            isNew: true,
+            keepsNewer: op.keepsNewer,
+          );
         case PutScore(isNew: false, :final score):
           const section = ScoreSection.groups;
           final v = score.sections[section];

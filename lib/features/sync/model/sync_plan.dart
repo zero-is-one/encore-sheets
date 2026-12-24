@@ -333,6 +333,10 @@ class SyncPlan {
   /// as it's remembered, by uid.
   final Map<String, String> clearedPlaces = {};
 
+  /// The library a new score is put in where it comes without its own, by
+  /// uid: only there, until those come ([keepLibraries]).
+  final Map<String, String> lentLibraries = {};
+
   /// Lines for the status log, in order.
   final List<SyncEvent> log = [];
 
