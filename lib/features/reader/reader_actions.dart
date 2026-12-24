@@ -169,8 +169,8 @@ extension _Actions on _ReaderScreenState {
   }
 
   void _runAction(ReaderAction a) => switch (a) {
-    ReaderAction.next => _view.currentState?.step(1),
-    ReaderAction.previous => _view.currentState?.step(-1),
+    ReaderAction.next => _step(1),
+    ReaderAction.previous => _step(-1),
     ReaderAction.controls => _setChrome(() => _controls = !_controls),
     ReaderAction.markup => _annotating ? _stopAnnotating() : _startAnnotating(),
     ReaderAction.audio => _practice.toggleTrack(),
@@ -197,6 +197,20 @@ extension _Actions on _ReaderScreenState {
     _ when a.group == ReaderActionGroup.tabs => _tabAction(a),
     _ => _toolAction(a),
   };
+
+  /// The Next and Previous actions: a page turn. A setlist piece whose PDF
+  /// is missing has no pages, so there it's a turn past its end.
+  void _step(int dir) {
+    if (!_onMissingPiece) {
+      _view.currentState?.step(dir);
+    } else if (_audioHoldsScore) {
+      _showToast(context.l10n.audioStayingOnScore, edge: true);
+    } else if (GeneralSettings.shared.flip == FlipScores.off) {
+      _saidNoPdf();
+    } else {
+      _stepScore(dir);
+    }
+  }
 
   /// The Next and Previous score actions: the setlist's piece that way, or
   /// the library's score outside one, on its first page. Asked for

@@ -237,8 +237,18 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
 
   int get _pageCount;
 
+  /// On a setlist piece whose PDF is missing (or still on its way): a
+  /// notice shows in place of its pages.
+  bool get _onMissingPiece =>
+      _setlist != null && _pieceSlot >= 0 && Library.isMissing(_score);
+
   void _pieceStart(int dir) {
-    if (_audioHoldsScore || _pieceIndex < 0) return;
+    if (_audioHoldsScore) return;
+    if (_pieceIndex < 0) {
+      final i = _onMissingPiece ? _pieceToward(dir) : null;
+      if (i != null) _openPiece(i, direction: dir, controls: _controls);
+      return;
+    }
     final index = _adjacent(_pieceIndex, dir);
     if (index < 0 || index >= _pieces!.scores.length) return;
     _openPiece(index, direction: dir, controls: _controls);

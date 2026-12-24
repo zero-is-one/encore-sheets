@@ -81,6 +81,7 @@ extension _ActionButtons on _ReaderScreenState {
     final links = _marks.links;
     final visible = _visiblePages;
     final back = a == ReaderAction.previousLink;
+    if (_onMissingPiece) return _step(back ? -1 : 1);
     final take = switch (a) {
       ReaderAction.jumpOrTurn => jumpOrTurn,
       ReaderAction.nextLink => nextLink,
