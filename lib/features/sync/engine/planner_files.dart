@@ -38,6 +38,34 @@ extension on Planner {
       _hasTrack(a) &&
       !_hasTrack(b);
 
+  /// Files aren't sent and the sides have different recordings: each keeps
+  /// its own, as the name, length and page turns of one don't fit the other.
+  bool _otherRecordings(SideScore a, SideScore b) =>
+      options.audio == AudioMode.noTransfer &&
+      _hasTrack(a) &&
+      _hasTrack(b) &&
+      !_sameRecording(
+        a.sections[ScoreSection.audio]!.data,
+        b.sections[ScoreSection.audio]!.data,
+      );
+
+  /// Whether a folder that has only the settings of another recording than
+  /// [a] here takes [a]'s: when those are the newer.
+  Future<bool> _folderTakesTrack(SideScore a, SideScore b) async {
+    const section = ScoreSection.audio;
+    final (va, vb) = (a.sections[section]!, b.sections[section]!);
+    if (!thereIsFolder || !_lacksFile(section, vb)) return false;
+    // Nothing to ask: whatever the answer, this side keeps its own.
+    if (options.rule.asks) return va.at.isAfter(vb.at);
+    final winner = await _settle(
+      a,
+      section,
+      _view(section, va),
+      _view(section, vb),
+    );
+    return winner == SyncSide.here;
+  }
+
   /// [v] names no file though it should. (Pieces show their score's PDF,
   /// and bundled scores have none of their own.)
   bool _lacksFile(ScoreSection section, SectionValue? v) {
