@@ -194,9 +194,9 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
         return null;
       }
     }
-    return movePages(
+    PiecePage? by(int delta) => movePages(
       from: (piece: _pieceIndex, page: page),
-      delta: dir * (_spreadTurns ? 2 : 1),
+      delta: delta,
       length: pieces.scores.length,
       count: (i) => pieces.failed(i)
           ? 0
@@ -204,6 +204,9 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
           ? null
           : pieces.pagesIn(i),
     );
+    if (!_spreadTurns) return by(dir);
+    // Only one page before this piece's first: a spread back would pass it.
+    return by(dir * 2) ?? (dir < 0 && page == 0 ? by(-1) : null);
   }
 
   void _sequenceEdge(bool end) {
