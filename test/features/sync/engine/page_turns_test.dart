@@ -73,6 +73,49 @@ void main() {
     });
   });
 
+  test('page turns of another recording of the same name go with neither '
+      'its pages nor the track', () async {
+    SideScore playing(SideScore s, String file, int page) => s.copyWith(
+      sections: {
+        ...s.sections,
+        ScoreSection.audio: SectionValue(
+          at: t(1),
+          data: {
+            'name': 'Take 1',
+            'ms': 9,
+            'cues': [
+              {'page': page, 'at': 5},
+            ],
+            'file': FileRef(hash: file, size: 1).toJson(),
+          },
+        ),
+      },
+    );
+    Object? turns(Snapshot s) =>
+        (s.scores['a']!.sections[ScoreSection.audio]!.data! as Map)['cues'];
+    String fileOfTrack(Snapshot s) => s.scores['a']!.audio!.hash;
+    for (final (mine, theirs) in [('x', 'y'), ('x', 'x')]) {
+      final here = [playing(book('new', pages: 3), mine, 2)];
+      final there = [playing(book('old'), theirs, 1)];
+      final o = twoWayNewest.copyWith(audio: AudioMode.noTransfer);
+      for (final flip in [false, true]) {
+        final r = flip
+            ? await merged(there, here, options: o)
+            : await merged(here, there, options: o);
+        final (a, b) = flip ? (r.there, r.here) : (r.here, r.there);
+        expect([fileOf(a), fileOf(b)], ['new', 'new']);
+        expect([fileOfTrack(a), fileOfTrack(b)], [mine, theirs]);
+        final kept = [
+          {'page': 2, 'at': 5},
+        ];
+        expect(turns(a), kept);
+        expect(turns(b), mine == theirs ? kept : isEmpty);
+        final again = await plan(r.here, r.there, options: o);
+        expect(again.changes, 0);
+      }
+    }
+  });
+
   test('page turns of the audio go with the pages they turn to', () async {
     SideScore playing(
       SideScore s,

@@ -44,7 +44,7 @@ extension on Planner {
       options.audio == AudioMode.noTransfer &&
       _hasTrack(a) &&
       _hasTrack(b) &&
-      !_sameRecording(
+      !sameRecording(
         a.sections[ScoreSection.audio]!.data,
         b.sections[ScoreSection.audio]!.data,
       );
@@ -99,16 +99,6 @@ extension on Planner {
     return here ? SyncSide.here : SyncSide.there;
   }
 
-  /// Whether tracks [a] and [b] are the same recording: by their files, or
-  /// (a side doesn't tell which it has) their names and lengths.
-  static bool _sameRecording(Object? a, Object? b) {
-    if (a is! Map || b is! Map) return false;
-    final (x, y) = (FileRef.inData(a, 'file'), FileRef.inData(b, 'file'));
-    return x != null && y != null
-        ? x.hash == y.hash
-        : a['name'] == b['name'] && a['ms'] == b['ms'];
-  }
-
   /// Settles the track of [a] here and [b] there and the page turns learned
   /// while it played, each by the side that changed it since the last sync.
   /// Those learned with another recording go with it.
@@ -138,7 +128,7 @@ extension on Planner {
         : await settle(Planner._onlyChangedIn(const ['rest'], was, pa, pb));
     if (track != null &&
         (turnsAlike ||
-            !_sameRecording(
+            !sameRecording(
               a.sections[section]?.data,
               b.sections[section]?.data,
             ))) {
