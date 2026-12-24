@@ -341,6 +341,49 @@ void main() {
     });
   });
 
+  testWidgets('a note whose edit ends while it is dragged stays in reach', (
+    tester,
+  ) async {
+    Library.shared = Library.sample();
+    ScoreInk.clearCache();
+    final ink = ScoreInk.of(3);
+    final note = _item(InkKind.text, const [Offset(0.4, 0.4)], text: 'dolce');
+    ink.add(0, note);
+    final s = AnnotationSession()
+      ..ink = ink
+      ..tool = AnnotationTool.text;
+    await _spread(
+      tester,
+      (p) => AnnotationCanvas(
+        session: s,
+        ink: ink,
+        marks: ScoreMarks.empty(3),
+        page: p,
+      ),
+    );
+    s.startText(TextEdit.open(ink, 0, note));
+    await tester.pump();
+    await tester.pump();
+    final g = await tester.startGesture(
+      tester.getCenter(find.byType(TextField)),
+    );
+    for (var i = 0; i < 4; i++) {
+      await g.moveBy(const Offset(95, 0));
+      await tester.pump();
+    }
+    expect(s.textEdit!.draft.points.single.dx, greaterThan(1));
+    // Escape, a pedal, the app going to the background.
+    s.finishText();
+    await tester.pump();
+    await g.up();
+    await tester.pump();
+    final landed = ink.on(0).single;
+    expect(landed.boundsOn(ink.aspectOn(0)).center.dx, closeTo(1, 1e-6));
+    expect(landed.points.single.dy, closeTo(0.4, 0.01));
+    expect(ink.on(1), isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   group('Buttons editor', () {
     Future<ActionButtonsEditor> pump(
       WidgetTester tester,
