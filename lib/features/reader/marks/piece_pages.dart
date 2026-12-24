@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../annotation/ink/ink_model.dart';
 import '../practice/practice_cues.dart';
 import 'score_marks.dart';
@@ -13,14 +11,16 @@ import 'score_marks.dart';
   bool own(int? page) => page != null && page >= from && page <= last;
   final all = {...order.where(own)}.length;
   ({int start, int end})? best;
-  var (most, least) = (0, 0);
+  var (most, least, bestInOrder) = (0, 0, false);
   for (var start = 0; start < order.length; start++) {
     if (!own(order[start])) continue;
-    final inserted = start > 0 && order[start - 1] == null;
-    if (most == all && least == 0 && !(inserted && start < best!.end)) continue;
+    final apart = start == 0 || !own(order[start - 1]);
+    if (most == all && least == 0 && (bestInOrder || !apart)) continue;
     // From here on: the piece's pages, and those of other music between.
     final pages = <int>{};
     var (between, gap) = (0, 0);
+    // Each page after the one before it, or beside a copy of itself.
+    var (inOrder, before) = (true, -1);
     for (var i = start; i < order.length && pages.length < all; i++) {
       final page = order[i];
       if (page == null) continue;
@@ -30,21 +30,42 @@ import 'score_marks.dart';
       }
       between += gap;
       gap = 0;
+      if (page < before || page == before && order[i - 1] != page) {
+        inOrder = false;
+      }
+      before = page;
       if (!pages.add(page)) continue;
-      // As good, but without the copy before what was inserted.
-      bool intact() =>
-          inserted &&
-          between == least &&
-          i == best?.end &&
-          order[start] == pages.reduce(math.min);
+      // Of those with as many pages, the one still in order, unless it only
+      // leaves out copies right before it; else with the least between.
       if (pages.length > most ||
-          pages.length == most && (between < least || intact())) {
-        (most, least) = (pages.length, between);
-        best = (start: start, end: i);
+          pages.length == most &&
+              (inOrder == bestInOrder
+                  ? between < least
+                  : inOrder && (apart || between < least))) {
+        (most, least, bestInOrder) = (pages.length, between, inOrder);
+        best = (
+          start: start,
+          end: inOrder ? i : _endInOrder(order, start, pages) ?? i,
+        );
       }
     }
   }
   return best;
+}
+
+/// Where the last of [pages] is when they follow each other in order from
+/// [start] on, with copies of them in between; null if they don't, or other
+/// music comes first.
+int? _endInOrder(List<int?> order, int start, Set<int> pages) {
+  final left = [...pages]..sort();
+  for (var i = start; i < order.length; i++) {
+    final page = order[i];
+    if (page != null && !pages.contains(page)) return null;
+    if (page != left.first) continue;
+    left.removeAt(0);
+    if (left.isEmpty) return i;
+  }
+  return null;
 }
 
 /// The page order of a piece that began on page [oldStart] of its book and
