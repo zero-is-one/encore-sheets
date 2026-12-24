@@ -2,10 +2,8 @@ import '../../../../core/sample_data/sample_library.dart';
 import '../../../../core/values/value_match.dart';
 import 'created_filter.dart';
 import 'missing_filter.dart';
-import 'pages_filter.dart';
 
 export 'missing_filter.dart' show MissingDetail;
-export 'pages_filter.dart';
 
 /// The Scores popover's filters. Values within a group widen the match
 /// (Baroque or Romantic); groups narrow it (Baroque and Easy). Empty groups
@@ -17,8 +15,7 @@ class ScoreFilters {
     this.tags = const {},
     this.categories = const {},
     this.difficulties = const {},
-    this.minRating = 0,
-    this.pages,
+    this.ratings = const {},
     this.created,
     this.missing = const {},
     this.justAdded,
@@ -41,9 +38,8 @@ class ScoreFilters {
   /// 1–3 dots.
   final Set<int> difficulties;
 
-  /// At least this many stars (0: any).
-  final int minRating;
-  final PagesFilter? pages;
+  /// Exactly any of these many stars.
+  final Set<int> ratings;
 
   /// When the score was added to the library.
   final CreatedFilter? created;
@@ -60,8 +56,7 @@ class ScoreFilters {
       tags.isEmpty &&
       categories.values.every((c) => c.isEmpty) &&
       difficulties.isEmpty &&
-      minRating == 0 &&
-      pages == null &&
+      ratings.isEmpty &&
       created == null &&
       missing.isEmpty &&
       justAdded == null;
@@ -84,8 +79,7 @@ class ScoreFilters {
     if (difficulties.isNotEmpty && !difficulties.contains(s.difficulty)) {
       return false;
     }
-    if (s.rating < minRating) return false;
-    if (pages case final band? when !band.contains(s.pages)) return false;
+    if (ratings.isNotEmpty && !ratings.contains(s.rating)) return false;
     if (created case final c? when !c.matches(s.addedAt, now: now)) {
       return false;
     }
@@ -100,9 +94,7 @@ class ScoreFilters {
     Set<String>? tags,
     Map<String, Set<String>>? categories,
     Set<int>? difficulties,
-    int? minRating,
-    PagesFilter? pages,
-    bool clearPages = false,
+    Set<int>? ratings,
     CreatedFilter? created,
     bool clearCreated = false,
     Set<MissingDetail>? missing,
@@ -113,8 +105,7 @@ class ScoreFilters {
     tags: tags ?? this.tags,
     categories: categories ?? this.categories,
     difficulties: difficulties ?? this.difficulties,
-    minRating: minRating ?? this.minRating,
-    pages: clearPages ? null : pages ?? this.pages,
+    ratings: ratings ?? this.ratings,
     created: clearCreated ? null : created ?? this.created,
     missing: missing ?? this.missing,
     justAdded: clearJustAdded ? null : justAdded,

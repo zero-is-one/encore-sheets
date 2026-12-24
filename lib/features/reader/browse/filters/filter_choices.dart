@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/color_dot.dart';
@@ -7,25 +8,27 @@ import '../../../../core/widgets/encore_widgets.dart';
 import 'filter_list_picker.dart';
 
 /// A titled group of options in the Filters panel: the title in a narrow
-/// column beside the options, or above them when [stacked] (for controls
-/// that need the full width). [dot] puts a colored dot before the title
-/// (a category's color).
+/// column beside the options, or on its own line above them when [stacked].
+/// [dot] puts a colored dot before the title (a category's color). [onEdit]
+/// adds Edit at the end of a [stacked] section's title line.
 class FilterSection extends StatelessWidget {
   const FilterSection({
     required this.title,
     required this.child,
     this.stacked = false,
     this.dot,
+    this.onEdit,
     super.key,
-  });
+  }) : assert(onEdit == null || stacked, 'Edit needs the title line');
 
   /// Width of the title column beside the options.
-  static const labelWidth = 80.0;
+  static const labelWidth = 88.0;
 
   final String title;
   final Widget child;
   final bool stacked;
   final Color? dot;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +56,20 @@ class FilterSection extends StatelessWidget {
     if (stacked) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [label, child],
+        // Edit's own height leaves most of the gap.
+        spacing: onEdit == null ? 8 : 2,
+        children: [
+          if (onEdit case final edit?)
+            Row(
+              children: [
+                Expanded(child: label),
+                _EditLink(title: title, onTap: edit),
+              ],
+            )
+          else
+            label,
+          child,
+        ],
       );
     }
     return Row(
@@ -73,12 +88,49 @@ class FilterSection extends StatelessWidget {
   }
 }
 
-/// One toggleable option: white when [selected].
+/// Edit at the end of a section's title line.
+class _EditLink extends StatelessWidget {
+  const _EditLink({required this.title, required this.onTap});
+
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final edit = context.l10n.commonEdit;
+    return Semantics(
+      label: '$edit, $title',
+      button: true,
+      child: Tap(
+        onTap: onTap,
+        radius: 8,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: ExcludeSemantics(
+            child: Text(
+              edit,
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                weight: FontWeight.w500,
+                color: EncoreColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One toggleable option: white when [selected]. [content] draws it in
+/// place of [label], which screen readers still say.
 class FilterChoiceChip extends StatelessWidget {
   const FilterChoiceChip({
     required this.label,
     required this.selected,
     required this.onTap,
+    this.padding = 11,
+    this.content,
     super.key,
   });
 
@@ -86,9 +138,17 @@ class FilterChoiceChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  /// At each side of the label.
+  final double padding;
+
+  /// Given the color to draw in.
+  final Widget Function(Color color)? content;
+
   @override
   Widget build(BuildContext context) {
+    final color = selected ? EncoreColors.ink : EncoreColors.textPrimary;
     return Semantics(
+      label: content == null ? null : label,
       selected: selected,
       button: true,
       child: SizedBox(
@@ -101,17 +161,22 @@ class FilterChoiceChip extends StatelessWidget {
             color: selected ? Colors.white : EncoreColors.border,
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 11),
+            padding: EdgeInsets.symmetric(horizontal: padding),
             child: Center(
               widthFactor: 1,
-              child: Text(
-                label,
-                style: EncoreText.sans(
-                  size: TextSize.footnote,
-                  weight: FontWeight.w500,
-                  color: selected ? EncoreColors.ink : EncoreColors.textPrimary,
-                ),
-              ),
+              child:
+                  content?.call(color) ??
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      style: EncoreText.sans(
+                        size: TextSize.footnote,
+                        weight: FontWeight.w500,
+                        color: color,
+                      ),
+                    ),
+                  ),
             ),
           ),
         ),

@@ -460,10 +460,12 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
         filters: _filters,
         onChange: _setFilters,
         categories: Library.shared.visibleCategories,
-        onManageCategories: switch (Library.shared.categoriesLibrary) {
-          final lib? when _canEdit => () => showCategoriesDialog(
+        onEditCategories: switch (Library.shared.categoriesLibrary) {
+          final lib? when _canEdit => (uid) => showCategoriesDialog(
             context,
             lib.uid,
+            pick: uid,
+            startNew: uid == null,
           ),
           _ => null,
         },

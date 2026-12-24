@@ -45,6 +45,7 @@ Widget? missingFilterSection({
   if (offered.isEmpty) return null;
   return FilterSection(
     title: l10n.browseFilterMissing,
+    stacked: true,
     child: FilterChoices<MissingDetail>(
       options: [
         for (final d in offered)

@@ -7,7 +7,7 @@
 - Sort it by title, composer, date added or edited, rating, difficulty or key, in either direction. Drag along the letters at the edge to jump through a long list.
 - Scrolling down hides the buttons at the top of the list to make room. Scroll up a little, anywhere in the list, and they come back. The **Setlists** list does the same.
 - Type in the search field to narrow the list by title, composer, genre or tag.
-- **Filters** narrows it by genre, tags, categories, pages, difficulty, rating and the date a score was added. Filters of different kinds work together; two choices of the same kind show scores with either.
+- **Filters** narrows it by genre, tags, categories, difficulty, rating and the date a score was added. Filters of different kinds work together; two choices of the same kind show scores with either.
 - **Missing**, in **Filters**, finds the gaps: **No composer**, **No genre**, **No key** and **No length**, each with how many scores it's true of. Filter by one, then select the scores to fill them in together.
 - The **⋯** menu on a row previews the score's pages and has the rest: open it in a tab or window, edit its details, add it to a setlist, duplicate it, share it or delete it. Deleted scores go to [Trash](#sync).
 
@@ -59,7 +59,7 @@ A piece inside a bigger PDF has no file of its own: **File** says which pages it
 
 A category is a field of your own, like Instrument or Book. Each one appears in score details and gets its own section in **Filters**.
 
-- Open **Edit categories…** from **Filters** or from a score's details, then **New category**.
+- To make one, tap **Add categories…** at the bottom of **Filters**. To change one, tap **Edit** beside its name there. **Edit categories…** in a score's details opens the same window.
 - Give it a color, and choose whether a score can have **One value** or **Several values**.
 - Drag values into the order you want in **Filters**. A value's menu can merge it into another, which fixes spellings that differ.
 

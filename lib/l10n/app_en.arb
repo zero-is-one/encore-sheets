@@ -12973,10 +12973,6 @@
   "@browseFilterGenre": {
     "description": "Section of the Filters panel: the scores' genre or era (Baroque, Jazz). Short heading."
   },
-  "browseFilterPages": "Pages",
-  "@browseFilterPages": {
-    "description": "Section of the Filters panel: how many pages the score has (for a setlist, all its scores' pages added up). Short heading."
-  },
   "browseFilterCreated": "Created",
   "@browseFilterCreated": {
     "description": "Section of the Scores and Setlists Filters panels: when the score was added to the library, or the setlist was made. Short heading."
@@ -13007,7 +13003,7 @@
   },
   "browseFilterRange": "Range…",
   "@browseFilterRange": {
-    "description": "Last segment of the Pages and Created filters: picks a custom range (page counts on a slider, or days on a calendar). Keep very short."
+    "description": "Last segment of the Created filter: picks a custom range of days on a calendar. Keep very short."
   },
   "browseFilterAny": "Any",
   "@browseFilterAny": {
@@ -13079,60 +13075,6 @@
       },
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "browseFilterPagesUpTo": "{pages, plural, =1{Up to 1 page} other{Up to {pages} pages}}",
-  "@browseFilterPagesUpTo": {
-    "description": "Pages filter chip: has at most this many pages.",
-    "placeholders": {
-      "pages": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
-  "browseFilterPagesOver": "{pages, plural, =1{Over 1 page} other{Over {pages} pages}}",
-  "@browseFilterPagesOver": {
-    "description": "Pages filter chip: has more than this many pages.",
-    "placeholders": {
-      "pages": {
-        "type": "int",
-        "example": "10"
-      }
-    }
-  },
-  "browseFilterPagesUpToShort": "≤ {pages} pp",
-  "@browseFilterPagesUpToShort": {
-    "description": "Segment of the Pages filter: has at most this many pages. Several share one narrow row, so keep very short; 'pp' abbreviates pages.",
-    "placeholders": {
-      "pages": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
-  "browseFilterPagesOverShort": "> {pages} pp",
-  "@browseFilterPagesOverShort": {
-    "description": "Segment of the Pages filter: has more than this many pages. Keep very short; 'pp' abbreviates pages.",
-    "placeholders": {
-      "pages": {
-        "type": "int",
-        "example": "10"
-      }
-    }
-  },
-  "browseFilterPagesBetween": "{from}–{to} pages",
-  "@browseFilterPagesBetween": {
-    "description": "A custom Pages range picked on a slider, both ends included, shown above the slider and as a removable chip.",
-    "placeholders": {
-      "from": {
-        "type": "int",
-        "example": "4"
-      },
-      "to": {
-        "type": "int",
-        "example": "12"
       }
     }
   },
@@ -13254,11 +13196,11 @@
   },
   "categoriesStart": "Add categories…",
   "@categoriesStart": {
-    "description": "Link at the bottom of the Filters panel and in Metadata while the library has no categories: opens the Categories popup."
+    "description": "Link at the bottom of the Filters panel, and in Metadata while the library has no categories: opens the Categories popup, from Filters on a new category."
   },
   "categoriesManage": "Edit categories…",
   "@categoriesManage": {
-    "description": "Link at the bottom of the Filters panel and in Metadata: opens the Categories popup."
+    "description": "Link in Metadata: opens the Categories popup."
   },
   "categoriesNew": "New category",
   "@categoriesNew": {
