@@ -1,0 +1,144 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:clock/clock.dart';
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/secret_store.dart';
+import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'memory_drive.dart';
+
+/// A place that couldn't be saved to is tried again by itself.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory tmp;
+  late MemoryDrive drive;
+  late CloudAccount account;
+  late BackupPlaces backup;
+  late String id;
+  late DateTime now;
+
+  /// The network comes back.
+  late void Function() online;
+
+  /// What the app does by itself every few seconds.
+  late void Function() tick;
+
+  /// Runs [f] with the time [now] and the ticks in the test's hands.
+  Future<void> timed(Future<void> Function() f) => runZoned(
+    () => withClock(Clock(() => now), f),
+    zoneSpecification: ZoneSpecification(
+      createTimer: (self, parent, zone, duration, f) {
+        if (duration < const Duration(minutes: 1)) {
+          return parent.createTimer(zone, duration, f);
+        }
+        tick = f;
+        return parent.createTimer(zone, const Duration(days: 1), () {});
+      },
+      createPeriodicTimer: (self, parent, zone, period, f) {
+        final timer = parent.createPeriodicTimer(
+          zone,
+          const Duration(days: 1),
+          (_) {},
+        );
+        tick = () => f(timer);
+        return timer;
+      },
+    ),
+  );
+
+  BackupPlace place() => backup.byId(id)!;
+
+  /// Something is up for a [wait], and the app looks.
+  Future<void> pass(Duration wait) async {
+    now = now.add(wait);
+    tick();
+    await backup.settled();
+  }
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('encore_backup_retry');
+    SecretStore.fake = {};
+    await AppStorage.init(dir: tmp);
+    await Library.load();
+    await Library.replaceWith(Library.sample());
+    now = DateTime.now();
+    drive = MemoryDrive();
+    account = await CloudAccounts.shared.add(
+      service: CloudService.webDav,
+      name: 'me@home',
+    );
+    backup = BackupPlaces(open: (_) async => drive, metered: () async => false);
+    id = backup.add((kind: PlaceKind.cloud, ref: account.id)).id;
+    backup.stop();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockStreamHandler(
+          const EventChannel('dev.fluttercommunity.plus/connectivity_status'),
+          MockStreamHandler.inline(
+            onListen: (_, events) => online = () => events.success(['wifi']),
+          ),
+        );
+  });
+
+  tearDown(() async {
+    backup.reset();
+    await backup.settled();
+    await CloudAccounts.shared.remove(account);
+    await Library.close();
+    AppStorage.reset();
+    SecretStore.fake = null;
+    for (var i = 0; tmp.existsSync() && i < 20; i++) {
+      try {
+        await tmp.delete(recursive: true);
+      } on FileSystemException {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
+  });
+
+  test('soon after the network is back, however soon that was', () async {
+    await timed(() async {
+      backup.start();
+      await pumpEventQueue();
+      drive.error = const DriveError(DriveProblem.unreachable);
+      await pass(const Duration(minutes: 1));
+      expect(place().problem, PlaceProblem.offline);
+
+      drive.error = null;
+      now = now.add(const Duration(seconds: 10));
+      online();
+      await pumpEventQueue();
+      await backup.settled();
+      // Not at once: it was tried a moment ago.
+      expect(place().problem, PlaceProblem.offline);
+      await pass(const Duration(seconds: 25));
+      expect(place().problem, isNull);
+      expect(place().last, isNotNull);
+    });
+  });
+
+  test('also when it came back while the save went on', () async {
+    await timed(() async {
+      backup.start();
+      await pumpEventQueue();
+      drive.onWritten = (_) {
+        drive.onWritten = null;
+        online();
+        drive.error = const DriveError(DriveProblem.unreachable);
+      };
+      await pass(const Duration(minutes: 1));
+      expect(place().problem, PlaceProblem.offline);
+      drive.error = null;
+      await pass(const Duration(seconds: 35));
+      expect(place().problem, isNull);
+      expect(place().last, isNotNull);
+    });
+  });
+}

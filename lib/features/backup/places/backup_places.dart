@@ -481,6 +481,7 @@ class BackupPlaces extends ChangeNotifier {
       return false;
     }
     _running = place.id;
+    _timing.began(place.id);
     _stop = false;
     _doneBytes = _totalBytes = 0;
     if (resumed && place.problem != null) {
@@ -560,6 +561,7 @@ class BackupPlaces extends ChangeNotifier {
         ..skipped = made.skipped
         ..changed = AppStorage.revision != readAt || p.changes != changes
         ..problem = null;
+      _timing.began(p.id);
     } else if (problem != null) {
       p.problem = problem;
     }
@@ -621,6 +623,11 @@ class BackupPlaces extends ChangeNotifier {
   /// kept a place from being reached may have passed.
   void _saveDue({bool away = false, bool retry = false}) {
     _noteChanges();
+    if (retry) {
+      for (final p in _places) {
+        if (p.problem != null || p.id == _running) _timing.ask(p.id);
+      }
+    }
     if (_held + _chosen > 0 || _running != null || !_ready) return;
     for (final p in _places) {
       if (!p.changed || p.paused || p.manual) continue;
