@@ -80,6 +80,30 @@ extension on Planner {
     }
   }
 
+  /// Finds out what of the libraries comes back though a side deleted it,
+  /// which took it from its scores and setlists there: that isn't a change
+  /// to them. They're settled once the scores are.
+  Future<void> _librariesFirst() async {
+    if (!_piecewise || !options.groups) return;
+    final logged = plan.log.length;
+    final byClock = {...plan.byClock};
+    final had = {for (final s in SyncSide.values) s: plan.of(s).ops.length};
+    await _groups(GroupKind.library);
+    for (final side in SyncSide.values) {
+      final ops = plan.of(side).ops;
+      for (final o in ops.skip(had[side]!)) {
+        if (o case PutGroup(isNew: true, :final group)) {
+          _librariesBack[side]!.add(group.uid);
+        }
+      }
+      ops.length = had[side]!;
+    }
+    plan.log.length = logged;
+    plan.byClock
+      ..clear()
+      ..addAll(byClock);
+  }
+
   /// Whose setlist folders were arranged last; alike, the larger content,
   /// so both sides pick the same.
   SyncSide _newerFolders(Object? here, Object? there) {

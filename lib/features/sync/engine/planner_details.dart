@@ -174,7 +174,8 @@ extension on Planner {
   }
 
   /// Settles which libraries score [a] here and [b] there is in: all either
-  /// is in, but for those it was taken out of since the last sync.
+  /// is in, but for those it was taken out of since the last sync (not by
+  /// deleting one that comes back).
   void _scoreLibraries(
     SideScore a,
     SideScore b,
@@ -189,7 +190,10 @@ extension on Planner {
     if (same(la, lb)) return;
     final merged = {
       for (final uid in la.union(lb))
-        if (la.contains(uid) == lb.contains(uid) || (was(uid) ?? '').isEmpty)
+        if (la.contains(uid) == lb.contains(uid) ||
+            (was(uid) ?? '').isEmpty ||
+            _librariesBack[la.contains(uid) ? SyncSide.there : SyncSide.here]!
+                .contains(uid))
           uid,
     };
     for (final (side, own, mine, other, theirs) in [

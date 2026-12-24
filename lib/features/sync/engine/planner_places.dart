@@ -50,6 +50,22 @@ extension on Planner {
     );
   }
 
+  /// Setlist [mine] of [side] in the library it's in on the other side
+  /// ([theirs]), when it's in none because that was deleted and comes back.
+  SideGroup _libraryBack(SyncSide side, SideGroup mine, SideGroup theirs) {
+    final library = theirs.data['library'];
+    if ((mine.data['library'] ?? '') != '' ||
+        !_librariesBack[side]!.contains(library)) {
+      return mine;
+    }
+    return SideGroup(
+      uid: mine.uid,
+      name: mine.name,
+      at: mine.at,
+      data: {...mine.data, 'library': library},
+    );
+  }
+
   /// Setlist [a] here and [b] there with each piece from the side it's
   /// settled for (null: they have the same).
   SideGroup _merged(
@@ -86,8 +102,16 @@ extension on Planner {
   /// notes, those of its empty slots, and its name and order; asked about or
   /// mirrored, they go together.
   Future<void> _setlist(SideGroup ga, SideGroup gb) async {
-    final a = _placesBack(ga, gb, _comingBack(SyncSide.here));
-    final b = _placesBack(gb, ga, _comingBack(SyncSide.there));
+    final a = _libraryBack(
+      SyncSide.here,
+      _placesBack(ga, gb, _comingBack(SyncSide.here)),
+      gb,
+    );
+    final b = _libraryBack(
+      SyncSide.there,
+      _placesBack(gb, ga, _comingBack(SyncSide.there)),
+      ga,
+    );
     Future<SyncSide?> settle({SyncSide? changed}) => _decide(
       MergeQuestion(
         kind: QuestionKind.group,

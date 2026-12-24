@@ -196,6 +196,47 @@ void main() {
       expect(d.lib.setlistByUid(gig)!.library, jazz);
     });
 
+    test('a library deleted on one and renamed on the other comes back with '
+        'its scores and setlists', () async {
+      await both(() {});
+      d.lib
+        ..setScoresInLibrary([d.score.id], band, on: true)
+        ..saveSetlist(
+          Setlist(
+            id: '',
+            name: 'Gig',
+            meta: '',
+            scoreIds: const [],
+            library: band,
+          ),
+        );
+      await d.sync();
+      // The deletion is synced first, then the new name.
+      for (final [first, last] in [
+        ['a', 'b'],
+        ['b', 'a'],
+      ]) {
+        await d.on(first);
+        await d.sync();
+        await d.on(last);
+        await d.sync();
+        await d.on('a');
+        d.lib.deleteLibrary(band);
+        await d.on('b');
+        d.lib.renameLibrary(band, 'Big band, $last');
+        for (final name in [first, last, first, last]) {
+          await d.on(name);
+          await d.sync();
+        }
+        for (final name in ['a', 'b']) {
+          await d.on(name);
+          expect(d.lib.libraryByUid(band)?.name, 'Big band, $last');
+          expect(d.score.libraries, unorderedEquals([mine, band]));
+          expect(d.lib.setlists.single.library, band);
+        }
+      }
+    });
+
     test('a library whose deletion is left out keeps its scores', () async {
       await both(() => d.lib.setScoresInLibrary([d.score.id], band, on: true));
       d.lib.saveSetlist(
