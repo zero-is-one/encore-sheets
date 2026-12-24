@@ -310,6 +310,69 @@ void main() {
       }
     });
 
+    test('what a library or category that comes back held is there again '
+        'when it was left out at first', () async {
+      late String sort;
+      await both(() {});
+      d.lib
+        ..setScoresInLibrary([d.score.id], band, on: true)
+        ..saveSetlist(
+          Setlist(
+            id: '',
+            name: 'Gig',
+            meta: '',
+            scoreIds: const [],
+            library: band,
+          ),
+        );
+      await d.sync();
+      sort = d.lib.categoriesOf(mine).single.uid;
+      final gig = d.lib.setlists.single.uid;
+      final uid = d.score.uid;
+      final some = Devices.usual.copyWith(details: false);
+      // Left out by the device that deleted them, or by the other.
+      for (final [first, last] in [
+        ['b', 'a'],
+        ['a', 'b'],
+      ]) {
+        await everywhere((_) {});
+        await d.on('a');
+        await d.sync();
+        d.lib
+          ..deleteLibrary(band)
+          ..deleteCategory(mine, sort);
+        await d.on('b');
+        d.lib
+          ..renameLibrary(band, 'Big band, $last')
+          ..addCategoryValue(mine, sort, 'Tuba, $last');
+        await d.on(first);
+        await d.sync();
+        await d.on(last);
+        for (var i = 0; i < 2; i++) {
+          await d.sync(
+            options: some,
+            leftOut: [
+              for (final side in SyncSide.values)
+                for (final x in [uid, gig])
+                  (side: side, lane: Lane.groups, uid: x),
+            ],
+          );
+        }
+        expect(d.lib.libraryByUid(band)?.name, 'Big band, $last');
+        expect(d.lib.categoriesOf(mine), hasLength(1));
+        for (final name in [last, first, last]) {
+          await d.on(name);
+          await d.sync();
+        }
+        for (final name in ['a', 'b']) {
+          await d.on(name);
+          expect(d.score.libraries, unorderedEquals([mine, band]));
+          expect(d.lib.setlists.single.library, band, reason: name);
+          expect(d.score.valuesIn(sort), ['Piano'], reason: name);
+        }
+      }
+    });
+
     test('a library whose deletion is left out keeps its scores', () async {
       await both(() => d.lib.setScoresInLibrary([d.score.id], band, on: true));
       d.lib.saveSetlist(

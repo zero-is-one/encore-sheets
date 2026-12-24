@@ -86,6 +86,7 @@ extension on Planner {
       for (final o in ops.skip(had[side]!)) {
         if (o case PutGroup(isNew: true, :final group)) {
           _librariesBack[side]!.add(group.uid);
+          plan.clearedParts.add('${ScoreSection.groups.name}/${group.uid}');
         }
       }
       ops.length = had[side]!;
@@ -168,6 +169,9 @@ extension on Planner {
       final has = side == SyncSide.here ? a : b;
       if (categoryPieces(c).keys.every((n) => was(n) == has[n])) return false;
       _categoriesBack[side.other]!.add(c['uid']);
+      plan.clearedParts.add(
+        '${ScoreSection.details.name}/$categoryValuesPiece${c['uid']}',
+      );
       return true;
     }
 

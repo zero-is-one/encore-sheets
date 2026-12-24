@@ -58,6 +58,7 @@ extension on Planner {
         !_librariesBack[side]!.contains(library)) {
       return mine;
     }
+    plan.clearedPlaces[mine.uid] = setlistPieces(mine)['place']!;
     return SideGroup(
       uid: mine.uid,
       name: mine.name,

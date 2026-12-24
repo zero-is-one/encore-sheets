@@ -21,6 +21,7 @@ SyncMemory remembered({
   required SyncOptions options,
   required SyncPlan plan,
 }) {
+  before = before == null ? null : withoutCleared(before, plan);
   final out = SyncMemory();
   final onlyWritten =
       options.direction != SyncDirection.twoWay ||
@@ -113,6 +114,32 @@ SyncMemory remembered({
     }
   }
   return out;
+}
+
+/// [known] for a side that deleted a library or category [plan] puts back:
+/// what that cleared on its scores and setlists isn't a change to them, also
+/// when they don't get it back yet (it was left out).
+SyncMemory withoutCleared(SyncMemory known, SyncPlan plan) {
+  if (plan.clearedParts.isEmpty) return known;
+  final scores = {
+    for (final MapEntry(key: uid, value: parts) in known.scores.entries)
+      uid: {...parts},
+  };
+  for (final part in plan.clearedParts) {
+    final section = part.substring(0, part.indexOf('/'));
+    for (final parts in scores.values) {
+      if (parts.remove(part) != null) parts.remove(section);
+    }
+  }
+  final groups = {...known.groups};
+  for (final MapEntry(key: uid, value: place) in plan.clearedPlaces.entries) {
+    final name = SyncMemory.groupPart(GroupKind.setlist, uid);
+    if (!groups.containsKey('$name/place')) continue;
+    groups
+      ..remove(name)
+      ..['$name/place'] = place;
+  }
+  return SyncMemory(scores: scores, groups: groups);
 }
 
 /// Puts the annotations of one score in [next], page by page: what [a] and

@@ -11,6 +11,7 @@ import '../engine/answers.dart';
 import '../engine/merge_asker.dart';
 import '../engine/plan_filter.dart';
 import '../engine/planner.dart';
+import '../engine/remember.dart';
 import '../local/applier.dart';
 import '../local/local_side.dart';
 import '../model/snapshot.dart';
@@ -354,7 +355,11 @@ class SyncSession extends ChangeNotifier {
               peer.id,
               mark: mark,
               before: known,
-              memory: withoutSent(known, plan.there, there),
+              memory: withoutSent(
+                withoutCleared(known, plan),
+                plan.there,
+                there,
+              ),
             );
       await peer.apply(
         plan.there,
