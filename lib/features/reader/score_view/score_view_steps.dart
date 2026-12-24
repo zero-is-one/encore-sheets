@@ -178,7 +178,8 @@ extension _Steps on ScoreViewState {
   /// it moved, or null at the end (or when the pages don't scroll). With
   /// [onward] it goes on into the setlist's next piece ([_Run]).
   double? _scrollMove(double fraction, {bool onward = false}) {
-    if (widget.reflow != null || !widget.scrollMode || !_scroll.hasClients) {
+    if (widget.reflow != null) return _strip.currentState?.move(fraction);
+    if (!widget.scrollMode || !_scroll.hasClients) {
       return null;
     }
     final p = _scroll.position;

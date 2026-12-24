@@ -72,8 +72,8 @@ class AutoscrollTransport extends StatelessWidget {
   /// Flips [next]; null outside a setlist, which hides the row.
   final VoidCallback? onNext;
 
-  /// Scroll view: how far each move goes ("Each move"), and a call to
-  /// change it. Null hides the row (pages turning, Reflow).
+  /// Scroll and Reflow: how far each move goes ("Each move"), and a call
+  /// to change it. Null hides the row (pages turning).
   final ScrollMove? move;
   final ValueChanged<ScrollMove>? onMove;
 

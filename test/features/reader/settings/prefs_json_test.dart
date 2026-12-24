@@ -26,17 +26,17 @@ void main() {
       ..view = ViewMode.scroll
       ..view = ViewMode.reflow
       ..reflowZoom = 2.25
-      ..reflowScroll = true
-      ..reflowSpeed = 6;
+      ..reflowSeconds = 11;
     final back = displayFromJson(displayToJson(o));
     expect(back.view, ViewMode.reflow);
     expect(back.reflowZoom, 2.25);
-    expect(back.reflowScroll, isTrue);
-    expect(back.reflowSpeed, 6);
+    expect(back.reflowSeconds, 11);
     expect(back.reflowFrom, ViewMode.scroll);
     final old = displayFromJson({'reflow': true});
     expect(old.reflowZoom, 1.5);
-    expect(old.reflowScroll, isFalse);
+    expect(old.reflowSeconds, 20);
+    // Older versions kept a step from 0 to 8.
+    expect(displayFromJson({'reflowSpeed': 8}).reflowSeconds, 6);
     expect(old.reflowFrom, ViewMode.pages);
     expect(displayFromJson({'reflowZoom': 9}).reflowZoom, 3);
   });

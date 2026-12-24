@@ -101,11 +101,4 @@ void main() {
       );
     });
   });
-
-  test('nextSpeed steps and clamps at both ends', () {
-    expect(nextSpeed(4, 1), 5);
-    expect(nextSpeed(4, -1), 3);
-    expect(nextSpeed(0, -1), 0);
-    expect(nextSpeed(reflowSpeeds.length - 1, 1), reflowSpeeds.length - 1);
-  });
 }

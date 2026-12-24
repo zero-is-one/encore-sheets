@@ -77,7 +77,9 @@ void main() {
     expect(find.text('Because the screen is portrait'), findsOneWidget);
   });
 
-  testWidgets('Reflow offers zooms and auto-scroll', (tester) async {
+  testWidgets('Reflow offers zooms, and says how far a turn goes', (
+    tester,
+  ) async {
     final o = DisplayOptions();
     await pumpCard(tester, o);
     await tester.tap(find.text('Reflow'));
@@ -90,12 +92,7 @@ void main() {
     await tester.pump();
     expect(o.reflowZoom, 2);
     expect(find.text('Half a screen at a time'), findsOneWidget);
-    expect(find.text('AUTO-SCROLL'), findsOneWidget);
-    await tester.tap(find.text('On'));
-    await tester.pump();
-    expect(o.reflowScroll, isTrue);
-    expect(o.reflow, isTrue);
-    expect(find.text('Scrolls on by itself'), findsOneWidget);
+    expect(find.text('AUTO-SCROLL'), findsNothing);
   });
 
   testWidgets('fit sets the options', (tester) async {

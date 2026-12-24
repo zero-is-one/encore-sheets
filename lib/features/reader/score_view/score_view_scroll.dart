@@ -23,7 +23,6 @@ extension _Scroll on ScoreViewState {
       return widget.onTurn(dir);
     }
     if (widget.reflow != null) {
-      if (widget.reflowScroll) return widget.onReflowSpeed?.call(dir);
       if (!(_strip.currentState?.step(dir) ?? true)) {
         return widget.onPastEnd(dir);
       }

@@ -92,17 +92,11 @@ class DisplayOptionsBody extends StatelessWidget {
   Widget _turnBy(AppLocalizations l10n) {
     final o = options;
     if (o.reflow) {
-      // Reflow turns half a screen at a time; the choice is whether it
-      // scrolls on by itself instead.
       return DisplayRow(
-        label: l10n.displayAutoScroll,
-        note: o.reflowScroll
-            ? l10n.displayTurnContinuous
-            : l10n.displayTurnHalfScreen,
-        child: DisplaySegments(
-          labels: [l10n.commonOff, l10n.commonOn],
-          selected: o.reflowScroll ? 1 : 0,
-          onSelect: (i) => _set(() => o.reflowScroll = i == 1),
+        label: l10n.displayTurnBy,
+        child: DisplayInfo(
+          icon: TablerIcons.arrows_horizontal,
+          text: l10n.displayTurnHalfScreen,
         ),
       );
     }
