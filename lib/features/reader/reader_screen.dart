@@ -120,7 +120,6 @@ import 'score_view/page_turn_math.dart';
 import 'score_view/score_layout.dart';
 import 'score_view/score_view.dart';
 import 'search/page_text_index.dart';
-import 'search/recent_searches.dart';
 import 'seek/page_grid_card.dart';
 import 'seek/seek_pages.dart';
 import 'setlist/page_sequence.dart';

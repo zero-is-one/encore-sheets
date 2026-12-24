@@ -377,12 +377,7 @@ extension _Chrome on _ReaderScreenState {
         }),
         onGoTo: _goTo,
         onShowPage: (page) => _goTo(page, keepPop: true),
-        // The Tools menu and search: the tool goes first among search's
-        // recents.
-        onTool: (t) {
-          RecentSearches.shared.used(RecentPick.tool(t));
-          _onTool(t);
-        },
+        onTool: _onTool,
         onSettings: () => _update(() {
           _pop = null;
           _appSettings = true;
