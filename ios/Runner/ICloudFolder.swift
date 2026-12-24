@@ -123,6 +123,9 @@ enum ICloudFolder {
         Result {
           if files.fileExists(atPath: at.path) { try files.removeItem(at: at) }
           try files.copyItem(at: URL(fileURLWithPath: source), to: at)
+          // A copy keeps the date of the original: one just put in must not
+          // look long unused to another device.
+          try files.setAttributes([.modificationDate: Date()], ofItemAtPath: at.path)
         }
       }
     }
