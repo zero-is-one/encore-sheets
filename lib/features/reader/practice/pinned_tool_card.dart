@@ -11,11 +11,12 @@ import 'tuner_panel.dart';
 
 /// A practice tool cut down to what's worth watching while you play: its
 /// reading, with a button to start and stop it. Tapping the reading opens
-/// the whole tool.
+/// the whole tool. Notes shows the notes themselves.
 class PinnedToolCard extends StatelessWidget {
   const PinnedToolCard({
     required this.tools,
     required this.tool,
+    required this.notes,
     required this.onOpen,
     required this.onClose,
     super.key,
@@ -23,16 +24,23 @@ class PinnedToolCard extends StatelessWidget {
 
   final PracticeTools tools;
   final PracticeTool tool;
+
+  /// What the Notes card shows.
+  final Widget notes;
   final VoidCallback onOpen;
   final VoidCallback onClose;
 
   static const width = 156.0;
 
+  /// Notes are words to read: wider, and scrolling past this height.
+  static const notesWidth = 220.0;
+  static const _notesHeight = 240.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return FrostedPanel(
-      width: width,
+      width: tool == PracticeTool.notes ? notesWidth : width,
       padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
       child: ListenableBuilder(
         listenable: tools,
@@ -83,8 +91,7 @@ class PinnedToolCard extends StatelessWidget {
               PracticeTool.tuner => _tuner(l10n),
               PracticeTool.tone => _tone(l10n),
               PracticeTool.audio => _audio(l10n),
-              // Never pinned.
-              PracticeTool.notes => const SizedBox.shrink(),
+              PracticeTool.notes => _notes(l10n),
             },
           ],
         ),
@@ -139,6 +146,22 @@ class PinnedToolCard extends StatelessWidget {
     background: lit ? EncoreColors.amber : EncoreColors.fillRaised,
     foreground: lit ? EncoreColors.ink : Colors.white,
     onTap: onTap,
+  );
+
+  Widget _notes(AppLocalizations l10n) => Flexible(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: _notesHeight),
+      child: SingleChildScrollView(
+        // Not the page's scroll controller.
+        primary: false,
+        child: Tap(
+          onTap: onOpen,
+          radius: 10,
+          tooltip: l10n.practicePinOpen,
+          child: notes,
+        ),
+      ),
+    ),
   );
 
   Widget _metronome(AppLocalizations l10n) {
