@@ -90,16 +90,15 @@ class Devices {
     options: () => options ?? usual,
   );
 
-  /// Merges backup [file] into the device in use.
-  Future<SyncSession> merge(File file, {SyncOptions? options}) => _run(
-    BackupPeer(file, label: 'Backup'),
-    options ??
-        SyncRules.effective(
-          SyncRules.defaults(SyncMode.backup),
-          SyncMode.backup,
-        ),
-    null,
+  /// Everything as the backup has it.
+  static const asBackup = SyncOptions(
+    direction: SyncDirection.toThis,
+    rule: MergeRule.alwaysOther,
   );
+
+  /// Merges backup [file] into the device in use.
+  Future<SyncSession> merge(File file, {SyncOptions options = asBackup}) =>
+      _run(BackupPeer(file, label: 'Backup'), options, null);
 
   /// One of the app's own snapshots: no PDFs in it.
   Future<File> snapshot() async {

@@ -71,10 +71,13 @@ Future<void> pumpShores(
   WidgetTester tester,
   Size size, {
   SyncPeer? peer,
+  SyncOptions? options,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  final prefs = SyncPrefs.load();
+  if (options != null) prefs.setOptions(SyncMode.backup, options);
   final session = SyncSession(peer ?? _Peer(), const SyncOptions());
   await tester.pumpWidget(
     LocalizedApp(
@@ -83,7 +86,7 @@ Future<void> pumpShores(
           builder: (context) => ShoresView(
             session: session,
             mode: SyncMode.backup,
-            prefs: SyncPrefs.load(),
+            prefs: prefs,
             otherIcon: TablerIcons.archive,
             prompter: () => DialogPrompter(context, other: 'Old backup'),
           ),
@@ -180,7 +183,11 @@ void main() {
   });
 
   testWidgets('switching a lane off and syncing', (tester) async {
-    await pumpShores(tester, const Size(1194, 834));
+    await pumpShores(
+      tester,
+      const Size(1194, 834),
+      options: const SyncOptions(direction: SyncDirection.toThis),
+    );
     // A backup lacks the sample scores: with deleting on they'd go to
     // the Trash. Switch that lane off.
     await tester.tap(find.text('To the Trash'));

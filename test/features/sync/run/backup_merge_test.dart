@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/features/sync/model/sync_options.dart';
+import 'package:encore_sheets/features/sync/ui/sync_prefs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -29,6 +31,34 @@ void main() {
       {'title': 'Coda', 'page': page},
     ],
   };
+
+  test('with the options never changed, a merge undoes nothing', () async {
+    await d.on('a');
+    final s = await d.import();
+    AppStorage.write('marks/${s.id}', marks(0));
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    await d.import(200);
+    final before = File('${d.tmp.path}/backup.zip');
+    await Backups.writeFull(before);
+
+    await d.on('a');
+    AppStorage.write('marks/${s.id}', marks(2));
+    d.lib.update(d.lib.byId(s.id).copyWith(title: 'Renamed'));
+    await d.import(100);
+    final options = SyncRules.effective(
+      SyncPrefs.load().options(SyncMode.backup),
+      SyncMode.backup,
+    );
+    await d.merge(before, options: options);
+
+    expect(
+      {for (final s in d.lib.scores) s.title},
+      {'Renamed', 'Piece 100', 'Piece 200'},
+    );
+    expect(AppStorage.read('marks/${s.id}'), marks(2));
+  });
 
   test('a snapshot from before pages were moved, which has no PDFs, leaves '
       'the marks and pieces on the pages they are on', () async {

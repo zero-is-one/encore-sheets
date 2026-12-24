@@ -214,12 +214,13 @@ abstract final class SyncRules {
     SyncMode.cloud => searchNewAllowed(o) ? o : o.copyWith(searchNew: false),
   };
 
-  /// The defaults for [mode]: both ways with another device or a folder. A
-  /// mode with options saved keeps those (`SyncPrefs`).
+  /// The defaults for [mode]: both ways with another device or a folder; a
+  /// backup only brings in what's missing or newer. A mode with options
+  /// saved keeps those (`SyncPrefs`).
   static SyncOptions defaults(SyncMode mode) => switch (mode) {
     SyncMode.backup => const SyncOptions(
       direction: SyncDirection.toThis,
-      rule: MergeRule.alwaysOther,
+      delete: false,
     ),
     _ => const SyncOptions(),
   };

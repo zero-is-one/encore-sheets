@@ -24,6 +24,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../cloud/cloud_peer_test.dart' show FakeDrive;
+import 'devices.dart' show Devices;
 import 'sync_session_test.dart' show Prompter;
 
 /// Syncing while a file is missing on one side, or was replaced by hand.
@@ -288,10 +289,7 @@ void main() {
     await import();
     await Backups.snapshot(Backups.beforeSync);
     final file = (await Backups.snapshots()).first.file;
-    final options = SyncRules.effective(
-      SyncRules.defaults(SyncMode.backup),
-      SyncMode.backup,
-    );
+    const options = Devices.asBackup;
     SyncPeer peer() => BackupPeer(file, label: 'Before sync');
     final same = SyncSession(peer(), options);
     addTearDown(same.dispose);
@@ -362,10 +360,7 @@ void main() {
     named('Take 1');
     await Backups.snapshot(Backups.beforeSync, include: BackupContents.light());
     final zip = (await Backups.snapshots()).first.file;
-    final options = SyncRules.effective(
-      SyncRules.defaults(SyncMode.backup),
-      SyncMode.backup,
-    ).copyWith(audio: AudioMode.transfer);
+    const options = Devices.asBackup;
     final beside = <String>[];
     final watch = zip.parent.watch().listen((e) => beside.add(e.path));
     final same = SyncSession(BackupPeer(zip, label: 'Before sync'), options);
