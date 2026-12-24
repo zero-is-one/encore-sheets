@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/pending_files.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../reader/settings/settings_rows.dart';
 import '../../report/problem_messages.dart';
 import '../backup_actions.dart';
@@ -47,6 +48,14 @@ class _SaveFilePageState extends State<SaveFilePage> {
         audio: _audio,
         settings: _settings,
         bindings: _bindings,
+        replace: (name) async =>
+            mounted &&
+            await confirmDestructive(
+              context,
+              title: l10n.backupFileThere(name),
+              body: l10n.backupFileThereBody,
+              action: l10n.backupFileThereReplace,
+            ),
       );
       if (bytes == null) return;
       nav.toast(l10n.backupCreated(formatBytes(bytes, l10n.localeName)));

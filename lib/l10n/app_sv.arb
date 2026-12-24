@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "Ta med alla",
   "syncLaneLeaveAllOut": "Utelämna alla",
   "syncLaneNothing": "Inget förs över åt det här hållet",
-  "syncLaneAnswerAll": "Besvara alla på samma sätt, eller en i taget nedan:"
+  "syncLaneAnswerAll": "Besvara alla på samma sätt, eller en i taget nedan:",
+  "backupFileThere": "Ersätta ”{name}”?",
+  "backupFileThereBody": "Det finns redan en fil med det namnet här. Den här säkerhetskopian ersätter den.",
+  "backupFileThereReplace": "Ersätt"
 }

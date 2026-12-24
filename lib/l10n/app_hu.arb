@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "Összes belevétele",
   "syncLaneLeaveAllOut": "Összes kihagyása",
   "syncLaneNothing": "Ebben az irányban semmi sem kerül át",
-  "syncLaneAnswerAll": "Válaszolj mindegyikre ugyanúgy, vagy egyenként lent:"
+  "syncLaneAnswerAll": "Válaszolj mindegyikre ugyanúgy, vagy egyenként lent:",
+  "backupFileThere": "Lecseréli ezt: „{name}”?",
+  "backupFileThereBody": "Már van itt ilyen nevű fájl. Ez a biztonsági mentés lecseréli.",
+  "backupFileThereReplace": "Csere"
 }

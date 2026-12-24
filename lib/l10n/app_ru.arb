@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "Включить все",
   "syncLaneLeaveAllOut": "Исключить все",
   "syncLaneNothing": "В эту сторону ничего не переходит",
-  "syncLaneAnswerAll": "Ответьте на все одинаково или по одному ниже:"
+  "syncLaneAnswerAll": "Ответьте на все одинаково или по одному ниже:",
+  "backupFileThere": "Заменить «{name}»?",
+  "backupFileThereBody": "Файл с таким именем здесь уже есть. Эта резервная копия заменит его.",
+  "backupFileThereReplace": "Заменить"
 }

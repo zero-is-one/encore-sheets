@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "Incluir todo",
   "syncLaneLeaveAllOut": "Dejar todo fuera",
   "syncLaneNothing": "No cruza nada en esta dirección",
-  "syncLaneAnswerAll": "Responde a todas de la misma forma, o una por una abajo:"
+  "syncLaneAnswerAll": "Responde a todas de la misma forma, o una por una abajo:",
+  "backupFileThere": "¿Reemplazar «{name}»?",
+  "backupFileThereBody": "Ya hay un archivo con ese nombre aquí. Esta copia de seguridad lo reemplazará.",
+  "backupFileThereReplace": "Reemplazar"
 }

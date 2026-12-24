@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "Tümünü dahil et",
   "syncLaneLeaveAllOut": "Tümünü dışarıda bırak",
   "syncLaneNothing": "Bu yönde geçen bir şey yok",
-  "syncLaneAnswerAll": "Hepsini aynı şekilde yanıtlayın ya da aşağıda tek tek:"
+  "syncLaneAnswerAll": "Hepsini aynı şekilde yanıtlayın ya da aşağıda tek tek:",
+  "backupFileThere": "“{name}” değiştirilsin mi?",
+  "backupFileThereBody": "Burada bu adda bir dosya zaten var. Bu yedek onun yerine geçecek.",
+  "backupFileThereReplace": "Değiştir"
 }

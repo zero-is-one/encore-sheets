@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "全部包含",
   "syncLaneLeaveAllOut": "全部排除",
   "syncLaneNothing": "这个方向没有要同步的内容",
-  "syncLaneAnswerAll": "全部以同样方式回答，或在下方逐一回答："
+  "syncLaneAnswerAll": "全部以同样方式回答，或在下方逐一回答：",
+  "backupFileThere": "替换“{name}”？",
+  "backupFileThereBody": "此处已有同名文件。它将被这个备份替换。",
+  "backupFileThereReplace": "替换"
 }

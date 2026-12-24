@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "Include tot",
   "syncLaneLeaveAllOut": "Lasă tot în afară",
   "syncLaneNothing": "Nimic nu trece în această direcție",
-  "syncLaneAnswerAll": "Răspunde la toate la fel sau, mai jos, pe rând:"
+  "syncLaneAnswerAll": "Răspunde la toate la fel sau, mai jos, pe rând:",
+  "backupFileThere": "Înlocuiești „{name}”?",
+  "backupFileThereBody": "Există deja aici un fișier cu acest nume. Această copie de rezervă îl va înlocui.",
+  "backupFileThereReplace": "Înlocuiește"
 }

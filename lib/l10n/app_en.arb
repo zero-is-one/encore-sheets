@@ -8709,6 +8709,24 @@
   "@backupFileGoesIn": {
     "description": "Save a backup file page: small all-caps heading over the switches."
   },
+  "backupFileThere": "Replace “{name}”?",
+  "@backupFileThere": {
+    "description": "Backup dialog, saving a backup file: title of the question asked when the folder has a file of that name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Before the concert.zip"
+      }
+    }
+  },
+  "backupFileThereBody": "A file with that name is already there. This backup takes its place.",
+  "@backupFileThereBody": {
+    "description": "Under backupFileThere."
+  },
+  "backupFileThereReplace": "Replace",
+  "@backupFileThereReplace": {
+    "description": "The button that confirms backupFileThere."
+  },
   "backupSaveFileGo": "Save file · {size}",
   "@backupSaveFileGo": {
     "description": "Save a backup file page: button, with the file’s size.",

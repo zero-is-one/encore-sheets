@@ -37,11 +37,13 @@ const _zip = XTypeGroup(
 /// on desktop, the share sheet (Files, Drive…) on tablets. Recordings and
 /// practice tracks go in when [audio], app settings when [settings], pedal
 /// and MIDI bindings when [bindings]. Returns its size, or null when
-/// cancelled.
+/// cancelled. [replace] is asked before a file called so is overwritten that
+/// the save dialog didn't ask about.
 Future<int?> createBackup({
   required bool audio,
   required bool settings,
   required bool bindings,
+  required Future<bool> Function(String name) replace,
 }) async {
   final name = Backups.fileName(DateTime.now());
   Future<int> write(File out) => Backups.writeFull(
@@ -56,7 +58,17 @@ Future<int?> createBackup({
       acceptedTypeGroups: const [_zip],
     );
     if (at == null) return null;
-    final chosen = File(at.path);
+    var chosen = File(at.path);
+    if (Platform.isWindows) {
+      // Its save dialog leaves a name as it was typed.
+      final zip = backupZip(chosen);
+      if (zip.path != chosen.path &&
+          zip.existsSync() &&
+          !await replace(zip.uri.pathSegments.last)) {
+        return null;
+      }
+      chosen = zip;
+    }
     return Platform.isMacOS ? writeByWay(chosen, write) : write(chosen);
   }
   // Written to a file first, so a large library never sits in memory.
@@ -65,6 +77,15 @@ Future<int?> createBackup({
   final bytes = await write(out);
   final shared = await shareFile(out.path, name, 'application/zip');
   return shared.status == ShareResultStatus.dismissed ? null : bytes;
+}
+
+/// [chosen], with ".zip" at the end unless its name ends as a backup's: only
+/// those can be picked to restore ([pickBackup]).
+File backupZip(File chosen) {
+  final name = chosen.path.toLowerCase();
+  return _zip.extensions!.any((e) => name.endsWith('.$e'))
+      ? chosen
+      : File('${chosen.path}.zip');
 }
 
 /// Has [write] make a file in the temporary folder, then copies it into

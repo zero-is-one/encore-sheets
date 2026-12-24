@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "تضمين الكل",
   "syncLaneLeaveAllOut": "استبعاد الكل",
   "syncLaneNothing": "لا شيء يعبر في هذا الاتجاه",
-  "syncLaneAnswerAll": "أجب عنها كلها بالطريقة نفسها، أو واحدًا تلو الآخر أدناه:"
+  "syncLaneAnswerAll": "أجب عنها كلها بالطريقة نفسها، أو واحدًا تلو الآخر أدناه:",
+  "backupFileThere": "هل تريد استبدال «{name}»؟",
+  "backupFileThereBody": "يوجد ملف بهذا الاسم هنا بالفعل. ستحل هذه النسخة الاحتياطية محله.",
+  "backupFileThereReplace": "استبدال"
 }

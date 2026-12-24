@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "Inclou-ho tot",
   "syncLaneLeaveAllOut": "Deixa-ho tot fora",
   "syncLaneNothing": "No creua res en aquesta direcció",
-  "syncLaneAnswerAll": "Respon-les totes de la mateixa manera, o una per una a sota:"
+  "syncLaneAnswerAll": "Respon-les totes de la mateixa manera, o una per una a sota:",
+  "backupFileThere": "Vols reemplaçar «{name}»?",
+  "backupFileThereBody": "Aquí ja hi ha un fitxer amb aquest nom. Aquesta còpia de seguretat el reemplaçarà.",
+  "backupFileThereReplace": "Reemplaça"
 }

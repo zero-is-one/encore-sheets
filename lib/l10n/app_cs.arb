@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "Zahrnout vše",
   "syncLaneLeaveAllOut": "Vynechat vše",
   "syncLaneNothing": "Tímto směrem nic nepřechází",
-  "syncLaneAnswerAll": "Odpověz na všechny stejně, nebo níže jednu po druhé:"
+  "syncLaneAnswerAll": "Odpověz na všechny stejně, nebo níže jednu po druhé:",
+  "backupFileThere": "Nahradit „{name}“?",
+  "backupFileThereBody": "Soubor s tímto názvem tu už je. Tato záloha ho nahradí.",
+  "backupFileThereReplace": "Nahradit"
 }

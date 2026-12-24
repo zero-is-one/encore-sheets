@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "모두 포함",
   "syncLaneLeaveAllOut": "모두 빼기",
   "syncLaneNothing": "이 방향으로 넘어가는 항목이 없어요",
-  "syncLaneAnswerAll": "모두 같은 답으로 하거나, 아래에서 하나씩 답하세요:"
+  "syncLaneAnswerAll": "모두 같은 답으로 하거나, 아래에서 하나씩 답하세요:",
+  "backupFileThere": "‘{name}’ 파일을 바꿀까요?",
+  "backupFileThereBody": "같은 이름의 파일이 이미 있습니다. 이 백업으로 바뀝니다.",
+  "backupFileThereReplace": "바꾸기"
 }

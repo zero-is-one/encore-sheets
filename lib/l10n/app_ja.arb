@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "すべて含める",
   "syncLaneLeaveAllOut": "すべて除外",
   "syncLaneNothing": "この方向に移動するものはありません",
-  "syncLaneAnswerAll": "すべて同じように回答するか、下で 1 つずつ回答してください："
+  "syncLaneAnswerAll": "すべて同じように回答するか、下で 1 つずつ回答してください：",
+  "backupFileThere": "「{name}」を置き換えますか？",
+  "backupFileThereBody": "同じ名前のファイルがすでにあります。このバックアップに置き換えられます。",
+  "backupFileThereReplace": "置き換える"
 }

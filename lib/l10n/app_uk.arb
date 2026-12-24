@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "Включити всі",
   "syncLaneLeaveAllOut": "Виключити всі",
   "syncLaneNothing": "У цей бік нічого не переходить",
-  "syncLaneAnswerAll": "Дайте одну відповідь на всі або відповідайте по одній нижче:"
+  "syncLaneAnswerAll": "Дайте одну відповідь на всі або відповідайте по одній нижче:",
+  "backupFileThere": "Замінити «{name}»?",
+  "backupFileThereBody": "Файл із такою назвою тут уже є. Ця резервна копія замінить його.",
+  "backupFileThereReplace": "Замінити"
 }

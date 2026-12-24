@@ -1010,5 +1010,8 @@
   "syncLaneIncludeAll": "Alles meenemen",
   "syncLaneLeaveAllOut": "Alles overslaan",
   "syncLaneNothing": "Er gaat niets deze kant op",
-  "syncLaneAnswerAll": "Beantwoord ze allemaal op dezelfde manier, of hieronder een voor een:"
+  "syncLaneAnswerAll": "Beantwoord ze allemaal op dezelfde manier, of hieronder een voor een:",
+  "backupFileThere": "‘{name}’ vervangen?",
+  "backupFileThereBody": "Er staat hier al een bestand met die naam. Deze back-up vervangt het.",
+  "backupFileThereReplace": "Vervangen"
 }
