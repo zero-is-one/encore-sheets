@@ -31,7 +31,7 @@ part 'shared_scores_keep.dart';
 /// - `docs/ink/<id>.json`, `docs/marks/<id>.json` the markings now;
 /// - `base/<id>.json` the markings as the leader sent them;
 /// - `own/<key>.json` a player's own markings on a PDF that was shared
-///   before, for when it is again;
+///   before, for when it is again, of each score with that PDF by itself;
 /// - `shared.json` the sessions and their scores ([SharedSession]).
 ///
 /// When a session ends, what the leader chose decides ([SharedSession.keep]):
@@ -188,16 +188,21 @@ class SharedScores extends ChangeNotifier {
       marks: _normalMarks(marksFromLeader(marks)),
     );
     // A copy still open, or waiting for the player's answer, has markings
-    // of theirs not set aside yet.
+    // of theirs not set aside yet. Not another score of this session with
+    // the same PDF: that one goes on with its own.
     for (final old in [
       for (final o in sessions)
         for (final e in o.entries)
-          if (e.key == key && e.keptAs == null && !e.passedOn) e,
+          if (e.key == key &&
+              (o != s || e.uid == uid) &&
+              e.keptAs == null &&
+              !e.passedOn)
+            e,
     ]) {
       _stashOwn(old);
       old.passedOn = true;
     }
-    final own = _readJson(_ownFile(key));
+    final own = _ownOf(key, uid);
     _writeJson(_file('base/$id.json'), {'ink': base.ink, 'marks': base.marks});
     AppStorage.write(
       'ink/$id',
@@ -340,12 +345,34 @@ class SharedScores extends ChangeNotifier {
   }
 
   /// Keeps the player's own markings on [e] by themselves: not the PDF, and
-  /// nothing of the leader's.
+  /// nothing of the leader's. `scores` in the file has them by the score's
+  /// uid, the latest last (empty: none); beside it are the latest ones, for
+  /// another score with that PDF.
   void _stashOwn(SharedEntry e) {
     final own = _own(e);
     final f = _ownFile(e.key);
-    if (!hasOwnMarkings(own.ink, own.marks)) return _delete(f);
-    _writeJson(f, {'title': e.score.title, 'ink': own.ink, 'marks': own.marks});
+    final had = (_readJson(f)?['scores'] as Map?)?.cast<String, Object?>();
+    final scores = {...?had}..remove(e.uid);
+    scores[e.uid] = {
+      if (hasOwnMarkings(own.ink, own.marks)) ...{
+        'title': e.score.title,
+        'ink': own.ink,
+        'marks': own.marks,
+      },
+    };
+    final last = scores.values
+        .cast<Map<Object?, Object?>>()
+        .where((m) => m.isNotEmpty)
+        .lastOrNull;
+    if (last == null) return _delete(f);
+    _writeJson(f, {...last.cast<String, Object?>(), 'scores': scores});
+  }
+
+  /// The player's own markings set aside for score [uid] with PDF [key]:
+  /// its own, else the latest on another with that PDF.
+  static Map<String, Object?>? _ownOf(String key, String uid) {
+    final all = _readJson(_ownFile(key));
+    return ((all?['scores'] as Map?)?[uid] as Map?)?.cast() ?? all;
   }
 
   static File _ownFile(String key) =>
