@@ -2,12 +2,14 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/display_modes.dart';
-import 'package:encore_sheets/features/reader/practice/piano/piano_controller.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_gestures.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/score_view/reflow_strip.dart';
 import 'package:encore_sheets/features/reader/score_view/score_view.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
+import 'package:encore_sheets/features/reader/widgets/autoscroll_transport.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -187,25 +189,81 @@ void main() {
     await closeReader(tester);
   });
 
-  testWidgets("the metronome's turns leave Reflow's scroll speed alone", (
-    tester,
-  ) async {
-    openPdf(a, FakePdf(3));
-    await pumpReader(
+  group('Reflow', () {
+    ScrollPosition strip(WidgetTester tester) => tester
+        .stateList<ScrollableState>(
+          find.descendant(
+            of: find.byType(ReflowStrip),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .firstWhere((s) => s.position.axis == Axis.horizontal)
+        .position;
+
+    Future<void> startReflow(WidgetTester tester, ScrollMove move) async {
+      ScoreMarks.of(a.id).zones.addAll({
+        for (var p = 0; p < 12; p++)
+          p: const [Rect.fromLTRB(0, .1, 1, .3), Rect.fromLTRB(0, .5, 1, .7)],
+      });
+      openPdf(a, FakePdf(12));
+      await pumpReader(tester, [a], display: (o) => o.view = ViewMode.reflow);
+      DisplayModes.live
+        ..scrollMove = move
+        ..reflowSeconds = 5;
+      readerView(tester).onGesture!(ReaderGesture.hold);
+      await frames(tester, 3);
+    }
+
+    testWidgets('glides; a pedal moves the music on, then it glides on', (
       tester,
-      [a],
-      display: (o) => o
-        ..view = ViewMode.reflow
-        ..reflowScroll = true,
-    );
-    final speed = DisplayModes.live.reflowSpeed;
-    PianoController.shared.tuning!.metronome.onAutoTurn!();
-    await tester.pump();
-    expect(DisplayModes.live.reflowSpeed, speed);
-    // A pedal still changes it.
-    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
-    await tester.pump();
-    expect(DisplayModes.live.reflowSpeed, speed + 1);
+    ) async {
+      await startReflow(tester, ScrollMove.smooth);
+      final width = strip(tester).viewportDimension;
+      var from = strip(tester).pixels;
+      await frames(tester, 60);
+      expect(strip(tester).pixels - from, closeTo(width / 5, width / 20));
+      from = strip(tester).pixels;
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      await frames(tester, 20);
+      expect(strip(tester).pixels - from, greaterThan(width * .49));
+      expect(DisplayModes.live.reflowSeconds, 5);
+      from = strip(tester).pixels;
+      await frames(tester, 60);
+      expect(strip(tester).pixels, greaterThan(from + width / 10));
+      await closeReader(tester);
+    });
+
+    testWidgets('moves in steps', (tester) async {
+      await startReflow(tester, ScrollMove.quarter);
+      final width = strip(tester).viewportDimension;
+      expect(strip(tester).pixels, 0);
+      for (var i = 0; i < 8; i++) {
+        sleep(const Duration(milliseconds: 210));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await frames(tester, 30);
+      expect(strip(tester).pixels, closeTo(width / 4, 1));
+      await closeReader(tester);
+    });
+  });
+
+  testWidgets('a tap clears the controls, the next one pauses', (tester) async {
+    openPdf(a, FakePdf(12));
+    await start(tester, [a]);
+    final toggle = readerView(tester).onToggleControls;
+    if (!readerView(tester).controlsHidden!()) {
+      toggle();
+      await frames(tester, 3);
+    }
+    expect(readerView(tester).controlsHidden!(), isTrue);
+    await glides(tester);
+    toggle();
+    await frames(tester, 3);
+    expect(readerView(tester).controlsHidden!(), isFalse);
+    expect(find.byType(AutoscrollTransport), findsOneWidget);
+    final paused = list(tester).pixels;
+    await frames(tester, 60);
+    expect(list(tester).pixels, paused);
     await closeReader(tester);
   });
 

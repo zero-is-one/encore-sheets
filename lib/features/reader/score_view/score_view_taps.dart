@@ -12,10 +12,6 @@ extension _Taps on ScoreViewState {
     final now = DateTime.now();
     final hit = _hitAt(d.localPosition, size);
     if (hit.corner case final c?) return widget.onCorner?.call(c);
-    // Reflow scrolling by itself: the centre pauses and resumes it.
-    if (widget.reflow != null && widget.reflowScroll && hit.edge == 0) {
-      return widget.onReflowPlayPause?.call();
-    }
     final action = _actionFor(hit);
     if (widget.performing && hit.edge == 0 && _burst.tap(now)) {
       widget.onLockedTaps?.call();

@@ -285,13 +285,6 @@ class DisplayOptions {
   /// screen's shorter side.
   double reflowZoom = 1.5;
 
-  /// Reflow scrolls on by itself ([reflowSpeed]) instead of turning half a
-  /// screen at a time.
-  bool reflowScroll = false;
-
-  /// Reflow's scroll speed: an index into `reflowSpeeds`.
-  int reflowSpeed = 4;
-
   /// The view Reflow was entered from, for its Exit button.
   ViewMode reflowFrom = ViewMode.pages;
 
@@ -301,8 +294,11 @@ class DisplayOptions {
   int pageSeconds = 12;
   int scrollSeconds = 18;
 
-  /// Auto-scroll in Scroll view: on smoothly, or in steps. The speed is
-  /// still [scrollSeconds] a screen either way.
+  /// [scrollSeconds] in Reflow, where a screen holds less music (5–60).
+  int reflowSeconds = 20;
+
+  /// Auto-scroll in Scroll and Reflow: on smoothly, or in steps. The speed
+  /// is still [scrollSeconds] (or [reflowSeconds]) a screen either way.
   ScrollMove scrollMove = ScrollMove.smooth;
   bool scrollNext = true;
 
@@ -334,11 +330,10 @@ class DisplayOptions {
     ..turnBy = turnBy
     ..reflow = reflow
     ..reflowZoom = reflowZoom
-    ..reflowScroll = reflowScroll
-    ..reflowSpeed = reflowSpeed
     ..reflowFrom = reflowFrom
     ..pageSeconds = pageSeconds
     ..scrollSeconds = scrollSeconds
+    ..reflowSeconds = reflowSeconds
     ..scrollMove = scrollMove
     ..scrollNext = scrollNext;
 }

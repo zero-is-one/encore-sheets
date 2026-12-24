@@ -284,6 +284,7 @@ extension _Body on _ReaderScreenState {
                     // Shuts an open popover first; like opening it, that builds
                     // only the controls and the keys ([_togglePop]).
                     if (_pop != null) return _closePop();
+                    if (_tapWhileScrolling()) return;
                     _setChrome(() {
                       if (_transport) {
                         _transport = false;
@@ -311,10 +312,7 @@ extension _Body on _ReaderScreenState {
                       : null,
                   reflowFinding: _opts.reflow && _reflowMore(document, count),
                   reflowZoom: _opts.reflowZoom,
-                  reflowScroll: _opts.reflowScroll,
                   onReflowZoom: _reflowZoomed,
-                  onReflowSpeed: _reflowSpeed,
-                  onReflowPlayPause: _reflowPlayPause,
                   onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
                   onUnlock: _leavePerformance,
                 ),

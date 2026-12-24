@@ -2945,7 +2945,7 @@
   },
   "autoscrollEachMove": "EACH MOVE",
   "@autoscrollEachMove": {
-    "description": "Small all-caps heading in the reader's play card while auto-scrolling pages (Scroll view): how far each move goes, chosen from the segments under it."
+    "description": "Small all-caps heading in the reader's play card for auto-scroll (Scroll and Reflow views): how far each move goes, chosen from the segments under it."
   },
   "autoscrollMoveSmooth": "Smooth",
   "@autoscrollMoveSmooth": {
@@ -3062,10 +3062,6 @@
         "example": "Landscape"
       }
     }
-  },
-  "displayAutoScroll": "AUTO-SCROLL",
-  "@displayAutoScroll": {
-    "description": "Heading of the Display options card row that turns Reflow’s auto-scroll on or off (in place of Turn by in Reflow view). Uppercase, like the other row headings."
   },
   "splitTurnOffInMode": "In {mode} mode",
   "@splitTurnOffInMode": {
@@ -3209,11 +3205,7 @@
   },
   "displayTurnHalfScreen": "Half a screen at a time",
   "@displayTurnHalfScreen": {
-    "description": "Short note beside the Turn by heading on the Display options card in Reflow’s Page mode: each turn moves the music on by half the screen. One line."
-  },
-  "displayTurnContinuous": "Scrolls on by itself",
-  "@displayTurnContinuous": {
-    "description": "Short note beside the Turn by heading on the Display options card in Reflow’s Scroll mode: the music moves on continuously by itself. One line."
+    "description": "Text in the Turn by row of the Display options card in Reflow, where there is nothing to choose: each turn moves the music on by half the screen. One line."
   },
   "displayFitTwoUp": "Both pages fit the screen",
   "@displayFitTwoUp": {
@@ -6219,24 +6211,6 @@
   "@reflowZoomOut": {
     "description": "Tooltip of the − button beside Reflow’s zoom slider: makes the music smaller."
   },
-  "reflowModePage": "Page",
-  "@reflowModePage": {
-    "description": "Reflow navigation mode: each tap, pedal or key moves the line of music on by half the screen. Segment label on the Reflow bar and the Display options card. Keep short."
-  },
-  "reflowModeScroll": "Scroll",
-  "@reflowModeScroll": {
-    "description": "Reflow navigation mode: the line of music scrolls on by itself; side taps change the speed and a centre tap pauses. Segment label on the Reflow bar and the Display options card. Keep short."
-  },
-  "reflowSpeed": "Speed {speed}",
-  "@reflowSpeed": {
-    "description": "Brief message in Reflow’s Scroll mode after tapping a side of the screen to make scrolling faster or slower. speed is a step from 1 (slowest) to 9.",
-    "placeholders": {
-      "speed": {
-        "type": "int",
-        "example": "4"
-      }
-    }
-  },
   "reflowFindingSystems": "{total, plural, =1{Finding systems · {done} of 1 page} other{Finding systems · {done} of {total} pages}}",
   "@reflowFindingSystems": {
     "description": "Small line under the score title in the Reflow bar while the app looks for the systems (lines of music) on each page, the first time a score opens in Reflow. done is how many pages are finished, total how many it is looking at.",
@@ -6297,7 +6271,7 @@
   },
   "practicePin": "Keep on the page",
   "@practicePin": {
-    "description": "Tooltip of the pin on a practice tool (metronome, tuner, tone, audio): keeps it over the page as a small card you can drag"
+    "description": "Tooltip of the pin on a practice tool (metronome, tuner, tone, audio, notes): keeps it over the page as a small card you can drag, beside any others there"
   },
   "practiceUnpin": "Take off the page",
   "@practiceUnpin": {
@@ -6309,7 +6283,7 @@
   },
   "practicePinOpen": "Open the whole tool",
   "@practicePinOpen": {
-    "description": "Tooltip of the reading (tempo, note, time) on a practice tool’s small card over the page: opens the Practice tools popover on that tool"
+    "description": "Tooltip of the reading (tempo, note, time, or the practice notes) on a practice tool’s small card over the page: opens the Practice tools popover on that tool"
   },
   "practicePinRecording": "Recording",
   "@practicePinRecording": {

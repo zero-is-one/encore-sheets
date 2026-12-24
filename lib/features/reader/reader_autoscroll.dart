@@ -8,12 +8,12 @@ part of 'reader_screen.dart';
 ///   ([_turnCountdown]) fills toward the next turn; "+5 s" buys time for
 ///   this page only; turning by hand (touch, pedal, key) restarts the
 ///   timer.
-/// - Scroll: glides on a screen every [DisplayOptions.scrollSeconds]; with
-///   "Each move" ([DisplayOptions.scrollMove]) it moves that share of a
-///   screen, then pauses, at the same speed.
-/// - Reflow, Page mode: turns half a screen every half of
-///   [DisplayOptions.scrollSeconds]. Scroll mode: moves on continuously at
-///   [DisplayOptions.reflowSpeed].
+/// - Scroll and Reflow: glides on a screen every
+///   [DisplayOptions.scrollSeconds] (Reflow:
+///   [DisplayOptions.reflowSeconds], a screen of it holding less music);
+///   with "Each move" ([DisplayOptions.scrollMove]) it moves that share of
+///   a screen, then pauses, at the same speed. A tap on the centre pauses
+///   it ([_tapWhileScrolling]).
 ///
 /// At the end of the score it stops, or in a setlist (with "Continue to
 /// next setlist piece") goes on into the next piece as through a page:
@@ -52,6 +52,7 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   double? _lastMove;
 
   GlobalKey<ScoreViewState> get _view;
+  set _controls(bool on);
 
   /// Another whole screen covers this one.
   bool get _covered;
@@ -77,10 +78,9 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   double get _pageBudget => _opts.pageSeconds + _pageExtra;
 
-  /// Reflow in Scroll mode, and its seconds per screen.
-  bool get _reflowScrolls => _opts.reflow && _opts.reflowScroll;
-  double get _reflowSeconds =>
-      reflowSpeeds[_opts.reflowSpeed.clamp(0, reflowSpeeds.length - 1)];
+  /// Seconds a screen in the view showing.
+  int get _screenSeconds =>
+      _opts.reflow ? _opts.reflowSeconds : _opts.scrollSeconds;
 
   void _toggleScroll() => _session.scrolling ? _stopScroll() : _startScroll();
 
@@ -101,6 +101,18 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     setState(() => _session.scrolling = false);
   }
 
+  /// A tap that shows or hides the controls while the music scrolls by
+  /// itself: what shows over the music goes first, and the music keeps
+  /// moving; with nothing over it the tap pauses, and brings the controls
+  /// and the play card back. False when the tap isn't this one's.
+  bool _tapWhileScrolling() {
+    if (!_session.scrolling || _autoTurns) return false;
+    final over = _controls || (_transport && _prefs.alwaysShowSeek);
+    if (!over) _stopScroll();
+    setState(() => _controls = _transport = !over);
+    return true;
+  }
+
   /// A jump: automatic scrolling holds while the page moves there, then
   /// carries on from the landing.
   void _pauseScrollBriefly() {
@@ -114,9 +126,7 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   }
 
   /// Scrolling on without a break: the view moves a little every frame.
-  bool get _glides =>
-      !_autoTurns &&
-      (_reflowScrolls || (!_opts.reflow && _opts.scrollMove.fraction == null));
+  bool get _glides => !_autoTurns && _opts.scrollMove.fraction == null;
 
   void _startTicking() {
     _stopTicking();
@@ -188,18 +198,13 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
         (_pieces != null && _pieces!.documentAt(_pieceIndex) == null)) {
       return;
     }
-    if (_opts.reflow && !_opts.reflowScroll) {
-      _pageElapsed += dt;
-      if (_pageElapsed < _opts.scrollSeconds / 2) return;
-      _pageElapsed = 0;
-      if (_view.currentState?.turnReflow() ?? true) return;
-      return _reachedEnd();
-    }
     if (!_autoTurns) {
       final move = _opts.scrollMove.fraction;
-      if (move != null && !_opts.reflow) return _advanceInSteps(dt, move);
-      final seconds = _reflowScrolls ? _reflowSeconds : _opts.scrollSeconds;
-      if (_view.currentState?.scrollBy(dt / seconds, onward: _scrollsOn) ??
+      if (move != null) return _advanceInSteps(dt, move);
+      if (_view.currentState?.scrollBy(
+            dt / _screenSeconds,
+            onward: _scrollsOn,
+          ) ??
           true) {
         return;
       }
@@ -247,10 +252,9 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     return t != null;
   }
 
-  /// Scroll view, "Each move" set: waits, then moves [fraction] of a
-  /// screen. The wait matches the move before it (a move cut short at a
-  /// page top waits less), so the speed stays [DisplayOptions.scrollSeconds]
-  /// a screen.
+  /// "Each move" set: waits, then moves [fraction] of a screen. The wait
+  /// matches the move before it (a move cut short at a page top waits
+  /// less), so the speed stays [_screenSeconds] a screen.
   void _advanceInSteps(double dt, double fraction) {
     // Dragged: the wait starts over where the pages come to rest.
     if (_view.currentState?.dragged ?? false) {
@@ -258,7 +262,7 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
       return;
     }
     _pageElapsed += dt;
-    if (_pageElapsed < _opts.scrollSeconds * (_lastMove ?? fraction)) return;
+    if (_pageElapsed < _screenSeconds * (_lastMove ?? fraction)) return;
     _pageElapsed = 0;
     final moved = _view.currentState?.scrollMove(fraction, onward: _scrollsOn);
     if (moved == null) return _reachedEnd();
@@ -338,8 +342,8 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     if (_autoTurns) {
       _opts.pageSeconds = (_opts.pageSeconds + delta).clamp(2, 120);
       _showCountdown();
-    } else if (_reflowScrolls) {
-      _opts.reflowSpeed = nextSpeed(_opts.reflowSpeed, -delta);
+    } else if (_opts.reflow) {
+      _opts.reflowSeconds = (_opts.reflowSeconds + delta).clamp(5, 60);
     } else {
       _opts.scrollSeconds = (_opts.scrollSeconds + delta).clamp(5, 60);
     }

@@ -92,26 +92,19 @@ double? lineTurnTarget({
   return target;
 }
 
-/// Reflow's Page mode: where a turn in direction [dir] goes from [offset],
-/// half of a [viewport] on, up to [max]. Null at either end (the turn goes
+/// Reflow: where a turn in direction [dir] goes from [offset], [fraction]
+/// of a [viewport] on (half, but for auto-scroll's steps), up to [max]. Null at either end (the turn goes
 /// past it).
 double? reflowTurnTarget({
   required double offset,
   required double viewport,
   required double max,
   required int dir,
+  double fraction = .5,
 }) {
   if (dir > 0 ? offset >= max - 1 : offset <= 1) return null;
-  return (offset + dir * viewport / 2).clamp(0.0, max);
+  return (offset + dir * viewport * fraction).clamp(0.0, max);
 }
-
-/// Reflow's Scroll mode speeds, slowest first, in seconds per screen width.
-const reflowSpeeds = <double>[60, 45, 34, 26, 20, 15, 11, 8, 6];
-
-/// The speed index one step from [index]: faster with [dir] 1, slower with
-/// -1, kept inside [reflowSpeeds].
-int nextSpeed(int index, int dir) =>
-    (index + dir).clamp(0, reflowSpeeds.length - 1);
 
 /// Predictable button turns: quick (about 120 ms a page), so a tap, pedal
 /// or key turn lands at once yet still reads as a slide; a touch release

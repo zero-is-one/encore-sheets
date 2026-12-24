@@ -71,6 +71,12 @@ extension _Chrome on _ReaderScreenState {
     );
   }
 
+  /// The second page of the open spread, else the open page.
+  int _lastPageShown(PdfDocument? document) =>
+      document != null && _twoUp && !_opts.continuous && !_opts.reflow
+      ? math.min(_page + 1, document.pages.length - 1)
+      : _page;
+
   List<Widget> _chrome(PdfDocument document, int count) {
     final safe = MediaQuery.paddingOf(context);
     final listOpen = _listOpen;
@@ -86,15 +92,11 @@ extension _Chrome on _ReaderScreenState {
       _connectionNotice(safe),
       if (!_annotating && !editing)
         Positioned.fill(
-          key: const ValueKey('pinned-tool'),
-          child: _pinnedTool(safe, aboveSeek: showSeek),
+          key: const ValueKey('pinned-tools'),
+          child: _pinnedTools(document, safe, aboveSeek: showSeek),
         ),
       SlideInControls(
-        visible:
-            (_controls || _reflowPaused) &&
-            !_annotating &&
-            !editing &&
-            !_session.performing,
+        visible: _controls && !_annotating && !editing && !_session.performing,
         from: const Offset(0, -1),
         top: 0,
         // Keep the outgoing bar for its slide, then stop building its
@@ -134,18 +136,14 @@ extension _Chrome on _ReaderScreenState {
           child: AutoscrollTransport(
             paged: _autoTurns,
             running: _session.scrolling,
-            seconds: _autoTurns
-                ? _opts.pageSeconds
-                : _reflowScrolls
-                ? _reflowSeconds.round()
-                : _opts.scrollSeconds,
+            seconds: _autoTurns ? _opts.pageSeconds : _screenSeconds,
             countdown: _turnCountdown,
             next: _opts.scrollNext,
             onPlay: _toggleScroll,
             onSlower: () => _scrollSpeed(1),
             onFaster: () => _scrollSpeed(-1),
             onAddTime: _addTime,
-            move: _autoTurns || _opts.reflow ? null : _opts.scrollMove,
+            move: _autoTurns ? null : _opts.scrollMove,
             onMove: (m) {
               _opts.scrollMove = m;
               _changedDisplay();
@@ -353,10 +351,7 @@ extension _Chrome on _ReaderScreenState {
         setlistSlot: _pieceSlot,
         document: document,
         page: _page,
-        lastPage:
-            document != null && _twoUp && !_opts.continuous && !_opts.reflow
-            ? math.min(_page + 1, document.pages.length - 1)
-            : _page,
+        lastPage: _lastPageShown(document),
         marks: _marks,
         practice: _practice,
       ),
@@ -377,12 +372,7 @@ extension _Chrome on _ReaderScreenState {
         }),
         onGoTo: _goTo,
         onShowPage: (page) => _goTo(page, keepPop: true),
-        // The Tools menu and search: the tool goes first among search's
-        // recents.
-        onTool: (t) {
-          RecentSearches.shared.used(RecentPick.tool(t));
-          _onTool(t);
-        },
+        onTool: _onTool,
         onSettings: () => _update(() {
           _pop = null;
           _appSettings = true;

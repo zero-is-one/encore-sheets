@@ -155,8 +155,7 @@ void copyModeParts(DisplayOptions from, DisplayOptions to) => to
   ..turnBy = from.turnBy
   ..advance = from.advance
   ..scrollStep = from.scrollStep
-  ..reflowZoom = from.reflowZoom
-  ..reflowScroll = from.reflowScroll;
+  ..reflowZoom = from.reflowZoom;
 
 /// The options a display mode holds are the same in [a] and [b].
 bool sameModeParts(DisplayOptions a, DisplayOptions b) =>
@@ -168,8 +167,7 @@ bool sameModeParts(DisplayOptions a, DisplayOptions b) =>
     a.turnBy == b.turnBy &&
     a.advance == b.advance &&
     a.scrollStep == b.scrollStep &&
-    a.reflowZoom == b.reflowZoom &&
-    a.reflowScroll == b.reflowScroll;
+    a.reflowZoom == b.reflowZoom;
 
 /// The display modes, in the order that settles which one turns on: the
 /// first whose When matches, unless one is [pinned]. Every score is read
