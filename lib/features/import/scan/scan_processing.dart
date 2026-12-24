@@ -10,11 +10,44 @@ import 'scan_models.dart';
 /// width over its height.
 typedef FoundPage = ({List<Offset> corners, double aspect});
 
+/// [photo]'s pixels in plain 8-bit color, on white where it lets through:
+/// a picture file may be gray, one bit a pixel or transparent.
+img.Image? _decode(Uint8List photo) {
+  final src = img.decodeImage(photo);
+  if (src == null ||
+      src.format == img.Format.uint8 &&
+          src.numChannels == 3 &&
+          !src.hasPalette) {
+    return src;
+  }
+  final flat = img.Image(width: src.width, height: src.height, exif: src.exif);
+  // One channel is gray, two are gray and how solid it is.
+  final channels = src.numChannels;
+  for (final p in src) {
+    final solid = switch (channels) {
+      2 => p[1] / p.maxChannelValue,
+      4 => p.aNormalized,
+      _ => 1,
+    };
+    int onWhite(num v) => (255 * (1 + (v - 1) * solid)).round().clamp(0, 255);
+    final r = onWhite(p.rNormalized);
+    final gray = channels < 3;
+    flat.setPixelRgb(
+      p.x,
+      p.y,
+      r,
+      gray ? r : onWhite(p.gNormalized),
+      gray ? r : onWhite(p.bNormalized),
+    );
+  }
+  return flat;
+}
+
 /// Finds the page in [photo].
 Future<FoundPage> findPage(Uint8List photo) => compute(_findPage, photo);
 
 FoundPage _findPage(Uint8List photo) {
-  final src = img.decodeImage(photo);
+  final src = _decode(photo);
   if (src == null) {
     return (corners: List.of(detectedCorners), aspect: scanPageAspect);
   }
@@ -101,7 +134,7 @@ Future<Uint8List> processScan(Uint8List photo, ScanLook look) =>
 
 Uint8List _process((Uint8List, ScanLook) job) {
   final (photo, look) = job;
-  final src = img.decodeImage(photo);
+  final src = _decode(photo);
   if (src == null) return photo;
   var page = img.bakeOrientation(src);
   if (page.width > 2400) page = img.copyResize(page, width: 2400);

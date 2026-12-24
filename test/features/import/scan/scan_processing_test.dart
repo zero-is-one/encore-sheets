@@ -57,6 +57,70 @@ void main() {
     ]);
   });
 
+  test('gray, one-bit and see-through pictures keep their look', () async {
+    // White paper with a black block in the middle.
+    img.Image picture(
+      img.Format format,
+      List<num> paper,
+      List<num> ink, {
+      bool palette = false,
+    }) {
+      final p = img.Image(
+        width: 240,
+        height: 240,
+        format: format,
+        numChannels: palette ? 3 : paper.length,
+        withPalette: palette,
+      );
+      if (palette) p.palette!.setRgb(1, 255, 255, 255);
+      for (final at in p) {
+        final inked = (at.x - 120).abs() < 30 && (at.y - 120).abs() < 30;
+        final color = inked ? ink : paper;
+        if (palette) {
+          at.index = color.single;
+        } else {
+          for (var c = 0; c < color.length; c++) {
+            at[c] = color[c];
+          }
+        }
+      }
+      return p;
+    }
+
+    const byte = img.Format.uint8;
+    final pictures = {
+      'gray': picture(byte, [255], [0]),
+      'gray, see-through': picture(byte, [0, 0], [0, 255]),
+      'one bit': picture(img.Format.uint1, [1], [0]),
+      'two bits': picture(img.Format.uint2, [3], [0]),
+      '16 bits': picture(img.Format.uint16, [65535, 65535, 65535], [0, 0, 0]),
+      'see-through': picture(byte, [0, 0, 0, 0], [0, 0, 0, 255]),
+      'a palette': picture(byte, [1], [0], palette: true),
+    };
+    for (final MapEntry(key: name, value: picture) in pictures.entries) {
+      final page = img.decodeJpg(
+        await processScan(img.encodePng(picture), (
+          corners: const [
+            Offset.zero,
+            Offset(1, 0),
+            Offset(1, 1),
+            Offset(0, 1),
+          ],
+          quarterTurns: 0,
+          contrast: 1,
+          blackAndWhite: false,
+        )),
+      )!;
+      List<num> at(int x, int y) {
+        final p = page.getPixel(x, y);
+        return [p.r, p.g, p.b];
+      }
+
+      expect(at(20, 20), everyElement(greaterThan(245)), reason: name);
+      expect(at(120, 120), everyElement(lessThan(10)), reason: name);
+    }
+  });
+
   test('a page is saved as the review shows it', () async {
     for (final bw in [true, false]) {
       for (final contrast in [0.5, 1.0, 1.2, 1.6, 2.0]) {
