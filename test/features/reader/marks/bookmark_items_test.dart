@@ -232,5 +232,23 @@ void main() {
     ), reason: 'one taken far away');
     expect(moved([0, 1, 2, 2, 3, 4]), (start: 2, end: 5), reason: 'a copy');
     expect(moved([0, 1, 5]), isNull);
+    for (final (order, start) in const [
+      ([3, 0, 1, 2, 3, 4], 3),
+      ([4, 0, 1, 5, 6, 2, 3, 4], 5),
+      ([2, 3, 4, 0, 2, 3, 4], 0),
+      ([2, 3, 4, 4, 2], 0),
+    ]) {
+      expect(moved(order), (
+        start: start,
+        end: start + 2,
+      ), reason: 'a copy moved away: $order');
+    }
+  });
+
+  test('a copy of a page moved to the front leaves the piece whole', () {
+    final b = add('Song', 4, 5);
+    marks.remapPages([4, 0, 1, 2, 3, 4, 5]);
+    final piece = Library.shared.scoreByUid(b.item)!;
+    expect((piece.from, piece.to), (5, 6));
   });
 }

@@ -5,31 +5,34 @@ import 'score_marks.dart';
 /// Where the pages of a bookmark or piece went, that were [from]–[last]
 /// before a page edit ([order] lists, for each new page, the old page it
 /// shows). Its pages that were deleted, or moved well away from the rest,
-/// are left out; null when none is left.
+/// are left out, and so is a copy of one apart from them; null when none is
+/// left.
 ({int start, int end})? movedRange(int from, int last, List<int?> order) {
   bool own(int? page) => page != null && page >= from && page <= last;
-  final seen = <int>{};
-  final at = [
-    for (final (i, page) in order.indexed)
-      if (own(page) && seen.add(page!)) i,
-  ];
+  final all = {...order.where(own)}.length;
   ({int start, int end})? best;
-  var most = 0;
-  var first = 0;
-  for (var i = 0; i < at.length; i++) {
-    if (i + 1 < at.length) {
-      // Pages of other music between this one and the next.
-      final between = order
-          .getRange(at[i] + 1, at[i + 1])
-          .where((page) => page != null && !own(page))
-          .length;
-      if (between <= at.length) continue;
+  var (most, least) = (0, 0);
+  for (var start = 0; start < order.length; start++) {
+    if (!own(order[start])) continue;
+    // From here on: the piece's pages, and those of other music between.
+    final pages = <int>{};
+    var (between, gap) = (0, 0);
+    for (var i = start; i < order.length && pages.length < all; i++) {
+      final page = order[i];
+      if (page == null) continue;
+      if (!own(page)) {
+        if (++gap > all) break;
+        continue;
+      }
+      between += gap;
+      gap = 0;
+      if (!pages.add(page)) continue;
+      if (pages.length > most || pages.length == most && between < least) {
+        (most, least) = (pages.length, between);
+        best = (start: start, end: i);
+      }
     }
-    if (i + 1 - first > most) {
-      most = i + 1 - first;
-      best = (start: at[first], end: at[i]);
-    }
-    first = i + 1;
+    if (most == all && least == 0) break;
   }
   return best;
 }
