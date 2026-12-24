@@ -34,9 +34,13 @@ void main() {
   XFile pathless(String name, Uint8List bytes) =>
       XFile.fromData(bytes, name: name, path: name);
 
-  Future<void> check(String name, Uint8List bytes) async {
+  Future<void> check(
+    String name,
+    Uint8List bytes, {
+    String called = 'mine',
+  }) async {
     final backup = await readOtherAppFile(pathless(name, bytes), temp: temp);
-    expect(backup.name, 'mine');
+    expect(backup.name, called);
     expect(temp.listSync(), isNotEmpty);
     await backup.source!.dispose();
     expect(temp.listSync(), isEmpty);
@@ -51,6 +55,16 @@ void main() {
     final f = MsbFixture(await dir.createTemp('fx'));
     f.file(f.song('A'), 'a.pdf', bytes: await fixturePdf(1));
     await check('mine.msb', File(f.write()).readAsBytesSync());
+  });
+
+  test('one with a name this device does not allow', () async {
+    final f = MsbFixture(await dir.createTemp('fx'));
+    f.file(f.song('A'), 'a.pdf', bytes: await fixturePdf(1));
+    await check(
+      'Mine? "All" *.msb',
+      File(f.write()).readAsBytesSync(),
+      called: 'Mine? "All" *',
+    );
   });
 
   test('one that is not a backup', () async {

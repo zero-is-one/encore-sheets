@@ -60,7 +60,8 @@ Future<OtherAppBackup> readOtherAppFile(XFile file, {Directory? temp}) async {
   // Some pickers give bytes without a file to read from: save a copy.
   if (path.isEmpty || !File(path).existsSync()) {
     copy = await (temp ?? await getTemporaryDirectory()).createTemp('backup');
-    path = '${copy.path}${Platform.pathSeparator}${file.name}';
+    // Not under its own name: a cloud allows ones this device may not.
+    path = '${copy.path}${Platform.pathSeparator}backup';
   }
   final name = file.name.contains('.')
       ? file.name.substring(0, file.name.lastIndexOf('.'))
