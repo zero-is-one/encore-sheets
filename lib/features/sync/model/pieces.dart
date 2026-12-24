@@ -242,7 +242,9 @@ Map<String, String?> _piecesIn(Map<String, String?> m, String prefix) => {
 
 /// The pieces of [whole] to remember, by name: what both sides ([a], [b])
 /// have, and where they differ what was remembered ([old]), or that it
-/// isn't known. Empty when a side doesn't say what its pieces are.
+/// isn't known. Empty when a side doesn't say what its pieces are, and for
+/// a library that was left out of its first sync: its categories can still
+/// be found to be the same.
 Map<String, String> rememberedPieces(
   String whole, {
   required Map<String, String?>? old,
@@ -271,6 +273,11 @@ Map<String, String> rememberedPieces(
     (a[whole] ?? '', pa.cast()),
     (b[whole] ?? '', pb.cast()),
   );
+  if (known == null &&
+      whole.startsWith('${GroupKind.library.name}/') &&
+      !samePieces(pa.cast(), pb.cast())) {
+    return const {};
+  }
   final out = <String, String>{};
   for (final name in {...pa.keys, ...pb.keys, ...?known?.keys}) {
     final now = pa[name] ?? '';

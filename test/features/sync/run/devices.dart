@@ -13,6 +13,7 @@ import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:encore_sheets/features/sync/backup/backup_peer.dart';
 import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
 import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
+import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
@@ -75,9 +76,12 @@ class Devices {
     );
   }
 
-  /// Syncs the device in use with the folder.
-  Future<SyncSession> sync({SyncOptions? options, MergeAsker? asker}) =>
-      _run(folder(options), options ?? usual, asker);
+  /// Syncs the device in use with the folder, but for [leftOut].
+  Future<SyncSession> sync({
+    SyncOptions? options,
+    MergeAsker? asker,
+    List<LeftOut> leftOut = const [],
+  }) => _run(folder(options), options ?? usual, asker, leftOut);
 
   SyncPeer folder([SyncOptions? options]) => CloudPeer(
     drive,
@@ -106,12 +110,14 @@ class Devices {
   Future<SyncSession> _run(
     SyncPeer peer,
     SyncOptions options,
-    MergeAsker? asker,
-  ) async {
+    MergeAsker? asker, [
+    List<LeftOut> leftOut = const [],
+  ]) async {
     final s = SyncSession(peer, options);
     addTearDown(s.dispose);
     await s.prepare();
     expect(s.failure, isNull);
+    if (leftOut.isNotEmpty) await s.setLeftOut(leftOut, out: true);
     await s.run(_Yes(asker));
     expect(s.failure, isNull);
     return s;

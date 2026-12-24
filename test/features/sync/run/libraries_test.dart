@@ -56,6 +56,25 @@ void main() {
     expect(cats.first.values, ['Harp']);
   });
 
+  test('categories of the same name are one, also when the library was left '
+      'out of the first sync', () async {
+    await d.on('a');
+    d.lib.addCategory(mine, 'Instrument');
+    await d.sync();
+    await d.on('b');
+    await d.import();
+    d.lib.addCategory(mine, 'Instrument');
+    await d.sync(
+      leftOut: [
+        for (final side in SyncSide.values)
+          (side: side, lane: Lane.groups, uid: mine),
+      ],
+    );
+    expect(d.lib.categoriesOf(mine), hasLength(1));
+    await d.sync();
+    expect(d.lib.categoriesOf(mine), hasLength(1));
+  });
+
   test('a score in the Trash keeps its values when their category becomes '
       "the other device's", () async {
     await d.on('a');
