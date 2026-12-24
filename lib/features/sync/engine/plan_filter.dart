@@ -5,7 +5,6 @@ import '../model/sync_plan.dart';
 import 'category_uids.dart';
 import 'hold_pages.dart';
 import 'keep_categories.dart';
-import 'keep_libraries.dart';
 import 'planner.dart' show sharedLayerIdsIn, stampIdsIn;
 
 /// A change the user left out: what [side] would get in [lane] for the
@@ -19,8 +18,7 @@ typedef LeftOut = ({SyncSide side, Lane lane, String uid});
 /// out keeps the pages they're on. A book stays when one of its pieces does.
 SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   if (out.isEmpty) return plan;
-  final result = SyncPlan(thereIsFolder: plan.thereIsFolder)
-    ..unanswered = plan.unanswered;
+  final result = SyncPlan()..unanswered = plan.unanswered;
   bool left(SyncSide side, Lane lane, String uid) =>
       out.contains((side: side, lane: lane, uid: uid));
   for (final side in SyncSide.values) {
@@ -114,10 +112,8 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   keepCategoryUids(result);
   result.clearedParts.addAll(plan.clearedParts);
   result.clearedPlaces.addAll(plan.clearedPlaces);
-  result.lentLibraries.addAll(plan.lentLibraries);
   result.shelves.addAll(plan.shelves);
   result.sharedCategories.addAll(plan.sharedCategories);
-  keepLibraries(result);
   keepCategoryValues(result);
   keepValuesUsed(result);
   for (final side in SyncSide.values) {

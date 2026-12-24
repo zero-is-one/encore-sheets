@@ -46,13 +46,7 @@ SyncMemory remembered({
     if (b == null) continue;
     final old = paired.contains(uid) ? null : before?.scores[uid];
     final next = <String, String?>{...?old};
-    for (final section in {
-      ...compared,
-      // A new score says which libraries it's in also when they aren't
-      // synced: a move after that is a change.
-      if (written[uid]?.contains(ScoreSection.groups) ?? false)
-        ScoreSection.groups,
-    }) {
+    for (final section in compared) {
       if (onlyWritten && !(written[uid]?.contains(section) ?? false)) continue;
       if (section == ScoreSection.annotations) {
         _rememberInk(next, old, a, b);
@@ -80,26 +74,6 @@ SyncMemory remembered({
         next
           ..removeWhere((name, _) => name.startsWith('$parts/'))
           ..addAll(rememberedParts(parts, whole, [a, b, old]));
-      }
-    }
-    // As if the other side had taken it out: it goes once the score's own
-    // library is there, and is never sent back. (Not when it came out of the
-    // Trash into the libraries it was in there.)
-    if (plan.lentLibraries[uid] case final library?) {
-      final groups = ScoreSection.groups.name;
-      final name = '$groups/$library';
-      final lent = ops.any(
-        (o) =>
-            o is PutScore &&
-            o.score.uid == uid &&
-            switch (o.score.sections[ScoreSection.groups]?.shortKey) {
-              null => false,
-              final key => key == a[groups] || key == b[groups],
-            },
-      );
-      if (lent && a[name] != b[name]) {
-        next[name] = a[name] ?? b[name];
-        next.putIfAbsent('$groups/$piecesKnown', () => '');
       }
     }
     if (next.isNotEmpty) out.scores[uid] = next;

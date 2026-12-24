@@ -2,9 +2,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
-import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
-import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -191,48 +189,6 @@ void main() {
       expect((await d.sync()).report, (here: 0, there: 0, kept: 0));
     });
 
-    test('a score moved to a library that does not come along stays in the '
-        'one it is in there', () async {
-      late String big;
-      late String gig;
-      await both(() {
-        big = d.lib.addLibrary('Big band').uid;
-        d.lib
-          ..setScoresInLibrary([d.score.id], big, on: true)
-          ..setScoresInLibrary([d.score.id], mine, on: false)
-          ..saveSetlist(
-            Setlist(
-              id: '',
-              name: 'Gig',
-              meta: '',
-              scoreIds: const [],
-              library: band,
-            ),
-          );
-        gig = d.lib.setlists.single.uid;
-      });
-      final noNew = Devices.usual.copyWith(addNew: false);
-      expect(d.score.libraries, [mine]);
-      for (var i = 0; i < 2; i++) {
-        await d.sync(options: noNew);
-        expect(d.lib.libraryByUid(big), isNull);
-        expect(d.score.libraries, contains(mine));
-      }
-      expect((await d.sync(options: noNew)).report!.here, 0);
-      // Once that comes, it's only there; and so for a setlist.
-      await d.sync();
-      expect(d.score.libraries, [big]);
-      await d.on('a');
-      final jazz = d.lib.addLibrary('Jazz').uid;
-      d.lib.moveSetlistToLibrary(d.lib.setlistByUid(gig)!.id, jazz);
-      await d.sync();
-      await d.on('b');
-      await d.sync(options: noNew);
-      expect(d.lib.setlistByUid(gig)!.library, band);
-      await d.sync();
-      expect(d.lib.setlistByUid(gig)!.library, jazz);
-    });
-
     test('a library deleted on one and renamed on the other comes back with '
         'its scores and setlists', () async {
       await both(() {});
@@ -372,79 +328,6 @@ void main() {
           expect(d.score.valuesIn(sort), ['Piano'], reason: name);
         }
       }
-    });
-
-    test('a new score whose library is left out is in one there, until its '
-        'own comes', () async {
-      await both(() {});
-      // Left out by the device that has it, or by the one it goes to.
-      for (final by in ['a', 'b']) {
-        await d.on('a');
-        final big = d.lib.addLibrary('Big band, $by').uid;
-        final uid = (await d.import(by == 'a' ? 101 : 102)).uid;
-        final id = d.lib.scoreByUid(uid)!.id;
-        for (final l in [...d.lib.libraries]) {
-          d.lib.setScoresInLibrary([id], l.uid, on: l.uid == big);
-        }
-        List<LeftOut> left(SyncSide side) => [
-          (side: side, lane: Lane.groups, uid: big),
-        ];
-        Set<String> shown() => {
-          for (final l in d.lib.scoreByUid(uid)!.libraries)
-            if (d.lib.libraryByUid(l) != null) l,
-        };
-        await d.sync(leftOut: by == 'a' ? left(SyncSide.there) : const []);
-        await d.on('b');
-        for (var i = 0; i < 3; i++) {
-          final done = await d.sync(
-            leftOut: by == 'b' ? left(SyncSide.here) : const [],
-          );
-          if (i > 0) expect(done.report!.here, 0);
-          expect(shown(), hasLength(1), reason: '$by $i');
-          expect(shown(), isNot(contains(big)));
-        }
-        for (final name in ['a', 'b', 'a', 'b']) {
-          await d.on(name);
-          await d.sync();
-        }
-        for (final name in ['a', 'b']) {
-          await d.on(name);
-          expect(d.lib.scoreByUid(uid)!.libraries, [big], reason: name);
-        }
-      }
-    });
-
-    test('a library whose deletion is left out keeps its scores', () async {
-      await both(() => d.lib.setScoresInLibrary([d.score.id], band, on: true));
-      d.lib.saveSetlist(
-        Setlist(
-          id: '',
-          name: 'Gig',
-          meta: '',
-          scoreIds: const [],
-          library: band,
-        ),
-      );
-      await d.sync();
-      await d.on('a');
-      await d.sync();
-      d.lib.deleteLibrary(band);
-      await d.sync();
-      await d.on('b');
-      final session = SyncSession(d.folder(), Devices.usual);
-      addTearDown(session.dispose);
-      await session.prepare();
-      await session.setLeftOut([
-        (side: SyncSide.here, lane: Lane.groups, uid: band),
-      ], out: true);
-      expect(session.preview!.here.ops, isEmpty);
-      // Nor when deleting is off.
-      await d.sync(options: Devices.usual.copyWith(delete: false));
-      expect(d.score.libraries, contains(band));
-      expect(d.lib.setlists.single.library, band);
-      await d.sync();
-      expect(d.score.libraries, [mine]);
-      expect(d.lib.setlists.single.library, isEmpty);
     });
 
     test('a value renamed on one and given to a score on the other stays in '

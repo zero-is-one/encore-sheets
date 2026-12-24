@@ -276,22 +276,14 @@ class OtherPages {
   final Set<String> lost;
 }
 
-/// The libraries a side has before a sync, what's in them of the scores and
-/// setlists it changes there, and all its scores' details, by uid.
+/// The libraries a side has before a sync, and its scores' details, by uid.
 class Shelves {
   final Map<String, SideGroup> libraries = {};
   final Map<String, SectionValue> details = {};
-  final Map<String, Set<String>> scores = {};
-  final Map<String, SideGroup> setlists = {};
 }
 
 /// What a sync will do to each side.
 class SyncPlan {
-  SyncPlan({this.thereIsFolder = false});
-
-  /// The other side is a cloud folder, not a device.
-  final bool thereIsFolder;
-
   final SidePlan here = SidePlan();
   final SidePlan there = SidePlan();
 
@@ -326,7 +318,7 @@ class SyncPlan {
     for (final s in SyncSide.values) s: {},
   };
 
-  /// Where each side's scores and setlists were.
+  /// What each side had.
   final Map<SyncSide, Shelves> shelves = {
     for (final s in SyncSide.values) s: Shelves(),
   };
@@ -341,10 +333,6 @@ class SyncPlan {
   /// Where the setlists of such a library are on the side that deleted it,
   /// as it's remembered, by uid.
   final Map<String, String> clearedPlaces = {};
-
-  /// The library a new score is put in where it comes without its own, by
-  /// uid: only there, until those come ([keepLibraries]).
-  final Map<String, String> lentLibraries = {};
 
   /// Lines for the status log, in order.
   final List<SyncEvent> log = [];

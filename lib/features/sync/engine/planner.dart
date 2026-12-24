@@ -16,7 +16,6 @@ import 'category_uids.dart';
 import 'hold_pages.dart';
 import 'ink_merge.dart';
 import 'keep_categories.dart';
-import 'keep_libraries.dart';
 import 'merge_asker.dart';
 import 'snapshot_ops.dart';
 
@@ -95,7 +94,7 @@ class Planner {
       }),
   };
 
-  late final SyncPlan plan = SyncPlan(thereIsFolder: thereIsFolder);
+  final SyncPlan plan = SyncPlan();
 
   /// Libraries whose categories took other uids on a side.
   final Map<SyncSide, Set<String>> _renamedIn = {
@@ -147,7 +146,6 @@ class Planner {
       _dropGoneLibraries();
     }
     _noteShelves();
-    keepLibraries(plan);
     keepCategoryValues(plan);
     keepValuesUsed(plan);
     _filesAndStamps();

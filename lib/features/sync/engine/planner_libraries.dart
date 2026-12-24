@@ -84,8 +84,7 @@ extension on Planner {
     for (final side in SyncSide.values) {
       final ops = plan.of(side).ops;
       for (final o in ops.skip(had[side]!)) {
-        if (o case PutGroup(isNew: true, :final group)
-            when _snap(side).goneLibraries.containsKey(group.uid)) {
+        if (o case PutGroup(isNew: true, :final group)) {
           _librariesBack[side]!.add(group.uid);
           plan.clearedParts.add('${ScoreSection.groups.name}/${group.uid}');
           // Any of its categories may have been deleted before it was.
@@ -297,9 +296,9 @@ extension on Planner {
     }
   }
 
-  /// Takes scores and setlists out of deleted libraries neither side has
-  /// once this sync is done: one put in a library another device had deleted
-  /// would show in none. (One that was never deleted is still to come.)
+  /// Takes scores and setlists out of libraries neither side has once this
+  /// sync is done: one put in a library another device had deleted would
+  /// show in none.
   void _dropGoneLibraries() {
     if (options.direction != SyncDirection.twoWay) return;
     Set<String> after(SyncSide side) =>
@@ -314,19 +313,14 @@ extension on Planner {
         ]);
     final known = after(SyncSide.here).union(after(SyncSide.there));
     if (known.isEmpty) return;
-    final gone = {
-      ...here.goneLibraries.keys,
-      ...there.goneLibraries.keys,
-    }.difference(known);
     for (final side in SyncSide.values) {
-      _dropFromScores(side, gone);
-      _dropFromSetlists(side, gone);
+      _dropFromScores(side, known);
+      _dropFromSetlists(side, known);
     }
   }
 
-  /// Tells [plan] which libraries what it changes was in ([keepLibraries]),
-  /// and the values each side's scores had ([keepCategoryValues],
-  /// [keepValuesUsed]).
+  /// Tells [plan] each side's libraries and the values its scores had
+  /// ([keepCategoryValues], [keepValuesUsed]).
   void _noteShelves() {
     for (final l in {...here.libraries, ...there.libraries}.values) {
       // Its library may be gone from the other side since.
@@ -350,7 +344,7 @@ extension on Planner {
     }
     for (final side in SyncSide.values) {
       final snap = _snap(side);
-      final had = plan.shelves[side]!
+      plan.shelves[side]!
         ..libraries.addAll(snap.libraries)
         ..details.addAll({
           for (final s in snap.scores.values)
@@ -367,19 +361,12 @@ extension on Planner {
               _categoryComesBack(side, uid);
             }
           }
-        } else if (op case PutScore(:final score)) {
-          final v = snap.scores[score.uid]?.sections[ScoreSection.groups];
-          if (v != null) had.scores[score.uid] = librariesIn(v.data);
-        } else if (op case PutGroup(kind: GroupKind.setlist, :final group)) {
-          if (snap.setlists[group.uid] case final own?) {
-            had.setlists[group.uid] = own;
-          }
         }
       }
     }
   }
 
-  void _dropFromScores(SyncSide side, Set<String> gone) {
+  void _dropFromScores(SyncSide side, Set<String> known) {
     const section = ScoreSection.groups;
     final ops = plan.of(side).ops;
     final puts = {
@@ -397,11 +384,11 @@ extension on Planner {
       final own = _snap(side).scores[uid];
       final v = op?.score.sections[section] ?? own?.sections[section];
       final had = librariesIn(v?.data);
-      if (v == null || !had.any(gone.contains)) continue;
+      if (v == null || known.containsAll(had)) continue;
       final now = {
         section: SectionValue(
           at: _after(v.at, null),
-          data: {'libraries': had.difference(gone).toList()..sort()},
+          data: {'libraries': had.intersection(known).toList()..sort()},
         ),
       };
       if (op != null) {
@@ -423,7 +410,7 @@ extension on Planner {
     }
   }
 
-  void _dropFromSetlists(SyncSide side, Set<String> gone) {
+  void _dropFromSetlists(SyncSide side, Set<String> known) {
     final ops = plan.of(side).ops;
     final puts = {
       for (final (i, o) in ops.indexed)
@@ -440,7 +427,7 @@ extension on Planner {
       final op = i == null ? null : ops[i] as PutGroup;
       final g = op?.group ?? _snap(side).setlists[uid]!;
       final library = g.data['library'] ?? '';
-      if (!gone.contains(library)) continue;
+      if (library == '' || known.contains(library)) continue;
       final now = SideGroup(
         uid: uid,
         name: g.name,
