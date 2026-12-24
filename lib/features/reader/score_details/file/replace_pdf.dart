@@ -132,8 +132,9 @@ Future<EarlierVersion?> replaceScorePdf(
             settle: undoToastDuration + const Duration(seconds: 1),
           );
     final revision = Library.revisionOf(now.id);
+    final order = matchedPages(old: now.pages, pages: to.pages, shift: shift);
     try {
-      await Library.shared.replacePdf(now, to.bytes);
+      await Library.shared.replacePdf(now, to.bytes, order: order);
     } on Object {
       // Nothing was replaced: a copy of what's there needn't push out an
       // older version.
@@ -143,7 +144,6 @@ Future<EarlierVersion?> replaceScorePdf(
       rethrow;
     }
     PdfSources.shared.replaced(now.uid, to.source.copyWith(at: DateTime.now()));
-    final order = matchedPages(old: now.pages, pages: to.pages, shift: shift);
     ScoreInk.of(now.id).remapPages(order);
     // Its pieces have marks of their own, in the Trash too.
     for (final piece in [

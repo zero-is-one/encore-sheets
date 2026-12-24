@@ -77,6 +77,10 @@ class MarkedDevice extends LocalSide {
     uid: 'both',
     title: 'Both',
     sections: {
+      ScoreSection.document: v({
+        'pages': 1,
+        'pdf': const FileRef(hash: 'both', size: 1).toJson(),
+      }),
       ScoreSection.annotations: v({
         '0': [
           {
@@ -104,10 +108,7 @@ Future<void> settle(WidgetTester tester) async {
 Future<SyncSession> pump(
   WidgetTester tester,
   Size size, {
-  SyncOptions options = const SyncOptions(
-    direction: SyncDirection.twoWay,
-    rule: MergeRule.newest,
-  ),
+  SyncOptions options = const SyncOptions(direction: SyncDirection.twoWay),
   TestPeer? peer,
   LocalSide? local,
 }) async {
@@ -211,18 +212,6 @@ void main() {
       l10n.eventText(SyncEvent(SyncEventKind.keptInk, count: 3), ''),
       'Both devices marked 3 scores. The other version is in a hidden layer.',
     );
-    expect(
-      l10n.eventText(
-        SyncEvent(
-          SyncEventKind.heldBook,
-          name: 'Songbook',
-          pieces: 'Waltz',
-          side: SyncSide.there,
-        ),
-        'iPad',
-      ),
-      contains('only on one side (iPad): Waltz.'),
-    );
   });
 
   testWidgets('a lane lists everything; search and leave some out', (
@@ -241,37 +230,5 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.text('Sync 310 changes'), findsOneWidget);
-  });
-
-  testWidgets('"Ask me": answer a whole lane before syncing', (tester) async {
-    final mine = Library.shared.scores.first;
-    final s = await pump(
-      tester,
-      const Size(1194, 834),
-      options: const SyncOptions(
-        direction: SyncDirection.twoWay,
-        rule: MergeRule.ask,
-      ),
-      peer: TestPeer(
-        count: 0,
-        changed: SideScore(
-          uid: mine.uid,
-          title: mine.title,
-          sections: {
-            ScoreSection.details: v({'rating': 5, 'title': mine.title}, 9),
-          },
-        ),
-      ),
-    );
-    expect(s.pending.where((q) => q.lane == Lane.details), isNotEmpty);
-    final semantics = tester.ensureSemantics();
-    // The details lane's flow toward this device opens its list.
-    await tester.tap(find.bySemanticsLabel(RegExp('Show the scores')).at(2));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Use Rehearsal iPad').first);
-    await settle(tester);
-    expect(s.pending.where((q) => q.lane == Lane.details), isEmpty);
-    expect(s.preview!.here.lanes[Lane.details], hasLength(1));
-    semantics.dispose();
   });
 }

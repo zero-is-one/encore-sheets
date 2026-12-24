@@ -8,9 +8,11 @@ import '../../../core/known_problem.dart';
 import '../../../core/library/library.dart';
 import '../../../core/storage/db/docs_db.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
+import '../engine/records.dart';
 import '../local/applier.dart';
 import '../local/fingerprints.dart';
 import '../local/library_snapshot.dart';
+import '../local/local_side.dart';
 import '../local/score_sections.dart';
 import '../local/stamp_sync.dart';
 import '../model/snapshot.dart';
@@ -180,6 +182,7 @@ Future<_BackupRead> _readBackup(String path) async {
       StampMapper(doc: docs.read('stamps') ?? const {}),
     );
     final snap = await snapshotOf(lib, reader);
+    dateSnapshot(snap, rows: LocalSide.rowsOf(docs));
     return (snapshot: snap, byHash: byHash, skipped: docs.skipped);
   } on ArchiveException {
     // As if the damaged part were missing, a merge could take out what's

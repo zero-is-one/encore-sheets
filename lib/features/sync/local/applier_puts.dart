@@ -39,75 +39,45 @@ class _ScorePuts {
       final (:was, :score, :sections) = p;
       final now = lib.tryById(id);
       if (was == null || now == null) {
-        // One erased meanwhile stays so.
         if (was == null && added) puts.add(score);
         continue;
       }
-      final s = identical(now, was) ? score : _onto(now, was, score, sections);
-      if (lib.isTrashed(id) && !_wasTrashed.contains(id)) {
-        lib.putInTrash(s);
-      } else {
-        puts.add(s);
-      }
+      final s = identical(now, was) ? score : _onto(now, score, sections);
+      puts.add(s);
     }
     lib.putSyncedScores(puts);
     _pending.clear();
     _byUid.clear();
-    _wasTrashed.clear();
   }
 
-  /// The scores waiting that come back from the Trash.
-  final _wasTrashed = <int>{};
-
-  /// Score [id] is to come out of the Trash.
-  void back(int id) => _wasTrashed.add(id);
-
-  /// [now], changed since it was [was], with the [sections] sync changed in
-  /// [s]; of its details, what was edited meanwhile stays.
-  static Score _onto(
-    Score now,
-    Score was,
-    Score s,
-    Set<ScoreSection> sections,
-  ) {
+  /// [now] with the [sections] sync changed in [s]. The rest may have
+  /// changed since: the page it's open on isn't sync's.
+  static Score _onto(Score now, Score s, Set<ScoreSection> sections) {
     var out = now;
-    final dates = {...now.edited};
     for (final section in sections) {
-      final edited = now.edited[section] != was.edited[section];
-      switch (section) {
-        case ScoreSection.document:
-          out = out.copyWith(
-            pages: s.pages,
-            parent: s.parent,
-            from: s.from,
-            to: s.to,
-            file: s.file,
-          );
-        case ScoreSection.details:
-          final (a, b, c) = (
-            scoreDetailsJson(was),
-            scoreDetailsJson(now),
-            scoreDetailsJson(s),
-          );
-          bool mine(String k) => contentKey(a[k]) != contentKey(b[k]);
-          final json = {...out.toJson()}
-            ..removeWhere((k, _) => b.containsKey(k));
-          out = Score.fromJson({
-            ...json,
-            for (final k in {...b.keys, ...c.keys}) k: ?(mine(k) ? b : c)[k],
-          });
-        case ScoreSection.groups:
-          if (!edited) out = out.copyWith(libraries: s.libraries);
-        case ScoreSection.annotations:
-          if (!edited) out = out.copyWith(annotated: s.annotated);
-        case ScoreSection.display || ScoreSection.midi || ScoreSection.audio:
-          break;
-      }
-      // Edited after sync wrote it: that's the later.
-      if (!edited || section == ScoreSection.document) {
-        dates[section] = s.editedAt(section);
-      }
+      out = switch (section) {
+        ScoreSection.document => out.copyWith(
+          pages: s.pages,
+          parent: s.parent,
+          from: s.from,
+          to: s.to,
+          file: s.file,
+        ),
+        ScoreSection.details => Score.fromJson({
+          ...out.toJson()
+            ..removeWhere((k, _) => scoreDetailsJson(now).containsKey(k)),
+          ...scoreDetailsJson(s),
+        }),
+        ScoreSection.groups => out.copyWith(libraries: s.libraries),
+        ScoreSection.annotations => out.copyWith(annotated: s.annotated),
+        ScoreSection.display || ScoreSection.midi || ScoreSection.audio => out,
+      };
     }
-    return out.copyWith(edited: dates);
+    return out.copyWith(
+      edited: {
+        ...now.edited,
+        for (final section in sections) section: s.editedAt(section),
+      },
+    );
   }
 }

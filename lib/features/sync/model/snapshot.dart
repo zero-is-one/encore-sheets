@@ -1,7 +1,6 @@
 import '../../../core/models/score_section.dart';
-import 'canonical.dart' as canon;
 import 'canonical.dart' show contentKey;
-import 'ink_parts.dart';
+import 'item_record.dart';
 
 /// A file a score uses (its PDF, its linked audio), known by content.
 class FileRef {
@@ -53,13 +52,6 @@ class SectionValue {
   /// for annotations; null when it isn't known).
   final String? by;
 
-  /// [key] as remembered between syncs ('' when empty).
-  String get shortKey => isEmpty ? '' : canon.shortKey(key);
-
-  /// For annotations: a fingerprint per page, and of the score's own layers
-  /// ([inkKeysOf]).
-  late final Map<String, String> inkKeys = inkKeysOf(data);
-
   /// No content: the part is empty on this side (no ink, no MIDI…).
   bool get isEmpty => data == null;
 
@@ -79,12 +71,14 @@ class SideScore {
     required this.title,
     required this.sections,
     this.parent = '',
+    this.records,
   });
 
   factory SideScore.fromJson(String uid, Map<String, Object?> j) => SideScore(
     uid: uid,
     title: j['title'] as String? ?? '',
     parent: j['parent'] as String? ?? '',
+    records: recordsFromJson(j['recs']),
     sections: {
       for (final e in ((j['parts'] as Map?) ?? const {}).entries)
         ?ScoreSection.values.asNameMap()[e.key]: SectionValue.fromJson(
@@ -99,6 +93,10 @@ class SideScore {
   /// Uid of the score whose PDF it shows, for an item ('' otherwise).
   final String parent;
   final Map<ScoreSection, SectionValue> sections;
+
+  /// When each small part of it changed; null when that side keeps none
+  /// (an older version of the app, or not worked out yet).
+  final Records? records;
 
   bool get isItem => parent.isNotEmpty;
 
@@ -117,18 +115,25 @@ class SideScore {
 
   SideScore copyWith({
     String? uid,
+    String? parent,
     Map<ScoreSection, SectionValue>? sections,
+    Records? records,
   }) => SideScore(
     uid: uid ?? this.uid,
     title: title,
-    parent: parent,
+    parent: parent ?? this.parent,
     sections: sections ?? this.sections,
+    records: records ?? this.records,
   );
 
   Map<String, Object?> toJson() => {
     'title': title,
     if (isItem) 'parent': parent,
     'parts': {for (final e in sections.entries) e.key.name: e.value.toJson()},
+    'recs': ?switch (records) {
+      null => null,
+      final r => recordsToJson(r),
+    },
   };
 }
 
@@ -144,6 +149,7 @@ class SideGroup {
     required this.at,
     required this.data,
     this.recovered,
+    this.records,
     String? key,
   }) : key = key ?? contentKey(_keyed(data));
 
@@ -158,6 +164,7 @@ class SideGroup {
       at: edited ?? at,
       recovered: edited == null ? null : at,
       data: ((j['d'] as Map?) ?? const {}).cast(),
+      records: recordsFromJson(j['recs']),
       key: j['k'] as String?,
     );
   }
@@ -170,20 +177,27 @@ class SideGroup {
   /// sync: it wins over a deletion before that, but it's no edit.
   final DateTime? recovered;
 
+  /// When each small part of it changed: see [SideScore.records].
+  final Records? records;
+
   /// What a deletion has to be later than: [at], or [recovered].
   DateTime get lastEdited => switch (recovered) {
     final r? when r.isAfter(at) => r,
     _ => at,
   };
 
-  /// This, as recovered at [when].
-  SideGroup recoveredAt(DateTime? when) => SideGroup(
+  SideGroup copyWith({
+    DateTime? recovered,
+    Map<String, Object?>? data,
+    Records? records,
+  }) => SideGroup(
     uid: uid,
     name: name,
     at: at,
-    data: data,
-    recovered: when,
-    key: key,
+    data: data ?? this.data,
+    recovered: recovered ?? this.recovered,
+    records: records ?? this.records,
+    key: data == null ? key : null,
   );
 
   /// A setlist: its fields and `entries` ({u: score uid, t: title, n: slot
@@ -201,13 +215,16 @@ class SideGroup {
     for (final e in (data['entries'] as List?) ?? const []) (e as Map).cast(),
   ];
 
-  /// Older devices only read `at`: they get the date the deletion goes by.
   Map<String, Object?> toJson() => {
     'name': name,
     'at': lastEdited.toUtc().toIso8601String(),
     if (lastEdited != at) 'edited': at.toUtc().toIso8601String(),
     'k': key,
     'd': data,
+    'recs': ?switch (records) {
+      null => null,
+      final r => recordsToJson(r),
+    },
   };
 }
 
@@ -230,10 +247,12 @@ Map<String, Object?> _keyed(Map<String, Object?> data) {
 /// deleted and when, and the custom stamps the
 /// scores' annotations use (by sync id, see `stamp_sync.dart`), the
 /// names of the layers all scores share (by id, top first), and the
-/// files still on their way there ([coming]).
+/// files still on their way there ([coming]). [trashed]: the scores in that
+/// side's Trash, for when one comes back.
 class Snapshot {
   Snapshot({
     Map<String, SideScore>? scores,
+    Map<String, SideScore>? trashed,
     Map<String, DateTime>? goneScores,
     Map<String, SideGroup>? setlists,
     Map<String, DateTime>? goneSetlists,
@@ -245,6 +264,7 @@ class Snapshot {
     Map<String, String>? layers,
     Set<String>? coming,
   }) : scores = scores ?? {},
+       trashed = trashed ?? {},
        goneScores = goneScores ?? {},
        setlists = setlists ?? {},
        goneSetlists = goneSetlists ?? {},
@@ -269,14 +289,16 @@ class Snapshot {
           (e.value as Map).cast(),
         ),
     };
+    Map<String, SideScore> scores(Object? m) => {
+      for (final e in ((m as Map?) ?? const {}).entries)
+        e.key as String: SideScore.fromJson(
+          e.key as String,
+          (e.value as Map).cast(),
+        ),
+    };
     return Snapshot(
-      scores: {
-        for (final e in ((j['scores'] as Map?) ?? const {}).entries)
-          e.key as String: SideScore.fromJson(
-            e.key as String,
-            (e.value as Map).cast(),
-          ),
-      },
+      scores: scores(j['scores']),
+      trashed: scores(j['trashed']),
       goneScores: gone(j['goneScores']),
       setlists: groups(j['setlists']),
       goneSetlists: gone(j['goneSetlists']),
@@ -296,9 +318,13 @@ class Snapshot {
   /// Format name and version: a newer version than this app reads is
   /// refused ("update the app").
   static const format = 'encore-sync';
-  static const version = 4;
+
+  /// 5: records of every small part ([SideScore.records]). Written by 4,
+  /// it's read as having none.
+  static const version = 5;
 
   final Map<String, SideScore> scores;
+  final Map<String, SideScore> trashed;
   final Map<String, DateTime> goneScores;
   final Map<String, SideGroup> setlists;
   final Map<String, DateTime> goneSetlists;
@@ -324,6 +350,7 @@ class Snapshot {
   /// A copy whose maps can change without changing this one.
   Snapshot copy() => Snapshot(
     scores: {...scores},
+    trashed: {...trashed},
     goneScores: {...goneScores},
     setlists: {...setlists},
     goneSetlists: {...goneSetlists},
@@ -351,6 +378,8 @@ class Snapshot {
       'format': format,
       'version': version,
       'scores': {for (final e in scores.entries) e.key: e.value.toJson()},
+      if (trashed.isNotEmpty)
+        'trashed': {for (final e in trashed.entries) e.key: e.value.toJson()},
       'goneScores': gone(goneScores),
       'setlists': {for (final e in setlists.entries) e.key: e.value.toJson()},
       'goneSetlists': gone(goneSetlists),

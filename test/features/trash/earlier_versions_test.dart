@@ -498,10 +498,10 @@ void main() {
       };
       await openIn('b');
       final here = LocalSide();
-      final plan = await Planner(
+      final plan = Planner(
         await here.snapshot(),
         theirs,
-        SyncRules.withDirection(const SyncOptions(), SyncDirection.toThis),
+        const SyncOptions(direction: SyncDirection.toThis),
       ).run();
       return LocalApplier(
         files: (h) => files[h],

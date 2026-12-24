@@ -35,7 +35,6 @@ class _JoinViewState extends State<JoinView> {
   DeviceJoiner get _j => widget.joiner;
   StreamSubscription<List<NearbyHost>>? _scan;
   List<NearbyHost> _bluetoothHosts = const [];
-  bool _onlyDifferences = false;
 
   /// Asking for the Bluetooth permission.
   bool _asking = false;
@@ -336,8 +335,6 @@ class _JoinViewState extends State<JoinView> {
             events: _j.log,
             progress: _j.progress,
             other: _j.hostName,
-            onlyDifferences: _onlyDifferences,
-            onOnlyDifferences: (v) => setState(() => _onlyDifferences = v),
           ),
         ),
         const SizedBox(height: 12),

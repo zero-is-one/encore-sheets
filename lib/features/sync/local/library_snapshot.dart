@@ -16,7 +16,8 @@ const localSetlistFields = {
 };
 
 /// [lib] as sync sees it, its parts read by [reader]. [onScore] hears of
-/// each score read (for progress). With [only], just those scores are in it.
+/// each score read (for progress). With [only], just those scores are in it,
+/// and none of the Trash.
 Future<Snapshot> snapshotOf(
   Library lib,
   SectionReader reader, {
@@ -38,6 +39,17 @@ Future<Snapshot> snapshotOf(
       sections: await reader.read(s),
     );
     onScore?.call(i + 1, scores.length);
+  }
+  if (only == null) {
+    for (final t in lib.trash) {
+      final s = t.score;
+      snap.trashed[s.uid] = SideScore(
+        uid: s.uid,
+        title: s.title,
+        parent: s.parent,
+        sections: await reader.read(s),
+      );
+    }
   }
   for (final e in lib.erasedScores.entries) {
     snap.goneScores[e.key] = e.value.toUtc();
@@ -98,10 +110,11 @@ SideGroup setlistGroup(Setlist l, Library lib) {
   final entries = [
     for (final (i, e) in l.runningOrder.indexed)
       if (e.scoreId case final id?)
-        if (lib.tryById(id) case final s?)
-          {'u': s.uid, 't': s.title}
-        else
-          {'n': ''}
+        // One it no longer knows takes no place in it.
+        ?switch (lib.tryById(id)) {
+          final s? => {'u': s.uid, 't': s.title},
+          null => null,
+        }
       else if (l.waiting[i] case final uid?)
         {'u': uid, 't': e.slot!.note}
       else

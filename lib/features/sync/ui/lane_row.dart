@@ -10,37 +10,23 @@ import 'sync_texts.dart';
 
 /// Whether [lane] is part of a sync with [o].
 bool laneOn(Lane lane, SyncOptions o) => switch (lane) {
-  Lane.newScores => SyncRules.adds(o),
-  Lane.details => o.details,
   Lane.annotations => o.annotations,
-  Lane.midi => o.midi,
-  Lane.audio => o.audio != AudioMode.ignore,
-  Lane.groups => o.groups,
-  Lane.trash => o.rule.asks || SyncRules.deletes(o),
-};
-
-/// Whether [lane] can be switched on or off with [o] (in the asking rules
-/// the dialog decides about new and deleted scores).
-bool laneSwitchable(Lane lane, SyncOptions o) => switch (lane) {
-  Lane.newScores => SyncRules.showsAddDelete(o),
-  Lane.trash => SyncRules.deleteAllowed(o),
+  Lane.audio => o.audio,
+  Lane.trash => o.delete,
   _ => true,
 };
 
-/// [o] with [lane] switched.
-SyncOptions laneToggled(Lane lane, SyncOptions o) => switch (lane) {
-  Lane.newScores => o.copyWith(addNew: !o.addNew),
-  Lane.details => o.copyWith(details: !o.details),
-  Lane.annotations => o.copyWith(annotations: !o.annotations),
-  Lane.midi => o.copyWith(midi: !o.midi),
-  Lane.audio => o.copyWith(
-    audio: o.audio == AudioMode.ignore ? o.audioOn : AudioMode.ignore,
-  ),
-  Lane.groups => o.copyWith(groups: !o.groups),
-  Lane.trash => o.copyWith(delete: !o.delete),
-};
+/// [o] with [lane] switched; null for one that's always part of a sync in
+/// [mode].
+SyncOptions? laneToggled(Lane lane, SyncOptions o, SyncMode mode) =>
+    switch (lane) {
+      Lane.annotations => o.copyWith(annotations: !o.annotations),
+      Lane.audio => o.copyWith(audio: !o.audio),
+      Lane.trash when mode != SyncMode.backup => o.copyWith(delete: !o.delete),
+      _ => null,
+    };
 
-/// The colour of a lane's counts and arrows.
+/// The color of a lane's counts and arrows.
 Color laneColor(Lane lane) => switch (lane) {
   Lane.newScores => EncoreColors.emerald,
   Lane.audio => EncoreColors.sky,
@@ -49,37 +35,34 @@ Color laneColor(Lane lane) => switch (lane) {
 };
 
 /// One kind of change between the two shores: what crosses to this device
-/// (left), the lane's name and switch (middle), what crosses to the other
-/// side (right). Tapping either flow opens the lane's list. Under about
+/// (left), the lane's name (middle), what crosses to the other side (right).
+/// Tapping either flow opens the lane's list, and so does the name, unless
+/// that switches the lane ([onToggle]). Under about
 /// 560 px wide the name sits above the two flows.
 class LaneRow extends StatelessWidget {
   const LaneRow({
     required this.lane,
     required this.on,
-    required this.switchable,
     required this.toHere,
     required this.toThere,
     required this.onToggle,
     required this.onOpen,
-    this.asks = 0,
     this.leftOut = 0,
     super.key,
   });
 
   final Lane lane;
   final bool on;
-  final bool switchable;
 
   /// What crosses to this device, and to the other side.
   final List<LaneItem> toHere;
   final List<LaneItem> toThere;
-  final VoidCallback onToggle;
+
+  /// Switches the lane on or off; null when it's always on.
+  final VoidCallback? onToggle;
 
   /// Opens the lane's list ([side]: the flow tapped).
   final ValueChanged<SyncSide> onOpen;
-
-  /// Differences in this lane still waiting for an answer.
-  final int asks;
 
   /// Changes in this lane the user left out.
   final int leftOut;
@@ -91,17 +74,11 @@ class LaneRow extends StatelessWidget {
 
   Widget _build(BuildContext context, {required bool narrow}) {
     final l10n = context.l10n;
-    // A replaced PDF crosses, or is asked about, with the details off too.
-    final shown =
-        on ||
-        toHere.isNotEmpty ||
-        toThere.isNotEmpty ||
-        asks > 0 ||
-        leftOut > 0;
+    final shown = on || toHere.isNotEmpty || toThere.isNotEmpty || leftOut > 0;
     final color = shown ? laneColor(lane) : EncoreColors.textMuted;
     final name = Semantics(
-      toggled: on,
-      button: switchable,
+      toggled: onToggle == null ? null : on,
+      button: true,
       label: l10n.laneName(lane),
       child: Material(
         color: EncoreColors.ink,
@@ -111,7 +88,13 @@ class LaneRow extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: switchable ? onToggle : null,
+          onTap:
+              onToggle ??
+              () => onOpen(
+                toHere.isEmpty && toThere.isNotEmpty
+                    ? SyncSide.there
+                    : SyncSide.here,
+              ),
           child: SizedBox(
             height: 44,
             child: Row(
@@ -145,18 +128,6 @@ class LaneRow extends StatelessWidget {
                       '-$leftOut',
                       color: EncoreColors.textTertiary,
                     ),
-                  ),
-                ],
-                if (asks > 0) ...[
-                  const SizedBox(width: 8),
-                  _Badge('$asks', color: EncoreColors.amber),
-                ],
-                if (!switchable && asks == 0) ...[
-                  const SizedBox(width: 6),
-                  Icon(
-                    TablerIcons.message_question,
-                    size: 15,
-                    color: EncoreColors.textMuted,
                   ),
                 ],
               ],

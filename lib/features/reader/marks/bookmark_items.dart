@@ -145,6 +145,11 @@ void _moveTrashed(
   Library.shared.updateTrashedItems(changed);
 }
 
+/// Has [book]'s pieces in the Trash follow its pages when a sync changes
+/// them: [order] has, for each new page, the old one it was.
+void moveTrashedPieces(Score book, List<int?> order) =>
+    _moveTrashed(book, order, book.pages, const {}, {});
+
 /// The uids of the items made from [marks]' bookmarks.
 Set<String> pieceUids(ScoreMarks marks) => {
   for (final b in marks.bookmarks)

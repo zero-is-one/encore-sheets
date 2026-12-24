@@ -10,7 +10,9 @@ import '../models/score.dart';
 import '../models/score_section.dart';
 import '../storage/app_storage.dart';
 import '../storage/replace_file.dart';
+import 'file_hash.dart';
 import 'library.dart';
+import 'page_ids.dart';
 import 'pdf_sources.dart';
 
 /// Adding scores to the library from files.
@@ -76,13 +78,18 @@ extension LibraryImport on Library {
   );
 
   /// Rewrites score [s]'s PDF with [bytes] (page edits), updating its page
-  /// count. Open views reload it.
+  /// count. Open views reload it. The pages keep their ids ([PageIds]):
+  /// [order] has, for each new page, the old one it was, or [pageIds] gives
+  /// them. With neither, they're another PDF's.
   Future<Score> replacePdf(
     Score s,
     Uint8List bytes, {
     void Function()? check,
+    List<int?>? order,
+    List<String>? pageIds,
   }) async {
     final pages = await _countPages(bytes);
+    final before = order == null ? null : await PageIds.now(s);
     check?.call();
     var file = s.file;
     if (AppStorage.persistent) {
@@ -90,6 +97,12 @@ extension LibraryImport on Library {
         file = 'scores/${s.id}.pdf';
       }
       await replaceFile(AppStorage.file(file), bytes);
+      PageIds.save(
+        s.id,
+        before == null || order!.length != pages
+            ? pageIds
+            : PageIds.moved(before, order, PageIds.of(hashBytes(bytes), pages)),
+      );
     }
     // As it is by now: it may have been edited while the file was written.
     final updated = (liveScore(s.id) ?? s)

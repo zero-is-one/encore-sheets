@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/storage/edit_hold.dart';
 import 'ai_models.dart';
 import 'tools/audio_tools.dart';
 import 'tools/backup_tools.dart';
@@ -71,6 +72,8 @@ abstract final class McpTools {
   ) async {
     final tool = _byName[name];
     if (tool == null) throw ToolError('Unknown tool: $name');
+    // Not while a sync writes its changes.
+    await EditHold.over;
     return tool.run(args, by);
   }
 }

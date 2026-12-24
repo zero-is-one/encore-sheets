@@ -168,12 +168,9 @@ void main() {
 
     await open('b');
     CustomStamps.shared.addImage('Mine', blue, 1, tint: false);
-    const newest = SyncOptions(
-      direction: SyncDirection.twoWay,
-      rule: MergeRule.newest,
-    );
+    const newest = SyncOptions(direction: SyncDirection.twoWay);
     final sideB = LocalSide();
-    final plan = await Planner(await sideB.snapshot(), snapA, newest).run();
+    final plan = Planner(await sideB.snapshot(), snapA, newest).run();
     expect(plan.here.stamps, hasLength(1));
     await LocalApplier(
       files: (h) => files[h],
@@ -183,11 +180,7 @@ void main() {
     final got = ScoreInk.of(Library.shared.scores.single.id);
     expect(drawn(got.on(0).single), red);
     // The same on both now, though each numbers it its own way.
-    final again = await Planner(
-      await LocalSide().snapshot(),
-      snapA,
-      newest,
-    ).run();
+    final again = Planner(await LocalSide().snapshot(), snapA, newest).run();
     expect(again.changes, 0);
   });
 

@@ -107,7 +107,7 @@ extension LibraryCategories on Library {
 
   /// [scoresInLibrary] with the items, which are in libraries of their own.
   Iterable<Score> _allInLibrary(String uid) =>
-      _scores.where((s) => hasOneLibrary || s.libraries.contains(uid));
+      _scores.where((s) => hasOneLibrary || showsIn(s, uid));
 
   /// Library [libraryUid]'s categories (none if there's no such library).
   List<ScoreCategory> categoriesOf(String libraryUid) =>

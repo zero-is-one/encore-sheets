@@ -8,57 +8,43 @@ import 'package:material_ui/material_ui.dart';
 import '../../../helpers/localized_app.dart';
 
 void main() {
-  for (final asks in [0, 1]) {
-    testWidgets('a lane switched off still opens on '
-        '${asks > 0 ? 'a question' : 'what crosses'}', (tester) async {
-      var opened = 0;
+  for (final switched in [false, true]) {
+    testWidgets('the name of a lane ${switched ? 'switches it' : 'opens it'}, '
+        'what crosses opens it', (tester) async {
+      final opened = <SyncSide>[];
+      var toggled = 0;
       await tester.pumpWidget(
         LocalizedApp(
           home: Scaffold(
             body: LaneRow(
-              lane: Lane.details,
-              on: false,
-              switchable: true,
-              toHere: [if (asks == 0) (uid: 'a', title: 'Minuet')],
-              toThere: const [],
-              asks: asks,
-              onToggle: () {},
-              onOpen: (_) => opened++,
+              lane: Lane.annotations,
+              on: !switched,
+              toHere: const [],
+              toThere: const [(uid: 'a', title: 'Minuet')],
+              onToggle: switched ? () => toggled++ : null,
+              onOpen: opened.add,
             ),
           ),
         ),
       );
-      if (asks == 0) expect(find.text('Minuet'), findsOneWidget);
-      await tester.tap(find.byIcon(TablerIcons.arrow_left));
-      expect(opened, 1);
+      expect(find.text('Minuet'), findsOneWidget);
+      await tester.tap(find.byIcon(TablerIcons.arrow_right));
+      expect(opened, [SyncSide.there]);
+      await tester.tap(find.text('Annotations'));
+      expect(toggled, switched ? 1 : 0);
+      expect(opened, hasLength(switched ? 1 : 2));
     });
   }
 
-  test('asking about deleted scores, the Trash lane is on, for good', () {
-    for (final rule in [MergeRule.ask, MergeRule.onlyNewAsk]) {
-      final o = SyncOptions(rule: rule, delete: false);
-      expect(laneOn(Lane.trash, o), isTrue);
-      expect(laneSwitchable(Lane.trash, o), isFalse);
-    }
-    expect(
-      laneOn(Lane.trash, const SyncOptions(rule: MergeRule.onlyNew)),
-      isFalse,
-    );
-  });
-
-  test('the Audio lane switched off and on is as it was', () {
-    const o = SyncOptions(audio: AudioMode.noTransfer);
-    final off = laneToggled(Lane.audio, o);
-    expect(off.audio, AudioMode.ignore);
-    // The app was closed in between, and another option changed.
-    final later = SyncOptions.fromJson(off.toJson()).copyWith(midi: false);
-    expect(laneToggled(Lane.audio, later).audio, AudioMode.noTransfer);
-    expect(
-      laneToggled(
-        Lane.audio,
-        SyncOptions.fromJson(const {'audio': 'ignore'}),
-      ).audio,
-      AudioMode.transfer,
-    );
+  test('only annotations, audio and deletions can be left out', () {
+    List<Lane> switches(SyncMode mode) => [
+      for (final lane in Lane.values)
+        if (laneToggled(lane, const SyncOptions(), mode) case final o?)
+          if (!laneOn(lane, o)) lane,
+    ];
+    const three = [Lane.annotations, Lane.audio, Lane.trash];
+    expect(switches(SyncMode.device), three);
+    expect(switches(SyncMode.cloud), three);
+    expect(switches(SyncMode.backup), [Lane.annotations, Lane.audio]);
   });
 }

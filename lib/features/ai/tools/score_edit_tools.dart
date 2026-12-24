@@ -169,7 +169,7 @@ abstract final class ScoreEditTools {
   static (String, ScoreCategory) _category(Score s, String name) {
     final library = Library.shared;
     for (final l in library.libraries) {
-      if (!library.hasOneLibrary && !s.libraries.contains(l.uid)) continue;
+      if (!library.hasOneLibrary && !library.showsIn(s, l.uid)) continue;
       for (final c in l.categories) {
         if (sameValue(c.name, name)) return (l.uid, c);
       }

@@ -1,4 +1,5 @@
 import '../../../core/models/score_section.dart';
+import '../engine/items/page_layout.dart' show missingFile;
 import '../model/snapshot.dart';
 import 'cloud_folder.dart';
 
@@ -22,8 +23,9 @@ class LostFiles {
   bool has(String hash) => files.values.any((f) => f.hash == hash);
 
   /// [snap] with the files that [index] hasn't got taken out of its scores
-  /// and papers: that side is missing them, so a device that has them sends
-  /// them again, and none waits for one that can't come.
+  /// and papers, which still name them ([missingFile]): that side is missing
+  /// them, so a device that has them sends them again, and none waits for one
+  /// that can't come.
   Snapshot takeOut(Snapshot snap, FolderIndex index) {
     bool lost(Object? data, String key) {
       final ref = FileRef.inData(data, key);
@@ -41,7 +43,7 @@ class LostFiles {
         if (key == 'pdf') files[s.uid] = s.pdf!;
         parts[section] = SectionValue(
           at: v.at,
-          data: {...(v.data! as Map).cast<String, Object?>()}..remove(key),
+          data: _named(v.data! as Map, key, missingFile),
         );
         snap.scores[s.uid] = s.copyWith(sections: parts);
       }
@@ -53,11 +55,19 @@ class LostFiles {
         uid: p.uid,
         name: p.name,
         at: p.at,
-        data: {...p.data}..remove('pdf'),
+        data: _named(p.data, 'pdf', missingFile),
+        records: p.records,
       );
     }
     return snap;
   }
+
+  /// [data] with what's under [from] under [to].
+  static Map<String, Object?> _named(
+    Map<Object?, Object?> data,
+    String from,
+    String to,
+  ) => {for (final e in data.entries) e.key == from ? to : '${e.key}': e.value};
 
   /// Gives those that [index] has again back to [snap].
   void putBack(Snapshot snap, FolderIndex index) {
@@ -70,10 +80,7 @@ class LostFiles {
             ...s.sections,
             ScoreSection.document: SectionValue(
               at: v.at,
-              data: {
-                ...(v.data! as Map).cast<String, Object?>(),
-                'pdf': ref.toJson(),
-              },
+              data: {..._unnamed(v.data! as Map), 'pdf': ref.toJson()},
             ),
           },
         );
@@ -82,11 +89,15 @@ class LostFiles {
           uid: uid,
           name: p.name,
           at: p.at,
-          data: {...p.data, 'pdf': ref.toJson()},
+          data: {..._unnamed(p.data), 'pdf': ref.toJson()},
+          records: p.records,
         );
       }
     }
   }
+
+  static Map<String, Object?> _unnamed(Map<Object?, Object?> data) =>
+      {...data.cast<String, Object?>()}..remove(missingFile);
 
   /// Forgets those whose score or paper is gone from [snap] or has a PDF
   /// again.

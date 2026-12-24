@@ -196,7 +196,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
     final lib = Library.shared;
     final shown = lib.categoriesLibrary;
     if (shown != null &&
-        (lib.hasOneLibrary || _score.libraries.contains(shown.uid))) {
+        (lib.hasOneLibrary || lib.showsIn(_score, shown.uid))) {
       return shown.uid;
     }
     return _score.libraries

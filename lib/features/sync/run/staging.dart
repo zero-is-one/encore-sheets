@@ -18,10 +18,16 @@ class Staging {
     if (root == null) return null;
     final safe = peerId.replaceAll(RegExp('[^A-Za-z0-9_-]'), '_');
     return Directory(
-      '${root.parent.path}${Platform.pathSeparator}sync-staging'
+      '${root.parent.path}${Platform.pathSeparator}$_folder'
       '${Platform.pathSeparator}$safe',
     );
   }
+
+  /// Whether [f] was received by a sync, to be put in the library.
+  static bool has(File f) =>
+      f.parent.parent.path.endsWith('${Platform.pathSeparator}$_folder');
+
+  static const _folder = 'sync-staging';
 
   /// Where file [hash] is (or goes).
   File? fileFor(String hash) =>

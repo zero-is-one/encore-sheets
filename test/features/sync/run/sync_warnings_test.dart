@@ -8,7 +8,7 @@ import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:encore_sheets/features/sync/run/sync_warnings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../engine/planner_test.dart' show score, snap, t, twoWayNewest;
+import '../engine/sides.dart' show score, snap, t;
 
 class _Peer extends SyncPeer {
   _Peer({this.hasTrash = true, this.clockOffset});
@@ -54,7 +54,7 @@ void main() {
   List<SyncWarning> warnings(
     SyncPlan plan, {
     SyncPeer? peer,
-    SyncOptions options = twoWayNewest,
+    SyncOptions options = const SyncOptions(),
     int scores = 8,
   }) {
     final lib = snap([for (var i = 0; i < scores; i++) score('s$i')]);

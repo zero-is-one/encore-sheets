@@ -54,10 +54,10 @@ void main() {
 
   Future<void> bring(_Taken from) async {
     final side = LocalSide();
-    final plan = await Planner(
+    final plan = Planner(
       await side.snapshot(),
       from.$1,
-      SyncRules.withDirection(const SyncOptions(), SyncDirection.toThis),
+      const SyncOptions(direction: SyncDirection.toThis),
     ).run();
     await LocalApplier(
       files: (h) => from.$2[h],

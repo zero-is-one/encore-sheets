@@ -1,225 +1,149 @@
 /// Which side a sync may change.
 enum SyncDirection {
-  /// Only the other side changes (it's made to match this one).
+  /// The other side is made to match this one.
   toOther,
 
-  /// Only this device changes.
+  /// This device is made to match the other side.
   toThis,
 
-  /// Both may change.
+  /// Both change: the newest change wins.
   twoWay,
-}
-
-/// How a difference between the two sides is settled.
-enum MergeRule {
-  /// The side that changed since the last sync wins; if both did, the one
-  /// changed most recently. Two-way, markings are merged page by page and
-  /// the other version is kept on a hidden layer.
-  newest,
-
-  /// A dialog asks about each difference.
-  ask,
-
-  /// Only scores and groups missing on one side are added; the rest is
-  /// left alone.
-  onlyNew,
-
-  /// New items are added; a dialog asks about each other difference.
-  onlyNewAsk,
-
-  /// This device's version always wins.
-  alwaysThis,
-
-  /// The other side's version always wins.
-  alwaysOther;
-
-  bool get asks => this == ask || this == onlyNewAsk;
-}
-
-/// What happens to linked audio tracks.
-enum AudioMode {
-  /// Tracks aren't compared or changed.
-  ignore,
-
-  /// Track settings sync; the files themselves aren't sent (for devices
-  /// that keep the same audio files).
-  noTransfer,
-
-  /// Track settings and files sync.
-  transfer,
 }
 
 /// Where a sync's options apply: each mode keeps its own.
 enum SyncMode { device, cloud, backup }
 
-/// Everything a sync can be told: direction, what to compare, how to
-/// settle differences. Rules between the options ([SyncRules]) are applied
-/// wherever they're shown or used.
+/// Everything a sync can be told. There's little of it, on purpose: how
+/// differences are settled goes by [direction] alone.
 class SyncOptions {
   const SyncOptions({
     this.direction = SyncDirection.twoWay,
-    this.rule = MergeRule.newest,
-    this.addNew = true,
     this.delete = true,
-    this.details = true,
     this.annotations = true,
-    this.midi = true,
-    this.groups = true,
-    this.notes = true,
-    this.audio = AudioMode.transfer,
-    this.audioOn = AudioMode.transfer,
-    this.keepScreenOn = true,
-    this.onlyDifferences = false,
+    this.audio = true,
     this.checkChanged = false,
     this.searchNew = false,
+    this.merges = false,
+    this.doesMore = false,
   });
 
+  /// As saved. Older versions of the app could be told more: whatever of
+  /// that isn't there any more is turned into the option that deletes and
+  /// replaces the least, and if that's still more than before, the user is
+  /// asked first ([doesMore]).
   factory SyncOptions.fromJson(Map<String, Object?> j, {SyncOptions? base}) {
     final d = base ?? const SyncOptions();
     bool b(String k, bool v) => j[k] as bool? ?? v;
+    final direction =
+        SyncDirection.values.asNameMap()[j['direction']] ?? d.direction;
+    final old = j['v'] == null && j.isNotEmpty;
+    final rule = old ? j['rule'] as String? ?? 'newest' : null;
+    // Who deleted only when asked, or never, goes on so.
+    final deleted = !const {'ask', 'onlyNew', 'onlyNewAsk'}.contains(rule);
     return SyncOptions(
-      direction:
-          SyncDirection.values.asNameMap()[j['direction']] ?? d.direction,
-      rule: MergeRule.values.asNameMap()[j['rule']] ?? d.rule,
-      addNew: b('addNew', d.addNew),
-      delete: b('delete', d.delete),
-      details: b('details', d.details),
+      direction: d.merges ? d.direction : direction,
+      delete: !d.merges && deleted && b('delete', d.delete),
       annotations: b('annotations', d.annotations),
-      midi: b('midi', d.midi),
-      groups: b('groups', d.groups),
-      notes: b('notes', d.notes),
-      audio: AudioMode.values.asNameMap()[j['audio']] ?? d.audio,
-      audioOn: AudioMode.values.asNameMap()[j['audioOn']] ?? d.audioOn,
-      keepScreenOn: b('keepScreenOn', d.keepScreenOn),
-      onlyDifferences: b('onlyDifferences', d.onlyDifferences),
+      audio: switch (j['audio']) {
+        final bool on => on,
+        // "Settings, not the files" was the other one.
+        final String mode => mode == 'transfer',
+        _ => d.audio,
+      },
       checkChanged: b('checkChanged', d.checkChanged),
       searchNew: b('searchNew', d.searchNew),
+      merges: d.merges,
+      doesMore: old
+          ? !_same(rule!, direction, merges: d.merges) ||
+                const [
+                  'addNew',
+                  'details',
+                  'midi',
+                  'groups',
+                  'notes',
+                ].any((k) => j[k] == false)
+          : b('doesMore', false),
     );
   }
 
-  final SyncDirection direction;
-  final MergeRule rule;
-  final bool addNew;
-  final bool delete;
-  final bool details;
-  final bool annotations;
-  final bool midi;
-  final bool groups;
-  final bool notes;
-  final AudioMode audio;
+  /// Whether [direction] alone does now what it did with [rule], or less.
+  static bool _same(
+    String rule,
+    SyncDirection direction, {
+    required bool merges,
+  }) => switch (direction) {
+    _ when merges => rule == 'newest' || rule == 'alwaysOther',
+    SyncDirection.twoWay => rule == 'newest',
+    SyncDirection.toOther => rule == 'alwaysThis',
+    SyncDirection.toThis => rule == 'alwaysOther',
+  };
 
-  /// What [audio] was before it was turned off.
-  final AudioMode audioOn;
-  final bool keepScreenOn;
-  final bool onlyDifferences;
+  final SyncDirection direction;
+
+  /// Scores, setlists and the like that were deleted go on the other side
+  /// too; one way, so does what the side to match doesn't have.
+  final bool delete;
+  final bool annotations;
+
+  /// Linked tracks, with their files.
+  final bool audio;
   final bool checkChanged;
   final bool searchNew;
 
+  /// Only this device changes, but it isn't made to match: it takes what's
+  /// new or newer (a backup).
+  final bool merges;
+
+  /// These came from an older version's options and do more than those did:
+  /// the user is asked before the first sync.
+  final bool doesMore;
+
+  /// One side is made to match the other, whatever is newer.
+  bool get mirrors => direction != SyncDirection.twoWay && !merges;
+
   SyncOptions copyWith({
     SyncDirection? direction,
-    MergeRule? rule,
-    bool? addNew,
     bool? delete,
-    bool? details,
     bool? annotations,
-    bool? midi,
-    bool? groups,
-    bool? notes,
-    AudioMode? audio,
-    bool? keepScreenOn,
-    bool? onlyDifferences,
+    bool? audio,
     bool? checkChanged,
     bool? searchNew,
+    bool? doesMore,
   }) => SyncOptions(
     direction: direction ?? this.direction,
-    rule: rule ?? this.rule,
-    addNew: addNew ?? this.addNew,
     delete: delete ?? this.delete,
-    details: details ?? this.details,
     annotations: annotations ?? this.annotations,
-    midi: midi ?? this.midi,
-    groups: groups ?? this.groups,
-    notes: notes ?? this.notes,
     audio: audio ?? this.audio,
-    audioOn: this.audio == AudioMode.ignore ? audioOn : this.audio,
-    keepScreenOn: keepScreenOn ?? this.keepScreenOn,
-    onlyDifferences: onlyDifferences ?? this.onlyDifferences,
     checkChanged: checkChanged ?? this.checkChanged,
     searchNew: searchNew ?? this.searchNew,
+    merges: merges,
+    doesMore: doesMore ?? this.doesMore,
   );
 
   Map<String, Object?> toJson() => {
+    'v': 2,
     'direction': direction.name,
-    'rule': rule.name,
-    'addNew': addNew,
     'delete': delete,
-    'details': details,
     'annotations': annotations,
-    'midi': midi,
-    'groups': groups,
-    'notes': notes,
-    'audio': audio.name,
-    'audioOn': audioOn.name,
-    'keepScreenOn': keepScreenOn,
-    'onlyDifferences': onlyDifferences,
+    'audio': audio,
     'checkChanged': checkChanged,
     'searchNew': searchNew,
+    if (doesMore) 'doesMore': true,
   };
 }
 
 /// The rules between options, the same wherever options are shown or used.
 abstract final class SyncRules {
-  /// "Add new scores" and "Delete scores" show: not in the asking rules,
-  /// where the dialog decides each case.
-  static bool showsAddDelete(SyncOptions o) => !o.rule.asks;
-
-  /// "Delete scores" can be on: not for "only add new".
-  static bool deleteAllowed(SyncOptions o) =>
-      showsAddDelete(o) && o.rule != MergeRule.onlyNew;
-
-  /// Whether a sync really deletes (the option, where allowed).
-  static bool deletes(SyncOptions o) => o.delete && deleteAllowed(o);
-
-  /// Whether a sync really adds new scores (always in the asking rules,
-  /// where the dialog decides).
-  static bool adds(SyncOptions o) => o.rule.asks || o.addNew;
-
   /// "Search for new files" can be on: two-way only.
   static bool searchNewAllowed(SyncOptions o) =>
       o.direction == SyncDirection.twoWay;
 
-  /// [o] with [direction], the merge rule turned to fit so the default
-  /// does the obvious thing.
-  static SyncOptions withDirection(SyncOptions o, SyncDirection direction) {
-    final rule = switch ((direction, o.rule)) {
-      (SyncDirection.toOther, MergeRule.newest) => MergeRule.alwaysThis,
-      (SyncDirection.toThis, MergeRule.newest) => MergeRule.alwaysOther,
-      (SyncDirection.toOther, MergeRule.alwaysOther) => MergeRule.alwaysThis,
-      (SyncDirection.toThis, MergeRule.alwaysThis) => MergeRule.alwaysOther,
-      (SyncDirection.twoWay, MergeRule.alwaysThis || MergeRule.alwaysOther) =>
-        MergeRule.newest,
-      _ => o.rule,
-    };
-    return o.copyWith(
-      direction: direction,
-      rule: rule,
-      searchNew: direction == SyncDirection.twoWay ? o.searchNew : false,
-    );
-  }
-
   /// What a sync in [mode] runs with: [o] with the fixed parts of the mode
-  /// applied (a backup only ever updates this device).
-  static SyncOptions effective(SyncOptions o, SyncMode mode) => switch (mode) {
-    SyncMode.backup =>
-      o.direction == SyncDirection.toThis
-          ? o.copyWith(checkChanged: false, searchNew: false)
-          : withDirection(
-              o,
-              SyncDirection.toThis,
-            ).copyWith(checkChanged: false, searchNew: false),
-    SyncMode.device => o.copyWith(checkChanged: false, searchNew: false),
-    SyncMode.cloud => searchNewAllowed(o) ? o : o.copyWith(searchNew: false),
-  };
+  /// applied.
+  static SyncOptions effective(SyncOptions o, SyncMode mode) =>
+      mode == SyncMode.cloud
+      ? (searchNewAllowed(o) ? o : o.copyWith(searchNew: false))
+      : o.copyWith(checkChanged: false, searchNew: false);
 
   /// The defaults for [mode]: both ways with another device or a folder; a
   /// backup only brings in what's missing or newer. A mode with options
@@ -228,6 +152,7 @@ abstract final class SyncRules {
     SyncMode.backup => const SyncOptions(
       direction: SyncDirection.toThis,
       delete: false,
+      merges: true,
     ),
     _ => const SyncOptions(),
   };

@@ -8,25 +8,22 @@ Open **Tools** › **Sync** and choose what to sync with:
 
 - **Another device:** both devices need Encore Sheets open on the same Wi-Fi; two Android devices can use **Bluetooth** instead. On one, choose **Host** and **Start hosting**. On the other, choose **Join** and pick the first. Check that both show the same code, then tap **Accept**. If the device isn't listed, use **Connect by IP address**.
 - **Cloud folder:** every device that syncs with the same folder gets the same library. Choose an account, such as Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server, and a new, empty folder. Don't change the files in it by hand.
-- **Merge from a backup:** brings scores, setlists and changes from a backup file or a snapshot into this library, with the options you choose, instead of replacing it.
+- **Merge from a backup:** brings scores, setlists and changes from a backup file or a snapshot into this library instead of replacing it. Whatever is newer stays, and nothing is deleted.
 
-Sync runs when you start it. Before anything changes you see what would move each way, sorted into kinds such as **New scores**, **Details** and **Annotations**. Tap a kind's name to leave it out, or tap what crosses to leave out single scores. Then tap the **Sync** button.
+Sync runs when you start it. Before anything changes you see what would move each way, sorted into kinds such as **New scores**, **Details** and **Annotations**. Tap what crosses to see the list and leave out single scores. **Annotations**, **Audio** and **To the Trash** can be left out as a whole: tap the name. Then tap the **Sync** button. While Encore writes the changes, the page takes no edits for a moment; you can still turn pages.
 
 ![What crosses each way: to this device on the left, to the other side on the right](figures/sync-sides.html)
 
 **Options** sets the rest:
 
-- **Direction:** **Both ways**, or update only one side.
-- **When both changed:** **Newest change wins** is the usual choice. **Ask me** shows both versions and lets you pick, and other choices always use one side or only add what's new.
-- **What syncs:** new scores, deletions, details, annotations, MIDI, setlists and libraries, and whether audio files go along. Scores and setlists deleted by a sync go to Trash on a device. A cloud folder has no Trash, so what a sync deletes there is gone for good, also for the other devices that use it; the note under **Delete scores** says which side does what.
+- **Direction:** **Both ways** is the usual choice: the newest change wins. **Make this device match** gives this device what the other side has, and the choice below it does the opposite. One side then takes the other's version, also where its own is newer, and with **Delete scores** on it loses what the other doesn't have.
+- **What syncs:** **Annotations**, **Audio** and **Delete scores** can be switched off. Everything else always goes along. Scores and setlists deleted by a sync go to Trash on a device. A cloud folder has no Trash, so what a sync deletes there is gone for good, also for the other devices that use it; the note under **Delete scores** says which side does what.
 
 When two devices sync directly, the host's options count.
 
-Sync works both ways unless you choose otherwise: what you change on one device reaches the others, and a score or setlist you delete goes to Trash on them too. Recover it on one device and it comes back on the others. Encore remembers what both sides had after the last sync, so with **Newest change wins** the side you changed since then wins, even if a device's clock is wrong.
+Sync works both ways unless you choose otherwise: what you change on one device reaches the others, and a score or setlist you delete goes to Trash on them too. Recover it on one device and it comes back on the others. Every part is put together on its own: change the composer on one device and add a tag, a bookmark or a score in a setlist on another, and you get all of it. Only when the same part was changed on both does the newest change win.
 
-**Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. If one device has other pages by then (you rearranged them, or replaced the PDF), the markings made on the old ones go to such a hidden layer too. Before you sync, and again afterwards, Encore says how many scores this happened to.
-
-A songbook can have new pages on one device and a new piece on another. Encore then can't tell where that piece is on the new pages, so the book stays as it is on both. The sync screen names the book and the piece. Delete the piece where it was made, sync, then make it again.
+**Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. If you rearranged the pages on one device, what you marked on the other goes along with its page. If that page was deleted, the new markings go to such a hidden layer too. Before you sync, and again afterwards, Encore says how many scores this happened to.
 
 If updating only one side would replace newer markings, or a sync would delete many scores, Encore asks first.
 

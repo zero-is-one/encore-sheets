@@ -43,7 +43,7 @@ Future<void> showLibraryMenu(BuildContext anchor) async {
         checked: one || l.uid == current,
         count: one
             ? scores.length
-            : scores.where((s) => s.libraries.contains(l.uid)).length,
+            : scores.where((s) => library.showsIn(s, l.uid)).length,
         manage: WindowMode.scoreWindow ? null : '$_manage${l.uid}',
         manageTooltip: l10n.libraryOptionsTooltip,
       ),

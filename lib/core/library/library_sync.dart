@@ -166,7 +166,7 @@ extension LibrarySync on Library {
     if (count == 0) return [];
     final left = _heldLeft;
     for (final id in left.take(count)) {
-      for (final kind in ['marks', 'ink', 'practice']) {
+      for (final kind in ['marks', 'ink', 'practice', 'pages']) {
         AppStorage.remove('$kind/$id');
       }
     }

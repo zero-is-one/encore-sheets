@@ -22,9 +22,14 @@ void main() {
       },
     ],
   };
+
+  /// The page the bookmark of score [id] is on.
+  Object? codaOf(int id) =>
+      ((AppStorage.read('marks/$id')!['bookmarks']! as List).single
+          as Map)['start'];
   Map<String, Object?> marks(int page) => {
     'bookmarks': [
-      {'title': 'Coda', 'page': page},
+      {'title': 'Coda', 'start': page},
     ],
   };
   Iterable<String>? inkOf(Score s) =>
@@ -87,7 +92,7 @@ void main() {
       await d.sync();
       expect(d.pdfOf(d.score).readAsBytesSync(), Devices.music(200));
       expect(inkOf(d.score), ['2'], reason: name);
-      expect(AppStorage.read('marks/${d.score.id}'), marks(2), reason: name);
+      expect(codaOf(d.score.id), 2, reason: name);
       expect(d.score.composer, 'Handel', reason: name);
     }
   });
@@ -101,7 +106,8 @@ void main() {
       },
     );
     expect(d.pdfOf(d.score).readAsBytesSync(), Devices.music(200));
-    expect(inkOf(d.score), ['2']);
+    // With what was marked there before it was deleted.
+    expect(inkOf(d.score), unorderedEquals(['1', '2']));
   });
 
   test('a bookmark added in a setlist to a deleted score is kept when '
@@ -133,7 +139,7 @@ void main() {
     for (final name in ['b', 'a', 'b']) {
       await d.on(name);
       await d.sync();
-      expect(AppStorage.read('marks/${d.score.id}'), marks(2), reason: name);
+      expect(codaOf(d.score.id), 2, reason: name);
     }
   });
 
@@ -201,7 +207,7 @@ void main() {
     final piece = d.lib.addItem(d.score, title: 'Aria', from: 1, to: 1);
     final before = await d.snapshot();
     final book = d.lib.scores.firstWhere((s) => !s.isItem);
-    await d.repage(book, Devices.music(200), pages: 4);
+    await d.repage(book, Devices.music(200), order: [null, 0, 1, 2]);
     d.lib.update(d.lib.byId(book.id).copyWith(composer: 'Handel'));
     d.lib.update(d.lib.byId(piece.id).copyWith(from: 2, to: 2));
     AppStorage.write('ink/${book.id}', ink(1));
@@ -213,7 +219,7 @@ void main() {
     expect(d.pdfOf(back).readAsBytesSync(), Devices.music(200));
     expect(back.pages, 4);
     expect(inkOf(back), ['1']);
-    expect(AppStorage.read('marks/${back.id}'), marks(1));
+    expect(codaOf(back.id), 1);
     expect(back.composer, 'Bach');
     expect(d.lib.byId(piece.id).from, 2);
   });

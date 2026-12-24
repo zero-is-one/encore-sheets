@@ -56,11 +56,6 @@ enum SyncEventKind {
   /// hidden layer.
   keptInk,
 
-  /// Book [SyncEvent.name] stays as it is on both sides: pieces only
-  /// [SyncEvent.side] has ([SyncEvent.pieces]) aren't on the pages it would
-  /// get.
-  heldBook,
-
   finished,
   failed,
   cancelled,
@@ -71,7 +66,6 @@ class SyncEvent {
   SyncEvent(
     this.kind, {
     this.name = '',
-    this.pieces = '',
     this.uid = '',
     this.side,
     this.lane,
@@ -82,9 +76,6 @@ class SyncEvent {
 
   final SyncEventKind kind;
   final String name;
-
-  /// The first titles of the pieces it's about.
-  final String pieces;
 
   /// The score, setlist or library it concerns ('' : none).
   final String uid;
@@ -109,7 +100,6 @@ class SyncEvent {
     SyncEventKind.imported ||
     SyncEventKind.skipped ||
     SyncEventKind.keptInk ||
-    SyncEventKind.heldBook ||
     SyncEventKind.finished ||
     SyncEventKind.failed ||
     SyncEventKind.retrying => true,

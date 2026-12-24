@@ -5,12 +5,12 @@ extension on LocalApplier {
   /// [parts] with the markings new to [s] on shared layers deleted here on
   /// a layer of its own with that name, so they show. Those it has already
   /// stay on the layer they are on here: ink the user deleted with the
-  /// layer stays unseen. [was]: the score before this.
+  /// layer stays unseen. [order]: see [PutScore.order].
   Map<ScoreSection, SectionValue> _onOwnLayers(
     Score s,
     Map<ScoreSection, SectionValue> parts,
     SidePlan plan, {
-    Score? was,
+    List<int?>? order,
   }) {
     const section = ScoreSection.annotations;
     final v = parts[section];
@@ -26,7 +26,7 @@ extension on LocalApplier {
     }
     final mine = _stamps.toSync(AppStorage.read('ink/${s.id}'));
     final here = inkPagesOf(mine);
-    final on = _layersHere(s, was, here, pages, gone, layerOf);
+    final on = _layersHere(order, here, pages, gone, layerOf);
     final layers = inkLayersOf(v.data);
     final own = {for (final l in inkLayersOf(mine)) l['id']: l};
     final used = {
@@ -82,11 +82,10 @@ extension on LocalApplier {
 
   /// The layer each mark that comes for [s] on a layer in [gone] is on here
   /// already, by its page and place in [pages]; none for a new one. [here]
-  /// is what's on the pages [was] showed. Each mark here stands for one that
+  /// is what's on the pages here, which [order] arranges anew. Each mark here stands for one that
   /// comes: on the same page if it can, else on the one it was moved to.
   Map<(String, int), int> _layersHere(
-    Score s,
-    Score? was,
+    List<int?>? order,
     Map<String, List<Object?>> here,
     Map<String, List<Object?>> pages,
     Set<int> gone,
@@ -98,17 +97,13 @@ extension on LocalApplier {
         (left[markOf(i)] ??= []).add((page: page, layer: layerOf(i)));
       }
     }
-    // The page a piece that starts elsewhere now had it on ([_restarted]).
-    final by = was == null ? 0 : s.from - was.from;
-    final count = math.max(
-      Library.shared.scoreByUid(s.parent)?.pages ?? 0,
-      math.max(s.to, was?.from ?? 0) + 1,
-    );
-    String before(String page) =>
-        by == 0 ? page : '${(int.parse(page) + by) % count}';
-    // Where the pages of another PDF, or book, were isn't known: a mark like
-    // one here is taken for that one, so none that was deleted shows.
-    final known = !_repaged.contains(s.id) && s.parent == (was ?? s).parent;
+    // The page here that a page sent was.
+    String before(String page) {
+      final i = int.tryParse(page);
+      return order == null || i == null || i >= order.length
+          ? page
+          : '${order[i]}';
+    }
 
     final marks = {
       for (final e in pages.entries) e.key: [...e.value.map(markOf)],
@@ -130,15 +125,13 @@ extension on LocalApplier {
           );
           if (like == null || at == null || at < 0) continue;
           on[(key, n)] = like[at].layer;
-          if (known) like.removeAt(at);
+          like.removeAt(at);
         }
       }
     }
 
-    if (known) {
-      match(page: true, layer: true);
-      match(page: true);
-    }
+    match(page: true, layer: true);
+    match(page: true);
     match(layer: true);
     match();
     return on;

@@ -310,7 +310,7 @@ class SharedScores extends ChangeNotifier {
   void _drop(SharedSession s, SharedEntry e, {String? replacingHash}) {
     if (e.keptAs == null && !e.passedOn) _stashOwn(e);
     s.entries.remove(e);
-    for (final doc in ['ink', 'marks', 'practice']) {
+    for (final doc in ['ink', 'marks', 'practice', 'pages']) {
       AppStorage.remove('$doc/${e.id}');
     }
     ScoreInk.forget(e.id);

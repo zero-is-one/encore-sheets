@@ -99,7 +99,7 @@ Replaces `mergeLibraries`. Lives in `lib/features/sync/engine/`.
    since the last sync wins, whatever the clocks say; the dates decide only
    when both changed or nothing is remembered. Equal times fall back to the
    content key, so both sides agree. Two-way "newest" merges annotations
-   page by page instead. See "Markings are never replaced silently".
+   page by page instead. See "Every part settled on its own".
 5. **Plan builder**: produces operations for each side:
    - add, update section, trash, restore, put/delete setlist, put/delete
      library, plus file transfers
@@ -111,11 +111,11 @@ Replaces `mergeLibraries`. Lives in `lib/features/sync/engine/`.
      the uid
    - "only add new" skips everything both sides have
 6. **Ask**: an async `MergeAsker` interface with "apply to all remaining".
-   The engine waits for each answer.
-7. **Per-peer memory**: what both sides had after their last sync, keyed by
-   peer (device id, or service + folder path). Two-way runs update it;
-   one-way runs update only what was written; backups keep none. See
-   "Markings are never replaced silently".
+   The engine waits for each answer. (Taken out 2026-12-24, with the other
+   rules than "the newest wins" and "one side matches".)
+7. **Records** of when each part last changed and what it replaced, kept by
+   each library: see "Every part settled on its own". (Until 2026-12-24: a
+   memory of what both sides had, per peer.)
 8. **Clock check**: takes the measured offset; over 2 minutes, raises a
    warning that the caller shows, if the dates decide anything in this run.
 
@@ -305,94 +305,109 @@ request/response code with recorded answers.
 
 ---
 
-## Markings are never replaced silently (2026-12-16)
+## Every part settled on its own (2026-12-24)
 
-Annotations used to be settled as one part per score, by date: the losing
-side's whole ink was replaced. Now:
+Replaces "Markings are never replaced silently (2026-12-16)" and decision 9's
+memory per peer. Sync kept having bugs for four reasons: whole blocks were
+settled at once, a removal was guessed from something being absent, pages were
+known by their number, and what both sides had last was remembered per pair of
+devices. Now each library keeps, for every small thing in it, *when it was
+last changed and which versions it replaced*, and carries that along to
+whatever it syncs with. Nothing is remembered about the other side.
 
-**Who changed.** After a finished sync, both sides' fingerprints are
-remembered per peer (`SyncMemory`, in `sync_memory.json`): each compared
-part of each score, annotations page by page (and the score's own layers),
-and each setlist, library and paper. Next time in "newest":
+**Items.** A score, setlist, library or paper (a *holder*) is taken apart
+into items (`engine/items/`): one per field, tag, category value, library it
+is in, bookmark, link, button, crop, page of ink, track, folder, entry… Each
+has a name (`f/title`, `t/study`, `ink/<page id>`) that is the same on every
+device, and a value. Putting a holder's items together again gives the same
+data.
 
-- one side differs from what's remembered: that side wins, whatever the
-  dates say. What it writes over a later date is dated just after it, so
-  app versions that go by dates agree;
-- both differ: a real conflict. Annotations are merged; other parts go by
-  date;
-- some things are settled piece by piece (`Pieces`), each remembered on its
-  own: a library's name, categories and values; a score's libraries, its
-  fields and marks, its values in each category, its metronome and tuner; a
-  setlist's place and the rest of it. Page zooms are never compared;
-- nothing remembered: other parts go by date, and pages that differ count as
-  changed on both sides;
-- a score deleted on one side and unchanged on the other since is deleted,
-  whatever the dates say.
+**Records.** `Rec{fp, at, over}` per item, kept in the library's own database
+(`sync_items`, one row per holder; it goes with backups):
 
-Setlists are only remembered as a whole by syncs that include notes. The order of
-setlist folders still goes by its own date.
+- `fp`: fingerprint of the value; empty for a removed item (a *tombstone*);
+- `at`: when it changed;
+- `over`: up to 8 fingerprints it replaced.
 
-**What's remembered is only what's true** (`remembered`, `rememberSync`). A
-part is remembered if it was compared and is the same on both sides after
-the run: the changed scores are read again here, and a joining device says
-what it has after applying. Anything else (left out, skipped, not compared,
-failed) keeps its older fingerprint, which is still what both came from. A
-run that fails remembers nothing. Scores that are gone are dropped. Being up
-to date counts as a sync.
+They're brought up to date whenever the library is read for a sync (`dated`):
+an item with another value than its record is dated by its section's edit
+time, always later than its old record; a record whose item is gone becomes a
+tombstone. A holder without records yet dates its items by their section and
+has no tombstones: exactly what older versions knew.
 
-**A record is ignored unless both sides still come from that sync**
-(`PeerMemory`); the sync then goes as a first one, which loses nothing:
+Some removals are nobody's decision and leave no tombstone; the record is
+dropped: being in a library that was deleted, a value its category doesn't
+have any more, the entry of a score that was erased.
 
-- *This library*: the record and the library's database (`sync_lineage`)
-  carry the same random stamp. `sync_memory.json` is never backed up or
-  restored, the stamp goes with the library, so a library restored from
-  before the sync, or started over, doesn't match.
-- *Another device*: both keep the record under the same mark, which the
-  joining device sends with its library.
-- *A cloud folder*: the mark is the id of the folder's last write.
-  `library.json` lists the last 400 (`writes`), so changes by a third device
-  still match, and a folder put back to an older state doesn't. Apps from
-  before this drop the list when they write: nothing is remembered until a
-  newer app has written again. The folder's format version is unchanged.
+**Choosing.** Of two records of an item:
 
-**Merging annotations** (`InkMerge`, two-way "newest" only):
+1. the same fingerprint: nothing to settle;
+2. one lists the other's fingerprint in `over` (and not the other way
+   around): it was made knowing the other, so it wins whatever the clocks
+   say;
+3. otherwise both changed: the later date wins; at the same date a value
+   beats a removal, then the larger fingerprint.
 
-- a page changed on one side is taken from it;
-- of a page changed on both (clearing it counts), the newer version shows,
-  and the other goes on one hidden layer per score and sync, "From Anna's
-  iPad, Dec 16". No layer if the newer version has all its marks;
-- layer lists changed on both are joined; text, stamps and shared layers go
-  along with the marks;
-- the layer's id is made from its content, and marks are compared whatever
-  layer they're on, so merging again (a retry, a third device, a run that
-  stopped halfway) adds nothing. New layers with such an id start hidden on
-  every device; an app from before this shows them as ordinary layers;
-- pages are matched by number. If the two sides have a different number of
-  pages (or an item another page range), they don't line up: the marks of
-  the side whose PDF is kept show as they are, and the other side's changed
-  pages go on the hidden layer at the same page numbers (past the end: the
-  last page). The replaced PDF goes to the Trash as an earlier version.
+The winner takes the other's fingerprint into `over`. The result is the same
+whichever two devices sync first. Whether a holder is there at all is an item
+too (`@`), but any item changed after the deletion keeps it.
 
-The preview, the log and the report say how many scores got such a layer.
-Asking rules still ask about a score's annotations as a whole, and "always"
-rules still mirror.
+**Pages.** A PDF's pages have ids: the start of the PDF's hash and the
+index, so two devices with one PDF agree without talking. A page edit
+(turning, moving, inserting, deleting) writes the ids along
+(`pages/<score>`), so a page keeps its id for good and what's on it follows
+it. Items name pages by id. A piece's pages are its book's ids; its `range`
+is the list of them. When both sides have other pages (both replaced the PDF
+and neither knows the other's), they're matched by number, once.
 
-**Defaults**: device and cloud sync start as two-way, "newest". Saved options
-stay as they are, also those that are the old default.
+What's on a page the resulting PDF doesn't have: marks go with the page; ink
+that somebody drew without knowing goes on a hidden layer at the nearest
+page. A piece none of whose pages are left goes to the Trash.
 
-**Warnings** (`warningsFor`), each once per run, before anything changes:
+**Ink** is one item per page. If both sides changed a page, the chosen
+version shows and the other goes on one hidden layer per score and sync,
+"From Anna's iPad, Dec 16", named by its content so a retry or a third device
+adds nothing. No layer if the version that shows has all its marks.
 
-- markings a mirroring sync would replace that its target got since the last
-  sync (nothing remembered: that are newer than the source's);
-- deleting more than 10 scores, or more than a quarter of that side's
-  library (from 3 scores up), and whether they go to a Trash: a cloud folder
-  has none;
-- clocks that differ, only if a date decides something.
+**After choosing**, each side's result must make sense there: a value only
+where its category lists it, a library only if it isn't deleted, page turns
+only with the recording they were made for, a file only if somebody has it.
+What a side leaves out of a sync (annotations off, audio off, delete off, "leave
+it out") keeps that side's own items, put on the pages the score ends up
+with.
 
-Device protocol 5: the joiner sends its mark, says what it has after
-applying, and remembers the sync. Devices with protocol 4 are told to update.
+**Directions.** Both ways: as above. "Make this device match": the source's
+items win, dated past both; what the source doesn't have is removed if
+deleting is on. A backup: as above, but only this device changes and no
+score, setlist or library is deleted.
 
----
+**Records after a sync.** Each side gets the merged records with its changes.
+What it then has is read again: an item as planned takes the merged record,
+one that's as before keeps its own, anything else is dated now. A sync that
+fails leaves the records of what did land.
+
+**Older versions of the app.** The folder format goes from 4 to 5 and the
+device protocol from 5 to 6: an older app says it must be updated, rather
+than dropping the records. A folder last written by an older app is read
+without records, dated by section. The first sync after the update knows
+nothing of removals inside a score made just before it: such a tag or
+bookmark can come back once. Deleted scores, setlists and libraries don't,
+as those were always dated.
+
+**Setlists and deleted scores.** The place of a deleted score stays in the
+setlist in the folder, and on devices that still have it in the Trash, so it's
+back where it was when the score is recovered.
+
+**Coming back.** Something that comes back after it was deleted (recovered, or
+changed later elsewhere) passes that on as a change of its own, once, to sides
+that never lost it: another device may still bring them the deletion.
+
+**The random test** (`test/features/sync/random`) checks all this: devices
+that do random things and sync now and then end up with the same, nothing lost
+and nothing back. After changing anything here, run it with a few hundred
+seeds (`SYNC_RUNS=300`).
+
+Page zooms aren't compared: each device keeps its own.
 
 ## Needs from you
 
@@ -429,7 +444,8 @@ applying, and remembers the sync. Devices with protocol 4 are told to update.
 7. Each section has its own edit time, stamped at save.
 8. "Sync MIDI commands" covers `ScoreMidi`, including the output (falling
    back to all devices).
-9. Last-sync memory per peer (what both sides had, since 2026-12-16).
+9. Records of every part in each library, no memory per peer (since
+   2026-12-24).
 10. Classic Bluetooth on Android, built now.
 11. Bonjour/mDNS host list plus Connect by IP; matching code and Accept.
 12. New binary protocol, with no compatibility with the old one.

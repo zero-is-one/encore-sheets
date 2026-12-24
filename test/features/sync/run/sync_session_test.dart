@@ -10,13 +10,10 @@ import 'package:encore_sheets/features/reader/annotation/layers/annotation_layer
 import 'package:encore_sheets/features/sync/cloud/cloud_folder.dart';
 import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
-import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
-import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
-import 'package:encore_sheets/features/sync/run/peer_memory.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:encore_sheets/features/sync/ui/sync_prefs.dart';
@@ -39,16 +36,6 @@ class Prompter implements SyncPrompter {
     meanwhile?.call();
     return ok || w.kind == SyncWarningKind.newFolder;
   }
-
-  @override
-  Future<MergeAnswer> ask(MergeQuestion q) => throw UnimplementedError();
-
-  @override
-  Future<String?> whichScore(
-    SideScore score,
-    SyncSide side,
-    List<SideScore> candidates,
-  ) async => null;
 }
 
 /// A folder that fails, or is written by someone else, at a chosen moment.
@@ -332,7 +319,7 @@ void main() {
     expect(await left(drive), 0);
   });
 
-  test('a sync that fails halfway remembers nothing new', () async {
+  test('a sync that fails halfway is made up for', () async {
     final drive = MovingDrive();
     await on('a');
     await import();
@@ -340,15 +327,11 @@ void main() {
       '0': [pen(.1)],
     });
     await sync(cloud(drive));
-    final before = PeerMemory.of('folder')!;
     await draw({
       '0': [pen(.1), pen(.3)],
     });
     drive.beforeLibrary = () async => throw const SocketException('gone');
     expect((await sync(cloud(drive))).phase, SyncPhase.failed);
-    final after = PeerMemory.of('folder')!;
-    expect(after.mark, before.mark);
-    expect(after.memory.sameAs(before.memory), isTrue);
     expect((await sync(cloud(drive))).phase, SyncPhase.done);
     await on('b');
     await sync(cloud(drive));
@@ -374,24 +357,11 @@ void main() {
     drive.losing = true;
     expect((await sync(cloud(drive))).phase, SyncPhase.failed);
 
-    // Only what was sent isn't known any more.
-    final known = PeerMemory.of('folder')!;
-    final uid = Library.shared.scores.single.uid;
-    final details = ScoreSection.details.name;
-    expect(known.memory.part(uid, details), isNotNull);
-    final sent = known.sent!.memory;
-    expect(sent.part(uid, details), isNull);
-    expect(sent.inkWas(uid, '0'), isNull);
-    expect(sent.inkWas(uid, '1'), known.memory.inkWas(uid, '1'));
-    final document = ScoreSection.document.name;
-    expect(sent.part(uid, document), known.memory.part(uid, document));
-
     title('Before');
     await draw({
       '0': [pen(.1)],
     });
     expect((await sync(cloud(drive))).phase, SyncPhase.done);
-    expect(PeerMemory.of('folder')!.sent, isNull);
     expect(Library.shared.scores.single.title, 'Before');
     expect(marks(0).$1, 1);
     await on('b');
@@ -481,19 +451,14 @@ void main() {
       '0': [pen(.1), pen(.3), pen(.5)],
     });
     await sync(cloud(drive));
-    expect(PeerMemory.of('folder'), isNotNull);
 
-    // The old library comes back; what's remembered stays this device's.
+    // The old library comes back.
     await Library.close();
     AppStorage.reset();
-    final record = File('${tmp.path}/a/library/sync_memory.json');
-    final kept = record.readAsBytesSync();
     Directory('${tmp.path}/a').deleteSync(recursive: true);
     copy('backup', 'a');
-    record.writeAsBytesSync(kept);
     await on('a');
     expect(marks(0), (1, 0));
-    expect(PeerMemory.of('folder'), isNull);
     await sync(cloud(drive));
     expect(marks(0), (3, 0));
     await on('b');
@@ -501,7 +466,7 @@ void main() {
     expect(marks(0), (3, 0));
   });
 
-  test('restoring a backup from before the last sync forgets it', () async {
+  test('a backup from before the last sync is brought up to date', () async {
     final drive = FakeDrive();
     await on('a');
     await import();
@@ -514,25 +479,15 @@ void main() {
       '0': [pen(.1), pen(.3)],
     });
     await sync(cloud(drive));
-    final after = await Backups.create(full: true);
-
-    Future<void> restore(Uint8List zip) async {
-      await Backups.restore(zip);
-      await Library.load();
-    }
-
-    // Made after the last sync: the library still comes from it.
-    await restore(after);
-    expect(PeerMemory.of('folder'), isNotNull);
-    await restore(before);
+    await Backups.restore(before);
+    await Library.load();
     expect(marks(0), (1, 0));
-    expect(PeerMemory.of('folder'), isNull);
     await sync(cloud(drive));
     expect(marks(0), (2, 0));
     expect(await left(drive), 0);
   });
 
-  test('a folder put back, or written by an older app, forgets', () async {
+  test('a folder put back is brought up to date', () async {
     final drive = FakeDrive();
     await on('a');
     await import();
@@ -545,26 +500,16 @@ void main() {
       '0': [pen(.1), pen(.3)],
     });
     await sync(cloud(drive));
-    final peer = cloud(drive);
-    final mark = PeerMemory.of('folder')!.mark;
-    await peer.snapshot((_) {}, (_, _) {});
-    expect(peer.follows(mark), isTrue);
-
     drive.files
       ..clear()
       ..addAll(old);
-    await peer.snapshot((_) {}, (_, _) {});
-    expect(peer.follows(mark), isFalse);
     await sync(cloud(drive));
     expect(marks(0), (2, 0));
     expect(await left(drive), 0);
   });
 
   group('one-way', () {
-    const toOther = SyncOptions(
-      direction: SyncDirection.toOther,
-      rule: MergeRule.alwaysThis,
-    );
+    const toOther = SyncOptions(direction: SyncDirection.toOther);
 
     test('asks once before newer markings are replaced', () async {
       final drive = FakeDrive();
@@ -626,26 +571,68 @@ void main() {
     expect(SyncPrefs.load().folder?.path, '/Band');
   });
 
-  test('saved sync settings stay as they were', () async {
+  test('saved sync settings of older versions never do more unasked', () async {
     await on('a');
-    expect(
-      SyncPrefs.load().options(SyncMode.device).direction,
-      SyncDirection.twoWay,
-    );
-    expect(SyncPrefs.load().options(SyncMode.cloud).rule, MergeRule.newest);
-    // Saved by an earlier version, untouched: its one-way default.
-    const old = SyncOptions(
-      direction: SyncDirection.toOther,
-      rule: MergeRule.alwaysThis,
-    );
-    AppStorage.write('sync_options', {
-      'device': old.toJson(),
-      'cloud': old.toJson(),
-    });
-    final prefs = SyncPrefs.load();
-    for (final m in [SyncMode.device, SyncMode.cloud]) {
-      expect(prefs.options(m).direction, SyncDirection.toOther);
-      expect(prefs.options(m).rule, MergeRule.alwaysThis);
+    SyncOptions saved(SyncMode m, Map<String, Object?> j) {
+      AppStorage.write('sync_options', {m.name: j});
+      final o = SyncPrefs.load().options(m);
+      // Kept as they are from then on.
+      expect(
+        SyncOptions.fromJson(o.toJson(), base: SyncRules.defaults(m)).toJson(),
+        o.toJson(),
+      );
+      return o;
     }
+
+    final fresh = SyncPrefs.load().options(SyncMode.device);
+    expect((fresh.direction, fresh.doesMore), (SyncDirection.twoWay, false));
+
+    // The same as before.
+    for (final (direction, rule) in [
+      ('twoWay', 'newest'),
+      ('toOther', 'alwaysThis'),
+      ('toThis', 'alwaysOther'),
+    ]) {
+      final o = saved(SyncMode.cloud, {'direction': direction, 'rule': rule});
+      expect(o.direction.name, direction);
+      expect((o.delete, o.audio, o.doesMore), (true, true, false));
+    }
+    final parts = saved(SyncMode.device, {
+      'rule': 'newest',
+      'delete': false,
+      'annotations': false,
+      'audio': 'noTransfer',
+    });
+    expect((parts.delete, parts.annotations), (false, false));
+    expect((parts.audio, parts.doesMore), (false, false));
+
+    // More than before: asked about, and nothing deleted that wasn't.
+    for (final (direction, rule, deletes) in [
+      ('twoWay', 'ask', false),
+      ('twoWay', 'onlyNew', false),
+      ('twoWay', 'onlyNewAsk', false),
+      ('twoWay', 'alwaysThis', true),
+      ('toThis', 'newest', true),
+      ('toThis', 'ask', false),
+      ('toOther', 'onlyNew', false),
+    ]) {
+      final o = saved(SyncMode.device, {'direction': direction, 'rule': rule});
+      expect((o.delete, o.doesMore), (deletes, true), reason: rule);
+    }
+    for (final part in ['addNew', 'details', 'midi', 'groups', 'notes']) {
+      expect(saved(SyncMode.cloud, {part: false}).doesMore, isTrue);
+    }
+
+    // A backup only adds what's new or newer.
+    for (final rule in ['newest', 'alwaysOther']) {
+      final o = saved(SyncMode.backup, {
+        'direction': 'toThis',
+        'rule': rule,
+        'delete': true,
+      });
+      expect((o.merges, o.mirrors, o.delete), (true, false, false));
+      expect(o.doesMore, isFalse);
+    }
+    expect(saved(SyncMode.backup, {'rule': 'onlyNew'}).doesMore, isTrue);
   });
 }

@@ -46,8 +46,8 @@ abstract final class BackupContents {
   /// Files of this device alone, never backed up or restored: its identity,
   /// the AI assistants paired with it (older backups hold them: one revoked
   /// since mustn't come back), what it remembers of the peers it synced with
-  /// and its last syncs (`PeerRecords`, `PeerMemory`), and a mark only of use
-  /// here ([LibraryArrival]).
+  /// (`PeerRecords`; `sync_memory` is from older versions), and a mark only of
+  /// use here ([LibraryArrival]).
   static const deviceOnly = {
     'device.json',
     'ai.json',

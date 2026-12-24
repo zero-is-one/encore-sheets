@@ -135,11 +135,14 @@ Future<EarlierVersion> rewritePages(
   adoptStrayPieces(now);
   letGoOfInk(now);
   final before = await keepEarlierVersion(now, settle: settle);
+  // Inserted pages have no ink or marks of this score's.
+  final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
   var checked = false;
   try {
     await library.replacePdf(
       now,
       bytes,
+      order: order,
       check: () {
         _checkPages(score.id, from, others);
         live();
@@ -152,8 +155,6 @@ Future<EarlierVersion> rewritePages(
   }
   // Again, for what was begun while the PDF was written.
   letGoOfInk(now);
-  // Inserted pages have no ink or marks of this score's.
-  final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
   final starts = {
     for (final i in [...library.itemsOf(now), ...library.trashedItemsOf(now)])
       if (movedRange(i.from, i.to, order) != null) i.id: i.from,

@@ -34,6 +34,7 @@ void main() {
   test('nor does it leave out what is in one deleted elsewhere', () {
     final [s, t, ...] = lib.scores;
     lib
+      ..deleteSyncedLibrary('gone', DateTime.now())
       ..update(s.copyWith(libraries: ['gone']))
       ..update(t.copyWith(libraries: ['gone', _my]))
       ..saveSetlist(lib.setlists.first.copyWith(library: 'gone'))
@@ -41,6 +42,53 @@ void main() {
     expect(lib.byId(s.id).libraries, [_my]);
     expect(lib.byId(t.id).libraries, ['gone', _my]);
     expect(lib.setlists.map((l) => l.library), everyElement(_my));
+  });
+
+  test('what is in a library still to come shows in the first, and stays '
+      'where it is', () {
+    final band = lib.addLibrary('Band');
+    final [s, t, u, ...] = lib.scores;
+    final setlist = lib.setlists.first.id;
+    lib
+      ..update(s.copyWith(libraries: ['later']))
+      ..update(t.copyWith(libraries: ['later', band.uid]))
+      ..update(u.copyWith(libraries: []))
+      ..saveSetlist(lib.setlists.first.copyWith(library: 'later'));
+    void shows() {
+      List<int> of(Iterable<Score> scores) => [
+        for (final x in scores)
+          if ([s.id, t.id, u.id].contains(x.id)) x.id,
+      ];
+      lib.switchLibrary(_my);
+      expect(of(lib.visibleScores), [s.id]);
+      expect(of(lib.scoresInLibrary(_my)), [s.id]);
+      expect(lib.inCurrent(lib.byId(s.id)), isTrue);
+      expect(lib.visibleSetlists.map((l) => l.id), contains(setlist));
+      lib.switchLibrary(band.uid);
+      expect(of(lib.visibleScores), [t.id]);
+      expect(lib.visibleSetlists, isEmpty);
+      expect(lib.byId(s.id).libraries, ['later']);
+      expect(lib.setlistById(setlist)!.library, 'later');
+    }
+
+    shows();
+    // In and out of the Trash.
+    lib
+      ..trashScores([s.id])
+      ..recover(s.id)
+      ..deleteSetlist(setlist)
+      ..recoverSetlist(setlist);
+    shows();
+    // Down to one library and up again.
+    lib
+      ..deleteLibrary(band.uid)
+      ..addLibrary('Choir');
+    expect(lib.byId(s.id).libraries, ['later']);
+    expect(lib.byId(u.id).libraries, [_my]);
+    expect(lib.setlistById(setlist)!.library, 'later');
+    lib.putSyncedLibrary(const MusicLibrary(uid: 'later', name: 'Later'));
+    expect(lib.showsIn(lib.byId(s.id), _my), isFalse);
+    expect(lib.setlistShowsIn(lib.setlistById(setlist)!, _my), isFalse);
   });
 
   test('the last library cannot be deleted; one left shows all', () {

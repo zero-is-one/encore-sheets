@@ -31,9 +31,14 @@ void main() {
       },
     ],
   };
+
+  /// The page the bookmark of score [id] is on.
+  Object? codaOf(int id) =>
+      ((AppStorage.read('marks/$id')!['bookmarks']! as List).single
+          as Map)['start'];
   Map<String, Object?> marks(int page) => {
     'bookmarks': [
-      {'title': 'Coda', 'page': page},
+      {'title': 'Coda', 'start': page},
     ],
   };
 
@@ -62,7 +67,7 @@ void main() {
       {for (final s in d.lib.scores) s.title},
       {'Renamed', 'Piece 100', 'Piece 200'},
     );
-    expect(AppStorage.read('marks/${s.id}'), marks(2));
+    expect(codaOf(s.id), 2);
   });
 
   test('a backup damaged since it was made is not merged', () async {
@@ -129,7 +134,7 @@ void main() {
     await d.merge(before);
 
     expect(d.pdfOf(d.lib.byId(s.id)).readAsBytesSync(), Devices.music(200));
-    expect(AppStorage.read('marks/${s.id}'), marks(2));
+    expect(codaOf(s.id), 2);
     expect(AppStorage.read('ink/${s.id}')!.keys, ['2']);
     expect(AppStorage.read('ink/${piece.id}')!.keys, ['0', '1']);
     expect(d.lib.byId(piece.id).from, 1);
@@ -154,7 +159,7 @@ void main() {
     await d.merge(before);
 
     expect(d.pdfOf(d.lib.byId(s.id)).readAsBytesSync(), Devices.music(251));
-    expect(AppStorage.read('marks/${s.id}'), marks(0));
+    expect(codaOf(s.id), 0);
     expect(AppStorage.read('ink/${s.id}')!.keys, ['0']);
   });
 
@@ -181,7 +186,7 @@ void main() {
     AppStorage.write('marks/${s.id}', marks(1));
     AppStorage.write('ink/${s.id}', ink(1));
     await d.merge(before);
-    expect(AppStorage.read('marks/${s.id}'), marks(2));
+    expect(codaOf(s.id), 2);
     expect(AppStorage.read('ink/${s.id}')!.keys, ['2']);
   });
 
@@ -194,7 +199,7 @@ void main() {
     d.lib
       ..trashScores([piece.id])
       ..eraseFromTrash(piece.id);
-    await d.repage(d.lib.byId(s.id), Devices.music(200), pages: 1);
+    await d.repage(d.lib.byId(s.id), Devices.music(200), order: [null]);
     d.lib.trashScores([s.id]);
     await d.merge(before);
     expect(d.score.uid, s.uid);

@@ -111,12 +111,13 @@ extension LibraryTrash on Library {
     return i;
   }
 
-  /// [t]'s score as recovered now, out of the libraries that are gone.
+  /// [t]'s score as recovered now, out of the libraries that are gone (not
+  /// those still to come).
   Score _outOfTrash(TrashedScore t) {
     final s = t.score;
     final there = [
       for (final uid in s.libraries)
-        if (libraryByUid(uid) != null) uid,
+        if (libraryByUid(uid) != null || _toCome(uid)) uid,
     ];
     return s.copyWith(libraries: there).stamped([
       ScoreSection.display,

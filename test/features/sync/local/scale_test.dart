@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
-import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
@@ -88,20 +87,18 @@ void main() {
 
     // Planning against an empty side, and leaving scores out, stay quick.
     watch.reset();
-    final plan = await Planner(
-      snap,
-      Snapshot(),
-      const SyncOptions(
-        direction: SyncDirection.twoWay,
-        rule: MergeRule.newest,
-      ),
-    ).run();
+    final plan = Planner(snap, Snapshot(), const SyncOptions()).run();
     // Every score, and the library they're in.
     expect(plan.there.changes, 2001);
-    final filtered = withoutLeftOut(plan, {
-      for (var i = 1; i <= 500; i++)
-        (side: SyncSide.there, lane: Lane.newScores, uid: 'u$i'),
-    });
+    final filtered = Planner(
+      snap,
+      Snapshot(),
+      const SyncOptions(),
+      leftOut: {
+        for (var i = 1; i <= 500; i++)
+          (side: SyncSide.there, lane: Lane.newScores, uid: 'u$i'),
+      },
+    ).run();
     expect(filtered.there.changes, 1501);
     expect(filtered.there.files, hasLength(1500));
     // ignore: avoid_print

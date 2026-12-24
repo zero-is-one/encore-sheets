@@ -6,6 +6,7 @@ import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../../core/storage/pending_files.dart';
+import '../engine/records.dart';
 import '../model/snapshot.dart';
 import '../model/sync_plan.dart';
 import '../run/sync_peer.dart' show SyncCancelled, SyncConflict;
@@ -82,28 +83,54 @@ class LocalSide {
     _paths.addAll(r.paths);
     fingerprints = Fingerprints.fromJson(r.fingerprints);
     await fingerprints.save();
+    await _saveRows(r.rows);
     return r.snapshot;
   }
 
-  /// [before] as the library is now that [plan]'s changes were made here:
-  /// the scores they touched, and everything that isn't a score, read again
-  /// from what was saved.
-  Future<Snapshot> after(Snapshot before, SidePlan plan) async {
-    final touched = plan.touched;
-    final now = await saved(only: touched);
-    if (touched == null) return now;
-    now.scores.addAll({
-      for (final e in before.scores.entries)
-        if (!touched.contains(e.key)) e.key: e.value,
-    });
-    for (final op in plan.ops) {
-      if (op is TrashScore) now.scores.remove(op.uid);
-    }
-    return now;
+  static const _rowsDoc = 'sync_items', _rowsKey = 'items';
+
+  /// The rows kept of a library ([RecordRows]).
+  static RecordRows rowsOf(DocSource docs) => {
+    for (final MapEntry(:key, :value)
+        in ((docs.read(_rowsDoc)?[_rowsKey] as Map?) ?? const {}).entries)
+      if (value is Map) '$key': value.cast(),
+  };
+
+  Future<void> _saveRows(RowChanges rows) async {
+    if (rows.isEmpty || !isCurrent) return;
+    // What older versions of the app went by.
+    AppStorage.remove('sync_memory');
+    // Each save has the rows of its own only.
+    await AppStorage.flush();
+    AppStorage.writeParts(
+      _rowsDoc,
+      whole: () => {_rowsKey: rows},
+      part: (key) => rows[key],
+      keys: rows.keys,
+    );
+    await AppStorage.flush();
   }
 
-  /// The library as it's saved now, with only the scores in [only] (null:
-  /// all of them). Files found by [snapshot] stay known.
+  /// Keeps the records [plan] has for this device, now that its changes
+  /// were made here: for what's as planned.
+  Future<void> land(SidePlan plan) async {
+    final deletes = plan.ops.any((o) => o is TrashScore);
+    if (plan.records.isEmpty && !deletes || !isCurrent) return;
+    await AppStorage.flush();
+    final root = AppStorage.root;
+    if (root == null) return;
+    final r = await _readInBackground(
+      root.parent.path,
+      null,
+      only: plan.touched,
+      plan: plan,
+    );
+    await _saveRows(r.rows);
+  }
+
+  /// The library as it's saved now, with only the scores in [only] and the
+  /// books they're from (null: all of them). Files found by [snapshot] stay
+  /// known.
   Future<Snapshot> saved({Set<String>? only}) async {
     await AppStorage.flush();
     final root = AppStorage.root;
@@ -133,6 +160,8 @@ class LocalSide {
       only: only,
     );
     await fingerprints.save();
+    // Nothing is kept without storage: all there is to go by is dates.
+    dateSnapshot(snap, only: only);
     return snap;
   }
 
@@ -148,6 +177,7 @@ class LocalSide {
 /// What the background read hands back.
 typedef _Read = ({
   Snapshot snapshot,
+  RowChanges rows,
   Map<String, String> paths,
   Map<String, Object?> fingerprints,
 });
@@ -156,6 +186,7 @@ Future<_Read> _readInBackground(
   String base,
   void Function(int done, int total)? onScore, {
   Set<String>? only,
+  SidePlan? plan,
 }) async {
   final port = ReceivePort();
   final done = Completer<_Read>();
@@ -182,16 +213,19 @@ Future<_Read> _readInBackground(
     // As it is before the files are looked for: one that comes meanwhile
     // is found.
     PendingFiles.shared.paths,
+    plan,
   ), onError: port.sendPort);
   return done.future;
 }
 
 /// Runs in the background isolate: opens the library folder read-only and
-/// builds its snapshot (of the scores given, or all of them).
+/// builds its snapshot (of the scores given, or all of them), with the rows
+/// of records that changed; after a plan was carried out, those it leaves
+/// ([LocalSide.land]).
 Future<void> _readLibrary(
-  (SendPort, String, Set<String>?, Set<String>) args,
+  (SendPort, String, Set<String>?, Set<String>, SidePlan?) args,
 ) async {
-  final (out, base, only, pending) = args;
+  final (out, base, some, pending, plan) = args;
   try {
     AppStorage.readOnly = true;
     await AppStorage.init(dir: Directory(base));
@@ -208,6 +242,14 @@ Future<void> _readLibrary(
       StampMapper(),
       pending: pending,
     );
+    final only = some == null
+        ? null
+        : {
+            ...some,
+            // They show their pages.
+            for (final s in lib.scores)
+              if (s.isItem && some.contains(s.uid)) s.parent,
+          };
     var last = DateTime(0);
     final snap = await snapshotOf(
       lib,
@@ -221,9 +263,18 @@ Future<void> _readLibrary(
         }
       },
     );
+    final rows = LocalSide.rowsOf(const StorageDocs());
+    final changed = dateSnapshot(snap, rows: rows, only: only);
     out.send((
       'done',
-      (snapshot: snap, paths: paths, fingerprints: prints.toJson()),
+      (
+        snapshot: snap,
+        rows: plan == null
+            ? changed
+            : landing(plan, snap, rows, dated: changed),
+        paths: paths,
+        fingerprints: prints.toJson(),
+      ),
     ));
   } on Object catch (e) {
     out.send(('error', '$e'));

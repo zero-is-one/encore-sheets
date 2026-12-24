@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/library/file_hash.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/library/page_ids.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
@@ -12,10 +14,7 @@ import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:encore_sheets/features/sync/backup/backup_peer.dart';
 import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
-import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
-import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
-import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
@@ -67,21 +66,30 @@ class Devices {
 
   Score byTitle(String title) => lib.scores.firstWhere((s) => s.title == title);
 
-  /// New pages for [s], as a page edit writes them.
-  Future<void> repage(Score s, Uint8List bytes, {int pages = 3}) async {
+  /// New pages for [s], as a page edit writes them. [order]: for each, the
+  /// one it was (null: a new one).
+  Future<void> repage(
+    Score s,
+    Uint8List bytes, {
+    List<int?> order = const [2, 1, 0],
+  }) async {
+    final before = (await PageIds.now(s))!;
     AppStorage.file(s.file!).writeAsBytesSync(bytes);
+    final fresh = PageIds.of(hashBytes(bytes), order.length);
+    PageIds.save(s.id, PageIds.moved(before, order, fresh));
     Library.bumpRevision(s.id);
     lib.update(
-      s.copyWith(pages: pages).stamped([ScoreSection.document], DateTime.now()),
+      s.copyWith(pages: order.length).stamped([
+        ScoreSection.document,
+      ], DateTime.now()),
     );
   }
 
   /// Syncs the device in use with the folder, but for [leftOut].
   Future<SyncSession> sync({
     SyncOptions? options,
-    MergeAsker? asker,
     List<LeftOut> leftOut = const [],
-  }) => _run(folder(options), options ?? usual, asker, leftOut);
+  }) => _run(folder(options), options ?? usual, leftOut);
 
   SyncPeer folder([SyncOptions? options]) => CloudPeer(
     drive,
@@ -91,14 +99,11 @@ class Devices {
   );
 
   /// Everything as the backup has it.
-  static const asBackup = SyncOptions(
-    direction: SyncDirection.toThis,
-    rule: MergeRule.alwaysOther,
-  );
+  static const asBackup = SyncOptions(direction: SyncDirection.toThis);
 
   /// Merges backup [file] into the device in use.
   Future<SyncSession> merge(File file, {SyncOptions options = asBackup}) =>
-      _run(BackupPeer(file, label: 'Backup'), options, null);
+      _run(BackupPeer(file, label: 'Backup'), options);
 
   /// One of the app's own snapshots: no PDFs in it.
   Future<File> snapshot() async {
@@ -108,8 +113,7 @@ class Devices {
 
   Future<SyncSession> _run(
     SyncPeer peer,
-    SyncOptions options,
-    MergeAsker? asker, [
+    SyncOptions options, [
     List<LeftOut> leftOut = const [],
   ]) async {
     final s = SyncSession(peer, options);
@@ -117,27 +121,13 @@ class Devices {
     await s.prepare();
     expect(s.failure, isNull);
     if (leftOut.isNotEmpty) await s.setLeftOut(leftOut, out: true);
-    await s.run(_Yes(asker));
+    await s.run(_Yes());
     expect(s.failure, isNull);
     return s;
   }
 }
 
 class _Yes implements SyncPrompter {
-  _Yes(this.asker);
-
-  final MergeAsker? asker;
-
   @override
   Future<bool> confirm(SyncWarning w) async => true;
-
-  @override
-  Future<MergeAnswer> ask(MergeQuestion q) => asker!.ask(q);
-
-  @override
-  Future<String?> whichScore(
-    SideScore score,
-    SyncSide side,
-    List<SideScore> candidates,
-  ) async => null;
 }

@@ -4,23 +4,15 @@ part of 'applier.dart';
 extension on LocalApplier {
   /// Puts in the track of [op]'s score, once the rest of all scores is.
   /// False when it has none, or it stays as it is here.
-  Future<bool> _putTrack(_ScorePuts puts, PutScore op, SidePlan plan) async {
+  Future<bool> _putTrack(_ScorePuts puts, PutScore op) async {
     const audio = ScoreSection.audio;
     final uid = op.score.uid;
-    if (!op.sections.contains(audio) || _ownPages.contains(uid)) return false;
-    final v = (await _partsOf(puts, op, plan))[audio];
-    if (v == null || _deletedSince(puts, uid)) return false;
+    final v = op.score.sections[audio];
+    if (v == null) return false;
     puts.flush();
-    final found = puts.byUid(uid);
-    if (found == null) return false;
-    await _saveEdits(['practice/${found.id}']);
-    final s = puts.byUid(uid)!;
-    final had = _had[uid];
-    // Edited since this began.
-    final at = had == null ? DateTime.utc(1970) : had.edited[audio];
-    if (s.edited[audio] != at || !await _audio(s, v)) return false;
-    _oldTurns.remove(uid);
-    if (puts.lib.isTrashed(s.id) && _hadTrashed.contains(uid)) puts.back(s.id);
+    final s = puts.byUid(uid);
+    if (s == null) return false;
+    await _audio(s, v);
     // A track whose file isn't here yet: having none is no edit.
     final none =
         v.data != null && AppStorage.read('practice/${s.id}')?['track'] == null;
@@ -32,8 +24,8 @@ extension on LocalApplier {
     return true;
   }
 
-  /// Puts track [v] on [s]. False when the user chose another meanwhile.
-  Future<bool> _audio(Score s, SectionValue v) async {
+  /// Puts track [v] on [s].
+  Future<void> _audio(Score s, SectionValue v) async {
     final d = (v.data as Map?)?.cast<String, Object?>();
     Map<String, Object?>? read() => AppStorage.read('practice/${s.id}');
     final old = (read()?['track'] as Map?)?.cast<String, Object?>();
@@ -45,14 +37,10 @@ extension on LocalApplier {
       }
       final track = {
         for (final e in d.entries)
-          if (e.key != 'file') e.key: e.value,
+          if (e.key != 'file' && e.key != missingFile) e.key: e.value,
       };
       if (path != null) put = {...track, 'path': path};
     }
-    // As it is by now: a take may have been recorded meanwhile, or another
-    // track chosen.
-    await _saveEdits(['practice/${s.id}']);
-    if (contentKey(read()?['track']) != contentKey(old)) return false;
     _writePractice(
       s.id,
       {...?read()}
@@ -71,7 +59,6 @@ extension on LocalApplier {
         await _dropFile(was);
       }
     }
-    return true;
   }
 
   /// The files of tracks [plan] deletes here, as [_audio] does: ones it

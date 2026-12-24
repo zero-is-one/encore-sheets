@@ -9,7 +9,6 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../cloud/sync_drive.dart';
-import '../model/sync_event.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
 import '../run/sync_session.dart';
@@ -20,14 +19,13 @@ import 'shore_parts.dart';
 import 'shores_bars.dart';
 import 'status_log.dart';
 import 'sync_prefs.dart';
-import 'sync_texts.dart';
 
 export 'shores_bars.dart' show confirmCancelSync;
 
 /// "Two shores": this device on the left, the other side on the right,
 /// and between them a lane for each kind of change, showing what crosses
-/// each way. Switching a lane off leaves that kind out; tapping what
-/// crosses lists it, to search it and leave single scores out. The
+/// each way. Tapping what crosses lists it, to search it and leave single
+/// scores out; a few lanes can be switched off altogether. The
 /// direction switch says which shore may change. Sync makes the changes,
 /// with progress and the status log in place of the lanes.
 ///
@@ -54,7 +52,7 @@ class ShoresView extends StatefulWidget {
   /// `SyncDrive.seesAllFiles`).
   final bool seesAllFiles;
 
-  /// Asks the user (merge questions, warnings) during a sync.
+  /// Asks the user to confirm warnings during a sync.
   final SyncPrompter Function() prompter;
   final IconData otherIcon;
   final SyncPrefs? prefs;
@@ -101,6 +99,10 @@ class _ShoresViewState extends State<ShoresView> {
   Future<void> _sync() async {
     _seenHint();
     await _s.run(widget.prompter());
+    // Asked once.
+    if (_options.doesMore && _s.phase == SyncPhase.done) {
+      _set(_options.copyWith(doesMore: false));
+    }
     if (mounted) setState(() {});
   }
 
@@ -191,7 +193,7 @@ class _ShoresViewState extends State<ShoresView> {
           DirectionSwitch(
             value: _options.direction,
             mode: widget.mode,
-            onChanged: (d) => _set(SyncRules.withDirection(_options, d)),
+            onChanged: (d) => _set(_options.copyWith(direction: d)),
           ),
       ],
     );
@@ -219,7 +221,7 @@ class _ShoresViewState extends State<ShoresView> {
               children: [
                 Expanded(
                   child: Text(
-                    l10n.syncLanesHint,
+                    l10n.syncLanesTip,
                     style: EncoreText.sans(
                       size: TextSize.callout,
                       color: EncoreColors.textTertiary,
@@ -235,26 +237,19 @@ class _ShoresViewState extends State<ShoresView> {
             ),
           ),
         ),
-      if (!reading)
-        for (final note in [
-          if (plan.keptInk.isNotEmpty)
-            l10n.syncKeptInkPreview(plan.keptInk.length),
-          for (final e in plan.log)
-            if (e.kind == SyncEventKind.heldBook)
-              l10n.eventText(e, _s.peer.name),
-        ])
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
-                note,
-                style: EncoreText.sans(
-                  size: TextSize.callout,
-                  color: EncoreColors.amber,
-                ),
+      if (!reading && plan.keptInk.isNotEmpty)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              l10n.syncKeptInkPreview(plan.keptInk.length),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.amber,
               ),
             ),
           ),
+        ),
       const SliverToBoxAdapter(child: SizedBox(height: 12)),
       if (_s.phase == SyncPhase.failed && plan == null)
         SliverFillRemaining(child: _log())
@@ -307,7 +302,6 @@ class _ShoresViewState extends State<ShoresView> {
     final there = plan.there.lanes;
     final o = _s.options;
     int leftOut(Lane lane) => _s.leftOut.where((x) => x.lane == lane).length;
-    int asks(Lane lane) => _s.pending.where((q) => q.lane == lane).length;
     return SliverList.separated(
       itemCount: Lane.values.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
@@ -315,19 +309,19 @@ class _ShoresViewState extends State<ShoresView> {
         final lane = Lane.values[i];
         final hasAny =
             full.here.lanes[lane]!.isNotEmpty ||
-            full.there.lanes[lane]!.isNotEmpty ||
-            asks(lane) > 0;
+            full.there.lanes[lane]!.isNotEmpty;
         return LaneRow(
           lane: lane,
           on: laneOn(lane, o),
-          switchable: laneSwitchable(lane, o),
           toHere: here[lane]!,
           toThere: there[lane]!,
-          asks: asks(lane),
           leftOut: leftOut(lane),
-          onToggle: () {
-            _seenHint();
-            _set(laneToggled(lane, _options));
+          onToggle: switch (laneToggled(lane, _options, widget.mode)) {
+            null => null,
+            final next => () {
+              _seenHint();
+              _set(next);
+            },
           },
           onOpen: (side) {
             if (!hasAny) return;
@@ -357,36 +351,20 @@ class _ShoresViewState extends State<ShoresView> {
     progress: _s.progress,
     other: _other,
     failure: _s.failure,
-    onlyDifferences: _options.onlyDifferences,
-    onOnlyDifferences: (v) => _set(_options.copyWith(onlyDifferences: v)),
   );
 
   Widget _bottomBar() {
     final l10n = context.l10n;
     final plan = _s.preview;
     final changes = plan?.changes ?? 0;
-    final waiting = plan?.unanswered ?? 0;
     final ready = _s.phase == SyncPhase.ready;
-    final none = changes + waiting == 0;
+    final none = changes == 0;
     return Wrap(
       spacing: 12,
       runSpacing: 10,
       crossAxisAlignment: WrapCrossAlignment.center,
       alignment: WrapAlignment.end,
       children: [
-        RulePicker(
-          value: _options.rule,
-          mode: widget.mode,
-          onChanged: (r) => _set(_options.copyWith(rule: r)),
-        ),
-        if (waiting > 0)
-          Text(
-            l10n.syncWaitingAnswers(waiting),
-            style: EncoreText.sans(
-              size: TextSize.callout,
-              color: EncoreColors.amber,
-            ),
-          ),
         SoftButton(
           label: l10n.syncOptionsButton,
           icon: TablerIcons.adjustments,
@@ -419,7 +397,7 @@ class _ShoresViewState extends State<ShoresView> {
                 ? l10n.syncReadingShort
                 : none
                 ? (_s.mayFindMore ? l10n.syncTitle : l10n.syncNothingToSync)
-                : l10n.syncChangesButton(changes + waiting),
+                : l10n.syncChangesButton(changes),
             icon: TablerIcons.refresh,
             height: 52,
             onTap: ready && (!none || _s.mayFindMore) ? _sync : null,

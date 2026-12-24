@@ -6,7 +6,6 @@ import '../../../core/l10n/l10n.dart';
 import '../device/bluetooth_link.dart';
 import '../device/device_host.dart';
 import '../device/device_joiner.dart';
-import '../model/sync_options.dart';
 import 'device_parts.dart';
 import 'host_view.dart';
 import 'join_view.dart';
@@ -29,9 +28,7 @@ class DevicePanel extends StatefulWidget {
 
 class _DevicePanelState extends State<DevicePanel> {
   final _host = DeviceHost();
-  late final _joiner = DeviceJoiner(
-    keepScreenOn: () => widget.prefs.options(SyncMode.device).keepScreenOn,
-  );
+  final _joiner = DeviceJoiner();
 
   @override
   void initState() {

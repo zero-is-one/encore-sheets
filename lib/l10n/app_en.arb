@@ -10437,6 +10437,10 @@
   "@saveWarningFullComputer": {
     "description": "As saveWarningFullTablet, on a Mac or Windows computer. Keep short."
   },
+  "syncHoldsEdits": "Sync is making its changes. You can go on in a moment.",
+  "@syncHoldsEdits": {
+    "description": "Card at the bottom of any screen while a sync writes its changes to the library and the app takes no touches, if that takes longer than a moment. Keep short."
+  },
   "saveWarningOther": "Your latest changes aren’t saved yet. Keep Encore open: it goes on trying.",
   "@saveWarningOther": {
     "description": "Bar along the bottom of any screen, until the changes are saved: saving failed for a reason other than full storage. Keep short."
@@ -13550,16 +13554,6 @@
       }
     }
   },
-  "syncWaitingAnswers": "{count, plural, =1{1 needs your decision} other{{count} need your decision}}",
-  "@syncWaitingAnswers": {
-    "description": "Sync screen: how many differences will be asked about during the sync (the \"Ask me\" rules).",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
   "syncOptionsButton": "Options",
   "@syncOptionsButton": {
     "description": "Sync screen: button opening every sync option."
@@ -13567,10 +13561,6 @@
   "syncOptionsTitle": "Sync options",
   "@syncOptionsTitle": {
     "description": "Title of the dialog with every sync option."
-  },
-  "syncWhenBothChanged": "When both changed",
-  "@syncWhenBothChanged": {
-    "description": "Sync screen and options: label of the choice of how differences are settled."
   },
   "syncShoreCounts": "{scores, plural, =1{1 score} other{{scores} scores}} · {setlists, plural, =1{1 setlist} other{{setlists} setlists}}",
   "@syncShoreCounts": {
@@ -13686,65 +13676,29 @@
   "@syncPartLibraries": {
     "description": "Merge dialog: the part of a score saying which libraries it is in."
   },
-  "syncRuleNewest": "Newest change wins",
-  "@syncRuleNewest": {
-    "description": "Merge rule: the side changed most recently wins."
+  "syncMatchThis": "Make this device match",
+  "@syncMatchThis": {
+    "description": "Direction of a sync: only this device changes, and becomes the same as the other side. Tooltip and radio button; see syncMatchNote."
   },
-  "syncRuleAsk": "Ask me",
-  "@syncRuleAsk": {
-    "description": "Merge rule: a dialog asks about each difference."
+  "syncMatchOther": "Make the other device match",
+  "@syncMatchOther": {
+    "description": "Direction of a sync: only the other device changes, and becomes the same as this one. Tooltip and radio button; see syncMatchNote."
   },
-  "syncRuleOnlyNew": "Only add new scores and setlists",
-  "@syncRuleOnlyNew": {
-    "description": "Merge rule: only items missing on one side are added; nothing else changes."
+  "syncMatchFolder": "Make the folder match",
+  "@syncMatchFolder": {
+    "description": "Direction of a sync: only the cloud folder changes, and becomes the same as this device. Tooltip and radio button; see syncMatchNote."
   },
-  "syncRuleOnlyNewAsk": "Add new, ask about the rest",
-  "@syncRuleOnlyNewAsk": {
-    "description": "Merge rule: new items are added; a dialog asks about every other difference."
+  "syncMatchNote": "It becomes the same as the other side, also where its own changes are newer.",
+  "@syncMatchNote": {
+    "description": "Sync options, under syncMatchThis, syncMatchOther and syncMatchFolder: what they do. “It” is the side that changes."
   },
-  "syncRuleAlwaysThis": "Always use this device",
-  "@syncRuleAlwaysThis": {
-    "description": "Merge rule: this device’s version always wins."
-  },
-  "syncRuleAlwaysOtherDevice": "Always use the other device",
-  "@syncRuleAlwaysOtherDevice": {
-    "description": "Merge rule (device sync): the other device’s version always wins."
-  },
-  "syncRuleAlwaysFolder": "Always use the folder",
-  "@syncRuleAlwaysFolder": {
-    "description": "Merge rule (cloud sync): the folder’s version always wins."
-  },
-  "syncRuleAlwaysBackup": "Always use the backup",
-  "@syncRuleAlwaysBackup": {
-    "description": "Merge rule (backup sync): the backup’s version always wins."
-  },
-  "syncDirToThis": "Update this device",
-  "@syncDirToThis": {
-    "description": "Sync direction: only this device changes."
+  "syncBothWaysNote": "Changes from both sides are kept. If both changed the same thing, the newest change wins.",
+  "@syncBothWaysNote": {
+    "description": "Sync options, under syncDirTwoWay: what it does."
   },
   "syncDirTwoWay": "Both ways",
   "@syncDirTwoWay": {
     "description": "Sync direction: both sides may change."
-  },
-  "syncDirToOther": "Update the other device",
-  "@syncDirToOther": {
-    "description": "Sync direction (device sync): only the other device changes."
-  },
-  "syncDirToFolder": "Update the folder",
-  "@syncDirToFolder": {
-    "description": "Sync direction (cloud sync): only the cloud folder changes."
-  },
-  "syncAudioIgnore": "Leave audio alone",
-  "@syncAudioIgnore": {
-    "description": "Audio option: the audio is not compared or changed."
-  },
-  "syncAudioNoTransfer": "Sync settings, not the files",
-  "@syncAudioNoTransfer": {
-    "description": "Audio option: audio settings sync but the audio files are not sent (each device keeps the same files)."
-  },
-  "syncAudioTransfer": "Sync settings and files",
-  "@syncAudioTransfer": {
-    "description": "Audio option: audio settings and audio files sync."
   },
   "syncOptDirection": "DIRECTION",
   "@syncOptDirection": {
@@ -13754,21 +13708,9 @@
   "@syncOptWhat": {
     "description": "Sync options: small caps section label."
   },
-  "syncOptAudioFiles": "AUDIO",
-  "@syncOptAudioFiles": {
-    "description": "Sync options: small caps section label."
-  },
   "syncOptFolder": "CLOUD FOLDER",
   "@syncOptFolder": {
     "description": "Sync options: small caps section label for cloud-only options."
-  },
-  "syncOptWhileSyncing": "WHILE SYNCING",
-  "@syncOptWhileSyncing": {
-    "description": "Sync options: small caps section label."
-  },
-  "syncOptAddNew": "Add new scores",
-  "@syncOptAddNew": {
-    "description": "Sync option: add scores that only one side has."
   },
   "syncOptDelete": "Delete scores",
   "@syncOptDelete": {
@@ -13792,25 +13734,13 @@
       }
     }
   },
-  "syncOptDetails": "Score details",
-  "@syncOptDetails": {
-    "description": "Sync option: details, bookmarks, links, buttons, crops and practice settings."
-  },
   "syncOptAnnotations": "Annotations",
   "@syncOptAnnotations": {
     "description": "Sync option: ink, text and stamps."
   },
-  "syncOptMidi": "MIDI commands",
-  "@syncOptMidi": {
-    "description": "Sync option: MIDI each score sends when it opens, and its trigger."
-  },
-  "syncOptGroups": "Setlists and libraries",
-  "@syncOptGroups": {
-    "description": "Sync option. Also syncs the user's own blank papers."
-  },
-  "syncOptNotes": "Notes",
-  "@syncOptNotes": {
-    "description": "Sync option: setlist notes and empty-slot notes."
+  "syncOptAudioNote": "The tracks linked to scores, with their files and page turns.",
+  "@syncOptAudioNote": {
+    "description": "Sync options: under the Audio switch (syncLaneAudio)."
   },
   "syncOptCheckChanged": "Check for files replaced in the folder",
   "@syncOptCheckChanged": {
@@ -13827,10 +13757,6 @@
   "syncOptSearchNewNote": "Slow. PDFs, images and song sheets found in the folder are imported.",
   "@syncOptSearchNewNote": {
     "description": "Note under the option above."
-  },
-  "syncOptKeepScreenOn": "Keep the screen on",
-  "@syncOptKeepScreenOn": {
-    "description": "Sync option: some devices drop Wi-Fi when the screen turns off."
   },
   "syncLogStarted": "Syncing with {name}",
   "@syncLogStarted": {
@@ -13957,24 +13883,6 @@
       "title": {
         "type": "String",
         "example": "Real Book"
-      }
-    }
-  },
-  "syncLogHeldBook": "“{book}” isn’t synced: its pages are different on the two sides, and some of its pieces are only on one side ({side}): {pieces}. Delete those pieces there, sync, then make them again.",
-  "@syncLogHeldBook": {
-    "description": "Sync screen above the lanes, and the sync status log: a songbook stays as it is on both sides. One side has other pages than the other, and pieces (cut from the book's PDF) that only one side has can't be placed on the new pages. Side is where the pieces are, such as This device; pieces lists the first few titles.",
-    "placeholders": {
-      "book": {
-        "type": "String",
-        "example": "Real Book"
-      },
-      "side": {
-        "type": "String",
-        "example": "This device"
-      },
-      "pieces": {
-        "type": "String",
-        "example": "Waltz, Polka"
       }
     }
   },
@@ -14168,7 +14076,7 @@
       }
     }
   },
-  "syncWarnClock": "This device’s clock and {name}’s are {minutes} min apart, so \"Newest change wins\" may pick the wrong side. Check both clocks, or continue.",
+  "syncWarnClock": "This device’s clock and {name}’s are {minutes} min apart, so where both sides changed the same thing, the older change may win. Check both clocks, or continue.",
   "@syncWarnClock": {
     "description": "Warning when the two devices’ clocks disagree.",
     "placeholders": {
@@ -14186,343 +14094,13 @@
   "@syncWarnNewFolder": {
     "description": "Warning before the first sync with an empty cloud folder."
   },
+  "syncWarnDoesMore": "Sync has fewer options now, and yours left out or asked about some changes. From now on everything shown here syncs. To keep something out, cancel and tap it in its list.",
+  "@syncWarnDoesMore": {
+    "description": "Asked once before syncing, after an update of the app: options the user had chosen, such as “Ask me”, are gone, and a sync does more than it did with them."
+  },
   "syncContinue": "Continue",
   "@syncContinue": {
     "description": "Button confirming a warning."
-  },
-  "syncMergeEyebrow": "BOTH SIDES DIFFER",
-  "@syncMergeEyebrow": {
-    "description": "Merge dialog: small caps label above the title."
-  },
-  "syncMergeSectionTitle": "{title} · {part}",
-  "@syncMergeSectionTitle": {
-    "description": "Merge dialog title for a part of a score.",
-    "placeholders": {
-      "title": {
-        "type": "String",
-        "example": "Clair de Lune"
-      },
-      "part": {
-        "type": "String",
-        "example": "annotations"
-      }
-    }
-  },
-  "syncMergeSetlistTitle": "Setlist {name}",
-  "@syncMergeSetlistTitle": {
-    "description": "Merge dialog title.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Spring concert"
-      }
-    }
-  },
-  "syncMergeLibraryTitle": "Library {name}",
-  "@syncMergeLibraryTitle": {
-    "description": "Merge dialog title.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Quartet"
-      }
-    }
-  },
-  "syncMergePaperTitle": "Blank paper {name}",
-  "@syncMergePaperTitle": {
-    "description": "Merge dialog title: one of the user's own blank music papers differs on the two sides.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Studio lesson sheet"
-      }
-    }
-  },
-  "syncMergeDeletedOn": "Deleted {when}",
-  "@syncMergeDeletedOn": {
-    "description": "Merge dialog: when this side deleted it.",
-    "placeholders": {
-      "when": {
-        "type": "String",
-        "example": "4 Dec 2026 19:42"
-      }
-    }
-  },
-  "syncMergeDoesntHave": "Doesn’t have it",
-  "@syncMergeDoesntHave": {
-    "description": "Merge dialog: this side doesn’t have the score or group."
-  },
-  "syncMergePages": "{count, plural, =1{1 page} other{{count} pages}}",
-  "@syncMergePages": {
-    "description": "Merge dialog / which-score dialog: a score’s page count.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "6"
-      }
-    }
-  },
-  "syncMergeInk": "{items, plural, =1{1 mark} other{{items} marks}} on {pages, plural, =1{1 page} other{{pages} pages}}",
-  "@syncMergeInk": {
-    "description": "Merge dialog: how much ink a side has.",
-    "placeholders": {
-      "items": {
-        "type": "int",
-        "example": "41"
-      },
-      "pages": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
-  "syncMergeNote": "The side you pick replaces the other’s version. Skip leaves both as they are.",
-  "@syncMergeNote": {
-    "description": "Merge dialog: explanation above the buttons."
-  },
-  "syncMergeApplyAll": "Use this answer for every remaining difference",
-  "@syncMergeApplyAll": {
-    "description": "Merge dialog checkbox."
-  },
-  "syncMergeUseThis": "Use this device",
-  "@syncMergeUseThis": {
-    "description": "Merge dialog button."
-  },
-  "syncMergeUseOther": "Use {name}",
-  "@syncMergeUseOther": {
-    "description": "Merge dialog button.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Studio iPad"
-      }
-    }
-  },
-  "syncMergeSkip": "Skip",
-  "@syncMergeSkip": {
-    "description": "Merge dialog button: leave both as they are."
-  },
-  "syncMergeOlder": "Older",
-  "@syncMergeOlder": {
-    "description": "Merge dialog: tag on the side whose version changed first."
-  },
-  "syncMergeRowChanged": "Last changed",
-  "@syncMergeRowChanged": {
-    "description": "Merge dialog table row: when each side last changed it."
-  },
-  "syncMergeUnknown": "Unknown",
-  "@syncMergeUnknown": {
-    "description": "Merge dialog table: this side’s change date isn’t known."
-  },
-  "syncMergeRowPages": "Pages",
-  "@syncMergeRowPages": {
-    "description": "Merge dialog table row: the score’s page count."
-  },
-  "syncMergeRowName": "Name",
-  "@syncMergeRowName": {
-    "description": "Merge dialog table row: the setlist’s or library’s name."
-  },
-  "syncMergeRowScores": "Scores",
-  "@syncMergeRowScores": {
-    "description": "Merge dialog table row: the scores in a setlist or library."
-  },
-  "syncMergeRowInk": "Annotations",
-  "@syncMergeRowInk": {
-    "description": "Merge dialog table row: the ink, text and stamps on the pages."
-  },
-  "syncMergeRowOther": "Other settings",
-  "@syncMergeRowOther": {
-    "description": "Merge dialog table row: settings that differ but have no row of their own."
-  },
-  "syncMergeDifferent": "Different",
-  "@syncMergeDifferent": {
-    "description": "Merge dialog table: this side’s value differs (no details to show)."
-  },
-  "syncMergeRowLinks": "Links",
-  "@syncMergeRowLinks": {
-    "description": "Merge dialog table row: the score’s links."
-  },
-  "syncMergeRowButtons": "Buttons",
-  "@syncMergeRowButtons": {
-    "description": "Merge dialog table row: the score’s action buttons."
-  },
-  "syncMergeRowPdf": "PDF file",
-  "@syncMergeRowPdf": {
-    "description": "Merge dialog table row: the score’s PDF file."
-  },
-  "syncMergeRowMidiOnOpen": "Sent when it opens",
-  "@syncMergeRowMidiOnOpen": {
-    "description": "Merge dialog table row: MIDI messages sent when the score opens."
-  },
-  "syncMergeRowMidiTrigger": "Opens it",
-  "@syncMergeRowMidiTrigger": {
-    "description": "Merge dialog table row: the MIDI message that opens the score."
-  },
-  "syncMergeRowAudio": "Audio",
-  "@syncMergeRowAudio": {
-    "description": "Merge dialog table row: the ticked audio’s name."
-  },
-  "syncMergeRowCues": "Page cues",
-  "@syncMergeRowCues": {
-    "description": "Merge dialog table row: the audio track’s page cues."
-  },
-  "syncMergeSetUp": "Set up",
-  "@syncMergeSetUp": {
-    "description": "Merge dialog table: this side has the setting (metronome, tuner, trigger…)."
-  },
-  "syncMergeListed": "{count}: {names}",
-  "@syncMergeListed": {
-    "description": "Merge dialog table: a count followed by the first few names, e.g. “3 tags: Piano, Recital, Jazz”.",
-    "placeholders": {
-      "count": {
-        "type": "String",
-        "example": "3 tags"
-      },
-      "names": {
-        "type": "String",
-        "example": "Piano, Recital, Jazz"
-      }
-    }
-  },
-  "syncMergeTagCount": "{count, plural, =1{1 tag} other{{count} tags}}",
-  "@syncMergeTagCount": {
-    "description": "Merge dialog table: how many tags.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeValueCount": "{count, plural, =1{1 value} other{{count} values}}",
-  "@syncMergeValueCount": {
-    "description": "Merge dialog table: how many category values.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeLibraryCount": "{count, plural, =1{1 library} other{{count} libraries}}",
-  "@syncMergeLibraryCount": {
-    "description": "Merge dialog table: how many libraries the score is in.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeBookmarkCount": "{count, plural, =1{1 bookmark} other{{count} bookmarks}}",
-  "@syncMergeBookmarkCount": {
-    "description": "Merge dialog table: how many bookmarks.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeLinkCount": "{count, plural, =1{1 link} other{{count} links}}",
-  "@syncMergeLinkCount": {
-    "description": "Merge dialog table: how many links.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeButtonCount": "{count, plural, =1{1 button} other{{count} buttons}}",
-  "@syncMergeButtonCount": {
-    "description": "Merge dialog table: how many action buttons.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
-  "@syncMergeNoteCount": {
-    "description": "Merge dialog table: how many practice notes.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeMessageCount": "{count, plural, =1{1 message} other{{count} messages}}",
-  "@syncMergeMessageCount": {
-    "description": "Merge dialog table: how many MIDI messages.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeCueCount": "{count, plural, =1{1 cue} other{{count} cues}}",
-  "@syncMergeCueCount": {
-    "description": "Merge dialog table: how many page cues.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeSettingCount": "{count, plural, =1{1 setting of its own} other{{count} settings of its own}}",
-  "@syncMergeSettingCount": {
-    "description": "Merge dialog table: how many display options the score sets for itself.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeStars": "{count, plural, =1{1 star} other{{count} stars}}",
-  "@syncMergeStars": {
-    "description": "Merge dialog table: the score’s rating.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeDifficulty": "{level} of 5",
-  "@syncMergeDifficulty": {
-    "description": "Merge dialog table: the score’s difficulty (1–5).",
-    "placeholders": {
-      "level": {
-        "type": "int"
-      }
-    }
-  },
-  "syncMergeFileSize": "{size} MB",
-  "@syncMergeFileSize": {
-    "description": "Merge dialog table: a file’s size in megabytes.",
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "2.4"
-      }
-    }
-  },
-  "syncWhichTitle": "Which score is this?",
-  "@syncWhichTitle": {
-    "description": "Dialog title when several scores could be the same piece."
-  },
-  "syncWhichBody": "{title} on {side} has the same PDF as these. Pick the one that’s the same piece.",
-  "@syncWhichBody": {
-    "description": "Which-score dialog body.",
-    "placeholders": {
-      "title": {
-        "type": "String",
-        "example": "Clair de Lune"
-      },
-      "side": {
-        "type": "String",
-        "example": "this device"
-      }
-    }
-  },
-  "syncWhichNone": "None of these",
-  "@syncWhichNone": {
-    "description": "Which-score dialog button: none is the same piece."
   },
   "syncRoleHost": "Host",
   "@syncRoleHost": {
@@ -14888,9 +14466,9 @@
       }
     }
   },
-  "syncLanesHint": "Each lane is one kind of change. Tap a lane’s name to leave it out; tap what crosses to see every score and leave single ones out.",
-  "@syncLanesHint": {
-    "description": "Sync screen: hint under the heading explaining the lanes."
+  "syncLanesTip": "Each lane is one kind of change. Tap what crosses to see every score and leave single ones out. Tap Annotations, Audio or To the Trash to leave all of it out.",
+  "@syncLanesTip": {
+    "description": "Sync screen: hint under the heading explaining the lanes. Annotations, Audio and To the Trash are syncLaneAnnotations, syncLaneAudio and syncLaneTrash."
   },
   "syncHintDismiss": "Got it",
   "@syncHintDismiss": {
@@ -14949,10 +14527,6 @@
   "syncLaneNothing": "Nothing crosses this way",
   "@syncLaneNothing": {
     "description": "Lane list: shown when this direction has nothing in this lane."
-  },
-  "syncLaneAnswerAll": "Answer them all the same way, or one by one below:",
-  "@syncLaneAnswerAll": {
-    "description": "Lane list: above the buttons answering every question in the lane."
   },
   "recoveryTitle": "Your library didn’t open",
   "@recoveryTitle": {

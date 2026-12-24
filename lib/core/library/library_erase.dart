@@ -19,7 +19,7 @@ extension _LibraryErase on Library {
       Library.filesReplacing?.call();
       _delete(files);
     }
-    for (final kind in ['marks', 'ink', 'score', 'practice']) {
+    for (final kind in ['marks', 'ink', 'score', 'practice', 'pages']) {
       AppStorage.remove('$kind/${s.id}');
     }
   }

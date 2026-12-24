@@ -1,4 +1,5 @@
 import '../../../core/library/library.dart';
+import '../../../core/library/page_ids.dart';
 import '../../../core/models/score.dart';
 import '../../../core/models/score_section.dart';
 import '../../../core/storage/app_storage.dart';
@@ -85,8 +86,7 @@ class SectionReader {
       ScoreSection.annotations: v(
         ScoreSection.annotations,
         _ink(docs.read('ink/$id')),
-        // Worked out now, off the screen's isolate.
-      )..inkKeys,
+      ),
       ScoreSection.audio: v(
         ScoreSection.audio,
         await _track(s, (practice['track'] as Map?)?.cast()),
@@ -103,6 +103,7 @@ class SectionReader {
       if (s.isItem) 'item': {'parent': s.parent, 'from': s.from, 'to': s.to},
       if (!s.isItem && f != null && f.startsWith('asset:')) 'asset': f,
       'pdf': ?pdf?.toJson(),
+      if (!s.isItem) 'ids': ?PageIds.read(docs.read('pages/${s.id}'), s.pages),
     };
   }
 
