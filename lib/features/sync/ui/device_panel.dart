@@ -41,7 +41,7 @@ class _DevicePanelState extends State<DevicePanel> {
   }
 
   bool get _busy =>
-      _host.phase == HostPhase.connected ||
+      _host.phase == HostPhase.connected && !_host.settled ||
       _host.phase == HostPhase.request ||
       _joiner.busy;
 

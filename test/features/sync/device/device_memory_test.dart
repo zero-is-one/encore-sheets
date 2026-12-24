@@ -9,6 +9,7 @@ import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/sync/device/connection.dart';
+import 'package:encore_sheets/features/sync/device/device_host.dart';
 import 'package:encore_sheets/features/sync/device/device_joiner.dart';
 import 'package:encore_sheets/features/sync/device/protocol.dart';
 import 'package:encore_sheets/features/sync/device/remote_peer.dart';
@@ -243,6 +244,49 @@ void main() {
     await joiner.cancel();
     joiner.dispose();
     await host.close();
+  });
+
+  /// This device joined to a host that has the same library: itself.
+  Future<(DeviceHost, DeviceJoiner)> joined() async {
+    final (a, b) = pipe();
+    final host = DeviceHost()..phase = HostPhase.waiting;
+    final joiner = DeviceJoiner();
+    unawaited(host.accept(a));
+    await joiner.join(b);
+    host.decide(ok: true);
+    while (host.session == null) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    return (host, joiner);
+  }
+
+  test('two devices that match already: done, on both', () async {
+    final (host, joiner) = await joined();
+    var heard = 0;
+    host.addListener(() => heard++);
+    expect(host.settled, isFalse);
+    await host.session!.prepare();
+    expect(host.session!.preview!.changes, 0);
+    expect(host.settled, isTrue);
+    expect(heard, 1);
+    // Options may still be changed.
+    expect(joiner.phase, JoinPhase.syncing);
+    await host.finish();
+    await Future<void>.delayed(Duration.zero);
+    expect(joiner.phase, JoinPhase.done);
+    expect(joiner.failure, isNull);
+    joiner.dispose();
+  });
+
+  test('a finished sync isn\'t under way any more', () async {
+    final (host, joiner) = await joined();
+    await host.session!.prepare();
+    await host.session!.run(Prompter());
+    expect(host.session!.phase, SyncPhase.done);
+    expect(host.phase, HostPhase.connected);
+    expect(host.settled, isTrue);
+    await host.finish();
+    joiner.dispose();
   });
 
   test('joining: the screen stays on while the host syncs', () async {

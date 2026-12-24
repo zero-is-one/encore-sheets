@@ -72,6 +72,7 @@ Future<void> pumpShores(
   Size size, {
   SyncPeer? peer,
   SyncOptions? options,
+  VoidCallback? onNothing,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -88,6 +89,7 @@ Future<void> pumpShores(
             mode: SyncMode.backup,
             prefs: prefs,
             otherIcon: TablerIcons.archive,
+            onNothing: onNothing,
             prompter: () => DialogPrompter(context, other: 'Old backup'),
           ),
         ),
@@ -138,6 +140,22 @@ void main() {
       },
     );
   }
+
+  testWidgets('with nothing to sync, another device is told so', (
+    tester,
+  ) async {
+    Library.shared = Library.fromJson({'scores': <Object?>[]});
+    var done = 0;
+    await pumpShores(
+      tester,
+      const Size(600, 960),
+      peer: _Peer()..same = true,
+      onNothing: () => done++,
+    );
+    expect(find.text('Up to date'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    expect(done, 1);
+  });
 
   testWidgets('a lane lists its scores, in a short window too', (tester) async {
     await pumpShores(tester, const Size(700, 420));

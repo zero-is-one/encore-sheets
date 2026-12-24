@@ -100,6 +100,7 @@ class _HostViewState extends State<HostView> {
             onAsking: _host.asking,
           ),
           onAgain: () => unawaited(_host.finish()),
+          onNothing: () => unawaited(_host.finish()),
         );
       }
       return Center(

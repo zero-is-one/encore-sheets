@@ -227,6 +227,15 @@ class SyncSession extends ChangeNotifier {
           !peer.readOnly &&
           options.direction != SyncDirection.toThis);
 
+  /// Both sides were read, and a sync has nothing to do.
+  bool get upToDate {
+    final plan = preview;
+    return phase == SyncPhase.ready &&
+        plan != null &&
+        plan.changes + plan.unanswered == 0 &&
+        !mayFindMore;
+  }
+
   /// Reads the other side, then this one (reading the other side may add
   /// scores here: files dropped into a cloud folder).
   Future<void> _read() async {

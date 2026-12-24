@@ -42,6 +42,7 @@ class ShoresView extends StatefulWidget {
     this.prefs,
     this.onAgain,
     this.onSignIn,
+    this.onNothing,
     this.seesAllFiles = true,
     super.key,
   });
@@ -63,6 +64,9 @@ class ShoresView extends StatefulWidget {
 
   /// Signs the account in again, offered when the sync failed for that.
   final VoidCallback? onSignIn;
+
+  /// Done, with nothing to sync: another device waits to hear it.
+  final VoidCallback? onNothing;
 
   /// Narrower than this, the shores sit above the lanes.
   static const stackBelow = 1000.0;
@@ -395,16 +399,31 @@ class _ShoresViewState extends State<ShoresView> {
             onChanged: _set,
           ),
         ),
-        AmberButton(
-          label: !ready
-              ? l10n.syncReadingShort
-              : none
-              ? (_s.mayFindMore ? l10n.syncTitle : l10n.syncNothingToSync)
-              : l10n.syncChangesButton(changes + waiting),
-          icon: TablerIcons.refresh,
-          height: 52,
-          onTap: ready && (!none || _s.mayFindMore) ? _sync : null,
-        ),
+        if (_s.upToDate && widget.onNothing != null) ...[
+          Text(
+            l10n.syncNothingToSync,
+            style: EncoreText.sans(
+              size: TextSize.body,
+              color: EncoreColors.emerald,
+            ),
+          ),
+          AmberButton(
+            label: l10n.commonDone,
+            icon: TablerIcons.check,
+            height: 52,
+            onTap: widget.onNothing,
+          ),
+        ] else
+          AmberButton(
+            label: !ready
+                ? l10n.syncReadingShort
+                : none
+                ? (_s.mayFindMore ? l10n.syncTitle : l10n.syncNothingToSync)
+                : l10n.syncChangesButton(changes + waiting),
+            icon: TablerIcons.refresh,
+            height: 52,
+            onTap: ready && (!none || _s.mayFindMore) ? _sync : null,
+          ),
       ],
     );
   }
