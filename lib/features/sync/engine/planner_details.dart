@@ -17,10 +17,28 @@ extension on Planner {
     );
   }
 
-  /// Settles the details of [a] here and [b] there. The fields and marks, the
-  /// values in each category, and the metronome and tuner each go by the side
-  /// that changed them since the last sync; asked about or mirrored, they go together. On
-  /// different [pages], the marks go with the pages they're on.
+  /// What each kind of mark on [a] here and [b] there was after the last
+  /// sync; [was]: their other details.
+  PieceWas _marksWere(SideScore a, SideScore b, PieceWas was) {
+    (String, Pieces) now(SideScore s) {
+      final data = s.sections[ScoreSection.details]?.data;
+      return (detailsPieces(data)['marks'] ?? '', markPieces(data));
+    }
+
+    return partsWere(
+      _paired.contains(a.uid) ? null : memory?.scores[a.uid],
+      SyncMemory.markParts,
+      was('marks'),
+      now(a),
+      now(b),
+    );
+  }
+
+  /// Settles the details of [a] here and [b] there. The fields, each kind of
+  /// mark ([markKind]), the values in each category, and the metronome and
+  /// tuner each go by the side that changed them since the last sync; asked
+  /// about or mirrored, they go together. On different [pages], the marks go
+  /// with the pages they're on.
   Future<void> _details(
     SideScore a,
     SideScore b,
@@ -38,16 +56,36 @@ extension on Planner {
         ? await _settle(a, section, va, vb, edited: changed ?? edited)
         : null;
 
-    final body = ['fields', if (pages.same) 'marks'];
     final SyncSide? winner;
     final SyncSide? practice;
     final values = <String, SyncSide>{};
+    final kinds = <String, SyncSide>{};
     final sorted = {
       ...pa.keys,
       ...pb.keys,
     }.where((n) => n.startsWith(categoryValuesPiece));
     if (_piecewise) {
-      winner = await settle(body, Planner._onlyChangedIn(body, was, pa, pb));
+      const fields = ['fields'];
+      winner = await settle(
+        fields,
+        Planner._onlyChangedIn(fields, was, pa, pb),
+      );
+      if (pages.same) {
+        final marksWere = _marksWere(a, b, was);
+        final (ma, mb) = (markPieces(va?.data), markPieces(vb?.data));
+        for (final kind in {...ma.keys, ...mb.keys}) {
+          if (ma[kind] == mb[kind]) continue;
+          final changed = Planner._pieceFrom(kind, marksWere, ma, mb);
+          final from = await _settle(
+            a,
+            section,
+            va,
+            vb,
+            edited: changed ?? edited,
+          );
+          if (from != null) kinds[kind] = from;
+        }
+      }
       practice = await settle(const [
         'practice',
       ], Planner._pieceFrom('practice', was, pa, pb));
@@ -58,7 +96,7 @@ extension on Planner {
         }
       }
     } else {
-      final all = [...body, 'practice', ...sorted];
+      final all = ['fields', if (pages.same) 'marks', 'practice', ...sorted];
       winner = await settle(all, Planner._onlyChangedIn(all, was, pa, pb));
       practice = winner;
     }
@@ -70,8 +108,10 @@ extension on Planner {
       if (!writable(side)) continue;
       final own = of(side);
       final from = winner ?? side;
+      final whose = kinds.values.toSet();
       final marks = pages.same
-          ? from
+          // The pages' zooms come along when they're all of one side.
+          ? (whose.length == 1 ? whose.single : from)
           : pages.held
           ? side
           : pages.from!;
@@ -80,6 +120,17 @@ extension on Planner {
       if (marks != from) {
         data.remove('marks');
         if (dataOf(marks)['marks'] case final m?) data['marks'] = m;
+      }
+      if (whose.length > 1) {
+        Map<Object?, Object?> marksOn(SyncSide s) =>
+            (dataOf(s)['marks'] as Map?) ?? const {};
+        data['marks'] = {
+          for (final e in marksOn(marks).entries)
+            if (!kinds.containsKey(markKind('${e.key}'))) e.key: e.value,
+          for (final MapEntry(key: kind, value: of) in kinds.entries)
+            for (final e in marksOn(of).entries)
+              if (markKind('${e.key}') == kind) e.key: e.value,
+        };
       }
       if (played != from) {
         // In its own key: the fields may bring another.
@@ -109,6 +160,7 @@ extension on Planner {
         ?winner,
         ?practice,
         ...values.values,
+        ...kinds.values,
         if (!pages.same && pa['marks'] != pb['marks']) marks,
       };
       final at = whole.length == 1 && whole.single != side

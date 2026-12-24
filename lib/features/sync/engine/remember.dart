@@ -62,6 +62,13 @@ SyncMemory remembered({
       next
         ..removeWhere((name, _) => name.startsWith('${section.name}/'))
         ..addAll(rememberedPieces(section.name, old: old, a: a, b: b));
+      if (section == ScoreSection.details) {
+        const parts = SyncMemory.markParts;
+        final whole = next['${section.name}/marks'];
+        next
+          ..removeWhere((name, _) => name.startsWith('$parts/'))
+          ..addAll(rememberedParts(parts, whole, [a, b, old]));
+      }
     }
     if (next.isNotEmpty) out.scores[uid] = next;
   }

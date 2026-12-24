@@ -31,13 +31,14 @@ class SyncMemory {
   /// a part ([Pieces]). With [ink] there, the
   /// annotations are known: each page and the score's layers have a part of
   /// their own ([inkPart]), one that's missing is empty, and a null one
-  /// isn't known.
+  /// isn't known. The kinds of marks are kept as [markParts] ([partsOf]).
   final Map<String, Map<String, String?>> scores;
 
   /// [groupPart] → fingerprint, and those of its pieces ([Pieces]).
   final Map<String, String> groups;
 
   static const ink = 'ink';
+  static const markParts = 'marks';
 
   /// The linked track without its file, as compared when files aren't sent.
   static const audioSettings = 'audioSettings';
@@ -149,6 +150,10 @@ Map<String, String?> _partsOf(SideScore s, SideScore? like) {
         out[section.name] = v.shortKey;
         for (final e in sectionPiecesOf(section, v).entries) {
           out['${section.name}/${e.key}'] = e.value;
+        }
+        if (section == ScoreSection.details) {
+          final marks = out['${section.name}/marks'] ?? '';
+          out.addAll(partsOf(SyncMemory.markParts, marks, markPieces(v.data)));
         }
     }
   }

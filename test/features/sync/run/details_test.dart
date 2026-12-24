@@ -83,6 +83,60 @@ void main() {
     });
   });
 
+  /// A bookmark on the last page, called [title].
+  void mark(String title) => ScoreMarks.of(d.score.id)
+    ..bookmarks.add(
+      Bookmark(title: title, start: 2, color: const Color(0xFF884422)),
+    )
+    ..changed();
+  void note(String text) => ScoreMarks.of(d.score.id)
+    ..notes.add(PracticeNote(text: text))
+    ..changed();
+
+  test('marks made on one device and a title corrected on another are both '
+      'kept', () async {
+    await both(onA: () => mark('Coda'), onB: rename);
+    await everywhere((name) {
+      expect(d.score.title, 'New', reason: name);
+      expect(ScoreMarks.of(d.score.id).bookmarks, hasLength(1), reason: name);
+    });
+    // The other way round.
+    d.lib.update(d.score.copyWith(title: 'Newer'));
+    await d.on('a');
+    note('Slower');
+    await d.sync();
+    await everywhere((name) {
+      expect(d.score.title, 'Newer', reason: name);
+      expect(ScoreMarks.of(d.score.id).notes, hasLength(1), reason: name);
+    });
+  });
+
+  test('a note and a bookmark of two devices are both kept, and a bookmark '
+      'deleted stays so', () async {
+    await both(
+      first: () => mark('Coda'),
+      onA: () => note('Slower'),
+      onB: () => ScoreMarks.of(d.score.id)
+        ..bookmarks.clear()
+        ..buttons.add(
+          PageButton(
+            page: 1,
+            at: const Offset(.5, .5),
+            label: 'Next',
+            action: ButtonAction.page,
+          ),
+        )
+        ..changed(),
+    );
+    await everywhere((name) {
+      final marks = ScoreMarks.of(d.score.id);
+      expect(marks.notes.single.text, 'Slower', reason: name);
+      expect(marks.bookmarks, isEmpty, reason: name);
+      expect(marks.buttons, hasLength(1), reason: name);
+    });
+    expect((await d.sync()).report, (here: 0, there: 0, kept: 0));
+  });
+
   test('a page zoomed is no edit', () async {
     await both(
       onA: () {

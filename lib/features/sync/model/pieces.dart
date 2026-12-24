@@ -132,6 +132,58 @@ Map<String, String?>? _known(
   };
 }
 
+/// What the pieces of a piece were ('' : empty), by what's remembered
+/// ([old]). They're kept as [group], apart from the other pieces, with the
+/// fingerprint of the [whole] they're of: an older version of the app, which
+/// doesn't know them, may have remembered another since. Then they're those
+/// of the side that still has the [whole] (null: not known), [a] or [b].
+PieceWas partsWere(
+  Map<String, String?>? old,
+  String group,
+  String? whole,
+  (String, Pieces) a,
+  (String, Pieces) b,
+) {
+  final Map<String, String?> known;
+  if (whole == null) {
+    return (_) => null;
+  } else if (whole.isEmpty) {
+    known = const {};
+  } else if (old?['$group/'] == whole) {
+    known = _piecesIn(old!, '$group/');
+  } else if (whole == a.$1) {
+    known = a.$2;
+  } else if (whole == b.$1) {
+    known = b.$2;
+  } else {
+    return (_) => null;
+  }
+  return (piece) => known[piece] ?? '';
+}
+
+/// The pieces [parts] of [whole], as [partsWere] finds them in [group].
+Pieces partsOf(String group, String whole, Pieces parts) => {
+  if (whole.isNotEmpty) ...{
+    '$group/': whole,
+    for (final e in parts.entries) '$group/${e.key}': e.value,
+  },
+};
+
+/// What to remember as [group]: the pieces of [whole], from the first of
+/// [known] that has them.
+Map<String, String?> rememberedParts(
+  String group,
+  String? whole,
+  List<Map<String, String?>?> known,
+) {
+  if (whole == null || whole.isEmpty) return const {};
+  final from = known.where((m) => m?['$group/'] == whole).firstOrNull;
+  return {
+    for (final e in (from ?? const <String, String?>{}).entries)
+      if (e.key.startsWith('$group/')) e.key: e.value,
+  };
+}
+
 Map<String, String?> _piecesIn(Map<String, String?> m, String prefix) => {
   for (final e in m.entries)
     if (e.key.startsWith(prefix)) e.key.substring(prefix.length): e.value,

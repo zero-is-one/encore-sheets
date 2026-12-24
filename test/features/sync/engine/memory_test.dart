@@ -42,6 +42,67 @@ void main() {
     expect(both.byClock, hasLength(1));
   });
 
+  test('what kinds of marks changed is told with what an older version of the '
+      'app remembers', () async {
+    SideScore side(Map<String, Object?> marks, int day) => score(
+      'a',
+      parts: {
+        ScoreSection.details: {'title': 'Piece', 'marks': marks},
+      },
+      times: {ScoreSection.details: day},
+    );
+    Map<String, Object?> kind(String kind, String title) => {
+      kind: [
+        {'title': title},
+      ],
+    };
+    Object? marks(Snapshot s) =>
+        (s.scores['a']!.sections[ScoreSection.details]!.data! as Map)['marks'];
+
+    final first = {...kind('bookmarks', 'Coda'), ...kind('notes', 'Slow')};
+    final base = snap([side(first, 1)]);
+    final memory = (await sync(base, base)).memory;
+    expect(memory.part('a', 'marks/notes'), isNotNull);
+    // It drops the pieces it doesn't know only with the part they're of.
+    final older = SyncMemory(
+      scores: {
+        'a': {
+          for (final e in memory.scores['a']!.entries)
+            if (!e.key.startsWith('marks/')) e.key: e.value,
+        },
+      },
+    );
+    final noted = {...first, ...kind('notes', 'Slower')};
+    final there = snap([side(noted, 5)]);
+    for (final m in [memory, older]) {
+      // Deleted here, by a clock that's behind.
+      final here = snap([side(kind('notes', 'Slow'), 2)]);
+      final one = await sync(here, base, memory: m);
+      expect(marks(one.there), kind('notes', 'Slow'));
+    }
+    final both = await sync(
+      snap([side(kind('notes', 'Slow'), 2)]),
+      there,
+      memory: memory,
+    );
+    for (final s in [both.here, both.there]) {
+      expect(marks(s), kind('notes', 'Slower'));
+    }
+    // It synced since: the pieces left are of marks from before.
+    final now = (await sync(there, there)).memory;
+    final since = SyncMemory(
+      scores: {
+        'a': {
+          ...now.scores['a']!,
+          for (final e in memory.scores['a']!.entries)
+            if (e.key.startsWith('marks/')) e.key: e.value,
+        },
+      },
+    );
+    final r = await sync(there, snap([side(first, 3)]), memory: since);
+    expect(marks(r.here), first);
+  });
+
   test('a deletion wins over a score unchanged since', () async {
     final memory = await synced();
     // Its clock dates the deletion before the marks.
