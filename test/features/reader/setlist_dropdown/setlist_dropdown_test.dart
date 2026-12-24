@@ -264,7 +264,7 @@ void main() {
       greaterThanOrEqualTo(tester.getBottomLeft(title).dy),
     );
     expect(_button('4 stars of 5'), findsOneWidget);
-    expect(_button('Difficulty 2 of 3'), findsOneWidget);
+    expect(_button('Difficulty 2 of 5'), findsOneWidget);
   });
 
   testWidgets('Share setlist shares the whole setlist', (tester) async {

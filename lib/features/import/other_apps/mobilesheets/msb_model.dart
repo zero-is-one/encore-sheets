@@ -69,7 +69,7 @@ class MsSong {
   /// Comma-separated keywords.
   final String keywords;
 
-  /// 0 (none) to 3, and 0–5 stars.
+  /// 0 (none) to 5, and 0–5 stars.
   final int difficulty;
   final int stars;
 
