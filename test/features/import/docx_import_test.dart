@@ -13,6 +13,7 @@ import 'package:encore_sheets/features/import/job/import_units.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:pdfrx/pdfrx.dart';
 import 'package:xml/xml.dart';
 
 const _w =
@@ -114,6 +115,8 @@ String textOf(DocParagraph p) =>
     p.inlines.whereType<DocText>().map((t) => t.text).join();
 
 void main() {
+  setUpAll(pdfrxInitialize);
+
   group('parseDocx', () {
     test('reads text, run styles, page size and the title', () {
       final d = parseDocx(
@@ -322,6 +325,74 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('a cropped picture shows only the part kept', () async {
+      // Green along the top, below it red on the left and blue on the
+      // right: the crop keeps the blue.
+      final picture = img.Image(width: 400, height: 200);
+      for (final p in picture) {
+        final (r, g, b) = p.y < 50
+            ? (0, 255, 0)
+            : p.x < 200
+            ? (255, 0, 0)
+            : (0, 0, 255);
+        p.setRgb(r, g, b);
+      }
+      const drawing =
+          '<w:drawing><wp:inline><wp:extent cx="1270000" cy="1270000"/>'
+          '<a:graphic><a:graphicData><a:blipFill><a:blip r:embed="pic1"/>'
+          '<a:srcRect l="50000" t="25000"/></a:blipFill></a:graphicData>'
+          '</a:graphic></wp:inline></w:drawing>';
+      const old =
+          '<w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml" '
+          'style="width:100pt;height:100pt"><v:imagedata r:id="pic1" '
+          'cropleft="32768f" croptop=".25"/></v:shape></w:pict>';
+      for (final content in [drawing, old]) {
+        final pdf = await docxPdf(
+          parseDocx(
+            docx(
+              '<w:p><w:r>$content</w:r></w:p>',
+              media: {'pic1': img.encodePng(picture)},
+            ),
+          ),
+          await DocxFonts.load(),
+        );
+        final doc = await PdfDocument.openData(pdf);
+        addTearDown(doc.dispose);
+        final page = await doc.pages.first.render(
+          fullWidth: doc.pages.first.width,
+          fullHeight: doc.pages.first.height,
+          backgroundColor: 0xFFFFFFFF,
+        );
+        addTearDown(page!.dispose);
+        (int, int, int) at(int x, int y) {
+          final o = (y * page.width + x) * 4;
+          final [b, g, r] = page.pixels.sublist(o, o + 3);
+          return (r, g, b);
+        }
+
+        // How far the picture reaches on the white paper.
+        var (left, top, right, bottom) = (9999, 9999, 0, 0);
+        for (var y = 0; y < page.height; y++) {
+          for (var x = 0; x < page.width; x++) {
+            final (r, g, b) = at(x, y);
+            if (r > 200 && g > 200 && b > 200) continue;
+            if (x < left) left = x;
+            if (x > right) right = x;
+            if (y < top) top = y;
+            if (y > bottom) bottom = y;
+          }
+        }
+        // Its edges are blurred with what's cut off.
+        for (final x in [left + 3, right - 3]) {
+          for (final y in [top + 3, bottom - 3]) {
+            expect(at(x, y), (0, 0, 255), reason: '$content at $x, $y');
+          }
+        }
+        expect(right - left, closeTo(100, 2));
+        expect(bottom - top, closeTo(100, 2));
+      }
     });
 
     test('a long document runs over several pages', () async {
