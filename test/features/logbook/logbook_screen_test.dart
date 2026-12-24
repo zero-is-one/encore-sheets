@@ -1,3 +1,5 @@
+import 'package:encore_sheets/features/logbook/analytics/analytics_stats.dart';
+import 'package:encore_sheets/features/logbook/analytics/analytics_tab.dart';
 import 'package:encore_sheets/features/logbook/logbook_models.dart';
 import 'package:encore_sheets/features/logbook/logbook_screen.dart';
 import 'package:encore_sheets/features/logbook/practice_log.dart';
@@ -46,6 +48,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(PracticeLog.shared.enabled, isTrue);
     expect(find.textContaining('nothing is being recorded'), findsNothing);
+  });
+
+  testWidgets('the figures count sessions of under half a minute', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: AnalyticsTab(
+            logs: [
+              for (var day = 1; day <= 5; day++)
+                DayLog(
+                  date: DateTime(2025, 11, day),
+                  items: [
+                    if (day <= 3)
+                      const PlayEntry(
+                        id: 's1',
+                        title: 'Waltz',
+                        seconds: 25,
+                        views: 1,
+                      ),
+                  ],
+                  setlists: const [],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final stats = find.byType(AnalyticsStats);
+    Finder figure(String text) =>
+        find.descendant(of: stats, matching: find.text(text));
+    expect(figure('1m'), findsOneWidget);
+    expect(figure('3 of 5'), findsOneWidget);
   });
 
   testWidgets('a goal opens to its results and editor', (tester) async {

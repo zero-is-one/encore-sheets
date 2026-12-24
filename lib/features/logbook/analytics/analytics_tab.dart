@@ -131,7 +131,13 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
           ],
         ),
         const SizedBox(height: 16),
-        AnalyticsStats(values: values, measure: _measure),
+        AnalyticsStats(
+          values: [
+            for (final l in logs)
+              l.exactTotal(_subject, _measure, id: _focus?.id),
+          ],
+          measure: _measure,
+        ),
         const SizedBox(height: 16),
         LogbookPanel(
           child: Column(
