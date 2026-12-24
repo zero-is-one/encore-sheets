@@ -127,6 +127,7 @@ extension SyncTexts on AppLocalizations {
       DeviceProblem.version => syncErrVersion,
       DeviceProblem.unreachable => syncErrUnreachable,
       DeviceProblem.failed => syncErrOther(detail),
+      DeviceProblem.ended => syncErrOtherDevice,
     },
     DriveError(:final problem, :final status) => switch (problem) {
       DriveProblem.auth => syncErrAuth,
@@ -146,6 +147,7 @@ extension SyncTexts on AppLocalizations {
     },
     BackupTooNew() => cloudRestoreTooNew,
     SyncConflict() => syncErrConflict,
+    SyncCancelled() => syncLogCancelled,
     _ => syncErrOther(
       '$e'
           .replaceFirst(RegExp(r'^\w*(Exception|Error): '), '')

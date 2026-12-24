@@ -14750,6 +14750,10 @@
   "@syncErrRefused": {
     "description": "Sync error."
   },
+  "syncErrOtherDevice": "The sync stopped on the other device. Its screen shows why.",
+  "@syncErrOtherDevice": {
+    "description": "Sync error on the joining device: the sync failed or was stopped on the other device, whose screen shows the reason."
+  },
   "syncErrBusy": "The other device is busy with another sync.",
   "@syncErrBusy": {
     "description": "Sync error."

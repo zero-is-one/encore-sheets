@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Ez a fájl nem Encore Sheets-mentés.",
   "syncErrNotSyncFolder": "Ebben a mappában más fájlok is vannak. Válassz üres mappát vagy olyat, amelyet szinkronizálásra használsz.",
   "syncErrOther": "Hiba történt: {detail}",
+  "syncErrOtherDevice": "A szinkronizálás leállt a másik eszközön. Az oka annak a képernyőjén látható.",
   "syncErrRefused": "A másik eszköz elutasította.",
   "syncErrStatus": "A szolgáltatás hibával válaszolt ({status}).",
   "syncErrUnreachable": "Nem érhető el. Ellenőrizd a hálózatot.",

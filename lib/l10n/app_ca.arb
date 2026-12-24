@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Aquest fitxer no és una còpia de seguretat d’Encore Sheets.",
   "syncErrNotSyncFolder": "Aquesta carpeta conté altres fitxers. Tria una carpeta buida o una que s’utilitzi per sincronitzar.",
   "syncErrOther": "Alguna cosa ha anat malament: {detail}",
+  "syncErrOtherDevice": "La sincronització s’ha aturat a l’altre dispositiu. La seva pantalla en mostra el motiu.",
   "syncErrRefused": "L’altre dispositiu ho ha rebutjat.",
   "syncErrStatus": "El servei ha respost amb un error ({status}).",
   "syncErrUnreachable": "No s’hi ha pogut accedir. Comprova la xarxa.",

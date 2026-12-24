@@ -867,6 +867,7 @@
   "syncErrNotBackup": "هذا الملف ليس نسخة احتياطية من Encore Sheets.",
   "syncErrNotSyncFolder": "في هذا المجلد ملفات أخرى. اختر مجلدًا فارغًا أو مجلدًا مستخدمًا للمزامنة.",
   "syncErrOther": "حدث خطأ: {detail}",
+  "syncErrOtherDevice": "توقفت المزامنة على الجهاز الآخر. السبب معروض على شاشته.",
   "syncErrRefused": "رفض الجهاز الآخر.",
   "syncErrStatus": "ردّت الخدمة بخطأ ({status}).",
   "syncErrUnreachable": "تعذّر الوصول. تحقّق من الشبكة.",

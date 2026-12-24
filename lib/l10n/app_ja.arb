@@ -867,6 +867,7 @@
   "syncErrNotBackup": "このファイルは Encore Sheets のバックアップではありません。",
   "syncErrNotSyncFolder": "このフォルダには他のファイルがあります。空のフォルダか、同期に使っているフォルダを選んでください。",
   "syncErrOther": "問題が発生しました：{detail}",
+  "syncErrOtherDevice": "相手のデバイスで同期が停止しました。理由は相手の画面に表示されています。",
   "syncErrRefused": "相手のデバイスが拒否しました。",
   "syncErrStatus": "サービスがエラーを返しました（{status}）。",
   "syncErrUnreachable": "接続できませんでした。ネットワークを確認してください。",

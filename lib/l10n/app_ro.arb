@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Fișierul acesta nu e un backup Encore Sheets.",
   "syncErrNotSyncFolder": "Folderul acesta conține alte fișiere. Alege un folder gol sau unul folosit pentru sincronizare.",
   "syncErrOther": "Ceva n-a mers: {detail}",
+  "syncErrOtherDevice": "Sincronizarea s-a oprit pe celălalt dispozitiv. Motivul apare pe ecranul lui.",
   "syncErrRefused": "Celălalt dispozitiv a refuzat.",
   "syncErrStatus": "Serviciul a răspuns cu o eroare ({status}).",
   "syncErrUnreachable": "Nu a putut fi contactat. Verifică rețeaua.",

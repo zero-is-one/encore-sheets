@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Tiedosto ei ole Encore Sheets -varmuuskopio.",
   "syncErrNotSyncFolder": "Kansiossa on muita tiedostoja. Valitse tyhjä kansio tai synkronointiin käytetty kansio.",
   "syncErrOther": "Jokin meni vikaan: {detail}",
+  "syncErrOtherDevice": "Synkronointi pysähtyi toisella laitteella. Syy näkyy sen näytöllä.",
   "syncErrRefused": "Toinen laite kieltäytyi.",
   "syncErrStatus": "Palvelu vastasi virheellä ({status}).",
   "syncErrUnreachable": "Yhteyttä ei saatu. Tarkista verkko.",

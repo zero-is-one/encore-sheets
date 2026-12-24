@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Den fil er ikke en backup fra Encore Sheets.",
   "syncErrNotSyncFolder": "Den mappe indeholder andre filer. Vælg en tom mappe eller en, der bruges til synkronisering.",
   "syncErrOther": "Noget gik galt: {detail}",
+  "syncErrOtherDevice": "Synkroniseringen stoppede på den anden enhed. Årsagen vises på dens skærm.",
   "syncErrRefused": "Den anden enhed afviste.",
   "syncErrStatus": "Tjenesten svarede med en fejl ({status}).",
   "syncErrUnreachable": "Kunne ikke nå den. Tjek netværket.",

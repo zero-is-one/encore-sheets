@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Dat bestand is geen reservekopie van Encore Sheets.",
   "syncErrNotSyncFolder": "Die map bevat andere bestanden. Kies een lege map of een map die voor synchronisatie wordt gebruikt.",
   "syncErrOther": "Er ging iets mis: {detail}",
+  "syncErrOtherDevice": "De synchronisatie is gestopt op het andere apparaat. Op dat scherm staat waarom.",
   "syncErrRefused": "Het andere apparaat weigerde.",
   "syncErrStatus": "De dienst gaf een fout terug ({status}).",
   "syncErrUnreachable": "Kan het niet bereiken. Controleer het netwerk.",

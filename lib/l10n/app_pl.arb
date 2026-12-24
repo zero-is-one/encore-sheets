@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Ten plik nie jest kopią zapasową Encore Sheets.",
   "syncErrNotSyncFolder": "Ten folder zawiera inne pliki. Wybierz pusty folder lub taki, który służy do synchronizacji.",
   "syncErrOther": "Coś poszło nie tak: {detail}",
+  "syncErrOtherDevice": "Synchronizacja zatrzymała się na drugim urządzeniu. Przyczynę widać na jego ekranie.",
   "syncErrRefused": "Drugie urządzenie odmówiło.",
   "syncErrStatus": "Usługa zwróciła błąd ({status}).",
   "syncErrUnreachable": "Nie udało się połączyć. Sprawdź sieć.",

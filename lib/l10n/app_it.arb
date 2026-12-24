@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Quel file non è un backup di Encore Sheets.",
   "syncErrNotSyncFolder": "Quella cartella contiene altri file. Scegli una cartella vuota o una usata per la sincronizzazione.",
   "syncErrOther": "Qualcosa è andato storto: {detail}",
+  "syncErrOtherDevice": "La sincronizzazione si è fermata sull’altro dispositivo. Il motivo è indicato sul suo schermo.",
   "syncErrRefused": "L’altro dispositivo ha rifiutato.",
   "syncErrStatus": "Il servizio ha risposto con un errore ({status}).",
   "syncErrUnreachable": "Impossibile raggiungerlo. Controlla la rete.",

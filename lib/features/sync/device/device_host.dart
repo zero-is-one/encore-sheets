@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/device_id.dart';
 import '../../../core/device_name.dart';
 import '../model/sync_options.dart';
+import '../run/sync_peer.dart' show SyncConflict;
 import '../run/sync_session.dart';
 import 'connection.dart';
 import 'discovery.dart';
@@ -242,7 +243,16 @@ class DeviceHost extends ChangeNotifier {
     };
     if (over && !_doneSent) {
       _doneSent = true;
-      conn.send({'t': 'done', 'ok': s.phase == SyncPhase.done});
+      conn.send({
+        't': 'done',
+        'ok': s.phase == SyncPhase.done,
+        'why': ?switch (s) {
+          SyncSession(phase: SyncPhase.cancelled) => 'cancelled',
+          SyncSession(phase: SyncPhase.failed, failure: SyncConflict()) =>
+            'conflict',
+          _ => null,
+        },
+      });
     }
   }
 

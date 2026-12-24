@@ -867,6 +867,7 @@
   "syncErrNotBackup": "该文件不是 Encore Sheets 备份。",
   "syncErrNotSyncFolder": "该文件夹中有其他文件。请选择空文件夹或用于同步的文件夹。",
   "syncErrOther": "出现问题：{detail}",
+  "syncErrOtherDevice": "同步已在另一台设备上停止。原因显示在该设备的屏幕上。",
   "syncErrRefused": "另一台设备拒绝了。",
   "syncErrStatus": "服务返回了错误（{status}）。",
   "syncErrUnreachable": "无法连接。请检查网络。",

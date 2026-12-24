@@ -867,6 +867,7 @@
   "syncErrNotBackup": "הקובץ הזה אינו גיבוי של Encore Sheets.",
   "syncErrNotSyncFolder": "יש בתיקייה הזו קבצים אחרים. יש לבחור תיקייה ריקה או תיקייה שמשמשת לסנכרון.",
   "syncErrOther": "משהו השתבש: {detail}",
+  "syncErrOtherDevice": "הסנכרון נעצר במכשיר האחר. הסיבה מוצגת במסך שלו.",
   "syncErrRefused": "המכשיר האחר סירב.",
   "syncErrStatus": "השירות השיב בשגיאה ({status}).",
   "syncErrUnreachable": "לא ניתן היה להגיע אליו. יש לבדוק את הרשת.",

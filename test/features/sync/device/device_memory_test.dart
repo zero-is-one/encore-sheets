@@ -289,6 +289,39 @@ void main() {
     joiner.dispose();
   });
 
+  test('a sync stopped on the host: the joining device hears why', () async {
+    final (host, joiner) = await joined();
+    final prepared = host.session!.prepare();
+    host.session!.cancel();
+    await prepared;
+    await Future<void>.delayed(Duration.zero);
+    expect(host.session!.phase, SyncPhase.cancelled);
+    expect(joiner.phase, JoinPhase.failed);
+    expect(joiner.failure, isA<SyncCancelled>());
+    await host.finish();
+    joiner.dispose();
+  });
+
+  test('joining: a host that doesn\'t say why it ended', () async {
+    final (a, b) = pipe();
+    final host = DeviceConnection(a)
+      ..onRequest = (_) async => {'t': 'pair', 'code': '1', 'device': 'st'};
+    final joiner = DeviceJoiner();
+    await joiner.join(b);
+    host.send({'t': 'done', 'ok': false});
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      joiner.failure,
+      isA<DeviceError>().having(
+        (e) => e.problem,
+        'problem',
+        DeviceProblem.ended,
+      ),
+    );
+    joiner.dispose();
+    await host.close();
+  });
+
   test('joining: the screen stays on while the host syncs', () async {
     var awake = false;
     KeepAwake.toggle = (on) async => awake = on;

@@ -37,6 +37,10 @@ enum DeviceProblem {
 
   /// The other device couldn't do what was asked ([DeviceError.detail]).
   failed,
+
+  /// The other device runs the sync, and it ended there; its screen says
+  /// why.
+  ended,
 }
 
 class DeviceError implements Exception {

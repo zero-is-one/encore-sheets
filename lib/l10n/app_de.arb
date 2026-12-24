@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Diese Datei ist kein Backup von Encore Sheets.",
   "syncErrNotSyncFolder": "In diesem Ordner liegen andere Dateien. Wähle einen leeren Ordner oder einen, der für Sync genutzt wird.",
   "syncErrOther": "Etwas ist schiefgelaufen: {detail}",
+  "syncErrOtherDevice": "Der Sync wurde auf dem anderen Gerät beendet. Dort steht auch der Grund.",
   "syncErrRefused": "Das andere Gerät hat abgelehnt.",
   "syncErrStatus": "Der Dienst hat mit einem Fehler geantwortet ({status}).",
   "syncErrUnreachable": "Nicht erreichbar. Prüfe das Netzwerk.",

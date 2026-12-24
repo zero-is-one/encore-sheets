@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Ce fichier n’est pas une sauvegarde Encore Sheets.",
   "syncErrNotSyncFolder": "Ce dossier contient d’autres fichiers. Choisissez un dossier vide ou un dossier utilisé pour la synchro.",
   "syncErrOther": "Un problème est survenu : {detail}",
+  "syncErrOtherDevice": "La synchro s’est arrêtée sur l’autre appareil. Son écran indique pourquoi.",
   "syncErrRefused": "L’autre appareil a refusé.",
   "syncErrStatus": "Le service a répondu par une erreur ({status}).",
   "syncErrUnreachable": "Impossible de le joindre. Vérifiez le réseau.",

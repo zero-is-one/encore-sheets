@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Tento soubor není záloha Encore Sheets.",
   "syncErrNotSyncFolder": "V této složce jsou jiné soubory. Vyber prázdnou složku nebo složku používanou k synchronizaci.",
   "syncErrOther": "Něco se pokazilo: {detail}",
+  "syncErrOtherDevice": "Synchronizace se zastavila na druhém zařízení. Důvod je na jeho obrazovce.",
   "syncErrRefused": "Druhé zařízení odmítlo.",
   "syncErrStatus": "Služba odpověděla chybou ({status}).",
   "syncErrUnreachable": "Nepodařilo se spojit. Zkontroluj síť.",

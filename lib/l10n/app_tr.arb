@@ -867,6 +867,7 @@
   "syncErrNotBackup": "Bu dosya bir Encore Sheets yedeği değil.",
   "syncErrNotSyncFolder": "Bu klasörde başka dosyalar var. Boş bir klasör ya da eşitleme için kullanılan bir klasör seçin.",
   "syncErrOther": "Bir sorun oluştu: {detail}",
+  "syncErrOtherDevice": "Eşitleme diğer cihazda durdu. Nedeni o cihazın ekranında gösteriliyor.",
   "syncErrRefused": "Diğer cihaz reddetti.",
   "syncErrStatus": "Hizmet bir hatayla yanıt verdi ({status}).",
   "syncErrUnreachable": "Ulaşılamadı. Ağı kontrol edin.",
