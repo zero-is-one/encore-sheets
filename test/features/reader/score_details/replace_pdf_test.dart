@@ -113,6 +113,24 @@ void main() {
     expect(EarlierVersions.shared.all, isEmpty);
   });
 
+  test('one that could not be written leaves no earlier version', () async {
+    final s = await added(2);
+    final kept = await replaceScorePdf(s, await choice(3));
+    // Something is in the way of the new file.
+    final path = AppStorage.file(Library.shared.byId(s.id).file!).path;
+    final block = Directory('$path.new.tmp')..createSync();
+    for (var i = 0; i < EarlierVersions.maxPerScore; i++) {
+      await expectLater(
+        replaceScorePdf(s, await choice(1)),
+        throwsA(isA<FileSystemException>()),
+      );
+    }
+    EarlierVersions.shared.trim();
+    expect(EarlierVersions.shared.all, [kept]);
+    block.deleteSync();
+    expect(Library.shared.byId(s.id).pages, 3);
+  });
+
   for (final shift in [0, 1]) {
     test("a new PDF, moved by $shift, drops its pieces' crops too", () async {
       final s = await added(2);
