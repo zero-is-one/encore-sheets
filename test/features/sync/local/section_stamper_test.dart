@@ -9,7 +9,11 @@ import 'package:encore_sheets/features/reader/marks/score_openers.dart';
 import 'package:encore_sheets/features/reader/practice/practice_store.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
+import 'package:flutter/painting.dart' show Rect;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart' show PdfColors;
+import 'package:pdf/widgets.dart' as pw;
+import 'package:pdfrx/pdfrx.dart';
 
 void main() {
   late Directory tmp;
@@ -101,6 +105,31 @@ void main() {
     expect(dated(ScoreSection.midi), isTrue);
     expect(dated(ScoreSection.audio), isFalse);
     expect(at(b.id, ScoreSection.midi), midi);
+  });
+
+  test('systems Reflow finds date nothing, those set by hand do', () async {
+    await pdfrxInitialize();
+    final pages = pw.Document()
+      ..addPage(
+        pw.Page(
+          build: (_) => pw.Container(height: 100, color: PdfColors.black),
+        ),
+      );
+    final doc = await PdfDocument.openData(await pages.save());
+    addTearDown(doc.dispose);
+    final s = Library.shared.scores.first;
+    final marks = ScoreMarks.of(s.id);
+    final before = at(s.id, ScoreSection.details);
+    await marks.detectZones(doc);
+    await AppStorage.flush();
+    final saved = AppStorage.read('marks/${s.id}')!['zones']! as Map;
+    expect(saved['0'], hasLength(1));
+    expect(at(s.id, ScoreSection.details), before);
+    marks
+      ..zones[0] = [const Rect.fromLTWH(0, 0, 1, .5)]
+      ..changed();
+    await AppStorage.flush();
+    expect(at(s.id, ScoreSection.details).isAfter(before), isTrue);
   });
 
   test('a button that follows a page of another score dates nothing', () async {

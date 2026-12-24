@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../sync/local/section_stamper.dart';
 import 'page_analysis.dart';
 
 /// What a score's marks (`ScoreMarks`) keep of how its pages look: the
@@ -12,6 +13,9 @@ mixin ScoreZones on ChangeNotifier {
 
   /// Saves the score's marks and notifies.
   void changed();
+
+  @protected
+  void saveMarks();
 
   /// Reflow: the systems found on each page (page fractions, top to
   /// bottom), detected from the rendered page (see `detectSystems`) or
@@ -108,7 +112,11 @@ mixin ScoreZones on ChangeNotifier {
     } finally {
       if (search == _zoneSearches) {
         endZoneSearch();
-        changed();
+        // Found by looking, they're no edit: dated, they'd win over marks
+        // made on another device.
+        revision++;
+        SectionStamper.quietlySync(saveMarks);
+        notifyListeners();
       }
     }
   }

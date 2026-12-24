@@ -5,7 +5,7 @@ import 'package:encore_sheets/features/reader/practice/practice_store.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/reader/practice/tuning.dart';
 import 'package:encore_sheets/features/reader/score_view/score_layout.dart';
-import 'package:flutter/painting.dart' show Color;
+import 'package:flutter/painting.dart' show Color, Rect;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -135,6 +135,24 @@ void main() {
       expect(marks.buttons, hasLength(1), reason: name);
     });
     expect((await d.sync()).report, (here: 0, there: 0, kept: 0));
+  });
+
+  test('systems found on one device leave what another changed', () async {
+    await both(
+      onA: () {
+        rename();
+        mark('Coda');
+      },
+      onB: () => ScoreMarks.of(d.score.id)
+        ..zones[0] = [const Rect.fromLTWH(0, 0, 1, .5)]
+        ..changed(),
+    );
+    await everywhere((name) {
+      expect(d.score.title, 'New', reason: name);
+      final marks = ScoreMarks.of(d.score.id);
+      expect(marks.bookmarks, hasLength(1), reason: name);
+      expect(marks.zones, hasLength(1), reason: name);
+    });
   });
 
   test('a page zoomed is no edit', () async {
