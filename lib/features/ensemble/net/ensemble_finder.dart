@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:bonsoir/bonsoir.dart';
 
 import '../../../core/net/lan_beacon.dart';
+import '../../../core/net/reachable_address.dart';
 
 /// Where a session may be: an address and port to say hello to.
 typedef EnsembleSpot = ({String address, int port});
@@ -112,7 +113,9 @@ class EnsembleFinder {
               service.resolve(d.serviceResolver);
             case BonsoirDiscoveryServiceResolvedEvent(:final service) ||
                 BonsoirDiscoveryServiceUpdatedEvent(:final service):
-              if (service.hostAddress case final a?) add(a, service.port);
+              if (reachableAddress(service.hostAddresses) case final a?) {
+                add(a, service.port);
+              }
             default:
               break;
           }
