@@ -55,20 +55,21 @@ class ImportFingerprints {
     return null;
   }
 
-  /// The scores [known] by a fingerprint, [between] and a name, by
-  /// fingerprint and name.
-  Map<String, Map<String, Score>> knownByName(String between) {
-    final out = <String, Map<String, Score>>{};
-    for (final key in _uids.keys) {
+  /// The uids of the scores remembered by a fingerprint, [between] and a
+  /// name, by fingerprint and name: also of those deleted since.
+  Map<String, Map<String, String>> uidsByName(String between) {
+    final out = <String, Map<String, String>>{};
+    for (final MapEntry(:key, value: uid) in _uids.entries) {
       final at = key.indexOf(between);
       if (at < 0) continue;
-      final score = known(key);
-      if (score == null) continue;
       (out[key.substring(0, at)] ??= {})[key.substring(at + between.length)] =
-          score;
+          uid;
     }
     return out;
   }
+
+  /// The uids of the scores remembered as made from something.
+  Set<String> get remembered => _uids.values.toSet();
 
   /// [known], or else the score holding a PDF identical to [pdf] if
   /// given.

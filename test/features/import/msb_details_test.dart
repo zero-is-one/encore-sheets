@@ -117,6 +117,7 @@ void main() {
     }
 
     setUp(() async {
+      Library.shared = Library.fromJson({});
       run++;
       a = await fixturePdf(1, label: 'Same A$run');
       b = await fixturePdf(1, label: 'Same B$run');

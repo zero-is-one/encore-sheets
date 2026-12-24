@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/library/library.dart';
 import '../../../../core/library/pdf_pages.dart';
+import '../../../../core/library/pdf_sources.dart';
 import '../../../../core/models/score.dart';
 import '../../../../core/models/score_section.dart';
 import '../../job/import_fingerprints.dart';
@@ -157,67 +158,120 @@ class MsbSource implements OtherAppSource {
         (sameFiles[fingerprint] ??= []).add(song);
       }
     }
-    final remembered = fingerprints.knownByName(_song);
+    final remembered = fingerprints.uidsByName(_song);
+    late final possible = _unsureScores();
+    // Those that may be made of the same files as [score].
+    List<Score> others(Score score) => [
+      for (final s in possible.unsure)
+        if (s.id != score.id &&
+            (s.pages == score.pages || _pagesEdited(s) || _pagesEdited(score)))
+          s,
+    ];
     for (final MapEntry(key: fingerprint, value: songs) in sameFiles.entries) {
-      final names = remembered[fingerprint] ?? const {};
+      final names = remembered[fingerprint] ?? const <String, String>{};
       // The songs each score may be of: remembered by id and title, or else
-      // by one of them, when that leaves a single score.
-      final sure = <int, (Score, List<MsSong>)>{};
-      final likely = <int, (Score, List<MsSong>)>{};
+      // by one of them, when that leaves a single score (deleted ones
+      // count too).
+      final sure = <String, List<MsSong>>{};
+      final likely = <String, List<MsSong>>{};
       final unknown = <MsSong>[];
       for (final song in songs) {
         final exact = names[_name(song)];
         final some = exact != null
-            ? {exact.id: exact}
+            ? {exact}
             : {
-                for (final MapEntry(key: name, value: score) in names.entries)
+                for (final MapEntry(key: name, value: uid) in names.entries)
                   if (name.startsWith('${song.id} ') ||
                       name.substring(name.indexOf(' ') + 1) == _title(song))
-                    score.id: score,
+                    uid,
               };
         if (some.isEmpty) unknown.add(song);
         if (some.length != 1) continue;
-        final score = some.values.single;
-        final claims = exact != null ? sure : likely;
-        (claims[score.id] ??= (score, [])).$2.add(song);
+        ((exact != null ? sure : likely)[some.single] ??= []).add(song);
       }
-      likely.removeWhere((id, _) => sure.containsKey(id));
-      for (final (score, by) in [...sure.values, ...likely.values]) {
-        if (by.length == 1) found[by.single.id] = score;
+      likely.removeWhere((uid, _) => sure.containsKey(uid));
+      final claims = {...sure, ...likely};
+      for (final MapEntry(key: uid, value: by) in claims.entries) {
+        final score = library.scoreByUid(uid);
+        if (by.length != 1 || score == null || library.isTrashed(score.id)) {
+          continue;
+        }
+        final song = by.single;
+        // Known by its title only, which another's may be too.
+        if (!names.keys.any((n) => n.startsWith('${song.id} ')) &&
+            others(score).any((s) => _titled(s, _title(song)))) {
+          continue;
+        }
+        found[song.id] = score;
       }
       // Imported by an earlier version, which remembered the last score
       // only, and not of which song.
       final last = fingerprints.known(fingerprint);
-      if (last == null || names.values.any((s) => s.id == last.id)) continue;
-      final title = last.title.trim().toLowerCase();
-      final left = songs.length == 1 && names.isEmpty
+      if (last == null || names.containsValue(last.uid)) continue;
+      final rest = others(last);
+      final alone = rest.isEmpty && !possible.erased;
+      final left = songs.length == 1 && names.isEmpty && alone
           ? unknown
           : [
               for (final s in unknown)
-                if (_title(s) == title) s,
+                if (_titled(last, _title(s))) s,
             ];
-      if (left.length == 1 && !_hasOther(last, left.single)) {
+      // Its title tells it from the others only while they all have the
+      // ones they came with.
+      if (left.length == 1 &&
+          (rest.isEmpty ||
+              !rest.any((s) => _titled(s, _title(left.single))) &&
+                  ![last, ...rest].any(_maybeRenamed))) {
         found[left.single.id] = last;
       }
     }
     return found;
   }
 
-  /// Whether the library has a score besides [last] that looks like
-  /// [song]'s: its title, and as many pages as the same files make.
-  bool _hasOther(Score last, MsSong song) => library.scores.any(
-    (s) =>
-        s.id != last.id &&
-        !s.isItem &&
-        s.pages == last.pages &&
-        s.title.trim().toLowerCase() == _title(song) &&
-        !library.isTrashed(s.id),
-  );
+  /// The scores, also in the Trash, an earlier version may have put
+  /// together from any files: nothing remembers what they were made from,
+  /// or says they came from elsewhere. [erased]: one erased from the Trash
+  /// may have been such a score too.
+  ({List<Score> unsure, bool erased}) _unsureScores() {
+    final remembered = fingerprints.remembered;
+    bool built(Score s) => switch (PdfSources.shared.firstOf(s.uid)) {
+      // A file imported whole has its name.
+      final from? =>
+        from.origin == PdfOrigin.otherApp &&
+            from.from == OtherApp.mobileSheets.name &&
+            from.name.isEmpty,
+      null => true,
+    };
+    return (
+      unsure: [
+        for (final s in library.scores.followedBy(
+          library.trash.map((t) => t.score),
+        ))
+          if (!s.isItem &&
+              !(s.file?.startsWith('asset:') ?? false) &&
+              !remembered.contains(s.uid) &&
+              built(s))
+            s,
+      ],
+      erased: library.erasedScores.keys.any((id) => !remembered.contains(id)),
+    );
+  }
+
+  /// Whether [score] may have had another title when it was imported: its
+  /// details were edited after the import filled them in.
+  static bool _maybeRenamed(Score score) => switch (score.addedAt) {
+    final added? =>
+      score.editedAt(ScoreSection.details).difference(added) >
+          const Duration(seconds: 10),
+    null => true,
+  };
 
   /// Between a fingerprint and the [_name] of a song made from it.
   static const _song = ' song ';
 
   static String _title(MsSong song) => song.title.trim().toLowerCase();
+  static bool _titled(Score score, String title) =>
+      score.title.trim().toLowerCase() == title;
   static String _name(MsSong song) => '${song.id} ${_title(song)}';
 
   /// Remembers [score] as [song]'s, put together as [plan] says into a PDF
