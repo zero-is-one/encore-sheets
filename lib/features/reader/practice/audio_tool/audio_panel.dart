@@ -151,7 +151,9 @@ class AudioPanel extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  l10n.audioNothingYet,
+                  audioEditable
+                      ? l10n.audioNothingYet
+                      : l10n.practicePinNoAudio,
                   textAlign: TextAlign.center,
                   style: EncoreText.sans(
                     size: TextSize.footnote,
@@ -187,32 +189,35 @@ class AudioPanel extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 8),
-        Row(
-          spacing: 6,
-          children: [
-            // A take would go with a score shared for a session (Ensemble).
-            if ((a.scoreId ?? 0) >= 0) Expanded(child: _RecordButton(audio: a)),
-            Expanded(
-              child: PopOut(
-                end: true,
-                listenable: a,
-                opener: (open, toggle) => _PairButton(
-                  label: l10n.audioAddTrack,
-                  icon: const AppIcon(
-                    TablerIcons.plus,
-                    size: 13,
-                    color: EncoreColors.amber,
+        if (audioEditable) ...[
+          const SizedBox(height: 8),
+          Row(
+            spacing: 6,
+            children: [
+              // A take would go with a score shared for a session (Ensemble).
+              if ((a.scoreId ?? 0) >= 0)
+                Expanded(child: _RecordButton(audio: a)),
+              Expanded(
+                child: PopOut(
+                  end: true,
+                  listenable: a,
+                  opener: (open, toggle) => _PairButton(
+                    label: l10n.audioAddTrack,
+                    icon: const AppIcon(
+                      TablerIcons.plus,
+                      size: 13,
+                      color: EncoreColors.amber,
+                    ),
+                    open: open,
+                    onTap: toggle,
                   ),
-                  open: open,
-                  onTap: toggle,
+                  builder: (_, close) =>
+                      AddTrackPopOut(tools: tools, close: close),
                 ),
-                builder: (_, close) =>
-                    AddTrackPopOut(tools: tools, close: close),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -313,35 +318,37 @@ class _SourceRow extends StatelessWidget {
               ),
             ),
           ),
-          PopOut(
-            end: true,
-            width: 260,
-            opener: (open, toggle) => Tooltip(
-              message: context.l10n.audioMoreFor(s.name),
-              child: SizedBox(
-                width: 36,
-                height: 44,
-                child: Tap(
-                  onTap: toggle,
-                  radius: 8,
-                  color: open
-                      ? EncoreColors.amber.withValues(alpha: 0.2)
-                      : Colors.transparent,
-                  child: Center(
-                    child: AppIcon(
-                      TablerIcons.dots,
-                      size: 14,
-                      color: open
-                          ? EncoreColors.amber
-                          : EncoreColors.textTertiary,
+          // Where audio can't be changed, only its file can be shared.
+          if (audioEditable || s.path != null)
+            PopOut(
+              end: true,
+              width: 260,
+              opener: (open, toggle) => Tooltip(
+                message: context.l10n.audioMoreFor(s.name),
+                child: SizedBox(
+                  width: 36,
+                  height: 44,
+                  child: Tap(
+                    onTap: toggle,
+                    radius: 8,
+                    color: open
+                        ? EncoreColors.amber.withValues(alpha: 0.2)
+                        : Colors.transparent,
+                    child: Center(
+                      child: AppIcon(
+                        TablerIcons.dots,
+                        size: 14,
+                        color: open
+                            ? EncoreColors.amber
+                            : EncoreColors.textTertiary,
+                      ),
                     ),
                   ),
                 ),
               ),
+              builder: (_, close) =>
+                  SourceMenuPopOut(tools: tools, source: s, close: close),
             ),
-            builder: (_, close) =>
-                SourceMenuPopOut(tools: tools, source: s, close: close),
-          ),
         ],
       ),
     );

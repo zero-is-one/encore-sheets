@@ -483,6 +483,7 @@ String formatDuration(Duration d) =>
 extension AddTrackFile on PracticeTools {
   /// [fileTypeLabel] names audio files in the system file picker.
   Future<void> addTrackFile({required String fileTypeLabel}) async {
+    if (!audioEditable) return;
     if (scoreId case final id? when AppStorage.persistent) {
       await PracticeStore.pickTrack(id, this, fileTypeLabel: fileTypeLabel);
     } else {

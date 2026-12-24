@@ -48,6 +48,18 @@ void main() {
     expect(c.metronome.bpm, 120);
   });
 
+  test("read-only storage keeps a take's file", () {
+    final path = PracticeStore.newTakePath(7);
+    File(path).writeAsBytesSync([0]);
+    final take = (name: 'Take 1', length: Duration.zero, path: path);
+    AppStorage.readOnly = true;
+    PracticeStore.deleteTakeFile(take);
+    expect(File(path).existsSync(), isTrue);
+    AppStorage.readOnly = false;
+    PracticeStore.deleteTakeFile(take);
+    expect(File(path).existsSync(), isFalse);
+  });
+
   test("a loop saved with no length isn't taken up", () {
     AppStorage.write('practice/13', {
       'player': {'loopA': 0, 'loopB': 0},

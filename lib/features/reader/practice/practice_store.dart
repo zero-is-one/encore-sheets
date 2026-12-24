@@ -260,6 +260,7 @@ abstract final class PracticeStore {
   };
 
   static void deleteTakeFile(Take take) {
+    if (AppStorage.readOnly) return;
     if (take.path case final p?) {
       final f = File(p);
       if (f.existsSync()) f.deleteSync();

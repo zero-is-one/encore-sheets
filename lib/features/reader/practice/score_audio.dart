@@ -225,6 +225,7 @@ class ScoreAudio extends ChangeNotifier {
   /// the microphone can't be used: nothing is recorded then. A second tap
   /// while the microphone opens changes nothing.
   Future<bool> toggleRecording() async {
+    if (!audioEditable) return false;
     if (_startingRecording) return true;
     if (recording case final length?) {
       _clock?.cancel();
@@ -376,6 +377,7 @@ class ScoreAudio extends ChangeNotifier {
     AudioSource s, {
     Duration undoFor = Duration.zero,
   }) {
+    if (!audioEditable) return null;
     // The loaded one's are in the player.
     final cues = cuesFor(s.key);
     cueMap.remove(s.key);
