@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
@@ -69,13 +70,13 @@ void main() {
 
   group('songs made of the same files', () {
     var run = 0;
+    late Uint8List a;
+    late Uint8List b;
 
     /// A backup of a song called each of [titles], all made of the same
     /// two files and with a bookmark named after its place.
     Future<String> backup(List<String> titles) async {
       final f = MsbFixture(await _dir.createTemp('fx'));
-      final a = await fixturePdf(1, label: 'Same A$run');
-      final b = await fixturePdf(1, label: 'Same B$run');
       for (final (i, title) in titles.indexed) {
         final song = f.song(title);
         f
@@ -106,7 +107,11 @@ void main() {
           [for (final b in ScoreMarks.of(s.id).bookmarks) b.title],
     ];
 
-    setUp(() => run++);
+    setUp(() async {
+      run++;
+      a = await fixturePdf(1, label: 'Same A$run');
+      b = await fixturePdf(1, label: 'Same B$run');
+    });
 
     for (final titles in [
       ['For Ann', 'For Bob'],
@@ -129,6 +134,41 @@ void main() {
         expect(marks(titles.toSet()), was);
       });
     }
+
+    test('are not mixed when a backup has their ids swapped', () async {
+      await import(await backup(['Swap one', 'Swap two']));
+      expect(marks({'Swap one'}), [
+        ['Mark 0'],
+      ]);
+      expect(marks({'Swap two'}), [
+        ['Mark 1'],
+      ]);
+      // From another MobileSheets library, say.
+      final swapped = await backup(['Swap two', 'Swap one']);
+      expect((await import(swapped)).scores, 2);
+      final one = [
+        ['Mark 0'],
+        ['Mark 1'],
+      ];
+      expect(marks({'Swap one'}), unorderedEquals(one));
+      expect(marks({'Swap two'}), unorderedEquals(one));
+      final again = await import(swapped);
+      expect((again.scores, again.duplicates), (0, 2));
+      expect(marks({'Swap one'}), unorderedEquals(one));
+      expect(marks({'Swap two'}), unorderedEquals(one));
+    });
+
+    test('are found by id when one was renamed', () async {
+      await import(await backup(['Name one', 'Name two']));
+      final renamed = await import(await backup(['Name one', 'New name']));
+      expect((renamed.scores, renamed.duplicates), (0, 2));
+      expect(marks({'Name one'}), [
+        ['Mark 0'],
+      ]);
+      expect(marks({'Name two'}), [
+        ['Mark 1'],
+      ]);
+    });
 
     test('imported by an earlier version', () async {
       final path = await backup(['Old one', 'Old two']);

@@ -156,31 +156,46 @@ class MsbSource implements OtherAppSource {
         (sameFiles[fingerprint] ??= []).add(song);
       }
     }
+    bool same(String a, String b) =>
+        a.trim().toLowerCase() == b.trim().toLowerCase();
     for (final MapEntry(key: fingerprint, value: songs) in sameFiles.entries) {
-      void match(Iterable<MsSong> some, Score? score) {
-        final left = [
-          for (final s in some)
-            if (!found.containsKey(s.id)) s,
-        ];
-        // Songs that can't be told apart: no guessing.
-        if (score == null || left.length != 1) return;
-        if (songs.any((s) => found[s.id]?.id == score.id)) return;
-        found[left.single.id] = score;
-      }
-
+      Iterable<MsSong> titled(String title) =>
+          songs.where((s) => same(s.title, title));
+      // Which songs each score may be of, by its id, and the songs that may
+      // be another's: no guessing then.
+      final claims = <int, (Score, List<MsSong>)>{};
+      final unsure = <int>{};
       for (final s in songs) {
-        match([s], fingerprints.known(_idKey(fingerprint, s)));
+        final byId = fingerprints.known(_idKey(fingerprint, s));
+        final byTitle = titled(s.title).length == 1
+            ? fingerprints.known(_titleKey(fingerprint, s))
+            : null;
+        final score = byId ?? byTitle;
+        if (score == null) continue;
+        if (byTitle != null &&
+            byTitle.id != score.id &&
+            !same(score.title, s.title)) {
+          // Another MobileSheets library, where the ids are other songs'.
+          unsure.add(s.id);
+          continue;
+        }
+        (claims[score.id] ??= (score, [])).$2.add(s);
       }
-      Iterable<MsSong> titled(String title) => songs.where(
-        (s) => s.title.trim().toLowerCase() == title.trim().toLowerCase(),
-      );
-      for (final s in songs) {
-        match(titled(s.title), fingerprints.known(_titleKey(fingerprint, s)));
+      for (final (score, by) in claims.values) {
+        if (by.length == 1) {
+          found[by.single.id] = score;
+        } else {
+          unsure.addAll([for (final s in by) s.id]);
+        }
       }
       // Imported before each song was remembered.
-      if (fingerprints.known(fingerprint) case final last?) {
-        match(songs.length == 1 ? songs : titled(last.title), last);
-      }
+      final last = fingerprints.known(fingerprint);
+      if (last == null || claims.containsKey(last.id)) continue;
+      final left = [
+        for (final s in songs.length == 1 ? songs : titled(last.title))
+          if (!found.containsKey(s.id) && !unsure.contains(s.id)) s,
+      ];
+      if (left.length == 1) found[left.single.id] = last;
     }
     return found;
   }
