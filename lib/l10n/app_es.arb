@@ -903,6 +903,7 @@
   "syncLogFinished": "Sincronización completada correctamente",
   "syncLogImported": "Partitura creada a partir de {name}, encontrado en la carpeta",
   "syncLogKeptParent": "Se conserva {title}: las piezas creadas a partir de ella todavía la usan",
+  "syncLogHeldBook": "«{book}» no se sincroniza: sus páginas son distintas en los dos lados y algunas de sus piezas solo están en un lado ({side}): {pieces}. Elimina allí esas piezas, sincroniza y vuelve a crearlas.",
   "syncLogMatched": "{title} es la misma obra en ambos lados",
   "syncLogNoPdf": "Se omitió {title}: su PDF no está en la copia",
   "syncLogReading": "Leyendo la biblioteca en {side}",

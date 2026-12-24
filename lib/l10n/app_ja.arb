@@ -903,6 +903,7 @@
   "syncLogFinished": "同期が正常に完了しました",
   "syncLogImported": "フォルダ内の {name} から楽譜を作成しました",
   "syncLogKeptParent": "{title} を残しました：これから作られたピースがまだ使用しています",
+  "syncLogHeldBook": "「{book}」は同期されていません：両側でページが異なり、一部のピースが片側（{side}）にしかありません：{pieces}。そちらでこれらのピースを削除して同期し、もう一度作成してください。",
   "syncLogMatched": "{title} は両側で同じ曲だと判明しました",
   "syncLogNoPdf": "{title} をスキップしました：PDF がバックアップにありません",
   "syncLogReading": "{side}のライブラリを読み込み中",

@@ -903,6 +903,7 @@
   "syncLogFinished": "Synchronisatie geslaagd",
   "syncLogImported": "Partituur gemaakt van {name}, gevonden in de map",
   "syncLogKeptParent": "{title} behouden: stukken die ervan zijn gemaakt, gebruiken het nog",
+  "syncLogHeldBook": "“{book}” wordt niet gesynchroniseerd: de pagina’s zijn aan de twee kanten verschillend en sommige stukken staan maar aan één kant ({side}): {pieces}. Verwijder die stukken daar, synchroniseer en maak ze dan opnieuw.",
   "syncLogMatched": "{title} blijkt aan beide kanten hetzelfde stuk",
   "syncLogNoPdf": "{title} overgeslagen: de PDF staat niet in de reservekopie",
   "syncLogReading": "Bibliotheek lezen op {side}",

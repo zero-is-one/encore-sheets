@@ -211,6 +211,18 @@ void main() {
       l10n.eventText(SyncEvent(SyncEventKind.keptInk, count: 3), ''),
       'Both devices marked 3 scores. The other version is in a hidden layer.',
     );
+    expect(
+      l10n.eventText(
+        SyncEvent(
+          SyncEventKind.heldBook,
+          name: 'Songbook',
+          pieces: 'Waltz',
+          side: SyncSide.there,
+        ),
+        'iPad',
+      ),
+      contains('only on one side (iPad): Waltz.'),
+    );
   });
 
   testWidgets('a lane lists everything; search and leave some out', (

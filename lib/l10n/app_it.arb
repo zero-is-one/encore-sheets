@@ -903,6 +903,7 @@
   "syncLogFinished": "Sincronizzazione completata",
   "syncLogImported": "Creato uno spartito da {name}, trovato nella cartella",
   "syncLogKeptParent": "{title} mantenuto: i brani ricavati da esso lo usano ancora",
+  "syncLogHeldBook": "“{book}” non viene sincronizzato: le sue pagine sono diverse sui due lati e alcuni dei suoi brani sono solo su un lato ({side}): {pieces}. Elimina lì quei brani, sincronizza e poi ricreali.",
   "syncLogMatched": "{title} è lo stesso brano su entrambi i lati",
   "syncLogNoPdf": "{title} saltato: il suo PDF non è nel backup",
   "syncLogReading": "Lettura della libreria su {side}",

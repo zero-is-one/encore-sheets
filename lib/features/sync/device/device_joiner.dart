@@ -173,6 +173,7 @@ class DeviceJoiner extends ChangeNotifier {
           SyncEvent(
             kind,
             name: m['n'] as String? ?? '',
+            pieces: m['pieces'] as String? ?? '',
             // The host's "here" is the other side here.
             side: side?.other,
             lane: Lane.values.asNameMap()[m['l']],

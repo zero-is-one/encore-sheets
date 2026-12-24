@@ -903,6 +903,7 @@
   "syncLogFinished": "Synkronointi onnistui",
   "syncLogImported": "Luotiin nuotti kansiosta löytyneestä tiedostosta {name}",
   "syncLogKeptParent": "Säilytettiin {title}: siitä tehdyt kappaleet käyttävät sitä yhä",
+  "syncLogHeldBook": "”{book}” ei synkronoidu: sen sivut ovat erilaiset eri puolilla, ja osa sen kappaleista on vain toisella puolella ({side}): {pieces}. Poista kappaleet sieltä, synkronoi ja tee ne sitten uudelleen.",
   "syncLogMatched": "{title} todettiin samaksi kappaleeksi molemmilla puolilla",
   "syncLogNoPdf": "Ohitettiin {title}: sen PDF ei ole varmuuskopiossa",
   "syncLogReading": "Luetaan kirjastoa ({side})",

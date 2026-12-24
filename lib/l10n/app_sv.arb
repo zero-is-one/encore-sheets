@@ -903,6 +903,7 @@
   "syncLogFinished": "Synkningen är klar",
   "syncLogImported": "Skapade ett notblad av {name}, som hittades i mappen",
   "syncLogKeptParent": "Behöll {title}: stycken som skapats av det använder det fortfarande",
+  "syncLogHeldBook": "”{book}” synkas inte: sidorna i den skiljer sig åt på de två ställena, och några av styckena finns bara på det ena ({side}): {pieces}. Ta bort de styckena där, synka och skapa dem sedan igen.",
   "syncLogMatched": "Upptäckte att {title} är samma stycke på båda sidor",
   "syncLogNoPdf": "Hoppade över {title}: dess PDF finns inte i säkerhetskopian",
   "syncLogReading": "Läser biblioteket på {side}",

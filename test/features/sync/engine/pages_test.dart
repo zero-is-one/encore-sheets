@@ -484,6 +484,40 @@ void main() {
     expect(adds(alike.plan), isTrue);
   });
 
+  test('a book that waits for a piece only one side has says so', () async {
+    List<String> said(SyncPlan p) => [
+      for (final e in p.log)
+        if (e.kind == SyncEventKind.heldBook)
+          '${e.name}, ${e.side!.name}: ${e.pieces}',
+    ];
+    List<SideScore> pieces(int count) => [
+      for (var i = 0; i < count; i++)
+        score('p$i', title: 'Piece $i', parent: 'a'),
+    ];
+    final p = await Planner(
+      snap([book('new', pages: 3)]),
+      snap([book('old'), ...pieces(1)]),
+      twoWayNewest,
+    ).run();
+    expect(p.changes, 0);
+    expect(said(p), ['Book, there: Piece 0']);
+    // Something else is left out.
+    final less = withoutLeftOut(p, {
+      (side: SyncSide.here, lane: Lane.midi, uid: 'x'),
+    });
+    expect(said(less), said(p));
+    final many = await Planner(
+      snap([book('old'), ...pieces(4)]),
+      snap([book('new', pages: 3)]),
+      twoWayNewest,
+    ).run();
+    expect(said(many), ['Book, here: Piece 0, Piece 1, Piece 2, …']);
+    // It goes on once they're gone.
+    final gone = await merged([book('new', pages: 3)], [book('old')]);
+    expect(said(gone.plan), isEmpty);
+    expect(fileOf(gone.there), 'new');
+  });
+
   test('adding only what is new, a new piece waits until its book is the '
       'same', () async {
     const onlyNew = SyncOptions(rule: MergeRule.onlyNew);

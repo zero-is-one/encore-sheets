@@ -26,6 +26,8 @@ Sync works both ways unless you choose otherwise: what you change on one device 
 
 **Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. If one device has other pages by then (you rearranged them, or replaced the PDF), the markings made on the old ones go to such a hidden layer too. Before you sync, and again afterwards, Encore says how many scores this happened to.
 
+A songbook can have new pages on one device and a new piece on another. Encore then can't tell where that piece is on the new pages, so the book stays as it is on both. The sync screen names the book and the piece. Delete the piece where it was made, sync, then make it again.
+
 If updating only one side would replace newer markings, or a sync would delete many scores, Encore asks first.
 
 ### Back up your library

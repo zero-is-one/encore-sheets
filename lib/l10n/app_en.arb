@@ -13898,6 +13898,24 @@
       }
     }
   },
+  "syncLogHeldBook": "“{book}” isn’t synced: its pages are different on the two sides, and some of its pieces are only on one side ({side}): {pieces}. Delete those pieces there, sync, then make them again.",
+  "@syncLogHeldBook": {
+    "description": "Sync screen above the lanes, and the sync status log: a songbook stays as it is on both sides. One side has other pages than the other, and pieces (cut from the book's PDF) that only one side has can't be placed on the new pages. Side is where the pieces are, such as This device; pieces lists the first few titles.",
+    "placeholders": {
+      "book": {
+        "type": "String",
+        "example": "Real Book"
+      },
+      "side": {
+        "type": "String",
+        "example": "This device"
+      },
+      "pieces": {
+        "type": "String",
+        "example": "Waltz, Polka"
+      }
+    }
+  },
   "syncLogMatched": "Found that {title} is the same piece on both sides",
   "@syncLogMatched": {
     "description": "Status log line: two scores with different ids were matched by their identical PDF.",

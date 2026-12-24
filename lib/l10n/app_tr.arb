@@ -903,6 +903,7 @@
   "syncLogFinished": "Eşitleme başarıyla tamamlandı",
   "syncLogImported": "Klasörde bulunan dosyadan nota oluşturuldu: {name}",
   "syncLogKeptParent": "Korundu: {title} – ondan oluşturulan parçalar hâlâ onu kullanıyor",
+  "syncLogHeldBook": "“{book}” eşitlenmiyor: sayfaları iki tarafta farklı ve bazı parçaları yalnızca bir tarafta var ({side}): {pieces}. Bu parçaları orada silin, eşitleyin ve sonra yeniden oluşturun.",
   "syncLogMatched": "Her iki tarafta da aynı eser bulundu: {title}",
   "syncLogNoPdf": "Atlandı: {title} – PDF dosyası yedekte yok",
   "syncLogReading": "Kütüphane okunuyor ({side})",

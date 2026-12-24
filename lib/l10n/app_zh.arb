@@ -903,6 +903,7 @@
   "syncLogFinished": "同步已成功完成",
   "syncLogImported": "已根据文件夹中找到的 {name} 创建乐谱",
   "syncLogKeptParent": "保留了 {title}：由它生成的曲目仍在使用它",
+  "syncLogHeldBook": "“{book}”未同步：两边的页面不同，并且它的部分曲目只在一边（{side}）：{pieces}。请在那边删除这些曲目，同步后再重新创建。",
   "syncLogMatched": "发现 {title} 在两端是同一首曲目",
   "syncLogNoPdf": "已跳过 {title}：其 PDF 不在备份中",
   "syncLogReading": "正在读取{side}上的乐库",

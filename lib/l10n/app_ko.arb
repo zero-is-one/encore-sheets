@@ -903,6 +903,7 @@
   "syncLogFinished": "동기화가 완료됐어요",
   "syncLogImported": "폴더에서 찾은 {name}(으)로 악보를 만들었어요",
   "syncLogKeptParent": "{title} 유지: 여기서 만든 조각이 아직 사용 중이에요",
+  "syncLogHeldBook": "‘{book}’은(는) 동기화되지 않아요. 양쪽의 페이지가 서로 다르고, 일부 조각이 한쪽({side})에만 있어요: {pieces}. 그쪽에서 이 조각들을 삭제하고 동기화한 다음 다시 만드세요.",
   "syncLogMatched": "{title}이(가) 양쪽에서 같은 곡임을 확인했어요",
   "syncLogNoPdf": "{title} 건너뜀: 백업에 PDF가 없어요",
   "syncLogReading": "{side}의 라이브러리 읽는 중",

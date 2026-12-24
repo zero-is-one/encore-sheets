@@ -903,6 +903,7 @@
   "syncLogFinished": "Synkroniseringen er fullført",
   "syncLogImported": "Lagde et noteark av {name}, funnet i mappen",
   "syncLogKeptParent": "Beholdt {title}: stykker laget fra det bruker det fortsatt",
+  "syncLogHeldBook": "«{book}» synkroniseres ikke: Sidene i den er forskjellige på de to stedene, og noen av stykkene finnes bare på det ene ({side}): {pieces}. Slett de stykkene der, synkroniser, og lag dem så på nytt.",
   "syncLogMatched": "Fant ut at {title} er det samme stykket på begge sider",
   "syncLogNoPdf": "Hoppet over {title}: PDF-en er ikke i sikkerhetskopien",
   "syncLogReading": "Leser biblioteket på {side}",

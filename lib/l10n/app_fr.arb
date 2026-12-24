@@ -903,6 +903,7 @@
   "syncLogFinished": "Synchro terminée avec succès",
   "syncLogImported": "Partition créée à partir de {name}, trouvé dans le dossier",
   "syncLogKeptParent": "{title} conservée : des morceaux qui en sont tirés l’utilisent encore",
+  "syncLogHeldBook": "« {book} » n’est pas synchronisé : ses pages sont différentes des deux côtés, et certains de ses morceaux ne sont que d’un côté ({side}) : {pieces}. Supprimez-y ces morceaux, synchronisez, puis recréez-les.",
   "syncLogMatched": "{title} est le même morceau des deux côtés",
   "syncLogNoPdf": "{title} ignorée : son PDF n’est pas dans la sauvegarde",
   "syncLogReading": "Lecture de la bibliothèque sur {side}",

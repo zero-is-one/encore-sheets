@@ -903,6 +903,7 @@
   "syncLogFinished": "הסנכרון הושלם בהצלחה",
   "syncLogImported": "נוצרה יצירה מ־{name}, שנמצא בתיקייה",
   "syncLogKeptParent": "{title} נשמרה: קטעים שנוצרו ממנה עדיין משתמשים בה",
+  "syncLogHeldBook": "“{book}” לא מסתנכרן: העמודים שלו שונים בשני הצדדים, וחלק מהקטעים שלו נמצאים רק בצד אחד ({side}): {pieces}. מחקו שם את הקטעים האלה, סנכרנו, ואז צרו אותם מחדש.",
   "syncLogMatched": "נמצא ש־{title} היא אותה יצירה בשני הצדדים",
   "syncLogNoPdf": "{title} דולגה: ה־PDF שלה לא נמצא בגיבוי",
   "syncLogReading": "{side}: קורא את הספרייה",

@@ -903,6 +903,7 @@
   "syncLogFinished": "Synchronizacja zakończona pomyślnie",
   "syncLogImported": "Utworzono partyturę z pliku {name} znalezionego w folderze",
   "syncLogKeptParent": "Zachowano {title}: utwory z niej utworzone wciąż jej używają",
+  "syncLogHeldBook": "Nie zsynchronizowano „{book}”: strony różnią się w obu miejscach, a niektóre utwory z niej są tylko w jednym ({side}): {pieces}. Usuń tam te utwory, zsynchronizuj, a potem utwórz je ponownie.",
   "syncLogMatched": "Wykryto, że {title} to ten sam utwór po obu stronach",
   "syncLogNoPdf": "Pominięto {title}: brak pliku PDF w kopii zapasowej",
   "syncLogReading": "Odczytywanie biblioteki ({side})",
