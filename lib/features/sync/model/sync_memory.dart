@@ -31,7 +31,8 @@ class SyncMemory {
   /// a part ([Pieces]). With [ink] there, the
   /// annotations are known: each page and the score's layers have a part of
   /// their own ([inkPart]), one that's missing is empty, and a null one
-  /// isn't known. The kinds of marks are kept as [markParts] ([partsOf]).
+  /// isn't known. The kinds of marks are kept as [markParts] ([partsOf]),
+  /// and the pieces of the linked track as [trackParts].
   final Map<String, Map<String, String?>> scores;
 
   /// [groupPart] → fingerprint, and those of its pieces ([Pieces]).
@@ -42,6 +43,10 @@ class SyncMemory {
 
   /// The linked track without its file, as compared when files aren't sent.
   static const audioSettings = 'audioSettings';
+
+  /// The pieces of the linked track ([trackPieces]) are kept as these: of
+  /// [ScoreSection.audio], and of [audioSettings].
+  static const trackParts = {'audio': 'track', audioSettings: 'trackSettings'};
 
   static String inkPart(String key) => '$ink/$key';
 
@@ -82,6 +87,16 @@ SectionValue audioWithoutFile(SectionValue v) => v.data is! Map
         at: v.at,
         data: {...(v.data! as Map).cast<String, Object?>()}..remove('file'),
       );
+
+/// The pieces of linked track [data]: the page turns learned while it
+/// played, and the rest.
+Pieces trackPieces(Object? data) => {
+  if (data is Map) ...{
+    'rest': pieceKey({...data}..remove('cues')),
+    if (data case {'cues': final List<Object?> cues} when cues.isNotEmpty)
+      'cues': pieceKey(cues),
+  },
+};
 
 /// The fingerprint of group [g] as sync compares it: a library's setlist
 /// folders are settled apart, so they don't count.
@@ -144,8 +159,19 @@ Map<String, String?> _partsOf(SideScore s, SideScore? like) {
           out[SyncMemory.inkPart(e.key)] = e.value;
         }
       case ScoreSection.audio:
-        out[section.name] = v.shortKey;
-        out[SyncMemory.audioSettings] = audioWithoutFile(v).shortKey;
+        for (final (name, v) in [
+          (section.name, v),
+          (SyncMemory.audioSettings, audioWithoutFile(v)),
+        ]) {
+          out[name] = v.shortKey;
+          out.addAll(
+            partsOf(
+              SyncMemory.trackParts[name]!,
+              v.shortKey,
+              trackPieces(v.data),
+            ),
+          );
+        }
       default:
         out[section.name] = v.shortKey;
         for (final e in sectionPiecesOf(section, v).entries) {

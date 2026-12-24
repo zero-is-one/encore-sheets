@@ -44,6 +44,10 @@ extension on Planner {
         await _trackWithFile(a, b, writes);
         continue;
       }
+      if (section == ScoreSection.audio && _piecewise) {
+        await _trackAndTurns(a, b, writes);
+        continue;
+      }
       final ink = section == ScoreSection.annotations;
       if (ink && sameInk(va, vb)) continue;
       // Made for pages the other side doesn't get.

@@ -58,6 +58,11 @@ SyncMemory remembered({
       }) {
         final key = a[name];
         if (key != null && key == b[name]) next[name] = key;
+        if (SyncMemory.trackParts[name] case final parts?) {
+          next
+            ..removeWhere((name, _) => name.startsWith('$parts/'))
+            ..addAll(rememberedParts(parts, next[name], [a, b, old]));
+        }
       }
       next
         ..removeWhere((name, _) => name.startsWith('${section.name}/'))

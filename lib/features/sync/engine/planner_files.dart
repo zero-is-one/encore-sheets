@@ -63,6 +63,73 @@ extension on Planner {
     return here ? SyncSide.here : SyncSide.there;
   }
 
+  /// Whether tracks [a] and [b] are the same recording: by their files, or
+  /// (a side doesn't tell which it has) their names and lengths.
+  static bool _sameRecording(Object? a, Object? b) {
+    if (a is! Map || b is! Map) return false;
+    final (x, y) = (FileRef.inData(a, 'file'), FileRef.inData(b, 'file'));
+    return x != null && y != null
+        ? x.hash == y.hash
+        : a['name'] == b['name'] && a['ms'] == b['ms'];
+  }
+
+  /// Settles the track of [a] here and [b] there and the page turns learned
+  /// while it played, each by the side that changed it since the last sync.
+  /// Those learned with another recording go with it.
+  Future<void> _trackAndTurns(
+    SideScore a,
+    SideScore b,
+    Map<SyncSide, Map<ScoreSection, SectionValue>> writes,
+  ) async {
+    const section = ScoreSection.audio;
+    final va = _view(section, a.sections[section]);
+    final vb = _view(section, b.sections[section]);
+    final (pa, pb) = (trackPieces(va?.data), trackPieces(vb?.data));
+    final whole = SyncMemory.partName(section, options.audio);
+    final was = partsWere(
+      _paired.contains(a.uid) ? null : memory?.scores[a.uid],
+      SyncMemory.trackParts[whole]!,
+      _was(a.uid, whole),
+      (va?.shortKey ?? '', pa),
+      (vb?.shortKey ?? '', pb),
+    );
+    final edited = _editedOne(a, b, section);
+    Future<SyncSide?> settle(SyncSide? changed) =>
+        _settle(a, section, va, vb, edited: changed ?? edited);
+    final turnsAlike = pa['cues'] == pb['cues'];
+    final track = pa['rest'] == pb['rest'] && !turnsAlike
+        ? null
+        : await settle(Planner._onlyChangedIn(const ['rest'], was, pa, pb));
+    if (track != null &&
+        (turnsAlike ||
+            !_sameRecording(
+              a.sections[section]?.data,
+              b.sections[section]?.data,
+            ))) {
+      _write(a, b, section, track, writes);
+      return;
+    }
+    final turns = (await settle(Planner._pieceFrom('cues', was, pa, pb)))!;
+    if (track == null || track == turns) {
+      _write(a, b, section, turns, writes);
+      return;
+    }
+    Map<Object?, Object?> of(SyncSide s) =>
+        (s == SyncSide.here ? a : b).sections[section]!.data! as Map;
+    final both = SectionValue(
+      at: _after(va?.at, vb?.at),
+      data: {
+        for (final e in of(track).entries)
+          if (e.key != 'cues') e.key: e.value,
+        'cues': ?of(turns)['cues'],
+      },
+    );
+    for (final (side, s) in [(SyncSide.here, a), (SyncSide.there, b)]) {
+      final own = s.sections[section];
+      writes[side]![section] = _outdating(_keepFile(section, both, own), own);
+    }
+  }
+
   /// Settles the track of [a] here and [b] there. The side missing the file
   /// gets the other's; whose settings (name, cues) win goes by the rule, as
   /// if both had it.
