@@ -317,6 +317,81 @@ void main() {
       });
     }
 
+    for (final first in [noGroups, Devices.usual]) {
+      for (final order in ['abab', 'baba']) {
+        for (final to in ['mine', 'third', 'both', 'none']) {
+          test(
+            'goes along when it is moved to $to, synced $order, '
+            '${first.groups ? 'with' : 'without'} libraries before',
+            () async {
+              // The folder has a library of its own already.
+              await d.on('b');
+              await d.sync();
+              await d.on('a');
+              await d.import();
+              final band = d.lib.addLibrary('Band').uid;
+              final third = d.lib.addLibrary('Third').uid;
+              void put(String uid, bool on) =>
+                  d.lib.setScoresInLibrary([d.score.id], uid, on: on);
+              put(band, true);
+              put(mine, false);
+              await d.sync(options: first);
+              await d.on('b');
+              await d.sync(options: noGroups);
+              expect(d.score.libraries, unorderedEquals([band, mine]));
+              await d.on('a');
+              final want = switch (to) {
+                'mine' => [mine],
+                'third' => [third],
+                'both' => [mine, third],
+                _ => <String>[],
+              };
+              for (final uid in want) {
+                put(uid, true);
+              }
+              put(band, false);
+              for (final name in order.split('')) {
+                await d.on(name);
+                await d.sync();
+              }
+              for (final name in ['a', 'b']) {
+                await d.on(name);
+                expect(d.score.libraries, unorderedEquals(want), reason: name);
+                expect((await d.sync()).report, (here: 0, there: 0, kept: 0));
+              }
+            },
+          );
+        }
+      }
+    }
+
+    test('stays where another device leaves it', () async {
+      await d.on('c');
+      await d.sync();
+      await d.on('a');
+      await d.import();
+      final band = d.lib.addLibrary('Band').uid;
+      d.lib
+        ..setScoresInLibrary([d.score.id], band, on: true)
+        ..setScoresInLibrary([d.score.id], mine, on: false);
+      await d.sync(options: noGroups);
+      await d.on('b');
+      await d.sync(options: noGroups);
+      await d.on('a');
+      await d.sync();
+      // Once its own is there, it's in that alone; put in the other then,
+      // that's a choice.
+      await d.on('b');
+      await d.sync();
+      expect(d.score.libraries, [band]);
+      d.lib
+        ..setScoresInLibrary([d.score.id], mine, on: true)
+        ..setScoresInLibrary([d.score.id], band, on: false);
+      await everywhere(
+        (name) => expect(d.score.libraries, [mine], reason: name),
+      );
+    });
+
     test('goes to the one of its libraries that is there', () async {
       await d.on('a');
       await d.import();
@@ -348,6 +423,10 @@ void main() {
       await d.sync(options: noGroups);
       expect(d.score.title, 'New');
       expect(d.score.libraries, [l]);
+      // Those were a choice: they stay.
+      await everywhere(
+        (name) => expect(d.score.libraries, contains(l), reason: name),
+      );
     });
   });
 

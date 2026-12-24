@@ -287,6 +287,11 @@ class Shelves {
 
 /// What a sync will do to each side.
 class SyncPlan {
+  SyncPlan({this.thereIsFolder = false});
+
+  /// The other side is a cloud folder, not a device.
+  final bool thereIsFolder;
+
   final SidePlan here = SidePlan();
   final SidePlan there = SidePlan();
 

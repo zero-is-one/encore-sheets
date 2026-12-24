@@ -19,7 +19,8 @@ typedef LeftOut = ({SyncSide side, Lane lane, String uid});
 /// out keeps the pages they're on. A book stays when one of its pieces does.
 SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   if (out.isEmpty) return plan;
-  final result = SyncPlan()..unanswered = plan.unanswered;
+  final result = SyncPlan(thereIsFolder: plan.thereIsFolder)
+    ..unanswered = plan.unanswered;
   bool left(SyncSide side, Lane lane, String uid) =>
       out.contains((side: side, lane: lane, uid: uid));
   for (final side in SyncSide.values) {

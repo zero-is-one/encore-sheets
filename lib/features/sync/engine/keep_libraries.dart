@@ -21,7 +21,8 @@ Set<String> _librariesAfter(SyncPlan plan, SyncSide side) =>
 /// along (new ones aren't added), or the one they leave was only deleted on
 /// the other side and stays here. New scores only in libraries that don't
 /// come along, or that don't say which they're in, are put in the side's
-/// first one meanwhile.
+/// first one meanwhile; not in a folder, where nobody looks: other devices
+/// would take it for a choice.
 void keepLibraries(SyncPlan plan) {
   final after = {for (final s in SyncSide.values) s: _librariesAfter(plan, s)};
   var dropped = false;
@@ -36,6 +37,7 @@ void keepLibraries(SyncPlan plan) {
           final v = score.sections[section];
           final want = librariesIn(v?.data);
           if (v != null && want.isEmpty ||
+              side == SyncSide.there && plan.thereIsFolder ||
               mine.isEmpty ||
               want.any(mine.contains)) {
             continue;

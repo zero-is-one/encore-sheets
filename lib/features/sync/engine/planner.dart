@@ -95,7 +95,7 @@ class Planner {
       }),
   };
 
-  final SyncPlan plan = SyncPlan();
+  late final SyncPlan plan = SyncPlan(thereIsFolder: thereIsFolder);
 
   /// Libraries whose categories took other uids on a side.
   final Map<SyncSide, Set<String>> _renamedIn = {
