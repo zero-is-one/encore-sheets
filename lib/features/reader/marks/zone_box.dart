@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,14 +14,14 @@ import '../../../core/widgets/encore_widgets.dart';
 typedef ZoneHandle = ({int x, int y});
 
 /// One zone in the zone editor, a grey box over the music. Selected, it
-/// shows resize handles at its corners and the middle of its sides
-/// ([onResize] with the handle and how far it moved, in pixels), and a
+/// can be resized by its corners and anywhere along its edges ([onResize]
+/// with the handle and how far it moved, in pixels), and has a
 /// green handle at the middle of its top edge to drag down and split it
 /// ([onSplitMove] with how far below the top, [onSplitEnd] on release).
 /// With [deleting] it shows Delete.
 ///
 /// It's laid out [ZoneBox.reach] beyond the zone on every side, so the
-/// handles can stick out of it.
+/// handles can be grabbed from outside it too.
 class ZoneBox extends StatelessWidget {
   const ZoneBox({
     required this.selected,
@@ -48,9 +51,14 @@ class ZoneBox extends StatelessWidget {
   final double? splitAt;
 
   /// How far the box reaches past the zone for its handles.
-  static const reach = 18.0;
+  static const reach = 24.0;
 
-  static const _handles = <ZoneHandle>[
+  /// How far inside the zone its edges can be grabbed: at most this, and
+  /// less in a small zone, so its middle can still be tapped.
+  static const _inside = 16.0;
+
+  /// Where a white square shows. The top edge has the split handle instead.
+  static const _squares = <ZoneHandle>[
     (x: -1, y: -1),
     (x: 1, y: -1),
     (x: -1, y: 1),
@@ -73,7 +81,8 @@ class ZoneBox extends StatelessWidget {
           child: _zone(context),
         ),
         if (selected) ...[
-          for (final h in _handles) _resizeHandle(h),
+          Positioned.fill(child: _grips()),
+          for (final h in _squares) _square(h),
           _splitHandle(context),
         ],
       ],
@@ -134,39 +143,74 @@ class ZoneBox extends StatelessWidget {
     ),
   );
 
-  /// A square handle centred on its corner or side, with a 36px target.
-  Widget _resizeHandle(ZoneHandle h) {
-    const size = 36.0;
+  /// The corners and edges to drag, in a frame around the zone's middle.
+  Widget _grips() => LayoutBuilder(
+    builder: (context, box) {
+      double grip(double side) =>
+          reach + math.min(_inside, math.max(0, side - 2 * reach) / 4);
+      final w = grip(box.maxWidth);
+      final h = grip(box.maxHeight);
+      return Stack(
+        children: [
+          for (final y in const [-1, 0, 1])
+            for (final x in const [-1, 0, 1])
+              if (x != 0 || y != 0)
+                Positioned(
+                  left: x > 0 ? null : (x < 0 ? 0 : w),
+                  right: x < 0 ? null : (x > 0 ? 0 : w),
+                  width: x == 0 ? null : w,
+                  top: y > 0 ? null : (y < 0 ? 0 : h),
+                  bottom: y < 0 ? null : (y > 0 ? 0 : h),
+                  height: y == 0 ? null : h,
+                  child: _grip((x: x, y: y)),
+                ),
+        ],
+      );
+    },
+  );
+
+  Widget _grip(ZoneHandle h) => MouseRegion(
+    cursor: h.x == 0
+        ? SystemMouseCursors.resizeUpDown
+        : h.y == 0
+        ? SystemMouseCursors.resizeLeftRight
+        : h.x == h.y
+        ? SystemMouseCursors.resizeUpLeftDownRight
+        : SystemMouseCursors.resizeUpRightDownLeft,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      // From where the finger went down, so the edge stays under it.
+      dragStartBehavior: DragStartBehavior.down,
+      onPanUpdate: (d) => onResize(h, d.delta),
+      onPanEnd: (_) => onEditEnd(),
+    ),
+  );
+
+  /// A white square centred on its corner or side.
+  Widget _square(ZoneHandle h) {
+    const size = 18.0;
     const edge = reach - size / 2;
-    // A side's handle sits half-way along it.
+    // A side's square sits half-way along it.
     return Positioned(
       left: h.x > 0 ? null : (h.x < 0 ? edge : 0),
       right: h.x < 0 ? null : (h.x > 0 ? edge : 0),
       top: h.y > 0 ? null : (h.y < 0 ? edge : 0),
       bottom: h.y < 0 ? null : (h.y > 0 ? edge : 0),
-      child: Center(child: _handle(h, size)),
-    );
-  }
-
-  Widget _handle(ZoneHandle h, double size) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onPanUpdate: (d) => onResize(h, d.delta),
-    onPanEnd: (_) => onEditEnd(),
-    child: SizedBox.square(
-      dimension: size,
-      child: Center(
-        child: Container(
-          width: 14,
-          height: 14,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: EncoreColors.amber, width: 2),
-            borderRadius: BorderRadius.circular(3),
+      child: IgnorePointer(
+        child: Center(
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: EncoreColors.amber, width: 2),
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _splitHandle(BuildContext context) {
     final label = context.l10n.reflowSplitHandle;

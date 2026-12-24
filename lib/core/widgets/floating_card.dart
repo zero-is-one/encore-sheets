@@ -25,6 +25,26 @@ class FloatingCard extends StatefulWidget {
   final VoidCallback? onDropped;
   final Widget child;
 
+  /// Where the corner of a card of size [card] goes in [all]: at [place]
+  /// (0–1 of the room beside it), then clear of [insets].
+  static Offset cornerFor(
+    Offset place,
+    Size all,
+    Size card,
+    EdgeInsets insets,
+  ) {
+    double along(double at, double all, double card, double from, double to) {
+      final last = all - card - to;
+      // Too little room between the controls: under the top ones.
+      return last < from ? from : (at * (all - card)).clamp(from, last);
+    }
+
+    return Offset(
+      along(place.dx, all.width, card.width, insets.left, insets.right),
+      along(place.dy, all.height, card.height, insets.top, insets.bottom),
+    );
+  }
+
   @override
   State<FloatingCard> createState() => _FloatingCardState();
 }
@@ -76,8 +96,7 @@ class _FloatingCardState extends State<FloatingCard> {
   );
 }
 
-/// Puts the card at [place] (0–1 of the room beside it), then clear of
-/// [insets].
+/// Puts the card at [FloatingCard.cornerFor].
 class _Placing extends SingleChildLayoutDelegate {
   const _Placing(this.place, this.insets);
 
@@ -89,18 +108,8 @@ class _Placing extends SingleChildLayoutDelegate {
       constraints.loosen().deflate(insets);
 
   @override
-  Offset getPositionForChild(Size size, Size child) {
-    double along(double at, double all, double card, double from, double to) {
-      final last = all - card - to;
-      // Too little room between the controls: under the top ones.
-      return last < from ? from : (at * (all - card)).clamp(from, last);
-    }
-
-    return Offset(
-      along(place.dx, size.width, child.width, insets.left, insets.right),
-      along(place.dy, size.height, child.height, insets.top, insets.bottom),
-    );
-  }
+  Offset getPositionForChild(Size size, Size child) =>
+      FloatingCard.cornerFor(place, size, child, insets);
 
   @override
   bool shouldRelayout(_Placing old) =>

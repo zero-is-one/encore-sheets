@@ -11,7 +11,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/kept_popover.dart';
 import 'audio_tool/audio_panel.dart';
 import 'metronome_panel.dart';
-import 'pinned_tool.dart';
+import 'pinned_tools.dart';
 import 'practice_tools.dart';
 import 'tone_panel.dart';
 import 'tuner_panel.dart';
@@ -20,7 +20,7 @@ import 'tuner_panel.dart';
 /// button shows ([PracticeTools.selected]); an icon rail on the left
 /// switches tools (and the button with them), with an amber dot on any
 /// other tool that's running. A pin keeps the tool on the page as a small
-/// card ([PinnedTool]).
+/// card, beside any others there ([PinnedTools]).
 class PracticePopover extends StatefulWidget {
   const PracticePopover({
     required this.tools,
@@ -111,9 +111,9 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
   );
 
   Widget _pin(PracticeTool tool) => ListenableBuilder(
-    listenable: PinnedTool.shared,
+    listenable: PinnedTools.shared,
     builder: (context, _) {
-      final on = PinnedTool.shared.tool == tool;
+      final on = PinnedTools.shared.has(tool);
       return RoundIconButton(
         icon: on ? TablerIcons.pinned_filled : TablerIcons.pin,
         tooltip: on ? context.l10n.practiceUnpin : context.l10n.practicePin,
@@ -122,7 +122,7 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
         background: Colors.transparent,
         foreground: on ? EncoreColors.amber : EncoreColors.textSecondary,
         onTap: () {
-          PinnedTool.shared.toggle(tool);
+          PinnedTools.shared.toggle(tool);
           if (!on) widget.onPinned?.call();
         },
       );
@@ -146,7 +146,7 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
                   style: EncoreText.label(),
                 ),
               ),
-              if (PinnedTool.takes(tool)) _pin(tool),
+              _pin(tool),
             ],
           ),
         ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -20,8 +21,8 @@ import 'zone_edits.dart';
 
 /// Reflow's zone editor, over the whole reader: one page with its zones
 /// (the systems Reflow lines up) as grey boxes. Tap a zone to select it
-/// and resize it by its handles; tap it again for Delete; drag its green
-/// handle down to split it. The bar at the bottom ([ZoneEditorBar]) adds a
+/// and resize it by its edges and corners; tap it again for Delete; drag its
+/// green handle down to split it. The bar at the bottom ([ZoneEditorBar]) adds a
 /// zone, moves between pages, looks for the page's systems again (Reset)
 /// and closes. Every change is saved with the score, in reading order.
 class ZoneEditor extends StatefulWidget {
@@ -51,6 +52,12 @@ class _ZoneEditorState extends State<ZoneEditor> {
 
   /// While dragging a split handle: the split, as a page fraction.
   double? _splitY;
+
+  /// While resizing: the zone as it was, and how far the finger has moved
+  /// since (page fractions). Kept whole, so an edge that stopped at the
+  /// page's edge or the smallest size meets the finger again on its way back.
+  Rect? _resizeFrom;
+  Offset _resizeBy = Offset.zero;
 
   /// How far the bottom bar has been dragged up.
   double _lift = 0;
@@ -175,10 +182,9 @@ class _ZoneEditorState extends State<ZoneEditor> {
             ),
           ),
           Positioned.fill(
-            top: 72 + safe.top,
-            bottom: 16 + safe.bottom,
-            left: 16,
-            right: 16,
+            // Together with the room around the page for the handles.
+            top: 72 - ZoneBox.reach + safe.top,
+            bottom: safe.bottom,
             child: Center(child: _pageView(doc)),
           ),
           Positioned(
@@ -217,17 +223,23 @@ class _ZoneEditorState extends State<ZoneEditor> {
   Widget _pageView(PdfDocument doc) {
     return LayoutBuilder(
       builder: (context, box) {
-        // The whole page, at its own shape, as large as fits.
+        // The whole page, at its own shape, as large as fits with room
+        // around it to grab a zone at its edge.
+        const reach = ZoneBox.reach;
         final aspect = pageAspect(doc, _page);
-        var w = box.maxWidth;
-        if (w / aspect > box.maxHeight) w = box.maxHeight * aspect;
+        final maxHeight = math.max(0.0, box.maxHeight - 2 * reach);
+        var w = math.max(0.0, box.maxWidth - 2 * reach);
+        if (w / aspect > maxHeight) w = maxHeight * aspect;
         final size = Size(w, w / aspect);
         return SizedBox.fromSize(
-          size: size,
+          size: Size(size.width + 2 * reach, size.height + 2 * reach),
           child: Stack(
-            clipBehavior: Clip.none,
             children: [
               Positioned.fill(
+                left: reach,
+                top: reach,
+                right: reach,
+                bottom: reach,
                 child: GestureDetector(
                   onTap: _deselect,
                   child: ScorePage(
@@ -242,7 +254,12 @@ class _ZoneEditorState extends State<ZoneEditor> {
                   ),
                 ),
               ),
-              for (final (i, r) in _zones.indexed) _zone(i, r, size),
+              // The selected zone last, so its neighbours don't cover its
+              // handles.
+              for (final (i, r) in _zones.indexed)
+                if (i != _selected) _zone(i, r, size),
+              if (_selected case final i? when i < _zones.length)
+                _zone(i, _zones[i], size),
             ],
           ),
         );
@@ -252,11 +269,13 @@ class _ZoneEditorState extends State<ZoneEditor> {
 
   Widget _zone(int i, Rect r, Size page) {
     const reach = ZoneBox.reach;
+    // The box reaches out as far as the room around the page.
     final selected = i == _selected;
     final split = selected ? _splitY : null;
     return Positioned(
-      left: r.left * page.width - reach,
-      top: r.top * page.height - reach,
+      key: ValueKey(i),
+      left: r.left * page.width,
+      top: r.top * page.height,
       width: r.width * page.width + 2 * reach,
       height: r.height * page.height + 2 * reach,
       child: ZoneBox(
@@ -266,13 +285,14 @@ class _ZoneEditorState extends State<ZoneEditor> {
         onTap: () => _tapZone(i),
         onResize: (h, d) => setState(() {
           _deleting = false;
-          _zones[i] = resizeZone(
-            _zones[i],
-            h,
-            Offset(d.dx / page.width, d.dy / page.height),
-          );
+          _resizeBy += Offset(d.dx / page.width, d.dy / page.height);
+          _zones[i] = resizeZone(_resizeFrom ??= _zones[i], h, _resizeBy);
         }),
-        onEditEnd: () => _save([..._zones], keep: _zones[i]),
+        onEditEnd: () {
+          _resizeFrom = null;
+          _resizeBy = Offset.zero;
+          _save([..._zones], keep: _zones[i]);
+        },
         onSplitMove: (dy) => setState(() {
           _deleting = false;
           _splitY = (r.top + dy / page.height).clamp(r.top, r.bottom);

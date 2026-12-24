@@ -103,6 +103,7 @@ import 'marks/split_menu.dart';
 import 'marks/spot_catcher.dart';
 import 'marks/zone_editor.dart';
 import 'open_reader.dart';
+import 'practice/notes/pinned_notes.dart';
 import 'practice/piano/piano_controller.dart';
 import 'practice/piano/piano_dock.dart';
 import 'practice/pinned_tool_layer.dart';

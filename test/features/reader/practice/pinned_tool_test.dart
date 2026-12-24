@@ -1,6 +1,8 @@
-import 'package:encore_sheets/features/reader/practice/pinned_tool.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/practice/notes/pinned_notes.dart';
 import 'package:encore_sheets/features/reader/practice/pinned_tool_card.dart';
 import 'package:encore_sheets/features/reader/practice/pinned_tool_layer.dart';
+import 'package:encore_sheets/features/reader/practice/pinned_tools.dart';
 import 'package:encore_sheets/features/reader/practice/practice_popover.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,11 +13,13 @@ import '../../../helpers/localized_app.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-  tearDown(PinnedTool.shared.reset);
+  tearDown(PinnedTools.shared.reset);
 
   late PracticeTools tools;
   late List<PracticeTool> opened;
   late int pageTaps;
+  late ScoreMarks marks;
+  late int page;
 
   Future<void> pump(WidgetTester tester, Widget child) async {
     // The test font's wide glyphs overflow the narrow rows.
@@ -36,6 +40,8 @@ void main() {
     addTearDown(tools.dispose);
     opened = [];
     pageTaps = 0;
+    marks = ScoreMarks.empty(1);
+    page = 0;
   });
 
   Widget layer({PracticeTool? hidden}) => Stack(
@@ -49,6 +55,7 @@ void main() {
       Positioned.fill(
         child: PinnedToolLayer(
           tools: tools,
+          notes: PinnedNotes(marks: marks, page: page, lastPage: page),
           insets: const EdgeInsets.fromLTRB(12, 62, 12, 76),
           hidden: hidden,
           onOpen: opened.add,
@@ -74,7 +81,7 @@ void main() {
     );
     await tester.tap(find.byTooltip('Keep on the page'));
     await tester.pump();
-    expect(PinnedTool.shared.tool, PracticeTool.metronome);
+    expect(PinnedTools.shared.tools, [PracticeTool.metronome]);
     expect(closed, isTrue);
     expect(find.byTooltip('Take off the page'), findsOneWidget);
   });
@@ -82,7 +89,7 @@ void main() {
   testWidgets('taps beside the card reach the page, taps on it do not', (
     tester,
   ) async {
-    PinnedTool.shared.toggle(PracticeTool.metronome);
+    PinnedTools.shared.toggle(PracticeTool.metronome);
     await pump(tester, layer());
     final card = tester.getRect(find.byType(PinnedToolCard));
     expect(card.top, 62);
@@ -94,7 +101,7 @@ void main() {
   });
 
   testWidgets('it drags, and stays clear of the controls', (tester) async {
-    PinnedTool.shared.toggle(PracticeTool.metronome);
+    PinnedTools.shared.toggle(PracticeTool.metronome);
     await pump(tester, layer());
     final card = find.byType(PinnedToolCard);
     final before = tester.getRect(card);
@@ -114,7 +121,7 @@ void main() {
   });
 
   testWidgets('taking it off leaves the tool running', (tester) async {
-    PinnedTool.shared.toggle(PracticeTool.metronome);
+    PinnedTools.shared.toggle(PracticeTool.metronome);
     await pump(tester, layer());
     tools.metronome.toggle();
     await tester.pump();
@@ -126,15 +133,15 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('every tool it takes lays out, and opens whole', (tester) async {
-    for (final t in PracticeTool.values.where(PinnedTool.takes)) {
-      PinnedTool.shared
+  testWidgets('every tool lays out, and opens whole', (tester) async {
+    for (final t in PracticeTool.values) {
+      PinnedTools.shared
         ..reset()
         ..toggle(t);
       await pump(tester, layer());
       expect(find.byType(PinnedToolCard), findsOneWidget, reason: t.name);
     }
-    PinnedTool.shared
+    PinnedTools.shared
       ..reset()
       ..toggle(PracticeTool.metronome);
     await pump(tester, layer());
@@ -142,6 +149,113 @@ void main() {
     expect(opened, [PracticeTool.metronome]);
     // Not beside the popover showing the same tool.
     await pump(tester, layer(hidden: PracticeTool.metronome));
-    expect(find.byType(PinnedToolCard), findsNothing);
+    expect(find.byType(PinnedToolCard).hitTestable(), findsNothing);
+  });
+
+  Finder cardOf(PracticeTool t) =>
+      find.byWidgetPredicate((w) => w is PinnedToolCard && w.tool == t);
+
+  void expectApart(WidgetTester tester) {
+    final rects = [
+      for (final t in PinnedTools.shared.tools) tester.getRect(cardOf(t)),
+    ];
+    for (final (i, a) in rects.indexed) {
+      for (final b in rects.skip(i + 1)) {
+        expect(a.overlaps(b), isFalse, reason: '$a over $b');
+      }
+    }
+  }
+
+  testWidgets('all the tools fit side by side, clear of the controls', (
+    tester,
+  ) async {
+    PracticeTool.values.forEach(PinnedTools.shared.toggle);
+    await pump(tester, layer());
+    expect(find.byType(PinnedToolCard), findsNWidgets(5));
+    expectApart(tester);
+    for (final t in PracticeTool.values) {
+      final r = tester.getRect(cardOf(t));
+      expect(r.top, greaterThanOrEqualTo(62), reason: t.name);
+      expect(r.bottom, lessThanOrEqualTo(800 - 76), reason: t.name);
+    }
+  });
+
+  testWidgets('dragging one leaves the others where they are', (tester) async {
+    PinnedTools.shared
+      ..toggle(PracticeTool.metronome)
+      ..toggle(PracticeTool.tone)
+      ..toggle(PracticeTool.audio);
+    await pump(tester, layer());
+    final metronome = tester.getRect(cardOf(PracticeTool.metronome));
+    final tone = tester.getRect(cardOf(PracticeTool.tone));
+    final audio = tester.getRect(cardOf(PracticeTool.audio));
+    await tester.dragFrom(
+      metronome.topLeft + const Offset(12, 14),
+      const Offset(-400, 100),
+    );
+    await tester.pump();
+    expect(
+      tester.getRect(cardOf(PracticeTool.metronome)).left,
+      closeTo(metronome.left - 400, 25),
+    );
+    expect(
+      tester.getTopLeft(cardOf(PracticeTool.tone)),
+      offsetMoreOrLessEquals(tone.topLeft, epsilon: 0.1),
+    );
+    expect(
+      tester.getTopLeft(cardOf(PracticeTool.audio)),
+      offsetMoreOrLessEquals(audio.topLeft, epsilon: 0.1),
+    );
+    // A new one takes the free spot.
+    PinnedTools.shared.toggle(PracticeTool.tuner);
+    await tester.pump();
+    expectApart(tester);
+  });
+
+  testWidgets('taking one off leaves the rest on', (tester) async {
+    PinnedTools.shared
+      ..toggle(PracticeTool.metronome)
+      ..toggle(PracticeTool.tone);
+    await pump(tester, layer());
+    await tester.tap(find.byTooltip('Take off the page').first);
+    await tester.pump();
+    expect(PinnedTools.shared.tools, [PracticeTool.tone]);
+  });
+
+  testWidgets('the notes card follows the page and opens Notes', (
+    tester,
+  ) async {
+    marks.notes.addAll([
+      PracticeNote(text: 'Page one', page: 0),
+      PracticeNote(text: 'Page two', page: 1),
+      PracticeNote(text: 'Everywhere'),
+    ]);
+    PinnedTools.shared.toggle(PracticeTool.notes);
+    await pump(tester, layer());
+    expect(find.text('Page one'), findsOneWidget);
+    expect(find.text('Page two'), findsNothing);
+    expect(find.text('Everywhere'), findsOneWidget);
+    page = 1;
+    await pump(tester, layer());
+    expect(find.text('Page one'), findsNothing);
+    await tester.tap(find.text('Page two'));
+    expect(opened, [PracticeTool.notes]);
+  });
+
+  testWidgets('long notes scroll, on a small screen too', (tester) async {
+    marks.notes.add(PracticeNote(text: 'Slowly here. ' * 80, page: 0));
+    PinnedTools.shared.toggle(PracticeTool.notes);
+    await pump(tester, layer());
+    final card = find.byType(PinnedToolCard);
+    final before = tester.getRect(card);
+    expect(before.height, lessThan(320));
+    final note = tester.getTopLeft(find.byType(PinnedNotes));
+    await tester.dragFrom(before.center, const Offset(0, -80));
+    await tester.pump();
+    expect(tester.getTopLeft(find.byType(PinnedNotes)).dy, lessThan(note.dy));
+    expect(tester.getRect(card), before);
+    tester.view.physicalSize = const Size(700, 340);
+    await tester.pump();
+    expect(tester.getRect(card).bottom, lessThanOrEqualTo(340 - 76));
   });
 }
