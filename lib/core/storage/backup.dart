@@ -533,7 +533,9 @@ abstract final class Backups {
     final out =
         '${dir.path}${Platform.pathSeparator}${stamp}_${Library.shared.scores.length}_$safe.zip';
     await _withLibrary((db) async {
-      if (db != null) c.files[LibraryDb.fileName] = db.path;
+      // One without its library would only push out a good one.
+      if (db == null) throw StateError('The library is closed');
+      c.files[LibraryDb.fileName] = db.path;
       await _zipTo(out, c.files, made);
     });
     final isDaily = reason == daily;
