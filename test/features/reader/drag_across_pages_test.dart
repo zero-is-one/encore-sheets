@@ -220,6 +220,49 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
+    testWidgets('a page gone under a drag leaves its ink as it was', (
+      tester,
+    ) async {
+      final stroke = _item(InkKind.pen, const [
+        Offset(0.4, 0.5),
+        Offset(0.6, 0.5),
+      ]);
+      ink.add(0, stroke);
+      var lifted = 0;
+      s.onStylusUp = () => lifted++;
+      for (final tool in [
+        AnnotationTool.select,
+        AnnotationTool.stamps,
+        AnnotationTool.pencil,
+      ]) {
+        s
+          ..tool = tool
+          ..inkSelection = {}
+          ..stamp = 'smufl:dynamicMF';
+        await pump(tester);
+        final g = await tester.startGesture(
+          _on(_left, Offset(0.5, tool == AnnotationTool.select ? 0.5 : 0.7)),
+          kind: PointerDeviceKind.stylus,
+        );
+        if (tool != AnnotationTool.pencil) {
+          await g.moveTo(_on(_left, const Offset(0.5, 0.6)));
+        }
+        await tester.pump();
+        await tester.pumpWidget(const SizedBox());
+        await g.moveTo(_on(_left, const Offset(0.6, 0.6)));
+        await g.moveTo(_on(_left, const Offset(0.7, 0.6)));
+        await tester.pump();
+        await g.up();
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(s.carried.value, isNull);
+        if (tool != AnnotationTool.pencil) expect(ink.on(0), [stroke]);
+      }
+      expect(ink.on(0), hasLength(2));
+      expect((lifted, s.stylusDown), (3, false));
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets('a move the system takes back leaves both pages', (
       tester,
     ) async {

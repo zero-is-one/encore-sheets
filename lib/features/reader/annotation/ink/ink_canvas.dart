@@ -161,6 +161,7 @@ class _InkCanvasState extends State<InkCanvas> {
   void dispose() {
     _s.touches.leave(this);
     _carrier.drop(_s);
+    _letGoDrag();
     _hover.dispose();
     _loupe.dispose();
     _drawn.dispose();
@@ -337,6 +338,8 @@ class _InkCanvasState extends State<InkCanvas> {
     }
     _points.add(at);
     _sample(e);
+    // The page went under a stroke, which still lands when it's lifted.
+    if (!mounted) return;
     // A second point brings up the box or lasso; after that only the
     // layers drawing them repaint.
     if (_points.length == 2) {
