@@ -270,6 +270,24 @@ extension on Planner {
     }
   }
 
+  /// Tells [plan] which libraries what it changes was in ([keepLibraries]).
+  void _noteShelves() {
+    for (final side in SyncSide.values) {
+      final snap = _snap(side);
+      final had = plan.shelves[side]!..libraries.addAll(snap.libraries.keys);
+      for (final op in plan.of(side).ops) {
+        if (op case PutScore(:final score)) {
+          final v = snap.scores[score.uid]?.sections[ScoreSection.groups];
+          if (v != null) had.scores[score.uid] = librariesIn(v.data);
+        } else if (op case PutGroup(kind: GroupKind.setlist, :final group)) {
+          if (snap.setlists[group.uid] case final own?) {
+            had.setlists[group.uid] = own;
+          }
+        }
+      }
+    }
+  }
+
   void _dropFromScores(SyncSide side, Set<String> known) {
     const section = ScoreSection.groups;
     final ops = plan.of(side).ops;

@@ -276,6 +276,14 @@ class OtherPages {
   final Set<String> lost;
 }
 
+/// The libraries a side has before a sync, and what's in them of the scores
+/// and setlists it changes there, by uid.
+class Shelves {
+  final Set<String> libraries = {};
+  final Map<String, Set<String>> scores = {};
+  final Map<String, SideGroup> setlists = {};
+}
+
 /// What a sync will do to each side.
 class SyncPlan {
   final SidePlan here = SidePlan();
@@ -310,6 +318,11 @@ class SyncPlan {
   /// Each side's scores with values in those, under the new uids, by uid.
   final Map<SyncSide, Map<String, SideScore>> renamedValues = {
     for (final s in SyncSide.values) s: {},
+  };
+
+  /// Where each side's scores and setlists were.
+  final Map<SyncSide, Shelves> shelves = {
+    for (final s in SyncSide.values) s: Shelves(),
   };
 
   /// Lines for the status log, in order.
