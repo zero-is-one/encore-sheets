@@ -5,12 +5,13 @@ extension on LocalApplier {
   /// [parts] with the markings new to [s] on shared layers deleted here on
   /// a layer of its own with that name, so they show. Those it has already
   /// stay on the layer they are on here: ink the user deleted with the
-  /// layer stays unseen.
+  /// layer stays unseen. [was]: the score before this.
   Map<ScoreSection, SectionValue> _onOwnLayers(
     Score s,
     Map<ScoreSection, SectionValue> parts,
-    SidePlan plan,
-  ) {
+    SidePlan plan, {
+    Score? was,
+  }) {
     const section = ScoreSection.annotations;
     final v = parts[section];
     final gone = {
@@ -24,15 +25,12 @@ extension on LocalApplier {
       return parts;
     }
     final mine = _stamps.toSync(AppStorage.read('ink/${s.id}'));
-    final here = inkPagesOf(mine).values.expand((l) => l).toList();
-    final had = <String, Set<int>>{};
-    for (final i in here) {
-      (had[markOf(i)] ??= {}).add(layerOf(i));
-    }
+    final here = inkPagesOf(mine);
+    final on = _layersHere(s, was, here, pages, gone, layerOf);
     final layers = inkLayersOf(v.data);
     final own = {for (final l in inkLayersOf(mine)) l['id']: l};
     final used = {
-      ...here.map(layerOf),
+      for (final l in here.values) ...l.map(layerOf),
       for (final l in pages.values) ...l.map(layerOf),
     };
 
@@ -51,12 +49,10 @@ extension on LocalApplier {
     }
 
     final recovered = <int, int>{};
-    Object? put(Object? i) {
+    Object? put(Object? i, int? had) {
       final id = layerOf(i);
-      if (i is! Map || !gone.contains(id)) return i;
-      final on = had[markOf(i)];
-      if (on != null && on.contains(id)) return i;
-      final to = on?.first ?? (recovered[id] ??= fresh(id));
+      if (i is! Map || !gone.contains(id) || had == id) return i;
+      final to = had ?? (recovered[id] ??= fresh(id));
       if (own[to] case final l? when !layers.any((x) => x['id'] == to)) {
         layers.add(l);
       }
@@ -64,7 +60,8 @@ extension on LocalApplier {
     }
 
     final moved = {
-      for (final e in pages.entries) e.key: [for (final i in e.value) put(i)],
+      for (final e in pages.entries)
+        e.key: [for (final (n, i) in e.value.indexed) put(i, on[(e.key, n)])],
     };
     final data = {
       ...(v.data! as Map).cast<String, Object?>(),
@@ -81,5 +78,69 @@ extension on LocalApplier {
         by: v.by,
       ),
     };
+  }
+
+  /// The layer each mark that comes for [s] on a layer in [gone] is on here
+  /// already, by its page and place in [pages]; none for a new one. [here]
+  /// is what's on the pages [was] showed. Each mark here stands for one that
+  /// comes: on the same page if it can, else on the one it was moved to.
+  Map<(String, int), int> _layersHere(
+    Score s,
+    Score? was,
+    Map<String, List<Object?>> here,
+    Map<String, List<Object?>> pages,
+    Set<int> gone,
+    int Function(Object? mark) layerOf,
+  ) {
+    final left = <String, List<({String page, int layer})>>{};
+    for (final MapEntry(key: page, value: items) in here.entries) {
+      for (final i in items) {
+        (left[markOf(i)] ??= []).add((page: page, layer: layerOf(i)));
+      }
+    }
+    // The page a piece that starts elsewhere now had it on ([_restarted]).
+    final by = was == null ? 0 : s.from - was.from;
+    final count = math.max(
+      Library.shared.scoreByUid(s.parent)?.pages ?? 0,
+      math.max(s.to, was?.from ?? 0) + 1,
+    );
+    String before(String page) =>
+        by == 0 ? page : '${(int.parse(page) + by) % count}';
+    // Where the pages of another PDF, or book, were isn't known: a mark like
+    // one here is taken for that one, so none that was deleted shows.
+    final known = !_repaged.contains(s.id) && s.parent == (was ?? s).parent;
+
+    final marks = {
+      for (final e in pages.entries) e.key: [...e.value.map(markOf)],
+    };
+    final on = <(String, int), int>{};
+    void match({bool page = false, bool layer = false}) {
+      for (final MapEntry(:key, :value) in pages.entries) {
+        for (final (n, i) in value.indexed) {
+          final id = layerOf(i);
+          // One on a layer that's still here only takes its own.
+          if (on.containsKey((key, n)) ||
+              !gone.contains(id) && !(page && layer)) {
+            continue;
+          }
+          final like = left[marks[key]![n]];
+          final at = like?.indexWhere(
+            (x) =>
+                (!page || x.page == before(key)) && (!layer || x.layer == id),
+          );
+          if (like == null || at == null || at < 0) continue;
+          on[(key, n)] = like[at].layer;
+          if (known) like.removeAt(at);
+        }
+      }
+    }
+
+    if (known) {
+      match(page: true, layer: true);
+      match(page: true);
+    }
+    match(layer: true);
+    match();
+    return on;
   }
 }
