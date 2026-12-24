@@ -128,6 +128,23 @@ void main() {
       );
     });
 
+    test('setlist folders made on both are all there', () async {
+      await both(() {
+        d.lib
+          ..switchLibrary(band)
+          ..addSetlistFolder('', 'Gigs');
+      });
+      d.lib
+        ..switchLibrary(band)
+        ..addSetlistFolder('', 'Church');
+      await everywhere(
+        (name) => expect(d.lib.libraryByUid(band)!.folders.kept, {
+          'Gigs',
+          'Church',
+        }, reason: name),
+      );
+    });
+
     test('nothing stays in a library that was deleted', () async {
       await both(() => d.lib.deleteLibrary(band));
       d.lib.switchLibrary(band);

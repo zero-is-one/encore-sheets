@@ -35,7 +35,8 @@ class SyncMemory {
   /// and the pieces of the linked track as [trackParts].
   final Map<String, Map<String, String?>> scores;
 
-  /// [groupPart] → fingerprint, and those of its pieces ([Pieces]).
+  /// [groupPart] → fingerprint, and those of its pieces ([Pieces]); a
+  /// library's setlist folders have their own ([foldersPart], [partsOf]).
   final Map<String, String> groups;
 
   static const ink = 'ink';
@@ -51,6 +52,19 @@ class SyncMemory {
   static String inkPart(String key) => '$ink/$key';
 
   static String groupPart(GroupKind kind, String uid) => '${kind.name}/$uid';
+
+  static const _folders = 'folders/';
+
+  /// What the setlist folders of library [uid] are remembered as.
+  static String foldersPart(String uid) => '$_folders$uid';
+
+  static bool isFolders(String part) => part.startsWith(_folders);
+
+  /// The [groupPart] that group [part] comes with: its own, but for
+  /// [foldersPart].
+  static String groupOf(String part) => isFolders(part)
+      ? groupPart(GroupKind.library, part.substring(_folders.length))
+      : part;
 
   /// What [section] is remembered as ([ink] has parts of its own).
   static String partName(ScoreSection section, AudioMode audio) =>
@@ -138,9 +152,17 @@ SyncMemory fingerprintsOf(Snapshot s, {Snapshot? like}) => SyncMemory(
         SyncMemory.groupPart(kind, g.uid): groupKeyOf(kind, g),
         for (final e in groupPiecesOf(kind, g).entries)
           '${SyncMemory.groupPart(kind, g.uid)}/${e.key}': e.value,
+        if (kind == GroupKind.library)
+          ..._foldersOf(g.uid, g.data[libraryFoldersKey]),
       },
   },
 );
+
+Map<String, String> _foldersOf(String uid, Object? folders) {
+  final name = SyncMemory.foldersPart(uid);
+  final whole = foldersKeyOf(folders);
+  return {name: whole, ...partsOf(name, whole, folderPieces(folders))};
+}
 
 Map<String, String?> _partsOf(SideScore s, SideScore? like) {
   final out = <String, String?>{};

@@ -108,6 +108,27 @@ Pieces setlistPieces(SideGroup g) {
   };
 }
 
+/// Where the pieces of a library's setlist folders for a folder start.
+const folderPiece = 'k:';
+
+/// The pieces of a library's setlist [folders]: each folder, and the place
+/// of each folder and setlist.
+Pieces folderPieces(Object? folders) => {
+  if (folders is Map) ...{
+    for (final path in (folders['kept'] as List?) ?? const [])
+      '$folderPiece$path': pieceKey(path),
+    for (final e in ((folders['places'] as Map?) ?? const {}).entries)
+      'p:${e.key}': pieceKey((e.value as num).toDouble()),
+  },
+};
+
+/// The fingerprint of a library's setlist [folders], whenever they were
+/// arranged; '' without any.
+String foldersKeyOf(Object? folders) {
+  final pieces = folderPieces(folders);
+  return pieces.isEmpty ? '' : pieceKey(pieces);
+}
+
 /// What the pieces of [whole] were, by what's remembered ([old]). When only
 /// the whole is (by an older version of the app), it's what the side that
 /// still has it has: [a] or [b], each with the whole's fingerprint.

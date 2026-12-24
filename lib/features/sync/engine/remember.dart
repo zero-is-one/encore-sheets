@@ -84,10 +84,19 @@ SyncMemory remembered({
     final settled =
         options.groups &&
         (options.notes || !name.startsWith('${GroupKind.setlist.name}/')) &&
-        (!onlyWritten || writtenGroups.contains(name));
+        (!onlyWritten || writtenGroups.contains(SyncMemory.groupOf(name)));
     final value = settled && key == theirs ? key : before?.groups[name];
     if (value != null) out.groups[name] = value;
-    if (options.groups && (!onlyWritten || writtenGroups.contains(name))) {
+    if (SyncMemory.isFolders(name)) {
+      out.groups.addAll(
+        rememberedParts(name, value, [
+          here.groups,
+          there.groups,
+          before?.groups,
+        ]).cast(),
+      );
+    } else if (options.groups &&
+        (!onlyWritten || writtenGroups.contains(name))) {
       out.groups.addAll(
         rememberedPieces(
           name,
