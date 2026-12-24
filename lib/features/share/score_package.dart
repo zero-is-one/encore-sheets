@@ -108,6 +108,8 @@ Future<Uint8List> setlistPackage(Setlist l) async {
       'format': 'encoresetlist',
       'version': 1,
       'setlist': l.toJson(),
+      // Which of its scores are in the file: others were gone already.
+      'scores': [...included],
     }),
   );
   a.addFile(ArchiveFile('package.json', info.length, info));
@@ -168,13 +170,18 @@ Future<List<Score>?> _importPackage(
   prefixes.sort((x, y) => _index(x).compareTo(_index(y)));
   // Before anything is added: a damaged file adds nothing.
   final pages = <String, int>{};
+  final metas = <String, Score>{};
   for (final p in prefixes) {
     final pdf = a.findFile('${p}score.pdf');
-    if (pdf == null) continue;
+    if (pdf == null) {
+      if (p.isEmpty) continue;
+      throw FormatException('No PDF in $p');
+    }
     if (cancelled()) return null;
     final count = (await checkPdf(pdf.content)).pages;
     if (count == null) throw FormatException('Damaged file: ${pdf.name}');
     pages[p] = count;
+    metas[p] = Score.fromJson({'id': 0, ...json('${p}score.json')});
   }
   final setlist = switch (info['setlist']) {
     final Map<Object?, Object?> l => Setlist.fromJson(l.cast()),
@@ -183,6 +190,22 @@ Future<List<Score>?> _importPackage(
   // A setlist without scores can be shared too.
   if (pages.isEmpty && (setlist == null || setlist.scoreIds.isNotEmpty)) {
     throw const FormatException('No scores in the file');
+  }
+  if (setlist != null) {
+    final here = {for (final m in metas.values) m.id};
+    final came = [
+      for (final id in setlist.scoreIds)
+        if (here.contains(id)) id,
+    ];
+    // Each folder is named by its score's place among those that are in the
+    // file: one that's missing puts the next ones out of step. Older versions
+    // don't list the scores, so there the last one's loss can't be told.
+    final whole =
+        metas.entries.every(
+          (e) => came.elementAtOrNull(_index(e.key)) == e.value.id,
+        ) &&
+        ((info['scores'] as List?)?.every(here.contains) ?? true);
+    if (!whole) throw const FormatException('Scores missing from the file');
   }
   final added = <Score>[];
   final idMap = <int, int>{};
@@ -193,7 +216,7 @@ Future<List<Score>?> _importPackage(
   for (final p in prefixes) {
     final pdf = a.findFile('${p}score.pdf');
     if (pdf == null) continue;
-    final meta = Score.fromJson({'id': 0, ...json('${p}score.json')});
+    final meta = metas[p]!;
     // Older packages stored a PDF for every occurrence in the setlist.
     if (idMap.containsKey(meta.id)) continue;
     if (cancelled()) return null;

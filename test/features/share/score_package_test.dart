@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -142,6 +143,57 @@ void main() {
       ),
     );
     expect(lib.setlists.single.name, 'Empty');
+  });
+
+  test('a setlist with a score missing from its file isn’t made shorter, but '
+      'one gone before it was shared is', () async {
+    final lib = Library.shared;
+    final ids = [
+      for (final title in ['A', 'Gone', 'B', 'C'])
+        (await lib.importPdf(pdf, fileName: '$title.pdf', pages: 1)).id,
+    ];
+    lib
+      ..trashScores([ids[1]])
+      ..eraseFromTrash(ids[1]);
+    final good = await setlistPackage(
+      Setlist(id: 'x', name: 'S', meta: '', scoreIds: [...ids, ids.first]),
+    );
+    Uint8List without(String start, {bool old = false}) {
+      final archive = ZipDecoder().decodeBytes(good);
+      for (final f in [...archive.files]) {
+        if (start.isNotEmpty && f.name.startsWith(start)) archive.removeFile(f);
+      }
+      if (old) {
+        // Older versions don't say which scores are in it.
+        final info = jsonDecode(
+          utf8.decode(archive.findFile('package.json')!.content),
+        ) as Map..remove('scores');
+        archive.add(ArchiveFile.string('package.json', jsonEncode(info)));
+      }
+      return Uint8List.fromList(ZipEncoder().encode(archive));
+    }
+
+    for (final (start, old) in [
+      ('scores/1/score.pdf', false),
+      ('scores/1/score.pdf', true),
+      ('scores/1/score.json', true),
+      ('scores/0/', true),
+      ('scores/1/', true),
+      ('scores/2/', false),
+    ]) {
+      await expectLater(
+        importPackage(without(start, old: old)),
+        throwsFormatException,
+        reason: start,
+      );
+      expect(lib.scores, hasLength(3), reason: start);
+      expect(lib.setlists, isEmpty, reason: start);
+    }
+
+    for (final old in [false, true]) {
+      final [a, b, c] = await importPackage(without('', old: old));
+      expect(lib.setlists.last.scoreIds, [a.id, b.id, c.id, a.id]);
+    }
   });
 
   test('a package import cancelled part way adds nothing', () async {
