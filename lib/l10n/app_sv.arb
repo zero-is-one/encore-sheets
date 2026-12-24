@@ -835,6 +835,7 @@
   "syncBack": "Tillbaka",
   "syncBackupIntro": "Hämtar notblad, setlistor och ändringar från en säkerhetskopia till den här enheten, med de val du gör. Själva säkerhetskopian ändras aldrig.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "Bluetooth är av eller inte tillåtet",
   "syncCancelBody": "Vissa notblad kan bli delvis uppdaterade. Du kan synka igen för att slutföra.",
   "syncCancelTitle": "Avbryta synkningen?",
   "syncChangeFolder": "Byt mapp",

@@ -835,6 +835,7 @@
   "syncBack": "Voltar",
   "syncBackupIntro": "Traz para este dispositivo partituras, setlists e alterações de um backup, com as opções que você escolher. O backup em si nunca muda.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "O Bluetooth está desativado ou não é permitido",
   "syncCancelBody": "Algumas partituras podem ficar parcialmente atualizadas. Você pode sincronizar de novo para terminar.",
   "syncCancelTitle": "Parar a sincronização?",
   "syncChangeFolder": "Trocar pasta",

@@ -835,6 +835,7 @@
   "syncBack": "Tilbake",
   "syncBackupIntro": "Henter noteark, settlister og endringer fra en sikkerhetskopi inn på denne enheten, med valgene du gjør. Selve sikkerhetskopien endres aldri.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "Bluetooth er av eller ikke tillatt",
   "syncCancelBody": "Noen noteark kan bli delvis oppdatert. Du kan synkronisere igjen for å fullføre.",
   "syncCancelTitle": "Stoppe synkroniseringen?",
   "syncChangeFolder": "Bytt mappe",

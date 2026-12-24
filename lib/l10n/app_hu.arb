@@ -835,6 +835,7 @@
   "syncBack": "Vissza",
   "syncBackupIntro": "Kottákat, setlistákat és változásokat hoz át egy biztonsági mentésből erre az eszközre, a választott beállításokkal. Maga a mentés sosem változik.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "A Bluetooth ki van kapcsolva, vagy nincs engedélyezve",
   "syncCancelBody": "Egyes kották részben frissítve maradhatnak. A befejezéshez szinkronizálj újra.",
   "syncCancelTitle": "Leállítod a szinkronizálást?",
   "syncChangeFolder": "Mappa módosítása",

@@ -835,6 +835,7 @@
   "syncBack": "Indietro",
   "syncBackupIntro": "Porta su questo dispositivo spartiti, scalette e modifiche da un backup, con le opzioni che scegli. Il backup in sé non cambia mai.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "Il Bluetooth è disattivato o non è consentito",
   "syncCancelBody": "Alcuni spartiti potrebbero restare aggiornati solo in parte. Puoi sincronizzare di nuovo per finire.",
   "syncCancelTitle": "Interrompere la sincronizzazione?",
   "syncChangeFolder": "Cambia cartella",

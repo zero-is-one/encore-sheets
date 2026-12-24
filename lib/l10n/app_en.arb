@@ -14526,6 +14526,10 @@
   "@syncNotVisible": {
     "description": "Device sync, host over Bluetooth: not discoverable."
   },
+  "syncBluetoothOff": "Bluetooth is off or not allowed",
+  "@syncBluetoothOff": {
+    "description": "Device sync over Bluetooth, on both devices: Bluetooth is turned off, or the app may not use it. A Try again button follows."
+  },
   "syncWantsToConnect": "{name} wants to sync",
   "@syncWantsToConnect": {
     "description": "Device sync, host: a device asks to connect.",

@@ -835,6 +835,7 @@
   "syncBack": "Enrere",
   "syncBackupIntro": "Porta a aquest dispositiu partitures, repertoris i canvis d’una còpia de seguretat, amb les opcions que triïs. La còpia mateixa no canvia mai.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "El Bluetooth està desactivat o no està permès",
   "syncCancelBody": "Algunes partitures poden quedar actualitzades a mitges. Pots tornar a sincronitzar per acabar.",
   "syncCancelTitle": "Vols aturar la sincronització?",
   "syncChangeFolder": "Canvia la carpeta",

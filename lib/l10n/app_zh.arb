@@ -835,6 +835,7 @@
   "syncBack": "返回",
   "syncBackupIntro": "按你选择的选项，将备份中的乐谱、曲目单和更改导入此设备。备份本身不会改变。",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "Bluetooth 已关闭或未获允许",
   "syncCancelBody": "部分乐谱可能只更新了一部分。再次同步即可完成。",
   "syncCancelTitle": "停止同步？",
   "syncChangeFolder": "更换文件夹",

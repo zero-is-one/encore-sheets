@@ -83,8 +83,8 @@ void main() {
       tester.pumpWidget(LocalizedApp(home: Scaffold(body: child)));
 
   /// Answers the permission question, and lets what follows happen.
-  Future<void> allow(WidgetTester tester) async {
-    permission.complete(true);
+  Future<void> allow(WidgetTester tester, {bool ok = true}) async {
+    permission.complete(ok);
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
@@ -142,6 +142,47 @@ void main() {
       await show(tester, const SizedBox());
     }, variant: android);
   }
+
+  testWidgets('hosting with Bluetooth refused says so, and asks again', (
+    tester,
+  ) async {
+    final host = _Host();
+    addTearDown(host.dispose);
+    await show(tester, HostView(host: host, prefs: prefs));
+    await tester.tap(find.text('Start hosting'));
+    await tester.pump();
+    await allow(tester, ok: false);
+    expect(find.text('Bluetooth is off or not allowed'), findsOneWidget);
+    expect(find.textContaining('Not visible'), findsNothing);
+    expect(servers, 0);
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+    await allow(tester);
+    expect(asked, 2);
+    expect(servers, 1);
+    expect(find.text('Bluetooth is off or not allowed'), findsNothing);
+    await show(tester, const SizedBox());
+  }, variant: android);
+
+  testWidgets('joining with Bluetooth refused says so, and asks again', (
+    tester,
+  ) async {
+    final joiner = _Joiner();
+    addTearDown(joiner.dispose);
+    await show(tester, JoinView(joiner: joiner, prefs: prefs));
+    await allow(tester, ok: false);
+    await show(tester, JoinView(joiner: joiner, prefs: prefs));
+    expect(find.text('Bluetooth is off or not allowed'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(asked, 1);
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+    await allow(tester);
+    expect(asked, 2);
+    expect(scans, 1);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await show(tester, const SizedBox());
+  }, variant: android);
 
   testWidgets('connecting stops looking for devices; the list looks '
       'again', (tester) async {

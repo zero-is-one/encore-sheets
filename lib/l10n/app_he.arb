@@ -835,6 +835,7 @@
   "syncBack": "חזרה",
   "syncBackupIntro": "מביא יצירות, סטליסטים ושינויים מגיבוי למכשיר הזה, לפי האפשרויות שבחרת. הגיבוי עצמו לעולם לא משתנה.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "ה־Bluetooth כבוי או שאין הרשאה להשתמש בו",
   "syncCancelBody": "ייתכן שחלק מהיצירות יישארו מעודכנות חלקית. אפשר לסנכרן שוב כדי לסיים.",
   "syncCancelTitle": "לעצור את הסנכרון?",
   "syncChangeFolder": "החלפת תיקייה",

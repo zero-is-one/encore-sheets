@@ -835,6 +835,7 @@
   "syncBack": "Înapoi",
   "syncBackupIntro": "Aduce partituri, setlisturi și modificări dintr-un backup pe acest dispozitiv, cu opțiunile alese. Backupul în sine nu se schimbă niciodată.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "Bluetooth e oprit sau nu e permis",
   "syncCancelBody": "Unele partituri pot rămâne actualizate parțial. Poți sincroniza din nou ca să termini.",
   "syncCancelTitle": "Oprești sincronizarea?",
   "syncChangeFolder": "Schimbă folderul",

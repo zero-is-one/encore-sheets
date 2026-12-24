@@ -835,6 +835,7 @@
   "syncBack": "Geri",
   "syncBackupIntro": "Bir yedekteki notaları, set listelerini ve değişiklikleri seçtiğiniz seçeneklerle bu cihaza getirir. Yedeğin kendisi asla değişmez.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "Bluetooth kapalı veya izin verilmemiş",
   "syncCancelBody": "Bazı notalar kısmen güncellenmiş kalabilir. Tamamlamak için yeniden eşitleyebilirsiniz.",
   "syncCancelTitle": "Eşitleme durdurulsun mu?",
   "syncChangeFolder": "Klasörü değiştir",

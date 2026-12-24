@@ -835,6 +835,7 @@
   "syncBack": "Takaisin",
   "syncBackupIntro": "Tuo varmuuskopiosta tähän laitteeseen nuotteja, settilistoja ja muutoksia valitsemillasi asetuksilla. Itse varmuuskopio ei koskaan muutu.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "Bluetooth on pois päältä tai sitä ei ole sallittu",
   "syncCancelBody": "Jotkin nuotit voivat jäädä osittain päivitetyiksi. Voit viimeistellä synkronoimalla uudelleen.",
   "syncCancelTitle": "Lopetetaanko synkronointi?",
   "syncChangeFolder": "Vaihda kansio",

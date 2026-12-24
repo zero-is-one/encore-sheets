@@ -835,6 +835,7 @@
   "syncBack": "Zpět",
   "syncBackupIntro": "Přenese partitury, setlisty a změny ze zálohy do tohoto zařízení podle zvolených možností. Samotná záloha se nikdy nemění.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "Bluetooth je vypnutý nebo není povolený",
   "syncCancelBody": "Některé partitury mohou zůstat aktualizované jen zčásti. Synchronizaci můžeš spustit znovu a dokončit ji.",
   "syncCancelTitle": "Zastavit synchronizaci?",
   "syncChangeFolder": "Změnit složku",

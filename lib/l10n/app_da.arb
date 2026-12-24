@@ -835,6 +835,7 @@
   "syncBack": "Tilbage",
   "syncBackupIntro": "Henter partiturer, setlister og ændringer fra en backup ind på denne enhed med de valg, du træffer. Selve backuppen ændres aldrig.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "Bluetooth er slået fra eller ikke tilladt",
   "syncCancelBody": "Nogle partiturer kan blive delvist opdateret. Du kan synkronisere igen for at gøre det færdigt.",
   "syncCancelTitle": "Stop synkroniseringen?",
   "syncChangeFolder": "Skift mappe",

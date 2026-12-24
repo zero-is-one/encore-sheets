@@ -835,6 +835,7 @@
   "syncBack": "戻る",
   "syncBackupIntro": "バックアップから楽譜、セットリスト、変更をこのデバイスに取り込みます。オプションは自由に選べます。バックアップ自体は変更されません。",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "Bluetooth がオフか、許可されていません",
   "syncCancelBody": "一部の楽譜が途中まで更新された状態になる場合があります。もう一度同期すれば完了します。",
   "syncCancelTitle": "同期を中止しますか？",
   "syncChangeFolder": "フォルダを変更",

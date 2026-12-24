@@ -835,6 +835,7 @@
   "syncBack": "Retour",
   "syncBackupIntro": "Apporte sur cet appareil les partitions, setlists et modifications d’une sauvegarde, avec les options choisies. La sauvegarde elle-même ne change jamais.",
   "syncBluetooth": "Bluetooth",
+  "syncBluetoothOff": "Le Bluetooth est désactivé ou n’est pas autorisé",
   "syncCancelBody": "Certaines partitions peuvent rester partiellement mises à jour. Vous pourrez resynchroniser pour terminer.",
   "syncCancelTitle": "Arrêter la synchro ?",
   "syncChangeFolder": "Changer de dossier",
