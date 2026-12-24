@@ -260,8 +260,10 @@ Future<SavedCopy?> uploadBackup({
         );
         final before = await folder.latest(now.deviceId);
         final same = before != null && before.holdsSameAs(now);
-        if (!same) await folder.add(now);
-        if (keep != null) await folder.add(now.keep(keep));
+        for (final c in [if (!same) now, if (keep != null) now.keep(keep)]) {
+          await beforeFile?.call();
+          await folder.add(c);
+        }
         return same ? before : now;
       }
 

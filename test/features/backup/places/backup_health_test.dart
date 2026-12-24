@@ -368,6 +368,22 @@ void main() {
       expect(backup.byId(id)!.problem, isNull);
     });
 
+    test('nor is the list of its files sent without Wi-Fi', () async {
+      var mobile = false;
+      final backup = BackupPlaces(
+        open: (_) async => drive,
+        metered: () async => mobile,
+      )..load();
+      expect(await backup.save(id), isTrue);
+      Library.shared.add(const Score(id: 900, title: 'New', composer: ''));
+      drive.uploads.clear();
+      // The library, the only file that changed, is in.
+      drive.onWritten = (_) => mobile = true;
+      expect(await backup.save(id), isFalse);
+      expect(drive.uploads.single, startsWith('files/'));
+      expect(backup.byId(id)!.problem, PlaceProblem.needsWifi);
+    });
+
     test('signed out of its account says so until signed in again', () async {
       drive.error = const DriveError(DriveProblem.auth);
       await backup.save(id);
