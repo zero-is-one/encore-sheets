@@ -504,6 +504,8 @@ abstract final class Backups {
         await Library.load();
       }
     }
+    // The library that came was checked, and has opened.
+    LibraryCheck.suspect = false;
   }
 
   static Directory? get _snapshotDir {

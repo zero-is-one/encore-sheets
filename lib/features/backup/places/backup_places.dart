@@ -141,16 +141,22 @@ class BackupPlaces extends ChangeNotifier {
   /// may have changed it).
   void load() {
     _readSettings();
-    var noted = _noteReplaced();
-    if (!LibraryCheck.suspect) {
-      for (final p in _places) {
-        if (p.problem != PlaceProblem.damaged) continue;
-        // Found sound again, or repaired, at launch.
-        p.problem = null;
-        noted = true;
-      }
+    final noted = _noteReplaced();
+    if (_noteSound() || noted) _save();
+  }
+
+  /// Clears what each place says of damage once the library was found sound
+  /// again, or repaired, at launch, or another took its place. Whether one
+  /// did.
+  bool _noteSound() {
+    if (LibraryCheck.suspect) return false;
+    var noted = false;
+    for (final p in _places) {
+      if (p.problem != PlaceProblem.damaged) continue;
+      p.problem = null;
+      noted = true;
     }
-    if (noted) _save();
+    return noted;
   }
 
   /// Notes in each place the copy to keep for each time the library was
@@ -417,6 +423,7 @@ class BackupPlaces extends ChangeNotifier {
             ..changes += 1;
         }
         _noteReplaced();
+        _noteSound();
         _save();
       }
       unawaited(_work());
