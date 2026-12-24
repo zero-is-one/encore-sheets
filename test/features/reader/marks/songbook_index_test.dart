@@ -24,6 +24,33 @@ void main() {
     }
   });
 
+  test('a line break inside a quoted cell leaves the row whole', () {
+    expect(
+      SongbookSheet.parse(
+        '"Page\r\nno.";Title\r\n3;"Blue\r\n""Monk"" 2"\r\n5;Nardis\r\n',
+      ).rows,
+      [
+        ['Page no.', 'Title'],
+        ['3', 'Blue "Monk" 2'],
+        ['5', 'Nardis'],
+      ],
+    );
+  });
+
+  test('a stray quote takes only its own line', () {
+    // Never closed, and closed by the quote that opens another row.
+    expect(SongbookSheet.parse('Title,Page\n"Heroes,3\nMisty,5').rows, [
+      ['Title', 'Page'],
+      ['Heroes,3'],
+      ['Misty', '5'],
+    ]);
+    expect(SongbookSheet.parse('"Heroes,3\n"Misty, slow",5\nNardis,6').rows, [
+      ['Heroes,3'],
+      ['Misty, slow', '5'],
+      ['Nardis', '6'],
+    ]);
+  });
+
   group('guessing', () {
     test('common page headings, however they are written', () {
       for (final (first, last) in [

@@ -147,8 +147,8 @@ class SongbookSheet {
         if (l.trim().isNotEmpty) l,
     ];
     if (lines.isEmpty) return SongbookSheet._(const [], 0);
-    final sep = _separator(lines.first);
-    final rows = [for (final l in lines) _cells(l, sep)];
+    final sep = _separator(_wholeRows(lines, '\t;,').first);
+    final rows = [for (final l in _wholeRows(lines, sep)) _cells(l, sep)];
     final width = rows.fold(0, (w, r) => r.length > w ? r.length : w);
     return SongbookSheet._(rows, width);
   }
@@ -286,6 +286,49 @@ String _separator(String line) {
   };
   final best = counts.entries.reduce((a, b) => b.value > a.value ? b : a);
   return best.value == 0 ? ',' : best.key;
+}
+
+/// [lines] with those a line break inside a "double-quoted" cell cut in two
+/// put together again, the break as a space. [seps]: what can separate the
+/// cells. A quote that never closes, or closes in the middle of a cell, is
+/// a stray one: its line stands alone.
+List<String> _wholeRows(List<String> lines, String seps) {
+  final rows = <String>[];
+  for (var i = 0; i < lines.length; i++) {
+    var last = i;
+    var open = _endsQuoted(lines[i], seps) ?? false;
+    while (open && ++last < lines.length) {
+      final more = _endsQuoted(lines[last], seps, quoted: true);
+      if (more == null) break;
+      open = more;
+    }
+    if (open) last = i;
+    rows.add(lines.sublist(i, last + 1).join(' '));
+    i = last;
+  }
+  return rows;
+}
+
+/// Whether [line] ends inside a quoted cell, [quoted] if it starts in one.
+/// Null when a quote closes with more of its cell after it.
+bool? _endsQuoted(String line, String seps, {bool quoted = false}) {
+  var start = !quoted;
+  for (var i = 0; i < line.length; i++) {
+    final c = line[i];
+    if (!quoted) {
+      quoted = start && c == '"';
+      start = seps.contains(c);
+    } else if (c == '"') {
+      if (i + 1 < line.length && line[i + 1] == '"') {
+        i++;
+      } else if (i + 1 < line.length && !seps.contains(line[i + 1])) {
+        return null;
+      } else {
+        quoted = false;
+      }
+    }
+  }
+  return quoted;
 }
 
 /// The cells of one [line] split at [sep], with "double-quoted" cells
