@@ -133,6 +133,9 @@ class _CloudBrowserState extends State<CloudBrowser> {
 
   Future<void> _import() async {
     final files = _picked.values.toList();
+    // Closed, also while it's still fading away: nothing more to download.
+    final route = ModalRoute.of(context);
+    bool closing() => !(route?.isActive ?? true);
     setState(() {
       _done = 0;
       _error = null;
@@ -141,6 +144,7 @@ class _CloudBrowserState extends State<CloudBrowser> {
       final out = <XFile>[];
       for (final f in files) {
         final bytes = await _thumbs.download(f);
+        if (!mounted || closing()) return;
         final file = cloudFile(f.name, bytes);
         fileSources[file] = cloudSource(
           widget.account,
@@ -148,16 +152,15 @@ class _CloudBrowserState extends State<CloudBrowser> {
           folder: _folders[f.id] ?? '',
         );
         out.add(file);
-        if (mounted) setState(() => _done = out.length);
+        setState(() => _done = out.length);
       }
-      if (mounted) Navigator.of(context).pop(out);
+      Navigator.of(context).pop(out);
     } on Object catch (e) {
-      if (mounted) {
-        setState(() {
-          _done = null;
-          _error = e;
-        });
-      }
+      if (!mounted || closing()) return;
+      setState(() {
+        _done = null;
+        _error = e;
+      });
     }
   }
 
