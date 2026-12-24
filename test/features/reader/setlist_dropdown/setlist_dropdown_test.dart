@@ -221,6 +221,23 @@ void main() {
     expect(open.score.title, 'Gymnopédie No. 1');
   });
 
+  testWidgets('the piece read is marked after one before it was removed', (
+    tester,
+  ) async {
+    await _pump(tester, slot: 0);
+    // Shut meanwhile: the reader goes on to the second piece, the first is
+    // taken out elsewhere, and the reader takes that in.
+    final now = Library.shared.saveSetlist(
+      _setlist.copyWith(scoreIds: _setlist.scoreIds.sublist(1)),
+    );
+    await _pump(tester, slot: 0, setlist: now);
+    final open = tester.widget<ScoreListRow>(
+      find.ancestor(of: find.text('OPEN'), matching: find.byType(ScoreListRow)),
+    );
+    expect(open.score.title, 'Minuet in G Major');
+    expect(find.text('Next: Gymnopédie No. 1'), findsOneWidget);
+  });
+
   testWidgets('select mode shows a grip on every piece', (tester) async {
     await _pump(tester);
     await _tap(tester, find.byTooltip('Select'));
