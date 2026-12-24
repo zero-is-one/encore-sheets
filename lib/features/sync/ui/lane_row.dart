@@ -16,7 +16,7 @@ bool laneOn(Lane lane, SyncOptions o) => switch (lane) {
   Lane.midi => o.midi,
   Lane.audio => o.audio != AudioMode.ignore,
   Lane.groups => o.groups,
-  Lane.trash => SyncRules.deletes(o),
+  Lane.trash => o.rule.asks || SyncRules.deletes(o),
 };
 
 /// Whether [lane] can be switched on or off with [o] (in the asking rules
