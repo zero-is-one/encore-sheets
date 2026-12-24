@@ -1,9 +1,39 @@
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:encore_sheets/features/sync/ui/lane_row.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/localized_app.dart';
 
 void main() {
+  for (final asks in [0, 1]) {
+    testWidgets('a lane switched off still opens on '
+        '${asks > 0 ? 'a question' : 'what crosses'}', (tester) async {
+      var opened = 0;
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Scaffold(
+            body: LaneRow(
+              lane: Lane.details,
+              on: false,
+              switchable: true,
+              toHere: [if (asks == 0) (uid: 'a', title: 'Minuet')],
+              toThere: const [],
+              asks: asks,
+              onToggle: () {},
+              onOpen: (_) => opened++,
+            ),
+          ),
+        ),
+      );
+      if (asks == 0) expect(find.text('Minuet'), findsOneWidget);
+      await tester.tap(find.byIcon(TablerIcons.arrow_left));
+      expect(opened, 1);
+    });
+  }
+
   test('asking about deleted scores, the Trash lane is on, for good', () {
     for (final rule in [MergeRule.ask, MergeRule.onlyNewAsk]) {
       final o = SyncOptions(rule: rule, delete: false);
