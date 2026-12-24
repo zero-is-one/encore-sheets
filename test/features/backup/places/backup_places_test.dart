@@ -21,6 +21,7 @@ import 'package:encore_sheets/features/backup/places/library_pack.dart';
 import 'package:encore_sheets/features/backup/places/library_restore.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
@@ -754,6 +755,27 @@ void main() {
     drive.error = null;
     expect(await backup.save('device'), isTrue);
     expect(place().changed, isTrue);
+  });
+
+  test('the preferences each backup saves are no change for the others, '
+      'unless they did', () async {
+    // As once the app has loaded them.
+    AppStorage.beforeFlush.add(PrefsStore.save);
+    addTearDown(() => AppStorage.beforeFlush.remove(PrefsStore.save));
+    await save();
+    await backup.save('device');
+    await save();
+    await backup.save('device');
+    expect(place().changed, isFalse);
+    expect(backup.byId('device')!.changed, isFalse);
+
+    final pages = ReaderMemory.lastPage;
+    addTearDown(() => ReaderMemory.lastPage = pages);
+    ReaderMemory.lastPage = {1: 4};
+    await backup.save('device');
+    expect(place().changed, isTrue);
+    PrefsStore.load();
+    expect(ReaderMemory.lastPage, {1: 4});
   });
 
   test('a PDF that goes as the backup is made stays in it, as one gone '
