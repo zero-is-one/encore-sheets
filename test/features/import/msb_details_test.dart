@@ -107,6 +107,15 @@ void main() {
           [for (final b in ScoreMarks.of(s.id).bookmarks) b.title],
     ];
 
+    /// Leaves what an earlier version remembered: the last score only.
+    void forgetSongs() {
+      final doc = AppStorage.read('import-sources')!
+        ..removeWhere(
+          (k, _) => k.contains(' song ') || RegExp(r' pdf .').hasMatch(k),
+        );
+      AppStorage.write('import-sources', doc);
+    }
+
     setUp(() async {
       run++;
       a = await fixturePdf(1, label: 'Same A$run');
@@ -170,18 +179,158 @@ void main() {
       ]);
     });
 
+    const ann = (101, 'Ann', 'ann');
+    const bob = (102, 'Bob', 'bob');
+    // Imported first: songs by id, title and whose they really are. Then
+    // another backup, with how many of its songs are found.
+    final cases =
+        <
+          (
+            String,
+            List<(int, String, String)>,
+            List<(int, String, String)>, {
+            int found,
+            bool older,
+          })
+        >[
+          ('one again', [ann], [ann], found: 1, older: false),
+          ('one renamed', [ann], [(101, 'New', 'ann')], found: 1, older: false),
+          ('one, new id', [ann], [(109, 'Ann', 'ann')], found: 1, older: false),
+          (
+            'another one',
+            [ann],
+            [(109, 'Carol', 'carol')],
+            found: 0,
+            older: false,
+          ),
+          (
+            'a third one',
+            [ann, bob],
+            [(109, 'Carol', 'c')],
+            found: 0,
+            older: false,
+          ),
+          (
+            'a third one beside',
+            [ann, bob],
+            [ann, bob, (109, 'Carol', 'carol')],
+            found: 2,
+            older: false,
+          ),
+          ('the first only', [ann, bob], [ann], found: 1, older: false),
+          ('the last only', [ann, bob], [bob], found: 1, older: false),
+          (
+            'both with new ids',
+            [ann, bob],
+            [(108, 'Bob', 'bob'), (109, 'Ann', 'ann')],
+            found: 2,
+            older: false,
+          ),
+          (
+            'ids swapped',
+            [ann, bob],
+            [(101, 'Bob', 'bob'), (102, 'Ann', 'ann')],
+            found: 0,
+            older: false,
+          ),
+          (
+            'one with the other’s id',
+            [ann, bob],
+            [(102, 'Ann', 'ann')],
+            found: 0,
+            older: false,
+          ),
+          (
+            'another with a known id beside its song',
+            [ann, bob],
+            [(101, 'Carol', 'carol'), (109, 'Ann', 'ann')],
+            found: 0,
+            older: false,
+          ),
+          (
+            'one of two alike, new id',
+            [ann, (102, 'Ann', 'ann 2')],
+            [(109, 'Ann', 'ann')],
+            found: 0,
+            older: false,
+          ),
+          (
+            'one of two alike',
+            [ann, (102, 'Ann', 'ann 2')],
+            [ann, (109, 'Ann', 'ann 3')],
+            found: 1,
+            older: false,
+          ),
+          ('older: one again', [ann], [ann], found: 1, older: true),
+          (
+            'older: renamed',
+            [ann],
+            [(101, 'New', 'ann')],
+            found: 1,
+            older: true,
+          ),
+          ('older: the first', [ann, bob], [ann], found: 0, older: true),
+          ('older: the last', [ann, bob], [bob], found: 1, older: true),
+          ('older: both', [ann, bob], [bob, ann], found: 1, older: true),
+          (
+            'older: two alike',
+            [ann, (102, 'Ann', 'ann 2')],
+            [ann],
+            found: 0,
+            older: true,
+          ),
+          (
+            'older: two others',
+            [ann, bob],
+            [(108, 'Carol', 'carol'), (109, 'Dan', 'dan')],
+            found: 0,
+            older: true,
+          ),
+        ];
+    for (final (name, first, then, :found, :older) in cases) {
+      test('each score keeps to its song: $name', () async {
+        final prefix = 'Case $run';
+        Future<String> write(List<(int, String, String)> songs) async {
+          final f = MsbFixture(await _dir.createTemp('fx'));
+          for (final (i, (id, title, whose)) in songs.indexed) {
+            f.song('$prefix $title', id: id);
+            f
+              ..file(id, 'a.pdf', bytes: i == 0 ? a : null)
+              ..file(id, 'b.pdf', bytes: i == 0 ? b : null)
+              ..bookmark(id, whose, 0);
+          }
+          return f.write();
+        }
+
+        Set<String> marksOf(int id) => {
+          for (final b in ScoreMarks.of(id).bookmarks) b.title,
+        };
+        final before = {for (final s in Library.shared.scores) s.id};
+        await import(await write(first));
+        if (older) forgetSongs();
+        final path = await write(then);
+        final result = await import(path);
+        expect(result.duplicates, found);
+        expect(result.scores, then.length - found);
+        final again = await import(path);
+        expect((again.scores, again.duplicates), (0, then.length));
+        for (final s in Library.shared.scores) {
+          if (!before.contains(s.id)) expect(marksOf(s.id), hasLength(1));
+        }
+      });
+    }
+
+    test('one renamed is found beside a new one with its old title', () async {
+      await import(await backup(['Was', 'Other']));
+      await import(await backup(['Is now', 'Other']));
+      final result = await import(await backup(['Is now', 'Other', 'Was']));
+      expect((result.scores, result.duplicates), (1, 2));
+    });
+
     test('imported by an earlier version', () async {
       final path = await backup(['Old one', 'Old two']);
       await import(path);
-      // It remembered the last one only.
-      final doc = AppStorage.read('import-sources')!
-        ..removeWhere(
-          (k, _) =>
-              k.contains(' id ') ||
-              k.contains(' title ') ||
-              RegExp(r' pdf .').hasMatch(k),
-        );
-      AppStorage.write('import-sources', doc);
+      forgetSongs();
       final first = await import(path);
       // The one not remembered comes in once more, and never again.
       expect((first.scores, first.duplicates), (1, 1));

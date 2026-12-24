@@ -147,7 +147,8 @@ class MsbSource implements OtherAppSource {
   }
 
   /// The library's scores for the songs put together from files, by song
-  /// id. Songs may be made of the same files: each has a score of its own.
+  /// id. Songs may be made of the same files: each has a score of its own,
+  /// and one that could be another's is matched to none.
   Map<int, Score> _builtScores() {
     final found = <int, Score>{};
     final sameFiles = <String, List<MsSong>>{};
@@ -156,54 +157,68 @@ class MsbSource implements OtherAppSource {
         (sameFiles[fingerprint] ??= []).add(song);
       }
     }
-    bool same(String a, String b) =>
-        a.trim().toLowerCase() == b.trim().toLowerCase();
+    final remembered = fingerprints.knownByName(_song);
     for (final MapEntry(key: fingerprint, value: songs) in sameFiles.entries) {
-      Iterable<MsSong> titled(String title) =>
-          songs.where((s) => same(s.title, title));
-      // Which songs each score may be of, by its id, and the songs that may
-      // be another's: no guessing then.
-      final claims = <int, (Score, List<MsSong>)>{};
-      final unsure = <int>{};
-      for (final s in songs) {
-        final byId = fingerprints.known(_idKey(fingerprint, s));
-        final byTitle = titled(s.title).length == 1
-            ? fingerprints.known(_titleKey(fingerprint, s))
-            : null;
-        final score = byId ?? byTitle;
-        if (score == null) continue;
-        if (byTitle != null &&
-            byTitle.id != score.id &&
-            !same(score.title, s.title)) {
-          // Another MobileSheets library, where the ids are other songs'.
-          unsure.add(s.id);
-          continue;
-        }
-        (claims[score.id] ??= (score, [])).$2.add(s);
+      final names = remembered[fingerprint] ?? const {};
+      // The songs each score may be of: remembered by id and title, or else
+      // by one of them, when that leaves a single score.
+      final sure = <int, (Score, List<MsSong>)>{};
+      final likely = <int, (Score, List<MsSong>)>{};
+      final unknown = <MsSong>[];
+      for (final song in songs) {
+        final exact = names[_name(song)];
+        final some = exact != null
+            ? {exact.id: exact}
+            : {
+                for (final MapEntry(key: name, value: score) in names.entries)
+                  if (name.startsWith('${song.id} ') ||
+                      name.substring(name.indexOf(' ') + 1) == _title(song))
+                    score.id: score,
+              };
+        if (some.isEmpty) unknown.add(song);
+        if (some.length != 1) continue;
+        final score = some.values.single;
+        final claims = exact != null ? sure : likely;
+        (claims[score.id] ??= (score, [])).$2.add(song);
       }
-      for (final (score, by) in claims.values) {
-        if (by.length == 1) {
-          found[by.single.id] = score;
-        } else {
-          unsure.addAll([for (final s in by) s.id]);
-        }
+      likely.removeWhere((id, _) => sure.containsKey(id));
+      for (final (score, by) in [...sure.values, ...likely.values]) {
+        if (by.length == 1) found[by.single.id] = score;
       }
-      // Imported before each song was remembered.
+      // Imported by an earlier version, which remembered the last score
+      // only, and not of which song.
       final last = fingerprints.known(fingerprint);
-      if (last == null || claims.containsKey(last.id)) continue;
-      final left = [
-        for (final s in songs.length == 1 ? songs : titled(last.title))
-          if (!found.containsKey(s.id) && !unsure.contains(s.id)) s,
-      ];
-      if (left.length == 1) found[left.single.id] = last;
+      if (last == null || names.values.any((s) => s.id == last.id)) continue;
+      final title = last.title.trim().toLowerCase();
+      final left = songs.length == 1 && names.isEmpty
+          ? unknown
+          : [
+              for (final s in unknown)
+                if (_title(s) == title) s,
+            ];
+      if (left.length == 1 && !_hasOther(last, left.single)) {
+        found[left.single.id] = last;
+      }
     }
     return found;
   }
 
-  static String _idKey(String fingerprint, MsSong song) =>
-      '$fingerprint id ${song.id}';
-  static String _titleKey(String fingerprint, MsSong song) =>
-      '$fingerprint title ${song.title.trim().toLowerCase()}';
+  /// Whether the library has a score besides [last] that looks like
+  /// [song]'s: its title, and as many pages as the same files make.
+  bool _hasOther(Score last, MsSong song) => library.scores.any(
+    (s) =>
+        s.id != last.id &&
+        !s.isItem &&
+        s.pages == last.pages &&
+        s.title.trim().toLowerCase() == _title(song) &&
+        !library.isTrashed(s.id),
+  );
+
+  /// Between a fingerprint and the [_name] of a song made from it.
+  static const _song = ' song ';
+
+  static String _title(MsSong song) => song.title.trim().toLowerCase();
+  static String _name(MsSong song) => '${song.id} ${_title(song)}';
 
   /// Remembers [score] as [song]'s, put together as [plan] says into a PDF
   /// with SHA-1 [made] (null: not known).
@@ -212,10 +227,7 @@ class MsbSource implements OtherAppSource {
         plan.fingerprint,
         score,
         made: made,
-        also: [
-          _idKey(plan.fingerprint, song),
-          _titleKey(plan.fingerprint, song),
-        ],
+        also: ['${plan.fingerprint}$_song${_name(song)}'],
       );
 
   /// [rememberBuilt] for a score the library already had, unless it is.
@@ -223,10 +235,7 @@ class MsbSource implements OtherAppSource {
     final plan = plans[song.id];
     if (plan is! MsBuilt) return;
     final f = plan.fingerprint;
-    if (fingerprints.known(_idKey(f, song))?.id == had.id &&
-        fingerprints.known(_titleKey(f, song))?.id == had.id) {
-      return;
-    }
+    if (fingerprints.known('$f$_song${_name(song)}')?.id == had.id) return;
     rememberBuilt(song, plan, had, made: fingerprints.madePdf(f, had));
   }
 

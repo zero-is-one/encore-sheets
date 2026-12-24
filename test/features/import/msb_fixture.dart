@@ -33,8 +33,9 @@ class MsbFixture {
     int stars = 0,
     int difficulty = 0,
     int duration = 0,
+    int? id,
   }) {
-    final id = _next();
+    id ??= _next();
     db.execute(
       'INSERT INTO Songs (Id, Title, Keywords, Stars, Difficulty, Duration) '
       'VALUES (?, ?, ?, ?, ?, ?)',
