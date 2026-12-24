@@ -160,6 +160,44 @@ void main() {
     });
   });
 
+  test('stopped part way, setlists wait for the whole import', () async {
+    final f = MsbFixture(await _dir.createTemp('fx'));
+    final songs = [
+      for (final title in ['Stop one', 'Stop two']) f.song(title),
+    ];
+    for (final (i, song) in songs.indexed) {
+      f.file(song, '$i.pdf', bytes: await fixturePdf(1, label: 'Stop $i'));
+    }
+    f.group('Setlists', 'SetlistSong', 'SetlistId', 'Stopped', songs);
+    final path = f.write();
+    Future<OtherAppResult> import({required int songs}) async {
+      final backup = await openMobileSheetsBackup(path, name: 'x', temp: _dir);
+      var asked = 0;
+      final result = await backup.source!.run(
+        const OtherAppChoices(
+          parts: {OtherAppPart.scores, OtherAppPart.setlists},
+        ),
+        progress: (_) {},
+        cancelled: () => ++asked > songs,
+      );
+      await backup.source!.dispose();
+      return result;
+    }
+
+    Iterable<int> sizes() => [
+      for (final l in Library.shared.setlists)
+        if (l.name == 'Stopped') l.scoreIds.length,
+    ];
+    final stopped = await import(songs: 1);
+    expect((stopped.scores, stopped.setlists), (1, 0));
+    expect(stopped.notes[OtherAppNote.setlistsLater], 1);
+    expect(sizes(), isEmpty);
+    final whole = await import(songs: 2);
+    expect((whole.scores, whole.setlists), (1, 1));
+    expect(whole.notes, isEmpty);
+    expect(sizes(), [2]);
+  });
+
   test('a layer hidden in MobileSheets comes in hidden', () async {
     final f = MsbFixture(await _dir.createTemp('fx'));
     final song = f.song('Layered');

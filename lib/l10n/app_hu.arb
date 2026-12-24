@@ -1021,5 +1021,6 @@
   "backupFileThere": "Lecseréli ezt: „{name}”?",
   "backupFileThereBody": "Már van itt ilyen nevű fájl. Ez a biztonsági mentés lecseréli.",
   "backupFileThereReplace": "Csere",
-  "backupPlaceTaken": "„{place}” már oda ment. Válassz másik helyet."
+  "backupPlaceTaken": "„{place}” már oda ment. Válassz másik helyet.",
+  "importOtherNoteSetlistsLater": "A setlisták nem kerültek be. A hozzáadásukhoz importáld újra a biztonsági mentést."
 }

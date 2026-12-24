@@ -1021,5 +1021,6 @@
   "backupFileThere": "Ersätta ”{name}”?",
   "backupFileThereBody": "Det finns redan en fil med det namnet här. Den här säkerhetskopian ersätter den.",
   "backupFileThereReplace": "Ersätt",
-  "backupPlaceTaken": "”{place}” sparar redan där. Välj en annan plats."
+  "backupPlaceTaken": "”{place}” sparar redan där. Välj en annan plats.",
+  "importOtherNoteSetlistsLater": "Setlistorna lades inte till. Importera säkerhetskopian igen för att lägga till dem."
 }

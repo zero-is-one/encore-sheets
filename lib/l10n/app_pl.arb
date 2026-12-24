@@ -1021,5 +1021,6 @@
   "backupFileThere": "Zastąpić „{name}”?",
   "backupFileThereBody": "Plik o tej nazwie już tu jest. Ta kopia zapasowa go zastąpi.",
   "backupFileThereReplace": "Zastąp",
-  "backupPlaceTaken": "„{place}” już tam zapisuje. Wybierz inne miejsce."
+  "backupPlaceTaken": "„{place}” już tam zapisuje. Wybierz inne miejsce.",
+  "importOtherNoteSetlistsLater": "Setlisty nie zostały dodane. Zaimportuj kopię zapasową ponownie, aby je dodać."
 }

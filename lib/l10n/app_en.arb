@@ -12178,6 +12178,10 @@
       }
     }
   },
+  "importOtherNoteSetlistsLater": "The setlists were not added. Import the backup again to add them.",
+  "@importOtherNoteSetlistsLater": {
+    "description": "Import from another app’s backup, list of what was left out after the user stopped it part way: setlists are only made once every score is in, so that none is made with scores missing."
+  },
   "importOtherAddedToExisting": "{count, plural, =1{1 score was already in your library: the parts you chose were added to it, leaving out any it already had.} other{{count} scores were already in your library: the parts you chose were added to them, leaving out any they already had.}}",
   "@importOtherAddedToExisting": {
     "description": "Import from another app’s backup, after it finished: scores that were already in the library got the ticked markings, bookmarks, audio and categories; ones they already had (from an earlier import) were not added twice.",

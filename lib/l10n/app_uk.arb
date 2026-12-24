@@ -1021,5 +1021,6 @@
   "backupFileThere": "Замінити «{name}»?",
   "backupFileThereBody": "Файл із такою назвою тут уже є. Ця резервна копія замінить його.",
   "backupFileThereReplace": "Замінити",
-  "backupPlaceTaken": "«{place}» уже зберігає туди. Виберіть інше місце."
+  "backupPlaceTaken": "«{place}» уже зберігає туди. Виберіть інше місце.",
+  "importOtherNoteSetlistsLater": "Сет-листи не додано. Щоб додати їх, імпортуйте резервну копію ще раз."
 }

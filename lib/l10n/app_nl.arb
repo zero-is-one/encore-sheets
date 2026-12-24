@@ -1021,5 +1021,6 @@
   "backupFileThere": "‘{name}’ vervangen?",
   "backupFileThereBody": "Er staat hier al een bestand met die naam. Deze back-up vervangt het.",
   "backupFileThereReplace": "Vervangen",
-  "backupPlaceTaken": "‘{place}’ slaat daar al op. Kies een andere plek."
+  "backupPlaceTaken": "‘{place}’ slaat daar al op. Kies een andere plek.",
+  "importOtherNoteSetlistsLater": "De setlijsten zijn niet toegevoegd. Importeer de reservekopie opnieuw om ze toe te voegen."
 }

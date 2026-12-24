@@ -100,7 +100,7 @@ class FsbImportJob {
       }
     }
     progress((done: units.length, total: units.length, name: ''));
-    library.batch(() => result.setlists = details.addGroups(_groups(), _ids));
+    library.batch(() => details.addGroups(_groups(), _ids, result));
     result.note(OtherAppNote.otherFiles, _otherFiles());
     await _deleteAudioDir();
     await library.releaseIdsAhead();

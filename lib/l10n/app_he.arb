@@ -1021,5 +1021,6 @@
   "backupFileThere": "להחליף את ”{name}”?",
   "backupFileThereBody": "כבר יש כאן קובץ בשם הזה. הגיבוי הזה יחליף אותו.",
   "backupFileThereReplace": "החלפה",
-  "backupPlaceTaken": "”{place}” כבר שומר לשם. יש לבחור מקום אחר."
+  "backupPlaceTaken": "”{place}” כבר שומר לשם. יש לבחור מקום אחר.",
+  "importOtherNoteSetlistsLater": "הסטליסטים לא נוספו. יש לייבא את הגיבוי שוב כדי להוסיף אותם."
 }

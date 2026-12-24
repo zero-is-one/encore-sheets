@@ -1021,5 +1021,6 @@
   "backupFileThere": "“{name}” değiştirilsin mi?",
   "backupFileThereBody": "Burada bu adda bir dosya zaten var. Bu yedek onun yerine geçecek.",
   "backupFileThereReplace": "Değiştir",
-  "backupPlaceTaken": "“{place}” zaten oraya kaydediyor. Başka bir yer seçin."
+  "backupPlaceTaken": "“{place}” zaten oraya kaydediyor. Başka bir yer seçin.",
+  "importOtherNoteSetlistsLater": "Set listeleri eklenmedi. Eklemek için yedeği yeniden içe aktarın."
 }

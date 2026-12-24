@@ -93,7 +93,7 @@ class MsbImportJob {
       }
     }
     progress((done: songs.length, total: songs.length, name: ''));
-    library.batch(() => result.setlists = details.addGroups(source.ms, scores));
+    library.batch(() => details.addGroups(source.ms, scores, result));
     await library.releaseIdsAhead();
     return result;
   }

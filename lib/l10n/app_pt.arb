@@ -1021,5 +1021,6 @@
   "backupFileThere": "Substituir “{name}”?",
   "backupFileThereBody": "Já existe aqui um ficheiro com esse nome. Esta cópia de segurança irá substituí-lo.",
   "backupFileThereReplace": "Substituir",
-  "backupPlaceTaken": "“{place}” já guarda aí. Escolha outro local."
+  "backupPlaceTaken": "“{place}” já guarda aí. Escolha outro local.",
+  "importOtherNoteSetlistsLater": "As setlists não foram adicionadas. Importe o backup novamente para adicioná-las."
 }

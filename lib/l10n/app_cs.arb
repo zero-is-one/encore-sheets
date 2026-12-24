@@ -1021,5 +1021,6 @@
   "backupFileThere": "Nahradit „{name}“?",
   "backupFileThereBody": "Soubor s tímto názvem tu už je. Tato záloha ho nahradí.",
   "backupFileThereReplace": "Nahradit",
-  "backupPlaceTaken": "Sem už ukládá „{place}“. Vyberte jiné místo."
+  "backupPlaceTaken": "Sem už ukládá „{place}“. Vyberte jiné místo.",
+  "importOtherNoteSetlistsLater": "Setlisty nebyly přidány. Přidáte je opětovným importem zálohy."
 }
