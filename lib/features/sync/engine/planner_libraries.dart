@@ -87,6 +87,10 @@ extension on Planner {
         if (o case PutGroup(isNew: true, :final group)) {
           _librariesBack[side]!.add(group.uid);
           plan.clearedParts.add('${ScoreSection.groups.name}/${group.uid}');
+          // Any of its categories may have been deleted before it was.
+          for (final c in categoriesIn(group.data)) {
+            _categoryComesBack(side, c['uid']);
+          }
         }
       }
       ops.length = had[side]!;
@@ -95,6 +99,15 @@ extension on Planner {
     plan.byClock
       ..clear()
       ..addAll(byClock);
+  }
+
+  /// Category [uid], which [side] deleted, is put back there: that it
+  /// cleared its values there isn't a change to the scores.
+  void _categoryComesBack(SyncSide side, Object? uid) {
+    _categoriesBack[side]!.add(uid);
+    plan.clearedParts.add(
+      '${ScoreSection.details.name}/$categoryValuesPiece$uid',
+    );
   }
 
   /// Notes the values scores end up with: a category doesn't lose those.
@@ -168,10 +181,7 @@ extension on Planner {
       if ((was('category/${c['uid']}') ?? '').isEmpty) return true;
       final has = side == SyncSide.here ? a : b;
       if (categoryPieces(c).keys.every((n) => was(n) == has[n])) return false;
-      _categoriesBack[side.other]!.add(c['uid']);
-      plan.clearedParts.add(
-        '${ScoreSection.details.name}/$categoryValuesPiece${c['uid']}',
-      );
+      _categoryComesBack(side.other, c['uid']);
       return true;
     }
 
@@ -313,15 +323,40 @@ extension on Planner {
     }
   }
 
-  /// Tells [plan] which libraries what it changes was in ([keepLibraries]).
+  /// Tells [plan] which libraries what it changes was in ([keepLibraries]),
+  /// and the values its scores had ([keepCategoryValues]).
   void _noteShelves() {
+    for (final MapEntry(key: uid, value: ga) in here.libraries.entries) {
+      final gb = there.libraries[uid];
+      if (gb == null) continue;
+      final was = _libraryWas(ga, gb);
+      plan.sharedCategories.addAll({
+        for (final g in [ga, gb])
+          for (final c in categoriesIn(g.data))
+            if ((was('category/${c['uid']}') ?? '').isNotEmpty) c['uid'],
+      });
+    }
     for (final side in SyncSide.values) {
       final snap = _snap(side);
-      final had = plan.shelves[side]!..libraries.addAll(snap.libraries.keys);
+      final had = plan.shelves[side]!..libraries.addAll(snap.libraries);
       for (final op in plan.of(side).ops) {
-        if (op case PutScore(:final score)) {
-          final v = snap.scores[score.uid]?.sections[ScoreSection.groups];
+        if (op case PutGroup(kind: GroupKind.library, :final group)) {
+          final own = snap.libraries[group.uid];
+          if (own == null) continue;
+          final has = {for (final c in categoriesIn(own.data)) c['uid']};
+          for (final c in categoriesIn(group.data)) {
+            final uid = c['uid'];
+            if (!has.contains(uid) && plan.sharedCategories.contains(uid)) {
+              _categoryComesBack(side, uid);
+            }
+          }
+        } else if (op case PutScore(:final score)) {
+          final own = snap.scores[score.uid]?.sections;
+          final v = own?[ScoreSection.groups];
           if (v != null) had.scores[score.uid] = librariesIn(v.data);
+          if (own?[ScoreSection.details] case final d?) {
+            had.details[score.uid] = d;
+          }
         } else if (op case PutGroup(kind: GroupKind.setlist, :final group)) {
           if (snap.setlists[group.uid] case final own?) {
             had.setlists[group.uid] = own;

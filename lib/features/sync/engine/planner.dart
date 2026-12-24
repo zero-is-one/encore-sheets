@@ -15,6 +15,7 @@ import '../model/sync_plan.dart';
 import 'category_uids.dart';
 import 'hold_pages.dart';
 import 'ink_merge.dart';
+import 'keep_categories.dart';
 import 'keep_libraries.dart';
 import 'merge_asker.dart';
 import 'snapshot_ops.dart';
@@ -144,9 +145,10 @@ class Planner {
       await _groups(GroupKind.setlist);
       await _groups(GroupKind.paper);
       _dropGoneLibraries();
-      _noteShelves();
-      keepLibraries(plan);
     }
+    _noteShelves();
+    if (options.groups) keepLibraries(plan);
+    keepCategoryValues(plan);
     _filesAndStamps();
     return plan;
   }

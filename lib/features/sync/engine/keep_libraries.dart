@@ -8,7 +8,7 @@ import 'hold_pages.dart' show dropUndone;
 /// The libraries [side] has once [plan] is carried out.
 Set<String> _librariesAfter(SyncPlan plan, SyncSide side) =>
     {
-      ...plan.shelves[side]!.libraries,
+      ...plan.shelves[side]!.libraries.keys,
       for (final o in plan.of(side).ops)
         if (o case PutGroup(kind: GroupKind.library, :final group)) group.uid,
     }..removeAll([

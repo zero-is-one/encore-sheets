@@ -276,10 +276,11 @@ class OtherPages {
   final Set<String> lost;
 }
 
-/// The libraries a side has before a sync, and what's in them of the scores
-/// and setlists it changes there, by uid.
+/// The libraries a side has before a sync, what's in them of the scores and
+/// setlists it changes there, and those scores' details, by uid.
 class Shelves {
-  final Set<String> libraries = {};
+  final Map<String, SideGroup> libraries = {};
+  final Map<String, SectionValue> details = {};
   final Map<String, Set<String>> scores = {};
   final Map<String, SideGroup> setlists = {};
 }
@@ -324,6 +325,9 @@ class SyncPlan {
   final Map<SyncSide, Shelves> shelves = {
     for (final s in SyncSide.values) s: Shelves(),
   };
+
+  /// The categories both sides had after their last sync.
+  final Set<Object?> sharedCategories = {};
 
   /// The parts of scores, as they're remembered, that deleting a library or
   /// category that comes back cleared: being in it, and the values in it.
