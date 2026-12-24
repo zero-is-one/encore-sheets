@@ -276,12 +276,6 @@ class OtherPages {
   final Set<String> lost;
 }
 
-/// The libraries a side has before a sync, and its scores' details, by uid.
-class Shelves {
-  final Map<String, SideGroup> libraries = {};
-  final Map<String, SectionValue> details = {};
-}
-
 /// What a sync will do to each side.
 class SyncPlan {
   final SidePlan here = SidePlan();
@@ -318,13 +312,8 @@ class SyncPlan {
     for (final s in SyncSide.values) s: {},
   };
 
-  /// What each side had.
-  final Map<SyncSide, Shelves> shelves = {
-    for (final s in SyncSide.values) s: Shelves(),
-  };
-
-  /// The parts of scores, as they're remembered, that deleting a library
-  /// that comes back cleared: being in it.
+  /// The parts of scores, as they're remembered, that deleting a library that
+  /// comes back cleared: being in it.
   final Set<String> clearedParts = {};
 
   /// Where the setlists of such a library are on the side that deleted it,

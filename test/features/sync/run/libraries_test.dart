@@ -283,32 +283,35 @@ void main() {
       }
     });
 
-    test('a value renamed on one and given to a score on the other stays in '
-        'its category', () async {
-      late String sort;
-      await both(() {
-        sort = d.lib.categoriesOf(mine).single.uid;
-        d.lib.renameCategoryValue(mine, sort, 'Piano', 'Keys');
-      });
-      final other = await d.import(101);
-      d.lib.update(d.lib.byId(other.id).withCategory(sort, ['Piano']));
+    test('a library deleted by a device that syncs without them comes back '
+        'with its scores and setlists', () async {
+      await d.on('a');
+      await d.import();
+      final band = d.lib.addLibrary('Band').uid;
+      d.lib
+        ..setScoresInLibrary([d.score.id], band, on: true)
+        ..saveSetlist(
+          Setlist(
+            id: '',
+            name: 'Gig',
+            meta: '',
+            scoreIds: const [],
+            library: band,
+          ),
+        );
+      await d.sync();
+      await d.on('b');
+      await d.sync();
+      await d.on('a');
+      d.lib.deleteLibrary(band);
+      await d.sync(options: Devices.usual.copyWith(groups: false));
+      await d.on('b');
+      d.lib.renameLibrary(band, 'Big band');
+      await d.sync(options: Devices.usual.copyWith(groups: false));
       await everywhere((name) {
-        expect(
-          [for (final s in d.lib.scores) s.valuesIn(sort).single],
-          unorderedEquals(['Keys', 'Piano']),
-          reason: name,
-        );
-        expect(
-          d.lib.categoriesOf(mine).single.values,
-          unorderedEquals(['Keys', 'Piano']),
-          reason: name,
-        );
+        expect(d.score.libraries, unorderedEquals([mine, band]), reason: name);
+        expect(d.lib.setlists.single.library, band, reason: name);
       });
-      // Not once no score has it.
-      d.lib.deleteCategoryValue(mine, sort, 'Piano');
-      await everywhere(
-        (name) => expect(d.lib.categoriesOf(mine).single.values, ['Keys']),
-      );
     });
 
     test('a score keeps its new title when a value it has is '

@@ -97,30 +97,6 @@ extension on Planner {
       ..addAll(byClock);
   }
 
-  /// Notes the values scores end up with: a category doesn't lose those.
-  void _findValuesUsed() {
-    const section = ScoreSection.details;
-    for (final side in SyncSide.values) {
-      final now = {
-        for (final s in _snap(side).scores.values) s.uid: s.sections[section],
-      };
-      for (final o in plan.of(side).ops) {
-        if (o case PutScore(:final score)) {
-          if (score.sections[section] case final v?) now[score.uid] = v;
-        } else if (o is TrashScore) {
-          now.remove(o.uid);
-        }
-      }
-      for (final v in now.values) {
-        for (final e in categoryValuesIn(v?.data).entries) {
-          (_valuesUsed[e.key] ??= {}).addAll([
-            for (final x in e.value! as List) foldValue('$x'),
-          ]);
-        }
-      }
-    }
-  }
-
   /// What the pieces of library [ga] here and [gb] there were after the
   /// last sync.
   PieceWas _libraryWas(SideGroup ga, SideGroup gb) {
@@ -170,12 +146,6 @@ extension on Planner {
           names.keys.any((n) => was(n) != has[n]);
     }
 
-    // A value only one side has: the other deleted it, unless it's new or
-    // a score has it.
-    bool valueStays(Map<String, Object?> c, String v) =>
-        (was(valuePiece(c, v)) ?? '').isEmpty ||
-        (_valuesUsed[c['uid']]?.contains(foldValue(v)) ?? false);
-
     Future<Map<String, Object?>> joined(
       Map<String, Object?> c,
       Map<String, Object?> d,
@@ -187,13 +157,13 @@ extension on Planner {
         final theirs = spelled.remove(foldValue(v));
         if (theirs != null) {
           values.add(await here(piece) == hereFirst ? v : theirs);
-        } else if (valueStays(c, v)) {
+        } else if ((was(piece) ?? '').isEmpty) {
           values.add(v);
         }
       }
       values.addAll([
         for (final v in spelled.values)
-          if (valueStays(d, v)) v,
+          if ((was(valuePiece(d, v)) ?? '').isEmpty) v,
       ]);
       final own = await here('category/${c['uid']}') == hereFirst;
       return {...own ? c : d, 'values': values};
@@ -301,20 +271,6 @@ extension on Planner {
     for (final side in SyncSide.values) {
       _dropFromScores(side, known);
       _dropFromSetlists(side, known);
-    }
-  }
-
-  /// Tells [plan] each side's libraries and the values its scores had
-  /// ([keepValuesUsed]).
-  void _noteShelves() {
-    for (final side in SyncSide.values) {
-      final snap = _snap(side);
-      plan.shelves[side]!
-        ..libraries.addAll(snap.libraries)
-        ..details.addAll({
-          for (final s in snap.scores.values)
-            s.uid: ?s.sections[ScoreSection.details],
-        });
     }
   }
 

@@ -4,7 +4,6 @@ import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
 import 'category_uids.dart';
 import 'hold_pages.dart';
-import 'keep_categories.dart';
 import 'planner.dart' show sharedLayerIdsIn, stampIdsIn;
 
 /// A change the user left out: what [side] would get in [lane] for the
@@ -112,8 +111,6 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   keepCategoryUids(result);
   result.clearedParts.addAll(plan.clearedParts);
   result.clearedPlaces.addAll(plan.clearedPlaces);
-  result.shelves.addAll(plan.shelves);
-  keepValuesUsed(result);
   for (final side in SyncSide.values) {
     final from = plan.of(side);
     final to = result.of(side);
