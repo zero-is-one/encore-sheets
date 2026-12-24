@@ -294,6 +294,61 @@ void main() {
     expect(pdf().readAsBytesSync(), other);
   });
 
+  group('a PDF renamed by hand in the folder is still the same score', () {
+    final searching = usual.copyWith(searchNew: true);
+    late FakeDrive drive;
+
+    /// Device a's score, in the folder; its PDF is then renamed there.
+    setUp(() async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      await pdfrxInitialize();
+      drive = FakeDrive();
+      await on('a');
+      await Library.shared.importPdf(
+        File('assets/test_scores/minuet_in_g.pdf').readAsBytesSync(),
+        fileName: 'Minuet.pdf',
+        pages: 3,
+      );
+      await cloud(drive);
+      await drive.move(inFolder(drive, 'scores').single, 'Renamed.pdf');
+    });
+
+    void oneScore() {
+      expect(Library.shared.scores, hasLength(1));
+      expect(pdf().existsSync(), isTrue);
+    }
+
+    test('also when replaced files are checked for', () async {
+      await cloud(drive, searching.copyWith(checkChanged: true));
+      oneScore();
+      await on('b');
+      await cloud(drive);
+      oneScore();
+    });
+
+    test('for a device that doesn\'t search', () async {
+      await cloud(drive, searching);
+      oneScore();
+      await on('b');
+      await cloud(drive);
+      oneScore();
+      await on('a');
+      await cloud(drive, searching);
+      oneScore();
+    });
+
+    test('once another device has said it is gone', () async {
+      await on('b');
+      await cloud(drive, usual.copyWith(checkChanged: true));
+      await on('a');
+      await cloud(drive, searching);
+      oneScore();
+      await on('b');
+      await cloud(drive);
+      oneScore();
+    });
+  });
+
   test('merging a snapshot, which has no PDFs, leaves the pages', () async {
     await on('a');
     await import();

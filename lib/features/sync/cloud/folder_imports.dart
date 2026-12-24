@@ -1,5 +1,6 @@
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
+import '../local/fingerprints.dart';
 
 /// Files dropped into a sync folder that were made into scores here, but
 /// that the folder's own index may not list yet: it's written at the end
@@ -12,6 +13,21 @@ abstract final class FolderImports {
   static bool has(String folder, String hash) {
     final uid = _of(folder)[hash];
     return uid is String && Library.shared.scoreByUid(uid) != null;
+  }
+
+  /// Whether a score here has the PDF with [hash], [size] bytes long.
+  static Future<bool> isPdfHere(String hash, int size) async {
+    if (AppStorage.root == null) return false;
+    for (final s in [...Library.shared.scores]) {
+      if (s.file == null || s.isItem) continue;
+      final f = AppStorage.file(s.file!);
+      if (f.existsSync() &&
+          f.lengthSync() == size &&
+          await hashFile(f) == hash) {
+        return true;
+      }
+    }
+    return false;
   }
 
   static void add(String folder, String hash, String uid) =>

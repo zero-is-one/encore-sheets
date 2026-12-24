@@ -131,6 +131,7 @@ class CloudPeer extends SyncPeer {
     var snap = parsed.snapshot;
     _index = parsed.index;
     _writes = parsed.writes;
+    final listed = {..._index.files};
     if (_lostAt != _rev) _lost.clear();
     _lost.forEach(_index.files.remove);
     final gone = await CloudFiles(
@@ -144,12 +145,13 @@ class CloudPeer extends SyncPeer {
     if (checkChanged && drive.seesAllFiles) {
       snap = await _changedFiles(snap, log, progress);
     }
-    snap = _withoutLost(snap);
     if (searchNew && running && drive.seesAllFiles) {
-      await _newFiles(log, CloudFiles.wanted(snap).values);
+      final wanted = CloudFiles.wanted(_withoutLost(snap.copy()));
+      await _newFiles(log, wanted.values, listed);
     }
     progress(1, 1);
-    return _snap = snap;
+    // Only now: one moved by hand may have been found.
+    return _snap = _withoutLost(snap);
   }
 
   /// Whether the folder's library is still the one last read or written
@@ -318,8 +320,13 @@ class CloudPeer extends SyncPeer {
 
   /// Files dropped into the folder by hand become scores here; they stay
   /// where they are in the folder. A copy of a file it has already isn't
-  /// another score.
-  Future<void> _newFiles(SyncLog log, Iterable<String> wanted) async {
+  /// another score, nor is one in [listed] (the folder's index as it was)
+  /// that was moved.
+  Future<void> _newFiles(
+    SyncLog log,
+    Iterable<String> wanted,
+    Map<String, IndexEntry> listed,
+  ) async {
     final known = {for (final e in _index.files.values) e.path, ...wanted};
     for (final item in await drive.listAll()) {
       if (CloudFolder.own.contains(item.path) ||
@@ -335,11 +342,18 @@ class CloudPeer extends SyncPeer {
       try {
         await drive.download(item.path, tmp);
         final hash = await hashFile(tmp);
-        final had = _index.files[hash];
-        if (had != null && await drive.stat(had.path) != null) continue;
-        // Moved by hand, or imported by a sync that stopped before the folder's index was
-        // saved: not again.
-        if (had == null && !FolderImports.has(id, hash)) {
+        final now = _index.files[hash];
+        if (now != null && await drive.stat(now.path) != null) continue;
+        // Moved by hand, or imported by a sync that stopped before the
+        // folder's index was saved: not again.
+        final had = now ?? listed[hash];
+        final known =
+            had != null ||
+            await FolderImports.isPdfHere(hash, tmp.lengthSync());
+        if (known) {
+          // So that the next device finds it there.
+          _outdated = true;
+        } else if (!FolderImports.has(id, hash)) {
           final uid = await importer(tmp, item.name);
           if (uid == null) continue;
           FolderImports.add(id, hash, uid);
@@ -351,7 +365,7 @@ class CloudPeer extends SyncPeer {
           modified: item.modified,
           source: had?.source ?? true,
         );
-        if (had == null) {
+        if (!known) {
           log(SyncEvent(SyncEventKind.imported, name: item.name));
         }
       } finally {
