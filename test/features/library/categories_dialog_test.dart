@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/features/library/categories/categories_dialog.dart';
@@ -71,6 +73,51 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('Instrument'), findsOneWidget);
+  });
+
+  testWidgets('opens on a category, or on a new one that goes if unused', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final lib = Library.shared..addCategory(_my, 'Instrument');
+    final age = lib.addCategory(_my, 'Age group')!.uid;
+    late BuildContext context;
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const Scaffold();
+          },
+        ),
+      ),
+    );
+    Future<void> open({String? pick, bool startNew = false}) async {
+      unawaited(
+        showCategoriesDialog(context, _my, pick: pick, startNew: startNew),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<List<String>> close() async {
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      return [for (final c in lib.categoriesOf(_my)) c.name];
+    }
+
+    await open(pick: age);
+    expect(find.widgetWithText(TextField, 'Age group'), findsOneWidget);
+    await close();
+
+    await open(startNew: true);
+    expect(find.widgetWithText(TextField, 'New category'), findsOneWidget);
+    expect(await close(), ['Instrument', 'Age group']);
+
+    await open(startNew: true);
+    await tester.enterText(find.byType(TextField).first, 'Level');
+    expect(await close(), ['Instrument', 'Age group', 'Level']);
   });
 
   testWidgets('deleting a category asks first', (tester) async {

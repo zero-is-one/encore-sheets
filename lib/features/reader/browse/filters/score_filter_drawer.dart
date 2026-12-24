@@ -9,8 +9,8 @@ import '../score_sections.dart';
 import 'created_filter_section.dart';
 import 'filter_choices.dart';
 import 'filter_header_controls.dart';
+import 'level_choices.dart';
 import 'missing_filter.dart';
-import 'pages_filter_section.dart';
 import 'score_filters.dart';
 
 /// How many of [items] have each value [of] gives.
@@ -29,20 +29,19 @@ Map<String, int> valueCounts<E>(
 
 String _dots(int d) => '●' * d;
 
-String _stars(int r) => r == 5 ? '★ 5' : '★ $r+';
-
 /// The Scores Filters panel's sections, offering the values found in
 /// [scores] (the whole library). Each of the library's [categories] gets
 /// a section of the values its scores have, in the category's order,
-/// before Tags. Then [onManageCategories], when given, is a link to edit
-/// the categories.
+/// before Tags. [onEditCategories], when given, opens the Categories popup
+/// on the category with that uid (Edit on its title line), or on a new one
+/// for null (the Add categories link at the end).
 List<Widget> scoreFilterSections({
   required AppLocalizations l10n,
   required List<Score> scores,
   required ScoreFilters filters,
   required ValueChanged<ScoreFilters> onChange,
   List<ScoreCategory> categories = const [],
-  VoidCallback? onManageCategories,
+  ValueChanged<String?>? onEditCategories,
 }) {
   final f = filters;
   final tagCounts = valueCounts(scores, (s) => s.tags);
@@ -82,7 +81,6 @@ List<Widget> scoreFilterSections({
   }
 
   List<(String, String)> plain(List<String> xs) => [for (final x in xs) (x, x)];
-  final longest = scores.fold(0, (m, s) => s.pages > m ? s.pages : m);
 
   return [
     if (genres.isNotEmpty)
@@ -106,36 +104,6 @@ List<Widget> scoreFilterSections({
               onChange(f.copyWith(composers: toggled(f.composers, c))),
         ),
       ),
-    FilterSection(
-      title: l10n.browseFieldDifficulty,
-      child: FilterChoices(
-        options: [
-          for (final d in [1, 2, 3, 4, 5]) (d, _dots(d)),
-        ],
-        selected: f.difficulties,
-        onToggle: (d) =>
-            onChange(f.copyWith(difficulties: toggled(f.difficulties, d))),
-      ),
-    ),
-    FilterSection(
-      title: l10n.browseFieldRating,
-      child: FilterChoices(
-        options: [
-          for (final r in [3, 4, 5]) (r, _stars(r)),
-        ],
-        selected: {f.minRating},
-        onToggle: (r) =>
-            onChange(f.copyWith(minRating: f.minRating == r ? 0 : r)),
-      ),
-    ),
-    PagesFilterSection(
-      value: f.pages,
-      bands: scorePagesBands,
-      longest: longest < 20 ? 20 : longest,
-      onChange: (l) => onChange(
-        l == null ? f.copyWith(clearPages: true) : f.copyWith(pages: l),
-      ),
-    ),
     CreatedFilterSection(
       value: f.created,
       added: [for (final s in scores) s.addedAt],
@@ -148,6 +116,10 @@ List<Widget> scoreFilterSections({
         FilterSection(
           title: c.name,
           dot: categoryColor(c.color),
+          stacked: true,
+          onEdit: onEditCategories == null
+              ? null
+              : () => onEditCategories(c.uid),
           child: FilterChoices<String>(
             options: plain(values),
             selected: f.categories[c.uid] ?? const {},
@@ -158,6 +130,7 @@ List<Widget> scoreFilterSections({
     if (tags.isNotEmpty)
       FilterSection(
         title: l10n.browseFilterTags,
+        stacked: true,
         child: FilterChoices(
           options: plain(tags),
           selected: f.tags,
@@ -165,20 +138,33 @@ List<Widget> scoreFilterSections({
           onToggle: (t) => onChange(f.copyWith(tags: toggled(f.tags, t))),
         ),
       ),
+    FilterSection(
+      title: l10n.browseFieldDifficulty,
+      child: DifficultyChoices(
+        selected: f.difficulties,
+        onToggle: (d) =>
+            onChange(f.copyWith(difficulties: toggled(f.difficulties, d))),
+      ),
+    ),
+    FilterSection(
+      title: l10n.browseFieldRating,
+      child: RatingChoices(
+        selected: f.ratings,
+        onToggle: (r) => onChange(f.copyWith(ratings: toggled(f.ratings, r))),
+      ),
+    ),
     ?missingFilterSection(
       l10n: l10n,
       scores: scores,
       selected: f.missing,
       onChange: (m) => onChange(f.copyWith(missing: m)),
     ),
-    if (onManageCategories != null)
+    if (onEditCategories != null)
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: CategoriesLink(
-          label: categories.isEmpty
-              ? l10n.categoriesStart
-              : l10n.categoriesManage,
-          onTap: onManageCategories,
+          label: l10n.categoriesStart,
+          onTap: () => onEditCategories(null),
         ),
       ),
   ];
@@ -222,15 +208,10 @@ List<ActiveFilter> scoreActiveFilters({
             '${(f.difficulties.toList()..sort()).map(_dots).join(', ')}',
         onRemove: () => onChange(f.copyWith(difficulties: {})),
       ),
-    if (f.minRating > 0)
+    if (f.ratings.isNotEmpty)
       (
-        label: _stars(f.minRating),
-        onRemove: () => onChange(f.copyWith(minRating: 0)),
-      ),
-    if (f.pages case final b?)
-      (
-        label: pagesFilterLabel(l10n, b),
-        onRemove: () => onChange(f.copyWith(clearPages: true)),
+        label: (f.ratings.toList()..sort()).map(starsLabel).join(', '),
+        onRemove: () => onChange(f.copyWith(ratings: {})),
       ),
     if (f.created case final c?)
       (

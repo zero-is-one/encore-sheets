@@ -14,11 +14,14 @@ extension _Actions on _ScoresPopoverState {
         filters: _view.filters,
         onChange: _setFilters,
         categories: Library.shared.visibleCategories,
-        onManageCategories: switch (Library.shared.categoriesLibrary) {
-          final lib? when !WindowMode.scoreWindow => () => showCategoriesDialog(
-            context,
-            lib.uid,
-          ),
+        onEditCategories: switch (Library.shared.categoriesLibrary) {
+          final lib? when !WindowMode.scoreWindow =>
+            (uid) => showCategoriesDialog(
+              context,
+              lib.uid,
+              pick: uid,
+              startNew: uid == null,
+            ),
           _ => null,
         },
       ),

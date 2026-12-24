@@ -238,8 +238,13 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
           filters: _view.filters,
           onChange: _setFilters,
           categories: Library.shared.visibleCategories,
-          onManageCategories: switch (Library.shared.categoriesLibrary) {
-            final lib? => () => showCategoriesDialog(context, lib.uid),
+          onEditCategories: switch (Library.shared.categoriesLibrary) {
+            final lib? => (uid) => showCategoriesDialog(
+              context,
+              lib.uid,
+              pick: uid,
+              startNew: uid == null,
+            ),
             null => null,
           },
         ),

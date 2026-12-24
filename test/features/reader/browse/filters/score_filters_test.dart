@@ -2,6 +2,7 @@ import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/browse/filters/filter_choices.dart';
 import 'package:encore_sheets/features/reader/browse/filters/filter_list_picker.dart';
+import 'package:encore_sheets/features/reader/browse/filters/level_choices.dart';
 import 'package:encore_sheets/features/reader/browse/filters/score_filter_drawer.dart';
 import 'package:encore_sheets/features/reader/browse/filters/score_filters.dart';
 import 'package:encore_sheets/features/reader/browse/filters/setlist_filters.dart';
@@ -19,7 +20,6 @@ Score _score({
   List<String> tags = const [],
   int difficulty = 0,
   int rating = 0,
-  int pages = 1,
   Map<String, List<String>> categories = const {},
 }) => Score(
   id: 1,
@@ -29,7 +29,6 @@ Score _score({
   tags: tags,
   difficulty: difficulty,
   rating: rating,
-  pages: pages,
   categories: categories,
 );
 
@@ -202,24 +201,67 @@ void main() {
     expect(find.text('Bach'), findsNothing);
   });
 
-  test('rating is a minimum, pages a band', () {
-    const f = ScoreFilters(minRating: 4, pages: PagesFilter.upTo(5));
-    expect(f.matches(_score(rating: 4, pages: 5), now: _now), isTrue);
-    expect(f.matches(_score(rating: 3, pages: 5), now: _now), isFalse);
-    expect(f.matches(_score(rating: 5, pages: 6), now: _now), isFalse);
-    expect(const PagesFilter.over(10).contains(10), isFalse);
-    expect(const PagesFilter.over(10).contains(11), isTrue);
+  test('ratings match exactly, any of those picked', () {
+    const f = ScoreFilters(ratings: {1, 2});
+    expect(f.isEmpty, isFalse);
+    expect(f.matches(_score(rating: 1), now: _now), isTrue);
+    expect(f.matches(_score(rating: 2), now: _now), isTrue);
+    expect(f.matches(_score(rating: 3), now: _now), isFalse);
+    // Not rated.
+    expect(f.matches(_score(), now: _now), isFalse);
   });
 
-  test('a custom pages range includes both ends', () {
-    final r = PagesFilter.between(12, 4);
-    expect((r.min, r.max), (4, 12));
-    expect(r.contains(3), isFalse);
-    expect(r.contains(4), isTrue);
-    expect(r.contains(12), isTrue);
-    expect(r.contains(13), isFalse);
-    expect(r, PagesFilter.between(4, 12));
-    expect(r == const PagesFilter.upTo(12), isFalse);
+  testWidgets('categories have Edit; levels fit on one line', (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    final lib = Library.shared = Library.sample();
+    addTearDown(() => Library.shared = Library.sample());
+    final home = lib.libraries.first.uid;
+    final uid = lib.addCategory(home, 'Performance level')!.uid;
+    lib.addCategoryValue(home, uid, 'Beginner');
+    lib.updateAll([
+      lib.scores.first.copyWith(
+        categories: {
+          uid: ['Beginner'],
+        },
+      ),
+    ]);
+    final opened = <String?>[];
+    var filters = ScoreFilters.none;
+    // The panel's 360, less its padding and edge.
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Center(
+              child: SizedBox(
+                width: 327,
+                child: Column(
+                  children: scoreFilterSections(
+                    l10n: lookupAppLocalizations(const Locale('en')),
+                    scores: lib.scores,
+                    filters: filters,
+                    onChange: (f) => filters = f,
+                    categories: lib.visibleCategories,
+                    onEditCategories: opened.add,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Edit'));
+    await tester.ensureVisible(find.text('Add categories…'));
+    await tester.tap(find.text('Add categories…'));
+    expect(opened, [uid, null]);
+
+    for (final type in [DifficultyChoices, RatingChoices]) {
+      expect(tester.getSize(find.byType(type)).height, 32);
+    }
+    await tester.ensureVisible(find.text('★ 2'));
+    await tester.tap(find.text('★ 2'));
+    expect(filters.ratings, {2});
   });
 
   test('toggled adds and removes', () {
@@ -299,7 +341,7 @@ void main() {
       const ScoreFilters(justAdded: {2}).matches(_score(), now: _now),
       isFalse,
     );
-    expect(f.copyWith(minRating: 2).justAdded, {1});
+    expect(f.copyWith(ratings: {2}).justAdded, {1});
     expect(f.copyWith(clearJustAdded: true).isEmpty, isTrue);
   });
 }

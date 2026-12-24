@@ -305,33 +305,6 @@ void main() {
     expect(find.text('Show $chopin scores'), findsOneWidget);
   });
 
-  testWidgets('Length offers a custom range on a slider', (tester) async {
-    await _pump(tester);
-    await tester.tap(find.byTooltip('Filters'));
-    await tester.pumpAndSettle();
-
-    final range = find.text('Range…').first;
-    await tester.scrollUntilVisible(
-      range,
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(FilterDrawer),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(range);
-    await tester.pumpAndSettle();
-    expect(find.byType(RangeSlider), findsOneWidget);
-
-    // Tapping it again clears the range.
-    await tester.tap(find.text('Range…').first);
-    await tester.pumpAndSettle();
-    expect(find.byType(RangeSlider), findsNothing);
-  });
-
   testWidgets('a row ⋯ opens add to setlist', (tester) async {
     // Narrow: the plain menu, with no pages loading in it.
     await _pump(tester, width: 520);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,33 +13,60 @@ import 'category_detail_pane.dart';
 import 'category_list_pane.dart';
 
 /// Opens the categories of library [libraryUid]: the list of them down
-/// the left, and everything about the one picked on the right.
-Future<void> showCategoriesDialog(BuildContext context, String libraryUid) =>
-    showDialog<void>(
-      context: context,
-      barrierColor: EncoreColors.scrim,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        insetPadding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 900, maxHeight: 700),
-          child: FrostedPanel(
-            padding: EdgeInsets.zero,
-            child: CategoriesPanel(libraryUid: libraryUid),
+/// the left, and everything about the one picked on the right: [pick] (a
+/// category's uid) to begin with, or with [startNew] one just made, which
+/// goes again if it's left as it was.
+Future<void> showCategoriesDialog(
+  BuildContext context,
+  String libraryUid, {
+  String? pick,
+  bool startNew = false,
+}) {
+  final made = startNew
+      ? Library.shared.addCategory(libraryUid, context.l10n.categoriesNew)
+      : null;
+  return showDialog<void>(
+    context: context,
+    barrierColor: EncoreColors.scrim,
+    builder: (context) => Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.all(24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 900, maxHeight: 700),
+        child: FrostedPanel(
+          padding: EdgeInsets.zero,
+          child: CategoriesPanel(
+            libraryUid: libraryUid,
+            pick: pick,
+            made: made,
           ),
         ),
       ),
-    );
+    ),
+  );
+}
 
 /// The categories editor for library [libraryUid] (see
 /// [showCategoriesDialog]). Wide, the list and the picked category sit
 /// side by side; narrow, picking a category shows it in place of the list,
 /// with a back arrow.
 class CategoriesPanel extends StatefulWidget {
-  const CategoriesPanel({required this.libraryUid, super.key});
+  const CategoriesPanel({
+    required this.libraryUid,
+    this.pick,
+    this.made,
+    super.key,
+  });
 
   final String libraryUid;
+
+  /// Uid of the category to show first.
+  final String? pick;
+
+  /// A category just made for this popup, shown first with its name ready
+  /// to type. Deleted on closing if nothing about it was changed.
+  final ScoreCategory? made;
 
   @override
   State<CategoriesPanel> createState() => _CategoriesPanelState();
@@ -45,15 +74,37 @@ class CategoriesPanel extends StatefulWidget {
 
 class _CategoriesPanelState extends State<CategoriesPanel> {
   /// Uid of the category shown on the right.
-  String? _picked;
+  late String? _picked = widget.made?.uid ?? widget.pick;
 
   /// Narrow: the picked category is showing instead of the list.
-  bool _open = false;
+  late bool _open = _picked != null;
 
   /// Uid of a category just made: its name field starts focused.
-  String? _fresh;
+  late String? _fresh = widget.made?.uid;
 
   Library get _lib => Library.shared;
+
+  @override
+  void dispose() {
+    if (widget.made case final made?) {
+      final (lib, library) = (_lib, widget.libraryUid);
+      // After the detail pane has saved a name still being typed.
+      scheduleMicrotask(() {
+        final now = lib
+            .categoriesOf(library)
+            .where((c) => c.uid == made.uid)
+            .firstOrNull;
+        if (now != null &&
+            now.name == made.name &&
+            now.values.isEmpty &&
+            now.color == made.color &&
+            now.single == made.single) {
+          lib.deleteCategory(library, made.uid);
+        }
+      });
+    }
+    super.dispose();
+  }
 
   void _new() {
     final c = _lib.addCategory(widget.libraryUid, context.l10n.categoriesNew);
