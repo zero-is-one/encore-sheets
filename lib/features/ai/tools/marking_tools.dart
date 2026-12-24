@@ -192,12 +192,14 @@ abstract final class MarkingTools {
   static Map<String, Object?> _summary(Score s) {
     final ink = ScoreInk.of(s.id);
     final ids = {for (final l in ink.layers) l.id};
+    // A piece made shorter keeps the ink of the pages it no longer shows.
+    final shown = pagesOf(s);
     return {
       'score_id': s.id,
       'title': s.title,
       'layers': LayerTools.describe(ink),
       'pages': [
-        for (final p in ink.pages.keys.toList()..sort())
+        for (final p in ink.pages.keys.where((p) => p < shown).toList()..sort())
           if (ink.on(p).where((i) => ids.contains(i.layer)).length case final n
               when n > 0)
             {'page': p + 1, 'markings': n},

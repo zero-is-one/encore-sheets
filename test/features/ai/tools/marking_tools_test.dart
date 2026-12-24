@@ -56,6 +56,22 @@ void main() {
 
   List<String> texts() => [for (final i in ink.on(0)) i.text];
 
+  test(
+    'markings on pages a shortened piece does not show are left out',
+    () async {
+      final library = Library.shared;
+      final book = library.scores.firstWhere((s) => s.id != 3);
+      ink.setPage(2, [_note('Hidden')]);
+      library.update(
+        library.byId(3).copyWith(parent: book.uid, from: 0, to: 1),
+      );
+      final summary = await run('list_markings', {'page': null});
+      expect(summary['pages'], [
+        {'page': 1, 'markings': 2},
+      ]);
+    },
+  );
+
   test('a note open in the editor does not come back once removed', () async {
     s.startText(TextEdit.open(ink, 0, ink.on(0).first));
     await run('remove_markings', {
