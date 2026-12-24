@@ -443,6 +443,41 @@ void main() {
       expect(marks.buttons.single.at, _near(const Offset(0.5, 0.5)));
     });
 
+    testWidgets('a button whose page is turned away mid-drag is kept', (
+      tester,
+    ) async {
+      final marks = ScoreMarks.empty(1);
+      final b = button(const Offset(0.5, 0.5));
+      marks.buttons.add(b);
+      final e = await pump(tester, marks);
+      final chip = find.byType(MarkChip);
+      final g = await tester.startGesture(tester.getCenter(chip));
+      await g.moveBy(const Offset(30, 0));
+      await tester.pump();
+      await g.moveBy(const Offset(330, 50));
+      await tester.pump();
+      expect(b.page, 1);
+      final saved = marks.revision;
+
+      Widget layer(int p) => PageMarksLayer(
+        marks: marks,
+        page: p,
+        halfPage: false,
+        editor: e,
+        onJump: (_) {},
+        onButton: (_) {},
+      );
+      await _spread(tester, (p) => p == 0 ? const SizedBox() : layer(p));
+      expect(marks.revision, saved + 1);
+      await g.up();
+      await tester.pump();
+      expect(marks.revision, saved + 1);
+      // Back on the first page, nothing is left of it there.
+      await _spread(tester, layer);
+      expect(chip, findsOneWidget);
+      expect(_right.contains(tester.getCenter(chip)), isTrue);
+    });
+
     testWidgets("a jump's two ends each go to the other page", (tester) async {
       final marks = ScoreMarks.empty(1);
       final l = JumpLink(
