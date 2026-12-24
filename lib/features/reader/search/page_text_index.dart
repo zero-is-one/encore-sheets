@@ -157,10 +157,12 @@ abstract final class PageTextIndex {
           _pending.add(id);
           return true;
         } on Object catch (e) {
-          // Unreadable: indexed as empty, so it isn't tried again until
-          // its PDF changes.
+          // Perhaps only now (the file was in use): with nothing saved, the
+          // next look for scores to read tries it again.
           debugPrint('Could not read the text of ${s.title}: $e');
-          pages = const [];
+          if (!identical(db, Library.database)) return false;
+          await db.dropPageText(id);
+          continue;
         }
         if (!identical(db, Library.database)) return false;
         if (_pending.contains(id) || Library.shared.liveScore(id) == null) {
