@@ -17,7 +17,6 @@ import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/sync/cloud/cloud_folder.dart';
 import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
-import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
 import 'package:encore_sheets/features/sync/local/fingerprints.dart';
 import 'package:encore_sheets/features/sync/local/library_snapshot.dart';
 import 'package:encore_sheets/features/sync/local/score_sections.dart';
@@ -25,7 +24,6 @@ import 'package:encore_sheets/features/sync/local/section_stamper.dart';
 import 'package:encore_sheets/features/sync/local/stamp_sync.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
-import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:encore_sheets/features/sync/run/sync_session.dart';
 
 import '../cloud/cloud_peer_test.dart' show FakeDrive;
@@ -293,16 +291,6 @@ class CutDrive extends FakeDrive {
 class Yes implements SyncPrompter {
   @override
   Future<bool> confirm(SyncWarning w) async => true;
-
-  @override
-  Future<MergeAnswer> ask(MergeQuestion q) => throw UnimplementedError();
-
-  @override
-  Future<String?> whichScore(
-    SideScore score,
-    SyncSide side,
-    List<SideScore> candidates,
-  ) async => null;
 }
 
 /// One of [all], the same for the same [n].

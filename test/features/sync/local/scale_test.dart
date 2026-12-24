@@ -5,6 +5,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
@@ -91,7 +92,7 @@ void main() {
     final plan = await Planner(
       snap,
       Snapshot(),
-      const SyncOptions(
+      const PlannerOptions(
         direction: SyncDirection.twoWay,
         rule: MergeRule.newest,
       ),

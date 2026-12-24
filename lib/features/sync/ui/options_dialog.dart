@@ -106,58 +106,31 @@ class _OptionsBodyState extends State<_OptionsBody> {
                     values: SyncDirection.values,
                     value: _o.direction,
                     label: (d) => l10n.directionName(d, mode),
-                    onChanged: (v) => _set(SyncRules.withDirection(_o, v)),
+                    note: (d) => d == SyncDirection.twoWay
+                        ? l10n.syncBothWaysNote
+                        : l10n.syncMatchNote,
+                    onChanged: (v) => _set(_o.copyWith(direction: v)),
                   ),
                 ],
-                _Label(l10n.syncWhenBothChanged),
-                _Radios<MergeRule>(
-                  values: MergeRule.values,
-                  value: _o.rule,
-                  label: (r) => l10n.ruleName(r, mode),
-                  onChanged: (v) => _set(_o.copyWith(rule: v)),
-                ),
                 _Label(l10n.syncOptWhat),
-                if (SyncRules.showsAddDelete(_o))
-                  toggle(
-                    l10n.syncOptAddNew,
-                    _o.addNew,
-                    (v) => _o.copyWith(addNew: v),
-                  ),
-                if (SyncRules.deleteAllowed(_o))
+                toggle(
+                  l10n.syncOptAnnotations,
+                  _o.annotations,
+                  (v) => _o.copyWith(annotations: v),
+                ),
+                toggle(
+                  l10n.syncLaneAudio,
+                  _o.audio,
+                  (v) => _o.copyWith(audio: v),
+                  note: l10n.syncOptAudioNote,
+                ),
+                if (mode != SyncMode.backup)
                   toggle(
                     l10n.syncOptDelete,
                     _o.delete,
                     (v) => _o.copyWith(delete: v),
                     note: _deleteNote(l10n, mode, _o.direction),
                   ),
-                toggle(
-                  l10n.syncOptDetails,
-                  _o.details,
-                  (v) => _o.copyWith(details: v),
-                ),
-                toggle(
-                  l10n.syncOptAnnotations,
-                  _o.annotations,
-                  (v) => _o.copyWith(annotations: v),
-                ),
-                toggle(l10n.syncOptMidi, _o.midi, (v) => _o.copyWith(midi: v)),
-                toggle(
-                  l10n.syncOptGroups,
-                  _o.groups,
-                  (v) => _o.copyWith(groups: v),
-                ),
-                toggle(
-                  l10n.syncOptNotes,
-                  _o.notes,
-                  (v) => _o.copyWith(notes: v),
-                ),
-                _Label(l10n.syncOptAudioFiles),
-                _Radios<AudioMode>(
-                  values: AudioMode.values,
-                  value: _o.audio,
-                  label: l10n.audioModeName,
-                  onChanged: (v) => _set(_o.copyWith(audio: v)),
-                ),
                 if (mode == SyncMode.cloud && widget.seesAllFiles) ...[
                   _Label(l10n.syncOptFolder),
                   toggle(
@@ -174,17 +147,6 @@ class _OptionsBodyState extends State<_OptionsBody> {
                       note: l10n.syncOptSearchNewNote,
                     ),
                 ],
-                _Label(l10n.syncOptWhileSyncing),
-                toggle(
-                  l10n.syncOptKeepScreenOn,
-                  _o.keepScreenOn,
-                  (v) => _o.copyWith(keepScreenOn: v),
-                ),
-                toggle(
-                  l10n.syncOnlyDifferences,
-                  _o.onlyDifferences,
-                  (v) => _o.copyWith(onlyDifferences: v),
-                ),
               ],
             ),
           ),
@@ -200,12 +162,14 @@ class _Radios<T> extends StatelessWidget {
     required this.values,
     required this.value,
     required this.label,
+    required this.note,
     required this.onChanged,
   });
 
   final List<T> values;
   final T value;
   final String Function(T) label;
+  final String Function(T) note;
   final ValueChanged<T> onChanged;
 
   @override
@@ -222,6 +186,13 @@ class _Radios<T> extends StatelessWidget {
             activeColor: EncoreColors.amber,
             contentPadding: EdgeInsets.zero,
             title: Text(label(v), style: EncoreText.sans(size: TextSize.body)),
+            subtitle: Text(
+              note(v),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                color: EncoreColors.textTertiary,
+              ),
+            ),
           ),
       ],
     ),

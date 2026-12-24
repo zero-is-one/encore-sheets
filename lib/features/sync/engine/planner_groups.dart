@@ -242,7 +242,7 @@ extension on Planner {
     }
     // A paper is nothing without its PDF.
     if (keep == true && kind == GroupKind.paper && g.pdf == null) return;
-    if (keep == true && writable(other) && SyncRules.adds(options)) {
+    if (keep == true && writable(other) && PlannerRules.adds(options)) {
       final whole = options.notes || kind == GroupKind.paper;
       final put = whole ? g : _blankNotes(g);
       _putGroup(
@@ -255,7 +255,7 @@ extension on Planner {
       );
     } else if (keep == false &&
         writable(side) &&
-        (options.rule.asks || SyncRules.deletes(options))) {
+        (options.rule.asks || PlannerRules.deletes(options))) {
       plan
           .of(side)
           .ops

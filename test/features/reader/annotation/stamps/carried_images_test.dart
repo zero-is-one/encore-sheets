@@ -13,6 +13,7 @@ import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/share/share_export.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/local/stamp_sync.dart';
@@ -168,7 +169,7 @@ void main() {
 
     await open('b');
     CustomStamps.shared.addImage('Mine', blue, 1, tint: false);
-    const newest = SyncOptions(
+    const newest = PlannerOptions(
       direction: SyncDirection.twoWay,
       rule: MergeRule.newest,
     );

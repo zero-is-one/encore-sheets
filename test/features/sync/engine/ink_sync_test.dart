@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/sync/engine/ink_merge.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/model/ink_parts.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_memory.dart';
@@ -369,7 +370,7 @@ void main() {
   });
 
   group('mirroring still mirrors', () {
-    const toOther = SyncOptions(
+    const toOther = PlannerOptions(
       direction: SyncDirection.toOther,
       rule: MergeRule.alwaysThis,
     );
@@ -429,7 +430,7 @@ void main() {
           '1': [pen(.6)],
         }),
       ]),
-      options: const SyncOptions(
+      options: const PlannerOptions(
         direction: SyncDirection.twoWay,
         rule: MergeRule.ask,
       ),

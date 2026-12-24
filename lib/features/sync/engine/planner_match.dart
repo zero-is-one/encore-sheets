@@ -2,9 +2,9 @@ part of 'planner.dart';
 
 /// Matching scores the two sides hold under different uids.
 extension on Planner {
-  /// Pairs scores only one side knows by uid whose PDFs are identical,
-  /// asking when several could be the one. A pair takes one uid on both
-  /// sides from now on ([ReUid]).
+  /// Pairs scores only one side knows by uid whose PDFs are identical; of
+  /// several, the one with the same title, if just one has. A pair takes
+  /// one uid on both sides from now on ([ReUid]).
   Future<void> _match() async {
     bool unmatched(SideScore s, Snapshot other) =>
         !s.isItem &&
@@ -27,10 +27,9 @@ extension on Planner {
       String? pick;
       if (candidates.length == 1) {
         pick = candidates.single.uid;
-      } else if (asker case final a?) {
-        pick = await a.whichScore(s, SyncSide.there, candidates);
       } else {
-        plan.unanswered++;
+        final named = candidates.where((c) => sameValue(c.title, s.title));
+        if (named.length == 1) pick = named.single.uid;
       }
       if (pick == null) continue;
       taken.add(pick);

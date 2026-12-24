@@ -1,10 +1,10 @@
 import '../../../core/models/score_section.dart';
+import '../engine/planner_options.dart';
 import '../engine/remember.dart';
 import '../engine/snapshot_ops.dart';
 import '../local/local_side.dart';
 import '../model/snapshot.dart';
 import '../model/sync_memory.dart';
-import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
 import 'peer_memory.dart';
 import 'sync_peer.dart';
@@ -19,7 +19,7 @@ import 'sync_peer.dart';
 Future<void> rememberSync({
   required SyncPeer peer,
   required LocalSide local,
-  required SyncOptions options,
+  required PlannerOptions options,
   required SyncPlan plan,
   required Snapshot here,
   required Snapshot there,

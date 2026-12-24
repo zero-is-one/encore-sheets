@@ -4,6 +4,7 @@ import '../model/sync_memory.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
 import 'planner.dart' show comparedSections;
+import 'planner_options.dart';
 
 /// What to remember after [plan] was carried out with [options]: [before]
 /// (what was remembered), and over it every part that was compared and is
@@ -18,7 +19,7 @@ SyncMemory remembered({
   required SyncMemory? before,
   required SyncMemory here,
   required SyncMemory there,
-  required SyncOptions options,
+  required PlannerOptions options,
   required SyncPlan plan,
 }) {
   before = before == null ? null : withoutCleared(before, plan);

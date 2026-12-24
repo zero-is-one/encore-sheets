@@ -241,7 +241,7 @@ void main() {
           },
         },
         repage,
-        options: Devices.usual.copyWith(audio: AudioMode.ignore),
+        options: Devices.usual.copyWith(audio: false),
       );
       final track = doc()!['track']! as Map;
       expect(track['name'], 't');

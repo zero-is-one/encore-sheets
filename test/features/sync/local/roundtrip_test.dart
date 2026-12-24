@@ -15,6 +15,7 @@ import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
@@ -108,7 +109,7 @@ void main() {
     final plan = await Planner(
       snapB,
       snapA,
-      SyncRules.withDirection(const SyncOptions(), SyncDirection.toThis),
+      PlannerOptions.of(const SyncOptions(direction: SyncDirection.toThis)),
     ).run();
     final changed = await LocalApplier(
       files: (h) => filesA[h],
@@ -131,7 +132,7 @@ void main() {
     final again = await Planner(
       await LocalSide().snapshot(),
       snapA,
-      const SyncOptions(
+      const PlannerOptions(
         direction: SyncDirection.twoWay,
         rule: MergeRule.newest,
       ),
@@ -153,7 +154,7 @@ void main() {
       width: 2,
       points: const [Offset(0.1, 0.1), Offset(0.2, 0.2)],
     );
-    const newest = SyncOptions(
+    const newest = PlannerOptions(
       direction: SyncDirection.twoWay,
       rule: MergeRule.newest,
     );
@@ -254,7 +255,7 @@ void main() {
     final plan = await Planner(
       await sideB.snapshot(),
       snapA,
-      SyncRules.withDirection(const SyncOptions(), SyncDirection.toThis),
+      PlannerOptions.of(const SyncOptions(direction: SyncDirection.toThis)),
     ).run();
     await LocalApplier(
       files: (_) => null,
@@ -292,7 +293,7 @@ void main() {
     Future<SyncPlan> toThis() async => Planner(
       await sideB.snapshot(),
       snapA,
-      SyncRules.withDirection(const SyncOptions(), SyncDirection.toThis),
+      PlannerOptions.of(const SyncOptions(direction: SyncDirection.toThis)),
     ).run();
     await LocalApplier(
       files: (_) => null,
@@ -317,7 +318,7 @@ void main() {
       final plan = await Planner(
         await side.snapshot(),
         other,
-        const SyncOptions(
+        const PlannerOptions(
           direction: SyncDirection.twoWay,
           rule: MergeRule.newest,
         ),
@@ -376,7 +377,7 @@ void main() {
     final plan = await Planner(
       await side.snapshot(),
       from,
-      SyncRules.withDirection(const SyncOptions(), SyncDirection.toThis),
+      PlannerOptions.of(const SyncOptions(direction: SyncDirection.toThis)),
     ).run();
     await LocalApplier(
       files: (h) => files[h] ?? side.file(h),
@@ -496,7 +497,7 @@ void main() {
     final plan = await Planner(
       await side.snapshot(),
       snap,
-      const SyncOptions(
+      const PlannerOptions(
         direction: SyncDirection.twoWay,
         rule: MergeRule.newest,
       ),

@@ -1,9 +1,9 @@
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/annotation_layer.dart';
-import 'package:encore_sheets/features/sync/engine/answers.dart';
 import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
 import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/engine/snapshot_ops.dart';
 import 'package:encore_sheets/features/sync/model/ink_parts.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
@@ -69,7 +69,7 @@ SideScore piece(int page, int at, {Map<String, Object?>? ink}) {
 Future<({Snapshot here, Snapshot there, SyncPlan plan})> merged(
   List<SideScore> here,
   List<SideScore> there, {
-  SyncOptions options = twoWayNewest,
+  PlannerOptions options = twoWayNewest,
   MergeAsker? asker,
 }) async {
   final (a, b) = (snap(here), snap(there));
@@ -148,24 +148,13 @@ void main() {
     final oneWay = await merged(
       here,
       there(),
-      options: const SyncOptions(
+      options: const PlannerOptions(
         direction: SyncDirection.toOther,
         rule: MergeRule.newest,
       ),
     );
     expectKept(oneWay.there);
     expect(detailsOf(oneWay.there)['composer'], 'Bach');
-
-    // Asked whose pages, and left as they are.
-    final skipped = await merged(
-      here,
-      there(),
-      options: const SyncOptions(rule: MergeRule.ask),
-      asker: AnsweringAsker(MergeAnswers(), _SkipsPages()),
-    );
-    expectKept(skipped.there);
-    expect(fileOf(skipped.here), 'old');
-    expect(detailsOf(skipped.there)['composer'], 'Bach');
   });
 
   test('markings made on another PDF go on a layer of their own, however '
@@ -292,7 +281,7 @@ void main() {
         },
       ),
     ];
-    const noInk = SyncOptions(annotations: false);
+    const noInk = PlannerOptions(annotations: false);
 
     void expectOld(Snapshot s) {
       expect(fileOf(s), 'old');
@@ -362,25 +351,8 @@ void main() {
     });
 
     test('with bookmarks left out', () async {
-      const options = SyncOptions(details: false);
+      const options = PlannerOptions(details: false);
       expectOld((await merged(moved, marked, options: options)).there);
-    });
-
-    test('with only the PDF taken when asked', () async {
-      for (final there in [marked, pieceMarked]) {
-        final r = await merged(
-          moved,
-          there,
-          options: const SyncOptions(rule: MergeRule.ask),
-          asker: _OnlyPages(),
-        );
-        expectOld(r.there);
-        expect(r.plan.changes, 0);
-        expect(
-          r.plan.log.where((e) => e.kind == SyncEventKind.updating),
-          isEmpty,
-        );
-      }
     });
 
     test('with its markings unticked', () async {
@@ -459,7 +431,7 @@ void main() {
         },
       ),
     ];
-    const noInk = SyncOptions(annotations: false);
+    const noInk = PlannerOptions(annotations: false);
     bool adds(SyncPlan p) => p.log.any((e) => e.kind == SyncEventKind.adding);
 
     final held = await merged(moved, marked, options: noInk);
@@ -520,7 +492,7 @@ void main() {
 
   test('adding only what is new, a new piece waits until its book is the '
       'same', () async {
-    const onlyNew = SyncOptions(rule: MergeRule.onlyNew);
+    const onlyNew = PlannerOptions(rule: MergeRule.onlyNew);
     final other = score('b', title: 'Another');
     final mine = [book('new', pages: 3), piece(1, 3), other];
     final r = await merged(mine, [book('old')], options: onlyNew);
@@ -538,25 +510,4 @@ void main() {
     expect(fileOf(r.here), 'p');
     expect(markOn(r.here), 1);
   });
-}
-
-/// This device's pages, and nothing else.
-class _OnlyPages extends _SkipsPages {
-  @override
-  Future<MergeAnswer> ask(MergeQuestion q) async =>
-      (pick: q.section == _doc ? SyncSide.here : null, forAll: false);
-}
-
-/// Skips the question about the pages; this device's everything else.
-class _SkipsPages implements MergeAsker {
-  @override
-  Future<MergeAnswer> ask(MergeQuestion q) async =>
-      (pick: q.section == _doc ? null : SyncSide.here, forAll: false);
-
-  @override
-  Future<String?> whichScore(
-    SideScore score,
-    SyncSide side,
-    List<SideScore> candidates,
-  ) async => null;
 }

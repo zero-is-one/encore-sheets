@@ -16,6 +16,7 @@ import 'category_uids.dart';
 import 'hold_pages.dart';
 import 'ink_merge.dart';
 import 'merge_asker.dart';
+import 'planner_options.dart';
 import 'snapshot_ops.dart';
 
 part 'planner_details.dart';
@@ -30,7 +31,7 @@ part 'planner_places.dart';
 part 'planner_scores.dart';
 
 /// Works out what a sync changes on each side ([SyncPlan]) from the two
-/// sides' [Snapshot]s and the [SyncOptions]. Pure: nothing is read or
+/// sides' [Snapshot]s and the [PlannerOptions]. Pure: nothing is read or
 /// written here.
 ///
 /// Scores are matched by uid, then by identical PDF; each part of a score
@@ -62,7 +63,7 @@ class Planner {
 
   final Snapshot here;
   final Snapshot there;
-  final SyncOptions options;
+  final PlannerOptions options;
   final MergeAsker? asker;
   final SyncMemory? memory;
 

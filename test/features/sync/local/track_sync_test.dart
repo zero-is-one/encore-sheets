@@ -8,6 +8,7 @@ import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart' show Backups;
 import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
@@ -57,7 +58,7 @@ void main() {
     final plan = await Planner(
       await side.snapshot(),
       from.$1,
-      SyncRules.withDirection(const SyncOptions(), SyncDirection.toThis),
+      PlannerOptions.of(const SyncOptions(direction: SyncDirection.toThis)),
     ).run();
     await LocalApplier(
       files: (h) => from.$2[h],

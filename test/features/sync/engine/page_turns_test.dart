@@ -1,7 +1,7 @@
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
-import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ink_fixtures.dart' show plan, sync;

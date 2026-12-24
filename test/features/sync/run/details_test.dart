@@ -48,11 +48,9 @@ void main() {
     }
   }
 
-  void rename() =>
-        d.lib.update(d.score.copyWith(title: 'New', composer: 'B'));
+  void rename() => d.lib.update(d.score.copyWith(title: 'New', composer: 'B'));
 
   group('settings saved as they started out', () {
-
     test('are no edit, on any device\'s tuning', () async {
       await both(
         onA: rename,
@@ -160,7 +158,9 @@ void main() {
       onA: () {
         rename();
         ScoreMarks.of(d.score.id)
-          ..bookmarks.add(Bookmark(title: 'Coda', start: 2, color: const Color(0xFF884422)))
+          ..bookmarks.add(
+            Bookmark(title: 'Coda', start: 2, color: const Color(0xFF884422)),
+          )
           ..changed();
       },
       onB: () => ScoreMarks.of(d.score.id)

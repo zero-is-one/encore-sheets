@@ -1,8 +1,7 @@
 import 'package:encore_sheets/core/models/score_section.dart';
-import 'package:encore_sheets/features/sync/engine/answers.dart';
-import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
 import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
@@ -37,7 +36,7 @@ SideScore score(
 Snapshot snap(List<SideScore> s) =>
     Snapshot(scores: {for (final x in s) x.uid: x});
 
-const twoWay = SyncOptions(
+const twoWay = PlannerOptions(
   direction: SyncDirection.twoWay,
   rule: MergeRule.newest,
 );
@@ -113,66 +112,4 @@ void main() {
       );
     },
   );
-
-  group('answers given ahead', () {
-    final a = score(
-      'a',
-      parts: {
-        ScoreSection.details: {'rating': 1},
-      },
-    );
-    final b = score(
-      'a',
-      parts: {
-        ScoreSection.details: {'rating': 2},
-      },
-    );
-    const ask = SyncOptions(
-      direction: SyncDirection.twoWay,
-      rule: MergeRule.ask,
-    );
-
-    test('the preview collects questions with their lane', () async {
-      final asker = PreviewAsker(MergeAnswers());
-      final plan = await Planner(snap([a]), snap([b]), ask, asker: asker).run();
-      expect(plan.changes, 0);
-      expect(asker.pending.single.lane, Lane.details);
-      expect(asker.pending.single.uid, 'a');
-    });
-
-    test('a lane answer settles the lane', () async {
-      final answers = MergeAnswers()..byLane[Lane.details] = SyncSide.there;
-      final asker = PreviewAsker(answers);
-      final plan = await Planner(snap([a]), snap([b]), ask, asker: asker).run();
-      expect(asker.pending, isEmpty);
-      expect(plan.here.ops.single, isA<PutScore>());
-    });
-
-    test('one answer overrides its lane', () async {
-      final probe = PreviewAsker(MergeAnswers());
-      await Planner(snap([a]), snap([b]), ask, asker: probe).run();
-      final answers = MergeAnswers()
-        ..byLane[Lane.details] = SyncSide.there
-        ..byKey[probe.pending.single.key] = null;
-      final plan = await Planner(
-        snap([a]),
-        snap([b]),
-        ask,
-        asker: AnsweringAsker(answers, _Never()),
-      ).run();
-      expect(plan.changes, 0);
-    });
-  });
-}
-
-class _Never implements MergeAsker {
-  @override
-  Future<MergeAnswer> ask(MergeQuestion q) => throw StateError('asked');
-
-  @override
-  Future<String?> whichScore(
-    SideScore score,
-    SyncSide side,
-    List<SideScore> candidates,
-  ) => throw StateError('asked');
 }

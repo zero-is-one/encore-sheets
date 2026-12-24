@@ -29,13 +29,9 @@ enum JoinPhase { idle, connecting, pairing, syncing, done, failed }
 /// show the pairing code, then follow along while the host does the work,
 /// giving it this library and its files and making the changes it sends.
 class DeviceJoiner extends ChangeNotifier {
-  DeviceJoiner({LocalSide? local, this.keepScreenOn})
-    : local = local ?? LocalSide();
+  DeviceJoiner({LocalSide? local}) : local = local ?? LocalSide();
 
   final LocalSide local;
-
-  /// Whether the screen is to stay on during a sync (null: yes).
-  final bool Function()? keepScreenOn;
 
   JoinPhase phase = JoinPhase.idle;
 
@@ -312,7 +308,7 @@ class DeviceJoiner extends ChangeNotifier {
     if (on) {
       final held = _held = Completer<void>();
       unawaited(AppWork.during(() => held.future));
-      if (keepScreenOn?.call() ?? true) KeepAwake.set(this, on: true);
+      KeepAwake.set(this, on: true);
     } else {
       _held?.complete();
       _held = null;

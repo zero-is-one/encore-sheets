@@ -101,7 +101,7 @@ void main() {
 
       // One way to the folder: it stays there, too.
       pdf().deleteSync();
-      await cloud(drive, SyncRules.withDirection(usual, SyncDirection.toOther));
+      await cloud(drive, usual.copyWith(direction: SyncDirection.toOther));
       expect(inFolder(drive, 'scores'), hasLength(1));
       await on('b');
       await cloud(drive);
@@ -239,7 +239,7 @@ void main() {
   });
 
   test('a missing track comes back, with cues set meanwhile', () async {
-    final options = usual.copyWith(audio: AudioMode.transfer);
+    final options = usual.copyWith(audio: true);
     final drive = FakeDrive();
     await on('a');
     await import();

@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/models/score_section.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/engine/remember.dart';
 import 'package:encore_sheets/features/sync/model/ink_parts.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
@@ -289,7 +290,7 @@ void main() {
 
     test('one-way: only what was written', () async {
       final s = snap([marked(base)]);
-      const toOther = SyncOptions(
+      const toOther = PlannerOptions(
         direction: SyncDirection.toOther,
         rule: MergeRule.alwaysThis,
       );

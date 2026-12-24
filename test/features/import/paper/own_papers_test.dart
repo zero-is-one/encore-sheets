@@ -8,6 +8,7 @@ import 'package:encore_sheets/features/import/paper/paper.dart';
 import 'package:encore_sheets/features/import/paper/paper_pdf.dart';
 import 'package:encore_sheets/features/import/templates.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/engine/snapshot_ops.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
@@ -21,7 +22,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../helpers/full_disk.dart';
 
-const _newest = SyncOptions(
+const _newest = PlannerOptions(
   direction: SyncDirection.twoWay,
   rule: MergeRule.newest,
 );

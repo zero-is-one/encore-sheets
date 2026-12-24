@@ -327,17 +327,17 @@ void main() {
     KeepAwake.toggle = (on) async => awake = on;
     addTearDown(KeepAwake.resetToggle);
     Future<void> heard() => Future<void>.delayed(Duration.zero);
-    Future<(DeviceJoiner, DeviceConnection)> joined({bool on = true}) async {
+    Future<(DeviceJoiner, DeviceConnection)> joined() async {
       final (a, b) = pipe();
       final host = DeviceConnection(a)
         ..onRequest = (_) async => {'t': 'pair', 'code': '1', 'device': 'st'};
-      final joiner = DeviceJoiner(keepScreenOn: () => on);
+      final joiner = DeviceJoiner();
       await joiner.join(b);
       expect(awake, isFalse);
       host.send({'t': 'accepted'});
       await heard();
       expect(joiner.phase, JoinPhase.syncing);
-      expect(awake, on);
+      expect(awake, isTrue);
       expect(AppWork.busy, isTrue);
       return (joiner, host);
     }
@@ -349,7 +349,7 @@ void main() {
       (joiner, _) => joiner.cancel(),
       (joiner, _) async => joiner.dispose(),
     ].indexed) {
-      final (joiner, host) = await joined(on: end.$1 != 1);
+      final (joiner, host) = await joined();
       await end.$2(joiner, host);
       await heard();
       expect(awake, isFalse, reason: '${end.$1}');

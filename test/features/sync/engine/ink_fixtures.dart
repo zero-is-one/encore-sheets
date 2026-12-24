@@ -1,12 +1,12 @@
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/annotation_layer.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/engine/remember.dart';
 import 'package:encore_sheets/features/sync/engine/snapshot_ops.dart';
 import 'package:encore_sheets/features/sync/model/ink_parts.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_memory.dart';
-import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 
 import 'planner_test.dart' show score, snap, twoWayNewest;
@@ -49,7 +49,7 @@ Future<SyncPlan> plan(
   Snapshot here,
   Snapshot there, {
   SyncMemory? memory,
-  SyncOptions options = twoWayNewest,
+  PlannerOptions options = twoWayNewest,
 }) => Planner(
   here.copy(),
   there.copy(),
@@ -67,7 +67,7 @@ sync(
   Snapshot here,
   Snapshot there, {
   SyncMemory? memory,
-  SyncOptions options = twoWayNewest,
+  PlannerOptions options = twoWayNewest,
 }) async {
   final p = await plan(here, there, memory: memory, options: options);
   final (a, b) = (here.copy(), there.copy());

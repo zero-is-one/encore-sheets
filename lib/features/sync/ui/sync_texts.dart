@@ -37,30 +37,11 @@ extension SyncTexts on AppLocalizations {
   String sideName(SyncSide side, String other) =>
       side == SyncSide.here ? syncThisDevice : other;
 
-  String ruleName(MergeRule r, SyncMode mode) => switch (r) {
-    MergeRule.newest => syncRuleNewest,
-    MergeRule.ask => syncRuleAsk,
-    MergeRule.onlyNew => syncRuleOnlyNew,
-    MergeRule.onlyNewAsk => syncRuleOnlyNewAsk,
-    MergeRule.alwaysThis => syncRuleAlwaysThis,
-    MergeRule.alwaysOther => switch (mode) {
-      SyncMode.device => syncRuleAlwaysOtherDevice,
-      SyncMode.cloud => syncRuleAlwaysFolder,
-      SyncMode.backup => syncRuleAlwaysBackup,
-    },
-  };
-
   String directionName(SyncDirection d, SyncMode mode) => switch (d) {
-    SyncDirection.toThis => syncDirToThis,
+    SyncDirection.toThis => syncMatchThis,
     SyncDirection.twoWay => syncDirTwoWay,
     SyncDirection.toOther =>
-      mode == SyncMode.cloud ? syncDirToFolder : syncDirToOther,
-  };
-
-  String audioModeName(AudioMode m) => switch (m) {
-    AudioMode.ignore => syncAudioIgnore,
-    AudioMode.noTransfer => syncAudioNoTransfer,
-    AudioMode.transfer => syncAudioTransfer,
+      mode == SyncMode.cloud ? syncMatchFolder : syncMatchOther,
   };
 
   /// A status-log line; [other] is the other side's name.
@@ -116,6 +97,7 @@ extension SyncTexts on AppLocalizations {
       other,
     ),
     SyncWarningKind.newFolder => syncWarnNewFolder,
+    SyncWarningKind.doesMore => syncWarnDoesMore,
   };
 
   /// What went wrong, for a message.

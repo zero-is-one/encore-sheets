@@ -10,9 +10,7 @@ import 'package:encore_sheets/features/reader/annotation/layers/annotation_layer
 import 'package:encore_sheets/features/sync/cloud/cloud_folder.dart';
 import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
-import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
-import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
@@ -39,16 +37,6 @@ class Prompter implements SyncPrompter {
     meanwhile?.call();
     return ok || w.kind == SyncWarningKind.newFolder;
   }
-
-  @override
-  Future<MergeAnswer> ask(MergeQuestion q) => throw UnimplementedError();
-
-  @override
-  Future<String?> whichScore(
-    SideScore score,
-    SyncSide side,
-    List<SideScore> candidates,
-  ) async => null;
 }
 
 /// A folder that fails, or is written by someone else, at a chosen moment.
@@ -561,10 +549,7 @@ void main() {
   });
 
   group('one-way', () {
-    const toOther = SyncOptions(
-      direction: SyncDirection.toOther,
-      rule: MergeRule.alwaysThis,
-    );
+    const toOther = SyncOptions(direction: SyncDirection.toOther);
 
     test('asks once before newer markings are replaced', () async {
       final drive = FakeDrive();
@@ -626,26 +611,68 @@ void main() {
     expect(SyncPrefs.load().folder?.path, '/Band');
   });
 
-  test('saved sync settings stay as they were', () async {
+  test('saved sync settings of older versions never do more unasked', () async {
     await on('a');
-    expect(
-      SyncPrefs.load().options(SyncMode.device).direction,
-      SyncDirection.twoWay,
-    );
-    expect(SyncPrefs.load().options(SyncMode.cloud).rule, MergeRule.newest);
-    // Saved by an earlier version, untouched: its one-way default.
-    const old = SyncOptions(
-      direction: SyncDirection.toOther,
-      rule: MergeRule.alwaysThis,
-    );
-    AppStorage.write('sync_options', {
-      'device': old.toJson(),
-      'cloud': old.toJson(),
-    });
-    final prefs = SyncPrefs.load();
-    for (final m in [SyncMode.device, SyncMode.cloud]) {
-      expect(prefs.options(m).direction, SyncDirection.toOther);
-      expect(prefs.options(m).rule, MergeRule.alwaysThis);
+    SyncOptions saved(SyncMode m, Map<String, Object?> j) {
+      AppStorage.write('sync_options', {m.name: j});
+      final o = SyncPrefs.load().options(m);
+      // Kept as they are from then on.
+      expect(
+        SyncOptions.fromJson(o.toJson(), base: SyncRules.defaults(m)).toJson(),
+        o.toJson(),
+      );
+      return o;
     }
+
+    final fresh = SyncPrefs.load().options(SyncMode.device);
+    expect((fresh.direction, fresh.doesMore), (SyncDirection.twoWay, false));
+
+    // The same as before.
+    for (final (direction, rule) in [
+      ('twoWay', 'newest'),
+      ('toOther', 'alwaysThis'),
+      ('toThis', 'alwaysOther'),
+    ]) {
+      final o = saved(SyncMode.cloud, {'direction': direction, 'rule': rule});
+      expect(o.direction.name, direction);
+      expect((o.delete, o.audio, o.doesMore), (true, true, false));
+    }
+    final parts = saved(SyncMode.device, {
+      'rule': 'newest',
+      'delete': false,
+      'annotations': false,
+      'audio': 'noTransfer',
+    });
+    expect((parts.delete, parts.annotations), (false, false));
+    expect((parts.audio, parts.doesMore), (false, false));
+
+    // More than before: asked about, and nothing deleted that wasn't.
+    for (final (direction, rule, deletes) in [
+      ('twoWay', 'ask', false),
+      ('twoWay', 'onlyNew', false),
+      ('twoWay', 'onlyNewAsk', false),
+      ('twoWay', 'alwaysThis', true),
+      ('toThis', 'newest', true),
+      ('toThis', 'ask', false),
+      ('toOther', 'onlyNew', false),
+    ]) {
+      final o = saved(SyncMode.device, {'direction': direction, 'rule': rule});
+      expect((o.delete, o.doesMore), (deletes, true), reason: rule);
+    }
+    for (final part in ['addNew', 'details', 'midi', 'groups', 'notes']) {
+      expect(saved(SyncMode.cloud, {part: false}).doesMore, isTrue);
+    }
+
+    // A backup only adds what's new or newer.
+    for (final rule in ['newest', 'alwaysOther']) {
+      final o = saved(SyncMode.backup, {
+        'direction': 'toThis',
+        'rule': rule,
+        'delete': true,
+      });
+      expect((o.merges, o.mirrors, o.delete), (true, false, false));
+      expect(o.doesMore, isFalse);
+    }
+    expect(saved(SyncMode.backup, {'rule': 'onlyNew'}).doesMore, isTrue);
   });
 }

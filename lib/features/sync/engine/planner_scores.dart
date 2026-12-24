@@ -2,7 +2,7 @@ part of 'planner.dart';
 
 /// The parts of a score compared with [options], the PDF (which always is)
 /// first.
-Set<ScoreSection> comparedSections(SyncOptions options) => {
+Set<ScoreSection> comparedSections(PlannerOptions options) => {
   ScoreSection.document,
   if (options.details) ScoreSection.details,
   if (options.groups) ScoreSection.groups,
@@ -114,11 +114,11 @@ extension on Planner {
     } else {
       keep = writable(other) ? true : false;
     }
-    if (keep == true && writable(other) && SyncRules.adds(options)) {
+    if (keep == true && writable(other) && PlannerRules.adds(options)) {
       _add(other, x);
     } else if (keep == false &&
         writable(side) &&
-        (options.rule.asks || SyncRules.deletes(options))) {
+        (options.rule.asks || PlannerRules.deletes(options))) {
       _trash(
         side,
         x,

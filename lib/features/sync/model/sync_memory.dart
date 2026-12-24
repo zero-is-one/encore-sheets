@@ -1,9 +1,9 @@
 import '../../../core/models/score_section.dart';
+import '../engine/planner_options.dart' show AudioMode;
 import 'canonical.dart';
 import 'details_view.dart';
 import 'pieces.dart';
 import 'snapshot.dart';
-import 'sync_options.dart';
 import 'sync_plan.dart';
 
 /// What both sides had when they last synced, as fingerprints: for each

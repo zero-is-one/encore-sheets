@@ -15,8 +15,6 @@ class StatusLog extends StatefulWidget {
     required this.events,
     required this.progress,
     required this.other,
-    required this.onlyDifferences,
-    required this.onOnlyDifferences,
     this.failure,
     super.key,
   });
@@ -26,8 +24,6 @@ class StatusLog extends StatefulWidget {
 
   /// The other side's name.
   final String other;
-  final bool onlyDifferences;
-  final ValueChanged<bool> onOnlyDifferences;
 
   /// Why the sync failed, worded in place of the raw failure line.
   final Object? failure;
@@ -38,6 +34,7 @@ class StatusLog extends StatefulWidget {
 
 class _StatusLogState extends State<StatusLog> {
   final _scroll = ScrollController();
+  bool _onlyDifferences = false;
 
   @override
   void didUpdateWidget(StatusLog old) {
@@ -72,7 +69,7 @@ class _StatusLogState extends State<StatusLog> {
     final l10n = context.l10n;
     final shown = [
       for (final e in widget.events)
-        if (!widget.onlyDifferences || e.isDifference) e,
+        if (!_onlyDifferences || e.isDifference) e,
     ];
     final pct = (widget.progress * 100).floor();
     return Column(
@@ -132,9 +129,10 @@ class _StatusLogState extends State<StatusLog> {
                       ),
                     ),
                     Checkbox(
-                      value: widget.onlyDifferences,
+                      value: _onlyDifferences,
                       activeColor: EncoreColors.amber,
-                      onChanged: (v) => widget.onOnlyDifferences(v ?? false),
+                      onChanged: (v) =>
+                          setState(() => _onlyDifferences = v ?? false),
                     ),
                     Flexible(
                       child: Text(

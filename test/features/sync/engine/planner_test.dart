@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/sync/engine/merge_asker.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
@@ -44,11 +45,11 @@ Snapshot snap(List<SideScore> scores, {Map<String, DateTime>? gone}) =>
 Future<SyncPlan> plan(
   Snapshot here,
   Snapshot there,
-  SyncOptions o, {
+  PlannerOptions o, {
   MergeAsker? asker,
 }) => Planner(here, there, o, asker: asker).run();
 
-const twoWayNewest = SyncOptions(
+const twoWayNewest = PlannerOptions(
   direction: SyncDirection.twoWay,
   rule: MergeRule.newest,
 );
@@ -75,48 +76,10 @@ class _Asker implements MergeAsker {
 
 void main() {
   group('rules between options', () {
-    test('direction turns the merge rule to fit', () {
-      const o = SyncOptions(
-        rule: MergeRule.newest,
-        direction: SyncDirection.twoWay,
-      );
-      expect(
-        SyncRules.withDirection(o, SyncDirection.toOther).rule,
-        MergeRule.alwaysThis,
-      );
-      expect(
-        SyncRules.withDirection(o, SyncDirection.toThis).rule,
-        MergeRule.alwaysOther,
-      );
-      expect(
-        SyncRules.withDirection(
-          o.copyWith(rule: MergeRule.alwaysThis),
-          SyncDirection.toThis,
-        ).rule,
-        MergeRule.alwaysOther,
-      );
-      expect(
-        SyncRules.withDirection(
-          o.copyWith(rule: MergeRule.alwaysOther),
-          SyncDirection.twoWay,
-        ).rule,
-        MergeRule.newest,
-      );
-    });
-
-    test('asking rules hide add and delete; only-new forbids deleting', () {
-      const ask = SyncOptions(rule: MergeRule.ask);
-      expect(SyncRules.showsAddDelete(ask), isFalse);
-      expect(SyncRules.adds(ask), isTrue);
-      expect(
-        SyncRules.deletes(const SyncOptions(rule: MergeRule.onlyNew)),
-        isFalse,
-      );
-    });
-
-    test('a backup always updates this device, without folder options', () {
+    test('a backup only updates this device, without folder options', () {
       final o = SyncRules.effective(
-        const SyncOptions(searchNew: true, checkChanged: true),
+        SyncRules.defaults(SyncMode.backup)
+            .copyWith(searchNew: true, checkChanged: true),
         SyncMode.backup,
       );
       expect(o.direction, SyncDirection.toThis);
@@ -125,11 +88,7 @@ void main() {
 
     test('search for new files is two-way only', () {
       final o = SyncRules.effective(
-        const SyncOptions(
-          direction: SyncDirection.toOther,
-          rule: MergeRule.alwaysThis,
-          searchNew: true,
-        ),
+        const SyncOptions(direction: SyncDirection.toOther, searchNew: true),
         SyncMode.cloud,
       );
       expect(o.searchNew, isFalse);
@@ -163,7 +122,7 @@ void main() {
       final p = await plan(
         snap([older]),
         snap([newer]),
-        const SyncOptions(
+        const PlannerOptions(
           direction: SyncDirection.toOther,
           rule: MergeRule.newest,
         ),
@@ -176,7 +135,7 @@ void main() {
       final p = await plan(
         snap([older]),
         snap([newer]),
-        const SyncOptions(
+        const PlannerOptions(
           direction: SyncDirection.toOther,
           rule: MergeRule.alwaysThis,
         ),
@@ -190,7 +149,7 @@ void main() {
       final p = await plan(
         snap([older]),
         snap([newer]),
-        const SyncOptions(
+        const PlannerOptions(
           direction: SyncDirection.twoWay,
           rule: MergeRule.onlyNew,
         ),
@@ -254,7 +213,10 @@ void main() {
       final p = await plan(
         snap([a]),
         snap([b]),
-        const SyncOptions(direction: SyncDirection.twoWay, rule: MergeRule.ask),
+        const PlannerOptions(
+          direction: SyncDirection.twoWay,
+          rule: MergeRule.ask,
+        ),
         asker: asker,
       );
       expect(asker.asked, hasLength(1));
@@ -268,7 +230,10 @@ void main() {
       final p = await plan(
         snap([older]),
         snap([newer]),
-        const SyncOptions(direction: SyncDirection.twoWay, rule: MergeRule.ask),
+        const PlannerOptions(
+          direction: SyncDirection.twoWay,
+          rule: MergeRule.ask,
+        ),
       );
       expect(p.unanswered, 1);
       expect(p.changes, 0);
@@ -317,7 +282,7 @@ void main() {
       final p = await plan(
         snap([s]),
         snap([]),
-        const SyncOptions(
+        const PlannerOptions(
           direction: SyncDirection.toThis,
           rule: MergeRule.alwaysOther,
         ),
@@ -381,14 +346,21 @@ void main() {
       expect(doc.at, item.sections[ScoreSection.document]!.at);
     });
 
-    test('several candidates: asks which', () async {
-      final p = await plan(
-        snap([score('aaa', pdfHash: 'same')]),
-        snap([score('b1', pdfHash: 'same'), score('b2', pdfHash: 'same')]),
-        twoWayNewest,
-        asker: _Asker([]),
-      );
-      expect(p.there.ops.whereType<ReUid>().single.from, 'b2');
+    test('of several, the one with its title', () async {
+      Future<List<String>> paired(String title) async {
+        final p = await plan(
+          snap([score('aaa', title: title, pdfHash: 'same')]),
+          snap([
+            score('b1', title: 'One', pdfHash: 'same'),
+            score('b2', title: 'Two', pdfHash: 'same'),
+          ]),
+          twoWayNewest,
+        );
+        return [for (final r in p.there.ops.whereType<ReUid>()) r.from];
+      }
+
+      expect(await paired('Two'), ['b2']);
+      expect(await paired('Three'), isEmpty);
     });
   });
 
@@ -532,7 +504,7 @@ void main() {
           Snapshot(libraries: {'M': b}),
           asker == null
               ? twoWayNewest
-              : const SyncOptions(
+              : const PlannerOptions(
                   direction: SyncDirection.twoWay,
                   rule: MergeRule.ask,
                 ),

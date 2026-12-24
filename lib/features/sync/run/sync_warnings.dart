@@ -19,6 +19,9 @@ enum SyncWarningKind {
 
   /// The cloud folder has no library yet: upload this one?
   newFolder,
+
+  /// The options saved by an older version did less ([SyncOptions.doesMore]).
+  doesMore,
 }
 
 class SyncWarning {
@@ -57,12 +60,13 @@ List<SyncWarning> warningsFor(
   required Snapshot there,
 }) {
   final out = <SyncWarning>[
+    if (options.doesMore) const SyncWarning(SyncWarningKind.doesMore),
     if (peer.isNew) const SyncWarning(SyncWarningKind.newFolder),
   ];
   final offset = peer.clockOffset;
   if (offset != null &&
       offset.abs() > _clockTolerance &&
-      options.rule == MergeRule.newest &&
+      !options.mirrors &&
       plan.byClock.isNotEmpty) {
     out.add(SyncWarning(SyncWarningKind.clockSkew, offset: offset));
   }

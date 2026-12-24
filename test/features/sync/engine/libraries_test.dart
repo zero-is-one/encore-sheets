@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/sync/engine/plan_filter.dart';
+import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/engine/snapshot_ops.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_memory.dart';
@@ -286,7 +287,7 @@ void main() {
     Snapshot piece(Object? libraries) => snap([
       score('a', parts: {ScoreSection.groups: libraries}),
     ]);
-    const toThis = SyncOptions(
+    const toThis = PlannerOptions(
       direction: SyncDirection.toThis,
       rule: MergeRule.alwaysOther,
     );

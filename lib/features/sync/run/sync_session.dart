@@ -7,10 +7,9 @@ import '../../../core/app_work.dart';
 import '../../../core/device_name.dart';
 import '../../../core/keep_awake.dart';
 import '../../../core/storage/app_storage.dart';
-import '../engine/answers.dart';
-import '../engine/merge_asker.dart';
 import '../engine/plan_filter.dart';
 import '../engine/planner.dart';
+import '../engine/planner_options.dart';
 import '../engine/remember.dart';
 import '../local/applier.dart';
 import '../local/local_side.dart';
@@ -28,8 +27,8 @@ import 'sync_warnings.dart';
 
 export 'sync_warnings.dart' show SyncWarning, SyncWarningKind;
 
-/// Asks the user: merge questions, and warnings to confirm.
-abstract class SyncPrompter implements MergeAsker {
+/// Asks the user to confirm warnings.
+abstract interface class SyncPrompter {
   Future<bool> confirm(SyncWarning w);
 }
 
@@ -62,7 +61,7 @@ class SyncSession extends ChangeNotifier {
   double progress = 0;
   final List<SyncEvent> log = [];
 
-  /// What would change, without asking anything ([prepare]).
+  /// What would change ([prepare]).
   SyncPlan? preview;
 
   /// The preview with nothing left out (to put changes back).
@@ -74,14 +73,8 @@ class SyncSession extends ChangeNotifier {
   /// remembered, or either side doesn't come from it any more.
   SyncMemory? _memory;
 
-  /// "Ask me" answers given before syncing (per difference or per lane).
-  final MergeAnswers answers = MergeAnswers();
-
   /// Changes the user left out.
   final Set<LeftOut> leftOut = {};
-
-  /// Differences no answer covers yet (from the preview).
-  List<MergeQuestion> pending = const [];
 
   /// Why the sync failed ([SyncPhase.failed]).
   Object? failure;
@@ -138,20 +131,16 @@ class SyncSession extends ChangeNotifier {
   Future<void> replan() async {
     final here = _here, there = _there;
     if (here == null || there == null) return;
-    final asker = PreviewAsker(answers);
-    final plan = await _planner(here, there, asker).run();
-    plan.unanswered = asker.pending.length + asker.unmatched;
-    pending = asker.pending;
+    final plan = await _planner(here, there).run();
     full = plan;
     preview = withoutLeftOut(plan, leftOut);
     notifyListeners();
   }
 
-  Planner _planner(Snapshot here, Snapshot there, MergeAsker asker) => Planner(
+  Planner _planner(Snapshot here, Snapshot there) => Planner(
     here.copy(),
     there.copy(),
-    options,
-    asker: asker,
+    PlannerOptions.of(options),
     memory: _memory,
     hereName: DeviceName.current,
     thereName: peer.name,
@@ -164,7 +153,6 @@ class SyncSession extends ChangeNotifier {
     final plan = full;
     if (plan == null ||
         plan.changes > 0 ||
-        plan.unanswered > 0 ||
         options.direction != SyncDirection.twoWay) {
       return;
     }
@@ -179,7 +167,7 @@ class SyncSession extends ChangeNotifier {
       await rememberSync(
         peer: peer,
         local: local,
-        options: options,
+        options: PlannerOptions.of(options),
         plan: plan,
         here: here,
         there: there,
@@ -197,21 +185,6 @@ class SyncSession extends ChangeNotifier {
     } else {
       leftOut.removeAll(items);
     }
-    return replan();
-  }
-
-  /// Answers [q] before syncing ([pick] null: skip it).
-  Future<void> answer(MergeQuestion q, SyncSide? pick) {
-    answers.byKey[q.key] = pick;
-    return replan();
-  }
-
-  /// Answers every question in [lane] the same way.
-  Future<void> answerLane(Lane lane, SyncSide? pick) {
-    answers.byKey.removeWhere(
-      (key, _) => pending.any((q) => q.key == key && q.lane == lane),
-    );
-    answers.byLane[lane] = pick;
     return replan();
   }
 
@@ -233,7 +206,7 @@ class SyncSession extends ChangeNotifier {
     final plan = preview;
     return phase == SyncPhase.ready &&
         plan != null &&
-        plan.changes + plan.unanswered == 0 &&
+        plan.changes == 0 &&
         !mayFindMore;
   }
 
@@ -261,7 +234,7 @@ class SyncSession extends ChangeNotifier {
     _check();
   }
 
-  /// Makes the changes, asking [prompter] about differences and warnings.
+  /// Makes the changes, asking [prompter] about warnings.
   Future<SyncReport?> run(SyncPrompter prompter) =>
       AppWork.during(() => _run(prompter));
 
@@ -271,7 +244,7 @@ class SyncSession extends ChangeNotifier {
     _sent = 0;
     failure = null;
     notifyListeners();
-    if (options.keepScreenOn) KeepAwake.set(this, on: true);
+    KeepAwake.set(this, on: true);
     peer.running = true;
     current = this;
     running.value = true;
@@ -319,16 +292,9 @@ class SyncSession extends ChangeNotifier {
 
   Future<SyncReport> _once(SyncPrompter prompter) async {
     final here = _here!, there = _there!;
-    final plan = withoutLeftOut(
-      await _planner(here, there, AnsweringAsker(answers, prompter)).run(),
-      leftOut,
-    );
+    final plan = withoutLeftOut(await _planner(here, there).run(), leftOut);
     _check();
-    plan.log
-        .where(
-          (e) => e.kind != SyncEventKind.comparing || !options.onlyDifferences,
-        )
-        .forEach(log.add);
+    log.addAll(plan.log);
     notifyListeners();
     for (final w in warningsFor(
       plan,
