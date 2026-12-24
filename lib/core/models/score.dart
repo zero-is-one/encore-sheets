@@ -86,7 +86,7 @@ class Score {
   /// Has ink on any page.
   final bool annotated;
 
-  /// 0–5 stars, 0–3 difficulty (0: not set).
+  /// 0–5 stars, 0–5 difficulty (0: not set).
   final int rating;
   final int difficulty;
   final String keySignature;

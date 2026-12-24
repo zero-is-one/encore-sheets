@@ -168,7 +168,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
                 label: l10n.browseFieldDifficulty,
                 child: BatchScale(
                   value: _difficulty ?? _difficulty0 ?? 0,
-                  max: 3,
+                  max: 5,
                   mixed: _difficulty == null && _difficulty0 == null,
                   onChanged: (v) => _edit(() => _difficulty = v),
                   mark: (on) => Container(

@@ -193,7 +193,7 @@ void main() {
     expect(waltz.era, 'Romantic');
     expect(waltz.keySignature, 'A minor');
     expect(waltz.rating, 4);
-    expect(waltz.difficulty, 2);
+    expect(waltz.difficulty, 3); // forScore's 2 of 3
     expect(waltz.tags, containsAll(['piano', 'Concerts']));
     final label = lib
         .categoriesOf(lib.libraries.first.uid)
