@@ -78,6 +78,7 @@ class BackupPlaces extends ChangeNotifier {
   bool _stop = false;
 
   int _held = 0;
+  int _chosen = 0;
   int _doneBytes = 0;
   int _totalBytes = 0;
   Future<void>? _working;
@@ -430,6 +431,10 @@ class BackupPlaces extends ChangeNotifier {
     }
   }
 
+  /// A copy is being looked at to restore it ([on]), or no longer: nothing
+  /// is saved by itself meanwhile, as that could replace it.
+  void choosing({required bool on}) => _chosen += on ? 1 : -1;
+
   Future<void> _work() =>
       _working ??= _drain().whenComplete(() => _working = null);
 
@@ -616,7 +621,7 @@ class BackupPlaces extends ChangeNotifier {
   /// kept a place from being reached may have passed.
   void _saveDue({bool away = false, bool retry = false}) {
     _noteChanges();
-    if (_held > 0 || _running != null || !_ready) return;
+    if (_held + _chosen > 0 || _running != null || !_ready) return;
     for (final p in _places) {
       if (!p.changed || p.paused || p.manual) continue;
       if (accountOf(p.where)?.signedOut ?? false) continue;

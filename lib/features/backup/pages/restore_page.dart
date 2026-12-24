@@ -85,6 +85,20 @@ class _RestorePageState extends State<RestorePage> {
   double? _done;
   Object? _error;
 
+  final _places = BackupPlaces.shared;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.group != null) _places.choosing(on: true);
+  }
+
+  @override
+  void dispose() {
+    if (widget.group != null) _places.choosing(on: false);
+    super.dispose();
+  }
+
   Set<BackupPart> get _parts => _from?.copy.parts ?? widget.parts;
 
   /// Runs [work] with [label] in place of the page; whatever goes wrong is
@@ -100,6 +114,8 @@ class _RestorePageState extends State<RestorePage> {
       await work();
     } on Object catch (e) {
       debugPrint('Could not restore: $e');
+      // Another may have taken its place since the list was read.
+      if (e is BackupFileLost) unawaited(widget.nav.finder.look());
       if (mounted) setState(() => _error = e);
     } finally {
       widget.nav.busy = false;
@@ -144,13 +160,17 @@ class _RestorePageState extends State<RestorePage> {
     return _run(l10n.backupGetting, () async {
       final dir = await scratchFolder('merge');
       final zip = File('${dir.path}${Platform.pathSeparator}backup.zip');
-      await zipCopy(
-        await BackupPlaces.shared.openFolder(place.where),
-        copy,
-        zip,
-        onProgress: (done) {
-          if (mounted) setState(() => _done = done);
-        },
+      // With nothing being saved: that could replace the copy.
+      await _places.hold(
+        () async => zipCopy(
+          await _places.openFolder(place.where),
+          copy,
+          zip,
+          onProgress: (done) {
+            if (mounted) setState(() => _done = done);
+          },
+        ),
+        changed: false,
       );
       nav.merge(zip, backupTime(l10n, copy.made));
     });
@@ -164,13 +184,12 @@ class _RestorePageState extends State<RestorePage> {
     await _run(l10n.backupDeleteCopy, () async {
       for (final (:place, :copy) in widget.group!.at) {
         try {
-          final places = BackupPlaces.shared;
-          await places.hold(() async {
+          await _places.hold(() async {
             if (LibraryRestore.shared.reads(place.where)) {
               throw StateError('A restore still takes files from there');
             }
             // Opened with nothing being saved: it must know every copy.
-            final folder = await places.openFolder(place.where);
+            final folder = await _places.openFolder(place.where);
             await folder.remove([copy]);
           }, changed: false);
         } on Object catch (e) {
