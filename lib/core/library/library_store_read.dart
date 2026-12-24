@@ -2,15 +2,27 @@ part of 'library.dart';
 
 /// Reading the saved library back ([LibraryStore]).
 extension LibraryStoreRead on LibraryStore {
-  /// Reads the saved library, or null if nothing has been saved yet: in one
-  /// transaction, so a save landing meanwhile is in it whole or not at all.
+  /// Reads the saved library, or null if nothing has been saved yet (throws
+  /// when it only seems so, its state being lost): in one transaction, so a save landing meanwhile is in it whole or not at all.
   Future<Library?> read() => base.reading(_read);
 
   Future<Library?> _read() async {
     final state = await (base.select(
       base.libraryState,
     )..where((r) => r.key.equals('state'))).getSingleOrNull();
-    if (state == null) return null;
+    if (state == null) {
+      final any = await base
+          .customSelect(
+            'SELECT EXISTS (SELECT 1 FROM scores) '
+            'OR EXISTS (SELECT 1 FROM setlists) AS found',
+          )
+          .getSingle();
+      // Taken for a new library, the first save would empty it.
+      if (any.read<bool>('found')) {
+        throw StateError('The library lacks its state');
+      }
+      return null;
+    }
     final j = (jsonDecode(state.value) as Map).cast<String, Object?>();
     final arrived = (j['arrived'] as Map?) ?? const {};
     final libraryLinks = <int, List<String>>{};

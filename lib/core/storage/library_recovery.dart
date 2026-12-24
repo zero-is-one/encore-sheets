@@ -243,6 +243,9 @@ abstract final class LibraryRecovery {
       await _unpackDb(zip, to);
       final problem = await LibraryCheck.problemIn(fresh);
       if (problem != null) throw DamagedCopy(problem);
+      if (!await LibraryCheck.hasLibrary(fresh)) {
+        throw const DamagedCopy('no library in it');
+      }
     }, nameFor);
   });
 
