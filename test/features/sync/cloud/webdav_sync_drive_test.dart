@@ -78,6 +78,32 @@ void main() {
     expect(folders, contains('${root}Music/Encore/scores/'));
   });
 
+  test('a refused file isn\'t an expired sign-in', () async {
+    var status = 403;
+    final drive = WebDavSyncDrive(
+      server: 'https://nas.example/dav',
+      folder: '/Encore',
+      client: MockClient((r) async => http.Response('', status)),
+    );
+    Matcher fails(DriveProblem p) =>
+        throwsA(isA<DriveError>().having((e) => e.problem, 'problem', p));
+    await expectLater(
+      drive.write('a.pdf', text('a')),
+      fails(DriveProblem.status),
+    );
+    await expectLater(drive.prepare(), fails(DriveProblem.status));
+    await expectLater(
+      drive.write('scores/a.pdf', text('a')),
+      fails(DriveProblem.cantMakeFolder),
+    );
+    status = 401;
+    await expectLater(
+      drive.write('a.pdf', text('a')),
+      fails(DriveProblem.auth),
+    );
+    await expectLater(drive.prepare(), fails(DriveProblem.auth));
+  });
+
   for (final (name, etag) in <(String, String? Function(int)?)>[
     ('without ETags', null),
     ('with weak ETags', (v) => 'W/"$v"'),
