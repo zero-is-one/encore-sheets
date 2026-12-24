@@ -155,15 +155,17 @@ extension on Planner {
         a[piece] == b[piece] || await from(piece) == SyncSide.here;
     // In the order of the side that arranged them.
     final hereFirst = await here('order');
-    final (x, y) = hereFirst ? (a, b) : (b, a);
+    final one = hereFirst ? SyncSide.here : SyncSide.there;
     final (first, second) = hereFirst ? (ga, gb) : (gb, ga);
     final other = {for (final c in categoriesIn(second.data)) c['uid']: c};
-    // Only one side has it: the other deleted it, unless it's new or was
+    // Only [side] has it: the other deleted it, unless it's new or was
     // changed since.
-    bool stays(Map<String, Object?> c, Pieces has) {
-      final names = categoryPieces(c);
-      return (was('category/${c['uid']}') ?? '').isEmpty ||
-          names.keys.any((n) => was(n) != has[n]);
+    bool stays(Map<String, Object?> c, SyncSide side) {
+      if ((was('category/${c['uid']}') ?? '').isEmpty) return true;
+      final has = side == SyncSide.here ? a : b;
+      if (categoryPieces(c).keys.every((n) => was(n) == has[n])) return false;
+      _categoriesBack[side.other]!.add(c['uid']);
+      return true;
     }
 
     Future<Map<String, Object?>> joined(
@@ -193,10 +195,10 @@ extension on Planner {
       for (final c in categoriesIn(first.data))
         if (other.remove(c['uid']) case final d?)
           await joined(c, d)
-        else if (stays(c, x))
+        else if (stays(c, one))
           c,
       for (final c in other.values)
-        if (stays(c, y)) c,
+        if (stays(c, one.other)) c,
     ];
     final name = (await here('name') ? ga : gb).data['name'];
     return {

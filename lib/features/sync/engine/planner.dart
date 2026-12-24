@@ -105,6 +105,11 @@ class Planner {
     for (final s in SyncSide.values) s: {},
   };
 
+  /// Categories deleted on a side that this sync puts back there.
+  final Map<SyncSide, Set<Object?>> _categoriesBack = {
+    for (final s in SyncSide.values) s: {},
+  };
+
   /// An answer given for every remaining difference.
   SyncSide? _forAll;
   bool _answeredAll = false;

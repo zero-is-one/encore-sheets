@@ -90,10 +90,19 @@ extension on Planner {
         'practice',
       ], Planner._pieceFrom('practice', was, pa, pb));
       for (final n in sorted) {
-        final from = await settle([n], Planner._pieceFrom(n, was, pa, pb));
-        if (from != null) {
-          values[n.substring(categoryValuesPiece.length)] = from;
-        }
+        final uid = n.substring(categoryValuesPiece.length);
+        // Deleting a category that comes back cleared them.
+        final cleared = SyncSide.values
+            .where(
+              (s) =>
+                  (s == SyncSide.here ? pa : pb)[n] == null &&
+                  _categoriesBack[s]!.contains(uid),
+            )
+            .firstOrNull;
+        final from = await settle([
+          n,
+        ], cleared?.other ?? Planner._pieceFrom(n, was, pa, pb));
+        if (from != null) values[uid] = from;
       }
     } else {
       final all = ['fields', if (pages.same) 'marks', 'practice', ...sorted];

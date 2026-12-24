@@ -237,6 +237,43 @@ void main() {
       }
     });
 
+    test('a category deleted on one and changed on the other comes back with '
+        'the values of its scores', () async {
+      await both(() {});
+      for (final [first, last] in [
+        ['a', 'b'],
+        ['b', 'a'],
+      ]) {
+        for (final deletedFirst in [true, false]) {
+          for (final name in [first, last, first, last]) {
+            await d.on(name);
+            await d.sync();
+          }
+          final sort = d.lib.categoriesOf(mine).single;
+          final value = 'Tuba, $first, $deletedFirst';
+          Future<void> delete() async {
+            await d.on('a');
+            d.lib.deleteCategory(mine, sort.uid);
+          }
+
+          if (deletedFirst) await delete();
+          await d.on('b');
+          d.lib.addCategoryValue(mine, sort.uid, value);
+          if (!deletedFirst) await delete();
+          for (final name in [first, last, first, last]) {
+            await d.on(name);
+            await d.sync();
+          }
+          for (final name in ['a', 'b']) {
+            await d.on(name);
+            final now = d.lib.categoriesOf(mine).single;
+            expect(now.values, containsAll(['Piano', value]), reason: name);
+            expect(d.score.valuesIn(sort.uid), ['Piano'], reason: name);
+          }
+        }
+      }
+    });
+
     test('a library whose deletion is left out keeps its scores', () async {
       await both(() => d.lib.setScoresInLibrary([d.score.id], band, on: true));
       d.lib.saveSetlist(
