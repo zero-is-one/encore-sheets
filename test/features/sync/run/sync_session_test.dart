@@ -601,6 +601,31 @@ void main() {
     });
   });
 
+  test('the cloud folder is the same whichever library is shown', () async {
+    await on('a');
+    SyncPrefs.load().folder = const FolderChoice(account: 'x', path: '/Sync');
+    final second = Library.shared.addLibrary('Band');
+    expect(Library.shared.current, second.uid);
+    expect(SyncPrefs.load().folder?.path, '/Sync');
+
+    // Saved for each library by an earlier version.
+    Map<String, Object?> at(String path) => {'account': 'x', 'path': path};
+    AppStorage.write('sync_options', {
+      'folders': {
+        'other': at('/Other'),
+        '': at('/Sync'),
+        second.uid: at('/Band'),
+      },
+    });
+    expect(SyncPrefs.load().folder?.path, '/Sync');
+    AppStorage.write('sync_options', {
+      'folders': {'other': at('/Other'), second.uid: at('/Band')},
+    });
+    expect(SyncPrefs.load().folder?.path, '/Band');
+    Library.shared.switchLibrary('');
+    expect(SyncPrefs.load().folder?.path, '/Band');
+  });
+
   test('saved sync settings stay as they were', () async {
     await on('a');
     expect(

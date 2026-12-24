@@ -22,9 +22,8 @@ import 'sync_prefs.dart';
 import 'sync_prompter.dart';
 import 'sync_texts.dart';
 
-/// Sync with a cloud folder: the folder chosen for this library (or a
-/// button to choose one), then the two shores with the folder on the
-/// right.
+/// Sync with a cloud folder: the folder chosen on this device (or a button
+/// to choose one), then the two shores with the folder on the right.
 class CloudPanel extends StatefulWidget {
   const CloudPanel({required this.prefs, super.key});
 
