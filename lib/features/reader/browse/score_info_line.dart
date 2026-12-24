@@ -52,7 +52,7 @@ class ScoreInfoLine extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 3,
-            children: [for (var i = 1; i <= 3; i++) _dot(i <= s.difficulty)],
+            children: [for (var i = 1; i <= 5; i++) _dot(i <= s.difficulty)],
           ),
         ),
     ];

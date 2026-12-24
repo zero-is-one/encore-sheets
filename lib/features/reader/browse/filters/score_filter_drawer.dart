@@ -110,7 +110,7 @@ List<Widget> scoreFilterSections({
       title: l10n.browseFieldDifficulty,
       child: FilterChoices(
         options: [
-          for (final d in [1, 2, 3]) (d, _dots(d)),
+          for (final d in [1, 2, 3, 4, 5]) (d, _dots(d)),
         ],
         selected: f.difficulties,
         onToggle: (d) =>

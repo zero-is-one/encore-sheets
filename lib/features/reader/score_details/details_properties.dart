@@ -91,7 +91,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
               label: l10n.detailsFieldDifficulty,
               child: DetailsScale(
                 value: s.difficulty,
-                max: 3,
+                max: 5,
                 onChanged: (v) => _save((s) => s.copyWith(difficulty: v)),
                 mark: (on) => Container(
                   width: 13,

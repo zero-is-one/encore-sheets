@@ -15,7 +15,7 @@ abstract final class LibraryTools {
       description:
           'Lists scores in the Encore Sheets library: id, title, composer, '
           'genre, key, pages, length in seconds (only when the user has set '
-          'it), tags, categories, rating (1–5), difficulty (1–3), when last '
+          'it), tags, categories, rating (1–5), difficulty (1–5), when last '
           'opened. Filters combine; use '
           'list_values and list_categories for the values in use. Results '
           'come a page at a time: pass offset to get the next.',
@@ -31,7 +31,7 @@ abstract final class LibraryTools {
         'value': Schema.string('A value of category'),
         'library': Schema.string('Library name (when there are several)'),
         'min_rating': Schema.integer('Lowest rating', min: 1, max: 5),
-        'difficulty': Schema.integer('Difficulty', min: 1, max: 3),
+        'difficulty': Schema.integer('Difficulty', min: 1, max: 5),
         'not_opened_for_days': Schema.integer(
           'Only scores not opened in this many days (or never)',
           min: 1,
@@ -158,7 +158,7 @@ abstract final class LibraryTools {
             (throw ToolError('No library "$name". Use list_libraries.')),
     };
     final minRating = args.integer('min_rating', min: 1, max: 5);
-    final difficulty = args.integer('difficulty', min: 1, max: 3);
+    final difficulty = args.integer('difficulty', min: 1, max: 5);
     final idle = args.integer('not_opened_for_days', min: 1);
     final cutoff = idle == null
         ? null
