@@ -35,7 +35,7 @@ extension _ActButtons on _ReaderScreenState {
           () => _pop = _pop == ReaderPop.practice ? null : ReaderPop.practice,
         );
       case ButtonAction.autoscroll:
-        _reflowScrolls ? _reflowPlayPause() : _toggleScroll();
+        _toggleScroll();
       case ButtonAction.page:
         final n = int.tryParse(b.value.trim());
         if (n == null) return _showToast(l10n.marksNoPageSet);

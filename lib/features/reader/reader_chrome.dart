@@ -96,11 +96,7 @@ extension _Chrome on _ReaderScreenState {
           child: _pinnedTools(document, safe, aboveSeek: showSeek),
         ),
       SlideInControls(
-        visible:
-            (_controls || _reflowPaused) &&
-            !_annotating &&
-            !editing &&
-            !_session.performing,
+        visible: _controls && !_annotating && !editing && !_session.performing,
         from: const Offset(0, -1),
         top: 0,
         // Keep the outgoing bar for its slide, then stop building its
@@ -140,18 +136,14 @@ extension _Chrome on _ReaderScreenState {
           child: AutoscrollTransport(
             paged: _autoTurns,
             running: _session.scrolling,
-            seconds: _autoTurns
-                ? _opts.pageSeconds
-                : _reflowScrolls
-                ? _reflowSeconds.round()
-                : _opts.scrollSeconds,
+            seconds: _autoTurns ? _opts.pageSeconds : _screenSeconds,
             countdown: _turnCountdown,
             next: _opts.scrollNext,
             onPlay: _toggleScroll,
             onSlower: () => _scrollSpeed(1),
             onFaster: () => _scrollSpeed(-1),
             onAddTime: _addTime,
-            move: _autoTurns || _opts.reflow ? null : _opts.scrollMove,
+            move: _autoTurns ? null : _opts.scrollMove,
             onMove: (m) {
               _opts.scrollMove = m;
               _changedDisplay();

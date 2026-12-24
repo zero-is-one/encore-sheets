@@ -4,11 +4,12 @@ To get a tablet ready for the stage, [setting presets](#settings) switch several
 
 ### Auto-turn and auto-scroll
 
-Tap the round button beside the seek bar. It turns pages by itself, or scrolls in the **Scroll** view.
+Tap the round button beside the seek bar. It turns pages by itself, or scrolls in the **Scroll** and **Reflow** views.
 
 - **Slower** and **Faster** change the seconds for each page, or for each screen when scrolling.
 - While pages turn, the card counts down to the next page. **+5 s**, beside the countdown, gives only this page more time. Turning by hand starts the countdown again.
 - When scrolling, **EACH MOVE** chooses between **Smooth** and moving a part of the screen at a time.
+- While the music scrolls, tap the middle once to clear the controls away, and again to pause. Pausing brings the controls and the card back. Edges, swipes and pedals still move the music.
 - In a setlist, **Continue into next piece** goes on past the end of each piece.
 
 ### Lock the page

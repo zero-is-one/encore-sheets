@@ -174,9 +174,7 @@ extension _Actions on _ReaderScreenState {
     ReaderAction.controls => _setChrome(() => _controls = !_controls),
     ReaderAction.markup => _annotating ? _stopAnnotating() : _startAnnotating(),
     ReaderAction.audio => _practice.toggleTrack(),
-    // Reflow's Scroll mode: the same pause and resume as a centre tap.
-    ReaderAction.autoscroll =>
-      _reflowScrolls ? _reflowPlayPause() : _toggleScroll(),
+    ReaderAction.autoscroll => _toggleScroll(),
     ReaderAction.metronome => _practice.metronome.toggle(),
     ReaderAction.jumpOrTurn ||
     ReaderAction.nextLink ||

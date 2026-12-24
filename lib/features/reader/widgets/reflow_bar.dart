@@ -5,25 +5,22 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
 import 'reflow_search_status.dart';
 import 'reflow_zoom_card.dart';
 import 'toolbar_button.dart';
 
 /// The reader's top bar in Reflow: Exit and Edit (the zone editor) at the
 /// left, the score's [title] in the middle, and Zoom (a card with a slider
-/// under the bar) and the Page / Scroll switch at the right. While the
+/// under the bar) at the right. While the
 /// systems are being found ([search]) a line under the title counts the
 /// pages and an amber line fills along the bottom.
 class ReflowBar extends StatefulWidget {
   const ReflowBar({
     required this.title,
     required this.zoom,
-    required this.scroll,
     required this.onExit,
     required this.onEdit,
     required this.onZoom,
-    required this.onScroll,
     required this.search,
     super.key,
   });
@@ -34,13 +31,9 @@ class ReflowBar extends StatefulWidget {
   /// the title and as a line along the bar's bottom edge.
   final ValueListenable<ZoneSearch?> search;
   final double zoom;
-
-  /// Scroll mode (else Page).
-  final bool scroll;
   final VoidCallback onExit;
   final VoidCallback onEdit;
   final ValueChanged<double> onZoom;
-  final ValueChanged<bool> onScroll;
 
   @override
   State<ReflowBar> createState() => _ReflowBarState();
@@ -150,11 +143,6 @@ class _ReflowBarState extends State<ReflowBar> {
                           active: _zooming,
                           onTap: () => setState(() => _zooming = !_zooming),
                         ),
-                        _ModeSwitch(
-                          scroll: widget.scroll,
-                          onScroll: widget.onScroll,
-                          labels: wide,
-                        ),
                       ],
                     );
                   },
@@ -163,68 +151,6 @@ class _ReflowBarState extends State<ReflowBar> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Page / Scroll, as two joined segments.
-class _ModeSwitch extends StatelessWidget {
-  const _ModeSwitch({
-    required this.scroll,
-    required this.onScroll,
-    required this.labels,
-  });
-
-  final bool scroll;
-  final ValueChanged<bool> onScroll;
-  final bool labels;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    Widget segment(IconData icon, String label, bool on, bool value) {
-      final fg = toolbarForeground(active: on);
-      return Semantics(
-        button: true,
-        selected: on,
-        label: label,
-        child: Tooltip(
-          message: label,
-          child: Tap(
-            onTap: () => onScroll(value),
-            radius: 8,
-            color: toolbarFill(active: on),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: labels ? 12 : 11),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 7,
-                children: [
-                  AppIcon(icon, size: 16, color: fg),
-                  if (labels)
-                    Text(label, style: toolbarLabelStyle.copyWith(color: fg)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      height: 40,
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: EncoreColors.fill,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          segment(TablerIcons.file, l10n.reflowModePage, !scroll, false),
-          segment(TablerIcons.player_play, l10n.reflowModeScroll, scroll, true),
-        ],
       ),
     );
   }

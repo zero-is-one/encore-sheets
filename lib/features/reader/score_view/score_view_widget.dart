@@ -42,10 +42,7 @@ class ScoreView extends StatefulWidget {
     this.reflow,
     this.reflowFinding = false,
     this.reflowZoom = 1.5,
-    this.reflowScroll = false,
     this.onReflowZoom,
-    this.onReflowSpeed,
-    this.onReflowPlayPause,
     this.pageCrop,
     this.linesOf,
     this.geometryRevision,
@@ -194,13 +191,6 @@ class ScoreView extends StatefulWidget {
   /// Reflow's zoom (1–3), and a call when a pinch changes it.
   final double reflowZoom;
   final ValueChanged<double>? onReflowZoom;
-
-  /// Reflow scrolls by itself: turns change the speed ([onReflowSpeed],
-  /// 1 faster, -1 slower) and a centre tap pauses or resumes
-  /// ([onReflowPlayPause]). Otherwise turns move half a screen.
-  final bool reflowScroll;
-  final ValueChanged<int>? onReflowSpeed;
-  final VoidCallback? onReflowPlayPause;
 
   @override
   State<ScoreView> createState() => ScoreViewState();
