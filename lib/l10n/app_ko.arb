@@ -935,7 +935,6 @@
   "syncOnlyDifferences": "차이만 표시",
   "syncOptAddNew": "새 악보 추가",
   "syncOptAnnotations": "필기",
-  "syncOptAudio": "오디오 트랙",
   "syncOptCheckChanged": "폴더에서 교체된 파일 확인",
   "syncOptCheckChangedNote": "더 느림: 서비스에서 각 파일의 버전을 읽어요.",
   "syncOptDelete": "악보 삭제",

@@ -935,7 +935,6 @@
   "syncOnlyDifferences": "Csak az eltérések",
   "syncOptAddNew": "Új kották hozzáadása",
   "syncOptAnnotations": "Jegyzetek",
-  "syncOptAudio": "HANGSÁVOK",
   "syncOptCheckChanged": "Lecserélt fájlok keresése a mappában",
   "syncOptCheckChangedNote": "Lassabb: minden fájl verzióját lekérdezi a szolgáltatástól.",
   "syncOptDelete": "Kották törlése",

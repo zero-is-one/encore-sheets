@@ -276,7 +276,7 @@ class PinnedToolCard extends StatelessWidget {
       children: [
         _reading(l10n, [
           _big(formatDuration((tools.carried ?? tools.track).position)),
-          _small(loaded ? tools.playingName : l10n.practicePinNoAudio),
+          _small(loaded ? tools.playingName : l10n.practicePinEmpty),
         ]),
         const SizedBox(height: 4),
         _button(

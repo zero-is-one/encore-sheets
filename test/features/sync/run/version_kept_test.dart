@@ -121,7 +121,7 @@ void main() {
       expect(doc(d.lib.scoreByUid(piece.uid)!)['cues'], isEmpty);
       if (tools != null) {
         expect(tools.audio.cueMap[take], isNull);
-        final key = tools.audio.currentKey!;
+        final key = tools.audio.current!.key;
         expect(tools.audio.cuesFor(key).single.page, page);
       }
       final kept = await EarlierVersions.shared.read(

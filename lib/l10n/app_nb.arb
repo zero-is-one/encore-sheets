@@ -935,7 +935,6 @@
   "syncOnlyDifferences": "Vis bare forskjeller",
   "syncOptAddNew": "Legg til nye noteark",
   "syncOptAnnotations": "Merknader",
-  "syncOptAudio": "LYDSPOR",
   "syncOptCheckChanged": "Se etter utbyttede filer i mappen",
   "syncOptCheckChangedNote": "Tregere: leser versjonen av hver fil hos tjenesten.",
   "syncOptDelete": "Slett noteark",

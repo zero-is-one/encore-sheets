@@ -935,7 +935,6 @@
   "syncOnlyDifferences": "Zobrazit jen rozdíly",
   "syncOptAddNew": "Přidávat nové partitury",
   "syncOptAnnotations": "Anotace",
-  "syncOptAudio": "ZVUKOVÉ STOPY",
   "syncOptCheckChanged": "Hledat soubory nahrazené ve složce",
   "syncOptCheckChangedNote": "Pomalejší: u každého souboru čte jeho verzi ve službě.",
   "syncOptDelete": "Mazat partitury",

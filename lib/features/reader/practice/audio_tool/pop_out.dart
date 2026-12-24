@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,7 +15,8 @@ typedef PopOutBuilder = Widget Function(
   VoidCallback close,
 );
 
-/// An opener that shows a small panel hanging under it, over everything
+/// An opener that shows a small panel under it, or over it where there is
+/// more room, on top of everything
 /// (the practice popover included). A tap outside, or [close], shuts it.
 /// [end] hangs it from the opener's end edge instead of its start.
 class PopOut extends StatefulWidget {
@@ -44,7 +47,30 @@ class _PopOutState extends State<PopOut> {
   final _portal = OverlayPortalController();
   final _link = LayerLink();
 
-  void _toggle() => setState(_portal.toggle);
+  /// The panel goes over the opener, and how tall it may get.
+  bool _up = false;
+  double _room = double.infinity;
+
+  void _toggle() {
+    if (!_portal.isShowing) _place();
+    setState(_portal.toggle);
+  }
+
+  void _place() {
+    final box = context.findRenderObject()! as RenderBox;
+    final screen = MediaQuery.of(context);
+    final top = box.localToGlobal(Offset.zero).dy;
+    final over = top - screen.padding.top;
+    final under =
+        screen.size.height -
+        math.max(screen.padding.bottom, screen.viewInsets.bottom) -
+        top -
+        box.size.height;
+    _up = under < 420 && over > under;
+    // Less the gap, and one to the screen's edge.
+    _room = math.max(120, (_up ? over : under) - 16);
+  }
+
   void _close() {
     if (_portal.isShowing) setState(_portal.hide);
   }
@@ -57,7 +83,13 @@ class _PopOutState extends State<PopOut> {
     Widget panel(BuildContext c) => FrostedPanel(
       width: widget.width,
       padding: const EdgeInsets.all(14),
-      child: widget.builder(c, _close),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: math.max(92, _room - 28)),
+        child: SingleChildScrollView(
+          primary: false,
+          child: widget.builder(c, _close),
+        ),
+      ),
     );
     return CompositedTransformTarget(
       link: _link,
@@ -73,11 +105,11 @@ class _PopOutState extends State<PopOut> {
             ),
             CompositedTransformFollower(
               link: _link,
-              targetAnchor: left ? Alignment.bottomLeft : Alignment.bottomRight,
-              followerAnchor: left ? Alignment.topLeft : Alignment.topRight,
-              offset: const Offset(0, 8),
+              targetAnchor: Alignment(left ? -1 : 1, _up ? -1 : 1),
+              followerAnchor: Alignment(left ? -1 : 1, _up ? 1 : -1),
+              offset: Offset(0, _up ? -8 : 8),
               child: Align(
-                alignment: left ? Alignment.topLeft : Alignment.topRight,
+                alignment: Alignment(left ? -1 : 1, _up ? 1 : -1),
                 child: TapRegion(
                   child: widget.listenable == null
                       ? panel(c)
@@ -137,70 +169,6 @@ class PopOutHeader extends StatelessWidget {
           onTap: onDone,
         ),
       ],
-    ),
-  );
-}
-
-/// A tile that opens a pop-out: its name over its current setting
-/// ([highlight]: amber, away from normal).
-class PopOutTile extends StatelessWidget {
-  const PopOutTile({
-    required this.label,
-    required this.value,
-    required this.onTap,
-    this.open = false,
-    this.highlight = false,
-    super.key,
-  });
-
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-  final bool open;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context) => Tap(
-    onTap: onTap,
-    radius: 12,
-    color: open
-        ? EncoreColors.amber.withValues(alpha: 0.16)
-        : EncoreColors.fill,
-    border: Border.all(
-      color: open
-          ? EncoreColors.amber.withValues(alpha: 0.5)
-          : Colors.transparent,
-    ),
-    child: Container(
-      constraints: const BoxConstraints(minHeight: 52),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      alignment: AlignmentDirectional.centerStart,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(
-              size: TextSize.caption,
-              color: EncoreColors.textTertiary,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(
-              size: TextSize.callout,
-              weight: FontWeight.w600,
-              color: highlight ? EncoreColors.amber : Colors.white,
-            ),
-          ),
-        ],
-      ),
     ),
   );
 }
@@ -323,18 +291,28 @@ class AudioSlider extends StatelessWidget {
     required this.max,
     required this.onChanged,
     this.min = 0,
+    this.small = false,
     super.key,
   });
 
   final double value;
   final double min;
   final double max;
+
+  /// For a row of a list: a smaller thumb.
+  final bool small;
   final ValueChanged<double> onChanged;
 
   @override
   Widget build(BuildContext context) => SliderTheme(
     data: SliderThemeData(
-      trackHeight: 4,
+      trackHeight: small ? 3 : 4,
+      thumbShape: small
+          ? const RoundSliderThumbShape(enabledThumbRadius: 6)
+          : null,
+      overlayShape: small
+          ? const RoundSliderOverlayShape(overlayRadius: 12)
+          : null,
       activeTrackColor: EncoreColors.amber,
       inactiveTrackColor: EncoreColors.fillStrong,
       thumbColor: Colors.white,

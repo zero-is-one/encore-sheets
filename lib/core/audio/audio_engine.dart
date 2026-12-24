@@ -51,6 +51,19 @@ class AudioEngine {
     return _ready;
   }
 
+  /// How loud each of [count] equal stretches of the file at [path] is,
+  /// for drawing it. Null for one it can't read (it knows WAV, MP3 and
+  /// FLAC). Needs no output, so it doesn't open one.
+  Future<List<double>?> loudness(String path, int count) async {
+    if (!available) return null;
+    try {
+      return await _s.readSamplesFromFile(path, count, average: true);
+    } on Object catch (e) {
+      debugPrint('Loudness of $path: $e');
+      return null;
+    }
+  }
+
   /// Loads the sound [make] generates (WAV bytes), once for each [key],
   /// held decoded in memory. Null when there is no audio; a failure isn't
   /// kept, so the next call tries again.

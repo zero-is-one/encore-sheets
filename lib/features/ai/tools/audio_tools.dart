@@ -22,7 +22,7 @@ abstract final class AudioTools {
       name: 'list_audio',
       title: 'List audio',
       description:
-          'The recordings the user made of a score and the audio tracks on '
+          'The recordings the user made of a score and the other audio on '
           'it: id, name, length in seconds (0: not known yet) and size.',
       properties: {'score_id': Schema.scoreId},
       required: ['score_id'],
@@ -40,7 +40,7 @@ abstract final class AudioTools {
       name: 'get_audio',
       title: 'Get audio',
       description:
-          'One recording or audio track of a score. as "link" (default): an '
+          'One recording or other audio of a score. as "link" (default): an '
           'address on the user\'s network to download the file from, good '
           'for ${AudioLinks.minutes} minutes. as "audio": the sound itself '
           'in the answer, up to ${maxInline ~/ (1024 * 1024)} MB; only if '

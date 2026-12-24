@@ -935,7 +935,6 @@
   "syncOnlyDifferences": "相違のみ表示",
   "syncOptAddNew": "新しい楽譜を追加",
   "syncOptAnnotations": "書き込み",
-  "syncOptAudio": "オーディオトラック",
   "syncOptCheckChanged": "フォルダ内で置き換えられたファイルを確認",
   "syncOptCheckChangedNote": "時間がかかります：サービス上の各ファイルのバージョンを読み込みます。",
   "syncOptDelete": "楽譜を削除",

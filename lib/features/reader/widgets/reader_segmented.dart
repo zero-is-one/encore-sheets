@@ -52,14 +52,18 @@ class ReaderSegmented extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                       ],
-                      Text(
-                        options[i].$2,
-                        style: EncoreText.sans(
-                          size: TextSize.callout,
-                          weight: FontWeight.w500,
-                          color: i == selected
-                              ? EncoreColors.ink
-                              : EncoreColors.textSecondary,
+                      Flexible(
+                        child: Text(
+                          options[i].$2,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: EncoreText.sans(
+                            size: TextSize.callout,
+                            weight: FontWeight.w500,
+                            color: i == selected
+                                ? EncoreColors.ink
+                                : EncoreColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],

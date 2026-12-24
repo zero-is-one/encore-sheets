@@ -299,7 +299,7 @@ void main() {
         tester,
         () => find.textContaining('Save file · ').evaluate().isNotEmpty,
       );
-      expect(find.text('Recordings & practice tracks'), findsOneWidget);
+      expect(find.text('Recordings & practice audio'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -35,7 +35,7 @@ void main() {
     tools.dispose();
   });
 
-  test('stopping a recording adds it as the newest take', () {
+  test('stopping a recording adds it at the end', () {
     final t = PracticeTools();
     addTearDown(t.dispose);
     final a = t.audio;
@@ -45,9 +45,8 @@ void main() {
       ..toggleRecording();
     expect(a.recording, isNull);
     expect(a.takes, hasLength(before + 1));
-    expect(a.takes.first.name, 'Take ${before + 1}');
-    // It joins the score's list, after the tracks.
-    expect(a.sources.map((s) => s.name), contains('Take ${before + 1}'));
+    expect(a.takes.last.name, 'Recording ${before + 1}');
+    expect(a.sources.last.name, 'Recording ${before + 1}');
   });
 
   test('reference tone follows the note, octave and reference pitch', () {
@@ -186,11 +185,14 @@ void main() {
     next.track.pause();
   });
 
-  test('a new take is numbered past the highest, not the count', () {
+  test('a new recording is numbered past the highest, not the count', () {
     Take take(String name) => (name: name, length: Duration.zero, path: null);
-    expect(nextTakeName(const []), 'Take 1');
-    // Take 1 deleted from Takes 1 to 3.
-    expect(nextTakeName([take('Take 3'), take('Take 2')]), 'Take 4');
-    expect(nextTakeName([take('Warm-up')]), 'Take 1');
+    expect(nextTakeName(const []), 'Recording 1');
+    // Recording 1 deleted from 1 to 3.
+    expect(
+      nextTakeName([take('Recording 3'), take('Recording 2')]),
+      'Recording 4',
+    );
+    expect(nextTakeName([take('Warm-up')]), 'Recording 1');
   });
 }

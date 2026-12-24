@@ -935,7 +935,6 @@
   "syncOnlyDifferences": "Nur Unterschiede zeigen",
   "syncOptAddNew": "Neue Partituren hinzufügen",
   "syncOptAnnotations": "Markierungen",
-  "syncOptAudio": "AUDIOSPUREN",
   "syncOptCheckChanged": "Nach ersetzten Dateien im Ordner suchen",
   "syncOptCheckChangedNote": "Langsamer: liest die Version jeder Datei beim Dienst.",
   "syncOptDelete": "Partituren löschen",

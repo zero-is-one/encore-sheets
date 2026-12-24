@@ -55,7 +55,7 @@ If gestures go off by accident, make them bigger or hold them longer. The **Came
 Touch gestures, pedals, keys, MIDI and face gestures all choose from the same list of actions. Two lines in it open to show more:
 
 - **Open a tool:** Tuner, Tone, Metronome, Audio, Notes, Piano, Search, Find in score, Crop, Buttons, Share, Present and Ensemble. The first time opens the tool over your music; the same action again closes it. Closing Crop this way saves your changes, as **Done** does.
-- **Record a take**, in the same group, starts recording straight away. Do it again to stop and keep the take.
+- **Record**, in the same group, starts recording straight away. Do it again to stop and keep the recording.
 - **Tabs:** Next tab, Previous tab, New tab and Close tab. After the last tab, Next tab goes back to the first.
 
-A tool locked by [Restrictions](#settings) stays closed, and the reader says it's locked. Open it from the toolbar or the **Tools** menu to enter the passcode. Tools and tabs also stay put while you mark up or the page is locked for performing; **Record a take** still works then.
+A tool locked by [Restrictions](#settings) stays closed, and the reader says it's locked. Open it from the toolbar or the **Tools** menu to enter the passcode. Tools and tabs also stay put while you mark up or the page is locked for performing; **Record** still works then.

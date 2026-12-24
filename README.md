@@ -28,8 +28,8 @@
   pressure and tilt and full undo.
 - **Score editing:** crop, straighten and rearrange pages. Changes are written
   back to the PDF.
-- **Rehearsal tools:** metronome, tuner, recorder, piano, and linked audio
-  tracks with page cues. A practice logbook tracks your reading time.
+- **Rehearsal tools:** metronome, tuner, recorder, piano, and your own
+  audio with page cues. A practice logbook tracks your reading time.
 - **Perform:** setlist playback, and a clean page shown on a second screen.
 - **Ensemble:** share the current page with other players on the local
   network, pairing by QR code.

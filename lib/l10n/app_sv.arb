@@ -935,7 +935,6 @@
   "syncOnlyDifferences": "Visa bara skillnader",
   "syncOptAddNew": "Lägg till nya notblad",
   "syncOptAnnotations": "Anteckningar",
-  "syncOptAudio": "LJUDSPÅR",
   "syncOptCheckChanged": "Leta efter utbytta filer i mappen",
   "syncOptCheckChangedNote": "Långsammare: läser varje fils version hos tjänsten.",
   "syncOptDelete": "Radera notblad",

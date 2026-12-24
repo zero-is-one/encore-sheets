@@ -90,14 +90,9 @@ abstract final class PracticeCues {
   static void _edit(int id, CueMap? Function(CueMap cues) change) {
     final open = PracticeTools.openFor(id);
     if (open == null) return _editSaved(id, change);
-    final audio = open.audio;
-    final key = audio.currentKey;
-    final cues = change({
-      ...audio.cueMap,
-      ?key: [...audio.player.cues],
-    });
+    final cues = change({...open.audio.cueMap});
     if (cues == null) return;
-    audio.setCues(cues);
+    open.audio.setCues(cues);
     PracticeStore.save(id, open);
   }
 

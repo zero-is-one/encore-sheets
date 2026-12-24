@@ -935,7 +935,6 @@
   "syncOnlyDifferences": "Μόνο οι διαφορές",
   "syncOptAddNew": "Προσθήκη νέων παρτιτούρων",
   "syncOptAnnotations": "Σημειώσεις",
-  "syncOptAudio": "ΚΟΜΜΑΤΙΑ ΗΧΟΥ",
   "syncOptCheckChanged": "Έλεγχος για αρχεία που αντικαταστάθηκαν στον φάκελο",
   "syncOptCheckChangedNote": "Πιο αργό: διαβάζει την έκδοση κάθε αρχείου στην υπηρεσία.",
   "syncOptDelete": "Διαγραφή παρτιτούρων",
