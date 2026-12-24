@@ -84,6 +84,9 @@ class OutgoingScore {
           )
         // An item is sent as only its own pages, not the whole book.
         : OutgoingFile.memory(await scorePdfBytes(s));
+    final marks = marksToJson(ScoreMarks.of(s.id));
+    // What it keeps for pages of its book it no longer shows.
+    if (s.isItem) clipMarks(marks, s.pages);
     final extra = {
       'score': {
         'title': s.title,
@@ -96,8 +99,9 @@ class OutgoingScore {
         'key': s.keySignature,
         'seconds': s.seconds,
       },
-      if (markings) 'ink': ScoreInk.of(s.id).toPackage(),
-      'marks': marksToJson(ScoreMarks.of(s.id)),
+      if (markings)
+        'ink': ScoreInk.of(s.id).toShare(pages: s.isItem ? s.pages : null),
+      'marks': marks,
     };
     return OutgoingScore(
       uid: s.uid,

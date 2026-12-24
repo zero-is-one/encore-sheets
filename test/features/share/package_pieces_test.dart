@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -7,13 +8,14 @@ import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/ensemble/shared/outgoing.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/share/score_package.dart';
 import 'package:encore_sheets/features/share/share_score_pdfs.dart';
-import 'package:flutter/painting.dart' show Color;
+import 'package:flutter/painting.dart' show Color, Rect;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -139,6 +141,36 @@ void main() {
     final [made] = await importPackage(await scorePackage(book));
     expect(made.uid, isNot(book.uid));
     expectSecondPiece(lib.byId(made.id), notes: false);
+  });
+
+  test('what is sent of a shortened piece ends where it does', () async {
+    final book = await songbook();
+    final two = lib.itemsOf(book).firstWhere((i) => i.title == 'Two');
+    ScoreInk.of(two.id)
+      ..add(0, stroke(0))
+      // On a layer that was deleted.
+      ..add(0, stroke(77));
+    ScoreMarks.of(book.id)
+      ..bookmarks.last.end = null
+      ..changed();
+    ScoreMarks.of(two.id)
+      ..zones[1] = [const Rect.fromLTRB(0, 0, .1, .1)]
+      ..changed();
+    void expectFirstPage(Map<Object?, Object?> sent) {
+      final ink = sent['ink']! as Map;
+      expect(ink.keys.where((k) => k != 'shared'), ['0']);
+      expect(ink['0'], hasLength(1));
+      expect((sent['marks']! as Map)['zones'], isEmpty);
+    }
+
+    // To players, and in the file of its book.
+    final out = await OutgoingScore.of(lib.byId(two.id), markings: true);
+    expectFirstPage(jsonDecode(utf8.decode(out!.extra.bytes!)) as Map);
+    final file = ZipDecoder()
+        .decodeBytes(await scorePackage(lib.byId(book.id)))
+        .findFile('pieces.json')!;
+    final pieces = jsonDecode(utf8.decode(file.content as List<int>)) as Map;
+    expectFirstPage(pieces.values.last as Map);
   });
 
   test("a shared setlist's books do, too", () async {

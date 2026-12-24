@@ -60,7 +60,7 @@ Future<void> _addScore(
 }) async {
   final pdf = await scorePdfBytes(s);
   final meta = utf8.encode(jsonEncode(s.toJson()));
-  final inked = ScoreInk.of(s.id).toPackage();
+  final inked = ScoreInk.of(s.id).toShare(pages: s.isItem ? s.pages : null);
   final saved = ScoreMarks.of(s.id);
   final kept = marksToJson(saved);
   // A piece that was deleted isn't made again where this is opened.
@@ -71,7 +71,6 @@ Future<void> _addScore(
   if (s.isItem) {
     // What it keeps for pages of its book it no longer shows.
     clipMarks(kept, s.pages);
-    inked.removeWhere((p, _) => (int.tryParse(p) ?? -1) >= s.pages);
   }
   final ink = utf8.encode(jsonEncode(inked));
   final marks = utf8.encode(jsonEncode(kept));

@@ -5,6 +5,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/app_work.dart';
+import '../../../core/library/library.dart';
 import '../../share/share_export.dart';
 import 'ink/ink_model.dart';
 import 'layers/annotation_layer.dart';
@@ -12,7 +13,12 @@ import 'layers/annotation_layer.dart';
 /// Shares layer [l]'s ink on this score as a `.encorelayer` file.
 Future<void> shareLayer(ScoreInk ink, AnnotationLayer l) async {
   final name = '${safeFileName(l.name)}.encorelayer';
-  final bytes = utf8.encode(jsonEncode(ink.exportLayer(l.id, l.name)));
+  final s = Library.shared.tryById(ink.id);
+  // A piece keeps ink for pages of its book it no longer shows.
+  final pages = s != null && s.isItem ? s.pages : null;
+  final bytes = utf8.encode(
+    jsonEncode(ink.exportLayer(l.id, l.name, pages: pages)),
+  );
   await AppWork.during(
     () => SharePlus.instance.share(
       ShareParams(
