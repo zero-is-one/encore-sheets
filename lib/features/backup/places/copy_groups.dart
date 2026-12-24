@@ -45,7 +45,7 @@ class CopyGroup {
 
 /// [found] (each place's copies) as one list: every device's latest, the
 /// copies the user kept, and the checkpoints, each newest first. Places are saved
-/// to one after the other, so copies of one day are the same copy; ones the
+/// to one after the other, so their copies of one day are the same copy; ones the
 /// user kept are the same when they were asked for together. The ones in a
 /// manual place are backups of their own, also several on one day. A copy
 /// dated later than now, made while the clock was ahead, is no device's
@@ -64,7 +64,7 @@ List<CopyGroup> groupCopies(Map<BackupPlace, List<BackupCopy>> found) {
       }
     }
   }
-  final groups = <Object, (CopyKind, List<CopyAt>)>{};
+  final groups = <(CopyKind, String, Object), List<List<CopyAt>>>{};
   for (final MapEntry(key: place, value: copies) in found.entries) {
     final newest = <String>{};
     for (final c in [...copies]..sort((a, b) => b.made.compareTo(a.made))) {
@@ -90,15 +90,27 @@ List<CopyGroup> groupCopies(Map<BackupPlace, List<BackupCopy>> found) {
                 byHand ? c.made.millisecondsSinceEpoch : _day(c.made),
               );
       }
-      (groups[(kind, c.deviceId, day)] ??= (
-        kind,
-        [],
-      )).$2.add((place: place, copy: c));
+      final here = (place: place, copy: c);
+      final same = groups[(kind, c.deviceId, day)] ??= [];
+      // A place's next copy of that day is another one (the one from before
+      // a restore, say): it goes with the nearest in time elsewhere.
+      Duration apart(List<CopyAt> g) =>
+          g.first.copy.made.difference(c.made).abs();
+      final free = [
+        for (final g in same)
+          if (!g.any((a) => identical(a.place, place))) g,
+      ]..sort((a, b) => apart(a).compareTo(apart(b)));
+      if (free.isEmpty) {
+        same.add([here]);
+      } else {
+        free.first.add(here);
+      }
     }
   }
   return [
-    for (final (kind, at) in groups.values)
-      CopyGroup(kind, at..sort((a, b) => b.copy.made.compareTo(a.copy.made))),
+    for (final MapEntry(key: (kind, _, _), value: same) in groups.entries)
+      for (final at in same)
+        CopyGroup(kind, at..sort((a, b) => b.copy.made.compareTo(a.copy.made))),
   ]..sort((a, b) {
     if (a.kind != b.kind) return a.kind.index - b.kind.index;
     // This device's latest before the others'.
