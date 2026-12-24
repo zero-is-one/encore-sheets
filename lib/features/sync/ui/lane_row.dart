@@ -34,7 +34,7 @@ SyncOptions laneToggled(Lane lane, SyncOptions o) => switch (lane) {
   Lane.annotations => o.copyWith(annotations: !o.annotations),
   Lane.midi => o.copyWith(midi: !o.midi),
   Lane.audio => o.copyWith(
-    audio: o.audio == AudioMode.ignore ? AudioMode.transfer : AudioMode.ignore,
+    audio: o.audio == AudioMode.ignore ? o.audioOn : AudioMode.ignore,
   ),
   Lane.groups => o.copyWith(groups: !o.groups),
   Lane.trash => o.copyWith(delete: !o.delete),
