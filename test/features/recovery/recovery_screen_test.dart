@@ -7,6 +7,7 @@ import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/core/storage/library_recovery.dart';
 import 'package:encore_sheets/features/recovery/recovery_screen.dart';
 import 'package:encore_sheets/features/recovery/widgets/recovery_copy_list.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,6 +40,51 @@ void main() {
       find.text('Anna’s iPad · Automatic backup · 2 scores'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a library folder that can’t be reached says so, and what is '
+      'there once it can', (tester) async {
+    late Directory tmp;
+    late LibraryFailure failure;
+    await tester.runAsync(() async {
+      tmp = await Directory.systemTemp.createTemp('encore_unreachable');
+      // A file where the folder should be.
+      final base = File('${tmp.path}/base')..createSync();
+      failure = (await LibraryRecovery.open(dir: Directory(base.path)))!;
+      base.deleteSync();
+      File('${base.path}/library/scores/1.pdf').createSync(recursive: true);
+    });
+    expect(failure.trouble, LibraryTrouble.unreachable);
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(channel, (_) async => '${tmp.path}/base');
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: RecoveryScreen(failure: failure, onOpened: () {}),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final retry = find.text('Try again');
+    expect(retry, findsOneWidget);
+    expect(find.text('Start again from the PDFs'), findsNothing);
+
+    await tester.tap(retry);
+    for (var i = 0; i < 50 && retry.evaluate().isNotEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+    expect(find.textContaining('Your 1 PDF is still'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await Library.close();
+      AppStorage.reset();
+      await tmp.delete(recursive: true);
+    });
   });
 
   for (final size in const [Size(390, 800), Size(800, 1280), Size(1280, 700)]) {

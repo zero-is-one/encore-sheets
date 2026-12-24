@@ -41,7 +41,7 @@ class RecoveryScreen extends StatefulWidget {
 
 class _RecoveryScreenState extends State<RecoveryScreen> {
   late LibraryFailure _failure = widget.failure;
-  late final int _pdfs = LibraryRecovery.pdfCount;
+  int _pdfs = LibraryRecovery.pdfCount;
 
   /// Null until listed.
   List<RecoveryCopy>? _copies;
@@ -108,6 +108,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         if (!mounted) return;
         if (failure == null) return widget.onOpened();
         _failure = failure;
+        _pdfs = LibraryRecovery.pdfCount;
         _last = null;
         _problem = context.l10n.recoveryStillClosed;
       });
