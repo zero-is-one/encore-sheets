@@ -224,6 +224,8 @@ void main() {
       expect(s.textEdit!.page, 1);
       expect(find.byType(TextEditor), findsOneWidget);
       expect(s.textEdit!.focus.hasFocus, isTrue);
+      // Typing goes on.
+      expect(tester.testTextInput.hasAnyClients, isTrue);
       expect(
         tester.getRect(find.byType(TextField)).center,
         _near(box.center + const Offset(380, 60), 8),

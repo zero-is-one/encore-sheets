@@ -78,7 +78,16 @@ class _TextEditorState extends State<TextEditor> {
     );
     UnsavedWork.savers.add(_keep);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.edit.focus.requestFocus();
+      if (!mounted) return;
+      final focus = widget.edit.focus;
+      // Dragged here from another page, it has the focus already, but the
+      // keyboard went with the field there.
+      final field = focus.context?.findAncestorStateOfType<EditableTextState>();
+      if (focus.hasFocus && field != null) {
+        field.requestKeyboard();
+      } else {
+        focus.requestFocus();
+      }
     });
     _bar.show();
     _follow();
