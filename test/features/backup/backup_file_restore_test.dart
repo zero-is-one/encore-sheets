@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
@@ -21,6 +23,52 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../helpers/localized_app.dart';
+
+/// [_file], which takes only the start of what's written to it the first
+/// [times].
+class _FailingFile implements File {
+  _FailingFile(this._file, {required this.times});
+
+  final File _file;
+  int times;
+
+  @override
+  String get path => _file.path;
+
+  @override
+  bool existsSync() => _file.existsSync();
+
+  @override
+  void deleteSync({bool recursive = false}) => _file.deleteSync();
+
+  @override
+  Future<File> copy(String newPath) => _file.copy(newPath);
+
+  @override
+  IOSink openWrite({
+    FileMode mode = FileMode.write,
+    Encoding encoding = utf8,
+  }) => times-- > 0 ? IOSink(_Half(_file)) : _file.openWrite();
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Half implements StreamConsumer<List<int>> {
+  _Half(this._file);
+
+  final File _file;
+
+  @override
+  Future<void> addStream(Stream<List<int>> stream) async {
+    _file.writeAsBytesSync([1, 2, 3]);
+    await stream.drain<void>();
+    throw FileSystemException('No space left', _file.path);
+  }
+
+  @override
+  Future<void> close() async {}
+}
 
 /// Restoring a backup file over a library whose score is open behind it.
 void main() {
@@ -125,6 +173,24 @@ void main() {
     expect(zip.lengthSync(), bytes);
     expect((await Backups.infoOf(zip)).scores, 1);
     expect(scratch.listSync(), isEmpty);
+
+    // Room runs out, or the drive goes, while it's copied there.
+    zip.writeAsStringSync('before');
+    Future<void> fails(File chosen) => expectLater(
+      writeByWay(chosen, Backups.writeFull),
+      throwsA(isA<FileSystemException>()),
+    );
+    await fails(_FailingFile(zip, times: 1));
+    expect(zip.readAsStringSync(), 'before');
+    expect(scratch.listSync(), isEmpty);
+    // It can't be put back: what was there isn't lost.
+    await fails(_FailingFile(zip, times: 2));
+    expect((scratch.listSync().single as File).readAsStringSync(), 'before');
+
+    // Half of a new one goes.
+    final other = File('${tmp.path}/other.zip');
+    await fails(_FailingFile(other, times: 1));
+    expect(other.existsSync(), isFalse);
   });
 
   testWidgets('goes through, what is on screen staying', (tester) async {
