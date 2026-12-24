@@ -36,7 +36,7 @@ class FsScore {
   /// forScore libraries the score is in.
   var libraries = <String>[];
 
-  /// 0–5 stars, 0–3 difficulty (0: not set).
+  /// 0–5 stars, 0–5 difficulty (0: not set).
   var rating = 0;
   var difficulty = 0;
   int? bpm;
@@ -134,7 +134,9 @@ FsLibrary readFsLibrary(Map<String, Object?> plist) {
       case 'rating':
         s.rating = (_int(value) ?? 0).clamp(0, 5);
       case 'difficulty':
-        s.difficulty = (_int(value) ?? 0).clamp(0, 3);
+        // forScore's 1–3 spread over 1–5: 1, 3, 5.
+        final d = (_int(value) ?? 0).clamp(0, 3);
+        s.difficulty = d == 0 ? 0 : d * 2 - 1;
       case 'bpm':
         s.bpm = _bpm(value);
       case 'signature':

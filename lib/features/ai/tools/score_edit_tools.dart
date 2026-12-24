@@ -39,7 +39,7 @@ abstract final class ScoreEditTools {
               'genre': Schema.text,
               'key': Schema.text,
               'rating': Schema.integer('0 clears it', min: 0, max: 5),
-              'difficulty': Schema.integer('0 clears it', min: 0, max: 3),
+              'difficulty': Schema.integer('0 clears it', min: 0, max: 5),
               'length_seconds': Schema.integer(
                 'Performance length; 0 clears it',
                 min: 0,
@@ -126,7 +126,7 @@ abstract final class ScoreEditTools {
     if (c.integer('rating', min: 0, max: 5) case final v?) {
       out = out.copyWith(rating: v);
     }
-    if (c.integer('difficulty', min: 0, max: 3) case final v?) {
+    if (c.integer('difficulty', min: 0, max: 5) case final v?) {
       out = out.copyWith(difficulty: v);
     }
     if (c.integer('length_seconds', min: 0, max: 24 * 3600) case final v?) {

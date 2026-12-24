@@ -165,7 +165,7 @@ class MsbDatabase {
       id: id,
       title: '${r['Title'] ?? ''}'.trim(),
       keywords: has('Songs', 'Keywords') ? '${r['Keywords'] ?? ''}'.trim() : '',
-      difficulty: number('Difficulty').clamp(0, 3),
+      difficulty: number('Difficulty').clamp(0, 5),
       stars: number('Stars').clamp(0, 5),
       duration: number('Duration').clamp(0, 24 * 3600),
       files: [
