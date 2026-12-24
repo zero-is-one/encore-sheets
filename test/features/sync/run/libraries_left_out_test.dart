@@ -146,6 +146,43 @@ void main() {
       );
     });
 
+    for (final times in [1, 2]) {
+      for (final changed in [true, false]) {
+        test('and then its library, synced $times times without them, '
+            '${changed ? 'comes back with' : 'takes along'} its '
+            'values', () async {
+          await sorted();
+          await d.on('a');
+          d.lib
+            ..deleteCategory(mine, sort)
+            ..addLibrary('Band')
+            ..deleteLibrary(mine);
+          for (var i = 0; i < times; i++) {
+            await d.sync(options: noGroups);
+          }
+          await d.on('b');
+          if (changed) {
+            d.lib.addCategoryValue(mine, sort, 'Tuba');
+          } else {
+            await d.on('a');
+            await d.sync();
+          }
+          await everywhere((name) {
+            expect(
+              d.score.valuesIn(sort),
+              changed ? ['Piano'] : isEmpty,
+              reason: name,
+            );
+            expect(
+              [for (final c in d.lib.categoriesOf(mine)) ...c.values],
+              changed ? ['Piano', 'Tuba'] : isEmpty,
+              reason: name,
+            );
+          });
+        });
+      }
+    }
+
     test('and then its library, comes back with its values', () async {
       await sorted();
       await d.on('a');

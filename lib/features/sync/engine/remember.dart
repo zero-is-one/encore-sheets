@@ -104,6 +104,14 @@ SyncMemory remembered({
     }
     if (next.isNotEmpty) out.scores[uid] = next;
   }
+  // Without them, one deleted on a side is still to be settled.
+  if (!options.groups && before != null) {
+    bool on(SyncMemory side, String name) => side.groups.containsKey(name);
+    for (final MapEntry(key: name, :value) in before.groups.entries) {
+      final whole = SyncMemory.groupOf(name.split('/').take(2).join('/'));
+      if (on(here, whole) != on(there, whole)) out.groups[name] = value;
+    }
+  }
   for (final MapEntry(key: name, value: key) in here.groups.entries) {
     final theirs = there.groups[name];
     // Pieces go with their group.

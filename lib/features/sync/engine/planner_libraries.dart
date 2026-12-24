@@ -328,6 +328,16 @@ extension on Planner {
   /// and the values each side's scores had ([keepCategoryValues],
   /// [keepValuesUsed]).
   void _noteShelves() {
+    for (final l in {...here.libraries, ...there.libraries}.values) {
+      // Its library may be gone from the other side since.
+      final name = SyncMemory.groupPart(GroupKind.library, l.uid);
+      for (final c in categoriesIn(l.data)) {
+        final was = memory?.groups['$name/category/${c['uid']}'] ?? '';
+        if (was != '' && was != pieceUnknown) {
+          plan.sharedCategories.add(c['uid']);
+        }
+      }
+    }
     for (final MapEntry(key: uid, value: ga) in here.libraries.entries) {
       final gb = there.libraries[uid];
       if (gb == null) continue;
