@@ -159,7 +159,7 @@ Future<EarlierVersion> rewritePages(
       if (movedRange(i.from, i.to, order) != null) i.id: i.from,
   };
   ScoreInk.of(score.id).remapPages(order);
-  ScoreMarks.of(score.id).remapPages(order);
+  ScoreMarks.of(score.id).remapPages(order, had: now.pages);
   PracticeCues.remapPages(score.id, order);
   if (turned) {
     turnScoreInk(ScoreInk.of(score.id), order, turns, aspects);
@@ -167,13 +167,21 @@ Future<EarlierVersion> rewritePages(
     for (final MapEntry(key: id, value: from) in starts.entries) {
       final piece = library.tryById(id);
       if (piece == null) continue;
-      final own = turns.skip(piece.from).toList();
-      if (own.take(piece.pages).every((t) => t == 0)) continue;
+      // From its start on, and then what it keeps for pages before that.
+      List<T> fromStart<T>(List<T> all, int start) => [
+        ...all.skip(start),
+        ...all.take(start),
+      ];
+      final own = fromStart(turns, piece.from);
+      if (own.take(piece.pages).every((t) => t == 0) &&
+          storedPages(id).every((p) => p >= own.length || own[p] == 0)) {
+        continue;
+      }
       turnScoreInk(
         ScoreInk.of(id),
-        pieceOrder(order, piece.from, from),
+        pieceOrder(order, piece.from, from, count: now.pages),
         own,
-        aspects.skip(from).toList(),
+        fromStart(aspects, from),
       );
       turnScoreMarks(ScoreMarks.of(id), own);
     }

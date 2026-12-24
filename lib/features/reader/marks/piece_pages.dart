@@ -42,10 +42,23 @@ import 'score_marks.dart';
 /// [start] on, the page of the piece it was. [order] is the book's.
 ///
 /// It runs on to the book's end, so what's kept for pages the piece no
-/// longer shows is there again if it gets them back.
-List<int?> pieceOrder(List<int?> order, int start, int oldStart) => [
+/// longer shows is there again if it gets them back. Given how many pages
+/// the book had ([count]), what's kept for those before its start
+/// ([restartedOrder]) goes along too.
+List<int?> pieceOrder(
+  List<int?> order,
+  int start,
+  int oldStart, {
+  int count = 0,
+}) => [
   for (final page in order.skip(start))
-    page == null || page < oldStart ? null : page - oldStart,
+    if (page == null || page < oldStart && count == 0)
+      null
+    else
+      count == 0 ? page - oldStart : (page - oldStart) % count,
+  if (count > 0)
+    for (final page in order.take(start))
+      if (page == null) null else (page - oldStart) % count,
 ];
 
 /// [pieceOrder] when only the piece's start moved, in a book of [count]
@@ -69,7 +82,9 @@ bool movePiecePages(int id, List<int?> order, int pages, {List<int?>? cues}) {
   // A songbook has hundreds of pieces, most of them not touched.
   if (still >= pages &&
       (still == order.length ||
-          !_storedPages(id).any((p) => p < order.length && order[p] != p))) {
+          !storedPages(
+            id,
+          ).any((p) => p < order.length ? order[p] != p : order.contains(p)))) {
     return false;
   }
   ScoreInk.of(id).remapPages(order);
@@ -79,7 +94,7 @@ bool movePiecePages(int id, List<int?> order, int pages, {List<int?>? cues}) {
 }
 
 /// The pages piece [id] has anything on, those it no longer shows too.
-Set<int> _storedPages(int id) {
+Set<int> storedPages(int id) {
   final marks = ScoreMarks.of(id);
   return {
     for (final MapEntry(:key, :value) in ScoreInk.of(id).pages.entries)

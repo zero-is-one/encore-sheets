@@ -484,6 +484,47 @@ void main() {
     expect((range(), inked()), ((1, 3), (0, 2)));
   });
 
+  /// Has the piece show the book's pages from [start] to [end].
+  void show(int start, int end) {
+    final marks = ScoreMarks.of(book.id);
+    marks.bookmarks.single
+      ..start = start
+      ..end = end;
+    marks.changed();
+  }
+
+  test('also of a page before the one it starts on now', () async {
+    show(3, 4);
+    expect(inked(), (5, 1));
+    // The two pages after its old start swapped, and the last one deleted.
+    final before = await rewritePages(book, own([1, 2, 3, 5, 4]));
+    expect((range(), inked()), ((3, 4), (4, 0)));
+    show(2, 4);
+    expect((inked(), button()), ((0, 1), 0));
+
+    await undoToEarlierVersion(before);
+    expect(inked(), (5, 1));
+    lib().trashScores([piece.id]);
+    await rewritePages(book, own([2, 3, 4, 5, 6]));
+    lib().recover(piece.id);
+    show(1, 3);
+    expect((inked(), button()), ((0, 2), 0));
+  });
+
+  test('those are turned with their page', () async {
+    show(3, 3);
+    // Neither page is the piece's now.
+    var before = await rewritePages(book, own([1, 2, 3, 4, 5, 6], turned: 3));
+    before = await rewritePages(book, own([1, 2, 3, 4, 5, 6], turned: 5));
+    expect(before.pages, 6);
+    show(2, 4);
+    final ink = ScoreInk.of(piece.id);
+    expect(ink.on(0).single.points.first.dx, closeTo(0.9, 1e-9));
+    expect(ink.on(0).single.points.first.dy, closeTo(0.1, 1e-9));
+    expect(ink.on(2).single.points.first.dy, closeTo(0.3, 1e-9));
+    expect(ScoreMarks.of(piece.id).buttons.single.at.dx, closeTo(0.8, 1e-9));
+  });
+
   test('a piece erased before the edit stays deleted on Undo', () async {
     lib()
       ..trashScores([piece.id])

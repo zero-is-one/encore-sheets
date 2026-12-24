@@ -283,8 +283,9 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   /// Moves every mark to follow its page after a page edit: [order] lists,
   /// for each new page, the old page it shows (null for inserted pages).
   /// Marks on deleted pages go (a bookmark once none of its pages is left);
-  /// a page shown twice keeps its marks on the first copy.
-  void remapPages(List<int?> order) {
+  /// a page shown twice keeps its marks on the first copy. [had]: how many
+  /// pages there were, for what pieces keep of those they no longer show.
+  void remapPages(List<int?> order, {int had = 0}) {
     pageChanges++;
     cutting = null;
     final to = <int, int>{};
@@ -363,7 +364,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
       ..clear()
       ..addAll(ns);
     forgetZoneSearch();
-    changed(order: order);
+    changed(order: order, had: had);
   }
 
   /// A mark is being dragged: repaints without saving yet (call
@@ -406,13 +407,13 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   /// ([bookmarksChanged]). [order]: the page edit this is for
   /// ([remapPages]).
   @override
-  void changed({List<int?>? order}) {
+  void changed({List<int?>? order, int had = 0}) {
     _zoomSave?.cancel();
     _zoomSave = null;
     revision++;
     saveMarks();
     if (!WindowMode.scoreWindow && !_dropped) {
-      syncBookmarkItems(this, order: order);
+      syncBookmarkItems(this, order: order, had: had);
     }
     notifyListeners();
   }

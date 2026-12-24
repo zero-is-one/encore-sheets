@@ -155,7 +155,7 @@ Future<EarlierVersion?> replaceScorePdf(
     }
     ScoreMarks.of(now.id)
       ..dropMeasured()
-      ..remapPages(order);
+      ..remapPages(order, had: now.pages);
     PracticeCues.remapPages(now.id, order);
     return before;
   } finally {
