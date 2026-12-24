@@ -15,6 +15,7 @@ import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:encore_sheets/features/sync/backup/backup_peer.dart';
 import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
+import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/run/peer_memory.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
@@ -190,19 +191,25 @@ void main() {
     );
     await cloud(drive);
     final path = inFolder(drive, 'scores').single;
-    for (final (bytes, pages) in [
-      (two, 2),
-      // Doesn't open: the last count is the best there is.
-      (music(200, 2100), 2),
+    for (final (bytes, named) in [
+      (two, isEmpty),
+      // Doesn't open: the last good one stays, and is sent again.
+      (music(200, 2100), [path.split('/').last]),
     ]) {
       await drive.write(path, bytes);
       await on('a');
-      await cloud(drive, usual.copyWith(checkChanged: true));
+      final s = await cloud(drive, usual.copyWith(checkChanged: true));
+      expect(s.failure, isNull);
+      expect([
+        for (final e in s.log)
+          if (e.kind == SyncEventKind.skipped) e.name,
+      ], named);
+      expect(drive.files[path]!.bytes, two);
       for (final name in ['a', 'b']) {
         await on(name);
         await cloud(drive);
-        expect(pdf().readAsBytesSync(), bytes, reason: name);
-        expect(Library.shared.scores.single.pages, pages, reason: name);
+        expect(pdf().readAsBytesSync(), two, reason: name);
+        expect(Library.shared.scores.single.pages, 2, reason: name);
       }
     }
   });
@@ -271,17 +278,20 @@ void main() {
   });
 
   test('a PDF replaced in the folder reaches every device', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await pdfrxInitialize();
+    final other = File('assets/test_scores/minuet_in_g.pdf').readAsBytesSync();
     final checking = usual.copyWith(checkChanged: true);
     final drive = FakeDrive();
     await on('a');
     await import();
     await cloud(drive, checking);
-    await drive.write(inFolder(drive, 'scores').single, music(200, 2100));
+    await drive.write(inFolder(drive, 'scores').single, other);
     await cloud(drive, checking);
-    expect(pdf().readAsBytesSync(), music(200, 2100));
+    expect(pdf().readAsBytesSync(), other);
     await on('b');
     expect((await cloud(drive)).failure, isNull);
-    expect(pdf().readAsBytesSync(), music(200, 2100));
+    expect(pdf().readAsBytesSync(), other);
   });
 
   test('merging a snapshot, which has no PDFs, leaves the pages', () async {

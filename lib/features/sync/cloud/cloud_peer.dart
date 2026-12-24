@@ -219,7 +219,8 @@ class CloudPeer extends SyncPeer {
   }
 
   /// Files replaced by hand: re-read and fingerprinted, so the library
-  /// sees the new ones (as changed now).
+  /// sees the new ones (as changed now). A PDF that doesn't open replaces
+  /// nothing.
   Future<Snapshot> _changedFiles(
     Snapshot snap,
     SyncLog log,
@@ -240,6 +241,14 @@ class CloudPeer extends SyncPeer {
       final (:ref, :pages) = await _fingerprint(e.value.path, now);
       _outdated = true;
       _index.files.remove(e.key);
+      if (ref.ext == 'pdf' && pages == null && ref.hash != e.key) {
+        // Doesn't open: as if it were gone, so the last good one is sent
+        // again by a device that has it.
+        log(
+          SyncEvent(SyncEventKind.skipped, name: e.value.path.split('/').last),
+        );
+        continue;
+      }
       _index.files[ref.hash] = IndexEntry(
         path: e.value.path,
         size: now.size,
