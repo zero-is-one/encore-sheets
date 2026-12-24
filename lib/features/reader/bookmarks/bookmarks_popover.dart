@@ -287,12 +287,14 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
     return FrostedPanel(
       width: width,
       padding: const EdgeInsets.all(10),
-      child: wide
-          ? SizedBox(height: math.min(room, 720), child: column)
-          : ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: math.min(room, 520)),
-              child: column,
-            ),
+      // The same widget either way: a search stays in its field as an
+      // import makes the popover wide.
+      child: ConstrainedBox(
+        constraints: wide
+            ? BoxConstraints.tightFor(height: math.min(room, 720))
+            : BoxConstraints(maxHeight: math.min(room, 520)),
+        child: column,
+      ),
     );
   }
 
