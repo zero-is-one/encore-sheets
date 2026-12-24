@@ -1,6 +1,7 @@
 import '../../../core/values/value_match.dart';
 import 'canonical.dart';
 import 'snapshot.dart';
+import 'sync_plan.dart' show GroupKind;
 
 /// Parts of a library settled piece by piece, so changes to different
 /// pieces on two sides are all kept: a fingerprint by name for each. One
@@ -78,18 +79,27 @@ String valuePiece(Map<String, Object?> c, String value) =>
 /// Where a setlist is: these fields of it.
 const setlistPlace = {'folder', 'library'};
 
-/// The pieces of setlist [g]: where it is, its notes, and the rest (its
-/// name and running order).
+/// The pieces of a setlist's notes: its own, those of its empty slots
+/// whatever their order, and in order.
+const setlistNotes = {'text', 'slots', 'slotOrder'};
+
+/// The pieces of setlist [g]: where it is, its notes ([setlistNotes], always
+/// there, and together, as older versions of the app know them), and the
+/// rest (its name and running order).
 Pieces setlistPieces(SideGroup g) {
-  final notes = [
-    g.data['notes'] ?? '',
+  final text = g.data['notes'] ?? '';
+  final slots = [
     for (final e in g.entries)
-      if (e['u'] == null) e['n'] ?? '',
+      if (e['u'] == null) '${e['n'] ?? ''}',
   ];
+  final notes = [text, ...slots];
   return {
     piecesKnown: '',
     'place': pieceKey([for (final k in setlistPlace) g.data[k] ?? '']),
     if (notes.any((n) => n != '')) 'notes': pieceKey(notes),
+    'text': pieceKey(text),
+    'slots': pieceKey([...slots]..sort()),
+    'slotOrder': pieceKey(slots),
     'list': pieceKey({
       for (final e in g.data.entries)
         if (!setlistPlace.contains(e.key) && e.key != 'notes') e.key: e.value,
@@ -123,7 +133,9 @@ Map<String, String?>? _known(
 ) {
   if (old == null) return null;
   final prefix = '$whole/';
-  if (old.containsKey('$prefix$piecesKnown')) return _piecesIn(old, prefix);
+  if (old.containsKey('$prefix$piecesKnown')) {
+    return _withSetlistNotes(whole, _piecesIn(old, prefix), [a.$2, b.$2]);
+  }
   return switch (old[whole]) {
     null => null,
     final w when w == a.$1 => a.$2,
@@ -131,6 +143,24 @@ Map<String, String?>? _known(
     _ => null,
   };
 }
+
+/// [pieces] of [whole] as an older version of the app says them, with the
+/// [setlistNotes] that it doesn't know: from the first of [sides] that has
+/// the same notes, or unknown.
+Map<String, String?> _withSetlistNotes(
+  String whole,
+  Map<String, String?> pieces,
+  List<Map<String, String?>> sides,
+) => {
+  if (whole.startsWith('${GroupKind.setlist.name}/'))
+    for (final n in setlistNotes)
+      n:
+          sides
+              .where((s) => s[n] != null && s['notes'] == pieces['notes'])
+              .firstOrNull?[n] ??
+          pieceUnknown,
+  ...pieces,
+};
 
 /// What the pieces of a piece were ('' : empty), by what's remembered
 /// ([old]). They're kept as [group], apart from the other pieces, with the
@@ -201,8 +231,8 @@ Map<String, String> rememberedPieces(
   final prefix = '$whole/';
   final marker = '$prefix$piecesKnown';
   final alike = a[whole] != null && a[whole] == b[whole];
-  final pa = _piecesIn(a.containsKey(marker) || !alike ? a : b, prefix);
-  final pb = _piecesIn(b.containsKey(marker) || !alike ? b : a, prefix);
+  var pa = _piecesIn(a.containsKey(marker) || !alike ? a : b, prefix);
+  var pb = _piecesIn(b.containsKey(marker) || !alike ? b : a, prefix);
   if (!pa.containsKey(piecesKnown) || !pb.containsKey(piecesKnown)) {
     // Said by an older version of the app.
     return {
@@ -210,6 +240,10 @@ Map<String, String> rememberedPieces(
         '$prefix${e.key}': e.value ?? pieceUnknown,
     };
   }
+  (pa, pb) = (
+    _withSetlistNotes(whole, pa, [pb]),
+    _withSetlistNotes(whole, pb, [pa]),
+  );
   final known = _known(
     old,
     whole,

@@ -50,9 +50,41 @@ extension on Planner {
     );
   }
 
+  /// Setlist [a] here and [b] there with each piece from the side it's
+  /// settled for (null: they have the same).
+  SideGroup _merged(
+    SideGroup a,
+    SideGroup b, {
+    SyncSide? list,
+    SyncSide? text,
+    SyncSide? slots,
+    SyncSide? place,
+  }) {
+    SideGroup of(SyncSide side) => side == SyncSide.here ? a : b;
+    final picks = {?list, ?text, ?slots, ?place};
+    if (picks.length == 1) return of(picks.single);
+    final from = of(list ?? slots ?? SyncSide.here);
+    final noted = of(slots ?? list ?? SyncSide.here);
+    final placed = of(place ?? SyncSide.here);
+    return SideGroup(
+      uid: from.uid,
+      name: from.name,
+      at: _after(a.at, b.at),
+      data: {
+        for (final e in from.data.entries)
+          if (!setlistPlace.contains(e.key)) e.key: e.value,
+        'notes': of(text ?? SyncSide.here).data['notes'] ?? '',
+        for (final k in setlistPlace) k: ?placed.data[k],
+        if (!identical(noted, from))
+          'entries': _slotNotesKept(from.entries, noted.entries, merged: true),
+      },
+    );
+  }
+
   /// Settles setlist [ga] here and [gb] there. The folder and library it's
   /// in go by the side that changed them since the last sync, and so do its
-  /// name, notes and order; asked about or mirrored, they go together.
+  /// notes, those of its empty slots, and its name and order; asked about or
+  /// mirrored, they go together.
   Future<void> _setlist(SideGroup ga, SideGroup gb) async {
     final a = _placesBack(ga, gb, _comingBack(SyncSide.here));
     final b = _placesBack(gb, ga, _comingBack(SyncSide.there));
@@ -69,8 +101,7 @@ extension on Planner {
       ),
       changed: changed,
     );
-    SyncSide? list;
-    SyncSide? place;
+    SideGroup? want;
     if (_piecewise) {
       const kind = GroupKind.setlist;
       final (pa, pb) = (setlistPieces(a), setlistPieces(b));
@@ -80,48 +111,43 @@ extension on Planner {
         (groupKeyOf(kind, a), pa),
         (groupKeyOf(kind, b), pb),
       );
-      Future<SyncSide?> from(List<String> names) async =>
-          names.every((n) => pa[n] == pb[n])
+      Future<SyncSide?> from(String name) async => pa[name] == pb[name]
           ? null
-          : settle(changed: Planner._onlyChangedIn(names, was, pa, pb));
-      list = await from(['list', if (options.notes) 'notes']);
-      place = await from(const ['place']);
+          : settle(changed: Planner._onlyChangedIn([name], was, pa, pb));
+      final list = await from('list');
+      final text = options.notes ? await from('text') : null;
+      final slots = !options.notes
+          ? null
+          : pa['slots'] == pb['slots'] && list == null
+          ? await from('slotOrder')
+          : await from('slots');
+      final place = await from('place');
+      if ((list ?? text ?? slots ?? place) != null) {
+        want = _merged(
+          a,
+          b,
+          list: list,
+          text: text,
+          slots: slots,
+          place: place,
+        );
+      }
     } else if (_keyOf(a) != _keyOf(b)) {
-      list = place = await settle(
+      final winner = await settle(
         changed: _changedGroup(GroupKind.setlist, a, b),
       );
-      if (list == null) return;
+      if (winner == null) return;
+      want = winner == SyncSide.here ? a : b;
     }
     for (final side in SyncSide.values) {
       if (!writable(side)) continue;
-      final (has, mine, theirs) = side == SyncSide.here
-          ? (ga, a, b)
-          : (gb, b, a);
-      final from = list == side.other ? theirs : mine;
-      final placed = switch (place) {
-        null => from,
-        final s => s == side ? mine : theirs,
-      };
-      final want = identical(placed, from)
-          ? from
-          : SideGroup(
-              uid: from.uid,
-              name: from.name,
-              // Dated as the other side if that has it already.
-              at: list == null && place == side.other
-                  ? theirs.at
-                  : _after(ga.at, gb.at),
-              data: {
-                for (final e in from.data.entries)
-                  if (!setlistPlace.contains(e.key)) e.key: e.value,
-                for (final k in setlistPlace) k: ?placed.data[k],
-              },
-            );
-      if (_keyOf(want) == _keyOf(has)) continue;
+      final (has, mine) = side == SyncSide.here ? (ga, a) : (gb, b);
+      final to = want ?? mine;
+      if (_keyOf(to) == _keyOf(has)) continue;
       _putGroup(
         side,
         GroupKind.setlist,
-        _notesKept(_outdatingGroup(want, has), has),
+        _notesKept(_outdatingGroup(to, has), has),
         isNew: false,
       );
     }

@@ -151,11 +151,13 @@ extension on Planner {
   /// [entries] with the notes of the empty slots of [own]. They have nothing
   /// to tell them apart: with as many as before, in order; else each takes
   /// the note of one that had the same score before or after it, and those
-  /// left the notes left.
-  static List<Map<String, Object?>> _slotNotesKept(
+  /// left the notes left. With [merged], [entries] have notes too: those
+  /// that are the same go first, and a slot that gets none keeps its own.
+  List<Map<String, Object?>> _slotNotesKept(
     List<Map<String, Object?>> entries,
-    List<Map<String, Object?>> own,
-  ) {
+    List<Map<String, Object?>> own, {
+    bool merged = false,
+  }) {
     List<int> slots(List<Map<String, Object?>> l) => [
       for (final (i, e) in l.indexed)
         if (e['u'] == null) i,
@@ -172,7 +174,9 @@ extension on Planner {
       }
     }
 
-    if (to.length != from.length) {
+    final asMany = to.length == from.length;
+    if (merged) give((i, k) => entries[i]['n'] == own[k]['n']);
+    if (!asMany) {
       for (final step in const [-1, 1]) {
         give((i, k) {
           final u = at(entries, i + step);
@@ -183,7 +187,9 @@ extension on Planner {
     give((_, _) => true);
     return [
       for (final (i, e) in entries.indexed)
-        e['u'] == null ? {'n': notes[i] ?? ''} : ({...e}..remove('n')),
+        e['u'] == null
+            ? {'n': notes[i] ?? (merged ? e['n'] : null) ?? ''}
+            : ({...e}..remove('n')),
     ];
   }
 

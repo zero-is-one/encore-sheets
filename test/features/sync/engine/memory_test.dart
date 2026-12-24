@@ -103,6 +103,45 @@ void main() {
     expect(marks(r.here), first);
   });
 
+  test('which notes of a setlist changed is told with what an older version '
+      'of the app remembers', () async {
+    Snapshot side(int day, {String name = 'Gig', String notes = 'Doors at 7'}) {
+      final g = SideGroup(
+        uid: 'g',
+        name: name,
+        at: t(day),
+        data: {
+          'name': name,
+          'notes': notes,
+          'entries': [
+            {'n': 'Pause'},
+          ],
+        },
+      );
+      return Snapshot(setlists: {'g': g});
+    }
+
+    final base = side(1);
+    final memory = (await sync(base, base)).memory;
+    // It drops the pieces it doesn't know.
+    final older = SyncMemory(groups: {...memory.groups})
+      ..groups.remove('setlist/g/text')
+      ..groups.remove('setlist/g/slots')
+      ..groups.remove('setlist/g/slotOrder');
+    expect(older.groups.length, memory.groups.length - 3);
+    for (final m in [memory, older]) {
+      final s = await sync(
+        side(3, notes: 'Doors at 8'),
+        side(5, name: 'Concert'),
+        memory: m,
+      );
+      for (final s in [s.here, s.there]) {
+        final g = s.setlists['g']!;
+        expect((g.data['name'], g.data['notes']), ('Concert', 'Doors at 8'));
+      }
+    }
+  });
+
   test('a deletion wins over a score unchanged since', () async {
     final memory = await synced();
     // Its clock dates the deletion before the marks.
