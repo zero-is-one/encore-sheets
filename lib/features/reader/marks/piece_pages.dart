@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../annotation/ink/ink_model.dart';
 import '../practice/practice_cues.dart';
 import 'score_marks.dart';
@@ -5,8 +7,8 @@ import 'score_marks.dart';
 /// Where the pages of a bookmark or piece went, that were [from]–[last]
 /// before a page edit ([order] lists, for each new page, the old page it
 /// shows). Its pages that were deleted, or moved well away from the rest,
-/// are left out, and so is a copy of one apart from them; null when none is
-/// left.
+/// are left out, and so is a copy of one apart from them (also by pages
+/// inserted between); null when none is left.
 ({int start, int end})? movedRange(int from, int last, List<int?> order) {
   bool own(int? page) => page != null && page >= from && page <= last;
   final all = {...order.where(own)}.length;
@@ -14,6 +16,8 @@ import 'score_marks.dart';
   var (most, least) = (0, 0);
   for (var start = 0; start < order.length; start++) {
     if (!own(order[start])) continue;
+    final inserted = start > 0 && order[start - 1] == null;
+    if (most == all && least == 0 && !(inserted && start < best!.end)) continue;
     // From here on: the piece's pages, and those of other music between.
     final pages = <int>{};
     var (between, gap) = (0, 0);
@@ -27,12 +31,18 @@ import 'score_marks.dart';
       between += gap;
       gap = 0;
       if (!pages.add(page)) continue;
-      if (pages.length > most || pages.length == most && between < least) {
+      // As good, but without the copy before what was inserted.
+      bool intact() =>
+          inserted &&
+          between == least &&
+          i == best?.end &&
+          order[start] == pages.reduce(math.min);
+      if (pages.length > most ||
+          pages.length == most && (between < least || intact())) {
         (most, least) = (pages.length, between);
         best = (start: start, end: i);
       }
     }
-    if (most == all && least == 0) break;
   }
   return best;
 }

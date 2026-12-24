@@ -232,11 +232,22 @@ void main() {
     ), reason: 'one taken far away');
     expect(moved([0, 1, 2, 2, 3, 4]), (start: 2, end: 5), reason: 'a copy');
     expect(moved([0, 1, 5]), isNull);
+    for (final (order, end) in const [
+      ([2, null, 3, 4, 2], 3),
+      ([2, null, 3, 2, 4], 4),
+      ([2, 2, null, 3, null, 4], 5),
+      ([2, 3, null, 2, 4], 4),
+    ]) {
+      expect(moved(order), (start: 0, end: end), reason: 'inserted: $order');
+    }
     for (final (order, start) in const [
       ([3, 0, 1, 2, 3, 4], 3),
       ([4, 0, 1, 5, 6, 2, 3, 4], 5),
       ([2, 3, 4, 0, 2, 3, 4], 0),
       ([2, 3, 4, 4, 2], 0),
+      // With pages inserted between.
+      ([0, 1, 3, null, null, 2, 3, 4, 5], 5),
+      ([2, null, 2, 3, 4], 2),
     ]) {
       expect(moved(order), (
         start: start,
