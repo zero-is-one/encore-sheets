@@ -51,6 +51,17 @@ void main() {
     expect((await findPage(img.encodeJpg(wide))).aspect, closeTo(3 / 4, 0.01));
   });
 
+  test('a photo without a page in it is kept whole', () async {
+    final white = img.Image(width: 300, height: 400);
+    img.fill(white, color: img.ColorRgb8(255, 255, 255));
+    expect((await findPage(img.encodeJpg(white))).corners, const [
+      Offset.zero,
+      Offset(1, 0),
+      Offset(1, 1),
+      Offset(0, 1),
+    ]);
+  });
+
   test('gray paper turns white in black and white, as in the review', () async {
     expect(await _saved((179, 179, 179), contrast: 2, bw: true), [
       for (var i = 0; i < 3; i++) greaterThan(250),

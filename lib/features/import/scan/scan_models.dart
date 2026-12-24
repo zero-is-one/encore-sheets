@@ -20,6 +20,14 @@ const detectedCorners = [
   Offset(0.05, 0.93),
 ];
 
+/// The whole photo, for one no page was found in.
+const wholePhotoCorners = [
+  Offset(0, 0),
+  Offset(1, 0),
+  Offset(1, 1),
+  Offset(0, 1),
+];
+
 /// One captured photo.
 class ScanPage {
   ScanPage({

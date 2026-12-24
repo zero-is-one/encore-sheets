@@ -6,7 +6,7 @@ import 'package:image/image.dart' as img;
 import 'scan_models.dart';
 
 /// The page found in a photo: its corners (see [pageCorners];
-/// [detectedCorners] when no page stands out), and the upright photo's
+/// [wholePhotoCorners] when no page stands out), and the upright photo's
 /// width over its height.
 typedef FoundPage = ({List<Offset> corners, double aspect});
 
@@ -62,7 +62,7 @@ FoundPage _findPage(Uint8List photo) {
     }
   }
   return (
-    corners: pageCorners(lum, w, h) ?? List.of(detectedCorners),
+    corners: pageCorners(lum, w, h) ?? List.of(wholePhotoCorners),
     aspect: upright.width / upright.height,
   );
 }
