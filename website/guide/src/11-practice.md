@@ -2,14 +2,15 @@
 
 **Practice** in the top bar holds the metronome, tuner, tone generator, and audio: tracks to play along with and recordings of your own. It also keeps your practice notes. A tool keeps running when you switch to another, with a dot beside it. The piano keyboard is in **Tools** › **Piano**, and the [Logbook](#logbook) keeps track of your practice time.
 
-### Keep a tool on the page
+### Keep tools on the page
 
-Tap the pin at the top of **Practice** (**Keep on the page**) to put the metronome, tuner, tone or audio on the page as a small card, so you can watch it and still turn pages.
+Tap the pin at the top of **Practice** (**Keep on the page**) to put the metronome, tuner, tone, audio or notes on the page as a small card, so you can watch it and still turn pages. Pin as many as you like: each gets its own card.
 
-- Drag the card to move it. It keeps clear of the top bar and the seek bar.
+- New cards line up down the side of the page. Drag a card to move it. It keeps clear of the top bar and the seek bar.
 - Start and stop the tool on the card, or tap its reading to open the whole tool.
+- The **Notes** card shows the notes on the open page and the ones about the whole score, and follows you as you turn. Scroll it if they don't all fit, or tap it to add or change notes.
 - The ✕ takes the card off the page. The tool keeps running if it was on.
-- One tool at a time can be on the page. While the page is locked for a performance, the card only shows: touches go through it.
+- While the page is locked for a performance, the cards only show: touches go through them.
 
 ### Metronome
 

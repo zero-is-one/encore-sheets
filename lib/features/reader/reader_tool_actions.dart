@@ -136,14 +136,23 @@ extension _ToolActions on _ReaderScreenState {
     if (_pop != ReaderPop.scores) _openToolPop(ReaderPop.scores);
   }
 
-  /// The practice tool pinned to the page, between the controls while they
-  /// show. While performing, touches go through it: only turns count then.
-  Widget _pinnedTool(EdgeInsets safe, {required bool aboveSeek}) {
+  /// The practice tools pinned to the page, between the controls while they
+  /// show. While performing, touches go through them: only turns count then.
+  Widget _pinnedTools(
+    PdfDocument document,
+    EdgeInsets safe, {
+    required bool aboveSeek,
+  }) {
     final performing = _session.performing;
     return IgnorePointer(
       ignoring: performing,
       child: PinnedToolLayer(
         tools: _practice,
+        notes: PinnedNotes(
+          marks: _marks,
+          page: _page,
+          lastPage: _lastPageShown(document),
+        ),
         insets: EdgeInsets.fromLTRB(
           12 + safe.left,
           safe.top + (_controls && !performing ? 62 + _tabsHeight : 12),

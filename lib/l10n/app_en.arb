@@ -6271,7 +6271,7 @@
   },
   "practicePin": "Keep on the page",
   "@practicePin": {
-    "description": "Tooltip of the pin on a practice tool (metronome, tuner, tone, audio): keeps it over the page as a small card you can drag"
+    "description": "Tooltip of the pin on a practice tool (metronome, tuner, tone, audio, notes): keeps it over the page as a small card you can drag, beside any others there"
   },
   "practiceUnpin": "Take off the page",
   "@practiceUnpin": {
@@ -6283,7 +6283,7 @@
   },
   "practicePinOpen": "Open the whole tool",
   "@practicePinOpen": {
-    "description": "Tooltip of the reading (tempo, note, time) on a practice tool’s small card over the page: opens the Practice tools popover on that tool"
+    "description": "Tooltip of the reading (tempo, note, time, or the practice notes) on a practice tool’s small card over the page: opens the Practice tools popover on that tool"
   },
   "practicePinRecording": "Recording",
   "@practicePinRecording": {

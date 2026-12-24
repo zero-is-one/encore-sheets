@@ -51,29 +51,35 @@ class _Document extends Fake implements PdfDocument {
   Future<void> dispose() async {}
 }
 
+/// The zone editor on a one-page score whose zones are [zones].
+Future<ScoreMarks> _open(WidgetTester tester, List<Rect> zones) async {
+  GoogleFonts.config.allowRuntimeFetching = false;
+  Library.shared = Library.sample();
+  ScoreMarks.clearCache();
+  final score = Library.shared.scores.first;
+  void keepOpen() {}
+  final document = scoreDocumentRef(score).resolveListenable()
+    ..addListener(keepOpen)
+    ..setDocument(_Document());
+  addTearDown(() => document.removeListener(keepOpen));
+  final marks = ScoreMarks.of(score.id)..zones[0] = [...zones];
+  await tester.pumpWidget(
+    LocalizedApp(
+      home: Scaffold(
+        body: ZoneEditor(score: score, marks: marks, page: 0, onClose: () {}),
+      ),
+    ),
+  );
+  await tester.pump();
+  return marks;
+}
+
 void main() {
   testWidgets('Undo after deleting a zone puts it back, also once Reset has '
       'found the systems again', (tester) async {
-    GoogleFonts.config.allowRuntimeFetching = false;
-    Library.shared = Library.sample();
-    ScoreMarks.clearCache();
-    final score = Library.shared.scores.first;
-    void keepOpen() {}
-    final document = scoreDocumentRef(score).resolveListenable()
-      ..addListener(keepOpen)
-      ..setDocument(_Document());
-    addTearDown(() => document.removeListener(keepOpen));
     const top = Rect.fromLTWH(0.1, 0.1, 0.8, 0.2);
     const bottom = Rect.fromLTWH(0.1, 0.5, 0.8, 0.2);
-    final marks = ScoreMarks.of(score.id)..zones[0] = [top, bottom];
-    await tester.pumpWidget(
-      LocalizedApp(
-        home: Scaffold(
-          body: ZoneEditor(score: score, marks: marks, page: 0, onClose: () {}),
-        ),
-      ),
-    );
-    await tester.pump();
+    final marks = await _open(tester, const [top, bottom]);
     tester.widget<ZoneBox>(find.byType(ZoneBox).first).onDelete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -87,6 +93,38 @@ void main() {
     await tester.pump();
     expect(marks.zones[0], [top, bottom]);
     expect(find.byType(ZoneBox), findsNWidgets(2));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('A zone touching the next one resizes from anywhere on its '
+      'edge, and the edge stays under the finger', (tester) async {
+    const top = Rect.fromLTWH(0.1, 0.1, 0.8, 0.2);
+    const bottom = Rect.fromLTWH(0.1, 0.3, 0.8, 0.2);
+    final marks = await _open(tester, const [top, bottom]);
+    await tester.tap(find.byType(ZoneBox).first);
+    await tester.pump();
+    final box = tester.getRect(
+      find.byWidgetPredicate((w) => w is ZoneBox && w.selected),
+    );
+    final zone = box.deflate(ZoneBox.reach);
+    final pageHeight = zone.height / 0.2;
+
+    // Off the square in the middle, and on the neighbour's side.
+    final finger = await tester.startGesture(
+      Offset(zone.left + zone.width * 0.3, zone.bottom + 8),
+    );
+    // Far past the smallest size, then back to a little above the start.
+    await finger.moveBy(Offset(0, -zone.height * 2));
+    await tester.pump();
+    await finger.moveBy(Offset(0, zone.height * 2 - pageHeight * 0.05));
+    await tester.pump();
+    await finger.up();
+    await tester.pump();
+
+    expect(marks.zones[0]!.first.top, top.top);
+    expect(marks.zones[0]!.first.bottom, closeTo(0.25, 0.001));
+    expect(marks.zones[0]!.last, bottom);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   });
