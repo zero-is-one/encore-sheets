@@ -243,9 +243,20 @@ abstract final class PageEditTools {
     };
     if (mode == 'auto') _checkPdf(s);
     BackupTools.guard(args, by);
+    final version = documentVersion(s);
     final fitted = mode == 'auto'
         ? await _printed(s, chosen)
         : const <int, Rect>{};
+    // Measuring takes a while: the pages may be others by now.
+    final now = Library.shared.tryById(s.id);
+    if (now == null ||
+        Library.shared.isTrashed(s.id) ||
+        documentVersion(now) != version) {
+      throw ToolError(
+        'The pages of "${s.title}" changed meanwhile, so nothing was '
+        'cropped. Look at them again, then try once more.',
+      );
+    }
     final marks = ScoreMarks.of(s.id);
     const whole = Rect.fromLTRB(0, 0, 1, 1);
     for (final p in chosen) {

@@ -7,8 +7,11 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/ai/ai_models.dart';
 import 'package:encore_sheets/features/ai/ai_store.dart';
 import 'package:encore_sheets/features/ai/mcp_server.dart';
+import 'package:encore_sheets/features/ai/tools/page_edit_tools.dart';
+import 'package:encore_sheets/features/ai/tools/tool_kit.dart';
 import 'package:encore_sheets/features/logbook/practice_log.dart';
 import 'package:encore_sheets/features/pages/page_editor_actions.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
@@ -316,6 +319,29 @@ void main() {
     await ok('crop_pages', {'score_id': score.id, 'mode': 'reset'});
     expect(marks.crops, isEmpty);
     expect(marks.angles, isEmpty);
+  });
+
+  test('crop: pages changed while they are measured are left alone', () async {
+    final crop = PageEditTools.all.firstWhere((t) => t.name == 'crop_pages');
+    final by = AiAssistant(
+      name: 'Claude',
+      token: 'token',
+      connectedAt: DateTime(2026),
+    );
+    final cropping = crop.run({
+      'score_id': score.id,
+      'mode': 'auto',
+      'skip_backup': true,
+    }, by);
+    // Meanwhile the user rearranges them.
+    Library.bumpRevision(score.id);
+    await expectLater(
+      cropping,
+      throwsA(
+        isA<ToolError>().having((e) => e.message, 'why', contains('changed')),
+      ),
+    );
+    expect(ScoreMarks.of(score.id).crops, isEmpty);
   });
 
   test('audio: listed, sent, and downloaded until revoked', () async {
