@@ -294,11 +294,30 @@ class _Printer {
   pw.Widget image(DocImage i, double width, double height) {
     final most = height * (simple ? 0.8 : 0.95);
     final scale = math.min(1.0, math.min(width / i.width, most / i.height));
-    return pw.Image(
+    final (w, h) = (i.width * scale, i.height * scale);
+    pw.Widget whole(double w, double h) => pw.Image(
       pw.MemoryImage(i.bytes),
-      width: i.width * scale,
-      height: i.height * scale,
+      width: w,
+      height: h,
       fit: pw.BoxFit.fill,
+    );
+    final crop = i.crop;
+    if (crop == null) return whole(w, h);
+    // The whole picture, so big that the part shown fills the box.
+    final fullW = w / (1 - crop.left - crop.right);
+    final fullH = h / (1 - crop.top - crop.bottom);
+    return pw.SizedBox(
+      width: w,
+      height: h,
+      child: pw.Stack(
+        children: [
+          pw.Positioned(
+            left: -crop.left * fullW,
+            bottom: -crop.bottom * fullH,
+            child: whole(fullW, fullH),
+          ),
+        ],
+      ),
     );
   }
 

@@ -64,4 +64,12 @@ class MarkDrag {
     _mark = null;
     _from = null;
   }
+
+  /// Page [page] goes, and with it the finger on what was picked up there:
+  /// that's let go. Whether there was any.
+  bool endOn(int page) {
+    if (_mark == null || page != _from) return false;
+    end();
+    return true;
+  }
 }

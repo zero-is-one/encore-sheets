@@ -92,22 +92,27 @@ class MsDetails {
     return library.addCategory(home, name)!.uid;
   }
 
-  /// Adds [groups] (song id → score id) to the library as setlists and
-  /// collections, as chosen. Returns how many setlists were made.
-  int addGroups(MsLibrary ms, Map<int, int> scores) {
-    var setlists = 0;
-    if (choices.has(OtherAppPart.setlists)) {
+  /// Adds the groups of [ms] to the library as setlists and collections, as
+  /// chosen, with [scores] (song id → score id), and notes in [result] how
+  /// many setlists were made. An import that was stopped makes none: they'd
+  /// miss the songs it didn't get to, and importing again would make the
+  /// whole ones beside them.
+  void addGroups(MsLibrary ms, Map<int, int> scores, OtherAppResult result) {
+    final wanted = choices.has(OtherAppPart.setlists);
+    if (wanted && result.cancelled) {
+      result.note(OtherAppNote.setlistsLater, ms.setlists.length);
+    } else if (wanted) {
       for (final g in ms.setlists) {
         final ids = [for (final id in g.songIds) ?scores[id]];
         if (ids.isEmpty) continue;
         library.saveSetlist(
           Setlist(id: 'new', name: g.name, meta: '', scoreIds: ids),
         );
-        setlists++;
+        result.setlists++;
       }
     }
     final as = choices.collectionsAs;
-    if (as == null) return setlists;
+    if (as == null) return;
     final collections = [
       for (final g in ms.collections)
         if (g.name.isNotEmpty)
@@ -148,6 +153,5 @@ class MsDetails {
         // Making a library switches to it: go back to where the user was.
         library.switchLibrary(was);
     }
-    return setlists;
   }
 }

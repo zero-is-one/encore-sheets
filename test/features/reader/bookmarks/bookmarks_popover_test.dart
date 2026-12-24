@@ -107,6 +107,24 @@ void main() {
     expect(went, [18]);
   });
 
+  testWidgets('a search stays in its field as the popover gets wide', (
+    tester,
+  ) async {
+    final id = _nextId--;
+    final all = _songbook();
+    await _pump(tester, all.take(BookmarksPopover.wideFrom).toList(), id: id);
+    final narrow = tester.getSize(find.byType(BookmarksPopover)).width;
+    await tester.enterText(find.byType(TextField), 'dan');
+    await tester.pump();
+    await _pump(tester, all, id: id);
+    expect(
+      tester.getSize(find.byType(BookmarksPopover)).width,
+      greaterThan(narrow),
+    );
+    expect(find.widgetWithText(TextField, 'dan'), findsOneWidget);
+    expect(find.text('Shenandoah'), findsNothing);
+  });
+
   testWidgets('search finds titles, and a number goes to its page', (
     tester,
   ) async {

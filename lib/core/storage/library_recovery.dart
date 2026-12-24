@@ -191,10 +191,22 @@ abstract final class LibraryRecovery {
     ];
   }
 
-  static int get pdfCount => _pdfs().length;
+  /// How many PDFs there are (as far as the folder can be reached).
+  static int get pdfCount => _reached(() => _pdfs().length) ?? 0;
 
   /// Whether there's a damaged database to save for support.
-  static bool get hasDamagedFile => _db.existsSync() && _db.lengthSync() > 0;
+  static bool get hasDamagedFile =>
+      _reached(() => _db.existsSync() && _db.lengthSync() > 0) ?? false;
+
+  /// What [look] finds; null when the library folder can't be reached.
+  static T? _reached<T>(T Function() look) {
+    if (AppStorage.root == null) return null;
+    try {
+      return look();
+    } on FileSystemException {
+      return null;
+    }
+  }
 
   /// Zips the damaged database at [out].
   static Future<void> saveDamaged(File out) {
@@ -243,6 +255,9 @@ abstract final class LibraryRecovery {
       await _unpackDb(zip, to);
       final problem = await LibraryCheck.problemIn(fresh);
       if (problem != null) throw DamagedCopy(problem);
+      if (!await LibraryCheck.hasLibrary(fresh)) {
+        throw const DamagedCopy('no library in it');
+      }
     }, nameFor);
   });
 

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
@@ -76,6 +77,58 @@ void main() {
     expect(await drive().prepare(), isFalse);
     await drive().write('scores/a.pdf', text('a'));
     expect(folders, contains('${root}Music/Encore/scores/'));
+  });
+
+  test('a refused file isn\'t an expired sign-in', () async {
+    var status = 403;
+    final drive = WebDavSyncDrive(
+      server: 'https://nas.example/dav',
+      folder: '/Encore',
+      client: MockClient((r) async => http.Response('', status)),
+    );
+    Matcher fails(DriveProblem p) =>
+        throwsA(isA<DriveError>().having((e) => e.problem, 'problem', p));
+    await expectLater(
+      drive.write('a.pdf', text('a')),
+      fails(DriveProblem.status),
+    );
+    await expectLater(drive.prepare(), fails(DriveProblem.status));
+    await expectLater(
+      drive.write('scores/a.pdf', text('a')),
+      fails(DriveProblem.cantMakeFolder),
+    );
+    status = 401;
+    await expectLater(
+      drive.write('a.pdf', text('a')),
+      fails(DriveProblem.auth),
+    );
+    await expectLater(drive.prepare(), fails(DriveProblem.auth));
+  });
+
+  test('a connection lost halfway an answer is being offline', () async {
+    final tmp = Directory.systemTemp.createTempSync('encore-dav-');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    final drive = WebDavSyncDrive(
+      server: 'https://nas.example/dav',
+      folder: '/Encore',
+      client: MockClient.streaming((r, _) async {
+        Stream<List<int>> body() async* {
+          yield [1, 2, 3];
+          throw http.ClientException('Connection closed', r.url);
+        }
+
+        return http.StreamedResponse(body(), 200);
+      }),
+    );
+    final offline = throwsA(
+      isA<DriveError>().having(
+        (e) => e.problem,
+        'problem',
+        DriveProblem.unreachable,
+      ),
+    );
+    await expectLater(drive.read('library.json'), offline);
+    await expectLater(drive.download('a.pdf', File('${tmp.path}/a')), offline);
   });
 
   for (final (name, etag) in <(String, String? Function(int)?)>[

@@ -204,8 +204,9 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
   @override
   void didUpdateWidget(SetlistDropdown old) {
     super.didUpdateWidget(old);
-    // The reader moved on to another piece.
-    if (widget.slot != old.slot || widget.setlist.id != old.setlist.id) {
+    // The reader moved on to another piece, or reads the setlist as it was
+    // changed since.
+    if (widget.slot != old.slot || !identical(widget.setlist, old.setlist)) {
       // Its slot as saved now: the reader still counts by the order before
       // a change made here.
       _openSlot = _setlist.slotFrom(widget.setlist, widget.slot);
@@ -245,7 +246,8 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
       }
       _order = _setlist.scoreIds;
     });
-    if (!_saving && _changed) widget.onEdited(_openSlot);
+    // Shut, it only knows the piece it was last shown on.
+    if (!_saving && _changed && popoverShown) widget.onEdited(_openSlot);
   }
 
   /// Every playable piece, numbered in running order.

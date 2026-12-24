@@ -8721,6 +8721,44 @@
   "@backupFileGoesIn": {
     "description": "Save a backup file page: small all-caps heading over the switches."
   },
+  "backupPlaceTaken": "“{place}” already saves there. Choose another place.",
+  "@backupPlaceTaken": {
+    "description": "Backup dialog, note when the user chose a folder or signed in to an account that another backup place uses.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "backupEarlierKept": "The backup that was there is now here: {path}",
+  "@backupEarlierKept": {
+    "description": "Save a backup file page, after backupFailed: the new file couldn't be written over an earlier one, which couldn't be put back there either.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "/Users/anna/Documents/Encore backup (earlier).zip"
+      }
+    }
+  },
+  "backupFileThere": "Replace “{name}”?",
+  "@backupFileThere": {
+    "description": "Backup dialog, saving a backup file: title of the question asked when the folder has a file of that name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Before the concert.zip"
+      }
+    }
+  },
+  "backupFileThereBody": "A file with that name is already there. This backup takes its place.",
+  "@backupFileThereBody": {
+    "description": "Under backupFileThere."
+  },
+  "backupFileThereReplace": "Replace",
+  "@backupFileThereReplace": {
+    "description": "The button that confirms backupFileThere."
+  },
   "backupSaveFileGo": "Save file · {size}",
   "@backupSaveFileGo": {
     "description": "Save a backup file page: button, with the file’s size.",
@@ -10414,6 +10452,18 @@
   "saveWarningFreeUp": "Free up space",
   "@saveWarningFreeUp": {
     "description": "Button on the bar that says changes aren't saved because the storage is full, and the title of the window it opens, where older backups can be deleted."
+  },
+  "closeUnsavedTitle": "Your latest changes aren’t saved",
+  "@closeUnsavedTitle": {
+    "description": "Title of the question on a Mac or Windows computer when the app was closed but the latest changes couldn't be saved. Below it are closeUnsavedBody and the buttons commonRetry and closeUnsavedAnyway."
+  },
+  "closeUnsavedBody": "They couldn’t be saved, so Encore stayed open. If you close it anyway, they’re lost.",
+  "@closeUnsavedBody": {
+    "description": "Under closeUnsavedTitle: why the app is still open, and what closing it does."
+  },
+  "closeUnsavedAnyway": "Close anyway",
+  "@closeUnsavedAnyway": {
+    "description": "Button under closeUnsavedBody: closes the app without saving the latest changes. Keep short."
   },
   "freeUpBackups": "{count, plural, =0{There are no backups on this device.} =1{1 backup on this device takes {size}.} other{{count} backups on this device take {size}.}}",
   "@freeUpBackups": {
@@ -12150,6 +12200,10 @@
       }
     }
   },
+  "importOtherNoteSetlistsLater": "The setlists were not added. Import the backup again to add them.",
+  "@importOtherNoteSetlistsLater": {
+    "description": "Import from another app’s backup, list of what was left out after the user stopped it part way: setlists are only made once every score is in, so that none is made with scores missing."
+  },
   "importOtherAddedToExisting": "{count, plural, =1{1 score was already in your library: the parts you chose were added to it, leaving out any it already had.} other{{count} scores were already in your library: the parts you chose were added to them, leaving out any they already had.}}",
   "@importOtherAddedToExisting": {
     "description": "Import from another app’s backup, after it finished: scores that were already in the library got the ticked markings, bookmarks, audio and categories; ones they already had (from an earlier import) were not added twice.",
@@ -12345,6 +12399,20 @@
       "total": {
         "type": "int",
         "example": "5"
+      }
+    }
+  },
+  "cloudBrowseFileFailed": "Couldn’t download {name}. {error}",
+  "@cloudBrowseFileFailed": {
+    "description": "Cloud file browser: one of the ticked files could not be downloaded. {name} is its file name, {error} a plain sentence saying what went wrong.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sonata.pdf"
+      },
+      "error": {
+        "type": "String",
+        "example": "The server can’t be reached."
       }
     }
   },
@@ -12769,6 +12837,16 @@
       "error": {
         "type": "String",
         "example": "PlatformException(photo_access_denied)"
+      }
+    }
+  },
+  "scanPhotoSkipped": "Skipped {name}: it couldn’t be read",
+  "@scanPhotoSkipped": {
+    "description": "Scan screen: toast when a chosen photo is in a format the app can’t read. {name} is the file’s name (several, with commas between, when more photos couldn’t be read).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "IMG_1234.heic"
       }
     }
   },
@@ -13882,6 +13960,24 @@
       }
     }
   },
+  "syncLogHeldBook": "“{book}” isn’t synced: its pages are different on the two sides, and some of its pieces are only on one side ({side}): {pieces}. Delete those pieces there, sync, then make them again.",
+  "@syncLogHeldBook": {
+    "description": "Sync screen above the lanes, and the sync status log: a songbook stays as it is on both sides. One side has other pages than the other, and pieces (cut from the book's PDF) that only one side has can't be placed on the new pages. Side is where the pieces are, such as This device; pieces lists the first few titles.",
+    "placeholders": {
+      "book": {
+        "type": "String",
+        "example": "Real Book"
+      },
+      "side": {
+        "type": "String",
+        "example": "This device"
+      },
+      "pieces": {
+        "type": "String",
+        "example": "Waltz, Polka"
+      }
+    }
+  },
   "syncLogMatched": "Found that {title} is the same piece on both sides",
   "@syncLogMatched": {
     "description": "Status log line: two scores with different ids were matched by their identical PDF.",
@@ -14492,6 +14588,10 @@
   "@syncNotVisible": {
     "description": "Device sync, host over Bluetooth: not discoverable."
   },
+  "syncBluetoothOff": "Bluetooth is off or not allowed",
+  "@syncBluetoothOff": {
+    "description": "Device sync over Bluetooth, on both devices: Bluetooth is turned off, or the app may not use it. A Try again button follows."
+  },
   "syncWantsToConnect": "{name} wants to sync",
   "@syncWantsToConnect": {
     "description": "Device sync, host: a device asks to connect.",
@@ -14715,6 +14815,10 @@
   "syncErrRefused": "The other device refused.",
   "@syncErrRefused": {
     "description": "Sync error."
+  },
+  "syncErrOtherDevice": "The sync stopped on the other device. Its screen shows why.",
+  "@syncErrOtherDevice": {
+    "description": "Sync error on the joining device: the sync failed or was stopped on the other device, whose screen shows the reason."
   },
   "syncErrBusy": "The other device is busy with another sync.",
   "@syncErrBusy": {

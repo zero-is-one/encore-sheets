@@ -127,7 +127,9 @@ class PlacePage extends StatelessWidget {
             ] else
               _SaveTo(
                 place: place,
-                onTap: PlaceDrives.canChooseFolder ? _chooseFolder : null,
+                onTap: PlaceDrives.canChooseFolder
+                    ? () => unawaited(_chooseFolder(l10n))
+                    : null,
               ),
           ],
         ),
@@ -159,8 +161,10 @@ class PlacePage extends StatelessWidget {
       builder: (context) => ServiceList(
         title: context.l10n.backupInCloud,
         used: usedAccounts(),
-        onAccount: (a) {
-          BackupPlaces.shared.move(id, (kind: PlaceKind.cloud, ref: a.id));
+        onAccount: (a) async {
+          final where = (kind: PlaceKind.cloud, ref: a.id);
+          if (await placeTaken(nav, context.l10n, where, but: id)) return;
+          BackupPlaces.shared.move(id, where);
           unawaited(LibraryRestore.shared.resume());
           nav.pop();
           unawaited(nav.finder.look());
@@ -169,11 +173,13 @@ class PlacePage extends StatelessWidget {
     ),
   ));
 
-  Future<void> _chooseFolder() async {
+  Future<void> _chooseFolder(AppLocalizations l10n) async {
     final path = await getDirectoryPath();
     final kind = BackupPlaces.shared.byId(id)?.kind;
     if (path == null || kind == null) return;
-    BackupPlaces.shared.move(id, (kind: kind, ref: path));
+    final where = (kind: kind, ref: path);
+    if (await placeTaken(nav, l10n, where, but: id)) return;
+    BackupPlaces.shared.move(id, where);
     unawaited(LibraryRestore.shared.resume());
     unawaited(nav.finder.look());
   }

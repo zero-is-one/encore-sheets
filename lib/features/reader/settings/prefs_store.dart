@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -79,8 +81,15 @@ abstract final class PrefsStore {
     );
   }
 
-  /// Writes every preference (soon; see [AppStorage.write]).
-  static void save() => AppStorage.write('prefs', toJson());
+  /// Writes every preference (soon; see [AppStorage.write]), unless they're
+  /// saved as they are: each flush asks, and a write counts as a change to
+  /// back up.
+  static void save() {
+    final now = jsonEncode(toJson());
+    if (now == jsonEncode(AppStorage.read('prefs'))) return;
+    // Its own copy, which later changes don't reach.
+    AppStorage.write('prefs', (jsonDecode(now) as Map).cast());
+  }
 
   static Map<String, Object?> toJson() => {
     'reader': readerToJson(ReaderPrefs.shared),

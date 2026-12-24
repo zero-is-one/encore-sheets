@@ -8,6 +8,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../cloud/sync_drive.dart';
+import '../model/sync_event.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
 import '../run/sync_session.dart';
@@ -18,6 +20,7 @@ import 'shore_parts.dart';
 import 'shores_bars.dart';
 import 'status_log.dart';
 import 'sync_prefs.dart';
+import 'sync_texts.dart';
 
 export 'shores_bars.dart' show confirmCancelSync;
 
@@ -38,6 +41,8 @@ class ShoresView extends StatefulWidget {
     required this.otherIcon,
     this.prefs,
     this.onAgain,
+    this.onSignIn,
+    this.onNothing,
     this.seesAllFiles = true,
     super.key,
   });
@@ -56,6 +61,12 @@ class ShoresView extends StatefulWidget {
 
   /// "Sync again" after a sync ended (null: prepare this session again).
   final VoidCallback? onAgain;
+
+  /// Signs the account in again, offered when the sync failed for that.
+  final VoidCallback? onSignIn;
+
+  /// Done, with nothing to sync: another device waits to hear it.
+  final VoidCallback? onNothing;
 
   /// Narrower than this, the shores sit above the lanes.
   static const stackBelow = 1000.0;
@@ -224,19 +235,26 @@ class _ShoresViewState extends State<ShoresView> {
             ),
           ),
         ),
-      if (!reading && plan.keptInk.isNotEmpty)
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Text(
-              l10n.syncKeptInkPreview(plan.keptInk.length),
-              style: EncoreText.sans(
-                size: TextSize.callout,
-                color: EncoreColors.amber,
+      if (!reading)
+        for (final note in [
+          if (plan.keptInk.isNotEmpty)
+            l10n.syncKeptInkPreview(plan.keptInk.length),
+          for (final e in plan.log)
+            if (e.kind == SyncEventKind.heldBook)
+              l10n.eventText(e, _s.peer.name),
+        ])
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                note,
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  color: EncoreColors.amber,
+                ),
               ),
             ),
           ),
-        ),
       const SliverToBoxAdapter(child: SizedBox(height: 12)),
       if (_s.phase == SyncPhase.failed && plan == null)
         SliverFillRemaining(child: _log())
@@ -381,16 +399,31 @@ class _ShoresViewState extends State<ShoresView> {
             onChanged: _set,
           ),
         ),
-        AmberButton(
-          label: !ready
-              ? l10n.syncReadingShort
-              : none
-              ? (_s.mayFindMore ? l10n.syncTitle : l10n.syncNothingToSync)
-              : l10n.syncChangesButton(changes + waiting),
-          icon: TablerIcons.refresh,
-          height: 52,
-          onTap: ready && (!none || _s.mayFindMore) ? _sync : null,
-        ),
+        if (_s.upToDate && widget.onNothing != null) ...[
+          Text(
+            l10n.syncNothingToSync,
+            style: EncoreText.sans(
+              size: TextSize.body,
+              color: EncoreColors.emerald,
+            ),
+          ),
+          AmberButton(
+            label: l10n.commonDone,
+            icon: TablerIcons.check,
+            height: 52,
+            onTap: widget.onNothing,
+          ),
+        ] else
+          AmberButton(
+            label: !ready
+                ? l10n.syncReadingShort
+                : none
+                ? (_s.mayFindMore ? l10n.syncTitle : l10n.syncNothingToSync)
+                : l10n.syncChangesButton(changes + waiting),
+            icon: TablerIcons.refresh,
+            height: 52,
+            onTap: ready && (!none || _s.mayFindMore) ? _sync : null,
+          ),
       ],
     );
   }
@@ -432,12 +465,27 @@ class _ShoresViewState extends State<ShoresView> {
                 ),
               ),
           ],
-          AmberButton(
-            label: l10n.syncAgain,
-            icon: TablerIcons.refresh,
-            height: 52,
-            onTap: _again,
-          ),
+          if (_s.failure case DriveError(problem: DriveProblem.auth)
+              when widget.onSignIn != null) ...[
+            SoftButton(
+              label: l10n.syncAgain,
+              icon: TablerIcons.refresh,
+              height: 52,
+              onTap: _again,
+            ),
+            AmberButton(
+              label: l10n.syncSignInAgain,
+              icon: TablerIcons.login,
+              height: 52,
+              onTap: widget.onSignIn,
+            ),
+          ] else
+            AmberButton(
+              label: l10n.syncAgain,
+              icon: TablerIcons.refresh,
+              height: 52,
+              onTap: _again,
+            ),
         ],
       ),
     };

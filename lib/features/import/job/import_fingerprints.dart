@@ -55,6 +55,22 @@ class ImportFingerprints {
     return null;
   }
 
+  /// The uids of the scores remembered by a fingerprint, [between] and a
+  /// name, by fingerprint and name: also of those deleted since.
+  Map<String, Map<String, String>> uidsByName(String between) {
+    final out = <String, Map<String, String>>{};
+    for (final MapEntry(:key, value: uid) in _uids.entries) {
+      final at = key.indexOf(between);
+      if (at < 0) continue;
+      (out[key.substring(0, at)] ??= {})[key.substring(at + between.length)] =
+          uid;
+    }
+    return out;
+  }
+
+  /// The uids of the scores remembered as made from something.
+  Set<String> get remembered => _uids.values.toSet();
+
   /// [known], or else the score holding a PDF identical to [pdf] if
   /// given.
   Future<Score?> find(String fingerprint, {List<int>? pdf}) async {
@@ -131,15 +147,30 @@ class ImportFingerprints {
     }
   }
 
-  /// The SHA-1 of the PDF put together from [fingerprint], when it was
-  /// remembered (null: imported before it was).
-  String? madePdf(String fingerprint) => _uids['$fingerprint pdf'];
+  /// The SHA-1 of the PDF put together from [fingerprint] for [score], when
+  /// it was remembered (null: imported before it was).
+  String? madePdf(String fingerprint, Score score) =>
+      _uids['$fingerprint pdf ${score.uid}'] ??
+      // Before several scores could be made from one.
+      (_uids[fingerprint] == score.uid ? _uids['$fingerprint pdf'] : null);
 
   /// Remembers that [score] was made from [fingerprint]; put together from
-  /// it, also the SHA-1 of the PDF that [made].
-  void remember(String fingerprint, Score score, {String? made}) {
-    _uids[fingerprint] = score.uid;
-    if (made != null) _uids['$fingerprint pdf'] = made;
+  /// it, also the SHA-1 of the PDF that [made]. [also]: other names to
+  /// find it by, where several scores are made from one fingerprint.
+  void remember(
+    String fingerprint,
+    Score score, {
+    String? made,
+    List<String> also = const [],
+  }) {
+    for (final key in [fingerprint, ...also]) {
+      _uids[key] = score.uid;
+    }
+    if (made != null) {
+      _uids['$fingerprint pdf'] = _uids['$fingerprint pdf ${score.uid}'] = made;
+    } else {
+      _uids.remove('$fingerprint pdf');
+    }
     AppStorage.write(_doc, Map.of(_uids));
   }
 }

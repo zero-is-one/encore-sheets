@@ -77,7 +77,13 @@ class BackupPlaces extends ChangeNotifier {
   String? _running;
   bool _stop = false;
 
+  /// The save under way was stopped only for a [hold] that leaves the
+  /// library alone: it's made again after it. The one that is to be.
+  bool _yields = false;
+  _Job? _again;
+
   int _held = 0;
+  int _chosen = 0;
   int _doneBytes = 0;
   int _totalBytes = 0;
   Future<void>? _working;
@@ -141,16 +147,46 @@ class BackupPlaces extends ChangeNotifier {
   /// may have changed it).
   void load() {
     _readSettings();
-    var noted = _noteReplaced();
-    if (!LibraryCheck.suspect) {
-      for (final p in _places) {
-        if (p.problem != PlaceProblem.damaged) continue;
-        // Found sound again, or repaired, at launch.
-        p.problem = null;
-        noted = true;
-      }
+    final noted = [_noteReplaced(), _noteSound(), _noteSignedIn().isNotEmpty];
+    if (noted.contains(true)) _save();
+  }
+
+  /// Clears what each place says of damage once the library was found sound
+  /// again, or repaired, at launch, or another took its place. Whether one
+  /// did.
+  bool _noteSound() {
+    if (LibraryCheck.suspect) return false;
+    var noted = false;
+    for (final p in _places) {
+      if (p.problem != PlaceProblem.damaged) continue;
+      p.problem = null;
+      noted = true;
     }
-    if (noted) _save();
+    return noted;
+  }
+
+  /// Clears what each place says of signing in again once its account was,
+  /// from wherever that was done. Which did.
+  List<BackupPlace> _noteSignedIn() {
+    return [
+      for (final p in _places)
+        if (p.problem == PlaceProblem.signedOut &&
+            p.kind == PlaceKind.cloud &&
+            CloudAccounts.shared.byId(p.where.ref)?.signedOut == false)
+          p..problem = null,
+    ];
+  }
+
+  /// An account changed: the places that waited for it go on.
+  void _accountsChanged() {
+    final back = _noteSignedIn();
+    if (back.isEmpty) return;
+    // However short ago it was tried without.
+    for (final p in back) {
+      _timing.forget(p.id);
+    }
+    _save();
+    _saveDue(retry: true);
   }
 
   /// Notes in each place the copy to keep for each time the library was
@@ -212,6 +248,25 @@ class BackupPlaces extends ChangeNotifier {
     _save();
   }
 
+  /// The place that saves to [where] already, whichever way it's named;
+  /// [but] isn't looked at. Each place clears the older copies it doesn't
+  /// keep itself: two may not share a folder.
+  Future<BackupPlace?> placeAt(BackupWhere where, {String? but}) async =>
+      (await _sharing(where, but)).firstOrNull;
+
+  Future<List<BackupPlace>> _sharing(BackupWhere where, String? but) async {
+    final out = <BackupPlace>[];
+    for (final p in [..._places]) {
+      if (p.id == but) continue;
+      try {
+        if (await PlaceDrives.same(p.where, where)) out.add(p);
+      } on Object catch (e) {
+        debugPrint('Could not compare backup folders: $e');
+      }
+    }
+    return out;
+  }
+
   /// Backs up to [where] too from now on, starting now. The place it is
   /// already, if there's one.
   BackupPlace add(BackupWhere where) {
@@ -240,7 +295,7 @@ class BackupPlaces extends ChangeNotifier {
 
   /// Stops backing up to the place [id]. The backups there are kept.
   void remove(String id) {
-    if (_running == id) _stop = true;
+    if (_running == id) _halt();
     _dropJobs((j) => j.place == id);
     _places = [
       for (final p in _places)
@@ -275,11 +330,13 @@ class BackupPlaces extends ChangeNotifier {
   }
 
   /// Backs the place [id] up to [where] from now on: another account, or
-  /// another folder. What's in the old one is kept.
+  /// another folder. What's in the old one is kept. Not where another place
+  /// is ([placeAt] says so first).
   void move(String id, BackupWhere where) {
     final p = byId(id);
     if (p == null) return;
-    if (_running == id) _stop = true;
+    if (_places.any((o) => o.id != id && o.where == where)) return;
+    if (_running == id) _halt();
     if (p.where != where) {
       p
         ..where = where
@@ -367,7 +424,7 @@ class BackupPlaces extends ChangeNotifier {
   /// Stops the first backup of the place [id] after the file being
   /// uploaded (or before it began), until [resume].
   void pause(String id) {
-    if (_running == id) _stop = true;
+    if (_running == id) _halt();
     _dropJobs((j) => j.place == id);
     byId(id)?.paused = true;
     _save();
@@ -387,8 +444,14 @@ class BackupPlaces extends ChangeNotifier {
 
   /// Stops after the file being uploaded, to go on later.
   void stop() {
-    _stop = true;
+    _halt();
     _dropJobs((_) => true);
+  }
+
+  /// Stops the save under way for good.
+  void _halt() {
+    _stop = true;
+    _yields = false;
   }
 
   void _dropJobs(bool Function(_Job j) which) {
@@ -401,10 +464,17 @@ class BackupPlaces extends ChangeNotifier {
 
   /// Runs [f] with nothing being saved: a restore replaces the files a
   /// save would read, and afterwards every place has changes to come
-  /// ([changed] false: the library itself isn't touched).
+  /// ([changed] false: the library itself isn't touched, and a save it
+  /// stopped is made again).
   Future<T> hold<T>(Future<T> Function() f, {bool changed = true}) async {
     _held++;
-    _stop = true;
+    if (changed) {
+      _halt();
+      // It was asked for the library that goes now.
+      if (_again case final j?) _dropJobs((k) => k.done == j.done);
+    } else if (_running != null && !_stop) {
+      _stop = _yields = true;
+    }
     try {
       await _working;
       return await f();
@@ -417,11 +487,16 @@ class BackupPlaces extends ChangeNotifier {
             ..changes += 1;
         }
         _noteReplaced();
+        _noteSound();
         _save();
       }
       unawaited(_work());
     }
   }
+
+  /// A copy is being looked at to restore it ([on]), or no longer: nothing
+  /// is saved by itself meanwhile, as that could replace it.
+  void choosing({required bool on}) => _chosen += on ? 1 : -1;
 
   Future<void> _work() =>
       _working ??= _drain().whenComplete(() => _working = null);
@@ -437,6 +512,12 @@ class BackupPlaces extends ChangeNotifier {
       } on Object catch (e) {
         debugPrint('Backup failed: $e');
       }
+      final again = _yields && !ok;
+      _yields = false;
+      if (again) {
+        _jobs.insert(0, _again = job);
+        continue;
+      }
       if (!job.done.isCompleted) job.done.complete(ok);
     }
   }
@@ -451,6 +532,14 @@ class BackupPlaces extends ChangeNotifier {
       // it takes may be what they lack.
       !SaveTrouble.shared.unsaved;
 
+  /// Throws a [NeedsWifi] when there's only mobile data, and [job] may not
+  /// use it for [place].
+  Future<void> _checkWifi(BackupPlace place, _Job job) async {
+    if (place.kind != PlaceKind.cloud || job.cellular) return;
+    if ((byId(place.id) ?? place).cellular) return;
+    if (await _metered()) throw const NeedsWifi();
+  }
+
   Future<bool> _run(_Job job) async {
     final place = byId(job.place);
     final resumed = _resumed.remove(job.place);
@@ -461,7 +550,9 @@ class BackupPlaces extends ChangeNotifier {
       return false;
     }
     _running = place.id;
-    _stop = false;
+    _timing.began(place.id);
+    _stop = _yields = false;
+    _again = null;
     _doneBytes = _totalBytes = 0;
     if (resumed && place.problem != null) {
       place.problem = null;
@@ -478,21 +569,21 @@ class BackupPlaces extends ChangeNotifier {
       if (LibraryCheck.suspect) {
         // What's there is the last good copy.
         problem = PlaceProblem.damaged;
-      } else if (place.kind == PlaceKind.cloud &&
-          !place.cellular &&
-          !job.cellular &&
-          await _metered()) {
-        problem = PlaceProblem.needsWifi;
       } else {
+        await _checkWifi(place, job);
         final folder = await openFolder(where);
+        final sharing = await _sharing(where, place.id);
         for (var again = 2; ; again--) {
           try {
             made = await uploadBackup(
               folder: folder,
               lock: lock,
               place: place,
+              sharing: sharing,
               keep: job.keep,
               stopped: () => _stop,
+              // Wi-Fi may go while it's saved.
+              beforeFile: () => _checkWifi(place, job),
               onRead: () {
                 // The other places lack what changed since the last look,
                 // too.
@@ -517,6 +608,7 @@ class BackupPlaces extends ChangeNotifier {
     } on Object catch (e) {
       debugPrint('Could not back up: $e');
       problem = PlaceProblem.of(e);
+      _yields = false;
       if (problem == PlaceProblem.signedOut && where.kind == PlaceKind.cloud) {
         CloudAccounts.shared.setSignedOut(where.ref, true);
       }
@@ -542,6 +634,7 @@ class BackupPlaces extends ChangeNotifier {
         ..skipped = made.skipped
         ..changed = AppStorage.revision != readAt || p.changes != changes
         ..problem = null;
+      _timing.began(p.id);
     } else if (problem != null) {
       p.problem = problem;
     }
@@ -555,6 +648,7 @@ class BackupPlaces extends ChangeNotifier {
   Timer? _tick;
   AppLifecycleListener? _lifecycle;
   StreamSubscription<List<ConnectivityResult>>? _network;
+  bool _listens = false;
 
   /// Saves changes from now on: those from last time a minute after
   /// launch, so opening the app goes first, then each a moment after it's
@@ -571,6 +665,8 @@ class BackupPlaces extends ChangeNotifier {
       _saveDue(retry: true);
       _tick = Timer.periodic(const Duration(seconds: 5), (_) => _saveDue());
     });
+    if (!_listens) CloudAccounts.shared.addListener(_accountsChanged);
+    _listens = true;
     try {
       _network ??= Connectivity().onConnectivityChanged.listen((r) {
         if (!PlaceDrives.mobileOnly(r) &&
@@ -603,7 +699,12 @@ class BackupPlaces extends ChangeNotifier {
   /// kept a place from being reached may have passed.
   void _saveDue({bool away = false, bool retry = false}) {
     _noteChanges();
-    if (_held > 0 || _running != null || !_ready) return;
+    if (retry) {
+      for (final p in _places) {
+        if (p.problem != null || p.id == _running) _timing.ask(p.id);
+      }
+    }
+    if (_held + _chosen > 0 || _running != null || !_ready) return;
     for (final p in _places) {
       if (!p.changed || p.paused || p.manual) continue;
       if (accountOf(p.where)?.signedOut ?? false) continue;
@@ -639,6 +740,8 @@ class BackupPlaces extends ChangeNotifier {
     _lifecycle = null;
     unawaited(_network?.cancel());
     _network = null;
+    CloudAccounts.shared.removeListener(_accountsChanged);
+    _listens = false;
     _places = [_device()];
     _read.clear();
     _prompted = false;

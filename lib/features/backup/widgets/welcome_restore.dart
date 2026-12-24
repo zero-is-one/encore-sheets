@@ -128,8 +128,14 @@ class _WelcomeRestoreState extends State<WelcomeRestore> {
     } on Object catch (e) {
       debugPrint('Could not restore: $e');
       if (!mounted) return;
+      // Another may have taken its place since: chosen anew, from what's
+      // there now.
+      final lost = e is BackupFileLost;
+      if (lost) await _look(where);
+      if (!mounted) return;
       setState(() {
-        _error = e;
+        if (!lost || _error == null) _error = e;
+        _listing = lost;
         _step = _Step.found;
       });
       widget.onBusy?.call(false);
@@ -256,7 +262,9 @@ class _WelcomeRestoreState extends State<WelcomeRestore> {
     ),
     BackupButtons([
       softButton(l10n.cloudPromptLater, widget.onCancel),
-      amberButton(l10n.backupRestore, () => unawaited(_restore())),
+      // Not the newest one, unasked, in place of a lost one.
+      if (!_listing || _error == null)
+        amberButton(l10n.backupRestore, () => unawaited(_restore())),
     ]),
   ];
 

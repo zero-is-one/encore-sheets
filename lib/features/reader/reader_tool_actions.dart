@@ -88,7 +88,7 @@ extension _ToolActions on _ReaderScreenState {
   /// Practice button may be out of sight.
   Future<void> _recordTake() async {
     // It would go with the score when the session ends.
-    if (_sharedOnly(_score)) return;
+    if (_sharedOnly(_score) || !audioEditable) return;
     final l10n = context.l10n;
     final audio = _practice.audio;
     if (audio.startingRecording) return;

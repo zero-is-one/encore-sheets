@@ -114,7 +114,8 @@ class _Row extends StatelessWidget {
                 ),
               ),
             ),
-          _more(l10n),
+          // Where audio can't be changed, only its file can be shared.
+          if (audioEditable || source.path != null) _more(l10n),
         ],
       ),
     );

@@ -16,7 +16,7 @@ import '../run/peer_memory.dart';
 import '../run/peer_records.dart';
 import '../run/staging.dart';
 import '../run/sync_learning.dart';
-import '../run/sync_peer.dart' show SyncCancelled;
+import '../run/sync_peer.dart' show SyncCancelled, SyncConflict;
 import 'connection.dart';
 import 'discovery.dart';
 import 'protocol.dart';
@@ -173,6 +173,7 @@ class DeviceJoiner extends ChangeNotifier {
           SyncEvent(
             kind,
             name: m['n'] as String? ?? '',
+            pieces: m['pieces'] as String? ?? '',
             // The host's "here" is the other side here.
             side: side?.other,
             lane: Lane.values.asNameMap()[m['l']],
@@ -190,6 +191,13 @@ class DeviceJoiner extends ChangeNotifier {
         if (ok) {
           progress = 1;
           PeerRecords.synced(_peerId, name: hostName, scores: 0, twoWay: false);
+        } else {
+          // An older host doesn't say why.
+          failure = switch (m['why']) {
+            'cancelled' => const SyncCancelled(),
+            'conflict' => const SyncConflict(),
+            _ => const DeviceError(DeviceProblem.ended),
+          };
         }
         unawaited(_close());
     }

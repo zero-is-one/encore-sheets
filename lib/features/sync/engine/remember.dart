@@ -21,6 +21,7 @@ SyncMemory remembered({
   required SyncOptions options,
   required SyncPlan plan,
 }) {
+  before = before == null ? null : withoutCleared(before, plan);
   final out = SyncMemory();
   final onlyWritten =
       options.direction != SyncDirection.twoWay ||
@@ -58,10 +59,22 @@ SyncMemory remembered({
       }) {
         final key = a[name];
         if (key != null && key == b[name]) next[name] = key;
+        if (SyncMemory.trackParts[name] case final parts?) {
+          next
+            ..removeWhere((name, _) => name.startsWith('$parts/'))
+            ..addAll(rememberedParts(parts, next[name], [a, b, old]));
+        }
       }
       next
         ..removeWhere((name, _) => name.startsWith('${section.name}/'))
         ..addAll(rememberedPieces(section.name, old: old, a: a, b: b));
+      if (section == ScoreSection.details) {
+        const parts = SyncMemory.markParts;
+        final whole = next['${section.name}/marks'];
+        next
+          ..removeWhere((name, _) => name.startsWith('$parts/'))
+          ..addAll(rememberedParts(parts, whole, [a, b, old]));
+      }
     }
     if (next.isNotEmpty) out.scores[uid] = next;
   }
@@ -72,10 +85,19 @@ SyncMemory remembered({
     final settled =
         options.groups &&
         (options.notes || !name.startsWith('${GroupKind.setlist.name}/')) &&
-        (!onlyWritten || writtenGroups.contains(name));
+        (!onlyWritten || writtenGroups.contains(SyncMemory.groupOf(name)));
     final value = settled && key == theirs ? key : before?.groups[name];
     if (value != null) out.groups[name] = value;
-    if (options.groups && (!onlyWritten || writtenGroups.contains(name))) {
+    if (SyncMemory.isFolders(name)) {
+      out.groups.addAll(
+        rememberedParts(name, value, [
+          here.groups,
+          there.groups,
+          before?.groups,
+        ]).cast(),
+      );
+    } else if (options.groups &&
+        (!onlyWritten || writtenGroups.contains(name))) {
       out.groups.addAll(
         rememberedPieces(
           name,
@@ -92,6 +114,32 @@ SyncMemory remembered({
     }
   }
   return out;
+}
+
+/// [known] for a side that deleted a library [plan] puts back: what that
+/// cleared on its scores and setlists isn't a change to them, also when they
+/// don't get it back yet (it was left out).
+SyncMemory withoutCleared(SyncMemory known, SyncPlan plan) {
+  if (plan.clearedParts.isEmpty) return known;
+  final scores = {
+    for (final MapEntry(key: uid, value: parts) in known.scores.entries)
+      uid: {...parts},
+  };
+  for (final part in plan.clearedParts) {
+    final section = part.substring(0, part.indexOf('/'));
+    for (final parts in scores.values) {
+      if (parts.remove(part) != null) parts.remove(section);
+    }
+  }
+  final groups = {...known.groups};
+  for (final MapEntry(key: uid, value: place) in plan.clearedPlaces.entries) {
+    final name = SyncMemory.groupPart(GroupKind.setlist, uid);
+    if (!groups.containsKey('$name/place')) continue;
+    groups
+      ..remove(name)
+      ..['$name/place'] = place;
+  }
+  return SyncMemory(scores: scores, groups: groups);
 }
 
 /// Puts the annotations of one score in [next], page by page: what [a] and

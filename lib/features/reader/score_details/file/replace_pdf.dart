@@ -131,7 +131,17 @@ Future<EarlierVersion?> replaceScorePdf(
             now,
             settle: undoToastDuration + const Duration(seconds: 1),
           );
-    await Library.shared.replacePdf(now, to.bytes);
+    final revision = Library.revisionOf(now.id);
+    try {
+      await Library.shared.replacePdf(now, to.bytes);
+    } on Object {
+      // Nothing was replaced: a copy of what's there needn't push out an
+      // older version.
+      if (before != null && Library.revisionOf(now.id) == revision) {
+        EarlierVersions.shared.remove(before);
+      }
+      rethrow;
+    }
     PdfSources.shared.replaced(now.uid, to.source.copyWith(at: DateTime.now()));
     final order = matchedPages(old: now.pages, pages: to.pages, shift: shift);
     ScoreInk.of(now.id).remapPages(order);
@@ -145,7 +155,7 @@ Future<EarlierVersion?> replaceScorePdf(
     }
     ScoreMarks.of(now.id)
       ..dropMeasured()
-      ..remapPages(order);
+      ..remapPages(order, had: now.pages);
     PracticeCues.remapPages(now.id, order);
     return before;
   } finally {

@@ -40,6 +40,31 @@ abstract final class PlaceDrives {
     }
   }
 
+  /// Whether backups to [a] and [b] go, or may go, in one folder.
+  static Future<bool> same(BackupWhere a, BackupWhere b) async {
+    if (a == b) return true;
+    if (a.kind == PlaceKind.cloud || b.kind == PlaceKind.cloud) return false;
+    final at = await _mayBe(a);
+    return (await _mayBe(b)).any(at.contains);
+  }
+
+  /// The folders [where]'s backups may be in, without a look on the disk:
+  /// a drive that isn't there now can be tomorrow.
+  static Future<Set<String>> _mayBe(BackupWhere where) async {
+    final chosen = where.ref.isEmpty
+        ? await deviceFolder('')
+        : Directory(where.ref);
+    return {
+      for (final d in [chosen, if (where.ref.isNotEmpty) _ownFolder(chosen)])
+        _key(d),
+    };
+  }
+
+  static String _key(Directory d) {
+    final path = d.absolute.uri.normalizePath().toFilePath();
+    return Platform.isWindows ? path.toLowerCase() : path;
+  }
+
   /// The backups' folder in [chosen], or [chosen] itself when it is one.
   static Directory _ownFolder(Directory chosen) =>
       chosen.uri.pathSegments.where((s) => s.isNotEmpty).lastOrNull ==

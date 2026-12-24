@@ -174,6 +174,7 @@ class ScoreAudio extends ChangeNotifier {
   /// goes on. False when the microphone can't be used: nothing is recorded
   /// then. A second tap while the microphone opens changes nothing.
   Future<bool> toggleRecording() async {
+    if (!audioEditable) return false;
     if (_startingRecording) return true;
     if (recording case final length?) {
       _clock?.cancel();

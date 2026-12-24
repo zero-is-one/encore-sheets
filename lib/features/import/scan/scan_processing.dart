@@ -6,18 +6,111 @@ import 'package:image/image.dart' as img;
 import 'scan_models.dart';
 
 /// The page found in a photo: its corners (see [pageCorners];
-/// [detectedCorners] when no page stands out), and the upright photo's
+/// [wholePhotoCorners] when no page stands out), and the upright photo's
 /// width over its height.
 typedef FoundPage = ({List<Offset> corners, double aspect});
 
-/// Finds the page in [photo].
-Future<FoundPage> findPage(Uint8List photo) => compute(_findPage, photo);
-
-FoundPage _findPage(Uint8List photo) {
-  final src = img.decodeImage(photo);
-  if (src == null) {
-    return (corners: List.of(detectedCorners), aspect: scanPageAspect);
+/// [photo]'s pixels in plain 8-bit color, on white where it lets through:
+/// a picture file may be gray, one bit a pixel or transparent.
+img.Image? _decode(Uint8List photo) {
+  final img.Image? src;
+  try {
+    src = img.decodeImage(photo);
+  } on Object {
+    return null; // broken, or not what it looks like
   }
+  return src == null ? null : _onWhite(src);
+}
+
+img.Image _onWhite(img.Image src) {
+  if (src.format == img.Format.uint8 &&
+      src.numChannels == 3 &&
+      !src.hasPalette) {
+    return src;
+  }
+  final flat = img.Image(width: src.width, height: src.height, exif: src.exif);
+  // One channel is gray, two are gray and how solid it is.
+  final channels = src.numChannels;
+  for (final p in src) {
+    final solid = switch (channels) {
+      2 => p[1] / p.maxChannelValue,
+      4 => p.aNormalized,
+      _ => 1,
+    };
+    int onWhite(num v) => (255 * (1 + (v - 1) * solid)).round().clamp(0, 255);
+    final r = onWhite(p.rNormalized);
+    final gray = channels < 3;
+    flat.setPixelRgb(
+      p.x,
+      p.y,
+      r,
+      gray ? r : onWhite(p.gNormalized),
+      gray ? r : onWhite(p.bNormalized),
+    );
+  }
+  return flat;
+}
+
+/// Reads [photo] for a scan: its bytes in a format [processScan] can read,
+/// and the page in it. Null when it can't be read at all.
+Future<(Uint8List, FoundPage)?> readPhoto(Uint8List photo) async {
+  if (await findPage(photo) case final found?) return (photo, found);
+  // A format only the system reads, such as HEIC on a Mac.
+  final converted = await _systemDecoded(photo);
+  if (converted == null) return null;
+  final found = await findPage(converted);
+  return found == null ? null : (converted, found);
+}
+
+/// [photo] as a JPEG, decoded by the system; null when it can't either.
+Future<Uint8List?> _systemDecoded(Uint8List photo) async {
+  try {
+    final codec = await instantiateImageCodecWithSize(
+      await ImmutableBuffer.fromUint8List(photo),
+      // As wide as photos are picked where the system can shrink them.
+      getTargetSize: (w, _) => TargetImageSize(width: w > 3000 ? 3000 : w),
+    );
+    try {
+      final image = (await codec.getNextFrame()).image;
+      try {
+        final pixels = await image.toByteData(
+          format: ImageByteFormat.rawStraightRgba,
+        );
+        if (pixels == null) return null;
+        return await compute(_jpegOf, (pixels, image.width, image.height));
+      } finally {
+        image.dispose();
+      }
+    } finally {
+      codec.dispose();
+    }
+  } on Object {
+    return null;
+  }
+}
+
+Uint8List _jpegOf((ByteData, int, int) rgba) {
+  final (pixels, width, height) = rgba;
+  return img.encodeJpg(
+    _onWhite(
+      img.Image.fromBytes(
+        width: width,
+        height: height,
+        bytes: pixels.buffer,
+        numChannels: 4,
+      ),
+    ),
+    quality: 90,
+  );
+}
+
+/// Finds the page in [photo]; null when it can't be read (see
+/// [readPhoto]).
+Future<FoundPage?> findPage(Uint8List photo) => compute(_findPage, photo);
+
+FoundPage? _findPage(Uint8List photo) {
+  final src = _decode(photo);
+  if (src == null) return null;
   final upright = img.bakeOrientation(src);
   final small = img.copyResize(upright, width: 240);
   final w = small.width, h = small.height;
@@ -29,7 +122,7 @@ FoundPage _findPage(Uint8List photo) {
     }
   }
   return (
-    corners: pageCorners(lum, w, h) ?? List.of(detectedCorners),
+    corners: pageCorners(lum, w, h) ?? List.of(wholePhotoCorners),
     aspect: upright.width / upright.height,
   );
 }
@@ -101,7 +194,7 @@ Future<Uint8List> processScan(Uint8List photo, ScanLook look) =>
 
 Uint8List _process((Uint8List, ScanLook) job) {
   final (photo, look) = job;
-  final src = img.decodeImage(photo);
+  final src = _decode(photo);
   if (src == null) return photo;
   var page = img.bakeOrientation(src);
   if (page.width > 2400) page = img.copyResize(page, width: 2400);

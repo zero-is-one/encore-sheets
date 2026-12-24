@@ -18,7 +18,8 @@
 // Closing it lets the app save what's still open first
 // (lib/core/unsaved_work.dart, "encore/app_exit"): the engine asks Dart about
 // closing only for the last window, and tells it nothing in time otherwise.
-// So does the end of the Windows session.
+// So does the end of the Windows session. If it couldn't, the window stays,
+// and Dart asks whether to close anyway (`close`).
 class MainWindow : public FlutterWindow {
  public:
   MainWindow(const flutter::DartProject& project, IncomingFiles* incoming);
@@ -28,8 +29,8 @@ class MainWindow : public FlutterWindow {
   void ConfigureEngine(flutter::FlutterEngine* engine) override;
   void OnDestroy() override;
 
-  // Closes once the app has saved (`closing`), or after a while whatever
-  // happens.
+  // Closes once the app has saved (`closing`), or after a while if it
+  // doesn't answer.
   LRESULT MessageHandler(HWND window, UINT const message, WPARAM const wparam,
                          LPARAM const lparam) noexcept override;
 
@@ -38,9 +39,10 @@ class MainWindow : public FlutterWindow {
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> exit_;
 
-  // Has the app save (`closing`): Saved follows, once it has.
+  // Has the app save (`closing`): Saved follows, once it has answered,
+  // with whether it may close.
   void Save(HWND hwnd);
-  void Saved(HWND hwnd);
+  void Saved(HWND hwnd, bool may_close);
 
   // The session is ending, and the process with it once this returns: waits
   // for the app to save, for a few seconds at most.
@@ -51,9 +53,11 @@ class MainWindow : public FlutterWindow {
   bool closing_ = false;
   // In EndSession.
   bool ending_ = false;
-  // The last save asked for, and whether it's done.
+  // The last save asked for, whether it's answered, and whether the app may
+  // close.
   WPARAM save_ = 0;
   bool saved_ = false;
+  bool may_close_ = true;
 };
 
 // One score window: its own Flutter engine, run from `scoreWindowMain` with

@@ -35,7 +35,7 @@ class FolderChoice {
 
 /// What the sync screen remembers (`sync_options.json`): each mode's
 /// options, saved as soon as they change; the device role and transport;
-/// the last address typed; and the cloud folder chosen for each library.
+/// the last address typed; and the cloud folder chosen.
 class SyncPrefs extends ChangeNotifier {
   SyncPrefs._() {
     final j = AppStorage.read(_doc) ?? const {};
@@ -52,10 +52,17 @@ class SyncPrefs extends ChangeNotifier {
     lastAddress = j['address'] as String? ?? '';
     hintSeen = j['hintSeen'] == true;
     mode = SyncMode.values.asNameMap()[j['mode']] ?? SyncMode.device;
-    _folders.addAll({
-      for (final e in ((j['folders'] as Map?) ?? const {}).entries)
-        '${e.key}': FolderChoice.fromJson((e.value as Map).cast()),
-    });
+    // Once there was one for each library shown ('': all of them).
+    final folders = (j['folders'] as Map?) ?? const {};
+    final chosen =
+        folders[''] ??
+        folders[Library.shared.current] ??
+        folders.values.firstOrNull;
+    if (chosen is Map) {
+      _folder = FolderChoice.fromJson(chosen.cast());
+      // Whichever library is shown next time.
+      if (!folders.containsKey('')) _save();
+    }
   }
 
   /// Reads `sync_options.json` afresh (tests; the app uses [shared]).
@@ -66,7 +73,7 @@ class SyncPrefs extends ChangeNotifier {
   static const _doc = 'sync_options';
 
   final Map<SyncMode, SyncOptions> _options = {};
-  final Map<String, FolderChoice> _folders = {};
+  FolderChoice? _folder;
 
   late SyncMode mode;
   late DeviceRole role;
@@ -83,16 +90,11 @@ class SyncPrefs extends ChangeNotifier {
     _save();
   }
 
-  /// The cloud folder chosen for the current library.
-  FolderChoice? get folder => _folders[Library.shared.current];
+  /// The cloud folder chosen on this device: a sync covers every library.
+  FolderChoice? get folder => _folder;
 
   set folder(FolderChoice? f) {
-    final key = Library.shared.current;
-    if (f == null) {
-      _folders.remove(key);
-    } else {
-      _folders[key] = f;
-    }
+    _folder = f;
     _save();
   }
 
@@ -109,7 +111,7 @@ class SyncPrefs extends ChangeNotifier {
       'address': lastAddress,
       'hintSeen': hintSeen,
       'mode': mode.name,
-      'folders': {for (final e in _folders.entries) e.key: e.value.toJson()},
+      'folders': {'': ?_folder?.toJson()},
     });
     notifyListeners();
   }

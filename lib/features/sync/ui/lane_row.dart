@@ -16,7 +16,7 @@ bool laneOn(Lane lane, SyncOptions o) => switch (lane) {
   Lane.midi => o.midi,
   Lane.audio => o.audio != AudioMode.ignore,
   Lane.groups => o.groups,
-  Lane.trash => SyncRules.deletes(o),
+  Lane.trash => o.rule.asks || SyncRules.deletes(o),
 };
 
 /// Whether [lane] can be switched on or off with [o] (in the asking rules
@@ -34,7 +34,7 @@ SyncOptions laneToggled(Lane lane, SyncOptions o) => switch (lane) {
   Lane.annotations => o.copyWith(annotations: !o.annotations),
   Lane.midi => o.copyWith(midi: !o.midi),
   Lane.audio => o.copyWith(
-    audio: o.audio == AudioMode.ignore ? AudioMode.transfer : AudioMode.ignore,
+    audio: o.audio == AudioMode.ignore ? o.audioOn : AudioMode.ignore,
   ),
   Lane.groups => o.copyWith(groups: !o.groups),
   Lane.trash => o.copyWith(delete: !o.delete),
@@ -91,7 +91,14 @@ class LaneRow extends StatelessWidget {
 
   Widget _build(BuildContext context, {required bool narrow}) {
     final l10n = context.l10n;
-    final color = on ? laneColor(lane) : EncoreColors.textMuted;
+    // A replaced PDF crosses, or is asked about, with the details off too.
+    final shown =
+        on ||
+        toHere.isNotEmpty ||
+        toThere.isNotEmpty ||
+        asks > 0 ||
+        leftOut > 0;
+    final color = shown ? laneColor(lane) : EncoreColors.textMuted;
     final name = Semantics(
       toggled: on,
       button: switchable,
@@ -159,20 +166,20 @@ class LaneRow extends StatelessWidget {
       ),
     );
     Widget flow(SyncSide side) => _Flow(
-      items: on ? (side == SyncSide.here ? toHere : toThere) : const [],
+      items: side == SyncSide.here ? toHere : toThere,
       color: color,
       toLeft: side == SyncSide.here,
-      onTap: on ? () => onOpen(side) : null,
+      onTap: shown ? () => onOpen(side) : null,
     );
     final box = BoxDecoration(
-      color: on ? EncoreColors.row : Colors.transparent,
+      color: shown ? EncoreColors.row : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(
-        color: on ? EncoreColors.divider : EncoreColors.fillStrong,
+        color: shown ? EncoreColors.divider : EncoreColors.fillStrong,
       ),
     );
     return Opacity(
-      opacity: on ? 1 : 0.7,
+      opacity: shown ? 1 : 0.7,
       child: Container(
         padding: EdgeInsets.all(narrow ? 8 : 6),
         decoration: box,

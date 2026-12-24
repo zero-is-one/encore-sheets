@@ -114,6 +114,10 @@ enum OtherAppNote {
   /// markings, bookmarks and songs were left out rather than put on the
   /// wrong pages.
   pagesDiffer,
+
+  /// Setlists not made, as the import was stopped before all their scores
+  /// were in.
+  setlistsLater,
 }
 
 class OtherAppResult {

@@ -71,10 +71,14 @@ Future<void> pumpShores(
   WidgetTester tester,
   Size size, {
   SyncPeer? peer,
+  SyncOptions? options,
+  VoidCallback? onNothing,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  final prefs = SyncPrefs.load();
+  if (options != null) prefs.setOptions(SyncMode.backup, options);
   final session = SyncSession(peer ?? _Peer(), const SyncOptions());
   await tester.pumpWidget(
     LocalizedApp(
@@ -83,8 +87,9 @@ Future<void> pumpShores(
           builder: (context) => ShoresView(
             session: session,
             mode: SyncMode.backup,
-            prefs: SyncPrefs.load(),
+            prefs: prefs,
             otherIcon: TablerIcons.archive,
+            onNothing: onNothing,
             prompter: () => DialogPrompter(context, other: 'Old backup'),
           ),
         ),
@@ -136,6 +141,22 @@ void main() {
     );
   }
 
+  testWidgets('with nothing to sync, another device is told so', (
+    tester,
+  ) async {
+    Library.shared = Library.fromJson({'scores': <Object?>[]});
+    var done = 0;
+    await pumpShores(
+      tester,
+      const Size(600, 960),
+      peer: _Peer()..same = true,
+      onNothing: () => done++,
+    );
+    expect(find.text('Up to date'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    expect(done, 1);
+  });
+
   testWidgets('a lane lists its scores, in a short window too', (tester) async {
     await pumpShores(tester, const Size(700, 420));
     final view = tester.widget<ShoresView>(find.byType(ShoresView));
@@ -180,7 +201,11 @@ void main() {
   });
 
   testWidgets('switching a lane off and syncing', (tester) async {
-    await pumpShores(tester, const Size(1194, 834));
+    await pumpShores(
+      tester,
+      const Size(1194, 834),
+      options: const SyncOptions(direction: SyncDirection.toThis),
+    );
     // A backup lacks the sample scores: with deleting on they'd go to
     // the Trash. Switch that lane off.
     await tester.tap(find.text('To the Trash'));

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../reader/settings/settings_rows.dart';
 import '../backup_nav.dart';
 import '../places/backup_places.dart';
+import '../places/backup_texts.dart';
 import '../places/place_drives.dart';
 import '../widgets/backup_rows.dart';
 import '../widgets/service_list.dart';
@@ -19,6 +22,19 @@ Set<String> usedAccounts() => {
     if (p.kind == PlaceKind.cloud) p.where.ref,
 };
 
+/// Whether another place than [but] saves to [where]; says so.
+Future<bool> placeTaken(
+  BackupNav nav,
+  AppLocalizations l10n,
+  BackupWhere where, {
+  String? but,
+}) async {
+  final there = await BackupPlaces.shared.placeAt(where, but: but);
+  if (there == null) return false;
+  nav.toast(l10n.backupPlaceTaken(placeName(l10n, there)));
+  return true;
+}
+
 /// Add a place: a cloud service (signed in to first), a folder, or this
 /// device. The first backup starts at once.
 class AddPlacePage extends StatelessWidget {
@@ -26,14 +42,15 @@ class AddPlacePage extends StatelessWidget {
 
   final BackupNav nav;
 
-  void _add(BackupWhere where) {
+  Future<void> _add(AppLocalizations l10n, BackupWhere where) async {
+    if (await placeTaken(nav, l10n, where)) return;
     BackupPlaces.shared.add(where);
     nav.home();
   }
 
-  Future<void> _folder() async {
+  Future<void> _folder(AppLocalizations l10n) async {
     final path = await getDirectoryPath();
-    if (path != null) _add((kind: PlaceKind.folder, ref: path));
+    if (path != null) await _add(l10n, (kind: PlaceKind.folder, ref: path));
   }
 
   @override
@@ -48,7 +65,8 @@ class AddPlacePage extends StatelessWidget {
         ServiceList(
           title: l10n.backupInCloud,
           used: usedAccounts(),
-          onAccount: (a) => _add((kind: PlaceKind.cloud, ref: a.id)),
+          onAccount: (a) =>
+              unawaited(_add(l10n, (kind: PlaceKind.cloud, ref: a.id))),
         ),
         if (PlaceDrives.canChooseFolder || !here)
           SettingsGroup(
@@ -59,14 +77,15 @@ class AddPlacePage extends StatelessWidget {
                   icon: TablerIcons.folder,
                   label: l10n.backupFolderPlace,
                   note: l10n.backupFolderPlaceNote,
-                  onTap: _folder,
+                  onTap: () => unawaited(_folder(l10n)),
                 ),
               if (!here)
                 BackupRow(
                   icon: TablerIcons.device_tablet,
                   label: l10n.backupThisDevice,
                   note: l10n.backupThisDeviceNote,
-                  onTap: () => _add((kind: PlaceKind.device, ref: '')),
+                  onTap: () =>
+                      unawaited(_add(l10n, (kind: PlaceKind.device, ref: ''))),
                 ),
             ],
           ),

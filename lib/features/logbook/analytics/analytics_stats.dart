@@ -6,7 +6,8 @@ import '../../../core/theme/encore_theme.dart';
 import '../logbook_models.dart';
 
 /// Three figures over the charted days: the total, how many days had any
-/// playing, and the average on those days.
+/// playing, and the average on those days. Time in [values] is in seconds,
+/// rounded only to be shown, so short sessions count too.
 class AnalyticsStats extends StatelessWidget {
   const AnalyticsStats({
     required this.values,
@@ -24,12 +25,14 @@ class AnalyticsStats extends StatelessWidget {
     final active = values.where((v) => v > 0).length;
     final average = active == 0 ? 0 : (total / active).round();
     final time = measure == LogbookMeasure.time;
+    String amount(int v) =>
+        formatAmount(l10n, time ? toMinutes(v) : v, measure);
     return Row(
       spacing: 12,
       children: [
         _Stat(
           label: time ? l10n.logbookTotalTime : l10n.logbookTotalViews,
-          value: formatAmount(l10n, total, measure),
+          value: amount(total),
         ),
         _Stat(
           label: l10n.logbookDaysPlayed,
@@ -37,7 +40,7 @@ class AnalyticsStats extends StatelessWidget {
         ),
         _Stat(
           label: time ? l10n.logbookAveragePerDay : l10n.logbookViewsPerDay,
-          value: formatAmount(l10n, average, measure),
+          value: amount(average),
         ),
       ],
     );

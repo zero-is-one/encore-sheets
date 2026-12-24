@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:encore_sheets/features/import/scan/scan_models.dart';
 import 'package:encore_sheets/features/import/scan/scan_processing.dart';
@@ -45,16 +46,109 @@ void main() {
 
   test('a photo is reviewed in its upright shape', () async {
     final wide = img.Image(width: 400, height: 300);
-    expect((await findPage(img.encodeJpg(wide))).aspect, closeTo(4 / 3, 0.01));
+    expect((await findPage(img.encodeJpg(wide)))!.aspect, closeTo(4 / 3, 0.01));
     // Kept sideways, as a camera does, with a note to turn it.
     wide.exif.imageIfd.orientation = 6;
-    expect((await findPage(img.encodeJpg(wide))).aspect, closeTo(3 / 4, 0.01));
+    expect((await findPage(img.encodeJpg(wide)))!.aspect, closeTo(3 / 4, 0.01));
+  });
+
+  test('a photo without a page in it is kept whole', () async {
+    final white = img.Image(width: 300, height: 400);
+    img.fill(white, color: img.ColorRgb8(255, 255, 255));
+    expect((await findPage(img.encodeJpg(white)))!.corners, const [
+      Offset.zero,
+      Offset(1, 0),
+      Offset(1, 1),
+      Offset(0, 1),
+    ]);
+  });
+
+  testWidgets('a photo only the system reads is converted', (tester) async {
+    // A WBMP, 32 by 16, standing in for HEIC on a Mac.
+    final photo = Uint8List.fromList([
+      ...[0, 0, 32, 16],
+      ...List.filled(64, 255),
+    ]);
+    expect(img.decodeImage(photo), isNull);
+    final read = await tester.runAsync(() => readPhoto(photo));
+    final (bytes, found) = read!;
+    expect(found.aspect, 2);
+    final picture = img.decodeImage(bytes)!;
+    expect((picture.width, picture.height), (32, 16));
+    expect(picture.getPixel(5, 5).g, greaterThan(250));
+    // One the system can't read either.
+    final none = Uint8List.fromList(List.filled(100, 7));
+    expect(await tester.runAsync(() => readPhoto(none)), isNull);
   });
 
   test('gray paper turns white in black and white, as in the review', () async {
     expect(await _saved((179, 179, 179), contrast: 2, bw: true), [
       for (var i = 0; i < 3; i++) greaterThan(250),
     ]);
+  });
+
+  test('gray, one-bit and see-through pictures keep their look', () async {
+    // White paper with a black block in the middle.
+    img.Image picture(
+      img.Format format,
+      List<num> paper,
+      List<num> ink, {
+      bool palette = false,
+    }) {
+      final p = img.Image(
+        width: 240,
+        height: 240,
+        format: format,
+        numChannels: palette ? 3 : paper.length,
+        withPalette: palette,
+      );
+      if (palette) p.palette!.setRgb(1, 255, 255, 255);
+      for (final at in p) {
+        final inked = (at.x - 120).abs() < 30 && (at.y - 120).abs() < 30;
+        final color = inked ? ink : paper;
+        if (palette) {
+          at.index = color.single;
+        } else {
+          for (var c = 0; c < color.length; c++) {
+            at[c] = color[c];
+          }
+        }
+      }
+      return p;
+    }
+
+    const byte = img.Format.uint8;
+    final pictures = {
+      'gray': picture(byte, [255], [0]),
+      'gray, see-through': picture(byte, [0, 0], [0, 255]),
+      'one bit': picture(img.Format.uint1, [1], [0]),
+      'two bits': picture(img.Format.uint2, [3], [0]),
+      '16 bits': picture(img.Format.uint16, [65535, 65535, 65535], [0, 0, 0]),
+      'see-through': picture(byte, [0, 0, 0, 0], [0, 0, 0, 255]),
+      'a palette': picture(byte, [1], [0], palette: true),
+    };
+    for (final MapEntry(key: name, value: picture) in pictures.entries) {
+      final page = img.decodeJpg(
+        await processScan(img.encodePng(picture), (
+          corners: const [
+            Offset.zero,
+            Offset(1, 0),
+            Offset(1, 1),
+            Offset(0, 1),
+          ],
+          quarterTurns: 0,
+          contrast: 1,
+          blackAndWhite: false,
+        )),
+      )!;
+      List<num> at(int x, int y) {
+        final p = page.getPixel(x, y);
+        return [p.r, p.g, p.b];
+      }
+
+      expect(at(20, 20), everyElement(greaterThan(245)), reason: name);
+      expect(at(120, 120), everyElement(lessThan(10)), reason: name);
+    }
   });
 
   test('a page is saved as the review shows it', () async {

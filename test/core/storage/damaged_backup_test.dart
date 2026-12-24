@@ -5,10 +5,52 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/core/storage/library_recovery.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 void main() {
+  test('a PDF with a changed byte in the backup replaces none, by a restore '
+      'or a recovery', () async {
+    final tmp = await Directory.systemTemp.createTemp('encore-changed-');
+    final dir = Directory('${tmp.path}/lib')..createSync();
+    await AppStorage.init(dir: dir);
+    await Library.load();
+    addTearDown(() async {
+      await Library.close();
+      AppStorage.reset();
+      await tmp.delete(recursive: true);
+    });
+    Library.shared.add(
+      const Score(id: 1, title: 'Waltz', file: 'scores/1.pdf'),
+    );
+    final pdf = AppStorage.file('scores/1.pdf')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('the music as it was');
+    final zip = File('${tmp.path}/backup.zip');
+    await Backups.writeFull(zip);
+    final bytes = await zip.readAsBytes();
+    final at = String.fromCharCodes(bytes).indexOf('music as it was');
+    bytes[at] ^= 1;
+    await zip.writeAsBytes(bytes);
+    pdf.writeAsStringSync('the music as it is now');
+
+    await expectLater(Backups.restoreFile(zip), throwsFormatException);
+    expect(Library.shared.byId(1).title, 'Waltz');
+    expect(pdf.readAsStringSync(), 'the music as it is now');
+
+    await AppStorage.flush();
+    await Library.close();
+    AppStorage.closeDatabase();
+    AppStorage.file('library.db').writeAsStringSync('damaged' * 2000);
+    expect(await LibraryRecovery.open(dir: dir), isNotNull);
+    await expectLater(
+      LibraryRecovery.restore(zip, nameFor: (id) => '$id'),
+      throwsFormatException,
+    );
+    expect(pdf.readAsStringSync(), 'the music as it is now');
+  });
+
   test('restoring a damaged backup leaves the library as it is', () async {
     final tmp = await Directory.systemTemp.createTemp('encore-damaged-');
     await AppStorage.init(dir: Directory('${tmp.path}/lib')..createSync());

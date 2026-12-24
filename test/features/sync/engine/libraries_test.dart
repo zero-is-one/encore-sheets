@@ -8,7 +8,7 @@ import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ink_fixtures.dart';
-import 'planner_test.dart' show score, t, twoWayNewest;
+import 'planner_test.dart' show score, snap, t, twoWayNewest;
 
 /// The name and categories of a library, changed on both sides.
 Map<String, Object?> category(
@@ -143,6 +143,75 @@ void main() {
     expect(listed(one.there).keys, ['i']);
   });
 
+  group('setlist folders arranged on two devices since the last sync', () {
+    Snapshot arranged(
+      int day,
+      List<String> kept, [
+      Map<String, Object?> places = const {},
+    ]) {
+      final l = library(1);
+      return Snapshot(
+        libraries: {
+          'M': SideGroup(
+            uid: l.uid,
+            name: l.name,
+            at: l.at,
+            data: {
+              ...l.data,
+              libraryFoldersKey: {
+                'kept': kept,
+                'places': places,
+                'at': t(day).toIso8601String(),
+              },
+            },
+          ),
+        },
+      );
+    }
+
+    Map<Object?, Object?> folders(Snapshot s) =>
+        data(s)[libraryFoldersKey]! as Map;
+
+    test('are all kept', () async {
+      final base = arranged(1, ['Gigs', 'Old'], {'s:a': 1.0, 's:b': 2.0});
+      final memory = (await sync(base, base)).memory;
+      final r = await sync(
+        arranged(9, ['Church', 'Gigs', 'Old'], {'s:a': 3.0, 's:b': 2.0}),
+        arranged(5, ['Gigs', 'Jazz'], {'s:a': 1.0, 's:b': 2.0, 's:c': 4.0}),
+        memory: memory,
+      );
+      for (final s in [r.here, r.there]) {
+        expect(folders(s)['kept'], ['Church', 'Gigs', 'Jazz']);
+        expect(folders(s)['places'], {'s:a': 3.0, 's:b': 2.0, 's:c': 4.0});
+      }
+      expect((await plan(r.here, r.there, memory: r.memory)).changes, 0);
+      // Those are remembered too.
+      final next = await sync(
+        arranged(20, ['Church', 'Jazz']),
+        r.there,
+        memory: r.memory,
+      );
+      expect(folders(next.there)['kept'], ['Church', 'Jazz']);
+      expect(folders(next.there)['places'], isEmpty);
+    });
+
+    test('go by the only one that did, with a clock that is behind', () async {
+      final base = arranged(9, ['Gigs']);
+      final memory = (await sync(base, base)).memory;
+      final r = await sync(arranged(2, ['Church']), base, memory: memory);
+      expect(folders(r.there)['kept'], ['Church']);
+      expect(r.plan.byClock, isEmpty);
+      // Not known to an older version of the app: the dates decide.
+      final older = SyncMemory(
+        scores: memory.scores,
+        groups: {...memory.groups}
+          ..removeWhere((name, _) => name.startsWith('folders/')),
+      );
+      final old = await sync(arranged(2, ['Church']), base, memory: older);
+      expect(folders(old.here)['kept'], ['Gigs']);
+    });
+  });
+
   group('categories both sides gave the same name', () {
     final here = side(
       library(
@@ -211,6 +280,26 @@ void main() {
         'i': ['Harp'],
       });
     });
+  });
+
+  test('a score in no library is the same as one sent without them', () async {
+    Snapshot piece(Object? libraries) => snap([
+      score('a', parts: {ScoreSection.groups: libraries}),
+    ]);
+    const toThis = SyncOptions(
+      direction: SyncDirection.toThis,
+      rule: MergeRule.alwaysOther,
+    );
+    final none = piece({'libraries': <String>[]});
+    final there = piece(null);
+    expect(there.scores['a']!.sections[ScoreSection.groups]?.data, isNull);
+    expect((await plan(none, there, options: toThis)).changes, 0);
+    expect((await plan(there, none, options: toThis)).changes, 0);
+    // Taken out of one there.
+    final one = piece({
+      'libraries': ['M'],
+    });
+    expect((await plan(one, none, options: toThis)).changes, 1);
   });
 
   test('a one-way sync still mirrors a library', () async {

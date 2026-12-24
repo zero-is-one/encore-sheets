@@ -260,6 +260,27 @@ void main() {
     expect(ink.drawOrder(items), [0, 1, 2]);
   });
 
+  test('a deleted layer is not shared, but kept for undo and versions', () {
+    final ink = ScoreInk.of(3);
+    final anna = ink.addLayer(own: true);
+    ink
+      ..add(0, _on(anna.id))
+      ..add(0, _on(teacher.id))
+      ..add(0, _on(0));
+    // Hidden is not deleted.
+    SharedLayers.byId(0)!.visible = false;
+    final undo = [ink.deleteLayer(anna)!, ink.deleteLayer(teacher)!];
+    List<Object?> layersOf(Map<String, Object?> json) => [
+      for (final i in json['0']! as List) (i as Map)['l'],
+    ];
+    expect(layersOf(ink.toShare()), [0]);
+    expect(layersOf(ink.toPackage()), [anna.id, teacher.id, 0]);
+    for (final u in undo.reversed) {
+      u();
+    }
+    expect(layersOf(ink.toShare()), [anna.id, teacher.id, 0]);
+  });
+
   test('ink copied to another score gets its own layers', () {
     final ink = ScoreInk.of(3);
     final anna = ink.addLayer(own: true);

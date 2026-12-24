@@ -169,8 +169,8 @@ extension _Actions on _ReaderScreenState {
   }
 
   void _runAction(ReaderAction a) => switch (a) {
-    ReaderAction.next => _view.currentState?.step(1),
-    ReaderAction.previous => _view.currentState?.step(-1),
+    ReaderAction.next => _step(1),
+    ReaderAction.previous => _step(-1),
     ReaderAction.controls => _setChrome(() => _controls = !_controls),
     ReaderAction.markup => _annotating ? _stopAnnotating() : _startAnnotating(),
     ReaderAction.audio => _practice.toggleTrack(),
@@ -198,6 +198,20 @@ extension _Actions on _ReaderScreenState {
     _ => _toolAction(a),
   };
 
+  /// The Next and Previous actions: a page turn. A setlist piece whose PDF
+  /// is missing has no pages, so there it's a turn past its end.
+  void _step(int dir) {
+    if (!_onMissingPiece) {
+      _view.currentState?.step(dir);
+    } else if (_audioHoldsScore) {
+      _showToast(context.l10n.audioStayingOnScore, edge: true);
+    } else if (GeneralSettings.shared.flip == FlipScores.off) {
+      _saidNoPdf();
+    } else {
+      _stepScore(dir);
+    }
+  }
+
   /// The Next and Previous score actions: the setlist's piece that way, or
   /// the library's score outside one, on its first page. Asked for
   /// outright, so "Flip between scores" doesn't matter.
@@ -220,6 +234,7 @@ extension _Actions on _ReaderScreenState {
   void _showDisplay() {
     if (_session.performing || _annotating || _cardOpen) return;
     if (_editor != null || _crop != null) return;
+    if (_saidNoPdf()) return;
     _update(() {
       _pop = null;
       _display = true;

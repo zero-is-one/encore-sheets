@@ -9,6 +9,7 @@ import '../../sync/cloud/sync_drive.dart';
 import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
 import 'backup_places.dart';
+import 'folder_drive.dart';
 import 'library_pack.dart';
 
 /// A file of the backup isn't in the place any more, or isn't what
@@ -34,6 +35,19 @@ abstract final class RestoreSource {
       rethrow;
     }
     if (await hashFile(to) != f.hash) throw BackupFileLost(f.path);
+  }
+
+  /// [f] where it is in [drive], a folder on the disk, once checked as by
+  /// [fetch]: one that went bad there can still have its size.
+  static Future<File> inPlace(FolderDrive drive, BackupFile f) async {
+    final at = BackupFolder.fileAt(f.hash);
+    final file = drive.file(at);
+    try {
+      if (await hashFile(file) == f.hash) return file;
+    } on FileSystemException {
+      if (await drive.stat(at) != null) rethrow;
+    }
+    throw BackupFileLost(f.path);
   }
 
   /// Downloads the [files] of the library itself to [staging]: where each

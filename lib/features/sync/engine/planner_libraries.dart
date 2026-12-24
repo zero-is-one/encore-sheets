@@ -3,9 +3,10 @@ part of 'planner.dart';
 /// Settling libraries.
 extension on Planner {
   /// Settles library [ga] here and [gb] there: its name and categories
-  /// piece by piece ([_mergedLibrary]) or else as any group, and its setlist folders' order by their own date, so
-  /// arranging setlists on one device never undoes a change to the
-  /// categories on another. The order is never asked about.
+  /// piece by piece ([_mergedLibrary]) or else as any group, and its setlist
+  /// folders apart ([_folders]), so arranging setlists on one device never
+  /// undoes a change to the categories on another. Those are never asked
+  /// about.
   Future<void> _library(SideGroup ga, SideGroup gb) async {
     Map<String, Object?> rest(SideGroup g) =>
         {...g.data}..remove(libraryFoldersKey);
@@ -30,17 +31,7 @@ extension on Planner {
         changed: _changedGroup(GroupKind.library, ga, gb),
       );
     }
-    final (fa, fb) = (ga.data[libraryFoldersKey], gb.data[libraryFoldersKey]);
-    final ordered = contentKey(fa) == contentKey(fb)
-        ? null
-        : switch (options.rule) {
-            MergeRule.alwaysThis => SyncSide.here,
-            MergeRule.alwaysOther => SyncSide.there,
-            _ => _newerFolders(fa, fb),
-          };
-    if (ordered != null && options.rule == MergeRule.newest) {
-      plan.byClock.add((lane: Lane.groups, uid: ga.uid));
-    }
+    final arranged = _folders(ga, gb);
     for (final side in SyncSide.values) {
       if (!writable(side)) continue;
       final (mine, theirs) = side == SyncSide.here ? (ga, gb) : (gb, ga);
@@ -62,10 +53,11 @@ extension on Planner {
       } else if (winner == side.other) {
         change = _outdatingGroup(theirs, mine);
       }
-      if (change == null && ordered != side.other) continue;
+      if (change == null && !arranged.containsKey(side)) continue;
       final from = change ?? mine;
-      final folders =
-          (ordered == side.other ? theirs : mine).data[libraryFoldersKey];
+      final folders = arranged.containsKey(side)
+          ? arranged[side]
+          : mine.data[libraryFoldersKey];
       _putGroup(
         side,
         GroupKind.library,
@@ -80,17 +72,29 @@ extension on Planner {
     }
   }
 
-  /// Whose setlist folders were arranged last; alike, the larger content,
-  /// so both sides pick the same.
-  SyncSide _newerFolders(Object? here, Object? there) {
-    DateTime at(Object? f) =>
-        DateTime.tryParse(f is Map ? f['at'] as String? ?? '' : '')?.toUtc() ??
-        DateTime.utc(1970);
-    final order = at(here).compareTo(at(there));
-    if (order != 0) return order > 0 ? SyncSide.here : SyncSide.there;
-    return contentKey(here).compareTo(contentKey(there)) >= 0
-        ? SyncSide.here
-        : SyncSide.there;
+  /// Finds out what of the libraries comes back though a side deleted it,
+  /// which took it from its scores and setlists there: that isn't a change
+  /// to them. They're settled once the scores are.
+  Future<void> _librariesFirst() async {
+    if (!_piecewise || !options.groups) return;
+    final logged = plan.log.length;
+    final byClock = {...plan.byClock};
+    final had = {for (final s in SyncSide.values) s: plan.of(s).ops.length};
+    await _groups(GroupKind.library);
+    for (final side in SyncSide.values) {
+      final ops = plan.of(side).ops;
+      for (final o in ops.skip(had[side]!)) {
+        if (o case PutGroup(isNew: true, :final group)) {
+          _librariesBack[side]!.add(group.uid);
+          plan.clearedParts.add('${ScoreSection.groups.name}/${group.uid}');
+        }
+      }
+      ops.length = had[side]!;
+    }
+    plan.log.length = logged;
+    plan.byClock
+      ..clear()
+      ..addAll(byClock);
   }
 
   /// What the pieces of library [ga] here and [gb] there were after the

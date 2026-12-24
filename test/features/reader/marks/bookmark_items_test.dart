@@ -232,5 +232,95 @@ void main() {
     ), reason: 'one taken far away');
     expect(moved([0, 1, 2, 2, 3, 4]), (start: 2, end: 5), reason: 'a copy');
     expect(moved([0, 1, 5]), isNull);
+    for (final (order, end) in const [
+      ([2, null, 3, 4, 2], 3),
+      ([2, null, 3, 2, 4], 4),
+      ([2, 2, null, 3, null, 4], 5),
+      ([2, 3, null, 2, 4], 4),
+    ]) {
+      expect(moved(order), (start: 0, end: end), reason: 'inserted: $order');
+    }
+    for (final (order, start) in const [
+      ([3, 0, 1, 2, 3, 4], 3),
+      ([4, 0, 1, 5, 6, 2, 3, 4], 5),
+      ([2, 3, 4, 0, 2, 3, 4], 0),
+      ([2, 3, 4, 4, 2], 0),
+      // With pages inserted between.
+      ([0, 1, 3, null, null, 2, 3, 4, 5], 5),
+      ([2, null, 2, 3, 4], 2),
+    ]) {
+      expect(moved(order), (
+        start: start,
+        end: start + 2,
+      ), reason: 'a copy moved away: $order');
+    }
+  });
+
+  test('copies of its pages apart from a piece never move it', () {
+    // Every way to copy up to three of its pages, but for all in order: that
+    // is as good as the piece itself.
+    final copies = <List<int>>[
+      for (final a in [2, 3, 4]) ...[
+        [a],
+        for (final b in [2, 3, 4]) ...[
+          [a, b],
+          for (final c in [2, 3, 4])
+            if ((a, b, c) != (2, 3, 4)) [a, b, c],
+        ],
+      ],
+    ];
+    const runs = [
+      [2, 3, 4],
+      [2, null, 3, 4],
+      [2, 3, null, null, 4],
+      [2, null, 3, null, 4],
+      [2, 2, 3, 4],
+      [2, 3, 3, null, 4],
+      [2, 5, 3, 4],
+    ];
+    for (final run in runs) {
+      for (final copy in copies) {
+        for (final between in const [
+          [null],
+          [null, null],
+          [0],
+          [0, null],
+        ]) {
+          final front = [1, ...copy, ...between];
+          expect(movedRange(2, 4, [...front, ...run, 6]), (
+            start: front.length,
+            end: front.length + run.length - 1,
+          ), reason: '$copy, $between before $run');
+          expect(movedRange(2, 4, [1, ...run, ...between, ...copy, 6]), (
+            start: 1,
+            end: run.length,
+          ), reason: '$copy, $between after $run');
+        }
+        if (run.contains(5)) continue;
+        // Right before it they may belong to it: nothing of it is cut off.
+        final at = movedRange(2, 4, [1, ...copy, ...run, 6])!;
+        expect(at.start, lessThanOrEqualTo(1 + copy.length), reason: '$copy');
+        expect(
+          at.end,
+          copy.length + run.length,
+          reason: '$copy right before $run',
+        );
+      }
+    }
+    // Among its pages.
+    for (final order in const [
+      [2, 4, 3, 4],
+      [2, null, 4, null, 3, 4],
+      [2, 4, 3, null, 4],
+    ]) {
+      expect(movedRange(2, 4, order), (start: 0, end: order.length - 1));
+    }
+  });
+
+  test('a copy of a page moved to the front leaves the piece whole', () {
+    final b = add('Song', 4, 5);
+    marks.remapPages([4, 0, 1, 2, 3, 4, 5]);
+    final piece = Library.shared.scoreByUid(b.item)!;
+    expect((piece.from, piece.to), (5, 6));
   });
 }

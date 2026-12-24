@@ -167,6 +167,102 @@ void main() {
       expect(ink.on(1), isEmpty);
     });
 
+    testWidgets('ink let go off the pages stays in reach on the last one', (
+      tester,
+    ) async {
+      s.tool = AnnotationTool.select;
+      final stroke = _item(InkKind.pen, const [
+        Offset(0.4, 0.5),
+        Offset(0.6, 0.5),
+      ]);
+      ink
+        ..add(0, _item(InkKind.pen, const [Offset(0.1, 0.1), Offset(0.2, 0.1)]))
+        ..add(0, stroke);
+      await pump(tester);
+      Future<void> drag(Offset from, List<Offset> to) async {
+        final g = await tester.startGesture(from);
+        for (final at in to) {
+          await g.moveTo(at);
+          await tester.pump();
+        }
+        await g.up();
+        await tester.pump();
+      }
+
+      // Under its own page.
+      final from = _on(_left, const Offset(0.5, 0.5));
+      await drag(from, [_on(_left, const Offset(0.5, 1.09))]);
+      expect(ink.on(0), hasLength(2));
+      expect(ink.on(0).last.points.first, _near(const Offset(0.4, 1)));
+      s.undo();
+      await tester.pump();
+      // Across the other page, into the margin past it.
+      await drag(from, [
+        _on(_right, const Offset(0.5, 0.5)),
+        _on(_right, const Offset(1.04, 0.5)),
+      ]);
+      expect(ink.on(0), hasLength(1));
+      expect(ink.on(1).single.points.first, _near(const Offset(0.9, 0.5)));
+      expect(ink.on(1).single.points.last, _near(const Offset(1.1, 0.5)));
+
+      // And a new stamp.
+      s
+        ..inkSelection = {}
+        ..tool = AnnotationTool.stamps
+        ..stamp = 'smufl:dynamicMF';
+      await tester.pump();
+      await drag(_on(_left, const Offset(0.5, 0.3)), [
+        _on(_left, const Offset(0.5, -0.08)),
+      ]);
+      final stamp = ink.on(0).last;
+      expect(stamp.kind, InkKind.stamp);
+      expect(stamp.boundsOn(ink.aspectOn(0)).center.dy, closeTo(0, 1e-6));
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('a page gone under a drag leaves its ink as it was', (
+      tester,
+    ) async {
+      final stroke = _item(InkKind.pen, const [
+        Offset(0.4, 0.5),
+        Offset(0.6, 0.5),
+      ]);
+      ink.add(0, stroke);
+      var lifted = 0;
+      s.onStylusUp = () => lifted++;
+      for (final tool in [
+        AnnotationTool.select,
+        AnnotationTool.stamps,
+        AnnotationTool.pencil,
+      ]) {
+        s
+          ..tool = tool
+          ..inkSelection = {}
+          ..stamp = 'smufl:dynamicMF';
+        await pump(tester);
+        final g = await tester.startGesture(
+          _on(_left, Offset(0.5, tool == AnnotationTool.select ? 0.5 : 0.7)),
+          kind: PointerDeviceKind.stylus,
+        );
+        if (tool != AnnotationTool.pencil) {
+          await g.moveTo(_on(_left, const Offset(0.5, 0.6)));
+        }
+        await tester.pump();
+        await tester.pumpWidget(const SizedBox());
+        await g.moveTo(_on(_left, const Offset(0.6, 0.6)));
+        await g.moveTo(_on(_left, const Offset(0.7, 0.6)));
+        await tester.pump();
+        await g.up();
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(s.carried.value, isNull);
+        if (tool != AnnotationTool.pencil) expect(ink.on(0), [stroke]);
+      }
+      expect(ink.on(0), hasLength(2));
+      expect((lifted, s.stylusDown), (3, false));
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets('a move the system takes back leaves both pages', (
       tester,
     ) async {
@@ -224,6 +320,8 @@ void main() {
       expect(s.textEdit!.page, 1);
       expect(find.byType(TextEditor), findsOneWidget);
       expect(s.textEdit!.focus.hasFocus, isTrue);
+      // Typing goes on.
+      expect(tester.testTextInput.hasAnyClients, isTrue);
       expect(
         tester.getRect(find.byType(TextField)).center,
         _near(box.center + const Offset(380, 60), 8),
@@ -241,6 +339,49 @@ void main() {
       expect(ink.on(1), isEmpty);
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('a note whose edit ends while it is dragged stays in reach', (
+    tester,
+  ) async {
+    Library.shared = Library.sample();
+    ScoreInk.clearCache();
+    final ink = ScoreInk.of(3);
+    final note = _item(InkKind.text, const [Offset(0.4, 0.4)], text: 'dolce');
+    ink.add(0, note);
+    final s = AnnotationSession()
+      ..ink = ink
+      ..tool = AnnotationTool.text;
+    await _spread(
+      tester,
+      (p) => AnnotationCanvas(
+        session: s,
+        ink: ink,
+        marks: ScoreMarks.empty(3),
+        page: p,
+      ),
+    );
+    s.startText(TextEdit.open(ink, 0, note));
+    await tester.pump();
+    await tester.pump();
+    final g = await tester.startGesture(
+      tester.getCenter(find.byType(TextField)),
+    );
+    for (var i = 0; i < 4; i++) {
+      await g.moveBy(const Offset(95, 0));
+      await tester.pump();
+    }
+    expect(s.textEdit!.draft.points.single.dx, greaterThan(1));
+    // Escape, a pedal, the app going to the background.
+    s.finishText();
+    await tester.pump();
+    await g.up();
+    await tester.pump();
+    final landed = ink.on(0).single;
+    expect(landed.boundsOn(ink.aspectOn(0)).center.dx, closeTo(1, 1e-6));
+    expect(landed.points.single.dy, closeTo(0.4, 0.01));
+    expect(ink.on(1), isEmpty);
+    expect(tester.takeException(), isNull);
   });
 
   group('Buttons editor', () {
@@ -300,6 +441,41 @@ void main() {
         ..undo();
       expect(marks.buttons.single.page, 0);
       expect(marks.buttons.single.at, _near(const Offset(0.5, 0.5)));
+    });
+
+    testWidgets('a button whose page is turned away mid-drag is kept', (
+      tester,
+    ) async {
+      final marks = ScoreMarks.empty(1);
+      final b = button(const Offset(0.5, 0.5));
+      marks.buttons.add(b);
+      final e = await pump(tester, marks);
+      final chip = find.byType(MarkChip);
+      final g = await tester.startGesture(tester.getCenter(chip));
+      await g.moveBy(const Offset(30, 0));
+      await tester.pump();
+      await g.moveBy(const Offset(330, 50));
+      await tester.pump();
+      expect(b.page, 1);
+      final saved = marks.revision;
+
+      Widget layer(int p) => PageMarksLayer(
+        marks: marks,
+        page: p,
+        halfPage: false,
+        editor: e,
+        onJump: (_) {},
+        onButton: (_) {},
+      );
+      await _spread(tester, (p) => p == 0 ? const SizedBox() : layer(p));
+      expect(marks.revision, saved + 1);
+      await g.up();
+      await tester.pump();
+      expect(marks.revision, saved + 1);
+      // Back on the first page, nothing is left of it there.
+      await _spread(tester, layer);
+      expect(chip, findsOneWidget);
+      expect(_right.contains(tester.getCenter(chip)), isTrue);
     });
 
     testWidgets("a jump's two ends each go to the other page", (tester) async {

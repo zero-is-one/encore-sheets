@@ -123,6 +123,14 @@ void main() {
     expect(b.on(0).single.layer, 7);
   });
 
+  test('of a piece, a layer goes without pages it no longer shows', () {
+    final a = ScoreInk.of(3)
+      ..add(0, _stroke(0.1))
+      ..add(2, _stroke(0.2));
+    final file = a.exportLayer(a.on(0).single.layer, 'Fingering', pages: 2);
+    expect((file['pages']! as Map).keys, ['0']);
+  });
+
   test('the eraser touches a stroke near its line, not far away', () {
     final s = _stroke(0.1);
     expect(inkTouches(s, const Offset(0.15, 0.15), 0.01, letterAspect), isTrue);

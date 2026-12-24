@@ -39,6 +39,32 @@ void main() {
 
   final unused = BackupFolder.fileAt('0' * 40);
 
+  test('two names for one folder are the same place', () async {
+    BackupWhere folder(String ref) => (kind: PlaceKind.folder, ref: ref);
+    PlaceDrives.debugDeviceFolder = Directory('${tmp.path}/Encore Backups');
+    addTearDown(() => PlaceDrives.debugDeviceFolder = null);
+    final at = folder(tmp.path);
+    for (final (a, b, same) in [
+      (at, (kind: PlaceKind.device, ref: tmp.path), true),
+      (at, folder('${tmp.path}/'), true),
+      (at, folder('${tmp.path}/sub/..'), true),
+      (at, folder('${tmp.path}/${BackupFolder.name}'), true),
+      (at, folder(tmp.path.toUpperCase()), Platform.isWindows),
+      (at, folder('${tmp.path}/sub'), false),
+      (at, folder('${tmp.path}2'), false),
+      (at, (kind: PlaceKind.device, ref: ''), false),
+      (
+        folder('${tmp.path}/Encore Backups'),
+        (kind: PlaceKind.device, ref: ''),
+        true,
+      ),
+      (at, (kind: PlaceKind.cloud, ref: 'x'), false),
+    ]) {
+      expect(await PlaceDrives.same(a, b), same, reason: '$a, $b');
+      expect(await PlaceDrives.same(b, a), same, reason: '$b, $a');
+    }
+  });
+
   test('backups go in a folder of their own, and nothing of the user’s '
       'is deleted', () async {
     final mine = [

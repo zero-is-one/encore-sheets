@@ -8,6 +8,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/db/search_db.dart';
+import 'package:encore_sheets/core/storage/library_check.dart';
 import 'package:encore_sheets/core/storage/library_replaced.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
@@ -21,6 +22,7 @@ import 'package:encore_sheets/features/backup/places/library_pack.dart';
 import 'package:encore_sheets/features/backup/places/library_restore.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
@@ -754,6 +756,44 @@ void main() {
     drive.error = null;
     expect(await backup.save('device'), isTrue);
     expect(place().changed, isTrue);
+  });
+
+  test(
+    'a sound copy restored over a damaged library is backed up again',
+    () async {
+      await put('scores/1.pdf', 'one');
+      await save();
+      LibraryCheck.suspect = true;
+      expect(await save(), isFalse);
+      expect(place().problem, PlaceProblem.damaged);
+
+      await restore.start(cloud, await newest());
+      expect(LibraryCheck.suspect, isFalse);
+      expect(place().problem, isNull);
+      await downloaded();
+      expect(await save(), isTrue);
+    },
+  );
+
+  test('the preferences each backup saves are no change for the others, '
+      'unless they did', () async {
+    // As once the app has loaded them.
+    AppStorage.beforeFlush.add(PrefsStore.save);
+    addTearDown(() => AppStorage.beforeFlush.remove(PrefsStore.save));
+    await save();
+    await backup.save('device');
+    await save();
+    await backup.save('device');
+    expect(place().changed, isFalse);
+    expect(backup.byId('device')!.changed, isFalse);
+
+    final pages = ReaderMemory.lastPage;
+    addTearDown(() => ReaderMemory.lastPage = pages);
+    ReaderMemory.lastPage = {1: 4};
+    await backup.save('device');
+    expect(place().changed, isTrue);
+    PrefsStore.load();
+    expect(ReaderMemory.lastPage, {1: 4});
   });
 
   test('a PDF that goes as the backup is made stays in it, as one gone '

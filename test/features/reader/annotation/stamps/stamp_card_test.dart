@@ -11,6 +11,7 @@ import 'package:encore_sheets/features/reader/annotation/stamps/stamp_studio_pad
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_tabs.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_panels.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -224,6 +225,43 @@ void main() {
     expect(made.items.single.kind, InkKind.pen);
     expect(s.stamp, made.id);
     expect(stampMaker.value, isNull);
+  });
+
+  testWidgets('Take photo says so when the camera is refused', (tester) async {
+    const picker = MethodChannel('plugins.flutter.io/image_picker');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    Object? answer = PlatformException(code: 'camera_access_denied');
+    messenger.setMockMethodCallHandler(
+      picker,
+      (_) async => answer is PlatformException ? throw answer : answer,
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(picker, null));
+    await pumpStamps(tester);
+    await tester.tap(find.byTooltip('New stamp'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Picture'));
+    await tester.pumpAndSettle();
+
+    // Backing out of the camera says nothing.
+    answer = null;
+    await tester.tap(find.byTooltip('Take photo'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('try again'), findsNothing);
+
+    answer = PlatformException(code: 'camera_access_denied');
+    await tester.tap(find.byTooltip('Take photo'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('have permission for this'), findsOneWidget);
+
+    answer = 'no_such_photo.jpg';
+    await tester.runAsync(() async {
+      await tester.tap(find.byTooltip('Take photo'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('there any more'), findsOneWidget);
+    expect(stampMaker.value!.source, isNull);
+    await tester.pumpAndSettle(const Duration(seconds: 10));
   });
 
   testWidgets(

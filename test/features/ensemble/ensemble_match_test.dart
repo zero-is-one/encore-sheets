@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
@@ -8,6 +9,7 @@ import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
 import 'package:encore_sheets/features/ensemble/shared/shared_scores.dart';
 import 'package:encore_sheets/features/share/score_package.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 import 'ensemble_helpers.dart';
 import 'shared_helpers.dart';
@@ -17,6 +19,8 @@ void main() {
   late Ensemble leader;
   late Ensemble follower;
   late Score score;
+
+  setUpAll(pdfrxInitialize);
 
   Ensemble player() => Ensemble.separate(
     timing: quick,
@@ -186,6 +190,10 @@ void main() {
   });
 
   test('a copy for the library comes only when asked for', () async {
+    // One that opens: others aren't added.
+    AppStorage.file(score.file!).writeAsBytesSync(
+      File('assets/test_scores/minuet_in_g.pdf').readAsBytesSync(),
+    );
     final data = base64Encode(await scorePackage(score));
     final copy = {'uid': 'theirs', 'title': 'Prelude', 'data': data};
     var page = 0;

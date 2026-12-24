@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/device_id.dart';
@@ -19,7 +20,8 @@ import 'restore_source.dart';
 /// Makes one backup file at [out] of [copy] in [folder], for what reads
 /// backup files: merging it into this library, and recovery. Files the
 /// library has already, unchanged, aren't downloaded ([library] false: it
-/// isn't open, so it's not asked). [onProgress] gets 0–1.
+/// isn't open, so it's not asked; a damaged PDF or recording is then left
+/// out). [onProgress] gets 0–1.
 Future<void> zipCopy(
   BackupFolder folder,
   BackupCopy copy,
@@ -38,11 +40,17 @@ Future<void> zipCopy(
     final total = copy.bytes;
     var done = 0;
     for (final (i, f) in copy.files.indexed) {
-      final at = BackupFolder.fileAt(f.hash);
       if ((await prints?.of(f.path))?.hash == f.hash) {
         files[f.path] = AppStorage.file(f.path).path;
-      } else if (drive is FolderDrive && folder.has(f)) {
-        files[f.path] = drive.file(at).path;
+      } else if (drive is FolderDrive) {
+        try {
+          files[f.path] = (await RestoreSource.inPlace(drive, f)).path;
+        } on BackupFileLost catch (e) {
+          // Every copy there may name it: without it, a recovery still brings
+          // back the rest.
+          if (library || !_canLack(f.path)) rethrow;
+          debugPrint('Left out of the recovery: $e');
+        }
       } else {
         final to = File('${staging.path}${Platform.pathSeparator}$i');
         await RestoreSource.fetch(drive, f, to);
@@ -66,6 +74,9 @@ Future<void> zipCopy(
     if (staging.existsSync()) staging.deleteSync(recursive: true);
   }
 }
+
+bool _canLack(String path) =>
+    path.toLowerCase().endsWith('.pdf') || BackupContents.isAudio(path);
 
 /// An empty folder for a backup file that's only needed for a while.
 Future<Directory> scratchFolder(String name) async {
@@ -106,7 +117,11 @@ Future<List<RecoveryCopy>> recoveryCopies() async {
             '${Backups.recoveryZip}',
           );
           if (zip.existsSync()) zip.deleteSync();
-          await zipCopy(folder, c, zip, library: false);
+          try {
+            await zipCopy(folder, c, zip, library: false);
+          } on BackupFileLost catch (e) {
+            throw DamagedCopy('$e');
+          }
           return zip;
         },
       ));

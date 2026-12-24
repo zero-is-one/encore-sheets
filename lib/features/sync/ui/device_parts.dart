@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
 
 /// The pairing code, digit by digit, as both screens show it.
 class PairingCode extends StatelessWidget {
@@ -57,6 +59,30 @@ class SyncBox extends StatelessWidget {
       border: Border.all(color: EncoreColors.divider),
     ),
     child: child,
+  );
+}
+
+/// Says that Bluetooth is off or refused, and asks for it again.
+class BluetoothOff extends StatelessWidget {
+  const BluetoothOff({required this.onRetry, super.key});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Text(
+          context.l10n.syncBluetoothOff,
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.rose,
+          ),
+        ),
+      ),
+      const SizedBox(width: 12),
+      SoftButton(label: context.l10n.commonRetry, height: 44, onTap: onRetry),
+    ],
   );
 }
 

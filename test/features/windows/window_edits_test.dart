@@ -4,6 +4,7 @@ import 'dart:ui' show IsolateNameServer;
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/display_modes.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
@@ -372,6 +373,76 @@ void main() {
         await pumpEventQueue();
         expect(heard, ['Slow here', 'bye']);
       }),
+    );
+
+    test('closing the app, it first takes what is typed in a window', () async {
+      ScoreWindowLink.listen();
+      ScoreMarks.of(book.id)
+        ..notes.clear()
+        ..notes.add(PracticeNote(text: 'Slow'))
+        ..notesChanged();
+      final inbox = ReceivePort();
+      addTearDown(inbox.close);
+      final main = IsolateNameServer.lookupPortByName(mainPortName)!
+        ..send({'type': 'hello', 'inbox': inbox.sendPort});
+      inbox.listen((m) async {
+        if ((m as Map)['type'] != 'handOver') return;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        main
+          ..send({
+            'type': WindowEdit.notes,
+            'uid': book.uid,
+            'was': [PracticeNote(text: 'Slow').toJson()],
+            'notes': [PracticeNote(text: 'Slow here').toJson()],
+            'seq': 1,
+            'inbox': inbox.sendPort,
+          })
+          ..send({'type': 'handed', 'inbox': inbox.sendPort});
+      });
+      await pumpEventQueue();
+      await UnsavedWork.saveAll();
+      expect(
+        [for (final n in ScoreMarks.of(book.id).notes) n.text],
+        ['Slow here'],
+      );
+    });
+
+    test('closing the app, a window that is gone is soon given up', () async {
+      ScoreWindowLink.listen();
+      final inbox = ReceivePort();
+      IsolateNameServer.lookupPortByName(mainPortName)!
+          .send({'type': 'hello', 'inbox': inbox.sendPort});
+      inbox.close();
+      await pumpEventQueue();
+      await UnsavedWork.saveAll().timeout(const Duration(seconds: 3));
+    });
+
+    test(
+      'asked as the app closes, a window hands over what is typed',
+      () async {
+        final marks = ScoreMarks.of(book.id)
+          ..notes.clear()
+          ..notes.add(PracticeNote(text: 'Slow'))
+          ..notesChanged();
+        final heard = <Object?>[];
+        SendPort? window;
+        final main = ReceivePort()
+          ..listen((m) {
+            heard.add((m as Map)['type']);
+            window = m['inbox'] as SendPort?;
+          });
+        addTearDown(main.close);
+        IsolateNameServer.removePortNameMapping(mainPortName);
+        IsolateNameServer.registerPortWithName(main.sendPort, mainPortName);
+        ScoreWindowLink.start();
+        await pumpEventQueue();
+        final hello = heard.length;
+        marks.notes.single.text = 'Slow here';
+        marks.noteTyped();
+        window!.send({'type': 'handOver'});
+        await pumpEventQueue();
+        expect(heard.sublist(hello), [WindowEdit.notes, 'handed']);
+      },
     );
 
     test('a window hands bookmark edits over by itself', () async {

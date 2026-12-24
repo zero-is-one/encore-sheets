@@ -10,6 +10,7 @@ import 'package:encore_sheets/features/import/widgets/import_menu.dart';
 import 'package:encore_sheets/features/library/empty_library_screen.dart';
 import 'package:encore_sheets/features/library/widgets/spotlight.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
+import 'package:encore_sheets/features/reader/widgets/pdf_open_failed_notice.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_title_block.dart';
 import 'package:encore_sheets/features/trash/trash_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,6 +136,44 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    expect(tester.widget<ReaderScreen>(find.byType(ReaderScreen)).score.id, 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('Undo of removing the only score opens it again', (tester) async {
+    Library.shared = Library.fromJson({
+      'version': 2,
+      'scores': <Object?>[],
+      'setlists': <Object?>[],
+    })..add(const Score(id: 1, title: 'Waltz', composer: 'Anna'));
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: PdfOpenFailedNotice(
+          score: Library.shared.byId(1),
+          onRetry: () {},
+        ),
+      ),
+    );
+    await tester.tap(find.text('Remove from library…'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Remove'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(EmptyLibraryScreen), findsOneWidget);
+
+    // What comes in otherwise leaves the choice as it is.
+    Library.shared.add(const Score(id: 2, title: 'Reel', composer: 'Ben'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(EmptyLibraryScreen), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(EmptyLibraryScreen), findsNothing);
     expect(tester.widget<ReaderScreen>(find.byType(ReaderScreen)).score.id, 1);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));

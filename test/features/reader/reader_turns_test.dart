@@ -217,6 +217,25 @@ void main() {
       await closeReader(tester);
     });
 
+    testWidgets('back from the second piece reaches a first of one page', (
+      tester,
+    ) async {
+      final (first, second) = (FakePdf(1), FakePdf(4));
+      openPdf(a, first);
+      openPdf(b, second);
+      await pumpReader(tester, [a, b], display: spreads, slot: 1);
+      expect(open(tester), second);
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+      await settleReader(tester);
+      expect(open(tester), first);
+      expect(page(tester), 0);
+      // Then it has run out.
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Start of setlist'), findsOneWidget);
+      await closeReader(tester);
+    });
+
     testWidgets('Continue into the next piece leaves the page as it is', (
       tester,
     ) async {

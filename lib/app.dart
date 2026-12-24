@@ -8,7 +8,9 @@ import 'core/sample_data/sample_library.dart';
 import 'core/storage/app_storage.dart';
 import 'core/theme/encore_theme.dart';
 import 'core/theme/high_contrast_scope.dart';
+import 'core/unsaved_work.dart';
 import 'core/widgets/build_badge.dart';
+import 'core/widgets/close_unsaved.dart';
 import 'core/widgets/save_warning.dart';
 import 'features/ai/ai_host.dart';
 import 'features/backup/widgets/free_up_space.dart';
@@ -61,6 +63,8 @@ class _EncoreAppState extends State<EncoreApp> {
   void initState() {
     super.initState();
     EncoreText.useBundledFonts();
+    UnsavedWork.onNotSaved = () =>
+        askCloseUnsaved(_navigator.currentState?.overlay);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => offerUnseenProblem(_navigator.currentState?.overlay),
     );
@@ -68,6 +72,7 @@ class _EncoreAppState extends State<EncoreApp> {
 
   @override
   void dispose() {
+    UnsavedWork.onNotSaved = null;
     _lifecycle.dispose();
     _links.dispose();
     _incoming.dispose();

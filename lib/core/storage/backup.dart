@@ -14,6 +14,7 @@ import 'library_arrival.dart';
 import 'library_check.dart';
 import 'library_lock.dart';
 import 'library_replaced.dart';
+import 'pdf_stamps.dart';
 import 'restore_files.dart';
 
 part 'backup_zip.dart';
@@ -173,15 +174,21 @@ abstract final class Backups {
   /// uploads the files one by one): files by their path inside it, among
   /// them a copy of the library's database that lasts until [use] is
   /// done, and files made for it. [onRead] is called just before they're
-  /// read: a later change may not be in them.
+  /// read: a later change may not be in them, and by the stamps a PDF that
+  /// was replaced since can be told.
   static Future<T> withContents<T>(
-    Future<T> Function(Map<String, String> files, Map<String, List<int>> made)
+    Future<T> Function(
+      Map<String, String> files,
+      Map<String, List<int>> made,
+      PdfStamps stamps,
+    )
     use, {
     required bool settings,
     required bool bindings,
     bool Function(String relative)? include,
     void Function()? onRead,
   }) async {
+    final stamps = await PdfStamps.take();
     await AppStorage.flush();
     onRead?.call();
     final c = await _files(
@@ -193,7 +200,7 @@ abstract final class Backups {
     // background backup may be using it. Only one is made at a time.
     return _withLibrary((db) {
       if (db != null) c.files[LibraryDb.fileName] = db.path;
-      return use(c.files, c.made);
+      return use(c.files, c.made, stamps);
     }, copyName: 'library-cloud.db');
   }
 
@@ -293,15 +300,17 @@ abstract final class Backups {
   /// Writes [files] (path inside the zip → path on disk) and [made] (path
   /// inside it → bytes, `backup.json` among them) as a zip at [out],
   /// streaming them in a background isolate. It gets its name only once
-  /// it's whole; a failure leaves nothing.
+  /// it's whole and [stamps] still hold; a failure leaves nothing.
   static Future<void> _zipTo(
     String out,
     Map<String, String> files,
-    Map<String, List<int>> made,
-  ) async {
+    Map<String, List<int>> made, {
+    PdfStamps? stamps,
+  }) async {
     final partial = File('$out$_partial');
     try {
       await _stream(partial.path, files, made);
+      await stamps?.checkAll();
       final old = File(out);
       if (old.existsSync()) old.deleteSync();
       await partial.rename(out);
@@ -339,15 +348,33 @@ abstract final class Backups {
   /// Writes a full backup to [out], streaming it from the library's files
   /// in a background isolate, and returns its size. App settings go in
   /// when [settings], pedal and MIDI bindings when [bindings], recordings
-  /// and practice tracks when [audio].
+  /// and practice tracks when [audio]. It starts again when a PDF is
+  /// replaced meanwhile: its marks would be those of the one before.
   static Future<int> writeFull(
     File out, {
     bool settings = true,
     bool bindings = true,
     bool audio = true,
   }) async {
-    await AppStorage.flush();
     final parts = _parts(settings: settings, bindings: bindings);
+    for (var again = 2; ; again--) {
+      final stamps = await PdfStamps.take();
+      try {
+        await _writeFull(out, parts, stamps, audio: audio);
+        return await out.length();
+      } on LibraryChanged {
+        if (again == 0) rethrow;
+      }
+    }
+  }
+
+  static Future<void> _writeFull(
+    File out,
+    Set<BackupPart> parts,
+    PdfStamps stamps, {
+    required bool audio,
+  }) async {
+    await AppStorage.flush();
     final c = await _files(
       full: true,
       parts: parts,
@@ -359,9 +386,8 @@ abstract final class Backups {
     };
     await _withLibrary((db) async {
       if (db != null) c.files[LibraryDb.fileName] = db.path;
-      await _zipTo(out.path, c.files, made);
+      await _zipTo(out.path, c.files, made, stamps: stamps);
     });
-    return out.length();
   }
 
   /// What the backup file at [file] holds, from its `backup.json`: its
@@ -478,6 +504,8 @@ abstract final class Backups {
         await Library.load();
       }
     }
+    // The library that came was checked, and has opened.
+    LibraryCheck.suspect = false;
   }
 
   static Directory? get _snapshotDir {
@@ -507,7 +535,9 @@ abstract final class Backups {
     final out =
         '${dir.path}${Platform.pathSeparator}${stamp}_${Library.shared.scores.length}_$safe.zip';
     await _withLibrary((db) async {
-      if (db != null) c.files[LibraryDb.fileName] = db.path;
+      // One without its library would only push out a good one.
+      if (db == null) throw StateError('The library is closed');
+      c.files[LibraryDb.fileName] = db.path;
       await _zipTo(out, c.files, made);
     });
     final isDaily = reason == daily;

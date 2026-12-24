@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/text_file.dart';
 import '../import_units.dart';
 import 'abc.dart';
+import 'even_bars.dart';
 
 /// A music notation file format the import engraves.
 enum NotationFormat {
@@ -162,7 +163,7 @@ Engraved? _engrave(
   );
   final spatium = _spatiumFor(score.parts.length);
   final paged = layoutMultiPartPages(
-    score,
+    withEvenBars(score),
     settings,
     metrics: pageMetricsFor(PaperSize.a4, spatium),
     firstPageTop: titleBlockHeight(heading),

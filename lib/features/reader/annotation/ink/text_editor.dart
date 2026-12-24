@@ -78,7 +78,16 @@ class _TextEditorState extends State<TextEditor> {
     );
     UnsavedWork.savers.add(_keep);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.edit.focus.requestFocus();
+      if (!mounted) return;
+      final focus = widget.edit.focus;
+      // Dragged here from another page, it has the focus already, but the
+      // keyboard went with the field there.
+      final field = focus.context?.findAncestorStateOfType<EditableTextState>();
+      if (focus.hasFocus && field != null) {
+        field.requestKeyboard();
+      } else {
+        focus.requestFocus();
+      }
     });
     _bar.show();
     _follow();
@@ -140,7 +149,7 @@ class _TextEditorState extends State<TextEditor> {
   Offset _middle = Offset.zero;
 
   void _dragStart() {
-    _dragging = true;
+    _dragging = widget.edit.dragging = true;
     _middle = TextEditor.boxOn(widget.edit, widget.size).center;
   }
 
@@ -174,7 +183,7 @@ class _TextEditorState extends State<TextEditor> {
 
   /// Let go: over another page, the note goes on there.
   void _dragEnd() {
-    setState(() => _dragging = false);
+    setState(() => _dragging = widget.edit.dragging = false);
     final (s, edit) = (widget.session, widget.edit);
     final landed = _carrier.end(s, edit.ink, _carrier.items);
     if (landed == null) return;

@@ -7,6 +7,7 @@ import 'package:encore_sheets/features/import/job/import_readers.dart';
 import 'package:encore_sheets/features/import/job/import_report.dart';
 import 'package:encore_sheets/features/import/job/import_units.dart';
 import 'package:encore_sheets/features/import/job/notation/abc.dart';
+import 'package:encore_sheets/features/import/job/notation/even_bars.dart';
 import 'package:encore_sheets/features/import/job/notation/notation_pdf.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -260,6 +261,58 @@ void main() {
       expect(s.title, 'Little Round');
       expect(s.composer, 'B. Maker');
       expect(_pageText(s.pdf), contains('(Little Round) Tj'));
+    });
+  });
+
+  group('parts of different length', () {
+    /// Two staves in LilyPond, the second [meter] and two bars long.
+    String staves(String meter, String bars) =>
+        '''
+<< \\new Staff { \\time 3/4 c'4 d' e' | f'2. | \\time 2/4 g'4 f' | d'2 }
+   \\new Staff { \\clef bass \\time $meter $bars } >>
+''';
+
+    test('are engraved, the shorter one resting at the end', () {
+      final score = withEvenBars(
+        multiPartFromLilyPond(staves('3/4', 'c2. | d2.')),
+      );
+      final [upper, lower] = score.parts;
+      expect(lower.measures, hasLength(upper.measures.length));
+      expect(lower.measures[1].elements.single, isA<NoteElement>());
+      expect(
+        [for (final m in lower.measures.skip(2)) m.elements.single.duration],
+        [NoteDuration.half, NoteDuration.half],
+      );
+      expect(lower.measures[2].timeChange, upper.measures[2].timeChange);
+
+      final flute = _musicXml.indexOf('</measure>') + '</measure>'.length;
+      final longFlute = _musicXml.replaceRange(
+        flute,
+        flute,
+        '<measure number="2"><note><rest/><duration>4</duration></note>'
+        '</measure>',
+      );
+      for (final (format, text) in [
+        (NotationFormat.lilyPond, staves('3/4', 'c2. | d2.')),
+        (NotationFormat.musicXml, longFlute),
+        (
+          NotationFormat.abc,
+          'X:1\nM:4/4\nL:1/4\nK:C\nV:1\nCDEF|GABc|]\nV:2\nC4|]\n',
+        ),
+      ]) {
+        final s = engrave(format, utf8.encode(text)).single;
+        expect(latin1.decode(s.pdf), startsWith('%PDF'), reason: '$format');
+      }
+    });
+
+    test('whose bars don’t match are not guessed at', () {
+      expect(
+        () => engrave(
+          NotationFormat.lilyPond,
+          utf8.encode(staves('4/4', 'c1 | d1')),
+        ),
+        throwsFormatException,
+      );
     });
   });
 

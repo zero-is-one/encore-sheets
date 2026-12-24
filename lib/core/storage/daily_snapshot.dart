@@ -7,6 +7,7 @@ import 'backup.dart';
 import 'backup_parts.dart';
 import 'db/library_db.dart' show LibraryDb;
 import 'library_check.dart';
+import 'library_lock.dart';
 import 'save_trouble.dart';
 
 /// One snapshot of the library a day (no PDFs or recordings, so it's
@@ -32,39 +33,43 @@ abstract final class DailySnapshot {
   /// Takes today's snapshot if there's none yet and the library is sound.
   static Future<void> runIfDue({DateTime? now}) async {
     if (_running || !AppStorage.persistent || AppStorage.readOnly) return;
-    // Nothing to keep, and it would push out a snapshot that holds some.
-    if (Library.shared.scores.isEmpty) return;
-    // A full device: what room there is goes to saving.
-    if (SaveTrouble.shared.active) return;
     _running = true;
     try {
-      final t = now ?? DateTime.now();
-      final today = DateTime(t.year, t.month, t.day);
-      final tomorrow = DateTime(t.year, t.month, t.day + 1);
-      final taken = await Backups.snapshots();
-      if (taken.any(
-        (s) =>
-            s.reason == Backups.daily &&
-            !s.taken.isBefore(today) &&
-            // One dated later was taken while the clock was ahead.
-            s.taken.isBefore(tomorrow),
-      )) {
-        return;
-      }
-      await AppStorage.flush();
-      final problem = await LibraryCheck.problemIn(
-        AppStorage.file(LibraryDb.fileName),
-      );
-      LibraryCheck.suspect = problem != null;
-      if (problem != null) {
-        ErrorLog.record('daily check', StateError(problem));
-        return;
-      }
-      await Backups.snapshot(Backups.daily, include: BackupContents.light());
+      // Not while a restore has the library closed.
+      await LibraryLock.run(() => _take(now ?? DateTime.now()));
     } on Object catch (e, stack) {
       ErrorLog.record('daily snapshot', e, stack);
     } finally {
       _running = false;
     }
+  }
+
+  static Future<void> _take(DateTime t) async {
+    // Nothing to keep, and it would push out a snapshot that holds some.
+    if (Library.shared.scores.isEmpty) return;
+    // A full device: what room there is goes to saving.
+    if (SaveTrouble.shared.active) return;
+    final today = DateTime(t.year, t.month, t.day);
+    final tomorrow = DateTime(t.year, t.month, t.day + 1);
+    final taken = await Backups.snapshots();
+    if (taken.any(
+      (s) =>
+          s.reason == Backups.daily &&
+          !s.taken.isBefore(today) &&
+          // One dated later was taken while the clock was ahead.
+          s.taken.isBefore(tomorrow),
+    )) {
+      return;
+    }
+    await AppStorage.flush();
+    final problem = await LibraryCheck.problemIn(
+      AppStorage.file(LibraryDb.fileName),
+    );
+    LibraryCheck.suspect = problem != null;
+    if (problem != null) {
+      ErrorLog.record('daily check', StateError(problem));
+      return;
+    }
+    await Backups.snapshot(Backups.daily, include: BackupContents.light());
   }
 }

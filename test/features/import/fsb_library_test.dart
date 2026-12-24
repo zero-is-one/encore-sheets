@@ -305,6 +305,50 @@ void main() {
     expect(titles.last, isIn(['Allemande', 'Suite 1']));
   });
 
+  test('stopped part way, setlists wait for the whole import', () async {
+    final f = FsbFixture()
+      ..add(
+        'Archive.4sb',
+        writeBplist({
+          for (final n in ['One', 'Two']) 'Stop$n.pdf|title': 'Stop $n',
+          '&SYS;setlists': ['&SET;Stopped'],
+          '&SET;Stopped': [
+            for (final n in ['One', 'Two']) {'FilePath': 'Stop$n.pdf'},
+          ],
+        }),
+      );
+    for (final n in ['One', 'Two']) {
+      f.add(
+        '{%DOCUMENTS_DIR%}/Stop$n.pdf',
+        await fixturePdf(1, label: 'Stop $n'),
+      );
+    }
+    final path = await f.write(await _dir.createTemp('fx'));
+    Future<OtherAppResult> import({required int songs}) async {
+      final backup = await openForScoreBackup(path, name: 'x', temp: _dir);
+      var asked = 0;
+      return backup.source!.run(
+        const OtherAppChoices(
+          parts: {OtherAppPart.scores, OtherAppPart.setlists},
+        ),
+        progress: (_) {},
+        cancelled: () => ++asked > songs,
+      );
+    }
+
+    Iterable<int> sizes() => [
+      for (final l in Library.shared.setlists)
+        if (l.name == 'Stopped') l.scoreIds.length,
+    ];
+    final stopped = await import(songs: 1);
+    expect((stopped.scores, stopped.setlists), (1, 0));
+    expect(stopped.notes[OtherAppNote.setlistsLater], 1);
+    expect(sizes(), isEmpty);
+    final whole = await import(songs: 2);
+    expect((whole.scores, whole.setlists), (1, 1));
+    expect(sizes(), [2]);
+  });
+
   test('no composer is made up from a file name', () async {
     const file = 'Real Fakes - C Edition.pdf';
     final f = FsbFixture()

@@ -93,7 +93,7 @@ class WebDavSyncDrive extends SyncDrive {
           await Future<void>.delayed(Duration(seconds: 1 << attempt));
           continue;
         }
-        return resp;
+        return offlineWhenLost(resp);
       } on SocketException {
         if (attempt >= 2) throw const DriveError(DriveProblem.unreachable);
       } on TimeoutException {
@@ -116,10 +116,10 @@ class WebDavSyncDrive extends SyncDrive {
     await _send(method, uri, headers: headers, body: body),
   );
 
+  /// A 403 is about one file or folder (a rule, a firewall), not the
+  /// sign-in.
   static Never _fail(int status) {
-    if (status == 401 || status == 403) {
-      throw DriveError(DriveProblem.auth, status: status);
-    }
+    if (status == 401) throw DriveError(DriveProblem.auth, status: status);
     if (status == 507) throw DriveError(DriveProblem.full, status: status);
     throw DriveError(DriveProblem.status, status: status);
   }
@@ -144,7 +144,7 @@ class WebDavSyncDrive extends SyncDrive {
       final r = await _call('MKCOL', uri);
       // 405: already there.
       if (r.statusCode >= 300 && r.statusCode != 405) {
-        if (r.statusCode == 401 || r.statusCode == 403) _fail(r.statusCode);
+        if (r.statusCode == 401) _fail(r.statusCode);
         if (r.statusCode == 507) _fail(r.statusCode);
         throw DriveError(DriveProblem.cantMakeFolder, status: r.statusCode);
       }

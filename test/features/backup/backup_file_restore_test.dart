@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
@@ -8,18 +10,69 @@ import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/backup/backup_actions.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/copy_zip.dart';
 import 'package:encore_sheets/features/backup/places/library_restore.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../helpers/localized_app.dart';
+
+/// [_file], which takes only the start of what's written to it the first
+/// [times].
+class _FailingFile implements File {
+  _FailingFile(this._file, {required this.times});
+
+  final File _file;
+  int times;
+
+  @override
+  String get path => _file.path;
+
+  @override
+  Uri get uri => _file.uri;
+
+  @override
+  bool existsSync() => _file.existsSync();
+
+  @override
+  void deleteSync({bool recursive = false}) => _file.deleteSync();
+
+  @override
+  Future<File> copy(String newPath) => _file.copy(newPath);
+
+  @override
+  IOSink openWrite({
+    FileMode mode = FileMode.write,
+    Encoding encoding = utf8,
+  }) => times-- > 0 ? IOSink(_Half(_file)) : _file.openWrite();
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Half implements StreamConsumer<List<int>> {
+  _Half(this._file);
+
+  final File _file;
+
+  @override
+  Future<void> addStream(Stream<List<int>> stream) async {
+    _file.writeAsBytesSync([1, 2, 3]);
+    await stream.drain<void>();
+    throw FileSystemException('No space left', _file.path);
+  }
+
+  @override
+  Future<void> close() async {}
+}
 
 /// Restoring a backup file over a library whose score is open behind it.
 void main() {
@@ -101,6 +154,75 @@ void main() {
       return false;
     }
   }
+
+  test('a backup file is made without another beside it, the one there '
+      'staying when that fails', () async {
+    final scratch = Directory('${tmp.path}/scratch');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    final docs = Directory('${tmp.path}/docs')..createSync();
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) async => call.method == 'getApplicationDocumentsDirectory'
+          ? docs.path
+          : scratch.path,
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    zip.writeAsStringSync('before');
+    // Nothing can be written there.
+    Directory('${zip.path}.partial').createSync();
+
+    await expectLater(
+      writeByWay(zip, (_) => throw const FileSystemException('full')),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(zip.readAsStringSync(), 'before');
+
+    final bytes = await writeByWay(zip, Backups.writeFull);
+    expect(zip.lengthSync(), bytes);
+    expect((await Backups.infoOf(zip)).scores, 1);
+    expect(scratch.listSync(), isEmpty);
+    expect(docs.listSync(), isEmpty);
+
+    // Room runs out, or the drive goes, while it's copied there.
+    zip.writeAsStringSync('before');
+    Future<void> fails(File chosen) => expectLater(
+      writeByWay(chosen, Backups.writeFull),
+      throwsA(isA<FileSystemException>()),
+    );
+    await fails(_FailingFile(zip, times: 1));
+    expect(zip.readAsStringSync(), 'before');
+    expect([...scratch.listSync(), ...docs.listSync()], isEmpty);
+    // It can't be put back: what was there isn't lost, however often, and
+    // the error says where it is.
+    for (final what in ['before', 'later']) {
+      zip.writeAsStringSync(what);
+      late EarlierBackupMoved moved;
+      try {
+        await writeByWay(_FailingFile(zip, times: 2), Backups.writeFull);
+        fail('It was written');
+      } on EarlierBackupMoved catch (e) {
+        moved = e;
+      }
+      expect(moved.cause, isA<FileSystemException>());
+      expect(File(moved.path).parent.path, docs.path);
+      expect(File(moved.path).readAsStringSync(), what);
+    }
+    await scratchFolder('backup');
+    expect(docs.listSync(), hasLength(2));
+    // It can't be set aside: nothing is written over it.
+    zip.writeAsStringSync('before');
+    docs.renameSync('${docs.path}-gone');
+    await fails(_FailingFile(zip, times: 0));
+    expect(zip.readAsStringSync(), 'before');
+    Directory('${docs.path}-gone').renameSync(docs.path);
+
+    // Half of a new one goes.
+    final other = File('${tmp.path}/other.zip');
+    await fails(_FailingFile(other, times: 1));
+    expect(other.existsSync(), isFalse);
+  });
 
   testWidgets('goes through, what is on screen staying', (tester) async {
     await tester.runAsync(() => Backups.writeFull(zip));

@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'library_db.dart';
 
@@ -54,6 +55,28 @@ extension SearchDb on LibraryDb {
     'DROP TABLE IF EXISTS page_text_state',
     ...schema,
   ];
+
+  /// Makes both indexes anew, empty, also when damage keeps them from being
+  /// dropped: they're forgotten, and the room they took is cleared after.
+  Future<void> renewSearch() async {
+    await transaction(() async {
+      await customStatement('PRAGMA writable_schema = ON');
+      try {
+        await customStatement(
+          "DELETE FROM sqlite_master WHERE name LIKE 'score_search%' "
+          "OR name LIKE 'page_text%'",
+        );
+      } finally {
+        await customStatement('PRAGMA writable_schema = RESET');
+      }
+      await createSearchTables();
+    });
+    try {
+      await customStatement('VACUUM');
+    } on Object catch (e) {
+      debugPrint('Could not clear what the search indexes took: $e');
+    }
+  }
 
   // ── Scores ───────────────────────────────────────────────────────────
 

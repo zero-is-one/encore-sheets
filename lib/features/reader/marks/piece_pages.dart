@@ -5,33 +5,67 @@ import 'score_marks.dart';
 /// Where the pages of a bookmark or piece went, that were [from]–[last]
 /// before a page edit ([order] lists, for each new page, the old page it
 /// shows). Its pages that were deleted, or moved well away from the rest,
-/// are left out; null when none is left.
+/// are left out, and so is a copy of one apart from them (also by pages
+/// inserted between); null when none is left.
 ({int start, int end})? movedRange(int from, int last, List<int?> order) {
   bool own(int? page) => page != null && page >= from && page <= last;
-  final seen = <int>{};
-  final at = [
-    for (final (i, page) in order.indexed)
-      if (own(page) && seen.add(page!)) i,
-  ];
+  final all = {...order.where(own)}.length;
   ({int start, int end})? best;
-  var most = 0;
-  var first = 0;
-  for (var i = 0; i < at.length; i++) {
-    if (i + 1 < at.length) {
-      // Pages of other music between this one and the next.
-      final between = order
-          .getRange(at[i] + 1, at[i + 1])
-          .where((page) => page != null && !own(page))
-          .length;
-      if (between <= at.length) continue;
+  var (most, least, bestInOrder) = (0, 0, false);
+  for (var start = 0; start < order.length; start++) {
+    if (!own(order[start])) continue;
+    final apart = start == 0 || !own(order[start - 1]);
+    if (most == all && least == 0 && (bestInOrder || !apart)) continue;
+    // From here on: the piece's pages, and those of other music between.
+    final pages = <int>{};
+    var (between, gap) = (0, 0);
+    // Each page after the one before it, or beside a copy of itself.
+    var (inOrder, before) = (true, -1);
+    for (var i = start; i < order.length && pages.length < all; i++) {
+      final page = order[i];
+      if (page == null) continue;
+      if (!own(page)) {
+        if (++gap > all) break;
+        continue;
+      }
+      between += gap;
+      gap = 0;
+      if (page < before || page == before && order[i - 1] != page) {
+        inOrder = false;
+      }
+      before = page;
+      if (!pages.add(page)) continue;
+      // Of those with as many pages, the one still in order, unless it only
+      // leaves out copies right before it; else with the least between.
+      if (pages.length > most ||
+          pages.length == most &&
+              (inOrder == bestInOrder
+                  ? between < least
+                  : inOrder && (apart || between < least))) {
+        (most, least, bestInOrder) = (pages.length, between, inOrder);
+        best = (
+          start: start,
+          end: inOrder ? i : _endInOrder(order, start, pages) ?? i,
+        );
+      }
     }
-    if (i + 1 - first > most) {
-      most = i + 1 - first;
-      best = (start: at[first], end: at[i]);
-    }
-    first = i + 1;
   }
   return best;
+}
+
+/// Where the last of [pages] is when they follow each other in order from
+/// [start] on, with copies of them in between; null if they don't, or other
+/// music comes first.
+int? _endInOrder(List<int?> order, int start, Set<int> pages) {
+  final left = [...pages]..sort();
+  for (var i = start; i < order.length; i++) {
+    final page = order[i];
+    if (page != null && !pages.contains(page)) return null;
+    if (page != left.first) continue;
+    left.removeAt(0);
+    if (left.isEmpty) return i;
+  }
+  return null;
 }
 
 /// The page order of a piece that began on page [oldStart] of its book and
@@ -39,10 +73,23 @@ import 'score_marks.dart';
 /// [start] on, the page of the piece it was. [order] is the book's.
 ///
 /// It runs on to the book's end, so what's kept for pages the piece no
-/// longer shows is there again if it gets them back.
-List<int?> pieceOrder(List<int?> order, int start, int oldStart) => [
+/// longer shows is there again if it gets them back. Given how many pages
+/// the book had ([count]), what's kept for those before its start
+/// ([restartedOrder]) goes along too.
+List<int?> pieceOrder(
+  List<int?> order,
+  int start,
+  int oldStart, {
+  int count = 0,
+}) => [
   for (final page in order.skip(start))
-    page == null || page < oldStart ? null : page - oldStart,
+    if (page == null || page < oldStart && count == 0)
+      null
+    else
+      count == 0 ? page - oldStart : (page - oldStart) % count,
+  if (count > 0)
+    for (final page in order.take(start))
+      if (page == null) null else (page - oldStart) % count,
 ];
 
 /// [pieceOrder] when only the piece's start moved, in a book of [count]
@@ -66,7 +113,9 @@ bool movePiecePages(int id, List<int?> order, int pages, {List<int?>? cues}) {
   // A songbook has hundreds of pieces, most of them not touched.
   if (still >= pages &&
       (still == order.length ||
-          !_storedPages(id).any((p) => p < order.length && order[p] != p))) {
+          !storedPages(
+            id,
+          ).any((p) => p < order.length ? order[p] != p : order.contains(p)))) {
     return false;
   }
   ScoreInk.of(id).remapPages(order);
@@ -76,7 +125,7 @@ bool movePiecePages(int id, List<int?> order, int pages, {List<int?>? cues}) {
 }
 
 /// The pages piece [id] has anything on, those it no longer shows too.
-Set<int> _storedPages(int id) {
+Set<int> storedPages(int id) {
   final marks = ScoreMarks.of(id);
   return {
     for (final MapEntry(:key, :value) in ScoreInk.of(id).pages.entries)

@@ -70,9 +70,11 @@ class GoogleDriveApi {
         final r = http.Request(method, uri)
           ..headers.addAll({'Authorization': 'Bearer $token', ...headers});
         if (body != null) r.bodyBytes = body;
-        resp = whileArriving(
-          await sendWhileMoving(_http, r, const Duration(minutes: 5)),
-          _quiet,
+        resp = offlineWhenLost(
+          whileArriving(
+            await sendWhileMoving(_http, r, const Duration(minutes: 5)),
+            _quiet,
+          ),
         );
       } on OAuthFailed catch (e) {
         throw DriveError(DriveProblem.auth, detail: e.reason);
@@ -298,11 +300,14 @@ class GoogleDriveApi {
     final file = await source.open();
     try {
       var offset = 0;
+      // The most that arrived so far, and the tries since then.
+      var most = 0;
       var failures = 0;
+      var ask = false;
       while (true) {
         final http.StreamedResponse r;
         try {
-          if (failures == 0) {
+          if (!ask) {
             final n = min(chunkSize, len - offset);
             await file.setPosition(offset);
             r = await send(
@@ -327,6 +332,7 @@ class GoogleDriveApi {
           if (e.problem != DriveProblem.unreachable || ++failures >= _tries) {
             rethrow;
           }
+          ask = true;
           await wait(failures - 1);
           continue;
         }
@@ -335,11 +341,18 @@ class GoogleDriveApi {
           await r.stream.drain<void>();
           final range = r.headers['range'] ?? '';
           offset = range.isEmpty ? 0 : int.parse(range.split('-').last) + 1;
-          failures = 0;
+          if (offset > most) {
+            most = offset;
+            failures = 0;
+          } else if (!ask && ++failures >= _tries) {
+            throw DriveError(DriveProblem.status, status: s, detail: 'stuck');
+          }
+          ask = false;
           continue;
         }
         if (s < 300) return await _body(r);
         if ((s >= 500 || s == 429) && ++failures < _tries) {
+          ask = true;
           await wait(failures - 1);
           continue;
         }

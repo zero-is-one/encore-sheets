@@ -466,6 +466,11 @@ class _ReaderScreenState extends State<ReaderScreen>
     if (look == _libraryLook) return;
     _libraryLook = look;
     _libraryChanged();
+    // A piece left out of the setlist may have its PDF now (File › Replace
+    // PDF).
+    if (_setlist case final l? when _pieces?.lacksArrived(l) ?? false) {
+      _filesArrived();
+    }
   }
 
   /// Builds again (the marks, the presenter, and the library once it

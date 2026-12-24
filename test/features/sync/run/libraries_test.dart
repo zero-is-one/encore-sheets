@@ -2,6 +2,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
+import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -52,6 +53,25 @@ void main() {
     final cats = d.lib.libraries.single.categories;
     expect(cats.map((c) => c.name), ['instrument', 'Mood'], reason: '$cats');
     expect(cats.first.values, ['Harp']);
+  });
+
+  test('categories of the same name are one, also when the library was left '
+      'out of the first sync', () async {
+    await d.on('a');
+    d.lib.addCategory(mine, 'Instrument');
+    await d.sync();
+    await d.on('b');
+    await d.import();
+    d.lib.addCategory(mine, 'Instrument');
+    await d.sync(
+      leftOut: [
+        for (final side in SyncSide.values)
+          (side: side, lane: Lane.groups, uid: mine),
+      ],
+    );
+    expect(d.lib.categoriesOf(mine), hasLength(1));
+    await d.sync();
+    expect(d.lib.categoriesOf(mine), hasLength(1));
   });
 
   test('a score in the Trash keeps its values when their category becomes '
@@ -126,6 +146,23 @@ void main() {
       );
     });
 
+    test('setlist folders made on both are all there', () async {
+      await both(() {
+        d.lib
+          ..switchLibrary(band)
+          ..addSetlistFolder('', 'Gigs');
+      });
+      d.lib
+        ..switchLibrary(band)
+        ..addSetlistFolder('', 'Church');
+      await everywhere(
+        (name) => expect(d.lib.libraryByUid(band)!.folders.kept, {
+          'Gigs',
+          'Church',
+        }, reason: name),
+      );
+    });
+
     test('nothing stays in a library that was deleted', () async {
       await both(() => d.lib.deleteLibrary(band));
       d.lib.switchLibrary(band);
@@ -150,6 +187,131 @@ void main() {
         expect(d.lib.setlists.single.library, isEmpty, reason: name);
       }
       expect((await d.sync()).report, (here: 0, there: 0, kept: 0));
+    });
+
+    test('a library deleted on one and renamed on the other comes back with '
+        'its scores and setlists', () async {
+      await both(() {});
+      d.lib
+        ..setScoresInLibrary([d.score.id], band, on: true)
+        ..saveSetlist(
+          Setlist(
+            id: '',
+            name: 'Gig',
+            meta: '',
+            scoreIds: const [],
+            library: band,
+          ),
+        );
+      await d.sync();
+      // The deletion is synced first, then the new name.
+      for (final [first, last] in [
+        ['a', 'b'],
+        ['b', 'a'],
+      ]) {
+        await d.on(first);
+        await d.sync();
+        await d.on(last);
+        await d.sync();
+        await d.on('a');
+        d.lib.deleteLibrary(band);
+        await d.on('b');
+        d.lib.renameLibrary(band, 'Big band, $last');
+        for (final name in [first, last, first, last]) {
+          await d.on(name);
+          await d.sync();
+        }
+        for (final name in ['a', 'b']) {
+          await d.on(name);
+          expect(d.lib.libraryByUid(band)?.name, 'Big band, $last');
+          expect(d.score.libraries, unorderedEquals([mine, band]));
+          expect(d.lib.setlists.single.library, band);
+        }
+      }
+    });
+
+    test('what a library that comes back held is there again when it was '
+        'left out at first', () async {
+      await both(() {});
+      d.lib
+        ..setScoresInLibrary([d.score.id], band, on: true)
+        ..saveSetlist(
+          Setlist(
+            id: '',
+            name: 'Gig',
+            meta: '',
+            scoreIds: const [],
+            library: band,
+          ),
+        );
+      await d.sync();
+      final gig = d.lib.setlists.single.uid;
+      final uid = d.score.uid;
+      // Left out by the device that deleted them, or by the other.
+      for (final [first, last] in [
+        ['b', 'a'],
+        ['a', 'b'],
+      ]) {
+        await everywhere((_) {});
+        await d.on('a');
+        await d.sync();
+        d.lib.deleteLibrary(band);
+        await d.on('b');
+        d.lib.renameLibrary(band, 'Big band, $last');
+        await d.on(first);
+        await d.sync();
+        await d.on(last);
+        for (var i = 0; i < 2; i++) {
+          await d.sync(
+            leftOut: [
+              for (final side in SyncSide.values)
+                for (final x in [uid, gig])
+                  (side: side, lane: Lane.groups, uid: x),
+            ],
+          );
+        }
+        expect(d.lib.libraryByUid(band)?.name, 'Big band, $last');
+        for (final name in [last, first, last]) {
+          await d.on(name);
+          await d.sync();
+        }
+        for (final name in ['a', 'b']) {
+          await d.on(name);
+          expect(d.score.libraries, unorderedEquals([mine, band]));
+          expect(d.lib.setlists.single.library, band, reason: name);
+        }
+      }
+    });
+
+    test('a library deleted by a device that syncs without them comes back '
+        'with its scores and setlists', () async {
+      await d.on('a');
+      await d.import();
+      final band = d.lib.addLibrary('Band').uid;
+      d.lib
+        ..setScoresInLibrary([d.score.id], band, on: true)
+        ..saveSetlist(
+          Setlist(
+            id: '',
+            name: 'Gig',
+            meta: '',
+            scoreIds: const [],
+            library: band,
+          ),
+        );
+      await d.sync();
+      await d.on('b');
+      await d.sync();
+      await d.on('a');
+      d.lib.deleteLibrary(band);
+      await d.sync(options: Devices.usual.copyWith(groups: false));
+      await d.on('b');
+      d.lib.renameLibrary(band, 'Big band');
+      await d.sync(options: Devices.usual.copyWith(groups: false));
+      await everywhere((name) {
+        expect(d.score.libraries, unorderedEquals([mine, band]), reason: name);
+        expect(d.lib.setlists.single.library, band, reason: name);
+      });
     });
 
     test('a score keeps its new title when a value it has is '

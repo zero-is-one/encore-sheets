@@ -11,6 +11,7 @@ import '../engine/answers.dart';
 import '../engine/merge_asker.dart';
 import '../engine/plan_filter.dart';
 import '../engine/planner.dart';
+import '../engine/remember.dart';
 import '../local/applier.dart';
 import '../local/local_side.dart';
 import '../model/snapshot.dart';
@@ -227,6 +228,15 @@ class SyncSession extends ChangeNotifier {
           !peer.readOnly &&
           options.direction != SyncDirection.toThis);
 
+  /// Both sides were read, and a sync has nothing to do.
+  bool get upToDate {
+    final plan = preview;
+    return phase == SyncPhase.ready &&
+        plan != null &&
+        plan.changes + plan.unanswered == 0 &&
+        !mayFindMore;
+  }
+
   /// Reads the other side, then this one (reading the other side may add
   /// scores here: files dropped into a cloud folder).
   Future<void> _read() async {
@@ -345,7 +355,11 @@ class SyncSession extends ChangeNotifier {
               peer.id,
               mark: mark,
               before: known,
-              memory: withoutSent(known, plan.there, there),
+              memory: withoutSent(
+                withoutCleared(known, plan),
+                plan.there,
+                there,
+              ),
             );
       await peer.apply(
         plan.there,

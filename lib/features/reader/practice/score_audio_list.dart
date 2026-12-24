@@ -52,6 +52,7 @@ extension ScoreAudioList on ScoreAudio {
     AudioSource s, {
     Duration undoFor = Duration.zero,
   }) {
+    if (!audioEditable) return null;
     final cues = cuesFor(s.key);
     final played = ticked.remove(s.key);
     final take = s.take;

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/device_id.dart';
 import '../../../core/device_name.dart';
 import '../model/sync_options.dart';
+import '../run/sync_peer.dart' show SyncConflict;
 import '../run/sync_session.dart';
 import 'connection.dart';
 import 'discovery.dart';
@@ -184,6 +185,7 @@ class DeviceHost extends ChangeNotifier {
     );
     _sent = 0;
     _doneSent = false;
+    _wasSettled = false;
     s.addListener(_forward);
     session = s;
     phase = HostPhase.connected;
@@ -200,16 +202,33 @@ class DeviceHost extends ChangeNotifier {
   /// or no longer (null).
   void asking(String? title) => _conn?.send({'t': 'asking', 'title': ?title});
 
+  /// Whether the connected device's sync is over, or has nothing to do:
+  /// leaving stops nothing.
+  bool get settled => switch (session) {
+    null => false,
+    final s =>
+      s.upToDate ||
+          s.phase == SyncPhase.done ||
+          s.phase == SyncPhase.failed ||
+          s.phase == SyncPhase.cancelled,
+  };
+  bool _wasSettled = false;
+
   /// Sends the session's new log lines and progress to the joining device.
   void _forward() {
     final s = session;
     final conn = _conn;
+    if (settled != _wasSettled) {
+      _wasSettled = settled;
+      notifyListeners();
+    }
     if (s == null || conn == null || !conn.isOpen) return;
     for (final e in s.log.skip(_sent)) {
       conn.send({
         't': 'event',
         'k': e.kind.name,
         'n': e.name,
+        if (e.pieces.isNotEmpty) 'pieces': e.pieces,
         if (e.side case final side?) 's': side.name,
         if (e.lane case final lane?) 'l': lane.name,
         'i': e.index,
@@ -224,7 +243,16 @@ class DeviceHost extends ChangeNotifier {
     };
     if (over && !_doneSent) {
       _doneSent = true;
-      conn.send({'t': 'done', 'ok': s.phase == SyncPhase.done});
+      conn.send({
+        't': 'done',
+        'ok': s.phase == SyncPhase.done,
+        'why': ?switch (s) {
+          SyncSession(phase: SyncPhase.cancelled) => 'cancelled',
+          SyncSession(phase: SyncPhase.failed, failure: SyncConflict()) =>
+            'conflict',
+          _ => null,
+        },
+      });
     }
   }
 
@@ -243,8 +271,13 @@ class DeviceHost extends ChangeNotifier {
   }
 
   /// Ends the connection with the joined device and goes back to waiting.
+  /// With nothing to sync, that device hears that it's done.
   Future<void> finish() async {
     session?.removeListener(_forward);
+    if ((session?.upToDate ?? false) && !_doneSent && _conn!.isOpen) {
+      _doneSent = true;
+      _conn!.send({'t': 'done', 'ok': true});
+    }
     await _conn?.close();
     _conn = null;
     session = null;

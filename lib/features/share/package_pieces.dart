@@ -9,21 +9,26 @@ import '../reader/marks/score_marks_json.dart';
 
 /// What's a piece's own in a book's package, by its bookmark's number among
 /// the book's: its details, ink and marks. In a file of its own there, which
-/// app versions from before it leave alone. [notes]: its practice notes too.
+/// app versions from before it leave alone. [notes]: a copy to keep, with its
+/// practice notes and what's on pages it no longer shows.
 Map<String, Object?> packPieces(Score book, {bool notes = false}) => {
   for (final (i, b) in ScoreMarks.of(book.id).bookmarks.indexed)
     if (b.ownItem)
       if (liveItemOf(b) case final piece?)
         '$i': {
           'score': piece.toJson(),
-          'ink': ScoreInk.of(piece.id).toPackage(),
+          'ink': ScoreInk.of(piece.id)
+              .toShare(pages: notes ? null : piece.pages),
           'marks': _marksOf(piece, notes: notes),
         },
 };
 
 Map<String, Object?> _marksOf(Score piece, {required bool notes}) {
   final marks = marksToJson(ScoreMarks.of(piece.id));
-  if (!notes) marks.remove('notes');
+  if (!notes) {
+    clipMarks(marks, piece.pages);
+    marks.remove('notes');
+  }
   return marks;
 }
 

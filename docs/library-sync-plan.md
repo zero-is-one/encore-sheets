@@ -264,8 +264,8 @@ Tests: `SyncLink` contract tests; manual test on two Android devices.
 - **"Search for new files"** (two-way only): files the index doesn't know
   are downloaded and run through the normal import pipeline, then added
   to both sides.
-- Folder choice: reuse `CloudBrowserDialog` and remember it per library;
-  device folders are refused.
+- Folder choice: reuse `CloudBrowserDialog` and remember it, one folder
+  per device (a sync covers every library); device folders are refused.
 - Clock offset: the server's `Date` header or the modified time of a file
   just uploaded.
 - Retries on network errors; clear messages for "out of space", "folder

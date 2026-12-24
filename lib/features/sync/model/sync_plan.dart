@@ -312,6 +312,14 @@ class SyncPlan {
     for (final s in SyncSide.values) s: {},
   };
 
+  /// The parts of scores, as they're remembered, that deleting a library that
+  /// comes back cleared: being in it.
+  final Set<String> clearedParts = {};
+
+  /// Where the setlists of such a library are on the side that deleted it,
+  /// as it's remembered, by uid.
+  final Map<String, String> clearedPlaces = {};
+
   /// Lines for the status log, in order.
   final List<SyncEvent> log = [];
 

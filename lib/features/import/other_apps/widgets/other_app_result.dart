@@ -112,4 +112,5 @@ String _note(AppLocalizations l10n, OtherAppNote n, int count) => switch (n) {
   OtherAppNote.markedPages => l10n.importOtherNoteMarkedPages(count),
   OtherAppNote.notInLibrary => l10n.importOtherNoteNotInLibrary(count),
   OtherAppNote.pagesDiffer => l10n.importOtherNotePagesDiffer(count),
+  OtherAppNote.setlistsLater => l10n.importOtherNoteSetlistsLater,
 };

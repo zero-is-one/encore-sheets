@@ -64,8 +64,22 @@ extension _Select on _InkCanvasState {
   void _letGoResize() {
     _resize = null;
     _textResize = null;
+    _letGoPress();
+  }
+
+  void _letGoPress() {
     if (_stylus) _droppedStylus = _pointer;
     _pointer = null;
+  }
+
+  /// The page goes with a selection or stamp held over it (a page turn):
+  /// ink stays where it was, and a stamp isn't placed.
+  void _letGoDrag() {
+    if (_moveFrom == null && _aimDown == null) return;
+    _moveFrom = null;
+    _aimDown = null;
+    _grabbed = null;
+    _letGoPress();
   }
 
   /// Drops a resize when the page's ink isn't the one it began on (sync or
@@ -179,9 +193,12 @@ extension _Select on _InkCanvasState {
       });
       return true;
     }
+    final moved = inkOnPage([
+      for (final i in _chosenInk) i.moved(by),
+    ], _aspect).iterator;
     widget.ink.setPage(widget.page, [
       for (final (n, i) in items.indexed)
-        _s.inkSelection.contains(n) ? i.moved(by) : i,
+        _s.inkSelection.contains(n) && moved.moveNext() ? moved.current : i,
     ]);
     return true;
   }

@@ -312,7 +312,27 @@ class _Reader {
       bytes.$2,
       cx == null ? null : cx / 12700,
       cy == null ? null : cy / 12700,
+      _crop((side) {
+        final v = xAttr(xChild(blip?.parentElement, 'srcRect'), side[0]);
+        // Thousandths of a percent, or a percentage.
+        final n = double.tryParse(v?.replaceFirst('%', '') ?? '');
+        return n == null ? null : n / (v!.endsWith('%') ? 100 : 100000);
+      }),
     );
+  }
+
+  /// The crop whose sides [read] gives ('left', 'top', 'right' and
+  /// 'bottom'); null when nothing is cut off, or everything is.
+  static DocCrop? _crop(double? Function(String side) read) {
+    final crop = (
+      left: read('left') ?? 0,
+      top: read('top') ?? 0,
+      right: read('right') ?? 0,
+      bottom: read('bottom') ?? 0,
+    );
+    if (crop == (left: 0.0, top: 0.0, right: 0.0, bottom: 0.0)) return null;
+    final whole = 1 - crop.left - crop.right > 0.001;
+    return whole && 1 - crop.top - crop.bottom > 0.001 ? crop : null;
   }
 
   /// A VML picture (`w:pict`, older documents): its image and the size
@@ -338,7 +358,18 @@ class _Reader {
       };
     }
 
-    return _sized(bytes.$1, bytes.$2, measure('width'), measure('height'));
+    return _sized(
+      bytes.$1,
+      bytes.$2,
+      measure('width'),
+      measure('height'),
+      _crop((side) {
+        final v = xAttr(data, 'crop$side');
+        // A fraction, or 65536ths of the picture.
+        final n = double.tryParse(v?.replaceFirst('f', '') ?? '');
+        return n == null ? null : n / (v!.endsWith('f') ? 65536 : 1);
+      }),
+    );
   }
 
   /// The picture behind relationship [id] as PNG or JPEG, with its pixel
@@ -362,12 +393,27 @@ class _Reader {
     }
   }
 
-  DocImage? _sized(Uint8List bytes, img.Image? decoded, double? w, double? h) {
-    if (w != null && h != null && w > 0 && h > 0) return DocImage(bytes, w, h);
+  DocImage? _sized(
+    Uint8List bytes,
+    img.Image? decoded,
+    double? w,
+    double? h,
+    DocCrop? crop,
+  ) {
+    if (w != null && h != null && w > 0 && h > 0) {
+      return DocImage(bytes, w, h, crop: crop);
+    }
     final image = decoded ?? _decodeSize(bytes);
     if (image == null) return null;
     // No size given: 96 dpi, as Word assumes.
-    return DocImage(bytes, image.width * 0.75, image.height * 0.75);
+    final across = crop == null ? 1 : 1 - crop.left - crop.right;
+    final down = crop == null ? 1 : 1 - crop.top - crop.bottom;
+    return DocImage(
+      bytes,
+      image.width * 0.75 * across,
+      image.height * 0.75 * down,
+      crop: crop,
+    );
   }
 
   static img.Image? _decodeSize(Uint8List bytes) {

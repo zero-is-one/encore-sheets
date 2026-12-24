@@ -114,7 +114,11 @@ class PageMarksLayer extends StatelessWidget {
         },
       ),
     );
-    return ShownPageArea(pages: editor?.drag.pages, page: page, child: layer);
+    return _DragOnPage(
+      editor: editor,
+      page: page,
+      child: ShownPageArea(pages: editor?.drag.pages, page: page, child: layer),
+    );
   }
 
   /// [mark] was picked up on this page and is still held, wherever it has
@@ -300,6 +304,50 @@ class PageMarksLayer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Ends a drag begun on [page] when the page goes from under it (turned by
+/// a pedal or Autoturn): its gesture never says so. The mark stays where it
+/// got to, and is saved.
+class _DragOnPage extends StatefulWidget {
+  const _DragOnPage({
+    required this.editor,
+    required this.page,
+    required this.child,
+  });
+
+  final ActionButtonsEditor? editor;
+  final int page;
+  final Widget child;
+
+  @override
+  State<_DragOnPage> createState() => _DragOnPageState();
+}
+
+class _DragOnPageState extends State<_DragOnPage> {
+  @override
+  void didUpdateWidget(_DragOnPage old) {
+    super.didUpdateWidget(old);
+    if (old.page != widget.page || !identical(old.editor, widget.editor)) {
+      _leave(old);
+    }
+  }
+
+  @override
+  void dispose() {
+    _leave(widget);
+    super.dispose();
+  }
+
+  void _leave(_DragOnPage w) {
+    final e = w.editor;
+    if (e == null || !e.drag.endOn(w.page)) return;
+    // Not while building. Only the marks: the editor may have gone too.
+    WidgetsBinding.instance.addPostFrameCallback((_) => e.marks.changed());
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// The ring on the spot the editor's menu is asking about.

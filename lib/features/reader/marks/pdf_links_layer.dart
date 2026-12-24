@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -31,6 +33,10 @@ class PdfLinksLayer extends StatefulWidget {
 class _PdfLinksLayerState extends State<PdfLinksLayer> {
   List<PdfLink> _links = const [];
 
+  /// Waits for the page to be measured: pdfrx has no links for it until
+  /// then.
+  StreamSubscription<PdfDocumentEvent>? _measuring;
+
   @override
   void initState() {
     super.initState();
@@ -43,11 +49,19 @@ class _PdfLinksLayerState extends State<PdfLinksLayer> {
     if (old.document != widget.document || old.page != widget.page) _load();
   }
 
+  @override
+  void dispose() {
+    _measuring?.cancel();
+    super.dispose();
+  }
+
   /// Each document's links, by 0-based page, once read: a page built again
   /// (turned to, slid in beside) shows them at once, without asking pdfrx.
   static final _cache = Expando<Map<int, List<PdfLink>>>();
 
   Future<void> _load() async {
+    unawaited(_measuring?.cancel());
+    _measuring = null;
     final pages = widget.document.pages;
     if (widget.page < 0 || widget.page >= pages.length) return;
     final (document, page) = (widget.document, widget.page);
@@ -55,6 +69,13 @@ class _PdfLinksLayerState extends State<PdfLinksLayer> {
     // Called from initState and didUpdateWidget: a build follows anyway.
     _links = known[page] ?? const [];
     if (known.containsKey(page)) return;
+    if (!pages[page].isLoaded) {
+      _measuring = document.events.listen((_) {
+        final now = document.pages;
+        if (page < now.length && now[page].isLoaded) _load();
+      });
+      return;
+    }
     List<PdfLink> links;
     try {
       // Only the links the PDF holds: guessing at printed web addresses
@@ -63,8 +84,7 @@ class _PdfLinksLayerState extends State<PdfLinksLayer> {
       links = await Pdfrx.runAsBackgroundWork(
         () => pages[page].loadLinks(enableAutoLinkDetection: false),
       );
-      // Not kept until the page is measured: pdfrx has none for it yet.
-      if (pages[page].isLoaded) known[page] = links;
+      known[page] = links;
     } on Object {
       links = const [];
     }

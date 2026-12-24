@@ -96,6 +96,13 @@ abstract final class LibraryCheck {
     }
   }
 
+  /// Whether [e] says SQLite found damage in a file it was reading.
+  static bool isCorrupt(Object e) => switch (e) {
+    DriftRemoteException(:final remoteCause) => isCorrupt(remoteCause),
+    SqliteException(:final resultCode) => resultCode == SqlError.SQLITE_CORRUPT,
+    _ => false,
+  };
+
   /// Whether [e], thrown while opening or reading the library, means its
   /// file is damaged, and not that it couldn't be reached just now (in
   /// use, no access, a full disk).

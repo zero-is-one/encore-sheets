@@ -46,6 +46,8 @@ class IncomingFiles {
   // The main window is to close, once the app has saved: files opened from
   // now on are for the copy that opens next.
   void Closing() { closing_ = true; }
+  // It stays after all.
+  void NotClosing() { closing_ = false; }
   // The main window closes.
   void Detach();
 

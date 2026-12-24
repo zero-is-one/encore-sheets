@@ -5,6 +5,7 @@ import '../layers/score_layers.dart';
 import '../rail/text_look.dart';
 import 'ink_json.dart';
 import 'ink_model.dart';
+import 'ink_page_space.dart';
 
 /// A text note open in the inline editor on page [page]: a new one, or
 /// [original] being changed. Typing and style changes go to [draft]; the
@@ -84,6 +85,9 @@ class TextEdit extends ChangeNotifier {
     );
   }
 
+  /// The note is being dragged, maybe over another page than [page].
+  bool dragging = false;
+
   /// Moves the note by [by] (page fractions).
   void moveBy(Offset by) => _redraw(_draft.moved(by), anchored: false);
 
@@ -127,7 +131,9 @@ class TextEdit extends ChangeNotifier {
   /// note was added.
   int? commit() {
     final text = controller.text.trimRight();
-    final done = _draft.copyWith(text: text);
+    var done = _draft.copyWith(text: text);
+    // Ended before it was let go: on this page, not off its edge.
+    if (dragging) done = inkOnPage([done], ink.aspectOn(page)).single;
     final items = ink.on(home);
     final at = original == null
         ? -1

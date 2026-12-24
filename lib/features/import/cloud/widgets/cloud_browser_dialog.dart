@@ -80,7 +80,16 @@ class _CloudBrowserState extends State<CloudBrowser> {
 
   /// While downloading: how many are done.
   int? _done;
-  Object? _error;
+
+  /// The file that couldn't be downloaded, and why.
+  (CloudEntry, Object)? _failed;
+
+  /// Files downloaded before that, for the next try, by [_version].
+  final _fetched = <(String, DateTime?, int?), XFile>{};
+
+  /// [file] as listed: changed in the cloud, it's another.
+  static (String, DateTime?, int?) _version(CloudEntry file) =>
+      (file.id, file.modified, file.size);
 
   bool get _busy => _done != null;
 
@@ -133,32 +142,39 @@ class _CloudBrowserState extends State<CloudBrowser> {
 
   Future<void> _import() async {
     final files = _picked.values.toList();
+    // Closed, also while it's still fading away: nothing more to download.
+    final route = ModalRoute.of(context);
+    bool closing() => !(route?.isActive ?? true);
     setState(() {
       _done = 0;
-      _error = null;
+      _failed = null;
     });
-    try {
-      final out = <XFile>[];
-      for (final f in files) {
-        final bytes = await _thumbs.download(f);
-        final file = cloudFile(f.name, bytes);
+    final wanted = {for (final f in files) _version(f)};
+    _fetched.removeWhere((version, _) => !wanted.contains(version));
+    final out = <XFile>[];
+    for (final f in files) {
+      try {
+        final file = _fetched[_version(f)] ??= cloudFile(
+          f.name,
+          await _thumbs.download(f),
+        );
+        if (!mounted || closing()) return;
         fileSources[file] = cloudSource(
           widget.account,
           f,
           folder: _folders[f.id] ?? '',
         );
         out.add(file);
-        if (mounted) setState(() => _done = out.length);
-      }
-      if (mounted) Navigator.of(context).pop(out);
-    } on Object catch (e) {
-      if (mounted) {
-        setState(() {
+        setState(() => _done = out.length);
+      } on Object catch (e) {
+        if (!mounted || closing()) return;
+        return setState(() {
           _done = null;
-          _error = e;
+          _failed = (f, e);
         });
       }
     }
+    if (mounted) Navigator.of(context).pop(out);
   }
 
   @override
@@ -197,8 +213,10 @@ class _CloudBrowserState extends State<CloudBrowser> {
           ),
         ),
         const SizedBox(height: 10),
-        if (_error case final e?) ...[
-          CloudErrorText(cloudErrorText(l10n, e)),
+        if (_failed case (final f, final e)?) ...[
+          CloudErrorText(
+            l10n.cloudBrowseFileFailed(f.name, cloudErrorText(l10n, e)),
+          ),
           ReportLink('downloading from a cloud service', e),
           const SizedBox(height: 8),
         ],

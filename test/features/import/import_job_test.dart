@@ -48,6 +48,20 @@ void main() {
       expect(units.first.fileName, 'song.jpg');
     });
 
+    test('joins images numbered in parentheses, as Windows does', () {
+      final units = importUnits([
+        _file('Bach (10).jpg'),
+        _file('Bach (2).jpg'),
+        _file('Bach (1).jpg'),
+        _file('Bach 2).jpg'),
+      ], joinImages: true);
+      expect([for (final u in units) u.name], ['Bach', 'Bach 2).jpg']);
+      expect(
+        [for (final f in units.first.files) f.name],
+        ['Bach (1).jpg', 'Bach (2).jpg', 'Bach (10).jpg'],
+      );
+    });
+
     test('keeps every image apart when joining is off', () {
       final units = importUnits([
         _file('song_1.jpg'),

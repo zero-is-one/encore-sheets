@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -15,6 +16,7 @@ import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:encore_sheets/features/sync/backup/backup_peer.dart';
 import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
+import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/run/peer_memory.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
@@ -24,6 +26,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../cloud/cloud_peer_test.dart' show FakeDrive;
+import 'devices.dart' show Devices;
 import 'sync_session_test.dart' show Prompter;
 
 /// Syncing while a file is missing on one side, or was replaced by hand.
@@ -189,19 +192,25 @@ void main() {
     );
     await cloud(drive);
     final path = inFolder(drive, 'scores').single;
-    for (final (bytes, pages) in [
-      (two, 2),
-      // Doesn't open: the last count is the best there is.
-      (music(200, 2100), 2),
+    for (final (bytes, named) in [
+      (two, isEmpty),
+      // Doesn't open: the last good one stays, and is sent again.
+      (music(200, 2100), [path.split('/').last]),
     ]) {
       await drive.write(path, bytes);
       await on('a');
-      await cloud(drive, usual.copyWith(checkChanged: true));
+      final s = await cloud(drive, usual.copyWith(checkChanged: true));
+      expect(s.failure, isNull);
+      expect([
+        for (final e in s.log)
+          if (e.kind == SyncEventKind.skipped) e.name,
+      ], named);
+      expect(drive.files[path]!.bytes, two);
       for (final name in ['a', 'b']) {
         await on(name);
         await cloud(drive);
-        expect(pdf().readAsBytesSync(), bytes, reason: name);
-        expect(Library.shared.scores.single.pages, pages, reason: name);
+        expect(pdf().readAsBytesSync(), two, reason: name);
+        expect(Library.shared.scores.single.pages, 2, reason: name);
       }
     }
   });
@@ -270,17 +279,102 @@ void main() {
   });
 
   test('a PDF replaced in the folder reaches every device', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await pdfrxInitialize();
+    final other = File('assets/test_scores/minuet_in_g.pdf').readAsBytesSync();
     final checking = usual.copyWith(checkChanged: true);
     final drive = FakeDrive();
     await on('a');
     await import();
     await cloud(drive, checking);
-    await drive.write(inFolder(drive, 'scores').single, music(200, 2100));
+    await drive.write(inFolder(drive, 'scores').single, other);
     await cloud(drive, checking);
-    expect(pdf().readAsBytesSync(), music(200, 2100));
+    expect(pdf().readAsBytesSync(), other);
     await on('b');
     expect((await cloud(drive)).failure, isNull);
-    expect(pdf().readAsBytesSync(), music(200, 2100));
+    expect(pdf().readAsBytesSync(), other);
+  });
+
+  group('a PDF renamed by hand in the folder is still the same score', () {
+    final searching = usual.copyWith(searchNew: true);
+    late FakeDrive drive;
+
+    /// Device a's score, in the folder; its PDF is then renamed there.
+    setUp(() async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      await pdfrxInitialize();
+      drive = FakeDrive();
+      await on('a');
+      await Library.shared.importPdf(
+        File('assets/test_scores/minuet_in_g.pdf').readAsBytesSync(),
+        fileName: 'Minuet.pdf',
+        pages: 3,
+      );
+      await cloud(drive);
+      await drive.move(inFolder(drive, 'scores').single, 'Renamed.pdf');
+    });
+
+    void oneScore() {
+      expect(Library.shared.scores, hasLength(1));
+      expect(pdf().existsSync(), isTrue);
+    }
+
+    test('also when replaced files are checked for', () async {
+      await cloud(drive, searching.copyWith(checkChanged: true));
+      oneScore();
+      await on('b');
+      await cloud(drive);
+      oneScore();
+    });
+
+    test('for a device that doesn\'t search', () async {
+      await cloud(drive, searching);
+      oneScore();
+      await on('b');
+      await cloud(drive);
+      oneScore();
+      await on('a');
+      await cloud(drive, searching);
+      oneScore();
+    });
+
+    test('for a device that never had it, once another has said it is '
+        'gone', () async {
+      await on('b');
+      await cloud(drive);
+      // Settled: nothing more to say.
+      final said = drive.files['library.json']!.bytes;
+      await cloud(drive);
+      expect(drive.files['library.json']!.bytes, said);
+      await on('c');
+      await cloud(drive, searching);
+      oneScore();
+      final title = Library.shared.scores.single.title;
+      for (final name in ['b', 'a']) {
+        await on(name);
+        await cloud(drive);
+        oneScore();
+        expect(Library.shared.scores.single.title, title);
+      }
+      expect(
+        utf8.decode(drive.files['library.json']!.bytes),
+        isNot(contains('"lost"')),
+      );
+      // One PDF, where the user put it.
+      expect(inFolder(drive, 'scores'), isEmpty);
+      expect(drive.files.keys, contains('Renamed.pdf'));
+    });
+
+    test('once another device has said it is gone', () async {
+      await on('b');
+      await cloud(drive, usual.copyWith(checkChanged: true));
+      await on('a');
+      await cloud(drive, searching);
+      oneScore();
+      await on('b');
+      await cloud(drive);
+      oneScore();
+    });
   });
 
   test('merging a snapshot, which has no PDFs, leaves the pages', () async {
@@ -288,10 +382,7 @@ void main() {
     await import();
     await Backups.snapshot(Backups.beforeSync);
     final file = (await Backups.snapshots()).first.file;
-    final options = SyncRules.effective(
-      SyncRules.defaults(SyncMode.backup),
-      SyncMode.backup,
-    );
+    const options = Devices.asBackup;
     SyncPeer peer() => BackupPeer(file, label: 'Before sync');
     final same = SyncSession(peer(), options);
     addTearDown(same.dispose);
@@ -362,10 +453,7 @@ void main() {
     named('Take 1');
     await Backups.snapshot(Backups.beforeSync, include: BackupContents.light());
     final zip = (await Backups.snapshots()).first.file;
-    final options = SyncRules.effective(
-      SyncRules.defaults(SyncMode.backup),
-      SyncMode.backup,
-    ).copyWith(audio: AudioMode.transfer);
+    const options = Devices.asBackup;
     final beside = <String>[];
     final watch = zip.parent.watch().listen((e) => beside.add(e.path));
     final same = SyncSession(BackupPeer(zip, label: 'Before sync'), options);

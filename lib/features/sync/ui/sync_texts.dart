@@ -90,6 +90,7 @@ extension SyncTexts on AppLocalizations {
       SyncEventKind.imported => syncLogImported(e.name),
       SyncEventKind.skipped => syncLogSkipped(e.name),
       SyncEventKind.keptInk => syncLogKeptInk(e.count),
+      SyncEventKind.heldBook => syncLogHeldBook(e.name, side, e.pieces),
       SyncEventKind.finished => syncLogFinished,
       SyncEventKind.failed => syncLogFailed(e.name),
       SyncEventKind.cancelled => syncLogCancelled,
@@ -126,6 +127,7 @@ extension SyncTexts on AppLocalizations {
       DeviceProblem.version => syncErrVersion,
       DeviceProblem.unreachable => syncErrUnreachable,
       DeviceProblem.failed => syncErrOther(detail),
+      DeviceProblem.ended => syncErrOtherDevice,
     },
     DriveError(:final problem, :final status) => switch (problem) {
       DriveProblem.auth => syncErrAuth,
@@ -142,9 +144,11 @@ extension SyncTexts on AppLocalizations {
     BackupError(:final problem) => switch (problem) {
       BackupProblem.notBackup => syncErrNotBackup,
       BackupProblem.noScores => syncErrBackupEmpty,
+      BackupProblem.damaged => errorBadFormat,
     },
     BackupTooNew() => cloudRestoreTooNew,
     SyncConflict() => syncErrConflict,
+    SyncCancelled() => syncLogCancelled,
     _ => syncErrOther(
       '$e'
           .replaceFirst(RegExp(r'^\w*(Exception|Error): '), '')

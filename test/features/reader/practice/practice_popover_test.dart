@@ -1,3 +1,4 @@
+import 'package:encore_sheets/core/window_mode.dart';
 import 'package:encore_sheets/features/reader/practice/audio_tool/audio_bar.dart';
 import 'package:encore_sheets/features/reader/practice/instrument_key.dart';
 import 'package:encore_sheets/features/reader/practice/practice_popover.dart';
@@ -185,6 +186,27 @@ void main() {
     expect(tools.trackPlaying, isTrue);
     expect(find.text('Recording 4'), findsOneWidget);
     tools.track.pause();
+  });
+
+  testWidgets('a score window only plays the audio', (tester) async {
+    WindowMode.scoreWindow = true;
+    addTearDown(() => WindowMode.scoreWindow = false);
+    final tools = await pump(tester);
+    await tester.tap(find.byIcon(TablerIcons.headphones));
+    await tester.pump();
+    expect(find.text('Record'), findsNothing);
+    expect(find.text('Import audio'), findsNothing);
+    expect(find.byIcon(TablerIcons.dots), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    expect(tools.trackPlaying, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+
+    // Nor by a pedal or a button.
+    expect(await tools.audio.toggleRecording(), isFalse);
+    expect(tools.audio.recording, isNull);
+    final take = tools.audio.sources.firstWhere((s) => s.take != null);
+    expect(tools.audio.removeFromScore(take), isNull);
+    expect(tools.audio.takes, contains(take.take));
   });
 
   testWidgets('Tuner and Tone are separate tools', (tester) async {

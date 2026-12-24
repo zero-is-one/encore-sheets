@@ -21,6 +21,10 @@ abstract final class CloudFolder {
   /// they wrote isn't taken for an edit of it.
   static const writes = 'writes';
 
+  /// The key in [library] of the PDFs the folder lost (`LostFiles`). Apps
+  /// from before these drop them.
+  static const lost = 'lost';
+
   /// How many of its [writes] the folder lists.
   static const keepWrites = 400;
 

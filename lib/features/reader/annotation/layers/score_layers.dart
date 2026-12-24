@@ -1,3 +1,4 @@
+import '../ink/ink_json.dart';
 import '../ink/ink_model.dart';
 import '../stamps/carried_images.dart';
 import 'annotation_layer.dart';
@@ -76,11 +77,33 @@ extension ScoreLayers on ScoreInk {
     relabel(ids);
   }
 
-  /// This score's ink to send to someone else: as saved, with the pictures
-  /// its stamps draw and the names of the shared layers it's on, which they
-  /// may not have.
-  Map<String, Object?> toPackage() => {
-    ...packStampImages(toJson()),
+  /// [toPackage] to send to someone else: without the ink on deleted layers,
+  /// kept here for undo alone, and without that on pages from [pages] on (a
+  /// piece keeps some for pages it no longer shows).
+  Map<String, Object?> toShare({int? pages}) {
+    final ids = {
+      for (final l in [...ownLayers, ...SharedLayers.all]) l.id,
+    };
+    return _package({
+      ...toJson()..removeWhere((k, _) => int.tryParse(k) != null),
+      ...inkToJson({
+        for (final MapEntry(key: p, value: items) in this.pages.entries)
+          if (pages == null || p < pages)
+            p: [
+              for (final i in items)
+                if (ids.contains(i.layer)) i,
+            ],
+      }),
+    });
+  }
+
+  /// All of this score's ink, to put back or copy: as saved, with the
+  /// pictures its stamps draw and the names of the shared layers it's on,
+  /// which may be gone by then.
+  Map<String, Object?> toPackage() => _package(toJson());
+
+  Map<String, Object?> _package(Map<String, Object?> ink) => {
+    ...packStampImages(ink),
     'shared': [
       for (final l in SharedLayers.all)
         if (usesLayer(l.id)) l.toJson(),

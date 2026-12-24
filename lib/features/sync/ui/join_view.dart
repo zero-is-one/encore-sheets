@@ -40,6 +40,10 @@ class _JoinViewState extends State<JoinView> {
   /// Asking for the Bluetooth permission.
   bool _asking = false;
 
+  /// Bluetooth is off, or the app may not use it: not asked for again until
+  /// the user says so.
+  bool _refused = false;
+
   bool get _overBluetooth =>
       BluetoothSync.supported &&
       widget.prefs.transport == DeviceTransport.bluetooth;
@@ -75,13 +79,17 @@ class _JoinViewState extends State<JoinView> {
         _scan = null;
         return;
       }
-      if (_scan != null || _asking) return;
+      if (_scan != null || _asking || _refused) return;
       _asking = true;
       unawaited(() async {
         final ready = await BluetoothSync.ensureReady();
         _asking = false;
         // Closed, or switched to Wi-Fi, while asking.
-        if (!ready || !mounted || !_overBluetooth) return;
+        if (!mounted || !_overBluetooth) return;
+        if (!ready) {
+          setState(() => _refused = true);
+          return;
+        }
         if (_j.phase != JoinPhase.idle) return;
         _scan = BluetoothSync.scan().listen(
           (h) => setState(() => _bluetoothHosts = h),
@@ -91,6 +99,7 @@ class _JoinViewState extends State<JoinView> {
     } else {
       unawaited(_scan?.cancel());
       _scan = null;
+      _refused = false;
       _j.search();
     }
   }
@@ -174,26 +183,34 @@ class _JoinViewState extends State<JoinView> {
             ),
           ),
           const SizedBox(height: 14),
-          Row(
-            children: [
-              const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: EncoreColors.amber,
+          if (_refused)
+            BluetoothOff(
+              onRetry: () {
+                setState(() => _refused = false);
+                _look();
+              },
+            )
+          else
+            Row(
+              children: [
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: EncoreColors.amber,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                l10n.syncSearching,
-                style: EncoreText.sans(
-                  size: TextSize.callout,
-                  color: EncoreColors.textTertiary,
+                const SizedBox(width: 10),
+                Text(
+                  l10n.syncSearching,
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    color: EncoreColors.textTertiary,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           const SizedBox(height: 8),
           for (final h in hosts)
             ListTile(

@@ -7,7 +7,6 @@ import 'dart:typed_data';
 import '../../../core/device_name.dart';
 import '../../../core/library/pdf_pages.dart';
 import '../../../core/models/item_uid.dart';
-import '../../../core/models/score_section.dart';
 import '../engine/snapshot_ops.dart';
 import '../local/applier.dart';
 import '../local/fingerprints.dart';
@@ -22,6 +21,7 @@ import 'cloud_folder.dart';
 import 'cloud_import.dart';
 import 'cloud_library.dart';
 import 'folder_imports.dart';
+import 'lost_files.dart';
 import 'sync_drive.dart';
 
 export 'cloud_library.dart' show FolderError, FolderProblem;
@@ -64,6 +64,7 @@ class CloudPeer extends SyncPeer {
 
   Snapshot? _snap;
   FolderIndex _index = FolderIndex();
+  LostFiles _lostFiles = LostFiles();
   String _rev = '';
   bool _new = false;
 
@@ -119,6 +120,7 @@ class CloudPeer extends SyncPeer {
       _new = true;
       _rev = '';
       _index = FolderIndex();
+      _lostFiles = LostFiles();
       _writes = const [];
       return _snap = Snapshot();
     }
@@ -130,7 +132,9 @@ class CloudPeer extends SyncPeer {
     final parsed = await Isolate.run(() => parseLibrary(bytes));
     var snap = parsed.snapshot;
     _index = parsed.index;
+    _lostFiles = parsed.lost..settle(snap);
     _writes = parsed.writes;
+    final listed = {..._index.files};
     if (_lostAt != _rev) _lost.clear();
     _lost.forEach(_index.files.remove);
     final gone = await CloudFiles(
@@ -144,12 +148,16 @@ class CloudPeer extends SyncPeer {
     if (checkChanged && drive.seesAllFiles) {
       snap = await _changedFiles(snap, log, progress);
     }
-    snap = _withoutLost(snap);
     if (searchNew && running && drive.seesAllFiles) {
-      await _newFiles(log, CloudFiles.wanted(snap).values);
+      final wanted = CloudFiles.wanted(
+        LostFiles().takeOut(snap.copy(), _index),
+      );
+      await _newFiles(log, wanted.values, listed);
+      _lostFiles.putBack(snap, _index);
     }
     progress(1, 1);
-    return _snap = snap;
+    // Only now: one moved by hand may have been found.
+    return _snap = _lostFiles.takeOut(snap, _index);
   }
 
   /// Whether the folder's library is still the one last read or written
@@ -182,44 +190,9 @@ class CloudPeer extends SyncPeer {
     return true;
   }
 
-  /// [snap] with the files the folder hasn't got taken out of its scores
-  /// and papers: that side is missing them, so a device that has them sends
-  /// them again, and none waits for one that can't come.
-  Snapshot _withoutLost(Snapshot snap) {
-    bool lost(Object? data, String key) {
-      final ref = FileRef.inData(data, key);
-      return ref != null && !_index.files.containsKey(ref.hash);
-    }
-
-    for (final s in [...snap.scores.values]) {
-      final parts = {...s.sections};
-      for (final (section, key) in const [
-        (ScoreSection.document, 'pdf'),
-        (ScoreSection.audio, 'file'),
-      ]) {
-        final v = parts[section];
-        if (v == null || !lost(v.data, key)) continue;
-        parts[section] = SectionValue(
-          at: v.at,
-          data: {...(v.data! as Map).cast<String, Object?>()}..remove(key),
-        );
-        snap.scores[s.uid] = s.copyWith(sections: parts);
-      }
-    }
-    for (final p in [...snap.papers.values]) {
-      if (!lost(p.data, 'pdf')) continue;
-      snap.papers[p.uid] = SideGroup(
-        uid: p.uid,
-        name: p.name,
-        at: p.at,
-        data: {...p.data}..remove('pdf'),
-      );
-    }
-    return snap;
-  }
-
   /// Files replaced by hand: re-read and fingerprinted, so the library
-  /// sees the new ones (as changed now).
+  /// sees the new ones (as changed now). A PDF that doesn't open replaces
+  /// nothing.
   Future<Snapshot> _changedFiles(
     Snapshot snap,
     SyncLog log,
@@ -240,6 +213,14 @@ class CloudPeer extends SyncPeer {
       final (:ref, :pages) = await _fingerprint(e.value.path, now);
       _outdated = true;
       _index.files.remove(e.key);
+      if (ref.ext == 'pdf' && pages == null && ref.hash != e.key) {
+        // Doesn't open: as if it were gone, so the last good one is sent
+        // again by a device that has it.
+        log(
+          SyncEvent(SyncEventKind.skipped, name: e.value.path.split('/').last),
+        );
+        continue;
+      }
       _index.files[ref.hash] = IndexEntry(
         path: e.value.path,
         size: now.size,
@@ -309,8 +290,13 @@ class CloudPeer extends SyncPeer {
 
   /// Files dropped into the folder by hand become scores here; they stay
   /// where they are in the folder. A copy of a file it has already isn't
-  /// another score.
-  Future<void> _newFiles(SyncLog log, Iterable<String> wanted) async {
+  /// another score, nor is one in [listed] (the folder's index as it was)
+  /// or lost earlier ([LostFiles]) that was moved.
+  Future<void> _newFiles(
+    SyncLog log,
+    Iterable<String> wanted,
+    Map<String, IndexEntry> listed,
+  ) async {
     final known = {for (final e in _index.files.values) e.path, ...wanted};
     for (final item in await drive.listAll()) {
       if (CloudFolder.own.contains(item.path) ||
@@ -326,11 +312,19 @@ class CloudPeer extends SyncPeer {
       try {
         await drive.download(item.path, tmp);
         final hash = await hashFile(tmp);
-        final had = _index.files[hash];
-        if (had != null && await drive.stat(had.path) != null) continue;
-        // Moved by hand, or imported by a sync that stopped before the folder's index was
-        // saved: not again.
-        if (had == null && !FolderImports.has(id, hash)) {
+        final now = _index.files[hash];
+        if (now != null && await drive.stat(now.path) != null) continue;
+        // Moved by hand, or imported by a sync that stopped before the
+        // folder's index was saved: not again.
+        final had = now ?? listed[hash];
+        final known =
+            had != null ||
+            _lostFiles.has(hash) ||
+            await FolderImports.isPdfHere(hash, tmp.lengthSync());
+        if (known) {
+          // So that the next device finds it there.
+          _outdated = true;
+        } else if (!FolderImports.has(id, hash)) {
           final uid = await importer(tmp, item.name);
           if (uid == null) continue;
           FolderImports.add(id, hash, uid);
@@ -342,7 +336,7 @@ class CloudPeer extends SyncPeer {
           modified: item.modified,
           source: had?.source ?? true,
         );
-        if (had == null) {
+        if (!known) {
           log(SyncEvent(SyncEventKind.imported, name: item.name));
         }
       } finally {
@@ -438,6 +432,7 @@ class CloudPeer extends SyncPeer {
             ),
             newUid(),
           ];
+    _lostFiles.settle(snap);
     final body = Uint8List.fromList(
       utf8.encode(
         jsonEncode({
@@ -445,6 +440,8 @@ class CloudPeer extends SyncPeer {
           'version': Snapshot.version,
           'library': snap.toJson(),
           'index': _index.toJson(),
+          if (_lostFiles.files.isNotEmpty)
+            CloudFolder.lost: _lostFiles.toJson(),
           CloudFolder.writes: writes,
         }),
       ),

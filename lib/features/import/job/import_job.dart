@@ -78,13 +78,7 @@ class ImportJob {
       final ImportOutcome outcome;
       try {
         outcome = unit.kind == ImportKind.package
-            ? ImportOutcome(
-                unit.name,
-                scores: await importPackage(
-                  await unit.files.single.readAsBytes(),
-                  cancelled: () => _cancelled,
-                ),
-              )
+            ? ImportOutcome(unit.name, scores: await _package(unit))
             : await _import(unit, fingerprints);
       } on ImportFailure catch (e) {
         outcomes.add(
@@ -124,6 +118,17 @@ class ImportJob {
       }
     }
     return ImportReport(outcomes, total: units.length, cancelled: _cancelled);
+  }
+
+  Future<List<Score>> _package(ImportUnit unit) async {
+    final bytes = await unit.files.single.readAsBytes();
+    if (bytes.isEmpty) throw const ImportFailure(ImportProblem.empty);
+    try {
+      return await importPackage(bytes, cancelled: () => _cancelled);
+    } on FormatException catch (e) {
+      debugPrint('Import of ${unit.name} failed: $e');
+      throw const ImportFailure(ImportProblem.unreadable);
+    }
   }
 
   /// Reads, checks and adds one unit: one score, or one per tune of an ABC

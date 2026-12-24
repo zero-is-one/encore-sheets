@@ -15,7 +15,8 @@ import 'pop_out.dart';
 import 'remove_with_undo.dart';
 
 /// The menu of one of the score's audio: Rename, Save to audio library, Use with other
-/// scores…, Share audio file… and Remove from this score.
+/// scores…, Share audio file… and Remove from this score. Only Share where
+/// audio isn't [audioEditable].
 class SourceMenuPopOut extends StatefulWidget {
   const SourceMenuPopOut({
     required this.tools,
@@ -103,39 +104,41 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _item(
-          l10n.commonRename,
-          onTap: () => setState(() => _view = _View.rename),
-        ),
-        _item(
-          inLibrary ? l10n.audioInLibrary : l10n.audioSaveToLibrary,
-          detail: inLibrary
-              ? l10n.audioInLibraryDetail
-              : l10n.audioSaveToLibraryDetail,
-          onTap: inLibrary
-              ? null
-              : () {
-                  _audio.saveToLibrary(s);
-                  widget.close();
-                },
-          trailing: inLibrary
-              ? const AppIcon(
-                  TablerIcons.check,
-                  size: 14,
-                  color: EncoreColors.amber,
-                )
-              : null,
-        ),
-        _item(
-          l10n.audioUseWithOthers,
-          onTap: () => setState(() => _view = _View.scores),
-          trailing: AppIcon(
-            TablerIcons.chevron_right,
-            size: 13,
-            directional: true,
-            color: EncoreColors.textTertiary,
+        if (audioEditable) ...[
+          _item(
+            l10n.commonRename,
+            onTap: () => setState(() => _view = _View.rename),
           ),
-        ),
+          _item(
+            inLibrary ? l10n.audioInLibrary : l10n.audioSaveToLibrary,
+            detail: inLibrary
+                ? l10n.audioInLibraryDetail
+                : l10n.audioSaveToLibraryDetail,
+            onTap: inLibrary
+                ? null
+                : () {
+                    _audio.saveToLibrary(s);
+                    widget.close();
+                  },
+            trailing: inLibrary
+                ? const AppIcon(
+                    TablerIcons.check,
+                    size: 14,
+                    color: EncoreColors.amber,
+                  )
+                : null,
+          ),
+          _item(
+            l10n.audioUseWithOthers,
+            onTap: () => setState(() => _view = _View.scores),
+            trailing: AppIcon(
+              TablerIcons.chevron_right,
+              size: 13,
+              directional: true,
+              color: EncoreColors.textTertiary,
+            ),
+          ),
+        ],
         if (s.path case final path?)
           _item(
             l10n.audioShareFile,
@@ -146,18 +149,20 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
               );
             },
           ),
-        Divider(height: 9, color: EncoreColors.divider),
-        _item(
-          l10n.audioRemoveFromScore,
-          detail: inLibrary
-              ? l10n.audioRemoveKeeps
-              : l10n.audioDeletesRecording,
-          color: EncoreColors.rose,
-          onTap: () {
-            removeWithUndo(context, _audio, s);
-            widget.close();
-          },
-        ),
+        if (audioEditable) ...[
+          Divider(height: 9, color: EncoreColors.divider),
+          _item(
+            l10n.audioRemoveFromScore,
+            detail: inLibrary
+                ? l10n.audioRemoveKeeps
+                : l10n.audioDeletesRecording,
+            color: EncoreColors.rose,
+            onTap: () {
+              removeWithUndo(context, _audio, s);
+              widget.close();
+            },
+          ),
+        ],
       ],
     );
   }

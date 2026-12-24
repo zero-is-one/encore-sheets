@@ -74,7 +74,7 @@ abstract final class RecoveryFiles {
   static Future<void> unpackDb(String zip, String to) async {
     final input = InputFileStream(zip);
     try {
-      final a = ZipDecoder().decodeStream(input);
+      final a = ZipDecoder().decodeStream(input, verify: true);
       final db = a.findFile(LibraryDb.fileName);
       if (db == null || a.findFile('backup.json') == null) {
         throw const FormatException("That file isn't an Encore backup");
@@ -99,7 +99,7 @@ abstract final class RecoveryFiles {
     var used = ids.existsSync() ? _erasedIn(ids.readAsBytesSync()) : 0;
     final input = InputFileStream(zip);
     try {
-      for (final f in ZipDecoder().decodeStream(input).files) {
+      for (final f in ZipDecoder().decodeStream(input, verify: true).files) {
         final rel = f.name.replaceAll(r'\', '/');
         if (!f.isFile || !BackupContents.isInside(rel)) continue;
         if (rel == _ids) used = math.max(used, _erasedIn(f.content));
@@ -177,7 +177,7 @@ abstract final class RecoveryFiles {
     final out = <String>[];
     final input = InputFileStream(zip);
     try {
-      for (final f in ZipDecoder().decodeStream(input).files) {
+      for (final f in ZipDecoder().decodeStream(input, verify: true).files) {
         final rel = f.name.replaceAll(r'\', '/');
         if (!f.isFile || rel == LibraryDb.fileName) continue;
         if (!BackupContents.isInside(rel)) continue;

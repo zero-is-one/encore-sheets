@@ -492,6 +492,7 @@ String formatDuration(Duration d) =>
 extension ImportAudioFiles on PracticeTools {
   /// [fileTypeLabel] names audio files in the system file picker.
   Future<void> importAudio({required String fileTypeLabel}) async {
+    if (!audioEditable) return;
     if (scoreId case final id? when AppStorage.persistent) {
       await PracticeStore.pickAudio(id, this, fileTypeLabel: fileTypeLabel);
     } else {

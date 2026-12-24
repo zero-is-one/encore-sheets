@@ -11,6 +11,7 @@ import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/score_view/score_view.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/app_settings_card.dart';
+import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools_menu.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +55,13 @@ void main() {
 
   Future<void> close(WidgetTester tester) async {
     await closeReader(tester);
+    // Files being written go on only as both clocks do.
+    for (var i = 0; i < 30; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
     PendingFiles.shared.replace(const []);
     AppStorage.reset();
     Library.shared = Library.sample();
@@ -111,6 +119,24 @@ void main() {
     await settleReader(tester);
     await close(tester);
   });
+
+  for (final action in [ReaderAction.markup, ReaderAction.display]) {
+    testWidgets('so does ${action.name} from a key', (tester) async {
+      InputBindings.shared.bind(action, LogicalKeyboardKey.f8);
+      addTearDown(
+        () => InputBindings.shared.unbind(action, LogicalKeyboardKey.f8),
+      );
+      final scores = await library(tester, ['Waltz'], without: {0});
+      await open(tester, scores);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f8);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('The PDF of “Waltz” is missing'), findsNWidgets(2));
+      // Nothing is on that a turn would have to end first.
+      expect(find.byTooltip('Annotate'), findsOneWidget);
+      await settleReader(tester);
+      await close(tester);
+    });
+  }
 
   testWidgets('the app opens on a score whose PDF is here', (tester) async {
     final scores = await library(
@@ -176,6 +202,59 @@ void main() {
     expect(find.text('End of setlist'), findsOneWidget);
     expect(find.text('The PDF of “Xote” is missing'), findsOneWidget);
     await close(tester);
+  });
+
+  group('from a missing piece', () {
+    /// Opens the setlist on its second piece, which is missing.
+    Future<void> onMissing(WidgetTester tester) async {
+      final scores = await library(
+        tester,
+        ['Reel', 'Waltz', 'Jig'],
+        without: {1},
+      );
+      openPdf(scores[0], FakePdf(2));
+      openPdf(scores[2], FakePdf(3));
+      await pumpReader(tester, scores, slot: 1);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await settleReader(tester);
+      expect(find.byType(ScoreView), findsNothing);
+    }
+
+    for (final (action, pages) in [
+      (ReaderAction.next, 3),
+      (ReaderAction.previous, 2),
+      (ReaderAction.jumpOrTurn, 3),
+      (ReaderAction.nextPiece, 3),
+      (ReaderAction.previousPiece, 2),
+    ]) {
+      testWidgets('${action.name} goes on in the setlist', (tester) async {
+        InputBindings.shared.bind(action, LogicalKeyboardKey.f8);
+        addTearDown(
+          () => InputBindings.shared.unbind(action, LogicalKeyboardKey.f8),
+        );
+        await onMissing(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.f8);
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(readerView(tester).document.pages, hasLength(pages));
+        await close(tester);
+      });
+    }
+
+    testWidgets('turns stay on it with Flip between scores off, and say why', (
+      tester,
+    ) async {
+      GeneralSettings.shared.flip = FlipScores.off;
+      addTearDown(() => GeneralSettings.shared.flip = FlipScores.setlists);
+      await onMissing(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('The PDF of “Waltz” is missing'), findsNWidgets(2));
+      await settleReader(tester);
+      await close(tester);
+    });
   });
 
   testWidgets('a setlist opens on its next piece whose PDF is here', (

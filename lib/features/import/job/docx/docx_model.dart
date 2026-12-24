@@ -142,13 +142,20 @@ class DocLineBreak extends DocInline {
   const DocLineBreak();
 }
 
+/// How much of a picture is cut off at each side, as fractions of its
+/// whole width and height (below 0: room added there).
+typedef DocCrop = ({double left, double top, double right, double bottom});
+
 /// A picture, as PNG or JPEG bytes, at its size on the page.
 class DocImage extends DocInline {
-  const DocImage(this.bytes, this.width, this.height);
+  const DocImage(this.bytes, this.width, this.height, {this.crop});
 
   final Uint8List bytes;
   final double width;
   final double height;
+
+  /// The part of the picture shown at that size; all of it when null.
+  final DocCrop? crop;
 }
 
 /// Text drawn beforehand, which the bundled fonts can't print.

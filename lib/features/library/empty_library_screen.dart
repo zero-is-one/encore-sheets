@@ -66,9 +66,31 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
   /// The newest backup in the device's iCloud, once one is found.
   BackupCopy? _found;
 
+  final _library = Library.shared;
+
+  /// The scores in the Trash as this opened: one back from there (Undo)
+  /// opens. Scores that come in otherwise (an import, sync) don't.
+  late final _deleted = {for (final t in _library.trash) t.score.id};
+
+  void _recovered() {
+    if (!_deleted.any((id) => _library.liveScore(id) != null)) return;
+    // Once all that comes back is back.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _at != _At.welcome) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      final score =
+          _library.visibleScores
+              .where((s) => _deleted.contains(s.id))
+              .firstOrNull ??
+          _deleted.map(_library.liveScore).nonNulls.firstOrNull;
+      if (score != null) replaceReader(context, score);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    if (_deleted.isNotEmpty) _library.addListener(_recovered);
     Restrictions.shared.addListener(_locksChanged);
     if (ICloud.offered) unawaited(_lookInICloud());
   }
@@ -87,6 +109,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
 
   @override
   void dispose() {
+    _library.removeListener(_recovered);
     Restrictions.shared.removeListener(_locksChanged);
     _metronome.dispose();
     super.dispose();

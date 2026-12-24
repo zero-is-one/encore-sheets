@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
 import '../../core/storage/backup.dart';
+import '../../core/unsaved_work.dart';
 import '../../core/widgets/app_toast.dart';
 import '../reader/display_modes.dart';
 import '../reader/marks/score_marks.dart';
@@ -54,6 +55,7 @@ abstract final class ScoreWindowLink {
       if (m is Map) _received(m);
     });
     Backups.beforeReplacing = closeWindows;
+    UnsavedWork.closers.add(_takeTyped);
     ScoreMarks.onSaved = (marks) {
       if (_windows.isEmpty) return;
       final uid = Library.shared.tryById(marks.id)?.uid ?? '';
@@ -80,6 +82,28 @@ abstract final class ScoreWindowLink {
     _windows.clear();
   }
 
+  /// The windows asked for what's being typed in them that haven't
+  /// answered, and what waits for them.
+  static final _asked = <SendPort>{};
+  static Completer<void>? _answers;
+
+  /// The app is closing: the windows hand over what's being typed in them,
+  /// to be saved with the rest. One that doesn't answer is soon given up.
+  static Future<void>? _takeTyped() {
+    if (_windows.isEmpty) return null;
+    final answers = _answers ??= Completer<void>();
+    _asked.addAll(_windows);
+    _tell({'type': 'handOver'});
+    return answers.future.timeout(const Duration(seconds: 1), onTimeout: () {});
+  }
+
+  static void _handedOver(SendPort window) {
+    _asked.remove(window);
+    if (_asked.isNotEmpty) return;
+    _answers?.complete();
+    _answers = null;
+  }
+
   static void _tell(Map<String, Object?> message) {
     for (final w in _windows) {
       w.send(message);
@@ -93,6 +117,9 @@ abstract final class ScoreWindowLink {
     _main?.close();
     _main = null;
     _windows.clear();
+    _asked.clear();
+    _answers = null;
+    UnsavedWork.closers.remove(_takeTyped);
     Backups.beforeReplacing = null;
     ScoreMarks.onSaved = null;
     ScoreMarks.onReread = null;
@@ -108,6 +135,10 @@ abstract final class ScoreWindowLink {
         return;
       case 'bye':
         _windows.remove(from);
+        _handedOver(from);
+        return;
+      case 'handed':
+        _handedOver(from);
         return;
       case 'ask':
         final score = Library.shared.scoreByUid(m['uid'] as String? ?? '');
@@ -206,11 +237,15 @@ abstract final class ScoreWindowLink {
   /// app has what's on its way.
   static Future<void> handOver() async {
     if (_inbox == null) return;
+    _sendTyped();
+    await Future.wait([for (final p in _pending.values) p.done.future])
+        .timeout(const Duration(seconds: 1), onTimeout: () => const []);
+  }
+
+  static void _sendTyped() {
     for (final marks in ScoreMarks.loaded) {
       marks.saveTyped();
     }
-    await Future.wait([for (final p in _pending.values) p.done.future])
-        .timeout(const Duration(seconds: 1), onTimeout: () => const []);
   }
 
   /// The window is closing: it takes no more edits. The main app hears of
@@ -262,6 +297,11 @@ abstract final class ScoreWindowLink {
   /// The main app answered an edit (`seq`), or changed something itself.
   static void _answered(Map<Object?, Object?> m) {
     if (m['type'] == 'reread') return ScoreMarks.loaded.forEach(_ask);
+    if (m['type'] == 'handOver') {
+      _sendTyped();
+      _mainPort?.send({'type': 'handed', 'inbox': _inbox?.sendPort});
+      return;
+    }
     if (m['type'] == 'close') {
       unawaited(ScoreWindowHost.close());
       return;

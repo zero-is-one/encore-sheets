@@ -9,6 +9,7 @@ import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/sync/device/connection.dart';
+import 'package:encore_sheets/features/sync/device/device_host.dart';
 import 'package:encore_sheets/features/sync/device/device_joiner.dart';
 import 'package:encore_sheets/features/sync/device/protocol.dart';
 import 'package:encore_sheets/features/sync/device/remote_peer.dart';
@@ -41,15 +42,27 @@ class FakeJoiner {
   /// The connection goes once the changes are made.
   bool goes = false;
 
+  /// Asks for the files of the changes, one by one ([got] hears of each),
+  /// before making them.
+  void Function(int files)? got;
+
   DeviceConnection connect() {
     final (a, b) = pipe();
-    final conn = DeviceConnection(b)
+    late final DeviceConnection conn;
+    conn = DeviceConnection(b)
       ..onRequest = (m) async {
         switch (m['t']) {
           case 'snapshot':
             return {'s': library.toJson(), 'mark': ?mark};
           case 'apply':
             final plan = SidePlan.fromJson((m['plan']! as Map).cast());
+            if (got case final got?) {
+              for (final (i, f) in plan.files.keys.indexed) {
+                final to = File('${AppStorage.root!.path}/got-$i');
+                await conn.fetchFile(f, to);
+                got(i + 1);
+              }
+            }
             if (!drops) applyToSnapshot(library, plan);
             if (goes) throw StateError('gone');
             return {'has': fingerprintsOf(library).toJson()};
@@ -119,6 +132,32 @@ void main() {
     await lost.snapshot((_) {}, (_, _) {});
     expect(lost.follows(mine.mark), isFalse);
     await lost.conn.close();
+  });
+
+  test('stopped here while files are sent, it stops at the next one', () async {
+    for (final n in [100, 200]) {
+      await Library.shared.importPdf(
+        Uint8List.fromList(List.generate(2000, (i) => i % n)),
+        fileName: 'Piece $n.pdf',
+        pages: 3,
+      );
+    }
+    final other = FakeJoiner();
+    final s = SyncSession(
+      RemoteDevicePeer(other.connect(), name: 'Anna', device: 'anna'),
+      SyncRules.defaults(SyncMode.device),
+    );
+    addTearDown(s.dispose);
+    var sent = 0;
+    other.got = (files) {
+      sent = files;
+      s.cancel();
+    };
+    await s.prepare();
+    await s.run(Prompter());
+    expect(s.phase, SyncPhase.cancelled);
+    expect(sent, 1);
+    expect(other.library.scores, isEmpty);
   });
 
   test('what the other device didn\'t save isn\'t remembered', () async {
@@ -203,6 +242,82 @@ void main() {
     await title('Again');
     expect(Library.shared.scores.single.title, 'Again');
     await joiner.cancel();
+    joiner.dispose();
+    await host.close();
+  });
+
+  /// This device joined to a host that has the same library: itself.
+  Future<(DeviceHost, DeviceJoiner)> joined() async {
+    final (a, b) = pipe();
+    final host = DeviceHost()..phase = HostPhase.waiting;
+    final joiner = DeviceJoiner();
+    unawaited(host.accept(a));
+    await joiner.join(b);
+    host.decide(ok: true);
+    while (host.session == null) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    return (host, joiner);
+  }
+
+  test('two devices that match already: done, on both', () async {
+    final (host, joiner) = await joined();
+    var heard = 0;
+    host.addListener(() => heard++);
+    expect(host.settled, isFalse);
+    await host.session!.prepare();
+    expect(host.session!.preview!.changes, 0);
+    expect(host.settled, isTrue);
+    expect(heard, 1);
+    // Options may still be changed.
+    expect(joiner.phase, JoinPhase.syncing);
+    await host.finish();
+    await Future<void>.delayed(Duration.zero);
+    expect(joiner.phase, JoinPhase.done);
+    expect(joiner.failure, isNull);
+    joiner.dispose();
+  });
+
+  test('a finished sync isn\'t under way any more', () async {
+    final (host, joiner) = await joined();
+    await host.session!.prepare();
+    await host.session!.run(Prompter());
+    expect(host.session!.phase, SyncPhase.done);
+    expect(host.phase, HostPhase.connected);
+    expect(host.settled, isTrue);
+    await host.finish();
+    joiner.dispose();
+  });
+
+  test('a sync stopped on the host: the joining device hears why', () async {
+    final (host, joiner) = await joined();
+    final prepared = host.session!.prepare();
+    host.session!.cancel();
+    await prepared;
+    await Future<void>.delayed(Duration.zero);
+    expect(host.session!.phase, SyncPhase.cancelled);
+    expect(joiner.phase, JoinPhase.failed);
+    expect(joiner.failure, isA<SyncCancelled>());
+    await host.finish();
+    joiner.dispose();
+  });
+
+  test('joining: a host that doesn\'t say why it ended', () async {
+    final (a, b) = pipe();
+    final host = DeviceConnection(a)
+      ..onRequest = (_) async => {'t': 'pair', 'code': '1', 'device': 'st'};
+    final joiner = DeviceJoiner();
+    await joiner.join(b);
+    host.send({'t': 'done', 'ok': false});
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      joiner.failure,
+      isA<DeviceError>().having(
+        (e) => e.problem,
+        'problem',
+        DeviceProblem.ended,
+      ),
+    );
     joiner.dispose();
     await host.close();
   });

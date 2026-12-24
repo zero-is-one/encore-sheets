@@ -134,6 +134,30 @@ void main() {
     expect(groups.first.copy.made, DateTime(2026, 12, 16, 10, 2));
   });
 
+  test('two copies one place has of a day are two rows', () {
+    final here = [
+      copy(DateTime(2026, 12, 16, 18)),
+      // A backup after a restore, and the library from before it.
+      copy(DateTime(2026, 12, 13, 18)),
+      copy(DateTime(2026, 12, 13, 17, 50)),
+    ];
+    final drive = [copy(DateTime(2026, 12, 13, 17, 51))];
+    final groups = groupCopies({
+      place(PlaceKind.device, ''): here,
+      place(PlaceKind.cloud, 'drive'): drive,
+    });
+    expect(
+      [
+        for (final g in groups) [for (final a in g.at) a.copy],
+      ],
+      [
+        [here[0]],
+        [here[1]],
+        [drive[0], here[2]],
+      ],
+    );
+  });
+
   test('backups made by hand on one day are each a row, and one that lacks '
       'changes isn’t the latest', () {
     final hand = place(PlaceKind.cloud, 'hand')..manual = true;

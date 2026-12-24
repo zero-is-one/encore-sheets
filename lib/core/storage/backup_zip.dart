@@ -6,14 +6,15 @@ typedef _Zip = ({Uint8List? bytes, String? path});
 /// Reads a backup and puts it back in the library folder. Runs in a
 /// background isolate.
 abstract final class _BackupZip {
-  /// [zip] opened ([use] gets it), its input closed after.
+  /// [zip] opened ([use] gets it), its input closed after. Reading a file
+  /// in it that isn't as it was put in throws a [FormatException].
   static Future<T> open<T>(_Zip zip, Future<T> Function(Archive a) use) async {
     if (zip.bytes case final bytes?) {
-      return use(ZipDecoder().decodeBytes(bytes));
+      return use(ZipDecoder().decodeBytes(bytes, verify: true));
     }
     final input = InputFileStream(zip.path!);
     try {
-      return await use(ZipDecoder().decodeStream(input));
+      return await use(ZipDecoder().decodeStream(input, verify: true));
     } finally {
       await input.close();
     }

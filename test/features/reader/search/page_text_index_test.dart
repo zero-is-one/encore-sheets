@@ -112,6 +112,27 @@ void main() {
     expect(await db.searchPages('lacrimosa <${first.id}>'), isEmpty);
   });
 
+  test('a PDF that failed to open is tried again later', () async {
+    final first = Library.shared.scores.first;
+    final read = <int>[];
+    var fails = true;
+    Future<List<String>> textOf(Score s) async {
+      read.add(s.id);
+      if (fails && s.id == first.id) throw const FileSystemException('In use');
+      // Without any text, like a scan.
+      return s.id == first.id ? ['Lacrimosa'] : [''];
+    }
+
+    await PageTextIndex.update(textOf: textOf);
+    expect(read.where((id) => id == first.id), hasLength(1));
+    read.clear();
+    fails = false;
+    await PageTextIndex.update(textOf: textOf);
+    expect(read, [first.id]);
+    final hits = await Library.database!.searchPages('lacrimosa');
+    expect(hits.map((h) => h.scoreId), [first.id]);
+  });
+
   test("reads a book's pieces again when its PDF changes", () async {
     final lib = Library.shared;
     AppStorage.file('scores/950.pdf')

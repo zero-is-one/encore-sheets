@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/theme/ink_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../../report/problem_messages.dart';
 import '../toolbar_parts.dart';
 import 'stamp_draft.dart';
 import 'stamp_image_prep.dart';
@@ -21,13 +23,30 @@ final _picker = ImagePicker();
 /// late is dropped.
 final _jobs = Expando<int>();
 
-/// Asks for a photo or image file from [source] and prepares it.
-Future<void> pickStampPicture(StampDraft d, ImageSource source) async {
-  final file = await AppWork.during(
-    () => _picker.pickImage(source: source, maxWidth: 2000),
-  );
+/// Asks for a photo or image file from [source] and prepares it. A camera
+/// that was refused, or a file that can't be read, is said on [overlay].
+Future<void> pickStampPicture(
+  StampDraft d,
+  ImageSource source,
+  OverlayState? overlay,
+) async {
+  void failed(String where, Object e, StackTrace stack) =>
+      showProblemToast(overlay, where, e, stack, (reason) => reason);
+  final XFile? file;
+  try {
+    file = await AppWork.during(
+      () => _picker.pickImage(source: source, maxWidth: 2000),
+    );
+  } on PlatformException catch (e, stack) {
+    return failed('getting a picture for a stamp', e, stack);
+  }
   if (file == null) return;
-  final bytes = await file.readAsBytes();
+  final Uint8List bytes;
+  try {
+    bytes = await file.readAsBytes();
+  } on Exception catch (e, stack) {
+    return failed('reading a picture for a stamp', e, stack);
+  }
   d.set(() {
     d.source = bytes;
     d.turns = 0;
@@ -72,7 +91,9 @@ class StampPicturePaper extends StatelessWidget {
     final picture = d.picture;
     if (picture == null && !d.preparing) {
       return Tap(
-        onTap: () => unawaited(pickStampPicture(d, ImageSource.gallery)),
+        onTap: () => unawaited(
+          pickStampPicture(d, ImageSource.gallery, appOverlay(context)),
+        ),
         radius: 12,
         child: StampPaper(
           child: Center(
@@ -186,13 +207,17 @@ class StampPictureTools extends StatelessWidget {
         ToolbarButton(
           icon: TablerIcons.photo,
           tooltip: l10n.annotationStampPickPicture,
-          onTap: () => unawaited(pickStampPicture(d, ImageSource.gallery)),
+          onTap: () => unawaited(
+            pickStampPicture(d, ImageSource.gallery, appOverlay(context)),
+          ),
         ),
         if (_picker.supportsImageSource(ImageSource.camera))
           ToolbarButton(
             icon: TablerIcons.camera,
             tooltip: l10n.annotationStampTakePhoto,
-            onTap: () => unawaited(pickStampPicture(d, ImageSource.camera)),
+            onTap: () => unawaited(
+              pickStampPicture(d, ImageSource.camera, appOverlay(context)),
+            ),
           ),
       ],
     );

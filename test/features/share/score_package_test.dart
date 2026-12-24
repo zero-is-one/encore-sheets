@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -8,6 +9,7 @@ import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/import/import_options.dart';
 import 'package:encore_sheets/features/import/job/import_job.dart';
+import 'package:encore_sheets/features/import/job/import_report.dart';
 import 'package:encore_sheets/features/import/job/import_units.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/button_score.dart';
@@ -89,6 +91,109 @@ void main() {
     expect(lib.trash, isEmpty);
     expect(lib.setlists, isEmpty);
     expect(Directory(AppStorage.file('scores').path).listSync(), hasLength(2));
+  });
+
+  test('a damaged package is unreadable, and adds nothing', () async {
+    final lib = Library.shared;
+    final a = await lib.importPdf(pdf, fileName: 'A.pdf', pages: 1);
+    final list = Setlist(id: 'x', name: 'S', meta: '', scoreIds: [a.id]);
+    final good = await setlistPackage(list);
+    Uint8List change(void Function(Archive a) f) {
+      final archive = ZipDecoder().decodeBytes(good);
+      f(archive);
+      return Uint8List.fromList(ZipEncoder().encode(archive));
+    }
+
+    final changed = Uint8List.fromList(
+      ZipEncoder().encode(ZipDecoder().decodeBytes(good), level: 0),
+    );
+    changed[String.fromCharCodes(changed).indexOf('%PDF') + 5000] ^= 1;
+    const page = '<html>Not found</html>';
+    for (final (bytes, why) in [
+      (Uint8List.fromList(page.codeUnits), 'a web page'),
+      (Uint8List.sublistView(good, 0, good.length ~/ 2), 'half downloaded'),
+      (
+        change((a) => a.removeFile(a.findFile('scores/0/score.pdf')!)),
+        'no PDF',
+      ),
+      (
+        change((a) => a.add(ArchiveFile.string('scores/0/score.pdf', page))),
+        'no real PDF',
+      ),
+      (changed, 'a changed byte'),
+    ]) {
+      final report = await ImportJob([
+        ImportUnit(ImportKind.package, [
+          XFile.fromData(bytes, name: 's.encoresetlist'),
+        ], name: 's.encoresetlist'),
+      ], const ImportOptions()).run();
+      expect(
+        report.outcomes.single.problem,
+        ImportProblem.unreadable,
+        reason: why,
+      );
+      expect({for (final s in lib.scores) s.id}, {a.id}, reason: why);
+      expect(lib.setlists, isEmpty, reason: why);
+    }
+
+    // One without scores is nothing to refuse.
+    await importPackage(
+      await setlistPackage(
+        const Setlist(id: 'x', name: 'Empty', meta: '', scoreIds: []),
+      ),
+    );
+    expect(lib.setlists.single.name, 'Empty');
+  });
+
+  test('a setlist with a score missing from its file isn’t made shorter, but '
+      'one gone before it was shared is', () async {
+    final lib = Library.shared;
+    final ids = [
+      for (final title in ['A', 'Gone', 'B', 'C'])
+        (await lib.importPdf(pdf, fileName: '$title.pdf', pages: 1)).id,
+    ];
+    lib
+      ..trashScores([ids[1]])
+      ..eraseFromTrash(ids[1]);
+    final good = await setlistPackage(
+      Setlist(id: 'x', name: 'S', meta: '', scoreIds: [...ids, ids.first]),
+    );
+    Uint8List without(String start, {bool old = false}) {
+      final archive = ZipDecoder().decodeBytes(good);
+      for (final f in [...archive.files]) {
+        if (start.isNotEmpty && f.name.startsWith(start)) archive.removeFile(f);
+      }
+      if (old) {
+        // Older versions don't say which scores are in it.
+        final info = jsonDecode(
+          utf8.decode(archive.findFile('package.json')!.content),
+        ) as Map..remove('scores');
+        archive.add(ArchiveFile.string('package.json', jsonEncode(info)));
+      }
+      return Uint8List.fromList(ZipEncoder().encode(archive));
+    }
+
+    for (final (start, old) in [
+      ('scores/1/score.pdf', false),
+      ('scores/1/score.pdf', true),
+      ('scores/1/score.json', true),
+      ('scores/0/', true),
+      ('scores/1/', true),
+      ('scores/2/', false),
+    ]) {
+      await expectLater(
+        importPackage(without(start, old: old)),
+        throwsFormatException,
+        reason: start,
+      );
+      expect(lib.scores, hasLength(3), reason: start);
+      expect(lib.setlists, isEmpty, reason: start);
+    }
+
+    for (final old in [false, true]) {
+      final [a, b, c] = await importPackage(without('', old: old));
+      expect(lib.setlists.last.scoreIds, [a.id, b.id, c.id, a.id]);
+    }
   });
 
   test('a package import cancelled part way adds nothing', () async {

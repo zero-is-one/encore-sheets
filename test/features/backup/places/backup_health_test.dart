@@ -11,7 +11,9 @@ import 'package:encore_sheets/core/storage/library_check.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
+import 'package:encore_sheets/features/backup/places/backup_lock.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
+import 'package:encore_sheets/features/backup/places/backup_upload.dart';
 import 'package:encore_sheets/features/backup/places/save_timing.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
@@ -348,6 +350,40 @@ void main() {
       expect(BackupPlaces.stateOf(place()), PlaceState.ok);
     });
 
+    test('waits for Wi-Fi when that goes while it’s saved', () async {
+      await put('scores/1.pdf', 'one');
+      await put('scores/2.pdf', 'two');
+      var mobile = false;
+      final backup = BackupPlaces(
+        open: (_) async => drive,
+        metered: () async => mobile,
+      )..load();
+      drive.onWritten = (_) => mobile = true;
+      expect(await backup.save(id), isFalse);
+      expect(drive.uploads, hasLength(1));
+      expect(backup.byId(id)!.problem, PlaceProblem.needsWifi);
+
+      // Allowed this once.
+      expect(await backup.save(id, cellular: true), isTrue);
+      expect(backup.byId(id)!.problem, isNull);
+    });
+
+    test('nor is the list of its files sent without Wi-Fi', () async {
+      var mobile = false;
+      final backup = BackupPlaces(
+        open: (_) async => drive,
+        metered: () async => mobile,
+      )..load();
+      expect(await backup.save(id), isTrue);
+      Library.shared.add(const Score(id: 900, title: 'New', composer: ''));
+      drive.uploads.clear();
+      // The library, the only file that changed, is in.
+      drive.onWritten = (_) => mobile = true;
+      expect(await backup.save(id), isFalse);
+      expect(drive.uploads.single, startsWith('files/'));
+      expect(backup.byId(id)!.problem, PlaceProblem.needsWifi);
+    });
+
     test('signed out of its account says so until signed in again', () async {
       drive.error = const DriveError(DriveProblem.auth);
       await backup.save(id);
@@ -415,6 +451,30 @@ void main() {
       final sizes = {for (final f in b.files) f.path: f.size};
       expect(sizes['scores/2.pdf'], 'two, rearranged'.length);
       expect(sizes, isNot(contains('scores/3.pdf')));
+    });
+
+    test('starts again when a PDF changes after its marks were read', () async {
+      final one = await put('scores/1.pdf', 'one');
+      await put('scores/2.pdf', 'two');
+      final lock = BackupLock.take()!;
+      addTearDown(lock.release);
+      var asked = 0;
+      await expectLater(
+        uploadBackup(
+          folder: await backup.openFolder(place().where),
+          lock: lock,
+          place: place(),
+          // Asked before each file is looked at.
+          stopped: () {
+            if (asked++ == 0) one.writeAsStringSync('one, rearranged');
+            return false;
+          },
+          onProgress: (_, _) {},
+          onRead: () {},
+        ),
+        throwsA(isA<LibraryChanged>()),
+      );
+      expect(drive.uploads, isEmpty);
     });
 
     test(

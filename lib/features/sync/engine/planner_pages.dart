@@ -65,6 +65,7 @@ extension on Planner {
         lost: held ? const {} : _lostPages.intersection({...had[to]!.keys}),
       );
       if (!held) continue;
+      if (to != null) _sayHeld(uid, to, had[to]!, had[to.other]!);
       for (final side in SyncSide.values) {
         final ops = plan.of(side).ops
           ..removeWhere(
@@ -84,6 +85,29 @@ extension on Planner {
       (uid) => !SyncSide.values.any((s) => _getsInk(s, uid)),
     );
     dropUndone(plan);
+  }
+
+  /// Says that book [uid] stays as it is, and which of its pieces on [side]
+  /// ([had]) that's for: the other side ([theirs]) hasn't got them.
+  void _sayHeld(
+    String uid,
+    SyncSide side,
+    Map<String, SideScore> had,
+    Map<String, SideScore> theirs,
+  ) {
+    final titles = [
+      for (final s in had.values)
+        if (s.parent == uid && !theirs.containsKey(s.uid)) s.title,
+    ]..sort();
+    plan.log.add(
+      SyncEvent(
+        SyncEventKind.heldBook,
+        name: had[uid]!.title,
+        pieces: [...titles.take(3), if (titles.length > 3) '…'].join(', '),
+        uid: uid,
+        side: side,
+      ),
+    );
   }
 
   bool _getsInk(SyncSide side, String uid) => plan

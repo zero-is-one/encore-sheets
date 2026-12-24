@@ -190,7 +190,7 @@ extension _Stamp on _InkCanvasState {
     if (!place || at == null) return;
     final page = landed?.page ?? widget.page;
     final before = widget.ink.on(page).length;
-    final placed = landed?.items ?? _stampItems(at);
+    final placed = landed?.items ?? inkOnPage(_stampItems(at), _aspect);
     widget.ink.setPage(page, [...widget.ink.on(page), ...placed]);
     StampPrefs.shared.used(_s.stamp);
     if (ToolSettings.shared.selectAfterCreate && placed.isNotEmpty) {

@@ -47,6 +47,30 @@ void main() {
     expect(jumpOrTurn(links, run, {3}).link, ds);
   });
 
+  test("links out of a shortened piece's pages are passed over", () {
+    // The piece shows pages 1 to 4 (0-based 0 to 3) now.
+    final out = _link(4, 0);
+    final into = _link(2, 6);
+    final last = _link(3, 0);
+    final all = [out, ds, into, last, out];
+    const pages = 4;
+    final run = LinkRun();
+    expect(nextLink(all, run, {3}, pages: pages).link, ds);
+    expect(nextLink(all, run, {2}, pages: pages).link, isNull);
+    final end = nextLink(all, run, {3}, pages: pages);
+    expect((end.link, end.edge), (last, true));
+    expect(nextLink(all, run, {3}, pages: pages).link, isNull);
+
+    expect(previousLink(all, run, {0}, pages: pages).link, last);
+    final first = previousLink(all, run, {1}, pages: pages);
+    expect((first.link, first.edge), (ds, true));
+    expect(previousLink(all, run, {0}, pages: pages).link, isNull);
+
+    expect(jumpOrTurn(all, LinkRun(), {2}, pages: pages).link, isNull);
+    // With the whole of it showing, they're taken again.
+    expect(nextLink(all, LinkRun(), {4}).link, out);
+  });
+
   test('ignoring links only turns, until reset', () {
     final run = LinkRun()..ignore = true;
     expect(nextLink(links, run, {3}).link, isNull);

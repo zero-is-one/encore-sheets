@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import '../../../core/models/item_uid.dart';
 import '../local/applier.dart';
@@ -72,12 +73,24 @@ class RemoteDevicePeer extends SyncPeer {
     SyncLog log,
     SyncProgress progress,
   ) async {
-    conn.onFile = (hash) async => local(hash);
+    var asked = 0;
+    SyncCancelled? stopped;
+    // The other device asks for the files one by one: it stops between two.
+    conn.onFile = (hash) async {
+      try {
+        progress(min(asked++, plan.files.length), plan.files.length + 1);
+      } on SyncCancelled catch (e) {
+        stopped = e;
+        rethrow;
+      }
+      return local(hash);
+    };
     await sending?.call(null);
     final Map<String, Object?> r;
     try {
       r = await conn.request({'t': 'apply', 'plan': plan.toJson()});
     } on DeviceError catch (e) {
+      if (stopped case final s?) throw s;
       // How the joining device refuses changes that don't fit any more.
       if (e.detail != '${const SyncConflict()}') rethrow;
       throw const SyncConflict(edited: true);

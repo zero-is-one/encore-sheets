@@ -36,6 +36,9 @@ class _HostViewState extends State<HostView> {
   StreamSubscription<ByteLink>? _bluetooth;
   bool _visible = false;
 
+  /// Bluetooth is off, or the app may not use it.
+  bool _refused = false;
+
   /// Counts starts and stops, so a start that was stopped goes no further.
   int _run = 0;
 
@@ -60,19 +63,29 @@ class _HostViewState extends State<HostView> {
 
   Future<void> _start() async {
     final run = ++_run;
-    bool stopped() => !mounted || run != _run;
     await _host.start();
+    if (!mounted || run != _run) return;
+    if (_overBluetooth) await _listen();
+  }
+
+  /// Takes devices over Bluetooth, once it's on and allowed.
+  Future<void> _listen() async {
+    final run = _run;
+    bool stopped() => !mounted || run != _run;
+    if (_refused) setState(() => _refused = false);
+    final ready = await BluetoothSync.ensureReady();
     if (stopped()) return;
-    if (_overBluetooth && await BluetoothSync.ensureReady()) {
-      if (stopped()) return;
-      _bluetooth = BluetoothSync.listen().listen(
-        (link) => unawaited(_host.accept(link)),
-        onError: (Object _) {},
-      );
-      final visible = await BluetoothSync.makeVisible();
-      if (stopped()) return;
-      setState(() => _visible = visible);
+    if (!ready) {
+      setState(() => _refused = true);
+      return;
     }
+    _bluetooth = BluetoothSync.listen().listen(
+      (link) => unawaited(_host.accept(link)),
+      onError: (Object _) {},
+    );
+    final visible = await BluetoothSync.makeVisible();
+    if (stopped()) return;
+    setState(() => _visible = visible);
   }
 
   Future<void> _stop() async {
@@ -80,6 +93,7 @@ class _HostViewState extends State<HostView> {
     await _bluetooth?.cancel();
     _bluetooth = null;
     _visible = false;
+    _refused = false;
     await _host.stop();
   }
 
@@ -100,6 +114,7 @@ class _HostViewState extends State<HostView> {
             onAsking: _host.asking,
           ),
           onAgain: () => unawaited(_host.finish()),
+          onNothing: () => unawaited(_host.finish()),
         );
       }
       return Center(
@@ -201,13 +216,16 @@ class _HostViewState extends State<HostView> {
         ],
         if (_overBluetooth) ...[
           const SizedBox(height: 10),
-          Text(
-            _visible ? l10n.syncVisibleToOthers : l10n.syncNotVisible,
-            style: EncoreText.sans(
-              size: TextSize.callout,
-              color: EncoreColors.textTertiary,
+          if (_refused)
+            BluetoothOff(onRetry: () => unawaited(_listen()))
+          else
+            Text(
+              _visible ? l10n.syncVisibleToOthers : l10n.syncNotVisible,
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textTertiary,
+              ),
             ),
-          ),
         ],
         const SizedBox(height: 18),
         Align(

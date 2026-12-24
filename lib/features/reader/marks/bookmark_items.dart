@@ -18,8 +18,8 @@ final _putAway = <String>{};
 /// - a bookmark with "Own item" on and no item yet gets one, starting with
 ///   the score's ink and marks on its pages;
 /// - an item follows its bookmark's title and pages, and its own ink and
-///   marks stay on their pages ([order]: the page edit that moved them, see
-///   [ScoreMarks.remapPages]);
+///   marks stay on their pages ([order]: the page edit that moved them, of a
+///   score that [had] so many pages, see [ScoreMarks.remapPages]);
 /// - an item whose bookmark was deleted or had "Own item" turned off goes
 ///   to the Trash, and comes back if that's undone;
 /// - an item the user deleted stays deleted ([hasOwnItem]), but still
@@ -29,7 +29,7 @@ final _putAway = <String>{};
 ///
 /// Items can't hold items of their own, so an item's bookmarks are left
 /// alone.
-void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
+void syncBookmarkItems(ScoreMarks marks, {List<int?>? order, int had = 0}) {
   final library = Library.shared;
   final score = library.tryById(marks.id);
   if (score == null || score.isItem || library.isTrashed(score.id)) return;
@@ -71,7 +71,9 @@ void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
           start,
           was,
         );
-        final own = order == null ? restartedOrder(count, start, was) : shown;
+        final own = order == null
+            ? restartedOrder(count, start, was)
+            : pieceOrder(order, start, was, count: had);
         final to = pageMove(shown);
         // A button to the piece's first page opens it where it starts now.
         openers[item.uid] = order == null ? (p) => p == 0 ? 0 : to(p) : to;
@@ -89,7 +91,7 @@ void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
   for (final move in moved) {
     move();
   }
-  if (order != null) _moveTrashed(score, order, kept, openers);
+  if (order != null) _moveTrashed(score, order, had, kept, openers);
   final gone = [
     for (final i in library.itemsOf(score))
       if (!kept.contains(i.uid)) i,
@@ -106,13 +108,15 @@ void syncBookmarkItems(ScoreMarks marks, {List<int?>? order}) {
   moveOpeners(openers);
 }
 
-/// The page edit [order] of [book], for its pieces in the Trash (but those
-/// in [live]): each still shows its own music, with what's on it, once
-/// it's recovered. One that lost all its pages stays as it was, for the
-/// earlier version that has them. Adds their moves to [openers].
+/// The page edit [order] of [book], which [had] so many pages, for its
+/// pieces in the Trash (but those in [live]): each still shows its own
+/// music, with what's on it, once it's recovered. One that lost all its
+/// pages stays as it was, for the earlier version that has them. Adds their
+/// moves to [openers].
 void _moveTrashed(
   Score book,
   List<int?> order,
+  int had,
   Set<String> live,
   Map<String, PageMove> openers,
 ) {
@@ -121,10 +125,12 @@ void _moveTrashed(
     if (live.contains(item.uid)) continue;
     final at = movedRange(item.from, item.to, order);
     if (at == null) continue;
-    final own = pieceOrder(order, at.start, item.from);
-    openers[item.uid] = pageMove(own);
+    final shown = pieceOrder(order, at.start, item.from);
+    final own = pieceOrder(order, at.start, item.from, count: had);
+    openers[item.uid] = pageMove(shown);
     final pages = at.end - at.start + 1;
-    if (movePiecePages(item.id, own, math.max(pages, item.pages)) ||
+    final most = math.max(pages, item.pages);
+    if (movePiecePages(item.id, own, most, cues: shown) ||
         at != (start: item.from, end: item.to)) {
       changed.add(
         item.copyWith(

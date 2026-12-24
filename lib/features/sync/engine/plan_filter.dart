@@ -109,6 +109,8 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
     );
   }
   keepCategoryUids(result);
+  result.clearedParts.addAll(plan.clearedParts);
+  result.clearedPlaces.addAll(plan.clearedPlaces);
   for (final side in SyncSide.values) {
     final from = plan.of(side);
     final to = result.of(side);

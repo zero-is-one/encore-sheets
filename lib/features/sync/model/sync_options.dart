@@ -67,6 +67,7 @@ class SyncOptions {
     this.groups = true,
     this.notes = true,
     this.audio = AudioMode.transfer,
+    this.audioOn = AudioMode.transfer,
     this.keepScreenOn = true,
     this.onlyDifferences = false,
     this.checkChanged = false,
@@ -88,6 +89,7 @@ class SyncOptions {
       groups: b('groups', d.groups),
       notes: b('notes', d.notes),
       audio: AudioMode.values.asNameMap()[j['audio']] ?? d.audio,
+      audioOn: AudioMode.values.asNameMap()[j['audioOn']] ?? d.audioOn,
       keepScreenOn: b('keepScreenOn', d.keepScreenOn),
       onlyDifferences: b('onlyDifferences', d.onlyDifferences),
       checkChanged: b('checkChanged', d.checkChanged),
@@ -105,6 +107,9 @@ class SyncOptions {
   final bool groups;
   final bool notes;
   final AudioMode audio;
+
+  /// What [audio] was before it was turned off.
+  final AudioMode audioOn;
   final bool keepScreenOn;
   final bool onlyDifferences;
   final bool checkChanged;
@@ -136,6 +141,7 @@ class SyncOptions {
     groups: groups ?? this.groups,
     notes: notes ?? this.notes,
     audio: audio ?? this.audio,
+    audioOn: this.audio == AudioMode.ignore ? audioOn : this.audio,
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
     onlyDifferences: onlyDifferences ?? this.onlyDifferences,
     checkChanged: checkChanged ?? this.checkChanged,
@@ -153,6 +159,7 @@ class SyncOptions {
     'groups': groups,
     'notes': notes,
     'audio': audio.name,
+    'audioOn': audioOn.name,
     'keepScreenOn': keepScreenOn,
     'onlyDifferences': onlyDifferences,
     'checkChanged': checkChanged,
@@ -214,12 +221,13 @@ abstract final class SyncRules {
     SyncMode.cloud => searchNewAllowed(o) ? o : o.copyWith(searchNew: false),
   };
 
-  /// The defaults for [mode]: both ways with another device or a folder. A
-  /// mode with options saved keeps those (`SyncPrefs`).
+  /// The defaults for [mode]: both ways with another device or a folder; a
+  /// backup only brings in what's missing or newer. A mode with options
+  /// saved keeps those (`SyncPrefs`).
   static SyncOptions defaults(SyncMode mode) => switch (mode) {
     SyncMode.backup => const SyncOptions(
       direction: SyncDirection.toThis,
-      rule: MergeRule.alwaysOther,
+      delete: false,
     ),
     _ => const SyncOptions(),
   };

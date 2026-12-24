@@ -24,6 +24,9 @@ class SaveTiming {
   DateTime? _last;
   final _tried = <String, ({DateTime at, int sent})>{};
 
+  /// The places to try again as soon as may be ([ask]).
+  final _asked = <String>{};
+
   /// Notes the library's [revision]: whether something changed since the
   /// last look.
   bool look(int revision) {
@@ -50,7 +53,17 @@ class SaveTiming {
   void tried(String id, {int sent = 0}) =>
       _tried[id] = (at: clock.now(), sent: sent);
 
-  void forget(String id) => _tried.remove(id);
+  /// What kept the place [id] from being reached may have passed: it's tried
+  /// again once it may be, however soon after the last time that was.
+  void ask(String id) => _asked.add(id);
+
+  /// A save to the place [id] begins: what was asked before it is done.
+  void began(String id) => _asked.remove(id);
+
+  void forget(String id) {
+    _tried.remove(id);
+    _asked.remove(id);
+  }
 
   Duration _gap(BackupPlace p, int sent) {
     if (p.problem != null) return _afterProblem;
@@ -72,7 +85,7 @@ class SaveTiming {
     if (_tried[p.id] case (:final at, :final sent)) {
       final since = _since(at, now);
       if (away) return since > const Duration(minutes: 1);
-      if (retry && p.problem != null) {
+      if (p.problem != null && (retry || _asked.contains(p.id))) {
         return since > const Duration(seconds: 30);
       }
       if (since < _gap(p, sent)) return false;

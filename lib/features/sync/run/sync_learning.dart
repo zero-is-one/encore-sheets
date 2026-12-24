@@ -87,6 +87,9 @@ SyncMemory withoutSent(SyncMemory known, SidePlan plan, Snapshot there) {
           ..remove(to);
       case PutGroup(:final kind, :final group):
         _forgetGroup(groups, SyncMemory.groupPart(kind, group.uid));
+        if (kind == GroupKind.library) {
+          _forgetGroup(groups, SyncMemory.foldersPart(group.uid));
+        }
       case DeleteGroup(:final kind, :final uid):
         _forgetGroup(groups, SyncMemory.groupPart(kind, uid));
     }

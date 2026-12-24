@@ -338,14 +338,17 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   }
 
   /// Slower (+1 s) or faster (-1 s) a page or a screen, from the transport.
-  void _scrollSpeed(int delta) => setState(() {
-    if (_autoTurns) {
-      _opts.pageSeconds = (_opts.pageSeconds + delta).clamp(2, 120);
-      _showCountdown();
-    } else if (_opts.reflow) {
-      _opts.reflowSeconds = (_opts.reflowSeconds + delta).clamp(5, 60);
-    } else {
-      _opts.scrollSeconds = (_opts.scrollSeconds + delta).clamp(5, 60);
-    }
-  });
+  void _scrollSpeed(int delta) {
+    setState(() {
+      if (_autoTurns) {
+        _opts.pageSeconds = (_opts.pageSeconds + delta).clamp(2, 120);
+        _showCountdown();
+      } else if (_opts.reflow) {
+        _opts.reflowSeconds = (_opts.reflowSeconds + delta).clamp(5, 60);
+      } else {
+        _opts.scrollSeconds = (_opts.scrollSeconds + delta).clamp(5, 60);
+      }
+    });
+    _saveDisplay();
+  }
 }

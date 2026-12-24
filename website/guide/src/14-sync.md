@@ -26,17 +26,19 @@ Sync works both ways unless you choose otherwise: what you change on one device 
 
 **Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. If one device has other pages by then (you rearranged them, or replaced the PDF), the markings made on the old ones go to such a hidden layer too. Before you sync, and again afterwards, Encore says how many scores this happened to.
 
+A songbook can have new pages on one device and a new piece on another. Encore then can't tell where that piece is on the new pages, so the book stays as it is on both. The sync screen names the book and the piece. Delete the piece where it was made, sync, then make it again.
+
 If updating only one side would replace newer markings, or a sync would delete many scores, Encore asks first.
 
 ### Back up your library
 
 **Tools › Backup** keeps copies of your library in the places you choose, so it comes back if this device is lost. One place is there from the start: **This device**. That copy is lost if the device is, so add at least one more.
 
-- **Add a place:** pick a service (Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server) and sign in. On Windows you can also choose a **USB or network folder**. You can add as many places as you like, also two accounts of the same service. The first backup starts right away; after that only new and changed files are saved.
+- **Add a place:** pick a service (Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server) and sign in. On Windows you can also choose a **USB or network folder**. You can add as many places as you like, also two accounts of the same service, but each needs an account or folder of its own. The first backup starts right away; after that only new and changed files are saved.
 - **You don't need to do anything after that**, unless you choose to back up by hand (see **Schedule** below). Each place has a latest copy that is kept up to date: changes are saved shortly after you make them while the app is open, and when you put it away. Cloud places get them at most every few minutes. On Android the app can also save in the background. If a place can't be reached, the changes wait until it can.
 - **Keep a copy of today** saves a copy that stays until you delete it, in all your places. Use it before a big tidy-up.
 - **The top of Backup** says how your library stands, and so does the bottom of the **Tools** menu. There it's one small line while everything goes by itself, like "Backed up · 2 min ago". When a backup is waiting, the line says how far it goes and why, like "Backed up until 14:05 · offline".
-- **When you need to do something**, the line in the **Tools** menu becomes a card that says what's wrong, with a button that helps: **Sign in again**, **Try again**, **Add a remote backup** or **See what to do**. It's amber if your library is still safe in another place or on this device, and red if it isn't backed up.
+- **When you need to do something**, the line in the **Tools** menu becomes a card that says what's wrong, with a button that helps: **Sign in again**, **Try again**, **Add a remote backup** or **See what to do**. It's red when a backup fails or there is none, and amber when another place that isn't on this device still has your library up to date. When the only backup is on this device, an amber card offers to **Add a remote backup**.
 - If some files couldn't be read, the rest is still backed up and the app says how many are missing.
 
 Tap a place to change how it works. Each place has its own settings:

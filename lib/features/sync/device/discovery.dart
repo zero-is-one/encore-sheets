@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bonsoir/bonsoir.dart';
 
+import '../../../core/net/reachable_address.dart';
 import 'protocol.dart';
 
 /// Announces this device as a sync host on the local network (Bonjour /
@@ -51,7 +52,7 @@ abstract final class HostDiscovery {
                 service.resolve(discovery.serviceResolver);
               case BonsoirDiscoveryServiceResolvedEvent(:final service) ||
                   BonsoirDiscoveryServiceUpdatedEvent(:final service):
-                final address = service.hostAddress;
+                final address = reachableAddress(service.hostAddresses);
                 if (address == null) return;
                 final a = service.attributes;
                 found[service.name] = NearbyHost(

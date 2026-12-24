@@ -372,18 +372,19 @@ class ScoreInk extends ChangeNotifier {
   }
 
   /// Layer [layer]'s ink, for sharing as a `.encorelayer` file, in
-  /// fractions of each page.
-  Map<String, Object?> exportLayer(int layer, String name) => {
+  /// fractions of each page. Without what's on pages from [pages] on.
+  Map<String, Object?> exportLayer(int layer, String name, {int? pages}) => {
     'format': 'encorelayer',
     'version': 2,
     'name': name,
     'pages': packStampImages(
       inkToJson({
-        for (final e in pages.entries)
-          e.key: [
-            for (final i in e.value)
-              if (i.layer == layer) i,
-          ],
+        for (final e in this.pages.entries)
+          if (pages == null || e.key < pages)
+            e.key: [
+              for (final i in e.value)
+                if (i.layer == layer) i,
+            ],
       }),
     ),
   };

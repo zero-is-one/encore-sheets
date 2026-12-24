@@ -102,13 +102,17 @@ class _AudioPanelState extends State<AudioPanel> {
                       ),
                     ),
                   ),
-                if (any) ..._page(l10n) else _empty(l10n.audioEmpty),
+                if (any)
+                  ..._page(l10n)
+                else
+                  _empty(
+                    audioEditable ? l10n.audioEmpty : l10n.practicePinEmpty,
+                  ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        _foot(l10n),
+        if (audioEditable) ...[const SizedBox(height: 8), _foot(l10n)],
       ],
     );
   }

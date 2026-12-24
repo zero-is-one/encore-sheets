@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Locale;
@@ -108,6 +109,37 @@ void main() {
       }
     },
   );
+
+  test('a PDF replaced while a backup file is made goes in with its own '
+      'score', () async {
+    final pdf = AppStorage.file('scores/900.pdf')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('before');
+    const score = Score(id: 900, title: 'One', file: 'scores/900.pdf');
+    Library.shared.add(score);
+    await AppStorage.flush();
+    // As soon as the library in it is being copied.
+    var edited = false;
+    final looking = Timer.periodic(const Duration(milliseconds: 1), (t) {
+      final copying = tmp.listSync().any(
+        (e) => e.uri.pathSegments.last.startsWith('library-backup-'),
+      );
+      if (!copying) return;
+      t.cancel();
+      edited = true;
+      pdf.writeAsStringSync('rearranged');
+      Library.shared.update(score.copyWith(pages: 7));
+    });
+    addTearDown(looking.cancel);
+    final out = File('${tmp.path}/b.zip');
+    final bytes = await Backups.writeFull(out);
+    expect(edited, isTrue);
+    expect(bytes, out.lengthSync());
+
+    await Backups.restoreFile(out);
+    expect(pdf.readAsStringSync(), 'rearranged');
+    expect(Library.shared.byId(900).pages, 7);
+  });
 
   test('what a recovery left behind goes at the next launch', () {
     final zip = File('${tmp.path}/${Backups.recoveryZip}')..createSync();

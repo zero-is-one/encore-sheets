@@ -158,6 +158,42 @@ void main() {
     },
   );
 
+  test('own markings on one of two scores with the same PDF', () async {
+    set = [set.first, addScore('Copy', seed: set.first.id)];
+    List<double> mine(Score s) => [
+      for (final i in ScoreInk.of(follower.sharedScore(s.uid)!.id).on(1))
+        i.points.first.dy,
+    ];
+    await share(keep: false);
+    draw(follower.sharedScore(set.first.uid)!, y: 0.2);
+    // Another part of the same music comes once it's marked.
+    final late = addScore('Later', seed: set.first.id);
+    leader.share(set.first, [...set, late]);
+    await until(() => follower.received == (3, 3), 'the last one');
+    expect(mine(late), isEmpty);
+    draw(follower.sharedScore(set.first.uid)!, y: 0.3);
+    await leader.leave();
+    await until(() => follower.role == EnsembleRole.none);
+    expect(store.pending?.ownKept, isTrue);
+    store.acknowledge(store.pending!);
+
+    store = await restarted();
+    follower = player();
+    await share(keep: false);
+    expect(mine(set.first), [0.2, 0.3]);
+    expect(mine(set.last), isEmpty);
+    draw(follower.sharedScore(set.last.uid)!, y: 0.6);
+    await leader.leave();
+    await until(() => follower.role == EnsembleRole.none);
+    store.acknowledge(store.pending!);
+
+    store = await restarted();
+    follower = player();
+    await share(keep: false);
+    expect(mine(set.first), [0.2, 0.3]);
+    expect(mine(set.last), [0.6]);
+  });
+
   test('keeping on: the player is asked, and keeps them', () async {
     draw(set.first);
     await share(keep: true);

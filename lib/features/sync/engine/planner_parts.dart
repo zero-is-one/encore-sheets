@@ -11,11 +11,24 @@ extension on Planner {
       ? v
       : audioWithoutFile(v);
 
-  static String _keyOf(SectionValue? v) => v == null || v.isEmpty ? '' : v.key;
+  /// [v]'s content as compared: nothing, and being in no library, are ''.
+  static String _keyOf(SectionValue? v) => switch (v?.data) {
+    null || {'libraries': []} => '',
+    _ => v!.key,
+  };
 
   /// Settles each compared part of a score both sides have.
   Future<void> _both(SideScore a, SideScore b) async {
-    if (options.rule == MergeRule.onlyNew) return;
+    if (options.rule == MergeRule.onlyNew) {
+      // New pieces are for the pages their book has where they are.
+      const document = ScoreSection.document;
+      if (!a.isItem &&
+          a.sections[document]?.key != b.sections[document]?.key &&
+          !_samePages(a, b)) {
+        _moved[a.uid] = (same: false, from: null, held: true);
+      }
+      return;
+    }
     final writes = {
       for (final s in SyncSide.values) s: <ScoreSection, SectionValue>{},
     };
@@ -42,6 +55,10 @@ extension on Planner {
       }
       if (_missesFile(a, b, section)) {
         await _trackWithFile(a, b, writes);
+        continue;
+      }
+      if (section == ScoreSection.audio && _piecewise) {
+        await _trackAndTurns(a, b, writes);
         continue;
       }
       final ink = section == ScoreSection.annotations;
@@ -150,6 +167,9 @@ extension on Planner {
     if (!writable(winner.other)) return;
     final from = (winner == SyncSide.here ? a : b).sections[section];
     final into = (winner == SyncSide.here ? b : a).sections[section];
+    if (section == ScoreSection.audio && _unplayable(winner, from, into)) {
+      return;
+    }
     if (section == ScoreSection.annotations &&
         !options.rule.asks &&
         losesNewerInk(into, from, _inkWas(a.uid))) {
