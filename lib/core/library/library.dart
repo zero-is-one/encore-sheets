@@ -9,6 +9,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:material_ui/material_ui.dart';
 
+import '../error_log.dart';
 import '../models/item_uid.dart';
 import '../models/music_library.dart';
 import '../models/score.dart';
@@ -23,6 +24,7 @@ import '../storage/db/library_db.dart' as db;
 import '../storage/db/search_db.dart' show SearchDb;
 import '../storage/db/sort_keys.dart';
 import '../storage/library_arrival.dart';
+import '../storage/library_check.dart';
 import '../storage/pending_files.dart';
 import '../storage/replace_file.dart';
 import '../storage/save_trouble.dart';

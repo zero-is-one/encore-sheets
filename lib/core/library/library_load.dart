@@ -165,6 +165,18 @@ Future<bool> _copySavedTo(File to) async {
   final store = _store;
   if (store == null) return false;
   await store.flush();
-  await store.base.copyTo(to);
+  try {
+    await store.base.copyTo(to);
+  } on Object catch (e, stack) {
+    if (AppStorage.readOnly ||
+        !LibraryCheck.isCorrupt(e) ||
+        await LibraryCheck.problemIn(_dbFile) != null) {
+      rethrow;
+    }
+    // All but the search indexes is sound.
+    ErrorLog.record('copying the library', e, stack);
+    await store.renewSearch(Library.shared);
+    await store.base.copyTo(to);
+  }
   return true;
 }

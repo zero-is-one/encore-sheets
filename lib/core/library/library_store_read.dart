@@ -161,6 +161,14 @@ extension LibraryStoreRead on LibraryStore {
     });
   }
 
+  /// Makes the search indexes anew, one of them being damaged: they hold
+  /// nothing of their own, but no copy of the database can be made with
+  /// them. The text of the pages is read again in the background.
+  Future<void> renewSearch(Library l) async {
+    await base.renewSearch();
+    await _indexAll([...l._scores, ...l._trash.map((t) => t.score)]);
+  }
+
   /// Forgets values no category lists and no score uses.
   Future<void> _dropUnusedValues() async {
     final unused = await base
