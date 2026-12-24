@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/score_document.dart';
+import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
 import 'package:encore_sheets/features/reader/open_reader.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
@@ -255,5 +256,103 @@ void main() {
     expect(back.score.id, pieces[1].id);
     expect(back.setlist!.scoreIds, setlist.scoreIds.reversed);
     await close(tester);
+  });
+
+  /// Taps [item] in the ⋯ menu of the piece being read.
+  Future<void> openPieceMenu(WidgetTester tester, String item) async {
+    final row = find.ancestor(
+      of: find.text('OPEN'),
+      matching: find.byType(ScoreListRow),
+    );
+    await tester.tap(
+      find.descendant(of: row, matching: find.byTooltip('More')),
+    );
+    await settle(tester);
+    await tester.tap(find.text(item));
+    await settle(tester);
+  }
+
+  List<int> saved() => Library.shared.setlistById(setlist.id)!.scoreIds;
+
+  testWidgets('deleting the piece being read goes on to the next, and Undo '
+      'puts it back', (tester) async {
+    await openDropdown(tester);
+    await openPieceMenu(tester, 'Delete');
+    expect(Library.shared.isTrashed(pieces[1].id), isTrue);
+    expect(saved(), isNot(contains(pieces[1].id)));
+    var at = reading(tester);
+    expect(at.score.id, pieces[2].id);
+    expect(at.setlistSlot, 1);
+    expect(at.page, 0);
+    expect(find.byType(SetlistDropdown), findsNothing);
+
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    expect(Library.shared.isTrashed(pieces[1].id), isFalse);
+    expect(saved(), setlist.scoreIds);
+    at = reading(tester);
+    expect(at.score.id, pieces[2].id);
+    expect(at.setlistSlot, 2);
+    await close(tester);
+  });
+
+  testWidgets('removing selected pieces, the one being read among them, goes '
+      'on to the next left', (tester) async {
+    await openDropdown(tester);
+    final dropdown = find.byType(SetlistDropdown);
+    Future<void> tap(Finder f) async {
+      await tester.tap(find.descendant(of: dropdown, matching: f));
+      await settle(tester);
+    }
+
+    await tap(find.byTooltip('Select'));
+    for (final i in [0, 1, 2]) {
+      await tap(find.text(pieces[i].title));
+    }
+    await tap(find.text('Remove'));
+    expect(saved(), setlist.scoreIds.skip(3));
+    final at = reading(tester);
+    expect(at.score.id, pieces[3].id);
+    expect(at.setlistSlot, 0);
+    expect(Library.shared.isTrashed(pieces[1].id), isFalse);
+    await tester.pump(const Duration(seconds: 8));
+    await close(tester);
+  });
+
+  testWidgets('removing the last piece goes back to the one before', (
+    tester,
+  ) async {
+    await openDropdown(tester);
+    Library.shared.saveSetlist(
+      setlist.copyWith(scoreIds: [pieces[0].id, pieces[1].id]),
+    );
+    await settle(tester);
+    await openPieceMenu(tester, 'Remove from setlist');
+    expect(saved(), [pieces[0].id]);
+    expect(reading(tester).score.id, pieces[0].id);
+    await tester.pump(const Duration(seconds: 8));
+    await close(tester);
+  });
+
+  testWidgets('with no other piece, a removed one is read on its own and a '
+      'deleted one makes way for the library', (tester) async {
+    for (final item in ['Remove from setlist', 'Delete']) {
+      await openDropdown(tester);
+      Library.shared.saveSetlist(setlist.copyWith(scoreIds: [pieces[1].id]));
+      await settle(tester);
+      await openPieceMenu(tester, item);
+      expect(saved(), isEmpty);
+      final at = reading(tester);
+      expect(at.setlist, isNull);
+      if (item == 'Delete') {
+        expect(at.score.id, isNot(pieces[1].id));
+        expect(Library.shared.isTrashed(pieces[1].id), isTrue);
+      } else {
+        expect(at.score.id, pieces[1].id);
+        expect(at.page, 7);
+      }
+      await tester.pump(const Duration(seconds: 8));
+      await close(tester);
+    }
   });
 }

@@ -30,6 +30,7 @@ import '../browse/score_selection.dart';
 import '../browse/scores_menu_layer.dart';
 import '../browse/select_header_actions.dart';
 import '../open_reader.dart';
+import '../widgets/leave_for_library.dart';
 import '../widgets/setlist_progress_bar.dart';
 import 'setlist_actions_menu.dart';
 import 'setlist_dropdown_bars.dart';
@@ -52,7 +53,8 @@ part 'setlist_dropdown_menus.dart';
 /// search or filter hides any), and a bar to move, add to another setlist,
 /// edit or remove the selected pieces. Changes are saved to the library at
 /// once and reported through [onEdited]; the reader picks them up when the
-/// dropdown closes.
+/// dropdown closes. Taking out or deleting the open piece moves the reader
+/// on to the one after it.
 class SetlistDropdown extends StatefulWidget {
   const SetlistDropdown({
     required this.setlist,
@@ -65,6 +67,7 @@ class SetlistDropdown extends StatefulWidget {
     required this.onShareSetlist,
     required this.onEdited,
     required this.onDismiss,
+    this.page = 0,
     this.onNewTab,
     this.onNewWindow,
     this.onNewSetlistTab,
@@ -88,6 +91,9 @@ class SetlistDropdown extends StatefulWidget {
 
   /// The open piece's slot in [setlist].
   final int slot;
+
+  /// The page the open piece is on.
+  final int page;
 
   /// Distance from the top of the screen to the dropdown.
   final double top;
@@ -412,7 +418,6 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
     final selected = _selected;
     if (selected != null) {
       if (selected.isEmpty) return null;
-      final removable = selected.any((s) => s != _openSlot);
       return SetlistPieceSelectBar(
         onMove: (r) => setState(
           () => _menu = (
@@ -433,7 +438,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
           ),
         ),
         onEdit: () => setState(() => _editing = true),
-        onRemove: removable ? () => _remove(selected) : null,
+        onRemove: () => _remove(selected),
       );
     }
     if (open < 0) return null;

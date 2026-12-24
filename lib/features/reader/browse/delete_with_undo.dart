@@ -7,10 +7,14 @@ import '../../trash/trash.dart';
 
 /// Moves the scores [ids] to the Trash at once, with a toast to undo that
 /// or open the Trash. Not [openTrash] where there's no reader to show it.
+/// [onUndo] puts back what else went with them, and [until] takes the toast
+/// away once that can't be done ([ToastStale]).
 void trashScoresWithUndo(
   BuildContext context,
   Iterable<int> ids, {
   bool openTrash = true,
+  VoidCallback? onUndo,
+  ToastStale? until,
 }) {
   final list = ids.toList();
   if (list.isEmpty) return;
@@ -22,11 +26,18 @@ void trashScoresWithUndo(
     (library.liveScore(id)?.isItem ?? false ? pieces : books).add(id);
   }
   library.trashScores(list);
-  _toast(context, context.l10n.browseMovedToTrash(list.length), () {
-    for (final id in books.followedBy(pieces)) {
-      if (library.isTrashed(id)) library.recover(id);
-    }
-  }, openTrash: openTrash);
+  _toast(
+    context,
+    context.l10n.browseMovedToTrash(list.length),
+    () {
+      for (final id in books.followedBy(pieces)) {
+        if (library.isTrashed(id)) library.recover(id);
+      }
+      onUndo?.call();
+    },
+    openTrash: openTrash,
+    until: until,
+  );
 }
 
 /// Moves the setlists [ids] to the Trash at once, with a toast to undo that
@@ -48,10 +59,12 @@ void _toast(
   String message,
   VoidCallback onUndo, {
   bool openTrash = true,
+  ToastStale? until,
 }) => showUndoToast(
   context,
   message,
   onUndo,
+  until: until,
   more: openTrash
       ? (label: context.l10n.trashOpen, onTap: () => Trash.openAsked.value++)
       : null,

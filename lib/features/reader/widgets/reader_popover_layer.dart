@@ -307,6 +307,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         final l? => SetlistDropdown(
           setlist: l,
           slot: at.setlistSlot,
+          page: at.page,
           top: top,
           onPickPiece: does.onPickPiece,
           onEditScore: does.onEditMetadata,
