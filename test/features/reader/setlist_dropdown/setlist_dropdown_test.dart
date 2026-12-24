@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/widgets/kept_popover.dart';
 import 'package:encore_sheets/features/reader/browse/score_info_line.dart';
 import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
 import 'package:encore_sheets/features/reader/setlist_dropdown/setlist_dropdown.dart';
@@ -31,6 +32,7 @@ Future<_Calls> _pump(
   int slot = 1,
   Setlist? setlist,
   double width = 1000,
+  bool shown = true,
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
@@ -45,19 +47,23 @@ Future<_Calls> _pump(
               left: 0,
               right: 0,
               top: 0,
-              child: SetlistDropdown(
-                setlist: setlist ?? _setlist,
-                slot: slot,
-                top: 0,
-                onPickPiece: calls.picked.add,
-                onEditScore: (_) {},
-                onEditSetlist: calls.editedSetlists.add,
-                onAddScores: calls.addedTo.add,
-                onShareSetlist: calls.shared.add,
-                onNewTab: calls.tabs.add,
-                onNewSetlistTab: calls.tabs.add,
-                onEdited: calls.edited.add,
-                onDismiss: () => calls.dismissed++,
+              child: KeptPopover(
+                shown: shown,
+                opens: 1,
+                child: SetlistDropdown(
+                  setlist: setlist ?? _setlist,
+                  slot: slot,
+                  top: 0,
+                  onPickPiece: calls.picked.add,
+                  onEditScore: (_) {},
+                  onEditSetlist: calls.editedSetlists.add,
+                  onAddScores: calls.addedTo.add,
+                  onShareSetlist: calls.shared.add,
+                  onNewTab: calls.tabs.add,
+                  onNewSetlistTab: calls.tabs.add,
+                  onEdited: calls.edited.add,
+                  onDismiss: () => calls.dismissed++,
+                ),
               ),
             ),
           ],
@@ -236,6 +242,20 @@ void main() {
     );
     expect(open.score.title, 'Minuet in G Major');
     expect(find.text('Next: Gymnopédie No. 1'), findsOneWidget);
+  });
+
+  testWidgets('shut, it says nothing of a change made elsewhere', (
+    tester,
+  ) async {
+    final reversed = _setlist.scoreIds.reversed.toList();
+    var calls = await _pump(tester);
+    Library.shared.saveSetlist(_setlist.copyWith(scoreIds: reversed));
+    expect(calls.edited, [3]);
+    calls = await _pump(tester, shown: false);
+    Library.shared.saveSetlist(
+      _setlist.copyWith(scoreIds: [...reversed, reversed.first]),
+    );
+    expect(calls.edited, isEmpty);
   });
 
   testWidgets('select mode shows a grip on every piece', (tester) async {

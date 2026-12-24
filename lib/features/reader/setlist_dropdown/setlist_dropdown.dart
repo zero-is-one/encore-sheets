@@ -246,7 +246,8 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
       }
       _order = _setlist.scoreIds;
     });
-    if (!_saving && _changed) widget.onEdited(_openSlot);
+    // Shut, it only knows the piece it was last shown on.
+    if (!_saving && _changed && popoverShown) widget.onEdited(_openSlot);
   }
 
   /// Every playable piece, numbered in running order.
