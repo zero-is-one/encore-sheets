@@ -53,12 +53,6 @@ extension on Planner {
         }
         continue;
       }
-      if (section == ScoreSection.audio && _otherRecordings(a, b)) {
-        if (await _folderTakesTrack(a, b)) {
-          _write(a, b, section, SyncSide.here, writes);
-        }
-        continue;
-      }
       if (_missesFile(a, b, section)) {
         await _trackWithFile(a, b, writes);
         continue;

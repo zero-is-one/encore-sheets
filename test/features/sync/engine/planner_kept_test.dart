@@ -60,51 +60,6 @@ void main() {
       ).run();
       expect(other.changes, 0);
     });
-
-    test('another recording keeps its own name and page turns', () async {
-      Map<String, Object?> other(String name, String hash) => {
-        'name': name,
-        'ms': 5,
-        'file': FileRef(hash: hash, size: 1).toJson(),
-      };
-      for (final at in [1, 9]) {
-        for (final name in ['Better take', 'Take']) {
-          final p = await Planner(
-            snap([piece(other(name, 'h2'), at)]),
-            snap([piece(track, 5)]),
-            o,
-          ).run();
-          expect(p.changes, 0);
-        }
-        // A folder says which one is the last, without the file.
-        final folder = snap([
-          piece({'name': 'Take', 'ms': 9}, 5),
-        ]);
-        final p = await Planner(
-          snap([piece(other('Better take', 'h2'), at)]),
-          folder,
-          o,
-          thereIsFolder: true,
-        ).run();
-        expect(p.here.ops, isEmpty);
-        applyToSnapshot(folder, p.there);
-        expect(
-          folder.scores['a']!.sections[ScoreSection.audio]!.data,
-          at == 9
-              ? {'name': 'Better take', 'ms': 5}
-              : {'name': 'Take', 'ms': 9},
-        );
-      }
-      // The same one, renamed.
-      final p = await Planner(
-        snap([
-          piece({...track, 'name': 'First take'}, 9),
-        ]),
-        snap([piece(track, 5)]),
-        o,
-      ).run();
-      expect(p.there.ops, hasLength(1));
-    });
   });
 
   group("empty slots' notes when notes don't sync", () {

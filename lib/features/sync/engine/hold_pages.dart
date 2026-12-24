@@ -39,7 +39,7 @@ SectionValue? partOnPages(
   ScoreSection.details => marksOfDetails(v, on),
   ScoreSection.audio => _withPart(
     v,
-    sameRecording(v?.data, on?.data) ? on : null,
+    v != null && _sameTrack(v, on) ? on : null,
     'cues',
     null,
   ),
@@ -126,12 +126,8 @@ void dropUndone(SyncPlan plan) {
   );
 }
 
-/// Whether tracks [a] and [b] are the same recording: by their files, or
-/// (a side doesn't tell which it has) their names and lengths.
-bool sameRecording(Object? a, Object? b) {
-  if (a is! Map || b is! Map) return false;
-  final (x, y) = (FileRef.inData(a, 'file'), FileRef.inData(b, 'file'));
-  return x != null && y != null
-      ? x.hash == y.hash
-      : a['name'] == b['name'] && a['ms'] == b['ms'];
-}
+bool _sameTrack(SectionValue a, SectionValue? b) => switch ((a.data, b?.data)) {
+  (final Map<Object?, Object?> x, final Map<Object?, Object?> y) =>
+    x['name'] == y['name'] && x['ms'] == y['ms'],
+  _ => false,
+};
