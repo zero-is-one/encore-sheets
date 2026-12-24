@@ -11,7 +11,11 @@ extension on Planner {
       ? v
       : audioWithoutFile(v);
 
-  static String _keyOf(SectionValue? v) => v == null || v.isEmpty ? '' : v.key;
+  /// [v]'s content as compared: nothing, and being in no library, are ''.
+  static String _keyOf(SectionValue? v) => switch (v?.data) {
+    null || {'libraries': []} => '',
+    _ => v!.key,
+  };
 
   /// Settles each compared part of a score both sides have.
   Future<void> _both(SideScore a, SideScore b) async {

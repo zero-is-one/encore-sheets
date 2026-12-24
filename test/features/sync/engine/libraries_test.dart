@@ -8,7 +8,7 @@ import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ink_fixtures.dart';
-import 'planner_test.dart' show score, t, twoWayNewest;
+import 'planner_test.dart' show score, snap, t, twoWayNewest;
 
 /// The name and categories of a library, changed on both sides.
 Map<String, Object?> category(
@@ -280,6 +280,26 @@ void main() {
         'i': ['Harp'],
       });
     });
+  });
+
+  test('a score in no library is the same as one sent without them', () async {
+    Snapshot piece(Object? libraries) => snap([
+      score('a', parts: {ScoreSection.groups: libraries}),
+    ]);
+    const toThis = SyncOptions(
+      direction: SyncDirection.toThis,
+      rule: MergeRule.alwaysOther,
+    );
+    final none = piece({'libraries': <String>[]});
+    final there = piece(null);
+    expect(there.scores['a']!.sections[ScoreSection.groups]?.data, isNull);
+    expect((await plan(none, there, options: toThis)).changes, 0);
+    expect((await plan(there, none, options: toThis)).changes, 0);
+    // Taken out of one there.
+    final one = piece({
+      'libraries': ['M'],
+    });
+    expect((await plan(one, none, options: toThis)).changes, 1);
   });
 
   test('a one-way sync still mirrors a library', () async {
