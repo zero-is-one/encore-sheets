@@ -129,6 +129,59 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    for (final (how, stay) in [
+      ('Escape', (WidgetTester t) => t.sendKeyEvent(LogicalKeyboardKey.escape)),
+      ('a tap beside it', (WidgetTester t) => t.tapAt(const Offset(5, 5))),
+    ]) {
+      testWidgets('$how stays, also when a save under way then works', (
+        tester,
+      ) async {
+        final saving = Completer<bool>();
+        UnsavedWork.savers.add(() => saving.future);
+        await ask(tester);
+        UnsavedWork.onNotSaved = () => fail('asks again');
+        await tester.tap(find.text('Try again'));
+        await tester.pump();
+        // The window's close button, pressed again meanwhile.
+        final closing = UnsavedWork.closing();
+        await stay(tester);
+        saving.complete(true);
+        await tester.pumpAndSettle();
+        expect(closed, 0);
+        expect(await closing, isFalse);
+        expect(find.text('Close anyway'), findsNothing);
+        // The next close is a new one.
+        expect(await UnsavedWork.closing(), isTrue);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    testWidgets('the close button pressed again asks nothing more after '
+        'staying, and closes once saved without it', (tester) async {
+      var saving = Completer<bool>();
+      UnsavedWork.savers.add(() => saving.future);
+      await ask(tester);
+      var asked = 0;
+      UnsavedWork.onNotSaved = () {
+        asked++;
+        return true;
+      };
+      var closing = UnsavedWork.closing();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      saving.complete(false);
+      await tester.pumpAndSettle();
+      expect(await closing, isFalse);
+      expect(asked, 0);
+
+      saving = Completer();
+      askCloseUnsaved(navigator.currentState!.overlay);
+      await tester.pump();
+      closing = UnsavedWork.closing();
+      saving.complete(true);
+      expect(await closing, isTrue);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('Escape stays in the app', (tester) async {
       await ask(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);

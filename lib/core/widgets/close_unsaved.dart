@@ -23,6 +23,7 @@ bool askCloseUnsaved(OverlayState? overlay) {
   final entry = OverlayEntry(
     builder: (_) => _CloseUnsaved(
       onStay: () {
+        UnsavedWork.stay();
         final shown = _shown?.$2;
         _shown = null;
         shown?.remove();
@@ -48,8 +49,7 @@ class _CloseUnsavedState extends State<_CloseUnsaved> {
 
   Future<void> _tryAgain() async {
     setState(() => _saving = true);
-    final saved = await UnsavedWork.trySaving();
-    if (saved) return UnsavedWork.close();
+    await UnsavedWork.retry();
     if (mounted) setState(() => _saving = false);
   }
 

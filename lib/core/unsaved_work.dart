@@ -75,10 +75,27 @@ abstract final class UnsavedWork {
     }
   }
 
+  /// Counts the times the user chose to stay in the app ([stay]).
+  static int _stayed = 0;
+
+  /// The user stays in the app: a save still under way to close it doesn't
+  /// any more, once done.
+  static void stay() => _stayed++;
+
   /// The native side is to close the app: whether it may.
   @visibleForTesting
-  static Future<bool> closing() async =>
-      await trySaving() || !(onNotSaved?.call() ?? false);
+  static Future<bool> closing() async {
+    final stayed = _stayed;
+    final saved = await trySaving();
+    if (stayed != _stayed) return false;
+    return saved || !(onNotSaved?.call() ?? false);
+  }
+
+  /// Tries saving again, and closes the app if that worked.
+  static Future<void> retry() async {
+    final stayed = _stayed;
+    if (await trySaving() && stayed == _stayed) await close();
+  }
 
   /// Closes the app as it is, asking and saving nothing any more.
   static Future<void> close() => _channel.invokeMethod<void>('close');
