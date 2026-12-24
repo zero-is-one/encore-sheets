@@ -67,9 +67,9 @@ enum ButtonAction {
     tempo => l10n.marksActionTempo,
     pitch => l10n.marksActionPitch,
     audio => l10n.marksActionAudio,
-    audioPause => l10n.marksActionAudioPause,
-    audioResume => l10n.marksActionAudioResume,
-    audioFrom => l10n.marksActionAudioFrom,
+    audioPause => l10n.marksActionPauseAudio,
+    audioResume => l10n.marksActionResumeAudio,
+    audioFrom => l10n.marksActionAudioAt,
     audioPlayer => l10n.marksActionAudioPlayer,
     autoscroll => l10n.marksActionAutoscroll,
     page => l10n.marksActionPage,
@@ -138,7 +138,7 @@ enum ActionGroup {
 
   String label(AppLocalizations l10n) => switch (this) {
     metronome => l10n.marksGroupMetronome,
-    track => l10n.marksGroupTrack,
+    track => l10n.marksGroupAudio,
     pages => l10n.marksGroupPages,
     setlist => l10n.marksGroupSetlist,
     open => l10n.marksGroupOpen,

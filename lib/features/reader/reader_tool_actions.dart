@@ -97,9 +97,9 @@ extension _ToolActions on _ReaderScreenState {
     if (!mounted) return;
     _showToast(
       !starting
-          ? l10n.readerTakeSaved(audio.takes.first.name)
+          ? l10n.readerTakeSaved(audio.takes.last.name)
           : ok
-          ? l10n.readerRecordingTake
+          ? l10n.readerRecording
           : l10n.practiceRecorderMicDenied,
     );
   }

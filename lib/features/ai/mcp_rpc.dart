@@ -25,7 +25,7 @@ abstract final class McpRpc {
       "Encore Sheets is a sheet music library on the user's device. You "
       "can read its scores' details and setlists, see pictures of their "
       'pages (get_page_image) and what the user marked on them, get their '
-      'recordings and audio tracks, make and change setlists, edit '
+      'recordings and other audio, make and change setlists, edit '
       'scores\' details, markings, pages, bookmarks and practice settings, '
       'manage categories and libraries, move scores and setlists to the '
       'Trash and back, and back the library up. Unless the user turns it off, you can also '

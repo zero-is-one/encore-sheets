@@ -45,15 +45,14 @@ void main() {
 
   /// The score's track, playing with no turns learnt yet.
   AudioTrack play(WidgetTester tester) {
-    final track = tester
+    final practice = tester
         .widget<ReaderPopoverLayer>(
           find.byType(ReaderPopoverLayer, skipOffstage: false),
         )
         .at
-        .practice
-        .track;
-    return track
-      ..link()
+        .practice;
+    practice.audio.tickSomething();
+    return practice.track
       ..turnPages = true
       ..clearCues()
       ..play();

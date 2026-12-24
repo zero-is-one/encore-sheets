@@ -935,7 +935,6 @@
   "syncOnlyDifferences": "إظهار الاختلافات فقط",
   "syncOptAddNew": "إضافة نوتات جديدة",
   "syncOptAnnotations": "التدوينات",
-  "syncOptAudio": "المسارات الصوتية",
   "syncOptCheckChanged": "التحقق من الملفات المستبدلة في المجلد",
   "syncOptCheckChangedNote": "أبطأ: يقرأ إصدار كل ملف على الخدمة.",
   "syncOptDelete": "حذف النوتات",

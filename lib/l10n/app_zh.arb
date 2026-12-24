@@ -935,7 +935,6 @@
   "syncOnlyDifferences": "仅显示差异",
   "syncOptAddNew": "添加新乐谱",
   "syncOptAnnotations": "批注",
-  "syncOptAudio": "音轨",
   "syncOptCheckChanged": "检查文件夹中被替换的文件",
   "syncOptCheckChangedNote": "较慢：会读取服务上每个文件的版本。",
   "syncOptDelete": "删除乐谱",

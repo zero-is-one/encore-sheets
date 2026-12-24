@@ -24,7 +24,7 @@ abstract final class PracticeSettingsTools {
           'One score\'s practice settings: metronome (bpm, beats_per_bar, '
           'count_in_bars, autoturn_beats: beats before the metronome turns '
           'the page; 0 means off), the audio player\'s speed (1 is normal) '
-          'and pitch (semitones), and the names of its audio tracks.',
+          'and pitch (semitones), and the names of its audio.',
       properties: {'score_id': Schema.scoreId},
       required: ['score_id'],
       readOnly: true,

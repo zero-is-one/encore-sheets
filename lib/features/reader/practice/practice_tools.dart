@@ -26,12 +26,12 @@ export 'score_audio.dart';
 
 /// State of the reader's practice tools ([metronome], tuner, tone and the
 /// score's [audio]), passing on their changes. Owned by the reader, so a
-/// running metronome, recording or track keeps going while the popover is
-/// closed. With [scoreId] (a saved library), takes, the score's tracks and
-/// the metronome, tuner and player settings are kept with that score. The
+/// running metronome, recording or audio keeps going while the popover is
+/// closed. With [scoreId] (a saved library), the score's audio and the
+/// metronome, tuner and player settings are kept with that score. The
 /// reference tone starts on the tonic of [key] (the score's key signature,
 /// "B♭ major") until one is picked. The tuner and tone name notes for the
-/// player's [instrumentKey]. [carried] is a track still playing on from
+/// player's [instrumentKey]. [carried] is audio still playing on from
 /// the score before (see [handOnPlaying]).
 class PracticeTools extends ChangeNotifier {
   PracticeTools({
@@ -70,13 +70,21 @@ class PracticeTools extends ChangeNotifier {
       metronome.onSettingsChanged = _save;
     } else {
       audio.takes.addAll(const [
-        (name: 'Take 3', length: Duration(minutes: 2, seconds: 10), path: null),
-        (name: 'Take 2', length: Duration(seconds: 58), path: null),
-        (name: 'Take 1', length: Duration(minutes: 1, seconds: 42), path: null),
+        (
+          name: 'Recording 1',
+          length: Duration(minutes: 1, seconds: 42),
+          path: null,
+        ),
+        (name: 'Recording 2', length: Duration(seconds: 58), path: null),
+        (
+          name: 'Recording 3',
+          length: Duration(minutes: 2, seconds: 10),
+          path: null,
+        ),
       ]);
       audio
         ..cueMap['lib:${AudioLibrary.sampleId}'] = [...AudioTrack.sampleCues]
-        ..ensureCurrent();
+        ..tickSomething();
     }
   }
 
@@ -111,10 +119,10 @@ class PracticeTools extends ChangeNotifier {
   Map<String, Object?> freshMetronome = const {};
   Map<String, Object?> freshTuner = const {};
 
-  /// The score's tracks and takes, and recording.
+  /// The score's audio, and recording.
   final ScoreAudio audio;
 
-  /// The player, with whichever track or take is loaded.
+  /// The player, with the ticked audio.
   AudioTrack get track => audio.player;
 
   /// The tool picked in the popover's rail.
@@ -130,7 +138,7 @@ class PracticeTools extends ChangeNotifier {
   }
 
   /// [tool] is running: the metronome or the audio playing, the tuner
-  /// listening, the tone sounding, or a take recording.
+  /// listening, the tone sounding, or a recording being made.
   bool isRunning(PracticeTool tool) => switch (tool) {
     PracticeTool.metronome => metronome.running,
     PracticeTool.tuner => listening,
@@ -156,13 +164,13 @@ class PracticeTools extends ChangeNotifier {
     super.notifyListeners();
   }
 
-  /// A track still playing from an earlier score, set to keep playing
+  /// Audio still playing from an earlier score, set to keep playing
   /// across scores. It only plays: it saves nothing here and turns no
   /// pages. It's let go once it stops, or when this score's own audio
-  /// plays or records.
+  /// plays.
   AudioTrack? carried;
 
-  /// The playing track to hand to the next score's tools, if it keeps
+  /// The playing audio to hand to the next score's tools, if it keeps
   /// playing across scores (taken from these, which are about to close).
   AudioTrack? handOnPlaying() {
     if (carried case final c?) {
@@ -177,10 +185,10 @@ class PracticeTools extends ChangeNotifier {
   }
 
   /// The tools made last, so a reader replaced by another can hand its
-  /// playing track on to the new one's (made before the old one closes).
+  /// playing audio on to the new one's (made before the old one closes).
   static PracticeTools? _newest;
 
-  /// Plays [t] on here as the [carried] track (let go if it's stopped).
+  /// Plays [t] on here as the [carried] audio (let go if it's stopped).
   void _adopt(AudioTrack t) {
     if (!t.playing) return t.dispose();
     stopCarried();
@@ -188,7 +196,7 @@ class PracticeTools extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Stops the [carried] track.
+  /// Stops the [carried] audio.
   void stopCarried() {
     final c = carried;
     if (c == null) return;
@@ -209,18 +217,18 @@ class PracticeTools extends ChangeNotifier {
   }
 
   void _audioChanged() {
-    // This score's own audio takes over from a carried track.
-    if (track.playing || audio.recording != null) stopCarried();
+    // This score's own audio takes over from what was carried on.
+    if (track.playing) stopCarried();
     notifyListeners();
   }
 
   bool get trackPlaying => track.playing || carried != null;
 
-  /// The name of what's playing: a [carried] track, else the loaded one.
+  /// The name of what's playing: the [carried] audio, else the score's.
   String get playingName => carried?.name ?? track.name ?? '';
 
-  /// Plays or pauses the loaded audio (Space in its panel, the "Play/pause
-  /// audio" pedal binding); a [carried] track stops.
+  /// Plays or pauses the ticked audio (Space in its panel, the "Play/pause
+  /// audio" pedal binding); [carried] audio stops.
   void toggleTrack() => carried != null ? stopCarried() : track.toggle();
 
   /// Pauses whatever audio is playing.
@@ -444,14 +452,15 @@ class PracticeTools extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _earLost?.cancel();
-    if (audio.keepRecording() case final take?) {
+    if (audio.keepRecording() case (final take, final start)) {
       final other = _open[scoreId];
       if (other == null || other == this) {
+        audio.addTake(take, start);
         _save?.call();
       } else {
         // The score is open again already, in the reader replacing this
-        // one: the take is that one's to keep.
-        other.audio.takes.insert(0, take);
+        // one: the recording is that one's to keep.
+        other.audio.addTake(take, start);
         other._save?.call();
       }
     }
@@ -459,7 +468,7 @@ class PracticeTools extends ChangeNotifier {
     instrumentKey.removeListener(_instrumentChanged);
     metronome.dispose();
     selection.dispose();
-    // Replaced by another score's reader: a track that keeps playing
+    // Replaced by another score's reader: audio that keeps playing
     // across scores goes on in its tools; closing the reader stops it.
     if (_newest == this) _newest = null;
     if (handOnPlaying() case final t?) {
@@ -474,17 +483,17 @@ class PracticeTools extends ChangeNotifier {
   }
 }
 
-/// "1:42" for a take or the running recording.
+/// "1:42" for audio or the running recording.
 String formatDuration(Duration d) =>
     '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
-/// Adding a track from a file: copied into the audio library and put on
-/// this score (a stand-in without storage).
-extension AddTrackFile on PracticeTools {
+/// Importing audio files: copied into the audio library and put on this
+/// score (a stand-in without storage).
+extension ImportAudioFiles on PracticeTools {
   /// [fileTypeLabel] names audio files in the system file picker.
-  Future<void> addTrackFile({required String fileTypeLabel}) async {
+  Future<void> importAudio({required String fileTypeLabel}) async {
     if (scoreId case final id? when AppStorage.persistent) {
-      await PracticeStore.pickTrack(id, this, fileTypeLabel: fileTypeLabel);
+      await PracticeStore.pickAudio(id, this, fileTypeLabel: fileTypeLabel);
     } else {
       final a = audio.library.adopt(
         name: 'Recording ${audio.library.items.length + 1}',
@@ -492,7 +501,7 @@ extension AddTrackFile on PracticeTools {
         length: AudioTrack.sampleLength,
         scores: {0},
       );
-      audio.added(a.id);
+      audio.addFromLibrary([a.id]);
     }
   }
 }

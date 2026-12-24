@@ -193,7 +193,7 @@ void main() {
       final library = AppStorage.read('audio/library')!;
       // Changed since the backup, with another track loaded.
       open.audio
-        ..added(track('since').id)
+        ..addFromLibrary([track('since').id])
         ..library.detach(AudioLibrary.shared.items.first.id, 1);
       open.metronome.setBpm(120);
       AppStorage.write('practice/1', practice);

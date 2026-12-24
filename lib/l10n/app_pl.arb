@@ -935,7 +935,6 @@
   "syncOnlyDifferences": "Pokaż tylko różnice",
   "syncOptAddNew": "Dodawaj nowe partytury",
   "syncOptAnnotations": "Adnotacje",
-  "syncOptAudio": "ŚCIEŻKI AUDIO",
   "syncOptCheckChanged": "Sprawdzaj podmienione pliki w folderze",
   "syncOptCheckChangedNote": "Wolniej: odczytuje wersję każdego pliku w usłudze.",
   "syncOptDelete": "Usuwaj partytury",

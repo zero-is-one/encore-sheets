@@ -168,7 +168,7 @@ Map<String, String> _labels(AppLocalizations l10n, ScoreSection s) =>
         'trigger': l10n.syncMergeRowMidiTrigger,
       },
       ScoreSection.audio => {
-        'name': l10n.syncMergeRowTrack,
+        'name': l10n.syncMergeRowAudio,
         'ms': l10n.detailsFieldDuration,
         'cues': l10n.syncMergeRowCues,
       },

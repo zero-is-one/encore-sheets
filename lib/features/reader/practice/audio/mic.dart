@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:record/record.dart';
 
@@ -139,6 +140,14 @@ class TakeRecorder with Mic {
     try {
       final rec = _rec ??= AudioRecorder();
       if (!await rec.hasPermission()) return false;
+      if (Platform.isIOS) {
+        // The first audio played sets this up, which would end a recording
+        // under way.
+        final session = await AudioSession.instance;
+        if (!session.isConfigured) {
+          await session.configure(const AudioSessionConfiguration.music());
+        }
+      }
       await rec.start(
         RecordConfig(
           audioInterruption: Mic.interruption,
