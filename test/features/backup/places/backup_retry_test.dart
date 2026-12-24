@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
@@ -170,5 +171,69 @@ void main() {
     backup.load();
     expect(place().problem, isNull);
     expect(drive.uploads, isEmpty);
+  });
+
+  group('stopped for a moment', () {
+    var scores = 900;
+
+    /// Asks for a copy to keep, which [meanwhile] comes in between of.
+    Future<bool> keep(Future<void> Function() meanwhile) async {
+      // Another file beside the library, or it's done after the first.
+      final pdf = 'scores/${scores++}.pdf';
+      AppStorage.file(pdf)
+        ..createSync(recursive: true)
+        ..writeAsStringSync(pdf);
+      Library.shared.add(
+        Score(id: scores, title: 'New', composer: '', file: pdf),
+      );
+      late Future<void> done;
+      drive.onWritten = (_) {
+        drive.onWritten = null;
+        done = meanwhile();
+      };
+      final kept = backup.save(id, keep: DateTime(2026, 2));
+      final ok = await kept.timeout(const Duration(seconds: 20));
+      await done;
+      return ok;
+    }
+
+    Future<int> copies() async =>
+        (await (await backup.openFolder(place().where)).list()).length;
+
+    test('it goes on after what leaves the library alone', () async {
+      var held = false;
+      final ok = await keep(
+        () => backup.hold(() async => held = true, changed: false),
+      );
+      expect(held, isTrue);
+      expect(ok, isTrue);
+      expect(await copies(), greaterThan(0));
+    });
+
+    test('but not after a restore, or when it’s stopped too', () async {
+      expect(await keep(() => backup.hold(() async {})), isFalse);
+      expect(
+        await keep(() async {
+          final deleting = backup.hold(() async {}, changed: false);
+          backup.pause(id);
+          await deleting;
+        }),
+        isFalse,
+      );
+      // Asked for after it had stopped for the first.
+      await backup.resume(id);
+      final before = await copies();
+      late Future<void> restoring;
+      expect(
+        await keep(
+          () => backup.hold(() async {
+            restoring = backup.hold(() async {});
+          }, changed: false),
+        ),
+        isFalse,
+      );
+      await restoring;
+      expect(await copies(), before);
+    });
   });
 }

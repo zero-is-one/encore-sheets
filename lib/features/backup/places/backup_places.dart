@@ -77,6 +77,11 @@ class BackupPlaces extends ChangeNotifier {
   String? _running;
   bool _stop = false;
 
+  /// The save under way was stopped only for a [hold] that leaves the
+  /// library alone: it's made again after it. The one that is to be.
+  bool _yields = false;
+  _Job? _again;
+
   int _held = 0;
   int _chosen = 0;
   int _doneBytes = 0;
@@ -271,7 +276,7 @@ class BackupPlaces extends ChangeNotifier {
 
   /// Stops backing up to the place [id]. The backups there are kept.
   void remove(String id) {
-    if (_running == id) _stop = true;
+    if (_running == id) _halt();
     _dropJobs((j) => j.place == id);
     _places = [
       for (final p in _places)
@@ -310,7 +315,7 @@ class BackupPlaces extends ChangeNotifier {
   void move(String id, BackupWhere where) {
     final p = byId(id);
     if (p == null) return;
-    if (_running == id) _stop = true;
+    if (_running == id) _halt();
     if (p.where != where) {
       p
         ..where = where
@@ -398,7 +403,7 @@ class BackupPlaces extends ChangeNotifier {
   /// Stops the first backup of the place [id] after the file being
   /// uploaded (or before it began), until [resume].
   void pause(String id) {
-    if (_running == id) _stop = true;
+    if (_running == id) _halt();
     _dropJobs((j) => j.place == id);
     byId(id)?.paused = true;
     _save();
@@ -418,8 +423,14 @@ class BackupPlaces extends ChangeNotifier {
 
   /// Stops after the file being uploaded, to go on later.
   void stop() {
-    _stop = true;
+    _halt();
     _dropJobs((_) => true);
+  }
+
+  /// Stops the save under way for good.
+  void _halt() {
+    _stop = true;
+    _yields = false;
   }
 
   void _dropJobs(bool Function(_Job j) which) {
@@ -432,10 +443,17 @@ class BackupPlaces extends ChangeNotifier {
 
   /// Runs [f] with nothing being saved: a restore replaces the files a
   /// save would read, and afterwards every place has changes to come
-  /// ([changed] false: the library itself isn't touched).
+  /// ([changed] false: the library itself isn't touched, and a save it
+  /// stopped is made again).
   Future<T> hold<T>(Future<T> Function() f, {bool changed = true}) async {
     _held++;
-    _stop = true;
+    if (changed) {
+      _halt();
+      // It was asked for the library that goes now.
+      if (_again case final j?) _dropJobs((k) => k.done == j.done);
+    } else if (_running != null && !_stop) {
+      _stop = _yields = true;
+    }
     try {
       await _working;
       return await f();
@@ -473,6 +491,12 @@ class BackupPlaces extends ChangeNotifier {
       } on Object catch (e) {
         debugPrint('Backup failed: $e');
       }
+      final again = _yields && !ok;
+      _yields = false;
+      if (again) {
+        _jobs.insert(0, _again = job);
+        continue;
+      }
       if (!job.done.isCompleted) job.done.complete(ok);
     }
   }
@@ -506,7 +530,8 @@ class BackupPlaces extends ChangeNotifier {
     }
     _running = place.id;
     _timing.began(place.id);
-    _stop = false;
+    _stop = _yields = false;
+    _again = null;
     _doneBytes = _totalBytes = 0;
     if (resumed && place.problem != null) {
       place.problem = null;
@@ -560,6 +585,7 @@ class BackupPlaces extends ChangeNotifier {
     } on Object catch (e) {
       debugPrint('Could not back up: $e');
       problem = PlaceProblem.of(e);
+      _yields = false;
       if (problem == PlaceProblem.signedOut && where.kind == PlaceKind.cloud) {
         CloudAccounts.shared.setSignedOut(where.ref, true);
       }
