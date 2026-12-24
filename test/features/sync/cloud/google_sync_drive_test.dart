@@ -176,8 +176,22 @@ class _FakeDrive {
 
   final received = <String, List<int>>{};
 
+  /// Whether piece [n] (from 0) of a resumable upload fails.
+  bool Function(int n) losesPiece = (_) => false;
+  int pieces = 0;
+
   http.Response _chunk(http.Request r) {
     final id = r.url.pathSegments.last;
+    if (r.headers['Content-Range']!.startsWith('bytes */')) {
+      final has = received[id]?.length ?? 0;
+      return http.Response(
+        '',
+        308,
+        headers: {if (has > 0) 'range': 'bytes=0-${has - 1}'},
+      );
+    }
+    if (pieces > 100) throw StateError('Never ends');
+    if (losesPiece(pieces++)) return http.Response('', 503);
     final m = RegExp(r'bytes (\d+)-(\d+)/(\d+)')
         .firstMatch(r.headers['Content-Range']!)!;
     final got = received.putIfAbsent(id, () => []);
@@ -374,6 +388,29 @@ void main() {
     final dest = File('${tmp.path}/out.pdf');
     await s.download('scores/big.pdf', dest);
     expect(dest.readAsStringSync(), 'small');
+  });
+
+  test('an upload whose pieces keep failing is given up', () async {
+    final s = sync();
+    await s.prepare();
+    final src = File('${tmp.path}/big.pdf')..writeAsStringSync('0123456789');
+    drive.losesPiece = (n) => n > 0;
+    await expectLater(
+      s.upload('scores/big.pdf', src),
+      throwsA(isA<DriveError>().having((e) => e.status, 'status', 503)),
+    );
+    expect(drive.pieces, 5);
+  });
+
+  test('an upload goes on from what arrived, however often pieces fail '
+      'in between', () async {
+    final s = sync();
+    await s.prepare();
+    final src = File('${tmp.path}/big.pdf')
+      ..writeAsStringSync('0123456789' * 4);
+    drive.losesPiece = (n) => n % 3 != 0;
+    await s.upload('scores/big.pdf', src);
+    expect(utf8.decode(drive.bytes.values.single), '0123456789' * 4);
   });
 
   test('delete: a missing file is fine', () async {
