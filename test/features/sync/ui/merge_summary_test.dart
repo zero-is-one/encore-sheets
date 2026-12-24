@@ -52,4 +52,97 @@ void main() {
     expect(rows[2].there, '4 stars');
     expect(olderSide(q), SyncSide.here);
   });
+
+  group('setlists, libraries and blank papers show what differs', () {
+    final at = DateTime.utc(2026);
+    List<MergeRow> rows(
+      GroupKind kind,
+      Map<String, Object?> here,
+      Map<String, Object?>? there,
+    ) {
+      SideGroup group(Map<String, Object?> data) => SideGroup(
+        uid: 'g',
+        name: 'Recital',
+        at: at,
+        data: {'name': 'Recital', ...data},
+      );
+      return mergeRows(
+        _en,
+        MergeQuestion(
+          kind: there == null ? QuestionKind.groupOnlyOne : QuestionKind.group,
+          title: 'Recital',
+          groupKind: kind,
+          here: group(here),
+          there: there == null ? null : group(there),
+        ),
+      ).skip(1).toList();
+    }
+
+    MergeRow different(String label) =>
+        (label: label, here: 'Different', there: 'Different');
+
+    test('a setlist\'s notes and folder, not its scores', () {
+      List<Object?> entries(String title) => [
+        {'u': 's1', 't': title},
+      ];
+      expect(
+        rows(
+          GroupKind.setlist,
+          {'entries': entries('Aria'), 'notes': 'Encore', 'folder': ''},
+          {'entries': entries('Aria 2'), 'notes': '', 'folder': 'May'},
+        ),
+        [
+          (label: 'Folder', here: 'None', there: 'May'),
+          (label: 'Notes', here: 'Encore', there: 'None'),
+        ],
+      );
+    });
+
+    test('a library\'s categories', () {
+      Map<String, Object?> categories(String name, String value) => {
+        'categories': [
+          {
+            'uid': 'c',
+            'name': name,
+            'values': [value],
+          },
+        ],
+      };
+      expect(rows(GroupKind.library, categories('Level', 'Easy'), {}), [
+        (label: 'Categories', here: 'Level', there: 'None'),
+      ]);
+      expect(
+        rows(
+          GroupKind.library,
+          categories('Level', 'Easy'),
+          categories('Level', 'Hard'),
+        ),
+        [different('Categories')],
+      );
+    });
+
+    test('a blank paper\'s pages', () {
+      expect(rows(GroupKind.paper, {'pages': 1}, {'pages': 2}), [
+        (label: 'Pages', here: '1 page', there: '2 pages'),
+      ]);
+    });
+
+    test('what has no name here', () {
+      expect(rows(GroupKind.setlist, {'perform': true}, {'perform': false}), [
+        different('Other settings'),
+      ]);
+    });
+
+    test('one only a side has', () {
+      final only = rows(GroupKind.setlist, {
+        'entries': [
+          {'u': 's1', 't': 'Aria'},
+        ],
+      }, null);
+      expect(only, [
+        (label: 'Name', here: 'Recital', there: 'None'),
+        (label: 'Scores', here: '1 score: Aria', there: 'None'),
+      ]);
+    });
+  });
 }

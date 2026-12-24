@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/models/score_section.dart';
 import '../engine/merge_asker.dart';
+import '../model/canonical.dart';
 import '../model/snapshot.dart';
 import '../model/sync_plan.dart';
 
@@ -47,18 +48,7 @@ List<MergeRow> mergeRows(AppLocalizations l10n, MergeQuestion q) {
     case QuestionKind.group || QuestionKind.groupOnlyOne:
       final a = q.here is SideGroup ? q.here! as SideGroup : null;
       final b = q.there is SideGroup ? q.there! as SideGroup : null;
-      if (a?.name != b?.name) {
-        rows.add((
-          label: l10n.syncMergeRowName,
-          here: a?.name ?? l10n.commonNone,
-          there: b?.name ?? l10n.commonNone,
-        ));
-      }
-      rows.add((
-        label: l10n.syncMergeRowScores,
-        here: _entries(l10n, a),
-        there: _entries(l10n, b),
-      ));
+      rows.addAll(_groupRows(l10n, a, b));
     case QuestionKind.section:
       final a = q.here is SectionValue ? (q.here! as SectionValue).data : null;
       final b = q.there is SectionValue
@@ -85,6 +75,66 @@ List<MergeRow> mergeRows(AppLocalizations l10n, MergeQuestion q) {
                 ),
               ],
       );
+  }
+  return rows;
+}
+
+/// What differs between setlists, libraries or blank papers [a] and [b]:
+/// the fields with a label, and one row for all the others.
+List<MergeRow> _groupRows(AppLocalizations l10n, SideGroup? a, SideGroup? b) {
+  final labels = {
+    'name': l10n.syncMergeRowName,
+    'entries': l10n.syncMergeRowScores,
+    'meta': l10n.importOtherCategoryLabel,
+    'folder': l10n.setlistFilterFolder,
+    'notes': l10n.syncOptNotes,
+    'categories': l10n.categoriesTitle,
+    'pages': l10n.syncMergeRowPages,
+    'pdf': l10n.syncMergeRowPdf,
+  };
+  Object? value(SideGroup? g, String key) => switch (key) {
+    'name' => g?.name,
+    // By score: a renamed one is still the same entry.
+    'entries' => [
+      for (final e in g?.entries ?? const <Map<String, Object?>>[]) e['u'] ?? e,
+    ],
+    _ => g?.data[key],
+  };
+  bool differs(String key) {
+    final (x, y) = (value(a, key), value(b, key));
+    return !_same(x, y) && contentKey(x) != contentKey(y);
+  }
+
+  String words(SideGroup? g, String key) => switch (key) {
+    'entries' => _entries(l10n, g),
+    'categories' when !_isEmpty(value(g, key)) => [
+      for (final c in (g?.data[key] as List?) ?? const [])
+        if (c is Map) '${c['name'] ?? ''}',
+    ].join(', '),
+    _ => _words(l10n, key, value(g, key)),
+  };
+  final rows = <MergeRow>[];
+  for (final e in labels.entries) {
+    if (!differs(e.key)) continue;
+    final (x, y) = (words(a, e.key), words(b, e.key));
+    final same = x == y;
+    rows.add((
+      label: e.value,
+      // The same in words: only that they differ.
+      here: same ? l10n.syncMergeDifferent : x,
+      there: same ? l10n.syncMergeDifferent : y,
+    ));
+  }
+  // The order of the setlist folders is never asked about.
+  final others = {...?a?.data.keys, ...?b?.data.keys}
+    ..removeAll(labels.keys)
+    ..remove(libraryFoldersKey);
+  if (a != null && b != null && others.any(differs)) {
+    rows.add((
+      label: l10n.syncMergeRowOther,
+      here: l10n.syncMergeDifferent,
+      there: l10n.syncMergeDifferent,
+    ));
   }
   return rows;
 }
