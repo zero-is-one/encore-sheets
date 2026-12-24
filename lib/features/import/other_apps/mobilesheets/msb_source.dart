@@ -199,7 +199,8 @@ class MsbSource implements OtherAppSource {
         final song = by.single;
         // Known by its title only, which another's may be too.
         if (!names.keys.any((n) => n.startsWith('${song.id} ')) &&
-            others(score).any((s) => _titled(s, _title(song)))) {
+            others(score)
+                .any((s) => _titled(s, _title(song)) || _maybeRenamed(s))) {
           continue;
         }
         found[song.id] = score;

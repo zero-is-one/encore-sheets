@@ -251,4 +251,13 @@ void main() {
     expect((await import([_ann])).scores, 0);
     expect((await import([(109, 'Ann', 'ann 2')])).scores, 1);
   });
+
+  test('one remembered by its title only may be a renamed twin', () async {
+    await import([_ann, _twin]);
+    forget();
+    expect((await import([_ann])).scores, 1);
+    rename('Ann', 'Mine');
+    rename('Ann', 'Yours');
+    expect((await import([(109, 'Ann', 'ann 2')])).scores, 1);
+  });
 }
