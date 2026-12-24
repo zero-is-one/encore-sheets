@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, =1{1 dallamot nem sikerült beolvasni, ezért kimaradt} other{{count} dallamot nem sikerült beolvasni, ezért kimaradtak}}",
   "scanCameraUnavailable": "A kamera nem érhető el: {error}",
   "scanPhotosFailed": "Nem sikerült megnyitni a fotókat: {error}",
+  "scanPhotoSkipped": "Kihagyva: {name} – nem sikerült beolvasni",
   "scanSaveFailed": "Nem sikerült menteni a szkennelést: {error}",
   "scanSaved": "Mentve: „{title}” · {count, plural, =1{1 oldal} other{{count} oldal}}",
   "scanDoneCount": "Kész ({count})",

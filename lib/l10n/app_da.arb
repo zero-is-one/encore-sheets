@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, =1{1 melodi kunne ikke læses og blev udeladt} other{{count} melodier kunne ikke læses og blev udeladt}}",
   "scanCameraUnavailable": "Kameraet er ikke tilgængeligt: {error}",
   "scanPhotosFailed": "Kunne ikke åbne fotos: {error}",
+  "scanPhotoSkipped": "Sprang {name} over: den kunne ikke læses",
   "scanSaveFailed": "Kunne ikke gemme scanningen: {error}",
   "scanSaved": "Gemte »{title}« · {count, plural, =1{1 side} other{{count} sider}}",
   "scanDoneCount": "Færdig ({count})",

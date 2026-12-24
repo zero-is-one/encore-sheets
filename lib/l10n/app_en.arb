@@ -12800,6 +12800,16 @@
       }
     }
   },
+  "scanPhotoSkipped": "Skipped {name}: it couldn’t be read",
+  "@scanPhotoSkipped": {
+    "description": "Scan screen: toast when a chosen photo is in a format the app can’t read. {name} is the file’s name (several, with commas between, when more photos couldn’t be read).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "IMG_1234.heic"
+      }
+    }
+  },
   "scanSaveFailed": "Could not save the scan. {error}",
   "@scanSaveFailed": {
     "description": "Scan screen: toast when saving the scanned pages as a score failed. The placeholder is a plain sentence saying what went wrong and what to do next.",

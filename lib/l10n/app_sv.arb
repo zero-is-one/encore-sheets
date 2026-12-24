@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, =1{1 melodi kunde inte läsas och utelämnades} other{{count} melodier kunde inte läsas och utelämnades}}",
   "scanCameraUnavailable": "Kameran är inte tillgänglig: {error}",
   "scanPhotosFailed": "Det gick inte att öppna bilder: {error}",
+  "scanPhotoSkipped": "Hoppade över {name}: kunde inte läsas",
   "scanSaveFailed": "Det gick inte att spara skanningen: {error}",
   "scanSaved": "Sparade ”{title}” · {count, plural, =1{1 sida} other{{count} sidor}}",
   "scanDoneCount": "Klar ({count})",

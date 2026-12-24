@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, zero{لم يُستبعد أي لحن} one{تعذّرت قراءة لحن واحد فاستُبعد} two{تعذّرت قراءة لحنين فاستُبعدا} few{تعذّرت قراءة {count} ألحان فاستُبعدت} many{تعذّرت قراءة {count} لحنًا فاستُبعدت} other{تعذّرت قراءة {count} لحن فاستُبعدت}}",
   "scanCameraUnavailable": "الكاميرا غير متاحة: {error}",
   "scanPhotosFailed": "تعذّر فتح الصور: {error}",
+  "scanPhotoSkipped": "تُخطّي {name}: تعذّرت قراءته",
   "scanSaveFailed": "تعذّر حفظ المسح: {error}",
   "scanSaved": "حُفظت «{title}» · {count, plural, zero{{count} صفحة} one{صفحة واحدة} two{صفحتان} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}}",
   "scanDoneCount": "تم ({count})",

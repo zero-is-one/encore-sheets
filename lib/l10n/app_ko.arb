@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, other{{count}곡을 읽을 수 없어 제외했습니다}}",
   "scanCameraUnavailable": "카메라를 사용할 수 없어요: {error}",
   "scanPhotosFailed": "사진을 열지 못했어요: {error}",
+  "scanPhotoSkipped": "{name} 건너뜀: 읽을 수 없어요",
   "scanSaveFailed": "스캔을 저장하지 못했어요: {error}",
   "scanSaved": "“{title}” 저장됨 · {count, plural, =1{1페이지} other{{count}페이지}}",
   "scanDoneCount": "완료({count})",

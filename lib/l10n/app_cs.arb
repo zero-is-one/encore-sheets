@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, one{{count} melodii nešlo přečíst a byla vynechána} few{{count} melodie nešlo přečíst a byly vynechány} many{{count} melodie nešlo přečíst a byly vynechány} other{{count} melodií nešlo přečíst a bylo vynecháno}}",
   "scanCameraUnavailable": "Kamera není k dispozici: {error}",
   "scanPhotosFailed": "Fotky nelze otevřít: {error}",
+  "scanPhotoSkipped": "{name} přeskočeno: nepodařilo se ho přečíst",
   "scanSaveFailed": "Sken nelze uložit: {error}",
   "scanSaved": "Uloženo „{title}“ · {count, plural, one{{count} stránka} few{{count} stránky} many{{count} stránky} other{{count} stránek}}",
   "scanDoneCount": "Hotovo ({count})",

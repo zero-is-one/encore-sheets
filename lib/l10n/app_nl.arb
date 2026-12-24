@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, =1{1 melodie kon niet worden gelezen en is weggelaten} other{{count} melodieën konden niet worden gelezen en zijn weggelaten}}",
   "scanCameraUnavailable": "Camera niet beschikbaar: {error}",
   "scanPhotosFailed": "Kon foto’s niet openen: {error}",
+  "scanPhotoSkipped": "{name} overgeslagen: kon niet worden gelezen",
   "scanSaveFailed": "Kon de scan niet bewaren: {error}",
   "scanSaved": "“{title}” bewaard · {count, plural, =1{1 pagina} other{{count} pagina’s}}",
   "scanDoneCount": "Gereed ({count})",

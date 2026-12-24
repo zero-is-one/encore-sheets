@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, one{Не вдалося прочитати {count} мелодію, її пропущено} few{Не вдалося прочитати {count} мелодії, їх пропущено} many{Не вдалося прочитати {count} мелодій, їх пропущено} other{Не вдалося прочитати {count} мелодії, їх пропущено}}",
   "scanCameraUnavailable": "Камера недоступна: {error}",
   "scanPhotosFailed": "Не вдалося відкрити фото: {error}",
+  "scanPhotoSkipped": "Пропущено {name}: не вдалося прочитати",
   "scanSaveFailed": "Не вдалося зберегти скан: {error}",
   "scanSaved": "Збережено «{title}» · {count, plural, one{{count} сторінка} few{{count} сторінки} many{{count} сторінок} other{{count} сторінки}}",
   "scanDoneCount": "Готово ({count})",

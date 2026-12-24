@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, one{Nie udało się odczytać {count} melodii i została pominięta} few{Nie udało się odczytać {count} melodii i zostały pominięte} many{Nie udało się odczytać {count} melodii i zostały pominięte} other{Nie udało się odczytać {count} melodii i zostały pominięte}}",
   "scanCameraUnavailable": "Kamera niedostępna: {error}",
   "scanPhotosFailed": "Nie udało się otworzyć zdjęć: {error}",
+  "scanPhotoSkipped": "Pominięto {name}: nie udało się odczytać",
   "scanSaveFailed": "Nie udało się zapisać skanu: {error}",
   "scanSaved": "Zapisano „{title}” · {count, plural, one{{count} strona} few{{count} strony} many{{count} stron} other{{count} strony}}",
   "scanDoneCount": "Gotowe ({count})",

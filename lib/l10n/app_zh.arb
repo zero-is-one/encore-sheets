@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, other{有 {count} 首曲子无法读取，已略过}}",
   "scanCameraUnavailable": "摄像头不可用：{error}",
   "scanPhotosFailed": "无法打开相册：{error}",
+  "scanPhotoSkipped": "已跳过 {name}：无法读取",
   "scanSaveFailed": "无法保存扫描件：{error}",
   "scanSaved": "已保存“{title}” · {count, plural, =1{1 页} other{{count} 页}}",
   "scanDoneCount": "完成（{count}）",

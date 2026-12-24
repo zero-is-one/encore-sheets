@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, =1{1 ezgi okunamadı ve dışarıda bırakıldı} other{{count} ezgi okunamadı ve dışarıda bırakıldı}}",
   "scanCameraUnavailable": "Kamera kullanılamıyor: {error}",
   "scanPhotosFailed": "Fotoğraflar açılamadı: {error}",
+  "scanPhotoSkipped": "Atlandı: {name} – okunamadı",
   "scanSaveFailed": "Tarama kaydedilemedi: {error}",
   "scanSaved": "Kaydedildi: “{title}” · {count, plural, =1{1 sayfa} other{{count} sayfa}}",
   "scanDoneCount": "Bitti ({count})",

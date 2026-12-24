@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, =1{לא ניתן היה לקרוא לחן אחד והוא הושמט} two{לא ניתן היה לקרוא שני לחנים והם הושמטו} other{לא ניתן היה לקרוא {count} לחנים והם הושמטו}}",
   "scanCameraUnavailable": "המצלמה לא זמינה: {error}",
   "scanPhotosFailed": "לא ניתן לפתוח את התמונות: {error}",
+  "scanPhotoSkipped": "{name} דולג: לא ניתן היה לקרוא אותו",
   "scanSaveFailed": "לא ניתן לשמור את הסריקה: {error}",
   "scanSaved": "נשמר ״{title}״ · {count, plural, =1{עמוד אחד} two{שני עמודים} other{{count} עמודים}}",
   "scanDoneCount": "סיום ({count})",

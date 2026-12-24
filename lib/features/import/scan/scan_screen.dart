@@ -159,12 +159,21 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
 
   Future<void> _add(List<XFile> files) {
     Future<void> read() async {
+      final unread = <String>[];
       for (final f in files) {
-        final bytes = await f.readAsBytes();
-        final found = await findPage(bytes);
+        final photo = await readPhoto(await f.readAsBytes());
         if (!mounted) return;
-        _session.addPhoto(bytes, found.corners, found.aspect);
+        if (photo case (final bytes, final found)?) {
+          _session.addPhoto(bytes, found.corners, found.aspect);
+        } else {
+          unread.add(f.name);
+        }
       }
+      if (unread.isEmpty || !mounted) return;
+      showFloatingToast(
+        context,
+        context.l10n.scanPhotoSkipped(unread.join(', ')),
+      );
     }
 
     // After the ones before, so the pages keep their order.

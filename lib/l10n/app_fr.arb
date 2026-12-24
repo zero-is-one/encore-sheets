@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, =1{1 air n’a pas pu être lu et a été laissé de côté} other{{count} airs n’ont pas pu être lus et ont été laissés de côté}}",
   "scanCameraUnavailable": "Caméra indisponible : {error}",
   "scanPhotosFailed": "Impossible d’ouvrir les photos : {error}",
+  "scanPhotoSkipped": "{name} ignoré : lecture impossible",
   "scanSaveFailed": "Impossible d’enregistrer le scan : {error}",
   "scanSaved": "« {title} » enregistrée · {count, plural, =1{1 page} other{{count} pages}}",
   "scanDoneCount": "OK ({count})",

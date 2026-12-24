@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:encore_sheets/features/import/scan/scan_models.dart';
 import 'package:encore_sheets/features/import/scan/scan_screen.dart';
 import 'package:encore_sheets/features/import/scan/widgets/corner_editor.dart';
@@ -7,6 +9,9 @@ import 'package:encore_sheets/features/import/scan/widgets/scan_photo.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
+// The plugin's own way in for tests.
+// ignore: depend_on_referenced_packages
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
@@ -50,6 +55,18 @@ Future<void> _capture(WidgetTester tester, int times) async {
     await tester.tap(find.byKey(_shutter));
     await tester.pumpAndSettle();
   }
+}
+
+/// Picks the photos at [paths].
+class _Picker extends ImagePickerPlatform {
+  _Picker(this.paths);
+
+  final List<String> paths;
+
+  @override
+  Future<List<XFile>> getMultiImageWithOptions({
+    MultiImagePickerOptions options = const MultiImagePickerOptions(),
+  }) async => [for (final p in paths) XFile(p)];
 }
 
 void main() {
@@ -200,6 +217,44 @@ void main() {
       ),
     );
     expect((thumb.image as ResizeImage).width, 256);
+  });
+
+  testWidgets('a photo that cannot be read is named, the rest come in', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final dir = Directory.systemTemp.createTempSync('scan_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final photo = img.encodePng(img.Image(width: 300, height: 400));
+    final files = {
+      'one.png': photo,
+      'two.heic': [1, 2, 3, 4],
+      'three.png': photo,
+    };
+    final picked = [
+      for (final MapEntry(:key, :value) in files.entries)
+        (File(
+          [dir.path, key].join(Platform.pathSeparator),
+        )..writeAsBytesSync(value)).path,
+    ];
+    final picker = ImagePickerPlatform.instance;
+    ImagePickerPlatform.instance = _Picker(picked);
+    addTearDown(() => ImagePickerPlatform.instance = picker);
+
+    await tester.pumpWidget(const LocalizedApp(home: ScanScreen()));
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('scan-add-photos')));
+      for (var i = 0; i < 400; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await tester.pump();
+        if (find.textContaining('Skipped').evaluate().isNotEmpty) break;
+      }
+    });
+    expect(find.text('Skipped two.heic: it couldn’t be read'), findsOneWidget);
+    expect(find.text('Done (2)'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('Back with no pages just leaves', (tester) async {

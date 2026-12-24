@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, =1{No se pudo leer 1 melodía y se omitió} other{No se pudieron leer {count} melodías y se omitieron}}",
   "scanCameraUnavailable": "Cámara no disponible: {error}",
   "scanPhotosFailed": "No se pudieron abrir las fotos: {error}",
+  "scanPhotoSkipped": "Se omitió {name}: no se pudo leer",
   "scanSaveFailed": "No se pudo guardar el escaneo: {error}",
   "scanSaved": "“{title}” guardada · {count, plural, =1{1 página} other{{count} páginas}}",
   "scanDoneCount": "Listo ({count})",

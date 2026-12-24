@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, =1{1 sävelmää ei voitu lukea, ja se jätettiin pois} other{{count} sävelmää ei voitu lukea, ja ne jätettiin pois}}",
   "scanCameraUnavailable": "Kamera ei ole käytettävissä: {error}",
   "scanPhotosFailed": "Kuvia ei voitu avata: {error}",
+  "scanPhotoSkipped": "Ohitettiin {name}: sitä ei voitu lukea",
   "scanSaveFailed": "Skannausta ei voitu tallentaa: {error}",
   "scanSaved": "Tallennettu ”{title}” · {count, plural, =1{1 sivu} other{{count} sivua}}",
   "scanDoneCount": "Valmis ({count})",

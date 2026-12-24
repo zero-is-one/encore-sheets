@@ -772,6 +772,7 @@
   "importTunesLeftOut": "{count, plural, other{{count} 曲を読み取れなかったため、除外しました}}",
   "scanCameraUnavailable": "カメラを使用できません：{error}",
   "scanPhotosFailed": "写真を開けませんでした：{error}",
+  "scanPhotoSkipped": "{name} をスキップしました：読み込めませんでした",
   "scanSaveFailed": "スキャンを保存できませんでした：{error}",
   "scanSaved": "「{title}」を保存しました · {count, plural, =1{1 ページ} other{{count} ページ}}",
   "scanDoneCount": "完了（{count}）",
