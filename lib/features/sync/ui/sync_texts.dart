@@ -144,6 +144,7 @@ extension SyncTexts on AppLocalizations {
     BackupError(:final problem) => switch (problem) {
       BackupProblem.notBackup => syncErrNotBackup,
       BackupProblem.noScores => syncErrBackupEmpty,
+      BackupProblem.damaged => errorBadFormat,
     },
     BackupTooNew() => cloudRestoreTooNew,
     SyncConflict() => syncErrConflict,

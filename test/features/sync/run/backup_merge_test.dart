@@ -1,13 +1,18 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/features/sync/backup/backup_peer.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
+import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:encore_sheets/features/sync/ui/sync_prefs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
+import 'sync_session_test.dart' show Prompter;
 
 /// Merging a backup into the library it's from.
 void main() {
@@ -58,6 +63,47 @@ void main() {
       {'Renamed', 'Piece 100', 'Piece 200'},
     );
     expect(AppStorage.read('marks/${s.id}'), marks(2));
+  });
+
+  test('a backup damaged since it was made is not merged', () async {
+    await d.on('a');
+    final s = await d.import();
+    // A document kept in a file of its own.
+    AppStorage.write('stamps', {
+      'custom': [
+        {'id': 1, 'name': 'Star'},
+      ],
+    });
+    final file = File('${d.tmp.path}/backup.zip');
+    await Backups.writeFull(file);
+    final good = file.readAsBytesSync();
+    for (final name in [s.file!, 'stamps.json']) {
+      // One bit of its content changes, after its name and extra field.
+      final at = latin1.decode(good).indexOf(name);
+      expect(at, isNot(-1), reason: name);
+      final extra = good[at - 2] + good[at - 1] * 256;
+      final bytes = Uint8List.fromList(good);
+      bytes[at + name.length + extra + 9] ^= 1;
+      file.writeAsBytesSync(bytes);
+
+      final merge = SyncSession(
+        BackupPeer(file, label: 'Backup'),
+        Devices.asBackup,
+      );
+      addTearDown(merge.dispose);
+      await merge.prepare();
+      await merge.run(Prompter());
+      expect(
+        merge.failure,
+        isA<BackupError>().having(
+          (e) => e.problem,
+          'problem',
+          BackupProblem.damaged,
+        ),
+        reason: name,
+      );
+      expect(d.pdfOf(d.score).readAsBytesSync(), Devices.music(251));
+    }
   });
 
   test('a snapshot from before pages were moved, which has no PDFs, leaves '

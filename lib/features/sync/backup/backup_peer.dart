@@ -19,7 +19,7 @@ import '../model/sync_plan.dart';
 import '../run/sync_peer.dart';
 
 /// Why a backup can't be synced from.
-enum BackupProblem { notBackup, noScores }
+enum BackupProblem { notBackup, noScores, damaged }
 
 class BackupError implements Exception {
   const BackupError(this.problem);
@@ -76,7 +76,9 @@ class BackupPeer extends SyncPeer {
     if (_entries case final e?) return e;
     final input = InputFileStream(file.path);
     _input = input;
-    return _entries = _entriesOf(ZipDecoder().decodeStream(input));
+    return _entries = _entriesOf(
+      ZipDecoder().decodeStream(input, verify: true),
+    );
   }
 
   @override
@@ -134,7 +136,8 @@ Future<_BackupRead> _readBackup(String path) async {
   try {
     final Map<String, ArchiveFile> entries;
     try {
-      entries = _entriesOf(ZipDecoder().decodeStream(input));
+      // A file that isn't as it was put in throws an [ArchiveException].
+      entries = _entriesOf(ZipDecoder().decodeStream(input, verify: true));
     } on Object {
       throw const BackupError(BackupProblem.notBackup);
     }
@@ -160,6 +163,8 @@ Future<_BackupRead> _readBackup(String path) async {
         final hash = await hashFile(tmp);
         byHash[hash] = rel;
         return FileRef(hash: hash, size: f.size, ext: ext);
+      } on ArchiveException {
+        rethrow;
       } on Object {
         docs.skipped.add(rel);
         return null;
@@ -176,6 +181,10 @@ Future<_BackupRead> _readBackup(String path) async {
     );
     final snap = await snapshotOf(lib, reader);
     return (snapshot: snap, byHash: byHash, skipped: docs.skipped);
+  } on ArchiveException {
+    // As if the damaged part were missing, a merge could take out what's
+    // good here.
+    throw const BackupError(BackupProblem.damaged);
   } finally {
     db?.close();
     await input.close();
@@ -187,8 +196,8 @@ Future<_BackupRead> _readBackup(String path) async {
   }
 }
 
-/// A backup's documents: in its database ([db]) or files; a damaged one is
-/// skipped (and listed).
+/// A backup's documents: in its database ([db]) or files; one that can't be
+/// read is skipped (and listed), but one damaged since it was put in throws.
 class _ZipDocs implements DocSource {
   _ZipDocs(this.entries, this.db);
 
@@ -201,6 +210,8 @@ class _ZipDocs implements DocSource {
     if (!DocsDb.handles(name)) return _file(name);
     try {
       return db.read(name, DocsDb.hasFile(name) ? _file(name) : null);
+    } on ArchiveException {
+      rethrow;
     } on Object {
       skipped.add(name);
       return null;
@@ -212,6 +223,8 @@ class _ZipDocs implements DocSource {
     if (f == null) return null;
     try {
       return (jsonDecode(utf8.decode(f.readBytes() ?? const [])) as Map).cast();
+    } on ArchiveException {
+      rethrow;
     } on Object {
       skipped.add('$name.json');
       return null;
