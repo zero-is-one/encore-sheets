@@ -17,18 +17,12 @@ enum ShapeKind {
   volta,
   bracket,
   brace,
-  tick,
-  cross;
+  pedal,
+  cut;
 
   /// Closed shapes can be filled.
   bool get closed => switch (this) {
     rectangle || rounded || ellipse || star => true,
-    _ => false,
-  };
-
-  /// The marks printed music uses: black to begin with.
-  bool get musical => switch (this) {
-    crescendo || diminuendo || slur || volta || bracket || brace => true,
     _ => false,
   };
 
@@ -41,12 +35,12 @@ enum ShapeKind {
     rounded => l10n.annotationShapeRounded,
     ellipse => l10n.annotationShapeCircle,
     star => l10n.annotationShapeStar,
-    tick => l10n.annotationShapeTick,
+    pedal => l10n.annotationShapePedal,
     crescendo => l10n.annotationShapeCrescendo,
     diminuendo => l10n.annotationShapeDiminuendo,
     slur => l10n.annotationShapeSlur,
     brace => l10n.annotationShapeBrace,
-    cross => l10n.annotationShapeCross,
+    cut => l10n.annotationShapeCut,
     bracket => l10n.annotationShapeBracket,
     volta => l10n.annotationShapeVolta,
   };

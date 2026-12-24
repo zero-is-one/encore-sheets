@@ -242,10 +242,10 @@ class RailToolButton extends StatelessWidget {
           mode: ToolSettings.shared.erase,
           color: c,
         ),
-        // Shapes shows the shape it draws.
-        AnnotationTool.shapes => (c) => ShapeGlyph(
+        // Shapes shows the shape it draws, in its own colors.
+        AnnotationTool.shapes => (_) => ShapeGlyph(
           kind: session.shape,
-          color: c,
+          look: session.shapeLook,
           size: 19.2,
         ),
         // Stamps shows the stamp it places.

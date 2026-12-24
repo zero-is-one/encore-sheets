@@ -88,7 +88,7 @@ void main() {
     }
   });
 
-  test("a dashed arrow's head stays solid; a cross draws each arm once", () {
+  test("a dashed arrow's head stays solid; a cut draws each line once", () {
     const style = InkStyle(straight: true, dashed: true);
     const size = Size(800, 1035);
     final arrow = _pixels(ShapeKind.arrow, size);
@@ -98,12 +98,26 @@ void main() {
       expect(m.length, closeTo(wing, 0.01));
     }
 
-    final cross = _pixels(ShapeKind.cross, size);
-    final arms = strokePath(
-      cross,
-      const InkStyle(straight: true),
-    ).computeMetrics().fold(0.0, (sum, m) => sum + m.length);
-    expect(arms, closeTo((cross.first - cross[2]).distance * 2, 0.01));
+    // Its box and diagonals, none of them taken for an arrowhead.
+    for (final size in const [
+      Size(800, 1035),
+      Size(800, 100),
+      Size(80, 1035),
+    ]) {
+      final cut = _pixels(ShapeKind.cut, size);
+      expect(arrowShaft(cut), (0, cut.length - 1));
+      final box = Rect.fromPoints(cut[2], cut[3]);
+      final drawn = strokePath(
+        cut,
+        const InkStyle(straight: true),
+      ).computeMetrics().fold(0.0, (sum, m) => sum + m.length);
+      final diagonal = (box.topLeft - box.bottomRight).distance;
+      expect(
+        drawn,
+        closeTo((box.width + box.height + diagonal) * 2, 0.01),
+        reason: '$size',
+      );
+    }
   });
 
   test('a filled shape is touched inside, and the eraser takes it whole', () {

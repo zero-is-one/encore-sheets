@@ -4418,9 +4418,9 @@
   "@annotationShapeRounded": {
     "description": "Choice in the Shapes options of the markup toolbar: a rectangle with rounded corners. Keep short (fits a small tile)."
   },
-  "annotationShapeTick": "Tick",
-  "@annotationShapeTick": {
-    "description": "Choice in the Shapes options of the markup toolbar: a tick (check mark). Keep short (fits a small tile)."
+  "annotationShapePedal": "Pedal line",
+  "@annotationShapePedal": {
+    "description": "Name of a shape in the Shapes options of the markup toolbar: the line under the staff, turned up at both ends, that shows how long the piano's sustain pedal is held. Use the musicians' word. Keep short."
   },
   "annotationShapeSlur": "Slur",
   "@annotationShapeSlur": {
@@ -4446,9 +4446,9 @@
   "@annotationShapeBrace": {
     "description": "Name of a shape in the Shapes options of the markup toolbar: a curly brace, as joins two staves in music. Keep short."
   },
-  "annotationShapeCross": "Cross",
-  "@annotationShapeCross": {
-    "description": "Name of a shape in the Shapes options of the markup toolbar: an X, to cross something out. Keep short."
+  "annotationShapeCut": "Cut",
+  "@annotationShapeCut": {
+    "description": "Name of a shape in the Shapes options of the markup toolbar: a crossed-out box over music that is left out in performance (a cut, noun). Keep short."
   },
   "annotationShapeChangeStyle": "Change style",
   "@annotationShapeChangeStyle": {

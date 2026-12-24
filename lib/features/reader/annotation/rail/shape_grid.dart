@@ -66,7 +66,7 @@ class ShapeGrid extends StatelessWidget {
               : Colors.transparent,
         ),
         child: Center(
-          child: ShapeGlyph.styled(kind: k, look: look(k)),
+          child: ShapeGlyph(kind: k, look: look(k)),
         ),
       ),
     );

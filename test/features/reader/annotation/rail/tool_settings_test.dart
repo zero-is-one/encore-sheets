@@ -150,7 +150,7 @@ void main() {
       expect(t.shapeLook(k).color, const Color(0xFF2563EB), reason: '$k');
       expect(t.shapeLook(k).size, 3, reason: '$k');
     }
-    // Never changed: the shapes' own starting styles.
+    // Never changed: the shapes' starting style.
     t.fromJson(const {
       'shapeColor': 0xFFDC2626,
       'shapeOpacity': 1.0,
@@ -158,7 +158,7 @@ void main() {
     });
     expect(t.shapeLooks, isEmpty);
     expect(t.shapeLook(ShapeKind.slur).color, InkColors.black);
-    expect(t.shapeLook(ShapeKind.rectangle).color, InkColors.red);
+    expect(t.shapeLook(ShapeKind.rectangle).color, InkColors.black);
   });
 
   test('saved pens keep their settings', () {
@@ -350,7 +350,7 @@ void main() {
       ..eraserSize = EraserSize.medium;
 
     await open(AnnotationTool.shapes);
-    for (final l in ['Arrow', 'Star', 'Slur', 'Volta', 'Brace', 'Cross']) {
+    for (final l in ['Arrow', 'Star', 'Slur', 'Volta', 'Pedal line', 'Cut']) {
       expect(find.byTooltip(l), findsOneWidget, reason: l);
     }
     // The sample opens the chosen shape's own style.
@@ -365,7 +365,7 @@ void main() {
     await tester.pump();
     expect(look(ShapeKind.rectangle).size, 2.5);
     expect(look(ShapeKind.rectangle).dashed, isTrue);
-    expect(look(ShapeKind.ellipse), ShapeLook.starting(ShapeKind.ellipse));
+    expect(look(ShapeKind.ellipse), const ShapeLook.starting());
     // An outline is needed until there's a fill, and the other way round.
     expect(find.byTooltip('No outline'), findsNothing);
     expect(find.byTooltip('More Fill opacity'), findsNothing);
@@ -385,7 +385,7 @@ void main() {
     await tester.tap(find.byTooltip('No fill'));
     await tester.pump();
     expect(look(ShapeKind.rectangle).fill, isNull);
-    expect(look(ShapeKind.rectangle).color, InkColors.red);
+    expect(look(ShapeKind.rectangle).color, InkColors.black);
     // Back on the shapes.
     await tester.tap(find.text('Shapes'));
     await tester.pump();

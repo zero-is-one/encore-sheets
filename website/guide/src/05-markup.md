@@ -35,7 +35,7 @@ Tap the eraser again to choose how it works: **Drag across** rubs out what it pa
 
 ### Shapes
 
-Tap **Shapes** again to see them all: lines and arrows, a rectangle, an ellipse and a star, musical ones (hairpins, slurs, voltas, brackets and braces), a tick and a cross. Pick one, then drag it onto the page.
+Tap **Shapes** again to see them all: lines and arrows, a rectangle, an ellipse and a star, musical ones (hairpins, slurs, voltas, brackets, braces and pedal lines), and **Cut**, a crossed-out box for bars you skip. Pick one, then drag it onto the page. Each is shown in its own color, with a light edge so dark colors stand out.
 
 The sample at the top shows the chosen shape as it will be drawn. Tap **Change style** to set its color, opacity and size, and whether its line is solid or dashed. Rectangles, ellipses and stars can also have a **Fill**: the music shows through it, and you can leave out the outline. Each shape keeps its own style.
 

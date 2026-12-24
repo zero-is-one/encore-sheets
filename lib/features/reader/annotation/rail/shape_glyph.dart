@@ -7,45 +7,34 @@ import '../ink/ink_paint_parts.dart';
 import '../shape_kind.dart';
 import 'shape_look.dart';
 
-/// A small drawing of [kind]: in one color for the rail, or in the style
-/// it's drawn in for its tile in the Shapes options.
+/// A small drawing of [kind] in the style it's drawn in, [look]. Its colors
+/// are the ones on the page, with a light edge around them so dark ink
+/// shows on the dark panels.
 class ShapeGlyph extends StatelessWidget {
   const ShapeGlyph({
-    required this.kind,
-    required this.color,
-    this.size = 22,
-    super.key,
-  }) : look = null;
-
-  const ShapeGlyph.styled({
     required this.kind,
     required this.look,
     this.size = 24,
     super.key,
-  }) : color = EncoreColors.paperWhite;
+  });
 
   final ShapeKind kind;
-  final Color color;
-  final ShapeLook? look;
+  final ShapeLook look;
   final double size;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(size),
-    painter: _GlyphPainter(kind, color, look),
-  );
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _GlyphPainter(kind, look));
 }
 
 class _GlyphPainter extends CustomPainter {
-  const _GlyphPainter(this.kind, this.color, this.look);
+  const _GlyphPainter(this.kind, this.look);
 
   final ShapeKind kind;
-  final Color color;
-  final ShapeLook? look;
+  final ShapeLook look;
 
-  /// [c] as seen on the dark panel: near-black ink shows white.
-  static Color _seen(Color c) =>
-      c.computeLuminance() < 0.03 ? EncoreColors.paperWhite : c;
+  /// How far the light edge reaches past the shape.
+  static const _edge = 1.25;
 
   /// [kind] drawn in a 24-unit square.
   Path _path() {
@@ -85,9 +74,10 @@ class _GlyphPainter extends CustomPainter {
                 Offset(math.sin(i * math.pi / 5), -math.cos(i * math.pi / 5)) *
                     (i.isEven ? 9 : 4),
         ], true);
-      case ShapeKind.cross:
-        line(const [Offset(6, 6), Offset(18, 18)]);
-        line(const [Offset(18, 6), Offset(6, 18)]);
+      case ShapeKind.cut:
+        p.addRect(const Rect.fromLTRB(4, 5, 20, 19));
+        line(const [Offset(4, 5), Offset(20, 19)]);
+        line(const [Offset(20, 5), Offset(4, 19)]);
       case ShapeKind.brace:
         p
           ..moveTo(15, 4)
@@ -95,8 +85,13 @@ class _GlyphPainter extends CustomPainter {
           ..cubicTo(12, 11, 12, 12, 8, 12)
           ..cubicTo(12, 12, 12, 13, 12, 16)
           ..cubicTo(12, 19, 12, 20, 15, 20);
-      case ShapeKind.tick:
-        line(const [Offset(5, 13), Offset(9, 17), Offset(19, 7)]);
+      case ShapeKind.pedal:
+        line(const [
+          Offset(4, 8),
+          Offset(4, 16),
+          Offset(20, 16),
+          Offset(20, 8),
+        ]);
       case ShapeKind.crescendo:
         line(const [Offset(20, 7), Offset(4, 12), Offset(20, 17)]);
       case ShapeKind.diminuendo:
@@ -123,27 +118,29 @@ class _GlyphPainter extends CustomPainter {
     final scale = math.min(size.width, size.height) / 24;
     canvas.scale(scale);
     final path = _path();
-    final l = look;
-    if (l?.fill case final f? when kind.closed) {
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = _seen(f).withValues(alpha: math.max(0.5, l!.fillOpacity)),
-      );
+    final outline = look.color;
+    final fill = kind.closed ? look.fill : null;
+    final line = outline != null && look.dashed ? _dashed(path) : path;
+    final width = outline == null ? 0.0 : 1.3 + math.min(look.size, 8) * 0.2;
+    Paint stroke(Color color, double width) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = color;
+    // Faint styles are drawn no fainter than half, to stay readable.
+    Color seen(Color c, double opacity) =>
+        c.withValues(alpha: c.a * math.max(0.5, opacity));
+
+    canvas.drawPath(line, stroke(EncoreColors.paperWhite, width + _edge * 2));
+    if (fill != null) {
+      canvas
+        ..drawPath(path, Paint()..color = EncoreColors.paperWhite)
+        ..drawPath(path, Paint()..color = seen(fill, look.fillOpacity));
     }
-    if (l != null && l.color == null) return;
-    final line = l == null ? color : _seen(l.color!);
-    canvas.drawPath(
-      l != null && l.dashed ? _dashed(path) : path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = l == null ? 1.7 : 1.3 + math.min(l.size, 8) * 0.2
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..color = line.withValues(
-          alpha: line.a * math.max(0.5, l?.opacity ?? 1),
-        ),
-    );
+    if (outline != null) {
+      canvas.drawPath(line, stroke(seen(outline, look.opacity), width));
+    }
   }
 
   /// [path] in dashes; an arrow's heads (its later lines) stay solid.
@@ -161,6 +158,5 @@ class _GlyphPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlyphPainter old) =>
-      old.kind != kind || old.color != color || old.look != look;
+  bool shouldRepaint(_GlyphPainter old) => old.kind != kind || old.look != look;
 }

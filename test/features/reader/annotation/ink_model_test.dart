@@ -148,14 +148,18 @@ void main() {
     final box = Rect.fromPoints(a, b).inflate(1e-9);
     for (final k in [
       ShapeKind.rounded,
-      ShapeKind.tick,
+      ShapeKind.pedal,
       ShapeKind.bracket,
       ShapeKind.brace,
-      ShapeKind.cross,
+      ShapeKind.cut,
       ShapeKind.star,
     ]) {
       expect(shapePoints(k, a, b).every(box.contains), isTrue, reason: '$k');
     }
+    // A pedal line dragged flat still turns up at both ends.
+    final pedal = shapePoints(ShapeKind.pedal, a, const Offset(0.3, 0.1));
+    expect(pedal.first.dy, lessThan(0.1));
+    expect(pedal.last.dy, pedal.first.dy);
     final rounded = shapePoints(ShapeKind.rounded, a, b);
     expect(rounded.first, rounded.last);
     final star = shapePoints(ShapeKind.star, a, b);
