@@ -247,6 +247,20 @@ void main() {
     });
   });
 
+  testWidgets('Slower and Faster are saved at once', (tester) async {
+    openPdf(a, FakePdf(12));
+    await start(tester, [a]);
+    final saved = <int>[];
+    DisplayModes.relay = () => saved.add(DisplayModes.live.scrollSeconds);
+    addTearDown(() => DisplayModes.relay = null);
+    for (final label in ['Slower', 'Slower', 'Faster']) {
+      await tester.tap(find.text(label));
+      await frames(tester, 3);
+    }
+    expect(saved, [19, 20, 19]);
+    await closeReader(tester);
+  });
+
   testWidgets('a tap clears the controls, the next one pauses', (tester) async {
     openPdf(a, FakePdf(12));
     await start(tester, [a]);
