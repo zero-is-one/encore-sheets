@@ -1022,5 +1022,7 @@
   "backupFileThereBody": "Qui c’è già un file con questo nome. Questo backup lo sostituirà.",
   "backupFileThereReplace": "Sostituisci",
   "backupPlaceTaken": "“{place}” salva già lì. Scegli un altro posto.",
-  "importOtherNoteSetlistsLater": "Le scalette non sono state aggiunte. Importa di nuovo il backup per aggiungerle."
+  "importOtherNoteSetlistsLater": "Le scalette non sono state aggiunte. Importa di nuovo il backup per aggiungerle.",
+  "importOtherNoteSetlistsLater": "Le scalette non sono state aggiunte. Importa di nuovo il backup per aggiungerle.",
+  "cloudBrowseFileFailed": "Impossibile scaricare {name}. {error}"
 }

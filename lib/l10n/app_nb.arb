@@ -1022,5 +1022,7 @@
   "backupFileThereBody": "Det finnes allerede en fil med dette navnet her. Denne sikkerhetskopien erstatter den.",
   "backupFileThereReplace": "Erstatt",
   "backupPlaceTaken": "«{place}» lagrer allerede der. Velg et annet sted.",
-  "importOtherNoteSetlistsLater": "Settlistene ble ikke lagt til. Importer sikkerhetskopien på nytt for å legge dem til."
+  "importOtherNoteSetlistsLater": "Settlistene ble ikke lagt til. Importer sikkerhetskopien på nytt for å legge dem til.",
+  "importOtherNoteSetlistsLater": "Settlistene ble ikke lagt til. Importer sikkerhetskopien på nytt for å legge dem til.",
+  "cloudBrowseFileFailed": "Kunne ikke laste ned {name}. {error}"
 }

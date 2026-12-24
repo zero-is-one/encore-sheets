@@ -1022,5 +1022,7 @@
   "backupFileThereBody": "Un fichier portant ce nom se trouve déjà ici. Cette sauvegarde le remplacera.",
   "backupFileThereReplace": "Remplacer",
   "backupPlaceTaken": "« {place} » enregistre déjà à cet endroit. Choisissez-en un autre.",
-  "importOtherNoteSetlistsLater": "Les setlists n’ont pas été ajoutées. Importez à nouveau la sauvegarde pour les ajouter."
+  "importOtherNoteSetlistsLater": "Les setlists n’ont pas été ajoutées. Importez à nouveau la sauvegarde pour les ajouter.",
+  "importOtherNoteSetlistsLater": "Les setlists n’ont pas été ajoutées. Importez à nouveau la sauvegarde pour les ajouter.",
+  "cloudBrowseFileFailed": "Impossible de télécharger {name}. {error}"
 }

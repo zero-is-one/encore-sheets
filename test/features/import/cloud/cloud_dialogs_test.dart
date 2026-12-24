@@ -67,7 +67,7 @@ class _SlowDrive implements CloudDrive {
 
   @override
   Future<List<CloudEntry>> list(CloudEntry? folder) async => [
-    for (final n in ['A', 'B', 'C']) CloudEntry(id: n, name: '$n.pdf'),
+    for (final n in ['A', 'B', 'C']) CloudEntry(id: n, name: '$n.pdf', size: 9),
   ];
 
   @override
@@ -267,6 +267,44 @@ void main() {
       expect(result(), isNull);
       expect(find.text('open'), findsOneWidget);
     }
+  });
+
+  testWidgets('a file that fails is named, the others are kept', (
+    tester,
+  ) async {
+    const account = CloudAccount(service: CloudService.webDav, name: 'anna');
+    final drive = _SlowDrive();
+    final result = await _launch<List<XFile>>(
+      tester,
+      (context) => browseCloud(context, account, drive: drive),
+    );
+    await tester.tap(find.text('Select all'));
+    await tester.pump();
+    await tester.tap(find.text('Import 3 files'));
+    await tester.pump();
+    drive.answers[0].complete(Uint8List(1));
+    await tester.pump();
+    drive.answers[1].completeError(
+      const CloudError(CloudProblem.status, status: 500),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Couldn’t download B.pdf.'), findsOneWidget);
+    expect(drive.asked, ['A', 'B']);
+
+    // Again: only what's missing, also when listed anew.
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import 3 files'));
+    await tester.pump();
+    expect(find.textContaining('Couldn’t download'), findsNothing);
+    drive.answers[2].complete(Uint8List(2));
+    await tester.pump();
+    drive.answers[3].complete(Uint8List(3));
+    await tester.pumpAndSettle();
+    expect(drive.asked, ['A', 'B', 'B', 'C']);
+    final files = result()!;
+    expect([for (final f in files) f.name], ['A.pdf', 'B.pdf', 'C.pdf']);
+    expect([for (final f in files) await f.length()], [1, 2, 3]);
   });
 
   testWidgets('a big window shows thumbnails, select all and search', (

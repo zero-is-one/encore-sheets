@@ -1022,5 +1022,7 @@
   "backupFileThereBody": "Există deja aici un fișier cu acest nume. Această copie de rezervă îl va înlocui.",
   "backupFileThereReplace": "Înlocuiește",
   "backupPlaceTaken": "„{place}” salvează deja acolo. Alege alt loc.",
-  "importOtherNoteSetlistsLater": "Setlisturile nu au fost adăugate. Importă din nou backupul pentru a le adăuga."
+  "importOtherNoteSetlistsLater": "Setlisturile nu au fost adăugate. Importă din nou backupul pentru a le adăuga.",
+  "importOtherNoteSetlistsLater": "Setlisturile nu au fost adăugate. Importă din nou backupul pentru a le adăuga.",
+  "cloudBrowseFileFailed": "{name} nu a putut fi descărcat. {error}"
 }

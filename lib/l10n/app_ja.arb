@@ -1022,5 +1022,7 @@
   "backupFileThereBody": "同じ名前のファイルがすでにあります。このバックアップに置き換えられます。",
   "backupFileThereReplace": "置き換える",
   "backupPlaceTaken": "「{place}」がすでにそこに保存しています。別の場所を選んでください。",
-  "importOtherNoteSetlistsLater": "セットリストは追加されていません。追加するには、バックアップをもう一度読み込んでください。"
+  "importOtherNoteSetlistsLater": "セットリストは追加されていません。追加するには、バックアップをもう一度読み込んでください。",
+  "importOtherNoteSetlistsLater": "セットリストは追加されていません。追加するには、バックアップをもう一度読み込んでください。",
+  "cloudBrowseFileFailed": "{name} をダウンロードできませんでした。{error}"
 }

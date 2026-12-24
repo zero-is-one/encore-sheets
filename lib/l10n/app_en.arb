@@ -12380,6 +12380,20 @@
       }
     }
   },
+  "cloudBrowseFileFailed": "Couldn’t download {name}. {error}",
+  "@cloudBrowseFileFailed": {
+    "description": "Cloud file browser: one of the ticked files could not be downloaded. {name} is its file name, {error} a plain sentence saying what went wrong.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sonata.pdf"
+      },
+      "error": {
+        "type": "String",
+        "example": "The server can’t be reached."
+      }
+    }
+  },
   "importOptionsTitle": "Import settings",
   "@importOptionsTitle": {
     "description": "Title of the Import Settings dialog, shown after picking files and before they are imported."

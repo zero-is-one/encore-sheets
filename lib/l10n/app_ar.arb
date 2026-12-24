@@ -1022,5 +1022,7 @@
   "backupFileThereBody": "يوجد ملف بهذا الاسم هنا بالفعل. ستحل هذه النسخة الاحتياطية محله.",
   "backupFileThereReplace": "استبدال",
   "backupPlaceTaken": "يحفظ «{place}» في هذا المكان بالفعل. اختر مكانًا آخر.",
-  "importOtherNoteSetlistsLater": "لم تُضف قوائم العزف. استورد النسخة الاحتياطية مرة أخرى لإضافتها."
+  "importOtherNoteSetlistsLater": "لم تُضف قوائم العزف. استورد النسخة الاحتياطية مرة أخرى لإضافتها.",
+  "importOtherNoteSetlistsLater": "لم تُضف قوائم العزف. استورد النسخة الاحتياطية مرة أخرى لإضافتها.",
+  "cloudBrowseFileFailed": "تعذّر تنزيل {name}. {error}"
 }

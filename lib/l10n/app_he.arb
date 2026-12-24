@@ -1022,5 +1022,7 @@
   "backupFileThereBody": "כבר יש כאן קובץ בשם הזה. הגיבוי הזה יחליף אותו.",
   "backupFileThereReplace": "החלפה",
   "backupPlaceTaken": "”{place}” כבר שומר לשם. יש לבחור מקום אחר.",
-  "importOtherNoteSetlistsLater": "הסטליסטים לא נוספו. יש לייבא את הגיבוי שוב כדי להוסיף אותם."
+  "importOtherNoteSetlistsLater": "הסטליסטים לא נוספו. יש לייבא את הגיבוי שוב כדי להוסיף אותם.",
+  "importOtherNoteSetlistsLater": "הסטליסטים לא נוספו. יש לייבא את הגיבוי שוב כדי להוסיף אותם.",
+  "cloudBrowseFileFailed": "לא ניתן היה להוריד את {name}. {error}"
 }

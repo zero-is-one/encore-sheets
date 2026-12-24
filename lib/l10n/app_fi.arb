@@ -1022,5 +1022,7 @@
   "backupFileThereBody": "Täällä on jo tämänniminen tiedosto. Tämä varmuuskopio korvaa sen.",
   "backupFileThereReplace": "Korvaa",
   "backupPlaceTaken": "”{place}” tallentaa jo sinne. Valitse toinen paikka.",
-  "importOtherNoteSetlistsLater": "Settilistoja ei lisätty. Lisää ne tuomalla varmuuskopio uudelleen."
+  "importOtherNoteSetlistsLater": "Settilistoja ei lisätty. Lisää ne tuomalla varmuuskopio uudelleen.",
+  "importOtherNoteSetlistsLater": "Settilistoja ei lisätty. Lisää ne tuomalla varmuuskopio uudelleen.",
+  "cloudBrowseFileFailed": "Tiedostoa {name} ei voitu ladata. {error}"
 }
