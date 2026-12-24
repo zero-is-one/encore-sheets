@@ -160,6 +160,47 @@ void main() {
     }
   });
 
+  test('empty slots swapped on one device stay so when it is renamed on '
+      'another', () async {
+    await d.on('a');
+    await gig([101]);
+    void slots(List<String> notes) => d.lib.saveSetlist(
+      d.lib.setlists.single.copyWith(
+        placeholders: [
+          for (final (i, n) in notes.indexed) (index: i + 1, note: n),
+        ],
+      ),
+    );
+    slots(['Pause', 'Encore']);
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    // The renaming is the older change, then the newer; the second time a
+    // note changes too.
+    for (final (renamedOn, swapped) in [
+      ('a', ['Encore', 'Pause']),
+      ('b', ['Pause', 'Encore, twice']),
+    ]) {
+      final name = 'Gig by $renamedOn';
+      for (final device in ['a', 'b']) {
+        await d.on(device);
+        device == renamedOn
+            ? d.lib.saveSetlist(d.lib.setlists.single.copyWith(name: name))
+            : slots(swapped);
+      }
+      for (final device in ['a', 'b', 'a', 'b']) {
+        await d.on(device);
+        await d.sync();
+      }
+      for (final device in ['a', 'b']) {
+        await d.on(device);
+        final list = d.lib.setlists.single;
+        expect(list.name, name, reason: device);
+        expect([for (final p in list.placeholders) p.note], swapped);
+      }
+    }
+  });
+
   test('it comes back between two places of the same score', () async {
     await d.on('a');
     await gig([101, 102]);

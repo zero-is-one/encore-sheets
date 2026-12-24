@@ -67,6 +67,12 @@ extension on Planner {
     );
   }
 
+  /// Whether [a] and [b] have the same scores and empty slots in the same
+  /// places, whatever the slots' notes.
+  bool _sameSequence(SideGroup a, SideGroup b) =>
+      contentKey([for (final e in a.entries) e['u']]) ==
+      contentKey([for (final e in b.entries) e['u']]);
+
   /// Setlist [a] here and [b] there with each piece from the side it's
   /// settled for (null: they have the same).
   SideGroup _merged(
@@ -93,7 +99,9 @@ extension on Planner {
         'notes': of(text ?? SyncSide.here).data['notes'] ?? '',
         for (final k in setlistPlace) k: ?placed.data[k],
         if (!identical(noted, from))
-          'entries': _slotNotesKept(from.entries, noted.entries, merged: true),
+          'entries': _sameSequence(a, b)
+              ? noted.entries
+              : _slotNotesKept(from.entries, noted.entries, merged: true),
       },
     );
   }
@@ -143,7 +151,7 @@ extension on Planner {
       final text = options.notes ? await from('text') : null;
       final slots = !options.notes
           ? null
-          : pa['slots'] == pb['slots'] && list == null
+          : pa['slots'] == pb['slots'] && _sameSequence(a, b)
           ? await from('slotOrder')
           : await from('slots');
       final place = await from('place');
