@@ -80,9 +80,9 @@ class InkCarrier {
     final by = now.by(aspect, on);
     return (
       page: over.page,
-      items: [
+      items: inkOnPage([
         for (final i in inkBetween(items, now.aspect, aspect)) i.moved(by),
-      ],
+      ], aspect),
     );
   }
 

@@ -179,9 +179,12 @@ extension _Select on _InkCanvasState {
       });
       return true;
     }
+    final moved = inkOnPage([
+      for (final i in _chosenInk) i.moved(by),
+    ], _aspect).iterator;
     widget.ink.setPage(widget.page, [
       for (final (n, i) in items.indexed)
-        _s.inkSelection.contains(n) ? i.moved(by) : i,
+        _s.inkSelection.contains(n) && moved.moveNext() ? moved.current : i,
     ]);
     return true;
   }

@@ -167,6 +167,59 @@ void main() {
       expect(ink.on(1), isEmpty);
     });
 
+    testWidgets('ink let go off the pages stays in reach on the last one', (
+      tester,
+    ) async {
+      s.tool = AnnotationTool.select;
+      final stroke = _item(InkKind.pen, const [
+        Offset(0.4, 0.5),
+        Offset(0.6, 0.5),
+      ]);
+      ink
+        ..add(0, _item(InkKind.pen, const [Offset(0.1, 0.1), Offset(0.2, 0.1)]))
+        ..add(0, stroke);
+      await pump(tester);
+      Future<void> drag(Offset from, List<Offset> to) async {
+        final g = await tester.startGesture(from);
+        for (final at in to) {
+          await g.moveTo(at);
+          await tester.pump();
+        }
+        await g.up();
+        await tester.pump();
+      }
+
+      // Under its own page.
+      final from = _on(_left, const Offset(0.5, 0.5));
+      await drag(from, [_on(_left, const Offset(0.5, 1.09))]);
+      expect(ink.on(0), hasLength(2));
+      expect(ink.on(0).last.points.first, _near(const Offset(0.4, 1)));
+      s.undo();
+      await tester.pump();
+      // Across the other page, into the margin past it.
+      await drag(from, [
+        _on(_right, const Offset(0.5, 0.5)),
+        _on(_right, const Offset(1.04, 0.5)),
+      ]);
+      expect(ink.on(0), hasLength(1));
+      expect(ink.on(1).single.points.first, _near(const Offset(0.9, 0.5)));
+      expect(ink.on(1).single.points.last, _near(const Offset(1.1, 0.5)));
+
+      // And a new stamp.
+      s
+        ..inkSelection = {}
+        ..tool = AnnotationTool.stamps
+        ..stamp = 'smufl:dynamicMF';
+      await tester.pump();
+      await drag(_on(_left, const Offset(0.5, 0.3)), [
+        _on(_left, const Offset(0.5, -0.08)),
+      ]);
+      final stamp = ink.on(0).last;
+      expect(stamp.kind, InkKind.stamp);
+      expect(stamp.boundsOn(ink.aspectOn(0)).center.dy, closeTo(0, 1e-6));
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets('a move the system takes back leaves both pages', (
       tester,
     ) async {

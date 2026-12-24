@@ -17,6 +17,19 @@ List<InkItem> inkFromLetter(List<InkItem> items, double aspect) =>
 List<InkItem> inkBetween(List<InkItem> items, double from, double to) =>
     _scaleDown(items, to / from);
 
+/// [items] let go on a page of [aspect], moved together so that their middle
+/// is on it: in the margin or between two pages they'd be out of reach.
+List<InkItem> inkOnPage(List<InkItem> items, double aspect) {
+  if (items.isEmpty) return items;
+  var r = items.first.boundsOn(aspect);
+  for (final i in items.skip(1)) {
+    r = r.expandToInclude(i.boundsOn(aspect));
+  }
+  final c = r.center;
+  final by = Offset(c.dx.clamp(0, 1), c.dy.clamp(0, 1)) - c;
+  return by == Offset.zero ? items : [for (final i in items) i.moved(by)];
+}
+
 List<InkItem> _scaleDown(List<InkItem> items, double k) => k == 1
     ? items
     : [for (final i in items) i.mapped((p) => Offset(p.dx, p.dy * k))];
