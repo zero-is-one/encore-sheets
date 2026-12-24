@@ -324,7 +324,8 @@ extension on Planner {
   }
 
   /// Tells [plan] which libraries what it changes was in ([keepLibraries]),
-  /// and the values its scores had ([keepCategoryValues]).
+  /// and the values each side's scores had ([keepCategoryValues],
+  /// [keepValuesUsed]).
   void _noteShelves() {
     for (final MapEntry(key: uid, value: ga) in here.libraries.entries) {
       final gb = there.libraries[uid];
@@ -338,7 +339,12 @@ extension on Planner {
     }
     for (final side in SyncSide.values) {
       final snap = _snap(side);
-      final had = plan.shelves[side]!..libraries.addAll(snap.libraries);
+      final had = plan.shelves[side]!
+        ..libraries.addAll(snap.libraries)
+        ..details.addAll({
+          for (final s in snap.scores.values)
+            s.uid: ?s.sections[ScoreSection.details],
+        });
       for (final op in plan.of(side).ops) {
         if (op case PutGroup(kind: GroupKind.library, :final group)) {
           final own = snap.libraries[group.uid];
@@ -351,12 +357,8 @@ extension on Planner {
             }
           }
         } else if (op case PutScore(:final score)) {
-          final own = snap.scores[score.uid]?.sections;
-          final v = own?[ScoreSection.groups];
+          final v = snap.scores[score.uid]?.sections[ScoreSection.groups];
           if (v != null) had.scores[score.uid] = librariesIn(v.data);
-          if (own?[ScoreSection.details] case final d?) {
-            had.details[score.uid] = d;
-          }
         } else if (op case PutGroup(kind: GroupKind.setlist, :final group)) {
           if (snap.setlists[group.uid] case final own?) {
             had.setlists[group.uid] = own;

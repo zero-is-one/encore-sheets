@@ -118,6 +118,7 @@ SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
   result.sharedCategories.addAll(plan.sharedCategories);
   keepLibraries(result);
   keepCategoryValues(result);
+  keepValuesUsed(result);
   for (final side in SyncSide.values) {
     final from = plan.of(side);
     final to = result.of(side);

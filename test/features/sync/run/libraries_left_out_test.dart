@@ -163,6 +163,77 @@ void main() {
     });
   });
 
+  group('a value a score still has stays in its category,', () {
+    List<String> values() => d.lib.categoriesOf(mine).single.values;
+
+    test('also when it was renamed and the score is left out', () async {
+      await sorted();
+      await d.on('a');
+      d.lib.renameCategoryValue(mine, sort, 'Piano', 'Keys');
+      final LeftOut there = (
+        side: SyncSide.there,
+        lane: Lane.details,
+        uid: d.score.uid,
+      );
+      await d.sync(leftOut: [there]);
+      // Nothing more to do but for that.
+      final s = await d.sync(leftOut: [there]);
+      expect(s.report, (here: 0, there: 0, kept: 0));
+      await d.on('b');
+      await d.sync();
+      expect(d.score.valuesIn(sort), ['Piano']);
+      expect(values(), unorderedEquals(['Keys', 'Piano']));
+
+      await d.on('a');
+      await d.sync();
+      await d.on('b');
+      await d.sync(
+        leftOut: [(side: SyncSide.here, lane: Lane.details, uid: d.score.uid)],
+      );
+      expect(d.score.valuesIn(sort), ['Piano']);
+      expect(values(), unorderedEquals(['Keys', 'Piano']));
+      await everywhere((name) {
+        expect(d.score.valuesIn(sort), ['Keys'], reason: name);
+        expect(values(), ['Keys'], reason: name);
+      });
+    });
+
+    test('also when the score was deleted and that is left out', () async {
+      await sorted();
+      await d.on('a');
+      final uid = d.score.uid;
+      d.lib
+        ..trashScores([d.score.id])
+        ..deleteCategoryValue(mine, sort, 'Piano')
+        ..addCategoryValue(mine, sort, 'Tuba');
+      await d.sync();
+      await d.on('b');
+      await d.sync(
+        leftOut: [(side: SyncSide.here, lane: Lane.trash, uid: uid)],
+      );
+      expect(d.score.valuesIn(sort), ['Piano']);
+      expect(values(), unorderedEquals(['Tuba', 'Piano']));
+      await d.sync();
+      expect(values(), ['Tuba']);
+    });
+
+    for (final rule in [MergeRule.newest, MergeRule.alwaysOther]) {
+      test('also when details are not synced (${rule.name})', () async {
+        await sorted();
+        await d.on('a');
+        d.lib.renameCategoryValue(mine, sort, 'Piano', 'Keys');
+        await d.sync();
+        await d.on('b');
+        final o = noDetails.copyWith(rule: rule);
+        for (var i = 0; i < 2; i++) {
+          await d.sync(options: o);
+          expect(d.score.valuesIn(sort), ['Piano']);
+          expect(values(), unorderedEquals(['Keys', 'Piano']));
+        }
+      });
+    }
+  });
+
   test('a value taken off a score goes when libraries are never '
       'synced', () async {
     await d.on('a');

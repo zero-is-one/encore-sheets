@@ -277,7 +277,7 @@ class OtherPages {
 }
 
 /// The libraries a side has before a sync, what's in them of the scores and
-/// setlists it changes there, and those scores' details, by uid.
+/// setlists it changes there, and all its scores' details, by uid.
 class Shelves {
   final Map<String, SideGroup> libraries = {};
   final Map<String, SectionValue> details = {};

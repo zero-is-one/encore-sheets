@@ -149,6 +149,7 @@ class Planner {
     _noteShelves();
     if (options.groups) keepLibraries(plan);
     keepCategoryValues(plan);
+    keepValuesUsed(plan);
     _filesAndStamps();
     return plan;
   }
