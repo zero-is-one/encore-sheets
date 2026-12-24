@@ -14,7 +14,7 @@ extension _Edits on _SetlistDropdownState {
       _saving = false;
     }
     _update(() {
-      if (open >= 0) _openSlot = open;
+      _openSlot = open;
       if (_selected case final selected?) {
         _selected = {
           for (final s in selected)
@@ -98,17 +98,83 @@ extension _Edits on _SetlistDropdownState {
     _rearrange(rest);
   }
 
-  /// Takes the pieces at [slots] out of the setlist (never the open one),
-  /// with an Undo toast that puts the setlist back as it was. The toast
-  /// goes when the setlist changes again: Undo would take that back too.
+  /// Takes the pieces at [slots] out of the setlist, with an Undo toast
+  /// that puts the setlist back as it was. Without the open one, the reader
+  /// moves on; with no other left, it reads that score on its own.
   void _remove(Iterable<int> slots) {
-    final drop = {...slots}..remove(_openSlot);
+    final drop = {...slots};
     if (drop.isEmpty) return;
-    final before = _setlist;
-    _rearrange([
-      for (final s in _slots)
-        if (!drop.contains(s)) s,
-    ]);
+    final (before, open) = (_setlist, _openSlot);
+    final score = Library.shared.tryById(_openId);
+    _drop(drop);
+    showUndoToast(
+      context,
+      context.l10n.setlistPiecesRemoved(drop.length),
+      () => Library.shared.saveSetlist(before),
+      until: _untilChanged(),
+    );
+    if (!drop.contains(open) || _moveOn(open, drop) || score == null) return;
+    replaceReader(context, score, page: widget.page, instant: true);
+  }
+
+  /// Moves score [id] to the Trash and takes it out of the setlist, every
+  /// time it comes, with the pieces of it if it's a book (they go to the
+  /// Trash too). Undo puts all of it back. If the open piece went, the
+  /// reader moves on; with no other left, to the library.
+  void _delete(int id) {
+    final library = Library.shared;
+    final book = library.liveScore(id);
+    final gone = {
+      id,
+      if (book != null && !book.isItem)
+        for (final s in library.scores)
+          if (s.isItem && s.parent == book.uid) s.id,
+    };
+    final (before, open) = (_setlist, _openSlot);
+    final drop = {
+      for (final (slot, x) in before.scoreIds.indexed)
+        if (gone.contains(x)) slot,
+    };
+    _drop(drop);
+    trashScoresWithUndo(
+      context,
+      {id},
+      openTrash: library.scores.any((s) => !gone.contains(s.id)),
+      onUndo: () => library.saveSetlist(before),
+      until: _untilChanged(),
+    );
+    // An open piece taken out of the setlist before has no slot in it.
+    if (!drop.contains(open) && !gone.contains(_openId)) return;
+    if (!_moveOn(open < 0 ? widget.slot : open, drop)) leaveForLibrary(context);
+  }
+
+  void _drop(Set<int> slots) => _rearrange([
+    for (final s in _slots)
+      if (!slots.contains(s)) s,
+  ]);
+
+  /// The open piece, at slot [open] before those at [dropped] were taken
+  /// out, is gone: reads the one after it, or the last one before it. False
+  /// if there's none.
+  bool _moveOn(int open, Set<int> dropped) {
+    final at = open - dropped.where((s) => s < open).length;
+    final setlist = _setlist;
+    final next = setlist.entryFrom(at);
+    if (next == null) return false;
+    replaceReader(
+      context,
+      next.score,
+      setlist: setlist,
+      setlistSlot: next.slot,
+      continuing: true,
+      direction: next.slot >= at ? 1 : -1,
+    );
+    return true;
+  }
+
+  /// An Undo toast goes when the setlist, as it is now, changes again: Undo
+  /// would take that back too.
+  ToastStale _untilChanged() {
     final library = Library.shared;
     final after = _setlist;
     bool stale() {
@@ -117,11 +183,6 @@ extension _Edits on _SetlistDropdownState {
           !listEquals(now?.scoreIds, after.scoreIds);
     }
 
-    showUndoToast(
-      context,
-      context.l10n.setlistPiecesRemoved(drop.length),
-      () => library.saveSetlist(before),
-      until: (on: library, stale: stale),
-    );
+    return (on: library, stale: stale);
   }
 }

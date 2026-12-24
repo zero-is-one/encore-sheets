@@ -89,13 +89,11 @@ class SetlistPieceSelectBar extends StatelessWidget {
   final ValueChanged<Rect> onAddTo;
   final VoidCallback onEdit;
 
-  /// Null while only the open piece is selected: it can't be removed.
-  final VoidCallback? onRemove;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final remove = onRemove;
     return _Bar(
       child: Row(
         children: [
@@ -129,7 +127,7 @@ class SetlistPieceSelectBar extends StatelessWidget {
               icon: TablerIcons.playlist_x,
               label: l10n.commonRemove,
               color: EncoreColors.rose,
-              onTap: remove,
+              onTap: onRemove,
             ),
           ),
         ],

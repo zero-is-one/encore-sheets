@@ -133,14 +133,14 @@ class Setlist {
       >();
 
   /// Resume on the stored slot, or the closest remaining entry after it.
-  ({int slot, Score score})? get resumeEntry => _entryFrom(position - 1);
+  ({int slot, Score score})? get resumeEntry => entryFrom(position - 1);
 
   /// Where playing it from the top starts.
-  ({int slot, Score score})? get firstEntry => _entryFrom(0);
+  ({int slot, Score score})? get firstEntry => entryFrom(0);
 
   /// The first entry from [slot] on whose PDF is here, else the last one
   /// before it. With no PDF here at all, the entry at [slot].
-  ({int slot, Score score})? _entryFrom(int slot) {
+  ({int slot, Score score})? entryFrom(int slot) {
     final entries = availableEntries;
     if (entries.isEmpty) return null;
     bool here(({int slot, Score score}) e) => !Library.isMissing(e.score);

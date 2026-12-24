@@ -317,23 +317,25 @@ void main() {
     expect((calls.tabs.single as Score).title, 'Für Elise');
   });
 
-  testWidgets('no Delete on another row of the score being read', (
-    tester,
-  ) async {
-    final ids = _setlist.scoreIds;
-    final twice = _setlist.copyWith(scoreIds: [ids[0], ids[1], ids[0]]);
-    Library.shared.saveSetlist(twice);
-    await _pump(tester, slot: 0, setlist: twice);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(ScoreListRow).at(2),
-        matching: find.byTooltip('More'),
-      ),
-    );
-    await tester.pump();
-    expect(find.text('Duplicate'), findsOneWidget);
-    expect(find.text('Delete'), findsNothing);
-  });
+  testWidgets(
+    'the score being read can be removed and deleted, on any row of it',
+    (tester) async {
+      final ids = _setlist.scoreIds;
+      final twice = _setlist.copyWith(scoreIds: [ids[0], ids[1], ids[0]]);
+      Library.shared.saveSetlist(twice);
+      await _pump(tester, slot: 0, setlist: twice);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ScoreListRow).at(2),
+          matching: find.byTooltip('More'),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Duplicate'), findsOneWidget);
+      expect(find.text('Remove from setlist'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
+    },
+  );
 
   testWidgets('Next passes over a piece whose PDF is missing', (tester) async {
     late Directory dir;

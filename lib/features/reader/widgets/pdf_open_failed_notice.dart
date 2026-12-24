@@ -8,10 +8,8 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/window_mode.dart';
-import '../../library/empty_library_screen.dart';
 import '../browse/delete_with_undo.dart';
-import '../open_reader.dart';
-import '../reader_models.dart';
+import 'leave_for_library.dart';
 
 /// Shown in place of a score whose PDF won't open (damaged, password
 /// protected, or still copying from another device), laid out like the
@@ -28,23 +26,6 @@ class PdfOpenFailedNotice extends StatelessWidget {
   final Score score;
   final VoidCallback onRetry;
 
-  /// Leaves this score for the library: another score's reader, with the
-  /// Scores list open, or the first-import screen when there's none.
-  void _openLibrary(BuildContext context) {
-    final library = Library.shared;
-    bool other(Score s) => s.id != score.id && !library.isTrashed(s.id);
-    final next =
-        library.visibleScores.where(other).firstOrNull ??
-        library.scores.where(other).firstOrNull;
-    if (next != null) {
-      replaceReader(context, next, instant: true, pop: ReaderPop.scores);
-      return;
-    }
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const EmptyLibraryScreen()),
-    );
-  }
-
   Future<void> _remove(BuildContext context) async {
     final l10n = context.l10n;
     final ok = await confirmDestructive(
@@ -56,7 +37,7 @@ class PdfOpenFailedNotice extends StatelessWidget {
     if (!ok || !context.mounted) return;
     // The library may be empty now, or the next PDF not open either.
     trashScoresWithUndo(context, [score.id], openTrash: false);
-    _openLibrary(context);
+    leaveForLibrary(context, from: score);
   }
 
   @override
@@ -113,7 +94,7 @@ class PdfOpenFailedNotice extends StatelessWidget {
                       AmberButton(
                         label: l10n.scorePdfOpenLibrary,
                         icon: TablerIcons.books,
-                        onTap: () => _openLibrary(context),
+                        onTap: () => leaveForLibrary(context, from: score),
                       ),
                     ],
                   ),

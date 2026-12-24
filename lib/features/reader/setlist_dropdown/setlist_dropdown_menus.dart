@@ -83,19 +83,16 @@ extension _Menus on _SetlistDropdownState {
         _go(slot, page: 0);
       },
       onSelect: _canEdit ? (_) => _setSelecting(true, slot) : null,
-      onRemove: _canEdit && slot != _openSlot
+      onRemove: _canEdit
           ? (_) {
               _closeMenu();
               _remove([slot]);
             }
           : null,
-      // Not for the score being read, which may be in the setlist twice.
-      onDelete: !menu.scoreIds.contains(_openId)
-          ? (id) {
-              _closeMenu();
-              trashScoresWithUndo(context, {id});
-            }
-          : null,
+      onDelete: (id) {
+        _closeMenu();
+        _delete(id);
+      },
     );
   }
 
