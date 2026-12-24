@@ -7,6 +7,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/library/library.dart';
 import '../../core/library/library_import.dart';
+import '../../core/library/pdf_pages.dart';
 import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
 import '../../core/models/setlist_rearrange.dart';
@@ -116,7 +117,8 @@ Future<Uint8List> setlistPackage(Setlist l) async {
 
 /// Opens a `.encorescore` or `.encoresetlist` file: its scores join the
 /// library with their ink and marks (and the setlist, if any). Returns
-/// the new scores. All or nothing: when it fails part way, the scores
+/// the new scores. Throws a [FormatException] when it's damaged or has
+/// nothing to add. All or nothing: when it fails part way, the scores
 /// already added go again, so opening the file once more doesn't add them
 /// twice. The same, with none returned, when [cancelled] says to stop.
 Future<List<Score>> importPackage(
@@ -143,7 +145,7 @@ Future<List<Score>?> _importPackage(
   List<int> ids,
   bool Function() cancelled,
 ) async {
-  final a = ZipDecoder().decodeBytes(bytes);
+  final a = ZipDecoder().decodeBytes(bytes, verify: true);
   Map<String, Object?> json(String name) {
     final f = a.findFile(name);
     if (f == null) return const {};
@@ -165,6 +167,24 @@ Future<List<Score>?> _importPackage(
         }.toList()
       : [''];
   prefixes.sort((x, y) => _index(x).compareTo(_index(y)));
+  // Before anything is added: a damaged file adds nothing.
+  final pages = <String, int>{};
+  for (final p in prefixes) {
+    final pdf = a.findFile('${p}score.pdf');
+    if (pdf == null) continue;
+    if (cancelled()) return null;
+    final count = (await checkPdf(pdf.content)).pages;
+    if (count == null) throw FormatException('Damaged file: ${pdf.name}');
+    pages[p] = count;
+  }
+  final setlist = switch (info['setlist']) {
+    final Map<Object?, Object?> l => Setlist.fromJson(l.cast()),
+    _ => null,
+  };
+  // A setlist without scores can be shared too.
+  if (pages.isEmpty && (setlist == null || setlist.scoreIds.isNotEmpty)) {
+    throw const FormatException('No scores in the file');
+  }
   final added = <Score>[];
   final idMap = <int, int>{};
   // Each score's uid in the file, and its uid here.
@@ -182,6 +202,7 @@ Future<List<Score>?> _importPackage(
       Uint8List.fromList(pdf.content as List<int>),
       fileName: '${meta.title}.pdf',
       title: meta.title,
+      pages: pages[p],
     );
     ids.add(made.id);
     final full = made.copyWith(
@@ -240,8 +261,7 @@ Future<List<Score>?> _importPackage(
       }
     }
   }
-  if (info['setlist'] case final Map<Object?, Object?> l) {
-    final s = Setlist.fromJson(l.cast());
+  if (setlist case final s?) {
     // Without the scores that didn't come, and their places.
     final came = s.rearranged([
       for (final (slot, id) in s.scoreIds.indexed)
