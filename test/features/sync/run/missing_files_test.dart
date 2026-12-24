@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -335,6 +336,33 @@ void main() {
       await on('a');
       await cloud(drive, searching);
       oneScore();
+    });
+
+    test('for a device that never had it, once another has said it is '
+        'gone', () async {
+      await on('b');
+      await cloud(drive);
+      // Settled: nothing more to say.
+      final said = drive.files['library.json']!.bytes;
+      await cloud(drive);
+      expect(drive.files['library.json']!.bytes, said);
+      await on('c');
+      await cloud(drive, searching);
+      oneScore();
+      final title = Library.shared.scores.single.title;
+      for (final name in ['b', 'a']) {
+        await on(name);
+        await cloud(drive);
+        oneScore();
+        expect(Library.shared.scores.single.title, title);
+      }
+      expect(
+        utf8.decode(drive.files['library.json']!.bytes),
+        isNot(contains('"lost"')),
+      );
+      // One PDF, where the user put it.
+      expect(inFolder(drive, 'scores'), isEmpty);
+      expect(drive.files.keys, contains('Renamed.pdf'));
     });
 
     test('once another device has said it is gone', () async {
