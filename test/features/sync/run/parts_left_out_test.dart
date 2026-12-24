@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,6 +43,66 @@ void main() {
       expect(d.score.rating, 4, reason: name);
       expect(ink!['0'], hasLength(1), reason: name);
       expect(ink['layers'], isNull, reason: name);
+    }
+  });
+
+  test('markings left out stay on their music when a piece starts on another '
+      'page elsewhere', () async {
+    final all = Devices.usual;
+    await d.on('a');
+    final book = await d.import();
+    ScoreMarks.of(book.id)
+      ..bookmarks.add(
+        Bookmark(
+          title: 'Waltz',
+          start: 0,
+          end: 2,
+          color: markColors.first,
+          ownItem: true,
+        ),
+      )
+      ..changed();
+    int piece() => d.byTitle('Waltz').id;
+    List<String> inked() => [
+      for (final e in (AppStorage.read('ink/${piece()}') ?? const {}).entries)
+        if (int.tryParse(e.key) != null && (e.value! as List).isNotEmpty) e.key,
+    ];
+    await d.sync(options: all);
+    await d.on('b');
+    await d.sync(options: all);
+    AppStorage.write('ink/${piece()}', {
+      '1': [
+        {
+          'k': 'pen',
+          'l': 0,
+          'c': 4278190080,
+          'w': 2.0,
+          'p': [0.1, 0.1, 0.2, 0.2],
+        },
+      ],
+    });
+    ScoreMarks.of(piece())
+      ..angles[1] = 2
+      ..changed();
+    final some = all.copyWith(details: false, annotations: false);
+    await d.sync(options: some);
+
+    await d.on('a');
+    final marks = ScoreMarks.of(d.lib.scores.firstWhere((s) => !s.isItem).id);
+    marks.bookmarks.single.start = 1;
+    marks.changed();
+    await d.sync(options: some);
+    await d.on('b');
+    await d.sync(options: some);
+    expect(d.byTitle('Waltz').from, 1);
+    expect(inked(), ['0']);
+    expect(ScoreMarks.of(piece()).angles, {0: 2});
+    for (final name in ['b', 'a', 'b']) {
+      await d.on(name);
+      await d.sync(options: all);
+      expect(d.byTitle('Waltz').from, 1, reason: name);
+      expect(inked(), ['0'], reason: name);
+      expect(ScoreMarks.of(piece()).angles, {0: 2}, reason: name);
     }
   });
 
