@@ -78,7 +78,8 @@ class MsbSource implements OtherAppSource {
   final existing = <String, Score>{};
 
   /// What the library's score no longer holds the PDF of, its pages
-  /// changed: stored files (by SHA-1) and built songs (by fingerprint).
+  /// changed: stored files (by SHA-1) and built songs (by their score's
+  /// uid).
   final _changed = <String>{};
   final plans = <int, MsPlan>{};
 
@@ -124,21 +125,94 @@ class MsbSource implements OtherAppSource {
       }
     }
     for (final song in ms.songs) {
-      final plan = plans[song.id] = planSong(song, stored, users);
-      if (_existing(plan, song) case final score?) {
+      plans[song.id] = planSong(song, stored, users);
+    }
+    final built = _builtScores();
+    for (final song in ms.songs) {
+      final plan = plans[song.id]!;
+      if (built[song.id] ?? _existing(plan, song) case final score?) {
         duplicates[song.id] = score;
         fingerprints.look(score);
         if (plan case MsBuilt(:final fingerprint)) {
-          final made = fingerprints.madePdf(fingerprint);
+          final made = fingerprints.madePdf(fingerprint, score);
           // Imported before that was remembered: pages edited since count.
           if (made == null
               ? _pagesEdited(score)
               : !await fingerprints.stillHolds(score, made)) {
-            _changed.add(fingerprint);
+            _changed.add(score.uid);
           }
         }
       }
     }
+  }
+
+  /// The library's scores for the songs put together from files, by song
+  /// id. Songs may be made of the same files: each has a score of its own.
+  Map<int, Score> _builtScores() {
+    final found = <int, Score>{};
+    final sameFiles = <String, List<MsSong>>{};
+    for (final song in ms.songs) {
+      if (plans[song.id] case MsBuilt(:final fingerprint)) {
+        (sameFiles[fingerprint] ??= []).add(song);
+      }
+    }
+    for (final MapEntry(key: fingerprint, value: songs) in sameFiles.entries) {
+      void match(Iterable<MsSong> some, Score? score) {
+        final left = [
+          for (final s in some)
+            if (!found.containsKey(s.id)) s,
+        ];
+        // Songs that can't be told apart: no guessing.
+        if (score == null || left.length != 1) return;
+        if (songs.any((s) => found[s.id]?.id == score.id)) return;
+        found[left.single.id] = score;
+      }
+
+      for (final s in songs) {
+        match([s], fingerprints.known(_idKey(fingerprint, s)));
+      }
+      Iterable<MsSong> titled(String title) => songs.where(
+        (s) => s.title.trim().toLowerCase() == title.trim().toLowerCase(),
+      );
+      for (final s in songs) {
+        match(titled(s.title), fingerprints.known(_titleKey(fingerprint, s)));
+      }
+      // Imported before each song was remembered.
+      if (fingerprints.known(fingerprint) case final last?) {
+        match(songs.length == 1 ? songs : titled(last.title), last);
+      }
+    }
+    return found;
+  }
+
+  static String _idKey(String fingerprint, MsSong song) =>
+      '$fingerprint id ${song.id}';
+  static String _titleKey(String fingerprint, MsSong song) =>
+      '$fingerprint title ${song.title.trim().toLowerCase()}';
+
+  /// Remembers [score] as [song]'s, put together as [plan] says into a PDF
+  /// with SHA-1 [made] (null: not known).
+  void rememberBuilt(MsSong song, MsBuilt plan, Score score, {String? made}) =>
+      fingerprints.remember(
+        plan.fingerprint,
+        score,
+        made: made,
+        also: [
+          _idKey(plan.fingerprint, song),
+          _titleKey(plan.fingerprint, song),
+        ],
+      );
+
+  /// [rememberBuilt] for a score the library already had, unless it is.
+  void rememberFound(MsSong song, Score had) {
+    final plan = plans[song.id];
+    if (plan is! MsBuilt) return;
+    final f = plan.fingerprint;
+    if (fingerprints.known(_idKey(f, song))?.id == had.id &&
+        fingerprints.known(_titleKey(f, song))?.id == had.id) {
+      return;
+    }
+    rememberBuilt(song, plan, had, made: fingerprints.madePdf(f, had));
   }
 
   /// Whether the pages of [score] were edited since it was added, which
@@ -168,12 +242,12 @@ class MsbSource implements OtherAppSource {
   /// Whether the pages of [had], the library's score for [plan], were
   /// changed, up to now.
   bool pagesChanged(MsPlan? plan, Score had) =>
-      fingerprints.movedSince(had) || _pagesChanged(plan);
+      fingerprints.movedSince(had) || _pagesChanged(plan, had);
 
-  bool _pagesChanged(MsPlan? plan) => switch (plan) {
+  bool _pagesChanged(MsPlan? plan, Score had) => switch (plan) {
     MsItem() => inChangedBook(plan),
     MsWhole(:final stored) => _changed.contains(stored.sha),
-    MsBuilt(:final fingerprint) => _changed.contains(fingerprint),
+    MsBuilt() => _changed.contains(had.uid),
     MsMissing() || null => false,
   };
 
@@ -188,9 +262,10 @@ class MsbSource implements OtherAppSource {
         itemTitle(song, f).trim().toLowerCase(),
   };
 
-  /// The library's score for [plan], [song]'s, if it has one.
+  /// The library's score for [plan], [song]'s, if it has one (a built
+  /// one's: see [_builtScores]).
   Score? _existing(MsPlan plan, MsSong song) => switch (plan) {
-    MsMissing() => null,
+    MsMissing() || MsBuilt() => null,
     MsWhole(:final stored) => existing[stored.sha],
     MsItem(:final file, :final stored, :final from, :final to) =>
       switch (existing[stored.sha]) {
@@ -207,7 +282,6 @@ class MsbSource implements OtherAppSource {
         ),
         null => null,
       },
-    MsBuilt(:final fingerprint) => fingerprints.known(fingerprint),
   };
 
   OtherAppBackup backup(String name) {

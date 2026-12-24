@@ -8,6 +8,7 @@ import 'package:encore_sheets/features/import/other_apps/mobilesheets/msb_source
 import 'package:encore_sheets/features/import/other_apps/other_app.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -64,6 +65,99 @@ void main() {
       final s = library.scores.singleWhere((s) => s.title == title);
       expect(s.composer, '', reason: title);
     }
+  });
+
+  group('songs made of the same files', () {
+    var run = 0;
+
+    /// A backup of a song called each of [titles], all made of the same
+    /// two files and with a bookmark named after its place.
+    Future<String> backup(List<String> titles) async {
+      final f = MsbFixture(await _dir.createTemp('fx'));
+      final a = await fixturePdf(1, label: 'Same A$run');
+      final b = await fixturePdf(1, label: 'Same B$run');
+      for (final (i, title) in titles.indexed) {
+        final song = f.song(title);
+        f
+          ..file(song, 'a.pdf', bytes: i == 0 ? a : null)
+          ..file(song, 'b.pdf', bytes: i == 0 ? b : null)
+          ..bookmark(song, 'Mark $i', 0);
+      }
+      return f.write();
+    }
+
+    Future<OtherAppResult> import(String path) async {
+      final backup = await openMobileSheetsBackup(path, name: 'x', temp: _dir);
+      final result = await backup.source!.run(
+        const OtherAppChoices(
+          parts: {OtherAppPart.scores, OtherAppPart.bookmarks},
+        ),
+        progress: (_) {},
+        cancelled: () => false,
+      );
+      await backup.source!.dispose();
+      return result;
+    }
+
+    /// The bookmarks of each score called one of [titles], in order.
+    List<List<String>> marks(Set<String> titles) => [
+      for (final s in Library.shared.scores)
+        if (titles.contains(s.title))
+          [for (final b in ScoreMarks.of(s.id).bookmarks) b.title],
+    ];
+
+    setUp(() => run++);
+
+    for (final titles in [
+      ['For Ann', 'For Bob'],
+      ['Twin', 'Twin'],
+    ]) {
+      test('keep their own marks imported again: $titles', () async {
+        final path = await backup(titles);
+        expect((await import(path)).scores, 2);
+        final was = marks(titles.toSet());
+        expect(
+          was,
+          unorderedEquals([
+            ['Mark 0'],
+            ['Mark 1'],
+          ]),
+        );
+        final again = await import(path);
+        expect(again.scores, 0);
+        expect(again.duplicates, 2);
+        expect(marks(titles.toSet()), was);
+      });
+    }
+
+    test('imported by an earlier version', () async {
+      final path = await backup(['Old one', 'Old two']);
+      await import(path);
+      // It remembered the last one only.
+      final doc = AppStorage.read('import-sources')!
+        ..removeWhere(
+          (k, _) =>
+              k.contains(' id ') ||
+              k.contains(' title ') ||
+              RegExp(r' pdf .').hasMatch(k),
+        );
+      AppStorage.write('import-sources', doc);
+      final first = await import(path);
+      // The one not remembered comes in once more, and never again.
+      expect((first.scores, first.duplicates), (1, 1));
+      expect(marks({'Old two'}), [
+        ['Mark 1'],
+      ]);
+      final second = await import(path);
+      expect((second.scores, second.duplicates), (0, 2));
+      expect(marks({'Old two'}), [
+        ['Mark 1'],
+      ]);
+      expect(marks({'Old one'}), [
+        ['Mark 0'],
+        ['Mark 0'],
+      ]);
+    });
   });
 
   test('a layer hidden in MobileSheets comes in hidden', () async {

@@ -131,15 +131,30 @@ class ImportFingerprints {
     }
   }
 
-  /// The SHA-1 of the PDF put together from [fingerprint], when it was
-  /// remembered (null: imported before it was).
-  String? madePdf(String fingerprint) => _uids['$fingerprint pdf'];
+  /// The SHA-1 of the PDF put together from [fingerprint] for [score], when
+  /// it was remembered (null: imported before it was).
+  String? madePdf(String fingerprint, Score score) =>
+      _uids['$fingerprint pdf ${score.uid}'] ??
+      // Before several scores could be made from one.
+      (_uids[fingerprint] == score.uid ? _uids['$fingerprint pdf'] : null);
 
   /// Remembers that [score] was made from [fingerprint]; put together from
-  /// it, also the SHA-1 of the PDF that [made].
-  void remember(String fingerprint, Score score, {String? made}) {
-    _uids[fingerprint] = score.uid;
-    if (made != null) _uids['$fingerprint pdf'] = made;
+  /// it, also the SHA-1 of the PDF that [made]. [also]: other names to
+  /// find it by, where several scores are made from one fingerprint.
+  void remember(
+    String fingerprint,
+    Score score, {
+    String? made,
+    List<String> also = const [],
+  }) {
+    for (final key in [fingerprint, ...also]) {
+      _uids[key] = score.uid;
+    }
+    if (made != null) {
+      _uids['$fingerprint pdf'] = _uids['$fingerprint pdf ${score.uid}'] = made;
+    } else {
+      _uids.remove('$fingerprint pdf');
+    }
     AppStorage.write(_doc, Map.of(_uids));
   }
 }

@@ -63,6 +63,7 @@ class MsbImportJob {
         // own parts goes onto it.
         result.duplicates++;
         scores[song.id] = had.id;
+        source.rememberFound(song, had);
         if (choices.perScore) {
           try {
             await _onExisting(song, had);
@@ -279,8 +280,9 @@ class MsbImportJob {
             from: OtherApp.mobileSheets.name,
           ),
         );
-        source.fingerprints.remember(
-          plan.fingerprint,
+        source.rememberBuilt(
+          song,
+          plan,
           score,
           made: await ImportFingerprints.ofAsync([built.pdf]),
         );
