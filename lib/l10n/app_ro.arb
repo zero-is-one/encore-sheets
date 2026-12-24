@@ -902,7 +902,6 @@
   "syncLogFinished": "Sincronizare încheiată cu succes",
   "syncLogImported": "S-a creat o partitură din {name}, găsit în folder",
   "syncLogKeptParent": "{title} a fost păstrată: piesele create din ea încă o folosesc",
-  "syncLogHeldBook": "„{book}” nu se sincronizează: paginile diferă între cele două părți, iar unele dintre piesele sale sunt doar pe o parte ({side}): {pieces}. Șterge acolo aceste piese, sincronizează, apoi creează-le din nou.",
   "syncLogMatched": "{title} e aceeași piesă în ambele părți",
   "syncLogNoPdf": "{title} a fost omisă: PDF-ul ei nu e în backup",
   "syncLogReading": "Se citește biblioteca ({side})",

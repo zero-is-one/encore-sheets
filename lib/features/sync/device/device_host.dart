@@ -228,7 +228,6 @@ class DeviceHost extends ChangeNotifier {
         't': 'event',
         'k': e.kind.name,
         'n': e.name,
-        if (e.pieces.isNotEmpty) 'pieces': e.pieces,
         if (e.side case final side?) 's': side.name,
         if (e.lane case final lane?) 'l': lane.name,
         'i': e.index,

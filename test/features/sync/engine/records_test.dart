@@ -1,0 +1,128 @@
+import 'package:encore_sheets/features/sync/engine/records.dart';
+import 'package:encore_sheets/features/sync/model/item_record.dart';
+import 'package:encore_sheets/features/sync/model/snapshot.dart';
+import 'package:encore_sheets/features/sync/model/sync_plan.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  ItemRecord r(String fp, int at, [List<String> over = const []]) =>
+      ItemRecord(fp: fp, at: at, over: over);
+
+  test('the version made knowing the other is taken, else the later', () {
+    final knew = pick(r('new', 1, ['old']), r('old', 9));
+    expect((knew.first, knew.clash), (true, false));
+    // Later than what it replaced, for devices that only know that.
+    expect(knew.record.at, 10);
+    final apart = pick(r('x', 3), r('y', 5));
+    expect((apart.first, apart.clash), (false, true));
+    expect(apart.record.over, ['x']);
+    // The same whichever side works it out, also at one moment.
+    for (final (a, b) in [
+      (r('x', 3), r('y', 3)),
+      (r('', 3), r('y', 3)),
+      (r('x', 3, ['z']), r('x', 7, ['w'])),
+    ]) {
+      expect(pick(a, b).record.sameAs(pick(b, a).record), isTrue);
+    }
+    expect(pick(r('', 3), r('y', 3)).record.fp, 'y');
+  });
+
+  test('a change is dated after what it replaced, a removal is told of', () {
+    final first = dated({'t/a': 'A', 't/b': 'B'}, null, (_) => 10);
+    final now = dated({'t/a': 'A!'}, first, (_) => 4);
+    expect(now['t/a']!.at, 11);
+    expect(now['t/a']!.over, [first['t/a']!.fp]);
+    expect((now['t/b']!.gone, now['t/b']!.at), (true, 11));
+    // Nothing changed: the same records.
+    expect(dated({'t/a': 'A!'}, now, (_) => 99), same(now));
+    final forgot = dated({}, first, (_) => 20, forget: (_, _) => true);
+    expect(forgot, isEmpty);
+  });
+
+  test('taking something out of an arrangement does not rearrange it', () {
+    final first = dated(
+      {
+        'order': ['a', 'b', 'c'],
+      },
+      null,
+      (_) => 1,
+    );
+    final less = dated(
+      {
+        'order': ['a', 'c', 'd'],
+      },
+      first,
+      (_) => 5,
+    );
+    expect((less['order']!.fp, less['order']!.at), (first['order']!.fp, 1));
+    expect(less['order']!.order, ['a', 'c', 'd']);
+    final moved = dated(
+      {
+        'order': ['c', 'a', 'b'],
+      },
+      first,
+      (_) => 5,
+    );
+    expect(moved['order']!.at, 5);
+    expect(arranged(['c', 'a'], ['a', 'b', 'c'], {'a', 'b', 'c'}), [
+      'c',
+      'a',
+      'b',
+    ]);
+  });
+
+  test(
+    'of one arrangement filled in differently, one wins on every device',
+    () {
+      const a = ItemRecord(fp: '1', at: 5, order: ['a', 'b', 'c']);
+      const b = ItemRecord(fp: '1', at: 5, order: ['a', 'c', 'b']);
+      expect(pick(a, b).record.order, pick(b, a).record.order);
+      expect(pick(a, b).first, !pick(b, a).first);
+    },
+  );
+
+  test('only what is as planned counts as landed', () {
+    final before = {'x': r('1', 1), 'y': r('1', 1)};
+    final planned = {
+      'x': r('2', 5, ['1']),
+      'y': r('2', 5, ['1']),
+      'z': r('', 5),
+    };
+    final now = {'x': r('2', 6), 'y': r('3', 7)};
+    final out = landed(planned: planned, before: before, now: now);
+    expect(out['x']!.sameAs(planned['x']), isTrue);
+    expect(out['y']!.sameAs(before['y']), isTrue);
+    expect(out['z']!.gone, isTrue);
+  });
+
+  test('a score a sync deletes is told of, with what was known of it', () {
+    final key = scoreKey('s');
+    final before = {
+      'x': r('2', 5, ['1']),
+    };
+    final rows = {key: recordsToJson(before)};
+    final now = Snapshot()..goneScores['s'] = dateOf(9);
+    final plan = SidePlan()
+      ..ops.add(TrashScore(uid: 's', title: 'S', at: dateOf(9)));
+    final out = landing(
+      plan,
+      now,
+      rows,
+      dated: dateSnapshot(now, rows: rows, only: {'s'}),
+    );
+    final kept = recordsFromJson(out[key])!;
+    expect(kept['x']!.sameAs(before['x']), isTrue);
+    expect(kept[existsItem]!.gone, isTrue);
+    expect(kept[existsItem]!.at, 9);
+  });
+
+  test('records survive being saved', () {
+    final all = {
+      'a': r('1', 5),
+      'b': r('', 5),
+      'c': r('2', 9, ['1', '']),
+      'order': const ItemRecord(fp: '3', at: 5, order: ['a', 'c']),
+    };
+    expect(sameRecords(recordsFromJson(recordsToJson(all))!, all), isTrue);
+  });
+}

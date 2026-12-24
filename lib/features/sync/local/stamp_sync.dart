@@ -6,7 +6,7 @@ import '../../reader/annotation/stamps/carried_images.dart';
 import '../../reader/annotation/stamps/custom_stamps.dart';
 import '../../reader/annotation/stamps/stamp_catalog.dart';
 import '../../reader/annotation/stamps/stamp_images.dart';
-import '../engine/planner.dart' show syncStampPrefix;
+import '../engine/sent_with_ink.dart' show syncStampPrefix;
 import '../model/canonical.dart';
 
 /// Custom stamps between devices. Each device numbers its own stamps

@@ -186,7 +186,7 @@ abstract final class LibraryTools {
             inCategory(s) &&
             (libraryUid == null ||
                 library.hasOneLibrary ||
-                s.libraries.contains(libraryUid)) &&
+                library.showsIn(s, libraryUid)) &&
             (minRating == null || s.rating >= minRating) &&
             (difficulty == null || s.difficulty == difficulty) &&
             (cutoff == null || !(s.openedAt?.isAfter(cutoff) ?? false)) &&
@@ -310,7 +310,9 @@ abstract final class LibraryTools {
             'scores': library.scoresInLibrary(l.uid).length,
             'setlists': library.hasOneLibrary
                 ? library.setlists.length
-                : library.setlists.where((s) => s.library == l.uid).length,
+                : library.setlists
+                      .where((s) => library.setlistShowsIn(s, l.uid))
+                      .length,
           },
       ],
     };

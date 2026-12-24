@@ -24,23 +24,6 @@ const _usual = 12;
 int _env(String name, int otherwise) =>
     int.tryParse(Platform.environment[name] ?? '') ?? otherwise;
 
-/// What still goes wrong, about one run in four, until the merge core is
-/// replaced (docs/library-sync-plan.md): a run that ends like this counts
-/// as passed. `SYNC_STRICT=1` counts it.
-const _known = {
-  'BACK library category',
-  'BACK library value',
-  'BACK score in',
-  'BACK score stroke',
-  'DIFFER score ',
-  'DIFFER score field',
-  'DIFFER score note',
-  'DIFFER score pages',
-  'DIFFER score stroke',
-  'DIFFER score tempo',
-  'NO VALUE',
-};
-
 /// How the devices of a run sync.
 enum Ways {
   /// All through one folder.
@@ -56,23 +39,6 @@ enum Ways {
   mixed;
 
   static Ways of(int seed) => values[seed % values.length];
-}
-
-/// Facts sync still settles as one, so that of changes to several of them
-/// on two devices only the later device's stay.
-bool _together(String a, String b) {
-  String block(String fact) => switch (fact.split('/').elementAtOrNull(2)) {
-    'field' => 'fields',
-    'entry' || 'slot' || 'name' => 'list',
-    'folder' || 'library' => 'place',
-    final other => '$other',
-  };
-  // Marks go with the pages they're on.
-  const onPages = {'pages', 'bookmark', 'note', 'split', 'stroke'};
-  return block(a) == block(b) ||
-      (block(a) == 'pages' || block(b) == 'pages') &&
-          onPages.contains(block(a)) &&
-          onPages.contains(block(b));
 }
 
 List<Step> _steps(int seed, int devices) {
@@ -119,7 +85,7 @@ Future<(Wrong?, List<String>)> _play(
   Ways ways,
 ) async {
   final tmp = Directory.systemTemp.createTempSync('encore-random-');
-  final w = World(tmp, devices, together: _together);
+  final w = World(tmp, devices);
   Wrong? wrong;
   try {
     for (final s in steps) {
@@ -187,7 +153,6 @@ void main() {
       final steps = _steps(seed, devices);
       final (wrong, _) = await _play(steps, devices, ways);
       if (wrong == null) continue;
-      if (_known.contains(wrong.kind) && _env('SYNC_STRICT', 0) == 0) continue;
       final seeds = all.putIfAbsent(wrong.kind, () => [])..add(seed);
       if (seeds.length > 1) continue;
       final short = _env('SYNC_SHORTEN', 1) == 0

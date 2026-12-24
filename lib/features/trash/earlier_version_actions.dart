@@ -4,6 +4,7 @@ import 'dart:io';
 import '../../core/library/earlier_versions.dart';
 import '../../core/library/library.dart';
 import '../../core/library/library_import.dart';
+import '../../core/library/page_ids.dart';
 import '../../core/library/pdf_sources.dart';
 import '../../core/models/score.dart';
 import '../../core/storage/app_storage.dart';
@@ -29,6 +30,9 @@ const _pieces = 'pieces';
 /// its last, by uid.
 const _ranges = 'pieceRanges';
 
+/// Where they keep the ids of its pages ([PageIds]).
+const _pageIds = 'pageIds';
+
 /// Where they keep the buttons in other scores that open this one or its
 /// pieces ([openersOf]).
 const _openers = 'openers';
@@ -40,6 +44,7 @@ Future<EarlierVersion> keepEarlierVersion(
   Duration settle = Duration.zero,
 }) async {
   final path = Library.pathOf(score);
+  final ids = await PageIds.now(score);
   // Page edits move those in the Trash too.
   final pieces = [
     ...Library.shared.itemsOf(score),
@@ -53,6 +58,7 @@ Future<EarlierVersion> keepEarlierVersion(
     marks: {
       ...marksToJson(ScoreMarks.of(score.id)),
       _audioCues: PracticeCues.toJson(score.id),
+      _pageIds: ?ids,
       _pieces: {for (final i in pieces) i.uid: _pieceContent(i)},
       _ranges: {
         for (final i in pieces) i.uid: [i.from, i.to],
@@ -141,7 +147,11 @@ Future<void> _putBack(
 ) async {
   final library = Library.shared;
   final changedAt = version.changedAt;
-  await library.replacePdf(score, content.pdf);
+  await library.replacePdf(
+    score,
+    content.pdf,
+    pageIds: (content.marks[_pageIds] as List?)?.cast(),
+  );
   PdfSources.shared.replaced(score.uid, version.source);
   letGoOfInk(score);
   ScoreInk.of(score.id).restorePackage(content.ink);

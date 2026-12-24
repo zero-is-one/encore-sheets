@@ -902,7 +902,6 @@
   "syncLogFinished": "Synkroniseringen er gennemført",
   "syncLogImported": "Oprettede et partitur fra {name}, fundet i mappen",
   "syncLogKeptParent": "Beholdt {title}: stykker lavet ud fra det bruger det stadig",
-  "syncLogHeldBook": "“{book}” synkroniseres ikke: Siderne i den er forskellige de to steder, og nogle af stykkerne findes kun det ene sted ({side}): {pieces}. Slet de stykker dér, synkroniser, og lav dem så igen.",
   "syncLogMatched": "Fandt ud af, at {title} er det samme stykke på begge sider",
   "syncLogNoPdf": "Sprang {title} over: dets PDF er ikke i backuppen",
   "syncLogReading": "Læser biblioteket på {side}",

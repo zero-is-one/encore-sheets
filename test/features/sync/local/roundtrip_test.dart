@@ -15,7 +15,6 @@ import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
-import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
@@ -106,10 +105,10 @@ void main() {
     await useFolder(b);
     final sideB = LocalSide();
     final snapB = await sideB.snapshot();
-    final plan = await Planner(
+    final plan = Planner(
       snapB,
       snapA,
-      PlannerOptions.of(const SyncOptions(direction: SyncDirection.toThis)),
+      const SyncOptions(direction: SyncDirection.toThis),
     ).run();
     final changed = await LocalApplier(
       files: (h) => filesA[h],
@@ -129,13 +128,10 @@ void main() {
     expect(gig.placeholders.single.note, 'Hymn TBC');
 
     // Synced again: nothing left to do.
-    final again = await Planner(
+    final again = Planner(
       await LocalSide().snapshot(),
       snapA,
-      const PlannerOptions(
-        direction: SyncDirection.twoWay,
-        rule: MergeRule.newest,
-      ),
+      const SyncOptions(),
     ).run();
     expect(again.changes, 0);
   });
@@ -154,10 +150,7 @@ void main() {
       width: 2,
       points: const [Offset(0.1, 0.1), Offset(0.2, 0.2)],
     );
-    const newest = PlannerOptions(
-      direction: SyncDirection.twoWay,
-      rule: MergeRule.newest,
-    );
+    const newest = SyncOptions();
 
     // Device A: a score with a layer of its own and ink on a shared one.
     await useFolder(a);
@@ -188,7 +181,7 @@ void main() {
     ScoreInk.clearCache();
     SharedLayers.reset();
     final sideB = LocalSide();
-    final plan = await Planner(await sideB.snapshot(), snapA, newest).run();
+    final plan = Planner(await sideB.snapshot(), snapA, newest).run();
     await LocalApplier(
       files: (h) => filesA[h],
       fingerprints: sideB.fingerprints,
@@ -205,13 +198,13 @@ void main() {
     ink.saveLayers();
     final snapB = await LocalSide().snapshot();
     expect(Library.shared.byId(got.id).editedAt(ScoreSection.annotations), at);
-    expect((await Planner(snapB, snapA, newest).run()).changes, 0);
+    expect((Planner(snapB, snapA, newest).run()).changes, 0);
 
     // Renaming it is an edit of the score.
     ink.ownLayers.single.name = 'Anna K.';
     ink.saveLayers();
     final renamed = await LocalSide().snapshot();
-    expect((await Planner(renamed, snapA, newest).run()).there.changes, 1);
+    expect((Planner(renamed, snapA, newest).run()).there.changes, 1);
   });
 
   test('a setlist keeps the places of scores in the Trash here', () async {
@@ -252,10 +245,10 @@ void main() {
 
     await useFolder(b);
     final sideB = LocalSide();
-    final plan = await Planner(
+    final plan = Planner(
       await sideB.snapshot(),
       snapA,
-      PlannerOptions.of(const SyncOptions(direction: SyncDirection.toThis)),
+      const SyncOptions(direction: SyncDirection.toThis),
     ).run();
     await LocalApplier(
       files: (_) => null,
@@ -293,7 +286,7 @@ void main() {
     Future<SyncPlan> toThis() async => Planner(
       await sideB.snapshot(),
       snapA,
-      PlannerOptions.of(const SyncOptions(direction: SyncDirection.toThis)),
+      const SyncOptions(direction: SyncDirection.toThis),
     ).run();
     await LocalApplier(
       files: (_) => null,
@@ -315,13 +308,10 @@ void main() {
     /// is changed.
     Future<void> sync(Snapshot other) async {
       final side = LocalSide();
-      final plan = await Planner(
+      final plan = Planner(
         await side.snapshot(),
         other,
-        const PlannerOptions(
-          direction: SyncDirection.twoWay,
-          rule: MergeRule.newest,
-        ),
+        const SyncOptions(),
       ).run();
       await LocalApplier(
         files: (_) => null,
@@ -374,10 +364,10 @@ void main() {
   /// Device A's library brought to device B, which has been there before.
   Future<void> bring(Snapshot from, Map<String, File> files) async {
     final side = LocalSide();
-    final plan = await Planner(
+    final plan = Planner(
       await side.snapshot(),
       from,
-      PlannerOptions.of(const SyncOptions(direction: SyncDirection.toThis)),
+      const SyncOptions(direction: SyncDirection.toThis),
     ).run();
     await LocalApplier(
       files: (h) => files[h] ?? side.file(h),
@@ -494,13 +484,10 @@ void main() {
     await imported('Other', 5);
     await imported('Two', 3);
     final side = LocalSide();
-    final plan = await Planner(
+    final plan = Planner(
       await side.snapshot(),
       snap,
-      const PlannerOptions(
-        direction: SyncDirection.twoWay,
-        rule: MergeRule.newest,
-      ),
+      const SyncOptions(),
     ).run();
     await LocalApplier(
       files: (h) => files[h] ?? side.file(h),

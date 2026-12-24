@@ -99,5 +99,5 @@ void main() {
       expect(inked(), ['0'], reason: name);
       expect(ScoreMarks.of(piece()).angles, {0: 2}, reason: name);
     }
-  }, skip: 'Until the merge core is replaced');
+  });
 }

@@ -902,7 +902,6 @@
   "syncLogFinished": "Sync erfolgreich abgeschlossen",
   "syncLogImported": "Partitur aus {name} erstellt, im Ordner gefunden",
   "syncLogKeptParent": "{title} behalten: Daraus erstellte Stücke verwenden es noch",
-  "syncLogHeldBook": "„{book}“ wird nicht synchronisiert: Die Seiten darin unterscheiden sich an den beiden Orten, und einige Stücke daraus gibt es nur an einem ({side}): {pieces}. Lösche diese Stücke dort, synchronisiere und lege sie dann neu an.",
   "syncLogMatched": "{title} ist auf beiden Seiten dasselbe Stück",
   "syncLogNoPdf": "{title} übersprungen: Das PDF fehlt im Backup",
   "syncLogReading": "Lese die Bibliothek ({side})",

@@ -10,12 +10,9 @@ import '../../../core/keep_awake.dart';
 import '../local/applier.dart';
 import '../local/local_side.dart';
 import '../model/sync_event.dart';
-import '../model/sync_memory.dart';
 import '../model/sync_plan.dart';
-import '../run/peer_memory.dart';
 import '../run/peer_records.dart';
 import '../run/staging.dart';
-import '../run/sync_learning.dart';
 import '../run/sync_peer.dart' show SyncCancelled, SyncConflict;
 import 'connection.dart';
 import 'discovery.dart';
@@ -169,7 +166,6 @@ class DeviceJoiner extends ChangeNotifier {
           SyncEvent(
             kind,
             name: m['n'] as String? ?? '',
-            pieces: m['pieces'] as String? ?? '',
             // The host's "here" is the other side here.
             side: side?.other,
             lane: Lane.values.asNameMap()[m['l']],
@@ -204,44 +200,17 @@ class DeviceJoiner extends ChangeNotifier {
     switch (m['t']) {
       case 'snapshot':
         final snap = await local.snapshot();
-        return {
-          't': 'snapshot',
-          's': snap.toJson(),
-          'mark': ?PeerMemory.of(_peerId)?.mark,
-        };
+        return {'t': 'snapshot', 's': snap.toJson()};
       case 'apply':
         final plan = SidePlan.fromJson(
           ((m['plan'] as Map?) ?? const {}).cast(),
         );
         // Edited here since the host read it: it reads it again.
         await local.check(plan);
-        // The host may never hear that they were made.
-        if (PeerMemory.of(_peerId)?.memory case final known?) {
-          final now = await local.saved(only: plan.touched);
-          await PeerMemory.sending(
-            _peerId,
-            mark: null,
-            before: known,
-            memory: withoutSent(known, plan, now),
-          );
-        }
         changed = await _apply(plan);
         notifyListeners();
-        final now = await local.saved(only: plan.touched);
-        return {
-          't': 'applied',
-          'changes': changed,
-          'has': fingerprintsOf(now).toJson(),
-        };
-      case 'remember':
-        // A restore put another library here meanwhile.
-        if (!local.isCurrent) throw const SyncCancelled();
-        await PeerMemory.save(
-          _peerId,
-          mark: m['mark']! as String,
-          memory: SyncMemory.fromJson((m['memory']! as Map).cast()),
-        );
-        return {'t': 'remembered'};
+        await local.land(plan);
+        return {'t': 'applied', 'changes': changed};
     }
     return {'t': 'error', 'message': 'Unknown request'};
   }

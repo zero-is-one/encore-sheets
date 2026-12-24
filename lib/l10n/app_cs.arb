@@ -902,7 +902,6 @@
   "syncLogFinished": "Synchronizace úspěšně dokončena",
   "syncLogImported": "Vytvořena partitura ze souboru {name} nalezeného ve složce",
   "syncLogKeptParent": "{title} ponecháno: používají ho části z něj vytvořené",
-  "syncLogHeldBook": "„{book}“ se nesynchronizuje: na obou stranách má jiné stránky a některé její části jsou jen na jedné straně ({side}): {pieces}. Smažte tam tyto části, synchronizujte a pak je vytvořte znovu.",
   "syncLogMatched": "{title} je na obou stranách stejná skladba",
   "syncLogNoPdf": "{title} přeskočeno: jeho PDF v záloze není",
   "syncLogReading": "Čtení knihovny ({side})",

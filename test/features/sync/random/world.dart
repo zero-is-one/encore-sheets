@@ -34,16 +34,13 @@ import 'ledger.dart';
 /// Several devices, in one process one at a time, and the folder they sync
 /// through. What their users do is in `acts.dart`.
 class World {
-  World(this.tmp, this.devices, {this.together});
+  World(this.tmp, this.devices);
 
   final Directory tmp;
   final int devices;
   final drive = CutDrive();
   final ledger = Ledger();
   final log = <String>[];
-
-  /// Which facts are settled as one: see [Ledger.check].
-  final Together? together;
 
   /// The device in use; -1 for none yet.
   int now = -1;
@@ -172,15 +169,31 @@ class World {
       has[them] = _facts(await look());
       await on(me);
     }
-    if (failure == null || rev() != before) heard[them].addAll(heard[me]);
+    if (failure == null || rev() != before) _tell(me, them);
     if (failure == null) {
-      heard[me].addAll(heard[them]);
+      _tell(them, me);
       sameFacts('d$me', has[me], to, has[them]);
     }
     for (final side in {me, them}) {
-      ledger.check(has[side], heard[side], together: together);
+      ledger.check(has[side], heard[side]);
     }
     return changes;
+  }
+
+  /// Side [to] hears of what side [from] heard of; but of a thing that's gone
+  /// there only that, if it had it: what was changed in it before isn't sent
+  /// along with a deletion.
+  void _tell(int from, int to) {
+    final known = {for (final id in heard[to]) holderOf(ledger.acts[id].fact)};
+    heard[to].addAll([
+      for (final id in heard[from])
+        if (ledger.acts[id].fact case final fact)
+          if (holderOf(fact) case final holder
+              when has[from].containsKey(holder) ||
+                  has[to].containsKey(holder) ||
+                  fact == holder && known.contains(holder))
+            id,
+    ]);
   }
 
   /// All sync until nothing changes any more: then all have the same.

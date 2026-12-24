@@ -18,7 +18,6 @@ import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
 import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
-import 'package:encore_sheets/features/sync/run/peer_memory.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,7 +117,6 @@ void main() {
         await on('c$seed');
         await Backups.restore(light);
         await Library.load();
-        expect(PeerMemory.of('folder'), isNull);
         await cloud(drive);
         expect(inFolder(drive, 'scores'), hasLength(1), reason: '$seed');
         expect(pdf().readAsBytesSync(), music(seed), reason: '$seed');
@@ -401,26 +399,6 @@ void main() {
     expect(after.title, 'Piece 251');
     expect(after.pages, now.pages);
     expect(pdf().readAsBytesSync(), music(200, 2100));
-  });
-
-  test('the peers synced last are the ones remembered', () async {
-    await on('a');
-    await import();
-    Future<void> with_(String id) =>
-        sync(CloudPeer(FakeDrive(), id: id, name: id), usual);
-    for (var i = 0; i < 12; i++) {
-      await with_('p$i');
-    }
-    // First by name, last by time, whatever order the database has.
-    await with_('a');
-    await on('a');
-    await with_('z');
-    await on('a');
-    expect(PeerMemory.of('a'), isNotNull);
-    expect(PeerMemory.of('z'), isNotNull);
-    expect(PeerMemory.of('p0'), isNull);
-    expect(PeerMemory.of('p1'), isNull);
-    expect(PeerMemory.of('p2'), isNotNull);
   });
 
   test('the parts still to come are named', () async {

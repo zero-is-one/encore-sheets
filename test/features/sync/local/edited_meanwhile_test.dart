@@ -190,7 +190,6 @@ void main() {
   Future<void> apply(
     List<SyncOp> ops,
     FutureOr<void> Function() meanwhile, {
-    Set<String> oldTurns = const {},
     String? failsAt,
   }) async {
     final file = File('${tmp.path}/in.pdf')..writeAsBytesSync(pdf(99));
@@ -203,11 +202,7 @@ void main() {
         return file;
       },
       fingerprints: LocalSide().fingerprints,
-    ).apply(
-      SidePlan()
-        ..ops.addAll(ops)
-        ..oldTurns.addAll(oldTurns),
-    );
+    ).apply(SidePlan()..ops.addAll(ops));
     await AppStorage.flush();
   }
 
@@ -216,9 +211,11 @@ void main() {
     Map<ScoreSection, SectionValue> parts, {
     bool isNew = false,
     String parent = '',
+    List<int?>? order,
   }) => PutScore(
     SideScore(uid: uid, title: 'New', parent: parent, sections: parts),
     isNew: isNew,
+    order: order,
   );
 
   SectionValue document() => value({
@@ -270,18 +267,26 @@ void main() {
     await expectLater(
       apply(
         [
-          put(s.uid, {
-            ScoreSection.audio: value({
-              'name': 'Track',
-              'ms': 2,
-              'file': const FileRef(hash: 'bad', size: 9, ext: 'm4a').toJson(),
-            }),
-            ScoreSection.document: value({
-              'pages': 4,
-              'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
-            }),
-            ScoreSection.annotations: value(ink(0.1)),
-          }),
+          put(
+            s.uid,
+            {
+              ScoreSection.audio: value({
+                'name': 'Track',
+                'ms': 2,
+                'file': const FileRef(
+                  hash: 'bad',
+                  size: 9,
+                  ext: 'm4a',
+                ).toJson(),
+              }),
+              ScoreSection.document: value({
+                'pages': 4,
+                'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
+              }),
+              ScoreSection.annotations: value(ink(0.1)),
+            },
+            order: [null, null, null, null],
+          ),
         ],
         () {},
         failsAt: 'bad',
@@ -310,13 +315,9 @@ void main() {
       },
     });
     await AppStorage.flush();
-    await apply(
-      [
-        put(s.uid, {ScoreSection.document: document()}),
-      ],
-      () {},
-      oldTurns: {s.uid},
-    );
+    await apply([
+      put(s.uid, {ScoreSection.document: document()}, order: [null]),
+    ], () {});
     final track = AppStorage.read('practice/${s.id}')!['track']! as Map;
     expect(track['name'], 't');
     expect(track['cues'], isEmpty);
@@ -456,12 +457,16 @@ void main() {
     });
     await AppStorage.flush();
     await apply([
-      put(piece.uid, {
-        ScoreSection.document: value({
-          'pages': 2,
-          'item': {'parent': book.uid, 'from': 1, 'to': 2},
-        }),
-      }),
+      put(
+        piece.uid,
+        {
+          ScoreSection.document: value({
+            'pages': 2,
+            'item': {'parent': book.uid, 'from': 1, 'to': 2},
+          }),
+        },
+        order: [1, 2],
+      ),
     ], () {});
     final cues = AppStorage.read('practice/${piece.id}')!['cues']! as Map;
     expect(cues['take:a'], [

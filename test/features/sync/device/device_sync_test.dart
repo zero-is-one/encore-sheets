@@ -13,13 +13,14 @@ import 'package:encore_sheets/features/sync/device/device_host.dart';
 import 'package:encore_sheets/features/sync/device/device_joiner.dart';
 import 'package:encore_sheets/features/sync/device/protocol.dart';
 import 'package:encore_sheets/features/sync/device/remote_peer.dart';
+import 'package:encore_sheets/features/sync/engine/records.dart';
 import 'package:encore_sheets/features/sync/engine/snapshot_ops.dart';
+import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
+import 'package:encore_sheets/features/sync/model/item_record.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
-import 'package:encore_sheets/features/sync/model/sync_memory.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
-import 'package:encore_sheets/features/sync/run/peer_memory.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,8 +34,6 @@ typedef End = Future<void> Function(DeviceJoiner joiner, DeviceConnection host);
 /// A joining device held in memory, over a real connection.
 class FakeJoiner {
   Snapshot library = Snapshot();
-  String? mark;
-  SyncMemory? memory;
 
   /// Says nothing landed (an app that stopped halfway).
   bool drops = false;
@@ -53,7 +52,7 @@ class FakeJoiner {
       ..onRequest = (m) async {
         switch (m['t']) {
           case 'snapshot':
-            return {'s': library.toJson(), 'mark': ?mark};
+            return {'s': library.toJson()};
           case 'apply':
             final plan = SidePlan.fromJson((m['plan']! as Map).cast());
             if (got case final got?) {
@@ -65,10 +64,6 @@ class FakeJoiner {
             }
             if (!drops) applyToSnapshot(library, plan);
             if (goes) throw StateError('gone');
-            return {'has': fingerprintsOf(library).toJson()};
-          case 'remember':
-            mark = m['mark']! as String;
-            memory = SyncMemory.fromJson((m['memory']! as Map).cast());
         }
         return {};
       };
@@ -112,26 +107,20 @@ void main() {
     return s;
   }
 
-  test('both devices remember the sync', () async {
+  Object? inkThere(FakeJoiner other) => other
+      .library
+      .scores
+      .values
+      .single
+      .sections[ScoreSection.annotations]!
+      .data;
+
+  test('both devices keep the same records', () async {
     final other = FakeJoiner();
     await sync(other);
-    final mine = PeerMemory.of('device-anna')!;
-    expect(other.mark, mine.mark);
-    expect(other.memory!.sameAs(mine.memory), isTrue);
-    expect(
-      mine.memory.inkWas(Library.shared.scores.single.uid, '0'),
-      isNotNull,
-    );
-
-    // The other device lost its record: nothing is taken as known.
-    final lost = RemoteDevicePeer(
-      (FakeJoiner()..library = other.library).connect(),
-      name: 'Anna',
-      device: 'anna',
-    );
-    await lost.snapshot((_) {}, (_, _) {});
-    expect(lost.follows(mine.mark), isFalse);
-    await lost.conn.close();
+    final uid = Library.shared.scores.single.uid;
+    final mine = (await LocalSide().snapshot()).scores[uid]!.records!;
+    expect(sameRecords(mine, other.library.scores[uid]!.records!), isTrue);
   });
 
   test('stopped here while files are sent, it stops at the next one', () async {
@@ -160,19 +149,24 @@ void main() {
     expect(other.library.scores, isEmpty);
   });
 
-  test('what the other device didn\'t save isn\'t remembered', () async {
+  test('what the other device didn\'t save arrives the next time', () async {
     final other = FakeJoiner();
     await sync(other);
-    final uid = Library.shared.scores.single.uid;
-    final was = PeerMemory.of('device-anna')!.memory.inkWas(uid, '0');
     await draw([pen(.1), pen(.4)]);
     other.drops = true;
     await sync(other);
-    expect(PeerMemory.of('device-anna')!.memory.inkWas(uid, '0'), was);
+    expect(inkThere(other), {
+      '0': [pen(.1)],
+    });
+    other.drops = false;
+    await sync(other);
+    expect(inkThere(other), {
+      '0': [pen(.1), pen(.4)],
+    });
   });
 
-  test('what was sent before the connection went isn\'t remembered as it '
-      'was', () async {
+  test('changed back after the connection went, it goes back there '
+      'too', () async {
     final other = FakeJoiner();
     await sync(other);
     void title(String t) =>
@@ -359,7 +353,7 @@ void main() {
     }
   });
 
-  test('joining: gives its mark, says what it has, remembers', () async {
+  test('joining: keeps the records it\'s sent, of what landed', () async {
     final (a, b) = pipe();
     final host = DeviceConnection(a);
     final hello = Completer<Map<String, Object?>>();
@@ -370,44 +364,26 @@ void main() {
     final joiner = DeviceJoiner();
     await joiner.join(b);
     expect((await hello.future)['v'], DeviceProtocol.version);
-    expect(DeviceProtocol.version, 5);
+    expect(DeviceProtocol.version, 6);
 
     final uid = Library.shared.scores.single.uid;
-    final first = await host.request({'t': 'snapshot'});
-    expect(first['mark'], isNull);
-    final snap = Snapshot.fromJson((first['s']! as Map).cast());
-    final score = snap.scores[uid]!;
+    Future<SideScore> read() async => Snapshot.fromJson(
+      ((await host.request({'t': 'snapshot'}))['s']! as Map).cast(),
+    ).scores[uid]!;
+    final score = await read();
+    // Its rating is said to change as well, but isn't in what it gets.
+    final planned = {
+      for (final MapEntry(:key, :value) in score.records!.entries)
+        key: key.startsWith('ink/')
+            ? value.replacedBy(
+                fingerprintOf([pen(.7)]),
+                millisOf(DateTime.utc(2027)),
+              )
+            : value,
+      'f/rating': const ItemRecord(fp: 'x', at: 5),
+    };
     final plan = SidePlan()
-      ..ops.add(
-        PutScore(
-          SideScore(
-            uid: uid,
-            title: score.title,
-            sections: {
-              for (final e in score.sections.entries)
-                if (e.value.inkKeys.isNotEmpty)
-                  e.key: SectionValue(
-                    at: DateTime.utc(2027),
-                    data: {
-                      '0': [pen(.7)],
-                    },
-                  ),
-            },
-          ),
-          isNew: false,
-        ),
-      );
-    final r = await host.request({'t': 'apply', 'plan': plan.toJson()});
-    final has = SyncMemory.fromJson((r['has']! as Map).cast());
-    applyToSnapshot(snap, plan);
-    expect(has.scores[uid], fingerprintsOf(snap).scores[uid]);
-
-    await host.request({'t': 'remember', 'mark': 'm1', 'memory': has.toJson()});
-    expect((await host.request({'t': 'snapshot'}))['mark'], 'm1');
-    expect(PeerMemory.of('device-st')!.memory.sameAs(has), isTrue);
-
-    // Changes the host may not hear about: they aren't known on both sides.
-    final again = SidePlan()
+      ..records[scoreKey(uid)] = planned
       ..ops.add(
         PutScore(
           SideScore(
@@ -415,9 +391,9 @@ void main() {
             title: score.title,
             sections: {
               ScoreSection.annotations: SectionValue(
-                at: DateTime.utc(2028),
+                at: DateTime.utc(2027),
                 data: {
-                  '0': [pen(.8)],
+                  '0': [pen(.7)],
                 },
               ),
             },
@@ -425,11 +401,9 @@ void main() {
           isNew: false,
         ),
       );
-    await host.request({'t': 'apply', 'plan': again.toJson()});
-    final now = PeerMemory.of('device-st')!;
-    expect(now.mark, 'm1');
-    expect(now.memory.inkWas(uid, '0'), isNull);
-    expect(now.memory.inkWas(uid, '1'), has.inkWas(uid, '1'));
+    await host.request({'t': 'apply', 'plan': plan.toJson()});
+    final now = (await read()).records!;
+    expect(sameRecords(now, {...planned}..remove('f/rating')), isTrue);
     await joiner.cancel();
     joiner.dispose();
     await host.close();

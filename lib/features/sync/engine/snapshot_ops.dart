@@ -2,6 +2,10 @@ import '../../../core/models/score_section.dart';
 import '../../reader/marks/button_score.dart';
 import '../model/snapshot.dart';
 import '../model/sync_plan.dart';
+import 'items/group_items.dart';
+import 'items/page_layout.dart';
+import 'items/score_items.dart';
+import 'records.dart';
 
 /// [s]'s setlists, libraries or papers, by uid.
 Map<String, SideGroup> groupsOf(Snapshot s, GroupKind k) => switch (k) {
@@ -18,53 +22,44 @@ Map<String, DateTime> goneOf(Snapshot s, GroupKind k) => switch (k) {
 };
 
 /// Renames score [from] to [to] in [s]: the score, items made from it,
-/// buttons that open it, and setlist entries.
-void renameScore(Snapshot s, String from, String to) {
-  final score = s.scores.remove(from);
-  if (score != null) s.scores[to] = score.copyWith(uid: to);
-  for (final e in [...s.scores.entries]) {
-    if (e.value.parent != from) continue;
-    s.scores[e.key] = SideScore(
-      uid: e.value.uid,
-      title: e.value.title,
-      parent: to,
-      sections: {
-        ...e.value.sections,
-        if (e.value.sections[ScoreSection.document] case final doc?)
-          ScoreSection.document: _itemOf(doc, to),
-      },
-    );
+/// buttons that open it, and setlist entries, with their records. Returns
+/// the keys ([scoreKey], [groupKey]) of all that changed.
+Set<String> renameScore(Snapshot s, String from, String to) {
+  final changed = <String>{};
+  String name(String n) => n.replaceAll(from, to);
+  final before = {...s.trashed, ...s.scores};
+  final after = {
+    for (final x in before.values)
+      if (x.uid == from)
+        to: _renamedIn(x, from, to)
+      else
+        x.uid: _renamedIn(x, from, to),
+  };
+  for (final scores in [s.trashed, s.scores]) {
+    for (final was in scores.values.toList()) {
+      final uid = was.uid == from ? to : was.uid;
+      var now = after[uid]!;
+      if (identical(now, was)) continue;
+      if (was.records case final records?) {
+        now = now.copyWith(
+          records: renamed(
+            itemsOf(was, layoutOf(was, before)),
+            itemsOf(now, layoutOf(now, after)),
+            records,
+            name,
+          ),
+        );
+      }
+      scores.remove(was.uid);
+      scores[uid] = now;
+      changed.add(scoreKey(uid));
+    }
   }
-  for (final e in [...s.scores.entries]) {
-    final details = e.value.sections[ScoreSection.details];
-    final data = details?.data;
-    if (details == null || data is! Map || data['marks'] is! Map) continue;
-    final marks = (data['marks'] as Map).cast<String, Object?>();
-    final now = renameButtonScores(marks, (ref) => ref == from ? to : ref);
-    if (identical(now, marks)) continue;
-    s.scores[e.key] = SideScore(
-      uid: e.value.uid,
-      title: e.value.title,
-      parent: e.value.parent,
-      sections: {
-        ...e.value.sections,
-        ScoreSection.details: SectionValue(
-          at: details.at,
-          data: {...data, 'marks': now},
-          by: details.by,
-        ),
-      },
-    );
-  }
-  for (final e in [...s.setlists.entries]) {
-    final g = e.value;
+  if (s.goneScores.remove(from) case final at?) s.goneScores[to] = at;
+  for (final g in s.setlists.values.toList()) {
     final entries = g.entries;
     if (!entries.any((x) => x['u'] == from)) continue;
-    s.setlists[e.key] = SideGroup(
-      uid: g.uid,
-      name: g.name,
-      at: g.at,
-      recovered: g.recovered,
+    final now = g.copyWith(
       data: {
         ...g.data,
         'entries': [
@@ -72,7 +67,60 @@ void renameScore(Snapshot s, String from, String to) {
         ],
       },
     );
+    s.setlists[g.uid] = rerecorded(GroupKind.setlist, g, now, name);
+    changed.add(groupKey(GroupKind.setlist, g.uid));
   }
+  return changed;
+}
+
+/// [now], which is [was] with the names of some items changed by [name],
+/// with its records.
+SideGroup rerecorded(
+  GroupKind kind,
+  SideGroup was,
+  SideGroup now,
+  String Function(String name) name,
+) => was.records == null
+    ? now
+    : now.copyWith(
+        records: renamed(
+          itemsOfGroup(kind, was),
+          itemsOfGroup(kind, now),
+          was.records!,
+          name,
+        ),
+      );
+
+/// [s] with score [from] called [to]: itself, the score it's part of, and
+/// what its buttons open.
+SideScore _renamedIn(SideScore s, String from, String to) {
+  var out = s.uid == from ? s.copyWith(uid: to) : s;
+  if (s.parent == from) {
+    out = out.copyWith(
+      parent: to,
+      sections: {
+        ...s.sections,
+        if (s.sections[ScoreSection.document] case final doc?)
+          ScoreSection.document: _itemOf(doc, to),
+      },
+    );
+  }
+  final details = s.sections[ScoreSection.details];
+  final data = details?.data;
+  if (details == null || data is! Map || data['marks'] is! Map) return out;
+  final marks = (data['marks'] as Map).cast<String, Object?>();
+  final now = renameButtonScores(marks, (ref) => ref == from ? to : ref);
+  if (identical(now, marks)) return out;
+  return out.copyWith(
+    sections: {
+      ...out.sections,
+      ScoreSection.details: SectionValue(
+        at: details.at,
+        data: {...data, 'marks': now},
+        by: details.by,
+      ),
+    },
+  );
 }
 
 /// An item's document [doc] with [parent] as the score it's part of: the
@@ -90,6 +138,73 @@ SectionValue _itemOf(SectionValue doc, String parent) {
   );
 }
 
+/// Category [from] called [to] in [s]: in its library, and in the scores
+/// with values in it, with their records. Returns the keys of all that
+/// changed.
+Set<String> renameCategory(Snapshot s, String from, String to) {
+  final changed = <String>{};
+  // The names it's in: c/<uid>, cv/<uid>/…, vorder/<uid>, v/<uid>/….
+  String name(String n) =>
+      n.split('/').map((part) => part == from ? to : part).join('/');
+  for (final g in s.libraries.values.toList()) {
+    final categories = g.data['categories'];
+    if (categories is! List ||
+        !categories.any((c) => c is Map && c['uid'] == from)) {
+      continue;
+    }
+    final now = g.copyWith(
+      data: {
+        ...g.data,
+        'categories': [
+          for (final c in categories.cast<Map<Object?, Object?>>())
+            c['uid'] == from ? {...c, 'uid': to} : c,
+        ],
+      },
+    );
+    s.libraries[g.uid] = rerecorded(GroupKind.library, g, now, name);
+    changed.add(groupKey(GroupKind.library, g.uid));
+  }
+  final all = {...s.trashed, ...s.scores};
+  for (final scores in [s.trashed, s.scores]) {
+    for (final was in scores.values.toList()) {
+      final v = was.sections[ScoreSection.details];
+      final data = v?.data;
+      if (data is! Map) continue;
+      final values = data['categories'];
+      if (values is! Map || !values.containsKey(from)) continue;
+      final now = was.copyWith(
+        sections: {
+          ...was.sections,
+          ScoreSection.details: SectionValue(
+            at: v!.at,
+            data: {
+              ...data,
+              'categories': {
+                for (final e in values.entries)
+                  e.key == from ? to : e.key: e.value,
+              },
+            },
+            by: v.by,
+          ),
+        },
+      );
+      final layout = layoutOf(was, all);
+      scores[was.uid] = was.records == null
+          ? now
+          : now.copyWith(
+              records: renamed(
+                itemsOf(was, layout),
+                itemsOf(now, layout),
+                was.records!,
+                name,
+              ),
+            );
+      changed.add(scoreKey(was.uid));
+    }
+  }
+  return changed;
+}
+
 /// [s] with [plan]'s changes made, as a folder holds the library after a
 /// sync. Files and stamps are only referred to here.
 void applyToSnapshot(Snapshot s, SidePlan plan) {
@@ -105,19 +220,35 @@ void applyToSnapshot(Snapshot s, SidePlan plan) {
           title: score.title,
           parent: score.parent,
           sections: {...?old?.sections, ...score.sections},
+          records: old?.records,
         );
       case TrashScore(:final uid, :final at):
         s.scores.remove(uid);
         s.goneScores[uid] = at;
       case PutGroup(:final kind, :final group):
-        final was = groupsOf(s, kind)[group.uid]?.recovered;
-        groupsOf(s, kind)[group.uid] = group.recovered == null && was != null
-            ? group.recoveredAt(was)
-            : group;
+        final was = groupsOf(s, kind)[group.uid];
+        groupsOf(s, kind)[group.uid] = group.copyWith(
+          recovered: group.recovered ?? was?.recovered,
+          records: was?.records,
+        );
         goneOf(s, kind).remove(group.uid);
       case DeleteGroup(:final kind, :final uid, :final at):
         groupsOf(s, kind).remove(uid);
         goneOf(s, kind)[uid] = at;
+    }
+  }
+  for (final MapEntry(:key, :value) in plan.records.entries) {
+    final uid = key.substring(key.indexOf('/') + 1);
+    if (key == scoreKey(uid)) {
+      if (s.scores[uid] case final x?) {
+        s.scores[uid] = x.copyWith(records: value);
+      }
+      continue;
+    }
+    for (final kind in GroupKind.values) {
+      final group = groupsOf(s, kind)[uid];
+      if (group == null || key != groupKey(kind, uid)) continue;
+      groupsOf(s, kind)[uid] = group.copyWith(records: value);
     }
   }
   s.stamps.addAll(plan.stamps);

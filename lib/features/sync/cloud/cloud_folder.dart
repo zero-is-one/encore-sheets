@@ -15,18 +15,9 @@ abstract final class CloudFolder {
   static const library = 'library.json';
   static const format = 'encore-sync-folder';
 
-  /// The key in [library] of its last writes' ids, oldest first. A device
-  /// that remembers one of them knows the folder still comes from what it
-  /// wrote or read then. Apps from before these drop the list, so what
-  /// they wrote isn't taken for an edit of it.
-  static const writes = 'writes';
-
   /// The key in [library] of the PDFs the folder lost (`LostFiles`). Apps
   /// from before these drop them.
   static const lost = 'lost';
-
-  /// How many of its [writes] the folder lists.
-  static const keepWrites = 400;
 
   /// Files sync writes itself, never imported or deleted as scores' files.
   static const own = {manifest, library};

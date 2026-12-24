@@ -32,8 +32,34 @@ extension LibraryLibraries on Library {
   MusicLibrary? libraryByUid(String uid) =>
       _libraries.where((l) => l.uid == uid).firstOrNull;
 
+  /// [s] shows in library [uid]: it's in it, or [uid] is the first and none
+  /// of its own is here yet (sync brings those later). That's only where it
+  /// shows, never where it is: no other device hears of it.
+  bool showsIn(Score s, String uid) =>
+      s.libraries.contains(uid) ||
+      _libraries.first.uid == uid &&
+          _unplaced(s) &&
+          !_libraries.any((l) => s.libraries.contains(l.uid));
+
+  /// Setlist [l] shows in library [uid], as [showsIn].
+  bool setlistShowsIn(Setlist l, String uid) =>
+      l.library == uid || l.library.isNotEmpty && _homeOf(l) == uid;
+
+  /// Sync has yet to bring a library of [s], or to say which it's in. (An
+  /// older version of the app may send a score without: that part is then as
+  /// old as can be.)
+  bool _unplaced(Score s) => s.libraries.isEmpty
+      ? s.edited[ScoreSection.groups]?.millisecondsSinceEpoch == 0
+      : s.libraries.any(_toCome);
+
+  /// Library [uid] isn't here, though it wasn't deleted.
+  bool _toCome(String uid) =>
+      uid.isNotEmpty &&
+      !_goneLibraries.containsKey(uid) &&
+      libraryByUid(uid) == null;
+
   /// [s] shows in the current library.
-  bool inCurrent(Score s) => current.isEmpty || s.libraries.contains(current);
+  bool inCurrent(Score s) => current.isEmpty || showsIn(s, current);
 
   /// The score to open the app on: the last opened whose PDF is here, in
   /// the current library first. With none here, the last opened.
@@ -49,10 +75,10 @@ extension LibraryLibraries on Library {
     if (here.isNotEmpty) {
       for (final id in _recents[here] ?? const <int>[]) {
         final score = _live(id);
-        if (score != null && score.libraries.contains(here)) yield score;
+        if (score != null && showsIn(score, here)) yield score;
       }
       for (final score in _scores) {
-        if (score.libraries.contains(here)) yield score;
+        if (showsIn(score, here)) yield score;
       }
     }
     yield* _scores;
@@ -64,7 +90,7 @@ extension LibraryLibraries on Library {
     if (here.isEmpty) return scores;
     final mine = [
       for (final s in _scores)
-        if (s.libraries.contains(here)) s,
+        if (showsIn(s, here)) s,
     ];
     final order = {
       for (final (i, id) in (_recents[here] ?? const <int>[]).indexed) id: i,
@@ -84,7 +110,7 @@ extension LibraryLibraries on Library {
   /// The current library's setlists (All Libraries: every one).
   List<Setlist> get visibleSetlists => [
     for (final l in _setlists)
-      if (current.isEmpty || l.library == current) l,
+      if (current.isEmpty || setlistShowsIn(l, current)) l,
   ];
 
   /// Shows library [uid] ('' for All Libraries) from now on. Does nothing
@@ -120,12 +146,13 @@ extension LibraryLibraries on Library {
   }
 
   /// Puts every score and setlist that's in no library into [uid], also
-  /// those in one that doesn't exist (any more).
+  /// those in one that doesn't exist any more; not those whose own is still
+  /// to come.
   void _adoptLoose(String uid, DateTime now) {
     final known = {for (final l in _libraries) l.uid};
     _scores = [
       for (final s in _scores)
-        !s.libraries.any(known.contains)
+        !s.libraries.any(known.contains) && !_unplaced(s)
             ? s.copyWith(libraries: [uid], updatedAt: now).stamped(const [
                 ScoreSection.groups,
               ], now)
@@ -133,7 +160,7 @@ extension LibraryLibraries on Library {
     ];
     _setlists = [
       for (final l in _setlists)
-        !known.contains(l.library)
+        !known.contains(l.library) && !_toCome(l.library)
             ? l.copyWith(library: uid, updatedAt: now)
             : l,
     ];

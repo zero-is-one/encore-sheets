@@ -5,7 +5,6 @@ import 'package:encore_sheets/core/values/value_match.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/annotation_layer.dart';
 import 'package:encore_sheets/features/sync/model/details_view.dart';
 import 'package:encore_sheets/features/sync/model/ink_parts.dart';
-import 'package:encore_sheets/features/sync/model/pieces.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 
 /// Everything a library says, taken apart into the smallest things a user
@@ -65,9 +64,11 @@ Facts factsOf(Snapshot s, MusicOf music) {
     final at = 'library/${g.uid}';
     out[at] = '';
     out['$at/name'] = '${g.data['name']}';
-    for (final c in categoriesIn(g.data)) {
+    for (final c
+        in ((g.data['categories'] as List?) ?? const [])
+            .cast<Map<Object?, Object?>>()) {
       out['$at/category/${c['uid']}'] = '${c['name']}';
-      for (final v in valuesOf(c)) {
+      for (final v in ((c['values'] as List?) ?? const []).cast<String>()) {
         out['$at/value/${c['uid']}/${foldValue(v)}'] = '';
       }
     }

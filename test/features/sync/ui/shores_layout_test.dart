@@ -77,6 +77,10 @@ class MarkedDevice extends LocalSide {
     uid: 'both',
     title: 'Both',
     sections: {
+      ScoreSection.document: v({
+        'pages': 1,
+        'pdf': const FileRef(hash: 'both', size: 1).toJson(),
+      }),
       ScoreSection.annotations: v({
         '0': [
           {
@@ -207,18 +211,6 @@ void main() {
     expect(
       l10n.eventText(SyncEvent(SyncEventKind.keptInk, count: 3), ''),
       'Both devices marked 3 scores. The other version is in a hidden layer.',
-    );
-    expect(
-      l10n.eventText(
-        SyncEvent(
-          SyncEventKind.heldBook,
-          name: 'Songbook',
-          pieces: 'Waltz',
-          side: SyncSide.there,
-        ),
-        'iPad',
-      ),
-      contains('only on one side (iPad): Waltz.'),
     );
   });
 

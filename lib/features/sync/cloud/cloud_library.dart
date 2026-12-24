@@ -25,8 +25,9 @@ class FolderError implements Exception {
 
 /// The folder's `library.json`: its library and file index. Throws a
 /// [FolderError] when it isn't one this app can read.
-({Snapshot snapshot, FolderIndex index, LostFiles lost, List<String> writes})
-parseLibrary(Uint8List bytes) {
+({Snapshot snapshot, FolderIndex index, LostFiles lost}) parseLibrary(
+  Uint8List bytes,
+) {
   final j = (jsonDecode(utf8.decode(bytes)) as Map).cast<String, Object?>();
   if (j['format'] != CloudFolder.format) {
     throw const FolderError(FolderProblem.notSyncFolder);
@@ -38,8 +39,5 @@ parseLibrary(Uint8List bytes) {
     snapshot: Snapshot.fromJson(((j['library'] as Map?) ?? const {}).cast()),
     index: FolderIndex.fromJson(((j['index'] as Map?) ?? const {}).cast()),
     lost: LostFiles.fromJson(j[CloudFolder.lost]),
-    writes: [
-      ...((j[CloudFolder.writes] as List?) ?? const []).whereType<String>(),
-    ],
   );
 }

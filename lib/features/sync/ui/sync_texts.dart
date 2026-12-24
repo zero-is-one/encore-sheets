@@ -71,7 +71,6 @@ extension SyncTexts on AppLocalizations {
       SyncEventKind.imported => syncLogImported(e.name),
       SyncEventKind.skipped => syncLogSkipped(e.name),
       SyncEventKind.keptInk => syncLogKeptInk(e.count),
-      SyncEventKind.heldBook => syncLogHeldBook(e.name, side, e.pieces),
       SyncEventKind.finished => syncLogFinished,
       SyncEventKind.failed => syncLogFailed(e.name),
       SyncEventKind.cancelled => syncLogCancelled,

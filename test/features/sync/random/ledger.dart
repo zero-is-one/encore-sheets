@@ -28,10 +28,6 @@ class Act {
   String toString() => '#$id $what${value == null ? ' (gone)' : ''}';
 }
 
-/// Whether facts [a] and [b] of one holder are settled as one, so that
-/// changes to both on two devices count as changes to the same.
-typedef Together = bool Function(String a, String b);
-
 /// What the users of all devices did, and so what must be there once a
 /// device has heard of it.
 class Ledger {
@@ -49,7 +45,7 @@ class Ledger {
     final knew = {...heard};
     for (final name in {...before.keys, ...after.keys}) {
       final (was, now) = (before[name], after[name]);
-      if (was == now || _wentAlong(name, before, after)) continue;
+      if (was == now || _wentAlong(name, before, after, what)) continue;
       final a = Act(acts.length, name, now, knew, what);
       acts.add(a);
       (_in[holderOf(name)] ??= []).add(a);
@@ -62,7 +58,7 @@ class Ledger {
 
   /// Whether [name] only changed because something it needs is gone: that
   /// says nothing about it.
-  static bool _wentAlong(String name, Facts before, Facts after) {
+  static bool _wentAlong(String name, Facts before, Facts after, String what) {
     bool lost(String other) =>
         before.containsKey(other) && !after.containsKey(other);
     final holder = holderOf(name);
@@ -73,7 +69,8 @@ class Ledger {
     final p = name.split('/');
     if (p.length < 4 || after.containsKey(name)) return false;
     return switch ((p[0], p[2])) {
-      ('list', 'entry') => !after.containsKey('score/${p[3]}'),
+      ('list', 'entry') =>
+        !after.containsKey('score/${p[3]}') && !what.startsWith('take '),
       ('score', 'in') => lost('library/${p[3]}'),
       ('score', 'value') => before.keys.any(
         (k) => k.endsWith('/${p.skip(2).join('/')}') && k != name && lost(k),
@@ -100,7 +97,7 @@ class Ledger {
   /// Throws [Wrong] unless [facts] is what the acts in [heard] together
   /// leave. Where two devices did different things to one fact, either is
   /// right.
-  void check(Facts facts, Set<int> heard, {Together? together}) {
+  void check(Facts facts, Set<int> heard) {
     final known = {
       for (final MapEntry(:key, :value) in _in.entries)
         key: [
@@ -115,12 +112,23 @@ class Ledger {
       // Deleted here while it was changed there: which is later decides.
       final torn = gone.any((g) => all.any((a) => _apart(a, g)));
       if (!facts.containsKey(holder)) {
-        if (!torn && gone.isEmpty && !_goesWith(holder, facts)) {
+        if (!torn &&
+            gone.isEmpty &&
+            !_goesWith(holder, facts) &&
+            // Deleted with its book, it stays in the Trash when that's
+            // recovered on a device that never had the piece.
+            !(known[books[holder]] ?? const []).any(
+              (a) => a.fact == books[holder] && a.value == null,
+            ) &&
+            !_lostPages(holder, known, facts)) {
           throw Wrong('LOST ${_kind(holder)}', '$holder: $last');
         }
         continue;
       }
-      if (!torn && gone.length == last.length && !_needed(holder, facts)) {
+      if (!torn &&
+          gone.length == last.length &&
+          !_needed(holder, facts) &&
+          !_wasNeeded(holder, gone, known)) {
         throw Wrong('BACK ${_kind(holder)}', '$holder: $last');
       }
       // What came back may be as one of the devices had it.
@@ -135,7 +143,7 @@ class Ledger {
           if (book == holder) ...?known[piece],
       ];
       for (final name in {for (final a in all) a.fact}) {
-        if (name != holder) _one(name, facts, all, family, together);
+        if (name != holder) _one(name, facts, all, family, heard);
       }
     }
   }
@@ -145,19 +153,31 @@ class Ledger {
     Facts facts,
     List<Act> all,
     List<Act> family,
-    Together? together,
+    Set<int> heard,
   ) {
     final now = facts[name];
     final last = _last(all.where((a) => a.fact == name));
     if (last.any((a) => a.value == now)) return;
-    if (together != null &&
+    // Recovered, a score is as it was last, not as the device had it that
+    // recovered it.
+    if (now != null &&
+        all.any((a) => a.fact == holderOf(name) && a.value == null) &&
+        all.any((a) => a.fact == name && a.value == now)) {
+      return;
+    }
+    // One over pages that were put in another order meanwhile starts on
+    // another one.
+    if (name.contains('/bookmark/') &&
+        now != null &&
         _anyApart([
           for (final a in family)
-            if (a.fact == name || together(name, a.fact)) a,
+            if (a.fact == name || a.fact.endsWith('/pages')) a,
         ])) {
       return;
     }
+    if (now == null && _droppedAlong(name, last, heard)) return;
     if ((now ?? '').isEmpty && _goesWith(name, facts)) return;
+    if (now == null && last.any((a) => _onLostPage(a, facts))) return;
     final gone = last.every((a) => a.value == null);
     if (name.contains('/stroke/') &&
         (now == onKeptLayer || now != null && gone) &&
@@ -169,6 +189,7 @@ class Ledger {
       // a layer of its own, with what was erased in the one that shows.
       return;
     }
+    if (gone && _cameAlong(name, facts, all, last)) return;
     final kind = now == null
         ? 'LOST'
         : gone
@@ -180,10 +201,100 @@ class Ledger {
     );
   }
 
+  /// Whether [name], deleted by [gone], is back as part of what another
+  /// device changed meanwhile: a piece's bookmark, or a category that got
+  /// another value.
+  static bool _cameAlong(
+    String name,
+    Facts facts,
+    List<Act> all,
+    List<Act> gone,
+  ) {
+    final p = name.split('/');
+    if (name.split('/bookmark/piece ') case [_, final piece]) {
+      return facts.containsKey('score/$piece');
+    }
+    if (p[0] != 'library' || p.length < 4) return false;
+    final category = '${holderOf(name)}/category/${p[3]}';
+    return switch (p[2]) {
+      'category' => all.any(
+        (a) =>
+            a.value != null &&
+            a.fact.startsWith('${holderOf(name)}/value/${p[3]}/') &&
+            gone.any((g) => _apart(a, g)),
+      ),
+      // It was dropped, and then its category, which comes back.
+      'value' =>
+        facts.containsKey(category) &&
+            all.any(
+              (a) =>
+                  a.fact == category &&
+                  a.value == null &&
+                  gone.any((g) => a.knew.contains(g.id)),
+            ),
+      _ => false,
+    };
+  }
+
+  /// Whether value [name], of a library or a score, went when its category
+  /// was dropped, not by somebody it was put there after: that one may be
+  /// back for another value.
+  bool _droppedAlong(String name, List<Act> last, Set<int> heard) {
+    final p = name.split('/');
+    if (p.elementAtOrNull(2) != 'value') return false;
+    final category = '/category/${p[3]}';
+    return last.every(
+      (a) => acts.any(
+        (g) =>
+            g.fact.endsWith(category) &&
+            g.value == null &&
+            heard.contains(g.id) &&
+            !a.knew.contains(g.id),
+      ),
+    );
+  }
+
+  /// The music on the pages of [score], or the book it's from.
+  List<String> _pagesOf(String score, Facts facts) =>
+      (facts['${books[score] ?? score}/pages'] ?? '').split(',');
+
+  /// Whether what [a] put on a page went with that page.
+  bool _onLostPage(Act a, Facts facts) {
+    final p = a.fact.split('/');
+    final page = switch (p.elementAtOrNull(2)) {
+      'bookmark' || 'note' || 'stroke' => a.value,
+      'split' => p[3],
+      _ => null,
+    };
+    return page != null &&
+        int.tryParse(page) != null &&
+        !_pagesOf(holderOf(a.fact), facts).contains(page);
+  }
+
+  /// Whether piece [score] went with its pages.
+  bool _lostPages(String score, Map<String, List<Act>> known, Facts facts) {
+    final mark = '${books[score]}/bookmark/piece ${score.split('/').last}';
+    return (known[books[score]] ?? const []).any(
+      (a) => a.fact == mark && _onLostPage(a, facts),
+    );
+  }
+
   /// Whether deleted [holder] stays for something that needs it: a book for
   /// its pieces.
   bool _needed(String holder, Facts facts) =>
       books.entries.any((e) => e.value == holder && facts.containsKey(e.key));
+
+  /// Whether book [holder], deleted by [gone], came back for a piece of it
+  /// somebody changed meanwhile: it stays when that piece is deleted later.
+  bool _wasNeeded(
+    String holder,
+    Iterable<Act> gone,
+    Map<String, List<Act>> known,
+  ) => books.entries.any(
+    (e) =>
+        e.value == holder &&
+        (known[e.key] ?? const []).any((a) => gone.any((g) => _apart(a, g))),
+  );
 
   /// Whether [name] isn't in [facts] because something it needs isn't.
   bool _goesWith(String name, Facts facts) {
@@ -216,6 +327,11 @@ void sameFacts(String nameA, Facts a, String nameB, Facts b) {
   for (final k in {...a.keys, ...b.keys}) {
     if (a[k] == b[k]) continue;
     final p = k.split('/');
+    // The place of a score that's gone shows nowhere.
+    if (p.elementAtOrNull(2) == 'entry' &&
+        ![a, b].any((f) => f.containsKey('score/${p[3]}'))) {
+      continue;
+    }
     throw Wrong(
       'DIFFER ${p[0]} ${p.elementAtOrNull(2) ?? ''}',
       '$k: ${a[k]} on $nameA, ${b[k]} on $nameB',

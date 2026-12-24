@@ -1,33 +1,33 @@
-import 'dart:math';
-
-import 'package:flutter/foundation.dart' show mapEquals;
-
 import '../../reader/annotation/layers/annotation_layer.dart';
 import '../model/canonical.dart';
 import '../model/ink_parts.dart';
-import '../model/snapshot.dart';
 import '../model/sync_plan.dart';
 
-/// One side's annotations of a score: their content, what to call that side
-/// ("Anna's iPad"), and the ids of the layers all its scores share.
-typedef InkSide = ({SectionValue? value, String name, Set<String> shared});
+/// One side's annotations of a score: the marks on each page (by page id),
+/// the score's own layers, what to call that side ("Anna's iPad"), and the
+/// ids of the layers all its scores share.
+class InkSide {
+  InkSide({
+    required this.pages,
+    required this.layers,
+    required this.name,
+    required this.shared,
+  });
 
-/// The annotations both sides get. [kept]: one side's version of some pages
-/// went on a hidden layer. [byClock]: the dates decided what shows.
-typedef MergedInk = ({Object? data, bool kept, bool byClock});
+  final Map<String, List<Object?>> pages;
+  final List<Map<String, Object?>> layers;
+  final String name;
+  final Set<String> shared;
+}
+
+/// Whose version of a page (or of the layers: [inkLayersKey]) shows.
+/// [clash]: the other side's was made without knowing it, so it's kept too.
+typedef InkChoice = ({SyncSide from, bool clash});
 
 /// Merges the annotations of one score that differ, so nothing either side
-/// marked is lost:
-///
-/// - a page only one side changed since the last sync is taken from it;
-/// - of a page both changed, the newer version shows, and the other goes on
-///   one hidden layer, named after its device, unless every mark in it is in
-///   the newer version anyway.
-///
-/// With [shown] the two sides' pages don't line up (the PDF changed): that
-/// side's annotations show as they are, and the pages the other side changed
-/// go on the hidden layer, at the same page numbers (the last page, for
-/// those past the end).
+/// marked is lost: of a page both changed, the version chosen shows, and the
+/// other goes on a hidden layer, named after its device, unless every mark
+/// in it is in the one that shows anyway.
 ///
 /// The result has the same content whichever side works it out, and merging
 /// it again with either version adds nothing: a sync that was interrupted
@@ -37,163 +37,87 @@ class InkMerge {
     required this.uid,
     required this.here,
     required this.there,
-    required this.was,
+    required this.choose,
     required this.now,
-    this.edited,
-    this.shown,
-    this.pages = 0,
+    this.landsOn = _same,
   });
 
   final String uid;
   final InkSide here;
   final InkSide there;
-
-  /// The fingerprint a page (or the layers) had after the last sync, null
-  /// when it isn't known (then both sides count as having changed it).
-  final String? Function(String key) was;
-
+  final InkChoice Function(String key) choose;
   final DateTime now;
 
-  /// The only side that was marked at all, where the dates don't say so.
-  final SyncSide? edited;
-  final SyncSide? shown;
+  /// The page of the score as it will be that something on [page] of
+  /// [side]'s goes on: another one when that page is gone.
+  final String Function(SyncSide side, String page) landsOn;
 
-  /// How many pages the score has ([shown]; 0: not known).
-  final int pages;
+  static String _same(SyncSide side, String page) => page;
 
   final Map<String, List<Object?>> _out = {};
-  final Map<String, List<Object?>> _other = {};
-  bool _byClock = false;
+  final Map<SyncSide, Map<String, List<Object?>>> _aside = {
+    for (final s in SyncSide.values) s: {},
+  };
+  late final List<Map<String, Object?>> _layers;
+
+  /// Whether a version went on a hidden layer.
+  bool kept = false;
 
   InkSide _of(SyncSide s) => s == SyncSide.here ? here : there;
 
-  Map<String, String> _keys(SyncSide s) => _of(s).value?.inkKeys ?? const {};
-
-  late final _pages = {
-    for (final s in SyncSide.values) s: inkPagesOf(_of(s).value?.data),
-  };
-  late final _layers = {
-    for (final s in SyncSide.values) s: inkLayersOf(_of(s).value?.data),
-  };
-
-  /// The side whose annotations changed last; alike, the larger content, so
-  /// both sides pick the same.
-  late final SyncSide newer = () {
-    if (edited case final side?) return side;
-    final a = here.value?.at ?? DateTime.utc(1970);
-    final b = there.value?.at ?? DateTime.utc(1970);
-    if (a != b) return a.isAfter(b) ? SyncSide.here : SyncSide.there;
-    return (here.value?.key ?? '').compareTo(there.value?.key ?? '') >= 0
-        ? SyncSide.here
-        : SyncSide.there;
-  }();
-
-  bool _changed(SyncSide s, String key) {
-    final old = was(key);
-    return old == null || (_keys(s)[key] ?? '') != old;
-  }
-
-  /// The one side that changed [key]; null when both did.
-  SyncSide? _only(String key) {
-    final a = _changed(SyncSide.here, key);
-    final b = _changed(SyncSide.there, key);
-    return a == b ? null : (a ? SyncSide.here : SyncSide.there);
-  }
-
-  MergedInk run() {
-    final top = shown ?? newer;
-    final layers = shown == null ? _mergedLayers() : [..._layers[top]!];
-    if (shown == null) {
-      _mergePages(layers);
-    } else {
-      _keepApart(layers);
-    }
-    final kept = _addOther(top, layers);
-    final data = <String, Object?>{
-      // Whatever else a later version keeps with the ink.
-      for (final s in [top.other, top])
-        if (_of(s).value?.data case final Map<Object?, Object?> m)
-          for (final e in m.entries)
-            if ('${e.key}' != inkLayersKey && int.tryParse('${e.key}') == null)
-              '${e.key}': e.value,
-      for (final e in _out.entries)
-        if (e.value.isNotEmpty) e.key: e.value,
-      if (layers.isNotEmpty) inkLayersKey: layers,
-    };
-    return (data: data.isEmpty ? null : data, kept: kept, byClock: _byClock);
-  }
-
-  /// The score's own layers: the list of the side that changed it; if both
-  /// did, the newer one's, then those only the other has.
-  List<Map<String, Object?>> _mergedLayers() {
-    if (_keys(SyncSide.here)[inkLayersKey] ==
-        _keys(SyncSide.there)[inkLayersKey]) {
-      return [..._layers[SyncSide.here]!];
-    }
-    if (_only(inkLayersKey) case final side?) return [..._layers[side]!];
-    _byClock = true;
-    final first = _layers[newer]!;
-    final ids = {for (final l in first) l['id']};
-    return [
-      ...first,
-      for (final l in _layers[newer.other]!)
-        if (!ids.contains(l['id'])) l,
+  ({Map<String, List<Object?>> pages, List<Map<String, Object?>> layers})
+  run() {
+    final chosen = choose(inkLayersKey);
+    final other = chosen.from.other;
+    final ids = {for (final l in _of(chosen.from).layers) l['id']};
+    _layers = [
+      ..._of(chosen.from).layers,
+      if (chosen.clash)
+        for (final l in _of(other).layers)
+          if (!ids.contains(l['id'])) l,
     ];
-  }
-
-  void _mergePages(List<Map<String, Object?>> layers) {
-    final all = {
-      ..._pages[SyncSide.here]!.keys,
-      ..._pages[SyncSide.there]!.keys,
-    };
-    for (final p in all) {
-      List<Object?> on(SyncSide s) => _pages[s]![p] ?? const [];
-      if (_keys(SyncSide.here)[p] == _keys(SyncSide.there)[p]) {
-        _out[p] = [...on(SyncSide.here)];
-        continue;
-      }
-      final only = _only(p);
-      final from = only ?? newer;
-      _out[p] = [...on(from)];
-      _withLayersOf(from, on(from), on(from.other), layers);
-      if (only != null) continue;
-      _byClock = true;
-      _takeOther(p, from.other, on(from.other), marksOf(on(from)), layers);
+    // In one order on both sides.
+    for (final p in {
+      ...here.pages.keys,
+      ...there.pages.keys,
+    }.toList()..sort()) {
+      _page(p);
     }
+    for (final side in SyncSide.values) {
+      _addAside(side);
+    }
+    _out.removeWhere((_, items) => items.isEmpty);
+    return (pages: _out, layers: _layers);
   }
 
-  /// [shown]'s pages as they are; the other side's changed ones to the
-  /// hidden layer. A mark [shown] has on any page counts as there: page
-  /// edits move marks along with their pages.
-  void _keepApart(List<Map<String, Object?>> layers) {
-    final side = shown!;
-    _out.addAll({
-      for (final e in _pages[side]!.entries) e.key: [...e.value],
-    });
-    final has = marksOf(_pages[side]!.values.expand((items) => items));
-    for (final MapEntry(key: p, value: items) in _pages[side.other]!.entries) {
-      if (!_changed(side.other, p)) continue;
-      final at = pages > 0 ? min(int.parse(p), pages - 1) : int.parse(p);
-      _takeOther('$at', side.other, items, has, layers);
+  void _page(String p) {
+    final (:from, :clash) = choose(p);
+    List<Object?> on(SyncSide s) => _of(s).pages[p] ?? const [];
+    // Gone from the score: only what somebody drew without knowing stays.
+    final gone = SyncSide.values.any((s) => landsOn(s, p) != p);
+    if (!gone) {
+      (_out[p] ??= []).insertAll(0, on(from));
+      _withLayersOf(from, on(from), on(from.other));
+      if (clash) _takeOther(p, from.other, on(from.other), marksOf(on(from)));
+      return;
+    }
+    for (final side in SyncSide.values) {
+      if (side != from && !clash) continue;
+      _takeOther(landsOn(side, p), side, on(side), const {});
     }
   }
 
   /// Sees that [items], taken from [side]'s page, are on a layer: one of
   /// that side's own that the other side deleted comes back if ink was put
   /// on it since ([before]: the other side's page).
-  void _withLayersOf(
-    SyncSide side,
-    List<Object?> items,
-    List<Object?> before,
-    List<Map<String, Object?>> layers,
-  ) {
-    final have = {for (final l in layers) '${l['id']}'};
+  void _withLayersOf(SyncSide side, List<Object?> items, List<Object?> before) {
+    final have = {for (final l in _layers) '${l['id']}'};
     final had = marksOf(before);
-    for (final l in _layers[side]!) {
+    for (final l in _of(side).layers) {
       final id = '${l['id']}';
       if (have.contains(id) || _of(side.other).shared.contains(id)) continue;
       if (items.any((i) => _layerOf(i) == id && !had.contains(markOf(i)))) {
-        layers.add(l);
+        _layers.add(l);
       }
     }
   }
@@ -206,7 +130,6 @@ class InkMerge {
     SyncSide side,
     List<Object?> items,
     Set<String> has,
-    List<Map<String, Object?>> layers,
   ) {
     final mine = <Object?>[];
     for (final i in items) {
@@ -217,38 +140,34 @@ class InkMerge {
       }
       if (has.contains(markOf(i))) continue;
       (_out[p] ??= []).add(i);
-      if (layers.any((l) => l['id'] == id)) continue;
-      layers.addAll(_layers[side]!.where((l) => l['id'] == id));
+      if (_layers.any((l) => l['id'] == id)) continue;
+      _layers.addAll(_of(side).layers.where((l) => l['id'] == id));
     }
     if (mine.every((i) => has.contains(markOf(i)))) return;
-    (_other[p] ??= []).addAll(mine);
+    (_aside[side]![p] ??= []).addAll(mine);
   }
 
-  /// Adds the version put aside, from the side other than [top], on one
-  /// layer of its own. False when there's none.
-  bool _addOther(SyncSide top, List<Map<String, Object?>> layers) {
-    if (_other.isEmpty) return false;
+  /// Adds what was put aside of [side]'s on one layer of its own.
+  void _addAside(SyncSide side) {
+    final aside = _aside[side]!;
+    if (aside.isEmpty) return;
+    kept = true;
     final id = AnnotationLayer.keptId(
       contentKey({
         'score': uid,
-        for (final e in _other.entries)
+        for (final e in aside.entries)
           e.key: [for (final i in e.value) markOf(i)],
       }),
     );
-    for (final MapEntry(key: p, value: items) in _other.entries) {
+    for (final MapEntry(key: p, value: items) in aside.entries) {
       (_out[p] ??= []).addAll([
         for (final i in items)
           if (i is Map) {...i.cast<String, Object?>(), 'l': id} else i,
       ]);
     }
-    if (!layers.any((l) => l['id'] == id)) {
-      final side = _of(top.other);
-      layers.add({
-        'id': id,
-        'name': keptLayerName(side.value?.by ?? side.name, now),
-      });
+    if (!_layers.any((l) => l['id'] == id)) {
+      _layers.add({'id': id, 'name': keptLayerName(_of(side).name, now)});
     }
-    return true;
   }
 
   static String _layerOf(Object? item) =>
@@ -267,26 +186,8 @@ String keptLayerName(String device, DateTime at) {
   return 'From $name, ${months[day.month - 1]} ${day.day}';
 }
 
-/// Whether two versions of a score's annotations hold the same.
-bool sameInk(SectionValue? a, SectionValue? b) =>
-    mapEquals(a?.inkKeys ?? const {}, b?.inkKeys ?? const {});
-
-/// Whether writing [source] over [target] would lose marks the target got
-/// since the last sync ([was], as in [InkMerge]); where that isn't known,
-/// marks newer than the source's.
-bool losesNewerInk(
-  SectionValue? target,
-  SectionValue? source,
-  String? Function(String key) was,
-) {
-  if (target == null) return false;
-  final newer = target.at.isAfter(source?.at ?? DateTime.utc(1970));
-  final from = inkPagesOf(source?.data);
-  for (final e in inkPagesOf(target.data).entries) {
-    final old = was(e.key);
-    if (old == null ? !newer : target.inkKeys[e.key] == old) continue;
-    final has = marksOf(from[e.key] ?? const []);
-    if (e.value.any((i) => !has.contains(markOf(i)))) return true;
-  }
-  return false;
+/// Whether the page [had] has a mark [now] lacks.
+bool losesMarks(List<Object?> had, List<Object?> now) {
+  final has = marksOf(now);
+  return had.any((i) => !has.contains(markOf(i)));
 }

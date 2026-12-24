@@ -1,4 +1,5 @@
 import '../../../core/models/score_section.dart';
+import 'item_record.dart';
 import 'snapshot.dart';
 import 'sync_event.dart';
 
@@ -17,6 +18,10 @@ enum Lane { newScores, details, annotations, midi, audio, groups, trash }
 /// One score, setlist, library or paper in a lane.
 typedef LaneItem = ({String uid, String title});
 
+/// A change the user left out: what [side] would get in [lane] for the
+/// score, setlist, library or paper [uid].
+typedef LeftOut = ({SyncSide side, Lane lane, String uid});
+
 /// Setlists, libraries and the user's own blank papers.
 enum GroupKind { setlist, library, paper }
 
@@ -33,7 +38,11 @@ sealed class SyncOp {
       'put' => PutScore(
         SideScore.fromJson(j['uid']! as String, (j['score']! as Map).cast()),
         isNew: j['new'] == true,
-        keepsNewer: j['keep'] == true,
+        relaid: {
+          for (final s in (j['relaid'] as List?) ?? const [])
+            ?ScoreSection.values.asNameMap()[s],
+        },
+        order: (j['order'] as List?)?.cast(),
       ),
       'trash' => TrashScore(
         uid: j['uid']! as String,
@@ -61,23 +70,36 @@ sealed class SyncOp {
 
 /// Adds score [score], or replaces the parts of it [score] carries.
 class PutScore extends SyncOp {
-  const PutScore(this.score, {required this.isNew, this.keepsNewer = false});
+  const PutScore(
+    this.score, {
+    required this.isNew,
+    this.relaid = const {},
+    this.order,
+  });
 
   final SideScore score;
   final bool isNew;
 
-  /// A new score that side has in its Trash comes back with the parts that
-  /// were changed later there. (Else it's replaced, as a backup asks for.)
-  final bool keepsNewer;
+  /// The parts that only change because the pages do: what's in them is
+  /// what that side had, on the same music.
+  final Set<ScoreSection> relaid;
+
+  /// If its pages change: for each new one, the page (0-based) it was, or
+  /// null for one that side didn't have.
+  final List<int?>? order;
 
   Set<ScoreSection> get sections => score.sections.keys.toSet();
+
+  /// Whether it only follows the pages of the book the score is from.
+  bool get onlyRelaid => !isNew && relaid.containsAll(sections);
 
   @override
   Map<String, Object?> toJson() => {
     'op': 'put',
     'uid': score.uid,
     'new': isNew,
-    if (keepsNewer) 'keep': true,
+    if (relaid.isNotEmpty) 'relaid': [for (final s in relaid) s.name],
+    'order': ?order,
     'score': score.toJson(),
   };
 }
@@ -181,8 +203,10 @@ class SidePlan {
         e.key as String: (e.value as Map).cast(),
     })
     ..layers.addAll(((j['layers'] as Map?) ?? const {}).cast())
-    ..audio = j['audio'] != false
-    ..oldTurns.addAll([...?(j['oldTurns'] as List?)?.cast<String>()]);
+    ..records.addAll({
+      for (final e in ((j['records'] as Map?) ?? const {}).entries)
+        e.key as String: ?recordsFromJson(e.value),
+    });
 
   final List<SyncOp> ops = [];
 
@@ -196,13 +220,9 @@ class SidePlan {
   /// are on, for those it doesn't have.
   final Map<String, String> layers = {};
 
-  /// Whether tracks are compared: a score that gets other pages gets the
-  /// page turns of its track with them.
-  bool audio = true;
-
-  /// Scores whose track was left out of it: the page turns they have are
-  /// for the pages they had.
-  final Set<String> oldTurns = {};
+  /// The records it has after this, of all that has others than before (by
+  /// `scoreKey` or `groupKey`).
+  final Map<String, Records> records = {};
 
   bool get isEmpty => ops.isEmpty;
 
@@ -212,12 +232,13 @@ class SidePlan {
       ? null
       : {
           for (final o in ops)
-            if (o is PutScore) o.score.uid,
+            if (o is PutScore) o.score.uid else if (o is TrashScore) o.uid,
         };
 
   /// How many changes the sync screen counts: one per score, setlist,
   /// library or paper touched.
-  int get changes => ops.where((o) => o is! ReUid).length;
+  int get changes =>
+      ops.where((o) => o is! ReUid && !(o is PutScore && o.onlyRelaid)).length;
 
   /// What's in each lane, for the sync screen.
   Map<Lane, List<LaneItem>> get lanes {
@@ -226,8 +247,11 @@ class SidePlan {
       switch (op) {
         case PutScore(isNew: true, :final score):
           out[Lane.newScores]!.add((uid: score.uid, title: score.title));
-        case PutScore(:final score):
-          for (final s in score.sections.keys.map(laneOf).toSet()) {
+        case PutScore(:final score, :final relaid):
+          for (final s in {
+            for (final s in score.sections.keys)
+              if (!relaid.contains(s)) laneOf(s),
+          }) {
             out[s]!.add((uid: score.uid, title: score.title));
           }
         case TrashScore(:final uid, :final title):
@@ -248,8 +272,7 @@ class SidePlan {
     'files': [for (final f in files.values) f.toJson()],
     'stamps': stamps,
     'layers': layers,
-    if (!audio) 'audio': false,
-    if (oldTurns.isNotEmpty) 'oldTurns': [...oldTurns],
+    'records': {for (final e in records.entries) e.key: recordsToJson(e.value)},
   };
 }
 
@@ -264,26 +287,10 @@ Lane laneOf(ScoreSection section) => switch (section) {
   ScoreSection.audio => Lane.audio,
 };
 
-/// A score whose two sides show different pages. [to]: the side that gets
-/// the other's; null when each keeps its own. [had]: the score and its
-/// pieces as each side has them, by uid. [lost]: the pieces that go to the
-/// Trash there only because the pages it gets are without theirs.
-class OtherPages {
-  const OtherPages({required this.to, required this.had, this.lost = const {}});
-
-  final SyncSide? to;
-  final Map<SyncSide, Map<String, SideScore>> had;
-  final Set<String> lost;
-}
-
 /// What a sync will do to each side.
 class SyncPlan {
   final SidePlan here = SidePlan();
   final SidePlan there = SidePlan();
-
-  /// Differences still waiting for an answer (a preview made without
-  /// asking).
-  int unanswered = 0;
 
   /// Scores both sides marked since the last sync: the version that isn't
   /// shown goes on a hidden layer.
@@ -298,27 +305,6 @@ class SyncPlan {
   /// What was settled by comparing the two sides' dates, so by their
   /// clocks.
   final Set<({Lane lane, String uid})> byClock = {};
-
-  /// Scores that don't show the same pages on both sides, by uid.
-  final Map<String, OtherPages> otherPages = {};
-
-  /// The categories of a library that took another uid on each side: the
-  /// other side has one of the same name.
-  final Map<SyncSide, List<({String library, String from, String to})>>
-  categoryUids = {for (final s in SyncSide.values) s: []};
-
-  /// Each side's scores with values in those, under the new uids, by uid.
-  final Map<SyncSide, Map<String, SideScore>> renamedValues = {
-    for (final s in SyncSide.values) s: {},
-  };
-
-  /// The parts of scores, as they're remembered, that deleting a library that
-  /// comes back cleared: being in it.
-  final Set<String> clearedParts = {};
-
-  /// Where the setlists of such a library are on the side that deleted it,
-  /// as it's remembered, by uid.
-  final Map<String, String> clearedPlaces = {};
 
   /// Lines for the status log, in order.
   final List<SyncEvent> log = [];

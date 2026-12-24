@@ -4,17 +4,15 @@ part of 'applier.dart';
 extension on LocalApplier {
   /// Puts in the track of [op]'s score, once the rest of all scores is.
   /// False when it has none, or it stays as it is here.
-  Future<bool> _putTrack(_ScorePuts puts, PutScore op, SidePlan plan) async {
+  Future<bool> _putTrack(_ScorePuts puts, PutScore op) async {
     const audio = ScoreSection.audio;
     final uid = op.score.uid;
-    if (!op.sections.contains(audio)) return false;
-    final v = (await _partsOf(puts, op, plan))[audio];
+    final v = op.score.sections[audio];
     if (v == null) return false;
     puts.flush();
     final s = puts.byUid(uid);
     if (s == null) return false;
     await _audio(s, v);
-    _oldTurns.remove(uid);
     // A track whose file isn't here yet: having none is no edit.
     final none =
         v.data != null && AppStorage.read('practice/${s.id}')?['track'] == null;
@@ -39,7 +37,7 @@ extension on LocalApplier {
       }
       final track = {
         for (final e in d.entries)
-          if (e.key != 'file') e.key: e.value,
+          if (e.key != 'file' && e.key != missingFile) e.key: e.value,
       };
       if (path != null) put = {...track, 'path': path};
     }

@@ -1,18 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:math';
 import 'dart:typed_data';
 
 import '../../../core/device_name.dart';
+import '../../../core/library/page_ids.dart';
 import '../../../core/library/pdf_pages.dart';
-import '../../../core/models/item_uid.dart';
+import '../engine/items/page_layout.dart';
+import '../engine/records.dart';
 import '../engine/snapshot_ops.dart';
 import '../local/applier.dart';
 import '../local/fingerprints.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
-import '../model/sync_memory.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
 import '../run/sync_peer.dart';
@@ -84,18 +84,6 @@ class CloudPeer extends SyncPeer {
   @override
   bool get outdated => _outdated;
 
-  /// The folder's last writes, oldest first ([CloudFolder.writes]).
-  List<String> _writes = const [];
-
-  /// The folder still comes from write [mark]. One put back to an older
-  /// state, made anew, or written by an app that doesn't list its writes
-  /// hasn't got it.
-  @override
-  bool follows(String mark) => _writes.contains(mark);
-
-  @override
-  Future<String?> remember(SyncMemory memory) async => _writes.lastOrNull;
-
   @override
   bool get hasTrash => false;
 
@@ -121,7 +109,6 @@ class CloudPeer extends SyncPeer {
       _rev = '';
       _index = FolderIndex();
       _lostFiles = LostFiles();
-      _writes = const [];
       return _snap = Snapshot();
     }
     _new = false;
@@ -133,7 +120,6 @@ class CloudPeer extends SyncPeer {
     var snap = parsed.snapshot;
     _index = parsed.index;
     _lostFiles = parsed.lost..settle(snap);
-    _writes = parsed.writes;
     final listed = {..._index.files};
     if (_lostAt != _rev) _lost.clear();
     _lost.forEach(_index.files.remove);
@@ -248,26 +234,43 @@ class CloudPeer extends SyncPeer {
             data: {
               ...d.cast<String, Object?>(),
               key: repl.ref.toJson(),
-              if (key == 'pdf') 'pages': ?repl.pages,
+              if (key == 'pdf') ...{
+                'pages': ?repl.pages,
+                if (repl.pages case final pages?)
+                  'ids': _sameIds(pageIdsOf(s), repl.ref.hash, pages),
+              },
             },
           );
           changed = true;
         }
       }
-      if (changed) snap.scores[s.uid] = s.copyWith(sections: parts);
+      if (changed) {
+        snap.scores[s.uid] = redated(s.copyWith(sections: parts), snap.scores);
+      }
     }
     for (final p in [...snap.papers.values]) {
       final repl = swap[p.pdf?.hash];
       if (repl == null) continue;
-      snap.papers[p.uid] = SideGroup(
-        uid: p.uid,
-        name: p.name,
-        at: at,
-        data: {...p.data, 'pdf': repl.ref.toJson(), 'pages': ?repl.pages},
+      snap.papers[p.uid] = redatedGroup(
+        GroupKind.paper,
+        SideGroup(
+          uid: p.uid,
+          name: p.name,
+          at: at,
+          data: {...p.data, 'pdf': repl.ref.toJson(), 'pages': ?repl.pages},
+          records: p.records,
+        ),
       );
     }
     return snap;
   }
+
+  /// The ids for the [pages] of a PDF ([hash]) put in the place of one with
+  /// [ids]: page 3 is still page 3, with what's on it.
+  static List<String> _sameIds(List<String> ids, String hash, int pages) => [
+    ...ids.take(pages),
+    ...PageIds.of(hash, pages).skip(ids.length),
+  ];
 
   Future<_Replaced> _fingerprint(String path, DriveItem item) async {
     final tmp = File(
@@ -424,14 +427,6 @@ class CloudPeer extends SyncPeer {
   /// Writes [snap] and the index. [again]: only the index changed since the
   /// last time, so it isn't another write of the library.
   Future<void> _writeLibrary(Snapshot snap, {bool again = false}) async {
-    final writes = again
-        ? _writes
-        : [
-            ..._writes.skip(
-              max(0, _writes.length - CloudFolder.keepWrites + 1),
-            ),
-            newUid(),
-          ];
     _lostFiles.settle(snap);
     final body = Uint8List.fromList(
       utf8.encode(
@@ -442,18 +437,15 @@ class CloudPeer extends SyncPeer {
           'index': _index.toJson(),
           if (_lostFiles.files.isNotEmpty)
             CloudFolder.lost: _lostFiles.toJson(),
-          CloudFolder.writes: writes,
         }),
       ),
     );
-    if (!again) await sending?.call(writes.last);
     try {
       _rev = await drive.write(CloudFolder.library, body, ifRev: _rev);
     } on DriveConflict {
       throw const SyncConflict();
     }
     _look = null;
-    _writes = writes;
     _outdated = false;
     if (again) return;
     try {

@@ -8,7 +8,6 @@ import 'package:encore_sheets/features/import/paper/paper.dart';
 import 'package:encore_sheets/features/import/paper/paper_pdf.dart';
 import 'package:encore_sheets/features/import/templates.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
-import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/engine/snapshot_ops.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
@@ -22,10 +21,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../helpers/full_disk.dart';
 
-const _newest = PlannerOptions(
-  direction: SyncDirection.twoWay,
-  rule: MergeRule.newest,
-);
+const _newest = SyncOptions();
 
 Uint8List _bytes(int seed) =>
     Uint8List.fromList(List.generate(500, (i) => (i * seed) % 251));
@@ -155,7 +151,7 @@ void main() {
     /// Brings this library up to date with [there].
     Future<SyncPlan> sync(Snapshot there, File? Function(String) files) async {
       final side = LocalSide();
-      final plan = await Planner(await side.snapshot(), there, _newest).run();
+      final plan = Planner(await side.snapshot(), there, _newest).run();
       await LocalApplier(
         files: files,
         fingerprints: side.fingerprints,
@@ -198,7 +194,7 @@ void main() {
       // A folder's copy of the library follows the same changes.
       (snapB, filesB) = await read();
       final folder = Snapshot(papers: {p.uid: _group(p)});
-      final plan = await Planner(snapB, folder, _newest).run();
+      final plan = Planner(snapB, folder, _newest).run();
       applyToSnapshot(folder, plan.there);
       expect(folder.papers, isEmpty);
       expect(folder.gonePapers.keys, [p.uid]);
@@ -213,7 +209,7 @@ void main() {
 
       final (without, _) = await read();
       expect(without.papers[p.uid]!.pdf, isNull);
-      final out = await Planner(without, Snapshot(), _newest).run();
+      final out = Planner(without, Snapshot(), _newest).run();
       expect(_paperChanges(out.there), isEmpty);
 
       final plan = await sync(snapA, filesA);

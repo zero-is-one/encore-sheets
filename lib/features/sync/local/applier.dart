@@ -1,8 +1,7 @@
 import 'dart:io';
-import 'dart:math' as math;
 
-import '../../../core/device_name.dart';
 import '../../../core/library/library.dart';
+import '../../../core/library/page_ids.dart';
 import '../../../core/library/pdf_sources.dart';
 import '../../../core/midi/midi_message.dart';
 import '../../../core/models/music_library.dart';
@@ -25,16 +24,15 @@ import '../../midi/midi_hub.dart';
 import '../../reader/annotation/ink/ink_model.dart';
 import '../../reader/annotation/layers/annotation_layer.dart';
 import '../../reader/annotation/layers/shared_layers.dart';
+import '../../reader/marks/bookmark_items.dart' show moveTrashedPieces;
 import '../../reader/marks/button_score.dart';
-import '../../reader/marks/piece_pages.dart';
 import '../../reader/marks/score_marks.dart';
 import '../../reader/practice/practice_cues.dart';
 import '../../reader/practice/practice_tools.dart';
 import '../../reader/search/page_text_index.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../trash/earlier_version_actions.dart';
-import '../engine/hold_pages.dart';
-import '../engine/ink_merge.dart';
+import '../engine/items/page_layout.dart' show missingFile;
 import '../model/canonical.dart' show contentKey;
 import '../model/ink_parts.dart';
 import '../model/snapshot.dart';
@@ -73,28 +71,8 @@ class LocalApplier {
   /// Ids for the new scores ([LibrarySync.holdScoreIds]).
   List<int> _newIds = const [];
 
-  /// What's put in of each score ([_partsOf]).
-  final _parts = <PutScore, Map<ScoreSection, SectionValue>>{};
-
-  /// Scores that came back over a copy in the Trash with other pages, by
-  /// uid: whether they got the ones sent.
-  final _pagesTaken = <String, bool>{};
-
-  /// Books that got other pages.
-  final _replaced = <String>{};
-
-  /// Scores whose track has the page turns of the pages before
-  /// ([SidePlan.oldTurns]), by uid.
-  final _oldTurns = <String>{};
-
-  /// Whether the page turns of a score's track come with its pages.
-  bool _carriesTurns = true;
-
   /// Scores whose practice settings or track were written.
   final _practice = <int>{};
-
-  /// Scores that show other pages now, and pieces of them.
-  final _repaged = <int>{};
 
   /// How often this plan puts each file somewhere (received or here), by
   /// hash, and those of them that were in the library but had to make way
@@ -125,8 +103,6 @@ class LocalApplier {
     Future<void> Function(SidePlan plan)? check,
   ) async {
     _needed = _filesIn(plan);
-    _carriesTurns = plan.audio;
-    _oldTurns.addAll(plan.oldTurns);
     await AppStorage.flush();
     await Backups.snapshot(
       Backups.beforeSync,
@@ -158,10 +134,6 @@ class LocalApplier {
       rethrow;
     } finally {
       _aside.clear();
-      _parts.clear();
-      _pagesTaken.clear();
-      _replaced.clear();
-      _oldTurns.clear();
       try {
         await _asideDir?.delete(recursive: true);
       } on FileSystemException {
@@ -185,8 +157,7 @@ class LocalApplier {
     // them first, as they are.
     for (final op in books) {
       if (puts.byUid(op.score.uid) case final s?) {
-        final parts = await _partsOf(puts, op, plan);
-        await _keepVersion(s, parts[ScoreSection.document]);
+        await _keepVersion(s, op.score.sections[ScoreSection.document]);
       }
     }
     final done = <PutScore>{};
@@ -201,7 +172,7 @@ class LocalApplier {
         case ReUid():
           break;
         case PutScore():
-          if (await _putScore(puts, op, plan)) done.add(op);
+          if (await _putScore(puts, op, plan) && !op.onlyRelaid) done.add(op);
           if (_reopen != null) {
             // What's open shows its new pages with what's on them.
             puts.flush();
@@ -243,7 +214,7 @@ class LocalApplier {
     }
     // Last: a file of theirs may fail to come, and all else is in then.
     for (final op in plan.ops.whereType<PutScore>()) {
-      if (await _putTrack(puts, op, plan)) done.add(op);
+      if (await _putTrack(puts, op) && !op.onlyRelaid) done.add(op);
     }
     changed += done.length;
     puts.flush();
@@ -273,13 +244,6 @@ class LocalApplier {
     for (final id in _practice) {
       SectionStamper.quietlySync(() => PracticeTools.openFor(id)?.reload());
     }
-    for (final id in _repaged) {
-      final old = _oldTurns.contains(Library.shared.tryById(id)?.uid);
-      SectionStamper.quietlySync(
-        () => PracticeCues.keepSynced(id, track: _carriesTurns && !old),
-      );
-    }
-    _repaged.clear();
     SectionStamper.quietlySync(Library.shared.syncApplied);
     final reopen = _reopen;
     _reopen = null;

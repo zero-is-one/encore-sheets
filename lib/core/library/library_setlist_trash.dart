@@ -112,7 +112,9 @@ extension LibrarySetlistTrash on Library {
     _changes.reconcile = true;
     final l = t.setlist;
     _goneSetlists.remove(l.uid);
-    final filed = libraryByUid(l.library) == null ? l.copyWith(library: '') : l;
+    final filed = libraryByUid(l.library) == null && !_toCome(l.library)
+        ? l.copyWith(library: '')
+        : l;
     final folder = _folderLeft(filed);
     if (folder != cleanFolder(l.folder)) {
       _forgetPlace(SetlistNode.setlistKey(l.uid));
@@ -149,7 +151,7 @@ extension LibrarySetlistTrash on Library {
       final l = t.setlist;
       final path = cleanFolder(l.folder);
       if (!folderHolds(from, path)) continue;
-      if (current.isNotEmpty && l.library != current) continue;
+      if (current.isNotEmpty && !setlistShowsIn(l, current)) continue;
       _setlistTrash[i] = (
         setlist: l.copyWith(folder: folderMoved(path, from, to)),
         deletedAt: t.deletedAt,

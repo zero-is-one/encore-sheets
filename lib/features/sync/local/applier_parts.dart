@@ -6,22 +6,14 @@ extension on LocalApplier {
   /// added (its PDF, or a piece's book, isn't available).
   Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
-    var parts = {...await _partsOf(puts, op, plan)};
+    var parts = {...incoming.sections};
     final existing = puts.byUid(incoming.uid);
-    // Put in after all else ([_putTrack]); until then the one here has the
-    // page turns of the pages before.
-    if (parts.remove(ScoreSection.audio) != null &&
-        existing != null &&
-        parts.containsKey(ScoreSection.document)) {
-      _oldTurns.add(existing.uid);
-    }
+    // Put in after all else ([_putTrack]).
+    parts.remove(ScoreSection.audio);
     if (parts.isEmpty) return false;
     if (existing == null &&
         !(_canShow(parts[ScoreSection.document]) &&
-            (!incoming.isItem ||
-                puts.byUid(incoming.parent) != null &&
-                    // Its book kept other pages than it's of.
-                    _pagesTaken[incoming.parent] != false))) {
+            (!incoming.isItem || puts.byUid(incoming.parent) != null))) {
       onEvent?.call(SyncEvent(SyncEventKind.noPdf, name: incoming.title));
       return false;
     }
@@ -36,13 +28,10 @@ extension on LocalApplier {
     // The pages first: what's on them stays out if they do.
     const document = ScoreSection.document;
     if (parts[document] case final v?) {
-      s = (await _document(
-        s,
-        v,
-        parts.keys,
-      )).stamped([document], v.at.toLocal());
+      s = (await _document(s, v)).stamped([document], v.at.toLocal());
     }
-    parts = _onOwnLayers(s, parts, plan, was: existing);
+    if (existing != null && op.order != null) _follow(existing, op.order!);
+    parts = _onOwnLayers(s, parts, plan, order: op.order);
     for (final MapEntry(key: section, value: v) in parts.entries) {
       if (section == document) continue;
       s = switch (section) {
@@ -68,30 +57,6 @@ extension on LocalApplier {
     }
     puts.put(s, was: existing, sections: parts.keys.toSet());
     return true;
-  }
-
-  /// The parts of [op]'s score that are put in.
-  Future<Map<ScoreSection, SectionValue>> _partsOf(
-    _ScorePuts puts,
-    PutScore op,
-    SidePlan plan,
-  ) async {
-    if (_parts[op] case final done?) return done;
-    final existing = puts.byUid(op.score.uid);
-    final sent = op.score.sections;
-    if (existing != null && op.isNew) {
-      if (op.keepsNewer && puts.lib.isTrashed(existing.id)) {
-        return _parts[op] = await _newerThan(existing, op.score, plan);
-      }
-      if (puts.lib.isTrashed(existing.id)) {
-        return _parts[op] = await _onPagesHere(existing, op.score);
-      }
-    } else if (existing != null &&
-        !op.score.isItem &&
-        sent.containsKey(ScoreSection.document)) {
-      _pagesTaken[op.score.uid] = true;
-    }
-    return _parts[op] = sent;
   }
 
   /// Keeps [s] in the Trash as an earlier version when [doc] brings
@@ -124,31 +89,16 @@ extension on LocalApplier {
     return pdf != null && _source(pdf.hash) != null;
   }
 
-  /// What's on the pages of piece [s] here, but for the parts that are
-  /// [sent], stays on its music when it starts at page [start] of the book
-  /// from now on and ends at [end].
-  void _restarted(Score s, int start, int end, Iterable<ScoreSection> sent) {
-    if (start == s.from) return;
-    final pages = Library.shared.scoreByUid(s.parent)?.pages ?? 0;
-    final order = restartedOrder(
-      math.max(pages, math.max(end, s.from) + 1),
-      start,
-      s.from,
-    );
-    if (!sent.contains(ScoreSection.annotations)) {
-      ScoreInk.of(s.id).remapPages(order);
-    }
-    if (!sent.contains(ScoreSection.details)) {
-      ScoreMarks.of(s.id).remapPages(order);
-    }
-  }
+  /// Has what only this device has of [s] follow its pages, now arranged as
+  /// [order] says ([PutScore.order]): the page turns of its other
+  /// recordings, and pieces of it in the Trash.
+  void _follow(Score s, List<int?> order) => SectionStamper.quietlySync(() {
+    PracticeCues.remapPages(s.id, order);
+    if (!s.isItem) moveTrashedPieces(s, order);
+  });
 
-  /// [s] with document [v]. [sent]: the parts that come with it.
-  Future<Score> _document(
-    Score s,
-    SectionValue v,
-    Iterable<ScoreSection> sent,
-  ) async {
+  /// [s] with document [v].
+  Future<Score> _document(Score s, SectionValue v) async {
     final d = ((v.data as Map?) ?? const {}).cast<String, Object?>();
     var out = s.copyWith(pages: d['pages'] as int? ?? s.pages);
     if (d['item'] case final Map<Object?, Object?> item) {
@@ -157,51 +107,31 @@ extension on LocalApplier {
         from: item['from'] as int? ?? 0,
         to: item['to'] as int? ?? 0,
       );
-      // On other pages of the same book.
-      if ((out.from, out.to) != (s.from, s.to) &&
-          out.parent == s.parent &&
-          !_replaced.contains(s.parent)) {
-        SectionStamper.quietlySync(() {
-          PracticeCues.remapPages(s.id, [
-            for (var p = out.from; p <= out.to; p++)
-              p >= s.from && p <= s.to ? p - s.from : null,
-          ]);
-          _restarted(s, out.from, out.to, sent);
-        });
-      }
     } else if (d['asset'] case final String asset) {
       out = out.copyWith(file: asset);
     } else if (FileRef.inData(d, 'pdf') case final pdf?) {
       final rel = _ownFile(s) ?? 'scores/${s.id}.pdf';
-      final was = (await fingerprints.of(rel))?.hash;
-      if (await _place(pdf, rel, before: () => _replaced.add(s.uid))) {
+      if (await _place(pdf, rel)) {
         out = out.copyWith(file: rel);
-        // One that was missing comes back dated as the pages here, or just
-        // after them.
-        final since = v.at.difference(s.editedAt(ScoreSection.document));
-        final other = was == null
-            ? out.pages != s.pages || since > const Duration(milliseconds: 1)
-            : was != pdf.hash;
-        if (other) {
-          final lib = Library.shared;
-          _repaged.addAll([
-            s.id,
-            for (final i in [...lib.itemsOf(s), ...lib.trashedItemsOf(s)]) i.id,
-          ]);
-        }
+        _keepPageIds(s.id, d['ids']);
         Library.bumpRevision(s.id);
       }
+    } else if (_ownFile(s) == null) {
+      _keepPageIds(s.id, d['ids']);
     }
     return out;
   }
 
+  /// Keeps the [ids] sent for the pages of score [id] (null: those its PDF
+  /// comes with).
+  void _keepPageIds(int id, Object? ids) {
+    if (ids == null && AppStorage.read('pages/$id') == null) return;
+    PageIds.save(id, (ids as List?)?.cast());
+  }
+
   /// Puts the file [ref] at library path [rel]. False when it isn't
-  /// available. [before] is called just before another one there goes.
-  Future<bool> _place(
-    FileRef ref,
-    String rel, {
-    void Function()? before,
-  }) async {
+  /// available.
+  Future<bool> _place(FileRef ref, String rel) async {
     final target = AppStorage.file(rel);
     if (target.existsSync() && (await fingerprints.of(rel))?.hash == ref.hash) {
       return true;
@@ -212,7 +142,6 @@ extension on LocalApplier {
     final tmp = File('${target.path}.sync');
     Library.filesReplacing?.call();
     await _bring(source, tmp, once: _needed[ref.hash] == 1);
-    before?.call();
     await _setAside(rel, target);
     if (target.existsSync()) await _deleteOpen(target);
     await tmp.rename(target.path);

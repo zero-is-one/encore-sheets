@@ -902,7 +902,6 @@
   "syncLogFinished": "A szinkronizálás sikeresen befejeződött",
   "syncLogImported": "Kotta készült a mappában talált fájlból: {name}",
   "syncLogKeptParent": "Megtartva: {title} – a belőle készült részek még használják",
-  "syncLogHeldBook": "„{book}” nem szinkronizálódik: az oldalai eltérnek a két helyen, és néhány része csak az egyiken van meg ({side}): {pieces}. Töröld ott ezeket a részeket, szinkronizálj, majd hozd létre őket újra.",
   "syncLogMatched": "{title} mindkét oldalon ugyanaz a darab",
   "syncLogNoPdf": "Kihagyva: {title} – a PDF-je nincs a mentésben",
   "syncLogReading": "A könyvtár beolvasása ({side})",

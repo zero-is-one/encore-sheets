@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import 'package:encore_sheets/core/library/file_hash.dart';
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/library/page_ids.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
@@ -260,7 +262,11 @@ extension Acts on World {
     }
     final pages = [for (final o in order) o == null ? next() : was[o]];
     await keepEarlierVersion(x);
-    await replaceFile(AppStorage.file(x.file!), pdfOf(pages));
+    final before = (await PageIds.now(x))!;
+    final bytes = pdfOf(pages);
+    await replaceFile(AppStorage.file(x.file!), bytes);
+    final fresh = PageIds.of(hashBytes(bytes), pages.length);
+    PageIds.save(x.id, PageIds.moved(before, order, fresh));
     Library.bumpRevision(x.id);
     lib.update(
       lib.byId(x.id).copyWith(pages: pages.length).stamped([

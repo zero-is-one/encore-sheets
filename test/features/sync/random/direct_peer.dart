@@ -1,13 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:encore_sheets/core/models/item_uid.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
-import 'package:encore_sheets/features/sync/model/sync_memory.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
-import 'package:encore_sheets/features/sync/run/peer_memory.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 
 import 'world.dart';
@@ -29,20 +26,12 @@ class DirectPeer extends SyncPeer {
   final int host;
   final int other;
   final _files = <String, String>{};
-  String? _mark;
-  SyncMemory? _applied;
 
   @override
   String get id => 'device-$other';
 
   @override
   String get name => 'Device $other';
-
-  @override
-  bool follows(String mark) => mark == _mark;
-
-  @override
-  SyncMemory? get applied => _applied;
 
   Future<T> _there<T>(Future<T> Function() work) async {
     await world.on(other);
@@ -61,8 +50,10 @@ class DirectPeer extends SyncPeer {
       _there(() async {
         final side = LocalSide();
         final s = await side.snapshot();
-        _mark = PeerMemory.of('device-$host')?.mark;
-        for (final hash in s.files.keys) {
+        for (final hash in [
+          ...s.files.keys,
+          for (final t in s.trashed.values) ...[?t.pdf?.hash, ?t.audio?.hash],
+        ]) {
           if (side.file(hash) case final f?) _files[hash] = f.path;
         }
         return Snapshot.fromJson(_sent(s.toJson()));
@@ -88,21 +79,7 @@ class DirectPeer extends SyncPeer {
         files: (h) => files[h] ?? side.file(h),
         fingerprints: side.fingerprints,
       ).apply(theirs);
-      final now = await side.saved(only: theirs.touched);
-      _applied = SyncMemory.fromJson(_sent(fingerprintsOf(now).toJson()));
+      await side.land(theirs);
     });
-  }
-
-  @override
-  Future<String?> remember(SyncMemory memory) async {
-    final mark = newUid();
-    await _there(
-      () => PeerMemory.save(
-        'device-$host',
-        mark: mark,
-        memory: SyncMemory.fromJson(_sent(memory.toJson())),
-      ),
-    );
-    return _mark = mark;
   }
 }

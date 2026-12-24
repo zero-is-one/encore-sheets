@@ -62,8 +62,8 @@ void main() {
     },
   );
 
-  test('has the page turns of takes, which other pages than theirs '
-      'lose', () async {
+  test('has the page turns of takes, which are gone with their '
+      'page', () async {
     List<Object?> turns(int page) => [
       {'page': page, 'ms': 1000},
     ];
@@ -103,7 +103,11 @@ void main() {
       AppStorage.write('practice/${book.id}', {
         'track': {...track, 'cues': turns(page)},
       });
-      await d.repage(d.lib.byId(book.id), Devices.music(music));
+      await d.repage(
+        d.lib.byId(book.id),
+        Devices.music(music),
+        order: [0, 1, null],
+      );
       await d.sync();
       await d.on('b');
       await d.sync();
@@ -113,7 +117,7 @@ void main() {
       expect(now['cues'], anyOf(isNull, isNot(contains('lib:other'))));
       expect(doc(d.lib.scoreByUid(piece.uid)!)['cues'], isEmpty);
       if (tools != null) {
-        expect(tools.audio.cueMap[take], isNull);
+        expect(tools.audio.cueMap[take], anyOf(isNull, isEmpty));
         final key = tools.audio.current!.key;
         expect(tools.audio.cuesFor(key).single.page, page);
       }
@@ -205,7 +209,8 @@ void main() {
       expect(d.pdfOf(d.score).existsSync(), isTrue);
     }
 
-    Future<void> repage() => d.repage(d.score, Devices.music(200), pages: 1);
+    Future<void> repage() =>
+        d.repage(d.score, Devices.music(200), order: [null]);
 
     test('go with the pages of a PDF that was missing', () async {
       await learnt(

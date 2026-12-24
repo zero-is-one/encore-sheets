@@ -324,7 +324,7 @@ void main() {
         expect(d.score.libraries, unorderedEquals([mine, band]), reason: name);
         expect(d.lib.setlists.single.library, band, reason: name);
       });
-    }, skip: 'Until the merge core is replaced');
+    });
 
     test('a score keeps its new title when a value it has is '
         'renamed', () async {

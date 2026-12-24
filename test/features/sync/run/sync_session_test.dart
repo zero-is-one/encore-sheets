@@ -14,7 +14,6 @@ import 'package:encore_sheets/features/sync/local/section_stamper.dart';
 import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
-import 'package:encore_sheets/features/sync/run/peer_memory.dart';
 import 'package:encore_sheets/features/sync/run/sync_peer.dart';
 import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:encore_sheets/features/sync/ui/sync_prefs.dart';
@@ -320,7 +319,7 @@ void main() {
     expect(await left(drive), 0);
   });
 
-  test('a sync that fails halfway remembers nothing new', () async {
+  test('a sync that fails halfway is made up for', () async {
     final drive = MovingDrive();
     await on('a');
     await import();
@@ -328,15 +327,11 @@ void main() {
       '0': [pen(.1)],
     });
     await sync(cloud(drive));
-    final before = PeerMemory.of('folder')!;
     await draw({
       '0': [pen(.1), pen(.3)],
     });
     drive.beforeLibrary = () async => throw const SocketException('gone');
     expect((await sync(cloud(drive))).phase, SyncPhase.failed);
-    final after = PeerMemory.of('folder')!;
-    expect(after.mark, before.mark);
-    expect(after.memory.sameAs(before.memory), isTrue);
     expect((await sync(cloud(drive))).phase, SyncPhase.done);
     await on('b');
     await sync(cloud(drive));
@@ -362,24 +357,11 @@ void main() {
     drive.losing = true;
     expect((await sync(cloud(drive))).phase, SyncPhase.failed);
 
-    // Only what was sent isn't known any more.
-    final known = PeerMemory.of('folder')!;
-    final uid = Library.shared.scores.single.uid;
-    final details = ScoreSection.details.name;
-    expect(known.memory.part(uid, details), isNotNull);
-    final sent = known.sent!.memory;
-    expect(sent.part(uid, details), isNull);
-    expect(sent.inkWas(uid, '0'), isNull);
-    expect(sent.inkWas(uid, '1'), known.memory.inkWas(uid, '1'));
-    final document = ScoreSection.document.name;
-    expect(sent.part(uid, document), known.memory.part(uid, document));
-
     title('Before');
     await draw({
       '0': [pen(.1)],
     });
     expect((await sync(cloud(drive))).phase, SyncPhase.done);
-    expect(PeerMemory.of('folder')!.sent, isNull);
     expect(Library.shared.scores.single.title, 'Before');
     expect(marks(0).$1, 1);
     await on('b');
@@ -469,19 +451,14 @@ void main() {
       '0': [pen(.1), pen(.3), pen(.5)],
     });
     await sync(cloud(drive));
-    expect(PeerMemory.of('folder'), isNotNull);
 
-    // The old library comes back; what's remembered stays this device's.
+    // The old library comes back.
     await Library.close();
     AppStorage.reset();
-    final record = File('${tmp.path}/a/library/sync_memory.json');
-    final kept = record.readAsBytesSync();
     Directory('${tmp.path}/a').deleteSync(recursive: true);
     copy('backup', 'a');
-    record.writeAsBytesSync(kept);
     await on('a');
     expect(marks(0), (1, 0));
-    expect(PeerMemory.of('folder'), isNull);
     await sync(cloud(drive));
     expect(marks(0), (3, 0));
     await on('b');
@@ -489,7 +466,7 @@ void main() {
     expect(marks(0), (3, 0));
   });
 
-  test('restoring a backup from before the last sync forgets it', () async {
+  test('a backup from before the last sync is brought up to date', () async {
     final drive = FakeDrive();
     await on('a');
     await import();
@@ -502,25 +479,15 @@ void main() {
       '0': [pen(.1), pen(.3)],
     });
     await sync(cloud(drive));
-    final after = await Backups.create(full: true);
-
-    Future<void> restore(Uint8List zip) async {
-      await Backups.restore(zip);
-      await Library.load();
-    }
-
-    // Made after the last sync: the library still comes from it.
-    await restore(after);
-    expect(PeerMemory.of('folder'), isNotNull);
-    await restore(before);
+    await Backups.restore(before);
+    await Library.load();
     expect(marks(0), (1, 0));
-    expect(PeerMemory.of('folder'), isNull);
     await sync(cloud(drive));
     expect(marks(0), (2, 0));
     expect(await left(drive), 0);
   });
 
-  test('a folder put back, or written by an older app, forgets', () async {
+  test('a folder put back is brought up to date', () async {
     final drive = FakeDrive();
     await on('a');
     await import();
@@ -533,16 +500,9 @@ void main() {
       '0': [pen(.1), pen(.3)],
     });
     await sync(cloud(drive));
-    final peer = cloud(drive);
-    final mark = PeerMemory.of('folder')!.mark;
-    await peer.snapshot((_) {}, (_, _) {});
-    expect(peer.follows(mark), isTrue);
-
     drive.files
       ..clear()
       ..addAll(old);
-    await peer.snapshot((_) {}, (_, _) {});
-    expect(peer.follows(mark), isFalse);
     await sync(cloud(drive));
     expect(marks(0), (2, 0));
     expect(await left(drive), 0);

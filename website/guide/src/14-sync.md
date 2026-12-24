@@ -21,11 +21,9 @@ Sync runs when you start it. Before anything changes you see what would move eac
 
 When two devices sync directly, the host's options count.
 
-Sync works both ways unless you choose otherwise: what you change on one device reaches the others, and a score or setlist you delete goes to Trash on them too. Recover it on one device and it comes back on the others. Encore remembers what both sides had after the last sync, so the side you changed since then wins, even if a device's clock is wrong.
+Sync works both ways unless you choose otherwise: what you change on one device reaches the others, and a score or setlist you delete goes to Trash on them too. Recover it on one device and it comes back on the others. Every part is put together on its own: change the composer on one device and add a tag, a bookmark or a score in a setlist on another, and you get all of it. Only when the same part was changed on both does the newest change win.
 
-**Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. If one device has other pages by then (you rearranged them, or replaced the PDF), the markings made on the old ones go to such a hidden layer too. Before you sync, and again afterwards, Encore says how many scores this happened to.
-
-A songbook can have new pages on one device and a new piece on another. Encore then can't tell where that piece is on the new pages, so the book stays as it is on both. The sync screen names the book and the piece. Delete the piece where it was made, sync, then make it again.
+**Markings** are then put together page by page. If you marked page 1 on one device and page 2 on another, you get both. If the same page was marked on both, the newer version shows and the other is kept in a hidden layer of that score, named like "From Anna's iPad, Dec 16". Show it in **Layers** to compare, and delete it when you no longer need it. If you rearranged the pages on one device, what you marked on the other goes along with its page. If that page was deleted, the new markings go to such a hidden layer too. Before you sync, and again afterwards, Encore says how many scores this happened to.
 
 If updating only one side would replace newer markings, or a sync would delete many scores, Encore asks first.
 

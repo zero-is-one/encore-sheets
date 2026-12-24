@@ -1,67 +1,56 @@
 import 'package:encore_sheets/core/models/score_section.dart';
-import 'package:encore_sheets/features/sync/engine/ink_merge.dart';
-import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/model/ink_parts.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
-import 'package:encore_sheets/features/sync/model/sync_memory.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'ink_fixtures.dart';
-import 'planner_test.dart' show snap, t;
+import 'sides.dart';
 
 void main() {
-  const base = inkBase;
+  final base = {
+    '0': [pen(.1)],
+    '1': [pen(.2)],
+  };
 
-  void expectSettled(
-    ({Snapshot here, Snapshot there, SyncMemory memory, SyncPlan plan}) r,
-  ) => expect(
-    sameInk(
-      r.here.scores['a']!.sections[ScoreSection.annotations],
-      r.there.scores['a']!.sections[ScoreSection.annotations],
-    ),
-    isTrue,
-  );
+  void expectSettled(Synced r) {
+    expect(pagesOf(r.here), pagesOf(r.there));
+    expect(plan(r.here, r.there).changes, 0);
+  }
 
-  test('the side that changed wins, whatever its clock says', () async {
-    final memory = await synced();
-    final edited = {
+  /// Score "a" marked with [ink] on day [at], after a sync when both sides
+  /// had [base].
+  Snapshot since(Map<String, Object?>? ink, int at) =>
+      edited(both(marked(base)).here, marked(ink, at: at));
+
+  test('the side that changed wins, whatever its clock says', () {
+    final now = {
       '0': [pen(.1), pen(.5)],
       '1': [pen(.2)],
     };
+    final old = both(marked(base, at: 9)).here;
     // Edited there, by a tablet whose clock is far behind.
-    final r = await sync(
-      snap([marked(base, at: 9)]),
-      snap([marked(edited)]),
-      memory: memory,
-    );
+    final r = sync(old, edited(old, marked(now, at: 2)));
     expect(r.plan.there.ops, isEmpty);
-    expect(inkOf(r.here), edited);
+    expect(inkOf(r.here), now);
     expect(r.plan.keptInk, isEmpty);
     expect(r.plan.byClock, isEmpty);
-    // Written over a later date, so apps that go by dates agree.
     expect(
       r.here.scores['a']!.sections[ScoreSection.annotations]!.at.isAfter(t(9)),
       isTrue,
     );
   });
 
-  test('different pages marked on two devices are both kept', () async {
-    final r = await sync(
-      snap([
-        marked({
-          ...base,
-          '0': [pen(.1), pen(.5)],
-        }, at: 5),
-      ]),
-      snap([
-        marked({
-          ...base,
-          '1': [pen(.2), pen(.6)],
-        }, at: 6),
-      ]),
-      memory: await synced(),
+  test('different pages marked on two devices are both kept', () {
+    final r = sync(
+      since({
+        ...base,
+        '0': [pen(.1), pen(.5)],
+      }, 5),
+      since({
+        ...base,
+        '1': [pen(.2), pen(.6)],
+      }, 6),
     );
     expect(inkOf(r.here), {
       '0': [pen(.1), pen(.5)],
@@ -73,24 +62,16 @@ void main() {
   });
 
   group('the same page marked on both', () {
-    late ({Snapshot here, Snapshot there, SyncMemory memory, SyncPlan plan}) r;
-    setUp(() async {
-      r = await sync(
-        snap([
-          marked({
-            ...base,
-            '0': [pen(.1), pen(.5)],
-          }, at: 6),
-        ]),
-        snap([
-          marked({
-            ...base,
-            '0': [pen(.1), pen(.7)],
-          }, at: 5),
-        ]),
-        memory: await synced(),
-      );
-    });
+    Snapshot mine() => since({
+      ...base,
+      '0': [pen(.1), pen(.5)],
+    }, 6);
+    Snapshot theirs() => since({
+      ...base,
+      '0': [pen(.1), pen(.7)],
+    }, 5);
+    late Synced r;
+    setUp(() => r = sync(mine(), theirs()));
 
     test('the newer shows, the other goes on a hidden layer', () {
       expectSettled(r);
@@ -106,63 +87,32 @@ void main() {
       expect(r.plan.keptInk, {'a'});
     });
 
-    test('a second sync finds nothing, with or without memory', () async {
-      expect((await plan(r.here, r.there, memory: r.memory)).changes, 0);
-      expect((await plan(r.here, r.there)).changes, 0);
-    });
-
-    test('half landed and run again, there is still one layer', () async {
+    test('half landed and run again, there is still one layer', () {
       // Only the other side got the changes.
-      final here = snap([
-        marked({
-          ...base,
-          '0': [pen(.1), pen(.5)],
-        }, at: 6),
-      ]);
-      for (final memory in [null, await synced()]) {
-        final again = await sync(here, r.there, memory: memory);
-        expectSettled(again);
-        expect(keptOf(again.here), hasLength(1));
-        expect(pagesOf(again.here)['0'], hasLength(4));
-        expect(again.plan.keptInk, isEmpty);
-      }
+      final again = sync(mine(), r.there);
+      expectSettled(again);
+      expect(keptOf(again.here), hasLength(1));
+      expect(pagesOf(again.here)['0'], hasLength(4));
+      expect(again.plan.keptInk, isEmpty);
     });
 
-    test('worked out on either side, the content is the same', () async {
-      final turned = await sync(
-        snap([
-          marked({
-            ...base,
-            '0': [pen(.1), pen(.7)],
-          }, at: 5),
-        ]),
-        snap([
-          marked({
-            ...base,
-            '0': [pen(.1), pen(.5)],
-          }, at: 6),
-        ]),
-        memory: await synced(),
-      );
-      expect(pagesOf(turned.here), pagesOf(r.here));
+    test('worked out on either side, the content is the same', () {
+      expect(pagesOf(sync(theirs(), mine()).here), pagesOf(r.here));
     });
 
-    test('marked again on both: the first layer stays as it is', () async {
+    test('marked again on both: the first layer stays as it is', () {
       Snapshot more(Snapshot s, double x, int at) {
         final ink = (inkOf(s)! as Map).cast<String, Object?>();
-        return snap([
+        return edited(
+          s,
           marked({
             ...ink,
             '0': [...ink['0']! as List<Object?>, pen(x)],
           }, at: at),
-        ]);
+        );
       }
 
-      final next = await sync(
-        more(r.here, .8, 8),
-        more(r.there, .9, 9),
-        memory: r.memory,
-      );
+      final next = sync(more(r.here, .8, 8), more(r.there, .9, 9));
       expectSettled(next);
       expect(keptOf(next.here), hasLength(2));
       expect(
@@ -171,34 +121,27 @@ void main() {
           for (final x in [.1, .5, .7, .8, .9]) pen(x),
         ]),
       );
-      expect((await plan(next.here, next.there)).changes, 0);
     });
   });
 
-  test('no layer when the newer version has every mark', () async {
-    final r = await sync(
-      snap([
-        marked({
-          ...base,
-          '0': [pen(.1), pen(.5), pen(.7)],
-        }, at: 6),
-      ]),
-      snap([
-        marked({
-          ...base,
-          '0': [pen(.1), pen(.7)],
-        }, at: 5),
-      ]),
-      memory: await synced(),
+  test('no layer when the newer version has every mark', () {
+    final r = sync(
+      since({
+        ...base,
+        '0': [pen(.1), pen(.5), pen(.7)],
+      }, 6),
+      since({
+        ...base,
+        '0': [pen(.1), pen(.7)],
+      }, 5),
     );
     expectSettled(r);
     expect(keptOf(r.here), isEmpty);
     expect(r.plan.keptInk, isEmpty);
   });
 
-  test('a page cleared on one side and marked on the other', () async {
-    final memory = await synced();
-    final edited = {
+  test('a page cleared on one side and marked on the other', () {
+    final now = {
       ...base,
       '0': [pen(.1), pen(.5)],
     };
@@ -206,46 +149,30 @@ void main() {
       '1': [pen(.2)],
     };
     // Cleared last: the page shows empty, the marks are on the layer.
-    final a = await sync(
-      snap([marked(cleared, at: 9)]),
-      snap([marked(edited, at: 5)]),
-      memory: memory,
-    );
+    final a = sync(since(cleared, 9), since(now, 5));
     expectSettled(a);
     final id = keptOf(a.here).single['id'];
     expect([for (final i in pagesOf(a.here)['0']!) (i! as Map)['l']], [id, id]);
     // Marked last: the marks show, and an empty page adds nothing.
-    final b = await sync(
-      snap([marked(cleared, at: 5)]),
-      snap([marked(edited, at: 9)]),
-      memory: memory,
-    );
-    expect(inkOf(b.here), edited);
+    final b = sync(since(cleared, 5), since(now, 9));
+    expect(inkOf(b.here), now);
     expect(b.plan.keptInk, isEmpty);
     // Cleared whole, and nothing left of the ink at all.
-    final c = await sync(
-      snap([marked(null, at: 9)]),
-      snap([marked(edited, at: 5)]),
-      memory: memory,
-    );
+    final c = sync(since(null, 9), since(now, 5));
     expectSettled(c);
     expect(marksOn(c.here, '0'), marksOf([pen(.1), pen(.5)]));
     expect(pagesOf(c.here).containsKey('1'), isFalse);
   });
 
-  test('first sync: pages that differ count as marked on both', () async {
-    final r = await sync(
-      snap([
-        marked({
-          '0': [pen(.5)],
-        }, at: 5),
-      ]),
-      snap([
-        marked({
-          '0': [pen(.7)],
-          '1': [pen(.2)],
-        }, at: 6),
-      ]),
+  test('first sync: pages that differ count as marked on both', () {
+    final r = sync(
+      marked({
+        '0': [pen(.5)],
+      }, at: 5),
+      marked({
+        '0': [pen(.7)],
+        '1': [pen(.2)],
+      }, at: 6),
     );
     expectSettled(r);
     expect(marksOn(r.here, '0'), marksOf([pen(.5), pen(.7)]));
@@ -253,7 +180,7 @@ void main() {
     expect(keptOf(r.here).single['name'], 'From Studio, Dec 16');
   });
 
-  test('text, stamps and layers come through a merge', () async {
+  test('text, stamps and layers come through a merge', () {
     const text = {'k': 'text', 'l': 7, 't': 'dolce', 's': 12};
     const stamp = {
       'k': 'stamp',
@@ -261,43 +188,30 @@ void main() {
       't': 'cs-st1',
       'p': [.3, .3],
     };
-    final here = snap([
-      marked({
-        '0': [text],
-        'layers': [
-          {'id': 7, 'name': 'Anna'},
-        ],
-      }, at: 6),
-    ])..layers.addAll({'0': 'Performance'});
+    final here = marked({
+      '0': [text],
+      'layers': [
+        {'id': 7, 'name': 'Anna'},
+      ],
+    }, at: 6)..layers.addAll({'0': 'Performance'});
     final there =
-        snap([
-            marked({
-              '0': [
-                stamp,
-                {
-                  'k': 'pen',
-                  'l': 9,
-                  'p': [.4],
-                },
-              ],
-              '1': [pen(.5, layer: 30)],
-              'layers': [
-                {'id': 9, 'name': 'Ben'},
-              ],
-            }, at: 5),
-          ])
+        marked({
+            '0': [
+              stamp,
+              {
+                'k': 'pen',
+                'l': 9,
+                'p': [.4],
+              },
+            ],
+            '1': [pen(.5, layer: 30)],
+            'layers': [
+              {'id': 9, 'name': 'Ben'},
+            ],
+          }, at: 5)
           ..stamps['cs-st1'] = {'name': 'Bow'}
           ..layers.addAll({'0': 'Performance', '30': 'Cues'});
-    final r = await sync(
-      here,
-      there,
-      // Neither had any marks when they last synced.
-      memory: SyncMemory(
-        scores: {
-          'a': {SyncMemory.ink: ''},
-        },
-      ),
-    );
+    final r = sync(here, there);
     expectSettled(r);
     expect(
       marksOn(r.here, '0'),
@@ -318,124 +232,75 @@ void main() {
     expect(r.here.layers['30'], 'Cues');
   });
 
-  group('when the PDF changed too', () {
-    test('the losing side\'s marks go on the layer', () async {
-      final memory = await synced();
-      // A page was put in front here (the marks moved along); there page 2
-      // was marked since.
-      final r = await sync(
-        snap([
-          marked(
-            {
-              '1': [pen(.1)],
-              '2': [pen(.2)],
-            },
-            at: 5,
-            pdf: 'longer',
-            pdfAt: 5,
-            pages: 3,
-          ),
-        ]),
-        snap([
-          marked({
-            ...base,
-            '1': [pen(.2), pen(.6)],
-          }, at: 9),
-        ]),
-        memory: memory,
-      );
-      expectSettled(r);
-      final id = keptOf(r.here).single['id']! as int;
-      expect(pagesOf(r.here), {
-        '1': [pen(.1), pen(.2, layer: id), pen(.6, layer: id)],
-        '2': [pen(.2)],
-      });
-      expect(r.plan.keptInk, {'a'});
-      expect((await plan(r.here, r.there, memory: r.memory)).changes, 0);
-    });
-
-    test('marks past the last page go on the last page', () async {
-      final r = await sync(
-        snap([marked({}, at: 5, pdf: 'short', pdfAt: 9, pages: 1)]),
-        snap([
-          marked({
-            '1': [pen(.6)],
-          }, at: 9),
-        ]),
-      );
-      expectSettled(r);
-      expect(pagesOf(r.there).keys, ['0']);
-      expect(marksOn(r.there, '0'), marksOf([pen(.6)]));
-    });
+  test('three devices through one folder', () {
+    final start = both(marked(base)).here;
+    Snapshot folder = start;
+    // Each marks a page with a clock of its own.
+    final devices = [
+      edited(
+        start,
+        marked({
+          ...base,
+          '0': [pen(.1), pen(.3)],
+        }, at: 9),
+      ),
+      edited(
+        start,
+        marked({
+          ...base,
+          '0': [pen(.1), pen(.4)],
+        }, at: 2),
+      ),
+      edited(
+        start,
+        marked({
+          ...base,
+          '1': [pen(.2), pen(.5)],
+        }, at: 5),
+      ),
+    ];
+    for (var round = 0; round < 2; round++) {
+      for (var i = 0; i < devices.length; i++) {
+        final r = sync(devices[i], folder, folder: true);
+        devices[i] = r.here;
+        folder = r.there;
+      }
+    }
+    for (final s in [...devices, folder]) {
+      expect(marksOn(s, '0'), marksOf([pen(.1), pen(.3), pen(.4)]));
+      expect(marksOn(s, '1'), marksOf([pen(.2), pen(.5)]));
+      expect(keptOf(s), hasLength(1));
+      expect(plan(s, folder, folder: true).changes, 0);
+    }
   });
 
   group('mirroring still mirrors', () {
-    const toOther = PlannerOptions(
-      direction: SyncDirection.toOther,
-      rule: MergeRule.alwaysThis,
-    );
+    const toOther = SyncOptions(direction: SyncDirection.toOther);
+    final more = {
+      ...base,
+      '1': [pen(.6)],
+    };
 
-    test('and says which scores lose newer marks', () async {
-      final memory = await synced();
-      final p = await plan(
-        snap([marked(base, at: 9)]),
-        snap([
-          marked({
-            ...base,
-            '1': [pen(.6)],
-          }),
-        ]),
-        memory: memory,
-        options: toOther,
-      );
+    test('and says which scores lose newer marks', () {
+      final old = both(marked(base, at: 9)).here;
+      final p = plan(old, edited(old, marked(more)), options: toOther);
       final put = p.there.ops.single as PutScore;
       expect(put.score.sections[ScoreSection.annotations]!.data, base);
       expect(p.replacedInk[SyncSide.there], {'a'});
       // Only the source changed: nothing to warn about.
-      final fine = await plan(
-        snap([
-          marked({
-            ...base,
-            '1': [pen(.6)],
-          }),
-        ]),
-        snap([marked(base, at: 9)]),
-        memory: memory,
-        options: toOther,
-      );
+      final fine = plan(edited(old, marked(more)), old, options: toOther);
+      expect(fine.there.changes, 1);
       expect(fine.replacedInk[SyncSide.there], isEmpty);
     });
 
-    test('nothing remembered: newer marks count', () async {
-      final older = {
-        ...base,
-        '1': [pen(.6)],
-      };
-      Future<Set<String>> replaced(int target) async => (await plan(
-        snap([marked(base, at: 5)]),
-        snap([marked(older, at: target)]),
+    test('never synced before: newer marks count', () {
+      Set<String> replaced(int target) => plan(
+        marked(base, at: 5),
+        marked(more, at: target),
         options: toOther,
-      )).replacedInk[SyncSide.there]!;
-      expect(await replaced(9), {'a'});
-      expect(await replaced(2), isEmpty);
+      ).replacedInk[SyncSide.there]!;
+      expect(replaced(9), {'a'});
+      expect(replaced(2), isEmpty);
     });
-  });
-
-  test('asking rules still ask about the whole ink', () async {
-    final p = await plan(
-      snap([marked(base)]),
-      snap([
-        marked({
-          ...base,
-          '1': [pen(.6)],
-        }),
-      ]),
-      options: const PlannerOptions(
-        direction: SyncDirection.twoWay,
-        rule: MergeRule.ask,
-      ),
-    );
-    expect(p.unanswered, 1);
-    expect(p.changes, 0);
   });
 }

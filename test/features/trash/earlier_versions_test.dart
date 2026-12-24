@@ -15,7 +15,6 @@ import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/practice/practice_cues.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
-import 'package:encore_sheets/features/sync/engine/planner_options.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/local/section_stamper.dart';
@@ -499,10 +498,10 @@ void main() {
       };
       await openIn('b');
       final here = LocalSide();
-      final plan = await Planner(
+      final plan = Planner(
         await here.snapshot(),
         theirs,
-        PlannerOptions.of(const SyncOptions(direction: SyncDirection.toThis)),
+        const SyncOptions(direction: SyncDirection.toThis),
       ).run();
       return LocalApplier(
         files: (h) => files[h],

@@ -50,6 +50,20 @@ void main() {
     await expectBoth(['b', 'a', 'b']);
   });
 
+  test('recovered and changed back to what it was', () async {
+    await onBoth();
+    d.lib.trashScores([d.score.id]);
+    await d.sync();
+    await d.on('a');
+    await d.sync();
+    expect(d.lib.scores, isEmpty);
+    d.lib
+      ..recover(d.lib.trash.single.score.id)
+      ..update(d.score.copyWith(composer: 'Bach'))
+      ..update(d.score.copyWith(composer: ''));
+    await expectBoth(['a', 'b', 'a']);
+  });
+
   test('brought back by merging a backup', () async {
     await onBoth();
     final before = await d.snapshot();

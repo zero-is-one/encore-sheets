@@ -7,21 +7,15 @@ import '../../../core/app_work.dart';
 import '../../../core/device_name.dart';
 import '../../../core/keep_awake.dart';
 import '../../../core/storage/app_storage.dart';
-import '../engine/plan_filter.dart';
 import '../engine/planner.dart';
-import '../engine/planner_options.dart';
-import '../engine/remember.dart';
 import '../local/applier.dart';
 import '../local/local_side.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
-import '../model/sync_memory.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
-import 'peer_memory.dart';
 import 'peer_records.dart';
 import 'staging.dart';
-import 'sync_learning.dart';
 import 'sync_peer.dart';
 import 'sync_warnings.dart';
 
@@ -69,10 +63,6 @@ class SyncSession extends ChangeNotifier {
   Snapshot? _here;
   Snapshot? _there;
 
-  /// What both sides had after their last sync; null when nothing is
-  /// remembered, or either side doesn't come from it any more.
-  SyncMemory? _memory;
-
   /// Changes the user left out.
   final Set<LeftOut> leftOut = {};
 
@@ -117,7 +107,7 @@ class SyncSession extends ChangeNotifier {
     try {
       await _read();
       await replan();
-      await _rememberSame();
+      await _landSame();
       phase = SyncPhase.ready;
     } on Object catch (e) {
       failure = e;
@@ -131,51 +121,30 @@ class SyncSession extends ChangeNotifier {
   Future<void> replan() async {
     final here = _here, there = _there;
     if (here == null || there == null) return;
-    final plan = await _planner(here, there).run();
-    full = plan;
-    preview = withoutLeftOut(plan, leftOut);
+    full = _plan(here, there);
+    preview = leftOut.isEmpty ? full : _plan(here, there, leftOut);
     notifyListeners();
   }
 
-  Planner _planner(Snapshot here, Snapshot there) => Planner(
+  SyncPlan _plan(
+    Snapshot here,
+    Snapshot there, [
+    Set<LeftOut> leftOut = const {},
+  ]) => Planner(
     here.copy(),
     there.copy(),
-    PlannerOptions.of(options),
-    memory: _memory,
+    options,
     hereName: DeviceName.current,
     thereName: peer.name,
     thereIsFolder: peer.isFolder,
-  );
+    leftOut: leftOut,
+  ).run();
 
-  /// Remembers that both sides have the same when there's nothing to sync:
-  /// no run follows to do it.
-  Future<void> _rememberSame() async {
-    final plan = full;
-    if (plan == null ||
-        plan.changes > 0 ||
-        options.direction != SyncDirection.twoWay) {
-      return;
-    }
-    await _remember(plan, _here!, _there!);
-  }
-
-  /// Remembers what both sides have now that [plan]'s changes were made.
-  /// Failing that the sync is still done: the next one goes by what was
-  /// remembered before.
-  Future<void> _remember(SyncPlan plan, Snapshot here, Snapshot there) async {
-    try {
-      await rememberSync(
-        peer: peer,
-        local: local,
-        options: PlannerOptions.of(options),
-        plan: plan,
-        here: here,
-        there: there,
-        before: _memory,
-      );
-    } on Object catch (e) {
-      debugPrint('Could not remember the sync: $e');
-    }
+  /// Keeps what this device learns when there's nothing to sync: no run
+  /// follows to do it.
+  Future<void> _landSame() async {
+    final plan = full!;
+    if (plan.here.isEmpty && plan.there.isEmpty) await local.land(plan.here);
   }
 
   /// Leaves the changes in [items] out of the sync, or puts them back.
@@ -224,13 +193,6 @@ class SyncSession extends ChangeNotifier {
     _here = await local.snapshot(
       onScore: (d, t) => _progress(0.1 + 0.1 * d / (t == 0 ? 1 : t)),
     );
-    final known = PeerMemory.of(peer.id);
-    final sent = known?.sent;
-    _memory = known == null || !peer.follows(known.mark)
-        ? null
-        : sent != null && peer.follows(sent.mark)
-        ? sent.memory
-        : known.memory;
     _check();
   }
 
@@ -292,7 +254,7 @@ class SyncSession extends ChangeNotifier {
 
   Future<SyncReport> _once(SyncPrompter prompter) async {
     final here = _here!, there = _there!;
-    final plan = withoutLeftOut(await _planner(here, there).run(), leftOut);
+    final plan = _plan(here, there, leftOut);
     _check();
     log.addAll(plan.log);
     notifyListeners();
@@ -314,19 +276,6 @@ class SyncSession extends ChangeNotifier {
             // The next device goes by what the folder says.
             peer.outdated && options.direction != SyncDirection.toThis)) {
       _event(SyncEvent(SyncEventKind.applying, side: SyncSide.there));
-      final known = _memory;
-      peer.sending = known == null || plan.there.isEmpty
-          ? null
-          : (mark) => PeerMemory.sending(
-              peer.id,
-              mark: mark,
-              before: known,
-              memory: withoutSent(
-                withoutCleared(known, plan),
-                plan.there,
-                there,
-              ),
-            );
       await peer.apply(
         plan.there,
         local.file,
@@ -352,7 +301,7 @@ class SyncSession extends ChangeNotifier {
     await staging.clear();
     final kept = plan.keptInk.length;
     if (kept > 0) _event(SyncEvent(SyncEventKind.keptInk, count: kept));
-    await _remember(plan, here, there);
+    await local.land(plan.here);
     PeerRecords.synced(
       peer.id,
       name: peer.name,

@@ -9,7 +9,6 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../cloud/sync_drive.dart';
-import '../model/sync_event.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
 import '../run/sync_session.dart';
@@ -20,7 +19,6 @@ import 'shore_parts.dart';
 import 'shores_bars.dart';
 import 'status_log.dart';
 import 'sync_prefs.dart';
-import 'sync_texts.dart';
 
 export 'shores_bars.dart' show confirmCancelSync;
 
@@ -239,26 +237,19 @@ class _ShoresViewState extends State<ShoresView> {
             ),
           ),
         ),
-      if (!reading)
-        for (final note in [
-          if (plan.keptInk.isNotEmpty)
-            l10n.syncKeptInkPreview(plan.keptInk.length),
-          for (final e in plan.log)
-            if (e.kind == SyncEventKind.heldBook)
-              l10n.eventText(e, _s.peer.name),
-        ])
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
-                note,
-                style: EncoreText.sans(
-                  size: TextSize.callout,
-                  color: EncoreColors.amber,
-                ),
+      if (!reading && plan.keptInk.isNotEmpty)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              l10n.syncKeptInkPreview(plan.keptInk.length),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.amber,
               ),
             ),
           ),
+        ),
       const SliverToBoxAdapter(child: SizedBox(height: 12)),
       if (_s.phase == SyncPhase.failed && plan == null)
         SliverFillRemaining(child: _log())
