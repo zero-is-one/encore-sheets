@@ -451,6 +451,14 @@ class BackupPlaces extends ChangeNotifier {
       // it takes may be what they lack.
       !SaveTrouble.shared.unsaved;
 
+  /// Throws a [NeedsWifi] when there's only mobile data, and [job] may not
+  /// use it for [place].
+  Future<void> _checkWifi(BackupPlace place, _Job job) async {
+    if (place.kind != PlaceKind.cloud || job.cellular) return;
+    if ((byId(place.id) ?? place).cellular) return;
+    if (await _metered()) throw const NeedsWifi();
+  }
+
   Future<bool> _run(_Job job) async {
     final place = byId(job.place);
     final resumed = _resumed.remove(job.place);
@@ -478,12 +486,8 @@ class BackupPlaces extends ChangeNotifier {
       if (LibraryCheck.suspect) {
         // What's there is the last good copy.
         problem = PlaceProblem.damaged;
-      } else if (place.kind == PlaceKind.cloud &&
-          !place.cellular &&
-          !job.cellular &&
-          await _metered()) {
-        problem = PlaceProblem.needsWifi;
       } else {
+        await _checkWifi(place, job);
         final folder = await openFolder(where);
         for (var again = 2; ; again--) {
           try {
@@ -493,6 +497,8 @@ class BackupPlaces extends ChangeNotifier {
               place: place,
               keep: job.keep,
               stopped: () => _stop,
+              // Wi-Fi may go while it's saved.
+              beforeFile: () => _checkWifi(place, job),
               onRead: () {
                 // The other places lack what changed since the last look,
                 // too.

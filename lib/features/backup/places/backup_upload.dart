@@ -84,7 +84,8 @@ Future<List<BackupFile>> _lastKnown(
 /// the copy before it unless that stays as a checkpoint. Nothing is written
 /// when nothing changed. With [keep], a copy that stays until the user
 /// deletes it is made too, dated so. Null when [stopped] part way.
-/// [onProgress] gets the bytes done and to do; [onRead] is called once
+/// [beforeFile] is waited for before each file goes up, and stops it all by
+/// throwing. [onProgress] gets the bytes done and to do; [onRead] is called once
 /// what goes in has been decided: a later change isn't in it.
 ///
 /// A file that can't be read is left out and counted, rather than keeping
@@ -99,6 +100,7 @@ Future<SavedCopy?> uploadBackup({
   required bool Function() stopped,
   required void Function(int done, int total) onProgress,
   required void Function() onRead,
+  Future<void> Function()? beforeFile,
   DateTime? keep,
 }) {
   final settings = place.settings;
@@ -201,6 +203,7 @@ Future<SavedCopy?> uploadBackup({
         }
         for (final f in missing) {
           if (stopped()) return false;
+          await beforeFile?.call();
           final at = BackupFolder.fileAt(f.hash);
           if (inMemory[f.path] case final bytes?) {
             await folder.drive.write(at, bytes);

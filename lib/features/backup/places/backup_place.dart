@@ -30,6 +30,12 @@ BackupWhere? whereFromJson(Object? j) {
   return kind == null ? null : (kind: kind, ref: j['ref'] as String? ?? '');
 }
 
+/// Thrown by a save that would go on over mobile data, which isn't allowed
+/// ([BackupPlace.cellular]).
+class NeedsWifi implements Exception {
+  const NeedsWifi();
+}
+
 /// Why the last save to a place didn't finish.
 enum PlaceProblem {
   /// The account must sign in again.
@@ -53,6 +59,7 @@ enum PlaceProblem {
     DriveError(problem: DriveProblem.full) => full,
     DriveError(problem: DriveProblem.unreachable) => offline,
     DamagedCopy() => damaged,
+    NeedsWifi() => needsWifi,
     _ => failed,
   };
 

@@ -350,6 +350,24 @@ void main() {
       expect(BackupPlaces.stateOf(place()), PlaceState.ok);
     });
 
+    test('waits for Wi-Fi when that goes while it’s saved', () async {
+      await put('scores/1.pdf', 'one');
+      await put('scores/2.pdf', 'two');
+      var mobile = false;
+      final backup = BackupPlaces(
+        open: (_) async => drive,
+        metered: () async => mobile,
+      )..load();
+      drive.onWritten = (_) => mobile = true;
+      expect(await backup.save(id), isFalse);
+      expect(drive.uploads, hasLength(1));
+      expect(backup.byId(id)!.problem, PlaceProblem.needsWifi);
+
+      // Allowed this once.
+      expect(await backup.save(id, cellular: true), isTrue);
+      expect(backup.byId(id)!.problem, isNull);
+    });
+
     test('signed out of its account says so until signed in again', () async {
       drive.error = const DriveError(DriveProblem.auth);
       await backup.save(id);
