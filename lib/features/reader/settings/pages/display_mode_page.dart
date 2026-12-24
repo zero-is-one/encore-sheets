@@ -12,7 +12,8 @@ import 'settings_controls.dart';
 /// Settings › Display › Display modes › a mode: its name and When (for a
 /// mode of the user's own), its view, fit and turns, and Delete. A
 /// built-in mode (Portrait, Landscape, Big screen) keeps its name and
-/// When. [onDeleted] returns to the list.
+/// When. [onDeleted] returns to the list, also when another window deleted
+/// it.
 class DisplayModePage extends StatefulWidget {
   const DisplayModePage({
     required this.mode,
@@ -39,8 +40,29 @@ class _DisplayModePageState extends State<DisplayModePage> {
     ModeWhen.bigScreen,
   ];
 
+  /// The mode as it is now: a change in another window makes new ones.
+  DisplayMode get _mode => DisplayModes.byUid(widget.mode.uid) ?? widget.mode;
+
+  @override
+  void initState() {
+    super.initState();
+    DisplayModes.changed.addListener(_changed);
+  }
+
+  void _changed() {
+    if (DisplayModes.byUid(widget.mode.uid) == null) {
+      DisplayModes.changed.removeListener(_changed);
+      return widget.onDeleted();
+    }
+    // Renamed elsewhere, not by what's being typed here.
+    final typed = _name.text.trim();
+    if (typed.isNotEmpty && typed != _mode.name) _name.text = _mode.name;
+    setState(() {});
+  }
+
   @override
   void dispose() {
+    DisplayModes.changed.removeListener(_changed);
     _name.dispose();
     super.dispose();
   }
@@ -53,15 +75,15 @@ class _DisplayModePageState extends State<DisplayModePage> {
   }
 
   void _delete() {
-    DisplayModes.remove(widget.mode);
+    DisplayModes.remove(_mode);
+    // This closes the page ([_changed]).
     displayModesEdited();
-    widget.onDeleted();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final m = widget.mode;
+    final m = _mode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -74,7 +96,7 @@ class _DisplayModePageState extends State<DisplayModePage> {
               controller: _name,
               style: EncoreText.sans(size: TextSize.body),
               onChanged: (v) {
-                if (v.trim().isNotEmpty) _edited(() => m.name = v.trim());
+                if (v.trim().isNotEmpty) _edited(() => _mode.name = v.trim());
               },
             ),
           ),
@@ -88,7 +110,7 @@ class _DisplayModePageState extends State<DisplayModePage> {
               ],
               selected: m.when,
               label: (w) => w.label(l10n),
-              onSelect: (w) => _edited(() => m.when = w),
+              onSelect: (w) => _edited(() => _mode.when = w),
             ),
           ),
         ],

@@ -4,6 +4,8 @@ import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/search/recent_searches.dart';
 import 'package:encore_sheets/features/reader/settings/app_settings_card.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
+import 'package:encore_sheets/features/reader/settings/pages/display_mode_page.dart';
+import 'package:encore_sheets/features/reader/settings/pages/display_modes_page.dart';
 import 'package:encore_sheets/features/reader/settings/pages/language_page.dart';
 import 'package:encore_sheets/features/reader/settings/setting_entries.dart';
 import 'package:flutter/services.dart';
@@ -40,6 +42,57 @@ Future<void> _pump(
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  group('a display mode page, after a change in another window', () {
+    late DisplayMode mine;
+
+    /// The modes as another window sends them: new ones, [change]d.
+    void received(void Function() change) {
+      final saved = DisplayModes.toJson();
+      DisplayModes.fromJson(saved);
+      change();
+      DisplayModes.changed.value++;
+    }
+
+    Future<void> open(WidgetTester tester) async {
+      DisplayModes.reset();
+      addTearDown(DisplayModes.reset);
+      mine = DisplayModes.add('Gigs', DisplayModes.all.first);
+      await _pump(tester, open: SettingEntry.displayModes);
+      await tester.pump();
+      await tester.tap(find.text('Gigs'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DisplayModePage), findsOneWidget);
+    }
+
+    DisplayMode? now() => DisplayModes.byUid(mine.uid);
+
+    testWidgets('it still changes the mode', (tester) async {
+      await open(tester);
+      received(() => now()!.name = 'Concerts');
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, 'Concerts'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Stage ');
+      await tester.pumpAndSettle();
+      expect(now()!.name, 'Stage');
+      expect(find.widgetWithText(TextField, 'Stage '), findsOneWidget);
+      expect(find.text('Stage'), findsWidgets);
+      await tester.ensureVisible(find.text('Delete'));
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(now(), isNull);
+      expect(find.byType(DisplayModePage), findsNothing);
+      expect(find.byType(DisplayModesPage), findsOneWidget);
+    });
+
+    testWidgets('it closes when the mode was deleted', (tester) async {
+      await open(tester);
+      received(() => DisplayModes.remove(now()!));
+      await tester.pumpAndSettle();
+      expect(find.byType(DisplayModePage), findsNothing);
+      expect(find.byType(DisplayModesPage), findsOneWidget);
+    });
+  });
 
   testWidgets('Display has the reader control switches', (tester) async {
     tester.view.physicalSize = const Size(1200, 1600);

@@ -125,8 +125,10 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
     SettingEntry.gestures => const GesturesPage(),
     SettingEntry.theme => const ThemePage(),
     SettingEntry.displayModes => DisplayModesPage(
-      onOpen: (m) =>
-          _push(m.title, DisplayModePage(mode: m, onDeleted: _closePage)),
+      onOpen: (m) => _push(
+        (l10n) => (DisplayModes.byUid(m.uid) ?? m).title(l10n),
+        DisplayModePage(mode: m, onDeleted: _closePage),
+      ),
     ),
     SettingEntry.stylus => const StylusPage(),
     _ => const SizedBox.shrink(),
