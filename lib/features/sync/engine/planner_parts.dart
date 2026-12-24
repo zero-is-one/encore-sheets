@@ -15,7 +15,16 @@ extension on Planner {
 
   /// Settles each compared part of a score both sides have.
   Future<void> _both(SideScore a, SideScore b) async {
-    if (options.rule == MergeRule.onlyNew) return;
+    if (options.rule == MergeRule.onlyNew) {
+      // New pieces are for the pages their book has where they are.
+      const document = ScoreSection.document;
+      if (!a.isItem &&
+          a.sections[document]?.key != b.sections[document]?.key &&
+          !_samePages(a, b)) {
+        _moved[a.uid] = (same: false, from: null, held: true);
+      }
+      return;
+    }
     final writes = {
       for (final s in SyncSide.values) s: <ScoreSection, SectionValue>{},
     };

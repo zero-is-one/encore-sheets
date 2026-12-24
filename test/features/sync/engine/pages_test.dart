@@ -484,6 +484,18 @@ void main() {
     expect(adds(alike.plan), isTrue);
   });
 
+  test('adding only what is new, a new piece waits until its book is the '
+      'same', () async {
+    const onlyNew = SyncOptions(rule: MergeRule.onlyNew);
+    final other = score('b', title: 'Another');
+    final mine = [book('new', pages: 3), piece(1, 3), other];
+    final r = await merged(mine, [book('old')], options: onlyNew);
+    expect(r.there.scores.keys, unorderedEquals(['a', 'b']));
+    expect(r.plan.log.where((e) => e.uid == 'i'), isEmpty);
+    final same = await merged(mine, [book('new', pages: 1)], options: onlyNew);
+    expect(same.there.scores.keys, contains('i'));
+  });
+
   test('only missing its file, a score takes everything as before', () async {
     final whole = book('p', mark: 1, edited: 5);
     final lacks = book('p', mark: 0);
