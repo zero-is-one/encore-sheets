@@ -1,7 +1,8 @@
 # Files from other apps on iPad and Mac
 
-Written on Windows: the Swift and Xcode parts have never been compiled or
-run. Opening files with the app needs no setup. The share extension (Encore
+Written on Windows and not tested on a device yet. The TestFlight builds
+compile the iPad parts; the Mac part has never been compiled. Opening files
+with the app needs no setup. The share extension (Encore
 Sheets in the iPad share sheet, for several files at once, and for photos)
 is off until the steps below are done, and a build without it is signed as
 before.

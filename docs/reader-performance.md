@@ -69,3 +69,18 @@ Use `tool/dev.ps1 run --profile -d <device> --android-project-arg=worktree=profi
 - Scroll continuously for 30 minutes, alternate large PDFs and repeatedly zoom scanned pages. Compare memory after the cache fills and at the end. Check the frame timeline for fewer than 1% dropped frames at the active refresh rate (16.67 ms at 60 Hz, 8.33 ms at 120 Hz).
 - Repeat turns during sync with a test account. Annotate while presenting to a second display. Check highlighter overlap, pressure, and ink alignment after rotation.
 - Simulate memory pressure and verify a readable preview persists. The renderer retries at half and quarter width before offering a manual retry if no image exists.
+
+## Not checked yet
+
+The setlist reader was last measured on 2026-12-15, on a TB361FU at 90 Hz in
+portrait. All 60-file stress checks passed, and crossings between pieces
+landed in 149 ms (p95, animation included). Of the crossing frames, 1.68%
+were over budget, above the 1% goal. Still open:
+
+- Physical finger, keyboard and pedal input. An Android-injected F8 reached
+  the test app but did not start playback, so check that shortcut on a real
+  keyboard and pedal.
+- Landscape, and resizing a desktop window.
+- Long sessions with large scanned PDFs.
+- The UI cost of activating a piece and loading its annotations, on
+  representative scores.
