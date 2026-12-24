@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "全部以同样方式回答，或在下方逐一回答：",
   "backupFileThere": "替换“{name}”？",
   "backupFileThereBody": "此处已有同名文件。它将被这个备份替换。",
-  "backupFileThereReplace": "替换"
+  "backupFileThereReplace": "替换",
+  "backupPlaceTaken": "“{place}”已保存到那里。请选择其他位置。"
 }

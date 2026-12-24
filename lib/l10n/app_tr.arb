@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "Hepsini aynı şekilde yanıtlayın ya da aşağıda tek tek:",
   "backupFileThere": "“{name}” değiştirilsin mi?",
   "backupFileThereBody": "Burada bu adda bir dosya zaten var. Bu yedek onun yerine geçecek.",
-  "backupFileThereReplace": "Değiştir"
+  "backupFileThereReplace": "Değiştir",
+  "backupPlaceTaken": "“{place}” zaten oraya kaydediyor. Başka bir yer seçin."
 }

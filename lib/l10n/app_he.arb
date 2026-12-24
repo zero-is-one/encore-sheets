@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "אפשר לענות על כולן באותה דרך, או אחת אחת למטה:",
   "backupFileThere": "להחליף את ”{name}”?",
   "backupFileThereBody": "כבר יש כאן קובץ בשם הזה. הגיבוי הזה יחליף אותו.",
-  "backupFileThereReplace": "החלפה"
+  "backupFileThereReplace": "החלפה",
+  "backupPlaceTaken": "”{place}” כבר שומר לשם. יש לבחור מקום אחר."
 }

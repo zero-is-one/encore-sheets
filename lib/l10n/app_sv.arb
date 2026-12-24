@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "Besvara alla på samma sätt, eller en i taget nedan:",
   "backupFileThere": "Ersätta ”{name}”?",
   "backupFileThereBody": "Det finns redan en fil med det namnet här. Den här säkerhetskopian ersätter den.",
-  "backupFileThereReplace": "Ersätt"
+  "backupFileThereReplace": "Ersätt",
+  "backupPlaceTaken": "”{place}” sparar redan där. Välj en annan plats."
 }

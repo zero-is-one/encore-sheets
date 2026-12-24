@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "Vastaa kaikkiin samalla tavalla tai yksi kerrallaan alla:",
   "backupFileThere": "Korvataanko ”{name}”?",
   "backupFileThereBody": "Täällä on jo tämänniminen tiedosto. Tämä varmuuskopio korvaa sen.",
-  "backupFileThereReplace": "Korvaa"
+  "backupFileThereReplace": "Korvaa",
+  "backupPlaceTaken": "”{place}” tallentaa jo sinne. Valitse toinen paikka."
 }

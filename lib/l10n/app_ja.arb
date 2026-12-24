@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "すべて同じように回答するか、下で 1 つずつ回答してください：",
   "backupFileThere": "「{name}」を置き換えますか？",
   "backupFileThereBody": "同じ名前のファイルがすでにあります。このバックアップに置き換えられます。",
-  "backupFileThereReplace": "置き換える"
+  "backupFileThereReplace": "置き換える",
+  "backupPlaceTaken": "「{place}」がすでにそこに保存しています。別の場所を選んでください。"
 }

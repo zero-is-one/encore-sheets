@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "Beantwoord ze allemaal op dezelfde manier, of hieronder een voor een:",
   "backupFileThere": "‘{name}’ vervangen?",
   "backupFileThereBody": "Er staat hier al een bestand met die naam. Deze back-up vervangt het.",
-  "backupFileThereReplace": "Vervangen"
+  "backupFileThereReplace": "Vervangen",
+  "backupPlaceTaken": "‘{place}’ slaat daar al op. Kies een andere plek."
 }

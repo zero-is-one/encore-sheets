@@ -85,7 +85,7 @@ Future<List<BackupFile>> _lastKnown(
 /// when nothing changed. With [keep], a copy that stays until the user
 /// deletes it is made too, dated so. Null when [stopped] part way.
 /// [beforeFile] is waited for before each file goes up, and stops it all by
-/// throwing. [onProgress] gets the bytes done and to do; [onRead] is called once
+/// throwing. What the places [sharing] the folder keep stays too. [onProgress] gets the bytes done and to do; [onRead] is called once
 /// what goes in has been decided: a later change isn't in it.
 ///
 /// A file that can't be read is left out and counted, rather than keeping
@@ -97,6 +97,7 @@ Future<SavedCopy?> uploadBackup({
   required BackupFolder folder,
   required BackupLock lock,
   required BackupPlace place,
+  List<BackupPlace> sharing = const [],
   required bool Function() stopped,
   required void Function(int done, int total) onProgress,
   required void Function() onRead,
@@ -106,6 +107,10 @@ Future<SavedCopy?> uploadBackup({
   final settings = place.settings;
   final bindings = place.bindings;
   final audio = place.audio;
+  final others = [
+    for (final p in sharing)
+      (every: p.spacing, keep: p.checkpoints, undo: p.undo),
+  ];
   final prints = Fingerprints.load();
   var scores = 0;
   var setlists = 0;
@@ -272,6 +277,7 @@ Future<SavedCopy?> uploadBackup({
               every: place.spacing,
               keep: place.checkpoints,
               undo: place.undo,
+              others: others,
               needed: files,
             )) {
           rethrow;
@@ -286,6 +292,7 @@ Future<SavedCopy?> uploadBackup({
           keep: place.checkpoints,
           current: copy,
           undo: place.undo,
+          others: others,
         );
       } on Object catch (e) {
         // The backup is made: old ones go next time.

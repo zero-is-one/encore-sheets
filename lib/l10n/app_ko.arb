@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "모두 같은 답으로 하거나, 아래에서 하나씩 답하세요:",
   "backupFileThere": "‘{name}’ 파일을 바꿀까요?",
   "backupFileThereBody": "같은 이름의 파일이 이미 있습니다. 이 백업으로 바뀝니다.",
-  "backupFileThereReplace": "바꾸기"
+  "backupFileThereReplace": "바꾸기",
+  "backupPlaceTaken": "‘{place}’에서 이미 그곳에 저장하고 있습니다. 다른 곳을 선택하세요."
 }

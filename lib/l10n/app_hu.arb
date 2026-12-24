@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "Válaszolj mindegyikre ugyanúgy, vagy egyenként lent:",
   "backupFileThere": "Lecseréli ezt: „{name}”?",
   "backupFileThereBody": "Már van itt ilyen nevű fájl. Ez a biztonsági mentés lecseréli.",
-  "backupFileThereReplace": "Csere"
+  "backupFileThereReplace": "Csere",
+  "backupPlaceTaken": "„{place}” már oda ment. Válassz másik helyet."
 }

@@ -8709,6 +8709,16 @@
   "@backupFileGoesIn": {
     "description": "Save a backup file page: small all-caps heading over the switches."
   },
+  "backupPlaceTaken": "“{place}” already saves there. Choose another place.",
+  "@backupPlaceTaken": {
+    "description": "Backup dialog, note when the user chose a folder or signed in to an account that another backup place uses.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
   "backupFileThere": "Replace “{name}”?",
   "@backupFileThere": {
     "description": "Backup dialog, saving a backup file: title of the question asked when the folder has a file of that name.",

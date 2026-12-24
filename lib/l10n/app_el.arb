@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "Απαντήστε σε όλες με τον ίδιο τρόπο ή μία μία παρακάτω:",
   "backupFileThere": "Αντικατάσταση του «{name}»;",
   "backupFileThereBody": "Υπάρχει ήδη εδώ ένα αρχείο με αυτό το όνομα. Αυτό το αντίγραφο ασφαλείας θα το αντικαταστήσει.",
-  "backupFileThereReplace": "Αντικατάσταση"
+  "backupFileThereReplace": "Αντικατάσταση",
+  "backupPlaceTaken": "Το «{place}» αποθηκεύει ήδη εκεί. Επιλέξτε άλλη θέση."
 }

@@ -139,6 +139,13 @@ class BackupCopy {
   );
 }
 
+/// What a place keeps of its older copies ([BackupFolder.prune]).
+typedef KeepRule = ({
+  CheckpointEvery? every,
+  int keep,
+  Map<DateTime, String?> undo,
+});
+
 /// The backups in one place, the same in a cloud folder as on a disk.
 ///
 /// - `files/<hash>`: each file's content once, however many backups and
@@ -295,12 +302,14 @@ class BackupFolder {
   /// library was replaced stays for [LibraryReplaced.kept]: the one [undo]
   /// names, or the newest from before that date. So does [current] whatever
   /// its date: an older one made while the clock was ahead has a later one.
+  /// And so do those the [others] saving here keep.
   Future<void> prune(
     String deviceId, {
     required CheckpointEvery? every,
     required int keep,
     BackupCopy? current,
     Map<DateTime, String?> undo = const {},
+    List<KeepRule> others = const [],
     Iterable<BackupFile> needed = const [],
     DateTime? now,
   }) async {
@@ -308,8 +317,15 @@ class BackupFolder {
       for (final p in _paths(deviceId))
         if (nameOf(p) case (:final made, kept: false)) p: made,
     };
-    final stay = Checkpoints.keep(made.values, every: every, keep: keep);
-    for (final MapEntry(key: at, value: copy) in undo.entries) {
+    final stay = {
+      ...Checkpoints.keep(made.values, every: every, keep: keep),
+      for (final o in others)
+        ...Checkpoints.keep(made.values, every: o.every, keep: o.keep),
+    };
+    for (final MapEntry(key: at, value: copy) in <MapEntry<DateTime, String?>>[
+      ...undo.entries,
+      for (final o in others) ...o.undo.entries,
+    ]) {
       if (!LibraryReplaced.recent(at, now: now)) continue;
       if (made[copy] case final t?) {
         stay.add(t);
@@ -339,6 +355,7 @@ class BackupFolder {
     required int keep,
     required Iterable<BackupFile> needed,
     Map<DateTime, String?> undo = const {},
+    List<KeepRule> others = const [],
   }) async {
     final now = DateTime.now();
     final paths = _paths(deviceId);
@@ -360,6 +377,7 @@ class BackupFolder {
       keep: keep,
       current: good,
       undo: undo,
+      others: others,
       needed: needed,
     );
     return _items.length < before;

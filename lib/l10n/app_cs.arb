@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "Odpověz na všechny stejně, nebo níže jednu po druhé:",
   "backupFileThere": "Nahradit „{name}“?",
   "backupFileThereBody": "Soubor s tímto názvem tu už je. Tato záloha ho nahradí.",
-  "backupFileThereReplace": "Nahradit"
+  "backupFileThereReplace": "Nahradit",
+  "backupPlaceTaken": "Sem už ukládá „{place}“. Vyberte jiné místo."
 }

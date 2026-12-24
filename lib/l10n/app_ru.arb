@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "Ответьте на все одинаково или по одному ниже:",
   "backupFileThere": "Заменить «{name}»?",
   "backupFileThereBody": "Файл с таким именем здесь уже есть. Эта резервная копия заменит его.",
-  "backupFileThereReplace": "Заменить"
+  "backupFileThereReplace": "Заменить",
+  "backupPlaceTaken": "«{place}» уже сохраняет туда. Выберите другое место."
 }

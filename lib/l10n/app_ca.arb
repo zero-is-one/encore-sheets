@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "Respon-les totes de la mateixa manera, o una per una a sota:",
   "backupFileThere": "Vols reemplaçar «{name}»?",
   "backupFileThereBody": "Aquí ja hi ha un fitxer amb aquest nom. Aquesta còpia de seguretat el reemplaçarà.",
-  "backupFileThereReplace": "Reemplaça"
+  "backupFileThereReplace": "Reemplaça",
+  "backupPlaceTaken": "«{place}» ja hi desa. Tria un altre lloc."
 }

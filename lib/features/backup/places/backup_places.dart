@@ -248,6 +248,25 @@ class BackupPlaces extends ChangeNotifier {
     _save();
   }
 
+  /// The place that saves to [where] already, whichever way it's named;
+  /// [but] isn't looked at. Each place clears the older copies it doesn't
+  /// keep itself: two may not share a folder.
+  Future<BackupPlace?> placeAt(BackupWhere where, {String? but}) async =>
+      (await _sharing(where, but)).firstOrNull;
+
+  Future<List<BackupPlace>> _sharing(BackupWhere where, String? but) async {
+    final out = <BackupPlace>[];
+    for (final p in [..._places]) {
+      if (p.id == but) continue;
+      try {
+        if (await PlaceDrives.same(p.where, where)) out.add(p);
+      } on Object catch (e) {
+        debugPrint('Could not compare backup folders: $e');
+      }
+    }
+    return out;
+  }
+
   /// Backs up to [where] too from now on, starting now. The place it is
   /// already, if there's one.
   BackupPlace add(BackupWhere where) {
@@ -311,10 +330,12 @@ class BackupPlaces extends ChangeNotifier {
   }
 
   /// Backs the place [id] up to [where] from now on: another account, or
-  /// another folder. What's in the old one is kept.
+  /// another folder. What's in the old one is kept. Not where another place
+  /// is ([placeAt] says so first).
   void move(String id, BackupWhere where) {
     final p = byId(id);
     if (p == null) return;
+    if (_places.any((o) => o.id != id && o.where == where)) return;
     if (_running == id) _halt();
     if (p.where != where) {
       p
@@ -551,12 +572,14 @@ class BackupPlaces extends ChangeNotifier {
       } else {
         await _checkWifi(place, job);
         final folder = await openFolder(where);
+        final sharing = await _sharing(where, place.id);
         for (var again = 2; ; again--) {
           try {
             made = await uploadBackup(
               folder: folder,
               lock: lock,
               place: place,
+              sharing: sharing,
               keep: job.keep,
               stopped: () => _stop,
               // Wi-Fi may go while it's saved.

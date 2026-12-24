@@ -1013,5 +1013,6 @@
   "syncLaneAnswerAll": "Répondez à toutes de la même façon, ou une par une ci-dessous :",
   "backupFileThere": "Remplacer « {name} » ?",
   "backupFileThereBody": "Un fichier portant ce nom se trouve déjà ici. Cette sauvegarde le remplacera.",
-  "backupFileThereReplace": "Remplacer"
+  "backupFileThereReplace": "Remplacer",
+  "backupPlaceTaken": "« {place} » enregistre déjà à cet endroit. Choisissez-en un autre."
 }
