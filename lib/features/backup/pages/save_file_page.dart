@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/pending_files.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../reader/settings/settings_rows.dart';
 import '../../report/problem_messages.dart';
@@ -20,9 +23,22 @@ BackupStep saveFileStep(BackupNav nav) =>
 /// Saves the whole library as one file, apart from the places: the user
 /// looks after it.
 class SaveFilePage extends StatefulWidget {
-  const SaveFilePage({required this.nav, super.key});
+  const SaveFilePage({
+    required this.nav,
+    @visibleForTesting this.make = createBackup,
+    super.key,
+  });
 
   final BackupNav nav;
+
+  /// Makes the file.
+  final Future<int?> Function({
+    required bool audio,
+    required bool settings,
+    required bool bindings,
+    required Future<bool> Function(String name) replace,
+  })
+  make;
 
   @override
   State<SaveFilePage> createState() => _SaveFilePageState();
@@ -34,6 +50,9 @@ class _SaveFilePageState extends State<SaveFilePage> {
   bool _bindings = true;
   bool _making = false;
 
+  /// Where an earlier backup is that this one was to replace.
+  String? _moved;
+
   Future<void> _save() async {
     final l10n = context.l10n;
     final nav = widget.nav;
@@ -41,10 +60,13 @@ class _SaveFilePageState extends State<SaveFilePage> {
     if (PendingFiles.shared.isNotEmpty) {
       return nav.toast(l10n.backupFailed(l10n.cloudRestoreReadyBody));
     }
-    setState(() => _making = true);
+    setState(() {
+      _making = true;
+      _moved = null;
+    });
     final overlay = appOverlay(context);
     try {
-      final bytes = await createBackup(
+      final bytes = await widget.make(
         audio: _audio,
         settings: _settings,
         bindings: _bindings,
@@ -60,6 +82,18 @@ class _SaveFilePageState extends State<SaveFilePage> {
       if (bytes == null) return;
       nav.toast(l10n.backupCreated(formatBytes(bytes, l10n.localeName)));
       if (mounted) nav.pop();
+    } on EarlierBackupMoved catch (e) {
+      final failed = l10n.backupFailed(friendlyError(l10n, e.cause));
+      if (mounted) {
+        setState(() => _moved = e.path);
+        nav.toast(failed);
+      } else if (overlay != null && overlay.mounted) {
+        showAppToastIn(
+          overlay,
+          '$failed\n${l10n.backupEarlierKept(e.path)}',
+          duration: const Duration(seconds: 20),
+        );
+      }
     } on Object catch (e, stack) {
       showProblemToast(
         overlay,
@@ -86,6 +120,13 @@ class _SaveFilePageState extends State<SaveFilePage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BackupText(l10n.backupSaveFileBody),
+        if (_moved case final path?)
+          SelectionArea(
+            child: BackupText(
+              l10n.backupEarlierKept(path),
+              color: EncoreColors.rose,
+            ),
+          ),
         SettingsGroup(
           title: l10n.backupFileGoesIn,
           rows: contentsRows(

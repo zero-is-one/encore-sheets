@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "«{place}» ja hi desa. Tria un altre lloc.",
   "importOtherNoteSetlistsLater": "Els repertoris no s’han afegit. Torna a importar la còpia de seguretat per afegir-los.",
   "importOtherNoteSetlistsLater": "Els repertoris no s’han afegit. Torna a importar la còpia de seguretat per afegir-los.",
-  "cloudBrowseFileFailed": "No s’ha pogut baixar {name}. {error}"
+  "cloudBrowseFileFailed": "No s’ha pogut baixar {name}. {error}",
+  "backupEarlierKept": "La còpia de seguretat que hi havia ara és aquí: {path}"
 }

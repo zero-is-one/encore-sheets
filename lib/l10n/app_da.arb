@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "“{place}” gemmer allerede her. Vælg et andet sted.",
   "importOtherNoteSetlistsLater": "Setlisterne blev ikke tilføjet. Importér backuppen igen for at tilføje dem.",
   "importOtherNoteSetlistsLater": "Setlisterne blev ikke tilføjet. Importér backuppen igen for at tilføje dem.",
-  "cloudBrowseFileFailed": "Kunne ikke hente {name}. {error}"
+  "cloudBrowseFileFailed": "Kunne ikke hente {name}. {error}",
+  "backupEarlierKept": "Den sikkerhedskopi, der lå der, er nu her: {path}"
 }

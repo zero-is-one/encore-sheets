@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "「{place}」がすでにそこに保存しています。別の場所を選んでください。",
   "importOtherNoteSetlistsLater": "セットリストは追加されていません。追加するには、バックアップをもう一度読み込んでください。",
   "importOtherNoteSetlistsLater": "セットリストは追加されていません。追加するには、バックアップをもう一度読み込んでください。",
-  "cloudBrowseFileFailed": "{name} をダウンロードできませんでした。{error}"
+  "cloudBrowseFileFailed": "{name} をダウンロードできませんでした。{error}",
+  "backupEarlierKept": "そこにあったバックアップは、現在ここにあります：{path}"
 }

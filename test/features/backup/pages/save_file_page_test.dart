@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/backup/backup_actions.dart';
 import 'package:encore_sheets/features/backup/backup_nav.dart';
 import 'package:encore_sheets/features/backup/pages/save_file_page.dart';
 import 'package:flutter/services.dart';
@@ -127,4 +128,37 @@ void main() {
     // The other save dialogs see to it themselves.
     skip: !Platform.isWindows,
   );
+
+  testWidgets('an earlier backup that had to move is said where it is', (
+    tester,
+  ) async {
+    final nav = _Nav();
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SaveFilePage(
+              nav: nav,
+              make:
+                  ({
+                    required audio,
+                    required settings,
+                    required bindings,
+                    required replace,
+                  }) => throw const EarlierBackupMoved(
+                    '/docs/Mine (earlier).zip',
+                    FileSystemException('gone'),
+                  ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.textContaining('Save file'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(nav.told, startsWith('Backup failed.'));
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.textContaining('/docs/Mine (earlier).zip'), findsOneWidget);
+    expect(nav.left, isFalse);
+  });
 }

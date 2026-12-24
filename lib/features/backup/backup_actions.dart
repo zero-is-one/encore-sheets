@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app.dart';
+import '../../core/known_problem.dart';
 import '../../core/library/library.dart';
 import '../../core/pdf/open_documents.dart';
 import '../../core/storage/backup.dart';
@@ -88,10 +90,23 @@ File backupZip(File chosen) {
       : File('${chosen.path}.zip');
 }
 
+/// Thrown when a backup file couldn't be written over an earlier one, nor
+/// that one put back: it's at [path] now.
+class EarlierBackupMoved implements KnownProblem {
+  const EarlierBackupMoved(this.path, this.cause);
+
+  final String path;
+  final Object cause;
+
+  @override
+  String toString() => 'EarlierBackupMoved: $path ($cause)';
+}
+
 /// Has [write] make a file in the temporary folder, then copies it into
 /// [chosen], the one the user chose: a Mac lets the app write only that
 /// one, and none beside it. One that was there stays until the new one is
-/// made, and is put back when that can't be copied whole. Returns its size.
+/// made, and is put back when that can't be copied whole; when that fails
+/// too, an [EarlierBackupMoved] says where it is. Returns its size.
 Future<int> writeByWay(
   File chosen,
   Future<int> Function(File out) write,
@@ -102,31 +117,64 @@ Future<int> writeByWay(
     final bytes = await write(made);
     File? before;
     if (chosen.existsSync()) {
-      before = await chosen.copy(
-        '${dir.path}${Platform.pathSeparator}before.zip',
-      );
+      // Not a temporary folder: it may be all that's left of it.
+      before = await _aside(chosen);
     }
     try {
       await made.openRead().pipe(chosen.openWrite());
-    } on Object {
+    } on Object catch (e) {
       if (before == null) {
         // Half a backup is none.
         if (chosen.existsSync()) chosen.deleteSync();
       } else {
         try {
           await before.openRead().pipe(chosen.openWrite());
-        } on Object catch (e) {
-          // All that's left of it: it doesn't go with the folder.
-          final now = DateTime.now().microsecondsSinceEpoch;
-          final left = before.renameSync('${dir.path}-before-$now.zip');
-          debugPrint('The backup file from before is ${left.path}: $e');
+        } on Object {
+          throw EarlierBackupMoved(before.path, e);
         }
+        _drop(before);
       }
       rethrow;
     }
+    if (before != null) _drop(before);
     return bytes;
   } finally {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
+  }
+}
+
+/// Copies the backup file [chosen] to the documents folder, under a name
+/// that's free there.
+Future<File> _aside(File chosen) async {
+  final docs = await getApplicationDocumentsDirectory();
+  final name = chosen.uri.pathSegments.last.replaceFirst(
+    RegExp(r'\.[^.]*$'),
+    '',
+  );
+  File at(int n) => File(
+    '${docs.path}${Platform.pathSeparator}'
+    '$name (earlier${n == 1 ? '' : ' $n'}).zip',
+  );
+  var n = 1;
+  while (at(n).existsSync()) {
+    n++;
+  }
+  final to = at(n);
+  try {
+    return await chosen.copy(to.path);
+  } on Object {
+    // Half a copy, and [chosen] is still there.
+    _drop(to);
+    rethrow;
+  }
+}
+
+/// Deletes [spare], no longer needed; left where it is when it can't be.
+void _drop(File spare) {
+  try {
+    if (spare.existsSync()) spare.deleteSync();
+  } on FileSystemException catch (e) {
+    debugPrint('Could not delete ${spare.path}: $e');
   }
 }
 

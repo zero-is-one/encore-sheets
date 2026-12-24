@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "„{place}“ sichert schon dorthin. Wähle einen anderen Ort.",
   "importOtherNoteSetlistsLater": "Die Setlists wurden nicht hinzugefügt. Importiere das Backup noch einmal, um sie hinzuzufügen.",
   "importOtherNoteSetlistsLater": "Die Setlists wurden nicht hinzugefügt. Importiere das Backup noch einmal, um sie hinzuzufügen.",
-  "cloudBrowseFileFailed": "{name} konnte nicht heruntergeladen werden. {error}"
+  "cloudBrowseFileFailed": "{name} konnte nicht heruntergeladen werden. {error}",
+  "backupEarlierKept": "Das Backup, das dort lag, ist jetzt hier: {path}"
 }

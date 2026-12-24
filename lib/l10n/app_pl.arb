@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "„{place}” już tam zapisuje. Wybierz inne miejsce.",
   "importOtherNoteSetlistsLater": "Setlisty nie zostały dodane. Zaimportuj kopię zapasową ponownie, aby je dodać.",
   "importOtherNoteSetlistsLater": "Setlisty nie zostały dodane. Zaimportuj kopię zapasową ponownie, aby je dodać.",
-  "cloudBrowseFileFailed": "Nie udało się pobrać {name}. {error}"
+  "cloudBrowseFileFailed": "Nie udało się pobrać {name}. {error}",
+  "backupEarlierKept": "Kopia zapasowa, która tam była, jest teraz tutaj: {path}"
 }

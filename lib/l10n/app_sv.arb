@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "”{place}” sparar redan där. Välj en annan plats.",
   "importOtherNoteSetlistsLater": "Setlistorna lades inte till. Importera säkerhetskopian igen för att lägga till dem.",
   "importOtherNoteSetlistsLater": "Setlistorna lades inte till. Importera säkerhetskopian igen för att lägga till dem.",
-  "cloudBrowseFileFailed": "Det gick inte att ladda ner {name}. {error}"
+  "cloudBrowseFileFailed": "Det gick inte att ladda ner {name}. {error}",
+  "backupEarlierKept": "Säkerhetskopian som låg där finns nu här: {path}"
 }

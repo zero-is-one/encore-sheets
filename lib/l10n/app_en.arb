@@ -8719,6 +8719,16 @@
       }
     }
   },
+  "backupEarlierKept": "The backup that was there is now here: {path}",
+  "@backupEarlierKept": {
+    "description": "Save a backup file page, after backupFailed: the new file couldn't be written over an earlier one, which couldn't be put back there either.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "/Users/anna/Documents/Encore backup (earlier).zip"
+      }
+    }
+  },
   "backupFileThere": "Replace “{name}”?",
   "@backupFileThere": {
     "description": "Backup dialog, saving a backup file: title of the question asked when the folder has a file of that name.",

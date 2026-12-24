@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "“{place}” salva già lì. Scegli un altro posto.",
   "importOtherNoteSetlistsLater": "Le scalette non sono state aggiunte. Importa di nuovo il backup per aggiungerle.",
   "importOtherNoteSetlistsLater": "Le scalette non sono state aggiunte. Importa di nuovo il backup per aggiungerle.",
-  "cloudBrowseFileFailed": "Impossibile scaricare {name}. {error}"
+  "cloudBrowseFileFailed": "Impossibile scaricare {name}. {error}",
+  "backupEarlierKept": "Il backup che si trovava lì ora è qui: {path}"
 }

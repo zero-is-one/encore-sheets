@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "“{place}” zaten oraya kaydediyor. Başka bir yer seçin.",
   "importOtherNoteSetlistsLater": "Set listeleri eklenmedi. Eklemek için yedeği yeniden içe aktarın.",
   "importOtherNoteSetlistsLater": "Set listeleri eklenmedi. Eklemek için yedeği yeniden içe aktarın.",
-  "cloudBrowseFileFailed": "{name} indirilemedi. {error}"
+  "cloudBrowseFileFailed": "{name} indirilemedi. {error}",
+  "backupEarlierKept": "Orada bulunan yedek artık burada: {path}"
 }

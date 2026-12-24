@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "يحفظ «{place}» في هذا المكان بالفعل. اختر مكانًا آخر.",
   "importOtherNoteSetlistsLater": "لم تُضف قوائم العزف. استورد النسخة الاحتياطية مرة أخرى لإضافتها.",
   "importOtherNoteSetlistsLater": "لم تُضف قوائم العزف. استورد النسخة الاحتياطية مرة أخرى لإضافتها.",
-  "cloudBrowseFileFailed": "تعذّر تنزيل {name}. {error}"
+  "cloudBrowseFileFailed": "تعذّر تنزيل {name}. {error}",
+  "backupEarlierKept": "النسخة الاحتياطية التي كانت هناك محفوظة الآن هنا: {path}"
 }

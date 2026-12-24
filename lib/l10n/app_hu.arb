@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "„{place}” már oda ment. Válassz másik helyet.",
   "importOtherNoteSetlistsLater": "A setlisták nem kerültek be. A hozzáadásukhoz importáld újra a biztonsági mentést.",
   "importOtherNoteSetlistsLater": "A setlisták nem kerültek be. A hozzáadásukhoz importáld újra a biztonsági mentést.",
-  "cloudBrowseFileFailed": "Nem sikerült letölteni: {name}. {error}"
+  "cloudBrowseFileFailed": "Nem sikerült letölteni: {name}. {error}",
+  "backupEarlierKept": "Az ott lévő korábbi biztonsági mentés most itt van: {path}"
 }

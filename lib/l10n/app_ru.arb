@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "«{place}» уже сохраняет туда. Выберите другое место.",
   "importOtherNoteSetlistsLater": "Сет-листы не добавлены. Чтобы добавить их, импортируйте резервную копию ещё раз.",
   "importOtherNoteSetlistsLater": "Сет-листы не добавлены. Чтобы добавить их, импортируйте резервную копию ещё раз.",
-  "cloudBrowseFileFailed": "Не удалось скачать {name}. {error}"
+  "cloudBrowseFileFailed": "Не удалось скачать {name}. {error}",
+  "backupEarlierKept": "Резервная копия, которая там была, теперь здесь: {path}"
 }

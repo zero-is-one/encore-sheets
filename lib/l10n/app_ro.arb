@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "„{place}” salvează deja acolo. Alege alt loc.",
   "importOtherNoteSetlistsLater": "Setlisturile nu au fost adăugate. Importă din nou backupul pentru a le adăuga.",
   "importOtherNoteSetlistsLater": "Setlisturile nu au fost adăugate. Importă din nou backupul pentru a le adăuga.",
-  "cloudBrowseFileFailed": "{name} nu a putut fi descărcat. {error}"
+  "cloudBrowseFileFailed": "{name} nu a putut fi descărcat. {error}",
+  "backupEarlierKept": "Copia de rezervă care era acolo este acum aici: {path}"
 }

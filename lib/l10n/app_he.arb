@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "”{place}” כבר שומר לשם. יש לבחור מקום אחר.",
   "importOtherNoteSetlistsLater": "הסטליסטים לא נוספו. יש לייבא את הגיבוי שוב כדי להוסיף אותם.",
   "importOtherNoteSetlistsLater": "הסטליסטים לא נוספו. יש לייבא את הגיבוי שוב כדי להוסיף אותם.",
-  "cloudBrowseFileFailed": "לא ניתן היה להוריד את {name}. {error}"
+  "cloudBrowseFileFailed": "לא ניתן היה להוריד את {name}. {error}",
+  "backupEarlierKept": "הגיבוי שהיה שם נמצא עכשיו כאן: {path}"
 }

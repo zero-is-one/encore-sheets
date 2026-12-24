@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "“{place}”已保存到那里。请选择其他位置。",
   "importOtherNoteSetlistsLater": "未添加曲目单。请再次导入该备份以添加它们。",
   "importOtherNoteSetlistsLater": "未添加曲目单。请再次导入该备份以添加它们。",
-  "cloudBrowseFileFailed": "无法下载 {name}。{error}"
+  "cloudBrowseFileFailed": "无法下载 {name}。{error}",
+  "backupEarlierKept": "原来在那里的备份现在位于：{path}"
 }

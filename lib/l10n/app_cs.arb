@@ -1024,5 +1024,6 @@
   "backupPlaceTaken": "Sem už ukládá „{place}“. Vyberte jiné místo.",
   "importOtherNoteSetlistsLater": "Setlisty nebyly přidány. Přidáte je opětovným importem zálohy.",
   "importOtherNoteSetlistsLater": "Setlisty nebyly přidány. Přidáte je opětovným importem zálohy.",
-  "cloudBrowseFileFailed": "{name} se nepodařilo stáhnout. {error}"
+  "cloudBrowseFileFailed": "{name} se nepodařilo stáhnout. {error}",
+  "backupEarlierKept": "Záloha, která tam byla, je teď zde: {path}"
 }
