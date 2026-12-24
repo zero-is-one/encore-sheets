@@ -152,19 +152,36 @@ class ReflowStripState extends State<ReflowStrip> {
   double _clamp(double offset) =>
       offset.clamp(0.0, _scroll.position.maxScrollExtent);
 
-  /// Page mode: half a screen on ([dir] 1) or back (-1). False at the end,
+  /// A drag, or the fling after it, is moving the strip.
+  bool get dragged =>
+      held ||
+      (_target == null &&
+          _scroll.hasClients &&
+          _scroll.position.isScrollingNotifier.value);
+
+  /// A turn: half a screen on ([dir] 1) or back (-1). False at the end,
   /// where the turn goes past it.
-  bool step(int dir) {
-    if (!_scroll.hasClients) return true;
+  bool step(int dir) => _turn(dir, .5) != null;
+
+  /// Auto-scroll's stepped moves: [fraction] of a screen on. The share of
+  /// a screen it moved, or null at the end.
+  double? move(double fraction) => _turn(1, fraction);
+
+  /// [fraction] of a screen in direction [dir]: the share it went, none
+  /// while more music is being found, or null past the end.
+  double? _turn(int dir, double fraction) {
+    if (!_scroll.hasClients) return 0;
     final p = _scroll.position;
     final target = reflowTurnTarget(
       offset: _target ?? p.pixels,
       viewport: p.viewportDimension,
       max: p.maxScrollExtent,
       dir: dir,
+      fraction: fraction,
     );
     // At the end while more music is being found: it waits there.
-    if (target == null) return widget.finding;
+    if (target == null) return widget.finding ? 0 : null;
+    final share = (target - (_target ?? p.pixels)).abs() / p.viewportDimension;
     _asked = null;
     _target = target;
     unawaited(
@@ -179,16 +196,16 @@ class ReflowStripState extends State<ReflowStrip> {
             if (_target == target) _target = null;
           }),
     );
-    return true;
+    return share;
   }
 
   /// Automatic scrolling: on by [fraction] of the screen width, unless a
-  /// finger holds the strip. False once the end is reached.
+  /// finger or a turn moves the strip otherwise. False once the end is reached.
   bool scrollBy(double fraction) {
     if (!_scroll.hasClients) return true;
     final p = _scroll.position;
     if (p.pixels >= p.maxScrollExtent - 1) return widget.finding;
-    if (held) return true;
+    if (held || p.isScrollingNotifier.value) return true;
     _asked = null;
     _scroll.jumpTo(
       (p.pixels + p.viewportDimension * fraction).clamp(0, p.maxScrollExtent),

@@ -434,7 +434,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
       _scrollMove(fraction, onward: onward);
 
   /// A drag, or the fling after it, is moving the pages.
-  bool get dragged => _scrollHeld && _scrollTarget == null;
+  bool get dragged => widget.reflow != null
+      ? _strip.currentState?.dragged ?? false
+      : _scrollHeld && _scrollTarget == null;
 
   /// The pages scroll with the music, not to a page they were sent to.
   bool get movesOn => _movingOn || dragged;
@@ -448,9 +450,6 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     final tall = _tallExtent();
     return tall != null && tall.offset < tall.max - 1;
   }
-
-  /// Reflow's timed turn: half a screen on. False at the end.
-  bool turnReflow() => _strip.currentState?.step(1) ?? false;
 
   /// The paged view's zoom (page markers keep their size on screen by it).
   ValueListenable<Matrix4> get zoom => _zoom;

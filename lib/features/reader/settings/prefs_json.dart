@@ -119,14 +119,17 @@ Map<String, Object?> displayToJson(DisplayOptions d) => {
   'turnBy': d.turnBy.name,
   'reflow': d.reflow,
   'reflowZoom': d.reflowZoom,
-  'reflowScroll': d.reflowScroll,
-  'reflowSpeed': d.reflowSpeed,
   'reflowFrom': d.reflowFrom.name,
   'pageSeconds': d.pageSeconds,
   'scrollSeconds': d.scrollSeconds,
+  'reflowSeconds': d.reflowSeconds,
   'scrollMove': d.scrollMove.name,
   'scrollNext': d.scrollNext,
 };
+
+/// Reflow's speed in older versions was a step from 0 to 8: its seconds a
+/// screen.
+const _oldReflowSpeeds = [60, 45, 34, 26, 20, 15, 11, 8, 6];
 
 /// The saved display options. The Half page view of older versions is
 /// Pages with half-page turns.
@@ -149,11 +152,13 @@ DisplayOptions displayFromJson(Map<String, Object?> j) => DisplayOptions()
           : TurnBy.page)
   ..reflow = j['reflow'] as bool? ?? false
   ..reflowZoom = ((j['reflowZoom'] as num?)?.toDouble() ?? 1.5).clamp(1, 3)
-  ..reflowScroll = j['reflowScroll'] as bool? ?? false
-  ..reflowSpeed = j['reflowSpeed'] as int? ?? 4
   ..reflowFrom = ViewMode.values.asNameMap()[j['reflowFrom']] ?? ViewMode.pages
   ..pageSeconds = j['pageSeconds'] as int? ?? 12
   ..scrollSeconds = j['scrollSeconds'] as int? ?? 18
+  ..reflowSeconds =
+      j['reflowSeconds'] as int? ??
+      _oldReflowSpeeds.elementAtOrNull(j['reflowSpeed'] as int? ?? 4) ??
+      20
   ..scrollMove =
       ScrollMove.values.asNameMap()[j['scrollMove']] ?? ScrollMove.smooth
   ..scrollNext = j['scrollNext'] as bool? ?? true;

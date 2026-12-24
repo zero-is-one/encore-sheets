@@ -30,7 +30,8 @@ With **Page splits** or **Stop at splits**, a dashed amber line shows where each
 ### Reflow
 
 - The first time a score opens in **Reflow**, the app finds the lines of music on each page, starting with the page you're on so you can begin playing straight away. The bar counts the pages until it's done; this happens only once for each score.
-- The bar at the top has the zoom, from 1× to 3×, and a switch between **Page** and **Scroll**. **Scroll** moves on by itself: tap the middle to pause, or an edge to go slower or faster.
+- The bar at the top has the zoom, from 1× to 3×. A turn moves the music on by half a screen.
+- To have the music move on by itself, use [auto-scroll](#perform), as in **Scroll**.
 - If a line was cut in the wrong place, tap **Edit**. Tap a zone to resize it, and again to delete it; drag its green handle down to split it in two. **Add zone** makes a new one, and **Reset** finds the lines again.
 - Tap the button at the left end of the bar to leave Reflow.
 

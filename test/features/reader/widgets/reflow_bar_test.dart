@@ -10,15 +10,12 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('the bar exits, edits, zooms and switches Page or Scroll', (
-    tester,
-  ) async {
+  testWidgets('the bar exits, edits and zooms', (tester) async {
     tester.view.physicalSize = const Size(1000, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final did = <String>[];
     var zoom = 1.5;
-    bool? scroll;
     await tester.pumpWidget(
       LocalizedApp(
         home: Scaffold(
@@ -28,11 +25,9 @@ void main() {
               builder: (context, setState) => ReflowBar(
                 title: 'Clair de lune',
                 zoom: zoom,
-                scroll: scroll ?? false,
                 onExit: () => did.add('exit'),
                 onEdit: () => did.add('edit'),
                 onZoom: (z) => setState(() => zoom = z),
-                onScroll: (on) => setState(() => scroll = on),
                 search: ValueNotifier(null),
               ),
             ),
@@ -53,10 +48,6 @@ void main() {
     await tester.pump();
     expect(zoom, 1.75);
     expect(find.text('1.75×'), findsNWidgets(2));
-
-    await tester.tap(find.text('Scroll'));
-    await tester.pump();
-    expect(scroll, isTrue);
   });
 
   testWidgets('the bar counts pages while systems are found, then Ready', (
@@ -75,11 +66,9 @@ void main() {
             child: ReflowBar(
               title: 'Clair de lune',
               zoom: 1.5,
-              scroll: false,
               onExit: () {},
               onEdit: () {},
               onZoom: (_) {},
-              onScroll: (_) {},
               search: search,
             ),
           ),
