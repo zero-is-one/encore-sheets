@@ -9,6 +9,7 @@ import 'package:encore_sheets/features/backup/pages/restore_page.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/copy_groups.dart';
 import 'package:encore_sheets/features/backup/places/library_restore.dart';
+import 'package:encore_sheets/features/backup/widgets/welcome_restore.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -22,6 +23,14 @@ class _Nav implements BackupNav {
   @override
   final finder = CopyFinder(BackupPlaces.shared);
   File? merged;
+  String? told;
+  bool left = false;
+
+  @override
+  void toast(String message) => told = message;
+
+  @override
+  void pop() => left = true;
 
   @override
   void merge(File file, String label) => merged = file;
@@ -136,31 +145,91 @@ void main() {
     places.reset();
   });
 
-  testWidgets('when it was replaced all the same, the list is read again', (
-    tester,
-  ) async {
-    await open(tester);
-    await tester.runAsync(() async {
-      Library.shared.add(const Score(id: 2, title: 'New'));
-      // As the background backup does, which this one hears nothing of.
-      final other = BackupPlaces(
-        open: (_) async => drive,
-        metered: () async => false,
-      )..load();
-      expect(await other.save('device'), isTrue);
-      other.dispose();
-    });
-    final before = nav.finder.found.values.single.single.made;
-    await tester.tap(find.text('Replace library'));
-    for (var i = 0; i < 100; i++) {
+  /// Saves the library with one more score, [title], over the copy there, as
+  /// the background backup does: the app hears nothing of it.
+  Future<void> replaceOutside(WidgetTester tester, String title) =>
+      tester.runAsync(() async {
+        Library.shared.add(Score(id: Library.shared.nextScoreId, title: title));
+        final other = BackupPlaces(
+          open: (_) async => drive,
+          metered: () async => false,
+        )..load();
+        expect(await other.save('device'), isTrue);
+        other.dispose();
+      });
+
+  Future<void> until(WidgetTester tester, bool Function() done) async {
+    for (var i = 0; i < 300 && !done(); i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
       await tester.pump();
-      if (nav.finder.found.values.single.single.made != before) break;
     }
-    expect(find.textContaining('Part of this backup is missing'), findsOne);
-    expect(nav.finder.found.values.single.single.made, isNot(before));
-    expect(Library.shared.scores, hasLength(2));
+    expect(done(), isTrue);
+  }
+
+  for (final merge in [false, true]) {
+    testWidgets('when it was replaced all the same, one is chosen anew from '
+        'the list, ${merge ? 'adding' : 'replacing'}', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (_) async => '${tmp.path}/scratch',
+      );
+      await open(tester);
+      final before = nav.finder.found.values.single.single.made;
+      await replaceOutside(tester, 'New');
+      if (merge) {
+        await tester.tap(find.text('Add to this library'));
+        await tester.pump();
+      }
+      await tester.tap(
+        find.text(merge ? 'See what changes' : 'Replace library'),
+      );
+      await until(tester, () => nav.left);
+      // Read again before it's left.
+      expect(nav.finder.found.values.single.single.made, isNot(before));
+      expect(nav.told, contains('Part of this backup is missing'));
+      expect(nav.merged, isNull);
+      expect(Library.shared.scores, hasLength(2));
+    });
+  }
+
+  testWidgets('on a new device too, never taking the newest unasked', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final busy = <bool>[];
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: WelcomeRestore(
+              from: places.places.single.where,
+              onCancel: () {},
+              onOpen: () {},
+              onFile: () {},
+              onBusy: busy.add,
+            ),
+          ),
+        ),
+      ),
+    );
+    bool shows(String text) => find.textContaining(text).evaluate().isNotEmpty;
+    await until(tester, () => shows('Backup found'));
+    await replaceOutside(tester, 'New');
+    await tester.tap(find.text('Restore'));
+    await until(tester, () => shows('Part of this backup is missing'));
+    expect(busy, [true, false]);
+    expect(find.text('Restore'), findsNothing);
+    await tester.tap(find.text('Latest'));
+    await tester.pump();
+    expect(shows('Part of this backup is missing'), isFalse);
+    expect(shows('2 scores'), isTrue);
+    expect(find.text('Restore'), findsOneWidget);
   });
 }

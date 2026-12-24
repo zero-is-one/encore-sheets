@@ -114,8 +114,17 @@ class _RestorePageState extends State<RestorePage> {
       await work();
     } on Object catch (e) {
       debugPrint('Could not restore: $e');
-      // Another may have taken its place since the list was read.
-      if (e is BackupFileLost) unawaited(widget.nav.finder.look());
+      if (e is BackupFileLost && widget.group != null && mounted) {
+        // Another may have taken its place since the list was read: chosen
+        // anew, from what's there now.
+        final l10n = context.l10n;
+        await widget.nav.finder.look();
+        if (!mounted) return;
+        widget.nav
+          ..toast(restoreErrorText(l10n, e, _from?.place.where)!)
+          ..pop();
+        return;
+      }
       if (mounted) setState(() => _error = e);
     } finally {
       widget.nav.busy = false;
