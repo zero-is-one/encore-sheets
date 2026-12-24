@@ -84,7 +84,7 @@ void main() {
     expect(AppStorage.file('scores/901.pdf').existsSync(), isTrue);
   });
 
-  testWidgets('Audio deletes the tracks on no score, with Undo', (
+  testWidgets('Audio deletes what is on no score, with Undo', (
     tester,
   ) async {
     // As narrow as the card gets.
@@ -130,15 +130,15 @@ void main() {
 
     await tester.tap(find.text('Audio'));
     await tester.pump();
-    expect(find.text('1 track isn’t on any score · 2 KB'), findsOneWidget);
+    expect(find.text('1 audio file isn’t on any score · 2 KB'), findsOneWidget);
     expect(find.text('Spare'), findsOneWidget);
     expect(find.text('Used'), findsNothing);
 
     await tester.tap(find.text('Delete it'));
     await settle();
     expect(audio.items.single.name, 'Used');
-    expect(find.text('Every track is on a score.'), findsOneWidget);
-    expect(find.text('Track deleted'), findsOneWidget);
+    expect(find.text('Every audio file is on a score.'), findsOneWidget);
+    expect(find.text('Audio file deleted'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await settle();

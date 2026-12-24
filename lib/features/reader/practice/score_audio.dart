@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:record/record.dart';
 
@@ -9,12 +10,17 @@ import '../../../core/unsaved_work.dart';
 import 'audio/mic.dart';
 import 'audio_library.dart';
 import 'audio_track.dart';
+import 'saved_loop.dart';
 import 'take.dart';
 
+export 'saved_loop.dart';
 export 'take.dart';
 
-/// Something on the score to play: a library track ([libraryId]) or one
-/// of the score's own takes ([take]).
+part 'score_audio_list.dart';
+part 'score_audio_mix.dart';
+
+/// Something on the score to play: audio from the library ([libraryId]) or
+/// one of the score's own recordings ([take]).
 typedef AudioSource = ({
   String key,
   String name,
@@ -24,17 +30,22 @@ typedef AudioSource = ({
   Take? take,
 });
 
-/// A score's audio: its tracks (from the shared [library]) and its takes,
-/// one of them loaded in the [player], and recording new takes. [scoreId]
-/// null is the sample (an in-memory library and sample takes).
+/// A score's audio: what's imported (from the shared [library]) and what's
+/// recorded, the [ticked] of it loaded in the [player] together or one
+/// after another, and recording more, also while the rest plays. [scoreId]
+/// null is the sample (an in-memory library and sample recordings).
 class ScoreAudio extends ChangeNotifier {
   ScoreAudio({
     this.scoreId,
     AudioLibrary? library,
     @visibleForTesting TakeRecorder? recorder,
+    @visibleForTesting AudioTrack? player,
   }) : library = library ?? AudioLibrary.sample(),
+       player = player ?? AudioTrack(),
        _recorder = recorder ?? TakeRecorder() {
-    player.addListener(notifyListeners);
+    this.player
+      ..addListener(_playerChanged)
+      ..onLength = _lengthKnown;
     this.library.addListener(_libraryChanged);
     PendingFiles.shared.addListener(filesArrived);
     _recorder.onState = _recorderState;
@@ -42,18 +53,18 @@ class ScoreAudio extends ChangeNotifier {
 
   final int? scoreId;
   final AudioLibrary library;
-  final player = AudioTrack(sample: false);
+  final AudioTrack player;
 
   /// Saves the score's audio (set by the practice tools).
   VoidCallback? onSaved;
 
-  /// Starts a new take's file, or null to record nothing (the sample).
+  /// Starts a new recording's file, or null to record nothing (the sample).
   String? Function()? newTakePath;
 
-  /// Deletes a take's file.
+  /// Deletes a recording's file.
   void Function(Take take)? deleteFile;
 
-  /// Puts a deleted take back once this has closed: where the score is
+  /// Puts a deleted recording back once this has closed: where the score is
   /// open now, or in what's saved for it.
   void Function(Take take, int at, List<PageCue> cues)? putBackClosed;
 
@@ -64,44 +75,35 @@ class ScoreAudio extends ChangeNotifier {
   /// [sources].
   final Set<String> awayTakes = {};
 
-  /// Lists the [awayTakes] whose files have come.
-  void filesArrived() {
-    if (awayTakes.isEmpty && player.failedPath == null) return;
-    awayTakes.removeWhere((path) => File(path).existsSync());
-    if (current == null && !_released) ensureCurrent();
-    notifyListeners();
-  }
+  /// The recordings whose files are still being completed.
+  final Set<Take> _writing = {};
 
-  /// Each source's learnt page turns, by [AudioSource.key] (the loaded
-  /// one's live in the player).
+  // The mix: see [ScoreAudioMix].
+
+  /// The keys of what plays.
+  final Set<String> ticked = {};
+
+  /// Plays the [ticked] audio one after another, in the list's order.
+  bool get inOrder => _inOrder;
+  bool _inOrder = false;
+
+  /// The list's order, by key. Any others come after.
+  final List<String> order = [];
+
+  /// How loud each plays, 0–1, where it isn't full.
+  final Map<String, double> volumes = {};
+
+  /// Where each recording made along with other audio begins beside it.
+  final Map<String, Duration> starts = {};
+
+  /// The passages kept to loop again.
+  final List<SavedLoop> loops = [];
+
+  /// Each source's learnt page turns, by [AudioSource.key]. The player's
+  /// are these too.
   final Map<String, List<PageCue>> cueMap = {};
 
-  /// The loaded source's key.
-  String? currentKey;
-
   int get _score => scoreId ?? 0;
-
-  List<AudioSource> get sources => [
-    for (final a in library.onScore(_score))
-      (
-        key: 'lib:${a.id}',
-        name: a.name,
-        length: a.length,
-        path: a.path,
-        libraryId: a.id,
-        take: null,
-      ),
-    for (final t in takes)
-      if (!awayTakes.contains(t.path))
-        (
-          key: takeKey(t),
-          name: t.name,
-          length: t.length,
-          path: t.path,
-          libraryId: null,
-          take: t,
-        ),
-  ];
 
   /// By where its file is in the library folder, which itself may move (an
   /// app update on iPad, a restore on another device).
@@ -122,91 +124,33 @@ class ScoreAudio extends ChangeNotifier {
     return key;
   }
 
-  AudioSource? get current {
-    for (final s in sources) {
-      if (s.key == currentKey) return s;
-    }
-    return null;
-  }
-
-  /// The learnt page turns for [key].
-  List<PageCue> cuesFor(String key) =>
-      key == currentKey ? [...player.cues] : [...?cueMap[key]];
-
-  /// Replaces every source's learnt page turns.
-  void setCues(Map<String, List<PageCue>> cues) {
-    cueMap
-      ..clear()
-      ..addAll(cues);
-    player.cues
-      ..clear()
-      ..addAll(cues[currentKey] ?? const []);
-    notifyListeners();
-  }
-
-  /// Loads [s] into the player (the one loaded keeps its page turns).
-  void choose(AudioSource s) {
-    if (s.key == currentKey && player.linked) {
-      if (player.failedPath != null) unawaited(player.retry());
-      return;
-    }
-    if (currentKey case final k?) cueMap[k] = [...player.cues];
-    currentKey = s.key;
-    final id = s.libraryId;
-    unawaited(
-      player
-          .load(
-            file: s.path,
-            title: s.name,
-            length: s.length,
-            cues: cueMap[s.key] ?? const [],
-          )
-          .then((loaded) {
-            if (!loaded) return;
-            if (id != null && player.length > Duration.zero) {
-              library.setLength(id, player.length);
-            }
-          }),
-    );
-    onSaved?.call();
-    notifyListeners();
-  }
-
-  /// The previous ([d] −1) or next (+1) source, round the end.
-  void step(int d) {
-    final all = sources;
-    if (all.isEmpty) return;
-    final i = all.indexWhere((s) => s.key == currentKey);
-    choose(all[(i + d) % all.length]);
-  }
-
-  /// Loads the saved or first source when the loaded one has gone.
-  void ensureCurrent({String? preferred}) {
-    final all = sources;
-    if (all.isEmpty) {
-      currentKey = null;
-      player.unlink();
-      return;
-    }
-    if (current != null && player.linked) return;
-    final pick = all.firstWhere(
-      (s) => s.key == preferred,
-      orElse: () => all.first,
-    );
-    currentKey = null;
-    choose(pick);
-  }
-
-  void _libraryChanged() {
-    if (currentKey?.startsWith('lib:') ?? false) {
-      if (current == null) {
-        currentKey = null;
-        ensureCurrent();
-      } else if (current!.name != player.name) {
-        player.name = current!.name;
-      }
-    }
-    notifyListeners();
+  /// Everything on the score, in the list's order.
+  List<AudioSource> get sources {
+    final all = <AudioSource>[
+      for (final a in library.onScore(_score))
+        (
+          key: 'lib:${a.id}',
+          name: a.name,
+          length: a.length,
+          path: a.path,
+          libraryId: a.id,
+          take: null,
+        ),
+      for (final t in takes)
+        if (!awayTakes.contains(t.path))
+          (
+            key: takeKey(t),
+            name: t.name,
+            length: t.length,
+            path: t.path,
+            libraryId: null,
+            take: t,
+          ),
+    ];
+    final byKey = {for (final s in all) s.key: s};
+    return [
+      for (final key in {...order, ...byKey.keys}) ?byKey[key],
+    ];
   }
 
   // Recording.
@@ -217,13 +161,18 @@ class ScoreAudio extends ChangeNotifier {
   String? _recordingTo;
   bool _closed = false;
 
+  /// How long the microphone has been open, and where the recording begins
+  /// beside what plays (null while nothing has).
+  Stopwatch? _open;
+  Duration? _along;
+
   /// The microphone is being opened: [toggleRecording] waits for it.
   bool get startingRecording => _startingRecording;
   bool _startingRecording = false;
 
-  /// Starts a take, or stops and keeps the one being recorded. False when
-  /// the microphone can't be used: nothing is recorded then. A second tap
-  /// while the microphone opens changes nothing.
+  /// Starts recording, or stops and keeps what was recorded. What plays
+  /// goes on. False when the microphone can't be used: nothing is recorded
+  /// then. A second tap while the microphone opens changes nothing.
   Future<bool> toggleRecording() async {
     if (!audioEditable) return false;
     if (_startingRecording) return true;
@@ -234,22 +183,23 @@ class ScoreAudio extends ChangeNotifier {
         length: length,
         path: _recordingTo,
       );
-      takes.insert(0, take);
       recording = null;
       _recordingTo = null;
       if (take.path == null) {
-        if (current == null) ensureCurrent();
+        addTake(take, _along);
       } else {
+        _writing.add(take);
+        addTake(take, _along);
         _finishing = _recorder
             .stop()
             .then((_) => _takeWritten(take))
             .whenComplete(_finished);
       }
-      notifyListeners();
     } else {
-      player.pause();
       micDenied = false;
       recording = Duration.zero;
+      _along = null;
+      _open = null;
       final path = _recordingTo = newTakePath?.call();
       notifyListeners();
       if (path == null) {
@@ -281,10 +231,25 @@ class ScoreAudio extends ChangeNotifier {
 
   /// Counts the seconds recorded.
   void _startClock() {
+    _open ??= clock.stopwatch()..start();
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
       recording = recording! + const Duration(seconds: 1);
       notifyListeners();
     });
+  }
+
+  /// Something plays while recording: what's recorded began that much
+  /// earlier. Slowed down or sped up, the two can't be lined up.
+  void _lineUp() {
+    final open = _open;
+    if (recording == null || open == null || _along != null) return;
+    if (player.heardSpeed != 1) return;
+    if (player.placeInMix case final at?) _along = at - open.elapsed;
+  }
+
+  void _playerChanged() {
+    _lineUp();
+    notifyListeners();
   }
 
   /// The recorder paused or ended by itself (a call, the microphone
@@ -326,22 +291,20 @@ class ScoreAudio extends ChangeNotifier {
 
   /// [take]'s file is complete: only now can it be loaded.
   void _takeWritten(Take take) {
+    _writing.remove(take);
     onSaved?.call();
     if (_closed) return;
-    final key = takeKey(take);
-    // Picked while it was still being written.
-    final tooSoon = currentKey == key && player.path == null;
-    if (tooSoon) currentKey = null;
-    if (current == null) ensureCurrent(preferred: key);
+    refresh();
     notifyListeners();
   }
 
   /// The recorder is yet to be stopped ([keepRecording]).
   bool _stillRecording = false;
 
-  /// Ends a recording under way because the score is closing, and keeps
-  /// the take (returned; null when nothing was being recorded).
-  Take? keepRecording() {
+  /// Ends a recording under way because the score is closing: what it is,
+  /// and where it begins, for [addTake]. Null when nothing was being
+  /// recorded.
+  (Take, Duration?)? keepRecording() {
     final length = recording;
     final path = _recordingTo;
     recording = null;
@@ -350,128 +313,7 @@ class ScoreAudio extends ChangeNotifier {
     if (length == null || path == null) return null;
     _stillRecording = true;
     final take = (name: nextTakeName(takes), length: length, path: path);
-    takes.insert(0, take);
-    return take;
-  }
-
-  /// Renames [s] (for a library track, everywhere it's used).
-  void rename(AudioSource s, String name) {
-    final n = name.trim();
-    if (n.isEmpty) return;
-    if (s.libraryId case final id?) return library.rename(id, n);
-    final t = s.take!;
-    final i = takes.indexOf(t);
-    if (i < 0) return;
-    final renamed = (name: n, length: t.length, path: t.path);
-    takes[i] = renamed;
-    if (s.key == currentKey) player.name = n;
-    _rekey(s.key, takeKey(renamed));
-    onSaved?.call();
-    notifyListeners();
-  }
-
-  /// Takes [s] off this score: a track stays in the library; a take is
-  /// deleted. A take's file waits [undoFor] first, and the callback
-  /// returned puts the take back until then (null for a track).
-  VoidCallback? removeFromScore(
-    AudioSource s, {
-    Duration undoFor = Duration.zero,
-  }) {
-    if (!audioEditable) return null;
-    // The loaded one's are in the player.
-    final cues = cuesFor(s.key);
-    cueMap.remove(s.key);
-    final take = s.take;
-    final at = take == null ? -1 : takes.indexOf(take);
-    if (s.libraryId case final id?) {
-      library.detach(id, _score);
-    } else {
-      takes.remove(take);
-    }
-    if (s.key == currentKey) {
-      currentKey = null;
-      ensureCurrent();
-    }
-    onSaved?.call();
-    notifyListeners();
-    if (take == null || s.libraryId != null) return null;
-    // Undone, or the file deleted: whichever comes first.
-    var settled = false;
-    void finish() {
-      if (settled) return;
-      settled = true;
-      deleteFile?.call(take);
-    }
-
-    if (undoFor == Duration.zero) {
-      finish();
-      return null;
-    }
-    Timer(undoFor, finish);
-    return () {
-      if (settled) return;
-      settled = true;
-      _closed ? putBackClosed?.call(take, at, cues) : putBack(take, at, cues);
-    };
-  }
-
-  /// Puts a deleted [take] back at [at], with its page turns.
-  void putBack(Take take, int at, List<PageCue> cues) {
-    takes.insert(at.clamp(0, takes.length), take);
-    if (cues.isNotEmpty) cueMap[takeKey(take)] = cues;
-    if (current == null) ensureCurrent();
-    onSaved?.call();
-    notifyListeners();
-  }
-
-  /// Saves take [s] to the library, so other scores can use it; returns
-  /// its library id.
-  String saveToLibrary(AudioSource s) {
-    if (s.libraryId case final id?) return id;
-    final t = s.take!;
-    final a = library.adopt(
-      name: t.name,
-      file: t.path == null ? null : AudioLibrary.relative(t.path!),
-      length: t.length,
-      scores: {_score},
-      fromTake: true,
-    );
-    takes.remove(t);
-    _rekey(s.key, 'lib:${a.id}');
-    onSaved?.call();
-    notifyListeners();
-    return a.id;
-  }
-
-  /// Puts [s] on [others] as well as this score (saving a take to the
-  /// library first).
-  void useWith(AudioSource s, Set<int> others) {
-    final id = saveToLibrary(s);
-    library.setScores(id, {...others, _score});
-  }
-
-  /// Adds library tracks [ids] to this score, loading the first if
-  /// nothing is loaded.
-  void addFromLibrary(Iterable<String> ids) {
-    for (final id in ids) {
-      library.attach(id, _score);
-    }
-    if (current == null && ids.isNotEmpty) {
-      ensureCurrent(preferred: 'lib:${ids.first}');
-    }
-    onSaved?.call();
-  }
-
-  /// Loads newly added library track [id].
-  void added(String id) {
-    if (currentKey case final k?) cueMap[k] = [...player.cues];
-    currentKey = null;
-    ensureCurrent(preferred: 'lib:$id');
-  }
-
-  void _rekey(String from, String to) {
-    if (cueMap.remove(from) case final c?) cueMap[to] = c;
-    if (currentKey == from) currentKey = to;
+    return (take, _along);
   }
 
   /// [releasePlayer] handed the player on: it's no longer this score's.
@@ -485,11 +327,14 @@ class ScoreAudio extends ChangeNotifier {
   AudioTrack releasePlayer() {
     _released = true;
     player
-      ..removeListener(notifyListeners)
+      ..removeListener(_playerChanged)
       ..onSaved = null
+      ..onLength = null
       ..onCue = null;
     return player;
   }
+
+  void _notify() => notifyListeners();
 
   @override
   void dispose() {

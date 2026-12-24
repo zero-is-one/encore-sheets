@@ -942,7 +942,6 @@
   "syncOnlyDifferences": "Näytä vain erot",
   "syncOptAddNew": "Lisää uudet nuotit",
   "syncOptAnnotations": "Merkinnät",
-  "syncOptAudio": "ÄÄNIRAIDAT",
   "syncOptCheckChanged": "Tarkista kansiossa korvatut tiedostot",
   "syncOptCheckChangedNote": "Hitaampi: lukee jokaisen tiedoston version palvelusta.",
   "syncOptDelete": "Poista nuotit",

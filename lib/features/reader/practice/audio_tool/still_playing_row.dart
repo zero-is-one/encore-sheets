@@ -7,7 +7,7 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../practice_tools.dart';
 
-/// A track from an earlier score, set to Keep playing across scores, still
+/// Audio from an earlier score, set to Keep playing across scores, still
 /// playing here: its name and Stop, above this score's own audio.
 class StillPlayingRow extends StatelessWidget {
   const StillPlayingRow({required this.tools, super.key});

@@ -595,17 +595,17 @@
   "@settingsActionPreviousTab": {
     "description": "Reader action a key, pedal, MIDI message, touch or face gesture can be bound to: shows the previous tab of the reader. Width ~130px."
   },
-  "readerRecordingTake": "Recording a take",
-  "@readerRecordingTake": {
-    "description": "Brief message in the reader when a key, pedal or gesture starts recording a take (an audio recording of yourself playing)."
+  "readerRecording": "Recording",
+  "@readerRecording": {
+    "description": "Brief message in the reader when a key, pedal or gesture starts recording yourself playing."
   },
   "readerTakeSaved": "{take} saved",
   "@readerTakeSaved": {
-    "description": "Brief message in the reader when a key, pedal or gesture stops recording a take.",
+    "description": "Brief message in the reader when a key, pedal or gesture stops a recording.",
     "placeholders": {
       "take": {
         "type": "String",
-        "example": "Take 3"
+        "example": "Recording 3"
       }
     }
   },
@@ -873,7 +873,7 @@
   },
   "storageAudio": "Audio",
   "@storageAudio": {
-    "description": "Row in Settings › Storage: the space practice tracks and recordings take. Keep short."
+    "description": "Row in Settings › Storage: the space imported audio and recordings take. Keep short."
   },
   "storageBackups": "Backups here",
   "@storageBackups": {
@@ -905,23 +905,23 @@
       }
     }
   },
-  "storageAudioAbout": "Tracks: {tracks}. Takes recorded in a score: {takes}.",
-  "@storageAudioAbout": {
-    "description": "In Settings › Storage, under Audio: the space practice tracks take, and the space recordings (takes) kept with a score take.",
+  "storageAudioKinds": "Audio library: {library}. Recordings kept in a score: {recordings}.",
+  "@storageAudioKinds": {
+    "description": "In Settings › Storage, under Audio: the space the audio library takes, and the space recordings kept with a score take.",
     "placeholders": {
-      "tracks": {
+      "library": {
         "type": "String",
-        "example": "1.1 GB"
+        "example": "120 MB"
       },
-      "takes": {
+      "recordings": {
         "type": "String",
-        "example": "240 MB"
+        "example": "14 MB"
       }
     }
   },
-  "storageAudioUnused": "{count, plural, =1{1 track isn’t on any score · {size}} other{{count} tracks aren’t on any score · {size}}}",
-  "@storageAudioUnused": {
-    "description": "In Settings › Storage, under Audio: how many tracks no score uses, and the space they take. The button storageDeleteThem is beside it.",
+  "storageAudioSpare": "{count, plural, =1{1 audio file isn’t on any score · {size}} other{{count} audio files aren’t on any score · {size}}}",
+  "@storageAudioSpare": {
+    "description": "In Settings › Storage, under Audio: how many audio files no score uses, and the space they take. The button storageDeleteThem is beside it.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -933,13 +933,13 @@
       }
     }
   },
-  "storageAudioAllUsed": "Every track is on a score.",
-  "@storageAudioAllUsed": {
-    "description": "In Settings › Storage, under Audio, when there’s no unused track to delete."
+  "storageAudioNoneSpare": "Every audio file is on a score.",
+  "@storageAudioNoneSpare": {
+    "description": "In Settings › Storage, under Audio, when there’s no unused audio to delete."
   },
   "storageDeleteThem": "{count, plural, =1{Delete it} other{Delete them}}",
   "@storageDeleteThem": {
-    "description": "Button in Settings › Storage beside storageAudioUnused: deletes the tracks no score uses.",
+    "description": "Button in Settings › Storage beside storageAudioUnused: deletes the audio no score uses.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -949,7 +949,7 @@
   },
   "storageDeleteTrack": "Delete {name}",
   "@storageDeleteTrack": {
-    "description": "Tooltip of the trash button beside a track in Settings › Storage.",
+    "description": "Tooltip of the trash button beside an audio file in Settings › Storage.",
     "placeholders": {
       "name": {
         "type": "String",
@@ -959,7 +959,7 @@
   },
   "storageShowAll": "Show all {count}",
   "@storageShowAll": {
-    "description": "Button under a shortened list of unused tracks in Settings › Storage.",
+    "description": "Button under a shortened list of unused audio in Settings › Storage.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -967,9 +967,9 @@
       }
     }
   },
-  "storageTracksDeleted": "{count, plural, =1{Track deleted} other{{count} tracks deleted}}",
-  "@storageTracksDeleted": {
-    "description": "Message after deleting unused tracks in Settings › Storage, beside an Undo button.",
+  "storageAudioDeleted": "{count, plural, =1{Audio file deleted} other{{count} audio files deleted}}",
+  "@storageAudioDeleted": {
+    "description": "Message after deleting unused audio in Settings › Storage, beside an Undo button.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -979,7 +979,7 @@
   },
   "storageTracksInUse": "Couldn’t delete that now. Try again in a moment.",
   "@storageTracksInUse": {
-    "description": "Message when unused tracks couldn’t be deleted because their files are in use."
+    "description": "Message when unused audio couldn’t be deleted because their files are in use."
   },
   "storageBackupsAbout": "Backups you can restore without the internet, and small safety copies Encore makes by itself.",
   "@storageBackupsAbout": {
@@ -1011,7 +1011,7 @@
   "@supportDiagnosticsSubject": {
     "description": "Subject of the shared diagnostics message (e.g. email subject). 'Encore Sheets' is the app name: don't translate it."
   },
-  "settingsAiAbout": "Turn on the server and an AI assistant you pair on the same network can find your scores, look at pictures of their pages, see and change your markings, get your recordings and audio tracks, edit pages, score details, bookmarks and practice settings, make and change setlists, make, change and delete categories and libraries, move scores and setlists to the Trash, and back up your library. It can also turn on and use your practice log, unless you turn that off for it. It’s asked to suggest a backup before it changes what’s already there. Encore Sheets itself sends nothing to the cloud, but an assistant may pass what it reads to the company that runs it.",
+  "settingsAiAbout": "Turn on the server and an AI assistant you pair on the same network can find your scores, look at pictures of their pages, see and change your markings, get your recordings and other audio, edit pages, score details, bookmarks and practice settings, make and change setlists, make, change and delete categories and libraries, move scores and setlists to the Trash, and back up your library. It can also turn on and use your practice log, unless you turn that off for it. It’s asked to suggest a backup before it changes what’s already there. Encore Sheets itself sends nothing to the cloud, but an assistant may pass what it reads to the company that runs it.",
   "@settingsAiAbout": {
     "description": "Full explanation in Tools › Connect an AI, shown after tapping More. 'Encore Sheets' is the app name."
   },
@@ -3296,7 +3296,7 @@
     "placeholders": {
       "track": {
         "type": "String",
-        "example": "Rehearsal take 2.m4a"
+        "example": "Rehearsal 2"
       }
     }
   },
@@ -3322,7 +3322,7 @@
   },
   "toolbarPracticeRecording": "Practice tools · Recording {time}",
   "@toolbarPracticeRecording": {
-    "description": "Tooltip of the reader toolbar's Practice button while a take is being recorded; {time} is how long so far.",
+    "description": "Tooltip of the reader toolbar's Practice button while recording; {time} is how long so far.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -3367,22 +3367,38 @@
   "searchNoteTyped": "Typed in {title}",
   "@searchNoteTyped": {
     "description": "Second line of a search result under Your notes: text typed on a page of the score {title}. The page follows.",
-    "placeholders": { "title": { "type": "String" } }
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "searchNoteBookmark": "Bookmark in {title}",
   "@searchNoteBookmark": {
     "description": "Second line of a search result under Your notes: a bookmark in the score {title}. The page follows.",
-    "placeholders": { "title": { "type": "String" } }
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "searchNotePractice": "Practice note in {title}",
   "@searchNotePractice": {
     "description": "Second line of a search result under Your notes: a practice note in the score {title}. The page follows, if the note is on one.",
-    "placeholders": { "title": { "type": "String" } }
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "searchNoteButton": "Button in {title}",
   "@searchNoteButton": {
     "description": "Second line of a search result under Your notes: a button on a page of the score {title} that shows a written note. The page follows.",
-    "placeholders": { "title": { "type": "String" } }
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "searchRecentScores": "Recent scores",
   "@searchRecentScores": {
@@ -3759,14 +3775,20 @@
   "@toolsPin": {
     "description": "Screen-reader label of the pin at the end of a tool row while editing pins, on a tool not pinned yet. Tapping it pins the tool to the top of the Tools menu.",
     "placeholders": {
-      "tool": {"type": "String", "example": "Print"}
+      "tool": {
+        "type": "String",
+        "example": "Print"
+      }
     }
   },
   "toolsUnpinTool": "Unpin {tool}",
   "@toolsUnpinTool": {
     "description": "Screen-reader label of the amber pin at the end of a pinned tool's row, and of the remove button on a pin, while editing pins. Tapping it unpins the tool.",
     "placeholders": {
-      "tool": {"type": "String", "example": "Share"}
+      "tool": {
+        "type": "String",
+        "example": "Share"
+      }
     }
   },
   "toolsGroupApp": "App",
@@ -5424,9 +5446,9 @@
       }
     }
   },
-  "marksWaitTrack": "Track in {time} · tap to cancel",
-  "@marksWaitTrack": {
-    "description": "Short message after tapping an on-page button that waits first: after this time the audio track plays; tapping the button again cancels. The time is one of marksWaitSeconds or marksWaitBars.",
+  "marksWaitAudio": "Audio in {time} · tap to cancel",
+  "@marksWaitAudio": {
+    "description": "Short message after tapping an on-page button that waits first: after this time the audio plays; tapping the button again cancels. The time is one of marksWaitSeconds or marksWaitBars.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -5498,7 +5520,7 @@
   },
   "marksActionAudio": "Play / pause audio",
   "@marksActionAudio": {
-    "description": "Action of an on-page button: plays or pauses the score's audio track."
+    "description": "Action of an on-page button: plays or pauses the score’s audio."
   },
   "marksActionPage": "Go to page",
   "@marksActionPage": {
@@ -5508,17 +5530,17 @@
   "@marksActionWebsite": {
     "description": "Action of an on-page button: opens a saved web address."
   },
-  "marksActionAudioPause": "Pause the track",
-  "@marksActionAudioPause": {
-    "description": "On-page button action: pauses the score’s linked audio track."
+  "marksActionPauseAudio": "Pause the audio",
+  "@marksActionPauseAudio": {
+    "description": "On-page button action: pauses the score’s ticked audio."
   },
-  "marksActionAudioResume": "Resume the track",
-  "@marksActionAudioResume": {
-    "description": "On-page button action: carries on playing the linked audio track."
+  "marksActionResumeAudio": "Resume the audio",
+  "@marksActionResumeAudio": {
+    "description": "On-page button action: carries on playing the ticked audio."
   },
-  "marksActionAudioFrom": "Play the track from…",
-  "@marksActionAudioFrom": {
-    "description": "On-page button action: plays the linked audio track from a set time."
+  "marksActionAudioAt": "Play the audio from…",
+  "@marksActionAudioAt": {
+    "description": "On-page button action: plays the ticked audio from a set time."
   },
   "marksActionAudioPlayer": "Show / hide the player",
   "@marksActionAudioPlayer": {
@@ -5640,9 +5662,9 @@
   "@marksGroupMetronome": {
     "description": "Add page and button settings: group of button actions."
   },
-  "marksGroupTrack": "Track",
-  "@marksGroupTrack": {
-    "description": "Add page and button settings: group of audio track actions."
+  "marksGroupAudio": "Audio",
+  "@marksGroupAudio": {
+    "description": "Add page and button settings: group of audio actions."
   },
   "marksGroupPages": "Pages",
   "@marksGroupPages": {
@@ -5670,7 +5692,7 @@
   },
   "marksDoSomething": "DO SOMETHING",
   "@marksDoSomething": {
-    "description": "Small uppercase heading over the action choices (metronome, track, pages…) in the buttons menu."
+    "description": "Small uppercase heading over the action choices (metronome, audio, pages…) in the buttons menu."
   },
   "marksEditorHint": "Tap the music where a button goes. Tap a button to change it.",
   "@marksEditorHint": {
@@ -5694,8 +5716,8 @@
   "@marksPedalOrder": {
     "description": "Pedal and looks page: heading over the links, drag to reorder."
   },
-  "marksNothingYet": "Nothing here yet. Tap the music where a button goes: a Repeat that jumps back, a tempo, a track to play.",
-  "@marksNothingYet": {
+  "marksEmpty": "Nothing here yet. Tap the music where a button goes: a Repeat that jumps back, a tempo, audio to play.",
+  "@marksEmpty": {
     "description": "Links & Buttons list when the score has no links or buttons."
   },
   "marksOnPage": "PAGE {page}",
@@ -5917,7 +5939,7 @@
   },
   "marksValueTimeHint": "Start time, e.g. 1:05",
   "@marksValueTimeHint": {
-    "description": "Hint in a “play the track from” button’s setting."
+    "description": "Hint in a “play the audio from” button’s setting."
   },
   "marksValueFileHint": "File path",
   "@marksValueFileHint": {
@@ -5947,9 +5969,9 @@
   "@marksMidiNothingToSend": {
     "description": "Toast when a MIDI button has nothing to send."
   },
-  "marksNoTrack": "No audio track linked to this score",
-  "@marksNoTrack": {
-    "description": "Toast when a track button runs with no track linked."
+  "marksNoAudio": "No audio to play on this score",
+  "@marksNoAudio": {
+    "description": "Toast when an audio button runs with nothing to play."
   },
   "marksNoPageSet": "This button has no page number yet",
   "@marksNoPageSet": {
@@ -6267,7 +6289,7 @@
   },
   "practiceToolAudio": "Audio",
   "@practiceToolAudio": {
-    "description": "Practice tools popover (reader): name of the Audio tool, which plays the score's tracks and your recorded takes, records new takes and adds tracks. Shown in capitals as the panel heading. Keep short."
+    "description": "Practice tools popover (reader): name of the Audio tool, which plays, records and imports the score's audio. Shown in capitals as the panel heading. Keep short."
   },
   "practicePin": "Keep on the page",
   "@practicePin": {
@@ -6287,11 +6309,11 @@
   },
   "practicePinRecording": "Recording",
   "@practicePinRecording": {
-    "description": "On the Audio tool’s small card over the page, under the running time while a take is recorded. Keep short"
+    "description": "On the Audio tool’s small card over the page, under the running time while recording. Keep short"
   },
-  "practicePinNoAudio": "No track yet",
-  "@practicePinNoAudio": {
-    "description": "On the Audio tool’s small card over the page, when the score has no track or take to play. Keep short"
+  "practicePinEmpty": "Nothing to play",
+  "@practicePinEmpty": {
+    "description": "On the Audio tool’s small card over the page, when the score has no audio to play. Keep short"
   },
   "practiceToolNotes": "Notes",
   "@practiceToolNotes": {
@@ -6364,17 +6386,17 @@
   "@notesColorGreen": {
     "description": "Practice tools popover (reader) › Notes: color of a sticky note."
   },
-  "audioOnThisScore": "On this score",
-  "@audioOnThisScore": {
-    "description": "Audio tool (reader practice tools): small capitals heading over the list of tracks and takes on the open score."
+  "audioEmpty": "Import audio to play along with, or record yourself.",
+  "@audioEmpty": {
+    "description": "Audio tool: shown in place of the player when the score has no audio yet."
   },
-  "audioNothingYet": "Nothing here yet. Record a take, or add a track to play along with.",
-  "@audioNothingYet": {
-    "description": "Audio tool: shown in place of the player when the score has no tracks or takes."
+  "audioNothingTicked": "Tick what you want to hear.",
+  "@audioNothingTicked": {
+    "description": "Audio tool: shown in place of the player when none of the audio on the score is ticked (what’s ticked plays)."
   },
   "audioStillPlaying": "Still playing: {track}",
   "@audioStillPlaying": {
-    "description": "Audio tool: a track from an earlier score, set to Keep playing across scores, still playing after this score opened.",
+    "description": "Audio tool: audio from an earlier score, set to Keep playing across scores, still playing after this score opened.",
     "placeholders": {
       "track": {
         "type": "String",
@@ -6384,15 +6406,15 @@
   },
   "audioStillPlayingDetail": "From an earlier score. It doesn’t turn these pages.",
   "@audioStillPlayingDetail": {
-    "description": "Audio tool: under 'Still playing: …', saying the track came from the score before and won't follow this score's pages."
+    "description": "Audio tool: under 'Still playing: …', saying the audio came from the score before and won't follow this score's pages."
   },
   "audioStopStillPlaying": "Stop",
   "@audioStopStillPlaying": {
-    "description": "Audio tool: button that stops the track still playing from an earlier score."
+    "description": "Audio tool: button that stops the audio still playing from an earlier score."
   },
-  "audioRecordTake": "Record a take",
-  "@audioRecordTake": {
-    "description": "Audio tool: button that starts recording a new take with the microphone. Sits beside 'Add a track'."
+  "audioRecord": "Record",
+  "@audioRecord": {
+    "description": "Audio tool: button that starts recording yourself with the microphone. What plays goes on. Sits beside audioImport. Keep short."
   },
   "audioRecordingStop": "{time} · Stop",
   "@audioRecordingStop": {
@@ -6404,43 +6426,67 @@
       }
     }
   },
-  "audioAddTrack": "Add a track",
-  "@audioAddTrack": {
-    "description": "Audio tool: button that opens a pop-out to add an audio file (from Files or the audio library) to this score. Sits beside 'Record a take'; also the pop-out's title."
+  "audioImport": "Import audio",
+  "@audioImport": {
+    "description": "Audio tool: button that opens a pop-out to add audio files, or audio used with other scores, to this score. Sits beside audioRecord; also the pop-out’s title. Keep short."
   },
-  "audioKindTrack": "Track",
-  "@audioKindTrack": {
-    "description": "Audio tool: small label above the playing item's name when it's a track (an audio file added to the score)."
+  "audioPagePlay": "Play",
+  "@audioPagePlay": {
+    "description": "Audio tool: the first of its two pages (the other is audioLoop): what plays, how loud and how fast. A tab, not a button that plays. Keep short."
   },
-  "audioKindTake": "Your take",
-  "@audioKindTake": {
-    "description": "Audio tool: small label above the playing item's name when it's a take recorded in the app."
+  "audioTogether": "Together",
+  "@audioTogether": {
+    "description": "Audio tool: one side of a switch: all the ticked audio plays at the same time. The other side is audioOneAfterAnother. Keep short."
   },
-  "audioSourcePosition": "{kind} · {index} of {count}",
-  "@audioSourcePosition": {
-    "description": "Audio tool: label above the playing item's name, with its kind and its place in the score's list.",
+  "audioOneAfterAnother": "One after another",
+  "@audioOneAfterAnother": {
+    "description": "Audio tool: one side of a switch: the ticked audio plays in the order of the list, one at a time. The other side is audioTogether. Keep short (about 20 characters)."
+  },
+  "audioCount": "{index} of {count}",
+  "@audioCount": {
+    "description": "Audio tool, between the running time and the length: which audio of how many is playing, when they play one after another.",
     "placeholders": {
-      "kind": {
-        "type": "String",
-        "example": "Track"
-      },
       "index": {
         "type": "int",
         "example": "1"
       },
       "count": {
         "type": "int",
-        "example": "4"
+        "example": "3"
       }
     }
   },
-  "audioPrevious": "Previous track or take",
-  "@audioPrevious": {
-    "description": "Audio tool: tooltip of the arrow that loads the previous item in the score's list."
+  "audioLooping": "Looping",
+  "@audioLooping": {
+    "description": "Audio tool, between the running time and the length: the loop is on. Keep short."
   },
-  "audioNext": "Next track or take",
-  "@audioNext": {
-    "description": "Audio tool: tooltip of the arrow that loads the next item in the score's list."
+  "audioLoopRound": "Time {round} at {percent}%",
+  "@audioLoopRound": {
+    "description": "Audio tool, between the running time and the length: which round of the loop this is and how fast it plays, when each round is a bit faster. Keep short.",
+    "placeholders": {
+      "round": {
+        "type": "int",
+        "example": "3"
+      },
+      "percent": {
+        "type": "int",
+        "example": "80"
+      }
+    }
+  },
+  "audioResting": "Rest {seconds}",
+  "@audioResting": {
+    "description": "Audio tool, between the running time and the length: seconds of silence left before the loop starts over. Keep short.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "audioSkipNext": "On to the next audio",
+  "@audioSkipNext": {
+    "description": "Audio tool: tooltip of the skip-forward button, when the ticked audio plays one after another."
   },
   "audioBackToLoopStart": "Back to the loop start",
   "@audioBackToLoopStart": {
@@ -6450,14 +6496,6 @@
   "@audioBackToStart": {
     "description": "Audio tool: tooltip of the skip-back button while the loop is off."
   },
-  "audioBack10": "Back 10 seconds",
-  "@audioBack10": {
-    "description": "Audio tool: tooltip of the button that jumps back 10 seconds."
-  },
-  "audioForward10": "Forward 10 seconds",
-  "@audioForward10": {
-    "description": "Audio tool: tooltip of the button that jumps forward 10 seconds."
-  },
   "audioPlayPause": "Play or pause",
   "@audioPlayPause": {
     "description": "Audio tool: tooltip of the big play/pause button."
@@ -6466,45 +6504,113 @@
   "@audioLoopToggle": {
     "description": "Audio tool: tooltip of the button that switches the A–B loop on or off (its points are kept)."
   },
-  "audioLoopSetStart": "Set loop start",
-  "@audioLoopSetStart": {
-    "description": "Audio tool: tooltip of the loop button before any loop is set; a tap marks the loop's start (A) at the play head."
+  "audioLoopTen": "Loop the next 10 seconds",
+  "@audioLoopTen": {
+    "description": "Audio tool: tooltip of the Loop button when no loop is set: tapping loops the 10 seconds from here."
   },
-  "audioLoopSetEnd": "Set loop end",
-  "@audioLoopSetEnd": {
-    "description": "Audio tool: tooltip of the loop button once the loop's start is set; a tap marks its end (B) at the play head and starts looping."
+  "audioPitch": "Pitch",
+  "@audioPitch": {
+    "description": "Audio tool: small label of the pitch, over a value like +2 (half steps) between − and + buttons. Tapping it opens the finer settings. Keep short."
   },
-  "audioLoopBadgeEnd": "B",
-  "@audioLoopBadgeEnd": {
-    "description": "Audio tool: one-letter badge on the loop button while it waits for the loop's end (point B). Keep it to one letter."
+  "audioRest": "Rest",
+  "@audioRest": {
+    "description": "Audio tool, Loop page: small label over the silence between two rounds of the loop, 0 to 10 seconds. Keep short."
   },
-  "audioRemaining": "−{time}",
-  "@audioRemaining": {
-    "description": "Audio tool: time left to play, under the end of the progress bar.",
+  "audioRestNone": "None",
+  "@audioRestNone": {
+    "description": "Audio tool, Loop page: value of audioRest when there’s no silence between the rounds. Keep short."
+  },
+  "audioSeconds": "{seconds} s",
+  "@audioSeconds": {
+    "description": "Audio tool, Loop page: a number of seconds, abbreviated.",
     "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "2:36"
+      "seconds": {
+        "type": "int",
+        "example": "2"
       }
     }
+  },
+  "audioFaster": "Faster by",
+  "@audioFaster": {
+    "description": "Audio tool, Loop page: small label over how much faster each round of the loop is (Off, +5%…), until it plays at full speed. Keep short."
+  },
+  "audioFasterValue": "+{percent}%",
+  "@audioFasterValue": {
+    "description": "Audio tool, Loop page: value of audioFaster.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "audioZoomIn": "Zoom in",
+  "@audioZoomIn": {
+    "description": "Audio tool, Loop page: button that shows just the loop and a few seconds around it in the picture of the sound. Keep short."
+  },
+  "audioZoomOut": "Show everything",
+  "@audioZoomOut": {
+    "description": "Audio tool, Loop page: button that shows the whole audio again after audioZoomIn. Keep short."
+  },
+  "audioSavedLoops": "Saved loops",
+  "@audioSavedLoops": {
+    "description": "Audio tool, Loop page: heading over the passages kept to loop again."
+  },
+  "audioSaveLoop": "Save this loop",
+  "@audioSaveLoop": {
+    "description": "Audio tool, Loop page: button beside audioSavedLoops that keeps the loop set now. Keep short."
+  },
+  "audioLoopName": "Loop {number}",
+  "@audioLoopName": {
+    "description": "Audio tool, Loop page: name a loop gets when it’s saved. It can be renamed.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "audioLoopHint": "Drag across the sound to loop a part of it.",
+  "@audioLoopHint": {
+    "description": "Audio tool, Loop page: shown under the heading audioSavedLoops while none are saved. The sound is the wide picture (waveform) at the top."
+  },
+  "audioDelete": "Delete {name}",
+  "@audioDelete": {
+    "description": "Audio tool, Loop page: tooltip of the ✕ on a saved loop.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Loop 1"
+      }
+    }
+  },
+  "audioTick": "Play {name}",
+  "@audioTick": {
+    "description": "Audio tool: what screen readers call the tick box of an audio in the list: ticked audio plays.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Piano accompaniment"
+      }
+    }
+  },
+  "audioVolumeOf": "Volume of {name}",
+  "@audioVolumeOf": {
+    "description": "Audio tool: what screen readers call the volume slider of an audio in the list.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Piano accompaniment"
+      }
+    }
+  },
+  "audioBar": "Where it’s playing",
+  "@audioBar": {
+    "description": "Audio tool: what screen readers call the bar that shows how far the audio has played, which can be dragged."
   },
   "audioPitchSpeed": "Pitch and speed",
   "@audioPitchSpeed": {
     "description": "Audio tool: button (and its pop-out's title) for semitones, cents and playback speed."
-  },
-  "audioPitchSpeedValue": "{speed}% · {semitones}",
-  "@audioPitchSpeedValue": {
-    "description": "Audio tool: the Pitch and speed button's current setting, e.g. '75% · ±0'.",
-    "placeholders": {
-      "speed": {
-        "type": "String",
-        "example": "75"
-      },
-      "semitones": {
-        "type": "String",
-        "example": "±0"
-      }
-    }
   },
   "audioLoop": "Loop",
   "@audioLoop": {
@@ -6524,24 +6630,6 @@
       }
     }
   },
-  "audioLoopStartOnly": "{start} – …",
-  "@audioLoopStartOnly": {
-    "description": "Audio tool: the Loop button's value when only the loop's start is set, waiting for its end.",
-    "placeholders": {
-      "start": {
-        "type": "String",
-        "example": "0:12"
-      }
-    }
-  },
-  "audioLoopNotSet": "Not set",
-  "@audioLoopNotSet": {
-    "description": "Audio tool: the Loop button's value before a start and end are set."
-  },
-  "audioVolume": "Volume",
-  "@audioVolume": {
-    "description": "Audio tool: button (and its pop-out's title) for the audio's volume."
-  },
   "audioPercent": "{value}%",
   "@audioPercent": {
     "description": "Audio tool: a percentage (volume or speed).",
@@ -6556,23 +6644,13 @@
   "@audioWhilePlaying": {
     "description": "Audio tool: button (and its pop-out's title) for what happens while audio plays: staying on the score, turning pages, playing on across scores."
   },
-  "audioWhilePlayingCount": "{count, plural, =0{All off} =1{1 on} other{{count} on}}",
-  "@audioWhilePlayingCount": {
-    "description": "Audio tool: the While playing button's value, how many of its switches are on.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "audioMoreFor": "More for {name}",
   "@audioMoreFor": {
-    "description": "Audio tool: tooltip of the ⋯ button on a track or take row, which opens its menu.",
+    "description": "Audio tool: tooltip of the ⋯ button on a row of the list, which opens its menu.",
     "placeholders": {
       "name": {
         "type": "String",
-        "example": "Take 3"
+        "example": "Recording 3"
       }
     }
   },
@@ -6636,14 +6714,6 @@
   "@audioSpeedDouble": {
     "description": "Pitch and speed pop-out: preset button for double speed."
   },
-  "audioLoopRepeat": "Repeat between start and end",
-  "@audioLoopRepeat": {
-    "description": "Loop pop-out: switch that turns the loop on."
-  },
-  "audioLoopRepeatDetail": "Turning it off keeps the points for later",
-  "@audioLoopRepeatDetail": {
-    "description": "Loop pop-out: detail under the loop switch."
-  },
   "audioLoopStart": "Start",
   "@audioLoopStart": {
     "description": "Loop pop-out: label of the loop's start time."
@@ -6652,67 +6722,9 @@
   "@audioLoopEnd": {
     "description": "Loop pop-out: label of the loop's end time."
   },
-  "audioEarlier": "−1s",
-  "@audioEarlier": {
-    "description": "Loop pop-out: button that moves a loop point one second earlier. Keep very short."
-  },
-  "audioLater": "+1s",
-  "@audioLater": {
-    "description": "Loop pop-out: button that moves a loop point one second later. Keep very short."
-  },
-  "audioEarlierLabel": "{point} 1 second earlier",
-  "@audioEarlierLabel": {
-    "description": "Loop pop-out: tooltip of the −1s button.",
-    "placeholders": {
-      "point": {
-        "type": "String",
-        "example": "Start"
-      }
-    }
-  },
-  "audioLaterLabel": "{point} 1 second later",
-  "@audioLaterLabel": {
-    "description": "Loop pop-out: tooltip of the +1s button.",
-    "placeholders": {
-      "point": {
-        "type": "String",
-        "example": "Start"
-      }
-    }
-  },
-  "audioSetToNow": "Set to {time}",
-  "@audioSetToNow": {
-    "description": "Loop pop-out: button that puts a loop point where playback is now.",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "0:42"
-      }
-    }
-  },
-  "audioLoopHintOn": "Skip back jumps to the loop start.",
-  "@audioLoopHintOn": {
-    "description": "Loop pop-out: note while the loop is on."
-  },
-  "audioLoopHintOff": "The loop is off: skip back jumps to the beginning.",
-  "@audioLoopHintOff": {
-    "description": "Loop pop-out: note while the loop is off."
-  },
-  "audioLoopClear": "Clear start and end",
-  "@audioLoopClear": {
-    "description": "Loop pop-out: button that forgets the loop's points."
-  },
-  "audioVolumeDetail": "Only this audio. The device's volume buttons set the overall level.",
-  "@audioVolumeDetail": {
-    "description": "Volume pop-out: note under the slider."
-  },
-  "audioQuieter": "Quieter",
-  "@audioQuieter": {
-    "description": "Volume pop-out: tooltip of the button that lowers the volume."
-  },
-  "audioLouder": "Louder",
-  "@audioLouder": {
-    "description": "Volume pop-out: tooltip of the button that raises the volume."
+  "audioClearLoop": "Clear",
+  "@audioClearLoop": {
+    "description": "Audio tool, Loop page: button beside the loop’s start and end that removes the loop. Keep short."
   },
   "audioStayOnScore": "Stay on this score",
   "@audioStayOnScore": {
@@ -6750,27 +6762,27 @@
   },
   "audioChooseFiles": "Choose from Files…",
   "@audioChooseFiles": {
-    "description": "Add a track pop-out: button that opens the system file picker for audio files."
+    "description": "Import audio pop-out: button that opens the system file picker for audio files."
   },
   "audioChooseFilesDetail": "MP3, M4A, WAV, AIFF. Kept in your audio library too.",
   "@audioChooseFilesDetail": {
-    "description": "Add a track pop-out: detail under Choose from Files."
+    "description": "Import audio pop-out: detail under Choose from Files."
   },
   "audioFromLibrary": "From your audio library",
   "@audioFromLibrary": {
-    "description": "Add a track pop-out: small capitals heading over the tracks and saved takes from every score."
+    "description": "Import audio pop-out: small capitals heading over the audio other scores use."
   },
-  "audioSearch": "Search tracks and takes",
-  "@audioSearch": {
-    "description": "Add a track pop-out: hint in the search field over the audio library."
+  "audioFind": "Search audio",
+  "@audioFind": {
+    "description": "Import audio pop-out: hint in the search box over the audio used with other scores."
   },
-  "audioLibraryEmpty": "Tracks you add to any score show up here.",
-  "@audioLibraryEmpty": {
-    "description": "Add a track pop-out: shown when the audio library has nothing that isn't on this score already."
+  "audioLibraryNone": "Audio you import for any score shows up here.",
+  "@audioLibraryNone": {
+    "description": "Import audio pop-out: shown when there’s no audio used with other scores."
   },
   "audioOnScores": "{count, plural, =0{On no scores} =1{On 1 score} other{On {count} scores}}",
   "@audioOnScores": {
-    "description": "Add a track pop-out: how many scores a library track is on.",
+    "description": "Import audio pop-out: how many scores it is on.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -6778,73 +6790,73 @@
       }
     }
   },
-  "audioAddCount": "{count, plural, =0{Pick a track to add} =1{Add 1 track} other{Add {count} tracks}}",
-  "@audioAddCount": {
-    "description": "Add a track pop-out: button that adds the ticked library tracks to this score.",
+  "audioAdd": "Add {name}",
+  "@audioAdd": {
+    "description": "Import audio pop-out: tooltip of the + on an audio used with other scores, which puts it on this one too.",
     "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
+      "name": {
+        "type": "String",
+        "example": "Piano accompaniment"
       }
     }
   },
   "audioSaveToLibrary": "Save to audio library",
   "@audioSaveToLibrary": {
-    "description": "Track or take menu: saves a take to the audio library so other scores can use it."
+    "description": "Menu of one audio of the score: saves a recording to the audio library so other scores can use it."
   },
   "audioSaveToLibraryDetail": "Right now only this score has it",
   "@audioSaveToLibraryDetail": {
-    "description": "Track or take menu: detail under Save to audio library."
+    "description": "Menu of one audio of the score: detail under Save to audio library."
   },
   "audioInLibrary": "In your audio library",
   "@audioInLibrary": {
-    "description": "Track or take menu: shown (with a tick) for something already in the audio library."
+    "description": "Menu of one audio of the score: shown (with a tick) for something already in the audio library."
   },
   "audioInLibraryDetail": "Any score can use it",
   "@audioInLibraryDetail": {
-    "description": "Track or take menu: detail under In your audio library."
+    "description": "Menu of one audio of the score: detail under In your audio library."
   },
   "audioUseWithOthers": "Use with other scores…",
   "@audioUseWithOthers": {
-    "description": "Track or take menu: opens a list of scores to put this track on as well."
+    "description": "Menu of one audio of the score: opens a list of scores to put this audio on as well."
   },
   "audioUseWithTitle": "Use with other scores",
   "@audioUseWithTitle": {
-    "description": "Track or take menu: title over the list of scores to put this track on as well."
+    "description": "Menu of one audio of the score: title over the list of scores to put this audio on as well."
   },
   "audioUseWithNote": "Saves it to your library first, so every score shares one copy.",
   "@audioUseWithNote": {
-    "description": "Track or take menu, Use with other scores: note under the list of scores."
+    "description": "Menu of one audio of the score, Use with other scores: note under the list of scores."
   },
   "audioShareFile": "Share audio file…",
   "@audioShareFile": {
-    "description": "Track or take menu: shares the audio file with another app."
+    "description": "Menu of one audio of the score: shares the audio file with another app."
   },
   "audioRemoveFromScore": "Remove from this score",
   "@audioRemoveFromScore": {
-    "description": "Track or take menu: takes the track or take off this score."
+    "description": "Menu of one audio of the score: takes the audio off this score."
   },
   "audioRemoveKeeps": "It stays in your library",
   "@audioRemoveKeeps": {
-    "description": "Track or take menu: detail under Remove from this score for a track in the library."
+    "description": "Menu of one audio of the score: detail under Remove from this score for audio in the library."
   },
-  "audioRemoveTake": "Deletes the take",
-  "@audioRemoveTake": {
-    "description": "Track or take menu: detail under Remove from this score for a take only this score has. Undo, in the toast that follows, brings it back."
+  "audioDeletesRecording": "Deletes the recording",
+  "@audioDeletesRecording": {
+    "description": "Audio menu: detail under Remove from this score for a recording only this score has. Undo, in the toast that follows, brings it back."
   },
   "audioTakeDeleted": "{take} deleted",
   "@audioTakeDeleted": {
-    "description": "Toast after removing a recorded take from a score (Audio tool, take menu › Remove from this score). An Undo button follows it.",
+    "description": "Toast after removing a recording from a score (Audio tool, its menu › Remove from this score). An Undo button follows it.",
     "placeholders": {
       "take": {
         "type": "String",
-        "example": "Take 3"
+        "example": "Recording 3"
       }
     }
   },
   "audioThisScore": "{title} (this score)",
   "@audioThisScore": {
-    "description": "Track or take menu, Use with other scores: the open score in the list.",
+    "description": "Menu of one audio of the score, Use with other scores: the open score in the list.",
     "placeholders": {
       "title": {
         "type": "String",
@@ -7095,11 +7107,11 @@
   },
   "trackKeepPlaying": "Keep playing across scores",
   "@trackKeepPlaying": {
-    "description": "Track practice tool: switch row title."
+    "description": "Audio tool, While playing: switch row title."
   },
   "trackKeepPlayingDetail": "Don’t stop when another score opens",
   "@trackKeepPlayingDetail": {
-    "description": "Track practice tool: detail under 'Keep playing across scores'."
+    "description": "Audio tool, While playing: detail under 'Keep playing across scores'."
   },
   "logbookTitle": "Logbook",
   "@logbookTitle": {
@@ -8361,7 +8373,7 @@
   },
   "backupPartRecordings": "recordings",
   "@backupPartRecordings": {
-    "description": "In backupAllBut and backupWithout: recordings and practice tracks."
+    "description": "In backupAllBut and backupWithout: recordings and other audio."
   },
   "backupPartSettings": "app settings",
   "@backupPartSettings": {
@@ -12080,9 +12092,9 @@
       }
     }
   },
-  "importOtherNoteExtraAudio": "{count, plural, =1{1 score had more than one audio track: only the first was imported} other{{count} scores had more than one audio track: only the first was imported}}",
-  "@importOtherNoteExtraAudio": {
-    "description": "Import from another app's backup, list of what was left out after it finished: only the first audio track comes in.",
+  "importOtherNoteMoreAudio": "{count, plural, =1{1 score had more than one audio file: only the first was imported} other{{count} scores had more than one audio file: only the first was imported}}",
+  "@importOtherNoteMoreAudio": {
+    "description": "Import from another app's backup, list of what was left out after it finished: only the first audio comes in.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -13652,7 +13664,7 @@
   },
   "syncLaneAudio": "Audio",
   "@syncLaneAudio": {
-    "description": "Sync screen lane: each score’s linked audio track."
+    "description": "Sync screen lane: each score’s audio."
   },
   "syncLaneGroups": "Setlists and libraries",
   "@syncLaneGroups": {
@@ -13724,15 +13736,15 @@
   },
   "syncAudioIgnore": "Leave audio alone",
   "@syncAudioIgnore": {
-    "description": "Audio option: linked tracks are not compared or changed."
+    "description": "Audio option: the audio is not compared or changed."
   },
   "syncAudioNoTransfer": "Sync settings, not the files",
   "@syncAudioNoTransfer": {
-    "description": "Audio option: track settings sync but the audio files are not sent (each device keeps the same files)."
+    "description": "Audio option: audio settings sync but the audio files are not sent (each device keeps the same files)."
   },
   "syncAudioTransfer": "Sync settings and files",
   "@syncAudioTransfer": {
-    "description": "Audio option: track settings and audio files sync."
+    "description": "Audio option: audio settings and audio files sync."
   },
   "syncOptDirection": "DIRECTION",
   "@syncOptDirection": {
@@ -13742,8 +13754,8 @@
   "@syncOptWhat": {
     "description": "Sync options: small caps section label."
   },
-  "syncOptAudio": "AUDIO TRACKS",
-  "@syncOptAudio": {
+  "syncOptAudioFiles": "AUDIO",
+  "@syncOptAudioFiles": {
     "description": "Sync options: small caps section label."
   },
   "syncOptFolder": "CLOUD FOLDER",
@@ -14346,9 +14358,9 @@
   "@syncMergeRowMidiTrigger": {
     "description": "Merge dialog table row: the MIDI message that opens the score."
   },
-  "syncMergeRowTrack": "Audio track",
-  "@syncMergeRowTrack": {
-    "description": "Merge dialog table row: the linked audio track’s name."
+  "syncMergeRowAudio": "Audio",
+  "@syncMergeRowAudio": {
+    "description": "Merge dialog table row: the ticked audio’s name."
   },
   "syncMergeRowCues": "Page cues",
   "@syncMergeRowCues": {
@@ -15218,8 +15230,8 @@
   "@cloudBackupCellular": {
     "description": "Backup card: switch that lets cloud backups use mobile data."
   },
-  "cloudBackupAudio": "Recordings & practice tracks",
-  "@cloudBackupAudio": {
+  "cloudBackupSound": "Recordings & practice audio",
+  "@cloudBackupSound": {
     "description": "Backup card: switch for whether audio files go in cloud backups."
   },
   "cloudRestoreTitle": "Restore your library",

@@ -942,7 +942,6 @@
   "syncOnlyDifferences": "Yalnızca farkları göster",
   "syncOptAddNew": "Yeni notaları ekle",
   "syncOptAnnotations": "İşaretler",
-  "syncOptAudio": "SES KAYITLARI",
   "syncOptCheckChanged": "Klasörde değiştirilen dosyaları denetle",
   "syncOptCheckChangedNote": "Daha yavaş: her dosyanın hizmetteki sürümünü okur.",
   "syncOptDelete": "Notaları sil",

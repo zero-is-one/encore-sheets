@@ -128,7 +128,7 @@ class _StoragePageState extends State<StoragePage> {
       if (overlay == null) return deleted.finish();
       showActionToastIn(
         overlay,
-        l10n.storageTracksDeleted(deleted.count),
+        l10n.storageAudioDeleted(deleted.count),
         action: l10n.commonUndo,
         onAction: deleted.undo,
       );
@@ -340,13 +340,13 @@ class _StoragePageState extends State<StoragePage> {
     final shown = _allTracks ? unused : unused.take(_few).toList();
     return [
       StorageNote(
-        l10n.storageAudioAbout(
+        l10n.storageAudioKinds(
           storageSize(l10n, tracks),
           storageSize(l10n, takes),
         ),
       ),
       if (unused.isEmpty) ...[
-        if (files.isNotEmpty) StorageNote(l10n.storageAudioAllUsed),
+        if (files.isNotEmpty) StorageNote(l10n.storageAudioNoneSpare),
       ] else
         // A backup reads the files: they stay until it's done.
         ListenableBuilder(
@@ -359,7 +359,7 @@ class _StoragePageState extends State<StoragePage> {
                 const SizedBox(height: 10),
                 _line(
                   StorageNote(
-                    l10n.storageAudioUnused(
+                    l10n.storageAudioSpare(
                       unused.length,
                       storageSize(l10n, size),
                     ),

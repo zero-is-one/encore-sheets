@@ -942,7 +942,6 @@
   "syncOnlyDifferences": "Arată doar diferențele",
   "syncOptAddNew": "Adaugă partituri noi",
   "syncOptAnnotations": "Adnotări",
-  "syncOptAudio": "PISTE AUDIO",
   "syncOptCheckChanged": "Caută fișiere înlocuite în folder",
   "syncOptCheckChangedNote": "Mai lent: citește versiunea fiecărui fișier din serviciu.",
   "syncOptDelete": "Șterge partituri",

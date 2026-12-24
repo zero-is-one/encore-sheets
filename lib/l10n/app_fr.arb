@@ -942,7 +942,6 @@
   "syncOnlyDifferences": "N’afficher que les différences",
   "syncOptAddNew": "Ajouter les nouvelles partitions",
   "syncOptAnnotations": "Annotations",
-  "syncOptAudio": "PISTES AUDIO",
   "syncOptCheckChanged": "Détecter les fichiers remplacés dans le dossier",
   "syncOptCheckChangedNote": "Plus lent : lit la version de chaque fichier sur le service.",
   "syncOptDelete": "Supprimer des partitions",

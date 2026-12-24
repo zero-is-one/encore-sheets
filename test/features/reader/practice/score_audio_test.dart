@@ -58,10 +58,10 @@ void main() {
     addTearDown(a.dispose);
     await a.toggleRecording();
     await a.toggleRecording();
-    expect(a.current, isNull);
+    expect(a.player.linked, isFalse);
     rec.written.complete('take.m4a');
     await pumpEventQueue();
-    expect(a.current?.name, 'Take 1');
+    expect(a.player.name, 'Recording 1');
   });
 
   group('closing the app', () {
@@ -143,8 +143,8 @@ void main() {
     final t = PracticeTools();
     addTearDown(t.dispose);
     final a = t.audio;
-    final take = a.sources.firstWhere((s) => s.name == 'Take 3');
-    a.choose(take);
+    final take = a.sources.firstWhere((s) => s.name == 'Recording 3');
+    a.playOnly(take);
     a.player.cues.add((page: 2, at: const Duration(seconds: 5)));
     final undo = a.removeFromScore(take, undoFor: const Duration(seconds: 5))!;
     undo();
@@ -157,19 +157,59 @@ void main() {
     return t;
   }
 
-  test('tracks and takes are one list, stepped through round the end', () {
+  test('files and recordings are one list, any of them ticked', () {
     final a = tools().audio;
     expect(a.sources.map((s) => s.name), [
       'Gould 1981',
-      'Take 3',
-      'Take 2',
-      'Take 1',
+      'Recording 1',
+      'Recording 2',
+      'Recording 3',
     ]);
+    expect(a.playing.map((s) => s.name), ['Gould 1981']);
+    a.toggleTick(a.sources.last);
+    expect(a.player.name, 'Gould 1981 + Recording 3');
+    a.toggleTick(a.sources.first);
+    expect(a.player.name, 'Recording 3');
+    a.toggleTick(a.sources.last);
+    expect((a.current, a.player.linked), (null, false));
+  });
+
+  test('one after another, in the order the list is dragged into', () {
+    final a = tools().audio;
+    a
+      ..toggleTick(a.sources.last)
+      ..setInOrder(true);
+    List<String> steps() => [
+      for (final s in a.player.steps) s.voices.single.name,
+    ];
+    expect(steps(), ['Gould 1981', 'Recording 3']);
+    a.moveSource(3, 0);
+    expect(a.sources.first.name, 'Recording 3');
+    expect(steps(), ['Recording 3', 'Gould 1981']);
+  });
+
+  test('a loop is kept, and ticks its audio when used', () {
+    final a = tools().audio;
+    a.player.makeLoop(const Duration(seconds: 5), const Duration(seconds: 9));
+    a.keepLoop('Loop 1');
+    expect(a.loopIsKept, isTrue);
+    final kept = a.loopsHere.single;
+    expect(a.isLooping(kept), isTrue);
+    a.player.clearLoop();
+    expect((a.loopIsKept, a.isLooping(kept)), (false, false));
+    a
+      ..playOnly(a.sources.last)
+      ..useLoop(kept);
     expect(a.current!.name, 'Gould 1981');
-    a.step(-1);
-    expect(a.player.name, 'Take 1');
-    a.step(1);
-    expect(a.player.name, 'Gould 1981');
+    expect(a.player.loopA, const Duration(seconds: 5));
+    expect((a.player.looping, a.player.playing), (true, true));
+    // Again: it goes on without the loop.
+    a.useLoop(kept);
+    expect((a.player.looping, a.player.playing), (false, true));
+    a.player.pause();
+    // Removed audio takes its loops out of sight.
+    a.removeFromScore(a.sources.first);
+    expect(a.loopsHere, isEmpty);
   });
 
   test('settings stay put when another source loads', () {
@@ -177,7 +217,7 @@ void main() {
     t.track
       ..setSpeed(0.75)
       ..setPitch(2);
-    t.audio.step(1);
+    t.audio.playOnly(t.audio.sources.last);
     expect(t.track.speed, 0.75);
     expect(t.track.pitch, 2);
   });
@@ -185,21 +225,21 @@ void main() {
   test('each source keeps its own page turns', () {
     final a = tools().audio;
     expect(a.player.cues, hasLength(3));
-    a.step(1); // A take: none learnt.
+    a.playOnly(a.sources.last); // A recording: none learnt.
     expect(a.player.cues, isEmpty);
-    a.step(-1);
+    a.playOnly(a.sources.first);
     expect(a.player.cues, hasLength(3));
   });
 
   test('a take saved to the library can go on other scores', () {
     final a = tools().audio;
-    final take = a.sources.firstWhere((s) => s.name == 'Take 3');
-    a.choose(take);
+    final take = a.sources.firstWhere((s) => s.name == 'Recording 3');
+    a.playOnly(take);
     final id = a.saveToLibrary(take);
-    expect(a.takes.map((t) => t.name), isNot(contains('Take 3')));
+    expect(a.takes.map((t) => t.name), isNot(contains('Recording 3')));
     final saved = a.library.byId(id)!;
     expect(saved.fromTake, isTrue);
-    // Still loaded, now as a library track.
+    // Still ticked, now from the library.
     expect(a.current!.libraryId, id);
     a.useWith(a.current!, {5, 6});
     expect(saved.scores, {0, 5, 6});
@@ -213,10 +253,10 @@ void main() {
     a.removeFromScore(track);
     expect(a.library.byId(track.libraryId!), isNotNull);
     expect(a.sources.map((s) => s.name), isNot(contains('Gould 1981')));
-    // The next source loads in its place.
-    expect(a.player.name, 'Take 3');
+    // The first that's left plays in its place.
+    expect(a.player.name, 'Recording 1');
     a.removeFromScore(a.current!);
-    expect(deleted.single.name, 'Take 3');
+    expect(deleted.single.name, 'Recording 1');
   });
 
   test('a removed take comes back with Undo; its file goes later', () async {
@@ -224,18 +264,22 @@ void main() {
     final deleted = <Take>[];
     a.deleteFile = deleted.add;
     const wait = Duration(milliseconds: 40);
-    final take = a.sources.firstWhere((s) => s.name == 'Take 2');
+    final take = a.sources.firstWhere((s) => s.name == 'Recording 2');
     final undo = a.removeFromScore(take, undoFor: wait);
-    expect(a.takes.map((t) => t.name), ['Take 3', 'Take 1']);
+    expect(a.takes.map((t) => t.name), ['Recording 1', 'Recording 3']);
     undo!();
-    expect(a.takes.map((t) => t.name), ['Take 3', 'Take 2', 'Take 1']);
+    expect(a.takes.map((t) => t.name), [
+      'Recording 1',
+      'Recording 2',
+      'Recording 3',
+    ]);
     await Future<void>.delayed(wait * 2);
     expect(deleted, isEmpty);
     // Not undone: the file is deleted once the time is up.
     a.removeFromScore(take, undoFor: wait);
     expect(deleted, isEmpty);
     await Future<void>.delayed(wait * 2);
-    expect(deleted.single.name, 'Take 2');
+    expect(deleted.single.name, 'Recording 2');
   });
 
   test('library tracks are added, and renamed everywhere', () {
@@ -247,7 +291,7 @@ void main() {
     expect(a.library.byId(other.id)!.name, 'Duet part');
     final take = a.sources.firstWhere((s) => s.take != null);
     a
-      ..choose(take)
+      ..playOnly(take)
       ..rename(take, 'Clean run');
     expect(a.player.name, 'Clean run');
     expect(a.current!.name, 'Clean run');

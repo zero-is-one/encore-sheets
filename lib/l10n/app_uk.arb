@@ -942,7 +942,6 @@
   "syncOnlyDifferences": "Показувати лише відмінності",
   "syncOptAddNew": "Додавати нові партитури",
   "syncOptAnnotations": "Анотації",
-  "syncOptAudio": "АУДІОДОРІЖКИ",
   "syncOptCheckChanged": "Перевіряти замінені файли в папці",
   "syncOptCheckChangedNote": "Повільніше: зчитує версію кожного файлу в сервісі.",
   "syncOptDelete": "Видаляти партитури",

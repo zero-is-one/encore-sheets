@@ -113,29 +113,6 @@ void main() {
     expect(changes, 2);
   });
 
-  test('audio settings are kept with the score', () async {
-    final a = PracticeTools(scoreId: 3);
-    a.track
-      ..setSpeed(0.5)
-      ..setPitch(-2)
-      ..setCents(15)
-      ..setVolume(0.6)
-      ..setStayOnScore(true)
-      ..setTurnPages(false)
-      ..setLoopOn(false);
-    await AppStorage.flush();
-    a.dispose();
-
-    final b = PracticeTools(scoreId: 3);
-    addTearDown(b.dispose);
-    final t = b.track;
-    expect((t.speed, t.pitch, t.cents), (0.5, -2, 15));
-    expect(t.volume, 0.6);
-    expect(t.stayOnScore, isTrue);
-    expect(t.turnPages, isFalse);
-    expect(t.loopOn, isFalse);
-  });
-
   /// Library track "Old name" on scores 1 and 2, both with saved settings.
   LibraryAudio onBoth() {
     AppStorage.file('audio/library/x.mp3')
@@ -154,6 +131,35 @@ void main() {
     }
     return item;
   }
+
+  test('audio settings are kept with the score', () async {
+    onBoth();
+    AudioLibrary.shared.attach(AudioLibrary.shared.items.single.id, 3);
+    final a = PracticeTools(scoreId: 3);
+    a.track
+      ..setSpeed(0.5)
+      ..setPitch(-2)
+      ..setCents(15)
+      ..setStayOnScore(true)
+      ..setTurnPages(false)
+      ..setLoopOn(false);
+    final key = a.audio.sources.first.key;
+    a.audio
+      ..setVolume(key, 0.6)
+      ..setInOrder(true);
+    await AppStorage.flush();
+    a.dispose();
+
+    final b = PracticeTools(scoreId: 3);
+    addTearDown(b.dispose);
+    final t = b.track;
+    expect((t.speed, t.pitch, t.cents), (0.5, -2, 15));
+    expect(b.audio.volumeOf(key), 0.6);
+    expect(b.audio.inOrder, isTrue);
+    expect(t.stayOnScore, isTrue);
+    expect(t.turnPages, isFalse);
+    expect(t.loopOn, isFalse);
+  });
 
   Map<Object?, Object?>? savedTrack(int id) =>
       AppStorage.read('practice/$id')!['track'] as Map?;
@@ -347,7 +353,7 @@ void main() {
       open = PracticeTools(scoreId: 21);
       return [file.path];
     });
-    await closed.addTrackFile(fileTypeLabel: 'Audio');
+    await closed.importAudio(fileTypeLabel: 'Audio');
     addTearDown(open.dispose);
     expect(open.audio.current?.name, 'Accompaniment');
     expect(closed.audio.current, isNull);
@@ -375,7 +381,7 @@ void main() {
     addTearDown(t.dispose);
     final key = ScoreAudio.takeKey(t.audio.takes.single);
     expect(key, isNot(contains(AppStorage.root!.path)));
-    expect(t.audio.currentKey, key);
+    expect(t.audio.current?.key, key);
     expect(t.audio.cuesFor(key).single.page, 2);
   });
 
@@ -434,7 +440,7 @@ void main() {
     });
   });
 
-  test('adding a track keeps the page turns the loaded one learnt', () {
+  test('adding audio keeps the page turns the other learnt', () {
     final item = onBoth();
     final t = PracticeTools(scoreId: 1);
     addTearDown(t.dispose);
@@ -449,8 +455,8 @@ void main() {
       length: const Duration(seconds: 5),
       scores: {1},
     );
-    t.audio.added(next.id);
-    expect(t.audio.current!.name, 'Next');
+    t.audio.addFromLibrary([next.id]);
+    expect(t.audio.sources.last.name, 'Next');
     expect(t.audio.cuesFor('lib:${item.id}').single.page, 2);
     expect(savedTrack(1)!['cues'], hasLength(1));
   });

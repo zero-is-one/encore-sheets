@@ -1,194 +1,326 @@
-import 'dart:async';
-
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:just_audio/just_audio.dart';
 
-/// A player that does what it's told at once, and says so a moment later.
-class _Player extends Fake implements AudioPlayer {
-  final _states = StreamController<PlayerState>.broadcast();
-  final _positions = StreamController<Duration>.broadcast();
-  final seeks = <Duration>[];
+import 'player_fake.dart';
 
-  /// Its files aren't there.
-  bool gone = false;
+Duration s(num seconds) => Duration(milliseconds: (seconds * 1000).round());
 
-  @override
-  bool playing = false;
-
-  void _report(ProcessingState s) => _states.add(PlayerState(playing, s));
-
-  /// The system pauses it, or plays it on.
-  void system({required bool plays}) {
-    playing = plays;
-    _report(ProcessingState.ready);
-  }
-
-  void reach(Duration at) => _positions.add(at);
-  void complete() => _report(ProcessingState.completed);
-
-  @override
-  Stream<PlayerState> get playerStateStream => _states.stream;
-  @override
-  Stream<Duration> get positionStream => _positions.stream;
-
-  @override
-  Future<Duration?> setFilePath(
-    String filePath, {
-    Duration? initialPosition,
-    bool preload = true,
-    dynamic tag,
-  }) async => gone ? throw Exception('no file') : const Duration(minutes: 1);
-
-  @override
-  Future<void> seek(Duration? position, {int? index}) async {
-    seeks.add(position!);
-    _report(ProcessingState.buffering);
-    await Future<void>.delayed(Duration.zero);
-    _report(ProcessingState.ready);
-  }
-
-  @override
-  Future<void> play() async {
-    playing = true;
-    _report(ProcessingState.ready);
-  }
-
-  @override
-  Future<void> pause() async {
-    if (!playing) return;
-    playing = false;
-    _report(ProcessingState.ready);
-  }
-
-  @override
-  Future<void> setSpeed(double speed) async {}
-  @override
-  Future<void> setVolume(double volume) async {}
-  @override
-  Future<void> setPitch(double pitch) async {}
-}
+/// At [t], give or take a tick.
+Matcher near(num t, [num by = 0.15]) => isA<Duration>().having(
+  (d) => (d - s(t)).inMilliseconds.abs(),
+  'ms off ${s(t)}',
+  lessThanOrEqualTo(by * 1000),
+);
 
 void main() {
-  late _Player player;
-  late AudioTrack track;
+  AudioVoice voice(String name, num length, {num start = 0}) => AudioVoice(
+    key: name,
+    name: name,
+    path: '$name.mp3',
+    length: s(length),
+    start: s(start),
+  );
 
-  setUp(() async {
-    player = _Player();
-    track = AudioTrack(sample: false, testPlayer: player);
-    addTearDown(track.dispose);
-    await track.load(
-      file: 'track.mp3',
-      title: 'Track',
-      length: const Duration(minutes: 1),
-    );
-  });
+  group('one audio', () {
+    late FakePlayer player;
+    late AudioTrack track;
 
-  test('playing and pausing in quick turns ends where it was left', () async {
-    track.play();
-    await pumpEventQueue();
-    expect((track.playing, player.playing), (true, true));
-    track
-      ..pause()
-      ..play();
-    await pumpEventQueue();
-    expect((track.playing, player.playing), (true, true));
-    track
-      ..pause()
-      ..play()
-      ..pause();
-    await pumpEventQueue();
-    expect((track.playing, player.playing), (false, false));
-  });
+    setUp(() async {
+      player = FakePlayer(s(60));
+      track = AudioTrack(testPlayer: (_) => player)
+        ..setVoices([voice('a', 60)]);
+      addTearDown(track.dispose);
+      await pumpEventQueue();
+    });
 
-  test('paused by the system, it shows paused; played on, playing', () async {
-    track.play();
-    await pumpEventQueue();
-    player.system(plays: false);
-    await pumpEventQueue();
-    expect((track.playing, track.heldBySystem), (false, true));
-    player.system(plays: true);
-    await pumpEventQueue();
-    expect((track.playing, track.heldBySystem), (true, false));
+    test('playing and pausing in quick turns ends where it was left', () async {
+      track.play();
+      await pumpEventQueue();
+      expect((track.playing, player.playing), (true, true));
+      track
+        ..pause()
+        ..play();
+      await pumpEventQueue();
+      expect((track.playing, player.playing), (true, true));
+      track
+        ..pause()
+        ..play()
+        ..pause();
+      await pumpEventQueue();
+      expect((track.playing, player.playing), (false, false));
+    });
 
-    // Headphones pulled out: the next tap plays.
-    player.system(plays: false);
-    await pumpEventQueue();
-    track.toggle();
-    await pumpEventQueue();
-    expect((track.playing, player.playing), (true, true));
-  });
+    test('paused by the system, it shows paused; played on, playing', () async {
+      track.play();
+      await pumpEventQueue();
+      player.system(plays: false);
+      await pumpEventQueue();
+      expect((track.playing, track.heldBySystem), (false, true));
+      player.system(plays: true);
+      await pumpEventQueue();
+      expect((track.playing, track.heldBySystem), (true, false));
 
-  test('paused by the user during a call, it stays paused after it', () async {
-    track.play();
-    await pumpEventQueue();
-    player.system(plays: false);
-    await pumpEventQueue();
-    track.pause();
-    player.system(plays: true);
-    await pumpEventQueue();
-    expect((track.playing, player.playing), (false, false));
-  });
+      // Headphones pulled out: the next tap plays.
+      player.system(plays: false);
+      await pumpEventQueue();
+      track.toggle();
+      await pumpEventQueue();
+      expect((track.playing, player.playing), (true, true));
+    });
 
-  test('at the end it stops there, and Play starts over', () async {
-    track.play();
-    await pumpEventQueue();
-    player
-      ..reach(const Duration(seconds: 59, milliseconds: 800))
-      ..complete();
-    await pumpEventQueue();
-    expect((track.playing, player.playing), (false, false));
-    expect(track.position, track.length);
-    track.play();
-    await pumpEventQueue();
-    expect(player.seeks.last, Duration.zero);
-    expect(track.playing, isTrue);
-  });
+    test('paused by the user during a call, it stays paused', () async {
+      track.play();
+      await pumpEventQueue();
+      player.system(plays: false);
+      await pumpEventQueue();
+      track.pause();
+      player.system(plays: true);
+      await pumpEventQueue();
+      expect((track.playing, player.playing), (false, false));
+    });
 
-  test('a loop up to the very end goes round again', () async {
-    track
-      ..setLoopStart(const Duration(seconds: 30))
-      ..setLoopEnd(const Duration(minutes: 1))
-      ..play();
-    await pumpEventQueue();
-    player.complete();
-    await pumpEventQueue();
-    expect(player.seeks.last, const Duration(seconds: 30));
-    expect((track.playing, player.playing), (true, true));
+    test('at the end it stops there, and Play starts over', () async {
+      track.play();
+      await pumpEventQueue();
+      player.complete();
+      await pumpEventQueue();
+      expect((track.playing, player.playing), (false, false));
+      expect(track.position, track.length);
+      track.play();
+      await pumpEventQueue();
+      expect(player.seeks.last, Duration.zero);
+      expect(track.playing, isTrue);
+    });
+
+    test('a loop up to the very end goes round again', () async {
+      track
+        ..makeLoop(s(30), s(60))
+        ..play();
+      await pumpEventQueue();
+      player.complete();
+      await pumpEventQueue();
+      expect(player.seeks.last, s(30));
+      expect((track.playing, player.playing), (true, true));
+    });
   });
 
   test('Play tries a file that could not be loaded again', () async {
-    player.gone = true;
-    await track.load(
-      file: 'late.mp3',
-      title: 'Late',
-      length: const Duration(minutes: 1),
-    );
-    track
-      ..setLoopStart(const Duration(seconds: 10))
-      ..setLoopEnd(const Duration(seconds: 20))
+    final player = FakePlayer(s(60))..gone = true;
+    final track = AudioTrack(testPlayer: (_) => player)
+      ..setVoices([voice('late', 60)])
+      ..makeLoop(s(10), s(20))
       ..play();
+    addTearDown(track.dispose);
     await pumpEventQueue();
-    expect((track.playing, track.failedPath), (false, 'late.mp3'));
+    expect((track.playing, track.failed.single.name), (false, 'late'));
 
     player.gone = false;
     track.play();
     await pumpEventQueue();
     expect((track.playing, player.playing), (true, true));
-    expect((track.path, track.failedPath), ('late.mp3', null));
-    expect(track.loopB, const Duration(seconds: 20));
+    expect(track.failed, isEmpty);
+    expect(track.loopB, s(20));
   });
 
-  test('played before the file turns out gone, it stops', () async {
-    player.gone = true;
-    final loading = track.load(
-      file: 'late.mp3',
-      title: 'Late',
-      length: const Duration(minutes: 1),
+  group('several', () {
+    late Map<String, FakePlayer> players;
+    late AudioTrack track;
+
+    /// Runs [body] on a track of [voices], in the test's own time.
+    void run(
+      String name,
+      List<AudioVoice> Function() voices,
+      Future<void> Function(WidgetTester tester) body, {
+      bool inOrder = false,
+      Set<String> gone = const {},
+    }) => testWidgets(name, (tester) async {
+      final all = voices();
+      players = {
+        for (final v in all)
+          v.path!: FakePlayer(v.length)..gone = gone.contains(v.name),
+      };
+      track = AudioTrack(testPlayer: (path) => players[path]!)
+        ..setVoices(all, inOrder: inOrder);
+      await tester.pump(s(0.01));
+      await body(tester);
+      track.dispose();
+      await tester.pump(s(1));
+    });
+
+    FakePlayer of(String name) => players['$name.mp3']!;
+
+    /// [t] seconds go by, a bit at a time as they do.
+    Future<void> wait(WidgetTester tester, num t) async {
+      for (var i = 0; i < t * 50; i++) {
+        await tester.pump(s(0.02));
+      }
+    }
+
+    run(
+      'together, all sound, and it ends with the longest',
+      () => [voice('a', 5), voice('b', 10)],
+      (tester) async {
+        expect(track.length, s(10));
+        track.play();
+        await wait(tester, 3);
+        expect((of('a').sounding, of('b').sounding), (true, true));
+        expect(track.position, near(3));
+        expect(of('b').position, near(3));
+        await wait(tester, 4);
+        expect((of('a').playing, of('b').sounding), (false, true));
+        expect(track.position, near(7));
+        await wait(tester, 4);
+        expect(track.playing, isFalse);
+        expect(track.position, s(10));
+        // Back where the short one plays, it's heard again.
+        track
+          ..seek(s(2))
+          ..play();
+        await wait(tester, 1);
+        expect(of('a').position, near(3));
+        expect(of('b').position, near(3));
+      },
     );
-    track.play();
-    await loading;
-    await pumpEventQueue();
-    expect((track.playing, player.playing), (false, false));
+
+    run(
+      'one after another, each starts when the one before is over',
+      () => [voice('a', 3), voice('b', 4)],
+      inOrder: true,
+      (tester) async {
+        expect(track.length, s(7));
+        track.play();
+        await wait(tester, 1);
+        expect((of('a').sounding, of('b').playing), (true, false));
+        expect((track.name, track.index), ('a', 0));
+        await wait(tester, 3);
+        expect((of('a').playing, of('b').sounding), (false, true));
+        expect(track.name, 'b');
+        expect(track.position, near(4, 0.3));
+        await wait(tester, 4);
+        expect((track.playing, track.position), (false, s(7)));
+      },
+    );
+
+    run(
+      'one that is missing is passed over',
+      () => [voice('a', 2), voice('b', 5), voice('c', 5)],
+      inOrder: true,
+      gone: {'b'},
+      (tester) async {
+        track.play();
+        await wait(tester, 3);
+        expect(of('c').sounding, isTrue);
+        expect(track.failed.single.name, 'b');
+        expect(track.position, near(8, 0.3));
+      },
+    );
+
+    run(
+      'a recording made along with another begins where it did',
+      () => [voice('a', 10), voice('take', 4, start: 3)],
+      (tester) async {
+        track.play();
+        await wait(tester, 2);
+        expect(of('take').playing, isFalse);
+        await wait(tester, 3);
+        expect(of('take').sounding, isTrue);
+        expect(of('take').position, near(2));
+        expect(track.position, near(5));
+        // Alone it begins at once.
+        track.setVoices([voice('take', 4, start: 3)]);
+        expect(track.length, s(4));
+      },
+    );
+
+    run(
+      'ticked while playing, one joins in step; unticked, it leaves',
+      () => [voice('a', 20), voice('b', 20)],
+      (tester) async {
+        track
+          ..setVoices([voice('a', 20)])
+          ..play();
+        await wait(tester, 4);
+        final seeks = of('a').seeks.length;
+        players['b.mp3'] = FakePlayer(s(20));
+        track.setVoices([voice('a', 20), voice('b', 20)]);
+        await wait(tester, 2);
+        expect(of('b').position, near(6));
+        expect(of('b').sounding, isTrue);
+        // The other played on.
+        expect(of('a').seeks, hasLength(seeks));
+        track.setVoices([voice('a', 20)]);
+        await wait(tester, 1);
+        expect(track.position, near(7));
+        expect(track.playing, isTrue);
+      },
+    );
+
+    run(
+      'one that drifts is brought back in step',
+      () => [voice('a', 30), voice('b', 20)],
+      (tester) async {
+        track.play();
+        await wait(tester, 1);
+        of('b').slip(of('b').position - s(1));
+        await wait(tester, 2.5);
+        expect(of('b').position, near(track.position.inMilliseconds / 1000));
+        of('b').slip(of('b').position - s(0.1));
+        await wait(tester, 5);
+        final off = of('a').position - of('b').position;
+        expect(off.inMilliseconds.abs(), lessThan(60));
+        expect(of('b').rate, 1);
+      },
+    );
+
+    run(
+      'the loop rests between rounds and gets faster',
+      () => [voice('a', 30), voice('b', 30)],
+      (tester) async {
+        track
+          ..setSpeed(0.8)
+          ..makeLoop(s(4), s(8))
+          ..setRest(s(2))
+          ..setRamp(0.1)
+          ..seek(s(4))
+          ..play();
+        // Four seconds at 80% take five.
+        await wait(tester, 5.3);
+        expect(track.restLeft, greaterThan(Duration.zero));
+        expect(track.position, s(4));
+        expect((of('a').playing, of('b').playing), (false, false));
+        await wait(tester, 2.2);
+        expect((of('a').sounding, of('b').sounding), (true, true));
+        expect(track.times, 2);
+        expect(of('a').rate, closeTo(0.9, 1e-9));
+        await wait(tester, 20);
+        // Never past full speed.
+        expect(of('b').rate, 1);
+        track.clearLoop();
+        await tester.pump(s(0.1));
+        expect(of('a').rate, closeTo(0.8, 1e-9));
+      },
+    );
+
+    run('the loop ends on time', () => [voice('a', 30)], (tester) async {
+      track
+        ..makeLoop(s(4), s(6))
+        ..play();
+      var latest = Duration.zero;
+      for (var i = 0; i < 400; i++) {
+        await tester.pump(s(0.01));
+        final at = of('a').position;
+        if (at > latest) latest = at;
+      }
+      expect(track.times, greaterThan(1));
+      expect(latest, near(6, 0.05));
+    });
+
+    run('each is as loud as it was set', () => [voice('a', 5), voice('b', 5)], (
+      tester,
+    ) async {
+      track.setVoiceVolume('b', 0.3);
+      await tester.pump();
+      expect((of('a').loud, of('b').loud), (1, 0.3));
+    });
   });
 }

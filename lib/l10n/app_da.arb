@@ -942,7 +942,6 @@
   "syncOnlyDifferences": "Vis kun forskelle",
   "syncOptAddNew": "Tilføj nye partiturer",
   "syncOptAnnotations": "Markeringer",
-  "syncOptAudio": "LYDSPOR",
   "syncOptCheckChanged": "Tjek for udskiftede filer i mappen",
   "syncOptCheckChangedNote": "Langsommere: læser hver fils version hos tjenesten.",
   "syncOptDelete": "Slet partiturer",

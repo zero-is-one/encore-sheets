@@ -179,7 +179,7 @@ List<Widget> contentsRows(
 }) => [
   BackupRow(
     icon: TablerIcons.microphone,
-    label: l10n.cloudBackupAudio,
+    label: l10n.cloudBackupSound,
     note: librarySize(l10n, audioBytes),
     toggle: audio,
     onTap: onAudio,

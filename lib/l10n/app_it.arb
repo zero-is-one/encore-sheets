@@ -942,7 +942,6 @@
   "syncOnlyDifferences": "Mostra solo le differenze",
   "syncOptAddNew": "Aggiungi nuovi spartiti",
   "syncOptAnnotations": "Annotazioni",
-  "syncOptAudio": "TRACCE AUDIO",
   "syncOptCheckChanged": "Rileva i file sostituiti nella cartella",
   "syncOptCheckChangedNote": "Più lento: legge la versione di ogni file sul servizio.",
   "syncOptDelete": "Elimina spartiti",

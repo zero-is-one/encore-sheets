@@ -28,12 +28,16 @@
   pressure and tilt and full undo.
 - **Score editing:** crop, straighten and rearrange pages. Changes are written
   back to the PDF.
-- **Rehearsal tools:** metronome, tuner, recorder, piano, and linked audio
-  tracks with page cues. A practice logbook tracks your reading time.
+- **Rehearsal tools:** metronome, tuner, recorder, piano, and your own
+  audio with page cues. A practice logbook tracks your reading time.
 - **Perform:** setlist playback, and a clean page shown on a second screen.
 - **Ensemble:** share the current page with other players on the local
   network, pairing by QR code.
-- **Sync and backup:** WebDAV sync, continuous backups to several places with checkpoints, daily snapshots, and a recovery screen if the library is ever damaged.
+- **Sync and backup:** sync directly with another device over Wi-Fi (or
+  Bluetooth between Android devices), or through a folder in Google Drive,
+  Dropbox, OneDrive, Nextcloud or on a WebDAV server. Continuous backups to
+  several places with checkpoints, daily snapshots, and a recovery screen if
+  the library is ever damaged.
 - **AI connections:** an optional local MCP server that lets an assistant you
   pair read and change your library: scores, pages, markings, setlists and
   the practice log. It is asked to suggest a backup before it changes things.
@@ -47,18 +51,36 @@ The Flutter version is pinned in [`.fvmrc`](.fvmrc), so use
 ```sh
 fvm install
 fvm flutter pub get
-fvm flutter run
+fvm flutter devices
+tool/dev.ps1 run -d <device>
 ```
+
+On macOS, use `tool/dev.sh` instead. Both stamp the branch and commit into the
+build, and install an Android build from a git worktree as its own app.
 
 Before you open a pull request, run the checks:
 
 ```sh
-fvm flutter analyze
+tool/analyze.ps1   # tool/analyze.sh on macOS
 fvm flutter test
 ```
 
-Android builds need JDK 17+ and the Android SDK. Windows builds with plugins
-need Developer Mode turned on.
+Windows builds with plugins need Developer Mode turned on.
+
+### Android setup
+
+Android builds need JDK 17 or later and the Android SDK. Once per machine:
+
+1. Install a JDK (on Windows, `winget install Microsoft.OpenJDK.17`) and set
+   `JAVA_HOME` to it.
+2. Unzip Android's command-line tools to `cmdline-tools/latest` inside an SDK
+   folder, such as `C:\Android\Sdk`. Set `ANDROID_HOME` to the SDK folder and
+   add its `platform-tools` to `PATH`. On Windows, keep the SDK out of
+   `AppData`: the Claude desktop app's shells see a virtualized copy of it.
+3. Point Flutter at both:
+   `fvm flutter config --android-sdk <SDK folder> --jdk-dir <JDK folder>`.
+4. Run `fvm flutter doctor`, and install the SDK packages and accept the
+   licenses it asks for.
 
 ## Project layout
 

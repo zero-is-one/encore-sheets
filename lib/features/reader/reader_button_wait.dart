@@ -74,7 +74,7 @@ extension _WaitingButtons on _ReaderScreenState {
       ButtonAction.midi => l10n.marksWaitMidi(time),
       ButtonAction.audio ||
       ButtonAction.audioResume ||
-      ButtonAction.audioFrom => l10n.marksWaitTrack(time),
+      ButtonAction.audioFrom => l10n.marksWaitAudio(time),
       _ => l10n.marksWaitMetronome(time),
     };
   }

@@ -1,6 +1,6 @@
 ## Practice tools
 
-**Practice** in the top bar holds the metronome, tuner, tone generator, and audio: tracks to play along with and recordings of your own. It also keeps your practice notes. A tool keeps running when you switch to another, with a dot beside it. The piano keyboard is in **Tools** › **Piano**, and the [Logbook](#logbook) keeps track of your practice time.
+**Practice** in the top bar holds the metronome, tuner, tone generator, and audio: music to play along with and recordings of your own. It also keeps your practice notes. A tool keeps running when you switch to another, with a dot beside it. The piano keyboard is in **Tools** › **Piano**, and the [Logbook](#logbook) keeps track of your practice time.
 
 ### Keep tools on the page
 
@@ -39,21 +39,38 @@ The written note is always shown above the sounding one, by less than an octave.
 
 ### Audio
 
-**Audio** in the practice tools holds each score's tracks and takes.
+**Audio** in the practice tools plays the audio you put on a score, as much of it at once as you like, and records you.
 
-- **Add a track** picks an audio file, or one from your audio library, where every track you've added is kept for use with other scores.
-- **Record a take** records you playing. Tap it again to stop; the take joins the list.
-- **Pitch and speed** slows a track to 25% or speeds it up to 200% without changing its pitch, and moves the pitch up to 12 semitones each way.
-- **Volume** changes only this audio.
-- The **⋯** on a track or take renames it, shares the file, uses it with other scores, or removes it from this one. Removing a take you haven't saved to the library deletes it; tap **Undo** in the message to bring it back. A track stays in your audio library: delete the ones no score uses in [Settings › Storage](#settings).
+- **Import audio** adds audio files, several at a time. They're kept in your audio library too: the audio you use with other scores is listed underneath, one tap to add it here.
+- **Record** records you playing. Tap it again to stop, and the recording joins the list. Whatever is playing plays on, so you can record a second part along with the first: tick both, and the recording comes in where you played it. Use headphones, or the microphone picks up the audio as well.
 
-To repeat a passage of the audio track while it plays, tap the **Loop** button (the repeat arrows) where the passage starts, then again where it ends: playing jumps back to the start each time it reaches the end. After that the button switches the loop on and off and keeps its points. To nudge the start or end a second at a time, or to clear them, open the **Loop** setting under the player. With **Turn pages with the audio** on, jumping back to the start also turns back to its page.
+Tick what you want to hear. **Together** plays everything ticked at once, each with its own volume beside it: a piano part and your own recording, say. **One after another** plays it in the order of the list: the ticks turn into numbers, and you drag a row by its grip to move it. The bar at the top then shows a block for each, and the skip button goes on to the next.
 
-**While playing** holds three switches for a track or take:
+- Tap the bar, or drag along it, to play from there.
+- **Speed** slows the audio down to 25% or speeds it up to 200% without changing its pitch, and **Pitch** moves it up to 12 semitones each way (not on Windows). Tap the number for fine tuning and quick speeds. Both count for everything that plays.
+- The **⋯** on a row renames it, shares the file, uses it with other scores, or removes it from this one. Removing a recording you haven't saved to the library deletes it; tap **Undo** in the message to bring it back. Audio you imported stays in your audio library: delete what no score uses in [Settings › Storage](#settings).
+
+### Loop a passage
+
+The **Loop** button (the repeat arrows) loops the next 10 seconds. Drag the two ends on the bar to where you want them; tap the button again to play on without the loop. It keeps its place for later.
+
+The **Loop** page, beside **Play** at the top, is for working on a passage. The bar is taller and shows the sound.
+
+- Drag across the sound to loop that part. Tap it to play from there.
+- **Start** and **End** move half a second at a time, and **Zoom in** spreads out the loop so its ends are easier to place.
+- **Rest** leaves a few seconds of silence before each repeat.
+- **Faster by** starts at the speed you've set and plays each repeat a little faster, up to full speed. Slow the audio down first.
+- **Save this loop** keeps it under **Saved loops**. Tap one there to play it, or to stop looping it. **Clear** takes the loop off the bar.
+
+With **Turn pages with the audio** on, jumping back to the start of a loop also turns back to its page.
+
+### While audio plays
+
+The gear beside **Pitch** opens **While playing**, with three switches:
 
 - **Stay on this score**: while audio plays, turns and scrolling stay inside this piece. Choosing another piece from the title menu, seek bar or page grid stops the audio and opens your selection.
 - **Turn pages with the audio**: learns when you turn pages as you play along, then turns them for you.
-- **Keep playing across scores**: the track plays on when another score opens. That score's Audio tool shows **Still playing** with the track's name and **Stop**. The track no longer turns pages, and playing or recording that score's own audio stops it. Closing the reader stops it too.
+- **Keep playing across scores**: the audio plays on when another score opens. That score's Audio tool shows **Still playing** with its name and **Stop**. It no longer turns pages, and playing that score's own audio stops it. Closing the reader stops it too.
 
 ### Notes
 

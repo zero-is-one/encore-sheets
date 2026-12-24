@@ -66,7 +66,7 @@ enum ReaderAction {
     openMetronome => l10n.practiceToolMetronome,
     openAudio => l10n.practiceToolAudio,
     openNotes => l10n.practiceToolNotes,
-    recordTake => l10n.audioRecordTake,
+    recordTake => l10n.audioRecord,
     openPiano => l10n.practiceToolPiano,
     openSearch => l10n.commonSearch,
     openFind => l10n.toolsFind,

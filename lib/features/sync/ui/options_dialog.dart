@@ -151,7 +151,7 @@ class _OptionsBodyState extends State<_OptionsBody> {
                   _o.notes,
                   (v) => _o.copyWith(notes: v),
                 ),
-                _Label(l10n.syncOptAudio),
+                _Label(l10n.syncOptAudioFiles),
                 _Radios<AudioMode>(
                   values: AudioMode.values,
                   value: _o.audio,

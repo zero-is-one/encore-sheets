@@ -23,10 +23,10 @@ extension _ActButtons on _ReaderScreenState {
       case ButtonAction.audioPause:
         _practice.pauseTrack();
       case ButtonAction.audioResume:
-        if (!track.linked) return _showToast(l10n.marksNoTrack);
+        if (!track.linked) return _showToast(l10n.marksNoAudio);
         track.play();
       case ButtonAction.audioFrom:
-        if (!track.linked) return _showToast(l10n.marksNoTrack);
+        if (!track.linked) return _showToast(l10n.marksNoAudio);
         track.seek(parseClock(b.value) ?? Duration.zero);
         if (!track.playing) track.play();
       case ButtonAction.audioPlayer:

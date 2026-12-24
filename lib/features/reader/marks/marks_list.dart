@@ -55,7 +55,7 @@ class MarksList extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Text(
-          l10n.marksNothingYet,
+          l10n.marksEmpty,
           style: EncoreText.sans(
             size: TextSize.callout,
             color: EncoreColors.textTertiary,

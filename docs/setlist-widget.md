@@ -1,9 +1,9 @@
 # The home screen widget, Today's setlist
 
 Shows the setlist opened last, with its first pieces, on Android and iPad.
-The iPad part was written on Windows: its Swift and Xcode parts have never
-been compiled or run. It is off until the steps below are done, and a build
-without it is signed as before. Android needs no setup.
+The iPad part was written on Windows: the TestFlight builds compile it, but
+it has never been tested on a device. It is off until the steps below are
+done, and a build without it is signed as before. Android needs no setup.
 
 ## Turn the iPad widget on
 

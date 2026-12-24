@@ -2,15 +2,16 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:flutter/foundation.dart' show mapEquals, setEquals;
 
 import '../../../core/storage/app_storage.dart';
+import 'practice_mix.dart';
 import 'practice_tools.dart';
 
-/// A score's takes, audio settings and metronome and tuner settings, saved
-/// in `practice/<id>.json` with the takes under `audio/<id>/`. Its tracks
-/// are in the shared [AudioLibrary]; the first of them is also written as
-/// `track` (path, name, length, settings and page turns), the shape sync
+/// A score's recordings, audio settings and metronome and tuner settings,
+/// saved in `practice/<id>.json` with the recordings under `audio/<id>/`.
+/// Its other audio is in the shared [AudioLibrary]; the first of that is
+/// also written as `track` (path, name, length, settings and page turns), the shape sync
 /// carries between devices, and a `track` that arrives that way joins the
 /// library.
 abstract final class PracticeStore {
@@ -28,7 +29,7 @@ abstract final class PracticeStore {
         final file = AppStorage.file(path);
         if (!file.existsSync()) a.awayTakes.add(file.path);
         a.takes.add((
-          name: m['name'] as String? ?? 'Take',
+          name: m['name'] as String? ?? 'Recording',
           length: Duration(milliseconds: m['ms'] as int? ?? 0),
           path: file.path,
         ));
@@ -44,11 +45,10 @@ abstract final class PracticeStore {
     if ((track ?? player) case final s?) _restoreSettings(t.track, s);
 
     _joinTrack(id, track, a);
-    final current = player?['current'] as String?;
-    final key = current == null ? null : a.keyNow(current);
-    a.ensureCurrent(preferred: key);
-    // The loop is the saved one's, which may not be here.
-    if (key != null && a.currentKey != key) return;
+    final on = PracticeMix.restore(player, a);
+    a.tickSomething();
+    // The loop is of what played then, which may not all be here.
+    if (on != null && !setEquals(on, a.ticked)) return;
     _restoreLoop(t.track, player);
   }
 
@@ -65,11 +65,11 @@ abstract final class PracticeStore {
     _joinTrack(id, track, t.audio);
     t.audio
       ..filesArrived()
-      ..ensureCurrent();
+      ..tickSomething();
   }
 
-  /// Another app's settings were just added to score [id]'s, with a track
-  /// when [track]: tools open on it go on with them. A track loaded there
+  /// Another app's settings were just added to score [id]'s, with audio
+  /// when [track]: tools open on it go on with them. Audio playing there
   /// already keeps its own.
   static void takeImported(int id, {required bool track}) {
     final t = PracticeTools.openFor(id);
@@ -79,8 +79,8 @@ abstract final class PracticeStore {
     final player = (j['player'] as Map?)?.cast<String, Object?>();
     if (!track || player == null || t.audio.released) return;
     final key = player['current'] as String?;
-    t.audio.ensureCurrent(preferred: key);
-    if (t.audio.currentKey != key) return;
+    t.audio.tickSomething(preferred: key);
+    if (t.audio.current?.key != key) return;
     _restoreSettings(t.track, player);
     _restoreLoop(t.track, player);
   }
@@ -88,11 +88,11 @@ abstract final class PracticeStore {
   static void _restoreLoop(AudioTrack track, Map<String, Object?>? player) {
     final loopA = player?['loopA'] as int?;
     final loopB = player?['loopB'] as int?;
-    if (loopA != null) track.loopA = Duration(milliseconds: loopA);
-    // An end at the start was saved once: the track would never play on.
-    if (loopB != null && loopB > (loopA ?? 0)) {
-      track.loopB = Duration(milliseconds: loopB);
-    }
+    // An end at the start was saved once: it would never play on.
+    if (loopA == null || loopB == null || loopB <= loopA) return;
+    track
+      ..loopA = Duration(milliseconds: loopA)
+      ..loopB = Duration(milliseconds: loopB);
   }
 
   static void _loadTools(Map<String, Object?> j, PracticeTools t) {
@@ -118,11 +118,12 @@ abstract final class PracticeStore {
           );
       if (item.name != name) lib.rename(item.id, name);
       lib.attach(item.id, id);
+      final key = 'lib:${item.id}';
       if (track['cues'] case final cues?) {
-        final key = 'lib:${item.id}';
-        a.cueMap[key] = cuesFromJson(cues);
-        // The loaded one's are in the player.
-        if (key == a.currentKey) a.setCues({...a.cueMap});
+        a.setCues({...a.cueMap, key: cuesFromJson(cues)});
+      }
+      if (track['volume'] case final num v) {
+        v >= 1 ? a.volumes.remove(key) : a.volumes[key] = v.toDouble();
       }
     }
   }
@@ -141,7 +142,7 @@ abstract final class PracticeStore {
   ];
 
   static void _restoreSettings(AudioTrack p, Map<String, Object?> s) {
-    (double, int, int, double) heard() => (p.speed, p.pitch, p.cents, p.volume);
+    (double, int, int) heard() => (p.speed, p.pitch, p.cents);
     final was = heard();
     p
       ..speed = ((s['speed'] as num?)?.toDouble() ?? 1).clamp(
@@ -156,7 +157,6 @@ abstract final class PracticeStore {
         AudioTrack.minCents,
         AudioTrack.maxCents,
       )
-      ..volume = ((s['volume'] as num?)?.toDouble() ?? 1).clamp(0, 1)
       ..keepPlayingAcrossScores = s['keep'] as bool? ?? false
       ..stayOnScore = s['stay'] as bool? ?? false
       ..turnPages = s['turnPages'] as bool? ?? true
@@ -172,7 +172,6 @@ abstract final class PracticeStore {
       'speed': p.speed,
       'pitch': p.pitch,
       'cents': p.cents,
-      'volume': p.volume,
       'keep': p.keepPlayingAcrossScores,
       'stay': p.stayOnScore,
       'turnPages': p.turnPages,
@@ -188,19 +187,14 @@ abstract final class PracticeStore {
     final metronome = t.metronome.toJson();
     final tuner = t.tunerJson();
     AppStorage.write(_doc(id), {
-      // Only once they're set: recording a take says nothing about them.
+      // Only once they're set: recording says nothing about them.
       if (saved?['metronome'] != null ||
           !mapEquals(metronome, t.freshMetronome))
         'metronome': metronome,
       if (saved?['tuner'] != null || !mapEquals(tuner, t.freshTuner))
         'tuner': tuner,
       'takes': [for (final take in a.takes) ?_takeJson(take)],
-      'player': {
-        ...settings,
-        'current': a.currentKey,
-        if (p.loopA case final l?) 'loopA': l.inMilliseconds,
-        if (p.loopB case final l?) 'loopB': l.inMilliseconds,
-      },
+      'player': {...settings, ...PracticeMix.toJson(a)},
       'cues': {
         for (final key in [
           for (final s in a.sources) s.key,
@@ -216,12 +210,13 @@ abstract final class PracticeStore {
               'name': first.name,
               'ms': first.length.inMilliseconds,
               ...settings,
+              'volume': a.volumeOf('lib:${first.id}'),
               'cues': cuesToJson(a.cuesFor('lib:${first.id}')),
             },
     });
   }
 
-  /// A new file for a take of score [id].
+  /// A new file for a recording of score [id].
   static String newTakePath(int id) {
     final f = AppStorage.file(
       'audio/$id/take_${DateTime.now().millisecondsSinceEpoch}.m4a',
@@ -267,10 +262,10 @@ abstract final class PracticeStore {
     }
   }
 
-  /// Asks for audio files, copies them into the library, puts them on
-  /// score [id] and loads the first. False when cancelled. The score may be
+  /// Asks for audio files, copies them into the library and puts them on
+  /// score [id]. False when cancelled. The score may be
   /// closed by then, or open in other tools than [t]'s: those get it.
-  static Future<bool> pickTrack(
+  static Future<bool> pickAudio(
     int id,
     PracticeTools t, {
     required String fileTypeLabel,
@@ -295,20 +290,20 @@ abstract final class PracticeStore {
       ],
     );
     if (picked.isEmpty) return false;
-    String? firstId;
+    final added = <String>[];
     (Object, StackTrace)? failed;
     for (final f in picked) {
       try {
         final item = await t.audio.library.importFile(f, score: id);
-        firstId ??= item.id;
+        added.add(item.id);
       } on Object catch (e, stack) {
         // The others may still do.
         failed ??= (e, stack);
       }
     }
     // Closed: the library has put them on the score already.
-    if ((firstId, PracticeTools.openFor(id)) case (final first?, final open?)) {
-      open.audio.added(first);
+    if (PracticeTools.openFor(id) case final open? when added.isNotEmpty) {
+      open.audio.addFromLibrary(added);
       save(id, open);
     }
     if (failed case (final e, final stack)) Error.throwWithStackTrace(e, stack);

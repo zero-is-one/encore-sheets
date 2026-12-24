@@ -2,51 +2,90 @@ part of 'audio_track.dart';
 
 /// The A–B loop, the playing settings and page cues.
 extension AudioTrackLoopAndCues on AudioTrack {
-  /// Sets A at the play head (dropping B if it's no longer after A).
-  void setLoopA() => setLoopStart(position);
+  /// The Loop button: with no loop, makes one of the next ten seconds; else
+  /// switches it on or off.
+  void tapLoop() => hasLoopPoints ? setLoopOn(!loopOn) : loopFromHere();
 
-  /// Sets B at the play head, if it's after A.
-  void setLoopB() => setLoopEnd(position);
-
-  /// The Loop button: with no start, sets it at the play head; with a
-  /// start only, sets the end there (or moves the start, if the play head
-  /// isn't after it); with both, switches the loop on or off.
-  void tapLoop() {
-    if (hasLoopPoints) return setLoopOn(!loopOn);
-    if (loopA case final a? when position > a) return setLoopB();
-    setLoopA();
+  /// Loops the next ten seconds (near the end, the last ten).
+  void loopFromHere() {
+    if (!linked || length == Duration.zero) return;
+    final latest = _clamp(length - AudioTrack.newLoop);
+    final a = position > latest ? latest : position;
+    makeLoop(a, a + AudioTrack.newLoop);
   }
 
-  /// Puts the loop's start at [at] (dropping the end if it's no longer
-  /// after it).
+  /// Loops from [a] to [b], at least a second, and switches the loop on.
+  void makeLoop(Duration a, Duration b) {
+    loopA = _clamp(
+      a > length - AudioTrack.minLoop ? length - AudioTrack.minLoop : a,
+    );
+    loopB = _clamp(
+      b < loopA! + AudioTrack.minLoop ? loopA! + AudioTrack.minLoop : b,
+    );
+    setLoopOn(true);
+  }
+
+  /// Moves the loop's start or end to [at], staying a second from the
+  /// other. Nothing without a loop.
   void setLoopStart(Duration at) {
-    final a = _clamp(at);
-    loopA = a;
-    if (loopB case final b? when b <= a) loopB = null;
+    if (!hasLoopPoints) return;
+    final last = _clamp(loopB! - AudioTrack.minLoop);
+    loopA = at > last ? last : _clamp(at);
+    _times = 1;
     _changed();
   }
 
-  /// Puts the loop's end at [at], if that's after the start (the track's
-  /// own, when there's none yet). A new loop
-  /// (both points set where they weren't) is switched on, so an earlier
-  /// "off" can't silently keep it from playing.
   void setLoopEnd(Duration at) {
-    final b = _clamp(at);
-    if (b <= (loopA ?? Duration.zero)) return;
-    final isNew = !hasLoopPoints;
-    loopA ??= Duration.zero;
-    loopB = b;
-    if (isNew && !loopOn) return setLoopOn(true);
+    if (!hasLoopPoints) return;
+    final first = _clamp(loopA! + AudioTrack.minLoop);
+    loopB = at < first ? first : _clamp(at);
+    _times = 1;
     _changed();
   }
 
   void clearLoop() {
     loopA = loopB = null;
+    _endRest();
+    _times = 1;
     _changed();
   }
 
+  /// Switches the loop on or off, keeping its points. On, the play head
+  /// goes to it.
   void setLoopOn(bool on) {
     loopOn = on;
+    _times = 1;
+    _endRest();
+    if (looping && (position < loopA! || position >= loopB!)) seek(loopA!);
+    _changed();
+  }
+
+  /// The silence is over early: it plays on.
+  void _endRest() {
+    if (_restLeft == Duration.zero) return;
+    _restLeft = Duration.zero;
+    _startFromHere();
+  }
+
+  void _setTimes(int to) {
+    _times = to;
+    _retune();
+  }
+
+  void setRest(Duration value) {
+    rest = value < Duration.zero
+        ? Duration.zero
+        : value > AudioTrack.maxRest
+        ? AudioTrack.maxRest
+        : value;
+    _changed();
+  }
+
+  void setRamp(double value) {
+    // Round to the step so repeated taps don't drift.
+    final steps = (value / AudioTrack.speedStep).round();
+    ramp = (steps * AudioTrack.speedStep).clamp(0, AudioTrack.maxRamp);
+    _times = 1;
     _changed();
   }
 
@@ -70,17 +109,59 @@ extension AudioTrackLoopAndCues on AudioTrack {
   /// [turnPages] on, for a page with no cue yet, and not a turn made by
   /// following cues (Two pages may show an earlier page than the cue's).
   void addCue(int page) {
-    if (!turnPages || !playing || _following) return;
+    if (!turnPages || !playing || _following || !linked) return;
     if (cues.any((c) => c.page == page)) return;
-    cues
-      ..add((page: page, at: position))
+    final lead = now.lead;
+    final at = now.within(lead, position);
+    if (at < Duration.zero) return;
+    lead.cues
+      ..add((page: page, at: at))
       ..sort((a, b) => a.at.compareTo(b.at));
     _changed();
   }
 
-  /// Forgets every learnt page turn.
+  /// Forgets every page turn learnt by the audio playing here.
   void clearCues() {
-    cues.clear();
+    if (linked) now.lead.cues.clear();
     _changed();
+  }
+
+  /// Turns to the page of a cue passed in [step] between [from] and [to].
+  void _followCues(AudioStep step, Duration from, Duration to) {
+    if (!turnPages || to <= from) return;
+    final lead = step.lead;
+    for (final c in [...lead.cues]) {
+      final at = step.timeOf(lead, c.at);
+      if (at > from && at <= to) _turnTo(c.page);
+    }
+  }
+
+  void _turnTo(int page) {
+    _following = true;
+    try {
+      onCue?.call(page);
+    } finally {
+      _following = false;
+    }
+  }
+
+  /// The loop goes round: the play head is at A again, on A's page.
+  void _backToA() {
+    final page = _pageAt(loopA!);
+    final turns = turnPages && page != null && page != _pageAt(position);
+    position = loopA!;
+    if (turns) _turnTo(page);
+  }
+
+  /// The page [t] is on: the last cue's at or before it. Before the first
+  /// turn it learnt, the page that one turned from: the one before.
+  int? _pageAt(Duration t) {
+    final step = _stepAt(t);
+    final cues = step.lead.cues;
+    if (cues.isEmpty) return null;
+    final at = step.within(step.lead, t);
+    final cue = cues.where((c) => c.at <= at).lastOrNull;
+    if (cue != null) return cue.page;
+    return cues.first.page > 1 ? cues.first.page - 1 : null;
   }
 }

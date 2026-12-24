@@ -942,7 +942,6 @@
   "syncOnlyDifferences": "Toon alleen verschillen",
   "syncOptAddNew": "Voeg nieuwe partituren toe",
   "syncOptAnnotations": "Aantekeningen",
-  "syncOptAudio": "AUDIOTRACKS",
   "syncOptCheckChanged": "Zoek naar vervangen bestanden in de map",
   "syncOptCheckChangedNote": "Trager: leest de versie van elk bestand bij de dienst.",
   "syncOptDelete": "Verwijder partituren",

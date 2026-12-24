@@ -288,13 +288,20 @@ class AudioLibrary extends ChangeNotifier {
               'path': now.file,
               'name': now.name,
               'ms': now.length.inMilliseconds,
-              if (now != a)
+              if (now != a) ...{
+                'volume': _volume(doc, now),
                 'cues':
                     (doc['cues'] as Map?)?['lib:${now.id}'] ??
                     const <Object?>[],
+              },
             },
     });
   };
+
+  /// How loud [a] plays on the score of [doc].
+  static num _volume(Map<String, Object?>? doc, LibraryAudio a) =>
+      ((doc?['player'] as Map?)?['volumes'] as Map?)?['lib:${a.id}'] as num? ??
+      1.0;
 
   /// Names [score]'s first track in its saved practice settings when they
   /// name none: sync carries it before the score is opened again.
@@ -303,18 +310,25 @@ class AudioLibrary extends ChangeNotifier {
     final doc = AppStorage.read('practice/$score');
     final a = onScore(score).where((i) => i.file != null).firstOrNull;
     if (a == null || doc?['track'] != null) return;
-    // As the audio player was left there, but for what's loaded in it.
-    final settings = {...?(doc?['player'] as Map?)?.cast<String, Object?>()}
-      ..remove('current')
-      ..remove('loopA')
-      ..remove('loopB');
+    // As the audio player was left there, but for what plays in it.
+    final player = (doc?['player'] as Map?)?.cast<String, Object?>();
+    const settings = [
+      'speed',
+      'pitch',
+      'cents',
+      'keep',
+      'stay',
+      'turnPages',
+      'loopOn',
+    ];
     AppStorage.write('practice/$score', {
       ...?doc,
       'track': {
         'path': a.file,
         'name': a.name,
         'ms': a.length.inMilliseconds,
-        ...settings,
+        for (final k in settings) k: ?player?[k],
+        'volume': _volume(doc, a),
         'cues': (doc?['cues'] as Map?)?['lib:${a.id}'] ?? const <Object?>[],
       },
     });

@@ -942,7 +942,6 @@
   "syncOnlyDifferences": "Mostra només les diferències",
   "syncOptAddNew": "Afegeix partitures noves",
   "syncOptAnnotations": "Anotacions",
-  "syncOptAudio": "PISTES D’ÀUDIO",
   "syncOptCheckChanged": "Detecta els fitxers substituïts a la carpeta",
   "syncOptCheckChangedNote": "Més lent: llegeix la versió de cada fitxer al servei.",
   "syncOptDelete": "Suprimeix partitures",
