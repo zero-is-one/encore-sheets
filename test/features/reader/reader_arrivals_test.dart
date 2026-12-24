@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart' show ArrivingScores;
+import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
@@ -80,6 +81,29 @@ void main() {
     // The reader stays as it was.
     expect(readerView(tester).document, view.document);
     expect(readerView(tester).page, 1);
+    await next(tester);
+    expect(readerView(tester).document, pdf);
+    expect(Library.shared.activePosition, 2);
+    await close(tester);
+  });
+
+  testWidgets('a piece given its missing PDF takes its place', (tester) async {
+    await open(tester);
+    // Missing, not on its way.
+    PendingFiles.shared.replace(const []);
+    await settleReader(tester);
+    file.writeAsBytesSync(pdfOf(5000, 9));
+    final pdf = FakePdf(3);
+    // As File › Replace PDF does.
+    Library.bumpRevision(scores[1].id);
+    openPdf(scores[1], pdf);
+    Library.shared.update(
+      scores[1].copyWith(pages: 3).stamped([
+        ScoreSection.document,
+      ], DateTime.now()),
+    );
+    await settleReader(tester);
+    await next(tester);
     await next(tester);
     expect(readerView(tester).document, pdf);
     expect(Library.shared.activePosition, 2);
