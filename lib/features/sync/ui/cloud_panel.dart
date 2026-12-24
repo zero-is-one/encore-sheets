@@ -52,7 +52,22 @@ class _CloudPanelState extends State<CloudPanel> {
         SyncMode.cloud,
       ),
     );
-    return (SyncSession(peer, widget.prefs.options(SyncMode.cloud)), drive);
+    final session = SyncSession(peer, widget.prefs.options(SyncMode.cloud));
+    session.addListener(() => _noteSignIn(a.id, session));
+    return (session, drive);
+  }
+
+  /// Cloud accounts says so too when the service refused account [id]'s
+  /// sign-in, until it works again.
+  static void _noteSignIn(String id, SyncSession s) {
+    switch ((s.phase, s.failure)) {
+      case (SyncPhase.failed, DriveError(problem: DriveProblem.auth)):
+        CloudAccounts.shared.setSignedOut(id, true);
+      case (SyncPhase.ready || SyncPhase.done, _):
+        CloudAccounts.shared.setSignedOut(id, false);
+      default:
+        break;
+    }
   }
 
   Future<void> _choose() async {
@@ -132,6 +147,7 @@ class _CloudPanelState extends State<CloudPanel> {
                 otherIcon: TablerIcons.cloud,
                 prompter: () => DialogPrompter(context, other: s.$1.peer.name),
                 onAgain: () => setState(() => _session = null),
+                onSignIn: () => unawaited(_signIn(a)),
               );
             },
           ),

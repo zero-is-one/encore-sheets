@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../cloud/sync_drive.dart';
 import '../model/sync_event.dart';
 import '../model/sync_options.dart';
 import '../model/sync_plan.dart';
@@ -40,6 +41,7 @@ class ShoresView extends StatefulWidget {
     required this.otherIcon,
     this.prefs,
     this.onAgain,
+    this.onSignIn,
     this.seesAllFiles = true,
     super.key,
   });
@@ -58,6 +60,9 @@ class ShoresView extends StatefulWidget {
 
   /// "Sync again" after a sync ended (null: prepare this session again).
   final VoidCallback? onAgain;
+
+  /// Signs the account in again, offered when the sync failed for that.
+  final VoidCallback? onSignIn;
 
   /// Narrower than this, the shores sit above the lanes.
   static const stackBelow = 1000.0;
@@ -441,12 +446,27 @@ class _ShoresViewState extends State<ShoresView> {
                 ),
               ),
           ],
-          AmberButton(
-            label: l10n.syncAgain,
-            icon: TablerIcons.refresh,
-            height: 52,
-            onTap: _again,
-          ),
+          if (_s.failure case DriveError(problem: DriveProblem.auth)
+              when widget.onSignIn != null) ...[
+            SoftButton(
+              label: l10n.syncAgain,
+              icon: TablerIcons.refresh,
+              height: 52,
+              onTap: _again,
+            ),
+            AmberButton(
+              label: l10n.syncSignInAgain,
+              icon: TablerIcons.login,
+              height: 52,
+              onTap: widget.onSignIn,
+            ),
+          ] else
+            AmberButton(
+              label: l10n.syncAgain,
+              icon: TablerIcons.refresh,
+              height: 52,
+              onTap: _again,
+            ),
         ],
       ),
     };
