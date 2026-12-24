@@ -41,15 +41,27 @@ class FakeJoiner {
   /// The connection goes once the changes are made.
   bool goes = false;
 
+  /// Asks for the files of the changes, one by one ([got] hears of each),
+  /// before making them.
+  void Function(int files)? got;
+
   DeviceConnection connect() {
     final (a, b) = pipe();
-    final conn = DeviceConnection(b)
+    late final DeviceConnection conn;
+    conn = DeviceConnection(b)
       ..onRequest = (m) async {
         switch (m['t']) {
           case 'snapshot':
             return {'s': library.toJson(), 'mark': ?mark};
           case 'apply':
             final plan = SidePlan.fromJson((m['plan']! as Map).cast());
+            if (got case final got?) {
+              for (final (i, f) in plan.files.keys.indexed) {
+                final to = File('${AppStorage.root!.path}/got-$i');
+                await conn.fetchFile(f, to);
+                got(i + 1);
+              }
+            }
             if (!drops) applyToSnapshot(library, plan);
             if (goes) throw StateError('gone');
             return {'has': fingerprintsOf(library).toJson()};
@@ -119,6 +131,32 @@ void main() {
     await lost.snapshot((_) {}, (_, _) {});
     expect(lost.follows(mine.mark), isFalse);
     await lost.conn.close();
+  });
+
+  test('stopped here while files are sent, it stops at the next one', () async {
+    for (final n in [100, 200]) {
+      await Library.shared.importPdf(
+        Uint8List.fromList(List.generate(2000, (i) => i % n)),
+        fileName: 'Piece $n.pdf',
+        pages: 3,
+      );
+    }
+    final other = FakeJoiner();
+    final s = SyncSession(
+      RemoteDevicePeer(other.connect(), name: 'Anna', device: 'anna'),
+      SyncRules.defaults(SyncMode.device),
+    );
+    addTearDown(s.dispose);
+    var sent = 0;
+    other.got = (files) {
+      sent = files;
+      s.cancel();
+    };
+    await s.prepare();
+    await s.run(Prompter());
+    expect(s.phase, SyncPhase.cancelled);
+    expect(sent, 1);
+    expect(other.library.scores, isEmpty);
   });
 
   test('what the other device didn\'t save isn\'t remembered', () async {
