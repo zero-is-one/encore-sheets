@@ -159,7 +159,14 @@ void main() {
       );
     const channel = MethodChannel('plugins.flutter.io/file_selector');
     final messenger = tester.binding.defaultBinaryMessenger
-      ..setMockMethodCallHandler(channel, (_) async {
+      ..setMockMethodCallHandler(channel, (call) async {
+        // On Android its own files have no type of theirs.
+        final args = call.arguments as Map;
+        final type = (args['acceptedTypeGroups'] as List).single;
+        expect((type as Map)['mimeTypes'], [
+          'application/json',
+          'application/octet-stream',
+        ]);
         // Meanwhile sync brings another device's ink.
         ScoreInk.forget(3);
         ScoreInk.of(3).add(1, line);
@@ -177,6 +184,25 @@ void main() {
     expect(now.ownLayers.single.name, 'Anna');
     expect(now.on(0), hasLength(1));
     expect(now.on(1), hasLength(1));
+  });
+
+  testWidgets('Import says so of a file that is no layer', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('import_layer');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/other.json')..writeAsStringSync('{"a": 1}');
+    const channel = MethodChannel('plugins.flutter.io/file_selector');
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(channel, (_) async => [file.path]);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    final ink = await pump(tester);
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Import…'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    expect(ink.ownLayers, isEmpty);
+    expect(find.text("That file isn't an Encore layer"), findsOneWidget);
   });
 
   testWidgets('the last layer can’t be deleted; a long list scrolls', (
