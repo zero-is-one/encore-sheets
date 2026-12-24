@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app.dart';
@@ -24,6 +23,7 @@ import '../reader/settings/prefs_store.dart';
 import '../reader/tabs/reader_tabs.dart';
 import '../share/share_export.dart';
 import 'places/backup_places.dart';
+import 'places/copy_zip.dart';
 import 'places/library_restore.dart';
 
 const _zip = XTypeGroup(
@@ -44,34 +44,52 @@ Future<int?> createBackup({
   required bool bindings,
 }) async {
   final name = Backups.fileName(DateTime.now());
+  Future<int> write(File out) => Backups.writeFull(
+    out,
+    settings: settings,
+    bindings: bindings,
+    audio: audio,
+  );
   if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
     final at = await getSaveLocation(
       suggestedName: name,
       acceptedTypeGroups: const [_zip],
     );
     if (at == null) return null;
-    return Backups.writeFull(
-      File(at.path),
-      settings: settings,
-      bindings: bindings,
-      audio: audio,
-    );
+    final chosen = File(at.path);
+    return Platform.isMacOS ? writeByWay(chosen, write) : write(chosen);
   }
   // Written to a file first, so a large library never sits in memory.
-  final dir = Directory(
-    '${(await getTemporaryDirectory()).path}${Platform.pathSeparator}backup',
-  );
-  if (dir.existsSync()) dir.deleteSync(recursive: true);
-  await dir.create(recursive: true);
+  final dir = await scratchFolder('backup');
   final out = File('${dir.path}${Platform.pathSeparator}$name');
-  final bytes = await Backups.writeFull(
-    out,
-    settings: settings,
-    bindings: bindings,
-    audio: audio,
-  );
+  final bytes = await write(out);
   final shared = await shareFile(out.path, name, 'application/zip');
   return shared.status == ShareResultStatus.dismissed ? null : bytes;
+}
+
+/// Has [write] make a file in the temporary folder, then copies it into
+/// [chosen], the one the user chose: a Mac lets the app write only that
+/// one, and none beside it. One that was there stays until the new one is
+/// made. Returns its size.
+Future<int> writeByWay(
+  File chosen,
+  Future<int> Function(File out) write,
+) async {
+  final dir = await scratchFolder('backup');
+  try {
+    final made = File('${dir.path}${Platform.pathSeparator}backup.zip');
+    final bytes = await write(made);
+    try {
+      await made.openRead().pipe(chosen.openWrite());
+    } on Object {
+      // Half a backup is none.
+      if (chosen.existsSync()) chosen.deleteSync();
+      rethrow;
+    }
+    return bytes;
+  } finally {
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+  }
 }
 
 /// Asks for a backup file; null when cancelled.

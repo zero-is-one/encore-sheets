@@ -14,6 +14,7 @@ import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -101,6 +102,30 @@ void main() {
       return false;
     }
   }
+
+  test('a backup file is made without another beside it, the one there '
+      'staying when that fails', () async {
+    final scratch = Directory('${tmp.path}/scratch');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    messenger.setMockMethodCallHandler(channel, (_) async => scratch.path);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    zip.writeAsStringSync('before');
+    // Nothing can be written there.
+    Directory('${zip.path}.partial').createSync();
+
+    await expectLater(
+      writeByWay(zip, (_) => throw const FileSystemException('full')),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(zip.readAsStringSync(), 'before');
+
+    final bytes = await writeByWay(zip, Backups.writeFull);
+    expect(zip.lengthSync(), bytes);
+    expect((await Backups.infoOf(zip)).scores, 1);
+    expect(scratch.listSync(), isEmpty);
+  });
 
   testWidgets('goes through, what is on screen staying', (tester) async {
     await tester.runAsync(() => Backups.writeFull(zip));
