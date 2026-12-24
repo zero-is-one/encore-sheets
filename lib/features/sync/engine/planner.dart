@@ -110,6 +110,10 @@ class Planner {
     for (final s in SyncSide.values) s: {},
   };
 
+  /// The values scores have in each category once this sync is done
+  /// ([foldValue]).
+  final Map<Object?, Set<String>> _valuesUsed = {};
+
   /// An answer given for every remaining difference.
   SyncSide? _forAll;
   bool _answeredAll = false;
@@ -134,6 +138,7 @@ class Planner {
     keepCategoryUids(plan);
     _parents();
     if (options.groups) {
+      if (_piecewise) _findValuesUsed();
       await _groups(GroupKind.library);
       await _groups(GroupKind.setlist);
       await _groups(GroupKind.paper);

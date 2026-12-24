@@ -307,6 +307,34 @@ void main() {
       expect(d.lib.setlists.single.library, isEmpty);
     });
 
+    test('a value renamed on one and given to a score on the other stays in '
+        'its category', () async {
+      late String sort;
+      await both(() {
+        sort = d.lib.categoriesOf(mine).single.uid;
+        d.lib.renameCategoryValue(mine, sort, 'Piano', 'Keys');
+      });
+      final other = await d.import(101);
+      d.lib.update(d.lib.byId(other.id).withCategory(sort, ['Piano']));
+      await everywhere((name) {
+        expect(
+          [for (final s in d.lib.scores) s.valuesIn(sort).single],
+          unorderedEquals(['Keys', 'Piano']),
+          reason: name,
+        );
+        expect(
+          d.lib.categoriesOf(mine).single.values,
+          unorderedEquals(['Keys', 'Piano']),
+          reason: name,
+        );
+      });
+      // Not once no score has it.
+      d.lib.deleteCategoryValue(mine, sort, 'Piano');
+      await everywhere(
+        (name) => expect(d.lib.categoriesOf(mine).single.values, ['Keys']),
+      );
+    });
+
     test('a score keeps its new title when a value it has is '
         'renamed', () async {
       await both(() => d.lib.update(d.score.copyWith(title: 'New')));
