@@ -71,6 +71,12 @@ extension _Chrome on _ReaderScreenState {
     );
   }
 
+  /// The second page of the open spread, else the open page.
+  int _lastPageShown(PdfDocument? document) =>
+      document != null && _twoUp && !_opts.continuous && !_opts.reflow
+      ? math.min(_page + 1, document.pages.length - 1)
+      : _page;
+
   List<Widget> _chrome(PdfDocument document, int count) {
     final safe = MediaQuery.paddingOf(context);
     final listOpen = _listOpen;
@@ -86,8 +92,8 @@ extension _Chrome on _ReaderScreenState {
       _connectionNotice(safe),
       if (!_annotating && !editing)
         Positioned.fill(
-          key: const ValueKey('pinned-tool'),
-          child: _pinnedTool(safe, aboveSeek: showSeek),
+          key: const ValueKey('pinned-tools'),
+          child: _pinnedTools(document, safe, aboveSeek: showSeek),
         ),
       SlideInControls(
         visible:
@@ -353,10 +359,7 @@ extension _Chrome on _ReaderScreenState {
         setlistSlot: _pieceSlot,
         document: document,
         page: _page,
-        lastPage:
-            document != null && _twoUp && !_opts.continuous && !_opts.reflow
-            ? math.min(_page + 1, document.pages.length - 1)
-            : _page,
+        lastPage: _lastPageShown(document),
         marks: _marks,
         practice: _practice,
       ),
