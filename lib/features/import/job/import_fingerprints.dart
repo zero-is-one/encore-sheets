@@ -163,6 +163,15 @@ class ImportFingerprints {
     String? made,
     List<String> also = const [],
   }) {
+    // As saved now: another import may have added its own since.
+    if (AppStorage.read(_doc) case final now?) {
+      _uids
+        ..clear()
+        ..addAll({
+          for (final MapEntry(:key, :value) in now.entries)
+            if (value is String) key: value,
+        });
+    }
     for (final key in [fingerprint, ...also]) {
       _uids[key] = score.uid;
     }
