@@ -117,6 +117,7 @@ class AudioLibrary extends ChangeNotifier {
       l._items.clear();
       l
         .._load()
+        .._rejoin()
         ..notifyListeners();
     }
   }
@@ -175,6 +176,37 @@ class AudioLibrary extends ChangeNotifier {
       _items.add(LibraryAudio.fromJson((m as Map).cast()));
     }
     _settleHeld();
+  }
+
+  /// What a score window put on scores itself: tracks that came by sync and
+  /// haven't been opened in the main app, whose saved library lacks them.
+  final _joined = <(LibraryAudio, int)>{};
+
+  /// The ids of those here, by the one they had before the main app put them
+  /// in the library too.
+  final Map<String, String> rejoined = {};
+
+  /// Puts the [_joined] back after a [reload], while they're still the
+  /// tracks of their scores.
+  void _rejoin() {
+    for (final (mine, score) in [..._joined]) {
+      final track = AppStorage.read('practice/$score')?['track'] as Map?;
+      final saved = byFile(mine.file!);
+      if (saved != null && saved != mine) {
+        if (saved.id != mine.id) rejoined[mine.id] = saved.id;
+        _joined.remove((mine, score));
+        // Else it's the library's from now on.
+        if (!saved.scores.contains(score) && track?['path'] == mine.file) {
+          saved.scores.add(score);
+          _joined.add((saved, score));
+        }
+      } else if (track?['path'] != mine.file) {
+        mine.scores.remove(score);
+        _joined.remove((mine, score));
+      } else if (saved == null) {
+        _items.add(mine);
+      }
+    }
   }
 
   void _save() {
@@ -261,7 +293,10 @@ class AudioLibrary extends ChangeNotifier {
   }
 
   void attach(String id, int score) {
-    if (byId(id)?.scores.add(score) ?? false) _save();
+    final a = byId(id);
+    if (a == null || !a.scores.add(score)) return;
+    if (AppStorage.readOnly && a.file != null) _joined.add((a, score));
+    _save();
   }
 
   void detach(String id, int score) {

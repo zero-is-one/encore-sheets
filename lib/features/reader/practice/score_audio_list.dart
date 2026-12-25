@@ -20,6 +20,7 @@ extension ScoreAudioList on ScoreAudio {
   }
 
   void _libraryChanged() {
+    library.rejoined.forEach((from, to) => _rekey('lib:$from', 'lib:$to'));
     final here = {for (final s in sources) s.key};
     final had = ticked.length;
     ticked.removeWhere((k) => k.startsWith('lib:') && !here.contains(k));
