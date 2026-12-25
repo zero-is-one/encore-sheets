@@ -69,6 +69,7 @@ class PitchListener with Mic {
     try {
       final rec = _rec ??= AudioRecorder();
       if (!await rec.hasPermission()) return false;
+      await prepareIosSession();
       final stream = await rec.startStream(
         RecordConfig(
           audioInterruption: Mic.interruption,
