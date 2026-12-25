@@ -171,7 +171,8 @@ extension _Layouts on ScoreViewState {
               return InteractiveViewer(
                 transformationController: _zoom,
                 minScale: _keepsZoom || widget.canvasZoom ? _minScale : 1,
-                maxScale: 4,
+                // A narrow page made as wide as the screen starts past 4.
+                maxScale: math.max(4, _fitScale(_aspectAt(widget.page)) * 2),
                 // A canvas pans freely, off past the page's edges.
                 boundaryMargin: widget.canvasZoom
                     ? const EdgeInsets.all(double.infinity)

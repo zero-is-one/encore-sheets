@@ -263,4 +263,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(offset(), closeTo(800, 1));
   });
+
+  testWidgets('a page much narrower than the window still fits its width', (
+    tester,
+  ) async {
+    size(tester, const Size(1800, 400));
+    final document = _Document(3, 600, 800);
+    const layout = ScoreLayout(fit: FitMode.width, tallPage: true);
+    await tester.pumpWidget(view(document, layout: layout));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final zoom = tester.widget<InteractiveViewer>(
+      find.byType(InteractiveViewer).first,
+    );
+    final scale = zoom.transformationController!.value.getMaxScaleOnAxis();
+    expect(scale, closeTo(6, 0.01));
+    // Room to zoom in from there: a pinch doesn't drop it smaller.
+    expect(zoom.maxScale, greaterThan(scale));
+  });
 }
