@@ -16,6 +16,11 @@ class FakePlayer extends Fake implements AudioPlayer {
   /// Its file isn't there.
   bool gone = false;
 
+  /// Loads without saying how long it is (as on Windows): [say] does.
+  bool unsaid = false;
+  final _said = Completer<Duration?>();
+  void say() => _said.complete(length);
+
   double rate = 1;
   double loud = 1;
   Duration _at = Duration.zero;
@@ -67,7 +72,16 @@ class FakePlayer extends Fake implements AudioPlayer {
     Duration? initialPosition,
     bool preload = true,
     dynamic tag,
-  }) async => gone ? throw Exception('no file') : length;
+  }) async => gone
+      ? throw Exception('no file')
+      : unsaid
+      ? null
+      : length;
+
+  @override
+  Duration? get duration => _said.isCompleted ? length : null;
+  @override
+  Stream<Duration?> get durationStream => _said.future.asStream();
 
   @override
   Future<void> seek(Duration? position, {int? index}) async {

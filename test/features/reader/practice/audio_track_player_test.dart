@@ -1,4 +1,5 @@
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'player_fake.dart';
@@ -121,6 +122,58 @@ void main() {
     expect(track.failed, isEmpty);
     expect(track.loopB, s(20));
   });
+
+  test('a length that comes after loading is waited for', () async {
+    final players = {
+      for (final name in ['a', 'b'])
+        '$name.mp3': FakePlayer(s(60))..unsaid = true,
+    };
+    final track = AudioTrack(testPlayer: (path) => players[path]!)
+      ..setVoices([voice('a', 0), voice('b', 0)], inOrder: true)
+      ..play();
+    addTearDown(track.dispose);
+    await pumpEventQueue();
+    players['b.mp3']!.say();
+    await pumpEventQueue();
+    players['a.mp3']!.say();
+    await pumpEventQueue();
+    expect(track.length, s(120));
+    expect((track.playing, track.name, track.index), (true, 'a', 0));
+    expect(players['a.mp3']!.playing, isTrue);
+    expect(players['b.mp3']!.playing, isFalse);
+    track.loopFromHere();
+    expect(track.looping, isTrue);
+  });
+
+  testWidgets('one whose length never comes is reported', (tester) async {
+    final track = AudioTrack(
+      testPlayer: (_) => FakePlayer(s(60))..unsaid = true,
+    )..setVoices([voice('a', 0)]);
+    track.play();
+    await tester.pump(s(6));
+    expect((track.playing, track.failed.single.name), (false, 'a'));
+    track.dispose();
+  });
+
+  testWidgets('stopping while it buffers is no pause on Windows', (
+    tester,
+  ) async {
+    final player = FakePlayer(s(60));
+    final track = AudioTrack(testPlayer: (_) => player)
+      ..setVoices([voice('a', 60)])
+      ..play();
+    await tester.pump(s(0.1));
+    player.system(plays: false);
+    await tester.pump(s(0.05));
+    player.system(plays: true);
+    await tester.pump(s(0.5));
+    expect((track.playing, player.seeks.length), (true, 1));
+    // One that stays stopped is.
+    player.system(plays: false);
+    await tester.pump(s(0.5));
+    expect((track.playing, track.heldBySystem), (false, true));
+    track.dispose();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   group('several', () {
     late Map<String, FakePlayer> players;

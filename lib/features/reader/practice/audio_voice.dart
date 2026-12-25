@@ -45,7 +45,11 @@ class AudioVoice {
   StreamSubscription<PlayerState>? _states;
   Future<bool>? _loading;
   Timer? _nudge;
+  Timer? _settling;
   bool _disposed = false;
+
+  /// Its file is being loaded.
+  bool loading = false;
 
   /// The file can't be played: gone, damaged, or still on its way from a
   /// backup.
@@ -94,15 +98,21 @@ class AudioVoice {
   Future<bool> _load(void Function(Duration length) onLength) async {
     final p = _player;
     if (p == null) return !failed;
+    loading = true;
     try {
-      final d = await p.setFilePath(path!);
+      var d = await p.setFilePath(path!);
       if (_disposed) return false;
+      // On Windows loading never says how long it is: that comes after.
+      if (d == null || d <= Duration.zero) {
+        d = length > Duration.zero ? p.duration : await _lengthSaid(p);
+        if (_disposed) return false;
+      }
       await p.setSpeed(_speed);
       await p.setVolume(volume);
       if (_disposed) return false;
       _applyPitch();
       unawaited(_states?.cancel());
-      _states = p.playerStateStream.listen((_) => _onState());
+      _states = p.playerStateStream.listen((_) => _told());
       if (d != null && d > Duration.zero) onLength(d);
       return true;
     } on Object catch (e) {
@@ -111,7 +121,30 @@ class AudioVoice {
       failed = true;
       wanted = false;
       return false;
+    } finally {
+      loading = false;
     }
+  }
+
+  /// The length, once [p] says it. Without one it can't be laid out.
+  static Future<Duration?> _lengthSaid(AudioPlayer p) => p.durationStream
+      .firstWhere((d) => d != null && d > Duration.zero)
+      .timeout(const Duration(seconds: 5));
+
+  /// The player reports a change. On Windows it also says it's not playing
+  /// while it buffers, and a moment after: only one that stays stopped was
+  /// paused by the system.
+  void _told() {
+    _settling?.cancel();
+    if (defaultTargetPlatform == TargetPlatform.windows &&
+        wanted &&
+        !playing &&
+        !completed) {
+      if (_player?.processingState == ProcessingState.buffering) return;
+      _settling = Timer(const Duration(milliseconds: 200), _onState);
+      return;
+    }
+    _onState();
   }
 
   /// Tries a file that couldn't be played again at the next [load].
@@ -194,6 +227,7 @@ class AudioVoice {
     _disposed = true;
     wanted = false;
     _nudge?.cancel();
+    _settling?.cancel();
     unawaited(_states?.cancel());
     unawaited(_sound.dispose());
   }
@@ -233,6 +267,10 @@ class AudioStep {
     final local = within(v, t);
     return local >= Duration.zero && local < v.length;
   }
+
+  /// How long it is isn't known yet.
+  bool get unmeasured =>
+      length == Duration.zero && voices.any((v) => v.loading);
 
   /// Nothing in it can be played.
   bool get failed => voices.every((v) => v.failed);

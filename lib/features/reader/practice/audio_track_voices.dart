@@ -151,7 +151,7 @@ extension AudioTrackVoices on AudioTrack {
 
   /// The step [t] is in. One that starts there, unless [ending].
   AudioStep _stepAt(Duration t, {bool ending = false}) => _steps.firstWhere(
-    (s) => ending ? t <= s.end : t < s.end,
+    (s) => ending ? t <= s.end : t < s.end || (t == s.at && s.unmeasured),
     orElse: () => _steps.last,
   );
 
