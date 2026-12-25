@@ -228,7 +228,7 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
       ToolCard.trash => TrashCard(
         onClose: close,
         onToast: _showToast,
-        onOpen: (score) => replaceReader(context, score),
+        onOpen: _openMade,
       ),
       ToolCard.zones => ZoneEditor(
         score: _score,
@@ -293,7 +293,7 @@ extension _FileTab on _ReaderScreenState {
               _onTool(ReaderTool.crop);
             }
           : null,
-      onOpenScore: (s) => replaceReader(context, s),
+      onOpenScore: _openMade,
       guard: (change) => unawaited(_openTool(LockedTool.rearrange, change)),
     );
   }

@@ -237,7 +237,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
             TrashCard(
               onClose: _dismissed,
               onToast: (text) => showAppToast(context, text),
-              onOpen: (score) => replaceReader(context, score),
+              onOpen: _open,
             ),
           if (_at == _At.restoring)
             ReaderDialog(

@@ -9,6 +9,7 @@ import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
+import 'package:encore_sheets/features/reader/score_details/score_details_card.dart';
 import 'package:encore_sheets/features/reader/score_view/score_view.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/app_settings_card.dart';
@@ -19,6 +20,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/localized_app.dart';
 import '../ensemble/shared_helpers.dart';
 import 'reader_turns_helpers.dart';
 
@@ -328,6 +330,30 @@ void main() {
       tester,
       scores.last,
       () => menu.onOpen(scores.last, details: false),
+    );
+    await close(tester);
+  });
+
+  testWidgets('a score made from an earlier version opens once in front', (
+    tester,
+  ) async {
+    final scores = await library(tester, ['Waltz', 'Reel'], without: {0, 1});
+    await open(tester, [scores.first]);
+    await tester.pumpWidget(
+      LocalizedApp(
+        key: UniqueKey(),
+        home: ReaderScreen(score: scores.first, details: true),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await settleReader(tester);
+    final card = tester.widget<ScoreDetailsCard>(find.byType(ScoreDetailsCard));
+    await opensOnceInFront(
+      tester,
+      scores.last,
+      () => card.fileActions.onOpenScore!(scores.last),
     );
     await close(tester);
   });
