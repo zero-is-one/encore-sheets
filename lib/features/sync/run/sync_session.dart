@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/app_work.dart';
 import '../../../core/device_name.dart';
 import '../../../core/keep_awake.dart';
+import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../backup/backup_peer.dart';
 import '../engine/planner.dart';
@@ -33,6 +34,9 @@ enum SyncPhase { idle, reading, ready, running, done, failed, cancelled }
 /// What a finished sync did: the changes on each side, and how many scores
 /// both sides had marked, with the other version now on a hidden layer.
 typedef SyncReport = ({int here, int there, int kept});
+
+/// How much a side has.
+typedef _Size = ({int scores, int setlists});
 
 /// One sync with one peer: read both sides and preview what would change
 /// ([prepare]), then make the changes ([run]), with progress and a status
@@ -77,11 +81,15 @@ class SyncSession extends ChangeNotifier {
   /// get further ([SyncConflict]).
   int _sent = 0;
 
+  /// What each side had left once the changes were made.
+  _Size _hereAfter = (scores: 0, setlists: 0);
+  _Size _thereAfter = (scores: 0, setlists: 0);
+
   /// How many scores each side has (after [prepare]).
-  int get hereScores => _here?.scores.length ?? 0;
-  int get thereScores => _there?.scores.length ?? 0;
-  int get hereSetlists => _here?.setlists.length ?? 0;
-  int get thereSetlists => _there?.setlists.length ?? 0;
+  int get hereScores => _here?.scores.length ?? _hereAfter.scores;
+  int get thereScores => _there?.scores.length ?? _thereAfter.scores;
+  int get hereSetlists => _here?.setlists.length ?? _hereAfter.setlists;
+  int get thereSetlists => _there?.setlists.length ?? _thereAfter.setlists;
 
   void _event(SyncEvent e) {
     log.add(e);
@@ -313,9 +321,32 @@ class SyncSession extends ChangeNotifier {
       scores: there.scores.length,
       twoWay: options.direction == SyncDirection.twoWay,
     );
+    final lib = Library.shared;
+    _hereAfter = (scores: lib.scores.length, setlists: lib.setlists.length);
+    _thereAfter = _after(there, plan.there);
     _here = null;
     _there = null;
     return (here: changedHere, there: _sent, kept: kept);
+  }
+
+  /// What [side] has once [plan]'s changes are made there.
+  static _Size _after(Snapshot side, SidePlan plan) {
+    var (scores, setlists) = (side.scores.length, side.setlists.length);
+    for (final op in plan.ops) {
+      switch (op) {
+        case PutScore(isNew: true):
+          scores++;
+        case TrashScore():
+          scores--;
+        case PutGroup(kind: GroupKind.setlist, :final group):
+          if (!side.setlists.containsKey(group.uid)) setlists++;
+        case DeleteGroup(kind: GroupKind.setlist):
+          setlists--;
+        default:
+          break;
+      }
+    }
+    return (scores: scores, setlists: setlists);
   }
 
   /// Receives the files this side needs, reusing ones already staged.

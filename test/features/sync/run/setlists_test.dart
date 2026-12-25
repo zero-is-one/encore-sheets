@@ -21,6 +21,19 @@ void main() {
     d.lib.saveSetlist(Setlist(id: '', name: 'Gig', meta: '', scoreIds: ids));
   }
 
+  test('a finished sync says how much each side has now', () async {
+    await d.on('a');
+    await gig([101, 102, 103]);
+    var s = await d.sync();
+    expect((s.hereScores, s.hereSetlists), (3, 1));
+    expect((s.thereScores, s.thereSetlists), (3, 1));
+    d.lib.trashScores([d.lib.scores.first.id]);
+    d.lib.deleteSetlist(d.lib.setlists.single.id);
+    s = await d.sync();
+    expect((s.hereScores, s.hereSetlists), (2, 0));
+    expect((s.thereScores, s.thereSetlists), (2, 0));
+  });
+
   test('a score that comes back after it was erased is in its setlists '
       'again', () async {
     await d.on('a');
