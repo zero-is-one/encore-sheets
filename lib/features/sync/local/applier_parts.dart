@@ -183,7 +183,7 @@ extension on LocalApplier {
 
   /// Deletes [target], which may be the PDF in the reader: Windows doesn't
   /// delete a file that's open, so the reader lets go of it then, until
-  /// [_refresh].
+  /// [_refresh], and if that's not enough the score windows close.
   Future<void> _deleteOpen(File target) async {
     for (var tries = 0; ; tries++) {
       try {
@@ -191,9 +191,11 @@ extension on LocalApplier {
         return;
       } on FileSystemException catch (e) {
         // ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION.
-        if (tries == 20 || !const {32, 33}.contains(e.osError?.errorCode)) {
+        if (tries == 40 || !const {32, 33}.contains(e.osError?.errorCode)) {
           rethrow;
         }
+        // Still open: a score window has it, and opens its PDFs itself.
+        if (tries == 20) await Backups.beforeReplacing?.call();
         if (_reopen == null) {
           _reopen = OpenDocuments.close();
           PageTextIndex.performing(this, true);
