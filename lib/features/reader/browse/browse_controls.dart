@@ -36,11 +36,13 @@ class SortChoice<T extends Object> {
         label: (s, l10n) => s.label(l10n),
         onSort: (s) {
           view.sortBy(s);
+          ScoreBrowse.save();
           changed();
         },
         ascending: view.ascending,
         onAscending: (a) {
           view.ascending = a;
+          ScoreBrowse.save();
           changed();
         },
       );
