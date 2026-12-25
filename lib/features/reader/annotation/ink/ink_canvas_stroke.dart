@@ -52,7 +52,8 @@ extension _Stroke on _InkCanvasState {
   /// Where [e] lands when [lock] holds ink [width] design points wide
   /// against the ruler.
   Offset _pointOn(RulerLock lock, PointerEvent e, Size size, double width) {
-    final box = context.findRenderObject() as RenderBox?;
+    // The page may have gone under the stroke (a turn), which goes on.
+    final box = mounted ? context.findRenderObject() as RenderBox? : null;
     if (box == null) return _frac(e.localPosition, size);
     // The ruler is in screen pixels; the page may be zoomed.
     final page =
