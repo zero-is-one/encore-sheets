@@ -95,6 +95,26 @@ void main() {
       putBack({r'take:C:\old\library\audio\7\take_1.m4a': turns});
     });
 
+    test('of a take as an older version kept them, still a take', () {
+      AppStorage.write('practice/7', {
+        'takes': [
+          {'name': 'Take', 'ms': 1000, 'path': take},
+        ],
+      });
+      const old = {r'take:C:\old\library\audio\7\take_1.m4a': turns};
+      PracticeCues.restore(7, old);
+      for (var i = 0; i < 2; i++) {
+        final t = PracticeTools(scoreId: 7);
+        final key = t.audio.sources.single.key;
+        expect(t.audio.cuesFor(key).single.page, 2);
+        t.audio.setCues(const {});
+        PracticeCues.restore(7, old);
+        expect(t.audio.cuesFor(key).single.page, 2);
+        t.dispose();
+        expect((doc(7)['cues']! as Map)[key], turns);
+      }
+    });
+
     test('of a synced track not opened by then', () {
       AppStorage.write('practice/7', {
         'track': {'name': 'Track', 'ms': 1000, 'path': take, 'cues': turns},

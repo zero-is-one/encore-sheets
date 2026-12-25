@@ -81,7 +81,9 @@ abstract final class PracticeCues {
           .firstOrNull;
     }
     if (item != null) return 'lib:${item.id}';
-    return file == track ? 'track' : key;
+    if (file == track) return 'track';
+    // Still a take: the open score knows it by where it is now.
+    return PracticeTools.openFor(id)?.audio.keyNow(key) ?? key;
   }
 
   /// Puts back the page turns [json] has, and no others: ones learnt since
