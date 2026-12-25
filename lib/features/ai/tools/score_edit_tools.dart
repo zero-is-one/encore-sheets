@@ -140,9 +140,10 @@ abstract final class ScoreEditTools {
     tags = [
       for (final t in tags)
         if (!remove.any((r) => sameValue(r, t))) t,
-      for (final t in add)
-        if (!tags.any((x) => sameValue(x, t))) t,
     ];
+    for (final t in add) {
+      if (!tags.any((x) => sameValue(x, t))) tags.add(t);
+    }
     if (!_same(tags, out.tags)) out = out.copyWith(tags: tags);
     final cats = c['categories'];
     if (cats != null) {
