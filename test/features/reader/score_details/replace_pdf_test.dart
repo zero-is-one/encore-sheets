@@ -234,6 +234,53 @@ void main() {
     expect(lost(2), 3);
   });
 
+  test('counts the ink a piece in the Trash loses, and only that', () async {
+    // The piece shows pages 2 and 3, with ink on its second.
+    for (final (pages, lost) in [(3, 0), (2, 1), (1, 0)]) {
+      final s = await added(3);
+      final marks = ScoreMarks.of(s.id)
+        ..bookmarks.add(
+          Bookmark(
+            title: 'Trio',
+            start: 1,
+            end: 2,
+            color: const Color(0xFFF5B841),
+            ownItem: true,
+          ),
+        )
+        ..changed();
+      final piece = Library.shared.scoreByUid(marks.bookmarks.single.item)!.id;
+      ScoreInk.of(piece).add(
+        1,
+        const InkItem(
+          kind: InkKind.pen,
+          layer: 0,
+          color: Color(0xFF111111),
+          width: 2,
+          points: [Offset(0.1, 0.1), Offset(0.2, 0.2)],
+        ),
+      );
+      marks
+        ..bookmarks.clear()
+        ..changed();
+      expect(Library.shared.isTrashed(piece), isTrue);
+      File(Library.pathOf(s)!).deleteSync();
+      Library.invalidateFiles();
+
+      expect(
+        markedPagesLost(s, matchedPages(old: 3, pages: pages, shift: 0)),
+        lost,
+        reason: '$pages pages',
+      );
+      expect(await replaceScorePdf(s, await choice(pages)), isNull);
+      expect(
+        ScoreInk.of(piece).on(1),
+        hasLength(1 - lost),
+        reason: '$pages pages',
+      );
+    }
+  });
+
   test('a PDF that went missing can be replaced', () async {
     final s = await added(1);
     File(Library.pathOf(s)!).deleteSync();

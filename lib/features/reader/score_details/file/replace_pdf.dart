@@ -15,6 +15,7 @@ import '../../../trash/earlier_version_actions.dart';
 import '../../annotation/ink/ink_model.dart';
 import '../../annotation/layers/score_layers.dart';
 import '../../marks/bookmark_items.dart';
+import '../../marks/piece_pages.dart';
 import '../../marks/score_marks.dart';
 import '../../practice/practice_cues.dart';
 
@@ -79,6 +80,12 @@ int markedPagesLost(Score score, List<int?> order) {
     for (final piece in Library.shared.itemsOf(score))
       for (final p in _markedPages(piece))
         if (p < piece.pages) piece.from + p,
+    // Those in the Trash too, but for one that loses all its pages: it stays
+    // as it was ([syncBookmarkItems]).
+    for (final piece in Library.shared.trashedItemsOf(score))
+      if (movedRange(piece.from, piece.to, order) != null)
+        for (final p in _markedPages(piece))
+          if (p < piece.pages) piece.from + p,
   };
   return marked.where((p) => !kept.contains(p)).length;
 }
