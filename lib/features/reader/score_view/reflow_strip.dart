@@ -200,11 +200,16 @@ class ReflowStripState extends State<ReflowStrip> {
   }
 
   /// Automatic scrolling: on by [fraction] of the screen width, unless a
-  /// finger or a turn moves the strip otherwise. False once the end is reached.
+  /// finger or a turn moves the strip otherwise. False once the end (or
+  /// going back, the start) is reached.
   bool scrollBy(double fraction) {
     if (!_scroll.hasClients) return true;
     final p = _scroll.position;
-    if (p.pixels >= p.maxScrollExtent - 1) return widget.finding;
+    if (fraction < 0) {
+      if (p.pixels <= 1) return false;
+    } else if (p.pixels >= p.maxScrollExtent - 1) {
+      return widget.finding;
+    }
     if (held || p.isScrollingNotifier.value) return true;
     _asked = null;
     _scroll.jumpTo(
