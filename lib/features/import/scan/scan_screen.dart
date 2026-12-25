@@ -12,6 +12,7 @@ import '../../../core/library/pdf_sources.dart';
 import '../../../core/own_route.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/unsaved_work.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../face/face_turner.dart';
 import '../../pages/widgets/floating_toast.dart';
@@ -100,6 +101,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _session.addListener(_photosChanged);
     if (_camera != null) {
       _freed = FaceTurner.shared.hold();
       unawaited(_openCamera());
@@ -118,6 +120,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
       unawaited(camera.stop().whenComplete(FaceTurner.shared.release));
       camera.dispose();
     }
+    UnsavedWork.setUnfinished(_photos, on: false);
     _session.dispose();
     _name.dispose();
     super.dispose();
@@ -230,7 +233,26 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _save() async {
+  /// The photos not saved yet: a link, a file or closing the app asks
+  /// first (or waits for the score being made of them).
+  late final Unfinished _photos = Unfinished(() async {
+    if (_saving) {
+      await _saved;
+      if (!UnsavedWork.unfinished.value.contains(_photos)) return true;
+    }
+    final discard = await _askDiscard();
+    if (discard) UnsavedWork.setUnfinished(_photos, on: false);
+    return discard;
+  });
+
+  void _photosChanged() =>
+      UnsavedWork.setUnfinished(_photos, on: _session.count > 0);
+
+  Future<void> _saved = Future.value();
+
+  Future<void> _save() => _saved = _makeScore();
+
+  Future<void> _makeScore() async {
     if (!widget.camera) {
       showFloatingToast(context, _session.savedMessage(context.l10n));
       Navigator.of(context).pop();
@@ -263,6 +285,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
         title: title,
         source: const PdfSource(origin: PdfOrigin.scan),
       );
+      UnsavedWork.setUnfinished(_photos, on: false);
       if (!mounted) return;
       showFloatingToast(context, s.savedMessage(context.l10n));
       closeOwnRoute(context, score);
@@ -287,15 +310,18 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   Future<void> _back() async {
     if (_saving) return;
     if (!_reviewing) return _review(true);
+    if (await _askDiscard() && mounted) Navigator.of(context).pop();
+  }
+
+  Future<bool> _askDiscard() {
     final l10n = context.l10n;
-    final discard = await confirmDestructive(
+    return confirmDestructive(
       context,
       title: l10n.browseDiscardEditsTitle,
       body: '${_session.name} · ${l10n.commonPageCount(_session.count)}',
       action: l10n.browseDiscardEdits,
       cancel: l10n.browseKeepEditing,
     );
-    if (discard && mounted) Navigator.of(context).pop();
   }
 
   @override

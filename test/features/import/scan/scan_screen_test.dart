@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/import/scan/scan_models.dart';
 import 'package:encore_sheets/features/import/scan/scan_screen.dart';
 import 'package:encore_sheets/features/import/scan/widgets/corner_editor.dart';
@@ -172,6 +173,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
     expect(find.text('Review scan'), findsNothing);
+  });
+
+  testWidgets('a link or a file asks before the photos go', (tester) async {
+    await _pump(tester);
+    expect(UnsavedWork.save(), isNull);
+    await _capture(tester, 2);
+    var going = UnsavedWork.save();
+    await tester.pumpAndSettle();
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(await going, isFalse);
+    expect(find.text('Done (2)'), findsOneWidget);
+
+    going = UnsavedWork.save();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(await going, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    expect(UnsavedWork.save(), isNull);
   });
 
   testWidgets('photos are shown in their shape, decoded small', (tester) async {
