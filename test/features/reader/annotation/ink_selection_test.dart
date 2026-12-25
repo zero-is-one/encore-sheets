@@ -149,6 +149,22 @@ void main() {
     expect([for (final i in ink.on(0)) i.width], [3]);
   });
 
+  testWidgets('a new note whose layer was hidden meanwhile is not chosen', (
+    tester,
+  ) async {
+    s.tool = AnnotationTool.text;
+    for (final shown in [false, true]) {
+      s.startText(TextEdit.create(ink, 0, _note('')));
+      s.textEdit!.controller.text = 'rit.';
+      SharedLayers.all.single.visible = shown;
+      AnnotationSession.layersChanged();
+      s.finishText();
+      expect(s.inkSelection, shown ? {1} : isEmpty);
+    }
+    expect(ink.on(0), hasLength(2));
+    await tester.pump();
+  });
+
   testWidgets('hiding a layer every score has redraws the other pieces '
       'showing too', (tester) async {
     LayersWindowPrefs.shared.show(on: true);
