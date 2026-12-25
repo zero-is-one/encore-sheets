@@ -135,15 +135,18 @@ Future<Imported> importFromFiles(
 /// imports them as [importFiles] does; the usual picker when that one
 /// can't be opened. Nothing when cancelled.
 Future<Imported> importFromGoogleDriveApp(BuildContext context) async {
-  final List<XFile>? files;
+  final ({List<XFile> files, int failed})? picked;
   try {
-    files = await AppWork.during(GoogleDriveApp.pick);
+    picked = await AppWork.during(GoogleDriveApp.pick);
   } on GoogleDriveAppUnavailable {
     if (!context.mounted) return _none;
     return importFromFiles(context);
   }
-  if (files == null || !context.mounted) return _none;
-  return importFiles(context, files);
+  if (picked == null || !context.mounted) return _none;
+  if (picked.failed > 0) {
+    showAppToast(context, context.l10n.importIncomingUnreadable(picked.failed));
+  }
+  return importFiles(context, picked.files);
 }
 
 /// Imports already-picked [files] (also from the cloud browser, and
