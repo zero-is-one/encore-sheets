@@ -252,10 +252,8 @@ extension AudioTrackVoices on AudioTrack {
       if (turn != _turn) return;
     }
     if (now.failed) {
-      final next = _after(now);
-      if (next == null) return pause();
-      position = next.at;
-      return _start(onward: false);
+      _starting = false;
+      return _goOn(now);
     }
     final step = now;
     final on = [
@@ -307,10 +305,7 @@ extension AudioTrackVoices on AudioTrack {
       return _notify();
     }
     final step = now;
-    if (step.failed) {
-      if (_after(step) == null && !looping) return pause();
-      return _move(step.end);
-    }
+    if (_isOver(step)) return _goOn(step);
     if (_leading case final v?) {
       var to = step.timeOf(v, v.position);
       final due = _nextDue;
@@ -369,16 +364,7 @@ extension AudioTrackVoices on AudioTrack {
       position = to;
     } else {
       _followCues(step, from, step.end);
-      final next = _after(step);
-      if (next == null) {
-        if (looping) return _round(Duration.zero);
-        // The last position heard can be just short of the end.
-        pause();
-        position = length;
-      } else {
-        position = next.at;
-        if (_pageAt(position) case final page? when turnPages) _turnTo(page);
-      }
+      return _goOn(step);
     }
     _reconcile();
     _notify();
@@ -428,7 +414,7 @@ extension AudioTrackVoices on AudioTrack {
     if (!await _load(v)) {
       v.joining = false;
       // Nothing else to wait for here.
-      if (turn == _turn && playing && linked && now.failed) _move(now.end);
+      if (turn == _turn && playing && linked && _isOver(now)) _goOn(now);
       return;
     }
     if (dropped()) return;
@@ -492,8 +478,8 @@ extension AudioTrackVoices on AudioTrack {
   void _stateChanged(AudioVoice v) {
     if (_disposed || _starting || v.joining || !_voices.contains(v)) return;
     if (v.failed) {
-      _notify();
-      return _beat();
+      if (playing && _isOver(now)) _goOn(now, brokeOff: true);
+      return _notify();
     }
     if (playing && v.wanted && v.completed) return _beat();
     if (playing && v.wanted && !v.playing) {

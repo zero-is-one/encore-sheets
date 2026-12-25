@@ -9,6 +9,7 @@ import 'audio_voice.dart';
 export 'audio_voice.dart' show AudioStep, AudioVoice, PageCue, SystemPause;
 
 part 'audio_track_cues.dart';
+part 'audio_track_going_on.dart';
 part 'audio_track_voices.dart';
 
 /// The Audio tool's player: the score's ticked audio ([setVoices]), all at

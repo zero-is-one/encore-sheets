@@ -373,6 +373,92 @@ void main() {
     );
 
     run(
+      'the only one breaking off in the loop stops it, and Play tries again',
+      () => [voice('a', 40)],
+      (tester) async {
+        track
+          ..makeLoop(s(10), s(20))
+          ..play();
+        await wait(tester, 2);
+        of('a').breakOff();
+        await wait(tester, 1);
+        expect((track.playing, track.failed.single.name), (false, 'a'));
+        track.play();
+        await wait(tester, 1);
+        expect((track.playing, of('a').sounding), (true, true));
+      },
+    );
+
+    run(
+      'one after another, the loop goes round without the one that broke off',
+      () => [voice('a', 6), voice('b', 10), voice('c', 10)],
+      inOrder: true,
+      (tester) async {
+        track
+          ..makeLoop(s(3), s(10))
+          ..play();
+        await wait(tester, 4);
+        expect(of('b').sounding, isTrue);
+        of('b').breakOff();
+        await wait(tester, 1);
+        expect((track.name, of('a').sounding), ('a', true));
+        await wait(tester, 3);
+        expect((track.name, of('a').sounding), ('a', true));
+        expect(track.times, greaterThan(2));
+        expect(of('c').seeks, isEmpty);
+      },
+    );
+
+    run(
+      'with the longer one missing, it stops when the other is over',
+      () => [voice('a', 4), voice('b', 120)],
+      gone: {'b'},
+      (tester) async {
+        track.play();
+        await wait(tester, 5);
+        expect(track.playing, isFalse);
+        // Play starts over.
+        track.play();
+        await wait(tester, 1);
+        expect(of('a').position, near(1));
+        track.makeLoop(s(1), s(100));
+        await wait(tester, 5);
+        expect((track.playing, of('a').sounding), (true, true));
+        // A loop with nothing to play in it stops.
+        track
+          ..makeLoop(s(50), s(100))
+          ..seek(s(50));
+        await wait(tester, 1);
+        expect(track.playing, isFalse);
+      },
+    );
+
+    run(
+      'the longer one breaking off after the other, it stops there',
+      () => [voice('a', 4), voice('b', 120), voice('take', 4, start: 30)],
+      (tester) async {
+        track.play();
+        await wait(tester, 10);
+        of('b').breakOff();
+        await wait(tester, 1);
+        // The recording is still to come.
+        expect(track.playing, isTrue);
+        await wait(tester, 21);
+        expect(of('take').sounding, isTrue);
+        await wait(tester, 5);
+        expect(track.playing, isFalse);
+        track
+          ..setVoices([voice('a', 4), voice('b', 120)])
+          ..play();
+        await wait(tester, 10);
+        of('b').breakOff();
+        await wait(tester, 1);
+        expect(track.playing, isFalse);
+        expect(track.position, near(10));
+      },
+    );
+
+    run(
       'one that loads slowly comes in in step',
       () => [voice('a', 40), voice('slow', 40)],
       held: {'slow'},
