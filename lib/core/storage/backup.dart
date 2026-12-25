@@ -115,11 +115,15 @@ abstract final class Backups {
     final copy = File(
       '${AppStorage.root!.parent.path}${Platform.pathSeparator}$name',
     );
-    if (!await Library.copySavedTo(copy)) return f(null);
     try {
-      return await f(copy);
+      return await f(await Library.copySavedTo(copy) ? copy : null);
     } finally {
-      if (copy.existsSync()) copy.deleteSync();
+      try {
+        // Also half a copy, when there was no room for all of it.
+        if (copy.existsSync()) copy.deleteSync();
+      } on FileSystemException {
+        // Left for the next launch.
+      }
     }
   }
 
