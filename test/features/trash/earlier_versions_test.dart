@@ -315,6 +315,26 @@ void main() {
     expect(Library.shared.byId(s.id).pages, pages);
   });
 
+  test('a page edit that can’t be written leaves no version, and the older '
+      'ones stay', () async {
+    final s = await import();
+    final picks = [(source: 'self', page: 1, quarterTurns: 0)];
+    for (var i = 0; i < EarlierVersions.maxPerScore; i++) {
+      await versions.keep(s, ink: const {}, marks: const {}, pdf: pdf);
+    }
+    final kept = [...versions.all];
+    // In the way of the new file.
+    Directory('${AppStorage.file('scores/${s.id}.pdf').path}.new.tmp')
+        .createSync();
+    for (final settle in const [Duration.zero, Duration(seconds: 11)]) {
+      await expectLater(
+        rewritePages(s, picks, settle: settle),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(versions.all, kept);
+    }
+  });
+
   test('Undo does not lose an older version to the limit', () async {
     final s = await import();
     for (var i = 0; i < EarlierVersions.maxPerScore; i++) {

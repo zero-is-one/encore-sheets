@@ -134,7 +134,11 @@ Future<EarlierVersion> rewritePages(
   live();
   adoptStrayPieces(now);
   letGoOfInk(now);
-  final before = await keepEarlierVersion(now, settle: settle);
+  final before = await keepEarlierVersion(
+    now,
+    // It pushes out none until the pages are written.
+    settle: settle == Duration.zero ? const Duration(minutes: 1) : settle,
+  );
   // Inserted pages have no ink or marks of this score's.
   final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
   var checked = false;
@@ -150,9 +154,14 @@ Future<EarlierVersion> rewritePages(
       },
     );
   } on Object {
-    if (!checked) EarlierVersions.shared.remove(before);
+    // Nothing was replaced: a copy of what's there needn't push out an
+    // older version.
+    if (!checked || Library.revisionOf(score.id) == from) {
+      EarlierVersions.shared.remove(before);
+    }
     rethrow;
   }
+  if (settle == Duration.zero) EarlierVersions.shared.trim();
   // Again, for what was begun while the PDF was written.
   letGoOfInk(now);
   final starts = {
