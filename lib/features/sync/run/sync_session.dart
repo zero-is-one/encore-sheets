@@ -106,17 +106,27 @@ class SyncSession extends ChangeNotifier {
     if (_cancel) throw const SyncCancelled();
   }
 
+  /// [prepare] was called again while it read.
+  bool _again = false;
+
   /// Reads both sides and works out a preview.
   Future<void> prepare() async {
+    if (phase == SyncPhase.reading) {
+      _again = true;
+      return;
+    }
     phase = SyncPhase.reading;
     failure = null;
     // Trying again after a cancelled sync.
     _cancel = false;
     notifyListeners();
     try {
-      await _read();
-      await replan();
-      await _landSame();
+      do {
+        _again = false;
+        await _read();
+        await replan();
+        await _landSame();
+      } while (_again);
       phase = SyncPhase.ready;
     } on Object catch (e) {
       failure = e;

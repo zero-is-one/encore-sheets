@@ -37,23 +37,32 @@ class _Peer extends SyncPeer {
   /// Has just what this device has.
   bool same = false;
 
+  /// How often it was read.
+  int reads = 0;
+
   @override
-  Future<Snapshot> snapshot(SyncLog log, SyncProgress progress) async => same
-      ? await LocalSide().snapshot()
-      : Snapshot(
-          scores: {
-            'r': SideScore(
-              uid: 'r',
-              title: 'Remote piece',
-              sections: {
-                ScoreSection.document: SectionValue(
-                  at: DateTime.utc(2026),
-                  data: {'pages': 1, 'asset': 'asset:assets/test_scores/x.pdf'},
-                ),
-              },
-            ),
-          },
-        );
+  Future<Snapshot> snapshot(SyncLog log, SyncProgress progress) async {
+    reads++;
+    return same
+        ? await LocalSide().snapshot()
+        : Snapshot(
+            scores: {
+              'r': SideScore(
+                uid: 'r',
+                title: 'Remote piece',
+                sections: {
+                  ScoreSection.document: SectionValue(
+                    at: DateTime.utc(2026),
+                    data: {
+                      'pages': 1,
+                      'asset': 'asset:assets/test_scores/x.pdf',
+                    },
+                  ),
+                },
+              ),
+            },
+          );
+  }
 
   @override
   Future<void> fetch(FileRef ref, File dest) async {}
@@ -141,6 +150,55 @@ void main() {
       },
     );
   }
+
+  testWidgets('looking for replaced files reads the folder again', (
+    tester,
+  ) async {
+    Library.shared = Library.fromJson({'scores': <Object?>[]});
+    final peer = _Peer()..same = true;
+    await pumpShores(
+      tester,
+      const Size(1194, 834),
+      peer: peer,
+      mode: SyncMode.cloud,
+    );
+    expect(peer.reads, 1);
+    // (The framework finds fault with the dialog's list tiles.)
+    final onError = FlutterError.onError;
+    FlutterError.onError = (d) {
+      if (!'${d.exception}'.startsWith('ListTile background')) onError!(d);
+    };
+    addTearDown(() => FlutterError.onError = onError);
+    await tester.tap(find.text('Options'));
+    await tester.pumpAndSettle();
+    Future<void> tap(String option) async {
+      await tester.ensureVisible(find.text(option));
+      await tester.tap(find.text(option));
+    }
+
+    Future<void> read() async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    const replaced = 'Check for files replaced in the folder';
+    await tap(replaced);
+    await read();
+    expect(peer.reads, 2);
+    // Off and on again as it reads: read once more after the last.
+    await tap(replaced);
+    await tester.pump();
+    await tap(replaced);
+    await read();
+    expect(peer.reads, 4);
+    await tap('Make scores from new files in the folder');
+    await read();
+    expect(peer.reads, 4);
+    expect(find.text('Up to date'), findsOneWidget);
+    FlutterError.onError = onError;
+  });
 
   testWidgets('with nothing to sync, another device is told so', (
     tester,
