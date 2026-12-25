@@ -10,6 +10,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../core/l10n/l10n.dart';
 import '../../core/pdf/pdf_text.dart';
 import '../share/share_export.dart';
+import 'export/practice_csv.dart';
 import 'logbook_math.dart';
 import 'logbook_models.dart';
 
@@ -114,6 +115,14 @@ Future<void> shareReport(
   await reportPdf(l10n, report, logs),
   '${safeFileName(report.name)}.pdf',
   'application/pdf',
+);
+
+/// Shares [file] as a CSV; [origin] is the button, where iPad points.
+Future<void> sharePracticeCsv(PracticeCsv file, {Rect? origin}) => shareBytes(
+  file.bytes(),
+  '${safeFileName(file.name)}.csv',
+  'text/csv',
+  origin: origin,
 );
 
 /// Shares what [boundary] paints as a PNG named [name].
