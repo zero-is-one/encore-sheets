@@ -2393,7 +2393,7 @@
   },
   "fileFromPaper": "Blank paper",
   "@fileFromPaper": {
-    "description": "Score details (Metadata), File tab: where the PDF came from: blank pages made in the app."
+    "description": "Score details (Metadata), File tab: where the PDF came from: blank pages made in the app. Also names a PDF without a file name added as paper."
   },
   "fileFromSync": "Found in the sync folder",
   "@fileFromSync": {
@@ -11575,7 +11575,7 @@
   },
   "pagesInsertBlank": "Blank pages…",
   "@pagesInsertBlank": {
-    "description": "Page editor, Insert pages menu: opens the Blank paper window to insert empty pages of music paper."
+    "description": "Page editor, Insert pages menu: opens the Blank templates window to insert empty pages of music paper."
   },
   "pagesInserted": "Inserted {count, plural, =1{1 page} other{{count} pages}} from {source}",
   "@pagesInserted": {
@@ -11812,7 +11812,7 @@
   "@importSectionAlso": {
     "description": "Import menu: small heading over the quiet shelf of less used ways in (a blank template, other apps' backups). Shown in capitals."
   },
-  "importShelfTemplate": "Blank paper…",
+  "importShelfTemplate": "Templates",
   "@importShelfTemplate": {
     "description": "Import menu shelf: compact row that opens the list of blank manuscript templates (staff paper, tab…)."
   },
@@ -12647,25 +12647,25 @@
   "@importFileTypeWord": {
     "description": "Name of a file type group in the system file picker: Microsoft Word (.docx) files, which import as scores."
   },
-  "blankPaperTitle": "Blank paper",
+  "blankPaperTitle": "Blank templates",
   "@blankPaperTitle": {
-    "description": "Blank paper window (makes a new score of empty music paper): its title."
+    "description": "Blank templates window (makes a new score of empty music paper): its title."
   },
   "blankPaperInsertTitle": "Insert blank pages",
   "@blankPaperInsertTitle": {
-    "description": "Blank paper window, opened from the page editor's Insert pages menu: its title."
+    "description": "Blank templates window, opened from the page editor's Insert pages menu: its title."
   },
   "blankPaperBuiltIn": "Built in",
   "@blankPaperBuiltIn": {
-    "description": "Blank paper window: heading over the papers that come with the app."
+    "description": "Blank templates window: heading over the papers that come with the app."
   },
   "blankPaperYours": "Yours",
   "@blankPaperYours": {
-    "description": "Blank paper window: heading over the PDFs the user added as paper."
+    "description": "Blank templates window: heading over the PDFs the user added as paper."
   },
   "blankPaperAdded": "Added {date}",
   "@blankPaperAdded": {
-    "description": "Blank paper window: small text under one of the user's own papers.",
+    "description": "Blank templates window: small text under one of the user's own papers.",
     "placeholders": {
       "date": {
         "type": "String",
@@ -12675,7 +12675,7 @@
   },
   "blankPaperOptions": "Options for {name}",
   "@blankPaperOptions": {
-    "description": "Blank paper window: tooltip of the ⋯ button on one of the user's own papers (Rename, Remove).",
+    "description": "Blank templates window: tooltip of the ⋯ button on one of the user's own papers (Rename, Remove).",
     "placeholders": {
       "name": {
         "type": "String",
@@ -12685,15 +12685,15 @@
   },
   "blankPaperAdd": "Add your PDF",
   "@blankPaperAdd": {
-    "description": "Blank paper window: tile that picks a PDF file to keep as paper."
+    "description": "Blank templates window: tile that picks a PDF file to keep as paper."
   },
   "blankPaperAddDetail": "Use it as paper",
   "@blankPaperAddDetail": {
-    "description": "Blank paper window: small text under 'Add your PDF'."
+    "description": "Blank templates window: small text under 'Add your PDF'."
   },
   "blankPaperNowYours": "“{name}” is now one of your papers",
   "@blankPaperNowYours": {
-    "description": "Blank paper window: message after a PDF was added as paper.",
+    "description": "Blank templates window: message after a PDF was added as paper.",
     "placeholders": {
       "name": {
         "type": "String",
@@ -12721,27 +12721,27 @@
   },
   "blankPaperScoreTitle": "Title",
   "@blankPaperScoreTitle": {
-    "description": "Blank paper window: label of the new score's title field."
+    "description": "Blank templates window: label of the new score's title field."
   },
   "blankPaperPages": "Pages",
   "@blankPaperPages": {
-    "description": "Blank paper window: label of the number of pages."
+    "description": "Blank templates window: label of the number of pages."
   },
   "blankPaperFewer": "One page fewer",
   "@blankPaperFewer": {
-    "description": "Blank paper window: tooltip of the minus button."
+    "description": "Blank templates window: tooltip of the minus button."
   },
   "blankPaperMore": "One page more",
   "@blankPaperMore": {
-    "description": "Blank paper window: tooltip of the plus button."
+    "description": "Blank templates window: tooltip of the plus button."
   },
   "blankPaperMake": "Make score",
   "@blankPaperMake": {
-    "description": "Blank paper window: button that makes the new score and opens it."
+    "description": "Blank templates window: button that makes the new score and opens it."
   },
   "blankPaperInsert": "{count, plural, =1{Insert 1 page} other{Insert {count} pages}}",
   "@blankPaperInsert": {
-    "description": "Blank paper window, opened from the page editor: button that inserts the pages.",
+    "description": "Blank templates window, opened from the page editor: button that inserts the pages.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -12760,35 +12760,35 @@
   },
   "importTemplateStaff": "Staff paper",
   "@importTemplateStaff": {
-    "description": "Blank paper window: blank manuscript paper with plain staves."
+    "description": "Blank templates window: blank manuscript paper with plain staves."
   },
   "importTemplateStaffDetail": "12 staves a page",
   "@importTemplateStaffDetail": {
-    "description": "Blank paper window: small text under 'Staff paper'."
+    "description": "Blank templates window: small text under 'Staff paper'."
   },
   "importTemplateGrand": "Grand staff",
   "@importTemplateGrand": {
-    "description": "Blank paper window: blank piano manuscript paper (treble and bass staves braced together)."
+    "description": "Blank templates window: blank piano manuscript paper (treble and bass staves braced together)."
   },
   "importTemplateGrandDetail": "Piano: 6 braced systems",
   "@importTemplateGrandDetail": {
-    "description": "Blank paper window: small text under 'Grand staff'."
+    "description": "Blank templates window: small text under 'Grand staff'."
   },
   "importTemplateTab": "Guitar tab",
   "@importTemplateTab": {
-    "description": "Blank paper window: blank guitar tablature paper."
+    "description": "Blank templates window: blank guitar tablature paper."
   },
   "importTemplateTabDetail": "6-line tablature",
   "@importTemplateTabDetail": {
-    "description": "Blank paper window: small text under 'Guitar tab'."
+    "description": "Blank templates window: small text under 'Guitar tab'."
   },
   "importTemplateLead": "Lead sheet",
   "@importTemplateLead": {
-    "description": "Blank paper window: blank lead sheet (melody with chord symbols)."
+    "description": "Blank templates window: blank lead sheet (melody with chord symbols)."
   },
   "importTemplateLeadDetail": "Title, chords and 8 staves",
   "@importTemplateLeadDetail": {
-    "description": "Blank paper window: small text under 'Lead sheet'."
+    "description": "Blank templates window: small text under 'Lead sheet'."
   },
   "importDropHere": "Drop to import",
   "@importDropHere": {

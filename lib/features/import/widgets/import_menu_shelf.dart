@@ -21,7 +21,7 @@ class ImportMenuShelf extends StatelessWidget {
 
   final bool side;
 
-  /// Opens the Blank paper window.
+  /// Opens the Blank templates window.
   final VoidCallback onBlankPaper;
 
 

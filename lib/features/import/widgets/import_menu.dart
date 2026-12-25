@@ -37,7 +37,7 @@ class ImportMenu extends StatelessWidget {
 
   final ValueChanged<ImportSource> onSource;
 
-  /// Opens the Blank paper window.
+  /// Opens the Blank templates window.
   final VoidCallback onBlankPaper;
 
   /// Connected cloud accounts, each shown as a source.

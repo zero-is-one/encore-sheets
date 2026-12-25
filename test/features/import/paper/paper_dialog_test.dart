@@ -76,7 +76,7 @@ void main() {
     tester,
   ) async {
     final answers = await _open(tester);
-    expect(find.text('Blank paper'), findsOneWidget);
+    expect(find.text('Blank templates'), findsOneWidget);
     expect(_title(tester), 'Staff paper');
     expect(_pages(tester), '2');
 
@@ -98,7 +98,7 @@ void main() {
     expect(made.paper, 'Guitar tab');
     expect(made.pages, 5);
     expect(String.fromCharCodes(made.pdf.take(5)), '%PDF-');
-    expect(find.text('Blank paper'), findsNothing);
+    expect(find.text('Blank templates'), findsNothing);
     expect(OwnPapers.shared.lastUsed.key, 'tab');
   });
 
@@ -194,7 +194,7 @@ void main() {
       final large = size.width >= PaperDialog.wideFrom && size.height > 450;
       expect(find.byType(PaperPicture), findsNWidgets(large ? 5 : 4));
       final screen = Offset.zero & size;
-      for (final what in ['Make score', 'Blank paper']) {
+      for (final what in ['Make score', 'Blank templates']) {
         final r = tester.getRect(find.text(what));
         expect(screen.contains(r.topLeft), isTrue, reason: what);
         expect(screen.contains(r.bottomRight), isTrue, reason: what);

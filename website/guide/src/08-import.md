@@ -6,7 +6,7 @@ Tap the **Import** button (the music note with a plus) in the top bar. With no s
 - **Scan with camera:** photograph pages one after another; the camera finds each page for you. See **Scan paper music** below.
 - **Cloud:** browse Dropbox, OneDrive, Nextcloud or any WebDAV server after signing in. For Google Drive, you sign in and pick files on Google's own page in your browser, then come back to import them; the app sees only the files you pick for it. Tap the account again to pick more. On iPad and Mac, **iCloud Drive** opens the file picker. **Connect a cloud service**, or **Manage** once you have one, opens **Cloud accounts**: pick a service on the left to open its files, sign in again, choose **Add another account**, or disconnect an account with the button at the end of its row.
 - **Google Drive** (Android, with the Drive app installed): opens the file picker in your Drive, with no sign-in. Hold a file to select several. If the picker opens somewhere else, choose **Drive** in its side menu.
-- **Blank paper:** make a new score of empty music paper, with as many pages as you want.
+- **Templates:** make a new score of empty music paper, with as many pages as you want.
 - **From another app:** open a MobileSheets (.msb) or forScore (.4sb) backup and choose what comes over.
 
 ### Import settings
@@ -35,9 +35,9 @@ If a file can't be imported, the results say why, and **Retry failed** tries aga
 
 **Add photos** uses pictures you've already taken. On a computer, that's how scanning works.
 
-### Blank paper
+### Blank templates
 
-**Import** › **Blank paper** shows the papers as pictures: **Staff paper**, **Grand staff**, **Guitar tab** and **Lead sheet**. Pick one, give the score a title, set how many **Pages** it has, and tap **Make score**. The window opens on the paper you used last.
+**Import** › **Templates** shows the papers as pictures: **Staff paper**, **Grand staff**, **Guitar tab** and **Lead sheet**. Pick one, give the score a title, set how many **Pages** it has, and tap **Make score**. The window opens on the paper you used last.
 
 - **Use your own paper:** tap **Add your PDF** and choose a file, such as a lesson sheet with your studio's name on it. It joins the others under **Yours**, ready for next time.
 - If your PDF has several pages, they repeat in order: six pages of a two-page sheet make three sets.
