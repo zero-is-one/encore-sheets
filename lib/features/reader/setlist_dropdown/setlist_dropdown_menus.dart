@@ -82,8 +82,8 @@ extension _Menus on _SetlistDropdownState {
         _closeMenu();
         _go(slot, page: 0);
       },
-      onSelect: _canEdit ? (_) => _setSelecting(true, slot) : null,
-      onRemove: _canEdit
+      onSelect: _canRearrange ? (_) => _setSelecting(true, slot) : null,
+      onRemove: _canRearrange
           ? (_) {
               _closeMenu();
               _remove([slot]);

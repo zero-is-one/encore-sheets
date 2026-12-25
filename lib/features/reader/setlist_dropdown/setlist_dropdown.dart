@@ -239,6 +239,11 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
   void _libraryChanged() {
     if (!mounted) return;
     setState(() {
+      if (!_inLibrary) {
+        _selected = null;
+        _editing = false;
+        _menu = null;
+      }
       // Changed elsewhere (Undo, the editor): follow the open piece.
       if (!_saving) {
         _openSlot = _setlist.slotNear(_openId, _openSlot);
@@ -331,7 +336,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
           ? _setlist.name
           : l10n.browseSelectedCount(selected.length),
       count: selected == null ? pieces.length : null,
-      action: _canEdit
+      action: _canRearrange
           ? SelectHeaderActions(
               selecting: selected != null,
               onSelect: (on) => _setSelecting(on),
@@ -387,7 +392,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
               openSlot: _openSlot,
               selected: selected,
               onTap: _tap,
-              onLongPress: selected != null || !_canEdit
+              onLongPress: selected != null || !_canRearrange
                   ? null
                   : (p, _) => _setSelecting(true, p.slot),
               onMenu: (p, r) => _openMenu(r, ScoresMenuKind.actions, p),

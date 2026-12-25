@@ -335,6 +335,43 @@ void main() {
     expect(Library.shared.setlistById(_setlist.id), isNotNull);
   });
 
+  testWidgets('a deleted setlist stays deleted while it is read', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final row = find.ancestor(
+      of: find.text('Für Elise'),
+      matching: find.byType(ScoreListRow),
+    );
+    // Deleted in select mode, as by a sync.
+    await _tap(tester, find.byTooltip('Select'));
+    await _tap(tester, find.text('Für Elise'));
+    expect(find.text('Remove'), findsOneWidget);
+    Library.shared.deleteSetlists([_setlist.id]);
+    await tester.pumpAndSettle();
+    expect(find.text('Remove'), findsNothing);
+    expect(find.byTooltip('Select'), findsNothing);
+    await tester.longPress(row);
+    await tester.pumpAndSettle();
+    expect(find.text('Remove'), findsNothing);
+
+    // Not settled: the menu's page preview shows a spinner.
+    await tester.tap(
+      find.descendant(of: row, matching: find.byTooltip('More')),
+    );
+    await tester.pump();
+    expect(find.text('Remove from setlist'), findsNothing);
+    expect(find.text('Select multiple'), findsNothing);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    final piece = _setlist.scoreIds[3];
+    expect(Library.shared.isTrashed(piece), isTrue);
+    expect(Library.shared.setlistById(_setlist.id), isNull);
+    await _tap(tester, find.text('Undo'));
+    expect(Library.shared.isTrashed(piece), isFalse);
+    expect(Library.shared.setlistById(_setlist.id), isNull);
+  });
+
   testWidgets("a row's ⋯ is the score's menu", (tester) async {
     final calls = await _pump(tester);
     final row = find.ancestor(
