@@ -122,29 +122,31 @@ class _SavedLoopRowState extends State<SavedLoopRow> {
             ),
           ),
         ),
-        Tap(
-          onTap: _rename,
-          radius: 8,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            child: Text(
-              l10n.commonRename,
-              style: EncoreText.sans(
-                size: TextSize.footnote,
-                color: EncoreColors.textSecondary,
+        if (audioEditable) ...[
+          Tap(
+            onTap: _rename,
+            radius: 8,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              child: Text(
+                l10n.commonRename,
+                style: EncoreText.sans(
+                  size: TextSize.footnote,
+                  color: EncoreColors.textSecondary,
+                ),
               ),
             ),
           ),
-        ),
-        RoundIconButton(
-          icon: TablerIcons.x,
-          tooltip: l10n.audioDelete(l.name),
-          size: 32,
-          iconSize: 13,
-          background: Colors.transparent,
-          foreground: EncoreColors.textTertiary,
-          onTap: () => widget.audio.removeLoop(l),
-        ),
+          RoundIconButton(
+            icon: TablerIcons.x,
+            tooltip: l10n.audioDelete(l.name),
+            size: 32,
+            iconSize: 13,
+            background: Colors.transparent,
+            foreground: EncoreColors.textTertiary,
+            onTap: () => widget.audio.removeLoop(l),
+          ),
+        ],
       ],
     );
   }

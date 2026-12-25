@@ -201,6 +201,20 @@ void main() {
     expect(tools.trackPlaying, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
 
+    // Loops kept can be played, but not changed or added to.
+    await tester.tap(find.text('Loop').first);
+    await tester.pump();
+    expect(tools.track.hasLoopPoints, isTrue);
+    expect(find.text('Save this loop'), findsNothing);
+    tools.audio.keepLoop('Coda');
+    tools.track.clearLoop();
+    await tester.pump();
+    expect(find.text('Rename'), findsNothing);
+    expect(find.byTooltip('Delete Coda'), findsNothing);
+    await tester.tap(find.text('Coda'));
+    expect((tools.track.looping, tools.trackPlaying), (true, true));
+    tools.track.pause();
+
     // Nor by a pedal or a button.
     expect(await tools.audio.toggleRecording(), isFalse);
     expect(tools.audio.recording, isNull);
