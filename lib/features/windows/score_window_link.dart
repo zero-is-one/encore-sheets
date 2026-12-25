@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
 import '../../core/storage/backup.dart';
+import '../../core/storage/edit_hold.dart';
 import '../../core/unsaved_work.dart';
 import '../../core/widgets/app_toast.dart';
 import '../reader/display_modes.dart';
@@ -90,11 +91,13 @@ abstract final class ScoreWindowLink {
   /// The app is closing: the windows hand over what's being typed in them,
   /// to be saved with the rest. One that doesn't answer is soon given up.
   static Future<void>? _takeTyped() {
-    if (_windows.isEmpty) return null;
+    if (_windows.isEmpty) return _applying;
     final answers = _answers ??= Completer<void>();
     _asked.addAll(_windows);
     _tell({'type': 'handOver'});
-    return answers.future.timeout(const Duration(seconds: 1), onTimeout: () {});
+    return answers.future
+        .timeout(const Duration(seconds: 1), onTimeout: () {})
+        .then((_) => _applying);
   }
 
   static void _handedOver(SendPort window) {
@@ -119,6 +122,7 @@ abstract final class ScoreWindowLink {
     _windows.clear();
     _asked.clear();
     _answers = null;
+    _held.clear();
     UnsavedWork.closers.remove(_takeTyped);
     Backups.beforeReplacing = null;
     ScoreMarks.onSaved = null;
@@ -148,6 +152,31 @@ abstract final class ScoreWindowLink {
         return;
     }
     _windows.add(from);
+    if (!EditHold.on && _applying == null) return _apply(from, m);
+    // A sync is writing: it would go over the edit, or the edit over what
+    // just came.
+    from.send({'type': 'held', 'seq': m['seq']});
+    _held.add((from, m));
+    _applying ??= _applyHeld();
+  }
+
+  /// Edits that wait until a sync has written its changes, in order.
+  static final _held = <(SendPort, Map<Object?, Object?>)>[];
+
+  /// Under way while there are any.
+  static Future<void>? _applying;
+
+  static Future<void> _applyHeld() async {
+    while (_held.isNotEmpty) {
+      await EditHold.over;
+      if (_held.isEmpty) break;
+      final (from, m) = _held.removeAt(0);
+      _apply(from, m);
+    }
+    _applying = null;
+  }
+
+  static void _apply(SendPort from, Map<Object?, Object?> m) {
     Map<String, Object?>? saved;
     try {
       saved = applyWindowEdit(m);
@@ -166,7 +195,8 @@ abstract final class ScoreWindowLink {
 
   static ReceivePort? _inbox;
   static int _seq = 0;
-  static final _pending = <int, ({String kind, Completer<bool> done})>{};
+  static final _pending =
+      <int, ({String kind, Completer<bool> done, Completer<void> held})>{};
 
   /// The display modes as the main app last had them.
   static Map<String, Object?> _display = const {};
@@ -234,12 +264,14 @@ abstract final class ScoreWindowLink {
 
   /// The window is closing: hands over a note still being typed, and waits
   /// (a while: the native window doesn't wait long either) until the main
-  /// app has what's on its way.
+  /// app has what's on its way, saved or to be.
   static Future<void> handOver() async {
     if (_inbox == null) return;
     _sendTyped();
-    await Future.wait([for (final p in _pending.values) p.done.future])
-        .timeout(const Duration(seconds: 1), onTimeout: () => const []);
+    await Future.wait([
+      for (final p in _pending.values)
+        Future.any<void>([p.done.future, p.held.future]),
+    ]).timeout(const Duration(seconds: 1), onTimeout: () => const []);
   }
 
   static void _sendTyped() {
@@ -274,8 +306,9 @@ abstract final class ScoreWindowLink {
   static String _kind(Map<Object?, Object?> m) =>
       m['type'] == WindowEdit.display ? 'display' : '${m['uid']}';
 
-  /// Hands [edit] to the main app. True once it's saved; false, with a
-  /// toast, if the main app can't be reached or can't save it.
+  /// Hands [edit] to the main app. True once it's saved (after a sync that's
+  /// writing, however long that takes); false, with a toast, if the main app
+  /// can't be reached or can't save it.
   static Future<bool> send(Map<String, Object?> edit) async {
     final main = _mainPort;
     final inbox = _inbox;
@@ -286,9 +319,13 @@ abstract final class ScoreWindowLink {
     final seq = ++_seq;
     _latest[_kind(edit)] = seq;
     final done = Completer<bool>();
-    _pending[seq] = (kind: _kind(edit), done: done);
+    final held = Completer<void>();
+    _pending[seq] = (kind: _kind(edit), done: done, held: held);
     main.send({...edit, 'seq': seq, 'inbox': inbox.sendPort});
-    final ok = await done.future.timeout(wait, onTimeout: () => false);
+    final ok = await done.future.timeout(
+      wait,
+      onTimeout: () => held.isCompleted ? done.future : false,
+    );
     _pending.remove(seq);
     if (!ok) _notSaved();
     return ok;
@@ -307,6 +344,10 @@ abstract final class ScoreWindowLink {
       return;
     }
     final seq = m['seq'];
+    if (m['type'] == 'held') {
+      _pending[seq]?.held.complete();
+      return;
+    }
     if (seq is int) {
       final ok = m['ok'] == true;
       _pending.remove(seq)?.done.complete(ok);
