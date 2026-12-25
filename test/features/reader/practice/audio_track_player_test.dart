@@ -214,6 +214,17 @@ void main() {
       }
     }
 
+    /// Plays 'a' (two seconds) together with 'slow' (forty), which is still
+    /// loading and of unknown length, until 'a' is over.
+    Future<void> waitForSlow(WidgetTester tester) async {
+      players['slow.mp3'] = FakePlayer(s(40))..held = Completer();
+      track
+        ..setVoices([voice('a', 2), voice('slow', 0)])
+        ..play();
+      await wait(tester, 4);
+      expect((track.playing, track.position), (true, s(2)));
+    }
+
     run(
       'together, all sound, and it ends with the longest',
       () => [voice('a', 5), voice('b', 10)],
@@ -335,6 +346,114 @@ void main() {
         expect((track.playing, track.position), (false, s(30)));
       },
     );
+
+    run(
+      'at the end of the short one, one that still loads is waited for',
+      () => [voice('a', 2)],
+      (tester) async {
+        await waitForSlow(tester);
+        of('slow').held!.complete();
+        await wait(tester, 1);
+        expect((track.playing, of('slow').sounding), (true, true));
+        expect(track.length, s(40));
+        expect(track.position, near(3, 0.3));
+        expect(of('slow').position, near(3, 0.3));
+      },
+    );
+
+    run(
+      'waited for, one that fails or never loads ends it',
+      () => [voice('a', 2)],
+      (tester) async {
+        await waitForSlow(tester);
+        of('slow')
+          ..gone = true
+          ..held!.complete();
+        await wait(tester, 0.5);
+        expect((track.playing, track.position), (false, s(2)));
+        expect(track.failed.single.name, 'slow');
+        // Play starts over. This time the loading is given up.
+        of('slow').held = Completer();
+        track.play();
+        await wait(tester, 8);
+        expect((track.playing, track.position), (true, s(2)));
+        await wait(tester, 3);
+        expect((track.playing, track.position), (false, s(2)));
+      },
+    );
+
+    run(
+      'paused while it waits, it stays paused, and Play goes on from there',
+      () => [voice('a', 2)],
+      (tester) async {
+        await waitForSlow(tester);
+        track.pause();
+        of('slow').held!.complete();
+        await wait(tester, 1);
+        expect((track.playing, track.position), (false, s(2)));
+        expect(of('slow').playing, isFalse);
+        track.play();
+        await wait(tester, 1);
+        expect(of('slow').sounding, isTrue);
+        expect(track.position, near(3));
+      },
+    );
+
+    run(
+      'while it waits, a jump and Play play what there is',
+      () => [voice('a', 2)],
+      (tester) async {
+        await waitForSlow(tester);
+        track.seek(s(1));
+        await wait(tester, 0.5);
+        expect(of('a').sounding, isTrue);
+        await wait(tester, 1);
+        expect((track.playing, track.position), (true, s(2)));
+        track
+          ..pause()
+          ..play();
+        await wait(tester, 0.5);
+        expect(of('a').sounding, isTrue);
+        expect(track.position, near(0.5));
+        await wait(tester, 2);
+        expect((track.playing, track.position), (true, s(2)));
+        of('slow').held!.complete();
+        await wait(tester, 1);
+        expect(of('slow').sounding, isTrue);
+      },
+    );
+
+    run(
+      'while it waits, a loop goes round, and the slow one joins it',
+      () => [voice('a', 2)],
+      (tester) async {
+        await waitForSlow(tester);
+        track.makeLoop(s(0.5), s(2));
+        await wait(tester, 4);
+        expect(track.times, greaterThan(2));
+        expect(of('a').sounding, isTrue);
+        of('slow').held!.complete();
+        await wait(tester, 3);
+        expect((track.loopA, track.loopB), (s(0.5), s(2)));
+        expect((of('a').sounding, of('slow').sounding), (true, true));
+      },
+    );
+
+    run('closed while it waits, it starts nothing', () => [voice('a', 2)], (
+      tester,
+    ) async {
+      players['a.mp3'] = FakePlayer(s(2));
+      final other = players['slow.mp3'] = FakePlayer(s(40))..held = Completer();
+      final closing = AudioTrack(testPlayer: (path) => players[path]!)
+        ..setVoices([voice('a', 2), voice('slow', 0)])
+        ..play();
+      await wait(tester, 4);
+      expect(closing.playing, isTrue);
+      closing.dispose();
+      other.held!.complete();
+      await wait(tester, 1);
+      expect(other.playing, isFalse);
+    });
 
     run(
       'one that breaks off midway is reported, and the next plays',

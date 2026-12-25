@@ -8,6 +8,10 @@ extension _AudioTrackGoingOn on AudioTrack {
     (v) => v.failed || (!v.loading && step.timeOf(v, v.length) <= position),
   );
 
+  /// One still loading may turn out to go on past the end known so far.
+  bool _mayBeLonger(AudioStep step) =>
+      step.voices.any((v) => v.loading && v.length == Duration.zero);
+
   /// The loop has something to play: at least a second of it, or it would
   /// only stutter.
   bool get _loopPlays {

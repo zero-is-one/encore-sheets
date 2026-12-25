@@ -374,7 +374,9 @@ extension AudioTrackVoices on AudioTrack {
       position = to;
     } else {
       _followCues(step, from, step.end);
-      return _goOn(step);
+      if (!_mayBeLonger(step)) return _goOn(step);
+      // It waits here: the next beat after the loading goes on, or stops.
+      position = step.end;
     }
     _reconcile();
     _notify();
