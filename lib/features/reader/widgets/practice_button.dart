@@ -45,8 +45,9 @@ typedef _Face = ({
 /// Opening the popover goes to the tool shown.
 ///
 /// With a [label] it is a pill ("Practice"); a reading then takes the
-/// label's place, sized so nothing beside it moves. Without one it keeps the
-/// 40×40 footprint of the other icon buttons.
+/// label's place, sized so nothing beside it moves. [stacked], the label sits
+/// under the icon and a reading takes the icon's place. Without one it keeps
+/// the 40×40 footprint of the other icon buttons.
 class PracticeButton extends StatelessWidget {
   const PracticeButton({
     required this.metronome,
@@ -54,6 +55,7 @@ class PracticeButton extends StatelessWidget {
     required this.onTap,
     this.tools,
     this.label,
+    this.stacked = false,
     this.filled = false,
     super.key,
   });
@@ -70,6 +72,9 @@ class PracticeButton extends StatelessWidget {
 
   /// Shown on a pill when the bar has room.
   final String? label;
+
+  /// Puts [label] under the icon (see [ToolbarButton.stacked]).
+  final bool stacked;
 
   /// Wears the soft fill of a place pill, labeled or not, to match the
   /// buttons beside it (see [ToolbarButton.filled]).
@@ -88,7 +93,18 @@ class PracticeButton extends StatelessWidget {
         final text = label;
         return Tooltip(
           message: face.tooltip,
-          child: text != null
+          child: text != null && stacked
+              ? ToolbarStack(
+                  active: active,
+                  lit: lit,
+                  instant: true,
+                  onTap: _open,
+                  leading: face.text != null
+                      ? _stackedReading(face)
+                      : _icon(face, active: active),
+                  label: text,
+                )
+              : text != null
               ? ToolbarPill(
                   active: active,
                   lit: lit,
@@ -229,6 +245,24 @@ class PracticeButton extends StatelessWidget {
       ],
     );
   }
+
+  /// The reading in the icon's place over the name, its mark at the corner.
+  Widget _stackedReading(_Face face) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Text(
+        face.text!,
+        maxLines: 1,
+        style: EncoreText.sans(
+          size: TextSize.callout,
+          weight: FontWeight.w600,
+          height: 1,
+          color: face.color,
+        ),
+      ),
+      PositionedDirectional(top: -2, end: -7, child: _mark(face.mark, 5)),
+    ],
+  );
 
   /// The pill's text: [text], or the reading over it while a tool runs.
   Widget _label(String text, _Face face, {required bool lit}) {

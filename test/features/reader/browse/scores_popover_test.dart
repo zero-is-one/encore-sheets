@@ -92,6 +92,18 @@ void main() {
     expect(find.text('LAYOUT'), findsNothing);
   });
 
+  testWidgets('a header is a thin line that reaches the row’s end', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final header = tester.getRect(_header('A'));
+    expect(header.height, closeTo(16, 1));
+    final line = tester.getRect(
+      find.descendant(of: _header('A'), matching: find.byType(Divider)),
+    );
+    expect(line.right, closeTo(header.right - 12, 1));
+  });
+
   testWidgets('no rail or headers in rating order', (tester) async {
     await _pump(tester);
     await _sortBy(tester, 'Rating');

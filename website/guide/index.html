@@ -30,6 +30,9 @@
 .fig-group { position: relative; display: flex; gap: 4px; }
 .fig-btn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 17px; background: rgba(255, 255, 255, .08); }
 .fig-btn svg, .fig-play svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* A top bar button with its name under its icon. */
+.fig-named { width: auto; min-width: 40px; height: 40px; padding: 0 3px; align-content: center; row-gap: 3px; border-radius: 8px; background: none; }
+.fig-named small { font-size: 9.5px; font-weight: 500; line-height: 1.2; }
 .fig-title .fig-pin { top: -20px; }
 .fig-title { position: relative; flex: 1; min-width: 0; text-align: center; line-height: 1.25; }
 .fig-title small { display: block; font-weight: 400; font-size: 11px; color: #a3a5ae; }
@@ -45,6 +48,8 @@
   .fig-group { gap: 2px; }
   .fig-btn { width: 27px; height: 27px; }
   .fig-btn svg { width: 15px; }
+  .fig-named { min-width: 0; padding: 0; border-radius: 14px; background: rgba(255, 255, 255, .08); }
+  .fig-named small { display: none; }
   .fig-title { font-size: 11px; }
   .fig-title small { display: none; }
   .fig-stage svg { width: 62%; }
@@ -247,9 +252,9 @@
 <div class="fig-art" aria-hidden="true">
 <div class="fig-app">
   <div class="fig-bar">
-    <div class="fig-group"><i class="fig-pin">1</i><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-scores"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-setlists"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-search"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-import"/></svg></span></div>
+    <div class="fig-group"><i class="fig-pin">1</i><span class="fig-btn fig-named"><svg viewBox="0 0 24 24"><use href="#fig-i-scores"/></svg><small>Scores</small></span><span class="fig-btn fig-named"><svg viewBox="0 0 24 24"><use href="#fig-i-setlists"/></svg><small>Setlists</small></span><span class="fig-btn fig-named"><svg viewBox="0 0 24 24"><use href="#fig-i-search"/></svg><small>Search</small></span><span class="fig-btn fig-named"><svg viewBox="0 0 24 24"><use href="#fig-i-import"/></svg><small>Import</small></span></div>
     <div class="fig-title"><i class="fig-pin">2</i>Evening Waltz<small>3 pages</small></div>
-    <div class="fig-group"><i class="fig-pin">3</i><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-annotate"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-bookmarks"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-practice"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-more"/></svg></span></div>
+    <div class="fig-group"><i class="fig-pin">3</i><span class="fig-btn fig-named"><svg viewBox="0 0 24 24"><use href="#fig-i-annotate"/></svg><small>Annotate</small></span><span class="fig-btn fig-named"><svg viewBox="0 0 24 24"><use href="#fig-i-bookmarks"/></svg><small>Bookmarks</small></span><span class="fig-btn fig-named"><svg viewBox="0 0 24 24"><use href="#fig-i-practice"/></svg><small>Practice</small></span><span class="fig-btn fig-named"><svg viewBox="0 0 24 24"><use href="#fig-i-more"/></svg><small>More</small></span></div>
   </div>
   <div class="fig-stage"><svg viewBox="0 0 120 100"><use href="#fig-page-1" width="120" height="160"/></svg></div>
   <div class="fig-seek">
@@ -264,7 +269,7 @@
       <ol>
         <li><strong>Top bar, left:</strong> <strong>Scores</strong>, <strong>Setlists</strong>, <strong>Search</strong> and <strong>Import</strong>.</li>
         <li><strong>Top bar, middle:</strong> the title. Tap it for the score's details and the setlists it's in or, while you play a setlist, for the running order.</li>
-        <li><strong>Top bar, right:</strong> <strong>Annotate</strong> (the brush), <strong>Bookmarks</strong>, <strong>Practice</strong> and <strong>More</strong>. On a narrow screen the buttons are icons without names, and <strong>Search</strong> and <strong>Import</strong> may move into <strong>More</strong>.</li>
+        <li><strong>Top bar, right:</strong> <strong>Annotate</strong> (the brush), <strong>Bookmarks</strong>, <strong>Practice</strong> and <strong>More</strong>. On a tablet each button's name is under its icon, or beside it where there's room. On a phone or in a narrow window the buttons are icons without names, and <strong>Search</strong> and <strong>Import</strong> may move into <strong>More</strong>.</li>
         <li><strong>Seek bar.</strong> Drag along it to look ahead and let go to jump there. The grid button at its left end shows every page as a thumbnail.</li>
         <li><strong>Round button:</strong> opens <a href="#perform">auto-turn and the page lock</a>.</li>
       </ol>
