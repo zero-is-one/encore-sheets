@@ -2,6 +2,10 @@ part of 'library.dart';
 
 /// Adding, changing and playing setlists.
 extension LibrarySetlists on Library {
+  /// Told of each setlist the user changes: as it was and is now. (Sync
+  /// notes what was taken out of it this way.)
+  static void Function(Library library, Setlist was, Setlist now)? edited;
+
   /// The setlist opened last, unless it was deleted.
   Setlist? get lastSetlist => switch (lastSetlistId) {
     final id? => setlistById(id),
@@ -68,6 +72,7 @@ extension LibrarySetlists on Library {
     if (old != null) _keepLastPlace(old, saved);
     _changes.lists[saved.id] = saved;
     _changed(reconcile: old != null && refiled);
+    if (old != null) edited?.call(this, old, saved);
     return saved;
   }
 

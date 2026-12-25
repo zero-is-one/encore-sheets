@@ -13,6 +13,7 @@ import '../run/sync_peer.dart' show SyncCancelled, SyncConflict;
 import 'fingerprints.dart';
 import 'library_snapshot.dart';
 import 'score_sections.dart';
+import 'setlist_removals.dart';
 import 'stamp_sync.dart';
 import 'still_fits.dart';
 
@@ -79,11 +80,13 @@ class LocalSide {
     _paths.clear();
     final root = AppStorage.root;
     if (root == null) return _readHere(onScore);
+    final removals = SetlistRemovals.noted;
     final r = await _readInBackground(root.parent.path, onScore);
     _paths.addAll(r.paths);
     fingerprints = Fingerprints.fromJson(r.fingerprints);
     await fingerprints.save();
     await _saveRows(r.rows);
+    if (isCurrent) SetlistRemovals.forget(removals);
     return r.snapshot;
   }
 
@@ -94,6 +97,7 @@ class LocalSide {
     for (final MapEntry(:key, :value)
         in ((docs.read(_rowsDoc)?[_rowsKey] as Map?) ?? const {}).entries)
       if (value is Map) '$key': value.cast(),
+    ...SetlistRemovals.rowsOf(docs),
   };
 
   Future<void> _saveRows(RowChanges rows) async {

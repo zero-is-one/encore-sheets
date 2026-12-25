@@ -45,6 +45,48 @@ void main() {
     }
   });
 
+  test('but not in one it was taken out of before', () async {
+    await d.on('a');
+    await gig([101, 102, 103]);
+    final [x, y, z] = order();
+    // Twice in it; one of them goes on its own first.
+    var list = d.lib.setlists.single;
+    d.lib.saveSetlist(
+      list.copyWith(scoreIds: [...list.scoreIds, d.byTitle(z).id]),
+    );
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+
+    await d.on('a');
+    list = d.lib.setlists.single;
+    d.lib.removeFromSetlist(list.id, d.byTitle(y).id);
+    // Out and in again: that's no removal.
+    d.lib.removeFromSetlist(list.id, d.byTitle(x).id);
+    d.lib.addToSetlist(list.id, [d.byTitle(x).id]);
+    list = d.lib.setlists.single;
+    expect(order(), [z, z, x]);
+    d.lib.saveSetlist(list.copyWith(scoreIds: list.scoreIds.sublist(1)));
+    d.lib.trashScores([
+      for (final title in [x, y, z]) d.byTitle(title).id,
+    ]);
+    d.lib.emptyTrash();
+    // Meanwhile they were edited on the other device.
+    await d.on('b');
+    for (final title in [x, y, z]) {
+      d.lib.update(d.byTitle(title).copyWith(composer: 'Bach'));
+    }
+    for (final name in ['b', 'a', 'b', 'a']) {
+      await d.on(name);
+      await d.sync();
+    }
+    for (final name in ['b', 'a']) {
+      await d.on(name);
+      expect(d.lib.scores, hasLength(3), reason: name);
+      expect(order(), unorderedEquals([z, x]), reason: name);
+    }
+  });
+
   test('it comes back into a setlist put in another order meanwhile', () async {
     await d.on('a');
     await gig([101, 102, 103]);

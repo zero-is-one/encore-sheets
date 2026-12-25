@@ -8,6 +8,7 @@ import '../../../core/storage/db/docs_db.dart' show DocChange;
 import '../model/canonical.dart';
 import '../model/details_view.dart';
 import 'score_sections.dart' show layersForSync;
+import 'setlist_removals.dart';
 
 /// Dates the parts of scores as the app saves them: bookmarks and marks
 /// (`marks/<id>`), ink (`ink/<id>`), practice settings and the linked
@@ -30,6 +31,7 @@ abstract final class SectionStamper {
     if (!AppStorage.flushers.contains(_flush)) {
       AppStorage.flushers.insert(0, _flush);
     }
+    SetlistRemovals.install();
     if (_installed) return;
     _installed = true;
     AppStorage.onWrite.add(_written);
