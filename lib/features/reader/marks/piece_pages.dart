@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import '../../../core/models/score.dart';
 import '../annotation/ink/ink_model.dart';
 import '../practice/practice_cues.dart';
 import 'score_marks.dart';
@@ -100,32 +103,57 @@ List<int?> restartedOrder(int count, int start, int oldStart) => [
   for (var i = 0; i < count; i++) (i + start - oldStart) % count,
 ];
 
+/// How [piece] follows the page edit [order] of its book, which [had] so
+/// many pages: where it is then, and what [movePiecePages] takes. Null when
+/// it loses all its pages.
+({int from, int to, List<int?> shown, List<int?> own, int most})? pieceMove(
+  Score piece,
+  List<int?> order,
+  int had,
+) {
+  final at = movedRange(piece.from, piece.to, order);
+  if (at == null) return null;
+  return (
+    from: at.start,
+    to: at.end,
+    shown: pieceOrder(order, at.start, piece.from),
+    own: pieceOrder(order, at.start, piece.from, count: had),
+    most: math.max(at.end - at.start + 1, piece.pages),
+  );
+}
+
 /// Moves piece [id]'s own ink, marks and audio page turns along with its
 /// pages, when the [pages] it shows moved ([order]: see [pieceOrder] and
 /// [restartedOrder]). [cues] is the order for the page turns, if another.
 /// [pages] counts those shown before the move too, if that was more. False
 /// when nothing had to move.
 bool movePiecePages(int id, List<int?> order, int pages, {List<int?>? cues}) {
-  var still = 0;
-  while (still < order.length && order[still] == still) {
-    still++;
-  }
-  // A songbook has hundreds of pieces, most of them not touched.
-  if (still >= pages &&
-      (still == order.length ||
-          !storedPages(
-            id,
-          ).any((p) => p < order.length ? order[p] != p : order.contains(p)))) {
-    return false;
-  }
+  if (!pieceMoves(order, pages, () => storedPages(id))) return false;
   ScoreInk.of(id).remapPages(order);
   ScoreMarks.of(id).remapPages(order);
   PracticeCues.remapPages(id, cues ?? order);
   return true;
 }
 
+/// Whether [movePiecePages] has anything to move, in a piece with something
+/// on the [stored] pages.
+bool pieceMoves(List<int?> order, int pages, Set<int> Function() stored) {
+  var still = 0;
+  while (still < order.length && order[still] == still) {
+    still++;
+  }
+  // A songbook has hundreds of pieces, most of them not touched.
+  return still < pages ||
+      still < order.length &&
+          stored().any(
+            (p) => p < order.length ? order[p] != p : order.contains(p),
+          );
+}
+
 /// The pages piece [id] has anything on, those it no longer shows too.
-Set<int> storedPages(int id) {
+/// Without what was [measured] from them, as after [ScoreMarks.dropMeasured],
+/// if that's false.
+Set<int> storedPages(int id, {bool measured = true}) {
   final marks = ScoreMarks.of(id);
   return {
     for (final MapEntry(:key, :value) in ScoreInk.of(id).pages.entries)
@@ -138,9 +166,7 @@ Set<int> storedPages(int id) {
     for (final c in marks.cuts) c.page,
     ...marks.noStops,
     for (final m in [
-      marks.zones,
-      marks.crops,
-      marks.angles,
+      if (measured) ...[marks.zones, marks.crops, marks.angles],
       marks.splits,
       marks.zooms,
       marks.landscapeZooms,

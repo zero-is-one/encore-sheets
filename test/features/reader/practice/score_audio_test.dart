@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/reader/practice/audio/mic.dart';
 import 'package:encore_sheets/features/reader/practice/audio/one_at_a_time.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:record/record.dart';
+
+import 'player_fake.dart';
 
 /// A recorder whose microphone opens, and file closes, when told to.
 class _SlowRecorder extends TakeRecorder {
@@ -212,6 +215,153 @@ void main() {
     expect(a.loopsHere, isEmpty);
   });
 
+  test('a loop of several plays all of them again', () {
+    for (final inOrder in [false, true]) {
+      final a = tools().audio;
+      a
+        ..toggleTick(a.sources.last)
+        ..setInOrder(inOrder);
+      final both = [for (final s in a.playing) s.key];
+      a.player.makeLoop(const Duration(minutes: 1), const Duration(minutes: 4));
+      a.keepLoop('Both');
+      final kept = a.loopsHere.single;
+      for (final off in both) {
+        a.toggleTick(a.sources.firstWhere((s) => s.key == off));
+        expect(a.isLooping(kept), isFalse);
+        a.useLoop(kept);
+        expect([for (final s in a.playing) s.key], both);
+        expect(a.isLooping(kept), isTrue);
+      }
+      // Also played the other way since.
+      a
+        ..setInOrder(!inOrder)
+        ..player.clearLoop()
+        ..useLoop(kept);
+      expect((a.inOrder, a.isLooping(kept)), (inOrder, true));
+      a.player.pause();
+    }
+  });
+
+  test('a loop of audio one after another puts it back in its order', () {
+    final a = tools().audio;
+    a
+      ..toggleTick(a.sources.last)
+      ..setInOrder(true);
+    a.player.makeLoop(const Duration(minutes: 3), const Duration(minutes: 4));
+    a.keepLoop('Both');
+    final kept = a.loopsHere.single;
+    a.player.clearLoop();
+    a.moveSource(3, 0);
+    expect(a.placeOf(kept), isNull);
+    a.useLoop(kept);
+    expect((a.isLooping(kept), a.player.playing), (true, true));
+    expect(a.player.position, const Duration(minutes: 3));
+    // The others stay where they are.
+    expect(
+      [for (final s in a.sources) s.name],
+      ['Gould 1981', 'Recording 3', 'Recording 1', 'Recording 2'],
+    );
+    a.player.pause();
+  });
+
+  test("a recording's real length counts, with the loop after it", () async {
+    Duration ms(int n) => Duration(milliseconds: n);
+    final real = {'one.m4a': ms(15400), 'two.m4a': ms(60000)};
+    final a = ScoreAudio(
+      scoreId: 9,
+      player: AudioTrack(testPlayer: (path) => FakePlayer(real[path]!)),
+    );
+    addTearDown(a.dispose);
+    // Timed in whole seconds.
+    a.takes.addAll([
+      (name: 'One', length: ms(15000), path: 'one.m4a'),
+      (name: 'Two', length: ms(60000), path: 'two.m4a'),
+    ]);
+    final one = a.sources.first;
+    a
+      ..setInOrder(true)
+      ..ticked.addAll([for (final s in a.sources) s.key])
+      ..refresh();
+    a.player.makeLoop(ms(12000), ms(25000));
+    a.keepLoop('Across');
+    a.player.makeLoop(ms(20000), ms(25000));
+    // A sync may be writing just then: nothing is saved over that.
+    var saves = 0;
+    a.onSaved = () => saves++;
+    await pumpEventQueue();
+    expect((a.takes.first.length, a.player.loopA), (ms(15400), ms(20400)));
+    expect(saves, 0);
+    expect(a.placeOf(a.loops.single), (ms(12000), ms(25400)));
+    // Listed before that, it's still the same one.
+    a.rename(one, 'First');
+    expect(a.takes.first, (name: 'First', length: ms(15400), path: 'one.m4a'));
+    a.removeFromScore(one);
+    expect(a.takes.single.name, 'Two');
+  });
+
+  test(
+    'a loop kept ends with its audio, however long that turns out',
+    () async {
+      Duration ms(int n) => Duration(milliseconds: n);
+      // In order or together, how long the first two really are, the loop
+      // (each said fifteen seconds), and its end then.
+      for (final (inOrder, one, two, loop, end) in [
+        (true, 15000, 14600, (10000, 30000), 29600),
+        (true, 15400, 14600, (10000, 30000), 30000),
+        (true, 15400, 14600, (10000, 29000), 29400),
+        (false, 14800, 14600, (10000, 15000), 14800),
+      ]) {
+        final real = {'1.m4a': ms(one), '2.m4a': ms(two), '3.m4a': ms(15000)};
+        final a = ScoreAudio(
+          scoreId: 9,
+          player: AudioTrack(testPlayer: (path) => FakePlayer(real[path]!)),
+        );
+        addTearDown(a.dispose);
+        a.takes.addAll([
+          for (final path in real.keys)
+            (name: path, length: ms(15000), path: path),
+        ]);
+        a
+          ..setInOrder(inOrder)
+          ..ticked.addAll([
+            for (final s in a.sources.take(inOrder ? 3 : 2)) s.key,
+          ])
+          ..refresh();
+        a.player.makeLoop(ms(loop.$1), ms(loop.$2));
+        a.keepLoop('Kept');
+        final kept = a.loops.single;
+        expect(kept.keys, hasLength(2));
+        await pumpEventQueue();
+        expect(a.placeOf(kept), (ms(loop.$1), ms(end)));
+        // The one set is the same still.
+        expect(a.loopIsKept, isTrue);
+        a.player.clearLoop();
+        a.useLoop(kept);
+        expect(a.isLooping(kept), isTrue);
+        a.player.pause();
+      }
+    },
+  );
+
+  test('a loop kept from audio together is found one after another', () {
+    // Recording 2 (0:58), before Gould (3:05).
+    final a = tools().audio..moveSource(2, 0);
+    a.toggleTick(a.sources.first);
+    expect(a.playing.map((s) => s.name), ['Recording 2', 'Gould 1981']);
+    a.player.makeLoop(const Duration(seconds: 90), const Duration(seconds: 95));
+    a.keepLoop('Loop 1');
+    final kept = a.loopsHere.single;
+    a.setInOrder(true);
+    expect(a.player.loopA, const Duration(seconds: 58 + 90));
+    expect(a.isLooping(kept), isTrue);
+    a.player.clearLoop();
+    a.useLoop(kept);
+    // Together again, as it was kept.
+    expect(a.player.now.voices, hasLength(2));
+    expect(a.player.loopA, const Duration(seconds: 90));
+    a.player.pause();
+  });
+
   test('settings stay put when another source loads', () {
     final t = tools();
     t.track
@@ -257,6 +407,39 @@ void main() {
     expect(a.player.name, 'Recording 1');
     a.removeFromScore(a.current!);
     expect(deleted.single.name, 'Recording 1');
+  });
+
+  test('a closed score no longer hears of audio changed or arrived', () {
+    final library = AudioLibrary.sample(score: 1);
+    // One that's here by now, and audio taken off.
+    const file = 'pubspec.yaml';
+    const key = 'lib:${AudioLibrary.sampleId}';
+    final a = ScoreAudio(scoreId: 1, library: library)
+      ..awayTakes.add(file)
+      ..ticked.add(key)
+      ..dispose();
+    library.detach(AudioLibrary.sampleId, 1);
+    expect(a.ticked, {key});
+    PendingFiles.shared.replace(const []);
+    expect(a.awayTakes, {file});
+  });
+
+  test('nothing else starts when what plays is taken off', () {
+    final a = tools().audio;
+    final [track, one, two, _] = a.sources;
+    a
+      ..playOnly(one)
+      ..toggleTick(two)
+      ..player.play()
+      ..removeFromScore(two);
+    // The other one ticked plays on.
+    expect((a.player.name, a.player.playing), ('Recording 1', true));
+    a.removeFromScore(one);
+    expect((a.player.name, a.player.playing), ('Gould 1981', false));
+    // Nor when it goes in the library.
+    a.player.play();
+    a.library.setScores(track.libraryId!, {});
+    expect((a.player.name, a.player.playing), ('Recording 3', false));
   });
 
   test('a removed take comes back with Undo; its file goes later', () async {

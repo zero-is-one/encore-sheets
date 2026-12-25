@@ -103,16 +103,10 @@ class SplitLine extends StatelessWidget {
                 top: y - tab / 2,
                 child: Tooltip(
                   message: l10n.splitDragTooltip,
-                  child: GestureDetector(
-                    onVerticalDragUpdate: (d) {
-                      marks.splits[page] =
-                          (marks.splitOf(page) + d.delta.dy / h).clamp(
-                            splitMin,
-                            splitMax,
-                          );
-                      marks.moving();
-                    },
-                    onVerticalDragEnd: (_) => marks.changed(),
+                  child: _SplitDrag(
+                    marks: marks,
+                    page: page,
+                    height: h,
                     child: MouseRegion(
                       cursor: SystemMouseCursors.resizeRow,
                       child: Container(
@@ -142,6 +136,82 @@ class SplitLine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Drags [page]'s split, on a page [height] tall. Saves it when it's let
+/// go, or when the page goes from under it (turned by a pedal or Autoturn):
+/// the gesture never says so then.
+class _SplitDrag extends StatefulWidget {
+  const _SplitDrag({
+    required this.marks,
+    required this.page,
+    required this.height,
+    required this.child,
+  });
+
+  final ScoreMarks marks;
+  final int page;
+  final double height;
+  final Widget child;
+
+  @override
+  State<_SplitDrag> createState() => _SplitDragState();
+}
+
+class _SplitDragState extends State<_SplitDrag> {
+  /// A drag that began on this page is going on, and whether it has moved
+  /// the split.
+  bool _dragging = false;
+  bool _moved = false;
+
+  @override
+  void didUpdateWidget(_SplitDrag old) {
+    super.didUpdateWidget(old);
+    if (old.page != widget.page || !identical(old.marks, widget.marks)) {
+      _leave(old.marks);
+    }
+  }
+
+  @override
+  void dispose() {
+    _leave(widget.marks);
+    super.dispose();
+  }
+
+  void _leave(ScoreMarks marks) {
+    final moved = _moved;
+    _dragging = _moved = false;
+    if (!moved) return;
+    // Not while building.
+    WidgetsBinding.instance.addPostFrameCallback((_) => marks.changed());
+  }
+
+  void _move(DragUpdateDetails d) {
+    if (!_dragging) return;
+    final marks = widget.marks;
+    marks.splits[widget.page] =
+        (marks.splitOf(widget.page) + d.delta.dy / widget.height).clamp(
+          splitMin,
+          splitMax,
+        );
+    _moved = true;
+    marks.moving();
+  }
+
+  void _end() {
+    final moved = _moved;
+    _dragging = _moved = false;
+    if (moved) widget.marks.changed();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onVerticalDragStart: (_) => _dragging = true,
+    onVerticalDragUpdate: _move,
+    onVerticalDragEnd: (_) => _end(),
+    onVerticalDragCancel: _end,
+    child: widget.child,
+  );
 }
 
 /// The split's options button: a small dot in the line's color with a gear,

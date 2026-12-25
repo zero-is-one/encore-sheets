@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Synlig för andra i närheten",
   "syncWaitingForDevice": "Väntar på en enhet… Öppna Synka på den andra enheten, välj Anslut och välj den här.",
   "syncWantsToConnect": "{name} vill synka",
-  "syncWarnClock": "Klockorna på den här enheten och {name} skiljer sig med {minutes} min, så ”Senaste ändringen vinner” kan välja fel sida. Kontrollera båda klockorna eller fortsätt.",
+  "syncWarnClock": "Klockorna på den här enheten och {name} skiljer sig med {minutes} min, så där båda sidor har ändrat samma sak kan den äldre ändringen vinna. Kontrollera båda klockorna eller fortsätt.",
   "syncWarnEmpty": "Allt på {side} rensas: andra sidan har inga notblad, så notbladen på {side} hamnar i Papperskorgen.",
   "syncWarnMassDelete": "{count, plural, =1{1 notblad hamnar i Papperskorgen på {side}.} other{{count} notblad hamnar i Papperskorgen på {side}.}}",
   "syncWarnNewFolder": "Det finns inget bibliotek i den här mappen än. Ladda upp den här enhetens bibliotek till den?",
@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Setlistorna lades inte till. Importera säkerhetskopian igen för att lägga till dem.",
   "importOtherNoteSetlistsLater": "Setlistorna lades inte till. Importera säkerhetskopian igen för att lägga till dem.",
   "cloudBrowseFileFailed": "Det gick inte att ladda ner {name}. {error}",
-  "backupEarlierKept": "Säkerhetskopian som låg där finns nu här: {path}"
+  "backupEarlierKept": "Säkerhetskopian som låg där finns nu här: {path}",
+  "fileReplaceLostForGood": "Sidor med markeringar utan en sida i den nya filen: {count}. Deras markeringar raderas för gott.",
+  "fileReplacedNoOld": "PDF-filen har ersatts.",
+  "fileReplacedLost": "PDF-filen har ersatts. Markeringar utan en sida i den nya filen raderades för gott."
 }

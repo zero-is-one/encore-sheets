@@ -46,6 +46,8 @@ abstract final class PracticeStore {
 
     _joinTrack(id, track, a);
     final on = PracticeMix.restore(player, a);
+    // Sync may have changed the track's since.
+    _trackVolume(track, a);
     a.tickSomething();
     // The loop is of what played then, which may not all be here.
     if (on != null && !setEquals(on, a.ticked)) return;
@@ -53,16 +55,20 @@ abstract final class PracticeStore {
   }
 
   /// Takes in the settings and track sync wrote for score [id], open in
-  /// [t]. What plays goes on.
+  /// [t]. What plays goes on. No metronome settings: they were put back to
+  /// how they start out.
   static void reload(int id, PracticeTools t) {
-    final j = AppStorage.read(_doc(id));
-    if (j == null) return;
-    _loadTools(j, t);
+    final j = AppStorage.read(_doc(id)) ?? const {};
+    _loadTools({
+      ...j,
+      'metronome': {...t.freshMetronome, ...?(j['metronome'] as Map?)},
+    }, t);
     // Handed on, the player is the next score's.
     if (t.audio.released) return;
     final track = (j['track'] as Map?)?.cast<String, Object?>();
     if (track != null) _restoreSettings(t.track, track);
     _joinTrack(id, track, t.audio);
+    _trackVolume(track, t.audio);
     t.audio
       ..filesArrived()
       ..tickSomething();
@@ -70,8 +76,9 @@ abstract final class PracticeStore {
 
   /// Another app's settings were just added to score [id]'s, with audio
   /// when [track]: tools open on it go on with them. Audio playing there
-  /// already keeps its own.
+  /// already keeps its own. Sync carries the audio from now on.
   static void takeImported(int id, {required bool track}) {
+    AudioLibrary.shared.nameTrack(id);
     final t = PracticeTools.openFor(id);
     final j = AppStorage.read(_doc(id));
     if (t == null || j == null) return;
@@ -122,9 +129,14 @@ abstract final class PracticeStore {
       if (track['cues'] case final cues?) {
         a.setCues({...a.cueMap, key: cuesFromJson(cues)});
       }
-      if (track['volume'] case final num v) {
-        v >= 1 ? a.volumes.remove(key) : a.volumes[key] = v.toDouble();
-      }
+    }
+  }
+
+  /// Plays the linked [track], in the library by now, as loud as it says.
+  static void _trackVolume(Map<String, Object?>? track, ScoreAudio a) {
+    if (track case {'path': final String file, 'volume': final num v}) {
+      final key = 'lib:${a.library.byFile(file)!.id}';
+      v >= 1 ? a.volumes.remove(key) : a.volumes[key] = v.toDouble();
     }
   }
 
@@ -225,23 +237,27 @@ abstract final class PracticeStore {
     return f.path;
   }
 
-  /// Puts a deleted [take] of score [id], open nowhere, back at [at] in its
-  /// saved takes, with its page turns.
-  static void putBackTake(int id, Take take, int at, List<PageCue> cues) {
+  /// Puts a deleted recording of score [id], open nowhere, back in what's
+  /// saved for it.
+  static void putBackTake(int id, RemovedTake r) {
     final j = AppStorage.read(_doc(id));
     if (j == null) return;
     final takes = [...?(j['takes'] as List?)];
-    if (_takeJson(take) case final saved?) {
-      takes.insert(at.clamp(0, takes.length), saved);
+    if (_takeJson(r.take) case final saved?) {
+      takes.insert(r.at.clamp(0, takes.length), saved);
     }
     AppStorage.write(_doc(id), {
       ...j,
       'takes': takes,
-      if (cues.isNotEmpty)
+      if (r.cues.isNotEmpty)
         'cues': {
           ...?(j['cues'] as Map?)?.cast<String, Object?>(),
-          ScoreAudio.takeKey(take): cuesToJson(cues),
+          r.key: cuesToJson(r.cues),
         },
+      'player': PracticeMix.withTake(
+        (j['player'] as Map?)?.cast<String, Object?>() ?? const {},
+        r,
+      ),
     });
   }
 
@@ -305,6 +321,8 @@ abstract final class PracticeStore {
     if (PracticeTools.openFor(id) case final open? when added.isNotEmpty) {
       open.audio.addFromLibrary(added);
       save(id, open);
+    } else if (added.isNotEmpty) {
+      t.audio.library.nameTrack(id);
     }
     if (failed case (final e, final stack)) Error.throwWithStackTrace(e, stack);
     return true;

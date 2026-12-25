@@ -2510,6 +2510,15 @@
       }
     }
   },
+  "fileReplaceLostForGood": "{count, plural, =1{1 page with markings has no page in the new file. Its markings will be deleted for good.} other{{count} pages with markings have no page in the new file. Their markings will be deleted for good.}}",
+  "@fileReplaceLostForGood": {
+    "description": "Score details (Metadata), File tab: fileReplaceLost when the old PDF is missing, so no earlier version is kept.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fileReplaceCrops": "Cropping starts over, since the margins may be different.",
   "@fileReplaceCrops": {
     "description": "Score details (Metadata), File tab: comparing: shown when the score has cropped pages."
@@ -2529,6 +2538,14 @@
   "fileReplaced": "PDF replaced. The old one is kept under File.",
   "@fileReplaced": {
     "description": "Score details (Metadata), File tab: toast after replacing, with Undo. “File” is this tab (detailsSectionFile)."
+  },
+  "fileReplacedNoOld": "PDF replaced.",
+  "@fileReplacedNoOld": {
+    "description": "Score details (Metadata), File tab: toast after replacing a PDF that was missing: there was no old one to keep."
+  },
+  "fileReplacedLost": "PDF replaced. Markings with no page in the new file were deleted for good.",
+  "@fileReplacedLost": {
+    "description": "Score details (Metadata), File tab: toast after replacing a PDF that was missing, when fileReplaceLostForGood had warned."
   },
   "fileReplaceFailed": "Could not replace the PDF. {error}",
   "@fileReplaceFailed": {
@@ -7568,6 +7585,146 @@
   "logbookSharePdf": "Share PDF",
   "@logbookSharePdf": {
     "description": "Logbook report page: button that shares the report as a PDF file. Keep short."
+  },
+  "logbookExport": "Export",
+  "@logbookExport": {
+    "description": "Logbook: button in the header that opens the Export practice log window; also its tooltip. A verb. Keep short."
+  },
+  "logbookExportTitle": "Export practice log",
+  "@logbookExportTitle": {
+    "description": "Logbook › Export: title of the window that saves the practice log as a spreadsheet."
+  },
+  "logbookExportRows": "Rows",
+  "@logbookExportRows": {
+    "description": "Logbook › Export: field label; what the file's rows are: every entry, or totals. Max ~12 characters."
+  },
+  "logbookExportEveryEntry": "Every entry",
+  "@logbookExportEveryEntry": {
+    "description": "Logbook › Export: option beside Rows: one row for each score on each day it was played. Keep short."
+  },
+  "logbookExportTotals": "Totals",
+  "@logbookExportTotals": {
+    "description": "Logbook › Export: option beside Rows: one row for each day, week or month, added up. Keep short."
+  },
+  "logbookExportDates": "Dates",
+  "@logbookExportDates": {
+    "description": "Logbook › Export: field label before the days the file covers. Max ~12 characters."
+  },
+  "logbookExportThisYear": "This year",
+  "@logbookExportThisYear": {
+    "description": "Logbook › Export: option beside Dates: since January 1. Keep short."
+  },
+  "logbookExportAll": "All",
+  "@logbookExportAll": {
+    "description": "Logbook › Export: option beside Dates: since the first day logged. Keep short."
+  },
+  "logbookExportFrom": "From {date}",
+  "@logbookExportFrom": {
+    "description": "Logbook › Export: button that picks the first day on a calendar.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Sep 27, 2026"
+      }
+    }
+  },
+  "logbookExportTo": "To {date}",
+  "@logbookExportTo": {
+    "description": "Logbook › Export: button that picks the last day on a calendar.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 25, 2026"
+      }
+    }
+  },
+  "logbookExportSetlists": "Setlists too",
+  "@logbookExportSetlists": {
+    "description": "Logbook › Export: switch that adds setlists to the file."
+  },
+  "logbookExportSetlistsNote": "In columns of their own: their time is already in the scores’.",
+  "@logbookExportSetlistsNote": {
+    "description": "Logbook › Export: text under 'Setlists too'. Playing a setlist also counts as playing its scores, so the two must not be added up."
+  },
+  "logbookExportFirstRows": "First rows",
+  "@logbookExportFirstRows": {
+    "description": "Logbook › Export: heading (shown in capitals) over the first rows of the file."
+  },
+  "logbookExportRowCount": "{count, plural, =0{No rows} =1{1 row} other{{count} rows}}",
+  "@logbookExportRowCount": {
+    "description": "Logbook › Export: under the file name: how many rows the file has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "161"
+      }
+    }
+  },
+  "logbookExportCsv": "Export CSV",
+  "@logbookExportCsv": {
+    "description": "Logbook › Export: button that shares the file. CSV is a file type: do not translate it. Keep short."
+  },
+  "logbookCsvNothing": "Nothing played on these days.",
+  "@logbookCsvNothing": {
+    "description": "Logbook › Export: shown in place of the first rows when the file would be empty."
+  },
+  "logbookCsvFileName": "Practice log {from} to {to}",
+  "@logbookCsvFileName": {
+    "description": "Logbook: name of the exported spreadsheet file. The dates are written 2026-12-25.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "2026-09-27"
+      },
+      "to": {
+        "type": "String",
+        "example": "2026-12-25"
+      }
+    }
+  },
+  "logbookCsvDate": "Date",
+  "@logbookCsvDate": {
+    "description": "Logbook spreadsheet: column header, the day played."
+  },
+  "logbookCsvKind": "Kind",
+  "@logbookCsvKind": {
+    "description": "Logbook spreadsheet: column header; each row says 'Score' or 'Setlist'."
+  },
+  "logbookCsvTitle": "Title",
+  "@logbookCsvTitle": {
+    "description": "Logbook spreadsheet: column header, the name of the score or setlist."
+  },
+  "logbookCsvScore": "Score",
+  "@logbookCsvScore": {
+    "description": "Logbook spreadsheet: a piece of sheet music. Column header over score titles, and the kind of a row."
+  },
+  "logbookCsvSetlist": "Setlist",
+  "@logbookCsvSetlist": {
+    "description": "Logbook spreadsheet: the kind of a row that is about a setlist."
+  },
+  "logbookCsvMinutes": "Minutes",
+  "@logbookCsvMinutes": {
+    "description": "Logbook spreadsheet: column header, minutes played."
+  },
+  "logbookCsvScoreMinutes": "Score minutes",
+  "@logbookCsvScoreMinutes": {
+    "description": "Logbook spreadsheet: column header, minutes spent on scores."
+  },
+  "logbookCsvSetlistMinutes": "Setlist minutes",
+  "@logbookCsvSetlistMinutes": {
+    "description": "Logbook spreadsheet: column header, minutes spent in setlists."
+  },
+  "logbookCsvScoreViews": "Score views",
+  "@logbookCsvScoreViews": {
+    "description": "Logbook spreadsheet: column header, how many times scores were opened."
+  },
+  "logbookCsvSetlistViews": "Setlist views",
+  "@logbookCsvSetlistViews": {
+    "description": "Logbook spreadsheet: column header, how many times setlists were opened."
+  },
+  "logbookCsvWeekStarting": "Week starting",
+  "@logbookCsvWeekStarting": {
+    "description": "Logbook spreadsheet: column header over each week's first day."
   },
   "logbookTimePlayed": "Time played",
   "@logbookTimePlayed": {

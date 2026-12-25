@@ -1,4 +1,7 @@
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/score_details/details_chips.dart';
 import 'package:encore_sheets/features/reader/score_details/details_key_field.dart';
 import 'package:encore_sheets/features/reader/score_details/details_property_parts.dart';
@@ -9,6 +12,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
+import '../../midi/fake_midi_backend.dart';
 
 /// Values fields are typed into on a desktop (on a touchscreen they open
 /// a picker sheet, see values_field_test.dart).
@@ -251,6 +255,68 @@ void main() {
       find.descendant(of: row, matching: find.text('Edit categories…')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a field opened while typing in another gets the typing', (
+    tester,
+  ) async {
+    final score = await pump(tester, const Size(820, 1180));
+    addTearDown(() => Library.shared.update(score));
+    final duration = find.descendant(
+      of: find.ancestor(
+        of: find.text('DURATION'),
+        matching: find.byType(DetailsTile),
+      ),
+      matching: find.byType(TextField),
+    );
+    bool typing(Finder field) =>
+        tester.widget<TextField>(field).focusNode!.hasFocus;
+    Finder fieldIn(Type type) => find.descendant(
+      of: find.byType(type),
+      matching: find.byType(TextField),
+    );
+
+    await tester.showKeyboard(duration);
+    await tester.pump();
+    expect(typing(duration), isTrue);
+    await tester.tap(find.byTooltip('Rename'));
+    await tester.pumpAndSettle();
+    expect(typing(fieldIn(DetailsTitle)), isTrue);
+    expect(typing(duration), isFalse);
+
+    await tester.showKeyboard(duration);
+    await tester.pump();
+    await tester.tap(find.byType(DetailsKeyField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Other…'));
+    await tester.pumpAndSettle();
+    expect(typing(fieldIn(DetailsKeyField)), isTrue);
+    expect(typing(duration), isFalse);
+  });
+
+  testWidgets('MIDI that a sync brings shows, and is what then changes', (
+    tester,
+  ) async {
+    final hub = MidiHub.shared;
+    MidiHub.shared = MidiHub(FakeMidiBackend.new);
+    addTearDown(() => MidiHub.shared = hub);
+    final score = await pump(tester, const Size(820, 1180));
+    await tester.tap(find.text('MIDI'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing yet'), findsOneWidget);
+
+    MidiHub.shared.scores[score.id] = ScoreMidi(
+      messages: [const MidiMessage(MidiKind.programChange, value: 48)],
+    );
+    Library.shared.syncApplied();
+    await tester.pumpAndSettle();
+    expect(find.text('Program change · ch 1 · 48'), findsOneWidget);
+
+    await tester.tap(find.text('Add message'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Control change'));
+    await tester.pumpAndSettle();
+    expect(MidiHub.shared.of(score.id).messages, hasLength(2));
   });
 
   testWidgets('a duration that can’t be read keeps the one before', (

@@ -39,6 +39,39 @@ abstract final class PracticeMix {
     };
   }
 
+  /// The saved [player] section with [r] back in it, as `putBack` does to
+  /// an open score's.
+  static Map<String, Object?> withTake(
+    Map<String, Object?> player,
+    RemovedTake r,
+  ) {
+    List<String> list(String key) =>
+        ((player[key] as List?) ?? const []).cast<String>();
+    final order = r.orderedIn(list('order'));
+    final current = player['current'];
+    return {
+      ...player,
+      if (r.volume case final v?)
+        'volumes': {...?(player['volumes'] as Map?), r.key: v},
+      if (r.start case final s?)
+        'starts': {...?(player['starts'] as Map?), r.key: s.inMilliseconds},
+      if (r.loops.isNotEmpty)
+        'loops': [
+          ...?(player['loops'] as List?),
+          for (final l in r.loops) l.toJson(),
+        ],
+      if (order.isNotEmpty) 'order': order,
+      if (r.played) ...{
+        'current': current == null || current == r.instead ? r.key : current,
+        'on': [
+          for (final k in list('on'))
+            if (k != r.instead) k,
+          r.key,
+        ],
+      },
+    };
+  }
+
   /// Takes in a [player] section. What was ticked then is returned, though
   /// only what's here is ticked now; null if nothing was saved.
   static Set<String>? restore(Map<String, Object?>? player, ScoreAudio a) {

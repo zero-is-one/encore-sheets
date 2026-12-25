@@ -38,8 +38,11 @@ extension AudioTrackLoopAndCues on AudioTrack {
   void setLoopEnd(Duration at) {
     if (!hasLoopPoints) return;
     final first = _clamp(loopA! + AudioTrack.minLoop);
+    final inside = looping && position >= loopA! && position < loopB!;
     loopB = at < first ? first : _clamp(at);
     _times = 1;
+    // The play head never gets to an end that's behind it.
+    if (inside && position >= loopB!) seek(loopA!);
     _changed();
   }
 
@@ -108,8 +111,10 @@ extension AudioTrackLoopAndCues on AudioTrack {
   /// calls this on each page turn; it only counts while playing with
   /// [turnPages] on, for a page with no cue yet, and not a turn made by
   /// following cues (Two pages may show an earlier page than the cue's).
+  /// Nor one made in the loop's rest, when the audio is nowhere.
   void addCue(int page) {
     if (!turnPages || !playing || _following || !linked) return;
+    if (_restLeft > Duration.zero) return;
     if (cues.any((c) => c.page == page)) return;
     final lead = now.lead;
     final at = now.within(lead, position);

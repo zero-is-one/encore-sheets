@@ -5,6 +5,7 @@ import '../../core/library/earlier_versions.dart';
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
 import '../../core/widgets/app_toast.dart';
+import '../reader/marks/bookmark_items.dart';
 
 /// Says that [score] is in the Trash, so it can't be changed, with Recover.
 void showInTrashToast(OverlayState overlay, Score score) {
@@ -13,7 +14,7 @@ void showInTrashToast(OverlayState overlay, Score score) {
     overlay,
     l10n.scoreInTrash,
     action: l10n.trashRecover,
-    onAction: () => Library.shared.recover(score.id),
+    onAction: () => recoverScore(score.id),
   );
 }
 

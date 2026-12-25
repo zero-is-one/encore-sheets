@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/library/earlier_versions.dart';
 import '../../core/models/relative_time.dart';
 import '../../core/sample_data/sample_library.dart';
+import '../reader/marks/bookmark_items.dart';
 
 /// A trashed score and how many days ago it was deleted.
 typedef TrashItem = ({Score score, int daysAgo, int daysLeft});
@@ -89,7 +90,7 @@ class Trash extends ChangeNotifier {
   void add(Iterable<Score> scores) =>
       _library.trashScores([for (final s in scores) s.id]);
 
-  void recover(Score s) => _library.recover(s.id);
+  void recover(Score s) => recoverScore(s.id);
 
   void recoverSetlist(Setlist l) => _library.recoverSetlist(l.id);
 

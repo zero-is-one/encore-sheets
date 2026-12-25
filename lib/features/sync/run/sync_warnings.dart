@@ -61,7 +61,8 @@ List<SyncWarning> warningsFor(
 }) {
   final out = <SyncWarning>[
     if (options.doesMore) const SyncWarning(SyncWarningKind.doesMore),
-    if (peer.isNew) const SyncWarning(SyncWarningKind.newFolder),
+    if (peer.isNew && options.direction != SyncDirection.toThis)
+      const SyncWarning(SyncWarningKind.newFolder),
   ];
   final offset = peer.clockOffset;
   if (offset != null &&

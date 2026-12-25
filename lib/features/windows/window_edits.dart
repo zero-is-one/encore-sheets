@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../core/library/library.dart';
 import '../reader/display_modes.dart';
 import '../reader/marks/bookmark_import.dart';
+import '../reader/marks/piece_pages.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/marks/score_marks_json.dart';
 import '../reader/settings/prefs_store.dart';
@@ -189,6 +190,46 @@ Map<String, Object?>? applyWindowEdit(Map<Object?, Object?> message) {
       return marksUpdate(marks, score.uid);
   }
   return null;
+}
+
+/// Edit [m] of a score's notes or bookmarks, on the pages a sync has moved
+/// its own to since ([order], as in [ScoreMarks.remapPages]).
+Map<Object?, Object?> movedEdit(Map<Object?, Object?> m, List<int?> order) {
+  switch (m['type']) {
+    case WindowEdit.notes:
+      List<Object?> follow(Object? list) {
+        final notes = _notes(list);
+        ScoreNotes.followPages(notes, ScoreMarks.newPages(order));
+        return [for (final n in notes) n.toJson()];
+      }
+      return {...m, 'was': follow(m['was']), 'notes': follow(m['notes'])};
+    case WindowEdit.bookmarks:
+      // Those on deleted pages go, as here.
+      Map<int, Object?> follow(Object? list) => {
+        for (final (i, b) in ((list as List?) ?? const []).map(_map).indexed)
+          if (movedRange(
+                b['start']! as int,
+                (b['end'] ?? b['start'])! as int,
+                order,
+              )
+              case final at?)
+            i: {...b, 'start': at.start, if (b['end'] != null) 'end': at.end},
+      };
+      final now = follow(m['bookmarks']);
+      final left = [...now.keys];
+      return {
+        ...m,
+        'was': [...follow(m['was']).values],
+        'bookmarks': [...now.values],
+        if (m['songbook'] case final List<Object?> rows)
+          'songbook': [
+            for (final r in rows.map(_map))
+              if (now.containsKey(r['index']))
+                {...r, 'index': left.indexOf(r['index']! as int)},
+          ],
+      };
+  }
+  return m;
 }
 
 IndexRow _row(Map<String, Object?> r) => (

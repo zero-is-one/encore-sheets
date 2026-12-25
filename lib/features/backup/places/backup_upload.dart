@@ -61,8 +61,8 @@ bool _leftOut(String path) =>
 /// Whether [path] is a recording or practice track.
 bool isAudioFile(String path) => BackupContents.isAudio(path);
 
-/// The files at [paths], gone from this device, as this library's newest
-/// copy in [folder] has them.
+/// The files at [paths], gone from this device or unreadable just now, as
+/// this library's newest copy in [folder] has them.
 Future<List<BackupFile>> _lastKnown(
   BackupFolder folder,
   Set<String> paths,
@@ -89,8 +89,8 @@ Future<List<BackupFile>> _lastKnown(
 /// what goes in has been decided: a later change isn't in it.
 ///
 /// A file that can't be read is left out and counted, rather than keeping
-/// everything else from being backed up. So is a PDF that's gone, but the
-/// one in the place stays in the backup. The library itself isn't: without
+/// everything else from being backed up. So is a PDF that's gone. The one in
+/// the place stays in the backup either way. The library itself isn't: without
 /// it there's no backup. Throws a [LibraryChanged] when a file changed or
 /// went before it was in.
 Future<SavedCopy?> uploadBackup({
@@ -146,7 +146,7 @@ Future<SavedCopy?> uploadBackup({
       ];
       final source = <String, File>{};
       final stamps = <String, (int, DateTime)>{};
-      final vanished = <String>{};
+      final unread = <String>{};
       var skipped = 0;
       for (final MapEntry(key: path, value: at) in onDisk.entries) {
         if (stopped()) return null;
@@ -176,16 +176,18 @@ Future<SavedCopy?> uploadBackup({
         } on FileSystemException catch (e) {
           if (path == LibraryPack.path) rethrow;
           debugPrint('Left out of the backup: $path ($e)');
-          // Gone since it was listed: as one that was gone already.
-          if (pdfs.contains(path) && !f.existsSync()) {
-            vanished.add(path);
+          // Gone since it was listed, or held by another program: as one
+          // that was gone already.
+          if (pdfs.contains(path) ||
+              (!path.endsWith('.json') && f.existsSync())) {
+            unread.add(path);
           } else {
             skipped++;
           }
         }
         lock.touch();
       }
-      final gone = pdfs.difference({...onDisk.keys})..addAll(vanished);
+      final gone = pdfs.difference({...onDisk.keys})..addAll(unread);
       if (gone.isNotEmpty) {
         skipped += gone.length;
         files.addAll(await _lastKnown(folder, gone));
@@ -228,7 +230,7 @@ Future<SavedCopy?> uploadBackup({
             }
             if (changed()) {
               // Edited while it uploaded: that content isn't this hash's.
-              await folder.drive.delete(at);
+              await folder.drive.deleteAll(at);
               throw LibraryChanged(f.path);
             }
           }

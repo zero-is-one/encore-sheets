@@ -387,6 +387,22 @@ void main() {
     expect(utf8.decode(track!.content), 'old');
   });
 
+  test('the copy before a restore holds what a score window hands over as '
+      'it closes', () async {
+    final zip = await Backups.create(full: true);
+    Backups.beforeReplacing = () async =>
+        AppStorage.write('practice/1', {'notes': 'typed in the window'});
+    addTearDown(() => Backups.beforeReplacing = null);
+    await Backups.restore(zip);
+    Backups.beforeReplacing = null;
+    expect(AppStorage.read('practice/1'), isNull);
+
+    final before = (await Backups.snapshots()).single;
+    expect(before.reason, Backups.beforeRestore);
+    await Backups.restoreFile(before.file);
+    expect(AppStorage.read('practice/1')?['notes'], 'typed in the window');
+  });
+
   test('an older safety copy, with every recording, still restores', () async {
     final f = AppStorage.file('audio/1/take.m4a')
       ..createSync(recursive: true)

@@ -1,28 +1,36 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:just_audio/just_audio.dart';
+import 'package:encore_sheets/core/audio/file_player.dart';
 
-/// A player that does what it's told at once, says so a moment later, and
-/// goes on with the (test's) time.
-class FakePlayer extends Fake implements AudioPlayer {
+/// A player that does what it's told at once, and goes on with the (test's)
+/// time.
+class FakePlayer implements FilePlayer {
   FakePlayer(this.length);
 
-  final Duration length;
-  final _states = StreamController<PlayerState>.broadcast();
+  @override
+  Duration length;
+  final _changes = StreamController<void>.broadcast();
   final seeks = <Duration>[];
 
   /// Its file isn't there.
   bool gone = false;
 
+  /// Loading waits for this.
+  Completer<void>? held;
+
   double rate = 1;
   double loud = 1;
+  double pitch = 1;
   Duration _at = Duration.zero;
   DateTime _since = clock.now();
   bool _playing = false;
 
-  void _report(ProcessingState s) => _states.add(PlayerState(_playing, s));
+  /// The file turns out to be [to] long as it's opened.
+  void measured(Duration to) {
+    length = to;
+    _changes.add(null);
+  }
 
   /// Moves it to [at] without anyone asking: drift.
   void slip(Duration at) {
@@ -34,73 +42,80 @@ class FakePlayer extends Fake implements AudioPlayer {
   void system({required bool plays}) {
     slip(position);
     _playing = plays;
-    _report(ProcessingState.ready);
+    _changes.add(null);
+  }
+
+  /// The rest of its file can't be read: it stands still.
+  void breakOff() {
+    slip(position);
+    broken = true;
+    _changes.add(null);
   }
 
   void complete() {
     slip(length);
-    _report(ProcessingState.completed);
+    _changes.add(null);
   }
+
+  @override
+  bool broken = false;
 
   @override
   bool get playing => _playing;
 
   /// Heard right now.
-  bool get sounding => playing && position < length;
+  bool get sounding => playing && !broken && position < length;
 
   @override
   Duration get position {
-    final at = _playing ? _at + clock.now().difference(_since) * rate : _at;
+    final at = _playing && !broken
+        ? _at + clock.now().difference(_since) * rate
+        : _at;
     return at > length ? length : at;
   }
 
   @override
-  ProcessingState get processingState =>
-      position >= length ? ProcessingState.completed : ProcessingState.ready;
+  bool get completed => !broken && position >= length;
 
   @override
-  Stream<PlayerState> get playerStateStream => _states.stream;
+  Stream<void> get changes => _changes.stream;
 
   @override
-  Future<Duration?> setFilePath(
-    String filePath, {
-    Duration? initialPosition,
-    bool preload = true,
-    dynamic tag,
-  }) async => gone ? throw Exception('no file') : length;
-
-  @override
-  Future<void> seek(Duration? position, {int? index}) async {
-    seeks.add(position!);
-    slip(position);
-    _report(ProcessingState.buffering);
-    await Future<void>.delayed(Duration.zero);
-    _report(ProcessingState.ready);
+  Future<Duration> load(String path, {Duration? known}) async {
+    await held?.future;
+    broken = false;
+    if (gone) throw Exception('no file');
+    return length;
   }
 
   @override
-  Future<void> play() async {
+  void seek(Duration to) {
+    seeks.add(to);
+    slip(to);
+  }
+
+  @override
+  void play() {
     slip(position);
     _playing = true;
-    _report(ProcessingState.ready);
   }
 
   @override
-  Future<void> pause() async {
-    if (!_playing) return;
+  void pause() {
     slip(position);
     _playing = false;
-    _report(ProcessingState.ready);
   }
 
   @override
-  Future<void> setSpeed(double speed) async {
+  void setSpeed(double speed) {
     slip(position);
     rate = speed;
   }
 
   @override
-  Future<void> setVolume(double volume) async => loud = volume;
+  void setVolume(double volume) => loud = volume;
   @override
-  Future<void> setPitch(double pitch) async {}
+  void setPitch(double to) => pitch = to;
+  @override
+  Future<void> dispose() async {}
 }

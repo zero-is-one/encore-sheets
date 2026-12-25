@@ -47,6 +47,8 @@ extension on LocalApplier {
         ScoreSection.display || ScoreSection.audio || document => s,
       }.stamped([section], v.at.toLocal());
     }
+    // The details bring the zooms as they were.
+    if (existing != null && op.order != null) _followZooms(s.id, op.order!);
     if (existing == null) {
       // The parts it came without are as good as never set here: the first
       // sync that takes them in must not find them newer.
@@ -93,9 +95,25 @@ extension on LocalApplier {
   /// [order] says ([PutScore.order]): the page turns of its other
   /// recordings, and pieces of it in the Trash.
   void _follow(Score s, List<int?> order) => SectionStamper.quietlySync(() {
+    _moved[s.id] = order;
     PracticeCues.remapPages(s.id, order);
     if (!s.isItem) moveTrashedPieces(s, order);
   });
+
+  /// As [_follow], for the page zooms of score [id].
+  void _followZooms(int id, List<int?> order) {
+    final marks = AppStorage.read('marks/$id');
+    if (marks == null || !ownMarks.any((k) => marks[k] is Map)) return;
+    SectionStamper.writeSynced('marks/$id', {
+      ...marks,
+      for (final k in ownMarks)
+        if (marks[k] case final Map<Object?, Object?> zooms)
+          k: {
+            for (final (i, was) in order.indexed)
+              if (was != null) '$i': ?zooms['$was'],
+          },
+    });
+  }
 
   /// [s] with document [v].
   Future<Score> _document(Score s, SectionValue v) async {
@@ -166,7 +184,7 @@ extension on LocalApplier {
 
   /// Deletes [target], which may be the PDF in the reader: Windows doesn't
   /// delete a file that's open, so the reader lets go of it then, until
-  /// [_refresh].
+  /// [_refresh], and if that's not enough the score windows close.
   Future<void> _deleteOpen(File target) async {
     for (var tries = 0; ; tries++) {
       try {
@@ -174,9 +192,11 @@ extension on LocalApplier {
         return;
       } on FileSystemException catch (e) {
         // ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION.
-        if (tries == 20 || !const {32, 33}.contains(e.osError?.errorCode)) {
+        if (tries == 40 || !const {32, 33}.contains(e.osError?.errorCode)) {
           rethrow;
         }
+        // Still open: a score window has it, and opens its PDFs itself.
+        if (tries == 20) await Backups.beforeReplacing?.call();
         if (_reopen == null) {
           _reopen = OpenDocuments.close();
           PageTextIndex.performing(this, true);
@@ -264,6 +284,10 @@ extension on LocalApplier {
     for (final k in practiceDetailKeys) {
       if (practice?[k] case final v?) {
         doc[k] = v;
+      } else if (k == 'tuner' && doc[k] != null) {
+        // Put back to how it starts out. With none, the score would take
+        // this device's last tuning.
+        doc[k] = startTuner(out.keySignature);
       } else {
         doc.remove(k);
       }

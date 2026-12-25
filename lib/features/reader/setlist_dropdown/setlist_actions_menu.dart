@@ -28,7 +28,9 @@ class SetlistActionsMenu extends StatelessWidget {
   static const height = 300.0;
 
   final String name;
-  final VoidCallback onAddScores;
+
+  /// No item without it: the setlist was deleted.
+  final VoidCallback? onAddScores;
   final VoidCallback? onNewTab;
   final VoidCallback? onNewWindow;
   final VoidCallback onDuplicate;
@@ -69,11 +71,12 @@ class SetlistActionsMenu extends StatelessWidget {
             ),
           ),
           const RowMenuDivider(),
-          RowMenuItem(
-            icon: TablerIcons.music_plus,
-            label: l10n.setlistAddScores,
-            onTap: onAddScores,
-          ),
+          if (onAddScores case final add?)
+            RowMenuItem(
+              icon: TablerIcons.music_plus,
+              label: l10n.setlistAddScores,
+              onTap: add,
+            ),
           if (onNewTab case final tab?)
             RowMenuItem(
               icon: TablerIcons.browser_plus,

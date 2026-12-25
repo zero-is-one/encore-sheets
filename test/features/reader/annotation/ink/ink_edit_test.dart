@@ -70,7 +70,22 @@ void main() {
       _stamp(const Offset(0.4, 0.5), 30),
       _stamp(const Offset(0.6, 0.5), 30),
     ];
-    final (all, copies) = duplicateChosen(items, {1}, const Offset(0.1, 0));
+    final (far, _) = duplicateChosen(
+      items,
+      {1},
+      const Offset(5, 5),
+      aspect: 0.75,
+    );
+    final middle = far.last.boundsOn(0.75).center;
+    expect(middle.dx, lessThanOrEqualTo(1.0001));
+    expect(middle.dy, lessThanOrEqualTo(1.0001));
+
+    final (all, copies) = duplicateChosen(
+      items,
+      {1},
+      const Offset(0.1, 0),
+      aspect: 0.75,
+    );
     expect(all, hasLength(3));
     expect(copies, {2});
     expect(all[2].points.single.dx, closeTo(0.7, 1e-9));

@@ -9,6 +9,7 @@ import 'package:just_waveform/just_waveform.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/audio/audio_engine.dart';
+import '../../../../core/audio/playable_file.dart';
 import 'one_at_a_time.dart';
 
 /// How loud a file is all the way through: [perSecond] values a second,
@@ -59,12 +60,13 @@ class WaveShapes extends ChangeNotifier {
     );
     final kept = File('$dir${Platform.pathSeparator}encore_wave_$id');
     if (kept.existsSync()) return kept.readAsBytes();
+    final plays = await PlayableFile.of(path);
     final heard = Platform.isWindows
         ? await AudioEngine.shared.loudness(
-            path,
+            plays,
             math.max(1, length.inMilliseconds * perSecond ~/ 1000),
           )
-        : await _peaks(file, File('${kept.path}.part'));
+        : await _peaks(File(plays), File('${kept.path}.part'));
     if (heard == null || heard.isEmpty) return null;
     final shape = scaled(heard);
     await kept.writeAsBytes(shape);

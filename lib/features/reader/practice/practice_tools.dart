@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:record/record.dart' show RecordState;
 
+import '../../../core/audio/audio_engine.dart';
 import '../../../core/storage/app_storage.dart';
 import 'audio/mic.dart';
 import 'audio/pitch.dart';
-import 'audio/sound.dart';
 import 'audio/wav.dart';
 import 'audio_library.dart';
 import 'audio_track.dart';
@@ -56,11 +56,9 @@ class PracticeTools extends ChangeNotifier with ReferenceTone {
       audio
         ..newTakePath = (() => PracticeStore.newTakePath(id))
         ..deleteFile = PracticeStore.deleteTakeFile
-        ..putBackClosed = (take, at, cues) {
-          final open = _open[id]?.audio;
-          open == null
-              ? PracticeStore.putBackTake(id, take, at, cues)
-              : open.putBack(take, at, cues);
+        ..putBackClosed = (r) => switch (_open[id]?.audio) {
+          final open? => open.putBack(r),
+          null => PracticeStore.putBackTake(id, r),
         };
       freshMetronome = metronome.toJson();
       freshTuner = tunerJson();
@@ -252,6 +250,9 @@ class PracticeTools extends ChangeNotifier with ReferenceTone {
       ? Tuning.last
       : Tuning.standard;
 
+  /// [referencePitch] was picked for this score, not just started on.
+  bool _tuned = false;
+
   /// The note the tuner last heard, as it sounds (a MIDI number; null
   /// before anything is heard).
   int? heardMidi;
@@ -299,17 +300,20 @@ class PracticeTools extends ChangeNotifier with ReferenceTone {
     return (steps[m[1]!.toUpperCase()]! + shift) % 12;
   }
 
-  /// Tuner settings saved with a score, as JSON.
+  /// Tuner settings saved with a score, as JSON. The standard tuning is
+  /// marked when it was picked: sync takes it for none set otherwise.
   Map<String, Object?> tunerJson() => {
     'reference': referencePitch,
     'note': toneNote,
     'octave': toneOctave,
     'fifth': toneFifth,
+    if (_tuned && referencePitch == Tuning.standard) 'set': true,
   };
 
   /// Restores settings saved by [tunerJson].
   void restoreTuner(Map<String, Object?> j) {
     referencePitch = Tuning.clamp((j['reference'] as int?) ?? referencePitch);
+    _tuned = j['set'] == true;
     toneNote = ((j['note'] as int?) ?? toneNote).clamp(0, 11);
     toneOctave = ((j['octave'] as int?) ?? toneOctave).clamp(2, 6);
     toneFifth = (j['fifth'] as bool?) ?? toneFifth;
@@ -333,10 +337,11 @@ class PracticeTools extends ChangeNotifier with ReferenceTone {
   }
 
   /// Plays page buttons' pitches.
-  final _piano = Sound();
+  PlayingSound? _note;
 
   void setReferencePitch(int value) {
     referencePitch = Tuning.clamp(value);
+    _tuned = true;
     // Scores without a tuning of their own start on it.
     if (scoreId != null) Tuning.setLast(referencePitch);
     toneChanged();
@@ -371,7 +376,7 @@ class PracticeTools extends ChangeNotifier with ReferenceTone {
     // Turned off again, or closed, while the microphone opened.
     if (!_earWanted || _disposed) return;
     listening = _earWanted = ok;
-    micDenied = !ok && Sound.available;
+    micDenied = !ok && AudioEngine.available;
     notifyListeners();
   }
 
@@ -398,12 +403,17 @@ class PracticeTools extends ChangeNotifier with ReferenceTone {
   /// Plays [note] ("C4", "F♯5", "Bb3"), for a page button's pitch.
   void playNote(String note) {
     if (midiOfNote(note) case final midi?) {
-      unawaited(
-        _piano.playBytes(
-          pianoNote(midiHz(midi, a4: referencePitch.toDouble())),
-        ),
-      );
+      unawaited(_playNote(midiHz(midi, a4: referencePitch.toDouble())));
     }
+  }
+
+  Future<void> _playNote(double hz) async {
+    final e = AudioEngine.shared;
+    final note = await e.load(('note', hz), () => pianoNote(hz));
+    if (note == null || _disposed) return;
+    // One at a time.
+    e.fadeOut(_note, const Duration(milliseconds: 30));
+    _note = e.play(note);
   }
 
   @override
@@ -436,7 +446,7 @@ class PracticeTools extends ChangeNotifier with ReferenceTone {
     audio.dispose();
     unawaited(_ear.dispose());
     disposeTone();
-    unawaited(_piano.dispose());
+    AudioEngine.shared.fadeOut(_note, const Duration(milliseconds: 30));
     super.dispose();
   }
 }

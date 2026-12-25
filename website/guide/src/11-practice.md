@@ -49,7 +49,7 @@ Turn on **Play the fifth too**, at the bottom, to hear the note a fifth above al
 Tick what you want to hear. **Together** plays everything ticked at once, each with its own volume beside it: a piano part and your own recording, say. **One after another** plays it in the order of the list: the ticks turn into numbers, and you drag a row by its grip to move it. The bar at the top then shows a block for each, and the skip button goes on to the next.
 
 - Tap the bar, or drag along it, to play from there.
-- **Speed** slows the audio down to 25% or speeds it up to 200% without changing its pitch, and **Pitch** moves it up to 12 semitones each way (not on Windows). Tap the number for fine tuning and quick speeds. Both count for everything that plays.
+- **Speed** slows the audio down to 25% or speeds it up to 200% without changing its pitch, and **Pitch** moves it up to 12 semitones each way. Tap the number for fine tuning and quick speeds. Both count for everything that plays.
 - The **⋯** on a row renames it, shares the file, uses it with other scores, or removes it from this one. Removing a recording you haven't saved to the library deletes it; tap **Undo** in the message to bring it back. Audio you imported stays in your audio library: delete what no score uses in [Settings › Storage](#settings).
 
 ### Loop a passage

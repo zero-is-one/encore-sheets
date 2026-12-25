@@ -11,7 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../engine/sides.dart' show score, snap, t;
 
 class _Peer extends SyncPeer {
-  _Peer({this.hasTrash = true, this.clockOffset});
+  _Peer({this.hasTrash = true, this.clockOffset, this.isNew = false});
+
+  @override
+  final bool isNew;
 
   @override
   final bool hasTrash;
@@ -84,6 +87,20 @@ void main() {
     final w = warnings(plan).single;
     expect(w.kind, SyncWarningKind.replacedInk);
     expect((w.side, w.count), (SyncSide.there, 2));
+  });
+
+  test('an empty folder is offered this library only when it may get it', () {
+    List<SyncWarningKind> asked(SyncDirection direction) => [
+      for (final w in warnings(
+        SyncPlan(),
+        peer: _Peer(isNew: true),
+        options: SyncOptions(direction: direction),
+      ))
+        w.kind,
+    ];
+    expect(asked(SyncDirection.twoWay), [SyncWarningKind.newFolder]);
+    expect(asked(SyncDirection.toOther), [SyncWarningKind.newFolder]);
+    expect(asked(SyncDirection.toThis), isEmpty);
   });
 
   test('the clocks only matter when they decide something', () {

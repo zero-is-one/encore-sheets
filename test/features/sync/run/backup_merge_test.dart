@@ -70,6 +70,52 @@ void main() {
     expect(codaOf(s.id), 2);
   });
 
+  test('the oldest snapshot can be merged when there are as many as are '
+      'kept, and stays', () async {
+    await d.on('a');
+    final s = await d.import();
+    final oldest = await d.snapshot();
+    // It holds the PDF this device lacks by then, so it's read as it runs.
+    final withPdf = File('${d.tmp.path}/backup.zip');
+    await Backups.writeFull(withPdf);
+    withPdf.copySync(oldest.path);
+    for (var i = 1; i < Backups.keepSnapshots; i++) {
+      await d.snapshot();
+    }
+    final all = [for (final s in await Backups.snapshots()) s.file.path];
+    expect(all, hasLength(Backups.keepSnapshots));
+    await d.repage(s, Devices.music(200));
+
+    await d.merge(oldest);
+    expect(d.pdfOf(d.score).readAsBytesSync(), Devices.music(251));
+    expect(oldest.existsSync(), isTrue);
+    final now = [for (final s in await Backups.snapshots()) s.file.path];
+    expect(now, containsAll(all));
+    expect(now, hasLength(Backups.keepSnapshots + 1));
+
+    // It takes its turn once it isn't used.
+    await d.snapshot();
+    expect(oldest.existsSync(), isFalse);
+    expect(await Backups.snapshots(), hasLength(Backups.keepSnapshots));
+  });
+
+  test('a snapshot that can’t be deleted holds up no new one', () async {
+    await d.on('a');
+    await d.import();
+    final oldest = await d.snapshot();
+    for (var i = 1; i < Backups.keepSnapshots; i++) {
+      await d.snapshot();
+    }
+    final open = oldest.openSync();
+    try {
+      await d.snapshot();
+    } finally {
+      open.closeSync();
+    }
+    await d.snapshot();
+    expect(await Backups.snapshots(), hasLength(Backups.keepSnapshots));
+  });
+
   test('a backup damaged since it was made is not merged', () async {
     await d.on('a');
     final s = await d.import();

@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
+import '../../core/models/score.dart';
 import '../../core/storage/backup.dart';
+import '../../core/storage/edit_hold.dart';
 import '../../core/unsaved_work.dart';
 import '../../core/widgets/app_toast.dart';
 import '../reader/display_modes.dart';
@@ -17,6 +19,13 @@ import 'window_edits.dart';
 /// The main app's port, as score windows look it up.
 @visibleForTesting
 const mainPortName = 'encore.main';
+
+typedef _WindowEdit = ({
+  SendPort from,
+  Map<Object?, Object?> edit,
+  int? score,
+  Library library,
+});
 
 /// How score windows hand the main app the edits they can't save
 /// themselves (bookmarks, practice notes, and the Display card: see [WindowEdit]).
@@ -45,6 +54,29 @@ abstract final class ScoreWindowLink {
   /// The score windows that said hello, and haven't said goodbye.
   static final _windows = <SendPort>{};
 
+  /// The scores (ids, in [_library]) the windows named, by window and the
+  /// uid it knows: a first sync may give a score the uid it has on another
+  /// device, and a window that's open goes on with the old one.
+  static final _named = <(SendPort, String), int>{};
+  static Library? _library;
+
+  /// The page changes ([ScoreMarks.onReread]) each window was told of and
+  /// hasn't followed yet, in order: what arrives from it is still for the
+  /// pages before those.
+  static final _toFollow = <SendPort, List<Map<int, List<int?>>>>{};
+
+  /// The score window [from] means by [uid].
+  static Score? _scoreOf(SendPort from, Object? uid) {
+    if (uid is! String) return null;
+    final library = Library.shared;
+    if (!identical(_library, library)) _named.clear();
+    _library = library;
+    final id = _named[(from, uid)] ?? library.scoreByUid(uid)?.id;
+    if (id == null) return null;
+    _named[(from, uid)] = id;
+    return library.tryById(id);
+  }
+
   /// The main app starts taking score windows' edits.
   static void listen() {
     if (_main != null) return;
@@ -59,11 +91,27 @@ abstract final class ScoreWindowLink {
     ScoreMarks.onSaved = (marks) {
       if (_windows.isEmpty) return;
       final uid = Library.shared.tryById(marks.id)?.uid ?? '';
-      if (uid.isNotEmpty) _tell(marksUpdate(marks, uid));
+      if (uid.isEmpty) return;
+      final update = marksUpdate(marks, uid);
+      _tell(update);
+      if (!identical(_library, Library.shared)) return;
+      for (final MapEntry(key: (window, name), value: id) in _named.entries) {
+        if (id != marks.id || name == uid) continue;
+        window.send({...update, 'uid': name});
+      }
     };
     // After a sync or a restore, a window asks for the marks it holds.
-    ScoreMarks.onReread = () {
-      _tell({'type': 'reread'});
+    ScoreMarks.onReread = (moved) {
+      // The edits held so far are for the pages as they were.
+      for (final (i, e) in _held.indexed) {
+        if (moved[e.score] case final order?) {
+          _held[i] = _edit(e.from, movedEdit(e.edit, order), e.score);
+        }
+      }
+      for (final w in _windows) {
+        (_toFollow[w] ??= []).add(moved);
+      }
+      _tell({'type': 'reread', 'moved': moved});
       if (_windows.isNotEmpty) _tell(displayEdit());
     };
     DisplayModes.relay = () {
@@ -90,11 +138,13 @@ abstract final class ScoreWindowLink {
   /// The app is closing: the windows hand over what's being typed in them,
   /// to be saved with the rest. One that doesn't answer is soon given up.
   static Future<void>? _takeTyped() {
-    if (_windows.isEmpty) return null;
+    if (_windows.isEmpty) return _applying;
     final answers = _answers ??= Completer<void>();
     _asked.addAll(_windows);
     _tell({'type': 'handOver'});
-    return answers.future.timeout(const Duration(seconds: 1), onTimeout: () {});
+    return answers.future
+        .timeout(const Duration(seconds: 1), onTimeout: () {})
+        .then((_) => _applying);
   }
 
   static void _handedOver(SendPort window) {
@@ -119,6 +169,9 @@ abstract final class ScoreWindowLink {
     _windows.clear();
     _asked.clear();
     _answers = null;
+    _held.clear();
+    _named.clear();
+    _toFollow.clear();
     UnsavedWork.closers.remove(_takeTyped);
     Backups.beforeReplacing = null;
     ScoreMarks.onSaved = null;
@@ -135,26 +188,81 @@ abstract final class ScoreWindowLink {
         return;
       case 'bye':
         _windows.remove(from);
+        _named.removeWhere((name, _) => name.$1 == from);
+        _toFollow.remove(from);
         _handedOver(from);
         return;
       case 'handed':
         _handedOver(from);
         return;
+      case 'followed':
+        _toFollow[from]?.removeAt(0);
+        return;
       case 'ask':
-        final score = Library.shared.scoreByUid(m['uid'] as String? ?? '');
-        if (score != null) {
-          from.send(marksUpdate(ScoreMarks.of(score.id), score.uid));
-        }
+        unawaited(_answer(from, m['uid'], _scoreOf(from, m['uid'])?.id));
         return;
     }
     _windows.add(from);
+    final score = _scoreOf(from, m['uid'])?.id;
+    var now = m;
+    for (final moved in _toFollow[from] ?? const <Map<int, List<int?>>>[]) {
+      if (moved[score] case final order?) now = movedEdit(now, order);
+    }
+    final edit = _edit(from, now, score);
+    if (!EditHold.on && _applying == null) return _apply(edit);
+    // A sync is writing: it would go over the edit, or the edit over what
+    // just came.
+    from.send({'type': 'held', 'seq': m['seq']});
+    _held.add(edit);
+    _applying ??= _applyHeld();
+  }
+
+  /// Edit [edit] of window [from], and the score it's of (its id in
+  /// [library]): by the time it's saved the window may be gone, or the
+  /// score have another uid.
+  static _WindowEdit _edit(
+    SendPort from,
+    Map<Object?, Object?> edit,
+    int? score,
+  ) => (from: from, edit: edit, score: score, library: Library.shared);
+
+  /// Sends window [window] the marks of [score], which it knows as [uid]:
+  /// not those a sync is writing before it's told of their pages.
+  static Future<void> _answer(SendPort window, Object? uid, int? score) async {
+    if (EditHold.on) await EditHold.over;
+    if (score == null || Library.shared.tryById(score) == null) return;
+    window.send(marksUpdate(ScoreMarks.of(score), uid! as String));
+  }
+
+  /// Edits that wait until a sync has written its changes, in order.
+  static final _held = <_WindowEdit>[];
+
+  /// Under way while there are any.
+  static Future<void>? _applying;
+
+  static Future<void> _applyHeld() async {
+    while (_held.isNotEmpty) {
+      await EditHold.over;
+      if (_held.isEmpty) break;
+      _apply(_held.removeAt(0));
+    }
+    _applying = null;
+  }
+
+  static void _apply(_WindowEdit e) {
+    final (:from, edit: m, :score, :library) = e;
     Map<String, Object?>? saved;
+    final uid = m['uid'];
     try {
-      saved = applyWindowEdit(m);
+      // Another library may have another score with that id.
+      final now = score != null && identical(library, Library.shared)
+          ? library.tryById(score)
+          : null;
+      saved = applyWindowEdit({...m, 'uid': now?.uid});
     } on Object catch (e) {
       debugPrint('Score window edit not saved: $e');
     }
-    from.send({...?saved, 'seq': m['seq'], 'ok': saved != null});
+    from.send({...?saved, 'uid': ?uid, 'seq': m['seq'], 'ok': saved != null});
     // (Marks go to every window as they're saved.)
     if (saved == null || saved['type'] != WindowEdit.display) return;
     for (final w in _windows) {
@@ -166,7 +274,8 @@ abstract final class ScoreWindowLink {
 
   static ReceivePort? _inbox;
   static int _seq = 0;
-  static final _pending = <int, ({String kind, Completer<bool> done})>{};
+  static final _pending =
+      <int, ({String kind, Completer<bool> done, Completer<void> held})>{};
 
   /// The display modes as the main app last had them.
   static Map<String, Object?> _display = const {};
@@ -234,12 +343,14 @@ abstract final class ScoreWindowLink {
 
   /// The window is closing: hands over a note still being typed, and waits
   /// (a while: the native window doesn't wait long either) until the main
-  /// app has what's on its way.
+  /// app has what's on its way, saved or to be.
   static Future<void> handOver() async {
     if (_inbox == null) return;
     _sendTyped();
-    await Future.wait([for (final p in _pending.values) p.done.future])
-        .timeout(const Duration(seconds: 1), onTimeout: () => const []);
+    await Future.wait([
+      for (final p in _pending.values)
+        Future.any<void>([p.done.future, p.held.future]),
+    ]).timeout(const Duration(seconds: 1), onTimeout: () => const []);
   }
 
   static void _sendTyped() {
@@ -274,8 +385,9 @@ abstract final class ScoreWindowLink {
   static String _kind(Map<Object?, Object?> m) =>
       m['type'] == WindowEdit.display ? 'display' : '${m['uid']}';
 
-  /// Hands [edit] to the main app. True once it's saved; false, with a
-  /// toast, if the main app can't be reached or can't save it.
+  /// Hands [edit] to the main app. True once it's saved (after a sync that's
+  /// writing, however long that takes); false, with a toast, if the main app
+  /// can't be reached or can't save it.
   static Future<bool> send(Map<String, Object?> edit) async {
     final main = _mainPort;
     final inbox = _inbox;
@@ -286,9 +398,13 @@ abstract final class ScoreWindowLink {
     final seq = ++_seq;
     _latest[_kind(edit)] = seq;
     final done = Completer<bool>();
-    _pending[seq] = (kind: _kind(edit), done: done);
+    final held = Completer<void>();
+    _pending[seq] = (kind: _kind(edit), done: done, held: held);
     main.send({...edit, 'seq': seq, 'inbox': inbox.sendPort});
-    final ok = await done.future.timeout(wait, onTimeout: () => false);
+    final ok = await done.future.timeout(
+      wait,
+      onTimeout: () => held.isCompleted ? done.future : false,
+    );
     _pending.remove(seq);
     if (!ok) _notSaved();
     return ok;
@@ -296,7 +412,17 @@ abstract final class ScoreWindowLink {
 
   /// The main app answered an edit (`seq`), or changed something itself.
   static void _answered(Map<Object?, Object?> m) {
-    if (m['type'] == 'reread') return ScoreMarks.loaded.forEach(_ask);
+    if (m['type'] == 'reread') {
+      final moved = m['moved']! as Map;
+      for (final marks in ScoreMarks.loaded) {
+        if (moved[marks.id] case final List<Object?> order) {
+          marks.followPages(order.cast());
+        }
+        _ask(marks);
+      }
+      _mainPort?.send({'type': 'followed', 'inbox': _inbox?.sendPort});
+      return;
+    }
     if (m['type'] == 'handOver') {
       _sendTyped();
       _mainPort?.send({'type': 'handed', 'inbox': _inbox?.sendPort});
@@ -307,6 +433,10 @@ abstract final class ScoreWindowLink {
       return;
     }
     final seq = m['seq'];
+    if (m['type'] == 'held') {
+      _pending[seq]?.held.complete();
+      return;
+    }
     if (seq is int) {
       final ok = m['ok'] == true;
       _pending.remove(seq)?.done.complete(ok);

@@ -85,6 +85,16 @@ void main() {
       expect(find.byType(DisplayModesPage), findsOneWidget);
     });
 
+    testWidgets('a name left empty stays the one before', (tester) async {
+      await open(tester);
+      for (final typed in ['G', '']) {
+        await tester.enterText(find.byType(TextField), typed);
+      }
+      await tester.pumpAndSettle();
+      expect(now()!.name, 'Gigs');
+      expect(find.widgetWithText(TextField, ''), findsOneWidget);
+    });
+
     testWidgets('it closes when the mode was deleted', (tester) async {
       await open(tester);
       received(() => DisplayModes.remove(now()!));

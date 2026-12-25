@@ -1,4 +1,7 @@
+import 'dart:collection';
+
 import 'package:encore_sheets/core/models/score_section.dart';
+import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
@@ -6,6 +9,31 @@ import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'sides.dart';
+
+/// Counts how often it's gone through as a whole.
+class _Counted extends MapBase<String, SideScore> {
+  _Counted(this._of);
+
+  final Map<String, SideScore> _of;
+  int rounds = 0;
+
+  @override
+  Iterable<String> get keys {
+    rounds++;
+    return _of.keys;
+  }
+
+  @override
+  bool containsKey(Object? key) => _of.containsKey(key);
+  @override
+  SideScore? operator [](Object? key) => _of[key];
+  @override
+  void operator []=(String key, SideScore value) => _of[key] = value;
+  @override
+  SideScore? remove(Object? key) => _of.remove(key);
+  @override
+  void clear() => _of.clear();
+}
 
 void main() {
   group('rules between options', () {
@@ -270,6 +298,19 @@ void main() {
       expect(paired('Two'), ['b2']);
       expect(paired('Three'), isEmpty);
     });
+
+    test('one with another title leaves it to the one with its title', () {
+      final p = plan(
+        snap([
+          score('a1', title: 'One', pdfHash: 'same'),
+          score('a2', title: 'Two', pdfHash: 'same'),
+        ]),
+        snap([score('b2', title: 'Two', pdfHash: 'same')]),
+      );
+      expect(p.there.ops.whereType<ReUid>().single.to, 'a2');
+      expect(p.there.ops.whereType<PutScore>().single.score.title, 'One');
+      expect(p.here.changes, 0);
+    });
   });
 
   group('tracks', () {
@@ -305,6 +346,64 @@ void main() {
       expect(r.there.scores['a']!.audio?.hash, 'h');
       expect(r.plan.here.ops, isEmpty);
     });
+
+    test('made to match a side that lost its recording, another one stays as '
+        'it is', () {
+      Map<String, Object?> take(String file, String key, int turn) => {
+        'name': 'Take $file',
+        'ms': turn,
+        key: FileRef(hash: file, size: 1).toJson(),
+        'cues': [
+          {'page': 2, 'at': turn, 'of': file},
+        ],
+      };
+      final r = sync(
+        snap([piece(take('x', 'file', 5), 1)]),
+        snap([piece(take('y', 'missing', 7), 9)]),
+        options: const SyncOptions(direction: SyncDirection.toThis),
+        folder: true,
+      );
+      expect(r.plan.here.ops, isEmpty);
+      expect(r.here.scores['a']!.audio?.hash, 'x');
+    });
+  });
+
+  test('a larger library is not gone through more often', () {
+    int rounds(int n) {
+      final scores = _Counted({for (var i = 0; i < n; i++) '$i': score('$i')});
+      Planner(Snapshot(scores: scores), Snapshot(), const SyncOptions()).run();
+      return scores.rounds;
+    }
+
+    expect(rounds(40), rounds(4));
+  });
+
+  test('a lost recording gives nothing to another of its name and length', () {
+    Map<String, Object?> take(String file, String key, int turn) => {
+      'name': 'Take 1',
+      'ms': 9,
+      'volume': turn / 10,
+      key: FileRef(hash: file, size: 1).toJson(),
+      'cues': [
+        {'page': 2, 'at': turn, 'of': file},
+      ],
+    };
+    SideScore piece(Map<String, Object?> data, int at) => score(
+      'a',
+      times: {ScoreSection.audio: at},
+      parts: {ScoreSection.audio: data},
+    );
+    final r = sync(
+      snap([piece(take('x', 'file', 5), 1)]),
+      snap([piece(take('y', 'missing', 7), 9)]),
+      folder: true,
+    );
+    for (final side in [r.here, r.there]) {
+      final data = side.scores['a']!.sections[ScoreSection.audio]!.data! as Map;
+      expect(FileRef.inData(data, 'file')?.hash, 'x');
+      expect(data['volume'], 0.5);
+      expect(((data['cues'] as List).single as Map)['at'], 5);
+    }
   });
 
   test('a plan survives the wire', () {

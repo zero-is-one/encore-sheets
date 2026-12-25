@@ -1,14 +1,19 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:just_audio/just_audio.dart' show AudioPlayer;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/audio/audio_engine.dart';
+import '../../../core/audio/file_player.dart';
+import '../../../core/audio/system_pause.dart';
 import 'audio_voice.dart';
 
+export '../../../core/audio/system_pause.dart' show SystemPause;
 export 'audio_voice.dart' show AudioStep, AudioVoice, PageCue;
 
 part 'audio_track_cues.dart';
+part 'audio_track_going_on.dart';
 part 'audio_track_voices.dart';
 
 /// The Audio tool's player: the score's ticked audio ([setVoices]), all at
@@ -24,10 +29,25 @@ class AudioTrack extends ChangeNotifier {
   AudioTrack({
     this.tick = const Duration(milliseconds: 100),
     @visibleForTesting this.testPlayer,
-  });
+    @visibleForTesting Stream<SystemPause>? testPauses,
+    @visibleForTesting this.testMayPlay,
+  }) : _pauses = testPauses ?? systemPauses() {
+    AudioEngine.shared.onLost.add(outputLost);
+  }
+
+  /// Answers for the system in tests ([askToPlay]).
+  final Future<bool> Function()? testMayPlay;
 
   /// Plays the files in tests, which have no audio plugin.
-  final AudioPlayer Function(String path)? testPlayer;
+  final FilePlayer Function(String path)? testPlayer;
+
+  final Stream<SystemPause> _pauses;
+
+  /// Follows [_pauses], from the first rest on.
+  StreamSubscription<SystemPause>? _system;
+
+  /// Paused by a call while resting: it goes on after it.
+  bool _goesOn = false;
 
   /// How often [position] advances while playing.
   final Duration tick;
@@ -152,6 +172,9 @@ class AudioTrack extends ChangeNotifier {
 
   /// Asked to play, but the players are still seeking to where it starts.
   bool _starting = false;
+
+  /// The system said it may play, since [play].
+  bool _mayPlay = false;
   int _ticks = 0;
   bool _disposed = false;
 
@@ -183,7 +206,7 @@ class AudioTrack extends ChangeNotifier {
     }
     if (position >= length) position = looping ? loopA! : Duration.zero;
     playing = true;
-    _heldBySystem = false;
+    _heldBySystem = _goesOn = _mayPlay = false;
     _timer?.cancel();
     _timer = Timer.periodic(tick, (_) => _beat());
     _startFromHere();
@@ -192,7 +215,7 @@ class AudioTrack extends ChangeNotifier {
 
   void pause() {
     // Held by the system, it mustn't go on by itself later.
-    _heldBySystem = false;
+    _heldBySystem = _goesOn = false;
     if (!playing) return;
     _halt();
     for (final v in _voices) {
@@ -285,6 +308,21 @@ class AudioTrack extends ChangeNotifier {
 
   void _notify() => notifyListeners();
 
+  /// Another window sounds now. It stays paused here, also when only the
+  /// loop's rest or a start was going on: nothing takes the sound back
+  /// unasked.
+  @visibleForTesting
+  void outputLost() {
+    if (!playing || !_voices.any((v) => v.sounds)) return;
+    _halt();
+    for (final v in _voices) {
+      v.hush();
+    }
+    _heldBySystem = true;
+    _goesOn = false;
+    notifyListeners();
+  }
+
   Duration _clamp(Duration d) => d < Duration.zero
       ? Duration.zero
       : d > length
@@ -294,6 +332,8 @@ class AudioTrack extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    AudioEngine.shared.onLost.remove(outputLost);
+    unawaited(_system?.cancel());
     _halt();
     for (final v in _voices) {
       v.dispose();

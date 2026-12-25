@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Vizibil pentru alții din apropiere",
   "syncWaitingForDevice": "Se așteaptă un dispozitiv… Pe celălalt dispozitiv, deschide Sincronizare, alege Alătură-te și selectează-l pe acesta.",
   "syncWantsToConnect": "{name} vrea să se sincronizeze",
-  "syncWarnClock": "Ceasul acestui dispozitiv și cel al lui {name} diferă cu {minutes} min, așa că „Câștigă cea mai nouă modificare” poate alege partea greșită. Verifică ambele ceasuri sau continuă.",
+  "syncWarnClock": "Ceasul acestui dispozitiv și cel al lui {name} diferă cu {minutes} min, așa că, acolo unde ambele părți au modificat același lucru, poate câștiga modificarea mai veche. Verifică ambele ceasuri sau continuă.",
   "syncWarnEmpty": "Biblioteca ({side}) va fi golită: cealaltă parte nu are partituri, așa că partiturile ei ajung în Coș.",
   "syncWarnMassDelete": "{count, plural, =1{1 partitură ajunge în Coș ({side}).} few{{count} partituri ajung în Coș ({side}).} other{{count} de partituri ajung în Coș ({side}).}}",
   "syncWarnNewFolder": "Încă nu există o bibliotecă în acest folder. Încarci în el biblioteca acestui dispozitiv?",
@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Setlisturile nu au fost adăugate. Importă din nou backupul pentru a le adăuga.",
   "importOtherNoteSetlistsLater": "Setlisturile nu au fost adăugate. Importă din nou backupul pentru a le adăuga.",
   "cloudBrowseFileFailed": "{name} nu a putut fi descărcat. {error}",
-  "backupEarlierKept": "Copia de rezervă care era acolo este acum aici: {path}"
+  "backupEarlierKept": "Copia de rezervă care era acolo este acum aici: {path}",
+  "fileReplaceLostForGood": "Pagini cu adnotări fără pagină în fișierul nou: {count}. Adnotările lor vor fi șterse definitiv.",
+  "fileReplacedNoOld": "PDF înlocuit.",
+  "fileReplacedLost": "PDF înlocuit. Adnotările fără pagină în fișierul nou au fost șterse definitiv."
 }

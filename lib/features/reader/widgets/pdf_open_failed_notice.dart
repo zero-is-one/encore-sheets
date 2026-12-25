@@ -14,17 +14,18 @@ import 'leave_for_library.dart';
 /// Shown in place of a score whose PDF won't open (damaged, password
 /// protected, or still copying from another device), laid out like the
 /// missing-PDF notice. Back leaves (when there's somewhere to go back to),
-/// Try again opens it again, Open library reads another score with the
-/// Scores list open, and Remove from library moves it to the Trash.
+/// Try again opens it again, Open library opens the Scores list, and Remove from library moves it to the Trash.
 class PdfOpenFailedNotice extends StatelessWidget {
   const PdfOpenFailedNotice({
     required this.score,
     required this.onRetry,
+    required this.onOpenLibrary,
     super.key,
   });
 
   final Score score;
   final VoidCallback onRetry;
+  final VoidCallback onOpenLibrary;
 
   Future<void> _remove(BuildContext context) async {
     final l10n = context.l10n;
@@ -94,7 +95,7 @@ class PdfOpenFailedNotice extends StatelessWidget {
                       AmberButton(
                         label: l10n.scorePdfOpenLibrary,
                         icon: TablerIcons.books,
-                        onTap: () => leaveForLibrary(context, from: score),
+                        onTap: onOpenLibrary,
                       ),
                     ],
                   ),

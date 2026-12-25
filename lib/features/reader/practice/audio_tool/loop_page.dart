@@ -175,7 +175,7 @@ class _LoopPageState extends State<LoopPage> {
                 ),
               ),
             ),
-            if (_t.hasLoopPoints && !a.loopIsKept)
+            if (audioEditable && _t.hasLoopPoints && !a.loopIsKept)
               _TextAction(l10n.audioSaveLoop, () => _keep(l10n)),
           ],
         ),

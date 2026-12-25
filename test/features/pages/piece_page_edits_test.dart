@@ -173,6 +173,41 @@ void main() {
     expect(pages(other), [1, 5, 1, 0]);
   });
 
+  test("a book's buttons that open its piece go back with Undo", () async {
+    ScoreMarks.of(book.id)
+      ..buttons.addAll([
+        for (final page in [0, 1, 2])
+          PageButton(
+            page: 0,
+            at: Offset(0.2 * page, 0.5),
+            label: 'Piece',
+            action: ButtonAction.openScore,
+            value: formatScoreAt(piece.uid, page),
+          ),
+        PageButton(
+          page: 0,
+          at: const Offset(0.5, 0.8),
+          label: 'Tempo',
+          action: ButtonAction.tempo,
+          value: '90',
+        ),
+      ])
+      ..changed();
+    List<String> values() => [
+      for (final b in ScoreMarks.of(book.id).buttons) b.value,
+    ];
+    final was = values();
+    // A page added before the piece, then one deleted.
+    for (final pages in [
+      [1, 1, 2, 3, 4, 5, 6],
+      [2, 3, 4, 5, 6],
+    ]) {
+      await undoToEarlierVersion(await rewritePages(book, own(pages)));
+      expect(values(), was);
+      asItWas();
+    }
+  });
+
   test(
     "a piece's markings follow its pages, and Undo puts them back",
     () async {

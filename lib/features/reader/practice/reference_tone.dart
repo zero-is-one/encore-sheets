@@ -26,8 +26,16 @@ mixin ReferenceTone on ChangeNotifier {
   /// The fifth above plays along.
   bool toneFifth = false;
   bool tonePlaying = false;
-  final _tone = LiveTone();
-  final _fifth = LiveTone();
+  late final _tone = LiveTone()..onLost = _toneLost;
+  late final _fifth = LiveTone()..onLost = _toneLost;
+
+  /// Another window sounds now.
+  void _toneLost() {
+    if (!tonePlaying) return;
+    tonePlaying = false;
+    soundTone();
+    notifyListeners();
+  }
 
   /// "A4" for the reference tone, as the player's music writes it.
   String get toneName => noteWithOctave(_writtenMidi);
