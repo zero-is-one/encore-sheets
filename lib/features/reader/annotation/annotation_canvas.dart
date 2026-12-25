@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -153,33 +155,41 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
                         ),
                       ),
                     ),
-                    Positioned(
-                      left: sel.rect.left * size.width,
-                      top: (sel.rect.bottom * size.height + 8).clamp(
-                        0,
-                        size.height - 48,
-                      ),
-                      child: FrostedPanel(
-                        padding: const EdgeInsets.all(4),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ToolbarPill(
-                              label: l10n.annotationSelectionCopy,
-                              onTap: () => _copy(cut: false),
+                    Positioned.fill(
+                      child: CustomSingleChildLayout(
+                        delegate: _UnderBox(
+                          Offset(
+                            sel.rect.left * size.width,
+                            sel.rect.bottom * size.height + 8,
+                          ),
+                        ),
+                        // Smaller on a page too narrow for it.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: FrostedPanel(
+                            padding: const EdgeInsets.all(4),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ToolbarPill(
+                                  label: l10n.annotationSelectionCopy,
+                                  onTap: () => _copy(cut: false),
+                                ),
+                                const SizedBox(width: 4),
+                                ToolbarPill(
+                                  label: l10n.annotationSelectionCut,
+                                  onTap: () => _copy(cut: true),
+                                ),
+                                const SizedBox(width: 4),
+                                ToolbarButton(
+                                  icon: TablerIcons.x,
+                                  tooltip: l10n.commonCancel,
+                                  onTap: () =>
+                                      _s.update(() => _s.selection = null),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 4),
-                            ToolbarPill(
-                              label: l10n.annotationSelectionCut,
-                              onTap: () => _copy(cut: true),
-                            ),
-                            const SizedBox(width: 4),
-                            ToolbarButton(
-                              icon: TablerIcons.x,
-                              tooltip: l10n.commonCancel,
-                              onTap: () => _s.update(() => _s.selection = null),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -192,4 +202,25 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
       },
     );
   }
+}
+
+/// Puts the bar with its corner at [at], or as near as keeps it on the page:
+/// outside it, it takes no touches.
+class _UnderBox extends SingleChildLayoutDelegate {
+  const _UnderBox(this.at);
+
+  final Offset at;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) => Offset(
+    at.dx.clamp(0, math.max(0, size.width - childSize.width)),
+    at.dy.clamp(0, math.max(0, size.height - childSize.height)),
+  );
+
+  @override
+  bool shouldRelayout(_UnderBox old) => old.at != at;
 }

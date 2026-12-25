@@ -132,6 +132,60 @@ void main() {
     expect(ink.canRedo, isFalse);
   });
 
+  testWidgets('Copy, Cut and Cancel can be tapped wherever the box is', (
+    tester,
+  ) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    for (final width in [400.0, 90.0]) {
+      final s = AnnotationSession()
+        ..ink = ink
+        ..tool = AnnotationTool.select
+        ..printed = true;
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Material(
+            child: Center(
+              child: SizedBox(
+                key: ValueKey(width),
+                width: width,
+                height: 500,
+                child: AnnotationCanvas(
+                  session: s,
+                  ink: ink,
+                  marks: marks(),
+                  page: 0,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final page = tester.getRect(find.byType(AnnotationCanvas));
+      Future<void> box() async {
+        await tester.dragFrom(
+          page.topRight + const Offset(-2, 100),
+          const Offset(-40, 60),
+        );
+        await tester.pump();
+      }
+
+      await box();
+      for (final f in [find.text('Copy'), find.text('Cut')]) {
+        expect(page.contains(tester.getCenter(f)), isTrue);
+      }
+      await tester.tap(find.byTooltip('Cancel'));
+      await tester.pump();
+      expect(s.selection, isNull);
+      await box();
+      await tester.tap(find.text('Cut'));
+      await tester.pump();
+      expect(s.cutWaiting, isTrue);
+      s.undo();
+      await tester.pumpWidget(const SizedBox());
+      s.dispose();
+    }
+  });
+
   testWidgets('cut, paste and undo on the page; a cut not pasted yet is what '
       'Undo takes back', (tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
