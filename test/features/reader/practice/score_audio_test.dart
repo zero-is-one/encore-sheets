@@ -240,6 +240,28 @@ void main() {
     }
   });
 
+  test('a loop of audio one after another puts it back in its order', () {
+    final a = tools().audio;
+    a
+      ..toggleTick(a.sources.last)
+      ..setInOrder(true);
+    a.player.makeLoop(const Duration(minutes: 3), const Duration(minutes: 4));
+    a.keepLoop('Both');
+    final kept = a.loopsHere.single;
+    a.player.clearLoop();
+    a.moveSource(3, 0);
+    expect(a.placeOf(kept), isNull);
+    a.useLoop(kept);
+    expect((a.isLooping(kept), a.player.playing), (true, true));
+    expect(a.player.position, const Duration(minutes: 3));
+    // The others stay where they are.
+    expect(
+      [for (final s in a.sources) s.name],
+      ['Gould 1981', 'Recording 3', 'Recording 1', 'Recording 2'],
+    );
+    a.player.pause();
+  });
+
   test("a recording's real length is saved, with the loop after it", () async {
     Duration ms(int n) => Duration(milliseconds: n);
     final real = {'one.m4a': ms(15400), 'two.m4a': ms(60000)};

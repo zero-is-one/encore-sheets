@@ -182,7 +182,8 @@ extension ScoreAudioMix on ScoreAudio {
     _notify();
   }
 
-  /// Loops [l] from its start, ticking its audio if it isn't. The one
+  /// Loops [l] from its start, ticking its audio if it isn't, and putting
+  /// it in the loop's order in the list if it's played in order. The one
   /// playing round is switched off.
   void useLoop(SavedLoop l) {
     if (isLooping(l)) return player.setLoopOn(false);
@@ -191,7 +192,10 @@ extension ScoreAudioMix on ScoreAudio {
       ticked
         ..clear()
         ..addAll(l.keys);
-      if (l.keys.length > 1) _inOrder = l.inOrder;
+      if (l.keys.length > 1) {
+        _inOrder = l.inOrder;
+        if (l.inOrder) _listInOrder(l.keys);
+      }
       refresh();
       place = placeOf(l);
       onSaved?.call();
@@ -203,6 +207,18 @@ extension ScoreAudioMix on ScoreAudio {
         ..play();
     }
     _notify();
+  }
+
+  /// Puts [keys] in this order in the list, in the places they have there.
+  void _listInOrder(List<String> keys) {
+    final next = keys.iterator;
+    final all = [
+      for (final s in sources)
+        keys.contains(s.key) && next.moveNext() ? next.current : s.key,
+    ];
+    order
+      ..removeWhere(all.contains)
+      ..insertAll(0, all);
   }
 
   void renameLoop(SavedLoop l, String name) {
