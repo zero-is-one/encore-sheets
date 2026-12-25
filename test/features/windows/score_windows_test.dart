@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
@@ -5,6 +6,7 @@ import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/window_mode.dart';
+import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools.dart';
 import 'package:encore_sheets/features/windows/score_window_host.dart';
 import 'package:encore_sheets/features/windows/score_windows.dart';
@@ -155,6 +157,44 @@ void main() {
       expect(after[2], before[2]);
       mine.adopt(copy());
       expect(versions(), after);
+    });
+
+    testWidgets('it takes the audio the main app added and renamed', (
+      tester,
+    ) async {
+      final f = AppStorage.file('audio/library.json')
+        ..parent.createSync(recursive: true);
+      // As the main app saves it.
+      void save(List<String> names) => f.writeAsStringSync(
+        jsonEncode({
+          'items': [
+            for (final (i, name) in names.indexed)
+              {
+                'id': '$i',
+                'name': name,
+                'file': 'audio/library/$i.mp3',
+                'ms': 1000,
+                'scores': [7],
+              },
+          ],
+        }),
+      );
+      save(['Track']);
+      AppStorage.readOnly = true;
+      final open = PracticeTools(scoreId: 7);
+      ScoreWindowHost.start();
+      List<String> on(PracticeTools t) => [
+        for (final s in t.audio.sources) s.name,
+      ];
+      expect(on(open), ['Track']);
+      save(['Slower', 'Second']);
+      await tester.pump(const Duration(seconds: 3));
+      expect(on(open), ['Slower', 'Second']);
+      final next = PracticeTools(scoreId: 7);
+      expect(on(next), ['Slower', 'Second']);
+      ScoreWindowHost.stop();
+      next.dispose();
+      open.dispose();
     });
 
     test('it leaves out the tools that edit', () {

@@ -9,6 +9,7 @@ import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/window_mode.dart';
+import '../reader/practice/audio_library.dart';
 import 'score_window_link.dart';
 import 'score_windows.dart';
 
@@ -32,12 +33,17 @@ abstract final class ScoreWindowHost {
 
   static void start() {
     WindowMode.onPage = report;
-    _poll = Timer.periodic(_every, (_) => Library.reloadIfChanged());
-    _lifecycle = AppLifecycleListener(onResume: Library.reloadIfChanged);
+    _poll = Timer.periodic(_every, (_) => _look());
+    _lifecycle = AppLifecycleListener(onResume: _look);
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'release') return release();
       throw MissingPluginException(call.method);
     });
+  }
+
+  static void _look() {
+    unawaited(Library.reloadIfChanged());
+    AudioLibrary.reloadIfChanged();
   }
 
   @visibleForTesting

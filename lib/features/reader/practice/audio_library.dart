@@ -121,6 +121,26 @@ class AudioLibrary extends ChangeNotifier {
     }
   }
 
+  /// A score window: takes what the main app saved since the last look, so
+  /// a score opened next has its audio.
+  static void reloadIfChanged() {
+    final l = _shared;
+    if (l == null || _sharedRoot != AppStorage.root?.path) return;
+    // Not while it's being put in place: the next look has it.
+    if (_savedMark() == l._seen || AppStorage.read(_doc) == null) return;
+    reload();
+  }
+
+  /// Tells one save of the library's file from the next.
+  static (DateTime, int)? _savedMark() {
+    if (!AppStorage.persistent) return null;
+    final s = AppStorage.file('$_doc.json').statSync();
+    return (s.modified, s.size);
+  }
+
+  /// [_savedMark] when this was read.
+  (DateTime, int)? _seen;
+
   final bool persistent;
   final _items = <LibraryAudio>[];
 
@@ -148,6 +168,8 @@ class AudioLibrary extends ChangeNotifier {
 
   void _load() {
     if (!AppStorage.persistent) return;
+    // Before reading: what's saved meanwhile is looked at again.
+    _seen = _savedMark();
     final j = AppStorage.read(_doc);
     for (final m in (j?['items'] as List?) ?? const []) {
       _items.add(LibraryAudio.fromJson((m as Map).cast()));
