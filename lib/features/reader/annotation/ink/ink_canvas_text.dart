@@ -124,7 +124,14 @@ extension _Text on _InkCanvasState {
   List<Widget> _textLayers(Size size) => [
     if (_s.textEdit case final edit? when edit.page == widget.page)
       Positioned.fill(
-        child: TextEditor(session: _s, edit: edit, size: size),
+        // Another note, or this one opened again by Undo, is typed in an
+        // editor of its own, which takes the keyboard.
+        child: TextEditor(
+          key: ObjectKey(edit),
+          session: _s,
+          edit: edit,
+          size: size,
+        ),
       ),
     if (_textHandles != null && _moveFrom == null)
       ListenableBuilder(

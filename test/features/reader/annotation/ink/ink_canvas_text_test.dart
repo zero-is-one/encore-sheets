@@ -105,6 +105,40 @@ void main() {
     expect(_s.textEdit, isNull);
   });
 
+  testWidgets('a note Undo opens again has the keyboard', (tester) async {
+    final r = await _pump(tester);
+    _ink.add(
+      0,
+      const InkItem(
+        kind: InkKind.text,
+        layer: 0,
+        color: Color(0xFF111111),
+        width: 40,
+        points: [Offset(0.2, 0.2)],
+        text: 'dolce',
+      ),
+    );
+    await tester.pump();
+    await _press(
+      tester,
+      r.topLeft + const Offset(_w * 0.2 + 10, _h * 0.2 + 10),
+    );
+    await tester.enterText(find.byType(TextField), 'dolce assai');
+    await tester.pump();
+    final typed = _s.textEdit;
+    _s.undo();
+    await tester.pump();
+    await tester.pump();
+    expect(_s.textEdit, isNot(same(typed)));
+    expect(find.byType(TextEditor), findsOneWidget);
+    expect(_s.textEdit!.focus.hasFocus, isTrue);
+    tester.testTextInput.enterText('dolce e legato');
+    await tester.pump();
+    _s.finishText();
+    await tester.pump();
+    expect(_ink.on(0).single.text, 'dolce e legato');
+  });
+
   testWidgets('a tap elsewhere only ends the text; an empty one leaves '
       'nothing', (tester) async {
     ToolSettings.shared.selectAfterCreate = false;
