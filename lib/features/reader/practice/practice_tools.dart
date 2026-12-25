@@ -251,6 +251,9 @@ class PracticeTools extends ChangeNotifier {
       ? Tuning.last
       : Tuning.standard;
 
+  /// [referencePitch] was picked for this score, not just started on.
+  bool _tuned = false;
+
   /// The note the tuner last heard, as it sounds (a MIDI number; null
   /// before anything is heard).
   int? heardMidi;
@@ -306,16 +309,19 @@ class PracticeTools extends ChangeNotifier {
     return (steps[m[1]!.toUpperCase()]! + shift) % 12;
   }
 
-  /// Tuner settings saved with a score, as JSON.
+  /// Tuner settings saved with a score, as JSON. The standard tuning is
+  /// marked when it was picked: sync takes it for none set otherwise.
   Map<String, Object?> tunerJson() => {
     'reference': referencePitch,
     'note': toneNote,
     'octave': toneOctave,
+    if (_tuned && referencePitch == Tuning.standard) 'set': true,
   };
 
   /// Restores settings saved by [tunerJson].
   void restoreTuner(Map<String, Object?> j) {
     referencePitch = Tuning.clamp((j['reference'] as int?) ?? referencePitch);
+    _tuned = j['set'] == true;
     toneNote = ((j['note'] as int?) ?? toneNote).clamp(0, 11);
     toneOctave = ((j['octave'] as int?) ?? toneOctave).clamp(2, 6);
     // Sync can change them while the tone plays.
@@ -353,6 +359,7 @@ class PracticeTools extends ChangeNotifier {
 
   void setReferencePitch(int value) {
     referencePitch = Tuning.clamp(value);
+    _tuned = true;
     // Scores without a tuning of their own start on it.
     if (scoreId != null) Tuning.setLast(referencePitch);
     _toneChanged();
