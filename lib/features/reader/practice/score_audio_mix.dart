@@ -115,7 +115,7 @@ extension ScoreAudioMix on ScoreAudio {
   // Loops.
 
   /// Where [l] is on the player's time line, or null when what's ticked
-  /// doesn't have it.
+  /// doesn't have it, or not all of it.
   (Duration, Duration)? placeOf(SavedLoop l) {
     final steps = player.steps;
     final i = steps.indexWhere(
@@ -126,6 +126,8 @@ extension ScoreAudioMix on ScoreAudio {
       final row = steps.skip(i).take(l.keys.length);
       final keys = [for (final s in row) s.voices.first.key];
       if (!player.inOrder || keys.join('\n') != l.keys.join('\n')) return null;
+    } else if (!steps[i].voices.map((v) => v.key).toSet().containsAll(l.keys)) {
+      return null;
     }
     final v = steps[i].voices.firstWhere((v) => v.key == l.keys.first);
     final a = steps[i].timeOf(v, l.a);

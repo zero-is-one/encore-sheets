@@ -214,6 +214,32 @@ void main() {
     expect(a.loopsHere, isEmpty);
   });
 
+  test('a loop of several plays all of them again', () {
+    for (final inOrder in [false, true]) {
+      final a = tools().audio;
+      a
+        ..toggleTick(a.sources.last)
+        ..setInOrder(inOrder);
+      final both = [for (final s in a.playing) s.key];
+      a.player.makeLoop(const Duration(minutes: 1), const Duration(minutes: 4));
+      a.keepLoop('Both');
+      final kept = a.loopsHere.single;
+      for (final off in both) {
+        a.toggleTick(a.sources.firstWhere((s) => s.key == off));
+        expect(a.isLooping(kept), isFalse);
+        a.useLoop(kept);
+        expect([for (final s in a.playing) s.key], both);
+        expect(a.isLooping(kept), isTrue);
+      }
+      // Also played the other way since.
+      a
+        ..setInOrder(!inOrder)
+        ..useLoop(kept);
+      expect((a.inOrder, a.isLooping(kept)), (inOrder, true));
+      a.player.pause();
+    }
+  });
+
   test("a recording's real length is saved, with the loop after it", () async {
     Duration ms(int n) => Duration(milliseconds: n);
     final real = {'one.m4a': ms(15400), 'two.m4a': ms(60000)};
