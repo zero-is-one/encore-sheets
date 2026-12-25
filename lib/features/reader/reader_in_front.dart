@@ -17,6 +17,17 @@ mixin _InFront on State<ReaderScreen> {
   /// asked is what makes [didChangeDependencies] hear of it.
   void _whenBackInFront(Object kind, VoidCallback run) => _onceBack[kind] = run;
 
+  /// Opens [score], just made (imported, or from an earlier version), once
+  /// the reader is in front: another file's import may have opened over it
+  /// meanwhile.
+  void _openMade(Score score, {bool details = false}) {
+    if (!mounted) return;
+    if (!_inFront) {
+      return _whenBackInFront(#made, () => _openMade(score, details: details));
+    }
+    replaceReader(context, score, details: details);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();

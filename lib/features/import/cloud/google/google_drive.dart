@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/net/moving_send.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -266,7 +267,7 @@ class _GoogleConnectWaitState extends State<GoogleConnectWait> {
         name: name.isEmpty ? fallback : name,
         secret: jsonEncode(tokens.toJson()),
       );
-      if (mounted && run == _run) Navigator.of(context).pop(account);
+      if (mounted && run == _run) closeOwnRoute(context, account);
     } on Object catch (e) {
       debugPrint('Google Drive sign-in failed: $e');
       if (mounted && run == _run) setState(() => _failed = true);

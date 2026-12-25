@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/app_work.dart';
 import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -113,7 +114,7 @@ class _NextcloudConnectViewState extends State<NextcloudConnectView> {
         user: login.loginName,
         secret: login.appPassword,
       );
-      if (mounted && run == _run) Navigator.of(context).pop(account);
+      if (mounted && run == _run) closeOwnRoute(context, account);
     } on NextcloudCancelled {
       if (mounted && run == _run) _reset(null);
     } on Object catch (e) {

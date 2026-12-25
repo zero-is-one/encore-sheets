@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/library/pdf_sources.dart';
 import '../../../../core/net/moving_send.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -145,7 +146,7 @@ class _GooglePickViewState extends State<GooglePickView> {
       if (leftOut > 0) {
         showAppToast(context, context.l10n.importIncomingUnreadable(leftOut));
       }
-      Navigator.of(context).pop(files);
+      closeOwnRoute(context, files);
     } on Object catch (e) {
       debugPrint('Google Drive picker: $e');
       if (mounted && run == _run) {

@@ -9,12 +9,12 @@ import '../../../core/app_work.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library_import.dart';
 import '../../../core/library/pdf_sources.dart';
+import '../../../core/own_route.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../face/face_turner.dart';
 import '../../pages/widgets/floating_toast.dart';
-import '../../reader/open_reader.dart';
 import '../../report/problem_messages.dart';
 import 'scan_camera.dart';
 import 'scan_models.dart';
@@ -37,9 +37,10 @@ class ScanScreen extends StatelessWidget {
   /// Draws a stand-in photo's page; tests pass one to skip the camera.
   final ScanPageBuilder? pageBuilder;
 
-  static Future<void> open(BuildContext context) =>
+  /// Returns the new score, for the caller to open, if one was saved.
+  static Future<Score?> open(BuildContext context) =>
       Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => const ScanScreen()));
+          .push(MaterialPageRoute<Score>(builder: (_) => const ScanScreen()));
 
   @override
   Widget build(BuildContext context) {
@@ -264,8 +265,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
       );
       if (!mounted) return;
       showFloatingToast(context, s.savedMessage(context.l10n));
-      Navigator.of(context).pop();
-      replaceReader(context, score);
+      closeOwnRoute(context, score);
     } on Object catch (e, stack) {
       if (mounted) {
         showProblemToast(

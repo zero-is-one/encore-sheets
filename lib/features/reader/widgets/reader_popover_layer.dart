@@ -59,6 +59,7 @@ typedef ReaderPopoverActions = ({
   ValueChanged<Setlist> onNewSetlistTab,
   ValueChanged<Setlist>? onNewSetlistWindow,
   ValueChanged<int> onSetlistEdited,
+  void Function(Score score, {required bool details}) onOpenImported,
 });
 
 /// The toolbar popovers: while one is [open], a tap-to-dismiss scrim below
@@ -302,7 +303,10 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         // A score window has no Settings.
         onSetting: WindowMode.scoreWindow ? null : does.onSettingAt,
       ),
-      ReaderPop.import => ImportPopover(onDismiss: does.onDismiss),
+      ReaderPop.import => ImportPopover(
+        onDismiss: does.onDismiss,
+        onOpen: does.onOpenImported,
+      ),
       ReaderPop.info => switch (at.setlist) {
         final l? => SetlistDropdown(
           setlist: l,

@@ -390,6 +390,7 @@ extension _Chrome on _ReaderScreenState {
           _editSetlist(l, adding: true);
         },
         onSetlistEdited: (slot) => _setlistEditedSlot = slot,
+        onOpenImported: _openMade,
         onShareSetlist: _shareSetlist,
         onToast: _showToast,
         onNewTab: (s) {

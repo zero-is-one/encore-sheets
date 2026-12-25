@@ -8,6 +8,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/library/pick_pdf.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -177,12 +178,13 @@ class _PaperDialogState extends State<PaperDialog> {
       final pdf = await paperPdf(_paper, pages);
       if (!mounted) return;
       _papers.lastUsed = _paper;
-      Navigator.of(context).pop<BlankPages>((
+      final BlankPages made = (
         pdf: pdf,
         pages: pages,
         title: typed.isEmpty ? name : typed,
         paper: name,
-      ));
+      );
+      closeOwnRoute(context, made);
     } on Object catch (e, stack) {
       if (!mounted) return;
       setState(() => _making = false);
