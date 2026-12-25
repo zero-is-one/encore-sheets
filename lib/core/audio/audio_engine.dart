@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
+import 'ios_session.dart';
+
 export 'package:flutter_soloud/flutter_soloud.dart'
     show AudioSource, SoundHandle;
 
@@ -41,6 +43,7 @@ class AudioEngine {
   Future<bool> _start() async {
     if (!available) return false;
     try {
+      await prepareIosSession();
       // A small buffer keeps a key press close to its sound.
       await _s.init(bufferSize: 512);
       _ready = true;
