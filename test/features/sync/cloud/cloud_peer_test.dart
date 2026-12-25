@@ -144,25 +144,26 @@ void main() {
 
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  SidePlan addPlan([String? pdf]) => SidePlan()
-    ..ops.add(
-      PutScore(
-        SideScore(
-          uid: '3f2a91c0-aaaa-bbbb-cccc-000000000000',
-          title: 'Clair de Lune',
-          sections: {
-            ScoreSection.document: SectionValue(
-              at: DateTime.utc(2026),
-              data: {
-                'pages': 1,
-                'pdf': FileRef(hash: pdf ?? hash, size: 5).toJson(),
+  SidePlan addPlan([String? pdf, String title = 'Clair de Lune']) =>
+      SidePlan()
+        ..ops.add(
+          PutScore(
+            SideScore(
+              uid: '3f2a91c0-aaaa-bbbb-cccc-000000000000',
+              title: title,
+              sections: {
+                ScoreSection.document: SectionValue(
+                  at: DateTime.utc(2026),
+                  data: {
+                    'pages': 1,
+                    'pdf': FileRef(hash: pdf ?? hash, size: 5).toJson(),
+                  },
+                ),
               },
             ),
-          },
-        ),
-        isNew: true,
-      ),
-    );
+            isNew: true,
+          ),
+        );
 
   void noLog(SyncEvent _) {}
 
@@ -233,6 +234,52 @@ void main() {
         'scores/Clair de Lune (3f2a91c0).pdf',
       ], reason: 'after $steps steps');
     }
+  });
+
+  test('names are cut to what a server takes, on a whole character', () {
+    const uid = 'abcdef12-0000';
+    for (final (title, kept) in [
+      ('A' * 100, 'A' * 80),
+      ('月' * 100, '月' * 75),
+      ('🎵' * 100, '🎵' * 40),
+      ('A${'🎵' * 100}', 'A${'🎵' * 39}'),
+      ('ที่' * 100, 'ที่' * 25),
+    ]) {
+      final path = CloudFolder.pathFor('scores', title, uid, 'pdf');
+      expect(path, 'scores/$kept (abcdef12).pdf');
+      expect(CloudFolder.isNamed(path), isTrue);
+      final waiting = CloudFolder.beside(path, hash);
+      expect(CloudFolder.isBeside(waiting), isTrue);
+      expect(
+        utf8.encode(waiting.split('/').last).length,
+        lessThanOrEqualTo(250),
+      );
+    }
+  });
+
+  test('a file under a longer name from before gets its new one', () async {
+    final drive = FakeDrive();
+    final long = 'scores/${'月' * 77} (3f2a91c0).pdf';
+    final peer = CloudPeer(drive, id: 'f', name: 'Folder');
+    await peer.snapshot(noLog, (_, _) {});
+    await peer.apply(addPlan(null, '月' * 77), (_) => pdfFile, noLog, (_, _) {});
+    final short = drive.files.keys.singleWhere((f) => f.endsWith('.pdf'));
+    expect(short, isNot(long));
+    // As an earlier version of the app left it.
+    drive.files[long] = drive.files.remove(short)!;
+    drive.files[CloudFolder.library] = (
+      bytes: utf8.encode(
+        utf8
+            .decode(drive.files[CloudFolder.library]!.bytes)
+            .replaceAll(short, long),
+      ),
+      rev: 'before',
+    );
+
+    final next = CloudPeer(drive, id: 'f', name: 'Folder');
+    expect((await next.snapshot(noLog, (_, _) {})).scores, hasLength(1));
+    await next.apply(SidePlan(), (_) => null, noLog, (_, _) {});
+    expect(drive.files.keys.where((f) => f.endsWith('.pdf')), [short]);
   });
 
   test('names are safe and short', () {
