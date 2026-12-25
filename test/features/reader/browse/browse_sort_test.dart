@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/browse/browse_models.dart';
 import 'package:encore_sheets/features/reader/browse/score_sort.dart';
 import 'package:encore_sheets/features/reader/browse/setlist_sort.dart';
@@ -67,6 +70,44 @@ void main() {
         'Also none',
         'None',
       ]);
+    });
+
+    test('recently played: newest first, never played last; flipped, '
+        'never played first', () {
+      final list = [
+        Score(id: 1, title: 'Old', openedAt: at(1)),
+        const Score(id: 2, title: 'Never'),
+        Score(id: 3, title: 'New', openedAt: at(5)),
+        const Score(id: 4, title: 'Also never'),
+      ];
+      expect(_scores(list, ScoreSort.played), [
+        'New',
+        'Old',
+        'Also never',
+        'Never',
+      ]);
+      expect(_scores(list, ScoreSort.played, ascending: true), [
+        'Also never',
+        'Never',
+        'Old',
+        'New',
+      ]);
+    });
+
+    test('recently played counts playing in a setlist', () async {
+      final dir = await Directory.systemTemp.createTemp('browse_sort_test');
+      await AppStorage.init(dir: dir);
+      addTearDown(() async {
+        AppStorage.reset();
+        await dir.delete(recursive: true);
+      });
+      final lib = Library.shared;
+      final before = [...lib.scores]..removeWhere((s) => s.openedAt == null);
+      final oldest = before.reduce(
+        (a, b) => a.openedAt!.isBefore(b.openedAt!) ? a : b,
+      );
+      lib.opened(oldest.id, recent: false);
+      expect(_scores(lib.scores, ScoreSort.played).first, oldest.title);
     });
 
     test('rating: most stars first; difficulty: easiest first; unset last', () {
