@@ -48,14 +48,19 @@ class ScoreAudio extends ChangeNotifier {
     this.player
       ..addListener(_playerChanged)
       ..onLength = _lengthKnown;
-    this.library.addListener(_libraryChanged);
-    PendingFiles.shared.addListener(filesArrived);
+    this.library.addListener(_onLibrary);
+    PendingFiles.shared.addListener(_onFiles);
     _recorder.onState = _recorderState;
   }
 
   final int? scoreId;
   final AudioLibrary library;
   final AudioTrack player;
+
+  /// The listeners, kept to be removed again: an extension's method makes a
+  /// new closure each time it's named.
+  late final VoidCallback _onLibrary = _libraryChanged;
+  late final VoidCallback _onFiles = filesArrived;
 
   /// Saves the score's audio (set by the practice tools).
   VoidCallback? onSaved;
@@ -345,8 +350,8 @@ class ScoreAudio extends ChangeNotifier {
   @override
   void dispose() {
     _closed = true;
-    library.removeListener(_libraryChanged);
-    PendingFiles.shared.removeListener(filesArrived);
+    library.removeListener(_onLibrary);
+    PendingFiles.shared.removeListener(_onFiles);
     if (!_released) player.dispose();
     _clock?.cancel();
     _recordingTo = null;

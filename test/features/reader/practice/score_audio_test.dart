@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/reader/practice/audio/mic.dart';
 import 'package:encore_sheets/features/reader/practice/audio/one_at_a_time.dart';
@@ -357,6 +358,21 @@ void main() {
     expect(a.player.name, 'Recording 1');
     a.removeFromScore(a.current!);
     expect(deleted.single.name, 'Recording 1');
+  });
+
+  test('a closed score no longer hears of audio changed or arrived', () {
+    final library = AudioLibrary.sample(score: 1);
+    // One that's here by now, and audio taken off.
+    const file = 'pubspec.yaml';
+    const key = 'lib:${AudioLibrary.sampleId}';
+    final a = ScoreAudio(scoreId: 1, library: library)
+      ..awayTakes.add(file)
+      ..ticked.add(key)
+      ..dispose();
+    library.detach(AudioLibrary.sampleId, 1);
+    expect(a.ticked, {key});
+    PendingFiles.shared.replace(const []);
+    expect(a.awayTakes, {file});
   });
 
   test('nothing else starts when what plays is taken off', () {

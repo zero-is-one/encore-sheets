@@ -150,7 +150,7 @@ extension ScoreAudioList on ScoreAudio {
     final t = at < 0 ? s.take! : takes[at];
     // It keeps its place in the list, and goes on playing.
     _toEnd(const []);
-    library.removeListener(_libraryChanged);
+    library.removeListener(_onLibrary);
     final a = library.adopt(
       name: t.name,
       file: t.path == null ? null : AudioLibrary.relative(t.path!),
@@ -158,7 +158,7 @@ extension ScoreAudioList on ScoreAudio {
       scores: {_score},
       fromTake: true,
     );
-    library.addListener(_libraryChanged);
+    library.addListener(_onLibrary);
     takes.remove(t);
     _rekey(s.key, 'lib:${a.id}');
     _mixed();
