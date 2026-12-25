@@ -15,17 +15,18 @@ import 'leave_for_library.dart';
 /// protected, or still copying from another device), laid out like the
 /// missing-PDF notice. Back leaves (when there's somewhere to go back to),
 /// Try again opens it again, Open library opens the Scores list, and Remove from library moves it to the Trash.
+/// The last two only in the reader ([onOpenLibrary] given).
 class PdfOpenFailedNotice extends StatelessWidget {
   const PdfOpenFailedNotice({
     required this.score,
     required this.onRetry,
-    required this.onOpenLibrary,
+    this.onOpenLibrary,
     super.key,
   });
 
   final Score score;
   final VoidCallback onRetry;
-  final VoidCallback onOpenLibrary;
+  final VoidCallback? onOpenLibrary;
 
   Future<void> _remove(BuildContext context) async {
     final l10n = context.l10n;
@@ -92,15 +93,16 @@ class PdfOpenFailedNotice extends StatelessWidget {
                         icon: TablerIcons.refresh,
                         onTap: onRetry,
                       ),
-                      AmberButton(
-                        label: l10n.scorePdfOpenLibrary,
-                        icon: TablerIcons.books,
-                        onTap: onOpenLibrary,
-                      ),
+                      if (onOpenLibrary case final open?)
+                        AmberButton(
+                          label: l10n.scorePdfOpenLibrary,
+                          icon: TablerIcons.books,
+                          onTap: open,
+                        ),
                     ],
                   ),
                   // A score window only views: the main app removes.
-                  if (!WindowMode.scoreWindow)
+                  if (onOpenLibrary != null && !WindowMode.scoreWindow)
                     Tap(
                       onTap: () => _remove(context),
                       radius: 10,

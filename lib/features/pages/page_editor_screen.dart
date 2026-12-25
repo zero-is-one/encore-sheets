@@ -15,17 +15,21 @@ import '../../core/pdf/page_shape.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/unsaved_work.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../core/widgets/arriving_pdf_notice.dart';
+import '../../core/widgets/missing_pdf_notice.dart';
 import '../../core/widgets/score_document.dart';
 import '../import/job/import_report.dart';
 import '../import/paper/widgets/paper_dialog.dart';
 import '../reader/marks/page_markings.dart';
 import '../reader/settings/pages/ask_passcode.dart';
 import '../reader/settings/restrictions.dart';
+import '../reader/widgets/pdf_open_failed_notice.dart';
 import '../report/problem_messages.dart';
 import '../trash/earlier_version_actions.dart';
 import '../trash/in_trash_toast.dart';
 import 'page_editor_actions.dart';
 import 'page_editor_model.dart';
+import 'widgets/escape_leaves.dart';
 import 'widgets/floating_toast.dart';
 import 'widgets/insert_pages_menu.dart';
 import 'widgets/page_action_bar.dart';
@@ -79,10 +83,20 @@ class PageEditorScreen extends StatelessWidget {
             )
           : ScoreDocumentBuilder(
               score: score,
+              errorBuilder: (context, _, retry) => EscapeLeaves(
+                child: PdfOpenFailedNotice(score: score, onRetry: retry),
+              ),
+              missingBuilder: (context, {required arriving}) => EscapeLeaves(
+                child: arriving
+                    ? ArrivingPdfNotice(score: score)
+                    : MissingPdfNotice(score: score),
+              ),
               builder: (context, document) => document == null
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        color: EncoreColors.amber,
+                  ? const EscapeLeaves(
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: EncoreColors.amber,
+                        ),
                       ),
                     )
                   : MeasuredPages(
