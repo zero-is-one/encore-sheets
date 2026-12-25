@@ -170,7 +170,13 @@ void main() {
   });
 
   test('without the settings, none of them change', () async {
-    final docs = ['tuning', 'print_options', 'ensemble', 'setlist-browse'];
+    final docs = [
+      'tuning',
+      'print_options',
+      'ensemble',
+      'setlist-browse',
+      'score-browse',
+    ];
     _put({
       for (final d in docs) d: {'v': 1},
     });
