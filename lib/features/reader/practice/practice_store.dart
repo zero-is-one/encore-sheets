@@ -46,6 +46,8 @@ abstract final class PracticeStore {
 
     _joinTrack(id, track, a);
     final on = PracticeMix.restore(player, a);
+    // Sync may have changed the track's since.
+    _trackVolume(track, a);
     a.tickSomething();
     // The loop is of what played then, which may not all be here.
     if (on != null && !setEquals(on, a.ticked)) return;
@@ -63,6 +65,7 @@ abstract final class PracticeStore {
     final track = (j['track'] as Map?)?.cast<String, Object?>();
     if (track != null) _restoreSettings(t.track, track);
     _joinTrack(id, track, t.audio);
+    _trackVolume(track, t.audio);
     t.audio
       ..filesArrived()
       ..tickSomething();
@@ -123,9 +126,14 @@ abstract final class PracticeStore {
       if (track['cues'] case final cues?) {
         a.setCues({...a.cueMap, key: cuesFromJson(cues)});
       }
-      if (track['volume'] case final num v) {
-        v >= 1 ? a.volumes.remove(key) : a.volumes[key] = v.toDouble();
-      }
+    }
+  }
+
+  /// Plays the linked [track], in the library by now, as loud as it says.
+  static void _trackVolume(Map<String, Object?>? track, ScoreAudio a) {
+    if (track case {'path': final String file, 'volume': final num v}) {
+      final key = 'lib:${a.library.byFile(file)!.id}';
+      v >= 1 ? a.volumes.remove(key) : a.volumes[key] = v.toDouble();
     }
   }
 

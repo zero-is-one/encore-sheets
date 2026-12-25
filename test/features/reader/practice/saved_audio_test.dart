@@ -92,6 +92,36 @@ void main() {
     });
   });
 
+  test('a volume synced while the score was closed is the one used', () {
+    final item = AudioLibrary.shared.adopt(
+      name: 'Track',
+      file: 'audio/library/x.mp3',
+      length: const Duration(seconds: 60),
+      scores: {3},
+    );
+    final key = 'lib:${item.id}';
+    for (final (was, now) in [(0.8, 0.3), (0.3, 1.0)]) {
+      PracticeTools(scoreId: 3)
+        ..audio.setVolume(key, was)
+        ..dispose();
+      final saved = doc(3);
+      // As sync writes it: the rest is this device's own.
+      AppStorage.write('practice/3', {
+        ...saved,
+        'track': {
+          ...(saved['track']! as Map).cast<String, Object?>(),
+          'volume': now,
+        },
+      });
+      final t = PracticeTools(scoreId: 3);
+      expect(t.audio.volumeOf(key), now);
+      expect(t.track.steps.single.voices.single.volume, now);
+      t.metronome.setBpm(t.metronome.bpm + 1);
+      t.dispose();
+      expect((doc(3)['track']! as Map)['volume'], now);
+    }
+  });
+
   test('audio picked as the score closed is named for sync', () async {
     const channel = MethodChannel('plugins.flutter.io/file_selector');
     final messenger =
