@@ -16,6 +16,9 @@ import 'wav_file.dart';
 abstract final class PlayableFile {
   static final _made = <String, Future<String>>{};
 
+  /// One at a time: several long ones at once would take much memory.
+  static Future<void> _last = Future.value();
+
   /// What to play for the file at [path]. Throws if it isn't there, or is of
   /// a kind it can't read.
   static Future<String> of(String path) async {
@@ -51,6 +54,10 @@ abstract final class PlayableFile {
     final dir = (await getTemporaryDirectory()).path;
     final to = '$dir${Platform.pathSeparator}encore_audio_$id.wav';
     if (File(to).existsSync()) return to;
+    final before = _last;
+    final done = Completer<void>();
+    _last = done.future;
+    await before;
     // Another window may be making it too.
     final part = '$to.$pid.${identityHashCode(Isolate.current)}.part';
     try {
@@ -65,6 +72,8 @@ abstract final class PlayableFile {
       }
       if (File(to).existsSync()) return to;
       rethrow;
+    } finally {
+      done.complete();
     }
     return to;
   }

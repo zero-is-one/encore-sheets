@@ -113,13 +113,12 @@ class EnginePianoOutput extends PianoOutput {
   Object? start(int midi, {double speed = 1}) {
     final source = _keys[midi];
     if (source == null) return null;
-    final h = _engine.play(source, speed: speed);
-    return h == null ? null : _Voice(h);
+    return _engine.play(source, speed: speed);
   }
 
   @override
   void release(Object voice, Duration fade) {
-    if (voice is _Voice) _engine.fadeOut(voice.handle, fade);
+    if (voice is PlayingSound) _engine.fadeOut(voice, fade);
   }
 
   @override
@@ -131,11 +130,4 @@ class EnginePianoOutput extends PianoOutput {
     }
     _keys.clear();
   }
-}
-
-/// A sounding note (SoundHandle is an extension type, so it can't be told
-/// apart from other voices by type on its own).
-final class _Voice {
-  const _Voice(this.handle);
-  final SoundHandle handle;
 }

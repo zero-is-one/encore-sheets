@@ -25,9 +25,15 @@ abstract class FilePlayer {
 
   Duration get position;
 
-  /// The system paused it or let it go on, or it ended.
+  /// How long it is, as far as it's known. It can turn out otherwise once
+  /// the file is opened, which [changes] tells.
+  Duration get length;
+
+  /// The system paused it or let it go on, it ended or broke off, or its
+  /// [length] is another.
   Stream<void> get changes;
 
+  /// The system has been asked by now ([askToPlay]).
   void play();
   void pause();
   void seek(Duration to);
@@ -61,7 +67,8 @@ class EngineFilePlayer implements FilePlayer {
   static AudioEngine get _engine => AudioEngine.shared;
   static SoLoud get _s => SoLoud.instance;
 
-  String? _file;
+  /// The file, and the one played for it ([PlayableFile]).
+  String? _path;
   Future<bool>? _opening;
   AudioSource? _source;
   StreamSubscription<StreamSoundEvent>? _ends;
@@ -83,6 +90,8 @@ class EngineFilePlayer implements FilePlayer {
   final _changes = StreamController<void>.broadcast();
 
   @override
+  Duration get length => _length;
+  @override
   Stream<void> get changes => _changes.stream;
   @override
   bool get playing => _playing;
@@ -96,7 +105,10 @@ class EngineFilePlayer implements FilePlayer {
   @override
   Future<Duration> load(String path, {Duration? known}) async {
     broken = false;
-    _file = await PlayableFile.of(path);
+    _path = path;
+    // Whether it can be played shows here, though it's opened later.
+    await PlayableFile.of(path);
+    if (_disposed) return Duration.zero;
     if (known != null) _length = known;
     // Another window sounding isn't cut off just to get ready.
     if (!await _opened(take: known == null) && known == null) {
@@ -114,12 +126,16 @@ class EngineFilePlayer implements FilePlayer {
   }
 
   Future<bool> _openIt(bool take) async {
+    // Made again if the cache was cleared since.
+    final file = await PlayableFile.of(_path!);
+    if (_disposed) return false;
     if (!await _engine.start(take: take)) {
-      if (!take && _engine.elsewhere) return false;
+      if (_disposed || !take && _engine.elsewhere) return false;
       throw Exception('no audio output');
     }
+    if (_disposed) return false;
     final epoch = _engine.epoch;
-    final source = await _s.loadFile(_file!, mode: LoadMode.disk);
+    final source = await _s.loadFile(file, mode: LoadMode.disk);
     if (epoch != _engine.epoch) return false;
     if (_disposed) {
       await _s.disposeSource(source);
@@ -129,7 +145,10 @@ class EngineFilePlayer implements FilePlayer {
     _epoch = epoch;
     _ends = source.soundEvents.listen(_ended);
     final length = _s.getLength(source);
-    if (length > Duration.zero) _length = length;
+    if (length > Duration.zero && length != _length) {
+      _length = length;
+      _changes.add(null);
+    }
     return true;
   }
 
@@ -150,22 +169,48 @@ class EngineFilePlayer implements FilePlayer {
     if (!_open) return;
     if (_voice case final v? when _s.getIsValidVoiceHandle(v)) {
       unawaited(_s.seek(v, _at).catchError(_failed));
-    } else {
-      // Ready, so that playing it starts at once.
-      _voice = null;
+      return;
+    }
+    // Ready, so that playing it starts at once.
+    _voice = null;
+    if (_playing) return _goOn();
+    _hasVoice();
+  }
+
+  /// Has a voice to play, made now if need be. When none is to be had, the
+  /// file is let go, to be opened again: it can be gone from the cache.
+  bool _hasVoice() {
+    if (!_open) return false;
+    if (_voice != null) return true;
+    try {
+      if (completed) _at = Duration.zero;
+      completed = false;
       _makeVoice();
-      if (_playing) _sound();
+      return true;
+    } on Object catch (e) {
+      _failed(e);
+      _letGo();
+      return false;
     }
   }
 
+  void _letGo() {
+    final source = _source;
+    unawaited(_ends?.cancel());
+    if (source != null && _open) unawaited(_engine.dispose(source));
+    _source = _voice = null;
+  }
+
   void _makeVoice() {
-    final v = _voice = _bus().play(
+    final v = _bus().play(
       _source!,
       paused: true,
       volume: _volume,
       scale: _speed,
       preservePitch: _speed == 1 ? null : PreservePitchMode.music,
     );
+    if (v.id <= 0) throw Exception('too many sounds at once');
+    _voice = v;
     // Never the one left out when many sounds play.
     _s.setProtectVoice(v, true);
     if (_at > Duration.zero) unawaited(_s.seek(v, _at).catchError(_failed));
@@ -176,35 +221,32 @@ class EngineFilePlayer implements FilePlayer {
     _playing = true;
     _heldBySystem = false;
     _system ??= _pauses.listen(_systemPauses);
-    unawaited(
-      askToPlay().then((may) {
-        if (!may && _playing && !_disposed) _systemPauses(SystemPause.begins);
-      }),
-    );
-    // At once, so that several told together start together.
-    if (_open) return _sound();
+    _goOn();
+  }
+
+  /// At once if it can, so that several told together start together.
+  void _goOn() {
+    if (_hasVoice()) return _sound();
     unawaited(_openAndPlay());
   }
 
   Future<void> _openAndPlay() async {
     try {
       if (!await _opened(take: true)) throw Exception('the output was lost');
+      if (_disposed || !_playing) return;
+      if (!_hasVoice()) throw Exception('it can not be played');
     } on Object catch (e) {
       _failed(e);
       if (_disposed || !_playing) return;
       broken = true;
       return _changes.add(null);
     }
-    if (_playing && !_disposed) _sound();
+    _sound();
   }
 
   void _sound() {
     try {
-      if (_voice == null) {
-        if (completed) _at = Duration.zero;
-        completed = false;
-        _makeVoice();
-      }
+      _busOn(this);
       _tunePitch(_pitch);
       _s.setPause(_voice!, false);
     } on Object catch (e) {
@@ -220,6 +262,7 @@ class EngineFilePlayer implements FilePlayer {
 
   void _stop() {
     _playing = false;
+    _busOff(this);
     if (_voice == null || !_open) return;
     try {
       _s.setPause(_voice!, true, fade: const Duration(milliseconds: 10));
@@ -256,6 +299,7 @@ class EngineFilePlayer implements FilePlayer {
       return;
     }
     _voice = null;
+    _busOff(this);
     broken = e.position < _length - const Duration(seconds: 1);
     completed = !broken;
     _at = broken ? e.position : _length;
@@ -285,12 +329,13 @@ class EngineFilePlayer implements FilePlayer {
     _at = position;
     unawaited(_ends?.cancel());
     _source = _voice = null;
+    _sounding.clear();
     if (!_playing) return;
     _playing = false;
     _changes.add(null);
   }
 
-  void _failed(Object e) => debugPrint('Audio: $_file: $e');
+  void _failed(Object e) => debugPrint('Audio: $_path: $e');
 
   @override
   Future<void> dispose() async {
@@ -298,6 +343,7 @@ class EngineFilePlayer implements FilePlayer {
     _disposed = true;
     _playing = false;
     _engine.onLost.remove(_lost);
+    _busOff(this);
     unawaited(_ends?.cancel());
     unawaited(_system?.cancel());
     unawaited(_changes.close());
@@ -312,18 +358,47 @@ class EngineFilePlayer implements FilePlayer {
   static final _pauses = systemPauses().asBroadcastStream();
 
   static Bus? _shared;
+  static SoundHandle? _busVoice;
   static int _sharedEpoch = -1;
+
+  /// The players that sound. With none the bus is paused, or it would keep
+  /// the device's output running.
+  static final _sounding = <EngineFilePlayer>{};
+  static Timer? _quiet;
   static double _shift = 1;
   static bool get _pitched => _shift != 1;
 
   static Bus _bus() {
     if (_shared case final b? when _sharedEpoch == _engine.epoch) return b;
     final b = _s.createMixingBus(name: 'files');
-    _s.setProtectVoice(b.playOnEngine(), true);
+    final v = b.playOnEngine();
+    if (v.id <= 0) throw Exception('too many sounds at once');
+    _s
+      ..setProtectVoice(v, true)
+      // Else it counts as sounding even while it's paused.
+      ..setInaudibleBehavior(v, false, false);
+    _busVoice = v;
     _shared = b;
     _sharedEpoch = _engine.epoch;
     _shift = 1;
     return b;
+  }
+
+  static void _busOn(EngineFilePlayer p) {
+    _sounding.add(p);
+    _quiet?.cancel();
+    _bus();
+    _s.setPause(_busVoice!, false);
+  }
+
+  static void _busOff(EngineFilePlayer p) {
+    if (!_sounding.remove(p) || _sounding.isNotEmpty) return;
+    _quiet?.cancel();
+    // Once what's still in the pitch filter has been heard.
+    _quiet = Timer(const Duration(milliseconds: 500), () {
+      if (_sharedEpoch != _engine.epoch || !_s.isInitialized) return;
+      _s.setPause(_busVoice!, true);
+    });
   }
 
   static void _tunePitch(double to) {

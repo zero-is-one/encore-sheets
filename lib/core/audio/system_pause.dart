@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import 'audio_engine.dart';
 
@@ -44,8 +45,10 @@ Future<bool> askToPlay() async {
   if (!AudioEngine.available) return true;
   try {
     return await (await AudioSession.instance).setActive(true);
+  } on MissingPluginException {
+    return true;
   } on Object catch (e) {
     debugPrint('Audio session: $e');
-    return true;
+    return false;
   }
 }

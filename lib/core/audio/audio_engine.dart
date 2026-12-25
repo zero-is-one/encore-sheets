@@ -7,8 +7,16 @@ import 'package:flutter_soloud/flutter_soloud.dart';
 import 'audio_owner.dart';
 import 'ios_session.dart';
 
-export 'package:flutter_soloud/flutter_soloud.dart'
-    show AudioSource, SoundHandle;
+export 'package:flutter_soloud/flutter_soloud.dart' show AudioSource;
+
+/// A sound playing here. It means nothing once the output has been opened
+/// again ([AudioEngine.epoch]): the numbers are given out anew then, and
+/// this one's could be another sound's.
+class PlayingSound {
+  PlayingSound._(this._handle, this._epoch);
+  final SoundHandle _handle;
+  final int _epoch;
+}
 
 /// The app's mixer: one low-latency output that plays many sounds at once,
 /// with sample-exact scheduling. Short sounds made in the app (metronome
@@ -42,6 +50,8 @@ class AudioEngine {
   SoLoud get _s => SoLoud.instance;
 
   Future<bool>? _starting;
+  Future<void>? _releasing;
+  bool _closed = false;
   bool _ready = false;
   final _sources = <Object, Future<AudioSource?>>{};
 
@@ -66,14 +76,29 @@ class AudioEngine {
   ///
   /// With no audio nothing is cached: a future kept from one test's fake
   /// clock never completes in the next test.
-  Future<bool> start({bool take = true}) =>
-      !available && _open == null || !take && elsewhere
-      ? Future.value(false)
-      : _starting ??= _start();
+  Future<bool> start({bool take = true}) {
+    if (!available && _open == null || _closed || !take && elsewhere) {
+      return Future.value(false);
+    }
+    // Letting go: that's finished first, or what is opened now would end
+    // with it, or have no owner.
+    if (_releasing case final r?) return r.then((_) => start(take: take));
+    return _starting ??= _start();
+  }
 
-  /// Lets go of the output: another window wants it, or this one closes.
-  /// Native code must not call into a window that's gone.
-  Future<void> release() async {
+  /// Lets go of the output for good: this window closes. Native code must
+  /// not call into a window that's gone.
+  Future<void> close() {
+    _closed = true;
+    return release();
+  }
+
+  /// Lets go of the output: another window wants it.
+  Future<void> release() => _releasing ??= _release().whenComplete(() {
+    _releasing = null;
+  });
+
+  Future<void> _release() async {
     if (_starting == null) return _owner.leave();
     // Opening: closed once that's done.
     await _starting;
@@ -97,7 +122,7 @@ class AudioEngine {
       await _owner.take();
       await prepareIosSession();
       // A small buffer keeps a key press close to its sound.
-      await (_open?.call() ?? _s.init(bufferSize: 512));
+      await (_open?.call() ?? _openOutput());
       _ready = true;
     } on Object catch (e) {
       debugPrint('Audio engine failed to start: $e');
@@ -105,6 +130,22 @@ class AudioEngine {
     }
     return _ready;
   }
+
+  Future<void> _openOutput() async {
+    await _s.init(bufferSize: 512);
+    // Sounds paused or due later count too: a metronome bar, a score's
+    // recordings and a chord are more than the 16 it starts with.
+    _s.setMaxActiveVoiceCount(64);
+  }
+
+  PlayingSound? _sound(SoundHandle h) {
+    // None left to give.
+    if (h.id <= 0) return null;
+    return PlayingSound._(h, epoch);
+  }
+
+  bool _plays(PlayingSound? sound) =>
+      sound != null && _ready && sound._epoch == epoch;
 
   /// How loud each of [count] equal stretches of the file at [path] is,
   /// for drawing it. Null for one it can't read (it knows WAV, MP3 and
@@ -146,7 +187,7 @@ class AudioEngine {
 
   /// Plays [source] now, at [volume] and [speed] (which also shifts the
   /// pitch), over and over with [loop].
-  SoundHandle? play(
+  PlayingSound? play(
     AudioSource source, {
     double volume = 1,
     double speed = 1,
@@ -155,9 +196,10 @@ class AudioEngine {
     if (!_ready) return null;
     try {
       final h = _s.play(source, volume: volume, looping: loop, paused: true);
+      if (h.id <= 0) return null;
       if (speed != 1) _s.setRelativePlaySpeed(h, speed);
       _s.setPause(h, false);
-      return h;
+      return _sound(h);
     } on Object catch (e) {
       debugPrint('Sound failed to play: $e');
       return null;
@@ -169,7 +211,7 @@ class AudioEngine {
 
   /// Plays [source] at [at] on the engine's clock ([now]), then again every
   /// [every], each pass on its exact sample, until the handle is stopped.
-  SoundHandle? repeat(
+  PlayingSound? repeat(
     AudioSource source, {
     required Duration at,
     required Duration every,
@@ -177,35 +219,37 @@ class AudioEngine {
   }) {
     if (!_ready) return null;
     try {
-      return _s.playScheduled(source, at, repeatEvery: every, volume: volume);
+      return _sound(
+        _s.playScheduled(source, at, repeatEvery: every, volume: volume),
+      );
     } on Object catch (e) {
       debugPrint('Sound failed to repeat: $e');
       return null;
     }
   }
 
-  void stop(SoundHandle? h) {
-    if (h == null || !_ready) return;
-    unawaited(_s.stop(h).catchError((Object _) {}));
+  void stop(PlayingSound? sound) {
+    if (!_plays(sound)) return;
+    unawaited(_s.stop(sound!._handle).catchError((Object _) {}));
   }
 
-  /// Fades [h] to [volume] over [time].
-  void fadeTo(SoundHandle h, double volume, Duration time) {
-    if (!_ready) return;
+  /// Fades [sound] to [volume] over [time].
+  void fadeTo(PlayingSound sound, double volume, Duration time) {
+    if (!_plays(sound)) return;
     try {
-      _s.fadeVolume(h, volume, time);
+      _s.fadeVolume(sound._handle, volume, time);
     } on Object {
       // Already finished.
     }
   }
 
-  /// Fades [h] to silence over [time], then stops it.
-  void fadeOut(SoundHandle? h, Duration time) {
-    if (h == null || !_ready) return;
+  /// Fades [sound] to silence over [time], then stops it.
+  void fadeOut(PlayingSound? sound, Duration time) {
+    if (!_plays(sound)) return;
     try {
       _s
-        ..fadeVolume(h, 0, time)
-        ..scheduleStop(h, time);
+        ..fadeVolume(sound!._handle, 0, time)
+        ..scheduleStop(sound._handle, time);
     } on Object {
       // Already finished.
     }

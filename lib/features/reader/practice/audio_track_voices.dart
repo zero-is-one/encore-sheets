@@ -246,6 +246,13 @@ extension AudioTrackVoices on AudioTrack {
     for (final v in _voices) {
       unawaited(_load(v));
     }
+    if (!_mayPlay) {
+      final may = await (testMayPlay?.call() ?? askToPlay());
+      if (turn != _turn) return;
+      // As in a call.
+      if (!may) return pause();
+      _mayPlay = true;
+    }
     // They start together if they can, but one that takes long holds up only
     // what can't start without it, and joins later.
     await Future.wait([

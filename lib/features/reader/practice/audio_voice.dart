@@ -93,6 +93,7 @@ class AudioVoice {
   }
 
   late void Function() _onState;
+  void Function(Duration length)? _onLength;
 
   /// Loads the file, once. False if it can't be played. [onLength] is told
   /// how long it turned out to be.
@@ -109,6 +110,7 @@ class AudioVoice {
     final p = _player;
     if (p == null) return !failed;
     loading = true;
+    _onLength = onLength;
     try {
       final d = await p
           .load(path!, known: length > Duration.zero ? length : null)
@@ -142,6 +144,10 @@ class AudioVoice {
       debugPrint('Audio: $path broke off');
       hush();
       failed = true;
+    }
+    // Opened only now, it can be longer or shorter than it said.
+    if (_player?.length case final d? when d > Duration.zero) {
+      _onLength?.call(d);
     }
     _onState();
   }

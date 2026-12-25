@@ -106,6 +106,77 @@ void main() {
     });
   });
 
+  test('it plays once the system lets it, and not at all if not', () async {
+    final player = FakePlayer(s(60));
+    var asked = Completer<bool>();
+    final track = AudioTrack(
+      testPlayer: (_) => player,
+      testMayPlay: () => asked.future,
+    )..setVoices([voice('a', 60)]);
+    addTearDown(track.dispose);
+    track.play();
+    await pumpEventQueue();
+    expect(player.playing, isFalse);
+    asked.complete(true);
+    await pumpEventQueue();
+    expect((track.playing, player.playing), (true, true));
+
+    // Asked again each time, but not to jump.
+    asked = Completer();
+    track.seek(s(10));
+    await pumpEventQueue();
+    expect(player.playing, isTrue);
+    track
+      ..pause()
+      ..play();
+    asked.complete(false);
+    await pumpEventQueue();
+    expect((track.playing, player.playing), (false, false));
+  });
+
+  testWidgets('another window sounding ends the rest of a loop', (
+    tester,
+  ) async {
+    final player = FakePlayer(s(60));
+    final track = AudioTrack(testPlayer: (_) => player)
+      ..setVoices([voice('a', 60)])
+      ..makeLoop(s(1), s(3))
+      ..rest = s(2)
+      ..seek(s(2));
+    await tester.pump();
+    track.play();
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(s(0.1));
+    }
+    expect((track.playing, player.playing), (true, false));
+    track.outputLost();
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(s(0.1));
+    }
+    expect((track.playing, player.playing), (false, false));
+    track.play();
+    await tester.pump(s(0.1));
+    expect(player.playing, isTrue);
+    track.dispose();
+  });
+
+  test('the length found as the file is opened late counts', () async {
+    final player = FakePlayer(s(10));
+    final track = AudioTrack(testPlayer: (_) => player)
+      ..setVoices([voice('a', 10)]);
+    addTearDown(track.dispose);
+    await pumpEventQueue();
+    final told = <Duration>[];
+    track
+      ..onLength = ((v) => told.add(v.length))
+      ..play();
+    await pumpEventQueue();
+    player.measured(s(14.6));
+    await pumpEventQueue();
+    expect((track.playing, track.length), (true, s(14.6)));
+    expect(told, [s(14.6)]);
+  });
+
   test('Play tries a file that could not be loaded again', () async {
     final player = FakePlayer(s(60))..gone = true;
     final track = AudioTrack(testPlayer: (_) => player)

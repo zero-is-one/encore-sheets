@@ -8,7 +8,8 @@ import 'package:encore_sheets/core/audio/file_player.dart';
 class FakePlayer implements FilePlayer {
   FakePlayer(this.length);
 
-  final Duration length;
+  @override
+  Duration length;
   final _changes = StreamController<void>.broadcast();
   final seeks = <Duration>[];
 
@@ -24,6 +25,12 @@ class FakePlayer implements FilePlayer {
   Duration _at = Duration.zero;
   DateTime _since = clock.now();
   bool _playing = false;
+
+  /// The file turns out to be [to] long as it's opened.
+  void measured(Duration to) {
+    length = to;
+    _changes.add(null);
+  }
 
   /// Moves it to [at] without anyone asking: drift.
   void slip(Duration at) {

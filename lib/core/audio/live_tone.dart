@@ -18,7 +18,7 @@ class LiveTone {
 
   AudioEngine get _engine => AudioEngine.shared;
   Future<AudioSource?>? _source;
-  SoundHandle? _handle;
+  PlayingSound? _handle;
   double _hz = 440;
 
   /// Counts plays and stops, so a play still loading after a stop gives up.

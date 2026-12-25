@@ -84,7 +84,7 @@ abstract final class ScoreWindowHost {
     if (!binding.framesEnabled) binding.scheduleWarmUpFrame();
     await gone.timeout(const Duration(seconds: 1), onTimeout: () {});
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    await AudioEngine.shared.release();
+    await AudioEngine.shared.close();
     try {
       await PdfrxEntryFunctions.instance.stopBackgroundWorker();
     } on Object catch (e) {

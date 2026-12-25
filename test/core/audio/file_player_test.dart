@@ -81,8 +81,10 @@ void main() {
     await Future<void>.delayed(ms(1000));
     expect(p.position, about(2000));
     p.setSpeed(0.5);
+    // By the clock: a busy machine can be late.
+    final (from, clock) = (p.position.inMilliseconds, Stopwatch()..start());
     await Future<void>.delayed(ms(1000));
-    expect(p.position, about(2500));
+    expect(p.position, about(from + clock.elapsedMilliseconds ~/ 2));
     p.pause();
     final at = p.position;
     await Future<void>.delayed(ms(300));
@@ -112,6 +114,133 @@ void main() {
     expect(p.playing, isTrue);
   }, skip: !asked);
 
+  test(
+    'a file gone from the disk breaks off, and plays once it is back',
+    () async {
+      final wav = File('${dir.path}/gone.wav');
+      File(tone).copySync(wav.path);
+      final p = EngineFilePlayer();
+      addTearDown(p.dispose);
+      await p.load(wav.path);
+      wav.deleteSync();
+      p
+        ..seek(ms(500))
+        ..play();
+      await p.changes.first.timeout(ms(3000));
+      expect(p.broken, isTrue);
+
+      File(tone).copySync(wav.path);
+      await p.load(wav.path);
+      p
+        ..seek(ms(500))
+        ..play();
+      await Future<void>.delayed(ms(700));
+      expect(p.broken, isFalse);
+      expect(p.position, about(1200, 250));
+    },
+    skip: !asked,
+  );
+
+  test('a converted file cleared from the cache is made again', () async {
+    final p = EngineFilePlayer();
+    addTearDown(p.dispose);
+    await p.load('test/core/audio/tone.ogg');
+    for (final f in dir.listSync()) {
+      if (f.path.contains('encore_audio_')) f.deleteSync();
+    }
+    p
+      ..seek(ms(200))
+      ..play();
+    await Future<void>.delayed(ms(500));
+    expect(p.broken, isFalse);
+    expect(p.position, greaterThan(ms(200)));
+  }, skip: !asked);
+
+  test(
+    'many can be ready at once; one too many says it can not play',
+    () async {
+      final all = [for (var i = 0; i < 70; i++) EngineFilePlayer()];
+      for (final p in all) {
+        addTearDown(p.dispose);
+        await p.load(tone);
+      }
+      for (final p in all.take(40)) {
+        p.seek(ms(100));
+      }
+      all[39].play();
+      await Future<void>.delayed(ms(400));
+      expect(all[39].position, greaterThan(ms(100)));
+      for (final p in all.skip(40)) {
+        p.seek(ms(100));
+      }
+      final last = all.last;
+      final told = last.changes.first;
+      last.play();
+      await told.timeout(ms(3000));
+      expect(last.broken, isTrue);
+    },
+    skip: !asked,
+  );
+
+  test('the output rests once nothing plays', () async {
+    final s = SoLoud.instance;
+    final p = EngineFilePlayer();
+    await p.load(tone);
+    p.play();
+    await Future<void>.delayed(ms(500));
+    expect(s.getAudioDeviceState(), AudioDeviceState.started);
+    p.pause();
+    await Future<void>.delayed(ms(2000));
+    expect(s.getAudioDeviceState(), AudioDeviceState.stopped);
+    p.play();
+    await Future<void>.delayed(ms(1000));
+    expect(p.position, about(1500, 300));
+    await p.dispose();
+    await Future<void>.delayed(ms(2000));
+    expect(s.getAudioDeviceState(), AudioDeviceState.stopped);
+  }, skip: !asked);
+
+  test('played again while the output is let go, it has it again', () async {
+    final e = AudioEngine.shared;
+    final p = EngineFilePlayer();
+    addTearDown(p.dispose);
+    await p.load(tone);
+    p.play();
+    await Future<void>.delayed(ms(300));
+    final (note, gone) = ((await e.sine())!, p.changes.first);
+    final old = e.play(note, volume: 0.1);
+    final released = e.release();
+    await gone;
+    p.play();
+    await released;
+    await Future<void>.delayed(ms(800));
+    expect(p.playing, isTrue);
+    expect(IsolateNameServer.lookupPortByName(AudioOwner.portName), isNotNull);
+    expect(e.elsewhere, isFalse);
+    // A sound from before is not one of now.
+    final at = p.position;
+    e
+      ..fadeOut(old, ms(10))
+      ..stop(old);
+    await Future<void>.delayed(ms(500));
+    expect(p.broken, isFalse);
+    expect(p.position, greaterThan(at + ms(200)));
+  }, skip: !asked);
+
+  test('closed while it loads, it takes the sound from nobody', () async {
+    final e = AudioEngine.shared;
+    await e.release();
+    final other = AudioOwner(() async => fail('asked to let go'));
+    await other.take();
+    addTearDown(other.leave);
+    final p = EngineFilePlayer();
+    final loads = p.load(tone);
+    await p.dispose();
+    await loads;
+    await Future<void>.delayed(ms(200));
+    expect(e.elsewhere, isTrue);
+  }, skip: !asked);
+
   test('several start and stay together', () async {
     final all = [for (var i = 0; i < 4; i++) EngineFilePlayer()];
     for (final p in all) {
@@ -130,6 +259,7 @@ void main() {
     await Future<void>.delayed(ms(2500));
     final at = [for (final p in all) p.position.inMilliseconds];
     expect(at.reduce(math.max) - at.reduce(math.min), lessThan(25));
+    expect(at.first, greaterThan(1500));
   }, skip: !asked);
 
   test('the pitch changes by itself, and the speed does too', () async {

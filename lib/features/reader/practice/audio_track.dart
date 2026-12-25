@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/audio/audio_engine.dart';
 import '../../../core/audio/file_player.dart';
 import '../../../core/audio/system_pause.dart';
 import 'audio_voice.dart';
@@ -29,7 +30,13 @@ class AudioTrack extends ChangeNotifier {
     this.tick = const Duration(milliseconds: 100),
     @visibleForTesting this.testPlayer,
     @visibleForTesting Stream<SystemPause>? testPauses,
-  }) : _pauses = testPauses ?? systemPauses();
+    @visibleForTesting this.testMayPlay,
+  }) : _pauses = testPauses ?? systemPauses() {
+    AudioEngine.shared.onLost.add(outputLost);
+  }
+
+  /// Answers for the system in tests ([askToPlay]).
+  final Future<bool> Function()? testMayPlay;
 
   /// Plays the files in tests, which have no audio plugin.
   final FilePlayer Function(String path)? testPlayer;
@@ -165,6 +172,9 @@ class AudioTrack extends ChangeNotifier {
 
   /// Asked to play, but the players are still seeking to where it starts.
   bool _starting = false;
+
+  /// The system said it may play, since [play].
+  bool _mayPlay = false;
   int _ticks = 0;
   bool _disposed = false;
 
@@ -196,7 +206,7 @@ class AudioTrack extends ChangeNotifier {
     }
     if (position >= length) position = looping ? loopA! : Duration.zero;
     playing = true;
-    _heldBySystem = _goesOn = false;
+    _heldBySystem = _goesOn = _mayPlay = false;
     _timer?.cancel();
     _timer = Timer.periodic(tick, (_) => _beat());
     _startFromHere();
@@ -298,6 +308,21 @@ class AudioTrack extends ChangeNotifier {
 
   void _notify() => notifyListeners();
 
+  /// Another window sounds now. It stays paused here, also when only the
+  /// loop's rest or a start was going on: nothing takes the sound back
+  /// unasked.
+  @visibleForTesting
+  void outputLost() {
+    if (!playing || !_voices.any((v) => v.sounds)) return;
+    _halt();
+    for (final v in _voices) {
+      v.hush();
+    }
+    _heldBySystem = true;
+    _goesOn = false;
+    notifyListeners();
+  }
+
   Duration _clamp(Duration d) => d < Duration.zero
       ? Duration.zero
       : d > length
@@ -307,6 +332,7 @@ class AudioTrack extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    AudioEngine.shared.onLost.remove(outputLost);
     unawaited(_system?.cancel());
     _halt();
     for (final v in _voices) {

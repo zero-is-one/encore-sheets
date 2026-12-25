@@ -101,6 +101,27 @@ void main() {
     expect(ups, closeTo(440, 5));
   });
 
+  test('Ogg Vorbis: a damaged spot is skipped, a ruin is not played', () async {
+    final whole = File('test/core/audio/tone.ogg').readAsBytesSync();
+    Uint8List ruined(int from, int to) =>
+        Uint8List.fromList(whole)..fillRange(from, to, 0x55);
+    final all = (await wavOf('test/core/audio/tone.ogg')).$2.length;
+    final (_, sound) = await wavOf(
+      write('spot.ogg', ruined(whole.length - 700, whole.length - 600)),
+    );
+    expect(sound.length, inInclusiveRange(all ~/ 2, all));
+    // From the first page with sound on.
+    final pages = [
+      for (var i = 0; i < whole.length - 4; i++)
+        if (String.fromCharCodes(whole.sublist(i, i + 4)) == 'OggS') i,
+    ];
+    final sounds = pages[2] + 60;
+    await expectLater(
+      PlayableFile.of(write('ruin.ogg', ruined(sounds, whole.length - 60))),
+      throwsFormatException,
+    );
+  });
+
   test('it is made once, and nothing is left of one that fails', () async {
     final path = write('a.aif', aiff([1, 2, 3, 4], bits: 16));
     final both = await Future.wait([

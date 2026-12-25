@@ -104,7 +104,7 @@ class Metronome extends ChangeNotifier {
   final List<DateTime> _taps = [];
 
   /// One repeating voice per beat of the bar while the click sounds.
-  final _clicks = <SoundHandle>[];
+  final _clicks = <PlayingSound>[];
 
   /// Counts starts and restarts, so a slow one that's been overtaken (or
   /// stopped) gives up.

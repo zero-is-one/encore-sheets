@@ -357,7 +357,7 @@ class PracticeTools extends ChangeNotifier {
   double get toneHz => midiHz(_toneMidi, a4: referencePitch.toDouble());
 
   /// Plays page buttons' pitches.
-  SoundHandle? _note;
+  PlayingSound? _note;
 
   void setReferencePitch(int value) {
     referencePitch = Tuning.clamp(value);
