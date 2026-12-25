@@ -904,7 +904,7 @@
   "syncLogImported": "Luotiin nuotti kansiosta löytyneestä tiedostosta {name}",
   "syncLogKeptParent": "Säilytettiin {title}: siitä tehdyt kappaleet käyttävät sitä yhä",
   "syncLogMatched": "{title} todettiin samaksi kappaleeksi molemmilla puolilla",
-  "syncLogNoPdf": "Ohitettiin {title}: sen PDF ei ole varmuuskopiossa",
+  "syncLogNoPdf": "Ohitettiin {title}: sen PDF puuttuu",
   "syncLogReading": "Luetaan kirjastoa ({side})",
   "syncLogReceiving": "Vastaanotetaan tiedostoa {index}/{count}",
   "syncLogRetrying": "Toinen laite muutti kansiota sillä välin: yhdistetään uudelleen",

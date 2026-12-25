@@ -904,7 +904,7 @@
   "syncLogImported": "أُنشئت نوتة من {name}، وُجد في المجلد",
   "syncLogKeptParent": "أُبقي على {title}: ما زالت مقاطع مأخوذة منها تستخدمها",
   "syncLogMatched": "تبيّن أن {title} هي القطعة نفسها على الطرفين",
-  "syncLogNoPdf": "تُخطّيت {title}: ملف PDF الخاص بها ليس في النسخة الاحتياطية",
+  "syncLogNoPdf": "تُخطّيت {title}: ملف PDF الخاص بها مفقود",
   "syncLogReading": "قراءة المكتبة على {side}",
   "syncLogReceiving": "استلام الملف {index} من {count}",
   "syncLogRetrying": "غيّر جهاز آخر المجلد في الأثناء: جارٍ الدمج مجددًا",

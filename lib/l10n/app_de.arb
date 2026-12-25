@@ -904,7 +904,7 @@
   "syncLogImported": "Partitur aus {name} erstellt, im Ordner gefunden",
   "syncLogKeptParent": "{title} behalten: Daraus erstellte Stücke verwenden es noch",
   "syncLogMatched": "{title} ist auf beiden Seiten dasselbe Stück",
-  "syncLogNoPdf": "{title} übersprungen: Das PDF fehlt im Backup",
+  "syncLogNoPdf": "{title} übersprungen: Das PDF fehlt",
   "syncLogReading": "Lese die Bibliothek ({side})",
   "syncLogReceiving": "Empfange Datei {index} von {count}",
   "syncLogRetrying": "Ein anderes Gerät hat den Ordner inzwischen geändert: führe erneut zusammen",

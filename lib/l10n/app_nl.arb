@@ -904,7 +904,7 @@
   "syncLogImported": "Partituur gemaakt van {name}, gevonden in de map",
   "syncLogKeptParent": "{title} behouden: stukken die ervan zijn gemaakt, gebruiken het nog",
   "syncLogMatched": "{title} blijkt aan beide kanten hetzelfde stuk",
-  "syncLogNoPdf": "{title} overgeslagen: de PDF staat niet in de reservekopie",
+  "syncLogNoPdf": "{title} overgeslagen: de PDF ontbreekt",
   "syncLogReading": "Bibliotheek lezen op {side}",
   "syncLogReceiving": "Bestand {index} van {count} ontvangen",
   "syncLogRetrying": "Een ander apparaat wijzigde intussen de map: opnieuw samenvoegen",

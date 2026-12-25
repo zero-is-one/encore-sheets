@@ -904,7 +904,7 @@
   "syncLogImported": "Создана партитура из файла {name}, найденного в папке",
   "syncLogKeptParent": "Сохранено: {title} — его ещё используют созданные из него части",
   "syncLogMatched": "{title} — одно и то же произведение на обеих сторонах",
-  "syncLogNoPdf": "Пропущено: {title} — его PDF нет в резервной копии",
+  "syncLogNoPdf": "Пропущено: {title} — нет его PDF",
   "syncLogReading": "Чтение библиотеки ({side})",
   "syncLogReceiving": "Получение файла {index} из {count}",
   "syncLogRetrying": "Тем временем другое устройство изменило папку: повторное объединение",

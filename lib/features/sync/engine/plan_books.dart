@@ -336,16 +336,28 @@ extension on Planner {
           !_mayTrash(side, w) ||
           w.pieces.any((p) => p.live(side) && _stays(side, p, w, held: held));
     }
-    final other = side.other;
-    return w.live(other) &&
-        !w.lost &&
-        w.fate.give &&
-        writable(side) &&
-        !_left(side, Lane.newScores, w.uid) &&
+    return _given(side, w) &&
+        !_noFile(side, w) &&
         (!w.isPiece ||
             _stays(side, book, book) &&
                 (!held || w.own[side] != null || _on(side, w, book) != null));
   }
+
+  /// Whether [side], which hasn't got [w], is to get it from the other one.
+  bool _given(SyncSide side, _Work w) =>
+      w.live(side.other) &&
+      !w.lost &&
+      w.fate.give &&
+      writable(side) &&
+      !_left(side, Lane.newScores, w.uid);
+
+  /// Whether [w] can't go to device [side], as nobody has its PDF. A folder
+  /// takes it without.
+  bool _noFile(SyncSide side, _Work w) =>
+      !w.isPiece &&
+      w.own[side] == null &&
+      lacksFile(w.merged.items[docItem]) &&
+      !(side == SyncSide.there && thereIsFolder);
 
   /// The page piece [w], new to [side], starts on there, in the pages that
   /// side has; null when it hasn't got them.

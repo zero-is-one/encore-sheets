@@ -904,7 +904,7 @@
   "syncLogImported": "Partitura criada a partir de {name}, encontrado na pasta",
   "syncLogKeptParent": "{title} mantida: peças criadas a partir dela ainda a usam",
   "syncLogMatched": "{title} é a mesma peça nos dois lados",
-  "syncLogNoPdf": "{title} ignorada: o PDF dela não está no backup",
+  "syncLogNoPdf": "{title} ignorada: falta o PDF dela",
   "syncLogReading": "Lendo a biblioteca ({side})",
   "syncLogReceiving": "Recebendo arquivo {index} de {count}",
   "syncLogRetrying": "Outro dispositivo alterou a pasta nesse meio-tempo: mesclando de novo",

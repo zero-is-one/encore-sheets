@@ -904,7 +904,7 @@
   "syncLogImported": "Klasörde bulunan dosyadan nota oluşturuldu: {name}",
   "syncLogKeptParent": "Korundu: {title} – ondan oluşturulan parçalar hâlâ onu kullanıyor",
   "syncLogMatched": "Her iki tarafta da aynı eser bulundu: {title}",
-  "syncLogNoPdf": "Atlandı: {title} – PDF dosyası yedekte yok",
+  "syncLogNoPdf": "Atlandı: {title} – PDF dosyası eksik",
   "syncLogReading": "Kütüphane okunuyor ({side})",
   "syncLogReceiving": "Dosya alınıyor: {index} / {count}",
   "syncLogRetrying": "Bu arada başka bir cihaz klasörü değiştirdi: yeniden birleştiriliyor",

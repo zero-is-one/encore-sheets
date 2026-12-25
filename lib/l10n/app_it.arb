@@ -904,7 +904,7 @@
   "syncLogImported": "Creato uno spartito da {name}, trovato nella cartella",
   "syncLogKeptParent": "{title} mantenuto: i brani ricavati da esso lo usano ancora",
   "syncLogMatched": "{title} è lo stesso brano su entrambi i lati",
-  "syncLogNoPdf": "{title} saltato: il suo PDF non è nel backup",
+  "syncLogNoPdf": "{title} saltato: manca il suo PDF",
   "syncLogReading": "Lettura della libreria su {side}",
   "syncLogReceiving": "Ricezione del file {index} di {count}",
   "syncLogRetrying": "Nel frattempo un altro dispositivo ha modificato la cartella: nuova unione",

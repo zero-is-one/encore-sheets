@@ -904,7 +904,7 @@
   "syncLogImported": "폴더에서 찾은 {name}(으)로 악보를 만들었어요",
   "syncLogKeptParent": "{title} 유지: 여기서 만든 조각이 아직 사용 중이에요",
   "syncLogMatched": "{title}이(가) 양쪽에서 같은 곡임을 확인했어요",
-  "syncLogNoPdf": "{title} 건너뜀: 백업에 PDF가 없어요",
+  "syncLogNoPdf": "{title} 건너뜀: PDF가 없어요",
   "syncLogReading": "{side}의 라이브러리 읽는 중",
   "syncLogReceiving": "파일 받는 중({index}/{count})",
   "syncLogRetrying": "그사이 다른 기기가 폴더를 바꿨어요: 다시 병합하는 중",

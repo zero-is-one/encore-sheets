@@ -151,8 +151,9 @@ void main() {
       await pump(tester, size);
       expect(tester.takeException(), isNull);
       expect(find.text('What crosses over'), findsOneWidget);
-      // 300 new here; the 16 sample scores, 4 setlists and the library there.
-      expect(find.text('Sync 321 changes'), findsOneWidget);
+      // 300 new here; 4 setlists and the library there. The sample scores
+      // have no PDF to go along.
+      expect(find.text('Sync 305 changes'), findsOneWidget);
       // The lanes scroll above the bar.
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
       await tester.pumpAndSettle();
@@ -229,6 +230,6 @@ void main() {
     expect(s.leftOut, hasLength(11));
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.text('Sync 310 changes'), findsOneWidget);
+    expect(find.text('Sync 294 changes'), findsOneWidget);
   });
 }

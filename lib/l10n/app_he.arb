@@ -904,7 +904,7 @@
   "syncLogImported": "נוצרה יצירה מ־{name}, שנמצא בתיקייה",
   "syncLogKeptParent": "{title} נשמרה: קטעים שנוצרו ממנה עדיין משתמשים בה",
   "syncLogMatched": "נמצא ש־{title} היא אותה יצירה בשני הצדדים",
-  "syncLogNoPdf": "{title} דולגה: ה־PDF שלה לא נמצא בגיבוי",
+  "syncLogNoPdf": "{title} דולגה: ה־PDF שלה חסר",
   "syncLogReading": "{side}: קורא את הספרייה",
   "syncLogReceiving": "מקבל קובץ {index} מתוך {count}",
   "syncLogRetrying": "מכשיר אחר שינה את התיקייה בינתיים: ממזג שוב",

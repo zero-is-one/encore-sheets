@@ -904,7 +904,7 @@
   "syncLogImported": "Utworzono partyturę z pliku {name} znalezionego w folderze",
   "syncLogKeptParent": "Zachowano {title}: utwory z niej utworzone wciąż jej używają",
   "syncLogMatched": "Wykryto, że {title} to ten sam utwór po obu stronach",
-  "syncLogNoPdf": "Pominięto {title}: brak pliku PDF w kopii zapasowej",
+  "syncLogNoPdf": "Pominięto {title}: brak pliku PDF",
   "syncLogReading": "Odczytywanie biblioteki ({side})",
   "syncLogReceiving": "Odbieranie pliku {index} z {count}",
   "syncLogRetrying": "Inne urządzenie zmieniło w międzyczasie folder: ponowne scalanie",

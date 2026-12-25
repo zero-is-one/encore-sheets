@@ -904,7 +904,7 @@
   "syncLogImported": "S-a creat o partitură din {name}, găsit în folder",
   "syncLogKeptParent": "{title} a fost păstrată: piesele create din ea încă o folosesc",
   "syncLogMatched": "{title} e aceeași piesă în ambele părți",
-  "syncLogNoPdf": "{title} a fost omisă: PDF-ul ei nu e în backup",
+  "syncLogNoPdf": "{title} a fost omisă: PDF-ul ei lipsește",
   "syncLogReading": "Se citește biblioteca ({side})",
   "syncLogReceiving": "Se primește fișierul {index} din {count}",
   "syncLogRetrying": "Între timp, un alt dispozitiv a modificat folderul: se combină din nou",

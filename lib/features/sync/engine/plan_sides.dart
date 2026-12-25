@@ -7,7 +7,11 @@ extension on Planner {
   void _scoreOn(SyncSide side, _Work w, _Work book, {required bool held}) {
     if (w.own.isEmpty) return;
     if (!_stays(side, w, book, held: held)) {
-      if (w.live(side)) _trash(side, w);
+      if (w.live(side)) {
+        _trash(side, w);
+      } else if (_given(side, w) && _noFile(side, w)) {
+        _log(SyncEventKind.noPdf, name: w.title, uid: w.uid, side: side);
+      }
       return;
     }
     if (!writable(side)) return;

@@ -904,7 +904,7 @@
   "syncLogImported": "Kotta készült a mappában talált fájlból: {name}",
   "syncLogKeptParent": "Megtartva: {title} – a belőle készült részek még használják",
   "syncLogMatched": "{title} mindkét oldalon ugyanaz a darab",
-  "syncLogNoPdf": "Kihagyva: {title} – a PDF-je nincs a mentésben",
+  "syncLogNoPdf": "Kihagyva: {title} – hiányzik a PDF-je",
   "syncLogReading": "A könyvtár beolvasása ({side})",
   "syncLogReceiving": "{index}/{count}. fájl fogadása",
   "syncLogRetrying": "Egy másik eszköz közben módosította a mappát: újraegyesítés",

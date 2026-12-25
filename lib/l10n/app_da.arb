@@ -904,7 +904,7 @@
   "syncLogImported": "Oprettede et partitur fra {name}, fundet i mappen",
   "syncLogKeptParent": "Beholdt {title}: stykker lavet ud fra det bruger det stadig",
   "syncLogMatched": "Fandt ud af, at {title} er det samme stykke på begge sider",
-  "syncLogNoPdf": "Sprang {title} over: dets PDF er ikke i backuppen",
+  "syncLogNoPdf": "Sprang {title} over: dets PDF mangler",
   "syncLogReading": "Læser biblioteket på {side}",
   "syncLogReceiving": "Modtager fil {index} af {count}",
   "syncLogRetrying": "En anden enhed ændrede mappen imens: fletter igen",

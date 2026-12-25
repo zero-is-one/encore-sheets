@@ -14111,7 +14111,7 @@
       }
     }
   },
-  "syncLogNoPdf": "Skipped {title}: its PDF isn’t in the backup",
+  "syncLogNoPdf": "Skipped {title}: its PDF is missing",
   "@syncLogNoPdf": {
     "description": "Status log line.",
     "placeholders": {

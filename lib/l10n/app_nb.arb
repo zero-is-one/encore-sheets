@@ -904,7 +904,7 @@
   "syncLogImported": "Lagde et noteark av {name}, funnet i mappen",
   "syncLogKeptParent": "Beholdt {title}: stykker laget fra det bruker det fortsatt",
   "syncLogMatched": "Fant ut at {title} er det samme stykket på begge sider",
-  "syncLogNoPdf": "Hoppet over {title}: PDF-en er ikke i sikkerhetskopien",
+  "syncLogNoPdf": "Hoppet over {title}: PDF-en mangler",
   "syncLogReading": "Leser biblioteket på {side}",
   "syncLogReceiving": "Mottar fil {index} av {count}",
   "syncLogRetrying": "En annen enhet endret mappen i mellomtiden: slår sammen på nytt",

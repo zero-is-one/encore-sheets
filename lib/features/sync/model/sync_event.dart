@@ -32,8 +32,8 @@ enum SyncEventKind {
   /// Two scores with different ids were found to be the same piece.
   matched,
 
-  /// A score couldn't be added: its PDF isn't there (a backup without
-  /// PDFs).
+  /// A score or blank paper couldn't be added: its PDF is missing on the
+  /// other side too (or it's a backup without PDFs).
   noPdf,
 
   /// Files moving: [SyncEvent.index] of [SyncEvent.count].

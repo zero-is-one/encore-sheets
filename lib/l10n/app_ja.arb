@@ -904,7 +904,7 @@
   "syncLogImported": "フォルダ内の {name} から楽譜を作成しました",
   "syncLogKeptParent": "{title} を残しました：これから作られたピースがまだ使用しています",
   "syncLogMatched": "{title} は両側で同じ曲だと判明しました",
-  "syncLogNoPdf": "{title} をスキップしました：PDF がバックアップにありません",
+  "syncLogNoPdf": "{title} をスキップしました：PDF が見つかりません",
   "syncLogReading": "{side}のライブラリを読み込み中",
   "syncLogReceiving": "ファイルを受信中（{index} / {count}）",
   "syncLogRetrying": "その間に別のデバイスがフォルダを変更しました：再度マージしています",

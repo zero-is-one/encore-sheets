@@ -904,7 +904,7 @@
   "syncLogImported": "S’ha creat una partitura a partir de {name}, trobat a la carpeta",
   "syncLogKeptParent": "S’ha conservat {title}: les peces fetes a partir d’ella encara la fan servir",
   "syncLogMatched": "{title} és la mateixa peça als dos costats",
-  "syncLogNoPdf": "S’ha omès {title}: el seu PDF no és a la còpia",
+  "syncLogNoPdf": "S’ha omès {title}: falta el seu PDF",
   "syncLogReading": "S’està llegint la biblioteca a {side}",
   "syncLogReceiving": "S’està rebent el fitxer {index} de {count}",
   "syncLogRetrying": "Un altre dispositiu ha canviat la carpeta mentrestant: es torna a combinar",
