@@ -1,7 +1,12 @@
+import 'dart:isolate';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
+
+import 'systems/page_ink.dart';
+import 'systems/system_finder.dart';
 
 /// A page rendered small in greys, for finding where the music is.
 class _Grey {
@@ -89,15 +94,99 @@ Future<Rect?> printedArea(PdfPage page) async {
   );
 }
 
-/// The systems on [page] (page fractions, top to bottom): bands of music
-/// separated by white space, for Reflow. Thin bands (a title line, page
-/// number, lyrics) join the band below them.
+/// The systems on [page] (page fractions, top to bottom), for Reflow: found
+/// by their staves ([findSystems]), or on a page without any (a chord sheet)
+/// by the white space between bands of print ([whiteSpaceBands]).
 /// Drawn at low priority: the pages on screen and those drawn ahead go
 /// first. Null when it can't be drawn: its document was closed.
 Future<List<Rect>?> detectSystems(PdfPage page) async {
+  // As fine as an A4 page 1000 across, whatever the page's shape: enough
+  // for the staff lines of a study score.
+  final scale = 1190 / math.sqrt(page.width * page.height);
+  final img = await page.render(
+    fullWidth: (page.width * scale).roundToDouble(),
+    fullHeight: (page.height * scale).roundToDouble(),
+    backgroundColor: 0xFFFFFFFF,
+    priority: PdfPageRenderPriority.low,
+  );
+  if (img == null) return null;
+  final TransferableTypedData pixels;
+  final int width, height;
+  try {
+    pixels = TransferableTypedData.fromList([img.pixels]);
+    (width, height) = (img.width, img.height);
+  } finally {
+    img.dispose();
+  }
+  return await _findOffThread(width, height, pixels) ??
+      // A little wider than older versions left them, so they aren't taken
+      // for theirs and looked for at every start ([maybeWhiteSpaceBands]).
+      await whiteSpaceBands(page, pad: _bandsPad + 0.0005);
+}
+
+Future<List<Rect>?> _findOffThread(
+  int width,
+  int height,
+  TransferableTypedData bgra,
+) => Isolate.run(() {
+  final pixels = bgra.materialize().asUint8List();
+  return findSystems(PageGrey.ofBgra(width, height, pixels));
+});
+
+/// [saved], the systems kept for [page], found again when they're as
+/// [whiteSpaceBands] left them, which older versions went by alone: it took
+/// several lines of one staff for one. Systems set by hand stay. Null when
+/// the page can't be drawn.
+Future<List<Rect>?> refindSystems(PdfPage page, List<Rect> saved) async {
+  final bands = await whiteSpaceBands(page);
+  if (bands == null) return null;
+  bool near(double a, double b) => (a - b).abs() < 1e-6;
+  final untouched =
+      bands.length == saved.length &&
+      bands.indexed.every((e) {
+        final (a, b) = (e.$2, saved[e.$1]);
+        return near(a.left, b.left) &&
+            near(a.top, b.top) &&
+            near(a.right, b.right) &&
+            near(a.bottom, b.bottom);
+      });
+  return untouched ? await detectSystems(page) : saved;
+}
+
+const _bandsWidth = 300;
+const _bandsPad = 0.008;
+
+/// Whether [saved] may be from [whiteSpaceBands]: every edge lies on a pixel
+/// of the small picture it looks at. Quick, so [refindSystems] needn't draw
+/// every page each time.
+bool maybeWhiteSpaceBands(PdfPage page, List<Rect> saved) {
+  final height = (_bandsWidth * page.height / page.width).round();
+  bool on(double edge, double pad, int size) {
+    if (edge <= 0 || edge >= 1) return true;
+    final at = (edge + pad) * size;
+    return (at - at.round()).abs() < 1e-4;
+  }
+
+  return saved.isNotEmpty &&
+      saved.every(
+        (r) =>
+            on(r.left, _bandsPad, _bandsWidth) &&
+            on(r.right, -_bandsPad, _bandsWidth) &&
+            on(r.top, _bandsPad, height) &&
+            on(r.bottom, -_bandsPad, height),
+      );
+}
+
+/// Bands of print on [page] (page fractions, top to bottom) separated by
+/// white space. Thin bands (a title line, page number, lyrics) join the band
+/// below them. Null when it can't be drawn.
+Future<List<Rect>?> whiteSpaceBands(
+  PdfPage page, {
+  double pad = _bandsPad,
+}) async {
   final g = await _render(
     page,
-    width: 300,
+    width: _bandsWidth,
     priority: PdfPageRenderPriority.low,
   );
   if (g == null) return null;
@@ -152,7 +241,6 @@ Future<List<Rect>?> detectSystems(PdfPage page) async {
     }
   }
   if (maxX <= minX) return const [];
-  const pad = 0.008;
   return [
     for (final (t, b) in joined)
       Rect.fromLTRB(
