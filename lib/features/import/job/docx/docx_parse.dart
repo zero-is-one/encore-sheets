@@ -299,6 +299,11 @@ class _Reader {
           case 'sym':
             final code = int.tryParse(xAttr(c, 'char') ?? '', radix: 16);
             if (code != null) add(DocText(symbolText(code), style));
+          case 'ruby':
+            // The words, without the reading above them.
+            if (xChild(c, 'rubyBase') case final words?) {
+              inlines(words, base, into);
+            }
           case 'drawing':
             if (picture(c) case final image?) add(image);
           case 'pict' || 'object':

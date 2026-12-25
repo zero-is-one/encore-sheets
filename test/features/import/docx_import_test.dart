@@ -192,6 +192,18 @@ void main() {
       expect(textOf(d.blocks[2] as DocParagraph), 'Chorus');
     });
 
+    test('keeps words with a phonetic guide', () {
+      final d = parseDocx(
+        docx(
+          '<w:p><w:r><w:t>赤</w:t></w:r>'
+          '<w:r><w:ruby><w:rubyPr/><w:rt><w:r><w:t>とんぼ</w:t></w:r></w:rt>'
+          '<w:rubyBase><w:r><w:t>蜻蛉</w:t></w:r></w:rubyBase></w:ruby></w:r>'
+          '<w:r><w:t>の歌</w:t></w:r></w:p>',
+        ),
+      );
+      expect(textOf(paragraphs(d).single), '赤蜻蛉の歌');
+    });
+
     /// A paragraph ending a section that starts as [type] says.
     String sectionEnd(String text, [String? type]) => p(
       text,
