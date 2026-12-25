@@ -119,13 +119,16 @@ extension AudioTrackVoices on AudioTrack {
   }
 
   /// Lays the steps out anew after [change], keeping the play head and the
-  /// loop where they are in the audio. A loop whose audio went goes too.
+  /// loop where they are in the audio. A loop whose audio went, or no
+  /// longer follows on as it did, goes too.
   void _relay(VoidCallback change) {
     final had = _steps.isNotEmpty;
     final (a, b) = (loopA, loopB);
     final here = had ? _spotAt(position) : null;
     final from = had && a != null ? _spotAt(a) : null;
     final to = had && b != null ? _spotAt(b, ending: true) : null;
+    final (voices, inOrder) = (_voices, _inOrder);
+    final ends = to == null ? 0 : _steps.indexOf(_stepAt(b!, ending: true));
     change();
     _steps = [];
     if (_inOrder) {
@@ -156,11 +159,18 @@ extension AudioTrackVoices on AudioTrack {
     }
     if (a == null || b == null || from == null || to == null) return;
     final newA = _timeOf(from, best: all);
-    final newB = _timeOf(to, best: all, ending: true);
+    var newB = _timeOf(to, best: all, ending: true);
+    // The same audio, but longer or shorter than it said: what the loop has
+    // is the same too, up to the end of what it ends in.
+    final same = inOrder == _inOrder && listEquals(voices, _voices);
+    if (same && newB != null) {
+      final step = _steps[ends];
+      if (step.length > Duration.zero && newB > step.end) newB = step.end;
+    }
     final fits =
         newA != null &&
         newB != null &&
-        newB - newA == b - a &&
+        (same ? newB > newA : newB - newA == b - a) &&
         newA >= Duration.zero &&
         (newB <= length || length == Duration.zero);
     loopA = fits ? newA : null;

@@ -1,6 +1,8 @@
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'player_fake.dart';
+
 void main() {
   AudioTrack track() {
     final t = AudioTrack()
@@ -125,6 +127,52 @@ void main() {
     expect(t.position, const Duration(seconds: 90 + 85));
     expect(t.loopA, const Duration(seconds: 90 + 80));
     expect(t.loopB, const Duration(seconds: 90 + 100));
+  });
+
+  test('a loop keeps to its audio as the real lengths are found', () async {
+    Duration ms(int n) => Duration(milliseconds: n);
+    // In order or not, the lengths said and found, the loop, and where it
+    // is then.
+    for (final (inOrder, said, found, loop, then) in [
+      // Across two, and three.
+      (true, [15000, 60000], [15400, 60000], (12000, 25000), (12000, 25400)),
+      (
+        true,
+        [9000, 9000, 9000],
+        [9000, 9400, 9000],
+        (5000, 20000),
+        (5000, 20400),
+      ),
+      // To the end of one that's shorter than it said.
+      (true, [15000, 60000], [14600, 60000], (5000, 15000), (5000, 14600)),
+      (false, [15000], [14600], (5000, 15000), (5000, 14600)),
+      (false, [15000], [15400], (5000, 15000), (5000, 15000)),
+    ]) {
+      final t = AudioTrack(
+        testPlayer: (path) => FakePlayer(ms(found[int.parse(path)])),
+      );
+      addTearDown(t.dispose);
+      t
+        ..setVoices([
+          for (final (i, n) in said.indexed)
+            AudioVoice(key: '$i', name: '$i', path: '$i', length: ms(n)),
+        ], inOrder: inOrder)
+        ..makeLoop(ms(loop.$1), ms(loop.$2));
+      await pumpEventQueue();
+      expect((t.loopA, t.loopB), (ms(then.$1), ms(then.$2)), reason: '$loop');
+    }
+  });
+
+  test('a loop across two goes when they no longer follow each other', () {
+    AudioVoice voice(String name) =>
+        AudioVoice(key: name, name: name, length: const Duration(seconds: 60));
+    final [a, b, c] = [voice('a'), voice('b'), voice('c')];
+    final t = AudioTrack()
+      ..setVoices([a, b, c], inOrder: true)
+      ..makeLoop(const Duration(seconds: 50), const Duration(seconds: 70));
+    addTearDown(t.dispose);
+    t.setVoices([a, c, b], inOrder: true);
+    expect(t.hasLoopPoints, isFalse);
   });
 
   test('switching the loop off keeps its points; skip back follows it', () {

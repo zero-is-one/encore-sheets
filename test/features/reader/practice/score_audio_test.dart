@@ -282,11 +282,14 @@ void main() {
       ..setInOrder(true)
       ..ticked.addAll([for (final s in a.sources) s.key])
       ..refresh();
+    a.player.makeLoop(ms(12000), ms(25000));
+    a.keepLoop('Across');
     a.player.makeLoop(ms(20000), ms(25000));
     (Duration, Duration?)? saved;
     a.onSaved = () => saved = (a.takes.first.length, a.player.loopA);
     await pumpEventQueue();
     expect(saved, (ms(15400), ms(20400)));
+    expect(a.placeOf(a.loops.single), (ms(12000), ms(25400)));
     // Listed before that, it's still the same one.
     a.rename(one, 'First');
     expect(a.takes.first, (name: 'First', length: ms(15400), path: 'one.m4a'));

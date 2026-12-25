@@ -109,6 +109,17 @@ extension ScoreAudioMix on ScoreAudio {
     final i = takes.indexWhere((t) => ScoreAudio.takeKey(t) == v.key);
     if (i < 0 || takes[i].length == v.length) return;
     final t = takes[i];
+    // Those kept that go on in the next end later or sooner by as much.
+    for (final l in loops) {
+      if (l.inOrder && l.keys.last != v.key && l.keys.contains(v.key)) {
+        l.b += v.length - t.length;
+      } else if (l.keys.length == 1 &&
+          l.keys.first == v.key &&
+          l.b > v.length &&
+          l.a < v.length) {
+        l.b = v.length;
+      }
+    }
     takes[i] = (name: t.name, length: v.length, path: t.path);
     // With the loop, which just moved along with it.
     onSaved?.call();
