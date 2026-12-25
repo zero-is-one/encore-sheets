@@ -163,14 +163,17 @@ extension _Select on _InkCanvasState {
 
   /// Ends a move: the selection lands where it was dragged, on the page its
   /// middle is over. False when it barely moved (a tap), which leaves it where it was, as [drop] does.
+  /// Undone while held, there's nothing left to land.
   bool _commitMove({bool drop = false}) {
     final by = _moveBy;
     _set(() {
       _moveFrom = null;
       _moveBy = Offset.zero;
     });
-    final landed = _carrier.end(_s, widget.ink, _chosenInk);
+    final chosen = _chosenInk;
+    final landed = _carrier.end(_s, widget.ink, chosen);
     if (drop || by == Offset.zero) return false;
+    if (chosen.isEmpty) return true;
     final t = ToolSettings.shared;
     if (!t.selectHintSeen) t.set(() => t.selectHintSeen = true);
     final items = widget.ink.on(widget.page);
@@ -194,7 +197,7 @@ extension _Select on _InkCanvasState {
       return true;
     }
     final moved = inkOnPage([
-      for (final i in _chosenInk) i.moved(by),
+      for (final i in chosen) i.moved(by),
     ], _aspect).iterator;
     widget.ink.setPage(widget.page, [
       for (final (n, i) in items.indexed)
