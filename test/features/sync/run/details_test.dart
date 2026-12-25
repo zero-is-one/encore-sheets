@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/edit_hold.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/practice/practice_store.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
@@ -216,6 +217,42 @@ void main() {
         {1: 1.5},
       );
       expect(marks.landscapeZooms.keys, [0]);
+    });
+  }
+
+  for (final had in [false, true]) {
+    test('so does one changed just before the pages do'
+        '${had ? ', with others saved' : ''}', () async {
+      await d.on('a');
+      await d.import();
+      await d.sync();
+      await d.on('b');
+      await d.sync();
+      if (had) {
+        ScoreMarks.of(d.score.id)
+          ..zooms[1] = const PageZoom(3, 0, 0)
+          ..landscapeZooms[1] = const PageZoom(3, 0, 0)
+          ..saveMarks();
+      }
+      await d.on('a');
+      await d.repage(d.score, Devices.music(97), order: [1, 2]);
+      await d.sync();
+
+      await d.on('b');
+      EditHold.settle = () async => ScoreMarks.of(d.score.id)
+        ..zooms[2] = const PageZoom(1.5, 0, 0)
+        ..landscapeZooms.remove(1)
+        ..zoomed();
+      addTearDown(() => EditHold.settle = null);
+      await d.sync();
+      expect(d.score.pages, 2);
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      final saved = AppStorage.read('marks/${d.score.id}')!;
+      expect(
+        (saved['zooms']! as Map).keys,
+        unorderedEquals([if (had) '0', '1']),
+      );
+      expect(saved['landscapeZooms'] ?? const {}, isEmpty);
     });
   }
 

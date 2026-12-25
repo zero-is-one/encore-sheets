@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/edit_hold.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_json.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
@@ -88,6 +89,21 @@ void main() {
       'splits': {'0': 0.33},
     });
     ScoreMarks.clearCache();
+    await Future<void>.delayed(_wait);
+    expect(saved().zooms.keys, [2]);
+    expect(saved().splits, {0: 0.33});
+  });
+
+  test('a zoom waits until a sync has written, however long', () async {
+    final old = ScoreMarks.of(id)..zooms[2] = const PageZoom(2, 0, 0);
+    old.zoomed();
+    await EditHold.run(() async {
+      AppStorage.write('marks/$id', {
+        'splits': {'0': 0.33},
+      });
+      await Future<void>.delayed(_wait);
+      ScoreMarks.clearCache();
+    });
     await Future<void>.delayed(_wait);
     expect(saved().zooms.keys, [2]);
     expect(saved().splits, {0: 0.33});

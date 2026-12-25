@@ -95,6 +95,7 @@ extension on LocalApplier {
   /// [order] says ([PutScore.order]): the page turns of its other
   /// recordings, and pieces of it in the Trash.
   void _follow(Score s, List<int?> order) => SectionStamper.quietlySync(() {
+    _moved[s.id] = order;
     PracticeCues.remapPages(s.id, order);
     if (!s.isItem) moveTrashedPieces(s, order);
   });

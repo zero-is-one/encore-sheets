@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/storage/edit_hold.dart';
 import '../../../core/unsaved_work.dart';
 import '../../../core/window_mode.dart';
 import '../score_view/score_layout.dart';
@@ -87,8 +88,10 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   /// Forgets loaded marks: sync or a restore wrote behind them. Marks in
   /// use that are still as saved stay (an edit about to be saved, too);
   /// marks that changed are read again, with what wasn't saved yet put in
-  /// them. The old ones save nothing any more ([_drop]).
-  static void clearCache() {
+  /// them. The old ones save nothing any more ([_drop]). [moved]: by score,
+  /// how its pages were changed (as in [remapPages]), for what wasn't saved
+  /// to follow them.
+  static void clearCache({Map<int, List<int?>> moved = const {}}) {
     final had = [..._all.values];
     _all.clear();
     for (final m in had) {
@@ -97,11 +100,12 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
         continue;
       }
       final now = AppStorage.read('marks/${m.id}');
-      if (m._said(now) == m._said(m.saved)) {
+      final order = moved[m.id];
+      if (order == null && m._said(now) == m._said(m.saved)) {
         _all[m.id] = m;
         continue;
       }
-      if (now != null) of(m.id)._takeOver(m);
+      if (now != null || order != null) of(m.id)._takeOver(m, order);
       m._drop();
     }
     onReread?.call();
@@ -141,9 +145,14 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   }
 
   /// Goes on from [old], which was changed behind: what wasn't saved there
-  /// yet (notes being typed, zooms, a cut not pasted) is put in these.
-  void _takeOver(ScoreMarks old) {
+  /// yet (notes being typed, zooms, a cut not pasted) is put in these, on
+  /// the pages it's on now ([order], if they changed).
+  void _takeOver(ScoreMarks old, List<int?>? order) {
     final was = marksFromJson(id, old.saved ?? const {});
+    if (order != null) {
+      old._followPages(order);
+      was._followPages(order);
+    }
     takeOverNotes(old, was.notes);
     cutting = old.cutting;
     if (old._zoomSave == null) return;
@@ -159,6 +168,27 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
       }
     }
     zoomed();
+  }
+
+  /// Moves what may not be saved yet along with its pages, without saving.
+  void _followPages(List<int?> order) {
+    cutting = null;
+    final to = _newPages(order);
+    for (final of in [zooms, landscapeZooms]) {
+      final now = {for (final e in of.entries) ?to[e.key]: e.value};
+      of
+        ..clear()
+        ..addAll(now);
+    }
+  }
+
+  /// Where each old page is now, by [order] (as in [remapPages]).
+  static Map<int, int> _newPages(List<int?> order) {
+    final to = <int, int>{};
+    for (final (i, from) in order.indexed) {
+      if (from != null) to.putIfAbsent(from, () => i);
+    }
+    return to;
   }
 
   @override
@@ -288,10 +318,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   void remapPages(List<int?> order, {int had = 0}) {
     pageChanges++;
     cutting = null;
-    final to = <int, int>{};
-    for (final (i, from) in order.indexed) {
-      if (from != null) to.putIfAbsent(from, () => i);
-    }
+    final to = _newPages(order);
     bookmarks.removeWhere((b) {
       final range = movedRange(b.start, b.last, order);
       if (range == null) return true;
@@ -378,6 +405,8 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   void zoomed() {
     _zoomSave?.cancel();
     _zoomSave = Timer(const Duration(milliseconds: 600), () {
+      // Not over what a sync is writing: once it's done.
+      if (EditHold.on) return zoomed();
       _zoomSave = null;
       saveMarks();
     });

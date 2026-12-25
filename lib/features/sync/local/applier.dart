@@ -82,6 +82,10 @@ class LocalApplier {
   /// Ids for the new scores ([LibrarySync.holdScoreIds]).
   List<int> _newIds = const [];
 
+  /// How the pages of scores were changed ([PutScore.order]), by id, since
+  /// the last [_refresh].
+  final _moved = <int, List<int?>>{};
+
   /// Scores whose practice settings or track were written.
   final _practice = <int>{};
 
@@ -251,7 +255,8 @@ class LocalApplier {
 
   /// Has what's open show what was written.
   void _refresh() {
-    ScoreMarks.clearCache();
+    ScoreMarks.clearCache(moved: {..._moved});
+    _moved.clear();
     ScoreInk.clearCache();
     for (final id in _practice) {
       SectionStamper.quietlySync(() => PracticeTools.openFor(id)?.reload());
