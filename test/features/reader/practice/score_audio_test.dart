@@ -264,7 +264,7 @@ void main() {
     a.player.pause();
   });
 
-  test("a recording's real length is saved, with the loop after it", () async {
+  test("a recording's real length counts, with the loop after it", () async {
     Duration ms(int n) => Duration(milliseconds: n);
     final real = {'one.m4a': ms(15400), 'two.m4a': ms(60000)};
     final a = ScoreAudio(
@@ -285,10 +285,12 @@ void main() {
     a.player.makeLoop(ms(12000), ms(25000));
     a.keepLoop('Across');
     a.player.makeLoop(ms(20000), ms(25000));
-    (Duration, Duration?)? saved;
-    a.onSaved = () => saved = (a.takes.first.length, a.player.loopA);
+    // A sync may be writing just then: nothing is saved over that.
+    var saves = 0;
+    a.onSaved = () => saves++;
     await pumpEventQueue();
-    expect(saved, (ms(15400), ms(20400)));
+    expect((a.takes.first.length, a.player.loopA), (ms(15400), ms(20400)));
+    expect(saves, 0);
     expect(a.placeOf(a.loops.single), (ms(12000), ms(25400)));
     // Listed before that, it's still the same one.
     a.rename(one, 'First');

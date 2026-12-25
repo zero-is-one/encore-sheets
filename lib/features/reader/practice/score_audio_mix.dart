@@ -117,8 +117,8 @@ extension ScoreAudioMix on ScoreAudio {
       if (l.inOrder && l.keys.last != v.key) l.b += v.length - t.length;
       if (_endFor(l) case final end? when l.b > end && l.a < end) l.b = end;
     }
-    // With the loop, which just moved along with it.
-    onSaved?.call();
+    // Not saved by itself: a sync may be writing. It's saved with the loop,
+    // which just moved along with it, and found again until then.
   }
 
   /// Where the audio of [l] is over, in the time [l] is kept in: that of its
