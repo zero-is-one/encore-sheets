@@ -6,6 +6,7 @@ import 'package:pdf/pdf.dart' as pw_pdf;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 
+import '../known_problem.dart';
 import '../models/score.dart';
 import '../models/score_section.dart';
 import '../storage/app_storage.dart';
@@ -15,8 +16,17 @@ import 'library.dart';
 import 'page_ids.dart';
 import 'pdf_sources.dart';
 
+/// The library was replaced (a restore) while a PDF was on its way into it.
+class LibraryGone implements KnownProblem {
+  const LibraryGone();
+}
+
 /// Adding scores to the library from files.
 extension LibraryImport on Library {
+  void _checkInUse() {
+    if (isReplaced) throw const LibraryGone();
+  }
+
   /// Copies the PDF [bytes] into the library as a new score named after
   /// [fileName] ("Clair de lune - Debussy.pdf" → title and composer), or
   /// [title] and [composer] when given. [pages] saves counting them again;
@@ -34,11 +44,13 @@ extension LibraryImport on Library {
     PdfSource? source,
   }) async {
     pages ??= await _countPages(bytes);
+    _checkInUse();
     final id = reserveScoreId();
     final file = 'scores/$id.pdf';
     if (AppStorage.persistent) {
       // Nothing stays behind when it doesn't fit.
       await replaceFile(AppStorage.file(file), bytes);
+      _checkInUse();
     }
     final named = scoreNameFromFile(fileName);
     final score = Score(
@@ -90,6 +102,7 @@ extension LibraryImport on Library {
   }) async {
     final pages = await _countPages(bytes);
     final before = order == null ? null : await PageIds.now(s);
+    _checkInUse();
     check?.call();
     var file = s.file;
     if (AppStorage.persistent) {
@@ -97,6 +110,7 @@ extension LibraryImport on Library {
         file = 'scores/${s.id}.pdf';
       }
       await replaceFile(AppStorage.file(file), bytes);
+      _checkInUse();
       PageIds.save(
         s.id,
         before == null || order!.length != pages

@@ -8,7 +8,9 @@ import 'package:encore_sheets/core/known_problem.dart';
 import 'package:encore_sheets/core/l10n/friendly_error.dart';
 import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
@@ -16,6 +18,7 @@ import 'package:encore_sheets/core/storage/backup_parts.dart';
 import 'package:encore_sheets/core/storage/db/library_db.dart' show LibraryDb;
 import 'package:encore_sheets/core/storage/library_arrival.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' show Image, encodePng;
 import 'package:sqlite3/sqlite3.dart';
 
 /// Writes each document.
@@ -109,6 +112,40 @@ void main() {
       }
     },
   );
+
+  test('work begun before a restore does not write over what it brought '
+      'back', () async {
+    final pdf = await imagesToPdf([encodePng(Image(width: 40, height: 60))]);
+    final zip = await Backups.create(full: true);
+    final old = Library.shared;
+    final before = await old.importPdf(pdf, fileName: 'Late.pdf');
+    await Backups.restore(zip);
+    final restored = Library.shared;
+    AppStorage.file('scores/${before.id}.pdf')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('restored');
+
+    await expectLater(
+      old.importPdf(pdf, fileName: 'Later.pdf'),
+      throwsA(isA<LibraryGone>()),
+    );
+    await expectLater(old.replacePdf(before, pdf), throwsA(isA<LibraryGone>()));
+    old
+      ..update(before.copyWith(title: 'Changed'))
+      ..stampSections(before.id, [ScoreSection.details])
+      ..batch(() => old.touch());
+    await AppStorage.flush();
+
+    expect(
+      AppStorage.file('scores/${before.id}.pdf').readAsStringSync(),
+      'restored',
+    );
+    await Library.load();
+    expect(
+      [for (final s in Library.shared.scores) s.title],
+      [for (final s in restored.scores) s.title],
+    );
+  });
 
   test('a PDF replaced while a backup file is made goes in with its own '
       'score', () async {

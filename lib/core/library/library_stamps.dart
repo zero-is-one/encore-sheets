@@ -84,6 +84,6 @@ extension LibraryStamps on Library {
       _batchChanged = true;
       return;
     }
-    _store?.schedule(this);
+    _schedule();
   }
 }
