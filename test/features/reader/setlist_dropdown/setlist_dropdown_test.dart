@@ -351,6 +351,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Remove'), findsNothing);
     expect(find.byTooltip('Select'), findsNothing);
+    // Nor can it be edited, which would save it.
+    expect(find.byTooltip('Edit setlist'), findsNothing);
+    await _tap(tester, find.byTooltip('More for this setlist'));
+    expect(find.text('Duplicate setlist'), findsOneWidget);
+    expect(find.text('Add scores'), findsNothing);
+    // A tap beside the menu closes it.
+    await tester.tapAt(tester.getBottomLeft(row) + const Offset(10, -10));
+    await tester.pumpAndSettle();
+    expect(find.text('Duplicate setlist'), findsNothing);
     await tester.longPress(row);
     await tester.pumpAndSettle();
     expect(find.text('Remove'), findsNothing);

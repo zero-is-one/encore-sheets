@@ -2,8 +2,8 @@ part of 'setlist_dropdown.dart';
 
 /// Changing the running order.
 extension _Edits on _SetlistDropdownState {
-  /// The setlist wasn't deleted: only then can its order change, as saving
-  /// it would bring it back.
+  /// The setlist wasn't deleted: only then can it be changed, as saving it
+  /// would bring it back.
   bool get _inLibrary => Library.shared.setlistById(widget.setlist.id) != null;
 
   bool get _canRearrange => _canEdit && _inLibrary;

@@ -116,12 +116,13 @@ extension _Menus on _SetlistDropdownState {
         onTap: () => widget.onShareSetlist(_setlist),
       ),
       if (_canEdit) ...[
-        HeaderIconButton(
-          icon: TablerIcons.pencil,
-          tooltip: l10n.setlistMenuEdit,
-          color: EncoreColors.amber,
-          onTap: () => widget.onEditSetlist(_setlist),
-        ),
+        if (_inLibrary)
+          HeaderIconButton(
+            icon: TablerIcons.pencil,
+            tooltip: l10n.setlistMenuEdit,
+            color: EncoreColors.amber,
+            onTap: () => widget.onEditSetlist(_setlist),
+          ),
         Builder(
           builder: (context) => HeaderIconButton(
             icon: TablerIcons.dots,
@@ -156,7 +157,7 @@ extension _Menus on _SetlistDropdownState {
       onClose: close,
       child: SetlistActionsMenu(
         name: _setlist.name,
-        onAddScores: then(widget.onAddScores),
+        onAddScores: _inLibrary ? then(widget.onAddScores) : null,
         onNewTab: switch (widget.onNewSetlistTab) {
           final open? => then(open),
           null => null,
