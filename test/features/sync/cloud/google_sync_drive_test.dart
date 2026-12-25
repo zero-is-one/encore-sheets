@@ -449,6 +449,27 @@ void main() {
     await s.delete('nowhere/b.json');
   });
 
+  test('delete takes the twins of a file sent twice, no folder', () async {
+    final s = sync(folder: '/Sync');
+    await s.prepare();
+    final dir = s.resolvedFolderId;
+    drive
+      ..add(dir, 'copy.json', data: 'a')
+      ..add(dir, 'copy.json', data: 'a')
+      ..add(dir, 'copy.json', folder: true)
+      ..add(dir, 'other.json', data: 'b');
+    await s.delete('copy.json');
+    expect(await s.stat('copy.json'), isNull);
+    expect(
+      [
+        for (final f in drive.files.values)
+          if ((f['parents'] as List?)?.contains(dir) ?? false)
+            (f['name'], f['mimeType'] == _folderMime),
+      ],
+      [('copy.json', true), ('other.json', false)],
+    );
+  });
+
   test('move renames into another folder, replacing what is there', () async {
     final s = sync();
     await s.prepare();
