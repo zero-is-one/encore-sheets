@@ -156,6 +156,7 @@ Future<void> _putBack(
   letGoOfInk(score);
   ScoreInk.of(score.id).restorePackage(content.ink);
   final marks = marksFromJson(score.id, content.marks);
+  final ownOpeners = openersIn(score.uid, marks);
   if (content.marks[_audioCues] case final Map<Object?, Object?> cues) {
     PracticeCues.restore(score.id, cues.cast());
   }
@@ -188,9 +189,7 @@ Future<void> _putBack(
   }
   _putBackTrashed(score, pieces, (content.marks[_ranges] as Map?) ?? const {});
   // Last: the pages moving back moved these along.
-  if (content.marks[_openers] case final List<Object?> openers) {
-    restoreOpeners(openers);
-  }
+  restoreOpeners([...?(content.marks[_openers] as List?), ...ownOpeners]);
 }
 
 /// The pieces of [score] that are in the Trash stay there, but show their
