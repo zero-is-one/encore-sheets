@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'player_fake.dart';
@@ -125,19 +124,19 @@ void main() {
     expect(track.loopB, s(20));
   });
 
-  test('a length that comes after loading is waited for', () async {
+  test('new files start with the first, whichever loads first', () async {
     final players = {
       for (final name in ['a', 'b'])
-        '$name.mp3': FakePlayer(s(60))..unsaid = true,
+        '$name.mp3': FakePlayer(s(60))..held = Completer(),
     };
     final track = AudioTrack(testPlayer: (path) => players[path]!)
       ..setVoices([voice('a', 0), voice('b', 0)], inOrder: true)
       ..play();
     addTearDown(track.dispose);
     await pumpEventQueue();
-    players['b.mp3']!.say();
+    players['b.mp3']!.held!.complete();
     await pumpEventQueue();
-    players['a.mp3']!.say();
+    players['a.mp3']!.held!.complete();
     await pumpEventQueue();
     expect(track.length, s(120));
     expect((track.playing, track.name, track.index), (true, 'a', 0));
@@ -146,36 +145,6 @@ void main() {
     track.loopFromHere();
     expect(track.looping, isTrue);
   });
-
-  testWidgets('one whose length never comes is reported', (tester) async {
-    final track = AudioTrack(
-      testPlayer: (_) => FakePlayer(s(60))..unsaid = true,
-    )..setVoices([voice('a', 0)]);
-    track.play();
-    await tester.pump(s(6));
-    expect((track.playing, track.failed.single.name), (false, 'a'));
-    track.dispose();
-  });
-
-  testWidgets('stopping while it buffers is no pause on Windows', (
-    tester,
-  ) async {
-    final player = FakePlayer(s(60));
-    final track = AudioTrack(testPlayer: (_) => player)
-      ..setVoices([voice('a', 60)])
-      ..play();
-    await tester.pump(s(0.1));
-    player.system(plays: false);
-    await tester.pump(s(0.05));
-    player.system(plays: true);
-    await tester.pump(s(0.5));
-    expect((track.playing, player.seeks.length), (true, 1));
-    // One that stays stopped is.
-    player.system(plays: false);
-    await tester.pump(s(0.5));
-    expect((track.playing, track.heldBySystem), (false, true));
-    track.dispose();
-  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   group('several', () {
     late Map<String, FakePlayer> players;
@@ -286,15 +255,15 @@ void main() {
 
     run(
       'one that never loads holds up nothing that can play',
-      () => [voice('a', 40), voice('stuck', 40)],
+      () => [voice('a', 90), voice('stuck', 90)],
       held: {'stuck'},
       (tester) async {
         track.play();
         await wait(tester, 2);
         expect(of('a').sounding, isTrue);
-        await wait(tester, 10);
+        expect(track.failed, isEmpty);
+        await wait(tester, 60);
         expect(track.failed.single.name, 'stuck');
-        expect((track.playing, of('a').sounding), (true, true));
       },
     );
 
@@ -305,7 +274,7 @@ void main() {
       held: {'stuck'},
       (tester) async {
         track.play();
-        await wait(tester, 12);
+        await wait(tester, 62);
         expect((track.name, of('a').sounding), ('a', true));
         expect(track.failed.single.name, 'stuck');
       },
@@ -375,9 +344,9 @@ void main() {
         // Play starts over. This time the loading is given up.
         of('slow').held = Completer();
         track.play();
-        await wait(tester, 8);
+        await wait(tester, 55);
         expect((track.playing, track.position), (true, s(2)));
-        await wait(tester, 3);
+        await wait(tester, 6);
         expect((track.playing, track.position), (false, s(2)));
       },
     );

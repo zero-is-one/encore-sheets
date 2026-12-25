@@ -1,47 +1,12 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
-import 'package:just_audio/just_audio.dart';
 
-import 'audio/sound.dart';
+import '../../../core/audio/audio_engine.dart';
+import '../../../core/audio/file_player.dart';
 
 /// Where a page starts in the audio.
 typedef PageCue = ({int page, Duration at});
-
-/// What the system does to the sound: the headphones are pulled out, or a
-/// call begins and is over again.
-enum SystemPause { unplugged, begins, ends }
-
-/// Tells of each [SystemPause]. The players of what sounds follow them by
-/// themselves; this is for while none does.
-Stream<SystemPause> systemPauses() => Stream.multi((out) async {
-  if (!Sound.available) return;
-  try {
-    final session = await AudioSession.instance;
-    if (!out.hasListener) return;
-    final subs = [
-      session.becomingNoisyEventStream.listen(
-        (_) => out.add(SystemPause.unplugged),
-      ),
-      session.interruptionEventStream.listen((e) {
-        // Asked only to play softer.
-        if (e.type == AudioInterruptionType.duck) return;
-        if (e.begin) return out.add(SystemPause.begins);
-        // Any other end doesn't ask to go on.
-        if (e.type == AudioInterruptionType.pause) out.add(SystemPause.ends);
-      }),
-    ];
-    out.onCancel = () {
-      for (final s in subs) {
-        unawaited(s.cancel());
-      }
-    };
-  } on Object catch (e) {
-    debugPrint('Audio session: $e');
-  }
-});
 
 /// One audio in the player: its file, with a player of its own so several
 /// can sound at once. Without a file (the sample, and in tests) it's silent
@@ -75,13 +40,11 @@ class AudioVoice {
   /// Its learnt page turns, in its own time.
   List<PageCue> cues;
 
-  final _sound = Sound();
-  AudioPlayer? _player;
-  StreamSubscription<PlayerState>? _states;
+  FilePlayer? _player;
+  StreamSubscription<void>? _states;
   Future<bool>? _loading;
   Future<void>? _soon;
   Timer? _nudge;
-  Timer? _settling;
   bool _disposed = false;
 
   /// Its file is being loaded.
@@ -101,10 +64,6 @@ class AudioVoice {
   double _speed = 1;
   double _pitch = 1;
 
-  /// Whether the player here can change the pitch: just_audio can only on
-  /// Android. Where it can't, the pitch set elsewhere is kept, not shown.
-  static bool get canPitch => defaultTargetPlatform == TargetPlatform.android;
-
   /// Has a player to sound with.
   bool get sounds => _player != null && !failed;
 
@@ -113,7 +72,7 @@ class AudioVoice {
 
   /// It's the player's own word: true from the moment it's asked to play.
   bool get playing => _player?.playing ?? false;
-  bool get completed => _player?.processingState == ProcessingState.completed;
+  bool get completed => _player?.completed ?? false;
 
   /// Sounding, so its [position] says where the music is.
   bool get leads => wanted && !joining && playing && !completed;
@@ -123,19 +82,17 @@ class AudioVoice {
   /// [onState] is told of every change the player reports.
   void open({
     required void Function() onState,
-    AudioPlayer Function(String path)? make,
+    FilePlayer Function(String path)? make,
   }) {
     if (path case final file?) {
-      _player = make == null ? _sound.player : make(file);
-      _made = make != null;
+      _player =
+          make?.call(file) ??
+          (AudioEngine.available ? EngineFilePlayer() : null);
       _onState = onState;
     }
   }
 
   late void Function() _onState;
-
-  /// Its player comes from a test, and has no file.
-  bool _made = false;
 
   /// Loads the file, once. False if it can't be played. [onLength] is told
   /// how long it turned out to be.
@@ -153,22 +110,19 @@ class AudioVoice {
     if (p == null) return !failed;
     loading = true;
     try {
-      if (!_made && !File(path!).existsSync()) throw Exception('$path is gone');
-      // The Windows player never answers for a file it can't read.
-      var d = await p.setFilePath(path!).timeout(const Duration(seconds: 10));
+      final d = await p
+          .load(path!, known: length > Duration.zero ? length : null)
+          .timeout(const Duration(minutes: 1));
       if (_disposed) return false;
-      // On Windows loading never says how long it is: that comes after.
-      if (d == null || d <= Duration.zero) {
-        d = length > Duration.zero ? p.duration : await _lengthSaid(p);
-        if (_disposed) return false;
-      }
-      await p.setSpeed(_speed);
-      await p.setVolume(volume);
-      if (_disposed) return false;
-      _applyPitch();
+      // Without a length it can't be laid out.
+      if (d <= Duration.zero) throw Exception('$path has no length');
+      p
+        ..setSpeed(_speed)
+        ..setVolume(volume)
+        ..setPitch(_pitch);
       unawaited(_states?.cancel());
-      _states = p.playerStateStream.listen((_) => _told());
-      if (d != null && d > Duration.zero) onLength(d);
+      _states = p.changes.listen((_) => _told());
+      onLength(d);
       return true;
     } on Object catch (e) {
       if (_disposed) return false;
@@ -181,30 +135,13 @@ class AudioVoice {
     }
   }
 
-  /// The length, once [p] says it. Without one it can't be laid out.
-  static Future<Duration?> _lengthSaid(AudioPlayer p) => p.durationStream
-      .firstWhere((d) => d != null && d > Duration.zero)
-      .timeout(const Duration(seconds: 5));
-
-  /// The player reports a change. On Windows it also says it's not playing
-  /// while it buffers, and a moment after: only one that stays stopped was
-  /// paused by the system.
+  /// The player reports a change.
   void _told() {
-    _settling?.cancel();
     if (failed || loading) return;
-    // It gave up on the file, still saying that it plays.
-    if (wanted && _player?.processingState == ProcessingState.idle) {
+    if (wanted && (_player?.broken ?? false)) {
       debugPrint('Audio: $path broke off');
       hush();
       failed = true;
-    }
-    if (defaultTargetPlatform == TargetPlatform.windows &&
-        wanted &&
-        !playing &&
-        !completed) {
-      if (_player?.processingState == ProcessingState.buffering) return;
-      _settling = Timer(const Duration(milliseconds: 200), _onState);
-      return;
     }
     _onState();
   }
@@ -216,45 +153,40 @@ class AudioVoice {
   }
 
   /// Stands ready at [at], paused.
-  Future<void> cue(Duration at) => _safely((p) async {
-    if (p.playing) await p.pause();
-    await p.seek(at);
-  });
+  void cue(Duration at) => _player
+    ?..pause()
+    ..seek(at);
 
   /// Jumps to [at], playing on.
-  Future<void> jump(Duration at) => _safely((p) => p.seek(at));
+  void jump(Duration at) => _player?.seek(at);
 
   void play() {
     wanted = true;
-    unawaited(_safely((p) => p.play()));
+    _player?.play();
   }
 
   void hush() {
     wanted = joining = false;
     _endNudge();
-    unawaited(_safely((p) => p.pause()));
+    _player?.pause();
   }
 
   void tune(double speed, double pitch) {
     if (speed != _speed) {
       _speed = speed;
       _nudge?.cancel();
-      unawaited(_safely((p) => p.setSpeed(speed)));
+      _player?.setSpeed(speed);
     }
     if (pitch != _pitch) {
       _pitch = pitch;
-      _applyPitch();
+      _player?.setPitch(pitch);
     }
-  }
-
-  void _applyPitch() {
-    if (canPitch) unawaited(_safely((p) => p.setPitch(_pitch)));
   }
 
   void setVolume(double to) {
     if (to == volume) return;
     volume = to;
-    unawaited(_safely((p) => p.setVolume(to)));
+    _player?.setVolume(to);
   }
 
   /// Plays a touch faster or slower until it has caught up [behind] (or, if
@@ -263,7 +195,7 @@ class AudioVoice {
     const by = 0.05;
     _nudge?.cancel();
     final rate = _speed * (behind.isNegative ? 1 - by : 1 + by);
-    unawaited(_safely((p) => p.setSpeed(rate)));
+    _player?.setSpeed(rate);
     _nudge = Timer(behind.abs() * (1 / (_speed * by)), _endNudge);
   }
 
@@ -271,26 +203,15 @@ class AudioVoice {
     if (_nudge == null) return;
     _nudge!.cancel();
     _nudge = null;
-    unawaited(_safely((p) => p.setSpeed(_speed)));
-  }
-
-  Future<void> _safely(Future<void> Function(AudioPlayer p) f) async {
-    final p = _player;
-    if (p == null || _disposed) return;
-    try {
-      await f(p);
-    } on Object catch (e) {
-      debugPrint('Audio: $e');
-    }
+    _player?.setSpeed(_speed);
   }
 
   void dispose() {
     _disposed = true;
     wanted = false;
     _nudge?.cancel();
-    _settling?.cancel();
     unawaited(_states?.cancel());
-    unawaited(_sound.dispose());
+    unawaited(_player?.dispose());
   }
 }
 

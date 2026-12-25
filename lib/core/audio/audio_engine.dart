@@ -4,15 +4,19 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
+import 'audio_owner.dart';
 import 'ios_session.dart';
 
 export 'package:flutter_soloud/flutter_soloud.dart'
     show AudioSource, SoundHandle;
 
-/// The app's mixer for short sounds made in the app (metronome clicks,
-/// piano notes): one low-latency output that plays many sounds at once,
-/// from memory, with sample-exact scheduling. Long recordings (takes, the
-/// linked track) play through `just_audio` instead.
+/// The app's mixer: one low-latency output that plays many sounds at once,
+/// with sample-exact scheduling. Short sounds made in the app (metronome
+/// clicks, piano notes) play from memory; the Audio tool's files play
+/// through it with a player each (`file_player.dart`).
+///
+/// The app's windows share one output, which only one of them has at a time
+/// ([AudioOwner]): when another takes it, everything here ends ([onLost]).
 ///
 /// Silent under `flutter test`, where there is no native audio: [start]
 /// returns false and every call does nothing.
@@ -27,9 +31,13 @@ class AudioEngine {
 
   static final shared = AudioEngine._();
 
-  /// False in tests (no native audio there).
-  static final bool available =
+  /// False in tests: they make no sound, but for those that switch it on.
+  static bool get available => _available;
+  static bool _available =
       !kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST');
+
+  @visibleForTesting
+  static set available(bool to) => _available = to;
 
   SoLoud get _s => SoLoud.instance;
 
@@ -37,17 +45,56 @@ class AudioEngine {
   bool _ready = false;
   final _sources = <Object, Future<AudioSource?>>{};
 
+  late final _owner = AudioOwner(release);
+
+  /// Told when the output goes to another window: every source and sound
+  /// from here is gone by then, and mustn't be used again.
+  final onLost = <VoidCallback>{};
+
+  /// Counts the times the output was opened here. Sources and sounds only
+  /// mean something while it's the same.
+  int epoch = 0;
+
+  /// Another window of the app has the output.
+  bool get elsewhere => available && _owner.elsewhere;
+
   /// Opens the output once; later calls wait for the first. False when
   /// there is no audio (tests) or the device couldn't be opened; the next
-  /// call then tries again.
+  /// call then tries again. Another window that has the output loses it,
+  /// unless [take] is off (getting ready, not about to sound): then it's
+  /// false too.
   ///
   /// With no audio nothing is cached: a future kept from one test's fake
   /// clock never completes in the next test.
-  Future<bool> start() =>
-      available || _open != null ? _starting ??= _start() : Future.value(false);
+  Future<bool> start({bool take = true}) =>
+      !available && _open == null || !take && elsewhere
+      ? Future.value(false)
+      : _starting ??= _start();
+
+  /// Lets go of the output: another window wants it, or this one closes.
+  /// Native code must not call into a window that's gone.
+  Future<void> release() async {
+    if (_starting == null) return _owner.leave();
+    // Opening: closed once that's done.
+    await _starting;
+    for (final f in [...onLost]) {
+      f();
+    }
+    _ready = false;
+    _starting = null;
+    _sources.clear();
+    epoch++;
+    try {
+      await _s.deinitAsync();
+    } on Object catch (e) {
+      debugPrint('Audio engine failed to stop: $e');
+    }
+    _owner.leave();
+  }
 
   Future<bool> _start() async {
     try {
+      await _owner.take();
       await prepareIosSession();
       // A small buffer keeps a key press close to its sound.
       await (_open?.call() ?? _s.init(bufferSize: 512));
@@ -73,12 +120,16 @@ class AudioEngine {
   }
 
   /// Loads the sound [make] generates (WAV bytes), once for each [key],
-  /// held decoded in memory. Null when there is no audio; a failure isn't
-  /// kept, so the next call tries again.
-  Future<AudioSource?> load(Object key, Uint8List Function() make) => !available
+  /// held decoded in memory. Null when there is no audio (see [start] for
+  /// [take]); a failure isn't kept, so the next call tries again.
+  Future<AudioSource?> load(
+    Object key,
+    Uint8List Function() make, {
+    bool take = true,
+  }) => !available || !take && elsewhere
       ? Future.value()
       : _sources.putIfAbsent(key, () async {
-          if (await start()) {
+          if (await start(take: take)) {
             try {
               return await _s.loadMem('$key', make());
             } on Object catch (e) {
@@ -162,8 +213,8 @@ class AudioEngine {
 
   /// A sine oscillator, generated live on the audio thread: set its pitch
   /// with [setFrequency], even while it plays. Null when there is no audio.
-  Future<AudioSource?> sine() async {
-    if (!await start()) return null;
+  Future<AudioSource?> sine({bool take = true}) async {
+    if (!await start(take: take)) return null;
     try {
       return await _s.loadWaveform(WaveForm.sin, false, 1, 0);
     } on Object catch (e) {

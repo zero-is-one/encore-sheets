@@ -39,10 +39,26 @@ abstract class PianoOutput {
 /// fades, and chords mix in one output.
 class EnginePianoOutput extends PianoOutput {
   EnginePianoOutput() {
-    _sampler = PianoSampler(onNote: _rendered);
+    _engine.onLost.add(_lost);
   }
 
-  late final PianoSampler _sampler;
+  late PianoSampler _sampler = PianoSampler(onNote: _rendered);
+
+  /// The notes asked for, to get ready again after [_lost].
+  List<int> _wanted = const [];
+
+  /// The output went to another window, and the notes with it. They're made
+  /// again once a key is pressed here.
+  void _lost() {
+    if (_keys.isEmpty) return;
+    _keys.clear();
+    _sampler.dispose();
+    _sampler = PianoSampler(onNote: _rendered);
+    _again = true;
+  }
+
+  bool _again = false;
+
   final _keys = <int, AudioSource>{};
 
   AudioEngine get _engine => AudioEngine.shared;
@@ -58,13 +74,15 @@ class EnginePianoOutput extends PianoOutput {
 
   @override
   void prepare(Iterable<int> midis) {
-    final list = midis.toList();
+    final list = _wanted = midis.toList();
+    _again = false;
     list.forEach(_reload);
     unawaited(_sampler.start().then((_) => _sampler.want(list)));
   }
 
   @override
   void prepareNow(int midi) {
+    if (_again) prepare(_wanted);
     _reload(midi);
     unawaited(_sampler.start().then((_) => _sampler.wantNow(midi)));
   }
@@ -106,6 +124,7 @@ class EnginePianoOutput extends PianoOutput {
 
   @override
   void dispose() {
+    _engine.onLost.remove(_lost);
     _sampler.dispose();
     for (final midi in _keys.keys) {
       unawaited(_engine.unload(('piano', midi)));

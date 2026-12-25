@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'audio_engine.dart';
 
@@ -6,7 +7,9 @@ import 'audio_engine.dart';
 /// once, plays for as long as it's on, and changes pitch while it sounds
 /// without a gap.
 class LiveTone {
-  LiveTone({this.volume = 0.45});
+  LiveTone({this.volume = 0.45}) {
+    _engine.onLost.add(_lost);
+  }
 
   final double volume;
 
@@ -21,14 +24,28 @@ class LiveTone {
   /// Counts plays and stops, so a play still loading after a stop gives up.
   int _run = 0;
 
-  Future<AudioSource?> _oscillator() => _source ??= _engine.sine().then((s) {
-    // Not kept: the next use tries again.
-    if (s == null) _source = null;
-    return s;
-  });
+  /// The output went to another window, and the tone with it.
+  VoidCallback? onLost;
+
+  void _lost() {
+    final played = _handle != null;
+    _run++;
+    _source = null;
+    _handle = null;
+    if (played) onLost?.call();
+  }
+
+  Future<AudioSource?> _oscillator({bool take = true}) =>
+      _source ??= _engine.sine(take: take).then((s) {
+        // Not kept: the next use tries again.
+        if (s == null) _source = null;
+        return s;
+      });
 
   /// Opens the output and makes the oscillator, so [play] sounds at once.
-  Future<void> prepare() => _oscillator();
+  /// Not while another window has the output.
+  Future<void> prepare() =>
+      _engine.elsewhere ? Future.value() : _oscillator(take: false);
 
   /// Plays at [hz], or moves a playing tone to it.
   Future<void> play(double hz) async {
@@ -63,6 +80,7 @@ class LiveTone {
   }
 
   Future<void> dispose() async {
+    _engine.onLost.remove(_lost);
     stop();
     final source = await _source;
     _source = null;

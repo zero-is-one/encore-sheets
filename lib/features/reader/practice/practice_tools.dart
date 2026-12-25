@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:record/record.dart' show RecordState;
 
+import '../../../core/audio/audio_engine.dart';
 import '../../../core/audio/live_tone.dart';
 import '../../../core/storage/app_storage.dart';
 import 'audio/mic.dart';
 import 'audio/pitch.dart';
-import 'audio/sound.dart';
 import 'audio/wav.dart';
 import 'audio_library.dart';
 import 'audio_track.dart';
@@ -289,7 +289,11 @@ class PracticeTools extends ChangeNotifier {
   int toneNote = 9;
   int toneOctave = 4;
   bool tonePlaying = false;
-  final _tone = LiveTone();
+  late final _tone = LiveTone()
+    ..onLost = () {
+      tonePlaying = false;
+      notifyListeners();
+    };
 
   /// Index into [noteNames] of the tonic of [key] ("B♭ major", "F# minor",
   /// "Eb", "Cm"), or null when it doesn't start with a note name.
@@ -353,7 +357,7 @@ class PracticeTools extends ChangeNotifier {
   double get toneHz => midiHz(_toneMidi, a4: referencePitch.toDouble());
 
   /// Plays page buttons' pitches.
-  final _piano = Sound();
+  SoundHandle? _note;
 
   void setReferencePitch(int value) {
     referencePitch = Tuning.clamp(value);
@@ -418,7 +422,7 @@ class PracticeTools extends ChangeNotifier {
     // Turned off again, or closed, while the microphone opened.
     if (!_earWanted || _disposed) return;
     listening = _earWanted = ok;
-    micDenied = !ok && Sound.available;
+    micDenied = !ok && AudioEngine.available;
     notifyListeners();
   }
 
@@ -445,12 +449,17 @@ class PracticeTools extends ChangeNotifier {
   /// Plays [note] ("C4", "F♯5", "Bb3"), for a page button's pitch.
   void playNote(String note) {
     if (midiOfNote(note) case final midi?) {
-      unawaited(
-        _piano.playBytes(
-          pianoNote(midiHz(midi, a4: referencePitch.toDouble())),
-        ),
-      );
+      unawaited(_playNote(midiHz(midi, a4: referencePitch.toDouble())));
     }
+  }
+
+  Future<void> _playNote(double hz) async {
+    final e = AudioEngine.shared;
+    final note = await e.load(('note', hz), () => pianoNote(hz));
+    if (note == null || _disposed) return;
+    // One at a time.
+    e.fadeOut(_note, const Duration(milliseconds: 30));
+    _note = e.play(note);
   }
 
   @override
@@ -483,7 +492,7 @@ class PracticeTools extends ChangeNotifier {
     audio.dispose();
     unawaited(_ear.dispose());
     unawaited(_tone.dispose());
-    unawaited(_piano.dispose());
+    AudioEngine.shared.fadeOut(_note, const Duration(milliseconds: 30));
     super.dispose();
   }
 }

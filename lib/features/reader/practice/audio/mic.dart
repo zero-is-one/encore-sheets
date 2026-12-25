@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:record/record.dart';
 
+import '../../../../core/audio/audio_engine.dart';
 import '../../../../core/audio/ios_session.dart';
 import 'note_gate.dart';
 import 'one_at_a_time.dart';
 import 'pitch.dart';
-import 'sound.dart';
 
 /// What the tuner and the recorder share: how they take the system's
 /// interruptions, and following whether the microphone is still heard.
@@ -68,7 +68,7 @@ class PitchListener with Mic {
 
   Future<bool> _start(void Function(double? hz) onPitch) async {
     if (listening) return true;
-    if (!Sound.available && _rec == null) return false;
+    if (!AudioEngine.available && _rec == null) return false;
     try {
       final rec = _rec ??= AudioRecorder();
       if (!await rec.hasPermission()) return false;
@@ -142,7 +142,7 @@ class TakeRecorder with Mic {
   Future<bool> start(String path) => _turns.run(() => _start(path));
 
   Future<bool> _start(String path) async {
-    if (!Sound.available && _rec == null) return false;
+    if (!AudioEngine.available && _rec == null) return false;
     try {
       final rec = _rec ??= AudioRecorder();
       if (!await rec.hasPermission()) return false;

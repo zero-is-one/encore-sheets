@@ -15,14 +15,9 @@ class _CountingPlayer extends FakePlayer {
   int loads = 0;
 
   @override
-  Future<Duration?> setFilePath(
-    String filePath, {
-    Duration? initialPosition,
-    bool preload = true,
-    dynamic tag,
-  }) {
+  Future<Duration> load(String path, {Duration? known}) {
     loads++;
-    return super.setFilePath(filePath);
+    return super.load(path, known: known);
   }
 }
 

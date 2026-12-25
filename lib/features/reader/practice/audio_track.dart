@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:just_audio/just_audio.dart' show AudioPlayer;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/audio/file_player.dart';
+import '../../../core/audio/system_pause.dart';
 import 'audio_voice.dart';
 
-export 'audio_voice.dart' show AudioStep, AudioVoice, PageCue, SystemPause;
+export '../../../core/audio/system_pause.dart' show SystemPause;
+export 'audio_voice.dart' show AudioStep, AudioVoice, PageCue;
 
 part 'audio_track_cues.dart';
 part 'audio_track_going_on.dart';
@@ -30,7 +32,7 @@ class AudioTrack extends ChangeNotifier {
   }) : _pauses = testPauses ?? systemPauses();
 
   /// Plays the files in tests, which have no audio plugin.
-  final AudioPlayer Function(String path)? testPlayer;
+  final FilePlayer Function(String path)? testPlayer;
 
   final Stream<SystemPause> _pauses;
 
@@ -173,10 +175,8 @@ class AudioTrack extends ChangeNotifier {
   bool get hasLoopPoints => loopA != null && loopB != null;
   bool get looping => loopOn && hasLoopPoints;
 
-  /// Speed, pitch or cents are away from normal, as far as they're shown
-  /// ([AudioVoice.canPitch]).
-  bool get adjusted =>
-      speed != 1 || (AudioVoice.canPitch && (pitch != 0 || cents != 0));
+  /// Speed, pitch or cents are away from normal.
+  bool get adjusted => speed != 1 || pitch != 0 || cents != 0;
 
   /// The speed heard: each round of the loop a bit nearer full speed, with
   /// [ramp].
@@ -263,11 +263,11 @@ class AudioTrack extends ChangeNotifier {
     _changed();
   }
 
-  /// Speed, pitch and cents back to normal. Pitch and cents stay where they
-  /// aren't shown.
+  /// Speed, pitch and cents back to normal.
   void resetAdjustments() {
     speed = 1;
-    if (AudioVoice.canPitch) pitch = cents = 0;
+    pitch = 0;
+    cents = 0;
     _times = 1;
     _changed();
   }

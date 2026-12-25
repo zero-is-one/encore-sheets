@@ -47,8 +47,6 @@ dependencies:
   url_launcher: ^6.3.3
   image: ^4.13.1
   printing: ^5.15.1
-  just_audio: ^0.10.6
-  just_audio_windows: ^0.2.4
   # The pictures of the sound in the Audio tool, except on Windows. MIT.
   just_waveform: ^0.0.7
   # iPad's audio session, set up before recording along with audio. MIT.
@@ -72,12 +70,13 @@ dependencies:
   path_drawing: ^1.0.1
   dart_melty_soundfont: ^2.0.0
   package_info_plus: ^10.2.2
-  # The mixer for sounds made in the app (metronome, piano, tone), used only
-  # through lib/core/audio/. Pinned: it compiles C++ in a build hook (tests
+  # The mixer for all the app's sound (metronome, piano, tone, the Audio
+  # tool's files), used only through lib/core/audio/. MIT, with Signalsmith
+  # Stretch (MIT) and Sonic (Apache 2.0) inside for speed and pitch. Pinned: it compiles C++ in a build hook (tests
   # too) and downloads native bundles, so before an upgrade check the
   # changelog and the licences of what it pulls in (no GPL; keep the hook
-  # settings below). The Audio tool stays on just_audio.
-  flutter_soloud: 5.4.3
+  # settings below).
+  flutter_soloud: 5.6.1
   device_info_plus: ^13.3.0
   bonsoir: ^7.1.5
   # Face gestures: Google's MediaPipe Face Landmarker (Apache-2.0). Pinned:
@@ -94,6 +93,10 @@ dependencies:
   crisp_notation_core: ^0.14.0
   # Cloud backups while the app is closed (Android's WorkManager). MIT.
   workmanager: ^0.10.10
+  # Build the Ogg Vorbis reader in native/ (hook/build.dart). BSD-3-Clause.
+  hooks: ^2.2.0
+  code_assets: ^2.2.0
+  native_toolchain_c: ^0.19.7
 
 dev_dependencies:
   flutter_test:
@@ -113,8 +116,8 @@ dev_dependencies:
 hooks:
   user_defines:
     flutter_soloud:
-      # Our sounds are generated WAV: no Ogg/Vorbis/Opus/FLAC. The prebuilt
-      # Xiph bundle also carries GPL tool headers, which we keep out.
+      # The prebuilt Xiph bundle carries GPL tool headers, which we keep out.
+      # FLAC is read without it, and Ogg Vorbis by native/stb_vorbis.
       no_xiph_libs: true
       # Steinberg's SDK is proprietary or GPLv3: keep it off.
       enable_vst3: false

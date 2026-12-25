@@ -80,7 +80,8 @@ extension AudioTrackVoices on AudioTrack {
       if (step.voices.any((v) => v.sounds)) return null;
       return step.within(step.voices.first, position) + step.voices.first.start;
     }
-    return v.position + v.start;
+    // What's heard is a little behind where the players are.
+    return v.position + v.start - EngineFilePlayer.delay * heardSpeed;
   }
 
   AudioVoice _opened(AudioVoice v) {
@@ -274,10 +275,11 @@ extension AudioTrackVoices on AudioTrack {
       if (!on.contains(v)) v.hush();
     }
     if (onward && on.length == 1 && on.single.leads) {
-      await on.single.jump(step.within(on.single, position));
+      on.single.jump(step.within(on.single, position));
     } else {
-      await Future.wait([for (final v in on) v.cue(step.within(v, position))]);
-      if (turn != _turn) return;
+      for (final v in on) {
+        v.cue(step.within(v, position));
+      }
       for (final v in on) {
         v
           ..joining = false
@@ -442,8 +444,7 @@ extension AudioTrackVoices on AudioTrack {
     var at = here();
     final waits = _leading != null && at > const Duration(milliseconds: 60);
     if (waits) at += const Duration(milliseconds: 300) * heardSpeed;
-    await v.cue(at < Duration.zero ? Duration.zero : at);
-    if (dropped()) return;
+    v.cue(at < Duration.zero ? Duration.zero : at);
     if (waits) {
       final left = (at - here()) * (1 / heardSpeed);
       if (left > Duration.zero) await Future<void>.delayed(left);
@@ -461,7 +462,7 @@ extension AudioTrackVoices on AudioTrack {
       if (v == lead || !v.leads) continue;
       final behind = step.within(v, at) - v.position;
       if (behind.abs() > _far) {
-        unawaited(v.jump(step.within(v, at)));
+        v.jump(step.within(v, at));
       } else if (behind.abs() > _near) {
         v.catchUp(behind);
       }

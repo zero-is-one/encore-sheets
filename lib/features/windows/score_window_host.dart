@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../core/audio/audio_engine.dart';
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
@@ -83,6 +84,7 @@ abstract final class ScoreWindowHost {
     if (!binding.framesEnabled) binding.scheduleWarmUpFrame();
     await gone.timeout(const Duration(seconds: 1), onTimeout: () {});
     await Future<void>.delayed(const Duration(milliseconds: 50));
+    await AudioEngine.shared.release();
     try {
       await PdfrxEntryFunctions.instance.stopBackgroundWorker();
     } on Object catch (e) {
