@@ -125,44 +125,79 @@ class ImportUnit {
 ({String shared, BigInt number})? numberedName(String name) {
   final m = RegExp(r'^(.*?)(?:(\d+)|\((\d+)\))$').firstMatch(stemOf(name));
   if (m == null) return null;
-  final shared = m.group(1)!.replaceAll(RegExp(r'[\s_\-.()#]+$'), '');
+  final shared = _trimmed(m.group(1)!);
   if (shared.isEmpty) return null;
   return (shared: shared, number: BigInt.parse(m.group(2) ?? m.group(3)!));
 }
 
+/// [name] without the marks before a number at its end.
+String _trimmed(String name) => name.replaceAll(RegExp(r'[\s_\-.()#]+$'), '');
+
 /// The units [files] import as, in the order picked. With [joinImages],
 /// images whose names differ only by a number ("song_1.jpg",
-/// "song_2.jpg") become one unit, in number order; every other file is a
+/// "song_2.jpg") become one unit, in number order, after the one named the
+/// same without a number ("song.jpg"), if there is; every other file is a
 /// unit of its own.
 List<ImportUnit> importUnits(List<XFile> files, {required bool joinImages}) {
+  final groups = joinImages ? _numberedGroups(files) : const <_Numbered>[];
+  final groupOf = {
+    for (final group in groups)
+      for (final g in group) g.file: group,
+  };
   final units = <ImportUnit>[];
-  final groups = <String, List<({XFile file, BigInt number})>>{};
-  final groupAt = <String, int>{};
+  final made = <_Numbered>{};
   for (final f in files) {
-    final kind = ImportKind.of(f.name);
-    final numbered = kind == ImportKind.image && joinImages
-        ? numberedName(f.name)
-        : null;
-    if (numbered == null) {
-      units.add(ImportUnit(kind, [f]));
-      continue;
-    }
-    final key = numbered.shared.toLowerCase();
-    final group = groups[key];
+    final group = groupOf[f];
     if (group == null) {
-      groups[key] = [(file: f, number: numbered.number)];
-      groupAt[key] = units.length;
-      units.add(ImportUnit(kind, [f]));
-    } else {
-      group.add((file: f, number: numbered.number));
+      units.add(ImportUnit(ImportKind.of(f.name), [f]));
+    } else if (made.add(group)) {
+      units.add(
+        ImportUnit(ImportKind.image, [
+          for (final g in group) g.file,
+        ], name: group.first.shared),
+      );
     }
-  }
-  for (final MapEntry(:key, value: group) in groups.entries) {
-    if (group.length < 2) continue;
-    group.sort((a, b) => a.number.compareTo(b.number));
-    units[groupAt[key]!] = ImportUnit(ImportKind.image, [
-      for (final g in group) g.file,
-    ], name: numberedName(group.first.file.name)!.shared);
   }
   return units;
+}
+
+typedef _Numbered = List<({XFile file, String shared, BigInt number})>;
+
+/// The images of [files] that belong together, each group in number order.
+List<_Numbered> _numberedGroups(List<XFile> files) {
+  final groups = <String, _Numbered>{};
+  final others = <XFile>[];
+  for (final f in files) {
+    if (ImportKind.of(f.name) != ImportKind.image) continue;
+    if (numberedName(f.name) case (:final shared, :final number)) {
+      groups.putIfAbsent(shared.toLowerCase(), () => []).add((
+        file: f,
+        shared: shared,
+        number: number,
+      ));
+    } else {
+      others.add(f);
+    }
+  }
+
+  /// Puts [f] first in the group of images named as it is, with a number
+  /// after that. False when there is none.
+  bool goesFirst(XFile f) {
+    final shared = _trimmed(stemOf(f.name));
+    final group = groups[shared.toLowerCase()];
+    if (group == null) return false;
+    group.add((file: f, shared: shared, number: -BigInt.one));
+    return true;
+  }
+
+  // "Scan_20250102.jpg" is the first of "Scan_20250102 (2).jpg"…, unless
+  // other images are numbered as it is ("Scan_1.jpg", "Scan_2.jpg").
+  for (final MapEntry(:key, value: group) in groups.entries.toList()) {
+    if (group.length == 1 && goesFirst(group.single.file)) groups.remove(key);
+  }
+  others.forEach(goesFirst);
+  return [
+    for (final group in groups.values)
+      if (group.length > 1) group..sort((a, b) => a.number.compareTo(b.number)),
+  ];
 }
