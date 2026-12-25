@@ -101,6 +101,21 @@ extension AudioTrackVoices on AudioTrack {
         return loaded;
       });
 
+  /// Loads those of the [failed] that are [here] by now. If it's playing,
+  /// they come in.
+  void retry(bool Function(AudioVoice v) here) {
+    for (final v in failed.where(here)) {
+      v.forgetFailure();
+      unawaited(
+        _load(v).then((loaded) {
+          if (!loaded || _disposed || !_voices.contains(v)) return;
+          _reconcile();
+          _notify();
+        }),
+      );
+    }
+  }
+
   /// Lays the steps out anew after [change], keeping the play head and the
   /// loop where they are in the audio. A loop whose audio went goes too.
   void _relay(VoidCallback change) {

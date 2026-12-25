@@ -2,10 +2,19 @@ part of 'score_audio.dart';
 
 /// What's on the score: adding, naming, sharing and taking off.
 extension ScoreAudioList on ScoreAudio {
-  /// Lists the [ScoreAudio.awayTakes] whose files have come.
+  /// Lists the [ScoreAudio.awayTakes] whose files have come, and loads the
+  /// audio whose files have.
   void filesArrived() {
     if (awayTakes.isEmpty && player.failed.isEmpty) return;
     awayTakes.removeWhere((path) => File(path).existsSync());
+    if (!_released) {
+      player.retry(
+        (v) =>
+            !PendingFiles.shared.contains(AudioLibrary.relative(v.path!)) &&
+            File(v.path!).existsSync() &&
+            _retried.add(v.path!),
+      );
+    }
     if (current == null && !_released) tickSomething();
     _notify();
   }

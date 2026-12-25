@@ -1,10 +1,30 @@
 import 'dart:io';
 
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/features/reader/practice/practice_cues.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'player_fake.dart';
+
+class _CountingPlayer extends FakePlayer {
+  _CountingPlayer(super.length);
+
+  int loads = 0;
+
+  @override
+  Future<Duration?> setFilePath(
+    String filePath, {
+    Duration? initialPosition,
+    bool preload = true,
+    dynamic tag,
+  }) {
+    loads++;
+    return super.setFilePath(filePath);
+  }
+}
 
 /// What's saved of a score's audio, and what comes of it when it's opened
 /// again or changed elsewhere.
@@ -120,6 +140,52 @@ void main() {
       t.dispose();
       expect((doc(3)['track']! as Map)['volume'], now);
     }
+  });
+
+  test('audio still on its way loads once its file is here', () async {
+    const late = 'audio/library/late.mp3';
+    const broken = 'audio/library/broken.mp3';
+    PendingFiles.shared.replace([late, 'scores/1.pdf', 'scores/2.pdf']);
+    addTearDown(() => PendingFiles.shared.replace(const []));
+    AppStorage.file(broken)
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([0]);
+    final players = <String, _CountingPlayer>{};
+    final a = ScoreAudio(
+      scoreId: 5,
+      library: AudioLibrary.shared,
+      player: AudioTrack(
+        testPlayer: (path) => players[AudioLibrary.relative(path)] =
+            _CountingPlayer(const Duration(seconds: 60))..gone = true,
+      ),
+    );
+    addTearDown(a.dispose);
+    for (final file in [late, broken]) {
+      final item = AudioLibrary.shared.adopt(
+        name: file,
+        file: file,
+        length: const Duration(seconds: 60),
+        scores: {5},
+      );
+      a.ticked.add('lib:${item.id}');
+    }
+    a.refresh();
+    await pumpEventQueue();
+    expect([for (final v in a.player.failed) v.name], [late, broken]);
+
+    AppStorage.file(late).writeAsBytesSync([0]);
+    players[late]!.gone = false;
+    PendingFiles.shared.done(late);
+    await pumpEventQueue();
+    expect([for (final v in a.player.failed) v.name], [broken]);
+
+    // One that can't be read isn't tried again for each file that comes.
+    final tries = players[broken]!.loads;
+    PendingFiles.shared
+      ..done('scores/1.pdf')
+      ..done('scores/2.pdf');
+    await pumpEventQueue();
+    expect((players[late]!.loads, players[broken]!.loads), (2, tries));
   });
 
   test('audio picked as the score closed is named for sync', () async {

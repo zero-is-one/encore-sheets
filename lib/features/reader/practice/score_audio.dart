@@ -75,6 +75,10 @@ class ScoreAudio extends ChangeNotifier {
   /// [sources].
   final Set<String> awayTakes = {};
 
+  /// The files that came after they couldn't be loaded: each is tried again
+  /// once.
+  final Set<String> _retried = {};
+
   /// The recordings whose files are still being completed.
   final Set<Take> _writing = {};
 
