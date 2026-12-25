@@ -253,6 +253,43 @@ void main() {
     );
   });
 
+  testWidgets('a field opened while typing in another gets the typing', (
+    tester,
+  ) async {
+    final score = await pump(tester, const Size(820, 1180));
+    addTearDown(() => Library.shared.update(score));
+    final duration = find.descendant(
+      of: find.ancestor(
+        of: find.text('DURATION'),
+        matching: find.byType(DetailsTile),
+      ),
+      matching: find.byType(TextField),
+    );
+    bool typing(Finder field) =>
+        tester.widget<TextField>(field).focusNode!.hasFocus;
+    Finder fieldIn(Type type) => find.descendant(
+      of: find.byType(type),
+      matching: find.byType(TextField),
+    );
+
+    await tester.showKeyboard(duration);
+    await tester.pump();
+    expect(typing(duration), isTrue);
+    await tester.tap(find.byTooltip('Rename'));
+    await tester.pumpAndSettle();
+    expect(typing(fieldIn(DetailsTitle)), isTrue);
+    expect(typing(duration), isFalse);
+
+    await tester.showKeyboard(duration);
+    await tester.pump();
+    await tester.tap(find.byType(DetailsKeyField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Other…'));
+    await tester.pumpAndSettle();
+    expect(typing(fieldIn(DetailsKeyField)), isTrue);
+    expect(typing(duration), isFalse);
+  });
+
   testWidgets('a duration that can’t be read keeps the one before', (
     tester,
   ) async {

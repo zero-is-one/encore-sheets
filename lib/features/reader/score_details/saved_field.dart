@@ -49,6 +49,12 @@ class _SavedFieldState extends State<SavedField> {
     _focus.addListener(() {
       if (!_focus.hasFocus) _commit();
     });
+    // Asked for outright: `autofocus` gives way to a field being typed in.
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+    }
   }
 
   @override
