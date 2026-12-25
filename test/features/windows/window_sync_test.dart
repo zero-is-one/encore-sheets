@@ -44,6 +44,43 @@ void main() {
     await pumpEventQueue();
   }
 
+  for (final (what, meanwhile, saved) in <(String, void Function(), bool)>[
+    (
+      'a sync gives its score another uid',
+      () => Library.shared.renameScoreUid(book.uid, 'theirs'),
+      true,
+    ),
+    ('another library comes', () => Library.shared = Library.sample(), false),
+  ]) {
+    test('a note of a window that closes before $what is '
+        '${saved ? 'saved' : 'not put in it'}', () async {
+      ScoreWindowLink.listen();
+      ScoreMarks.of(book.id).notes.clear();
+      final inbox = ReceivePort();
+      addTearDown(inbox.close);
+      final main = IsolateNameServer.lookupPortByName(mainPortName)!;
+      await EditHold.run(() async {
+        main
+          ..send({
+            'type': WindowEdit.notes,
+            'uid': book.uid,
+            'seq': 1,
+            'inbox': inbox.sendPort,
+            'was': <Object?>[],
+            'notes': [PracticeNote(text: 'Held').toJson()],
+          })
+          ..send({'type': 'bye', 'inbox': inbox.sendPort});
+        await pumpEventQueue();
+        meanwhile();
+      });
+      await pumpEventQueue();
+      expect(
+        [for (final n in ScoreMarks.of(book.id).notes) n.text],
+        [if (saved) 'Held'],
+      );
+    });
+  }
+
   test('held notes go to the pages theirs are now', () async {
     Map<String, Object?> note(String text, int? page) =>
         PracticeNote(text: text, page: page).toJson();

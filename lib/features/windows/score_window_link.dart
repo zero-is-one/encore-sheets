@@ -20,6 +20,13 @@ import 'window_edits.dart';
 @visibleForTesting
 const mainPortName = 'encore.main';
 
+typedef _WindowEdit = ({
+  SendPort from,
+  Map<Object?, Object?> edit,
+  int? score,
+  Library library,
+});
+
 /// How score windows hand the main app the edits they can't save
 /// themselves (bookmarks, practice notes, and the Display card: see [WindowEdit]).
 ///
@@ -91,9 +98,9 @@ abstract final class ScoreWindowLink {
     // After a sync or a restore, a window asks for the marks it holds.
     ScoreMarks.onReread = (moved) {
       // The edits held so far are for the pages as they were.
-      for (final (i, (from, m)) in _held.indexed) {
-        if (moved[_scoreOf(from, m['uid'])?.id] case final order?) {
-          _held[i] = (from, movedEdit(m, order));
+      for (final (i, e) in _held.indexed) {
+        if (moved[e.score] case final order?) {
+          _held[i] = _edit(e.from, movedEdit(e.edit, order), e.score);
         }
       }
       _tell({'type': 'reread', 'moved': moved});
@@ -185,17 +192,26 @@ abstract final class ScoreWindowLink {
         return;
     }
     _windows.add(from);
-    if (!EditHold.on && _applying == null) return _apply(from, m);
+    final edit = _edit(from, m, _scoreOf(from, m['uid'])?.id);
+    if (!EditHold.on && _applying == null) return _apply(edit);
     // A sync is writing: it would go over the edit, or the edit over what
     // just came.
     from.send({'type': 'held', 'seq': m['seq']});
-    _scoreOf(from, m['uid']);
-    _held.add((from, m));
+    _held.add(edit);
     _applying ??= _applyHeld();
   }
 
+  /// Edit [edit] of window [from], and the score it's of (its id in
+  /// [library]): by the time it's saved the window may be gone, or the
+  /// score have another uid.
+  static _WindowEdit _edit(
+    SendPort from,
+    Map<Object?, Object?> edit,
+    int? score,
+  ) => (from: from, edit: edit, score: score, library: Library.shared);
+
   /// Edits that wait until a sync has written its changes, in order.
-  static final _held = <(SendPort, Map<Object?, Object?>)>[];
+  static final _held = <_WindowEdit>[];
 
   /// Under way while there are any.
   static Future<void>? _applying;
@@ -204,17 +220,21 @@ abstract final class ScoreWindowLink {
     while (_held.isNotEmpty) {
       await EditHold.over;
       if (_held.isEmpty) break;
-      final (from, m) = _held.removeAt(0);
-      _apply(from, m);
+      _apply(_held.removeAt(0));
     }
     _applying = null;
   }
 
-  static void _apply(SendPort from, Map<Object?, Object?> m) {
+  static void _apply(_WindowEdit e) {
+    final (:from, edit: m, :score, :library) = e;
     Map<String, Object?>? saved;
     final uid = m['uid'];
     try {
-      saved = applyWindowEdit({...m, 'uid': _scoreOf(from, uid)?.uid});
+      // Another library may have another score with that id.
+      final now = score != null && identical(library, Library.shared)
+          ? library.tryById(score)
+          : null;
+      saved = applyWindowEdit({...m, 'uid': now?.uid});
     } on Object catch (e) {
       debugPrint('Score window edit not saved: $e');
     }
