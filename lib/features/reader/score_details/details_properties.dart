@@ -176,6 +176,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
       values: kind.of(s),
       vocab: vocab,
       recentKey: kind.name,
+      splitCommas: kind.commaJoined,
       accent: accent,
       hints: valueHints(
         kind: kind,

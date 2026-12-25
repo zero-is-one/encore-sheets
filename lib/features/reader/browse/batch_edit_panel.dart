@@ -116,6 +116,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
         of: widget.scores.length,
         vocab: _vocab[kind]!,
         recentKey: kind.name,
+        splitCommas: kind.commaJoined,
         accent: kind == ValueKind.composers,
         onChanged: (v) => _edit(() => _values[kind] = v),
       ),

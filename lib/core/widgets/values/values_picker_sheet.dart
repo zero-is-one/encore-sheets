@@ -32,6 +32,7 @@ class ValuesPickerSheet extends StatefulWidget {
     this.recentKey,
     this.only = false,
     this.single = false,
+    this.splitCommas = false,
     super.key,
   });
 
@@ -43,6 +44,9 @@ class ValuesPickerSheet extends StatefulWidget {
   final String? recentKey;
   final bool only;
   final bool single;
+
+  /// Commas in a new value split it into several.
+  final bool splitCommas;
 
   /// Shows the sheet over [context].
   static Future<void> open(BuildContext context, ValuesPickerSheet sheet) {
@@ -150,6 +154,16 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
   }
 
   void _create(String typed) {
+    if (widget.splitCommas && typed.contains(',')) {
+      for (final part in typed.split(',')) {
+        final v = part.trim();
+        if (v.isEmpty) continue;
+        final known = vocabSpelling(_vocab, v);
+        if (known == null) _added.add(v);
+        _pickOn(known ?? v);
+      }
+      return setState(_search.clear);
+    }
     final v = typed.trim();
     if (v.isEmpty) return;
     if (!widget.vocab.containsKey(v) && !_added.contains(v)) _added.add(v);

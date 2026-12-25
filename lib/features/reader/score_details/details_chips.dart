@@ -18,11 +18,15 @@ class DetailsChips extends StatelessWidget {
     this.dotOf,
     this.trailing,
     this.single = false,
+    this.splitCommas = false,
     super.key,
   });
 
   /// One value at most.
   final bool single;
+
+  /// See [ValuesField.splitCommas].
+  final bool splitCommas;
 
   /// At the end of the label's line (Categories: Edit categories…).
   final Widget? trailing;
@@ -61,6 +65,7 @@ class DetailsChips extends StatelessWidget {
         accent: accent,
         dotOf: dotOf,
         single: single,
+        splitCommas: splitCommas,
         onChanged: onChanged,
       ),
     ],

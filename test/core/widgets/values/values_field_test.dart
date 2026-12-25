@@ -27,6 +27,7 @@ Future<void> _pump(
   ValueCounts counts = const {},
   int of = 1,
   List<ValueHint> hints = const [],
+  bool splitCommas = false,
 }) async {
   tester.view.physicalSize = const Size(1000, 700);
   tester.view.devicePixelRatio = 1;
@@ -45,6 +46,7 @@ Future<void> _pump(
               vocab: _vocab,
               recentKey: 'test',
               hints: hints,
+              splitCommas: splitCommas,
               onChanged: (c) => setState(() => _got = c),
             ),
           ),
@@ -241,6 +243,27 @@ void main() {
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       expect(find.text('Search or add'), findsNothing);
+    }, variant: _touch);
+
+    testWidgets('commas split a new value only where they must', (
+      tester,
+    ) async {
+      for (final split in [true, false]) {
+        await tester.pumpWidget(const SizedBox());
+        await _pump(tester, counts: {'Folk': 1}, splitCommas: split);
+        await tester.tap(find.text('Add'));
+        await tester.pumpAndSettle();
+        await _type(tester, 'Bach, folk, baroque,');
+        await _enter(tester);
+        expect(
+          _values,
+          split
+              ? ['Folk', 'Bach', 'Baroque']
+              : ['Folk', 'Bach, folk, baroque,'],
+        );
+        await tester.tap(find.text('Done'));
+        await tester.pumpAndSettle();
+      }
     }, variant: _touch);
 
     testWidgets('Enter keeps a value the score spells otherwise', (

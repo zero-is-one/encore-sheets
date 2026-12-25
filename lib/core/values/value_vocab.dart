@@ -7,6 +7,10 @@ enum ValueKind {
   genres,
   tags;
 
+  /// Kept as one text with commas between the values, so none can have a
+  /// comma in it.
+  bool get commaJoined => this != tags;
+
   /// [s]'s values for this field.
   List<String> of(Score s) => switch (this) {
     composers => s.composers,
