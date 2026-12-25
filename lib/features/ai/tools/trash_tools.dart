@@ -1,5 +1,6 @@
 import '../../../core/library/earlier_versions.dart';
 import '../../../core/library/library.dart';
+import '../../reader/marks/bookmark_items.dart';
 import '../ai_models.dart';
 import '../ai_store.dart';
 import 'backup_tools.dart';
@@ -184,7 +185,7 @@ abstract final class TrashTools {
     final before = library.trash.length;
     library.batch(() {
       for (final id in ids) {
-        library.recover(id);
+        recoverScore(id);
       }
     });
     final back = before - library.trash.length;

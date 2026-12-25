@@ -32,12 +32,12 @@ extension _Body on _ReaderScreenState {
     );
   }
 
-  /// Pieces recovered from the Trash show among the book's bookmarks again
-  /// ([syncBookmarkItems]).
+  /// Pieces recovered from the Trash show among the book's bookmarks again,
+  /// with the title and pages those have now ([syncBookmarkItems]).
   void _adoptPieces() {
     if (WindowMode.scoreWindow || _score.isItem) return;
     final marks = _marks;
-    if (strayPieces(_score, marks).isEmpty) return;
+    if (strayPieces(_score, marks).isEmpty && !piecesBehind(marks)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) => marks.changed());
   }
 

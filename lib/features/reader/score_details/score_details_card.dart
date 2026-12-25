@@ -15,6 +15,7 @@ import '../../pages/page_editor_actions.dart';
 import '../../report/problem_messages.dart';
 import '../../trash/earlier_version_actions.dart';
 import '../../trash/in_trash_toast.dart';
+import '../marks/bookmark_items.dart';
 import 'details_header.dart';
 import 'details_midi.dart';
 import 'details_properties.dart';
@@ -198,7 +199,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
           AmberButton(
             label: context.l10n.trashRecover,
             icon: TablerIcons.arrow_back_up,
-            onTap: () => Library.shared.recover(widget.score.id),
+            onTap: () => recoverScore(widget.score.id),
           ),
         ],
       ),
