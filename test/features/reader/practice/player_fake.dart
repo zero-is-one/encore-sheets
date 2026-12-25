@@ -21,6 +21,9 @@ class FakePlayer extends Fake implements AudioPlayer {
   final _said = Completer<Duration?>();
   void say() => _said.complete(length);
 
+  /// Loading waits for this.
+  Completer<void>? held;
+
   double rate = 1;
   double loud = 1;
   Duration _at = Duration.zero;
@@ -72,11 +75,11 @@ class FakePlayer extends Fake implements AudioPlayer {
     Duration? initialPosition,
     bool preload = true,
     dynamic tag,
-  }) async => gone
-      ? throw Exception('no file')
-      : unsaid
-      ? null
-      : length;
+  }) async {
+    await held?.future;
+    if (gone) throw Exception('no file');
+    return unsaid ? null : length;
+  }
 
   @override
   Duration? get duration => _said.isCompleted ? length : null;

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
@@ -44,6 +45,7 @@ class AudioVoice {
   AudioPlayer? _player;
   StreamSubscription<PlayerState>? _states;
   Future<bool>? _loading;
+  Future<void>? _soon;
   Timer? _nudge;
   Timer? _settling;
   bool _disposed = false;
@@ -68,6 +70,9 @@ class AudioVoice {
   /// Has a player to sound with.
   bool get sounds => _player != null && !failed;
 
+  /// Can sound right away.
+  bool get ready => sounds && !loading;
+
   /// It's the player's own word: true from the moment it's asked to play.
   bool get playing => _player?.playing ?? false;
   bool get completed => _player?.processingState == ProcessingState.completed;
@@ -84,23 +89,35 @@ class AudioVoice {
   }) {
     if (path case final file?) {
       _player = make == null ? _sound.player : make(file);
+      _made = make != null;
       _onState = onState;
     }
   }
 
   late void Function() _onState;
 
+  /// Its player comes from a test, and has no file.
+  bool _made = false;
+
   /// Loads the file, once. False if it can't be played. [onLength] is told
   /// how long it turned out to be.
   Future<bool> load(void Function(Duration length) onLength) =>
       _loading ??= _load(onLength);
+
+  /// Its loading, waited for only a moment: one that takes longer joins the
+  /// others later.
+  Future<void> get soon => _soon ??=
+      _loading?.timeout(const Duration(seconds: 1), onTimeout: () => false) ??
+      Future.value();
 
   Future<bool> _load(void Function(Duration length) onLength) async {
     final p = _player;
     if (p == null) return !failed;
     loading = true;
     try {
-      var d = await p.setFilePath(path!);
+      if (!_made && !File(path!).existsSync()) throw Exception('$path is gone');
+      // The Windows player never answers for a file it can't read.
+      var d = await p.setFilePath(path!).timeout(const Duration(seconds: 10));
       if (_disposed) return false;
       // On Windows loading never says how long it is: that comes after.
       if (d == null || d <= Duration.zero) {
@@ -150,7 +167,7 @@ class AudioVoice {
   /// Tries a file that couldn't be played again at the next [load].
   void forgetFailure() {
     failed = false;
-    _loading = null;
+    _loading = _soon = null;
   }
 
   /// Stands ready at [at], paused.

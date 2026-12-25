@@ -198,9 +198,23 @@ extension AudioTrackVoices on AudioTrack {
     if (!playing || !linked) return;
     if (!_voices.any((v) => v.sounds)) return;
     _starting = true;
-    // The lengths say what comes after what.
     for (final v in _voices) {
-      await _load(v);
+      unawaited(_load(v));
+    }
+    // They start together if they can, but one that takes long holds up only
+    // what can't start without it, and joins later.
+    await Future.wait([
+      for (final v in now.voices)
+        if (v.loading) v.soon,
+    ]);
+    if (turn != _turn) return;
+    while (!now.voices.any((v) => v.ready && now.covers(v, position))) {
+      final due = [
+        for (final v in now.voices)
+          if (v.loading) _load(v),
+      ];
+      if (due.isEmpty) break;
+      await Future.any(due);
       if (turn != _turn) return;
     }
     if (now.failed) {
@@ -212,7 +226,7 @@ extension AudioTrackVoices on AudioTrack {
     final step = now;
     final on = [
       for (final v in step.voices)
-        if (v.sounds && step.covers(v, position)) v,
+        if (v.ready && step.covers(v, position)) v,
     ];
     for (final v in _voices) {
       if (!on.contains(v)) v.hush();
@@ -267,7 +281,7 @@ extension AudioTrackVoices on AudioTrack {
       }
       if (++_ticks % 20 == 0) _keepInStep(step, v);
       _move(to);
-    } else if (step.voices.any((v) => v.joining)) {
+    } else if (step.unmeasured || step.voices.any((v) => v.joining)) {
       return;
     } else {
       // One whose file is over, short of the length it said it had.

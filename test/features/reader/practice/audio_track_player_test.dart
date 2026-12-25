@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -186,11 +188,14 @@ void main() {
       Future<void> Function(WidgetTester tester) body, {
       bool inOrder = false,
       Set<String> gone = const {},
+      Set<String> held = const {},
     }) => testWidgets(name, (tester) async {
       final all = voices();
       players = {
         for (final v in all)
-          v.path!: FakePlayer(v.length)..gone = gone.contains(v.name),
+          v.path!: FakePlayer(v.length)
+            ..gone = gone.contains(v.name)
+            ..held = held.contains(v.name) ? Completer() : null,
       };
       track = AudioTrack(testPlayer: (path) => players[path]!)
         ..setVoices(all, inOrder: inOrder);
@@ -265,6 +270,70 @@ void main() {
         expect(of('c').sounding, isTrue);
         expect(track.failed.single.name, 'b');
         expect(track.position, near(8, 0.3));
+      },
+    );
+
+    run(
+      'one that never loads holds up nothing that can play',
+      () => [voice('a', 40), voice('stuck', 40)],
+      held: {'stuck'},
+      (tester) async {
+        track.play();
+        await wait(tester, 2);
+        expect(of('a').sounding, isTrue);
+        await wait(tester, 10);
+        expect(track.failed.single.name, 'stuck');
+        expect((track.playing, of('a').sounding), (true, true));
+      },
+    );
+
+    run(
+      'one after another, the first that never loads is passed over',
+      () => [voice('stuck', 40), voice('a', 40)],
+      inOrder: true,
+      held: {'stuck'},
+      (tester) async {
+        track.play();
+        await wait(tester, 12);
+        expect((track.name, of('a').sounding), ('a', true));
+        expect(track.failed.single.name, 'stuck');
+      },
+    );
+
+    run(
+      'one after another, the next is waited for while it loads',
+      () => [voice('a', 2), voice('slow', 40)],
+      inOrder: true,
+      (tester) async {
+        track.setVoices([voice('a', 2)]);
+        players['slow.mp3'] = FakePlayer(s(40))..held = Completer();
+        track
+          ..setVoices([voice('a', 2), voice('slow', 0)], inOrder: true)
+          ..play();
+        await wait(tester, 4);
+        expect((track.playing, track.name), (true, 'slow'));
+        of('slow').held!.complete();
+        await wait(tester, 1);
+        expect((track.playing, of('slow').sounding), (true, true));
+      },
+    );
+
+    run(
+      'one that loads slowly comes in in step',
+      () => [voice('a', 40), voice('slow', 40)],
+      held: {'slow'},
+      (tester) async {
+        track.play();
+        await wait(tester, 3);
+        final seeks = of('a').seeks.length;
+        of('slow').held!.complete();
+        await wait(tester, 1);
+        expect(of('slow').sounding, isTrue);
+        expect(
+          of('slow').position,
+          near(of('a').position.inMilliseconds / 1000),
+        );
+        expect(of('a').seeks, hasLength(seeks));
       },
     );
 
