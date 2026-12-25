@@ -77,8 +77,34 @@ class _ZoneEditorState extends State<ZoneEditor> {
       _selected = i < 0 ? null : i;
       _deleting = false;
       _splitY = null;
+      _resizeFrom = null;
+      _resizeBy = Offset.zero;
     });
     widget.marks.changed();
+  }
+
+  /// Ends a drag of the selected zone's handles, which are about to go: a
+  /// resize is saved as far as it got, a split isn't made.
+  void _endDrag() {
+    _splitY = null;
+    if (_resizeFrom != null) _save([..._zones]);
+  }
+
+  @override
+  void dispose() {
+    // Closed in the middle of a resize: that's saved too, once the tree is
+    // no longer being taken down.
+    if (_resizeFrom != null) {
+      final (zones, marks) = (_zones, widget.marks);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final sorted = sortZones([...zones]);
+        zones
+          ..clear()
+          ..addAll(sorted);
+        marks.changed();
+      });
+    }
+    super.dispose();
   }
 
   /// Deletes zone [i] at once, with an Undo toast that puts this page's
@@ -97,27 +123,36 @@ class _ZoneEditorState extends State<ZoneEditor> {
     });
   }
 
-  void _tapZone(int i) => setState(() {
-    if (_selected == i) {
-      _deleting = !_deleting;
-    } else {
-      _selected = i;
+  void _tapZone(int i) {
+    if (_selected == i) return setState(() => _deleting = !_deleting);
+    final zone = _zones[i];
+    // This may put the zones in another order.
+    _endDrag();
+    setState(() {
+      _selected = _zones.indexOf(zone);
       _deleting = false;
-    }
-  });
+    });
+  }
 
-  void _deselect() => setState(() {
-    _selected = null;
-    _deleting = false;
-  });
+  void _deselect() {
+    _endDrag();
+    setState(() {
+      _selected = null;
+      _deleting = false;
+    });
+  }
 
-  void _toPage(int page) => setState(() {
-    _page = page;
-    _selected = null;
-    _deleting = false;
-  });
+  void _toPage(int page) {
+    _endDrag();
+    setState(() {
+      _page = page;
+      _selected = null;
+      _deleting = false;
+    });
+  }
 
   Future<void> _reset(PdfDocument doc) async {
+    _endDrag();
     setState(() => _resetting = true);
     await widget.marks.redetectPage(doc, _page);
     if (mounted) {
@@ -272,6 +307,9 @@ class _ZoneEditorState extends State<ZoneEditor> {
     // The box reaches out as far as the room around the page.
     final selected = i == _selected;
     final split = selected ? _splitY : null;
+    // A handle's last move can come once it's no longer this zone's.
+    final on = _page;
+    bool held() => _page == on && _selected == i;
     return Positioned(
       key: ValueKey(i),
       left: r.left * page.width,
@@ -283,21 +321,26 @@ class _ZoneEditorState extends State<ZoneEditor> {
         deleting: selected && _deleting,
         splitAt: split == null ? null : (split - r.top) * page.height,
         onTap: () => _tapZone(i),
-        onResize: (h, d) => setState(() {
-          _deleting = false;
-          _resizeBy += Offset(d.dx / page.width, d.dy / page.height);
-          _zones[i] = resizeZone(_resizeFrom ??= _zones[i], h, _resizeBy);
-        }),
-        onEditEnd: () {
-          _resizeFrom = null;
-          _resizeBy = Offset.zero;
-          _save([..._zones], keep: _zones[i]);
+        onResize: (h, d) {
+          if (!held()) return;
+          setState(() {
+            _deleting = false;
+            _resizeBy += Offset(d.dx / page.width, d.dy / page.height);
+            _zones[i] = resizeZone(_resizeFrom ??= _zones[i], h, _resizeBy);
+          });
         },
-        onSplitMove: (dy) => setState(() {
-          _deleting = false;
-          _splitY = (r.top + dy / page.height).clamp(r.top, r.bottom);
-        }),
+        onEditEnd: () {
+          if (held()) _save([..._zones], keep: _zones[i]);
+        },
+        onSplitMove: (dy) {
+          if (!held()) return;
+          setState(() {
+            _deleting = false;
+            _splitY = (r.top + dy / page.height).clamp(r.top, r.bottom);
+          });
+        },
         onSplitEnd: () {
+          if (!held()) return;
           final y = _splitY;
           final parts = y == null ? null : splitZone(_zones, i, y);
           parts == null
