@@ -339,6 +339,24 @@ void main() {
     expect(deleted.single.name, 'Recording 1');
   });
 
+  test('nothing else starts when what plays is taken off', () {
+    final a = tools().audio;
+    final [track, one, two, _] = a.sources;
+    a
+      ..playOnly(one)
+      ..toggleTick(two)
+      ..player.play()
+      ..removeFromScore(two);
+    // The other one ticked plays on.
+    expect((a.player.name, a.player.playing), ('Recording 1', true));
+    a.removeFromScore(one);
+    expect((a.player.name, a.player.playing), ('Gould 1981', false));
+    // Nor when it goes in the library.
+    a.player.play();
+    a.library.setScores(track.libraryId!, {});
+    expect((a.player.name, a.player.playing), ('Recording 3', false));
+  });
+
   test('a removed take comes back with Undo; its file goes later', () async {
     final a = tools().audio;
     final deleted = <Take>[];

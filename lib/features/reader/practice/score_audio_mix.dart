@@ -36,9 +36,11 @@ extension ScoreAudioMix on ScoreAudio {
   }
 
   /// Ticks [preferred], or the first, when nothing on the score is ticked.
+  /// That stands ready: what played, if anything did, is gone.
   void tickSomething({String? preferred}) {
     final all = sources;
     if (all.isNotEmpty && !all.any((s) => ticked.contains(s.key))) {
+      if (!_released) player.pause();
       ticked.add(
         all.any((s) => s.key == preferred) ? preferred! : all.first.key,
       );
