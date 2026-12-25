@@ -233,7 +233,13 @@ class _ReplacePdfViewState extends State<ReplacePdfView> {
         ),
         if (to.pages > 1 || widget.score.pages > 1)
           Text(l10n.fileReplaceMatch, style: small),
-        if (lost > 0) FileNotice(l10n.fileReplaceLost(lost)),
+        if (lost > 0)
+          FileNotice(
+            // Without the old PDF there's no earlier version to keep them.
+            Library.isMissing(widget.score)
+                ? l10n.fileReplaceLostForGood(lost)
+                : l10n.fileReplaceLost(lost),
+          ),
         if (hasCrops(widget.score)) FileNotice(l10n.fileReplaceCrops),
         const SizedBox(height: 2),
         Text(l10n.fileReplaceStays, style: small),

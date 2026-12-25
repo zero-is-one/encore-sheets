@@ -28,9 +28,9 @@ extension _Text on _InkCanvasState {
   }
 
   /// The Text tool let go: a tap starts a note there, a drag one in the
-  /// box dragged out.
+  /// box dragged out. Nothing once the page has gone from under it.
   void _textUp() {
-    if (_points.isEmpty) return;
+    if (!mounted || _points.isEmpty) return;
     final a = _points.first;
     final b = _points.last;
     final size = context.size;
@@ -124,7 +124,14 @@ extension _Text on _InkCanvasState {
   List<Widget> _textLayers(Size size) => [
     if (_s.textEdit case final edit? when edit.page == widget.page)
       Positioned.fill(
-        child: TextEditor(session: _s, edit: edit, size: size),
+        // Another note, or this one opened again by Undo, is typed in an
+        // editor of its own, which takes the keyboard.
+        child: TextEditor(
+          key: ObjectKey(edit),
+          session: _s,
+          edit: edit,
+          size: size,
+        ),
       ),
     if (_textHandles != null && _moveFrom == null)
       ListenableBuilder(

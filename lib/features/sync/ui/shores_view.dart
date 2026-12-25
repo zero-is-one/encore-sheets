@@ -87,8 +87,11 @@ class _ShoresViewState extends State<ShoresView> {
 
   void _set(SyncOptions o) {
     _prefs.setOptions(widget.mode, o);
+    final before = _s.options;
     _s.options = SyncRules.effective(o, widget.mode);
-    unawaited(_s.replan());
+    // Files replaced by hand are looked for as the folder is read.
+    final reads = _s.options.checkChanged != before.checkChanged;
+    unawaited(reads ? _s.prepare() : _s.replan());
     setState(() {});
   }
 

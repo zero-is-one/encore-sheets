@@ -30,6 +30,16 @@ class _ProfilePageState extends State<ProfilePage> {
     text: widget.profile?.nameIn(context.l10n) ?? '',
   );
 
+  /// The name it opened with, empty for a built-in one that has its own:
+  /// kept when the field is left empty.
+  late final String _before;
+
+  @override
+  void initState() {
+    super.initState();
+    _before = widget.profile?.name ?? '';
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -54,9 +64,9 @@ class _ProfilePageState extends State<ProfilePage> {
             autofocus: p == null,
             style: EncoreText.sans(size: TextSize.body),
             onChanged: (v) {
-              if (p != null && v.trim().isNotEmpty) {
-                _p.update(() => p.name = v.trim());
-              }
+              if (p == null) return;
+              final name = v.trim();
+              _p.update(() => p.name = name.isEmpty ? _before : name);
             },
             decoration: InputDecoration(
               hintText: l10n.settingsPresetNameHint,

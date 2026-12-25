@@ -117,9 +117,30 @@ class AudioLibrary extends ChangeNotifier {
       l._items.clear();
       l
         .._load()
+        .._rejoin()
         ..notifyListeners();
     }
   }
+
+  /// A score window: takes what the main app saved since the last look, so
+  /// a score opened next has its audio.
+  static void reloadIfChanged() {
+    final l = _shared;
+    if (l == null || _sharedRoot != AppStorage.root?.path) return;
+    // Not while it's being put in place: the next look has it.
+    if (_savedMark() == l._seen || AppStorage.read(_doc) == null) return;
+    reload();
+  }
+
+  /// Tells one save of the library's file from the next.
+  static (DateTime, int)? _savedMark() {
+    if (!AppStorage.persistent) return null;
+    final s = AppStorage.file('$_doc.json').statSync();
+    return (s.modified, s.size);
+  }
+
+  /// [_savedMark] when this was read.
+  (DateTime, int)? _seen;
 
   final bool persistent;
   final _items = <LibraryAudio>[];
@@ -148,11 +169,44 @@ class AudioLibrary extends ChangeNotifier {
 
   void _load() {
     if (!AppStorage.persistent) return;
+    // Before reading: what's saved meanwhile is looked at again.
+    _seen = _savedMark();
     final j = AppStorage.read(_doc);
     for (final m in (j?['items'] as List?) ?? const []) {
       _items.add(LibraryAudio.fromJson((m as Map).cast()));
     }
     _settleHeld();
+  }
+
+  /// What a score window put on scores itself: tracks that came by sync and
+  /// haven't been opened in the main app, whose saved library lacks them.
+  final _joined = <(LibraryAudio, int)>{};
+
+  /// The ids of those here, by the one they had before the main app put them
+  /// in the library too.
+  final Map<String, String> rejoined = {};
+
+  /// Puts the [_joined] back after a [reload], while they're still the
+  /// tracks of their scores.
+  void _rejoin() {
+    for (final (mine, score) in [..._joined]) {
+      final track = AppStorage.read('practice/$score')?['track'] as Map?;
+      final saved = byFile(mine.file!);
+      if (saved != null && saved != mine) {
+        if (saved.id != mine.id) rejoined[mine.id] = saved.id;
+        _joined.remove((mine, score));
+        // Else it's the library's from now on.
+        if (!saved.scores.contains(score) && track?['path'] == mine.file) {
+          saved.scores.add(score);
+          _joined.add((saved, score));
+        }
+      } else if (track?['path'] != mine.file) {
+        mine.scores.remove(score);
+        _joined.remove((mine, score));
+      } else if (saved == null) {
+        _items.add(mine);
+      }
+    }
   }
 
   void _save() {
@@ -239,7 +293,10 @@ class AudioLibrary extends ChangeNotifier {
   }
 
   void attach(String id, int score) {
-    if (byId(id)?.scores.add(score) ?? false) _save();
+    final a = byId(id);
+    if (a == null || !a.scores.add(score)) return;
+    if (AppStorage.readOnly && a.file != null) _joined.add((a, score));
+    _save();
   }
 
   void detach(String id, int score) {
@@ -257,7 +314,7 @@ class AudioLibrary extends ChangeNotifier {
       ..addAll(scores);
     _save();
     off.forEach(_updateTrack(a));
-    on.forEach(_nameTrack);
+    on.forEach(nameTrack);
   }
 
   void rename(String id, String name) {
@@ -305,7 +362,7 @@ class AudioLibrary extends ChangeNotifier {
 
   /// Names [score]'s first track in its saved practice settings when they
   /// name none: sync carries it before the score is opened again.
-  void _nameTrack(int score) {
+  void nameTrack(int score) {
     if (!persistent || !AppStorage.persistent) return;
     final doc = AppStorage.read('practice/$score');
     final a = onScore(score).where((i) => i.file != null).firstOrNull;

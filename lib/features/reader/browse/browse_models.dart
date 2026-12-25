@@ -11,6 +11,7 @@ import 'filters/score_filters.dart';
 enum ScoreSort {
   title,
   composer,
+  played,
   added,
   edited,
   rating,
@@ -20,6 +21,7 @@ enum ScoreSort {
   String label(AppLocalizations l10n) => switch (this) {
     title => l10n.browseSortTitle,
     composer => l10n.browseSortComposer,
+    played => l10n.browseSortPlayed,
     added => l10n.browseSortAdded,
     edited => l10n.browseSortEdited,
     rating => l10n.browseSortRating,
@@ -29,7 +31,7 @@ enum ScoreSort {
 
   /// The direction picking this sort starts in: A to Z, easiest first and
   /// C to B; dates newest first and ratings most stars first.
-  bool get startsAscending => !{added, edited, rating}.contains(this);
+  bool get startsAscending => !{played, added, edited, rating}.contains(this);
 }
 
 /// Sort order of the Setlists popover; [SetlistBrowse.ascending] flips it
@@ -57,10 +59,22 @@ enum SetlistSort {
   bool get inFolders => this == mine || this == name;
 }
 
-/// How each library's Scores list was last shown (its filters and sort),
-/// kept while the app runs, so going back to a library finds it as it was
-/// left.
+/// How each library's Scores list was last shown, so going back to a library
+/// finds it as it was left. The sort is kept on this device; the filters
+/// only while the app runs, so it never opens with scores hidden.
 class ScoreBrowse {
+  ScoreBrowse();
+
+  /// A sort this version doesn't know (saved by a newer one) is Title, A to Z.
+  ScoreBrowse._saved(Map<Object?, Object?> j) {
+    final known = ScoreSort.values.asNameMap()[j['sort']];
+    if (known == null) return;
+    sortBy(known);
+    if (j['ascending'] case final bool a) ascending = a;
+  }
+
+  static const _doc = 'score-browse';
+
   ScoreFilters filters = ScoreFilters.none;
   ScoreSort sort = ScoreSort.title;
 
@@ -93,9 +107,21 @@ class ScoreBrowse {
   /// afresh).
   static final _all = Expando<Map<String, ScoreBrowse>>();
 
+  static Map<String, ScoreBrowse> get _views => _all[Library.shared] ??= {
+    for (final MapEntry(key: uid, :value)
+        in (AppStorage.read(_doc) ?? const {}).entries)
+      if (value is Map) uid: ScoreBrowse._saved(value),
+  };
+
   /// Library [uid]'s ('' for All Libraries).
-  static ScoreBrowse of(String uid) =>
-      (_all[Library.shared] ??= {}).putIfAbsent(uid, ScoreBrowse.new);
+  static ScoreBrowse of(String uid) => _views.putIfAbsent(uid, ScoreBrowse.new);
+
+  /// Saves every library's sort, leaving out libraries deleted since.
+  static void save() => AppStorage.write(_doc, {
+    for (final MapEntry(key: uid, value: view) in _views.entries)
+      if (uid.isEmpty || Library.shared.libraryByUid(uid) != null)
+        uid: {'sort': view.sort.name, 'ascending': view.ascending},
+  });
 }
 
 /// How the Setlists list was last sorted and which of its folders are

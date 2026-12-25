@@ -107,6 +107,7 @@ import 'practice/notes/pinned_notes.dart';
 import 'practice/piano/piano_controller.dart';
 import 'practice/piano/piano_dock.dart';
 import 'practice/pinned_tool_layer.dart';
+import 'practice/pinned_tools.dart';
 import 'practice/practice_tools.dart';
 import 'practice/visible_pulse.dart';
 import 'reader_gestures.dart';
@@ -592,7 +593,9 @@ class _ReaderScreenState extends State<ReaderScreen>
       _prefs.alwaysShowSeek ||
       _pop != null ||
       _transport ||
-      _backTo != null;
+      _backTo != null ||
+      // Pinned, they're those of the page showing.
+      PinnedTools.shared.has(PracticeTool.notes);
 
   /// A turn builds only the page view, plus the controls when they show
   /// the page: building the whole reader at the end of every slide makes

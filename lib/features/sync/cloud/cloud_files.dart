@@ -136,10 +136,15 @@ class CloudFiles {
       );
       if (!shared) {
         // Another file may have its place since: that one stays.
-        final there = await _isAt(f.path, hash, f);
+        final DriveItem? there;
+        try {
+          there = await _itemAt(f.path, hash, f);
+        } on Object {
+          continue;
+        }
         // Asked last: right before the folder changes.
         if (!await goOn()) return;
-        if (there == null || there && !await _delete(f.path)) continue;
+        if (there != null && !await _delete(there)) continue;
       }
       index.files.remove(hash);
       changed = true;
@@ -322,16 +327,25 @@ class CloudFiles {
   /// can't be told now.
   Future<bool?> _isAt(String path, String hash, IndexEntry f) async {
     try {
-      final now = await _stat(path);
-      if (now == null || now.size != f.size) return false;
-      if (now.rev.isNotEmpty && now.rev == f.rev) return true;
-      // The content is in the name.
-      if (CloudFolder.isBeside(path)) return true;
-      // The service gives no revs, or a new one to a file it moved.
-      return await _hashAt(path) == hash;
+      return await _itemAt(path, hash, f) != null;
     } on Object {
       return null;
     }
+  }
+
+  /// The file at [path] if it's [hash], listed as [f].
+  Future<DriveItem?> _itemAt(String path, String hash, IndexEntry f) async {
+    final now = await _stat(path);
+    if (now == null || now.size != f.size) return null;
+    if (now.rev.isNotEmpty && now.rev == f.rev) return now;
+    // The content is in the name.
+    if (CloudFolder.isBeside(path)) return now;
+    // The service gives no revs, or a new one to a file it moved.
+    if (await _hashAt(path) != hash) return null;
+    if (now.id.isEmpty) return now;
+    // The one just read, if several have that path.
+    final still = await drive.stat(path);
+    return still?.id == now.id && still?.rev == now.rev ? now : null;
   }
 
   Future<String> _hashAt(String path) async {
@@ -345,14 +359,14 @@ class CloudFiles {
     }
   }
 
-  /// Whether the file at [path] is gone now.
-  Future<bool> _delete(String path) async {
+  /// Whether [item] is gone from its place now.
+  Future<bool> _delete(DriveItem item) async {
     try {
-      await drive.delete(path);
+      await drive.deleteItem(item);
       return true;
     } on Object {
       try {
-        return await drive.stat(path) == null;
+        return await drive.stat(item.path) == null;
       } on Object {
         return false;
       }

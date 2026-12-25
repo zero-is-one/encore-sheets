@@ -145,13 +145,25 @@ void main() {
   });
 
   test('a recovery keeps only what a restore still has to do for the scores '
-      'that are the same', () async {
+      'that are the same, and their shared audio', () async {
+    void audio(List<String> ids) => AppStorage.write('audio/library', {
+      'items': [
+        for (final id in ids)
+          {
+            'id': id,
+            'file': 'audio/library/$id.m4a',
+            'scores': [1],
+          },
+      ],
+    });
+    audio(['shared']);
     await Backups.snapshot(Backups.beforeSync);
     // As left by a restore that found PDFs open. The snapshot's score 9 isn't
     // the one that waits for a file of that number.
     List<Map<String, Object?>> files(List<String> paths) => [
       for (final p in paths) {'p': p, 'h': 'h', 's': 1, 'm': 1},
     ];
+    audio(['shared', 'since']);
     final library = Library.shared;
     final added = {for (final s in library.scores) s.id: s};
     await Library.replaceWith(
@@ -181,6 +193,8 @@ void main() {
           'papers/a.pdf',
           'audio/1/a.m4a',
           'audio/12/a.m4a',
+          'audio/library/shared.m4a',
+          'audio/library/since.m4a',
         ]),
         'stale': files(['scores/2.pdf', 'scores/9.pdf', 'scores/7.pdf']),
         'renamed': {
@@ -199,7 +213,12 @@ void main() {
     Object paths(String key) => [
       for (final f in j[key] as List) (f as Map)['p'],
     ];
-    expect(paths('left'), ['scores/1.pdf', 'scores/2-x.pdf', 'audio/1/a.m4a']);
+    expect(paths('left'), [
+      'scores/1.pdf',
+      'scores/2-x.pdf',
+      'audio/1/a.m4a',
+      'audio/library/shared.m4a',
+    ]);
     expect(paths('stale'), ['scores/2.pdf']);
     expect(j['renamed'], {'scores/2.pdf': 'scores/2-x.pdf'});
   });

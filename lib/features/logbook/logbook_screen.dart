@@ -7,7 +7,9 @@ import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
 import '../reader/settings/settings_split_view.dart';
 import 'analytics/analytics_tab.dart';
+import 'export/export_dialog.dart';
 import 'goals/goals_tab.dart';
+import 'logbook_math.dart';
 import 'logbook_models.dart';
 import 'practice_log.dart';
 import 'reports/reports_tab.dart';
@@ -16,7 +18,8 @@ import 'widgets/logging_toggle.dart';
 
 /// Logbook (Tools menu): what you've played and for how long. Analytics,
 /// Goals and Reports sit in a sidebar when the window is wide enough, and
-/// as tabs along the top otherwise. Once the switch at the top is on, the
+/// as tabs along the top otherwise. Export in the header saves the log as a
+/// spreadsheet. Once the switch at the top is on, the
 /// reader records every visit ([PracticeLog]).
 class LogbookScreen extends StatefulWidget {
   const LogbookScreen({this.logs, super.key});
@@ -78,6 +81,11 @@ class _LogbookScreenState extends State<LogbookScreen> {
       children: [
         AnalyticsTab(
           logs: _recent,
+          // From every day logged: it can be longer than the chart. While
+          // the log is off, days go by unrecorded.
+          streak: widget.logs != null || PracticeLog.shared.enabled
+              ? practiceStreak(_logs)
+              : null,
           editable: widget.logs == null && !PracticeLog.shared.isSample,
         ),
         GoalsTab(logs: _logs),
@@ -92,7 +100,7 @@ class _LogbookScreenState extends State<LogbookScreen> {
             final wide = c.maxWidth >= _sidebarWidth;
             return Column(
               children: [
-                _header(),
+                _header(c.maxWidth),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
                   child: LoggingToggle(),
@@ -136,8 +144,9 @@ class _LogbookScreenState extends State<LogbookScreen> {
     );
   }
 
-  /// "Logbook" title and close button, 72 high like the Tools menu's.
-  Widget _header() => Container(
+  /// "Logbook" title, Export and close button, 72 high like the Tools
+  /// menu's. Export is just its icon in a [width] with no sidebar.
+  Widget _header(double width) => Container(
     height: 72,
     padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
     decoration: BoxDecoration(
@@ -155,17 +164,32 @@ class _LogbookScreenState extends State<LogbookScreen> {
         Expanded(
           child: Text(
             context.l10n.logbookTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: EncoreText.serif(size: TextSize.headline),
           ),
         ),
-        Text(
-          context.l10n.logbookLastDays(_recent.length),
-          style: EncoreText.sans(
-            size: TextSize.footnote,
-            color: EncoreColors.textMuted,
+        if (width >= 360) ...[
+          Text(
+            context.l10n.logbookLastDays(_recent.length),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
           ),
+          const SizedBox(width: 12),
+        ],
+        SoftButton(
+          label: width >= _sidebarWidth ? context.l10n.logbookExport : null,
+          tooltip: context.l10n.logbookExport,
+          icon: TablerIcons.share,
+          height: 40,
+          radius: 10,
+          fontSize: 12.5,
+          horizontal: 14,
+          onTap: () => showExportDialog(context, _logs),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 4),
         SizedBox.square(
           dimension: 44,
           child: Tap(

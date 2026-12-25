@@ -240,10 +240,15 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
 
   int get _pageCount;
 
-  /// On a setlist piece whose PDF is missing (or still on its way): a
-  /// notice shows in place of its pages.
+  /// The open score's PDF is here but won't open, as last built.
+  bool _wontOpen = false;
+
+  /// On a setlist piece whose PDF is missing (or still on its way), or
+  /// won't open: a notice shows in place of its pages.
   bool get _onMissingPiece =>
-      _setlist != null && _pieceSlot >= 0 && Library.isMissing(_score);
+      _setlist != null &&
+      _pieceSlot >= 0 &&
+      (_wontOpen || Library.isMissing(_score));
 
   void _pieceStart(int dir) {
     if (_audioHoldsScore) return;

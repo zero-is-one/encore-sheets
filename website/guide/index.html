@@ -690,7 +690,7 @@
       <h3>The Scores list</h3>
       <p><strong>Scores</strong> in the top bar lists everything you have.</p>
       <ul>
-        <li>Sort it by title, composer, date added or edited, rating, difficulty or key, in either direction. Drag along the letters at the edge to jump through a long list.</li>
+        <li>Sort it by title, composer, when you last played it, date added or edited, rating, difficulty or key, in either direction. <strong>Recently played</strong> counts playing in a setlist too; flip its direction to find pieces you've neglected, starting with those you've never played. Each library keeps its own sort, also after you close the app; filters start empty each time you open it. Drag along the letters at the edge to jump through a long list.</li>
         <li>Scrolling down hides the buttons at the top of the list to make room. Scroll up a little, anywhere in the list, and they come back. The <strong>Setlists</strong> list does the same.</li>
         <li>Type in the search field to narrow the list by title, composer, genre or tag.</li>
         <li><strong>Filters</strong> narrows it by genre, tags, categories, difficulty, rating and the date a score was added. Filters of different kinds work together; two choices of the same kind show scores with either.</li>
@@ -720,7 +720,7 @@
         <li>If the new file has extra pages, such as a title page, use the arrows under the new page until the two match. Markings follow their pages.</li>
         <li>Tap <strong>Replace</strong>. <strong>Undo</strong> on the message puts the old PDF back.</li>
       </ol>
-      <p>Markings, bookmarks, buttons, setlist places, practice notes and audio stay with the score. Markings keep their place on the page, so if the new file has other margins or line breaks, they may sit a little off the notes. Cropping starts over.</p>
+      <p>Markings, bookmarks, buttons, setlist places, practice notes and audio stay with the score. Markings keep their place on the page, so if the new file has other margins or line breaks, they may sit a little off the notes. Cropping starts over. If the old PDF is missing, there's nothing to keep as an earlier version or to undo to: markings on pages the new file doesn't have are deleted for good.</p>
       <p><strong>File</strong> lists the PDF's history, newest first:</p>
       <ul>
         <li><strong>Now:</strong> the file the score has, its size, and whether it has <strong>Searchable text</strong>. <strong>Share a copy…</strong>, <strong>Rearrange</strong> and <strong>Crop</strong> are here too. <strong>Crop</strong> shows for the score you have open.</li>
@@ -838,6 +838,7 @@
       <p>The written note is always shown above the sounding one, by less than an octave. If your instrument sounds more than an octave lower than written (tenor or baritone sax), or higher (E♭ clarinet), the note name is right but its octave number differs from your music. The piano keyboard and page buttons' pitches keep naming the sounding note.</p>
       <h3>Tone</h3>
       <p><strong>Tone</strong> plays a steady note to tune against. Pick the note and the octave, then tap <strong>Play tone</strong>. It keeps playing while you use another tool.</p>
+      <p>Turn on <strong>Play the fifth too</strong>, at the bottom, to hear the note a fifth above along with it, as a drone to practice intonation against: A4 then plays with E5. The panel and the pinned card show both notes. It's a pure fifth, without the slow beating of a piano's, so it sits 2 cents above the piano's note. Each score remembers whether it's on.</p>
       <h3>Piano</h3>
       <p><strong>Tools</strong> › <strong>Piano</strong> opens a keyboard under the score. Slide across the keys to play a run. Drag the small keyboard in its toolbar to move up or down, and drag the toolbar itself to make the keys taller. The toolbar also has a <strong>Sustain pedal</strong>, and its settings have note names, zoom and the tuning.</p>
       <h3>Audio</h3>
@@ -849,7 +850,7 @@
       <p>Tick what you want to hear. <strong>Together</strong> plays everything ticked at once, each with its own volume beside it: a piano part and your own recording, say. <strong>One after another</strong> plays it in the order of the list: the ticks turn into numbers, and you drag a row by its grip to move it. The bar at the top then shows a block for each, and the skip button goes on to the next.</p>
       <ul>
         <li>Tap the bar, or drag along it, to play from there.</li>
-        <li><strong>Speed</strong> slows the audio down to 25% or speeds it up to 200% without changing its pitch, and <strong>Pitch</strong> moves it up to 12 semitones each way (not on Windows). Tap the number for fine tuning and quick speeds. Both count for everything that plays.</li>
+        <li><strong>Speed</strong> slows the audio down to 25% or speeds it up to 200% without changing its pitch, and <strong>Pitch</strong> moves it up to 12 semitones each way. Tap the number for fine tuning and quick speeds. Both count for everything that plays.</li>
         <li>The <strong>⋯</strong> on a row renames it, shares the file, uses it with other scores, or removes it from this one. Removing a recording you haven't saved to the library deletes it; tap <strong>Undo</strong> in the message to bring it back. Audio you imported stays in your audio library: delete what no score uses in <a href="#settings">Settings › Storage</a>.</li>
       </ul>
       <h3>Loop a passage</h3>
@@ -883,10 +884,19 @@
       <p><strong>Tools</strong> › <strong>Logbook</strong> shows what you've played and for how long. It records nothing until <strong>Keep a practice log</strong> is turned on at the top.</p>
       <ul>
         <li><strong>Analytics</strong> charts the last 90 days by time or by how often you opened something. Tap a day to see what you played, and tap one of those to chart it alone.</li>
+        <li><strong>Days in a row</strong>, beside the other figures in <strong>Analytics</strong>, is your practice streak. A day counts from 5 minutes of reading, all scores together. If you haven’t practiced yet today, it says <strong>so far</strong>: the streak ends only after a whole day without practice. Correcting or removing an entry counts it again, and it’s hidden while the log is off.</li>
         <li>To correct a day, tap it, then the pencil on an entry. Change the minutes (or the times opened) and tap <strong>Save</strong>, or tap <strong>Remove</strong> to take the entry out. Charts, goals and reports follow. <strong>Undo</strong> in the message puts it back. A setlist's time is counted apart from its scores', so correct each on its own.</li>
         <li><strong>Goals</strong> set an amount of practice for each day, week or month, or for all time, for everything or for one score or setlist. In a large library, search the list to find it. A ring fills as you get there. Tap a goal to change it or see its past results, and tap a result to share it as a picture.</li>
         <li><strong>Reports</strong> add up your practice by day, week or month. Open one and tap <strong>Share PDF</strong> to send it to a teacher.</li>
       </ul>
+      <h3>Export to a spreadsheet</h3>
+      <p><strong>Export</strong>, at the top of the Logbook, makes a CSV file that any spreadsheet app opens. In a narrow window it's just the share icon.</p>
+      <ul>
+        <li><strong>Rows</strong>: <strong>Every entry</strong> has a row for each score on each day you played it. <strong>Totals</strong> adds up each day, week or month.</li>
+        <li><strong>Dates</strong>: the last 30 or 90 days, this year, or all of the log. Tap <strong>From</strong> or <strong>To</strong> to pick a day yourself.</li>
+        <li><strong>Setlists too</strong> adds setlists. Playing a setlist also counts as playing its scores, so the two have separate columns: add up one or the other, never both.</li>
+      </ul>
+      <p>The first rows show as you choose. Tap <strong>Export CSV</strong> to send or save the file.</p>
       <p>The log stays on your device with the rest of your library. An <a href="#ai">AI assistant</a> you connect can turn it on, read it and change it unless you turn that off.</p>
 
       <h2 id="perform">Performing</h2>

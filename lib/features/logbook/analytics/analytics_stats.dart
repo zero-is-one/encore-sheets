@@ -3,20 +3,28 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../logbook_math.dart';
 import '../logbook_models.dart';
 
 /// Three figures over the charted days: the total, how many days had any
 /// playing, and the average on those days. Time in [values] is in seconds,
-/// rounded only to be shown, so short sessions count too.
+/// rounded only to be shown, so short sessions count too. With a [streak], a
+/// fourth: the days practiced in a row. Four that don't fit side by side
+/// make two rows.
 class AnalyticsStats extends StatelessWidget {
   const AnalyticsStats({
     required this.values,
     required this.measure,
+    this.streak,
     super.key,
   });
 
   final List<int> values;
   final LogbookMeasure measure;
+  final PracticeStreak? streak;
+
+  /// Width from which four figures fit in one row.
+  static const _fourWide = 520.0;
 
   @override
   Widget build(BuildContext context) {
@@ -27,31 +35,46 @@ class AnalyticsStats extends StatelessWidget {
     final time = measure == LogbookMeasure.time;
     String amount(int v) =>
         formatAmount(l10n, time ? toMinutes(v) : v, measure);
-    return Row(
-      spacing: 12,
-      children: [
+    final stats = [
+      _Stat(
+        label: time ? l10n.logbookTotalTime : l10n.logbookTotalViews,
+        value: amount(total),
+      ),
+      _Stat(
+        label: l10n.logbookDaysPlayed,
+        value: l10n.logbookDaysPlayedValue(active, values.length),
+      ),
+      _Stat(
+        label: time ? l10n.logbookAveragePerDay : l10n.logbookViewsPerDay,
+        value: amount(average),
+      ),
+      if (streak case final s?)
         _Stat(
-          label: time ? l10n.logbookTotalTime : l10n.logbookTotalViews,
-          value: amount(total),
+          label: l10n.logbookStreak,
+          value: l10n.logbookSpanDays(s.days),
+          note: s.days > 0 && !s.today ? l10n.logbookStreakSoFar : null,
         ),
-        _Stat(
-          label: l10n.logbookDaysPlayed,
-          value: l10n.logbookDaysPlayedValue(active, values.length),
-        ),
-        _Stat(
-          label: time ? l10n.logbookAveragePerDay : l10n.logbookViewsPerDay,
-          value: amount(average),
-        ),
-      ],
+    ];
+    Widget row(List<Widget> children) => Row(spacing: 12, children: children);
+    return LayoutBuilder(
+      builder: (context, c) => stats.length < 4 || c.maxWidth >= _fourWide
+          ? row(stats)
+          : Column(
+              spacing: 12,
+              children: [row(stats.sublist(0, 2)), row(stats.sublist(2))],
+            ),
     );
   }
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+  const _Stat({required this.label, required this.value, this.note});
 
   final String label;
   final String value;
+
+  /// A few small words after the value.
+  final String? note;
 
   @override
   Widget build(BuildContext context) => Expanded(
@@ -74,14 +97,40 @@ class _Stat extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: EncoreText.serif(size: TextSize.headline),
-          ),
+          if (note case final note?)
+            // Shrinks rather than losing the note, which says the streak
+            // goes on.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: 5,
+                children: [
+                  _value(),
+                  Text(
+                    note,
+                    style: EncoreText.sans(
+                      size: TextSize.caption,
+                      weight: FontWeight.w500,
+                      color: EncoreColors.amber,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            _value(),
         ],
       ),
     ),
+  );
+
+  Widget _value() => Text(
+    value,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: EncoreText.serif(size: TextSize.headline),
   );
 }

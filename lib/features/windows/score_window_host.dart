@@ -4,11 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../core/audio/audio_engine.dart';
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/window_mode.dart';
+import '../reader/practice/audio_library.dart';
 import 'score_window_link.dart';
 import 'score_windows.dart';
 
@@ -32,12 +34,17 @@ abstract final class ScoreWindowHost {
 
   static void start() {
     WindowMode.onPage = report;
-    _poll = Timer.periodic(_every, (_) => Library.reloadIfChanged());
-    _lifecycle = AppLifecycleListener(onResume: Library.reloadIfChanged);
+    _poll = Timer.periodic(_every, (_) => _look());
+    _lifecycle = AppLifecycleListener(onResume: _look);
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'release') return release();
       throw MissingPluginException(call.method);
     });
+  }
+
+  static void _look() {
+    unawaited(Library.reloadIfChanged());
+    AudioLibrary.reloadIfChanged();
   }
 
   @visibleForTesting
@@ -77,6 +84,7 @@ abstract final class ScoreWindowHost {
     if (!binding.framesEnabled) binding.scheduleWarmUpFrame();
     await gone.timeout(const Duration(seconds: 1), onTimeout: () {});
     await Future<void>.delayed(const Duration(milliseconds: 50));
+    await AudioEngine.shared.close();
     try {
       await PdfrxEntryFunctions.instance.stopBackgroundWorker();
     } on Object catch (e) {

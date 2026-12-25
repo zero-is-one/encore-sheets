@@ -179,6 +179,43 @@ void main() {
     }
   });
 
+  test(
+    'page turns of a synced track not opened by then go back to it',
+    () async {
+      final s = await import();
+      const turns = [
+        {'page': 1, 'ms': 500},
+      ];
+      AppStorage.file('audio/${s.id}/track.m4a')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync([0]);
+      AppStorage.write('practice/${s.id}', {
+        'track': {
+          'path': 'audio/${s.id}/track.m4a',
+          'name': 'Track',
+          'ms': 1000,
+          'cues': turns,
+        },
+      });
+      await cut(s);
+      final v = versions.all.single;
+      expect((await versions.read(v)).marks['audioCues'], {'track': turns});
+      // Another is the first one by then.
+      final t = PracticeTools(scoreId: s.id);
+      addTearDown(t.dispose);
+      final key = t.audio.sources.single.key;
+      t.audio.setCues(const {});
+      t.metronome.setBpm(77);
+      final doc = AppStorage.read('practice/${s.id}')!;
+      AppStorage.write('practice/${s.id}', {
+        ...doc,
+        'track': {...doc['track']! as Map, 'path': 'audio/library/other.m4a'},
+      });
+      await restoreEarlierVersion(v);
+      expect(t.audio.cuesFor(key).single.at, const Duration(milliseconds: 500));
+    },
+  );
+
   Uint8List onDisk(Score s) =>
       File(Library.pathOf(Library.shared.byId(s.id))!).readAsBytesSync();
 

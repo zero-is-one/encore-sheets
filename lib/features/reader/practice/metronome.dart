@@ -15,6 +15,10 @@ import 'audio/wav.dart';
 /// engine plays each beat's click on its exact sample, so the clicks keep
 /// steady time; the beat counter follows a timer started with them.
 class Metronome extends ChangeNotifier {
+  Metronome() {
+    AudioEngine.shared.onLost.add(_lost);
+  }
+
   static const minBpm = 30;
   static const maxBpm = 240;
   static const maxSubdivision = 4;
@@ -126,10 +130,10 @@ class Metronome extends ChangeNotifier {
   final List<DateTime> _taps = [];
 
   /// One repeating voice per beat of the bar while the click sounds.
-  final _clicks = <SoundHandle>[];
+  final _clicks = <PlayingSound>[];
 
   /// One voice, repeating every beat, for each click between the beats.
-  final _between = <SoundHandle>[];
+  final _between = <PlayingSound>[];
 
   /// The quieter click, and when the first beat sounded on the engine's
   /// clock; null while nothing clicks.
@@ -152,16 +156,20 @@ class Metronome extends ChangeNotifier {
   /// lands on its sample even if scheduling them takes a moment.
   static const _lead = Duration(milliseconds: 40);
 
-  static Future<(AudioSource, AudioSource, AudioSource)?> _sources() async {
+  static Future<(AudioSource, AudioSource, AudioSource)?> _sources({
+    bool take = true,
+  }) async {
     final e = AudioEngine.shared;
     final accent = await e.load(
       'click-accent',
       () => metronomeClick(accent: true),
+      take: take,
     );
-    final beat = await e.load('click', metronomeClick);
+    final beat = await e.load('click', metronomeClick, take: take);
     final quiet = await e.load(
       'click-quiet',
       () => metronomeClick(quiet: true),
+      take: take,
     );
     return accent == null || beat == null || quiet == null
         ? null
@@ -169,7 +177,16 @@ class Metronome extends ChangeNotifier {
   }
 
   /// Opens the audio output and loads the clicks, so Start sounds at once.
-  Future<void> prepare() => _sources();
+  /// Not while another window has the output.
+  Future<void> prepare() => _sources(take: false);
+
+  /// The output went to another window: the click stops, and the count
+  /// with it.
+  void _lost() {
+    if (_clicks.isEmpty) return;
+    _clicks.clear();
+    if (running) toggle();
+  }
 
   /// (Re)starts the beats and the click together from beat one, once the
   /// clicks are loaded, or stops both. Starting the beats first would run
@@ -435,6 +452,7 @@ class Metronome extends ChangeNotifier {
 
   @override
   void dispose() {
+    AudioEngine.shared.onLost.remove(_lost);
     _tick?.cancel();
     _partTick?.cancel();
     _run++;

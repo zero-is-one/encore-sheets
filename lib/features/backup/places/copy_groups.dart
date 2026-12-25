@@ -149,6 +149,13 @@ class CopyFinder extends ChangeNotifier {
       if (_failed.contains(p.id)) p,
   ];
 
+  /// Whether the place [id] couldn't be read the last time.
+  bool unread(String id) => _failed.contains(id);
+
+  /// Whether the place [id] is being read for the first time.
+  bool waiting(String id) =>
+      _looked.containsKey(id) && !_found.containsKey(id) && !unread(id);
+
   Map<BackupPlace, List<BackupCopy>> get found => {
     for (final p in _places.places) p: ?_found[p.id],
   };
@@ -187,7 +194,10 @@ class CopyFinder extends ChangeNotifier {
   /// Looks in [p] alone.
   @visibleForTesting
   Future<void> lookIn(BackupPlace p) async {
-    if (_looked[p.id]?.$1 != p.where) _found.remove(p.id);
+    if (_looked[p.id]?.$1 != p.where) {
+      _found.remove(p.id);
+      _failed.remove(p.id);
+    }
     final look = _looked[p.id] = (p.where, p.last);
     try {
       final folder = await _places.openFolder(look.$1);

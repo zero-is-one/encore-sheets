@@ -83,12 +83,14 @@ class ScoreInk extends ChangeNotifier {
   static const _keepCovers = 200;
 
   /// Forgets loaded ink: sync or a restore wrote behind it. Ink in use that
-  /// is as it's saved stays, with its undo steps.
-  static void clearCache() {
+  /// is as it's saved stays, with its undo steps; not with [everything]:
+  /// another library took the place of this one, and its scores may have the
+  /// same ids.
+  static void clearCache({bool everything = false}) {
     final had = [..._all.values];
     _all.clear();
     _covers.clear();
-    if (!AppStorage.persistent) return;
+    if (everything || !AppStorage.persistent) return;
     for (final ink in had) {
       if (ink.hasListeners && ink._asSaved) _all[ink.id] = ink;
     }

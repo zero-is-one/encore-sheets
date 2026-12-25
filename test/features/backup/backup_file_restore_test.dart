@@ -13,6 +13,7 @@ import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/copy_zip.dart';
 import 'package:encore_sheets/features/backup/places/library_restore.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
@@ -330,6 +331,51 @@ void main() {
       await AppStorage.flush();
       expect(AppStorage.read('practice/1'), practice);
     });
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets("an open score's undo steps go with the replaced library", (
+    tester,
+  ) async {
+    final key = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Navigator(
+          key: key,
+          onGenerateRoute: (_) => null,
+          onGenerateInitialRoutes: (_, _) => [
+            PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox()),
+          ],
+        ),
+      ),
+    );
+    ReaderTabs.shared.add(score);
+    addTearDown(ReaderTabs.shared.reset);
+    // The reader behind it shows the ink, now as blank as the restored one.
+    void shown() {}
+    final had = ScoreInk.of(1)
+      ..addListener(shown)
+      ..add(
+        0,
+        const InkItem(
+          kind: InkKind.pen,
+          layer: 0,
+          color: Color(0xFF111111),
+          width: 2,
+          points: [Offset(0.1, 0.1), Offset(0.2, 0.2)],
+        ),
+      )
+      ..setPage(0, []);
+    addTearDown(ScoreInk.clearCache);
+    addTearDown(() => had.removeListener(shown));
+    await tester.runAsync(() async {
+      reloadAfterRestore(key.currentState!).ignore();
+      for (var i = 0; i < 100 && ReaderTabs.shared.tabs.isNotEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    expect(ScoreInk.of(1).canUndo, isFalse);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

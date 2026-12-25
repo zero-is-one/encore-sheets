@@ -44,6 +44,28 @@ void main() {
     expect(p.active, p.items.last);
   });
 
+  testWidgets('a name left empty stays the one it opened with', (tester) async {
+    final concert = p.items.first;
+    addTearDown(() => concert.name = '');
+    await _pump(tester, ProfilePage(profile: concert, onDone: () {}));
+    for (final typed in ['C', '']) {
+      await tester.enterText(find.byType(TextField), typed);
+    }
+    // Its own name again, in the app's language.
+    expect(concert.name, isEmpty);
+
+    final own = SettingsProfile('Rehearsal', '');
+    p.items.add(own);
+    await _pump(
+      tester,
+      ProfilePage(key: UniqueKey(), profile: own, onDone: () {}),
+    );
+    for (final typed in ['R', '  ']) {
+      await tester.enterText(find.byType(TextField), typed);
+    }
+    expect(own.name, 'Rehearsal');
+  });
+
   testWidgets('apply marks a preset active; delete removes it', (tester) async {
     final concert = p.items.first;
     await _pump(tester, ProfilePage(profile: concert, onDone: () {}));

@@ -2,9 +2,9 @@ part of 'planner.dart';
 
 /// Matching what the two sides hold under different uids.
 extension on Planner {
-  /// Pairs scores only one side knows by uid whose PDFs are identical; of
-  /// several, the one with the same title, if just one has. A pair takes
-  /// one uid on both sides from now on ([ReUid]).
+  /// Pairs scores only one side knows by uid whose PDFs are identical:
+  /// first those with the same title, if just one has it, then the only one
+  /// left. A pair takes one uid on both sides from now on ([ReUid]).
   void _match() {
     bool unmatched(SideScore s, Snapshot other) =>
         !s.isItem &&
@@ -17,23 +17,21 @@ extension on Planner {
     }
     if (byHash.isEmpty) return;
     final taken = <String>{};
-    for (final s in [...here.scores.values]) {
-      if (!unmatched(s, there)) continue;
-      final candidates = [
-        for (final c in byHash[s.pdf!.hash] ?? const <SideScore>[])
-          if (!taken.contains(c.uid)) c,
-      ];
-      if (candidates.isEmpty) continue;
-      String? pick;
-      if (candidates.length == 1) {
-        pick = candidates.single.uid;
-      } else {
-        final named = candidates.where((c) => sameValue(c.title, s.title));
-        if (named.length == 1) pick = named.single.uid;
+    for (final byTitle in [true, false]) {
+      for (final s in [...here.scores.values]) {
+        if (!unmatched(s, there)) continue;
+        final candidates = [
+          for (final c in byHash[s.pdf!.hash] ?? const <SideScore>[])
+            if (!taken.contains(c.uid)) c,
+        ];
+        final fits = !byTitle && candidates.length == 1
+            ? candidates
+            : candidates.where((c) => sameValue(c.title, s.title));
+        if (fits.length != 1) continue;
+        final pick = fits.single.uid;
+        taken.add(pick);
+        _unify(s.uid, pick);
       }
-      if (pick == null) continue;
-      taken.add(pick);
-      _unify(s.uid, pick);
     }
   }
 

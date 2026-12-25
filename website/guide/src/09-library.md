@@ -4,7 +4,7 @@
 
 **Scores** in the top bar lists everything you have.
 
-- Sort it by title, composer, date added or edited, rating, difficulty or key, in either direction. Drag along the letters at the edge to jump through a long list.
+- Sort it by title, composer, when you last played it, date added or edited, rating, difficulty or key, in either direction. **Recently played** counts playing in a setlist too; flip its direction to find pieces you've neglected, starting with those you've never played. Each library keeps its own sort, also after you close the app; filters start empty each time you open it. Drag along the letters at the edge to jump through a long list.
 - Scrolling down hides the buttons at the top of the list to make room. Scroll up a little, anywhere in the list, and they come back. The **Setlists** list does the same.
 - Type in the search field to narrow the list by title, composer, genre or tag.
 - **Filters** narrows it by genre, tags, categories, difficulty, rating and the date a score was added. Filters of different kinds work together; two choices of the same kind show scores with either.
@@ -43,7 +43,7 @@ Found a cleaner scan or a better edition? Swap the PDF and keep your work. Open 
 3. If the new file has extra pages, such as a title page, use the arrows under the new page until the two match. Markings follow their pages.
 4. Tap **Replace**. **Undo** on the message puts the old PDF back.
 
-Markings, bookmarks, buttons, setlist places, practice notes and audio stay with the score. Markings keep their place on the page, so if the new file has other margins or line breaks, they may sit a little off the notes. Cropping starts over.
+Markings, bookmarks, buttons, setlist places, practice notes and audio stay with the score. Markings keep their place on the page, so if the new file has other margins or line breaks, they may sit a little off the notes. Cropping starts over. If the old PDF is missing, there's nothing to keep as an earlier version or to undo to: markings on pages the new file doesn't have are deleted for good.
 
 **File** lists the PDF's history, newest first:
 

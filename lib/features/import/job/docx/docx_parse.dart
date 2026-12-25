@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:image/image.dart' as img;
+import 'package:pdf/widgets.dart' as pw;
 import 'package:xml/xml.dart';
 
 import 'docx_model.dart';
@@ -382,12 +383,14 @@ class _Reader {
     final isJpeg = b.length > 2 && b[0] == 0xFF && b[1] == 0xD8;
     final isPng = b.length > 4 && b[0] == 0x89 && b[1] == 0x50;
     try {
-      if (isJpeg || isPng) {
+      if (isJpeg) {
+        // Throws on a damaged one, which would stop the whole document.
+        pw.MemoryImage(b);
         return (b, null);
       }
       final decoded = img.decodeImage(b);
       if (decoded == null) return null;
-      return (img.encodePng(decoded), decoded);
+      return (isPng ? b : img.encodePng(decoded), decoded);
     } on Object {
       return null;
     }

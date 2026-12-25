@@ -7,6 +7,7 @@ import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/pdf/open_documents.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
@@ -96,6 +97,24 @@ void main() {
     }
     expect(AppStorage.file(s.file!).readAsBytesSync(), pdf(99));
     expect(Library.shared.byId(s.id).pages, 5);
+  });
+
+  test('a score window with the PDF open closes for the new one', () async {
+    final s = await import();
+    final window = AppStorage.file(s.file!).openSync();
+    var asked = 0;
+    Backups.beforeReplacing = () async {
+      asked++;
+      window.closeSync();
+    };
+    addTearDown(() => Backups.beforeReplacing = null);
+    await applier().apply(SidePlan()..ops.add(put(s, 'new')));
+    if (Platform.isWindows) {
+      expect(asked, 1);
+    } else {
+      window.closeSync();
+    }
+    expect(AppStorage.file(s.file!).readAsBytesSync(), pdf(99));
   });
 
   test('a score that got its new PDF has its page count, also when the sync '

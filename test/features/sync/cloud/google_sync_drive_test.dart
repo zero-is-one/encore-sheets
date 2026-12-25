@@ -7,6 +7,8 @@ import 'package:encore_sheets/core/storage/secret_store.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
 import 'package:encore_sheets/features/import/cloud/oauth/oauth.dart';
+import 'package:encore_sheets/features/sync/cloud/cloud_files.dart';
+import 'package:encore_sheets/features/sync/cloud/cloud_folder.dart';
 import 'package:encore_sheets/features/sync/cloud/google_sync_drive.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -449,11 +451,122 @@ void main() {
     await s.delete('nowhere/b.json');
   });
 
-  test('move renames into another folder, replacing what is there', () async {
+  test('delete leaves another file of the same name', () async {
+    final s = sync(folder: '/Sync');
+    await s.prepare();
+    final dir = s.resolvedFolderId;
+    drive
+      ..add(dir, 'Sonata.pdf', data: 'mine')
+      ..add(dir, 'Sonata.pdf', data: 'another scan');
+    final first = (await s.read('Sonata.pdf'))!.bytes;
+    await s.delete('Sonata.pdf');
+    final left = (await s.read('Sonata.pdf'))!.bytes;
+    expect({utf8.decode(first), utf8.decode(left)}, {'mine', 'another scan'});
+  });
+
+  test('deleteAll takes the twins of a file sent twice, no folder', () async {
+    final s = sync(folder: '/Sync');
+    await s.prepare();
+    final dir = s.resolvedFolderId;
+    drive
+      ..add(dir, 'copy.json', data: 'a')
+      ..add(dir, 'copy.json', data: 'a')
+      ..add(dir, 'copy.json', folder: true)
+      ..add(dir, 'other.json', data: 'b');
+    await s.deleteAll('copy.json');
+    expect(await s.stat('copy.json'), isNull);
+    expect(
+      [
+        for (final f in drive.files.values)
+          if ((f['parents'] as List?)?.contains(dir) ?? false)
+            (f['name'], f['mimeType'] == _folderMime),
+      ],
+      [('copy.json', true), ('other.json', false)],
+    );
+  });
+
+  group('tidying only deletes the file it looked at', () {
+    late GoogleSyncDrive s;
+    late String dir;
+    late String mine;
+    const path = 'scores/Sonata (3f2a91c0).pdf';
+    const name = 'Sonata (3f2a91c0).pdf';
+    setUp(() async {
+      s = sync(folder: '/Sync');
+      await s.prepare();
+      dir = drive.add(s.resolvedFolderId, 'scores', folder: true);
+    });
+
+    /// Tidies a folder with only the PDF [mine], which no score has now;
+    /// [asked]: as the folder is asked whether it's still ours.
+    Future<CloudFiles> tidy([void Function()? asked]) async {
+      final rev = drive.files[mine]!['headRevisionId']! as String;
+      final files = CloudFiles(
+        s,
+        FolderIndex({'h': IndexEntry(path: path, size: 4, rev: rev)}),
+      );
+      await files.tidy({}, () async {
+        asked?.call();
+        return true;
+      }, (_, _) {});
+      return files;
+    }
+
+    test('beside an older folder of that name', () async {
+      final folder = drive.add(dir, name, folder: true);
+      final inside = drive.add(folder, 'other.pdf', data: 'other');
+      mine = drive.add(dir, name, data: 'mine');
+      await tidy();
+      expect(drive.files.keys, containsAll([folder, inside]));
+      expect(drive.files.keys, isNot(contains(mine)));
+    });
+
+    for (final (what, act) in <(String, void Function(String id))>[
+      ('renamed', (id) => drive.files[id]!['name'] = 'Mine.pdf'),
+      ('moved away', (id) => drive.files[id]!['parents'] = ['elsewhere']),
+      ('replaced', (id) => drive.setRev(id)),
+    ]) {
+      test('$what meanwhile, with another of that name', () async {
+        mine = drive.add(dir, name, data: 'mine');
+        final other = drive.add(dir, name, data: 'another scan');
+        await tidy(() => act(mine));
+        expect(drive.files.keys, containsAll([mine, other]));
+      });
+    }
+
+    test('and not another at the place a new file goes to', () async {
+      final folder = drive.add(dir, name, folder: true);
+      final other = drive.add(dir, name, data: 'another scan');
+      mine = drive.add(dir, 'Sonata (3f2a91c0) ~abcdef01.pdf', data: 'mine');
+      final index = FolderIndex({
+        'h': IndexEntry(
+          path: 'scores/Sonata (3f2a91c0) ~abcdef01.pdf',
+          size: 4,
+          rev: drive.files[mine]!['headRevisionId']! as String,
+        ),
+      });
+      await CloudFiles(s, index).tidy({'h': path}, () async => true, (_, _) {});
+      expect(drive.files.keys, containsAll([folder, other, mine]));
+      expect(index.files['h']!.path, contains('~abcdef01'));
+      // Its name is free now.
+      drive.files.remove(other);
+      await CloudFiles(s, index).tidy({'h': path}, () async => true, (_, _) {});
+      expect(index.files['h']!.path, path);
+      expect(drive.files[mine]!['name'], name);
+      expect(drive.files.keys, contains(folder));
+    });
+  });
+
+  test('move renames into another folder, but not over a file', () async {
     final s = sync();
     await s.prepare();
     await s.write('in/a.json', Uint8List.fromList([1]));
     await s.write('out/b.json', Uint8List.fromList([2]));
+    await expectLater(
+      s.move('in/a.json', 'out/b.json'),
+      throwsA(isA<DriveConflict>()),
+    );
+    await s.delete('out/b.json');
     await s.move('in/a.json', 'out/b.json');
     expect(await s.stat('in/a.json'), isNull);
     expect((await s.read('out/b.json'))!.bytes, [1]);

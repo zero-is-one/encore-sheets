@@ -5,6 +5,7 @@ import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/marks/zone_box.dart';
 import 'package:encore_sheets/features/reader/marks/zone_editor.dart';
+import 'package:encore_sheets/features/reader/marks/zone_editor_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,14 +45,14 @@ class _Page extends Fake implements PdfPage {
 
 class _Document extends Fake implements PdfDocument {
   @override
-  final List<PdfPage> pages = [_Page()];
+  final List<PdfPage> pages = [_Page(), _Page()];
   @override
   Stream<PdfDocumentEvent> get events => const Stream.empty();
   @override
   Future<void> dispose() async {}
 }
 
-/// The zone editor on a one-page score whose zones are [zones].
+/// The zone editor on the first page of a score, whose zones are [zones].
 Future<ScoreMarks> _open(WidgetTester tester, List<Rect> zones) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   Library.shared = Library.sample();
@@ -95,6 +96,63 @@ void main() {
     expect(find.byType(ZoneBox), findsNWidgets(2));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('Turning the page, letting go of the zone or closing ends a '
+      'resize, which is saved', (tester) async {
+    const zone = Rect.fromLTWH(0.1, 0.1, 0.8, 0.2);
+    const other = Rect.fromLTWH(0.2, 0.6, 0.6, 0.2);
+    for (final leave in ['page', 'other', 'close']) {
+      final marks = await _open(tester, [zone, if (leave == 'other') other]);
+      marks.zones[1] = [other];
+      Finder selected() =>
+          find.byWidgetPredicate((w) => w is ZoneBox && w.selected);
+      Future<TestGesture> dragBottom() async {
+        await tester.tap(find.byType(ZoneBox).first);
+        await tester.pump();
+        final box = tester.getRect(selected()).deflate(ZoneBox.reach);
+        final finger = await tester.startGesture(
+          Offset(box.left + box.width * 0.3, box.bottom + 8),
+        );
+        await finger.moveBy(const Offset(0, 30));
+        await tester.pump();
+        return finger;
+      }
+
+      final finger = await dragBottom();
+      final resized = marks.zones[0]!.first;
+      expect(resized.bottom, greaterThan(zone.bottom));
+      final before = marks.revision;
+      switch (leave) {
+        case 'page':
+          tester.widget<ZoneEditorBar>(find.byType(ZoneEditorBar)).onPage(1);
+          // Before the handle is gone.
+          await finger.moveBy(const Offset(0, 10));
+        case 'other':
+          tester.widget<ZoneBox>(find.byType(ZoneBox).first).onTap();
+        case 'close':
+          await tester.pumpWidget(const SizedBox());
+      }
+      await tester.pump();
+      expect(marks.revision, before + 1);
+      await finger.up();
+      await tester.pump();
+      expect(marks.zones[0]!.first, resized);
+      expect(marks.zones[1], [other]);
+      if (leave == 'page') {
+        final next = await dragBottom();
+        await next.up();
+        await tester.pump();
+        final z = marks.zones[1]!.single;
+        expect(z.topLeft, other.topLeft);
+        expect(z.width, other.width);
+        expect(z.bottom, greaterThan(other.bottom));
+        expect(marks.zones[0], [resized]);
+      }
+      if (leave == 'other') expect(selected(), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    }
   });
 
   testWidgets('A zone touching the next one resizes from anywhere on its '

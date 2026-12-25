@@ -104,6 +104,32 @@ void main() {
     expect(item.tilts, isEmpty);
   });
 
+  testWidgets('a stroke by the ruler goes on when its page goes', (
+    tester,
+  ) async {
+    final ink = ScoreInk.of(3);
+    final session = AnnotationSession()
+      ..ink = ink
+      ..tool = AnnotationTool.pencil
+      ..ruler = true;
+    session.rulerGuide.placeAt(const Offset(400, 100));
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: InkCanvas(session: session, ink: ink, page: 0),
+      ),
+    );
+    final c = tester.getCenter(find.byType(InkCanvas));
+    final pen = await tester.startGesture(c, kind: PointerDeviceKind.stylus);
+    await pen.moveBy(const Offset(20, 10));
+    await tester.pumpWidget(const LocalizedApp(home: SizedBox()));
+    await pen.moveBy(const Offset(20, 10));
+    await pen.moveBy(const Offset(20, 10));
+    await pen.up();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(ink.on(0).single.points, hasLength(4));
+  });
+
   testWidgets('the side button’s undo draws nothing once it has gone to '
       'another page', (tester) async {
     final button = StylusPrefs.shared.button;

@@ -15,6 +15,7 @@ class DriveItem {
     this.modified,
     this.rev = '',
     this.folder = false,
+    this.id = '',
   });
 
   final String path;
@@ -25,6 +26,10 @@ class DriveItem {
   /// changes whenever the file does.
   final String rev;
   final bool folder;
+
+  /// What the service knows it by, where several may have the same [path]
+  /// (Google Drive); '' elsewhere.
+  final String id;
 
   String get name => path.split('/').last;
 }
@@ -133,6 +138,17 @@ abstract class SyncDrive {
 
   Future<void> delete(String path);
 
-  /// Renames or moves [from] to [to].
+  /// Deletes [item], as [stat] told: another file that has its path now
+  /// stays, where the service can tell ([DriveItem.id]).
+  Future<void> deleteItem(DriveItem item) => delete(item.path);
+
+  /// Deletes every file at [path]: a service that keeps several of one name
+  /// (Google Drive) has a file twice when the answer to it was lost and it
+  /// was sent again. Only for names that say what's in them: another file
+  /// may have the same name.
+  Future<void> deleteAll(String path) => delete(path);
+
+  /// Renames or moves [from] to [to], over a file there, unless that may be
+  /// anyone's ([DriveConflict], on Google Drive).
   Future<void> move(String from, String to);
 }

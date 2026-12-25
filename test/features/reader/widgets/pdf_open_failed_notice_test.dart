@@ -17,7 +17,11 @@ void main() {
       await tester.pumpWidget(
         LocalizedApp(
           key: ValueKey(window),
-          home: PdfOpenFailedNotice(score: sampleScores.first, onRetry: () {}),
+          home: PdfOpenFailedNotice(
+            score: sampleScores.first,
+            onRetry: () {},
+            onOpenLibrary: () {},
+          ),
         ),
       );
       expect(

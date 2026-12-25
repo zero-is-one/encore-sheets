@@ -20,6 +20,10 @@ typedef RowChanges = Map<String, Map<String, Object?>?>;
 String scoreKey(String uid) => 'score/$uid';
 String groupKey(GroupKind kind, String uid) => '${kind.name}/$uid';
 
+/// The row with the entries the user took out of setlist [uid] since it was
+/// last dated: only read here, it's no record.
+String removalsKey(String uid) => 'removals/$uid';
+
 /// Where a row keeps which file the score had ([FileRef]), for when that's
 /// missing: it's still the same score.
 const _pdf = 'pdf', _track = 'track';
@@ -74,6 +78,7 @@ class _Dating {
     }
     if (rows != null && only == null) {
       for (final key in rows!.keys) {
+        if (key.startsWith(removalsKey(''))) continue;
         final uid = key.substring(key.indexOf('/') + 1);
         final known = key.startsWith('score/')
             ? snap.scores.containsKey(uid) || snap.goneScores.containsKey(uid)
@@ -145,7 +150,9 @@ class _Dating {
         items,
         old,
         (name) => millisOf(groupItemAt(g, name)),
-        forget: (name, was) => _leftWithOthers(name, was, items),
+        forget: (name, was) =>
+            !(rows?[removalsKey(g.uid)]?.containsKey(name) ?? false) &&
+            _leftWithOthers(name, was, items),
       ),
       g.recovered,
     );

@@ -11,7 +11,6 @@ import '../backup/places/backup_places.dart';
 import '../backup/places/backup_upload.dart';
 import '../backup/places/place_drives.dart';
 import '../backup/widgets/free_up_space.dart';
-import '../reader/practice/audio/sound.dart';
 
 /// What takes space on the device, in the order Settings › Storage lists it.
 enum StorageKind { scores, audio, backups, trash, cache }
@@ -200,7 +199,6 @@ class StorageUse {
     final cache = (await _cacheDir())?.path;
     final root = AppStorage.root?.path;
     await _clearAside(cache, root == null ? null : '$root/thumbs');
-    clearSoundCache();
   }
 
   static Future<void> _clearAside(String? cache, String? thumbs) {

@@ -97,6 +97,13 @@ class Planner {
 
   Snapshot _snap(SyncSide s) => s == SyncSide.here ? here : there;
 
+  /// Each side's scores, also those in its Trash, by uid: once they're
+  /// matched.
+  late final Map<SyncSide, Map<String, SideScore>> _known = {
+    for (final s in SyncSide.values)
+      s: {..._snap(s).trashed, ..._snap(s).scores},
+  };
+
   /// The side the other is made to match; null when neither is.
   late final SyncSide? _source = !options.mirrors
       ? null

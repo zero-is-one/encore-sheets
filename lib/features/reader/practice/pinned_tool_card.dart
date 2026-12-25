@@ -252,7 +252,16 @@ class PinnedToolCard extends StatelessWidget {
     return Column(
       children: [
         _reading(l10n, [
-          _big(tools.toneName, color: on ? EncoreColors.amber : null),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              spacing: 10,
+              children: [
+                for (final name in tools.toneNames)
+                  _big(name, color: on ? EncoreColors.amber : null),
+              ],
+            ),
+          ),
           if (tools.toneSounding case final note?)
             _small(l10n.tunerSounds(note)),
         ]),

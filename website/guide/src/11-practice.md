@@ -34,6 +34,8 @@ The written note is always shown above the sounding one, by less than an octave.
 
 **Tone** plays a steady note to tune against. Pick the note and the octave, then tap **Play tone**. It keeps playing while you use another tool.
 
+Turn on **Play the fifth too**, at the bottom, to hear the note a fifth above along with it, as a drone to practice intonation against: A4 then plays with E5. The panel and the pinned card show both notes. It's a pure fifth, without the slow beating of a piano's, so it sits 2 cents above the piano's note. Each score remembers whether it's on.
+
 ### Piano
 
 **Tools** › **Piano** opens a keyboard under the score. Slide across the keys to play a run. Drag the small keyboard in its toolbar to move up or down, and drag the toolbar itself to make the keys taller. The toolbar also has a **Sustain pedal**, and its settings have note names, zoom and the tuning.
@@ -48,7 +50,7 @@ The written note is always shown above the sounding one, by less than an octave.
 Tick what you want to hear. **Together** plays everything ticked at once, each with its own volume beside it: a piano part and your own recording, say. **One after another** plays it in the order of the list: the ticks turn into numbers, and you drag a row by its grip to move it. The bar at the top then shows a block for each, and the skip button goes on to the next.
 
 - Tap the bar, or drag along it, to play from there.
-- **Speed** slows the audio down to 25% or speeds it up to 200% without changing its pitch, and **Pitch** moves it up to 12 semitones each way (not on Windows). Tap the number for fine tuning and quick speeds. Both count for everything that plays.
+- **Speed** slows the audio down to 25% or speeds it up to 200% without changing its pitch, and **Pitch** moves it up to 12 semitones each way. Tap the number for fine tuning and quick speeds. Both count for everything that plays.
 - The **⋯** on a row renames it, shares the file, uses it with other scores, or removes it from this one. Removing a recording you haven't saved to the library deletes it; tap **Undo** in the message to bring it back. Audio you imported stays in your audio library: delete what no score uses in [Settings › Storage](#settings).
 
 ### Loop a passage

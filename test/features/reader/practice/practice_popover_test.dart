@@ -49,6 +49,31 @@ void main() {
     return tools;
   }
 
+  testWidgets(
+    'Pitch is there on every system',
+    (tester) async {
+      final tools = await pumpAudio(tester);
+      tools.track
+        ..setPitch(2)
+        ..setCents(5);
+      await tester.pump();
+      expect(find.text('Pitch'), findsOneWidget);
+      await tester.tap(find.text('100%'));
+      await tester.pump();
+      expect(find.text('Semitones'), findsOneWidget);
+      expect(find.text('Cents'), findsOneWidget);
+      await tester.tap(find.text('Reset'));
+      await tester.pump();
+      expect((tools.track.pitch, tools.track.cents), (0, 0));
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+    }),
+  );
+
   testWidgets('the Audio tool plays what is ticked', (tester) async {
     final tools = await pumpAudio(tester);
     expect(find.text('AUDIO'), findsOneWidget);
@@ -201,6 +226,20 @@ void main() {
     expect(tools.trackPlaying, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
 
+    // Loops kept can be played, but not changed or added to.
+    await tester.tap(find.text('Loop').first);
+    await tester.pump();
+    expect(tools.track.hasLoopPoints, isTrue);
+    expect(find.text('Save this loop'), findsNothing);
+    tools.audio.keepLoop('Coda');
+    tools.track.clearLoop();
+    await tester.pump();
+    expect(find.text('Rename'), findsNothing);
+    expect(find.byTooltip('Delete Coda'), findsNothing);
+    await tester.tap(find.text('Coda'));
+    expect((tools.track.looping, tools.trackPlaying), (true, true));
+    tools.track.pause();
+
     // Nor by a pedal or a button.
     expect(await tools.audio.toggleRecording(), isFalse);
     expect(tools.audio.recording, isNull);
@@ -289,6 +328,22 @@ void main() {
     expect(find.text('Instrument in B'), findsOneWidget);
   });
 
+  testWidgets('Tone shows the fifth only while it is on', (tester) async {
+    final tools = await pump(tester);
+    await tester.tap(find.byIcon(TablerIcons.wave_sine));
+    await tester.pump();
+    expect(find.text('A4'), findsOneWidget);
+    expect(find.text('E5'), findsNothing);
+    await tester.tap(find.text('Play the fifth too'));
+    await tester.pump();
+    expect(tools.toneFifth, isTrue);
+    expect(find.text('E5'), findsOneWidget);
+    expect(find.text('440.0 + 660.0 Hz'), findsOneWidget);
+    await tester.tap(find.text('Play the fifth too'));
+    await tester.pump();
+    expect(find.text('E5'), findsNothing);
+  });
+
   testWidgets('with nothing on the score, audio comes from the library', (
     tester,
   ) async {
@@ -309,6 +364,21 @@ void main() {
     await tester.tap(find.text('Gould 1981'));
     await tester.pump();
     expect(tools.track.name, 'Gould 1981');
+  });
+
+  testWidgets('Tone scrolls to its last setting in a small window', (
+    tester,
+  ) async {
+    final tools = await pump(tester);
+    tester.view.physicalSize = const Size(700, 420);
+    await tester.tap(find.byIcon(TablerIcons.wave_sine));
+    await tester.pump();
+    final fifth = find.text('Play the fifth too');
+    await tester.ensureVisible(fifth);
+    await tester.pump();
+    expect(tester.getRect(fifth).bottom, lessThan(420));
+    await tester.tap(fifth);
+    expect(tools.toneFifth, isTrue);
   });
 
   testWidgets('the audio fits a small window', (tester) async {

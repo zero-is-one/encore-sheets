@@ -7,8 +7,8 @@ import 'library_arrival.dart';
 /// goes in and always comes back.
 enum BackupPart {
   /// App settings: preferences, cloud accounts, search history, import and
-  /// print options, the piano and tuning, how setlists are browsed, Ensemble
-  /// and sync options.
+  /// print options, the piano and tuning, how scores and setlists are browsed,
+  /// Ensemble and sync options.
   settings,
 
   /// Pedal and MIDI bindings: the MIDI messages and the keyboard keys
@@ -33,6 +33,7 @@ abstract final class BackupContents {
     'print_options',
     'ensemble',
     'setlist-browse',
+    'score-browse',
   };
 
   /// The bindings' document. Its per-score MIDI (`scores`) is kept in the

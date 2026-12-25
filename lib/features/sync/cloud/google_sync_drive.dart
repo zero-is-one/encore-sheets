@@ -131,11 +131,8 @@ class GoogleSyncDrive extends SyncDrive {
     return id;
   }
 
-  /// The file (or folder, unless [files]) at [path], and its folder's id.
-  Future<({Map<String, Object?> j, String parent})?> _find(
-    String path, {
-    bool files = true,
-  }) async {
+  /// The file at [path], and its folder's id.
+  Future<({Map<String, Object?> j, String parent})?> _find(String path) async {
     final segs = _segs(path);
     if (segs.isEmpty) return null;
     final parent = await _dir(segs.sublist(0, segs.length - 1));
@@ -143,7 +140,7 @@ class GoogleSyncDrive extends SyncDrive {
     final f = (await _api.children(
       parent,
       name: segs.last,
-      folders: files ? false : null,
+      folders: false,
     )).firstOrNull;
     return f == null ? null : (j: f, parent: parent);
   }
@@ -165,17 +162,13 @@ class GoogleSyncDrive extends SyncDrive {
     return (parent: parent, name: segs.last, old: old);
   }
 
-  void _forget(String path) {
-    final p = _segs(path).join('/');
-    _ids.removeWhere((k, _) => k == p || k.startsWith('$p/'));
-  }
-
   static DriveItem _item(String path, Map<String, Object?> j) => DriveItem(
     path: path,
     folder: GoogleDriveApi.isFolder(j),
     size: int.tryParse('${j['size'] ?? ''}') ?? 0,
     modified: DateTime.tryParse('${j['modifiedTime'] ?? ''}'),
     rev: _rev(j),
+    id: j['id'] as String? ?? '',
   );
 
   @override
@@ -325,15 +318,48 @@ class GoogleSyncDrive extends SyncDrive {
 
   @override
   Future<void> delete(String path) async {
-    final f = await _find(path, files: false);
+    final f = await _find(path);
+    if (f != null) await _deleteId(f.j['id']! as String);
+  }
+
+  @override
+  Future<void> deleteItem(DriveItem item) async {
+    final now = await _api.json(
+      'GET',
+      GoogleDriveApi.uri('$_base/files/${item.id}', {
+        'fields': '${GoogleDriveApi.fields},parents,trashed',
+      }),
+      allow404: true,
+    );
+    if (now == null || now['trashed'] == true) return;
+    final segs = _segs(item.path);
+    final parent = await _dir(segs.sublist(0, segs.length - 1));
+    if (_rev(now) != item.rev ||
+        now['name'] != segs.last ||
+        !((now['parents'] as List?)?.contains(parent) ?? true)) {
+      throw DriveConflict(item.path);
+    }
+    await _deleteId(item.id);
+  }
+
+  @override
+  Future<void> deleteAll(String path) async {
+    final f = await _find(path);
     if (f == null) return;
-    await _deleteId(f.j['id']! as String);
-    _forget(path);
+    final all = await _api.children(
+      f.parent,
+      name: _segs(path).last,
+      folders: false,
+    );
+    // The one that counts last, so that one stays if this fails.
+    for (final j in all.reversed) {
+      await _deleteId(j['id']! as String);
+    }
   }
 
   @override
   Future<void> move(String from, String to) async {
-    final f = await _find(from, files: false);
+    final f = await _find(from);
     if (f == null) throw const DriveError(DriveProblem.status, status: 404);
     final id = f.j['id']! as String;
     final segs = _segs(to);
@@ -341,11 +367,8 @@ class GoogleSyncDrive extends SyncDrive {
       segs.sublist(0, segs.length - 1),
       create: true,
     ))!;
-    for (final old in await _api.children(parent, name: segs.last)) {
-      if (old['id'] != id) await _deleteId(old['id']! as String);
-    }
-    _forget(from);
-    _forget(to);
+    final there = await _api.children(parent, name: segs.last, folders: false);
+    if (there.any((old) => old['id'] != id)) throw DriveConflict(to);
     await _api.json(
       'PATCH',
       GoogleDriveApi.uri('$_base/files/$id', {

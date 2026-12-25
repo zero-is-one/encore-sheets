@@ -152,6 +152,7 @@ void main() {
         home: PdfOpenFailedNotice(
           score: Library.shared.byId(1),
           onRetry: () {},
+          onOpenLibrary: () {},
         ),
       ),
     );

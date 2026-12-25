@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,13 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'audio/pitch.dart';
 import 'instrument_key.dart';
 import 'practice_tools.dart';
 
 /// The Tone tool: pick a note and octave and play it as a steady reference
-/// tone to tune against, from the reference pitch and instrument key
+/// tone to tune against, alone or with its fifth, from the reference pitch and instrument key
 /// shared with the tuner.
 /// It keeps playing while another tool is shown.
 class TonePanel extends StatelessWidget {
@@ -23,18 +26,29 @@ class TonePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final t = tools;
+    final number = NumberFormat('0.0', l10n.localeName);
     final hz = l10n.tunerHz(
-      NumberFormat('0.0', l10n.localeName).format(t.toneHz),
+      [t.toneHz, if (t.toneFifth) t.toneFifthHz].map(number.format).join(' + '),
     );
-    return Column(
+    final panel = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          t.toneName,
-          style: EncoreText.serif(
-            size: TextSize.hero,
-            height: 1,
-            color: t.tonePlaying ? EncoreColors.amber : Colors.white,
+        // Two notes can be wider than a narrow window leaves room for.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            spacing: 28,
+            children: [
+              for (final name in t.toneNames)
+                Text(
+                  name,
+                  style: EncoreText.serif(
+                    size: TextSize.hero,
+                    height: 1,
+                    color: t.tonePlaying ? EncoreColors.amber : Colors.white,
+                  ),
+                ),
+            ],
           ),
         ),
         const SizedBox(height: 4),
@@ -43,6 +57,7 @@ class TonePanel extends StatelessWidget {
             final note? => '${l10n.tunerSounds(note)} · $hz',
             null => hz,
           },
+          textAlign: TextAlign.center,
           style: EncoreText.sans(
             size: TextSize.footnote,
             color: EncoreColors.textMuted,
@@ -103,7 +118,19 @@ class TonePanel extends StatelessWidget {
         ReferencePitchRow(tools: t),
         const SizedBox(height: 8),
         const InstrumentKeyRow(),
+        const SizedBox(height: 8),
+        _FifthRow(tools: t),
       ],
+    );
+    // In a short window it scrolls, in what the popover's heading and the
+    // bar over it leave.
+    final room =
+        MediaQuery.sizeOf(context).height -
+        MediaQuery.paddingOf(context).vertical -
+        150;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: math.max(160, room)),
+      child: SingleChildScrollView(primary: false, child: panel),
     );
   }
 
@@ -130,6 +157,46 @@ class TonePanel extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Play the fifth too" with a switch; the whole row toggles.
+class _FifthRow extends StatelessWidget {
+  const _FifthRow({required this.tools});
+
+  final PracticeTools tools;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      toggled: tools.toneFifth,
+      child: Tap(
+        onTap: tools.toggleToneFifth,
+        radius: 8,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 32),
+          child: Row(
+            spacing: 6,
+            children: [
+              Expanded(
+                child: Text(
+                  context.l10n.tunerFifth,
+                  style: EncoreText.sans(
+                    size: TextSize.footnote,
+                    color: EncoreColors.textSecondary,
+                  ),
+                ),
+              ),
+              EncoreSwitch(
+                value: tools.toneFifth,
+                onTap: tools.toggleToneFifth,
+                standalone: false,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// "Tuning A4 = 440 Hz" (the score's) with − / +, under both the tuner and

@@ -303,7 +303,12 @@ abstract final class LibraryRecovery {
       if (earlier?.aside != null) _bringBack(earlier!);
       final db = fresh.path;
       final found = zip == null
-          ? (same: const <String>{}, incoming: const <String>{}, used: 0)
+          ? (
+              same: const <String>{},
+              incoming: const <String>{},
+              used: 0,
+              audio: RecoveryFiles.audioIn(root),
+            )
           : await Isolate.run(() => RecoveryFiles.compare(zip, root));
       // A recovery that didn't finish has added a date of its own.
       final since = earlier?.aside != null
@@ -373,7 +378,8 @@ abstract final class LibraryRecovery {
   /// Also what a restore still has to do for the library that comes.
   static Future<(RecoveryPlan, Map<String, Object?>?)> _plan(
     String fresh,
-    ({Set<String> same, Set<String> incoming, int used}) found,
+    ({Set<String> same, Set<String> incoming, int used, Set<String> audio})
+    found,
     LibraryArrival? earlier,
     String Function(int id) nameFor, {
     required bool other,
@@ -420,6 +426,7 @@ abstract final class LibraryRecovery {
             known: known.isEmpty ? copy.values : known.values,
             copy: copy.values,
             brought: {...found.incoming, ...found.same},
+            audio: found.audio,
           );
     return (plan, restore);
   }
