@@ -10616,7 +10616,7 @@
   },
   "browseSortPlayed": "Recently played",
   "@browseSortPlayed": {
-    "description": "Sort option of the Setlists popover: most recently played first, never played last. Shown in a chip-sized dropdown."
+    "description": "Sort option of the Scores and Setlists popovers: most recently played first, never played last. Shown in a chip-sized dropdown."
   },
   "browseSortMine": "Manual",
   "@browseSortMine": {

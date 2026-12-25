@@ -11,6 +11,7 @@ import 'filters/score_filters.dart';
 enum ScoreSort {
   title,
   composer,
+  played,
   added,
   edited,
   rating,
@@ -20,6 +21,7 @@ enum ScoreSort {
   String label(AppLocalizations l10n) => switch (this) {
     title => l10n.browseSortTitle,
     composer => l10n.browseSortComposer,
+    played => l10n.browseSortPlayed,
     added => l10n.browseSortAdded,
     edited => l10n.browseSortEdited,
     rating => l10n.browseSortRating,
@@ -29,7 +31,7 @@ enum ScoreSort {
 
   /// The direction picking this sort starts in: A to Z, easiest first and
   /// C to B; dates newest first and ratings most stars first.
-  bool get startsAscending => !{added, edited, rating}.contains(this);
+  bool get startsAscending => !{played, added, edited, rating}.contains(this);
 }
 
 /// Sort order of the Setlists popover; [SetlistBrowse.ascending] flips it

@@ -1,11 +1,13 @@
+import '../../../core/library/last_played.dart';
 import '../../../core/sample_data/sample_library.dart';
 import 'browse_models.dart';
 import 'score_sections.dart';
 
 /// Sorts [list] in place in [sort] order: [ascending] is A to Z, oldest
 /// first, fewest stars, easiest, C to B; false flips it. Scores missing the
-/// sorted value (no date, rating, difficulty or key) go last either way;
-/// ties go by title, A to Z.
+/// sorted value (no date, rating, difficulty or key) go last either way, but
+/// never played counts as played longest ago: last with the newest first,
+/// first when flipped. Ties go by title, A to Z.
 void sortScores(List<Score> list, ScoreSort sort, {bool ascending = true}) {
   final language = indexLanguage;
   if (language != _collationFor || _collation.length > 50000) {
@@ -40,6 +42,7 @@ void sortScores(List<Score> list, ScoreSort sort, {bool ascending = true}) {
             : keyOf(a.composer).$2.compareTo(keyOf(b.composer).$2);
       },
     ),
+    ScoreSort.played => ((_) => 0, _byPlayed(list)),
     ScoreSort.added => (
       (s) => s.addedAt == null ? 2 : 0,
       (a, b) => a.addedAt!.compareTo(b.addedAt!),
@@ -75,6 +78,17 @@ void sortScores(List<Score> list, ScoreSort sort, {bool ascending = true}) {
     }
     return byTitle(a, b);
   });
+}
+
+/// Compares [list]'s scores by when they were last read, on their own or in
+/// a setlist; never read before any that were.
+int Function(Score, Score) _byPlayed(List<Score> list) {
+  final lastPlayed = LastPlayed.lookUp();
+  // Looked up once per score, not on every comparison.
+  final played = {
+    for (final s in list) s.id: lastPlayed(s)?.millisecondsSinceEpoch ?? -1,
+  };
+  return (a, b) => played[a.id]!.compareTo(played[b.id]!);
 }
 
 /// Each text's collation, worked out once rather than on every comparison
