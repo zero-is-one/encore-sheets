@@ -1,4 +1,7 @@
+import 'dart:collection';
+
 import 'package:encore_sheets/core/models/score_section.dart';
+import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_event.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
@@ -6,6 +9,31 @@ import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'sides.dart';
+
+/// Counts how often it's gone through as a whole.
+class _Counted extends MapBase<String, SideScore> {
+  _Counted(this._of);
+
+  final Map<String, SideScore> _of;
+  int rounds = 0;
+
+  @override
+  Iterable<String> get keys {
+    rounds++;
+    return _of.keys;
+  }
+
+  @override
+  bool containsKey(Object? key) => _of.containsKey(key);
+  @override
+  SideScore? operator [](Object? key) => _of[key];
+  @override
+  void operator []=(String key, SideScore value) => _of[key] = value;
+  @override
+  SideScore? remove(Object? key) => _of.remove(key);
+  @override
+  void clear() => _of.clear();
+}
 
 void main() {
   group('rules between options', () {
@@ -338,6 +366,16 @@ void main() {
       expect(r.plan.here.ops, isEmpty);
       expect(r.here.scores['a']!.audio?.hash, 'x');
     });
+  });
+
+  test('a larger library is not gone through more often', () {
+    int rounds(int n) {
+      final scores = _Counted({for (var i = 0; i < n; i++) '$i': score('$i')});
+      Planner(Snapshot(scores: scores), Snapshot(), const SyncOptions()).run();
+      return scores.rounds;
+    }
+
+    expect(rounds(40), rounds(4));
   });
 
   test('a plan survives the wire', () {
