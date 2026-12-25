@@ -1,4 +1,7 @@
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/score_details/details_chips.dart';
 import 'package:encore_sheets/features/reader/score_details/details_key_field.dart';
 import 'package:encore_sheets/features/reader/score_details/details_property_parts.dart';
@@ -9,6 +12,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
+import '../../midi/fake_midi_backend.dart';
 
 /// Values fields are typed into on a desktop (on a touchscreen they open
 /// a picker sheet, see values_field_test.dart).
@@ -288,6 +292,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(typing(fieldIn(DetailsKeyField)), isTrue);
     expect(typing(duration), isFalse);
+  });
+
+  testWidgets('MIDI that a sync brings shows, and is what then changes', (
+    tester,
+  ) async {
+    final hub = MidiHub.shared;
+    MidiHub.shared = MidiHub(FakeMidiBackend.new);
+    addTearDown(() => MidiHub.shared = hub);
+    final score = await pump(tester, const Size(820, 1180));
+    await tester.tap(find.text('MIDI'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing yet'), findsOneWidget);
+
+    MidiHub.shared.scores[score.id] = ScoreMidi(
+      messages: [const MidiMessage(MidiKind.programChange, value: 48)],
+    );
+    Library.shared.syncApplied();
+    await tester.pumpAndSettle();
+    expect(find.text('Program change · ch 1 · 48'), findsOneWidget);
+
+    await tester.tap(find.text('Add message'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Control change'));
+    await tester.pumpAndSettle();
+    expect(MidiHub.shared.of(score.id).messages, hasLength(2));
   });
 
   testWidgets('a duration that can’t be read keeps the one before', (
