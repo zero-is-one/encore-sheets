@@ -319,6 +319,42 @@ void main() {
     );
 
     run(
+      'one that breaks off midway is reported, and the next plays',
+      () => [voice('a', 40), voice('b', 40)],
+      inOrder: true,
+      (tester) async {
+        track.play();
+        await wait(tester, 2);
+        of('a').breakOff();
+        await wait(tester, 1);
+        expect(track.failed.single.name, 'a');
+        expect((track.name, of('b').sounding), ('b', true));
+      },
+    );
+
+    run(
+      'one that breaks off leaves the others playing; alone, it stops',
+      () => [voice('a', 40), voice('b', 40)],
+      (tester) async {
+        track.play();
+        await wait(tester, 2);
+        of('b').breakOff();
+        await wait(tester, 1);
+        expect(track.failed.single.name, 'b');
+        expect(track.position, near(3));
+        of('a').breakOff();
+        await wait(tester, 1);
+        expect(track.playing, isFalse);
+        expect(track.position, near(3));
+        // Play tries them again.
+        track.play();
+        await wait(tester, 1);
+        expect((of('a').sounding, of('b').sounding), (true, true));
+        expect(track.position, near(4));
+      },
+    );
+
+    run(
       'one that loads slowly comes in in step',
       () => [voice('a', 40), voice('slow', 40)],
       held: {'slow'},

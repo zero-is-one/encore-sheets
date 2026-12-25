@@ -45,6 +45,15 @@ class FakePlayer extends Fake implements AudioPlayer {
     _report(ProcessingState.ready);
   }
 
+  /// The rest of its file can't be read: it stands still.
+  void breakOff() {
+    slip(position);
+    broken = true;
+    _report(ProcessingState.idle);
+  }
+
+  bool broken = false;
+
   void complete() {
     slip(length);
     _report(ProcessingState.completed);
@@ -58,13 +67,18 @@ class FakePlayer extends Fake implements AudioPlayer {
 
   @override
   Duration get position {
-    final at = _playing ? _at + clock.now().difference(_since) * rate : _at;
+    final at = _playing && !broken
+        ? _at + clock.now().difference(_since) * rate
+        : _at;
     return at > length ? length : at;
   }
 
   @override
-  ProcessingState get processingState =>
-      position >= length ? ProcessingState.completed : ProcessingState.ready;
+  ProcessingState get processingState => broken
+      ? ProcessingState.idle
+      : position >= length
+      ? ProcessingState.completed
+      : ProcessingState.ready;
 
   @override
   Stream<PlayerState> get playerStateStream => _states.stream;
@@ -77,6 +91,7 @@ class FakePlayer extends Fake implements AudioPlayer {
     dynamic tag,
   }) async {
     await held?.future;
+    broken = false;
     if (gone) throw Exception('no file');
     return unsaid ? null : length;
   }

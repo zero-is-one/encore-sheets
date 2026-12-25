@@ -273,6 +273,10 @@ extension AudioTrackVoices on AudioTrack {
       return _notify();
     }
     final step = now;
+    if (step.failed) {
+      if (_after(step) == null && !looping) return pause();
+      return _move(step.end);
+    }
     if (_leading case final v?) {
       var to = step.timeOf(v, v.position);
       final due = _nextDue;
@@ -436,6 +440,10 @@ extension AudioTrackVoices on AudioTrack {
   /// plays it on after the call.
   void _stateChanged(AudioVoice v) {
     if (_disposed || _starting || v.joining || !_voices.contains(v)) return;
+    if (v.failed) {
+      _notify();
+      return _beat();
+    }
     if (playing && v.wanted && v.completed) return _beat();
     if (playing && v.wanted && !v.playing) {
       _halt();

@@ -153,6 +153,13 @@ class AudioVoice {
   /// paused by the system.
   void _told() {
     _settling?.cancel();
+    if (failed || loading) return;
+    // It gave up on the file, still saying that it plays.
+    if (wanted && _player?.processingState == ProcessingState.idle) {
+      debugPrint('Audio: $path broke off');
+      hush();
+      failed = true;
+    }
     if (defaultTargetPlatform == TargetPlatform.windows &&
         wanted &&
         !playing &&
