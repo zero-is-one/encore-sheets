@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
@@ -58,6 +59,19 @@ class _ChangingDrive implements CloudDrive {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// [_ChangingDrive], whose downloads fail while [offline].
+class _OfflineDrive extends _ChangingDrive {
+  bool offline = true;
+  int asked = 0;
+
+  @override
+  Future<Uint8List> download(CloudEntry file) async {
+    asked++;
+    if (offline) throw const CloudError(CloudProblem.status, status: 500);
+    return img.encodePng(img.Image(width: 3, height: 4));
+  }
 }
 
 /// A drive with three PDFs, whose downloads wait for [answers].
@@ -222,6 +236,32 @@ void main() {
     expect(thumbs.ready(now), isNull);
     expect(await read(thumbs.download(now)), 'version 2');
     expect(await read(thumbs.of(now)), 'version 2');
+  });
+
+  testWidgets('Refresh tries the pictures that failed again', (tester) async {
+    // Wide enough for the grid.
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    CloudThumbnails.enabled = true;
+    addTearDown(() => CloudThumbnails.enabled = false);
+    const account = CloudAccount(service: CloudService.webDav, name: 'anna');
+    final drive = _OfflineDrive();
+    await _launch<List<XFile>>(
+      tester,
+      (context) => browseCloud(context, account, drive: drive),
+    );
+    expect(drive.asked, 1);
+    expect(find.byType(Image), findsNothing);
+    drive.offline = false;
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+    expect(drive.asked, 2);
+    expect(find.byType(Image), findsOneWidget);
+    // One that's drawn isn't downloaded again.
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+    expect(drive.asked, 2);
   });
 
   testWidgets('Refresh takes a ticked file as it is now', (tester) async {

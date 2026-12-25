@@ -121,6 +121,7 @@ class _CloudBrowserState extends State<CloudBrowser> {
   void _goTo(int depth) => _show(() => _path.removeRange(depth, _path.length));
 
   void _refresh() => setState(() {
+    _thumbs.retryFailed();
     _entries = _load();
   });
 
