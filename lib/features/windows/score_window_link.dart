@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
+import '../../core/models/score.dart';
 import '../../core/storage/backup.dart';
 import '../../core/storage/edit_hold.dart';
 import '../../core/unsaved_work.dart';
@@ -46,6 +47,24 @@ abstract final class ScoreWindowLink {
   /// The score windows that said hello, and haven't said goodbye.
   static final _windows = <SendPort>{};
 
+  /// The scores (ids, in [_library]) the windows named, by window and the
+  /// uid it knows: a first sync may give a score the uid it has on another
+  /// device, and a window that's open goes on with the old one.
+  static final _named = <(SendPort, String), int>{};
+  static Library? _library;
+
+  /// The score window [from] means by [uid].
+  static Score? _scoreOf(SendPort from, Object? uid) {
+    if (uid is! String) return null;
+    final library = Library.shared;
+    if (!identical(_library, library)) _named.clear();
+    _library = library;
+    final id = _named[(from, uid)] ?? library.scoreByUid(uid)?.id;
+    if (id == null) return null;
+    _named[(from, uid)] = id;
+    return library.tryById(id);
+  }
+
   /// The main app starts taking score windows' edits.
   static void listen() {
     if (_main != null) return;
@@ -60,7 +79,14 @@ abstract final class ScoreWindowLink {
     ScoreMarks.onSaved = (marks) {
       if (_windows.isEmpty) return;
       final uid = Library.shared.tryById(marks.id)?.uid ?? '';
-      if (uid.isNotEmpty) _tell(marksUpdate(marks, uid));
+      if (uid.isEmpty) return;
+      final update = marksUpdate(marks, uid);
+      _tell(update);
+      if (!identical(_library, Library.shared)) return;
+      for (final MapEntry(key: (window, name), value: id) in _named.entries) {
+        if (id != marks.id || name == uid) continue;
+        window.send({...update, 'uid': name});
+      }
     };
     // After a sync or a restore, a window asks for the marks it holds.
     ScoreMarks.onReread = () {
@@ -123,6 +149,7 @@ abstract final class ScoreWindowLink {
     _asked.clear();
     _answers = null;
     _held.clear();
+    _named.clear();
     UnsavedWork.closers.remove(_takeTyped);
     Backups.beforeReplacing = null;
     ScoreMarks.onSaved = null;
@@ -139,15 +166,15 @@ abstract final class ScoreWindowLink {
         return;
       case 'bye':
         _windows.remove(from);
+        _named.removeWhere((name, _) => name.$1 == from);
         _handedOver(from);
         return;
       case 'handed':
         _handedOver(from);
         return;
       case 'ask':
-        final score = Library.shared.scoreByUid(m['uid'] as String? ?? '');
-        if (score != null) {
-          from.send(marksUpdate(ScoreMarks.of(score.id), score.uid));
+        if (_scoreOf(from, m['uid']) case final score?) {
+          from.send(marksUpdate(ScoreMarks.of(score.id), m['uid']! as String));
         }
         return;
     }
@@ -156,6 +183,7 @@ abstract final class ScoreWindowLink {
     // A sync is writing: it would go over the edit, or the edit over what
     // just came.
     from.send({'type': 'held', 'seq': m['seq']});
+    _scoreOf(from, m['uid']);
     _held.add((from, m));
     _applying ??= _applyHeld();
   }
@@ -178,12 +206,13 @@ abstract final class ScoreWindowLink {
 
   static void _apply(SendPort from, Map<Object?, Object?> m) {
     Map<String, Object?>? saved;
+    final uid = m['uid'];
     try {
-      saved = applyWindowEdit(m);
+      saved = applyWindowEdit({...m, 'uid': _scoreOf(from, uid)?.uid});
     } on Object catch (e) {
       debugPrint('Score window edit not saved: $e');
     }
-    from.send({...?saved, 'seq': m['seq'], 'ok': saved != null});
+    from.send({...?saved, 'uid': ?uid, 'seq': m['seq'], 'ok': saved != null});
     // (Marks go to every window as they're saved.)
     if (saved == null || saved['type'] != WindowEdit.display) return;
     for (final w in _windows) {
