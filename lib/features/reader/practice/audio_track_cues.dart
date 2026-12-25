@@ -108,8 +108,10 @@ extension AudioTrackLoopAndCues on AudioTrack {
   /// calls this on each page turn; it only counts while playing with
   /// [turnPages] on, for a page with no cue yet, and not a turn made by
   /// following cues (Two pages may show an earlier page than the cue's).
+  /// Nor one made in the loop's rest, when the audio is nowhere.
   void addCue(int page) {
     if (!turnPages || !playing || _following || !linked) return;
+    if (_restLeft > Duration.zero) return;
     if (cues.any((c) => c.page == page)) return;
     final lead = now.lead;
     final at = now.within(lead, position);

@@ -145,6 +145,21 @@ void main() {
     t.pause();
   });
 
+  test("a page turned in the loop's rest is not learnt", () {
+    final t = track()
+      ..clearCues()
+      ..setRest(const Duration(seconds: 3))
+      ..makeLoop(const Duration(seconds: 20), const Duration(seconds: 30))
+      ..seek(const Duration(seconds: 28))
+      ..play()
+      ..advance(const Duration(seconds: 3));
+    expect(t.restLeft, greaterThan(Duration.zero));
+    t
+      ..addCue(3)
+      ..pause();
+    expect(t.cues, isEmpty);
+  });
+
   test('following cues turns pages only with Turn pages on', () {
     final t = track();
     final turned = <int>[];
