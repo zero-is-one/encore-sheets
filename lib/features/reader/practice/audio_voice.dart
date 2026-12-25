@@ -101,6 +101,10 @@ class AudioVoice {
   double _speed = 1;
   double _pitch = 1;
 
+  /// Whether the player here can change the pitch: just_audio can only on
+  /// Android. Where it can't, the pitch set elsewhere is kept, not shown.
+  static bool get canPitch => defaultTargetPlatform == TargetPlatform.android;
+
   /// Has a player to sound with.
   bool get sounds => _player != null && !failed;
 
@@ -243,10 +247,9 @@ class AudioVoice {
     }
   }
 
-  /// Pitch shifting is up to the platform's player (Android and Apple).
-  void _applyPitch() => unawaited(
-    _player?.setPitch(_pitch).catchError((Object _) {}) ?? Future.value(),
-  );
+  void _applyPitch() {
+    if (canPitch) unawaited(_safely((p) => p.setPitch(_pitch)));
+  }
 
   void setVolume(double to) {
     if (to == volume) return;

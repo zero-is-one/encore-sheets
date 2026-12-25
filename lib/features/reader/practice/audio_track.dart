@@ -171,8 +171,10 @@ class AudioTrack extends ChangeNotifier {
   bool get hasLoopPoints => loopA != null && loopB != null;
   bool get looping => loopOn && hasLoopPoints;
 
-  /// Speed, pitch or cents are away from normal.
-  bool get adjusted => speed != 1 || pitch != 0 || cents != 0;
+  /// Speed, pitch or cents are away from normal, as far as they're shown
+  /// ([AudioVoice.canPitch]).
+  bool get adjusted =>
+      speed != 1 || (AudioVoice.canPitch && (pitch != 0 || cents != 0));
 
   /// The speed heard: each round of the loop a bit nearer full speed, with
   /// [ramp].
@@ -259,11 +261,11 @@ class AudioTrack extends ChangeNotifier {
     _changed();
   }
 
-  /// Speed, pitch and cents back to normal.
+  /// Speed, pitch and cents back to normal. Pitch and cents stay where they
+  /// aren't shown.
   void resetAdjustments() {
     speed = 1;
-    pitch = 0;
-    cents = 0;
+    if (AudioVoice.canPitch) pitch = cents = 0;
     _times = 1;
     _changed();
   }

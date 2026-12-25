@@ -131,7 +131,7 @@ class _AudioPanelState extends State<AudioPanel> {
               spacing: 6,
               children: [
                 Expanded(child: SpeedBox(track: t)),
-                Expanded(child: PitchBox(track: t)),
+                if (AudioVoice.canPitch) Expanded(child: PitchBox(track: t)),
                 WhilePlayingButton(track: t),
               ],
             ),

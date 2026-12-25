@@ -13,8 +13,8 @@ String signed(int v) => v > 0 ? '+$v' : (v < 0 ? '−${-v}' : '±0');
 /// Speed as a whole percentage ("75").
 String speedPercent(double speed) => '${(speed * 100).round()}';
 
-/// Semitones, cents and speed, each a slider with − and +, speed presets,
-/// and Reset.
+/// Semitones and cents (where the player can change them) and speed, each a
+/// slider with − and +, speed presets, and Reset.
 class PitchSpeedPopOut extends StatelessWidget {
   const PitchSpeedPopOut({required this.track, required this.close, super.key});
 
@@ -57,35 +57,37 @@ class PitchSpeedPopOut extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PopOutHeader(
-          title: l10n.audioPitchSpeed,
+          title: AudioVoice.canPitch ? l10n.audioPitchSpeed : l10n.audioSpeed,
           onDone: close,
           action: TextButton(
             onPressed: t.adjusted ? t.resetAdjustments : null,
             child: Text(l10n.commonReset),
           ),
         ),
-        AdjustRow(
-          label: l10n.audioSemitones,
-          value: signed(t.pitch),
-          highlight: t.pitch != 0,
-          slider: t.pitch.toDouble(),
-          min: AudioTrack.minPitch.toDouble(),
-          max: AudioTrack.maxPitch.toDouble(),
-          onSlide: (v) => t.setPitch(v.round()),
-          onStep: (d) => t.setPitch(t.pitch + d),
-          hint: l10n.audioSemitonesHint,
-        ),
-        AdjustRow(
-          label: l10n.audioCents,
-          value: signed(t.cents),
-          highlight: t.cents != 0,
-          slider: t.cents.toDouble(),
-          min: AudioTrack.minCents.toDouble(),
-          max: AudioTrack.maxCents.toDouble(),
-          onSlide: (v) => t.setCents(v.round()),
-          onStep: (d) => t.setCents(t.cents + d * AudioTrack.centsStep),
-          hint: l10n.audioCentsHint,
-        ),
+        if (AudioVoice.canPitch) ...[
+          AdjustRow(
+            label: l10n.audioSemitones,
+            value: signed(t.pitch),
+            highlight: t.pitch != 0,
+            slider: t.pitch.toDouble(),
+            min: AudioTrack.minPitch.toDouble(),
+            max: AudioTrack.maxPitch.toDouble(),
+            onSlide: (v) => t.setPitch(v.round()),
+            onStep: (d) => t.setPitch(t.pitch + d),
+            hint: l10n.audioSemitonesHint,
+          ),
+          AdjustRow(
+            label: l10n.audioCents,
+            value: signed(t.cents),
+            highlight: t.cents != 0,
+            slider: t.cents.toDouble(),
+            min: AudioTrack.minCents.toDouble(),
+            max: AudioTrack.maxCents.toDouble(),
+            onSlide: (v) => t.setCents(v.round()),
+            onStep: (d) => t.setCents(t.cents + d * AudioTrack.centsStep),
+            hint: l10n.audioCentsHint,
+          ),
+        ],
         AdjustRow(
           label: l10n.audioSpeed,
           value: l10n.audioPercent(speedPercent(t.speed)),

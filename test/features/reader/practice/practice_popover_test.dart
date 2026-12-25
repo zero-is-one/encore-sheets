@@ -49,6 +49,33 @@ void main() {
     return tools;
   }
 
+  testWidgets(
+    'Pitch is hidden where the player cannot change it, and kept',
+    (tester) async {
+      final tools = await pumpAudio(tester);
+      tools.track
+        ..setPitch(2)
+        ..setCents(5)
+        ..setSpeed(0.75);
+      await tester.pump();
+      expect(find.text('Pitch'), findsNothing);
+      await tester.tap(find.text('75%'));
+      await tester.pump();
+      expect(find.text('Semitones'), findsNothing);
+      expect(find.text('Cents'), findsNothing);
+      expect(find.text('Pitch and speed'), findsNothing);
+      await tester.tap(find.text('Reset'));
+      await tester.pump();
+      expect((tools.track.speed, tools.track.adjusted), (1, false));
+      expect((tools.track.pitch, tools.track.cents), (2, 5));
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+    }),
+  );
+
   testWidgets('the Audio tool plays what is ticked', (tester) async {
     final tools = await pumpAudio(tester);
     expect(find.text('AUDIO'), findsOneWidget);
