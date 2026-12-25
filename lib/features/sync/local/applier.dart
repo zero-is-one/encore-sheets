@@ -58,12 +58,21 @@ typedef FileSource = File? Function(String hash);
 /// parts, the Trash, setlists, libraries and blank papers. A snapshot is kept first;
 /// every change keeps the time it was made on the other side.
 class LocalApplier {
-  LocalApplier({required this.files, required this.fingerprints, this.onEvent});
+  LocalApplier({
+    required this.files,
+    required this.fingerprints,
+    this.onEvent,
+    this.snapshot,
+  });
 
   /// Where the files the changes need come from.
   final FileSource files;
   final Fingerprints fingerprints;
   final void Function(SyncEvent e)? onEvent;
+
+  /// The backup file the changes are from, which may be one of this
+  /// device's snapshots.
+  final File? snapshot;
 
   final StampMapper _stamps = StampMapper();
   bool _midiChanged = false;
@@ -107,6 +116,7 @@ class LocalApplier {
     await Backups.snapshot(
       Backups.beforeSync,
       include: BackupContents.light(await _tracksGoing(plan)),
+      inUse: snapshot,
     );
     // That may have taken a while. The files are here: what's left takes a
     // moment, and nothing is edited meanwhile.

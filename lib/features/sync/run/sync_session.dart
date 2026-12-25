@@ -7,6 +7,7 @@ import '../../../core/app_work.dart';
 import '../../../core/device_name.dart';
 import '../../../core/keep_awake.dart';
 import '../../../core/storage/app_storage.dart';
+import '../backup/backup_peer.dart';
 import '../engine/planner.dart';
 import '../local/applier.dart';
 import '../local/local_side.dart';
@@ -297,6 +298,10 @@ class SyncSession extends ChangeNotifier {
       files: source,
       fingerprints: local.fingerprints,
       onEvent: _event,
+      snapshot: switch (peer) {
+        BackupPeer(:final file) => file,
+        _ => null,
+      },
     ).apply(plan.here, check: local.check);
     await staging.clear();
     final kept = plan.keptInk.length;
