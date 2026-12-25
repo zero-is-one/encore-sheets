@@ -164,6 +164,7 @@ part 'reader_button_run.dart';
 part 'reader_button_wait.dart';
 part 'reader_cards.dart';
 part 'reader_chrome.dart';
+part 'reader_crop.dart';
 part 'reader_display.dart';
 part 'reader_ensemble.dart';
 part 'reader_find.dart';
@@ -346,6 +347,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   late final VoidCallback _filesCame = _filesArrived;
   Timer? _arrivals;
 
+  /// [_finishCrop], likewise.
+  late final _cropSaver = _finishCrop;
+
   late final _links = _Links(this);
 
   /// Readers alive: two for a moment as one replaces another.
@@ -367,6 +371,7 @@ class _ReaderScreenState extends State<ReaderScreen>
         (widget.continuing ? 0 : ReaderMemory.lastPage[_current.id] ?? 0);
     _direction = widget.direction;
     _joinEnsemble();
+    UnsavedWork.savers.add(_cropSaver);
     // The popovers open and shut without a setState.
     _chromeTick.addListener(_relock);
     _annotation
@@ -406,6 +411,8 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   void dispose() {
+    UnsavedWork.savers.remove(_cropSaver);
+    _keepCrop();
     PageTextIndex.performing(this, false);
     SaveWarningFrame.lock(this, false);
     // Below zero: to open on its last page, but its PDF never did.

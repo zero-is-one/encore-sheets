@@ -117,11 +117,7 @@ extension _LockedTools on _ReaderScreenState {
         _annotation.finishText();
         _stopAnnotating();
       case LockedTool.crop:
-        final c = _crop!;
-        _saveCropEdits(c);
-        _update(() => _crop = null);
-        // Its bar and handles listen to it until the next build.
-        WidgetsBinding.instance.addPostFrameCallback((_) => c.dispose());
+        _finishCrop();
       case LockedTool.actionButtons:
         _update(_closeEditor);
       case LockedTool.import:

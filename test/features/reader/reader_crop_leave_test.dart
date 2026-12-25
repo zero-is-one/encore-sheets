@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
 import 'package:encore_sheets/features/reader/marks/crop_bar.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/open_reader.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/score_view/score_view.dart';
@@ -144,6 +146,36 @@ void main() {
     await tester.tap(find.text('Undo'));
     await settle(tester);
     expect(marks.angles, isEmpty);
+    await leave(tester);
+  });
+
+  testWidgets('closing the app saves the changes', (tester) async {
+    final marks = await pumpReader(tester);
+    await openCrop(tester);
+    await straighten(tester);
+    await UnsavedWork.saveAll();
+    expect(marks.angles[0], isNot(0));
+    await settle(tester);
+    expect(find.byType(CropBar), findsNothing);
+    await leave(tester);
+  });
+
+  testWidgets('another score opening in its place saves the changes', (
+    tester,
+  ) async {
+    final marks = await pumpReader(tester);
+    await openCrop(tester);
+    await straighten(tester);
+    var told = 0;
+    marks.addListener(() => told++);
+    replaceReader(
+      tester.element(find.byType(CropBar)),
+      sampleScores[1],
+      instant: true,
+    );
+    await settle(tester);
+    expect(marks.angles[0], isNot(0));
+    expect(told, 1);
     await leave(tester);
   });
 

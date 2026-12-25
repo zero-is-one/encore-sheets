@@ -356,23 +356,6 @@ extension _Actions on _ReaderScreenState {
   /// boxes may be on other pages now, so they're not saved.
   bool _cropOutdated(CropDraft c) => c.version != documentVersion(_score);
 
-  /// Moving on to another piece with Crop open, or Crop locking: the pages
-  /// whose box or angle was changed here are saved, as their own score's.
-  /// With All pages chosen, every page gets the box being edited.
-  void _saveCropEdits(CropDraft c) {
-    if (_cropOutdated(c)) return;
-    if (c.scope == 1) {
-      _saveCropToAll(c, _shownDocument?.pages.length ?? _score.pages);
-      return _marks.changed();
-    }
-    final edited = c.edited;
-    if (edited.isEmpty) return;
-    for (final p in edited) {
-      _saveCrop(_marks, p, c.boxes[p]!);
-    }
-    _marks.changed();
-  }
-
   void _saveCropToAll(CropDraft c, int count) {
     final box = c.boxes[c.page]!;
     for (var p = 0; p < count; p++) {
