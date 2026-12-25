@@ -9,6 +9,7 @@ import '../../core/library/earlier_versions.dart';
 import '../../core/library/library.dart';
 import '../../core/library/pdf_pages.dart';
 import '../../core/models/score.dart';
+import '../../core/own_route.dart';
 import '../../core/pdf/measured_pages.dart';
 import '../../core/pdf/page_shape.dart';
 import '../../core/theme/encore_colors.dart';
@@ -161,7 +162,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   void _leaveSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted) return;
     showAppToast(context, context.l10n.pagesStillChanging);
-    Navigator.of(context).pop();
+    closeOwnRoute(context);
   });
 
   /// Rearrange locked again (the app was in the background): saves and
@@ -280,7 +281,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       if (!mounted) return;
       showAppToast(context, context.l10n.pagesChangedMeanwhile);
       _letGo();
-      Navigator.of(context).pop();
+      closeOwnRoute(context);
     } on Object catch (e, stack) {
       if (mounted) {
         final l10n = context.l10n;
@@ -319,7 +320,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     if (_busy || !_inHand) return;
     if (!_model.changed) {
       _letGo();
-      Navigator.of(context).pop();
+      closeOwnRoute(context);
       return;
     }
     await _run(() async {
@@ -340,7 +341,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       showUndoToast(context, l10n.pagesChangesSaved, () {
         if (before != null) unawaited(_undo(before, overlay, l10n));
       }, about: pagesToast(widget.score.id));
-      Navigator.of(context).pop();
+      closeOwnRoute(context);
     });
   }
 

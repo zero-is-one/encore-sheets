@@ -7,6 +7,7 @@ import 'package:encore_sheets/core/widgets/encore_widgets.dart';
 import 'package:encore_sheets/features/links/deep_links.dart';
 import 'package:encore_sheets/features/pages/page_editor_actions.dart';
 import 'package:encore_sheets/features/pages/page_editor_screen.dart';
+import 'package:encore_sheets/features/pages/widgets/page_editor_header.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -172,6 +173,49 @@ void main() {
       await tester.pump(const Duration(seconds: 8));
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('closes itself, not the dialog of a file that arrived while '
+      'it saved', (tester) async {
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    final score = sampleScores.first;
+    nav.currentState!
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => Scaffold(
+              body: PageEditorBody(
+                score: score,
+                pageCount: 4,
+                thumb: (context, page) =>
+                    Text('pdf $page', key: ValueKey('pdf-$page')),
+              ),
+            ),
+          ),
+        )
+        .ignore();
+    await tester.pumpAndSettle();
+    await tester.tap(_page(2));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Duplicate'));
+    await tester.pumpAndSettle();
+    Library.bumpRevision(score.id);
+    // Straight after Done, while it's still at work.
+    tester.widget<PageEditorHeader>(find.byType(PageEditorHeader)).onDone();
+    showDialog<void>(
+      context: nav.currentContext!,
+      builder: (_) => const Dialog(child: Text('settings')),
+    ).ignore();
+    await tester.pumpAndSettle();
+    expect(find.text('settings'), findsOneWidget);
+    expect(find.byType(PageEditorBody, skipOffstage: false), findsNothing);
+    expect(pagesInHand, isEmpty);
+    nav.currentState!.pop();
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
   });
 
   testWidgets('pages inserted before their score was replaced are not saved '
