@@ -34,6 +34,7 @@ import '../../reader/settings/prefs_store.dart';
 import '../../trash/earlier_version_actions.dart';
 import '../engine/items/page_layout.dart' show missingFile;
 import '../model/canonical.dart' show contentKey;
+import '../model/details_view.dart' show startTuner;
 import '../model/ink_parts.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';

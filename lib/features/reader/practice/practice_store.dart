@@ -55,11 +55,14 @@ abstract final class PracticeStore {
   }
 
   /// Takes in the settings and track sync wrote for score [id], open in
-  /// [t]. What plays goes on.
+  /// [t]. What plays goes on. No metronome settings: they were put back to
+  /// how they start out.
   static void reload(int id, PracticeTools t) {
-    final j = AppStorage.read(_doc(id));
-    if (j == null) return;
-    _loadTools(j, t);
+    final j = AppStorage.read(_doc(id)) ?? const {};
+    _loadTools({
+      ...j,
+      'metronome': {...t.freshMetronome, ...?(j['metronome'] as Map?)},
+    }, t);
     // Handed on, the player is the next score's.
     if (t.audio.released) return;
     final track = (j['track'] as Map?)?.cast<String, Object?>();

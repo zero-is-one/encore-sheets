@@ -21,6 +21,64 @@ void main() {
     }
   }
 
+  test('a metronome and tuner put back to how they start out are so in the '
+      'score open on the other device too', () async {
+    await d.on('a');
+    await d.import();
+    await open((t) async {
+      t.metronome.setBpm(135);
+      t.setToneNote(2);
+    });
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    await d.on('a');
+    await open((t) async {
+      t.metronome.setBpm(120);
+      t.setToneNote(9);
+    });
+    await d.sync();
+    await d.on('b');
+    Tuning.setLast(415);
+    await open((t) async {
+      expect((t.metronome.bpm, t.toneNote), (135, 2));
+      await d.sync();
+      void check() => expect(
+        (t.metronome.bpm, t.toneNote, t.referencePitch),
+        (120, 9, 440),
+      );
+      check();
+      // The next save doesn't bring the old ones back.
+      t.metronome.setBeatsPerBar(3);
+      await d.sync();
+      check();
+    });
+    await d.on('a');
+    await d.sync();
+    await open((t) async {
+      expect((t.metronome.bpm, t.metronome.beatsPerBar), (120, 3));
+      expect(t.toneNote, 9);
+    });
+  });
+
+  test('a score open with no tuning of its own keeps the one it started on '
+      'as others change it', () async {
+    await d.on('a');
+    await d.import();
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    await d.on('a');
+    await open((t) async => t.metronome.setBpm(90));
+    await d.sync();
+    await d.on('b');
+    Tuning.setLast(442);
+    await open((t) async {
+      await d.sync();
+      expect((t.metronome.bpm, t.referencePitch), (90, 442));
+    });
+  });
+
   test('the standard tuning picked for a score is kept on a device with '
       'another', () async {
     await d.on('a');

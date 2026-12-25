@@ -11,18 +11,23 @@ final Map<String, Object?> _metronome = () {
   return json;
 }();
 
+/// The tuner of a score in [key] as it starts out, in the standard tuning.
+Map<String, Object?> startTuner(Object? key) => {
+  'reference': Tuning.standard,
+  'note': PracticeTools.tonicOf('${key ?? ''}') ?? 9,
+  'octave': 4,
+};
+
 /// Practice settings [doc] (the metronome and tuner) of a score in [key], as
 /// compared: without those that are as they start out. A first save writes
 /// them too, which says no more than having none.
 Map<String, Object?> practiceView(Object? doc, Object? key) {
   if (doc is! Map) return const {};
-  final tuner = {
-    'reference': Tuning.standard,
-    'note': PracticeTools.tonicOf('${key ?? ''}') ?? 9,
-    'octave': 4,
-  };
   return {
-    for (final (name, start) in [('metronome', _metronome), ('tuner', tuner)])
+    for (final (name, start) in [
+      ('metronome', _metronome),
+      ('tuner', startTuner(key)),
+    ])
       if (doc[name] case final own?)
         if (own is! Map)
           name: own

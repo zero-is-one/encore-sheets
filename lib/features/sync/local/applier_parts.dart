@@ -264,6 +264,10 @@ extension on LocalApplier {
     for (final k in practiceDetailKeys) {
       if (practice?[k] case final v?) {
         doc[k] = v;
+      } else if (k == 'tuner' && doc[k] != null) {
+        // Put back to how it starts out. With none, the score would take
+        // this device's last tuning.
+        doc[k] = startTuner(out.keySignature);
       } else {
         doc.remove(k);
       }
