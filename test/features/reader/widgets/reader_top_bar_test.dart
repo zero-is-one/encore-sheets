@@ -21,8 +21,9 @@ Future<List<ReaderPop>> _pump(
   int setlistSlot = -1,
   Score? score,
   ReaderPop? openPop,
+  double height = 1000,
 }) async {
-  tester.view.physicalSize = Size(width, 1000);
+  tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final opened = <ReaderPop>[];
@@ -134,13 +135,85 @@ void main() {
     expect(find.byTooltip('Import'), findsOneWidget);
   });
 
-  testWidgets('names both sides or neither', (tester) async {
-    // Wide enough for the library's names but not the score's.
+  testWidgets('both sides get pills or neither', (tester) async {
+    // Wide enough for the library's pills but not the score's.
     await _pump(tester, 1200);
 
-    expect(find.text('Scores'), findsNothing);
-    expect(find.text('Annotate'), findsNothing);
+    expect(find.byType(ToolbarPill), findsNothing);
+    expect(find.byType(ToolbarStack), findsNWidgets(8));
+  });
+
+  for (final width in [744.0, 820.0, 1180.0]) {
+    testWidgets('names sit under the icons at $width', (tester) async {
+      final opened = await _pump(tester, width);
+
+      expect(tester.getSize(find.byType(ReaderTopBar)).height, 57);
+      for (final name in [
+        'Scores',
+        'Setlists',
+        'Search',
+        'Import',
+        'Annotate',
+        'Bookmarks',
+        'Practice',
+        'More',
+      ]) {
+        final text = tester.getRect(find.text(name));
+        final button = tester.getRect(
+          find.ancestor(
+            of: find.text(name),
+            matching: find.byType(ToolbarStack),
+          ),
+        );
+        expect(button.expandToInclude(text), button, reason: name);
+      }
+      await tester.tap(find.text('Bookmarks'));
+      expect(opened, [ReaderPop.bookmarks]);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('large text keeps the names inside the bar', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(tester, 1180);
+
+    // The title's two lines overflow the bar at this size; the names don't.
+    tester.takeException();
+    expect(find.byType(ToolbarStack), findsNWidgets(8));
+    expect(tester.getSize(find.byType(ReaderTopBar)).height, 57);
+    for (final button in find.byType(ToolbarStack).evaluate()) {
+      final at = find.byWidget(button.widget);
+      final name = tester.getRect(
+        find.descendant(of: at, matching: find.byType(Text)),
+      );
+      final box = tester.getRect(at);
+      expect(box.expandToInclude(name), box);
+    }
+  });
+
+  testWidgets('a phone on its side keeps plain icons', (tester) async {
+    await _pump(tester, 900, height: 400);
+
+    expect(find.byType(ToolbarStack), findsNothing);
     expect(find.byTooltip('Scores'), findsOneWidget);
+  });
+
+  testWidgets('a running tempo takes the icon\'s place over the name', (
+    tester,
+  ) async {
+    final metronome = Metronome();
+    addTearDown(metronome.dispose);
+    await _pump(tester, 820, metronome: metronome);
+    final before = tester.getRect(find.text('More'));
+
+    metronome.toggle();
+    await tester.pump();
+    expect(find.text('120'), findsOneWidget);
+    expect(find.text('Practice'), findsOneWidget);
+    expect(tester.getRect(find.text('More')), before);
+    metronome.toggle();
+    await tester.pump();
   });
 
   testWidgets('every icon button is the same size', (tester) async {

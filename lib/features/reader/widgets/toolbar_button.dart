@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -40,6 +42,13 @@ TextStyle get toolbarLabelStyle => EncoreText.sans(
   color: EncoreColors.textPrimary,
 );
 
+/// Text style of a name under its icon ([ToolbarStack]).
+TextStyle get toolbarStackStyle => EncoreText.sans(
+  size: TextSize.caption,
+  weight: FontWeight.w500,
+  color: EncoreColors.textPrimary,
+);
+
 /// Foreground of a toolbar button: amber while its popover is open (or it
 /// [lit] a running tool), else white.
 Color toolbarForeground({required bool active, bool lit = false}) =>
@@ -74,18 +83,50 @@ class ToolbarDivider extends StatelessWidget {
 
 /// Width a [ToolbarButton] pill needs for [label] at the device's text size:
 /// padding, icon, gap, text, padding, and the 1px border each side.
-double toolbarPillWidth(BuildContext context, String label) {
+double toolbarPillWidth(BuildContext context, String label) =>
+    12 +
+    _pillIconBox +
+    7 +
+    _textWidth(
+      context,
+      label,
+      toolbarLabelStyle,
+      MediaQuery.textScalerOf(context),
+    ) +
+    12 +
+    2;
+
+/// Width a [ToolbarStack] needs for [label] at the device's text size.
+double toolbarStackWidth(BuildContext context, String label) => math.max(
+  ToolbarStack.minWidth,
+  _textWidth(
+        context,
+        label,
+        toolbarStackStyle,
+        MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: ToolbarStack.maxTextScale),
+      ) +
+      2 * ToolbarStack.padding,
+);
+
+double _textWidth(
+  BuildContext context,
+  String text,
+  TextStyle style,
+  TextScaler scaler,
+) {
   final painter = TextPainter(
-    text: TextSpan(text: label, style: toolbarLabelStyle),
+    text: TextSpan(text: text, style: style),
     textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
+    textScaler: scaler,
   )..layout();
   final width = painter.width;
   painter.dispose();
-  return 12 + _pillIconBox + 7 + width + 12 + 2;
+  return width;
 }
 
-/// A toolbar button: a 40×40 icon, or an icon and a [label] on a soft pill.
+/// A toolbar button: a 40×40 icon, or an icon and a [label] on a soft pill,
+/// or with the label under the icon ([stacked]).
 /// [tooltip] names an icon-only button on hover and long-press. While its
 /// popover is [active] it turns amber.
 class ToolbarButton extends StatefulWidget {
@@ -94,6 +135,7 @@ class ToolbarButton extends StatefulWidget {
     required this.tooltip,
     required this.onTap,
     this.label,
+    this.stacked = false,
     this.active = false,
     this.kind = ToolbarKind.place,
     this.size = 16,
@@ -109,6 +151,9 @@ class ToolbarButton extends StatefulWidget {
   final String tooltip;
   final VoidCallback onTap;
   final String? label;
+
+  /// Puts [label] under the icon ([ToolbarStack]), not beside it on a pill.
+  final bool stacked;
   final bool active;
 
   /// How its pill looks at rest; see [ToolbarKind].
@@ -125,7 +170,7 @@ class ToolbarButton extends StatefulWidget {
   // Score changes replace the callbacks, but usually leave the tooltip,
   // focus handling, press target and icon exactly as they were.
   Object get _appearance =>
-      (icon, tooltip, label, active, kind, size, filled, instant);
+      (icon, tooltip, label, stacked, active, kind, size, filled, instant);
 
   Widget _surface(VoidCallback onTap) {
     final fg = active ? EncoreColors.amber : EncoreColors.textPrimary;
@@ -145,6 +190,19 @@ class ToolbarButton extends StatefulWidget {
               child: Center(child: glyph),
             ),
           ),
+        ),
+      );
+    }
+    if (stacked) {
+      // The name is small, so holding or hovering still shows it larger.
+      return Tooltip(
+        message: tooltip,
+        child: ToolbarStack(
+          active: active,
+          instant: instant,
+          onTap: onTap,
+          leading: glyph,
+          label: text,
         ),
       );
     }
@@ -180,6 +238,81 @@ class _ToolbarButtonState extends State<ToolbarButton> {
 
   @override
   Widget build(BuildContext context) => _surface ??= widget._surface(_tap);
+}
+
+/// A toolbar button with its name under its icon: [leading], then [label].
+/// Bare at rest, so both fit the bar's height; amber like the others while
+/// [active] or [lit].
+class ToolbarStack extends StatelessWidget {
+  const ToolbarStack({
+    required this.leading,
+    required this.label,
+    required this.active,
+    required this.onTap,
+    this.lit = false,
+    this.instant = false,
+    super.key,
+  });
+
+  static const height = 48.0;
+  static const minWidth = 48.0;
+
+  /// Each side of the name.
+  static const padding = 5.0;
+
+  /// Names grow with the device's text size up to here: past it they would
+  /// outgrow the bar.
+  static const maxTextScale = 1.3;
+
+  /// Acts on press instead of release (see [toolbarSurface]).
+  final bool instant;
+
+  final Widget leading;
+  final String label;
+
+  /// Its popover is open.
+  final bool active;
+
+  /// A tool behind it is running (the metronome, a track).
+  final bool lit;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: toolbarStackWidth(context, label),
+    height: height,
+    child: MediaQuery.withClampedTextScaling(
+      maxScaleFactor: maxTextScale,
+      child: toolbarSurface(
+        instant: instant,
+        onTap: onTap,
+        color: toolbarFill(active: active, lit: lit),
+        border: toolbarBorder(active: active),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 3,
+          children: [
+            SizedBox(
+              height: _pillIconBox,
+              child: Center(child: leading),
+            ),
+            // The tooltip around it names the button to screen readers.
+            ExcludeSemantics(
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+                style: toolbarStackStyle.copyWith(
+                  color: toolbarForeground(active: active, lit: lit),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// The pill shape of a labeled toolbar button: [leading], then [label].

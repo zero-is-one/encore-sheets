@@ -129,7 +129,8 @@ class ScoreList extends StatelessWidget {
   }
 }
 
-/// Sticky header over a section of the score list: a letter or a composer.
+/// Sticky header over a section of the score list: a letter or a composer,
+/// small and gray at the start of a hairline, so the titles stand out.
 class ScoreSectionHeader extends StatelessWidget {
   const ScoreSectionHeader({required this.label, super.key});
 
@@ -138,15 +139,28 @@ class ScoreSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     color: EncoreColors.ink,
-    padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-    child: Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: EncoreText.sans(
-        size: TextSize.footnote,
-        weight: FontWeight.w600,
-        color: EncoreColors.amber,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
+    child: LayoutBuilder(
+      builder: (context, c) => Row(
+        spacing: 8,
+        children: [
+          // A long composer's name still leaves some line.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: c.maxWidth * 0.8),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: EncoreText.sans(
+                size: TextSize.caption,
+                weight: FontWeight.w600,
+                height: 14 / TextSize.caption,
+                color: EncoreColors.textMuted,
+              ),
+            ),
+          ),
+          Expanded(child: Divider(height: 1, color: EncoreColors.divider)),
+        ],
       ),
     ),
   );
