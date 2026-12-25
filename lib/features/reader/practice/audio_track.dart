@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'audio_voice.dart';
 
-export 'audio_voice.dart' show AudioStep, AudioVoice, PageCue;
+export 'audio_voice.dart' show AudioStep, AudioVoice, PageCue, SystemPause;
 
 part 'audio_track_cues.dart';
 part 'audio_track_voices.dart';
@@ -24,10 +24,19 @@ class AudioTrack extends ChangeNotifier {
   AudioTrack({
     this.tick = const Duration(milliseconds: 100),
     @visibleForTesting this.testPlayer,
-  });
+    @visibleForTesting Stream<SystemPause>? testPauses,
+  }) : _pauses = testPauses ?? systemPauses();
 
   /// Plays the files in tests, which have no audio plugin.
   final AudioPlayer Function(String path)? testPlayer;
+
+  final Stream<SystemPause> _pauses;
+
+  /// Follows [_pauses], from the first rest on.
+  StreamSubscription<SystemPause>? _system;
+
+  /// Paused by a call while resting: it goes on after it.
+  bool _goesOn = false;
 
   /// How often [position] advances while playing.
   final Duration tick;
@@ -183,7 +192,7 @@ class AudioTrack extends ChangeNotifier {
     }
     if (position >= length) position = looping ? loopA! : Duration.zero;
     playing = true;
-    _heldBySystem = false;
+    _heldBySystem = _goesOn = false;
     _timer?.cancel();
     _timer = Timer.periodic(tick, (_) => _beat());
     _startFromHere();
@@ -192,7 +201,7 @@ class AudioTrack extends ChangeNotifier {
 
   void pause() {
     // Held by the system, it mustn't go on by itself later.
-    _heldBySystem = false;
+    _heldBySystem = _goesOn = false;
     if (!playing) return;
     _halt();
     for (final v in _voices) {
@@ -294,6 +303,7 @@ class AudioTrack extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_system?.cancel());
     _halt();
     for (final v in _voices) {
       v.dispose();

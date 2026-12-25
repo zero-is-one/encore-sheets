@@ -497,6 +497,40 @@ void main() {
       },
     );
 
+    testWidgets("a call or unplugging in the loop's rest pauses it", (
+      tester,
+    ) async {
+      final player = FakePlayer(s(30));
+      final system = StreamController<SystemPause>();
+      addTearDown(system.close);
+      final track =
+          AudioTrack(testPlayer: (_) => player, testPauses: system.stream)
+            ..setVoices([voice('a', 30)])
+            ..makeLoop(s(4), s(6))
+            ..setRest(s(2))
+            ..seek(s(4))
+            ..play();
+      await wait(tester, 2.5);
+      expect(track.restLeft, greaterThan(Duration.zero));
+      system.add(SystemPause.begins);
+      await wait(tester, 4);
+      expect((track.playing, track.heldBySystem), (false, true));
+      expect(player.playing, isFalse);
+      system.add(SystemPause.ends);
+      await wait(tester, 1);
+      expect((track.playing, player.sounding), (true, true));
+
+      await wait(tester, 1.5);
+      expect(track.restLeft, greaterThan(Duration.zero));
+      system.add(SystemPause.unplugged);
+      await wait(tester, 4);
+      system.add(SystemPause.ends);
+      await wait(tester, 1);
+      expect((track.playing, player.playing), (false, false));
+      track.dispose();
+      expect(system.hasListener, isFalse);
+    });
+
     run('the loop ends on time', () => [voice('a', 30)], (tester) async {
       track
         ..makeLoop(s(4), s(6))

@@ -359,6 +359,7 @@ extension AudioTrackVoices on AudioTrack {
     _backToA();
     if (rest > Duration.zero && playing) {
       _restLeft = rest;
+      _system ??= _pauses.listen(_systemPauses);
       _turn++;
       _aim?.cancel();
       for (final v in _voices) {
@@ -435,6 +436,22 @@ extension AudioTrackVoices on AudioTrack {
       } else if (behind.abs() > _near) {
         v.catchUp(behind);
       }
+    }
+  }
+
+  /// The system pauses the sound. In the loop's rest no player is there to
+  /// be paused, and the next round would sound over the call, or out loud
+  /// once the headphones are pulled out.
+  void _systemPauses(SystemPause what) {
+    if (what == SystemPause.ends) {
+      if (_goesOn) play();
+    } else if (_restLeft > Duration.zero) {
+      _halt();
+      _heldBySystem = true;
+      _goesOn = what == SystemPause.begins;
+      _notify();
+    } else if (what == SystemPause.unplugged) {
+      _goesOn = false;
     }
   }
 
