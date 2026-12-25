@@ -234,6 +234,7 @@ void main() {
       // Also played the other way since.
       a
         ..setInOrder(!inOrder)
+        ..player.clearLoop()
         ..useLoop(kept);
       expect((a.inOrder, a.isLooping(kept)), (inOrder, true));
       a.player.pause();
@@ -305,8 +306,9 @@ void main() {
     expect(a.isLooping(kept), isTrue);
     a.player.clearLoop();
     a.useLoop(kept);
-    expect(a.player.now.voices.single.name, 'Gould 1981');
-    expect(a.player.loopA, const Duration(seconds: 58 + 90));
+    // Together again, as it was kept.
+    expect(a.player.now.voices, hasLength(2));
+    expect(a.player.loopA, const Duration(seconds: 90));
     a.player.pause();
   });
 

@@ -207,7 +207,8 @@ extension ScoreAudioMix on ScoreAudio {
   void useLoop(SavedLoop l) {
     if (isLooping(l)) return player.setLoopOn(false);
     var place = placeOf(l);
-    if (place == null) {
+    // Several play as they were when it was kept: together, or in turn.
+    if (place == null || l.keys.length > 1 && _inOrder != l.inOrder) {
       ticked
         ..clear()
         ..addAll(l.keys);
