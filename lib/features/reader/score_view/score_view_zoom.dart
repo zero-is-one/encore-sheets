@@ -78,6 +78,20 @@ extension _Zoom on ScoreViewState {
     return true;
   }
 
+  /// Whether a turn on page [page], as it comes in, steps down (or up) it
+  /// before leaving it ([_stepTallPage]).
+  bool _tallStepsOn(int page, int dir) {
+    final size = _viewSize;
+    if (size == null || !widget.layout.tallPage) return false;
+    final m = _zoomFor(page);
+    final shown =
+        m.getMaxScaleOnAxis() *
+        math.min(size.height, size.width / _aspectAt(page));
+    final max = shown - size.height;
+    final offset = -m.getTranslation().y;
+    return max > 1 && (dir > 0 ? offset < max - 1 : offset > 1);
+  }
+
   /// A [ScoreLayout.tallPage]: how far down it is (where a step under way
   /// is heading), the screen's height, how far down it can go, and its
   /// height on screen, drawn at [aspect] (its own). Null for other pages.
