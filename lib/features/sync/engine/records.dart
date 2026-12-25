@@ -366,6 +366,27 @@ SideGroup redatedGroup(GroupKind kind, SideGroup g) => g.records == null
         ),
       );
 
+/// Brings the records [s] has in line with what's in it, of all or only of
+/// what [of] says (by [scoreKey] or [groupKey]). Put together again, some
+/// items get another name: the second of two bookmarks "Solo" is the only
+/// one once the first is gone. Its record under the old name would tell of
+/// an item that isn't there.
+void redateAll(Snapshot s, [bool Function(String key)? of]) {
+  for (final x in s.scores.values.toList()) {
+    if (of?.call(scoreKey(x.uid)) ?? true) {
+      s.scores[x.uid] = redated(x, s.scores);
+    }
+  }
+  for (final kind in GroupKind.values) {
+    final groups = groupsOf(s, kind);
+    for (final g in groups.values.toList()) {
+      if (of?.call(groupKey(kind, g.uid)) ?? true) {
+        groups[g.uid] = redatedGroup(kind, g);
+      }
+    }
+  }
+}
+
 /// The records to keep of something a sync just changed: those it was to
 /// get ([planned]) for each item that's as planned [now], and for the rest
 /// what it had [before], so whatever didn't land is seen as it is.

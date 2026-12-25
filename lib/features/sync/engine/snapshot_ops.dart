@@ -251,6 +251,7 @@ void applyToSnapshot(Snapshot s, SidePlan plan) {
       groupsOf(s, kind)[uid] = group.copyWith(records: value);
     }
   }
+  redateAll(s, plan.records.containsKey);
   s.stamps.addAll(plan.stamps);
   s.layers.addAll(plan.layers);
   // Stamps no annotation uses any more are dropped.
