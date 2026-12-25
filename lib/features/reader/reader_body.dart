@@ -15,18 +15,28 @@ extension _Body on _ReaderScreenState {
         score: _current,
         // Moving on through a setlist, the piece is already open: no
         // loading frame while its reference catches up.
-        builder: (context, opened) =>
-            switch (opened ?? _pieces?.documentAt(_pieceIndex)) {
-              final document? => _body(document),
-              null => _pendingPage(),
-            },
+        builder: (context, opened) {
+          _wontOpen = false;
+          return switch (opened ?? _pieces?.documentAt(_pieceIndex)) {
+            final document? => _body(document),
+            null => _pendingPage(),
+          };
+        },
         // A PDF that won't open says so, with ways out, instead of a
         // spinner that never ends.
-        errorBuilder: (context, _, retry) =>
-            switch (_pieces?.documentAt(_pieceIndex)) {
-              final document? => _body(document),
-              null => PdfOpenFailedNotice(score: _current, onRetry: retry),
-            },
+        errorBuilder: (context, _, retry) {
+          final document = _pieces?.documentAt(_pieceIndex);
+          _wontOpen = document == null;
+          if (document != null) return _body(document);
+          return _noPages(
+            context,
+            (openLibrary) => PdfOpenFailedNotice(
+              score: _current,
+              onRetry: retry,
+              onOpenLibrary: openLibrary,
+            ),
+          );
+        },
         missingBuilder: _withoutPdf,
       ),
     );

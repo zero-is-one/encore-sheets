@@ -5,6 +5,7 @@ import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
+import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
@@ -97,6 +98,33 @@ void main() {
     await settleReader(tester);
     expect(find.byType(AppSettingsCard), findsOneWidget);
     await close(tester);
+  });
+
+  testWidgets('so do they when no PDF here opens', (tester) async {
+    for (final titles in [
+      ['Waltz'],
+      ['Reel', 'Waltz'],
+    ]) {
+      final scores = await library(tester, titles, without: {});
+      for (final s in scores) {
+        void keepOpen() {}
+        final document = scoreDocumentRef(s).resolveListenable()
+          ..addListener(keepOpen)
+          ..setError('damaged');
+        addTearDown(() => document.removeListener(keepOpen));
+      }
+      await open(tester, [scores.last]);
+      expect(find.text('“Waltz” won’t open'), findsOneWidget);
+      await tester.tap(find.byTooltip('Annotate'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('“Waltz” won’t open'), findsNWidgets(2));
+      await settleReader(tester);
+      await tester.tap(find.text('Open library'));
+      await settleReader(tester);
+      expect(find.byType(ScoresPopover), findsOneWidget);
+      expect(find.text('“Waltz” won’t open'), findsWidgets);
+      await close(tester);
+    }
   });
 
   testWidgets('so does the library while the PDF downloads', (tester) async {
