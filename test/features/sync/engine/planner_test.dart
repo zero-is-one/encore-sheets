@@ -270,6 +270,19 @@ void main() {
       expect(paired('Two'), ['b2']);
       expect(paired('Three'), isEmpty);
     });
+
+    test('one with another title leaves it to the one with its title', () {
+      final p = plan(
+        snap([
+          score('a1', title: 'One', pdfHash: 'same'),
+          score('a2', title: 'Two', pdfHash: 'same'),
+        ]),
+        snap([score('b2', title: 'Two', pdfHash: 'same')]),
+      );
+      expect(p.there.ops.whereType<ReUid>().single.to, 'a2');
+      expect(p.there.ops.whereType<PutScore>().single.score.title, 'One');
+      expect(p.here.changes, 0);
+    });
   });
 
   group('tracks', () {
