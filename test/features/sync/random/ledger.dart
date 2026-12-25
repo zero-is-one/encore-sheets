@@ -112,6 +112,9 @@ class Ledger {
       // Deleted here while it was changed there: which is later decides.
       final torn = gone.any((g) => all.any((a) => _apart(a, g)));
       if (!facts.containsKey(holder)) {
+        if (_wentWithBook(holder, last, known, facts)) {
+          throw Wrong('LOST ${_kind(holder)} of a book', '$holder: $last');
+        }
         if (!torn &&
             gone.isEmpty &&
             !_goesWith(holder, facts) &&
@@ -128,12 +131,13 @@ class Ledger {
       if (!torn &&
           gone.length == last.length &&
           !_needed(holder, facts) &&
-          !_wasNeeded(holder, gone, known)) {
+          !_wasNeeded(holder, gone, known) &&
+          !_deletedWithBook(holder, gone, known)) {
         throw Wrong('BACK ${_kind(holder)}', '$holder: $last');
       }
       // What came back may be as one of the devices had it.
       if (all.any((a) => a.fact == holder && a.value == null) &&
-          _anyApart(all)) {
+          (_anyApart(all) || _deletedWithBook(holder, gone, known))) {
         continue;
       }
       final family = [
@@ -146,6 +150,50 @@ class Ledger {
         if (name != holder) _one(name, facts, all, family, heard);
       }
     }
+  }
+
+  /// Whether [gone] deleted piece [holder] along with its book: it comes back
+  /// with that.
+  bool _deletedWithBook(
+    String holder,
+    Iterable<Act> gone,
+    Map<String, List<Act>> known,
+  ) {
+    final book = books[holder];
+    return book != null &&
+        gone.isNotEmpty &&
+        gone.every(
+          (g) => (known[book] ?? const []).any(
+            (a) =>
+                a.fact == book && a.value == null && identical(a.knew, g.knew),
+          ),
+        );
+  }
+
+  /// Whether piece [holder] is only gone because its book was deleted, on
+  /// a device that hadn't heard of what brought the book back.
+  bool _wentWithBook(
+    String holder,
+    List<Act> last,
+    Map<String, List<Act>> known,
+    Facts facts,
+  ) {
+    final book = books[holder];
+    if (book == null || !facts.containsKey(book)) return false;
+    final ofBook = known[book] ?? const [];
+    final deletions = _last(ofBook.where((a) => a.fact == book));
+    // Recovered, on a device that may never have had the piece.
+    if (deletions.any((a) => a.value != null)) return false;
+    final made = known[holder]!.firstWhere((a) => a.fact == holder);
+    return last.every((a) => a.value == null) &&
+        _deletedWithBook(holder, last, known) &&
+        // Who had both changed the book meanwhile, and nobody the piece's
+        // pages.
+        ofBook.any(
+          (a) =>
+              a.knew.contains(made.id) && deletions.every((d) => _apart(a, d)),
+        ) &&
+        !_lostPages(holder, known, facts);
   }
 
   void _one(
