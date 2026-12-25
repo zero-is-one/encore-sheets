@@ -41,6 +41,9 @@ class FakeDrive extends SyncDrive {
   final files = <String, ({Uint8List bytes, String rev})>{};
   int _rev = 0;
 
+  /// Happens once a file is on its way, before it's read.
+  Future<void> Function()? uploading;
+
   /// Writes and moves that still work; then the connection is gone.
   int? left;
 
@@ -107,6 +110,10 @@ class FakeDrive extends SyncDrive {
 
   @override
   Future<String> upload(String path, File source) async {
+    if (uploading case final f?) {
+      uploading = null;
+      await f();
+    }
     final rev = await write(path, await source.readAsBytes());
     return revs == Revs.none ? '' : rev;
   }
