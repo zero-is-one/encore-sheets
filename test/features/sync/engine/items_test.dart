@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
+import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,6 +91,71 @@ void main() {
       for (final s in [r.here, r.there]) {
         expect(detailsOf(s)['tags'], unorderedEquals(['Encore', 'New']));
       }
+    });
+
+    group('links', () {
+      Snapshot linked(List<Object> labels, int at) => piece(
+        {},
+        at,
+        marks: {
+          if (labels.isNotEmpty)
+            'links': [
+              for (final l in labels) {'label': l, 'from': 0, 'to': 1},
+            ],
+        },
+      );
+      List<Object?> links(Snapshot s) => [
+        for (final l
+            in ((detailsOf(s)['marks']! as Map)['links'] as List?) ?? const [])
+          (l as Map)['label'],
+      ];
+
+      test('put in another order here, one added there', () {
+        final r = meet(
+          linked(['A', 'B', 'C'], 1),
+          linked(['C', 'A', 'B'], 5),
+          linked(['A', 'B', 'New', 'C'], 3),
+        );
+        for (final s in [r.here, r.there]) {
+          expect(links(s), ['C', 'A', 'B', 'New']);
+        }
+      });
+
+      test('one changed keeps its place on the other device, whatever is '
+          'changed there next', () {
+        final r = meet(
+          linked(['A', 'B', 'C'], 1),
+          linked(['A', 'B!', 'C'], 5),
+          linked(['A', 'B', 'C'], 1),
+        );
+        expect(links(r.there), ['A', 'B!', 'C']);
+        final next = sync(
+          r.here,
+          edited(r.there, linked(['A', 'B!', 'C!'], 7)),
+        );
+        expect(links(next.here), ['A', 'B!', 'C!']);
+        final none = sync(edited(next.here, linked([], 9)), next.there);
+        expect(links(none.there), isEmpty);
+        expect(plan(none.here, none.there).changes, 0);
+      });
+
+      test('from a version of the app that kept no order', () {
+        Snapshot old(Snapshot s) => snap([
+          for (final x in s.scores.values)
+            x.copyWith(records: {...x.records!}..remove('order')),
+        ]);
+        final base = both(linked(['A', 'B'], 1));
+        final now = edited(base.here, linked(['B', 'A'], 5));
+        final r = sync(now, old(base.there));
+        expect(links(r.there), ['B', 'A']);
+        expect(plan(r.here, r.there).changes, 0);
+        final match = sync(
+          old(now),
+          base.there,
+          options: const SyncOptions(direction: SyncDirection.toOther),
+        );
+        expect(links(match.there), ['B', 'A']);
+      });
     });
 
     test('a bookmark deleted here and one renamed there', () {

@@ -44,6 +44,7 @@ class Ledger {
   void note(Facts before, Facts after, Set<int> heard, String what) {
     final knew = {...heard};
     for (final name in {...before.keys, ...after.keys}) {
+      if (name.endsWith('/$linkOrder')) continue;
       final (was, now) = (before[name], after[name]);
       if (was == now || _wentAlong(name, before, after, what)) continue;
       final a = Act(acts.length, name, now, knew, what);
@@ -366,7 +367,7 @@ class Ledger {
   bool _onLostPage(Act a, Facts facts) {
     final p = a.fact.split('/');
     final page = switch (p.elementAtOrNull(2)) {
-      'bookmark' || 'note' || 'stroke' => a.value,
+      'bookmark' || 'note' || 'link' || 'stroke' => a.value,
       'split' => p[3],
       _ => null,
     };

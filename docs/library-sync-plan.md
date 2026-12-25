@@ -320,7 +320,8 @@ into items (`engine/items/`): one per field, tag, category value, library it
 is in, bookmark, link, button, crop, page of ink, track, folder, entry… Each
 has a name (`f/title`, `t/study`, `ink/<page id>`) that is the same on every
 device, and a value. Putting a holder's items together again gives the same
-data.
+data. Arrangements (a setlist's entries, a library's categories, a score's
+links) are items too, called `order` and the like.
 
 **Records.** `Rec{fp, at, over}` per item, kept in the library's own database
 (`sync_items`, one row per holder; it goes with backups):

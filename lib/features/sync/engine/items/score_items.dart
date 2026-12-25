@@ -22,7 +22,12 @@ const docItem = 'doc', rangeItem = 'range', trackItem = 'track';
 const cuesItem = 'cues', midiItem = 'midi';
 const inkItem = 'ink/', inkLayersItem = 'ink/$inkLayersKey';
 const libraryItem = 'l/', valueItem = 'v/', tagItem = 't/', fieldItem = 'f/';
-const bookmarkItem = 'm/bookmarks/', pieceMark = 'i:';
+const bookmarkItem = 'm/bookmarks/', pieceMark = 'i:', linkItem = 'm/links/';
+
+/// The order of a score's links: the next and previous link, and their
+/// numbers, go by it. Named as a setlist's, so earlier versions of the app
+/// take it for an arrangement, of nothing they know here.
+const linksOrder = 'order';
 
 /// Put back with a value, but no part of what's compared: the file it has,
 /// and whether that's missing there.
@@ -177,6 +182,8 @@ Items _marks(Map<Object?, Object?> marks, PageLayout pages) {
       out['m/x/$kind'] = value;
     }
   }
+  final links = [...out.keys.where((n) => n.startsWith(linkItem))];
+  if (links.isNotEmpty) out[linksOrder] = links;
   return out;
 }
 

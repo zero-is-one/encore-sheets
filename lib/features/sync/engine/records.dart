@@ -123,7 +123,12 @@ class _Dating {
     Map<String, SideScore> books, {
     bool inTrash = false,
   }) {
-    if (rows == null && s.records != null) return s;
+    if (rows == null && s.records != null) {
+      // An earlier version of the app keeps no order of the links.
+      return s.records!.containsKey(linksOrder) || !_hasLinks(s)
+          ? s
+          : redated(s, books);
+    }
     final key = scoreKey(s.uid);
     final row = rows?[key];
     final old = recordsFromJson(row);
@@ -139,6 +144,12 @@ class _Dating {
     _keep(key, records, old, _filesOf(s));
     return s.copyWith(records: records);
   }
+
+  static bool _hasLinks(SideScore s) =>
+      switch (s.sections[ScoreSection.details]?.data) {
+        {'marks': {'links': [_, ...]}} => true,
+        _ => false,
+      };
 
   SideGroup _group(GroupKind kind, SideGroup g) {
     if (rows == null && g.records != null) return g;

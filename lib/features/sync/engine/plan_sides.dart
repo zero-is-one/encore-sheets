@@ -187,6 +187,21 @@ class _Fit {
         _records[e.key] = r.replacedBy(fingerprintOf(e.value), 0);
       }
     }
+    // Of the links that are left.
+    if (now.containsKey(linksOrder)) {
+      final order = arranged(
+        (now[linksOrder]! as List).cast(),
+        const [],
+        arrangedBy(linksOrder, now),
+      );
+      if (order.isEmpty) {
+        now.remove(linksOrder);
+        _records.remove(linksOrder);
+      } else {
+        now[linksOrder] = order;
+        _records[linksOrder] = _records[linksOrder]!.copyWith(order: order);
+      }
+    }
     held = (
       items: {
         // As it has them, and then what's new.
@@ -233,7 +248,8 @@ class _Fit {
   /// Whether item [name] is about pages.
   static bool _onPages(String name) => switch (sectionOf(name)) {
     ScoreSection.document || ScoreSection.annotations => true,
-    ScoreSection.details => name.startsWith('m/') && !name.startsWith('m/x/'),
+    ScoreSection.details =>
+      name == linksOrder || name.startsWith('m/') && !name.startsWith('m/x/'),
     _ => name == cuesItem,
   };
 

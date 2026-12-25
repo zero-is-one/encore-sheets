@@ -97,7 +97,9 @@ class ScoreComposer {
     for (final k in ownMarks) k: ?had[k],
     for (final MapEntry(key: kind, value: keys) in listMarks.entries)
       kind: [
-        for (final m in _named('m/$kind/').values.cast<Map<Object?, Object?>>())
+        for (final m
+            in (kind == 'links' ? _links : _named('m/$kind/').values)
+                .cast<Map<Object?, Object?>>())
           ?_onPage(m.cast(), keys),
       ],
     'bookmarks': [
@@ -120,6 +122,13 @@ class ScoreComposer {
       ..sort(),
     ..._named('m/x/'),
   }..removeWhere((k, v) => k == 'noStops' && (v! as List).isEmpty);
+
+  /// The links, in their order.
+  Iterable<Object?> get _links => arranged(
+    ((items[linksOrder] as List?) ?? const []).cast(),
+    const [],
+    {...items.keys.where((n) => n.startsWith(linkItem))},
+  ).map((n) => items[n]);
 
   /// Mark [m] with its page [keys] as numbers; null when one isn't here.
   Map<String, Object?>? _onPage(Map<String, Object?> m, List<String> keys) {
