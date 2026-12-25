@@ -51,9 +51,21 @@ class DeviceHost extends ChangeNotifier {
   /// The options the sync uses (the host's).
   SyncOptions Function() options = () => SyncRules.defaults(SyncMode.device);
 
+  /// How this device is announced nearby.
+  @visibleForTesting
+  var announce = HostDiscovery.announce;
+
+  /// Goes up with each [start] and [stop]: a start that isn't the last one
+  /// any more undoes what it still did.
+  int _run = 0;
+  bool _disposed = false;
+
   /// Starts listening and announcing.
   Future<void> start() async {
-    await stop();
+    final stopped = stop();
+    final run = _run;
+    await stopped;
+    if (run != _run) return;
     failure = null;
     try {
       ServerSocket server;
@@ -65,22 +77,31 @@ class DeviceHost extends ChangeNotifier {
       } on SocketException {
         server = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
       }
+      if (run != _run) {
+        await server.close();
+        return;
+      }
       _server = server;
       port = server.port;
       server.listen((s) => unawaited(accept(TcpLink(s))));
-      addresses = await _localAddresses();
+      final found = await _localAddresses();
+      if (run != _run) return;
+      addresses = found;
       phase = HostPhase.waiting;
       notifyListeners();
       try {
-        _stopAnnouncing = await HostDiscovery.announce(
+        final end = await announce(
           name: DeviceName.current,
           device: DeviceId.current,
           port: port,
         );
+        if (run != _run) return await end();
+        _stopAnnouncing = end;
       } on Object {
         // Connect by IP still works without announcing.
       }
     } on Object catch (e) {
+      if (run != _run) return;
       failure = e;
       phase = HostPhase.idle;
       notifyListeners();
@@ -287,6 +308,7 @@ class DeviceHost extends ChangeNotifier {
 
   /// Stops hosting.
   Future<void> stop() async {
+    _run++;
     decide(ok: false);
     await finish();
     await _stopAnnouncing?.call().catchError((Object _) {});
@@ -297,8 +319,15 @@ class DeviceHost extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Stopping goes on for a moment after [dispose].
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
   @override
   void dispose() {
+    _disposed = true;
     unawaited(stop());
     super.dispose();
   }
