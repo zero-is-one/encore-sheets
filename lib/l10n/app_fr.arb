@@ -987,5 +987,7 @@
   "fileReplaceLostForGood": "Pages annotées sans page correspondante dans le nouveau fichier : {count}. Leurs annotations seront supprimées définitivement.",
   "fileReplacedNoOld": "PDF remplacé.",
   "fileReplacedLost": "PDF remplacé. Les annotations sans page dans le nouveau fichier ont été supprimées définitivement.",
-  "annotationStampDiscardBody": "Votre tampon inachevé ne sera pas enregistré."
+  "annotationStampDiscardBody": "Votre tampon inachevé ne sera pas enregistré.",
+  "draftContinueTitle": "Reprendre là où vous en étiez ?",
+  "draftContinue": "Continuer"
 }

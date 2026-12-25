@@ -35,6 +35,8 @@ If a file can't be imported, the results say why, and **Retry failed** tries aga
 
 **Add photos** uses pictures you've already taken. On a computer, that's how scanning works.
 
+If the app closes before you save, the scanner asks next time whether to **Continue** with those photos or **Discard** them.
+
 ### Blank templates
 
 **Import** › **Templates** shows the papers as pictures: **Staff paper**, **Grand staff**, **Guitar tab** and **Lead sheet**. Pick one, give the score a title, set how many **Pages** it has, and tap **Make score**. The window opens on the paper you used last.

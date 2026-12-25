@@ -987,5 +987,7 @@
   "fileReplaceLostForGood": "עמודים עם סימונים שאין להם עמוד בקובץ החדש: {count}. הסימונים שלהם יימחקו לצמיתות.",
   "fileReplacedNoOld": "קובץ ה־PDF הוחלף.",
   "fileReplacedLost": "קובץ ה־PDF הוחלף. סימונים שאין להם עמוד בקובץ החדש נמחקו לצמיתות.",
-  "annotationStampDiscardBody": "החותמת שלא הושלמה לא תישמר."
+  "annotationStampDiscardBody": "החותמת שלא הושלמה לא תישמר.",
+  "draftContinueTitle": "להמשיך מהמקום שבו הפסקת?",
+  "draftContinue": "המשך"
 }

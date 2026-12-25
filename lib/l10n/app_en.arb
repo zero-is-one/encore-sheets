@@ -10918,6 +10918,14 @@
   "@browseKeepEditing": {
     "description": "Button of the 'Discard changes?' question: goes back to the Edit details panel. Keep short."
   },
+  "draftContinueTitle": "Continue where you left off?",
+  "@draftContinueTitle": {
+    "description": "Title of the question asked when a screen opens and its last work (photos scanned, pages rearranged) was never saved, because the system ended the app."
+  },
+  "draftContinue": "Continue",
+  "@draftContinue": {
+    "description": "Button of the ‘Continue where you left off?’ question: brings back the work that wasn’t saved. Its other button is Discard. Keep short."
+  },
   "browseShareFailed": "Could not share. {error}",
   "@browseShareFailed": {
     "description": "Toast when sharing the selected scores' PDFs failed. The placeholder is a plain sentence saying what went wrong and what to do next.",

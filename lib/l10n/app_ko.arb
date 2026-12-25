@@ -987,5 +987,7 @@
   "fileReplaceLostForGood": "필기가 있지만 새 파일에 해당 페이지가 없는 페이지: {count}. 이 페이지의 필기는 영구적으로 삭제됩니다.",
   "fileReplacedNoOld": "PDF를 교체했습니다.",
   "fileReplacedLost": "PDF를 교체했습니다. 새 파일에 해당 페이지가 없는 필기는 영구적으로 삭제되었습니다.",
-  "annotationStampDiscardBody": "만들던 스탬프는 저장되지 않습니다."
+  "annotationStampDiscardBody": "만들던 스탬프는 저장되지 않습니다.",
+  "draftContinueTitle": "중단한 곳부터 계속할까요?",
+  "draftContinue": "계속"
 }

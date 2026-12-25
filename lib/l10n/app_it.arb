@@ -987,5 +987,7 @@
   "fileReplaceLostForGood": "Pagine con annotazioni senza una pagina nel nuovo file: {count}. Le loro annotazioni verranno eliminate definitivamente.",
   "fileReplacedNoOld": "PDF sostituito.",
   "fileReplacedLost": "PDF sostituito. Le annotazioni senza una pagina nel nuovo file sono state eliminate definitivamente.",
-  "annotationStampDiscardBody": "Il timbro non finito non verrà salvato."
+  "annotationStampDiscardBody": "Il timbro non finito non verrà salvato.",
+  "draftContinueTitle": "Riprendere da dove avevi lasciato?",
+  "draftContinue": "Continua"
 }

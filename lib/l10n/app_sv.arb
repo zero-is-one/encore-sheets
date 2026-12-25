@@ -987,5 +987,7 @@
   "fileReplaceLostForGood": "Sidor med markeringar utan en sida i den nya filen: {count}. Deras markeringar raderas för gott.",
   "fileReplacedNoOld": "PDF-filen har ersatts.",
   "fileReplacedLost": "PDF-filen har ersatts. Markeringar utan en sida i den nya filen raderades för gott.",
-  "annotationStampDiscardBody": "Din ofärdiga stämpel sparas inte."
+  "annotationStampDiscardBody": "Din ofärdiga stämpel sparas inte.",
+  "draftContinueTitle": "Fortsätta där du slutade?",
+  "draftContinue": "Fortsätt"
 }

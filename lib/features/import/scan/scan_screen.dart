@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_work.dart';
+import '../../../core/error_log.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library_import.dart';
 import '../../../core/library/pdf_sources.dart';
@@ -18,6 +19,7 @@ import '../../face/face_turner.dart';
 import '../../pages/widgets/floating_toast.dart';
 import '../../report/problem_messages.dart';
 import 'scan_camera.dart';
+import 'scan_draft.dart';
 import 'scan_models.dart';
 import 'scan_processing.dart';
 import 'widgets/capture_view.dart';
@@ -102,6 +104,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _session.addListener(_photosChanged);
+    if (widget.camera) unawaited(_offerDraft());
     if (_camera != null) {
       _freed = FaceTurner.shared.hold();
       unawaited(_openCamera());
@@ -128,6 +131,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.hidden) _keepDraft();
     final camera = _camera;
     if (camera == null) return;
     // Let the camera go while the app is away; open it again on return.
@@ -245,8 +249,51 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     return discard;
   });
 
-  void _photosChanged() =>
-      UnsavedWork.setUnfinished(_photos, on: _session.count > 0);
+  /// The photos on disk, should the system end the app.
+  final _draft = ScanDraft();
+  int _drafted = 0;
+
+  void _photosChanged() {
+    final count = _session.count;
+    UnsavedWork.setUnfinished(_photos, on: count > 0);
+    if (count == _drafted) return;
+    _drafted = count;
+    _keepDraft();
+  }
+
+  void _keepDraft() {
+    // Before any photo, one left from last time may still be offered.
+    if (!widget.camera || _saving || _session.photos.isEmpty) return;
+    unawaited(_draft.keep(_session));
+  }
+
+  /// The last scan was never saved: goes on with it, if that's wanted.
+  Future<void> _offerDraft() async {
+    try {
+      final left = await _draft.read();
+      if (left == null || !mounted || _session.photos.isNotEmpty) return;
+      final l10n = context.l10n;
+      final pages = (left['pages']! as List).length;
+      if (await confirmDestructive(
+        context,
+        title: l10n.draftContinueTitle,
+        body: '${left['name']} · ${l10n.commonPageCount(pages)}',
+        action: l10n.browseDiscardEdits,
+        cancel: l10n.draftContinue,
+      )) {
+        return await _draft.clear();
+      }
+      // Something else took the scanner away: offered again next time.
+      if (!mounted) return;
+      await _draft.putBack(left, _session);
+      if (!mounted) return;
+      _name.text = _session.name;
+      if (_session.count > 0) await _review(true);
+    } on Object catch (e, stack) {
+      ErrorLog.record('reading an unsaved scan', e, stack);
+      await _draft.clear();
+    }
+  }
 
   Future<void> _saved = Future.value();
 
@@ -285,6 +332,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
         title: title,
         source: const PdfSource(origin: PdfOrigin.scan),
       );
+      unawaited(_draft.clear());
       UnsavedWork.setUnfinished(_photos, on: false);
       if (!mounted) return;
       showFloatingToast(context, s.savedMessage(context.l10n));
@@ -313,15 +361,17 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     if (await _askDiscard() && mounted) Navigator.of(context).pop();
   }
 
-  Future<bool> _askDiscard() {
+  Future<bool> _askDiscard() async {
     final l10n = context.l10n;
-    return confirmDestructive(
+    final discard = await confirmDestructive(
       context,
       title: l10n.browseDiscardEditsTitle,
       body: '${_session.name} · ${l10n.commonPageCount(_session.count)}',
       action: l10n.browseDiscardEdits,
       cancel: l10n.browseKeepEditing,
     );
+    if (discard) await _draft.clear();
+    return discard;
   }
 
   @override

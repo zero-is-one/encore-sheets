@@ -987,5 +987,7 @@
   "fileReplaceLostForGood": "Páginas com anotações sem página no novo arquivo: {count}. As anotações delas serão excluídas definitivamente.",
   "fileReplacedNoOld": "PDF substituído.",
   "fileReplacedLost": "PDF substituído. As anotações sem página no novo arquivo foram excluídas definitivamente.",
-  "annotationStampDiscardBody": "O carimbo inacabado não será salvo."
+  "annotationStampDiscardBody": "O carimbo inacabado não será salvo.",
+  "draftContinueTitle": "Continuar de onde você parou?",
+  "draftContinue": "Continuar"
 }

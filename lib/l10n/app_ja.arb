@@ -987,5 +987,7 @@
   "fileReplaceLostForGood": "書き込みがあり、新しいファイルに対応するページがないページ：{count}。その書き込みは完全に削除されます。",
   "fileReplacedNoOld": "PDFを置き換えました。",
   "fileReplacedLost": "PDFを置き換えました。新しいファイルに対応するページがない書き込みは完全に削除されました。",
-  "annotationStampDiscardBody": "作成中のスタンプは保存されません。"
+  "annotationStampDiscardBody": "作成中のスタンプは保存されません。",
+  "draftContinueTitle": "前回の続きから再開しますか？",
+  "draftContinue": "続ける"
 }
