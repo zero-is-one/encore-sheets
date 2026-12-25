@@ -5,6 +5,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/encore_colors.dart';
 import '../backup_labels.dart';
 import '../backup_nav.dart';
 import '../places/backup_places.dart';
@@ -91,7 +92,11 @@ class PlacePage extends StatelessWidget {
             BackupRow(
               icon: TablerIcons.history,
               label: l10n.backupCopiesHere,
-              note: copies.isEmpty
+              note: nav.finder.unread(id)
+                  ? l10n.backupPlaceUnread(placeName(l10n, place))
+                  : nav.finder.waiting(id)
+                  ? ''
+                  : copies.isEmpty
                   ? l10n.backupNoCopies
                   : l10n.backupCopiesCount(copies.length - 1),
               onTap: copies.isEmpty
@@ -240,12 +245,30 @@ class _CopiesPage extends StatelessWidget {
     builder: (context, _) => PlaceBuilder(
       id: id,
       builder: (context, place) {
+        final l10n = context.l10n;
         final groups = groupCopies({place: nav.finder.of(id)});
-        if (groups.isEmpty) return BackupText(context.l10n.backupNoCopies);
-        return CopyList(
-          groups: groups,
-          showPlaces: false,
-          onOpen: (g) => nav.push(restoreStep(nav, g)),
+        if (nav.finder.waiting(id)) {
+          return BackupWaiting(l10n.cloudRestoreLooking);
+        }
+        final unread = nav.finder.unread(id);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (groups.isNotEmpty)
+              CopyList(
+                groups: groups,
+                showPlaces: false,
+                onOpen: (g) => nav.push(restoreStep(nav, g)),
+              )
+            else if (!unread)
+              BackupText(l10n.backupNoCopies),
+            // What was found before still shows.
+            if (unread)
+              BackupText(
+                l10n.backupPlaceUnread(placeName(l10n, place)),
+                color: EncoreColors.textTertiary,
+              ),
+          ],
         );
       },
     ),
