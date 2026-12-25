@@ -149,6 +149,30 @@ void main() {
     expect([for (final i in ink.on(0)) i.width], [3]);
   });
 
+  testWidgets('hiding a layer every score has redraws the other pieces '
+      'showing too', (tester) async {
+    LayersWindowPrefs.shared.show(on: true);
+    addTearDown(() => LayersWindowPrefs.shared.fromJson(const {}));
+    var redrawn = 0;
+    void redraw() => redrawn++;
+    final beside = ScoreInk.of(4)..addListener(redraw);
+    addTearDown(() => beside.removeListener(redraw));
+    for (final list in [
+      LayersWindow(ink: ink, insets: EdgeInsets.zero),
+      SingleChildScrollView(
+        child: LayersPopover(ink: ink, onClose: () {}),
+      ),
+    ]) {
+      SharedLayers.all.single.visible = true;
+      redrawn = 0;
+      await tester.pumpWidget(LocalizedApp(home: Scaffold(body: list)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Hide “Performance”'));
+      await tester.pump();
+      expect(redrawn, greaterThan(0));
+    }
+  });
+
   testWidgets('opening Layers ends the note being typed, so moving its layer '
       'keeps it', (tester) async {
     ink.setPage(0, [_note('old')]);

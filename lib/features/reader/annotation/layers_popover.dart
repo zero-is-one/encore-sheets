@@ -70,26 +70,25 @@ class _LayersPopoverState extends State<LayersPopover> {
     super.dispose();
   }
 
-  /// Makes a change to the layers: saves it and redraws the pages. [ink]
-  /// is the score it was made on (an Undo may come once another is open).
-  void _change(VoidCallback change, {ScoreInk? ink}) {
+  /// Makes a change to the layers: saves it and redraws the pages.
+  void _change(VoidCallback change) {
     change();
-    _changed(ink ?? _ink);
+    _changed();
     if (mounted) setState(() {});
   }
 
-  static void _changed(ScoreInk ink) {
+  /// Every piece showing is redrawn: the layer may be every score's.
+  static void _changed() {
     PrefsStore.save();
-    ink.touch();
+    ScoreInk.touchAll();
     AnnotationSession.layersChanged();
   }
 
   /// Shows [message] with an Undo that runs [undo].
   void _offerUndo(String message, VoidCallback undo) {
-    final id = _ink.id;
     showUndoToast(context, message, () {
       undo();
-      _changed(ScoreInk.of(id));
+      _changed();
       if (mounted) setState(() {});
     });
   }
@@ -236,7 +235,7 @@ class _LayersPopoverState extends State<LayersPopover> {
         ..addOwnLayer(layer)
         ..saveLayers();
       _note = l10n.layersImported(layer.name);
-      _change(() {}, ink: ink);
+      _change(() {});
     } on Object {
       if (mounted) setState(() => _note = l10n.layersImportInvalid);
     }
