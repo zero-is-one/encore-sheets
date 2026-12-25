@@ -327,6 +327,39 @@ void main() {
       );
     });
 
+    test('a damaged picture is left out, the rest is imported', () async {
+      final whole = img.Image(width: 400, height: 300);
+      for (final p in whole) {
+        p.setRgb(p.x * 7 % 256, p.y * 5 % 256, p.x * p.y % 256);
+      }
+      String drawing(String id) =>
+          '<w:p><w:r><w:drawing><wp:inline>'
+          '<wp:extent cx="1270000" cy="635000"/><a:graphic><a:graphicData>'
+          '<a:blip r:embed="$id"/></a:graphicData></a:graphic></wp:inline>'
+          '</w:drawing></w:r></w:p>';
+      final png = img.encodePng(whole);
+      final bytes = docx(
+        '${p('Amazing Grace')}${drawing('png')}${drawing('jpg')}'
+        '${drawing('good')}',
+        media: {
+          // Cut short: in the picture itself, and before it says its size.
+          'png': png.sublist(0, png.length ~/ 2),
+          'jpg': img.encodeJpg(whole).sublist(0, 30),
+          'good': png,
+        },
+      );
+      expect(
+        paragraphs(parseDocx(bytes))
+            .expand((p) => p.inlines)
+            .whereType<DocImage>(),
+        hasLength(1),
+      );
+      final read = (await readUnits(
+        ImportUnit(ImportKind.word, [XFile.fromData(bytes, name: 'g.docx')]),
+      )).single;
+      expect(latin1.decode(read.pdf.sublist(0, 5)), '%PDF-');
+    });
+
     test('a cropped picture shows only the part kept', () async {
       // Green along the top, below it red on the left and blue on the
       // right: the crop keeps the blue.
