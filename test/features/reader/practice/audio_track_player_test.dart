@@ -319,6 +319,24 @@ void main() {
     );
 
     run(
+      'paused before a jump is done, it stays where it was sent',
+      () => [voice('a', 40)],
+      (tester) async {
+        track.play();
+        await wait(tester, 2);
+        players['slow.mp3'] = FakePlayer(s(40))..held = Completer();
+        track
+          ..setVoices([voice('a', 40), voice('slow', 40)])
+          ..seek(s(30))
+          ..pause();
+        expect(track.position, s(30));
+        of('slow').held!.complete();
+        await wait(tester, 1);
+        expect((track.playing, track.position), (false, s(30)));
+      },
+    );
+
+    run(
       'one that breaks off midway is reported, and the next plays',
       () => [voice('a', 40), voice('b', 40)],
       inOrder: true,

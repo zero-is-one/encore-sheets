@@ -175,7 +175,8 @@ extension AudioTrackVoices on AudioTrack {
 
   /// Stops the clock; the players are left to the caller.
   void _halt() {
-    if (_leading case final v?) {
+    // Still starting, they aren't at the play head yet.
+    if (_leading case final v? when !_starting) {
       position = _clamp(now.timeOf(v, v.position));
     }
     playing = false;
