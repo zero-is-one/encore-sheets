@@ -311,8 +311,10 @@ extension _Select on _InkCanvasState {
     final layer = ink.activeLayer.id;
     ink.setPage(widget.page, [
       ...ink.on(widget.page),
-      for (final i in copied)
-        ink.showsLayer(i.layer) ? i.moved(by) : i.moved(by).onLayer(layer),
+      ...inkOnPage([
+        for (final i in copied)
+          ink.showsLayer(i.layer) ? i.moved(by) : i.moved(by).onLayer(layer),
+      ], _aspect),
     ]);
   }
 }

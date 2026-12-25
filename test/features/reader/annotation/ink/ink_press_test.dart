@@ -164,6 +164,28 @@ void main() {
       expect(s.copiedInk, isNull);
     });
 
+    testWidgets('by the page’s corner, some of the ink is on the page', (
+      tester,
+    ) async {
+      // Its box begins on the page, its line only outside it.
+      s.copyInk([
+        const InkItem(
+          kind: InkKind.pen,
+          layer: 0,
+          color: Color(0xFF000000),
+          width: 2,
+          points: [Offset(0.5, 0.2), Offset(0.2, 0.5)],
+        ),
+      ]);
+      final r = await pump(tester);
+      await tester.tapAt(r.bottomRight - const Offset(8, 8));
+      await tester.pump();
+      final [a, b] = ink.on(0).single.points;
+      final middle = (a + b) / 2;
+      expect(middle.dx, inInclusiveRange(0, 1));
+      expect(middle.dy, inInclusiveRange(0, 1));
+    });
+
     testWidgets('waits for a clean tap: no resting palm, no pinch', (
       tester,
     ) async {
