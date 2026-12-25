@@ -84,6 +84,52 @@ void main() {
     expect(figure('3 of 5'), findsOneWidget);
   });
 
+  for (final (width, rows) in [(820.0, 1), (380.0, 2)]) {
+    testWidgets('the streak is a fourth figure, $width wide', (tester) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      DayLog day(int d, int minutes) => DayLog(
+        date: DateTime(2025, 11, d),
+        items: [
+          if (minutes > 0)
+            PlayEntry(id: 's1', title: 'Waltz', minutes: minutes, views: 1),
+        ],
+        setlists: const [],
+      );
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: LogbookScreen(
+            logs: [
+              day(1, 0),
+              for (var d = 2; d <= 7; d++) day(d, 20),
+              day(8, 0),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('6 days'), findsOneWidget);
+      expect(find.text('so far'), findsOneWidget);
+      // Setlists or views charted: still the same streak.
+      await tester.tap(find.text('Setlists'));
+      await tester.pumpAndSettle();
+      expect(find.text('6 days'), findsOneWidget);
+      double top(String label) => tester.getTopLeft(find.text(label)).dy;
+      expect(top('Days in a row') == top('Total time'), rows == 1);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('no streak shows while the log is off', (tester) async {
+    addTearDown(() => PracticeLog.shared.enabled = false);
+    await _pump(tester, const Size(1280, 800));
+    expect(find.text('Days in a row'), findsNothing);
+    await tester.tap(find.text('Keep a practice log'));
+    await tester.pumpAndSettle();
+    expect(find.text('Days in a row'), findsOneWidget);
+  });
+
   testWidgets('a goal opens to its results and editor', (tester) async {
     await _pump(tester, const Size(1280, 800));
     await tester.tap(find.text('Goals'));

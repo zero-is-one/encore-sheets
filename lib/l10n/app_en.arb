@@ -7234,6 +7234,14 @@
       }
     }
   },
+  "logbookStreak": "Days in a row",
+  "@logbookStreak": {
+    "description": "Logbook analytics: stat tile label, how many days in a row the user has practiced, up to today or yesterday. Its value is a number of days (logbookSpanDays). Keep short."
+  },
+  "logbookStreakSoFar": "so far",
+  "@logbookStreakSoFar": {
+    "description": "Logbook analytics: small note right after the number of days in the 'Days in a row' tile ('6 days so far'), when there's no practice yet today but the streak can still go on. Lower case, very short."
+  },
   "logbookAveragePerDay": "Average per day",
   "@logbookAveragePerDay": {
     "description": "Logbook: stat label, average time per day (analytics tile, and a daily report's total). Keep short."

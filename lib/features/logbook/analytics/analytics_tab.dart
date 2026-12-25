@@ -19,9 +19,17 @@ import 'entry_editor.dart';
 /// tapping one of those charts just that item or setlist, and its pencil
 /// corrects or removes it.
 class AnalyticsTab extends StatefulWidget {
-  const AnalyticsTab({required this.logs, this.editable = false, super.key});
+  const AnalyticsTab({
+    required this.logs,
+    this.streak,
+    this.editable = false,
+    super.key,
+  });
 
   final List<DayLog> logs;
+
+  /// Days practiced in a row, whatever is being charted; null hides it.
+  final PracticeStreak? streak;
 
   /// The entries are the player's own ([PracticeLog]), to correct here.
   final bool editable;
@@ -137,6 +145,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
               l.exactTotal(_subject, _measure, id: _focus?.id),
           ],
           measure: _measure,
+          streak: widget.streak,
         ),
         const SizedBox(height: 16),
         LogbookPanel(
