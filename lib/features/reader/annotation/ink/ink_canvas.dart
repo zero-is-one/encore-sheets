@@ -210,10 +210,13 @@ class _InkCanvasState extends State<InkCanvas> {
   Offset _frac(Offset local, Size size) =>
       Offset(local.dx / size.width, local.dy / size.height);
 
+  /// A stylus, by its tip or its eraser end.
+  static bool _byStylus(PointerEvent e) =>
+      e.kind == PointerDeviceKind.stylus ||
+      e.kind == PointerDeviceKind.invertedStylus;
+
   bool _accepts(PointerEvent e) {
-    final stylus =
-        e.kind == PointerDeviceKind.stylus ||
-        e.kind == PointerDeviceKind.invertedStylus;
+    final stylus = _byStylus(e);
     if (stylus) InkCanvas.stylusSeen = true;
     if (!stylus &&
         e.kind == PointerDeviceKind.touch &&
@@ -265,7 +268,7 @@ class _InkCanvasState extends State<InkCanvas> {
       }
       _pointer = e.pointer;
       _downAt = e.timeStamp;
-      _stylus = e.kind == PointerDeviceKind.stylus;
+      _stylus = _byStylus(e);
       _finishOnUp = true;
       return;
     }
@@ -274,7 +277,7 @@ class _InkCanvasState extends State<InkCanvas> {
     _pointer = e.pointer;
     _downAt = e.timeStamp;
     _pressedAt = e.position;
-    _stylus = e.kind == PointerDeviceKind.stylus;
+    _stylus = _byStylus(e);
     if (_stylus) {
       _s.stylusDown = true;
       _s.onStylusDown?.call();
@@ -353,7 +356,7 @@ class _InkCanvasState extends State<InkCanvas> {
     _touches.remove(e.pointer);
     _s.touches.up(e);
     _dropOutdatedResize();
-    if (e.kind == PointerDeviceKind.stylus) _s.stylusDown = false;
+    if (_byStylus(e)) _s.stylusDown = false;
     final cancelled = e is PointerCancelEvent;
     if (e.pointer == _droppedStylus) {
       _droppedStylus = null;

@@ -134,6 +134,31 @@ void main() {
     }
   });
 
+  testWidgets('a palm landing after the eraser end does not stop it', (
+    tester,
+  ) async {
+    ink.add(0, _line(0.5));
+    var downs = 0, ups = 0;
+    s
+      ..onStylusDown = (() => downs++)
+      ..onStylusUp = (() => ups++);
+    final r = await pump(tester);
+    final pen = await tester.createGesture(
+      kind: PointerDeviceKind.invertedStylus,
+    );
+    await pen.down(r.center);
+    expect((s.stylusDown, downs), (true, 1));
+    final palm = await tester.startGesture(r.center + const Offset(80, 120));
+    await pen.moveBy(const Offset(40, 0));
+    await pen.up();
+    await tester.pump();
+    expect((s.stylusDown, ups), (false, 1));
+    // Rubbed out in the middle: two ends are left.
+    expect(ink.on(0), hasLength(2));
+    await palm.up();
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   group('pasting', () {
     setUp(() {
       s

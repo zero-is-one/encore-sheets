@@ -69,7 +69,8 @@ extension _Taps on ScoreViewState {
           _countFinger(e, 1);
           _fingerDown(e);
           // Settings › Stylus › Start marking up on touch.
-          if (e.kind == PointerDeviceKind.stylus &&
+          if ((e.kind == PointerDeviceKind.stylus ||
+                  e.kind == PointerDeviceKind.invertedStylus) &&
               widget.enabled &&
               !widget.performing &&
               StylusPrefs.shared.startOnTouch) {

@@ -61,6 +61,7 @@ void main() {
     ScoreLayout layout = const ScoreLayout(),
     List<ReflowZone>? reflow,
     Rect? crop,
+    VoidCallback? onStylusMarkup,
   }) => LocalizedApp(
     home: ScoreView(
       key: key,
@@ -81,6 +82,7 @@ void main() {
       onPageChanged: pages.add,
       onToggleControls: () {},
       onAnnotate: () {},
+      onStylusMarkup: onStylusMarkup,
     ),
   );
 
@@ -280,5 +282,24 @@ void main() {
     expect(scale, closeTo(6, 0.01));
     // Room to zoom in from there: a pinch doesn't drop it smaller.
     expect(zoom.maxScale, greaterThan(scale));
+  });
+
+  testWidgets('the stylus starts markup with either end', (tester) async {
+    size(tester, const Size(800, 600));
+    var started = 0;
+    await tester.pumpWidget(
+      view(_Document(3, 600, 800), onStylusMarkup: () => started++),
+    );
+    await tester.pumpAndSettle();
+    for (final kind in [
+      PointerDeviceKind.stylus,
+      PointerDeviceKind.invertedStylus,
+    ]) {
+      started = 0;
+      final pen = await tester.startGesture(const Offset(400, 300), kind: kind);
+      await pen.up();
+      await tester.pumpAndSettle();
+      expect(started, 1);
+    }
   });
 }
