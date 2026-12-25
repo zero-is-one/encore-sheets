@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/import/job/import_fingerprints.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -127,6 +128,29 @@ void main() {
       await d.sync();
       expect(d.score.composer, 'Bach', reason: name);
     }
+  });
+
+  test('the import still knows it by the uid of the other device', () async {
+    await d.on('a');
+    final uid = (await d.import()).uid;
+    await d.sync();
+    await d.on('b');
+    final mine = await d.import();
+    expect(mine.uid, isNot(uid));
+    ImportFingerprints(d.lib).remember('picked', mine, made: 'joined');
+    await d.sync();
+    expect(d.score.uid, uid);
+    // Its pages aren't those of the file any more.
+    await d.repage(d.score, Devices.music(200));
+    final known = ImportFingerprints(d.lib);
+    expect(known.known('picked')?.id, d.score.id);
+    expect(known.madePdf('picked', d.score), 'joined');
+    expect(known.remembered, {uid, 'joined'});
+    expect(AppStorage.read('import-sources'), {
+      'picked': uid,
+      'picked pdf': 'joined',
+      'picked pdf $uid': 'joined',
+    });
   });
 
   for (final delete in [false, true]) {

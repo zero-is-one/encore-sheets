@@ -109,12 +109,29 @@ extension LibrarySync on Library {
     _toSetlistTrash([l], at.toLocal(), arrivedAt: DateTime.now());
   }
 
+  /// Score [from] is now [to] in what the imports remember of the files they
+  /// read (`ImportFingerprints`), which has uids in its keys too.
+  static void _renameImported(String from, String to) {
+    const doc = 'import-sources';
+    final was = AppStorage.read(doc);
+    if (was == null) return;
+    bool names(String key) => key.endsWith(' $from');
+    if (!was.containsValue(from) && !was.keys.any(names)) return;
+    String renamed(String key) =>
+        names(key) ? '${key.substring(0, key.length - from.length)}$to' : key;
+    AppStorage.write(doc, {
+      for (final MapEntry(:key, :value) in was.entries)
+        renamed(key): value == from ? to : value,
+    });
+  }
+
   /// Score [from] takes uid [to] (the same piece the other side knows by
   /// that uid). Items made from it follow, and setlist slots waiting for it.
   void renameScoreUid(String from, String to) {
     if (from == to) return;
     EarlierVersions.shared.renameUid(from, to);
     PdfSources.shared.renameUid(from, to);
+    _renameImported(from, to);
     Setlist renamed(Setlist l) => !l.waiting.containsValue(from)
         ? l
         : l.copyWith(
