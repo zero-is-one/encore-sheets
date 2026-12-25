@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/library/pdf_sources.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -175,7 +176,7 @@ class _CloudBrowserState extends State<CloudBrowser> {
         });
       }
     }
-    if (mounted) Navigator.of(context).pop(out);
+    if (mounted) closeOwnRoute(context, out);
   }
 
   @override

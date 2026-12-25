@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_work.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/own_route.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -71,7 +72,7 @@ class _ImportRunViewState extends State<ImportRunView> {
     if (!mounted) return;
     _cancelled |= r.cancelled;
     final quiet = r.problems.isEmpty && !r.cancelled && r.total == 1;
-    if (first && quiet) return Navigator.of(context).pop(r);
+    if (first && quiet) return closeOwnRoute(context, r);
     setState(
       () => _report = ImportReport(
         [

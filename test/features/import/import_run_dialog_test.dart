@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/features/import/import_options.dart';
 import 'package:encore_sheets/features/import/job/import_job.dart';
@@ -51,6 +53,24 @@ class _Book extends ImportJob {
       ImportReport([ImportOutcome(units.single.name, leftOut: 2)], total: 1);
 }
 
+/// One file, added once [finish] says so.
+class _Slow extends ImportJob {
+  _Slow()
+    : super(
+        [ImportUnit(ImportKind.pdf, const [], name: 'a.pdf')],
+        const ImportOptions(),
+        library: Library.sample(),
+      );
+
+  final finish = Completer<void>();
+
+  @override
+  Future<ImportReport> run() async {
+    await finish.future;
+    return ImportReport([ImportOutcome(units.single.name)], total: 1);
+  }
+}
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -74,6 +94,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Retry failed'), findsNothing);
     expect(find.text(stopped), findsOneWidget);
+  });
+
+  testWidgets('done under another dialog, it closes itself, not that one', (
+    tester,
+  ) async {
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    final job = _Slow();
+    ImportReport? report;
+    unawaited(
+      runImportDialog(
+        nav.currentContext!,
+        job,
+      ).then((r) => report = r, onError: (Object _) {}),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    // Another file's Import Settings.
+    unawaited(
+      showDialog<void>(
+        context: nav.currentContext!,
+        builder: (_) => const Dialog(child: Text('settings')),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    job.finish.complete();
+    await tester.pumpAndSettle();
+    expect(report?.total, 1);
+    expect(find.text('settings'), findsOneWidget);
+    expect(find.byType(ImportRunView, skipOffstage: false), findsNothing);
+    nav.currentState!.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
   });
 
   testWidgets('says how many tunes of a book were left out', (tester) async {
