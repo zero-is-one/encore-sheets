@@ -292,6 +292,24 @@ void main() {
     expect(a.takes.single.name, 'Two');
   });
 
+  test('a loop kept from audio together is found one after another', () {
+    // Recording 2 (0:58), before Gould (3:05).
+    final a = tools().audio..moveSource(2, 0);
+    a.toggleTick(a.sources.first);
+    expect(a.playing.map((s) => s.name), ['Recording 2', 'Gould 1981']);
+    a.player.makeLoop(const Duration(seconds: 90), const Duration(seconds: 95));
+    a.keepLoop('Loop 1');
+    final kept = a.loopsHere.single;
+    a.setInOrder(true);
+    expect(a.player.loopA, const Duration(seconds: 58 + 90));
+    expect(a.isLooping(kept), isTrue);
+    a.player.clearLoop();
+    a.useLoop(kept);
+    expect(a.player.now.voices.single.name, 'Gould 1981');
+    expect(a.player.loopA, const Duration(seconds: 58 + 90));
+    a.player.pause();
+  });
+
   test('settings stay put when another source loads', () {
     final t = tools();
     t.track

@@ -99,6 +99,34 @@ void main() {
     expect(t.position, const Duration(seconds: 50));
   });
 
+  test('one after another, the loop stays in the audio it was in', () {
+    AudioVoice voice(String name, int seconds) => AudioVoice(
+      key: name,
+      name: name,
+      length: Duration(seconds: seconds),
+    );
+    final voices = [voice('short', 90), voice('long', 200)];
+    final t = AudioTrack()
+      ..setVoices(voices)
+      ..makeLoop(const Duration(seconds: 150), const Duration(seconds: 160))
+      ..seek(const Duration(seconds: 152))
+      ..setVoices(voices, inOrder: true);
+    addTearDown(t.dispose);
+    expect(t.name, 'long');
+    expect(t.position, const Duration(seconds: 90 + 152));
+    expect(t.loopA, const Duration(seconds: 90 + 150));
+    expect(t.loopB, const Duration(seconds: 90 + 160));
+    // One that begins while both sound, too.
+    t
+      ..setVoices(voices)
+      ..makeLoop(const Duration(seconds: 80), const Duration(seconds: 100))
+      ..seek(const Duration(seconds: 85))
+      ..setVoices(voices, inOrder: true);
+    expect(t.position, const Duration(seconds: 90 + 85));
+    expect(t.loopA, const Duration(seconds: 90 + 80));
+    expect(t.loopB, const Duration(seconds: 90 + 100));
+  });
+
   test('switching the loop off keeps its points; skip back follows it', () {
     final t = track()
       ..makeLoop(const Duration(seconds: 12), const Duration(seconds: 82))

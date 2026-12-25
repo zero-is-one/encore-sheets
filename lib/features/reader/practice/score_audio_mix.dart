@@ -120,6 +120,23 @@ extension ScoreAudioMix on ScoreAudio {
   /// doesn't have it, or not all of it.
   (Duration, Duration)? placeOf(SavedLoop l) {
     final steps = player.steps;
+    // Kept while all of it played together: now it's in any one of them that
+    // sounds from its start to its end.
+    if (!l.inOrder && l.keys.length > 1 && player.inOrder) {
+      final here = {for (final s in steps) s.voices.first.key};
+      if (!here.containsAll(l.keys)) return null;
+      final from = l.a + (starts[l.keys.first] ?? Duration.zero);
+      for (final key in l.keys) {
+        final a = from - (starts[key] ?? Duration.zero);
+        final b = a + (l.b - l.a);
+        for (final s in steps) {
+          final v = s.voices.first;
+          if (v.key != key || a < Duration.zero || b > v.length) continue;
+          return (s.timeOf(v, a), s.timeOf(v, b));
+        }
+      }
+      return null;
+    }
     final i = steps.indexWhere(
       (s) => s.voices.any((v) => v.key == l.keys.first),
     );

@@ -138,9 +138,25 @@ extension AudioTrackVoices on AudioTrack {
     } else if (_voices.isNotEmpty) {
       _steps.add(AudioStep(Duration.zero, _voices));
     }
-    if (here != null) position = _clamp(_timeOf(here) ?? Duration.zero);
+    // Followed in audio that has all of the loop, if any does: the others
+    // are over before its end, or begin after its start.
+    final loops = {
+      for (final (v, local) in from ?? const <(AudioVoice, Duration)>[])
+        if (_within(v, local)) v,
+    };
+    final all = to
+        ?.where(
+          (s) => loops.contains(s.$1) && _within(s.$1, s.$2, ending: true),
+        )
+        .map((s) => s.$1)
+        .where((v) => _voices.contains(v))
+        .firstOrNull;
+    if (here != null) {
+      position = _clamp(_timeOf(here, best: all) ?? Duration.zero);
+    }
     if (a == null || b == null || from == null || to == null) return;
-    final (newA, newB) = (_timeOf(from), _timeOf(to));
+    final newA = _timeOf(from, best: all);
+    final newB = _timeOf(to, best: all, ending: true);
     final fits =
         newA != null &&
         newB != null &&
@@ -162,13 +178,28 @@ extension AudioTrackVoices on AudioTrack {
     return [for (final v in step.voices) (v, step.within(v, t))];
   }
 
-  Duration? _timeOf(_Spot spot) {
+  /// Whether [v] sounds at [local] in its own time.
+  static bool _within(AudioVoice v, Duration local, {bool ending = false}) =>
+      ending
+      ? local > Duration.zero && local <= v.length
+      : local >= Duration.zero && local < v.length;
+
+  /// Where [spot] is on the time line now, by audio that sounds there: by
+  /// [best] if that does. Only with none by any that's still here.
+  Duration? _timeOf(_Spot spot, {AudioVoice? best, bool ending = false}) {
+    Duration? found;
+    var rank = 0;
     for (final (v, local) in spot) {
-      for (final s in _steps) {
-        if (s.voices.contains(v)) return s.timeOf(v, local);
-      }
+      final step = _steps.where((s) => s.voices.contains(v)).firstOrNull;
+      if (step == null) continue;
+      final r = !_within(v, local, ending: ending)
+          ? 1
+          : v == best
+          ? 3
+          : 2;
+      if (r > rank) (found, rank) = (step.timeOf(v, local), r);
     }
-    return null;
+    return found;
   }
 
   /// The next step after [step] with something to play.
