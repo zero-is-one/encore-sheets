@@ -70,47 +70,64 @@ List<int?> matchedPages({
     if (i - shift >= 0 && i - shift < old) i - shift else null,
 ];
 
-/// How many of [score]'s pages with something on them have no page in a
-/// new PDF matched as [order].
+/// How many of [score]'s pages have something on them that
+/// [replaceScorePdf] drops, for a new PDF matched as [order].
 int markedPagesLost(Score score, List<int?> order) {
-  final kept = {...order.nonNulls};
-  final marked = {
-    ..._markedPages(score),
-    // Its pieces have pages of their own, counted from where they start.
-    for (final piece in Library.shared.itemsOf(score))
-      for (final p in _markedPages(piece))
-        if (p < piece.pages) piece.from + p,
-    // Those in the Trash too, but for one that loses all its pages: it stays
-    // as it was ([syncBookmarkItems]).
-    for (final piece in Library.shared.trashedItemsOf(score))
-      if (movedRange(piece.from, piece.to, order) != null)
-        for (final p in _markedPages(piece))
-          if (p < piece.pages) piece.from + p,
-  };
-  return marked.where((p) => !kept.contains(p)).length;
+  final lost = _lostPages(score, order, order);
+  for (final piece in [
+    ...Library.shared.itemsOf(score),
+    ...Library.shared.trashedItemsOf(score),
+  ]) {
+    // One that loses all its pages stays as it was, in the Trash.
+    final move = pieceMove(piece, order, score.pages);
+    if (move == null) continue;
+    final (:own, :shown, :most, from: _, to: _) = move;
+    Set<int> stored() => storedPages(piece.id, measured: false);
+    if (!pieceMoves(own, most, stored)) continue;
+    // A piece's pages are counted from its start. Those it doesn't show
+    // ([pieceOrder]) go around the book's end.
+    lost.addAll([
+      for (final p in _lostPages(piece, own, shown))
+        (piece.from + p) % score.pages,
+    ]);
+  }
+  return lost.length;
 }
 
-/// The pages [score] itself has something on.
-Set<int> _markedPages(Score score) {
+/// The pages [score] itself has something on that goes when its pages are
+/// moved as [order], and its audio's page turns as [cues].
+Set<int> _lostPages(Score score, List<int?> order, List<int?> cues) {
   final ink = ScoreInk.of(score.id);
   final marks = ScoreMarks.of(score.id);
-  return {
+  final marked = {
     for (final MapEntry(:key, :value) in ink.pages.entries)
       // Ink on a deleted layer is kept for its undo only.
       if (value.any((i) => ink.layerById(i.layer) != null)) key,
-    for (final b in marks.bookmarks) b.start,
     for (final b in marks.buttons) b.page,
     for (final l in marks.links) ...[l.from, l.to],
     for (final n in marks.notes) ?n.page,
     for (final p in marks.pastes) ...[p.from, p.page],
     for (final c in marks.cuts) c.page,
+    ...marks.splits.keys,
+    ...marks.noStops,
+  };
+  return {
+    ...marked.difference({...order}),
+    // A bookmark stays as long as one of its pages does.
+    for (final b in marks.bookmarks)
+      if (movedRange(b.start, b.last, order) == null) b.start,
+    ...PracticeCues.pagesOf(score.id).difference({...cues}),
   };
 }
 
-/// Whether [score], or a piece made from it, has pages cropped or
-/// straightened.
+/// Whether [score], or a piece made from it (in the Trash too), has pages
+/// cropped or straightened.
 bool hasCrops(Score score) =>
-    [score, ...Library.shared.itemsOf(score)].any((s) {
+    [
+      score,
+      ...Library.shared.itemsOf(score),
+      ...Library.shared.trashedItemsOf(score),
+    ].any((s) {
       final marks = ScoreMarks.of(s.id);
       return marks.crops.isNotEmpty || marks.angles.isNotEmpty;
     });

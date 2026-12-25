@@ -123,20 +123,18 @@ void _moveTrashed(
   final changed = <Score>[];
   for (final item in Library.shared.trashedItemsOf(book)) {
     if (live.contains(item.uid)) continue;
-    final at = movedRange(item.from, item.to, order);
-    if (at == null) continue;
-    final shown = pieceOrder(order, at.start, item.from);
-    final own = pieceOrder(order, at.start, item.from, count: had);
+    final move = pieceMove(item, order, had);
+    if (move == null) continue;
+    final (:from, :to, :shown, :own, :most) = move;
     openers[item.uid] = pageMove(shown);
-    final pages = at.end - at.start + 1;
-    final most = math.max(pages, item.pages);
     if (movePiecePages(item.id, own, most, cues: shown) ||
-        at != (start: item.from, end: item.to)) {
+        from != item.from ||
+        to != item.to) {
       changed.add(
         item.copyWith(
-          from: at.start,
-          to: at.end,
-          pages: pages,
+          from: from,
+          to: to,
+          pages: to - from + 1,
           annotated: !ScoreInk.of(item.id).isEmpty,
         ),
       );

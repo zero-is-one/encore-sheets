@@ -12,6 +12,7 @@ import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_source.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/practice/practice_cues.dart';
 import 'package:encore_sheets/features/reader/score_details/file/file_text.dart';
 import 'package:encore_sheets/features/reader/score_details/file/replace_pdf.dart';
 import 'package:encore_sheets/features/trash/earlier_version_actions.dart';
@@ -264,6 +265,11 @@ void main() {
         ..bookmarks.clear()
         ..changed();
       expect(Library.shared.isTrashed(piece), isTrue);
+      expect(hasCrops(s), isFalse);
+      ScoreMarks.of(piece)
+        ..crops[0] = const Rect.fromLTWH(0.1, 0.1, 0.8, 0.8)
+        ..changed();
+      expect(hasCrops(s), isTrue);
       File(Library.pathOf(s)!).deleteSync();
       Library.invalidateFiles();
 
@@ -279,6 +285,101 @@ void main() {
         reason: '$pages pages',
       );
     }
+  });
+
+  test('counts the ink lost on pages a piece no longer shows', () async {
+    // The ink is on the book's page [ink] (0-based), which the piece showed
+    // before it was cut down to pages 2 and 3.
+    for (final (ink, pages, shift, lost) in [
+      (3, 4, 1, 1),
+      (3, 4, 0, 0),
+      (3, 3, 0, 1),
+      (0, 4, -1, 1),
+      (0, 5, 1, 0),
+      // Too short to have a page for it: left where it was.
+      (0, 3, -1, 0),
+      // The piece loses its pages: it goes to the Trash with all its ink.
+      (3, 2, 2, 0),
+    ]) {
+      for (final trashed in [false, true]) {
+        final reason = 'page $ink, $pages by $shift, in the Trash: $trashed';
+        final s = await added(4);
+        final marks = ScoreMarks.of(s.id)
+          ..bookmarks.add(
+            Bookmark(
+              title: 'Trio',
+              start: 0,
+              end: 3,
+              color: const Color(0xFFF5B841),
+              ownItem: true,
+            ),
+          )
+          ..changed();
+        final uid = marks.bookmarks.single.item;
+        final piece = ScoreInk.of(Library.shared.scoreByUid(uid)!.id)
+          ..add(
+            ink,
+            const InkItem(
+              kind: InkKind.pen,
+              layer: 0,
+              color: Color(0xFF111111),
+              width: 2,
+              points: [Offset(0.1, 0.1), Offset(0.2, 0.2)],
+            ),
+          );
+        marks.bookmarks.single
+          ..start = 1
+          ..end = 2;
+        marks.changed();
+        if (trashed) {
+          marks
+            ..bookmarks.clear()
+            ..changed();
+        }
+        int left() => piece.pages.values.expand((items) => items).length;
+        expect(left(), 1, reason: reason);
+        File(Library.pathOf(s)!).deleteSync();
+        Library.invalidateFiles();
+
+        final order = matchedPages(old: 4, pages: pages, shift: shift);
+        // Its bookmark, if that goes, is lost with its first page.
+        final bookmarks = marks.bookmarks.length;
+        final count = markedPagesLost(s, order);
+        expect(
+          await replaceScorePdf(s, await choice(pages), shift: shift),
+          isNull,
+        );
+        expect(left(), 1 - lost, reason: reason);
+        expect(
+          count,
+          lost + bookmarks - marks.bookmarks.length,
+          reason: reason,
+        );
+      }
+    }
+  });
+
+  test('counts what else is set for a page, but not a kept bookmark', () async {
+    final s = await added(4);
+    ScoreMarks.of(s.id)
+      ..bookmarks.add(bookmark(0)..end = 1)
+      ..splits[0] = 0.3
+      ..noStops.add(2)
+      ..changed();
+    AppStorage.write('practice/${s.id}', <String, Object?>{});
+    PracticeCues.restore(s.id, {
+      'take:a.m4a': [
+        {'page': 4, 'ms': 1000},
+      ],
+    });
+    int lost(int pages, int shift) =>
+        markedPagesLost(s, matchedPages(old: 4, pages: pages, shift: shift));
+    expect(lost(4, 0), 0);
+    expect(lost(3, 0), 1);
+    expect(lost(2, 0), 2);
+    expect(lost(3, -1), 1);
+    // The bookmark goes too, from the page with the split.
+    expect(lost(2, -2), 1);
   });
 
   test('a PDF that went missing can be replaced', () async {
