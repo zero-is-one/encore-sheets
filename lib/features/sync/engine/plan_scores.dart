@@ -92,6 +92,8 @@ extension on Planner {
     if (x['name'] != y['name'] || x['ms'] != y['ms']) return (a, b);
     final (whole, lacks) = lacksFile(x) ? (y, a) : (x, b);
     final h = whole['h'];
+    final known = (lacks.items[trackItem]! as Map)['h'] as String? ?? '';
+    if (known.isNotEmpty && known != h) return (a, b);
     Map<String, Object?> told(Object? v, String key) => {
       ...(v! as Map).cast<String, Object?>(),
       key: h,

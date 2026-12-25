@@ -378,6 +378,34 @@ void main() {
     expect(rounds(40), rounds(4));
   });
 
+  test('a lost recording gives nothing to another of its name and length', () {
+    Map<String, Object?> take(String file, String key, int turn) => {
+      'name': 'Take 1',
+      'ms': 9,
+      'volume': turn / 10,
+      key: FileRef(hash: file, size: 1).toJson(),
+      'cues': [
+        {'page': 2, 'at': turn, 'of': file},
+      ],
+    };
+    SideScore piece(Map<String, Object?> data, int at) => score(
+      'a',
+      times: {ScoreSection.audio: at},
+      parts: {ScoreSection.audio: data},
+    );
+    final r = sync(
+      snap([piece(take('x', 'file', 5), 1)]),
+      snap([piece(take('y', 'missing', 7), 9)]),
+      folder: true,
+    );
+    for (final side in [r.here, r.there]) {
+      final data = side.scores['a']!.sections[ScoreSection.audio]!.data! as Map;
+      expect(FileRef.inData(data, 'file')?.hash, 'x');
+      expect(data['volume'], 0.5);
+      expect(((data['cues'] as List).single as Map)['at'], 5);
+    }
+  });
+
   test('a plan survives the wire', () {
     final p = plan(snap([score('a')]), snap([]));
     final back = SidePlan.fromJson(p.there.toJson());
