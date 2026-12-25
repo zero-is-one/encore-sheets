@@ -77,6 +77,7 @@ void turnScoreInk(
   }
   // Undone, a step would put back ink as it was before the turn.
   ink
+    ..aspectOf = null
     ..forgetSteps()
     ..saveLayers();
 }
