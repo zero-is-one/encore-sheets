@@ -59,9 +59,6 @@ abstract final class SectionStamper {
     }
   }
 
-  /// Whether [quietlySync] is running.
-  static bool get isQuiet => _quiet > 0;
-
   /// A document is about to be saved: dated when it lands, unless sync
   /// is writing it.
   static void _written(String name) {

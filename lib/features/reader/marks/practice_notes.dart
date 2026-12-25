@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/storage/edit_hold.dart';
 import '../../../core/theme/sticky_colors.dart';
 import 'three_way.dart';
 
@@ -64,7 +65,11 @@ mixin ScoreNotes on ChangeNotifier {
   /// A note's words are being typed: [notesChanged] once they pause.
   void noteTyped() {
     _typed?.cancel();
-    _typed = Timer(const Duration(milliseconds: 600), notesChanged);
+    _typed = Timer(
+      const Duration(milliseconds: 600),
+      // Not over what a sync is writing: once it's done.
+      () => EditHold.on ? noteTyped() : notesChanged(),
+    );
   }
 
   /// Words are being typed and not saved yet.

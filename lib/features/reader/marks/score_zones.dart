@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
-import '../../../core/storage/edit_hold.dart';
 import '../../sync/local/section_stamper.dart';
 import 'page_analysis.dart';
 
@@ -111,8 +110,6 @@ mixin ScoreZones on ChangeNotifier {
         notifyListeners();
       }
     } finally {
-      // A sync may be writing other marks, for other pages: these go then.
-      if (EditHold.on) await EditHold.over;
       if (search == _zoneSearches) {
         endZoneSearch();
         // Found by looking, they're no edit: dated, they'd win over marks

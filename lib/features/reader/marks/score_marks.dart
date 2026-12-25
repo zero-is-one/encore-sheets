@@ -9,7 +9,6 @@ import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/edit_hold.dart';
 import '../../../core/unsaved_work.dart';
 import '../../../core/window_mode.dart';
-import '../../sync/local/section_stamper.dart';
 import '../score_view/score_layout.dart';
 import 'bookmark.dart';
 import 'bookmark_import.dart';
@@ -75,16 +74,10 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
 
   /// The app is closing or going to the background: saves the notes being
   /// typed and zooms that wait a moment to be. Their timers still run, for
-  /// what listens. While a sync writes, they're saved once it's done; null:
-  /// nothing to wait for ([UnsavedWork.savers]).
+  /// what listens. Null: nothing to wait for ([UnsavedWork.savers]).
   static Future<bool>? saveWaiting() {
-    final waiting = loaded.where((m) => m.typing || m._zoomSave != null);
-    if (waiting.isEmpty) return null;
-    if (EditHold.on) {
-      return EditHold.over.then((_) => saveWaiting() ?? Future.value(true));
-    }
-    for (final m in waiting) {
-      m.saveMarks();
+    for (final m in loaded) {
+      if (m.typing || m._zoomSave != null) m.saveMarks();
     }
     return null;
   }
@@ -419,6 +412,8 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   void zoomed() {
     _zoomSave?.cancel();
     _zoomSave = Timer(const Duration(milliseconds: 600), () {
+      // Not over what a sync is writing: once it's done.
+      if (EditHold.on) return zoomed();
       _zoomSave = null;
       saveMarks();
     });
@@ -429,9 +424,6 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
     if (_dropped) return;
     // The main app saves a score window's.
     if (WindowMode.scoreWindow) return;
-    // Not over what a sync is writing, and maybe for other pages: once it's
-    // done, with what it brought ([clearCache]).
-    if (EditHold.on && !SectionStamper.isQuiet) return zoomed();
     AppStorage.write('marks/$id', saved = marksToJson(this));
     onSaved?.call(this);
   }

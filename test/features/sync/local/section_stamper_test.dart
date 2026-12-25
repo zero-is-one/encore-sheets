@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
-import 'package:encore_sheets/core/storage/edit_hold.dart';
 import 'package:encore_sheets/features/reader/marks/button_score.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/marks/score_openers.dart';
@@ -119,26 +118,8 @@ void main() {
     final doc = await PdfDocument.openData(await pages.save());
     addTearDown(doc.dispose);
     final s = Library.shared.scores.first;
-    var marks = ScoreMarks.of(s.id);
+    final marks = ScoreMarks.of(s.id);
     final before = at(s.id, ScoreSection.details);
-    // Those found as a sync writes marks don't go over them.
-    final searched = await EditHold.run(() async {
-      final search = marks.detectZones(doc);
-      SectionStamper.writeSynced('marks/${s.id}', {
-        'splits': {'0': 0.4},
-      });
-      while (marks.findingZones) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
-      await pumpEventQueue();
-      ScoreMarks.clearCache();
-      return (search,);
-    });
-    await searched.$1;
-    await AppStorage.flush();
-    expect(AppStorage.read('marks/${s.id}')!.keys, ['splits']);
-
-    marks = ScoreMarks.of(s.id);
     await marks.detectZones(doc);
     await AppStorage.flush();
     final saved = AppStorage.read('marks/${s.id}')!['zones']! as Map;
