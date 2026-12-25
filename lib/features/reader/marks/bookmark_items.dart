@@ -174,10 +174,12 @@ void adoptStrayPieces(Score score) {
   if (strayPieces(score, marks).isNotEmpty) marks.changed();
 }
 
-/// Whether a piece in the library isn't as its bookmark in [marks] says: it
-/// was in the Trash while that was edited.
+/// Whether a piece in the library isn't as its bookmark in [marks] says, or
+/// was never made: it or its book was in the Trash while that was edited.
 bool piecesBehind(ScoreMarks marks) => marks.bookmarks.any((b) {
-  final item = b.ownItem ? liveItemOf(b) : null;
+  if (!b.ownItem) return false;
+  if (b.item.isEmpty) return true;
+  final item = liveItemOf(b);
   return item != null &&
       (item.title != b.title || item.from != b.start || item.to != b.last);
 });

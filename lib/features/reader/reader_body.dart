@@ -36,6 +36,7 @@ extension _Body on _ReaderScreenState {
   /// with the title and pages those have now ([syncBookmarkItems]).
   void _adoptPieces() {
     if (WindowMode.scoreWindow || _score.isItem) return;
+    if (Library.shared.isTrashed(_score.id)) return;
     final marks = _marks;
     if (strayPieces(_score, marks).isEmpty && !piecesBehind(marks)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) => marks.changed());

@@ -257,6 +257,17 @@ void main() {
     expect(lib.isTrashed(id), isFalse);
   });
 
+  test('a piece bookmarked while its book was in the Trash is made once '
+      'the book is recovered', () {
+    final lib = Library.shared;
+    lib.trashScores([bookId]);
+    final b = add('Naima', 1, 2);
+    expect(b.item, isEmpty);
+    recoverScore(bookId);
+    final piece = liveItemOf(b)!;
+    expect((piece.title, piece.from, piece.to), ('Naima', 1, 2));
+  });
+
   test('where the pages of a range went', () {
     ({int start, int end})? moved(List<int?> order) => movedRange(2, 4, order);
     expect(moved([0, 1, 2, 3, 4, 5]), (start: 2, end: 4));
