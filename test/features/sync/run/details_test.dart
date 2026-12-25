@@ -256,6 +256,39 @@ void main() {
     });
   }
 
+  test('a note being typed as its page moves goes with it', () async {
+    await d.on('a');
+    await d.import();
+    ScoreMarks.of(d.score.id)
+      ..notes.addAll([
+        PracticeNote(text: 'Loud', page: 0),
+        PracticeNote(text: 'Soft', page: 2),
+      ])
+      ..notesChanged();
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    await d.on('a');
+    final marks = ScoreMarks.of(d.score.id);
+    await d.repage(d.score, Devices.music(97), order: [1, 2]);
+    marks.remapPages([1, 2]);
+    await d.sync();
+
+    await d.on('b');
+    EditHold.settle = () async => ScoreMarks.of(d.score.id)
+      ..notes[1].text = 'Softer'
+      ..noteTyped();
+    addTearDown(() => EditHold.settle = null);
+    await d.sync();
+    expect(d.score.pages, 2);
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    final notes = AppStorage.read('marks/${d.score.id}')!['notes']! as List;
+    expect(
+      [for (final n in notes) ((n as Map)['text'], n['page'])],
+      [('Softer', 1)],
+    );
+  });
+
   test('a new tempo leaves the title and marks of another device', () async {
     await both(
       onA: rename,

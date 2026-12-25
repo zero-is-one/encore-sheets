@@ -1,9 +1,10 @@
 import 'dart:isolate';
-import 'dart:ui' show IsolateNameServer;
+import 'dart:ui' show Color, IsolateNameServer;
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/edit_hold.dart';
+import 'package:encore_sheets/core/window_mode.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/windows/score_window_link.dart';
 import 'package:encore_sheets/features/windows/window_edits.dart';
@@ -19,6 +20,122 @@ void main() {
     book = Library.shared.scores.first;
   });
   tearDown(ScoreWindowLink.close);
+
+  /// Sends [edit] while a sync deletes the first page of [book], which has
+  /// the marks [came] then.
+  Future<void> heldOver(
+    Map<String, Object?> edit,
+    void Function(ScoreMarks marks) came,
+  ) async {
+    ScoreWindowLink.listen();
+    final inbox = ReceivePort();
+    addTearDown(inbox.close);
+    await EditHold.run(() async {
+      IsolateNameServer.lookupPortByName(mainPortName)!
+          .send({...edit, 'uid': book.uid, 'seq': 1, 'inbox': inbox.sendPort});
+      await pumpEventQueue();
+      ScoreMarks.clearCache(
+        moved: {
+          book.id: [1, 2, 3],
+        },
+      );
+      came(ScoreMarks.of(book.id));
+    });
+    await pumpEventQueue();
+  }
+
+  test('held notes go to the pages theirs are now', () async {
+    Map<String, Object?> note(String text, int? page) =>
+        PracticeNote(text: text, page: page).toJson();
+    await heldOver(
+      {
+        'type': WindowEdit.notes,
+        'was': [note('Gone', 0), note('Slow', 0), note('Soft', 2)],
+        'notes': [
+          note('Gone', 0),
+          note('Slower', 0),
+          note('Softer', 2),
+          note('New', 3),
+        ],
+      },
+      (marks) => marks.notes
+        ..clear()
+        ..add(PracticeNote(text: 'Soft', page: 1)),
+    );
+    expect([
+      for (final n in ScoreMarks.of(book.id).notes) (n.text, n.page),
+    ], unorderedEquals([('Slower', null), ('Softer', 1), ('New', 2)]));
+  });
+
+  test('held bookmarks go to the pages theirs are now', () async {
+    Map<String, Object?> mark(String title, int start, [int? end]) => {
+      'title': title,
+      'start': start,
+      'end': end,
+    };
+    await heldOver(
+      {
+        'type': WindowEdit.bookmarks,
+        'was': [mark('Gone', 0), mark('Coda', 2)],
+        'bookmarks': [
+          mark('Went', 0),
+          mark('End', 2),
+          mark('Part', 0, 1),
+          {...mark('Misty', 3, 3), 'ownItem': true},
+        ],
+        'songbook': [
+          {'index': 3, 'title': 'Misty', 'composer': 'Garner'},
+        ],
+      },
+      (marks) => marks.bookmarks
+        ..clear()
+        ..add(
+          Bookmark(title: 'Coda', start: 1, color: const Color(0xFFF59E0B)),
+        ),
+    );
+    final marks = ScoreMarks.of(book.id).bookmarks;
+    expect([
+      for (final b in marks) (b.title, b.start, b.end),
+    ], unorderedEquals([('End', 1, null), ('Part', 0, 0), ('Misty', 2, 2)]));
+    final item = marks.firstWhere((b) => b.title == 'Misty').item;
+    expect(Library.shared.scoreByUid(item)?.composer, 'Garner');
+  });
+
+  test('a window’s note being typed goes with its page', () async {
+    final main = ReceivePort();
+    final sent = <Map<Object?, Object?>>[];
+    main.listen((m) => sent.add(m as Map));
+    IsolateNameServer.removePortNameMapping(mainPortName);
+    IsolateNameServer.registerPortWithName(main.sendPort, mainPortName);
+    addTearDown(main.close);
+    final marks = ScoreMarks.of(book.id)..notes.clear();
+    marks.notes.add(PracticeNote(text: 'Soft', page: 2));
+    marks.saveMarks();
+    WindowMode.scoreWindow = true;
+    addTearDown(() => WindowMode.scoreWindow = false);
+    ScoreWindowLink.start();
+    addTearDown(ScoreWindowLink.stop);
+    await pumpEventQueue();
+    marks.notes.single.text = 'Softer';
+    marks.noteTyped();
+    (sent.first['inbox']! as SendPort).send({
+      'type': 'reread',
+      'moved': {
+        book.id: [1, 2, 3],
+      },
+    });
+    await pumpEventQueue();
+    marks.saveTyped();
+    await pumpEventQueue();
+    final edit = sent.firstWhere((m) => m['type'] == WindowEdit.notes);
+    Object? said(String key) {
+      final n = (edit[key]! as List).single as Map;
+      return (n['text'], n['page']);
+    }
+
+    expect(said('was'), ('Soft', 1));
+    expect(said('notes'), ('Softer', 1));
+  });
 
   test('a score a sync gives another uid takes the edits of a window that '
       'knows the old one', () async {

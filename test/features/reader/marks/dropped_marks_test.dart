@@ -94,9 +94,13 @@ void main() {
     expect(saved().splits, {0: 0.33});
   });
 
-  test('a zoom waits until a sync has written, however long', () async {
-    final old = ScoreMarks.of(id)..zooms[2] = const PageZoom(2, 0, 0);
-    old.zoomed();
+  test('zooms and typing wait until a sync has written, however '
+      'long', () async {
+    ScoreMarks.of(id)
+      ..zooms[2] = const PageZoom(2, 0, 0)
+      ..zoomed()
+      ..notes.add(PracticeNote(text: 'New'))
+      ..noteTyped();
     await EditHold.run(() async {
       AppStorage.write('marks/$id', {
         'splits': {'0': 0.33},
@@ -106,6 +110,7 @@ void main() {
     });
     await Future<void>.delayed(_wait);
     expect(saved().zooms.keys, [2]);
+    expect(texts(saved()), ['New']);
     expect(saved().splits, {0: 0.33});
   });
 

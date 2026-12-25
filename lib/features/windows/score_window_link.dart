@@ -89,8 +89,14 @@ abstract final class ScoreWindowLink {
       }
     };
     // After a sync or a restore, a window asks for the marks it holds.
-    ScoreMarks.onReread = () {
-      _tell({'type': 'reread'});
+    ScoreMarks.onReread = (moved) {
+      // The edits held so far are for the pages as they were.
+      for (final (i, (from, m)) in _held.indexed) {
+        if (moved[_scoreOf(from, m['uid'])?.id] case final order?) {
+          _held[i] = (from, movedEdit(m, order));
+        }
+      }
+      _tell({'type': 'reread', 'moved': moved});
       if (_windows.isNotEmpty) _tell(displayEdit());
     };
     DisplayModes.relay = () {
@@ -362,7 +368,16 @@ abstract final class ScoreWindowLink {
 
   /// The main app answered an edit (`seq`), or changed something itself.
   static void _answered(Map<Object?, Object?> m) {
-    if (m['type'] == 'reread') return ScoreMarks.loaded.forEach(_ask);
+    if (m['type'] == 'reread') {
+      final moved = m['moved']! as Map;
+      for (final marks in ScoreMarks.loaded) {
+        if (moved[marks.id] case final List<Object?> order) {
+          marks.followPages(order.cast());
+        }
+        _ask(marks);
+      }
+      return;
+    }
     if (m['type'] == 'handOver') {
       _sendTyped();
       _mainPort?.send({'type': 'handed', 'inbox': _inbox?.sendPort});

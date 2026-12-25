@@ -108,7 +108,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
       if (now != null || order != null) of(m.id)._takeOver(m, order);
       m._drop();
     }
-    onReread?.call();
+    onReread?.call(moved);
   }
 
   /// Forgets score [id]'s loaded marks: the score is gone, or its id is
@@ -148,11 +148,8 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   /// yet (notes being typed, zooms, a cut not pasted) is put in these, on
   /// the pages it's on now ([order], if they changed).
   void _takeOver(ScoreMarks old, List<int?>? order) {
+    if (order != null) old.followPages(order);
     final was = marksFromJson(id, old.saved ?? const {});
-    if (order != null) {
-      old._followPages(order);
-      was._followPages(order);
-    }
     takeOverNotes(old, was.notes);
     cutting = old.cutting;
     if (old._zoomSave == null) return;
@@ -170,10 +167,20 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
     zoomed();
   }
 
-  /// Moves what may not be saved yet along with its pages, without saving.
-  void _followPages(List<int?> order) {
+  /// Moves what may not be saved yet (notes, zooms) along with its pages,
+  /// also in what was [saved] of it, without saving. [order]: as in
+  /// [remapPages].
+  void followPages(List<int?> order) {
+    _follow(order);
+    if (saved case final was?) {
+      saved = marksToJson(marksFromJson(id, was).._follow(order));
+    }
+  }
+
+  void _follow(List<int?> order) {
     cutting = null;
-    final to = _newPages(order);
+    final to = newPages(order);
+    ScoreNotes.followPages(notes, to);
     for (final of in [zooms, landscapeZooms]) {
       final now = {for (final e in of.entries) ?to[e.key]: e.value};
       of
@@ -183,7 +190,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   }
 
   /// Where each old page is now, by [order] (as in [remapPages]).
-  static Map<int, int> _newPages(List<int?> order) {
+  static Map<int, int> newPages(List<int?> order) {
     final to = <int, int>{};
     for (final (i, from) in order.indexed) {
       if (from != null) to.putIfAbsent(from, () => i);
@@ -318,7 +325,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   void remapPages(List<int?> order, {int had = 0}) {
     pageChanges++;
     cutting = null;
-    final to = _newPages(order);
+    final to = newPages(order);
     bookmarks.removeWhere((b) {
       final range = movedRange(b.start, b.last, order);
       if (range == null) return true;
@@ -423,9 +430,9 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
 
   /// Told, for the score windows open (`ScoreWindowLink`): in the main app
   /// of marks saved, and of all loaded ones being read again
-  /// ([clearCache]); in a score window, of marks read.
+  /// ([clearCache], with its `moved`); in a score window, of marks read.
   static void Function(ScoreMarks marks)? onSaved;
-  static void Function()? onReread;
+  static void Function(Map<int, List<int?>> moved)? onReread;
   static void Function(ScoreMarks marks)? onRead;
 
   Timer? _zoomSave;
