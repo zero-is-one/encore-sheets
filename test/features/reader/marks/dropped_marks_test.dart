@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/edit_hold.dart';
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_json.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
@@ -113,6 +115,63 @@ void main() {
     expect(texts(saved()), ['New']);
     expect(saved().splits, {0: 0.33});
   });
+
+  for (final (what, act) in <(String, void Function(ScoreMarks m))>[
+    ('the app hides', (_) => unawaited(ScoreMarks.saveWaiting())),
+    ('the app closes', (_) => unawaited(UnsavedWork.saveAll())),
+    ('the note is done', (m) => m.notesChanged()),
+  ]) {
+    test('nothing goes over what a sync is writing as $what', () async {
+      final old = ScoreMarks.of(id)
+        ..notes.add(PracticeNote(text: 'Soft', page: 2));
+      old
+        ..saveMarks()
+        ..zooms[2] = const PageZoom(2, 0, 0)
+        ..zoomed()
+        ..notes.single.text = 'Mine'
+        ..noteTyped();
+      await EditHold.run(() async {
+        AppStorage.write('marks/$id', {
+          'notes': [
+            PracticeNote(text: 'Soft', page: 1).toJson(),
+            PracticeNote(text: 'Theirs').toJson(),
+          ],
+        });
+        act(old);
+        await AppStorage.flush();
+        expect(texts(saved()), ['Soft', 'Theirs']);
+        ScoreMarks.clearCache(
+          moved: {
+            id: [1, 2],
+          },
+        );
+      });
+      await Future<void>.delayed(_wait);
+      expect([
+        for (final n in saved().notes) (n.text, n.page),
+      ], unorderedEquals([('Mine', 1), ('Theirs', null)]));
+      expect(saved().zooms.keys, [1]);
+    });
+  }
+
+  test(
+    'closing the app waits for a sync that writes, to save a note',
+    () async {
+      final written = Completer<void>();
+      final sync = EditHold.run(() => written.future);
+      ScoreMarks.of(id)
+        ..notes.add(PracticeNote(text: 'Mine'))
+        ..noteTyped();
+      var closed = false;
+      final closing = UnsavedWork.saveAll().then((ok) => closed = ok);
+      await pumpEventQueue();
+      expect(closed, isFalse);
+      written.complete();
+      await sync;
+      expect(await closing, isTrue);
+      expect(texts(saved()), ['Mine']);
+    },
+  );
 
   test('marks sync left alone go on as they are', () async {
     final m = ScoreMarks.of(id)..notes.add(PracticeNote(text: 'New'));

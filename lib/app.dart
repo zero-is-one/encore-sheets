@@ -53,7 +53,8 @@ class _EncoreAppState extends State<EncoreApp> {
   );
 
   static void _save() {
-    ScoreMarks.saveWaiting();
+    // What waits for a sync that's writing is saved after it.
+    unawaited(ScoreMarks.saveWaiting()?.then((_) => AppStorage.flush()));
     unawaited(AppStorage.flush());
   }
 
