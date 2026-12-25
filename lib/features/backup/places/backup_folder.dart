@@ -407,7 +407,7 @@ class BackupFolder {
       for (final p in paths) ...?(await _read(p))?.files,
     ];
     for (final p in paths) {
-      await drive.delete(p);
+      await drive.deleteAll(p);
       _items.remove(p);
       _known.remove(p);
     }
@@ -443,7 +443,7 @@ class BackupFolder {
           !(i.modified?.isBefore(before) ?? false)) {
         continue;
       }
-      await drive.delete(i.path);
+      await drive.deleteAll(i.path);
       _items.remove(i.path);
     }
   }

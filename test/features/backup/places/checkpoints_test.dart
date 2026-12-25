@@ -142,6 +142,24 @@ void main() {
     expect(drive.files, isNot(contains(at)));
   });
 
+  test('a copy and its files go, also when they are there twice', () async {
+    final file = (path: 'scores/1.pdf', hash: 'a' * 40, size: 1);
+    drive.put(BackupFolder.fileAt(file.hash), 'x', DateTime(2020));
+    final copy = BackupCopy(
+      deviceId: 'a',
+      deviceName: 'a',
+      made: DateTime(2026, 12),
+      scores: 1,
+      setlists: 0,
+      files: [file],
+    );
+    await folder.open();
+    await folder.add(copy);
+    drive.twins.addAll(drive.files.keys);
+    await folder.remove([copy]);
+    expect(drive.files, isEmpty);
+  });
+
   test('leaves other devices, and names it can’t read, alone', () async {
     const odd = [
       'backups/a/2020.json',

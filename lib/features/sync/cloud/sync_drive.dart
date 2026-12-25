@@ -133,6 +133,12 @@ abstract class SyncDrive {
 
   Future<void> delete(String path);
 
+  /// Deletes every file at [path]: a service that keeps several of one name
+  /// (Google Drive) has a file twice when the answer to it was lost and it
+  /// was sent again. Only for names that say what's in them: another file
+  /// may have the same name.
+  Future<void> deleteAll(String path) => delete(path);
+
   /// Renames or moves [from] to [to].
   Future<void> move(String from, String to);
 }

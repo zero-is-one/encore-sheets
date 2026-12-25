@@ -327,8 +327,15 @@ class GoogleSyncDrive extends SyncDrive {
   Future<void> delete(String path) async {
     final f = await _find(path, files: false);
     if (f == null) return;
-    // With its twins, which would show in its place: a file sent again when
-    // the answer was lost is there twice. (A folder may hold other things.)
+    await _deleteId(f.j['id']! as String);
+    _forget(path);
+  }
+
+  @override
+  Future<void> deleteAll(String path) async {
+    final f = await _find(path, files: false);
+    if (f == null) return;
+    // (A folder may hold other things.)
     final all = GoogleDriveApi.isFolder(f.j)
         ? [f.j]
         : await _api.children(f.parent, name: _segs(path).last, folders: false);

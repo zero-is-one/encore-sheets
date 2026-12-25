@@ -230,7 +230,7 @@ Future<SavedCopy?> uploadBackup({
             }
             if (changed()) {
               // Edited while it uploaded: that content isn't this hash's.
-              await folder.drive.delete(at);
+              await folder.drive.deleteAll(at);
               throw LibraryChanged(f.path);
             }
           }

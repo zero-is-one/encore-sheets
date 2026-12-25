@@ -10,6 +10,9 @@ import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
 class MemoryDrive extends SyncDrive {
   final files = <String, ({Uint8List bytes, DateTime at})>{};
 
+  /// Paths with a second file of the same name, as Google Drive allows.
+  final twins = <String>{};
+
   /// Paths written, in order.
   final uploads = <String>[];
 
@@ -117,7 +120,15 @@ class MemoryDrive extends SyncDrive {
       write(path, await source.readAsBytes());
 
   @override
-  Future<void> delete(String path) async => files.remove(path);
+  Future<void> delete(String path) async {
+    if (!twins.remove(path)) files.remove(path);
+  }
+
+  @override
+  Future<void> deleteAll(String path) async {
+    twins.remove(path);
+    files.remove(path);
+  }
 
   @override
   Future<void> move(String from, String to) async =>

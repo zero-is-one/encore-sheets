@@ -449,7 +449,20 @@ void main() {
     await s.delete('nowhere/b.json');
   });
 
-  test('delete takes the twins of a file sent twice, no folder', () async {
+  test('delete leaves another file of the same name', () async {
+    final s = sync(folder: '/Sync');
+    await s.prepare();
+    final dir = s.resolvedFolderId;
+    drive
+      ..add(dir, 'Sonata.pdf', data: 'mine')
+      ..add(dir, 'Sonata.pdf', data: 'another scan');
+    final first = (await s.read('Sonata.pdf'))!.bytes;
+    await s.delete('Sonata.pdf');
+    final left = (await s.read('Sonata.pdf'))!.bytes;
+    expect({utf8.decode(first), utf8.decode(left)}, {'mine', 'another scan'});
+  });
+
+  test('deleteAll takes the twins of a file sent twice, no folder', () async {
     final s = sync(folder: '/Sync');
     await s.prepare();
     final dir = s.resolvedFolderId;
@@ -458,7 +471,7 @@ void main() {
       ..add(dir, 'copy.json', data: 'a')
       ..add(dir, 'copy.json', folder: true)
       ..add(dir, 'other.json', data: 'b');
-    await s.delete('copy.json');
+    await s.deleteAll('copy.json');
     expect(await s.stat('copy.json'), isNull);
     expect(
       [
