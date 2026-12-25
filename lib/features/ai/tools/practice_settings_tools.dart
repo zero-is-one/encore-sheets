@@ -22,7 +22,8 @@ abstract final class PracticeSettingsTools {
       title: 'Get practice settings',
       description:
           'One score\'s practice settings: metronome (bpm, beats_per_bar, '
-          'count_in_bars, autoturn_beats: beats before the metronome turns '
+          'clicks_per_beat: 1 is the beats only, 2 to 4 add quieter clicks '
+          'between them, count_in_bars, autoturn_beats: beats before the metronome turns '
           'the page; 0 means off), the audio player\'s speed (1 is normal) '
           'and pitch (semitones), and the names of its audio.',
       properties: {'score_id': Schema.scoreId},
@@ -37,7 +38,8 @@ abstract final class PracticeSettingsTools {
           'Changes practice settings of one or more scores, such as '
           'setting all etudes to 60 bpm. Give only the settings to change. '
           'bpm ${_Metronome.minBpm}–${_Metronome.maxBpm}; beats_per_bar '
-          '1–16; count_in_bars 0–16 (0 turns it off); autoturn_beats '
+          '1–16; clicks_per_beat 1–${_Metronome.maxSubdivision} (in 4/4, 2 is '
+          'eighths, 3 triplets, 4 sixteenths); count_in_bars 0–16 (0 turns it off); autoturn_beats '
           '0–999 (0 turns it off); speed ${_Track.minSpeed}–'
           '${_Track.maxSpeed}; pitch ${_Track.minPitch}–${_Track.maxPitch} '
           'semitones. Needs a recent backup: see get_backup_status.',
@@ -55,6 +57,11 @@ abstract final class PracticeSettingsTools {
                 max: _Metronome.maxBpm,
               ),
               'beats_per_bar': Schema.integer('Meter', min: 1, max: 16),
+              'clicks_per_beat': Schema.integer(
+                'Clicks in each beat',
+                min: 1,
+                max: _Metronome.maxSubdivision,
+              ),
               'count_in_bars': Schema.integer('0 is off', min: 0, max: 16),
               'autoturn_beats': Schema.integer('0 is off', min: 0, max: 999),
               'speed': {
@@ -110,6 +117,7 @@ abstract final class PracticeSettingsTools {
       'metronome': {
         'bpm': metronome['bpm'],
         'beats_per_bar': metronome['meter'],
+        'clicks_per_beat': metronome['subdivision'],
         'count_in_bars': metronome['countIn'] == true
             ? metronome['countInBars']
             : 0,
@@ -178,6 +186,7 @@ class _Change {
   _Change({
     this.bpm,
     this.beatsPerBar,
+    this.clicksPerBeat,
     this.countInBars,
     this.autoturnBeats,
     this.speed,
@@ -198,6 +207,11 @@ class _Change {
     return _Change(
       bpm: m.integer('bpm', min: _Metronome.minBpm, max: _Metronome.maxBpm),
       beatsPerBar: m.integer('beats_per_bar', min: 1, max: 16),
+      clicksPerBeat: m.integer(
+        'clicks_per_beat',
+        min: 1,
+        max: _Metronome.maxSubdivision,
+      ),
       countInBars: m.integer('count_in_bars', min: 0, max: 16),
       autoturnBeats: m.integer('autoturn_beats', min: 0, max: 999),
       speed: s,
@@ -207,6 +221,7 @@ class _Change {
 
   final int? bpm;
   final int? beatsPerBar;
+  final int? clicksPerBeat;
   final int? countInBars;
   final int? autoturnBeats;
   final double? speed;
@@ -218,6 +233,7 @@ class _Change {
     final m = t.metronome;
     if (bpm case final v?) m.setBpm(v);
     if (beatsPerBar case final v?) m.setBeatsPerBar(v);
+    if (clicksPerBeat case final v?) m.setSubdivision(v);
     if (countInBars case final v?) {
       m.setCountIn(on: v > 0, bars: v > 0 ? v : null);
     }
@@ -234,6 +250,7 @@ class _Change {
     final m = {...?(out['metronome'] as Map?)?.cast<String, Object?>()};
     if (bpm case final v?) m['bpm'] = v;
     if (beatsPerBar case final v?) m['meter'] = v;
+    if (clicksPerBeat case final v?) m['subdivision'] = v;
     if (countInBars case final v?) {
       m['countIn'] = v > 0;
       if (v > 0) m['countInBars'] = v;

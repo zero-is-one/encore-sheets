@@ -388,4 +388,35 @@ void main() {
     expect(find.text('Record').hitTestable(), findsOneWidget);
     expect(tester.getRect(find.text('Record')).bottom, lessThan(420));
   });
+
+  testWidgets('the metronome takes a time signature and a subdivision', (
+    tester,
+  ) async {
+    final m = (await pump(tester)).metronome;
+    await tester.tap(find.byTooltip('Triplets'));
+    await tester.pump();
+    expect(m.subdivision, 3);
+    // Where the beat is an eighth, half of one is a sixteenth.
+    await tester.tap(find.bySemanticsLabel('12/8'));
+    await tester.pump();
+    expect((m.beatsPerBar, m.subdivision), (12, 3));
+    await tester.tap(find.byTooltip('Sixteenths'));
+    expect(m.subdivision, 2);
+  });
+
+  testWidgets('the metronome scrolls in a short, narrow window', (
+    tester,
+  ) async {
+    final m = (await pump(tester)).metronome;
+    tester.view.physicalSize = const Size(360, 420);
+    await tester.pump();
+    await tester.ensureVisible(find.text('Autoturn'));
+    await tester.pump();
+    await tester.tap(find.text('Autoturn').hitTestable());
+    expect(tester.getRect(find.text('Autoturn')).bottom, lessThan(420));
+    await tester.ensureVisible(find.byTooltip('Sixteenths'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Sixteenths'));
+    expect(m.subdivision, 4);
+  });
 }

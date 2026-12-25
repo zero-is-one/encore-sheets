@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,27 +8,22 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'beat_lights.dart';
 import 'metronome.dart';
+import 'metronome_strips.dart';
 
-/// Metronome: a big tempo with − / + and a slider, time signature chips and
-/// Tap tempo, a light per beat, Start / Stop, then labelled rows for how it
-/// keeps time (click sound, flashing page border), count in and autoturn.
+/// Metronome: a big tempo with − / +, Tap tempo and a slider, a strip of time
+/// signatures and one of clicks between the beats, a light per click, Start
+/// / Stop, then labelled rows for how it keeps time (click sound, flashing
+/// page border), count in and autoturn. It scrolls in a short window.
 class MetronomePanel extends StatelessWidget {
   const MetronomePanel({required this.metronome, super.key});
 
   final Metronome metronome;
 
-  /// The metres offered, by beats in a bar (what's saved).
-  static const _meters = [
-    (2, '2/4'),
-    (3, '3/4'),
-    (4, '4/4'),
-    (5, '5/4'),
-    (6, '6/8'),
-    (7, '7/8'),
-    (9, '9/8'),
-    (12, '12/8'),
-  ];
+  /// Kept clear above and below: the top bar, and the popover's title and
+  /// padding.
+  static const _around = 150.0;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +37,9 @@ class MetronomePanel extends StatelessWidget {
       background: EncoreColors.fillRaised,
       onTap: () => m.setBpm(m.bpm + delta),
     );
-    return Column(
+    final screen = MediaQuery.of(context);
+    final room = screen.size.height - screen.padding.vertical - _around;
+    final panel = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -66,6 +65,16 @@ class MetronomePanel extends StatelessWidget {
                       color: EncoreColors.textMuted,
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  SoftButton(
+                    icon: TablerIcons.hand_finger,
+                    label: l10n.metronomeTapTempo,
+                    height: 32,
+                    radius: 16,
+                    fontSize: 12,
+                    horizontal: 12,
+                    onTap: m.tap,
+                  ),
                 ],
               ),
             ),
@@ -87,36 +96,9 @@ class MetronomePanel extends StatelessWidget {
             onChanged: (v) => m.setBpm(v.round()),
           ),
         ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            // The metres wrap onto a second line in a narrow panel.
-            Expanded(
-              child: Wrap(
-                spacing: 4,
-                runSpacing: 4,
-                children: [
-                  for (final (beats, label) in _meters)
-                    _Chip(
-                      label: label,
-                      on: beats == m.beatsPerBar,
-                      onTap: () => m.setBeatsPerBar(beats),
-                    ),
-                ],
-              ),
-            ),
-            SoftButton(
-              icon: TablerIcons.hand_finger,
-              label: l10n.metronomeTapTempo,
-              height: 32,
-              radius: 16,
-              fontSize: 12,
-              horizontal: 12,
-              onTap: m.tap,
-            ),
-          ],
-        ),
+        MeterStrip(metronome: m),
+        const SizedBox(height: 8),
+        SubdivisionStrip(metronome: m),
         const SizedBox(height: 14),
         // Counting in: the bar it's on, and the lights in sky blue, not
         // amber, until the music starts.
@@ -132,24 +114,7 @@ class MetronomePanel extends StatelessWidget {
           ),
           const SizedBox(height: 6),
         ],
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 10,
-          runSpacing: 8,
-          children: [
-            for (var i = 0; i < m.beatsPerBar; i++)
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: m.running && i == m.beat
-                      ? (counting ? EncoreColors.sky : EncoreColors.amber)
-                      : EncoreColors.fillStrong,
-                ),
-              ),
-          ],
-        ),
+        BeatLights(metronome: m),
         const SizedBox(height: 14),
         AmberButton(
           icon: m.running ? TablerIcons.player_stop : TablerIcons.player_play,
@@ -192,33 +157,12 @@ class MetronomePanel extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-/// Time signature chip.
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.on, required this.onTap});
-
-  final String label;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tap(
-      onTap: onTap,
-      radius: 14,
-      color: on ? Colors.white : EncoreColors.fill,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-        child: Text(
-          label,
-          style: EncoreText.sans(
-            size: TextSize.footnote,
-            weight: FontWeight.w500,
-            color: on ? EncoreColors.ink : EncoreColors.textSecondary,
-          ),
-        ),
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: math.max(160, room)),
+      child: SingleChildScrollView(
+        // Not the page's scroll controller.
+        primary: false,
+        child: panel,
       ),
     );
   }

@@ -404,6 +404,7 @@ void main() {
         'score_id': s.id,
       });
       expect((got['metronome']! as Map)['bpm'], 120);
+      expect((got['metronome']! as Map)['clicks_per_beat'], 1);
       final bad = await client.tool('update_practice_settings', token, {
         'changes': [
           {'id': s.id, 'bpm': 5},
