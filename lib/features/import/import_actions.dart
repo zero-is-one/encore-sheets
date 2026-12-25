@@ -12,6 +12,7 @@ import '../reader/browse/browse_models.dart';
 import 'cloud/google/google_drive_app.dart';
 import 'import_options.dart';
 import 'job/import_job.dart';
+import 'job/import_report.dart';
 import 'job/import_units.dart';
 import 'other_apps/other_app.dart';
 import 'other_apps/other_app_actions.dart';
@@ -178,11 +179,39 @@ Future<Imported> importFiles(BuildContext context, List<XFile> files) async {
       : await askImportOptions(context, files);
   if (options == null || !context.mounted) return _none;
   final units = importUnits(files, joinImages: options.joinImages);
-  final report = await runImportDialog(context, ImportJob(units, options));
+  final l10n = context.l10n;
+  final overlay = Navigator.of(context, rootNavigator: true).overlay;
+  final report = await runImportDialog(
+    context,
+    ImportJob(units, options),
+    onUnseen: (r) => _sayImported(overlay, l10n, r),
+  );
   final added = report.added;
   return (
     scores: added,
     after: added.length == 1 ? options.after : AfterImport.stay,
+  );
+}
+
+/// Says how an import went whose dialog a link took away.
+void _sayImported(
+  OverlayState? overlay,
+  AppLocalizations l10n,
+  ImportReport r,
+) {
+  if (overlay == null || !overlay.mounted) return;
+  final added = r.added;
+  final whole = r.problems.isEmpty && !r.cancelled;
+  if (whole && added.isNotEmpty) return showScoresAdded(overlay, l10n, added);
+  final message = l10n.importResultsTitle(r.succeeded, r.total);
+  if (added.isEmpty) {
+    return showAppToastIn(overlay, message, duration: undoToastDuration);
+  }
+  showActionToastIn(
+    overlay,
+    message,
+    action: l10n.browseShowAdded(added.length),
+    onAction: () => ScoreBrowse.showJustAdded(added),
   );
 }
 

@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/features/import/import_actions.dart';
 import 'package:encore_sheets/features/import/import_options.dart';
 import 'package:encore_sheets/features/import/job/import_job.dart';
 import 'package:encore_sheets/features/import/job/import_report.dart';
 import 'package:encore_sheets/features/import/job/import_units.dart';
 import 'package:encore_sheets/features/import/widgets/import_run_dialog.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,6 +74,19 @@ class _Slow extends ImportJob {
   }
 }
 
+/// A shared file read once [bytes] come. A package needs no settings.
+class _SlowFile extends XFile {
+  _SlowFile() : super('a.encorescore');
+
+  final bytes = Completer<Uint8List>();
+
+  @override
+  String get name => 'a.encorescore';
+
+  @override
+  Future<Uint8List> readAsBytes() => bytes.future;
+}
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -128,6 +144,38 @@ void main() {
     nav.currentState!.pop();
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('taken away by a link, the import keeps its files until it is '
+      'done, then says how it went', (tester) async {
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    final file = _SlowFile();
+    Imported? imported;
+    unawaited(
+      importFiles(nav.currentContext!, [file]).then((i) => imported = i),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(ImportRunView), findsOneWidget);
+    nav.currentState!
+        .pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const Text('link')),
+          (_) => false,
+        )
+        .ignore();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.byType(ImportRunView, skipOffstage: false), findsNothing);
+    expect(imported, isNull);
+
+    file.bytes.complete(Uint8List(0));
+    await tester.pump(const Duration(seconds: 1));
+    expect(imported?.scores, isEmpty);
+    expect(find.text('Imported 0 of 1'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 8));
   });
 
   testWidgets('says how many tunes of a book were left out', (tester) async {

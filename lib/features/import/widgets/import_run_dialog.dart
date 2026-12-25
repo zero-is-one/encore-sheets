@@ -15,10 +15,16 @@ import 'import_problem_row.dart';
 /// then what happened to each file, with a way to try the failed ones
 /// again. Returns the report once the results are closed. An import where
 /// every one of a single file's scores was added closes by itself.
+///
+/// A link may take the dialog away while [job] runs. It goes on, and this
+/// returns only once it's done with its files: an empty report, as
+/// [onUnseen] has said how it went.
 Future<ImportReport> runImportDialog(
   BuildContext context,
-  ImportJob job,
-) async {
+  ImportJob job, {
+  ValueChanged<ImportReport>? onUnseen,
+}) async {
+  Future<ImportReport>? running;
   final report = await showDialog<ImportReport>(
     context: context,
     barrierDismissible: false,
@@ -31,18 +37,26 @@ Future<ImportReport> runImportDialog(
         constraints: const BoxConstraints(maxWidth: 440, maxHeight: 560),
         child: FrostedPanel(
           padding: const EdgeInsets.all(16),
-          child: ImportRunView(job: job),
+          child: ImportRunView(job: job, onRunning: (run) => running = run),
         ),
       ),
     ),
   );
-  return report ?? const ImportReport([]);
+  if (report != null) return report;
+  if (running case final run?) {
+    final unseen = await run;
+    onUnseen?.call(unseen);
+  }
+  return const ImportReport([]);
 }
 
 class ImportRunView extends StatefulWidget {
-  const ImportRunView({required this.job, super.key});
+  const ImportRunView({required this.job, this.onRunning, super.key});
 
   final ImportJob job;
+
+  /// Told of each run as it starts, and null once its results show.
+  final ValueChanged<Future<ImportReport>?>? onRunning;
 
   @override
   State<ImportRunView> createState() => _ImportRunViewState();
@@ -68,26 +82,35 @@ class _ImportRunViewState extends State<ImportRunView> {
     _run(first: true);
   }
 
-  void _run({bool first = false}) => AppWork.during(_job.run).then((r) {
-    if (!mounted) return;
+  void _run({bool first = false}) {
+    final total = widget.job.units.length;
+    final run = AppWork.during(_job.run).then((r) => _whole(r, total));
+    widget.onRunning?.call(run);
+    run.then((r) {
+      if (!mounted) return;
+      widget.onRunning?.call(null);
+      final quiet = r.problems.isEmpty && !r.cancelled && r.total == 1;
+      if (first && quiet) return closeOwnRoute(context, r);
+      setState(() => _report = r);
+    });
+  }
+
+  /// What all runs did, [r] being the last one's report.
+  ImportReport _whole(ImportReport r, int total) {
     _cancelled |= r.cancelled;
-    final quiet = r.problems.isEmpty && !r.cancelled && r.total == 1;
-    if (first && quiet) return closeOwnRoute(context, r);
-    setState(
-      () => _report = ImportReport(
-        [
-          ..._earlier,
-          // Books keep the tunes they had, also when stopped before them.
-          for (final (i, o) in r.outcomes.indexed)
-            i < _again.length ? o.after(_again[i].scores) : o,
-          for (final o in _again.skip(r.outcomes.length))
-            if (o.scores.isNotEmpty) o,
-        ],
-        total: widget.job.units.length,
-        cancelled: _cancelled,
-      ),
+    return ImportReport(
+      [
+        ..._earlier,
+        // Books keep the tunes they had, also when stopped before them.
+        for (final (i, o) in r.outcomes.indexed)
+          i < _again.length ? o.after(_again[i].scores) : o,
+        for (final o in _again.skip(r.outcomes.length))
+          if (o.scores.isNotEmpty) o,
+      ],
+      total: total,
+      cancelled: _cancelled,
     );
-  });
+  }
 
   /// Imports the files that failed again, keeping what the rest did.
   void _retry(ImportReport r) {
