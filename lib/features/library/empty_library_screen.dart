@@ -189,14 +189,15 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
   /// Restores a backup file the user picks.
   Future<void> _restoreFile() async {
     final l10n = context.l10n;
+    final navigator = Navigator.of(context, rootNavigator: true);
     try {
       final file = await pickBackup();
       if (file == null || !mounted) return;
       setState(() => _busy = _fromFile = true);
       await restoreBackupFile(file);
-      if (!mounted) return;
-      showAppToast(context, l10n.backupRestored);
-      await reloadAfterRestore(Navigator.of(context, rootNavigator: true));
+      if (mounted) showAppToast(context, l10n.backupRestored);
+      // Also when a link or a file took this screen's place meanwhile.
+      await reloadAfterRestore(navigator);
     } on Object catch (e, stack) {
       if (!mounted) return;
       showProblemToast(
@@ -267,9 +268,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
                     onCancel: welcome,
                     onFile: () => unawaited(_restoreFile()),
                     onOpen: () => unawaited(
-                      reloadAfterRestore(
-                        Navigator.of(context, rootNavigator: true),
-                      ),
+                      openRestored(Navigator.of(context, rootNavigator: true)),
                     ),
                     onBusy: (busy) => setState(() => _busy = busy),
                   ),
