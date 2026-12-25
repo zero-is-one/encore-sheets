@@ -56,11 +56,9 @@ class PracticeTools extends ChangeNotifier {
       audio
         ..newTakePath = (() => PracticeStore.newTakePath(id))
         ..deleteFile = PracticeStore.deleteTakeFile
-        ..putBackClosed = (take, at, cues) {
-          final open = _open[id]?.audio;
-          open == null
-              ? PracticeStore.putBackTake(id, take, at, cues)
-              : open.putBack(take, at, cues);
+        ..putBackClosed = (r) => switch (_open[id]?.audio) {
+          final open? => open.putBack(r),
+          null => PracticeStore.putBackTake(id, r),
         };
       freshMetronome = metronome.toJson();
       freshTuner = tunerJson();

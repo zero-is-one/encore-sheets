@@ -237,23 +237,27 @@ abstract final class PracticeStore {
     return f.path;
   }
 
-  /// Puts a deleted [take] of score [id], open nowhere, back at [at] in its
-  /// saved takes, with its page turns.
-  static void putBackTake(int id, Take take, int at, List<PageCue> cues) {
+  /// Puts a deleted recording of score [id], open nowhere, back in what's
+  /// saved for it.
+  static void putBackTake(int id, RemovedTake r) {
     final j = AppStorage.read(_doc(id));
     if (j == null) return;
     final takes = [...?(j['takes'] as List?)];
-    if (_takeJson(take) case final saved?) {
-      takes.insert(at.clamp(0, takes.length), saved);
+    if (_takeJson(r.take) case final saved?) {
+      takes.insert(r.at.clamp(0, takes.length), saved);
     }
     AppStorage.write(_doc(id), {
       ...j,
       'takes': takes,
-      if (cues.isNotEmpty)
+      if (r.cues.isNotEmpty)
         'cues': {
           ...?(j['cues'] as Map?)?.cast<String, Object?>(),
-          ScoreAudio.takeKey(take): cuesToJson(cues),
+          r.key: cuesToJson(r.cues),
         },
+      'player': PracticeMix.withTake(
+        (j['player'] as Map?)?.cast<String, Object?>() ?? const {},
+        r,
+      ),
     });
   }
 

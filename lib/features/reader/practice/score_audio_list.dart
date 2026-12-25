@@ -68,10 +68,25 @@ extension ScoreAudioList on ScoreAudio {
     Duration undoFor = Duration.zero,
   }) {
     if (!audioEditable) return null;
-    final cues = cuesFor(s.key);
-    final played = ticked.remove(s.key);
     final at = _takeAt(s);
     final take = at < 0 ? s.take : takes[at];
+    final removed = take == null
+        ? null
+        : RemovedTake(
+            take: take,
+            key: s.key,
+            at: at,
+            cues: cuesFor(s.key),
+            volume: volumes[s.key],
+            start: starts[s.key],
+            loops: [
+              for (final l in loops)
+                if (l.keys.contains(s.key)) l,
+            ],
+            order: [...order],
+            played: ticked.contains(s.key),
+          );
+    final played = ticked.remove(s.key);
     if (s.libraryId case final id?) {
       library.detach(id, _score);
     } else if (at >= 0) {
@@ -80,9 +95,9 @@ extension ScoreAudioList on ScoreAudio {
     cueMap.remove(s.key);
     final alone = played && current == null;
     if (alone) tickSomething();
-    final instead = alone ? current?.key : null;
+    if (alone) removed?.instead = current?.key;
     _mixed();
-    if (take == null || s.libraryId != null) return null;
+    if (take == null || removed == null) return null;
     // Undone, or the file deleted: whichever comes first.
     var settled = false;
     void finish() {
@@ -99,18 +114,31 @@ extension ScoreAudioList on ScoreAudio {
     return () {
       if (settled) return;
       settled = true;
-      if (_closed) return putBackClosed?.call(take, at, cues);
-      if (played) ticked.add(s.key);
-      ticked.remove(instead);
-      putBack(take, at, cues);
+      if (_closed) return putBackClosed?.call(removed);
+      putBack(removed);
     };
   }
 
-  /// Puts a deleted [take] back at [at], with its page turns.
-  void putBack(Take take, int at, List<PageCue> cues) {
-    takes.insert(at.clamp(0, takes.length), take);
-    if (cues.isNotEmpty) cueMap[ScoreAudio.takeKey(take)] = cues;
-    if (current == null) ticked.add(ScoreAudio.takeKey(take));
+  /// Puts a deleted recording back, as it was here.
+  void putBack(RemovedTake r) {
+    takes.insert(r.at.clamp(0, takes.length), r.take);
+    if (r.cues.isNotEmpty) cueMap[r.key] = r.cues;
+    if (r.volume case final v?) volumes[r.key] = v;
+    if (r.start case final s?) starts[r.key] = s;
+    loops.addAll([
+      for (final l in r.loops)
+        if (!loops.contains(l)) l,
+    ]);
+    final all = r.orderedIn([...order]);
+    order
+      ..clear()
+      ..addAll(all);
+    if (r.played) {
+      ticked
+        ..add(r.key)
+        ..remove(r.instead);
+    }
+    if (current == null) ticked.add(r.key);
     _mixed();
   }
 

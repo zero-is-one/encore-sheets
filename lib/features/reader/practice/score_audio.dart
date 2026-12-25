@@ -10,9 +10,11 @@ import '../../../core/unsaved_work.dart';
 import 'audio/mic.dart';
 import 'audio_library.dart';
 import 'audio_track.dart';
+import 'removed_take.dart';
 import 'saved_loop.dart';
 import 'take.dart';
 
+export 'removed_take.dart';
 export 'saved_loop.dart';
 export 'take.dart';
 
@@ -66,7 +68,7 @@ class ScoreAudio extends ChangeNotifier {
 
   /// Puts a deleted recording back once this has closed: where the score is
   /// open now, or in what's saved for it.
-  void Function(Take take, int at, List<PageCue> cues)? putBackClosed;
+  void Function(RemovedTake removed)? putBackClosed;
 
   final List<Take> takes = [];
 

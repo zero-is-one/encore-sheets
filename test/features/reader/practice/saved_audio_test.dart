@@ -142,6 +142,74 @@ void main() {
     }
   });
 
+  test('a recording put back after its score closed is as it was', () {
+    const takes = ['audio/5/take_1.m4a', 'audio/5/take_2.m4a'];
+    const second = Duration(seconds: 1);
+    for (final f in takes) {
+      AppStorage.file(f)
+        ..createSync(recursive: true)
+        ..writeAsBytesSync([0]);
+    }
+    final track = AudioLibrary.shared.adopt(
+      name: 'Track',
+      file: 'audio/library/x.mp3',
+      length: second * 60,
+      scores: {5, 6},
+    );
+    // Undone with the score closed, and open again. The recording played
+    // along with the track, or alone.
+    for (final (open, alone) in [
+      (false, false),
+      (false, true),
+      (true, false),
+      (true, true),
+    ]) {
+      AppStorage.write('practice/5', {
+        'takes': [
+          for (final f in takes) {'name': f, 'ms': 30000, 'path': f},
+        ],
+      });
+      final key = 'take:${takes.last}';
+      final t = PracticeTools(scoreId: 5);
+      final a = t.audio
+        // Between the two others.
+        ..moveSource(1, 2)
+        ..starts[key] = second * 3
+        ..setVolume(key, 0.4)
+        ..setCues({
+          key: [(page: 2, at: second)],
+        });
+      final take = a.sources[1];
+      expect(take.key, key);
+      alone ? a.playOnly(take) : a.toggleTick(take);
+      a.player.makeLoop(second * 5, second * 9);
+      a
+        ..keepLoop('Passage')
+        ..player.clearLoop();
+      List<Object?> state(ScoreAudio a) => [
+        [for (final s in a.sources) s.key],
+        [for (final s in a.playing) s.key],
+        a.volumeOf(key),
+        a.starts[key],
+        a.cuesFor(key),
+        [for (final l in a.loopsHere) (l.name, l.keys.length, l.a, l.b)],
+      ];
+      final was = state(a);
+      expect(was[1], alone ? [key] : ['lib:${track.id}', key]);
+      final undo = a.removeFromScore(take, undoFor: second * 8)!;
+      t.dispose();
+      final again = open ? PracticeTools(scoreId: 5) : null;
+      undo();
+      if (again != null) {
+        expect(state(again.audio), was);
+        again.dispose();
+      }
+      final next = PracticeTools(scoreId: 5);
+      expect(state(next.audio), was, reason: 'open: $open, alone: $alone');
+      next.dispose();
+    }
+  });
+
   test('audio still on its way loads once its file is here', () async {
     const late = 'audio/library/late.mp3';
     const broken = 'audio/library/broken.mp3';
