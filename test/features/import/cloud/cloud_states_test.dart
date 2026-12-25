@@ -275,9 +275,75 @@ void main() {
     expect(await files.single.readAsString(), '%PDF');
     // The .xlsx was looked at, never downloaded.
     expect(asked.where((u) => u.contains('alt=media')), hasLength(1));
+    expect(find.text('That file couldn’t be read'), findsOneWidget);
     expect(store.all.single.id, old.id);
     expect(store.all.single.signedOut, isFalse);
     expect(await store.secret(store.all.single), contains('acc'));
+    await tester.pump(const Duration(seconds: 8));
+  });
+
+  /// Picks files named and typed as [drive] says (by id).
+  Future<List<XFile>? Function()> pick(
+    WidgetTester tester,
+    Map<String, (String, String)> drive,
+  ) async {
+    final result = await _launch<List<XFile>>(
+      tester,
+      GooglePickView(
+        accounts: CloudAccounts.load(),
+        authorize: () async => (
+          tokens: OAuthTokens(
+            access: 'acc',
+            refresh: '',
+            expires: DateTime.utc(2100),
+          ),
+          answer: {'picked_file_ids': drive.keys.join(',')},
+        ),
+        client: MockClient((r) async {
+          final id = r.url.pathSegments.last;
+          if (id == 'about') return _anna();
+          final fields = r.url.queryParameters['fields']?.split(',');
+          if (fields == null) return http.Response('%PDF', 200);
+          final (name, type) = drive[id]!;
+          return http.Response(
+            jsonEncode({
+              'name': name,
+              if (fields.contains('mimeType')) 'mimeType': type,
+            }),
+            200,
+          );
+        }),
+      ),
+    );
+    await _run(tester);
+    return result;
+  }
+
+  testWidgets('Google’s picker: the type gives a missing extension', (
+    tester,
+  ) async {
+    final result = await pick(tester, {
+      'f1': ('Sonata Op.27', 'application/pdf'),
+      'f2': ('Scan', 'image/jpeg'),
+      'f3': ('Waltz.PDF', 'application/pdf'),
+    });
+    final files = result()!;
+    expect(files.map((f) => f.name), [
+      'Sonata Op.27.pdf',
+      'Scan.jpg',
+      'Waltz.PDF',
+    ]);
+    expect(fileSources[files.first]!.file, 'f1');
+  });
+
+  testWidgets('Google’s picker: says how many files it can’t import', (
+    tester,
+  ) async {
+    const type = 'application/vnd.google-apps.document';
+    final result = await pick(tester, {'f1': ('A', type), 'f2': ('B', type)});
+    expect(result(), isNull);
+    expect(find.text('2 files couldn’t be read'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('Google’s picker: a file that fails leaves the others', (

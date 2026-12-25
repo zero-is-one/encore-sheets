@@ -81,7 +81,7 @@ class GooglePickView extends StatefulWidget {
 
 class _GooglePickViewState extends State<GooglePickView> {
   static const _api = 'https://www.googleapis.com/drive/v3';
-  static const _fields = 'name,size,modifiedTime';
+  static const _fields = 'name,mimeType,size,modifiedTime';
 
   /// Files on shared drives (a school's, a church's) too: without it Drive
   /// says there are none.
@@ -89,6 +89,10 @@ class _GooglePickViewState extends State<GooglePickView> {
 
   /// What went wrong, or null.
   _Problem? _problem;
+
+  /// How many of the picked files were left out: not importable, or not
+  /// downloaded.
+  int _leftOut = 0;
 
   /// While downloading: how many are done, of how many.
   (int, int)? _progress;
@@ -111,6 +115,7 @@ class _GooglePickViewState extends State<GooglePickView> {
   Future<void> _start() async {
     final run = ++_run;
     if (_problem != null) setState(() => _problem = null);
+    _leftOut = 0;
     var signedIn = false;
     try {
       final (
@@ -128,16 +133,17 @@ class _GooglePickViewState extends State<GooglePickView> {
           .where((s) => s.isNotEmpty)
           .toList();
       if (ids.isEmpty) throw const OAuthFailed('nothing picked');
-      final (:files, :failed) = await _download(
+      final (:files, :leftOut) = await _download(
         ids,
         tokens.access,
         account,
         run,
       );
       if (run != _run || !mounted) return;
+      _leftOut = leftOut;
       if (files.isEmpty) throw const OAuthFailed('nothing importable');
-      if (failed > 0) {
-        showAppToast(context, context.l10n.importIncomingUnreadable(failed));
+      if (leftOut > 0) {
+        showAppToast(context, context.l10n.importIncomingUnreadable(leftOut));
       }
       Navigator.of(context).pop(files);
     } on Object catch (e) {
@@ -169,9 +175,9 @@ class _GooglePickViewState extends State<GooglePickView> {
     );
   }
 
-  /// Each picked file the importer reads, downloaded. One that can't be is
-  /// left out and counted; with no other, that's the problem.
-  Future<({List<XFile> files, int failed})> _download(
+  /// Each picked file the importer reads, downloaded. The others, and any
+  /// that can't be, are left out and counted.
+  Future<({List<XFile> files, int leftOut})> _download(
     List<String> ids,
     String access,
     CloudAccount account,
@@ -181,8 +187,7 @@ class _GooglePickViewState extends State<GooglePickView> {
     final headers = {'Authorization': 'Bearer $access'};
     try {
       final out = <XFile>[];
-      var failed = 0;
-      Object? problem;
+      var leftOut = 0;
       for (final (i, id) in ids.indexed) {
         if (run != _run) break;
         if (mounted) setState(() => _progress = (i, ids.length));
@@ -197,7 +202,10 @@ class _GooglePickViewState extends State<GooglePickView> {
             (jsonDecode(utf8.decode(meta)) as Map).cast(),
           );
           final name = entry.name;
-          if (!ImportKind.importable.contains(extensionOf(name))) continue;
+          if (!ImportKind.importable.contains(extensionOf(name))) {
+            leftOut++;
+            continue;
+          }
           final bytes = await _get(
             c,
             '$_api/files/$id?alt=media$_all',
@@ -208,12 +216,10 @@ class _GooglePickViewState extends State<GooglePickView> {
           out.add(file);
         } on Object catch (e) {
           debugPrint('Google Drive picker: $e');
-          problem = e;
-          failed++;
+          leftOut++;
         }
       }
-      if (out.isEmpty && problem != null) throw problem;
-      return (files: out, failed: failed);
+      return (files: out, leftOut: leftOut);
     } finally {
       if (widget.client == null) c.close();
     }
@@ -247,6 +253,9 @@ class _GooglePickViewState extends State<GooglePickView> {
         if (_problem case final problem?)
           CloudErrorText(switch (problem) {
             _Problem.signIn => l10n.googleDriveConnectFailed,
+            _Problem.noFiles when _leftOut > 0 => l10n.importIncomingUnreadable(
+              _leftOut,
+            ),
             _Problem.noFiles => l10n.googlePickNone,
           })
         else
