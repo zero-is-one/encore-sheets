@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Visible para otros cercanos",
   "syncWaitingForDevice": "Esperando un dispositivo… En el otro dispositivo, abre Sincronizar, elige Unirse y selecciona este.",
   "syncWantsToConnect": "{name} quiere sincronizar",
-  "syncWarnClock": "Los relojes de este dispositivo y de {name} difieren en {minutes} min, así que «Gana el cambio más reciente» podría elegir el lado equivocado. Comprueba ambos relojes o continúa.",
+  "syncWarnClock": "Los relojes de este dispositivo y de {name} difieren en {minutes} min, así que, donde ambos lados hayan cambiado lo mismo, podría ganar el cambio más antiguo. Comprueba ambos relojes o continúa.",
   "syncWarnEmpty": "{side} se vaciará: el otro lado no tiene partituras, así que sus partituras van a la Papelera.",
   "syncWarnMassDelete": "{count, plural, =1{1 partitura va a la Papelera en {side}.} other{{count} partituras van a la Papelera en {side}.}}",
   "syncWarnNewFolder": "Todavía no hay ninguna biblioteca en esta carpeta. ¿Subir a ella la biblioteca de este dispositivo?",

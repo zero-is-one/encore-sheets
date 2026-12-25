@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Visible per a altres dispositius propers",
   "syncWaitingForDevice": "S’està esperant un dispositiu… A l’altre dispositiu, obre Sincronitza, tria Uneix-t’hi i selecciona aquest.",
   "syncWantsToConnect": "{name} vol sincronitzar",
-  "syncWarnClock": "Els rellotges d’aquest dispositiu i de {name} tenen {minutes} min de diferència, així que «Guanya el canvi més recent» podria triar el costat equivocat. Comprova els dos rellotges o continua.",
+  "syncWarnClock": "Els rellotges d’aquest dispositiu i de {name} tenen {minutes} min de diferència, així que, on tots dos costats hagin canviat el mateix, podria guanyar el canvi més antic. Comprova els dos rellotges o continua.",
   "syncWarnEmpty": "{side} es buidarà: l’altre costat no té cap partitura, així que les seves partitures van a la Paperera.",
   "syncWarnMassDelete": "{count, plural, =1{1 partitura va a la Paperera a {side}.} other{{count} partitures van a la Paperera a {side}.}}",
   "syncWarnNewFolder": "Encara no hi ha cap biblioteca en aquesta carpeta. Vols pujar-hi la biblioteca d’aquest dispositiu?",

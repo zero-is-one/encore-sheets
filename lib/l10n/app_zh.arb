@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "附近的其他设备可见",
   "syncWaitingForDevice": "正在等待设备… 请在另一台设备上打开“同步”，选择“加入”，然后选择此设备。",
   "syncWantsToConnect": "{name} 想要同步",
-  "syncWarnClock": "此设备与 {name} 的时钟相差 {minutes} 分钟，“最新更改优先”可能会选错一端。请检查两台设备的时钟，或继续。",
+  "syncWarnClock": "此设备与 {name} 的时钟相差 {minutes} 分钟，因此如果两端更改了同一内容，较旧的更改可能会胜出。请检查两台设备的时钟，或继续。",
   "syncWarnEmpty": "{side}将被清空：另一端没有乐谱，因此这里的乐谱会移到回收站。",
   "syncWarnMassDelete": "{count, plural, =1{{side}上的 1 份乐谱将移到回收站。} other{{side}上的 {count} 份乐谱将移到回收站。}}",
   "syncWarnNewFolder": "此文件夹中还没有乐库。要将此设备的乐库上传到这里吗？",

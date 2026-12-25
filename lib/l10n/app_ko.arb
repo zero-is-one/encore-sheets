@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "근처의 다른 기기에 표시됨",
   "syncWaitingForDevice": "기기를 기다리는 중… 다른 기기에서 동기화를 열고 참여를 선택한 다음 이 기기를 고르세요.",
   "syncWantsToConnect": "{name}이(가) 동기화하려고 해요",
-  "syncWarnClock": "이 기기와 {name}의 시계가 {minutes}분 차이 나서 “최신 변경 우선”이 잘못된 쪽을 고를 수 있어요. 두 시계를 확인하거나 계속하세요.",
+  "syncWarnClock": "이 기기와 {name}의 시계가 {minutes}분 차이 나서, 양쪽에서 같은 것을 바꾼 경우 더 오래된 변경이 우선될 수 있어요. 두 시계를 확인하거나 계속하세요.",
   "syncWarnEmpty": "{side}이(가) 비워져요: 상대편에 악보가 없어서 이쪽 악보가 휴지통으로 가요.",
   "syncWarnMassDelete": "{count, plural, =1{{side}에서 악보 1개가 휴지통으로 가요.} other{{side}에서 악보 {count}개가 휴지통으로 가요.}}",
   "syncWarnNewFolder": "이 폴더에는 아직 라이브러리가 없어요. 이 기기의 라이브러리를 업로드할까요?",

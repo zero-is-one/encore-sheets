@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Látható a közeli eszközök számára",
   "syncWaitingForDevice": "Várakozás egy eszközre… A másik eszközön nyisd meg a Szinkronizálást, válaszd a Csatlakozást, és válaszd ki ezt az eszközt.",
   "syncWantsToConnect": "{name} szinkronizálni szeretne",
-  "syncWarnClock": "Ennek az eszköznek és a(z) {name} eszköznek az órája {minutes} perccel eltér, így „A legújabb változás nyer” rossz oldalt választhat. Ellenőrizd mindkét órát, vagy folytasd.",
+  "syncWarnClock": "Ennek az eszköznek és a(z) {name} eszköznek az órája {minutes} perccel eltér, így ahol mindkét oldal ugyanazt módosította, a régebbi változás nyerhet. Ellenőrizd mindkét órát, vagy folytasd.",
   "syncWarnEmpty": "{side} kiürül: a másik oldalon nincs kotta, ezért az itteni kották a Kukába kerülnek.",
   "syncWarnMassDelete": "{count, plural, =1{1 kotta a Kukába kerül ({side}).} other{{count} kotta a Kukába kerül ({side}).}}",
   "syncWarnNewFolder": "Ebben a mappában még nincs könyvtár. Feltöltöd ide ennek az eszköznek a könyvtárát?",

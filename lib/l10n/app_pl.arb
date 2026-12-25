@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Widoczne dla innych w pobliżu",
   "syncWaitingForDevice": "Czekanie na urządzenie… Na drugim urządzeniu otwórz Synchronizację, wybierz Dołącz i wskaż to urządzenie.",
   "syncWantsToConnect": "{name} chce się zsynchronizować",
-  "syncWarnClock": "Zegary tego urządzenia i urządzenia {name} różnią się o {minutes} min, więc „Wygrywa najnowsza zmiana” może wybrać złą stronę. Sprawdź oba zegary lub kontynuuj.",
+  "syncWarnClock": "Zegary tego urządzenia i urządzenia {name} różnią się o {minutes} min, więc tam, gdzie obie strony zmieniły to samo, może wygrać starsza zmiana. Sprawdź oba zegary lub kontynuuj.",
   "syncWarnEmpty": "Zostanie wyczyszczone: {side}. Druga strona nie ma partytur, więc wszystkie partytury trafią tam do Kosza.",
   "syncWarnMassDelete": "{count, plural, one{{count} partytura trafi do Kosza ({side}).} few{{count} partytury trafią do Kosza ({side}).} many{{count} partytur trafi do Kosza ({side}).} other{{count} partytury trafi do Kosza ({side}).}}",
   "syncWarnNewFolder": "W tym folderze nie ma jeszcze biblioteki. Przesłać do niego bibliotekę z tego urządzenia?",

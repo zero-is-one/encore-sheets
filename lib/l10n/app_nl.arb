@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Zichtbaar voor anderen in de buurt",
   "syncWaitingForDevice": "Wachten op een apparaat… Open op het andere apparaat Synchronisatie, kies Sluit aan en kies dit apparaat.",
   "syncWantsToConnect": "{name} wil synchroniseren",
-  "syncWarnClock": "De klokken van dit apparaat en {name} lopen {minutes} min uiteen, dus “Nieuwste wijziging wint” kan de verkeerde kant kiezen. Controleer beide klokken of ga door.",
+  "syncWarnClock": "De klokken van dit apparaat en {name} lopen {minutes} min uiteen, dus waar beide kanten hetzelfde hebben gewijzigd, kan de oudere wijziging winnen. Controleer beide klokken of ga door.",
   "syncWarnEmpty": "Alles op {side} wordt gewist: de andere kant heeft geen partituren, dus de partituren op {side} gaan naar de Prullenmand.",
   "syncWarnMassDelete": "{count, plural, =1{1 partituur gaat naar de Prullenmand op {side}.} other{{count} partituren gaan naar de Prullenmand op {side}.}}",
   "syncWarnNewFolder": "Er staat nog geen bibliotheek in deze map. De bibliotheek van dit apparaat ernaar uploaden?",

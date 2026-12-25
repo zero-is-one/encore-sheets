@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Visibile agli altri nelle vicinanze",
   "syncWaitingForDevice": "In attesa di un dispositivo… Sull’altro dispositivo, apri Sincronizza, scegli Unisciti e seleziona questo.",
   "syncWantsToConnect": "{name} vuole sincronizzarsi",
-  "syncWarnClock": "Gli orologi di questo dispositivo e di {name} differiscono di {minutes} min, quindi «Vince la modifica più recente» potrebbe scegliere il lato sbagliato. Controlla entrambi gli orologi o continua.",
+  "syncWarnClock": "Gli orologi di questo dispositivo e di {name} differiscono di {minutes} min, quindi, dove entrambi i lati hanno modificato la stessa cosa, potrebbe vincere la modifica più vecchia. Controlla entrambi gli orologi o continua.",
   "syncWarnEmpty": "{side} verrà svuotato: l’altro lato non ha spartiti, quindi i suoi spartiti finiscono nel Cestino.",
   "syncWarnMassDelete": "{count, plural, =1{1 spartito finisce nel Cestino su {side}.} other{{count} spartiti finiscono nel Cestino su {side}.}}",
   "syncWarnNewFolder": "In questa cartella non c’è ancora una libreria. Caricarvi la libreria di questo dispositivo?",

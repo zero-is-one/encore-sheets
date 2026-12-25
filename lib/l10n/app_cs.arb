@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Viditelné pro ostatní v okolí",
   "syncWaitingForDevice": "Čekání na zařízení… Na druhém zařízení otevři Synchronizaci, zvol Připojit se a vyber toto.",
   "syncWantsToConnect": "{name} se chce synchronizovat",
-  "syncWarnClock": "Hodiny tohoto zařízení a zařízení {name} se liší o {minutes} min, takže „Vyhrává nejnovější změna“ může vybrat špatnou stranu. Zkontroluj oboje hodiny, nebo pokračuj.",
+  "syncWarnClock": "Hodiny tohoto zařízení a zařízení {name} se liší o {minutes} min, takže tam, kde obě strany změnily totéž, může vyhrát starší změna. Zkontroluj oboje hodiny, nebo pokračuj.",
   "syncWarnEmpty": "Knihovna ({side}) bude vyprázdněna: druhá strana nemá žádné partitury, takže její partitury půjdou do Koše.",
   "syncWarnMassDelete": "{count, plural, one{{count} partitura půjde do Koše ({side}).} few{{count} partitury půjdou do Koše ({side}).} many{{count} partitury půjde do Koše ({side}).} other{{count} partitur půjde do Koše ({side}).}}",
   "syncWarnNewFolder": "V této složce zatím není žádná knihovna. Nahrát do ní knihovnu tohoto zařízení?",

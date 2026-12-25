@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Näkyy lähellä oleville",
   "syncWaitingForDevice": "Odotetaan laitetta… Avaa toisessa laitteessa Synkronointi, valitse Liity ja valitse tämä laite.",
   "syncWantsToConnect": "{name} haluaa synkronoida",
-  "syncWarnClock": "Tämän laitteen ja laitteen {name} kellot eroavat {minutes} min, joten ”Uusin muutos voittaa” voi valita väärän puolen. Tarkista molemmat kellot tai jatka.",
+  "syncWarnClock": "Tämän laitteen ja laitteen {name} kellot eroavat {minutes} min, joten jos molemmat puolet ovat muuttaneet samaa asiaa, vanhempi muutos voi voittaa. Tarkista molemmat kellot tai jatka.",
   "syncWarnEmpty": "Tyhjennetään {side}: toisella puolella ei ole nuotteja, joten sen nuotit siirtyvät Roskakoriin.",
   "syncWarnMassDelete": "{count, plural, =1{1 nuotti siirtyy Roskakoriin ({side}).} other{{count} nuottia siirtyy Roskakoriin ({side}).}}",
   "syncWarnNewFolder": "Tässä kansiossa ei ole vielä kirjastoa. Ladataanko tämän laitteen kirjasto siihen?",

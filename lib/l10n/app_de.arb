@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Für andere in der Nähe sichtbar",
   "syncWaitingForDevice": "Warte auf ein Gerät… Öffne auf dem anderen Gerät Sync, wähle Beitreten und dann dieses Gerät.",
   "syncWantsToConnect": "{name} möchte synchronisieren",
-  "syncWarnClock": "Die Uhren dieses Geräts und von {name} liegen {minutes} Min. auseinander, daher könnte „Neueste Änderung gewinnt“ die falsche Seite wählen. Prüfe beide Uhren oder fahre fort.",
+  "syncWarnClock": "Die Uhren dieses Geräts und von {name} liegen {minutes} Min. auseinander. Wo beide Seiten dasselbe geändert haben, könnte daher die ältere Änderung gewinnen. Prüfe beide Uhren oder fahre fort.",
   "syncWarnEmpty": "{side} wird geleert: Die andere Seite hat keine Partituren, daher kommen diese Partituren in den Papierkorb.",
   "syncWarnMassDelete": "{count, plural, =1{1 Partitur kommt in den Papierkorb ({side}).} other{{count} Partituren kommen in den Papierkorb ({side}).}}",
   "syncWarnNewFolder": "In diesem Ordner gibt es noch keine Bibliothek. Die Bibliothek dieses Geräts hochladen?",

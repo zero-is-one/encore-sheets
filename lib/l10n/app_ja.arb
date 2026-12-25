@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "近くのデバイスから見える",
   "syncWaitingForDevice": "デバイスを待っています… 相手のデバイスで「同期」を開き、「参加」を選んでこのデバイスを選択してください。",
   "syncWantsToConnect": "{name} が同期を求めています",
-  "syncWarnClock": "このデバイスと {name} の時計が {minutes} 分ずれているため、「新しい変更を優先」が誤った側を選ぶおそれがあります。両方の時計を確認するか、このまま続けてください。",
+  "syncWarnClock": "このデバイスと {name} の時計が {minutes} 分ずれているため、両方で同じものを変更した場合に古いほうの変更が優先されるおそれがあります。両方の時計を確認するか、このまま続けてください。",
   "syncWarnEmpty": "{side}は空になります：相手側に楽譜がないため、こちらの楽譜はゴミ箱に移動します。",
   "syncWarnMassDelete": "{count, plural, =1{{side}で 1 件の楽譜がゴミ箱に移動します。} other{{side}で {count} 件の楽譜がゴミ箱に移動します。}}",
   "syncWarnNewFolder": "このフォルダにはまだライブラリがありません。このデバイスのライブラリをアップロードしますか？",

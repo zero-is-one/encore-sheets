@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Synlig for andre i nærheden",
   "syncWaitingForDevice": "Venter på en enhed… Åbn Synk på den anden enhed, vælg Tilslut, og vælg denne.",
   "syncWantsToConnect": "{name} vil synkronisere",
-  "syncWarnClock": "Urene på denne enhed og {name} går {minutes} min forskelligt, så »Nyeste ændring vinder« kan vælge den forkerte side. Tjek begge ure, eller fortsæt.",
+  "syncWarnClock": "Urene på denne enhed og {name} går {minutes} min forskelligt, så hvor begge sider har ændret det samme, kan den ældre ændring vinde. Tjek begge ure, eller fortsæt.",
   "syncWarnEmpty": "Alt på {side} ryddes: den anden side har ingen partiturer, så partiturerne på {side} havner i Papirkurven.",
   "syncWarnMassDelete": "{count, plural, =1{1 partitur havner i Papirkurven på {side}.} other{{count} partiturer havner i Papirkurven på {side}.}}",
   "syncWarnNewFolder": "Der er endnu intet bibliotek i denne mappe. Vil du uploade denne enheds bibliotek til den?",
