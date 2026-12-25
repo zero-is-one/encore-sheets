@@ -109,20 +109,36 @@ extension ScoreAudioMix on ScoreAudio {
     final i = takes.indexWhere((t) => ScoreAudio.takeKey(t) == v.key);
     if (i < 0 || takes[i].length == v.length) return;
     final t = takes[i];
-    // Those kept that go on in the next end later or sooner by as much.
-    for (final l in loops) {
-      if (l.inOrder && l.keys.last != v.key && l.keys.contains(v.key)) {
-        l.b += v.length - t.length;
-      } else if (l.keys.length == 1 &&
-          l.keys.first == v.key &&
-          l.b > v.length &&
-          l.a < v.length) {
-        l.b = v.length;
-      }
-    }
     takes[i] = (name: t.name, length: v.length, path: t.path);
+    // Those kept that go on in the next end later or sooner by as much, and
+    // none goes on past the end of its own audio.
+    for (final l in loops) {
+      if (!l.keys.contains(v.key)) continue;
+      if (l.inOrder && l.keys.last != v.key) l.b += v.length - t.length;
+      if (_endFor(l) case final end? when l.b > end && l.a < end) l.b = end;
+    }
     // With the loop, which just moved along with it.
     onSaved?.call();
+  }
+
+  /// Where the audio of [l] is over, in the time [l] is kept in: that of its
+  /// first. Null while not all the lengths are known.
+  Duration? _endFor(SavedLoop l) {
+    final lengths = {
+      for (final a in library.onScore(_score)) 'lib:${a.id}': a.length,
+      for (final t in takes) ScoreAudio.takeKey(t): t.length,
+    };
+    Duration startOf(String key) => starts[key] ?? Duration.zero;
+    var end = Duration.zero;
+    for (final key in l.keys) {
+      final length = lengths[key] ?? Duration.zero;
+      if (length == Duration.zero) return null;
+      final to = l.inOrder
+          ? end + length
+          : startOf(key) - startOf(l.keys.first) + length;
+      if (to > end) end = to;
+    }
+    return end;
   }
 
   // Loops.

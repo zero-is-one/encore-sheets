@@ -297,6 +297,50 @@ void main() {
     expect(a.takes.single.name, 'Two');
   });
 
+  test(
+    'a loop kept ends with its audio, however long that turns out',
+    () async {
+      Duration ms(int n) => Duration(milliseconds: n);
+      // In order or together, how long the first two really are, the loop
+      // (each said fifteen seconds), and its end then.
+      for (final (inOrder, one, two, loop, end) in [
+        (true, 15000, 14600, (10000, 30000), 29600),
+        (true, 15400, 14600, (10000, 30000), 30000),
+        (true, 15400, 14600, (10000, 29000), 29400),
+        (false, 14800, 14600, (10000, 15000), 14800),
+      ]) {
+        final real = {'1.m4a': ms(one), '2.m4a': ms(two), '3.m4a': ms(15000)};
+        final a = ScoreAudio(
+          scoreId: 9,
+          player: AudioTrack(testPlayer: (path) => FakePlayer(real[path]!)),
+        );
+        addTearDown(a.dispose);
+        a.takes.addAll([
+          for (final path in real.keys)
+            (name: path, length: ms(15000), path: path),
+        ]);
+        a
+          ..setInOrder(inOrder)
+          ..ticked.addAll([
+            for (final s in a.sources.take(inOrder ? 3 : 2)) s.key,
+          ])
+          ..refresh();
+        a.player.makeLoop(ms(loop.$1), ms(loop.$2));
+        a.keepLoop('Kept');
+        final kept = a.loops.single;
+        expect(kept.keys, hasLength(2));
+        await pumpEventQueue();
+        expect(a.placeOf(kept), (ms(loop.$1), ms(end)));
+        // The one set is the same still.
+        expect(a.loopIsKept, isTrue);
+        a.player.clearLoop();
+        a.useLoop(kept);
+        expect(a.isLooping(kept), isTrue);
+        a.player.pause();
+      }
+    },
+  );
+
   test('a loop kept from audio together is found one after another', () {
     // Recording 2 (0:58), before Gould (3:05).
     final a = tools().audio..moveSource(2, 0);
