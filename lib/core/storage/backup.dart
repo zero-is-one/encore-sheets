@@ -471,6 +471,9 @@ abstract final class Backups {
                 !found.names.contains(rel)))
           rel,
     };
+    // First: a score window hands over what's typed in it as it closes, and
+    // the snapshot has to have that.
+    await beforeReplacing?.call();
     await AppStorage.flush();
     // Snapshot first, so a restore can be undone.
     final going = await Isolate.run(
@@ -479,7 +482,6 @@ abstract final class Backups {
     await snapshot(beforeRestore, include: BackupContents.light(going));
     // The database file is replaced: closed while that happens, opened
     // again after (on what was restored, or on what's left on failure).
-    await beforeReplacing?.call();
     Library.filesReplacing?.call();
     await Library.close();
     AppStorage.closeDatabase();
