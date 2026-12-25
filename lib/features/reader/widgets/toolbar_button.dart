@@ -226,6 +226,9 @@ class ToolbarButton extends StatefulWidget {
 class _ToolbarButtonState extends State<ToolbarButton> {
   Widget? _surface;
 
+  /// [EncoreColors.highContrast] when [_surface] was built.
+  bool _contrast = EncoreColors.highContrast;
+
   // Read the current callback even when the surface was built for a
   // previous score.
   void _tap() => widget.onTap();
@@ -237,7 +240,13 @@ class _ToolbarButtonState extends State<ToolbarButton> {
   }
 
   @override
-  Widget build(BuildContext context) => _surface ??= widget._surface(_tap);
+  Widget build(BuildContext context) {
+    if (_contrast != EncoreColors.highContrast) {
+      _contrast = EncoreColors.highContrast;
+      _surface = null;
+    }
+    return _surface ??= widget._surface(_tap);
+  }
 }
 
 /// A toolbar button with its name under its icon: [leading], then [label].
