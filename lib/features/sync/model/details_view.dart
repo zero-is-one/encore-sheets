@@ -20,6 +20,7 @@ Map<String, Object?> practiceView(Object? doc, Object? key) {
     'reference': Tuning.standard,
     'note': PracticeTools.tonicOf('${key ?? ''}') ?? 9,
     'octave': 4,
+    'fifth': false,
   };
   return {
     for (final (name, start) in [('metronome', _metronome), ('tuner', tuner)])
