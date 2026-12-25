@@ -45,11 +45,43 @@ abstract final class PracticeCues {
     final json = <String, Object?>{};
     _edit(id, (cues) {
       for (final MapEntry(:key, :value) in cues.entries) {
-        if (value.isNotEmpty) json[key] = PracticeStore.cuesToJson(value);
+        if (value.isEmpty) continue;
+        // Whichever track the score has by then: this one is known by file.
+        final file = key == 'track' ? _trackFile(id) : null;
+        json[file == null ? key : 'take:$file'] = PracticeStore.cuesToJson(
+          value,
+        );
       }
       return null;
     });
     return json;
+  }
+
+  static String? _trackFile(int id) =>
+      (AppStorage.read('practice/$id')?['track'] as Map?)?['path'] as String?;
+
+  /// What the audio saved as [key] is called on score [id] now: a recording
+  /// or synced track is known by its library id once it's in the library.
+  static String _keyNow(int id, String key) {
+    final track = _trackFile(id);
+    final file = key == 'track'
+        ? track
+        : key.startsWith('take:')
+        ? key.substring(5)
+        : null;
+    if (file == null) return key;
+    final lib = AudioLibrary.shared;
+    var item = lib.byFile(file);
+    if (item == null && !file.startsWith('audio/')) {
+      // Older versions kept a take's whole path.
+      final name = file.split(RegExp(r'[/\\]')).last;
+      item = lib
+          .onScore(id)
+          .where((a) => a.file?.split('/').last == name)
+          .firstOrNull;
+    }
+    if (item != null) return 'lib:${item.id}';
+    return file == track ? 'track' : key;
   }
 
   /// Puts back the page turns [json] has, and no others: ones learnt since
@@ -59,7 +91,7 @@ abstract final class PracticeCues {
       id,
       (_) => {
         for (final MapEntry(:key, :value) in json.entries)
-          key: PracticeStore.cuesFromJson(value),
+          _keyNow(id, key): PracticeStore.cuesFromJson(value),
       },
     );
   }
