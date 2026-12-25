@@ -61,6 +61,26 @@ DateTime nextTerm(GoalTerm term, DateTime start) => switch (term) {
   GoalTerm.allTime => DateTime(9999),
 };
 
+/// The least reading in a day, in minutes as shown, that makes it a day of
+/// practice in a [practiceStreak]: opening a score to look something up
+/// doesn't count.
+const streakMinutes = 5;
+
+/// How many days in a row had practice, and whether today is one of them.
+typedef PracticeStreak = ({int days, bool today});
+
+/// The streak at the end of [logs] (every day, oldest first, ending today).
+/// It counts all scores together; a setlist's time is its scores' too. A
+/// today without practice yet doesn't end it: it then runs to yesterday.
+PracticeStreak practiceStreak(List<DayLog> logs) {
+  bool practiced(DayLog l) =>
+      l.total(LogbookSubject.items, LogbookMeasure.time) >= streakMinutes;
+  if (logs.isEmpty) return (days: 0, today: false);
+  final today = practiced(logs.last);
+  final before = logs.reversed.skip(1).takeWhile(practiced).length;
+  return (days: before + (today ? 1 : 0), today: today);
+}
+
 /// What [goal] counts, summed over the logs from [from] up to [to].
 int goalAmount(Goal goal, List<DayLog> logs, DateTime from, DateTime to) {
   final all = logs

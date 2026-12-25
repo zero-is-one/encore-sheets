@@ -30,6 +30,45 @@ void main() {
     expect(daily.copyWith(span: 200).span, 90);
   });
 
+  group('the practice streak', () {
+    /// A day per entry, in minutes of s1, ending on Nov 30.
+    PracticeStreak streak(List<int> minutes) => practiceStreak([
+      for (final (i, m) in minutes.indexed)
+        DayLog(
+          date: DateTime(2025, 11, 30 - minutes.length + 1 + i),
+          items: [if (m > 0) _e('s1', m)],
+          setlists: const [],
+        ),
+    ]);
+
+    test('counts back from today to the first day off', () {
+      expect(streak([20, 0, 20, 5, 10]), (days: 3, today: true));
+    });
+
+    test('goes on while today has no practice yet', () {
+      expect(streak([0, 20, 20, 0]), (days: 2, today: false));
+      expect(streak([0, 20, 20, 2]), (days: 2, today: false));
+    });
+
+    test('ends after a whole day off, or one too short', () {
+      expect(streak([20, 20, 0, 0]), (days: 0, today: false));
+      expect(streak([20, 4, 10]), (days: 1, today: true));
+      expect(streak([]), (days: 0, today: false));
+    });
+
+    test('adds up the scores of a day, and not the setlists', () {
+      DayLog day(int d, List<PlayEntry> items, List<PlayEntry> setlists) =>
+          DayLog(date: DateTime(2025, 11, d), items: items, setlists: setlists);
+      expect(
+        practiceStreak([
+          day(1, [_e('s1', 3)], [_e('l1', 3)]),
+          day(2, [_e('s1', 3), _e('s2', 2)], const []),
+        ]),
+        (days: 1, today: true),
+      );
+    });
+  });
+
   test('formats minutes', () {
     expect(formatMinutes(_l10n, 38), '38m');
     expect(formatMinutes(_l10n, 120), '2h');

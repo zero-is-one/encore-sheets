@@ -9,6 +9,7 @@ import '../reader/settings/settings_split_view.dart';
 import 'analytics/analytics_tab.dart';
 import 'export/export_dialog.dart';
 import 'goals/goals_tab.dart';
+import 'logbook_math.dart';
 import 'logbook_models.dart';
 import 'practice_log.dart';
 import 'reports/reports_tab.dart';
@@ -80,6 +81,11 @@ class _LogbookScreenState extends State<LogbookScreen> {
       children: [
         AnalyticsTab(
           logs: _recent,
+          // From every day logged: it can be longer than the chart. While
+          // the log is off, days go by unrecorded.
+          streak: widget.logs != null || PracticeLog.shared.enabled
+              ? practiceStreak(_logs)
+              : null,
           editable: widget.logs == null && !PracticeLog.shared.isSample,
         ),
         GoalsTab(logs: _logs),
