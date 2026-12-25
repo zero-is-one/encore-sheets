@@ -1960,6 +1960,16 @@
       }
     }
   },
+  "readerCropSavedCount": "{count, plural, =1{Crop saved for 1 page} other{Crop saved for {count} pages}}",
+  "@readerCropSavedCount": {
+    "description": "Reader toast after saving the crop boxes of three or more pages at once.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
   "readerCropSavedAll": "Crop saved for all pages",
   "@readerCropSavedAll": {
     "description": "Reader toast after saving the crop box for every page of the score."

@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} is vergrendeld door Beperkingen",
   "readerAddScoreToPlay": "Voeg een partituur toe om te spelen",
   "readerCropSavedPage": "Bijsnijding bewaard voor pagina {page}",
+  "readerCropSavedCount": "Bijsnijding bewaard voor {count, plural, =1{1 pagina} other{{count} pagina’s}}",
   "readerCropSavedAll": "Bijsnijding bewaard voor alle pagina’s",
   "readerCropFinding": "Muziek zoeken op elke pagina…",
   "readerCropAutoFitted": "Elke pagina automatisch passend gemaakt",

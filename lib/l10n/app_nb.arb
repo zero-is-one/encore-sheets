@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} er låst av Begrensninger",
   "readerAddScoreToPlay": "Legg til et noteark å spille",
   "readerCropSavedPage": "Beskjæring lagret for side {page}",
+  "readerCropSavedCount": "Beskjæring lagret for {count, plural, =1{1 side} other{{count} sider}}",
   "readerCropSavedAll": "Beskjæring lagret for alle sider",
   "readerCropFinding": "Finner musikken på hver side…",
   "readerCropAutoFitted": "Alle sider tilpasset automatisk",

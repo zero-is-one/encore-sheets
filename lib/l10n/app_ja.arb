@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool}は制限によりロックされています",
   "readerAddScoreToPlay": "再生するには楽譜を追加してください",
   "readerCropSavedPage": "{page} ページのトリミングを保存しました",
+  "readerCropSavedCount": "{count, plural, =1{1 ページ} other{{count} ページ}}のトリミングを保存しました",
   "readerCropSavedAll": "全ページのトリミングを保存しました",
   "readerCropFinding": "各ページの楽譜部分を検出中…",
   "readerCropAutoFitted": "全ページを自動で合わせました",

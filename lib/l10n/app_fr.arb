@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} est verrouillé par les Restrictions",
   "readerAddScoreToPlay": "Ajoutez une partition à jouer",
   "readerCropSavedPage": "Recadrage enregistré pour la page {page}",
+  "readerCropSavedCount": "Recadrage enregistré pour {count, plural, =1{1 page} other{{count} pages}}",
   "readerCropSavedAll": "Recadrage enregistré pour toutes les pages",
   "readerCropFinding": "Repérage de la musique sur chaque page…",
   "readerCropAutoFitted": "Toutes les pages recadrées automatiquement",

@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} Kısıtlamalar tarafından kilitlendi",
   "readerAddScoreToPlay": "Çalmak için bir nota ekleyin",
   "readerCropSavedPage": "Kırpma kaydedildi (sayfa {page})",
+  "readerCropSavedCount": "Kırpma {count, plural, =1{1 sayfa} other{{count} sayfa}} için kaydedildi",
   "readerCropSavedAll": "Kırpma tüm sayfalar için kaydedildi",
   "readerCropFinding": "Her sayfadaki müzik bulunuyor…",
   "readerCropAutoFitted": "Tüm sayfalar otomatik sığdırıldı",

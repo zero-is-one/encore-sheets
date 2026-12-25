@@ -199,6 +199,7 @@
   "readerToolLocked": "Инструмент «{tool}» заблокирован ограничениями",
   "readerAddScoreToPlay": "Добавьте партитуру, чтобы играть",
   "readerCropSavedPage": "Обрезка сохранена для страницы {page}",
+  "readerCropSavedCount": "Обрезка сохранена для {count, plural, one{{count} страницы} few{{count} страниц} many{{count} страниц} other{{count} страницы}}",
   "readerCropSavedAll": "Обрезка сохранена для всех страниц",
   "readerCropFinding": "Ищем ноты на каждой странице…",
   "readerCropAutoFitted": "Все страницы обрезаны автоматически",

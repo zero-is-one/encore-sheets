@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} – a Korlátozások zárolták",
   "readerAddScoreToPlay": "Adj hozzá egy kottát a lejátszáshoz",
   "readerCropSavedPage": "Vágás mentve ({page}. oldal)",
+  "readerCropSavedCount": "Vágás mentve {count, plural, =1{1 oldalra} other{{count} oldalra}}",
   "readerCropSavedAll": "Vágás mentve minden oldalra",
   "readerCropFinding": "A kotta keresése minden oldalon…",
   "readerCropAutoFitted": "Minden oldal automatikusan igazítva",

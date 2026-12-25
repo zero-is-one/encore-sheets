@@ -440,9 +440,12 @@ extension _Actions on _ReaderScreenState {
         for (final p in pages) {
           save(p, c.boxes[p]!);
         }
-        done = pages.length == 2
-            ? context.l10n.readerCropSavedPages(pages[0] + 1, pages[1] + 1)
-            : context.l10n.readerCropSavedPage(pages.first + 1);
+        final l10n = context.l10n;
+        done = switch (pages) {
+          [final a, final b] => l10n.readerCropSavedPages(a + 1, b + 1),
+          [_, _, _, ...] => l10n.readerCropSavedCount(pages.length),
+          _ => l10n.readerCropSavedPage(pages.first + 1),
+        };
       case 1:
         _saveCropToAll(c, document.pages.length);
         done = context.l10n.readerCropSavedAll;

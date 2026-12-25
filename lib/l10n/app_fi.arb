@@ -199,6 +199,7 @@
   "readerToolLocked": "Rajoitukset lukitsevat työkalun: {tool}",
   "readerAddScoreToPlay": "Lisää soitettava nuotti",
   "readerCropSavedPage": "Rajaus tallennettu sivulle {page}",
+  "readerCropSavedCount": "Rajaus tallennettu {count, plural, =1{1 sivulle} other{{count} sivulle}}",
   "readerCropSavedAll": "Rajaus tallennettu kaikille sivuille",
   "readerCropFinding": "Etsitään musiikkia jokaiselta sivulta…",
   "readerCropAutoFitted": "Kaikki sivut sovitettu automaattisesti",

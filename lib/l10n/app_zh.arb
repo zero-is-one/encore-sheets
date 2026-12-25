@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool}已被访问限制锁定",
   "readerAddScoreToPlay": "请添加一份乐谱再播放",
   "readerCropSavedPage": "已保存第 {page} 页的裁剪",
+  "readerCropSavedCount": "已保存 {count, plural, =1{1 页} other{{count} 页}}的裁剪",
   "readerCropSavedAll": "已保存所有页面的裁剪",
   "readerCropFinding": "正在查找每页的乐谱区域…",
   "readerCropAutoFitted": "已自动适配每一页",

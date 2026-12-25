@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} مقفل بواسطة القيود",
   "readerAddScoreToPlay": "أضف نوتة للعزف",
   "readerCropSavedPage": "حُفظ القص للصفحة {page}",
+  "readerCropSavedCount": "حُفظ القص {count, plural, zero{لـ {count} صفحة} one{لصفحة واحدة} two{لصفحتين} few{لـ {count} صفحات} many{لـ {count} صفحة} other{لـ {count} صفحة}}",
   "readerCropSavedAll": "حُفظ القص لكل الصفحات",
   "readerCropFinding": "جارٍ تحديد الموسيقى في كل صفحة…",
   "readerCropAutoFitted": "ضُبطت كل الصفحات تلقائيًا",

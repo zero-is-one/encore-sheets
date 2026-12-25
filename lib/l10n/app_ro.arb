@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} este blocat de Restricții",
   "readerAddScoreToPlay": "Adaugă o partitură ca să cânți",
   "readerCropSavedPage": "Decupare salvată pentru pagina {page}",
+  "readerCropSavedCount": "Decupare salvată pentru {count, plural, =1{1 pagină} few{{count} pagini} other{{count} de pagini}}",
   "readerCropSavedAll": "Decupare salvată pentru toate paginile",
   "readerCropFinding": "Se caută muzica pe fiecare pagină…",
   "readerCropAutoFitted": "Toate paginile au fost ajustate automat",

@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} är låst av Begränsningar",
   "readerAddScoreToPlay": "Lägg till ett notblad att spela",
   "readerCropSavedPage": "Beskärning sparad för sida {page}",
+  "readerCropSavedCount": "Beskärning sparad för {count, plural, =1{1 sida} other{{count} sidor}}",
   "readerCropSavedAll": "Beskärning sparad för alla sidor",
   "readerCropFinding": "Letar efter musiken på varje sida…",
   "readerCropAutoFitted": "Alla sidor anpassade automatiskt",

@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} está bloqueado pelas Restrições",
   "readerAddScoreToPlay": "Adicione uma partitura para tocar",
   "readerCropSavedPage": "Recorte salvo para a página {page}",
+  "readerCropSavedCount": "Recorte salvo para {count, plural, =1{1 página} other{{count} páginas}}",
   "readerCropSavedAll": "Recorte salvo para todas as páginas",
   "readerCropFinding": "Procurando a música em cada página…",
   "readerCropAutoFitted": "Todas as páginas ajustadas automaticamente",

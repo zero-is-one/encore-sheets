@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} ist durch Beschränkungen gesperrt",
   "readerAddScoreToPlay": "Füge eine Partitur zum Spielen hinzu",
   "readerCropSavedPage": "Zuschnitt für Seite {page} gespeichert",
+  "readerCropSavedCount": "Zuschnitt für {count, plural, =1{1 Seite} other{{count} Seiten}} gespeichert",
   "readerCropSavedAll": "Zuschnitt für alle Seiten gespeichert",
   "readerCropFinding": "Noten auf jeder Seite werden gesucht…",
   "readerCropAutoFitted": "Alle Seiten automatisch angepasst",

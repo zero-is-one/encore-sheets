@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} er låst af Begrænsninger",
   "readerAddScoreToPlay": "Tilføj et partitur for at spille",
   "readerCropSavedPage": "Beskæring gemt for side {page}",
+  "readerCropSavedCount": "Beskæring gemt for {count, plural, =1{1 side} other{{count} sider}}",
   "readerCropSavedAll": "Beskæring gemt for alle sider",
   "readerCropFinding": "Finder musikken på hver side…",
   "readerCropAutoFitted": "Alle sider er tilpasset automatisk",

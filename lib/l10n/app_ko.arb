@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool}은(는) 제한으로 잠겨 있어요",
   "readerAddScoreToPlay": "재생할 악보를 추가하세요",
   "readerCropSavedPage": "{page}페이지의 자르기를 저장했어요",
+  "readerCropSavedCount": "{count, plural, =1{1페이지} other{{count}페이지}}의 자르기를 저장했어요",
   "readerCropSavedAll": "모든 페이지의 자르기를 저장했어요",
   "readerCropFinding": "각 페이지에서 악보 영역을 찾는 중…",
   "readerCropAutoFitted": "모든 페이지를 자동으로 맞췄어요",

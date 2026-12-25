@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool}: zablokowane w Ograniczeniach",
   "readerAddScoreToPlay": "Dodaj partyturę, żeby zagrać",
   "readerCropSavedPage": "Kadrowanie zapisane dla strony {page}",
+  "readerCropSavedCount": "Kadrowanie zapisane dla {count, plural, one{{count} strony} few{{count} stron} many{{count} stron} other{{count} strony}}",
   "readerCropSavedAll": "Kadrowanie zapisane dla wszystkich stron",
   "readerCropFinding": "Szukanie nut na każdej stronie…",
   "readerCropAutoFitted": "Dopasowano każdą stronę automatycznie",

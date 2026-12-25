@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool}: zamčeno v Omezeních",
   "readerAddScoreToPlay": "Přidej partituru, kterou chceš hrát",
   "readerCropSavedPage": "Ořez uložen pro stránku {page}",
+  "readerCropSavedCount": "Ořez uložen pro {count, plural, one{{count} stránku} few{{count} stránky} many{{count} stránky} other{{count} stránek}}",
   "readerCropSavedAll": "Ořez uložen pro všechny stránky",
   "readerCropFinding": "Hledám noty na každé stránce…",
   "readerCropAutoFitted": "Všechny stránky automaticky přizpůsobeny",

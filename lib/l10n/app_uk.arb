@@ -199,6 +199,7 @@
   "readerToolLocked": "«{tool}» заблоковано обмеженнями",
   "readerAddScoreToPlay": "Додайте партитуру, щоб грати",
   "readerCropSavedPage": "Обрізку збережено для сторінки {page}",
+  "readerCropSavedCount": "Обрізку збережено для {count, plural, one{{count} сторінки} few{{count} сторінок} many{{count} сторінок} other{{count} сторінки}}",
   "readerCropSavedAll": "Обрізку збережено для всіх сторінок",
   "readerCropFinding": "Шукаємо ноти на кожній сторінці…",
   "readerCropAutoFitted": "Усі сторінки підігнано автоматично",

@@ -199,6 +199,7 @@
   "readerToolLocked": "Το εργαλείο «{tool}» είναι κλειδωμένο από τους Περιορισμούς",
   "readerAddScoreToPlay": "Προσθέστε μια παρτιτούρα για αναπαραγωγή",
   "readerCropSavedPage": "Η περικοπή αποθηκεύτηκε για τη σελίδα {page}",
+  "readerCropSavedCount": "Η περικοπή αποθηκεύτηκε για {count, plural, =1{1 σελίδα} other{{count} σελίδες}}",
   "readerCropSavedAll": "Η περικοπή αποθηκεύτηκε για όλες τις σελίδες",
   "readerCropFinding": "Εντοπισμός της μουσικής σε κάθε σελίδα…",
   "readerCropAutoFitted": "Αυτόματη προσαρμογή σε κάθε σελίδα",
