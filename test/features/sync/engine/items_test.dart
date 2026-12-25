@@ -45,6 +45,36 @@ void main() {
       expect(r.plan.byClock, isEmpty);
     });
 
+    test('a value gone back to is the latest, not the one replaced before', () {
+      final first = both(piece({'composer': 'Bach'}, 1));
+      final changed = edited(first.here, piece({'composer': 'JS'}, 3));
+      final base = sync(changed, first.there);
+      final r = sync(
+        edited(base.here, piece({'composer': 'Bach'}, 9)),
+        edited(base.there, piece({'composer': 'Other'}, 5)),
+      );
+      for (final s in [r.here, r.there]) {
+        expect(detailsOf(s)['composer'], 'Bach');
+      }
+      expect(plan(r.here, r.there).changes, 0);
+    });
+
+    test('a device that was away brings nothing old back, however often it '
+        'was changed since', () {
+      Snapshot by(String name, int at) => piece({'composer': name}, at);
+      final start = both(by('First', 1));
+      final away = sync(edited(start.here, by('Old', 2)), start.there).there;
+      var now = away;
+      for (var day = 3; day < 13; day++) {
+        now = edited(now, by('Take $day', day));
+      }
+      now = edited(now, by('First', 13));
+      final r = sync(now, away);
+      for (final s in [r.here, r.there]) {
+        expect(detailsOf(s)['composer'], 'First');
+      }
+    });
+
     test('a tag taken off stays off, one added comes', () {
       final r = meet(
         piece({

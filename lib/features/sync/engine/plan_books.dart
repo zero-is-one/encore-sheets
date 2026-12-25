@@ -151,7 +151,7 @@ extension on Planner {
     // Two edits of one PDF that left no page in common.
     Set<String> known(_Copy c) {
       final r = c.held.records[docItem]!;
-      return {r.fp, ...r.over};
+      return {r.fp, for (final p in r.over) p.fp};
     }
 
     if (known(a).intersection(known(b)).isNotEmpty) return;

@@ -61,6 +61,30 @@ void main() {
     expect(r.plan.byClock, isEmpty);
   });
 
+  test('a stroke erased, synced and undone, and that page marked there: both '
+      'are kept', () {
+    final had = {
+      '0': [pen(.1), pen(.5)],
+    };
+    final less = {
+      '0': [pen(.1)],
+    };
+    final first = both(marked(had));
+    final erased = sync(edited(first.here, marked(less, at: 3)), first.there);
+    final r = sync(
+      edited(erased.here, marked(had, at: 4)),
+      edited(
+        erased.there,
+        marked({
+          '0': [pen(.1), pen(.7)],
+        }, at: 5),
+      ),
+    );
+    expect(marksOn(r.here, '0'), hasLength(3));
+    expect(keptOf(r.here), hasLength(1));
+    expectSettled(r);
+  });
+
   group('the same page marked on both', () {
     Snapshot mine() => since({
       ...base,

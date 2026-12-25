@@ -258,7 +258,7 @@ extension on Planner {
       for (final MapEntry(key: name, :value) in own.held.items.entries) {
         if (!_isInkPage(name)) continue;
         final (mine, theirs) = (own.held.records[name]!, from.records[name]);
-        if (theirs != null && theirs.over.contains(mine.fp)) continue;
+        if (theirs != null && theirs.knows(mine)) continue;
         if (mine.at <= (theirs?.at ?? since)) continue;
         if (losesMarks(
           (value! as List).cast(),

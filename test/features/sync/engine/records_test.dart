@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:encore_sheets/features/sync/engine/records.dart';
 import 'package:encore_sheets/features/sync/model/item_record.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
@@ -5,8 +7,17 @@ import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  ItemRecord r(String fp, int at, [List<String> over = const []]) =>
-      ItemRecord(fp: fp, at: at, over: over);
+  /// [over]: what it replaced, "fp@date", or as records were before without
+  /// the date.
+  ItemRecord r(String fp, int at, [List<String> over = const []]) => ItemRecord(
+    fp: fp,
+    at: at,
+    over: [
+      for (final o in over)
+        if (o.split('@') case [final fp, ...final at])
+          (fp: fp, at: at.isEmpty ? null : int.parse(at.single)),
+    ],
+  );
 
   test('the version made knowing the other is taken, else the later', () {
     final knew = pick(r('new', 1, ['old']), r('old', 9));
@@ -15,23 +26,41 @@ void main() {
     expect(knew.record.at, 10);
     final apart = pick(r('x', 3), r('y', 5));
     expect((apart.first, apart.clash), (false, true));
-    expect(apart.record.over, ['x']);
+    expect(apart.record.over, [(fp: 'x', at: 3)]);
     // The same whichever side works it out, also at one moment.
     for (final (a, b) in [
       (r('x', 3), r('y', 3)),
       (r('', 3), r('y', 3)),
       (r('x', 3, ['z']), r('x', 7, ['w'])),
+      (r('x', 3, ['z@1']), r('x', 7, ['w@2', 'z@2'])),
+      (r('x', 3, ['z@1']), r('y', 7, ['z'])),
     ]) {
       expect(pick(a, b).record.sameAs(pick(b, a).record), isTrue);
     }
     expect(pick(r('', 3), r('y', 3)).record.fp, 'y');
   });
 
+  test('a version gone back to is not the one replaced before', () {
+    // Set again on day 9, unknown to the one of day 5.
+    final again = r('x', 9, ['y@3', 'x@1']);
+    final other = r('z', 5, ['y@3', 'x@1']);
+    final p = pick(again, other);
+    expect((p.record.fp, p.clash), ('x', true));
+    expect(p.record.over.first, (fp: 'z', at: 5));
+    // The one replaced itself, from a device that was away, doesn't come back.
+    expect(pick(r('x', 1, ['w@0']), other).record.fp, 'z');
+    expect(pick(r('x', 1, ['w@0']), other).clash, isFalse);
+    // Neither does one that only has the date of its part, nor one replaced
+    // before dates were kept.
+    expect(pick(r('x', 9), other).record.fp, 'z');
+    expect(pick(again, r('z', 5, ['x'])).record.fp, 'z');
+  });
+
   test('a change is dated after what it replaced, a removal is told of', () {
     final first = dated({'t/a': 'A', 't/b': 'B'}, null, (_) => 10);
     final now = dated({'t/a': 'A!'}, first, (_) => 4);
     expect(now['t/a']!.at, 11);
-    expect(now['t/a']!.over, [first['t/a']!.fp]);
+    expect(now['t/a']!.over, [(fp: first['t/a']!.fp, at: 10)]);
     expect((now['t/b']!.gone, now['t/b']!.at), (true, 11));
     // Nothing changed: the same records.
     expect(dated({'t/a': 'A!'}, now, (_) => 99), same(now));
@@ -121,8 +150,12 @@ void main() {
       'a': r('1', 5),
       'b': r('', 5),
       'c': r('2', 9, ['1', '']),
+      'd': r('2', 9, ['1@4', '@3', '3']),
       'order': const ItemRecord(fp: '3', at: 5, order: ['a', 'c']),
     };
-    expect(sameRecords(recordsFromJson(recordsToJson(all))!, all), isTrue);
+    final json = jsonDecode(jsonEncode(recordsToJson(all))) as Map;
+    expect(sameRecords(recordsFromJson(json)!, all), isTrue);
+    // An earlier version of the app finds the fingerprints where they were.
+    expect((json['i'] as Map)['d'], ['2', 9, '1', '', '3']);
   });
 }

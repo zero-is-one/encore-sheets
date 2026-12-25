@@ -327,7 +327,8 @@ data.
 
 - `fp`: fingerprint of the value; empty for a removed item (a *tombstone*);
 - `at`: when it changed;
-- `over`: up to 8 fingerprints it replaced.
+- `over`: up to 8 versions it replaced, by fingerprint, and the latest date
+  of each. (Records from before 2026-12-25 have no dates there.)
 
 They're brought up to date whenever the library is read for a sync (`dated`):
 an item with another value than its record is dated by its section's edit
@@ -343,9 +344,11 @@ out of the setlist before: that's noted as the setlist is saved).
 **Choosing.** Of two records of an item:
 
 1. the same fingerprint: nothing to settle;
-2. one lists the other's fingerprint in `over` (and not the other way
-   around): it was made knowing the other, so it wins whatever the clocks
-   say;
+2. one lists the other in `over` (and not the other way around): it was
+   made knowing the other, so it wins whatever the clocks say. The same
+   value made after the date listed is another version, that somebody went
+   back to (unless that one lists nothing itself: then its date may just be
+   that of its section, and the fingerprint is enough);
 3. otherwise both changed: the later date wins; at the same date a value
    beats a removal, then the larger fingerprint.
 
