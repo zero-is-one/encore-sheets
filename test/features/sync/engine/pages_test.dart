@@ -224,6 +224,134 @@ void main() {
     }
   });
 
+  group('a page deleted here is back, as the PDF there is later:', () {
+    Map<String, Object?> on(int page) => {
+      'bookmarks': [
+        {'title': 'Coda', 'start': page},
+        {'title': 'Waltz', 'start': page, 'ownItem': true, 'item': 'i'},
+      ],
+      'notes': [
+        {'text': 'Slower', 'page': page},
+      ],
+      'splits': {'$page': .4},
+    };
+    SideScore whole(
+      String file,
+      List<String> pages, {
+      int since = 1,
+      Map<String, Object?>? marks,
+      Map<String, Object?>? drawn,
+    }) => score(
+      'a',
+      title: 'Book',
+      pdfHash: file,
+      pages: pages.length,
+      ids: pages,
+      parts: {
+        details: {'title': 'Book', 'marks': ?marks},
+        ink: drawn,
+      },
+      times: {doc: since, details: since, ink: since},
+    );
+    final base = snap([
+      whole(
+        'old',
+        old,
+        marks: on(0),
+        drawn: {
+          '0': [pen(.1)],
+          '1': [pen(.2)],
+        },
+      ),
+      piece(
+        0,
+        marks: {
+          '0': [pen(.3)],
+        },
+      ),
+    ]);
+    final shorter = Snapshot(
+      scores: snap([
+        whole(
+          'less',
+          ['q'],
+          since: 5,
+          drawn: {
+            '0': [pen(.2)],
+          },
+        ),
+      ]).scores,
+      // It stays as it was in the Trash.
+      trashed: {'i': base.scores['i']!},
+      goneScores: {'i': t(5)},
+    );
+    Snapshot more(int since) => snap([
+      whole(
+        'more',
+        longer,
+        since: since,
+        marks: on(1),
+        drawn: {
+          '1': [pen(.1)],
+          '2': [pen(.2)],
+        },
+      ),
+      piece(
+        1,
+        since: since,
+        marks: {
+          '0': [pen(.3)],
+        },
+      ),
+    ]);
+
+    void expectBack(Snapshot s) {
+      expect(fileOf(s), 'more');
+      expect(s.scores.keys, unorderedEquals(['a', 'i']));
+      expect(pageOfPiece(s), 1);
+      expect(pagesOf(s, 'i'), {
+        '0': [pen(.3)],
+      });
+      final marks = detailsOf(s)['marks']! as Map;
+      expect(marks['bookmarks'], hasLength(2));
+      expect(((marks['notes'] as List).single as Map)['page'], 1);
+      expect(marks['splits'], {'1': .4});
+      expect(pagesOf(s), {
+        '1': [pen(.1)],
+        '2': [pen(.2)],
+      });
+      expect(keptOf(s), isEmpty);
+    }
+
+    test('with all that was on it', () {
+      final r = meet(base, shorter, more(7));
+      expectBack(r.here);
+      expectBack(r.there);
+    });
+
+    test('also through a folder', () {
+      final all = both(base);
+      final one = sync(edited(all.here, shorter), all.there, folder: true);
+      final two = sync(edited(all.here, more(7)), one.there, folder: true);
+      expectBack(two.here);
+      expectBack(two.there);
+      final back = sync(one.here, two.there, folder: true);
+      expectBack(back.here);
+      expectBack(back.there);
+      expect(plan(back.here, back.there, folder: true).changes, 0);
+    });
+
+    test('but not when it was deleted later', () {
+      final r = meet(base, shorter, more(3));
+      for (final s in [r.here, r.there]) {
+        expect(s.scores.keys, ['a']);
+        expect(pagesOf(s), {
+          '0': [pen(.2)],
+        });
+      }
+    });
+  });
+
   test('two PDFs that know nothing of each other: page by page', () {
     final r = sync(
       snap([

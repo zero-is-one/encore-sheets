@@ -364,6 +364,10 @@ it. Items name pages by id. A piece's pages are its book's ids; its `range`
 is the list of them. When both sides have other pages (both replaced the PDF
 and neither knows the other's), they're matched by number, once.
 
+A page deleted on one side is back when the other side's PDF is taken, which
+has it. So are the marks on it and the pieces made from it, as that side has
+them: that they went with the page is no removal of theirs.
+
 What's on a page the resulting PDF doesn't have: marks go with the page; ink
 that somebody drew without knowing goes on a hidden layer at the nearest
 page. A piece none of whose pages are left goes to the Trash.
