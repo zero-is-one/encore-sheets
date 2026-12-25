@@ -28,9 +28,9 @@ extension _Text on _InkCanvasState {
   }
 
   /// The Text tool let go: a tap starts a note there, a drag one in the
-  /// box dragged out.
+  /// box dragged out. Nothing once the page has gone from under it.
   void _textUp() {
-    if (_points.isEmpty) return;
+    if (!mounted || _points.isEmpty) return;
     final a = _points.first;
     final b = _points.last;
     final size = context.size;

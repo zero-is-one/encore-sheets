@@ -93,6 +93,18 @@ void main() {
     expect(_ink.on(0), isEmpty);
   });
 
+  testWidgets('a press whose page goes before it lifts starts no note', (
+    tester,
+  ) async {
+    final r = await _pump(tester);
+    final press = await tester.startGesture(r.center);
+    await tester.pumpWidget(const LocalizedApp(home: SizedBox()));
+    await press.up();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(_s.textEdit, isNull);
+  });
+
   testWidgets('a tap elsewhere only ends the text; an empty one leaves '
       'nothing', (tester) async {
     ToolSettings.shared.selectAfterCreate = false;
