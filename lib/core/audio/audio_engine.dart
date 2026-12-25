@@ -17,7 +17,13 @@ export 'package:flutter_soloud/flutter_soloud.dart'
 /// Silent under `flutter test`, where there is no native audio: [start]
 /// returns false and every call does nothing.
 class AudioEngine {
-  AudioEngine._();
+  AudioEngine._() : _open = null;
+
+  /// One whose output [open] opens, in tests.
+  @visibleForTesting
+  AudioEngine.test(Future<void> Function() open) : _open = open;
+
+  final Future<void> Function()? _open;
 
   static final shared = AudioEngine._();
 
@@ -38,14 +44,13 @@ class AudioEngine {
   /// With no audio nothing is cached: a future kept from one test's fake
   /// clock never completes in the next test.
   Future<bool> start() =>
-      available ? _starting ??= _start() : Future.value(false);
+      available || _open != null ? _starting ??= _start() : Future.value(false);
 
   Future<bool> _start() async {
-    if (!available) return false;
     try {
       await prepareIosSession();
       // A small buffer keeps a key press close to its sound.
-      await _s.init(bufferSize: 512);
+      await (_open?.call() ?? _s.init(bufferSize: 512));
       _ready = true;
     } on Object catch (e) {
       debugPrint('Audio engine failed to start: $e');

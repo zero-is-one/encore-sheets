@@ -8,8 +8,14 @@ import 'package:flutter/foundation.dart';
 /// would end a recording under way: it's set once, and one there already is
 /// left alone. It starts nothing, so other apps' sound plays on. Nothing on
 /// other systems.
-Future<void> prepareIosSession({@visibleForTesting bool? ios}) =>
-    ios ?? Platform.isIOS ? _prepared ??= _prepare() : Future.value();
+Future<void> prepareIosSession({@visibleForTesting bool? ios}) {
+  onPrepareIosSession?.call();
+  return ios ?? Platform.isIOS ? _prepared ??= _prepare() : Future.value();
+}
+
+/// Told of each call, in tests.
+@visibleForTesting
+VoidCallback? onPrepareIosSession;
 
 Future<void>? _prepared;
 

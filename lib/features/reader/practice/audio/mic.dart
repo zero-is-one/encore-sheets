@@ -49,6 +49,8 @@ mixin Mic {
 /// (Hz, or null when no note stands out from the room, see [NoteGate])
 /// about ten times a second.
 class PitchListener with Mic {
+  PitchListener({@visibleForTesting AudioRecorder? recorder}) : _rec = recorder;
+
   AudioRecorder? _rec;
   StreamSubscription<Uint8List>? _sub;
   final _buffer = <double>[];
@@ -65,7 +67,8 @@ class PitchListener with Mic {
       _turns.run(() => _start(onPitch));
 
   Future<bool> _start(void Function(double? hz) onPitch) async {
-    if (!Sound.available || listening) return listening;
+    if (listening) return true;
+    if (!Sound.available && _rec == null) return false;
     try {
       final rec = _rec ??= AudioRecorder();
       if (!await rec.hasPermission()) return false;
@@ -129,6 +132,8 @@ class PitchListener with Mic {
 
 /// Records takes to files.
 class TakeRecorder with Mic {
+  TakeRecorder({@visibleForTesting AudioRecorder? recorder}) : _rec = recorder;
+
   AudioRecorder? _rec;
   final _turns = OneAtATime();
 
@@ -137,7 +142,7 @@ class TakeRecorder with Mic {
   Future<bool> start(String path) => _turns.run(() => _start(path));
 
   Future<bool> _start(String path) async {
-    if (!Sound.available) return false;
+    if (!Sound.available && _rec == null) return false;
     try {
       final rec = _rec ??= AudioRecorder();
       if (!await rec.hasPermission()) return false;
