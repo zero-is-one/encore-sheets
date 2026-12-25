@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Las setlists no se han añadido. Vuelve a importar la copia de seguridad para añadirlas.",
   "importOtherNoteSetlistsLater": "Las setlists no se han añadido. Vuelve a importar la copia de seguridad para añadirlas.",
   "cloudBrowseFileFailed": "No se pudo descargar {name}. {error}",
-  "backupEarlierKept": "La copia de seguridad que había allí está ahora aquí: {path}"
+  "backupEarlierKept": "La copia de seguridad que había allí está ahora aquí: {path}",
+  "fileReplaceLostForGood": "Páginas con anotaciones sin página en el archivo nuevo: {count}. Sus anotaciones se eliminarán definitivamente.",
+  "fileReplacedNoOld": "PDF reemplazado.",
+  "fileReplacedLost": "PDF reemplazado. Las anotaciones sin página en el archivo nuevo se eliminaron definitivamente."
 }

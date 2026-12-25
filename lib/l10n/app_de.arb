@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Die Setlists wurden nicht hinzugefügt. Importiere das Backup noch einmal, um sie hinzuzufügen.",
   "importOtherNoteSetlistsLater": "Die Setlists wurden nicht hinzugefügt. Importiere das Backup noch einmal, um sie hinzuzufügen.",
   "cloudBrowseFileFailed": "{name} konnte nicht heruntergeladen werden. {error}",
-  "backupEarlierKept": "Das Backup, das dort lag, ist jetzt hier: {path}"
+  "backupEarlierKept": "Das Backup, das dort lag, ist jetzt hier: {path}",
+  "fileReplaceLostForGood": "Seiten mit Markierungen ohne passende Seite in der neuen Datei: {count}. Ihre Markierungen werden endgültig gelöscht.",
+  "fileReplacedNoOld": "PDF ersetzt.",
+  "fileReplacedLost": "PDF ersetzt. Markierungen ohne passende Seite in der neuen Datei wurden endgültig gelöscht."
 }

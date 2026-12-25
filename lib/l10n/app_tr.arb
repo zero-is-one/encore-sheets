@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Set listeleri eklenmedi. Eklemek için yedeği yeniden içe aktarın.",
   "importOtherNoteSetlistsLater": "Set listeleri eklenmedi. Eklemek için yedeği yeniden içe aktarın.",
   "cloudBrowseFileFailed": "{name} indirilemedi. {error}",
-  "backupEarlierKept": "Orada bulunan yedek artık burada: {path}"
+  "backupEarlierKept": "Orada bulunan yedek artık burada: {path}",
+  "fileReplaceLostForGood": "Yeni dosyada karşılığı olmayan işaretli sayfalar: {count}. Bu sayfalardaki işaretler kalıcı olarak silinecek.",
+  "fileReplacedNoOld": "PDF değiştirildi.",
+  "fileReplacedLost": "PDF değiştirildi. Yeni dosyada sayfası olmayan işaretler kalıcı olarak silindi."
 }

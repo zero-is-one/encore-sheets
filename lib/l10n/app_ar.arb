@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "لم تُضف قوائم العزف. استورد النسخة الاحتياطية مرة أخرى لإضافتها.",
   "importOtherNoteSetlistsLater": "لم تُضف قوائم العزف. استورد النسخة الاحتياطية مرة أخرى لإضافتها.",
   "cloudBrowseFileFailed": "تعذّر تنزيل {name}. {error}",
-  "backupEarlierKept": "النسخة الاحتياطية التي كانت هناك محفوظة الآن هنا: {path}"
+  "backupEarlierKept": "النسخة الاحتياطية التي كانت هناك محفوظة الآن هنا: {path}",
+  "fileReplaceLostForGood": "الصفحات التي عليها علامات وليس لها صفحة مقابلة في الملف الجديد: {count}. ستُحذف علاماتها نهائيًا.",
+  "fileReplacedNoOld": "تم استبدال ملف PDF.",
+  "fileReplacedLost": "تم استبدال ملف PDF. حُذفت نهائيًا العلامات التي ليس لها صفحة في الملف الجديد."
 }

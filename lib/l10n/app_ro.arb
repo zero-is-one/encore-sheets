@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Setlisturile nu au fost adăugate. Importă din nou backupul pentru a le adăuga.",
   "importOtherNoteSetlistsLater": "Setlisturile nu au fost adăugate. Importă din nou backupul pentru a le adăuga.",
   "cloudBrowseFileFailed": "{name} nu a putut fi descărcat. {error}",
-  "backupEarlierKept": "Copia de rezervă care era acolo este acum aici: {path}"
+  "backupEarlierKept": "Copia de rezervă care era acolo este acum aici: {path}",
+  "fileReplaceLostForGood": "Pagini cu adnotări fără pagină în fișierul nou: {count}. Adnotările lor vor fi șterse definitiv.",
+  "fileReplacedNoOld": "PDF înlocuit.",
+  "fileReplacedLost": "PDF înlocuit. Adnotările fără pagină în fișierul nou au fost șterse definitiv."
 }

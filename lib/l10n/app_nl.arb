@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "De setlijsten zijn niet toegevoegd. Importeer de reservekopie opnieuw om ze toe te voegen.",
   "importOtherNoteSetlistsLater": "De setlijsten zijn niet toegevoegd. Importeer de reservekopie opnieuw om ze toe te voegen.",
   "cloudBrowseFileFailed": "Kon {name} niet downloaden. {error}",
-  "backupEarlierKept": "De back-up die daar stond, staat nu hier: {path}"
+  "backupEarlierKept": "De back-up die daar stond, staat nu hier: {path}",
+  "fileReplaceLostForGood": "Pagina’s met aantekeningen zonder pagina in het nieuwe bestand: {count}. Hun aantekeningen worden definitief verwijderd.",
+  "fileReplacedNoOld": "PDF vervangen.",
+  "fileReplacedLost": "PDF vervangen. Aantekeningen zonder pagina in het nieuwe bestand zijn definitief verwijderd."
 }

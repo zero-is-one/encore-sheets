@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "הסטליסטים לא נוספו. יש לייבא את הגיבוי שוב כדי להוסיף אותם.",
   "importOtherNoteSetlistsLater": "הסטליסטים לא נוספו. יש לייבא את הגיבוי שוב כדי להוסיף אותם.",
   "cloudBrowseFileFailed": "לא ניתן היה להוריד את {name}. {error}",
-  "backupEarlierKept": "הגיבוי שהיה שם נמצא עכשיו כאן: {path}"
+  "backupEarlierKept": "הגיבוי שהיה שם נמצא עכשיו כאן: {path}",
+  "fileReplaceLostForGood": "עמודים עם סימונים שאין להם עמוד בקובץ החדש: {count}. הסימונים שלהם יימחקו לצמיתות.",
+  "fileReplacedNoOld": "קובץ ה־PDF הוחלף.",
+  "fileReplacedLost": "קובץ ה־PDF הוחלף. סימונים שאין להם עמוד בקובץ החדש נמחקו לצמיתות."
 }

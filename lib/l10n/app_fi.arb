@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Settilistoja ei lisätty. Lisää ne tuomalla varmuuskopio uudelleen.",
   "importOtherNoteSetlistsLater": "Settilistoja ei lisätty. Lisää ne tuomalla varmuuskopio uudelleen.",
   "cloudBrowseFileFailed": "Tiedostoa {name} ei voitu ladata. {error}",
-  "backupEarlierKept": "Siellä ollut varmuuskopio on nyt täällä: {path}"
+  "backupEarlierKept": "Siellä ollut varmuuskopio on nyt täällä: {path}",
+  "fileReplaceLostForGood": "Merkintöjä sisältäviä sivuja, joilla ei ole sivua uudessa tiedostossa: {count}. Niiden merkinnät poistetaan pysyvästi.",
+  "fileReplacedNoOld": "PDF korvattu.",
+  "fileReplacedLost": "PDF korvattu. Merkinnät, joilla ei ole sivua uudessa tiedostossa, poistettiin pysyvästi."
 }

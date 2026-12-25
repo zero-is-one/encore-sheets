@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Els repertoris no s’han afegit. Torna a importar la còpia de seguretat per afegir-los.",
   "importOtherNoteSetlistsLater": "Els repertoris no s’han afegit. Torna a importar la còpia de seguretat per afegir-los.",
   "cloudBrowseFileFailed": "No s’ha pogut baixar {name}. {error}",
-  "backupEarlierKept": "La còpia de seguretat que hi havia ara és aquí: {path}"
+  "backupEarlierKept": "La còpia de seguretat que hi havia ara és aquí: {path}",
+  "fileReplaceLostForGood": "Pàgines amb anotacions sense pàgina al fitxer nou: {count}. Les seves anotacions s’eliminaran definitivament.",
+  "fileReplacedNoOld": "S’ha substituït el PDF.",
+  "fileReplacedLost": "S’ha substituït el PDF. Les anotacions sense pàgina al fitxer nou s’han eliminat definitivament."
 }

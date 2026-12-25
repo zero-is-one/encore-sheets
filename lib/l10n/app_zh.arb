@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "未添加曲目单。请再次导入该备份以添加它们。",
   "importOtherNoteSetlistsLater": "未添加曲目单。请再次导入该备份以添加它们。",
   "cloudBrowseFileFailed": "无法下载 {name}。{error}",
-  "backupEarlierKept": "原来在那里的备份现在位于：{path}"
+  "backupEarlierKept": "原来在那里的备份现在位于：{path}",
+  "fileReplaceLostForGood": "有标记但在新文件中没有对应页的页数：{count}。这些页上的标记将被永久删除。",
+  "fileReplacedNoOld": "已替换 PDF。",
+  "fileReplacedLost": "已替换 PDF。在新文件中没有对应页的标记已被永久删除。"
 }

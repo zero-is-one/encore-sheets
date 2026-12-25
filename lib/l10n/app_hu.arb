@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "A setlisták nem kerültek be. A hozzáadásukhoz importáld újra a biztonsági mentést.",
   "importOtherNoteSetlistsLater": "A setlisták nem kerültek be. A hozzáadásukhoz importáld újra a biztonsági mentést.",
   "cloudBrowseFileFailed": "Nem sikerült letölteni: {name}. {error}",
-  "backupEarlierKept": "Az ott lévő korábbi biztonsági mentés most itt van: {path}"
+  "backupEarlierKept": "Az ott lévő korábbi biztonsági mentés most itt van: {path}",
+  "fileReplaceLostForGood": "Jelöléseket tartalmazó oldalak, amelyeknek nincs párjuk az új fájlban: {count}. A jelöléseik véglegesen törlődnek.",
+  "fileReplacedNoOld": "PDF lecserélve.",
+  "fileReplacedLost": "PDF lecserélve. Az új fájlban oldal nélkül maradt jelölések véglegesen törlődtek."
 }

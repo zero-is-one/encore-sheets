@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Setlistorna lades inte till. Importera säkerhetskopian igen för att lägga till dem.",
   "importOtherNoteSetlistsLater": "Setlistorna lades inte till. Importera säkerhetskopian igen för att lägga till dem.",
   "cloudBrowseFileFailed": "Det gick inte att ladda ner {name}. {error}",
-  "backupEarlierKept": "Säkerhetskopian som låg där finns nu här: {path}"
+  "backupEarlierKept": "Säkerhetskopian som låg där finns nu här: {path}",
+  "fileReplaceLostForGood": "Sidor med markeringar utan en sida i den nya filen: {count}. Deras markeringar raderas för gott.",
+  "fileReplacedNoOld": "PDF-filen har ersatts.",
+  "fileReplacedLost": "PDF-filen har ersatts. Markeringar utan en sida i den nya filen raderades för gott."
 }

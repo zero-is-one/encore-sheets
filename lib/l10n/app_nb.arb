@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Settlistene ble ikke lagt til. Importer sikkerhetskopien på nytt for å legge dem til.",
   "importOtherNoteSetlistsLater": "Settlistene ble ikke lagt til. Importer sikkerhetskopien på nytt for å legge dem til.",
   "cloudBrowseFileFailed": "Kunne ikke laste ned {name}. {error}",
-  "backupEarlierKept": "Sikkerhetskopien som lå der, er nå her: {path}"
+  "backupEarlierKept": "Sikkerhetskopien som lå der, er nå her: {path}",
+  "fileReplaceLostForGood": "Sider med markeringer uten en side i den nye filen: {count}. Markeringene på dem slettes for godt.",
+  "fileReplacedNoOld": "PDF-en er erstattet.",
+  "fileReplacedLost": "PDF-en er erstattet. Markeringer uten en side i den nye filen ble slettet for godt."
 }

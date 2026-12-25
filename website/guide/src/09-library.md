@@ -43,7 +43,7 @@ Found a cleaner scan or a better edition? Swap the PDF and keep your work. Open 
 3. If the new file has extra pages, such as a title page, use the arrows under the new page until the two match. Markings follow their pages.
 4. Tap **Replace**. **Undo** on the message puts the old PDF back.
 
-Markings, bookmarks, buttons, setlist places, practice notes and audio stay with the score. Markings keep their place on the page, so if the new file has other margins or line breaks, they may sit a little off the notes. Cropping starts over.
+Markings, bookmarks, buttons, setlist places, practice notes and audio stay with the score. Markings keep their place on the page, so if the new file has other margins or line breaks, they may sit a little off the notes. Cropping starts over. If the old PDF is missing, there's nothing to keep as an earlier version or to undo to: markings on pages the new file doesn't have are deleted for good.
 
 **File** lists the PDF's history, newest first:
 

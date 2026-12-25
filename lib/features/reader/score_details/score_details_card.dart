@@ -126,10 +126,20 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
     final l10n = context.l10n;
     final overlay = appOverlay(context);
     try {
+      final lost = markedPagesLost(
+        owner,
+        matchedPages(old: owner.pages, pages: to.pages, shift: shift),
+      );
       final before = await replaceScorePdf(owner, to, shift: shift);
       if (mounted) setState(() => _newPdf = null);
       if (overlay == null || !overlay.mounted) return;
-      if (before == null) return showAppToastIn(overlay, l10n.fileReplaced);
+      // The old PDF was missing: no earlier version was kept.
+      if (before == null) {
+        return showAppToastIn(
+          overlay,
+          lost > 0 ? l10n.fileReplacedLost : l10n.fileReplacedNoOld,
+        );
+      }
       showActionToastIn(
         overlay,
         l10n.fileReplaced,

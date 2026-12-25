@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Le scalette non sono state aggiunte. Importa di nuovo il backup per aggiungerle.",
   "importOtherNoteSetlistsLater": "Le scalette non sono state aggiunte. Importa di nuovo il backup per aggiungerle.",
   "cloudBrowseFileFailed": "Impossibile scaricare {name}. {error}",
-  "backupEarlierKept": "Il backup che si trovava lì ora è qui: {path}"
+  "backupEarlierKept": "Il backup che si trovava lì ora è qui: {path}",
+  "fileReplaceLostForGood": "Pagine con annotazioni senza una pagina nel nuovo file: {count}. Le loro annotazioni verranno eliminate definitivamente.",
+  "fileReplacedNoOld": "PDF sostituito.",
+  "fileReplacedLost": "PDF sostituito. Le annotazioni senza una pagina nel nuovo file sono state eliminate definitivamente."
 }
