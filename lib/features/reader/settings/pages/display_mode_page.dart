@@ -31,6 +31,9 @@ class DisplayModePage extends StatefulWidget {
 class _DisplayModePageState extends State<DisplayModePage> {
   late final _name = TextEditingController(text: widget.mode.name);
 
+  /// The name it opened with: kept when the field is left empty.
+  late String _before;
+
   /// The Whens a mode of the user's own can have.
   static const _whens = [
     ModeWhen.manual,
@@ -46,6 +49,7 @@ class _DisplayModePageState extends State<DisplayModePage> {
   @override
   void initState() {
     super.initState();
+    _before = _mode.name;
     DisplayModes.changed.addListener(_changed);
   }
 
@@ -56,7 +60,9 @@ class _DisplayModePageState extends State<DisplayModePage> {
     }
     // Renamed elsewhere, not by what's being typed here.
     final typed = _name.text.trim();
-    if (typed.isNotEmpty && typed != _mode.name) _name.text = _mode.name;
+    if (typed.isNotEmpty && typed != _mode.name) {
+      _name.text = _before = _mode.name;
+    }
     setState(() {});
   }
 
@@ -96,7 +102,8 @@ class _DisplayModePageState extends State<DisplayModePage> {
               controller: _name,
               style: EncoreText.sans(size: TextSize.body),
               onChanged: (v) {
-                if (v.trim().isNotEmpty) _edited(() => _mode.name = v.trim());
+                final name = v.trim();
+                _edited(() => _mode.name = name.isEmpty ? _before : name);
               },
             ),
           ),
