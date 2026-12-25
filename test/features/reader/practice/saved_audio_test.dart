@@ -120,6 +120,9 @@ void main() {
         'track': {'name': 'Track', 'ms': 1000, 'path': take, 'cues': turns},
       });
       final json = PracticeCues.toJson(7);
+      // The name older versions of the app know.
+      expect(json, {'track': turns});
+      expect(PracticeCues.trackFile(7), take);
       // As before that's opened, too.
       PracticeCues.restore(7, const {});
       expect((doc(7)['track']! as Map)['cues'], isEmpty);
@@ -130,6 +133,22 @@ void main() {
       PracticeCues.restore(7, const {'track': turns});
       expect((doc(7)['track']! as Map)['cues'], turns);
     });
+  });
+
+  test("a synced track replaced since doesn't get the turns of the one "
+      'before', () {
+    AppStorage.write('practice/7', {
+      'track': {'name': 'New', 'ms': 1000, 'path': 'audio/7/new.m4a'},
+    });
+    const turns = {
+      'track': [
+        {'page': 2, 'ms': 500},
+      ],
+    };
+    PracticeCues.restore(7, turns, trackFile: 'audio/7/track.m4a');
+    expect((doc(7)['track']! as Map)['cues'], isEmpty);
+    PracticeCues.restore(7, turns, trackFile: 'audio/7/new.m4a');
+    expect((doc(7)['track']! as Map)['cues'], turns['track']);
   });
 
   test('a volume synced while the score was closed is the one used', () {

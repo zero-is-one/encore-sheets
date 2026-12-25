@@ -45,27 +45,26 @@ abstract final class PracticeCues {
     final json = <String, Object?>{};
     _edit(id, (cues) {
       for (final MapEntry(:key, :value) in cues.entries) {
-        if (value.isEmpty) continue;
-        // Whichever track the score has by then: this one is known by file.
-        final file = key == 'track' ? _trackFile(id) : null;
-        json[file == null ? key : 'take:$file'] = PracticeStore.cuesToJson(
-          value,
-        );
+        if (value.isNotEmpty) json[key] = PracticeStore.cuesToJson(value);
       }
       return null;
     });
     return json;
   }
 
-  static String? _trackFile(int id) =>
+  /// The file of score [id]'s synced track. It's what tells which audio the
+  /// turns of `track` in [toJson] are of: the score may have another by the
+  /// time they're put back.
+  static String? trackFile(int id) =>
       (AppStorage.read('practice/$id')?['track'] as Map?)?['path'] as String?;
 
   /// What the audio saved as [key] is called on score [id] now: a recording
   /// or synced track is known by its library id once it's in the library.
-  static String _keyNow(int id, String key) {
-    final track = _trackFile(id);
+  /// [was]: the [trackFile] then.
+  static String _keyNow(int id, String key, String? was) {
+    final track = trackFile(id);
     final file = key == 'track'
-        ? track
+        ? was ?? track
         : key.startsWith('take:')
         ? key.substring(5)
         : null;
@@ -82,18 +81,21 @@ abstract final class PracticeCues {
     }
     if (item != null) return 'lib:${item.id}';
     if (file == track) return 'track';
+    // Not the turns of the track there is now.
+    if (key == 'track') return 'take:$file';
     // Still a take: the open score knows it by where it is now.
     return PracticeTools.openFor(id)?.audio.keyNow(key) ?? key;
   }
 
   /// Puts back the page turns [json] has, and no others: ones learnt since
-  /// are for the pages of now.
-  static void restore(int id, Map<String, Object?> json) {
+  /// are for the pages of now. [trackFile] is what that was with [json]
+  /// (older versions didn't keep it).
+  static void restore(int id, Map<String, Object?> json, {String? trackFile}) {
     _edit(
       id,
       (_) => {
         for (final MapEntry(:key, :value) in json.entries)
-          _keyNow(id, key): PracticeStore.cuesFromJson(value),
+          _keyNow(id, key, trackFile): PracticeStore.cuesFromJson(value),
       },
     );
   }

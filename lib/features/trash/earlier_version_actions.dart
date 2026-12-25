@@ -22,6 +22,10 @@ import '../share/score_package.dart';
 /// Where a version's marks keep the page turns the score's audio learnt.
 const _audioCues = 'audioCues';
 
+/// The file of the synced track whose turns are in [_audioCues] as `track`:
+/// one not in the audio library then.
+const _trackFile = 'audioTrack';
+
 /// Where they keep the pieces made from its bookmarks: by uid, the ink,
 /// marks and page turns that are a piece's own.
 const _pieces = 'pieces';
@@ -57,7 +61,7 @@ Future<EarlierVersion> keepEarlierVersion(
     ink: ScoreInk.of(score.id).toPackage(),
     marks: {
       ...marksToJson(ScoreMarks.of(score.id)),
-      _audioCues: PracticeCues.toJson(score.id),
+      ..._cuesOf(score.id),
       _pageIds: ?ids,
       _pieces: {for (final i in pieces) i.uid: _pieceContent(i)},
       _ranges: {
@@ -72,8 +76,16 @@ Future<EarlierVersion> keepEarlierVersion(
 Map<String, Object?> _pieceContent(Score piece) => {
   'ink': ScoreInk.of(piece.id).toPackage(),
   'marks': marksToJson(ScoreMarks.of(piece.id)),
-  _audioCues: PracticeCues.toJson(piece.id),
+  ..._cuesOf(piece.id),
 };
+
+Map<String, Object?> _cuesOf(int id) {
+  final cues = PracticeCues.toJson(id);
+  return {
+    _audioCues: cues,
+    if (cues.containsKey('track')) _trackFile: PracticeCues.trackFile(id),
+  };
+}
 
 /// The pages of [score] are about to change: ends the notes being typed on
 /// it and its pieces, and lets go of the ink chosen there, which is known by
@@ -158,7 +170,11 @@ Future<void> _putBack(
   final marks = marksFromJson(score.id, content.marks);
   final ownOpeners = openersIn(score.uid, marks);
   if (content.marks[_audioCues] case final Map<Object?, Object?> cues) {
-    PracticeCues.restore(score.id, cues.cast());
+    PracticeCues.restore(
+      score.id,
+      cues.cast(),
+      trackFile: content.marks[_trackFile] as String?,
+    );
   }
   // Pieces that went to the Trash with their bookmarks come back as they
   // were, rather than being made again; ones already erased are made
@@ -229,7 +245,11 @@ bool _putBackPiece(Score piece, Map<String, Object?> was) {
     return false;
   }
   ScoreInk.of(piece.id).restorePackage((was['ink']! as Map).cast());
-  PracticeCues.restore(piece.id, (was[_audioCues]! as Map).cast());
+  PracticeCues.restore(
+    piece.id,
+    (was[_audioCues]! as Map).cast(),
+    trackFile: was[_trackFile] as String?,
+  );
   ScoreMarks.of(piece.id)
     ..copyFrom(marksFromJson(piece.id, (was['marks']! as Map).cast()))
     ..changed();
