@@ -22,18 +22,21 @@ void main() {
   tearDown(ScoreWindowLink.close);
 
   /// Sends [edit] while a sync deletes the first page of [book], which has
-  /// the marks [came] then.
+  /// the marks [came] then. [late]: it arrives when they are written.
   Future<void> heldOver(
     Map<String, Object?> edit,
-    void Function(ScoreMarks marks) came,
-  ) async {
+    void Function(ScoreMarks marks) came, {
+    bool late = false,
+  }) async {
     ScoreWindowLink.listen();
     final inbox = ReceivePort();
     addTearDown(inbox.close);
+    final main = IsolateNameServer.lookupPortByName(mainPortName)!
+      ..send({'type': 'hello', 'inbox': inbox.sendPort});
+    await pumpEventQueue();
     await EditHold.run(() async {
-      IsolateNameServer.lookupPortByName(mainPortName)!
-          .send({...edit, 'uid': book.uid, 'seq': 1, 'inbox': inbox.sendPort});
-      await pumpEventQueue();
+      main.send({...edit, 'uid': book.uid, 'seq': 1, 'inbox': inbox.sendPort});
+      if (!late) await pumpEventQueue();
       ScoreMarks.clearCache(
         moved: {
           book.id: [1, 2, 3],
@@ -81,61 +84,119 @@ void main() {
     });
   }
 
-  test('held notes go to the pages theirs are now', () async {
-    Map<String, Object?> note(String text, int? page) =>
-        PracticeNote(text: text, page: page).toJson();
-    await heldOver(
-      {
-        'type': WindowEdit.notes,
-        'was': [note('Gone', 0), note('Slow', 0), note('Soft', 2)],
-        'notes': [
-          note('Gone', 0),
-          note('Slower', 0),
-          note('Softer', 2),
-          note('New', 3),
-        ],
-      },
-      (marks) => marks.notes
-        ..clear()
-        ..add(PracticeNote(text: 'Soft', page: 1)),
+  for (final late in [false, true]) {
+    final which = late ? 'arriving' : 'held';
+    test('$which notes go to the pages theirs are now', () async {
+      Map<String, Object?> note(String text, int? page) =>
+          PracticeNote(text: text, page: page).toJson();
+      await heldOver(
+        {
+          'type': WindowEdit.notes,
+          'was': [note('Gone', 0), note('Slow', 0), note('Soft', 2)],
+          'notes': [
+            note('Gone', 0),
+            note('Slower', 0),
+            note('Softer', 2),
+            note('New', 3),
+          ],
+        },
+        (marks) => marks.notes
+          ..clear()
+          ..add(PracticeNote(text: 'Soft', page: 1)),
+        late: late,
+      );
+      expect([
+        for (final n in ScoreMarks.of(book.id).notes) (n.text, n.page),
+      ], unorderedEquals([('Slower', null), ('Softer', 1), ('New', 2)]));
+    });
+
+    test('$which bookmarks go to the pages theirs are now', () async {
+      Map<String, Object?> mark(String title, int start, [int? end]) => {
+        'title': title,
+        'start': start,
+        'end': end,
+      };
+      await heldOver(
+        {
+          'type': WindowEdit.bookmarks,
+          'was': [mark('Gone', 0), mark('Coda', 2)],
+          'bookmarks': [
+            mark('Went', 0),
+            mark('End', 2),
+            mark('Part', 0, 1),
+            {...mark('Misty', 3, 3), 'ownItem': true},
+          ],
+          'songbook': [
+            {'index': 3, 'title': 'Misty', 'composer': 'Garner'},
+          ],
+        },
+        (marks) => marks.bookmarks
+          ..clear()
+          ..add(
+            Bookmark(title: 'Coda', start: 1, color: const Color(0xFFF59E0B)),
+          ),
+        late: late,
+      );
+      final marks = ScoreMarks.of(book.id).bookmarks;
+      expect([
+        for (final b in marks) (b.title, b.start, b.end),
+      ], unorderedEquals([('End', 1, null), ('Part', 0, 0), ('Misty', 2, 2)]));
+      final item = marks.firstWhere((b) => b.title == 'Misty').item;
+      expect(Library.shared.scoreByUid(item)?.composer, 'Garner');
+    });
+  }
+
+  test('an edit made after a window follows the pages stays there', () async {
+    ScoreWindowLink.listen();
+    ScoreMarks.of(book.id).notes.clear();
+    final inbox = ReceivePort();
+    final heard = <Map<Object?, Object?>>[];
+    inbox.listen((m) => heard.add(m as Map));
+    addTearDown(inbox.close);
+    final main = IsolateNameServer.lookupPortByName(mainPortName)!;
+    void send(String type, [Map<String, Object?> more = const {}]) =>
+        main.send({'type': type, 'inbox': inbox.sendPort, ...more});
+    void type(int seq, List<PracticeNote> was, List<PracticeNote> now) =>
+        send(WindowEdit.notes, {
+          'uid': book.uid,
+          'seq': seq,
+          'was': [for (final n in was) n.toJson()],
+          'notes': [for (final n in now) n.toJson()],
+        });
+    send('hello');
+    await pumpEventQueue();
+    await EditHold.run(() async {
+      // Not answered with what's half written.
+      send('ask', {'uid': book.uid});
+      await pumpEventQueue();
+      expect(heard, isEmpty);
+      for (var i = 0; i < 2; i++) {
+        ScoreMarks.clearCache(
+          moved: {
+            book.id: [1, 2, 3],
+          },
+        );
+      }
+      ScoreMarks.of(book.id).notes.clear();
+    });
+    final note = PracticeNote(text: 'One', page: 3);
+    // Before either is followed, between them, and after.
+    type(1, [], [note]);
+    send('followed');
+    type(
+      2,
+      [PracticeNote(text: 'One', page: 2)],
+      [PracticeNote(text: 'One', page: 2), PracticeNote(text: 'Two', page: 2)],
     );
+    send('followed');
+    type(3, [], [PracticeNote(text: 'Three', page: 1)]);
+    await pumpEventQueue();
     expect([
       for (final n in ScoreMarks.of(book.id).notes) (n.text, n.page),
-    ], unorderedEquals([('Slower', null), ('Softer', 1), ('New', 2)]));
-  });
-
-  test('held bookmarks go to the pages theirs are now', () async {
-    Map<String, Object?> mark(String title, int start, [int? end]) => {
-      'title': title,
-      'start': start,
-      'end': end,
-    };
-    await heldOver(
-      {
-        'type': WindowEdit.bookmarks,
-        'was': [mark('Gone', 0), mark('Coda', 2)],
-        'bookmarks': [
-          mark('Went', 0),
-          mark('End', 2),
-          mark('Part', 0, 1),
-          {...mark('Misty', 3, 3), 'ownItem': true},
-        ],
-        'songbook': [
-          {'index': 3, 'title': 'Misty', 'composer': 'Garner'},
-        ],
-      },
-      (marks) => marks.bookmarks
-        ..clear()
-        ..add(
-          Bookmark(title: 'Coda', start: 1, color: const Color(0xFFF59E0B)),
-        ),
-    );
-    final marks = ScoreMarks.of(book.id).bookmarks;
+    ], unorderedEquals([('One', 1), ('Two', 1), ('Three', 1)]));
     expect([
-      for (final b in marks) (b.title, b.start, b.end),
-    ], unorderedEquals([('End', 1, null), ('Part', 0, 0), ('Misty', 2, 2)]));
-    final item = marks.firstWhere((b) => b.title == 'Misty').item;
-    expect(Library.shared.scoreByUid(item)?.composer, 'Garner');
+      for (final m in heard) m['type'],
+    ], containsAllInOrder(['reread', 'reread', WindowEdit.marks]));
   });
 
   test('a window’s note being typed goes with its page', () async {
@@ -170,6 +231,7 @@ void main() {
       return (n['text'], n['page']);
     }
 
+    expect(sent.any((m) => m['type'] == 'followed'), isTrue);
     expect(said('was'), ('Soft', 1));
     expect(said('notes'), ('Softer', 1));
   });

@@ -60,6 +60,11 @@ abstract final class ScoreWindowLink {
   static final _named = <(SendPort, String), int>{};
   static Library? _library;
 
+  /// The page changes ([ScoreMarks.onReread]) each window was told of and
+  /// hasn't followed yet, in order: what arrives from it is still for the
+  /// pages before those.
+  static final _toFollow = <SendPort, List<Map<int, List<int?>>>>{};
+
   /// The score window [from] means by [uid].
   static Score? _scoreOf(SendPort from, Object? uid) {
     if (uid is! String) return null;
@@ -102,6 +107,9 @@ abstract final class ScoreWindowLink {
         if (moved[e.score] case final order?) {
           _held[i] = _edit(e.from, movedEdit(e.edit, order), e.score);
         }
+      }
+      for (final w in _windows) {
+        (_toFollow[w] ??= []).add(moved);
       }
       _tell({'type': 'reread', 'moved': moved});
       if (_windows.isNotEmpty) _tell(displayEdit());
@@ -163,6 +171,7 @@ abstract final class ScoreWindowLink {
     _answers = null;
     _held.clear();
     _named.clear();
+    _toFollow.clear();
     UnsavedWork.closers.remove(_takeTyped);
     Backups.beforeReplacing = null;
     ScoreMarks.onSaved = null;
@@ -180,19 +189,26 @@ abstract final class ScoreWindowLink {
       case 'bye':
         _windows.remove(from);
         _named.removeWhere((name, _) => name.$1 == from);
+        _toFollow.remove(from);
         _handedOver(from);
         return;
       case 'handed':
         _handedOver(from);
         return;
+      case 'followed':
+        _toFollow[from]?.removeAt(0);
+        return;
       case 'ask':
-        if (_scoreOf(from, m['uid']) case final score?) {
-          from.send(marksUpdate(ScoreMarks.of(score.id), m['uid']! as String));
-        }
+        unawaited(_answer(from, m['uid'], _scoreOf(from, m['uid'])?.id));
         return;
     }
     _windows.add(from);
-    final edit = _edit(from, m, _scoreOf(from, m['uid'])?.id);
+    final score = _scoreOf(from, m['uid'])?.id;
+    var now = m;
+    for (final moved in _toFollow[from] ?? const <Map<int, List<int?>>>[]) {
+      if (moved[score] case final order?) now = movedEdit(now, order);
+    }
+    final edit = _edit(from, now, score);
     if (!EditHold.on && _applying == null) return _apply(edit);
     // A sync is writing: it would go over the edit, or the edit over what
     // just came.
@@ -209,6 +225,14 @@ abstract final class ScoreWindowLink {
     Map<Object?, Object?> edit,
     int? score,
   ) => (from: from, edit: edit, score: score, library: Library.shared);
+
+  /// Sends window [window] the marks of [score], which it knows as [uid]:
+  /// not those a sync is writing before it's told of their pages.
+  static Future<void> _answer(SendPort window, Object? uid, int? score) async {
+    if (EditHold.on) await EditHold.over;
+    if (score == null || Library.shared.tryById(score) == null) return;
+    window.send(marksUpdate(ScoreMarks.of(score), uid! as String));
+  }
 
   /// Edits that wait until a sync has written its changes, in order.
   static final _held = <_WindowEdit>[];
@@ -396,6 +420,7 @@ abstract final class ScoreWindowLink {
         }
         _ask(marks);
       }
+      _mainPort?.send({'type': 'followed', 'inbox': _inbox?.sendPort});
       return;
     }
     if (m['type'] == 'handOver') {
