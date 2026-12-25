@@ -21,6 +21,9 @@ class LiveTone {
   PlayingSound? _handle;
   double _hz = 440;
 
+  /// Asked to play, also while the output still opens.
+  bool _on = false;
+
   /// Counts plays and stops, so a play still loading after a stop gives up.
   int _run = 0;
 
@@ -28,7 +31,8 @@ class LiveTone {
   VoidCallback? onLost;
 
   void _lost() {
-    final played = _handle != null;
+    final played = _on;
+    _on = false;
     _run++;
     _source = null;
     _handle = null;
@@ -50,6 +54,7 @@ class LiveTone {
   /// Plays at [hz], or moves a playing tone to it.
   Future<void> play(double hz) async {
     _hz = hz;
+    _on = true;
     final run = ++_run;
     final source = await _oscillator();
     if (source == null || run != _run) return;
@@ -74,6 +79,7 @@ class LiveTone {
   }
 
   void stop() {
+    _on = false;
     _run++;
     _engine.fadeOut(_handle, _fade);
     _handle = null;

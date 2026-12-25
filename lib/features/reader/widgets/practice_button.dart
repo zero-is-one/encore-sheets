@@ -185,7 +185,7 @@ class PracticeButton extends StatelessWidget {
         text: t!.toneName,
         mark: _Mark.dot,
         color: amber,
-        tooltip: l10n.toolbarPracticeTone(t.toneName),
+        tooltip: l10n.toolbarPracticeTone(t.toneNames.join(' + ')),
       ),
       PracticeTool.audio => switch (t!.audio.recording) {
         final length? => (

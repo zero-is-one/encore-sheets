@@ -16,6 +16,7 @@ Map<String, Object?> startTuner(Object? key) => {
   'reference': Tuning.standard,
   'note': PracticeTools.tonicOf('${key ?? ''}') ?? 9,
   'octave': 4,
+  'fifth': false,
 };
 
 /// Practice settings [doc] (the metronome and tuner) of a score in [key], as
