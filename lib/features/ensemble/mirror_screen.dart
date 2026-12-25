@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/enter_key.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/own_route.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
@@ -80,7 +81,7 @@ class _MirrorScreenState extends State<MirrorScreen> {
   void _check() {
     if (!mounted) return;
     if (_e.role != EnsembleRole.follow || !_e.spread) {
-      Navigator.of(context).maybePop();
+      closeOwnRoute(context);
     }
   }
 
@@ -98,8 +99,10 @@ class _MirrorScreenState extends State<MirrorScreen> {
   /// Turns both tablets. With the leader out of reach this one goes on
   /// alone: back to the score itself, if it's here, on the page turned to
   /// ([Ensemble.spreadPaused] brings the spread back later). [by] a link
-  /// action, the leader follows its link if there is one.
+  /// action, the leader follows its link if there is one. Not with a dialog
+  /// in front (a file sent to the app).
   void _turn(int dir, [ReaderAction? by]) {
+    if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
     final action = linkActions.contains(by) ? by!.name : null;
     if (_e.turnSpread(dir, action: action)) return;
     final st = _e.state;
