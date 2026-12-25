@@ -318,6 +318,26 @@ void main() {
       expect(r.there.scores['a']!.audio?.hash, 'h');
       expect(r.plan.here.ops, isEmpty);
     });
+
+    test('made to match a side that lost its recording, another one stays as '
+        'it is', () {
+      Map<String, Object?> take(String file, String key, int turn) => {
+        'name': 'Take $file',
+        'ms': turn,
+        key: FileRef(hash: file, size: 1).toJson(),
+        'cues': [
+          {'page': 2, 'at': turn, 'of': file},
+        ],
+      };
+      final r = sync(
+        snap([piece(take('x', 'file', 5), 1)]),
+        snap([piece(take('y', 'missing', 7), 9)]),
+        options: const SyncOptions(direction: SyncDirection.toThis),
+        folder: true,
+      );
+      expect(r.plan.here.ops, isEmpty);
+      expect(r.here.scores['a']!.audio?.hash, 'x');
+    });
   });
 
   test('a plan survives the wire', () {

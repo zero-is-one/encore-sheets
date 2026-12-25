@@ -124,7 +124,20 @@ extension on Planner {
     final (x, y) = (a.items[trackItem], b.items[trackItem]);
     if (!coming && x != null && y != null && lacksFile(x) != lacksFile(y)) {
       final from = lacksFile(x) ? SyncSide.there : SyncSide.here;
-      if (_source != from.other) take(from == SyncSide.here ? a : b, trackItem);
+      final whole = from == SyncSide.here ? a : b;
+      if (_source != from.other) {
+        take(whole, trackItem);
+      } else if ((x as Map)['h'] != (y as Map)['h']) {
+        // Another recording than the source is missing: it stays, with its
+        // own page turns.
+        for (final name in const [trackItem, cuesItem]) {
+          items.remove(name);
+          records.remove(name);
+          if (whole.items[name] case final own?) items[name] = own;
+          if (whole.records[name] case final own?) records[name] = own;
+        }
+        return;
+      }
     }
     final h = (items[trackItem] as Map?)?['h'];
     bool fits(Held of) => (of.items[cuesItem] as Map?)?['of'] == h;
