@@ -17,7 +17,7 @@ Before files come in, **Import settings** asks how to treat them, and remembers 
 - **Join numbered images** makes one score from photos such as song_1 and song_2.
 - **Trim page margins automatically** crops every page to its music.
 - **Bookmarks from the PDF’s contents** adds the PDF's own outline as bookmarks.
-- **Already in the library** chooses whether to skip a file you've imported before or add it again.
+- **Already in the library** chooses whether to skip a file you've imported before or add it again. A skipped file still goes in the setlists you choose under **Add to**, as the copy you have.
 - The **Add to** tab puts the new scores in setlists, libraries, tags and categories.
 
 With **Use the PDF’s own title** on, a PDF's title field shows the title saved inside it, if it has one; a title you type is kept either way.

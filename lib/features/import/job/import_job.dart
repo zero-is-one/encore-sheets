@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/library/library.dart';
@@ -46,6 +48,11 @@ class ImportJob {
   /// The tunes added (by their place in the file) of books not all of whose
   /// tunes could be: trying such a book again leaves them out.
   final _addedTunes = <ImportUnit, Set<int>>{};
+
+  /// The scores each unit stands for, by their place in the file: those it
+  /// added, and those the library had already. The chosen setlists get them
+  /// all, in the import's order.
+  final _standsFor = <ImportUnit, SplayTreeMap<int, int>>{};
 
   /// A job that imports [units] again with the same choices: into the
   /// setlists this one made rather than new ones. A typed title was for the
@@ -105,14 +112,15 @@ class ImportJob {
       if (_cancelled && outcome.scores.isEmpty && outcome.added) break;
       outcomes.add(outcome);
     }
-    final added = [for (final o in outcomes) ...o.scores.map((s) => s.id)];
-    if (added.isNotEmpty) {
+    final scores = {for (final unit in units) ...?_standsFor[unit]?.values}
+        .toList();
+    if (scores.isNotEmpty) {
       for (final id in options.groups.setlists) {
-        if (library.setlistById(id) != null) library.addToSetlist(id, added);
+        if (library.setlistById(id) != null) library.addToSetlist(id, scores);
       }
       for (final name in options.groups.newSetlists) {
         final made = library.saveSetlist(
-          Setlist(id: 'new', name: name, meta: '', scoreIds: added),
+          Setlist(id: 'new', name: name, meta: '', scoreIds: scores),
         );
         _madeSetlists.add(made.id);
       }
@@ -124,7 +132,11 @@ class ImportJob {
     final bytes = await unit.files.single.readAsBytes();
     if (bytes.isEmpty) throw const ImportFailure(ImportProblem.empty);
     try {
-      return await importPackage(bytes, cancelled: () => _cancelled);
+      final scores = await importPackage(bytes, cancelled: () => _cancelled);
+      _standsFor[unit] = SplayTreeMap.of({
+        for (final (i, s) in scores.indexed) i: s.id,
+      });
+      return scores;
     } on FormatException catch (e) {
       debugPrint('Import of ${unit.name} failed: $e');
       throw const ImportFailure(ImportProblem.unreadable);
@@ -146,21 +158,18 @@ class ImportJob {
       onLeftOut: (tunes) => leftOut = tunes,
     );
     final before = _addedTunes[unit] ?? const <int>{};
-    final left = [
-      for (final (i, r) in reads.indexed)
-        if (!before.contains(i)) r,
-    ];
-    final fresh = options.duplicates == DuplicateRule.skip
-        ? [
-            for (final r in left)
-              if (await fingerprints.find(
-                    r.fingerprint,
-                    pdf: r.original ? r.pdf : null,
-                  ) ==
-                  null)
-                r,
-          ]
-        : left;
+    final standsFor = _standsFor[unit] = SplayTreeMap();
+    final fresh = <ReadUnit>[];
+    for (final (i, r) in reads.indexed) {
+      if (before.contains(i)) continue;
+      final had = options.duplicates == DuplicateRule.skip
+          ? await fingerprints.find(
+              r.fingerprint,
+              pdf: r.original ? r.pdf : null,
+            )
+          : null;
+      had == null ? fresh.add(r) : standsFor[i] = had.id;
+    }
     if (fresh.isEmpty) throw const ImportFailure(ImportProblem.duplicate);
     final scores = <Score>[];
     final tunes = {...before};
@@ -178,7 +187,9 @@ class ImportJob {
         );
         if (score == null) continue;
         scores.add(score);
-        tunes.add(reads.indexOf(read));
+        final at = reads.indexOf(read);
+        tunes.add(at);
+        standsFor[at] = score.id;
       } on Object catch (e) {
         if (reads.length == 1) rethrow;
         debugPrint('Import of a tune of ${unit.name} failed: $e');

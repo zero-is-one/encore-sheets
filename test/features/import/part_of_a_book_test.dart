@@ -100,6 +100,83 @@ void main() {
     expect(setlist(), ['One', 'Three', 'Two']);
   });
 
+  test(
+    'files already in the library go in the setlists too, in order',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      await pdfrxInitialize();
+      final dir = Directory.systemTemp.createTempSync('skipped_files');
+      addTearDown(() {
+        try {
+          dir.deleteSync(recursive: true);
+        } on FileSystemException {
+          // Windows may hold a file open a moment longer.
+        }
+      });
+      await AppStorage.init(dir: dir);
+      final library = Library.sample();
+      final set = library.saveSetlist(
+        const Setlist(id: 'new', name: 'Session', meta: '', scoreIds: []),
+      );
+      ImportUnit file(List<String> tunes) => ImportUnit(ImportKind.notation, [
+        XFile.fromData(
+          Uint8List.fromList(
+            utf8.encode(
+              [
+                for (final (i, t) in tunes.indexed)
+                  'X:${i + 1}\nT:$t\nK:C\nCDEF|]\n',
+              ].join('\n'),
+            ),
+          ),
+          name: '${tunes.first}.abc',
+          path: '${tunes.first}.abc',
+        ),
+      ]);
+      Future<ImportReport> import(
+        List<List<String>> files, [
+        ImportGroups groups = const ImportGroups(),
+      ]) => ImportJob(
+        [for (final f in files) file(f)],
+        ImportOptions(groups: groups),
+        library: library,
+      ).run();
+      List<String> titles(Setlist l) => [
+        for (final id in l.scoreIds) library.byId(id).title,
+      ];
+
+      await import([
+        ['One'],
+        ['Six', 'Three'],
+      ]);
+      final count = library.scores.length;
+      final all = [
+        ['One'],
+        ['Two'],
+        ['Four', 'Three', 'Five'],
+      ];
+      final report = await import(
+        all,
+        ImportGroups(setlists: [set.id], newSetlists: const ['Concert']),
+      );
+      expect(report.succeeded, 2);
+      expect(library.scores, hasLength(count + 3));
+      const order = ['One', 'Two', 'Four', 'Three', 'Five'];
+      expect(titles(library.setlistById(set.id)!), order);
+      Setlist named(String name) =>
+          library.setlists.singleWhere((l) => l.name == name);
+      expect(titles(named('Concert')), order);
+
+      // Nothing new in it at all.
+      final again = await import(
+        all,
+        const ImportGroups(newSetlists: ['Next concert']),
+      );
+      expect(again.added, isEmpty);
+      expect(library.scores, hasLength(count + 3));
+      expect(titles(named('Next concert')), order);
+    },
+  );
+
   testWidgets('the results count the scores of both tries', (tester) async {
     final unit = ImportUnit(ImportKind.notation, const [], name: 'book.abc');
     ImportReport? report;
