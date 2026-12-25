@@ -68,9 +68,18 @@ mixin ScoreZones on ChangeNotifier {
     final z => listEquals(z, _guess),
   };
 
-  /// Finds the systems on every page of [doc] that has none yet (Reflow):
-  /// page [from] first, then on to the end, then the pages before it, so
-  /// the music where the reader is shows first. Reports each page as it's
+  /// Pages [detectZones] is done with since the app started.
+  final Set<int> _looked = {};
+
+  /// [page]'s zones may be those an older version found, which are looked
+  /// for again ([refindSystems]).
+  bool _maybeOld(PdfPage pdf, int page) =>
+      !_looked.contains(page) &&
+      maybeWhiteSpaceBands(pdf, zones[page] ?? const []);
+
+  /// Finds the systems on every page of [doc] that has none yet, or those of
+  /// an older version (Reflow): page [from] first, then on to the end, then
+  /// the pages before it, so the music where the reader is shows first. Reports each page as it's
   /// done ([zoneSearch], and a new [revision]) and saves once at the end.
   /// Does nothing while one is already looking through [doc]; one looking
   /// through a document from before stops. A page that can't be drawn (its
@@ -82,7 +91,9 @@ mixin ScoreZones on ChangeNotifier {
     final start = from.clamp(0, n - 1);
     final todo = [
       for (var i = 0; i < n; i++)
-        if (_needsZones((start + i) % n)) (start + i) % n,
+        if ((start + i) % n case final p
+            when _needsZones(p) || _maybeOld(doc.pages[p], p))
+          p,
     ];
     if (todo.isEmpty) return;
     _zonesPending.addAll(todo);
@@ -92,11 +103,28 @@ mixin ScoreZones on ChangeNotifier {
     // leaves these pages out, but no notice.
     revision++;
     zoneSearch.value = (done: 0, total: todo.length);
+    // What page [p] had, and what was found on it.
+    Future<(List<Rect>?, List<Rect>?)> look(int p) async {
+      final had = _needsZones(p) ? null : [...zones[p]!];
+      final page = doc.pages[p];
+      return (
+        had,
+        had == null
+            ? await detectSystems(page)
+            : await refindSystems(page, had),
+      );
+    }
+
     try {
+      var ahead = look(todo.first);
       for (final (i, p) in todo.indexed) {
-        final systems = await detectSystems(doc.pages[p]);
+        final here = ahead;
+        // The next page is drawn while this one's staves are looked for.
+        if (i + 1 < todo.length) ahead = look(todo[i + 1])..ignore();
+        final (had, systems) = await here;
         if (search != _zoneSearches) return;
-        if (systems == null || !_needsZones(p)) {
+        if (systems != null) _looked.add(p);
+        if (systems == null || !(_needsZones(p) || listEquals(zones[p], had))) {
           // Not drawn, or set by hand in the zone editor meanwhile: kept.
         } else if (systems.isEmpty) {
           zones.remove(p);
@@ -162,6 +190,7 @@ mixin ScoreZones on ChangeNotifier {
   /// Every page may be looked at again, and a search under way stops.
   void forgetZoneSearch() {
     _noSystems.clear();
+    _looked.clear();
     endZoneSearch();
   }
 }
