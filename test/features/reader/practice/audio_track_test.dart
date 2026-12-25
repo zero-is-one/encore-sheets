@@ -84,6 +84,21 @@ void main() {
     expect((t.loopA, t.loopB, t.looping), (null, null, false));
   });
 
+  test("a loop's end moved behind the play head takes it to the start", () {
+    final t = track()
+      ..makeLoop(const Duration(seconds: 20), const Duration(seconds: 40))
+      ..seek(const Duration(seconds: 35))
+      ..setLoopEnd(const Duration(seconds: 36));
+    expect(t.position, const Duration(seconds: 35));
+    t.setLoopEnd(const Duration(seconds: 30));
+    expect(t.position, const Duration(seconds: 20));
+    // Outside the loop it stays where it is.
+    t
+      ..seek(const Duration(seconds: 50))
+      ..setLoopEnd(const Duration(seconds: 25));
+    expect(t.position, const Duration(seconds: 50));
+  });
+
   test('switching the loop off keeps its points; skip back follows it', () {
     final t = track()
       ..makeLoop(const Duration(seconds: 12), const Duration(seconds: 82))

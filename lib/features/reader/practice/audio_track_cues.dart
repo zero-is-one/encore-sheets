@@ -38,8 +38,11 @@ extension AudioTrackLoopAndCues on AudioTrack {
   void setLoopEnd(Duration at) {
     if (!hasLoopPoints) return;
     final first = _clamp(loopA! + AudioTrack.minLoop);
+    final inside = looping && position >= loopA! && position < loopB!;
     loopB = at < first ? first : _clamp(at);
     _times = 1;
+    // The play head never gets to an end that's behind it.
+    if (inside && position >= loopB!) seek(loopA!);
     _changed();
   }
 
