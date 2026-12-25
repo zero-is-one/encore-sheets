@@ -47,6 +47,8 @@ extension on LocalApplier {
         ScoreSection.display || ScoreSection.audio || document => s,
       }.stamped([section], v.at.toLocal());
     }
+    // The details bring the zooms as they were.
+    if (existing != null && op.order != null) _followZooms(s.id, op.order!);
     if (existing == null) {
       // The parts it came without are as good as never set here: the first
       // sync that takes them in must not find them newer.
@@ -96,6 +98,21 @@ extension on LocalApplier {
     PracticeCues.remapPages(s.id, order);
     if (!s.isItem) moveTrashedPieces(s, order);
   });
+
+  /// As [_follow], for the page zooms of score [id].
+  void _followZooms(int id, List<int?> order) {
+    final marks = AppStorage.read('marks/$id');
+    if (marks == null || !ownMarks.any((k) => marks[k] is Map)) return;
+    SectionStamper.writeSynced('marks/$id', {
+      ...marks,
+      for (final k in ownMarks)
+        if (marks[k] case final Map<Object?, Object?> zooms)
+          k: {
+            for (final (i, was) in order.indexed)
+              if (was != null) '$i': ?zooms['$was'],
+          },
+    });
+  }
 
   /// [s] with document [v].
   Future<Score> _document(Score s, SectionValue v) async {

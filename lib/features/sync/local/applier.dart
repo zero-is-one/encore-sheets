@@ -33,6 +33,7 @@ import '../../reader/search/page_text_index.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../trash/earlier_version_actions.dart';
 import '../engine/items/page_layout.dart' show missingFile;
+import '../engine/items/score_items.dart' show ownMarks;
 import '../model/canonical.dart' show contentKey;
 import '../model/details_view.dart' show startTuner;
 import '../model/ink_parts.dart';

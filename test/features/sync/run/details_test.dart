@@ -182,6 +182,43 @@ void main() {
     expect(s.report, (here: 0, there: 0, kept: 0));
   });
 
+  for (final marked in [false, true]) {
+    test('a zoom follows its page when another device deletes one before it'
+        '${marked ? ' and marks another' : ''}', () async {
+      await d.on('a');
+      await d.import();
+      await d.sync();
+      await d.on('b');
+      await d.sync();
+      ScoreMarks.of(d.score.id)
+        ..zooms[0] = const PageZoom(2, 0, 0)
+        ..zooms[2] = const PageZoom(1.5, 0, 0)
+        ..landscapeZooms[1] = const PageZoom(3, 0, 0)
+        ..saveMarks();
+
+      await d.on('a');
+      await d.repage(d.score, Devices.music(97), order: [1, 2]);
+      if (marked) {
+        ScoreMarks.of(d.score.id)
+          ..bookmarks.add(
+            Bookmark(title: 'Coda', start: 1, color: const Color(0xFF884422)),
+          )
+          ..changed();
+      }
+      await d.sync();
+      await d.on('b');
+      await d.sync();
+      expect(d.score.pages, 2);
+      final marks = ScoreMarks.of(d.score.id);
+      expect(marks.bookmarks, hasLength(marked ? 1 : 0));
+      expect(
+        {for (final e in marks.zooms.entries) e.key: e.value.scale},
+        {1: 1.5},
+      );
+      expect(marks.landscapeZooms.keys, [0]);
+    });
+  }
+
   test('a new tempo leaves the title and marks of another device', () async {
     await both(
       onA: rename,
