@@ -64,7 +64,7 @@ Future<PickedPaper?> pickPaper() async {
   );
 }
 
-/// The Blank paper window: the papers as pictures, a title and how many
+/// The Blank templates window: the papers as pictures, a title and how many
 /// pages. The chosen paper shows large beside them when there's room.
 class PaperDialog extends StatefulWidget {
   const PaperDialog({this.insert = false, this.pick = pickPaper, super.key});
@@ -119,7 +119,7 @@ class _PaperDialogState extends State<PaperDialog> {
     try {
       final f = await widget.pick();
       if (f == null) return;
-      final name = f.name.isEmpty ? l10n.blankPaperTitle : f.name;
+      final name = f.name.isEmpty ? l10n.fileFromPaper : f.name;
       final p = await _papers.add(name, f.bytes, pages: f.pages);
       if (!mounted) return;
       _select(p);

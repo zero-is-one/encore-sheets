@@ -234,10 +234,10 @@ void main() {
     expect(find.text('From Files'), findsOneWidget);
   });
 
-  testWidgets('the shelf opens the Blank paper window', (tester) async {
+  testWidgets('the shelf opens the Blank templates window', (tester) async {
     var opened = 0;
     await _pump(tester, onBlankPaper: () => opened++);
-    await tester.tap(find.text('Blank paper…'));
+    await tester.tap(find.text('Templates'));
     expect(opened, 1);
   });
 
