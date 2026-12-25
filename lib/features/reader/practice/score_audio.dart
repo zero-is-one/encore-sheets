@@ -10,9 +10,11 @@ import '../../../core/unsaved_work.dart';
 import 'audio/mic.dart';
 import 'audio_library.dart';
 import 'audio_track.dart';
+import 'removed_take.dart';
 import 'saved_loop.dart';
 import 'take.dart';
 
+export 'removed_take.dart';
 export 'saved_loop.dart';
 export 'take.dart';
 
@@ -46,14 +48,19 @@ class ScoreAudio extends ChangeNotifier {
     this.player
       ..addListener(_playerChanged)
       ..onLength = _lengthKnown;
-    this.library.addListener(_libraryChanged);
-    PendingFiles.shared.addListener(filesArrived);
+    this.library.addListener(_onLibrary);
+    PendingFiles.shared.addListener(_onFiles);
     _recorder.onState = _recorderState;
   }
 
   final int? scoreId;
   final AudioLibrary library;
   final AudioTrack player;
+
+  /// The listeners, kept to be removed again: an extension's method makes a
+  /// new closure each time it's named.
+  late final VoidCallback _onLibrary = _libraryChanged;
+  late final VoidCallback _onFiles = filesArrived;
 
   /// Saves the score's audio (set by the practice tools).
   VoidCallback? onSaved;
@@ -66,7 +73,7 @@ class ScoreAudio extends ChangeNotifier {
 
   /// Puts a deleted recording back once this has closed: where the score is
   /// open now, or in what's saved for it.
-  void Function(Take take, int at, List<PageCue> cues)? putBackClosed;
+  void Function(RemovedTake removed)? putBackClosed;
 
   final List<Take> takes = [];
 
@@ -74,6 +81,10 @@ class ScoreAudio extends ChangeNotifier {
   /// backup, or lost): kept and saved with the rest, but not among the
   /// [sources].
   final Set<String> awayTakes = {};
+
+  /// The files that came after they couldn't be loaded: each is tried again
+  /// once.
+  final Set<String> _retried = {};
 
   /// The recordings whose files are still being completed.
   final Set<Take> _writing = {};
@@ -339,8 +350,8 @@ class ScoreAudio extends ChangeNotifier {
   @override
   void dispose() {
     _closed = true;
-    library.removeListener(_libraryChanged);
-    PendingFiles.shared.removeListener(filesArrived);
+    library.removeListener(_onLibrary);
+    PendingFiles.shared.removeListener(_onFiles);
     if (!_released) player.dispose();
     _clock?.cancel();
     _recordingTo = null;

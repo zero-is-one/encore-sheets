@@ -36,7 +36,9 @@ typedef DocsPlan = ({
 /// - `logbook`: a row per day, and one for the rest;
 /// - `sync_items`: a row per score, setlist, library and paper, with when
 ///   each small part of it changed, for sync. It's here so it always goes
-///   with the library it's about, into backups and back (`ItemRecord`).
+///   with the library it's about, into backups and back (`ItemRecord`);
+/// - `sync_removals`: a row per setlist, with what was taken out of it
+///   since the last sync.
 ///
 /// Reads are synchronous, on this isolate: a few small rows by key (WAL
 /// lets them read while another connection writes). A save is planned
@@ -99,10 +101,11 @@ CREATE TABLE IF NOT EXISTS docs (
     'prefs': (doc: 'prefs', key: 'displayByScore'),
     'logbook': (doc: 'logbook', key: 'days'),
     'sync_items': (doc: 'sync_items', key: 'items'),
+    'sync_removals': (doc: 'sync_removals', key: 'lists'),
   };
 
   /// Documents whose other keys are kept here too.
-  static const _inDb = {'logbook', 'sync_items'};
+  static const _inDb = {'logbook', 'sync_items', 'sync_removals'};
 
   /// Whether document [name] is kept here, whole or in part.
   static bool handles(String name) =>

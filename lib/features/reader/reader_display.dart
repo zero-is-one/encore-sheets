@@ -10,8 +10,10 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
   @override
   DisplayOptions get _opts => DisplayModes.resolve(inSetlist: _setlist != null);
 
-  /// The mode this reader last laid pages out for.
-  DisplayMode? _modeShown;
+  /// The mode this reader last laid pages out for, and its options then.
+  /// By uid: the modes are made again when another window sends them.
+  String? _modeShown;
+  final _modeOptions = DisplayOptions();
 
   @override
   void didChangeDependencies() {
@@ -24,9 +26,10 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
   /// After the mode in use may have changed: two pages start on an even
   /// page, and a half-page turn starts over.
   void _modeMaybeChanged() {
-    _opts;
-    final mode = DisplayModes.inUse;
-    if (_modeShown != null && !identical(mode, _modeShown)) {
+    final opts = _opts;
+    final mode = DisplayModes.inUse?.uid;
+    if (_modeShown != null &&
+        (mode != _modeShown || !sameModeParts(opts, _modeOptions))) {
       if (_twoUp) _page -= _page % 2;
       _alternateOffset = false;
       _half = false;
@@ -35,6 +38,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
       _page -= _page % 2;
     }
     _modeShown = mode;
+    copyModeParts(opts, _modeOptions);
   }
 
   /// Performance mode and auto-advance, for this reader only.
@@ -154,15 +158,11 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
   }
 
   /// Display modes changed outside this reader ([DisplayModes.changed]):
-  /// in Settings, or in another window.
+  /// in Settings, or in another window. They may not touch how the pages
+  /// are laid out here (another mode's, auto-scroll's speed).
   void _displayReceived() {
     if (!mounted) return;
-    setState(() {
-      if (_twoUp) _page -= _page % 2;
-      _alternateOffset = false;
-      _half = false;
-    });
-    _modeMaybeChanged();
+    setState(_modeMaybeChanged);
   }
 
   Widget _displayCard() => Positioned.fill(

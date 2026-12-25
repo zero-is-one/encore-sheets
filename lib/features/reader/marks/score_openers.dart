@@ -69,6 +69,13 @@ List<Object?> openersOf(Set<String> uids) => [
           if (uids.contains(_at(b)?.ref)) {'score': holder.uid, 'button': b},
 ];
 
+/// The buttons in [marks], score [uid]'s own, that open a score. For
+/// [restoreOpeners].
+List<Object?> openersIn(String uid, ScoreMarks marks) => [
+  for (final b in (marksToJson(marks)['buttons'] as List?) ?? const [])
+    if (_at(b) != null) {'score': uid, 'button': b},
+];
+
 /// Has the buttons in [openers] open the page they did then, as that score's
 /// pages are back. One deleted or set to another score since is left alone.
 void restoreOpeners(List<Object?> openers) {

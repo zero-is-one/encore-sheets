@@ -159,12 +159,13 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
 
   Setlist? _saved;
 
-  /// The setlist to play or share: as the library has it.
+  /// The setlist to play or share: as the library has it. One deleted
+  /// meanwhile and not changed here stays deleted.
   Setlist _finished() {
     _save();
     final l = _edited;
     if (_model.isBlank && _saved == null) return l;
-    return Library.shared.setlistById(l.id) ?? Library.shared.saveSetlist(l);
+    return Library.shared.setlistById(l.id) ?? _saved ?? widget.setlist ?? l;
   }
 
   void _close(SetlistEditorAction action) => Navigator.of(context).pop(

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'ink_model.dart';
+import 'ink_page_space.dart';
 
 /// Smallest and largest line width or font size scaling may leave an item
 /// with, in points on a page 800 wide.
@@ -54,17 +55,19 @@ List<InkItem> scaleChosen(
   ];
 }
 
-/// [items] with copies of the chosen ones added at the end, moved by [by];
-/// returns the new list and the copies' indexes.
+/// [items] with copies of the chosen ones added at the end, moved by [by]
+/// but kept on their page, of [aspect]; returns the new list and the
+/// copies' indexes.
 (List<InkItem>, Set<int>) duplicateChosen(
   List<InkItem> items,
   Set<int> chosen,
-  Offset by,
-) {
-  final copies = [
+  Offset by, {
+  required double aspect,
+}) {
+  final copies = inkOnPage([
     for (final (n, i) in items.indexed)
       if (chosen.contains(n)) i.moved(by),
-  ];
+  ], aspect);
   return (
     [...items, ...copies],
     {for (var k = 0; k < copies.length; k++) items.length + k},

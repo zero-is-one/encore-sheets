@@ -5,7 +5,8 @@ import 'recovery_plan.dart';
 
 /// What a restore still has to do (`backup-restore.json`, see `RestoreList`)
 /// when a recovery puts another library in place of the one it was for:
-/// only what is for a score that is the same one there still holds.
+/// only what is for a score that is the same one there still holds, and the
+/// audio its scores share.
 abstract final class RestoreLeft {
   static File _file(String root) =>
       File('${Directory(root).parent.path}/backup-restore.json');
@@ -31,12 +32,14 @@ abstract final class RestoreLeft {
   }
 
   /// The part of [list] that holds for the library [copy] in place of
-  /// [known]; null for nothing. The PDFs in [brought] come with the copy.
+  /// [known]; null for nothing. The PDFs in [brought] come with the copy;
+  /// [audio] are the files its audio library lists.
   static Map<String, Object?>? forCopy(
     Map<String, Object?>? list, {
     required Iterable<KnownScore> known,
     required Iterable<KnownScore> copy,
     required Set<String> brought,
+    Set<String> audio = const {},
   }) {
     if (list == null) return null;
     final left = [
@@ -63,7 +66,9 @@ abstract final class RestoreLeft {
     final keep = [
       for (final f in left)
         if (f['p'] case final String path
-            when files.contains(path) || folders.any(path.startsWith))
+            when files.contains(path) ||
+                audio.contains(path) ||
+                folders.any(path.startsWith))
           f,
     ];
     if (keep.isEmpty) return null;

@@ -113,6 +113,30 @@ void main() {
     }
   });
 
+  testWidgets('deleted meanwhile, it only comes back if it was edited', (
+    tester,
+  ) async {
+    final l = Library.shared.setlists.first;
+    for (final way in ['Play the setlist', 'Share']) {
+      await open(tester, l);
+      Library.shared.deleteSetlists([l.id]);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(way));
+      await tester.pumpAndSettle();
+      expect(find.byType(SetlistEditorScreen), findsNothing);
+      expect(Library.shared.setlistById(l.id), isNull, reason: way);
+      expect(Library.shared.isSetlistTrashed(l.id), isTrue);
+      Library.shared.recoverSetlist(l.id);
+    }
+
+    await open(tester, l);
+    Library.shared.deleteSetlists([l.id]);
+    await name(tester, l.name, 'Renamed');
+    await tester.tap(find.byTooltip('Play the setlist'));
+    await tester.pumpAndSettle();
+    expect(saved(l.id).name, 'Renamed');
+  });
+
   testWidgets('a new setlist is made once, and not from a blank one', (
     tester,
   ) async {

@@ -49,6 +49,31 @@ void main() {
     return tools;
   }
 
+  testWidgets(
+    'Pitch is there on every system',
+    (tester) async {
+      final tools = await pumpAudio(tester);
+      tools.track
+        ..setPitch(2)
+        ..setCents(5);
+      await tester.pump();
+      expect(find.text('Pitch'), findsOneWidget);
+      await tester.tap(find.text('100%'));
+      await tester.pump();
+      expect(find.text('Semitones'), findsOneWidget);
+      expect(find.text('Cents'), findsOneWidget);
+      await tester.tap(find.text('Reset'));
+      await tester.pump();
+      expect((tools.track.pitch, tools.track.cents), (0, 0));
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+    }),
+  );
+
   testWidgets('the Audio tool plays what is ticked', (tester) async {
     final tools = await pumpAudio(tester);
     expect(find.text('AUDIO'), findsOneWidget);
@@ -200,6 +225,20 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     expect(tools.trackPlaying, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
+
+    // Loops kept can be played, but not changed or added to.
+    await tester.tap(find.text('Loop').first);
+    await tester.pump();
+    expect(tools.track.hasLoopPoints, isTrue);
+    expect(find.text('Save this loop'), findsNothing);
+    tools.audio.keepLoop('Coda');
+    tools.track.clearLoop();
+    await tester.pump();
+    expect(find.text('Rename'), findsNothing);
+    expect(find.byTooltip('Delete Coda'), findsNothing);
+    await tester.tap(find.text('Coda'));
+    expect((tools.track.looping, tools.trackPlaying), (true, true));
+    tools.track.pause();
 
     // Nor by a pedal or a button.
     expect(await tools.audio.toggleRecording(), isFalse);

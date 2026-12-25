@@ -164,6 +164,28 @@ void main() {
       expect(s.copiedInk, isNull);
     });
 
+    testWidgets('by the page’s corner, some of the ink is on the page', (
+      tester,
+    ) async {
+      // Its box begins on the page, its line only outside it.
+      s.copyInk([
+        const InkItem(
+          kind: InkKind.pen,
+          layer: 0,
+          color: Color(0xFF000000),
+          width: 2,
+          points: [Offset(0.5, 0.2), Offset(0.2, 0.5)],
+        ),
+      ]);
+      final r = await pump(tester);
+      await tester.tapAt(r.bottomRight - const Offset(8, 8));
+      await tester.pump();
+      final [a, b] = ink.on(0).single.points;
+      final middle = (a + b) / 2;
+      expect(middle.dx, inInclusiveRange(0, 1));
+      expect(middle.dy, inInclusiveRange(0, 1));
+    });
+
     testWidgets('waits for a clean tap: no resting palm, no pinch', (
       tester,
     ) async {
@@ -284,6 +306,44 @@ void main() {
     await pen.up();
     expect(said, ['down', 'up']);
     expect(ink.on(0), hasLength(1));
+  });
+
+  testWidgets('ink undone while it is dragged can still be redone', (
+    tester,
+  ) async {
+    for (final tool in [AnnotationTool.select, AnnotationTool.text]) {
+      ink
+        ..setPage(0, [])
+        ..forgetSteps()
+        ..setPage(0, [
+          const InkItem(
+            kind: InkKind.text,
+            layer: 0,
+            color: Color(0xFF111111),
+            width: 80,
+            points: [Offset(0.3, 0.4)],
+            text: 'dolce',
+          ),
+        ]);
+      s
+        ..tool = tool
+        ..inkSelection = {};
+      final r = await pump(tester);
+      final at = ink.on(0).single.boundsOn(0.8).center;
+      final g = await tester.startGesture(
+        r.topLeft + Offset(at.dx * 400, at.dy * 500),
+      );
+      await g.moveBy(const Offset(30, 30));
+      await tester.pump();
+      s.undo();
+      await tester.pump();
+      expect(ink.on(0), isEmpty);
+      await g.up();
+      await tester.pump();
+      expect(ink.canRedo, isTrue, reason: tool.name);
+      s.redo();
+      expect(ink.on(0).single.text, 'dolce');
+    }
   });
 
   testWidgets('zoomed in, a small move stays; a finger’s jitter is a tap at '

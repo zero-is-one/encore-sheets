@@ -33,7 +33,9 @@ import '../../reader/search/page_text_index.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../trash/earlier_version_actions.dart';
 import '../engine/items/page_layout.dart' show missingFile;
+import '../engine/items/score_items.dart' show ownMarks;
 import '../model/canonical.dart' show contentKey;
+import '../model/details_view.dart' show startTuner;
 import '../model/ink_parts.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
@@ -58,18 +60,31 @@ typedef FileSource = File? Function(String hash);
 /// parts, the Trash, setlists, libraries and blank papers. A snapshot is kept first;
 /// every change keeps the time it was made on the other side.
 class LocalApplier {
-  LocalApplier({required this.files, required this.fingerprints, this.onEvent});
+  LocalApplier({
+    required this.files,
+    required this.fingerprints,
+    this.onEvent,
+    this.snapshot,
+  });
 
   /// Where the files the changes need come from.
   final FileSource files;
   final Fingerprints fingerprints;
   final void Function(SyncEvent e)? onEvent;
 
+  /// The backup file the changes are from, which may be one of this
+  /// device's snapshots.
+  final File? snapshot;
+
   final StampMapper _stamps = StampMapper();
   bool _midiChanged = false;
 
   /// Ids for the new scores ([LibrarySync.holdScoreIds]).
   List<int> _newIds = const [];
+
+  /// How the pages of scores were changed ([PutScore.order]), by id, since
+  /// the last [_refresh].
+  final _moved = <int, List<int?>>{};
 
   /// Scores whose practice settings or track were written.
   final _practice = <int>{};
@@ -107,6 +122,7 @@ class LocalApplier {
     await Backups.snapshot(
       Backups.beforeSync,
       include: BackupContents.light(await _tracksGoing(plan)),
+      inUse: snapshot,
     );
     // That may have taken a while. The files are here: what's left takes a
     // moment, and nothing is edited meanwhile.
@@ -239,7 +255,8 @@ class LocalApplier {
 
   /// Has what's open show what was written.
   void _refresh() {
-    ScoreMarks.clearCache();
+    ScoreMarks.clearCache(moved: {..._moved});
+    _moved.clear();
     ScoreInk.clearCache();
     for (final id in _practice) {
       SectionStamper.quietlySync(() => PracticeTools.openFor(id)?.reload());

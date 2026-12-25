@@ -11,15 +11,18 @@ const _needPdf = {
   ReaderTool.print,
 };
 
-/// A score whose PDF is missing, or still downloading: a notice in place of
-/// its pages. The toolbar stays, so the library, Import, Backup and Settings
-/// are in reach also when no PDF is here at all.
+/// A score whose PDF is missing, still downloading, or won't open: a notice
+/// in place of its pages. The toolbar stays, so the library, Import, Backup
+/// and Settings are in reach also when no PDF is here at all.
 extension _NoPdf on _ReaderScreenState {
-  /// Says that the open score's PDF isn't here, if it isn't.
+  /// Says that the open score's PDF isn't here, or won't open, if so.
   bool _saidNoPdf() {
     final score = _score;
-    if (!Library.isMissing(score)) return false;
     final l10n = context.l10n;
+    if (!Library.isMissing(score)) {
+      if (_wontOpen) _showToast(l10n.scorePdfWontOpenTitle(score.title));
+      return _wontOpen;
+    }
     _showToast(
       ArrivingScores.has(score)
           ? l10n.scorePdfArrivingTitle(score.title)
@@ -28,7 +31,19 @@ extension _NoPdf on _ReaderScreenState {
     return true;
   }
 
-  Widget _withoutPdf(BuildContext context, {required bool arriving}) {
+  Widget _withoutPdf(BuildContext context, {required bool arriving}) =>
+      _noPages(
+        context,
+        (openLibrary) => arriving
+            ? ArrivingPdfNotice(score: _score, onOpenLibrary: openLibrary)
+            : MissingPdfNotice(score: _score, onOpenLibrary: openLibrary),
+      );
+
+  /// [notice] in place of the pages, given what opens the Scores list.
+  Widget _noPages(
+    BuildContext context,
+    Widget Function(VoidCallback openLibrary) notice,
+  ) {
     final safe = MediaQuery.paddingOf(context);
     void openLibrary() => _setChrome(() => _pop = ReaderPop.scores);
     return ListenableBuilder(
@@ -46,9 +61,7 @@ extension _NoPdf on _ReaderScreenState {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              arriving
-                  ? ArrivingPdfNotice(score: _score, onOpenLibrary: openLibrary)
-                  : MissingPdfNotice(score: _score, onOpenLibrary: openLibrary),
+              notice(openLibrary),
               Positioned(
                 top: 0,
                 left: 0,

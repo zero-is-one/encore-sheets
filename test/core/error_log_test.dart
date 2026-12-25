@@ -26,6 +26,14 @@ void main() {
       'import',
       const FileSystemException('Cannot open', '/home/anna/Clair de lune.pdf'),
     );
+    ErrorLog.record(
+      'move',
+      const PathNotFoundException(
+        '/home/anna/a.pdf',
+        OSError('No such file', 2),
+        "Cannot rename file to '/home/anna/Clair de lune.pdf'",
+      ),
+    );
     ErrorLog.record('read', const FormatException('Bad', 'Clair de lune'));
     ErrorLog.record(
       'save',
@@ -40,7 +48,7 @@ void main() {
     expect(text, isNot(contains('lune')));
     expect(text, isNot(contains('anna')));
     expect(text, contains('early'));
-    expect(text, contains('Cannot open'));
+    expect(text, contains('PathNotFoundException: os error 2'));
     expect(text, contains('SqliteException(11): malformed'));
   });
 

@@ -2,15 +2,25 @@ part of 'score_audio.dart';
 
 /// What's on the score: adding, naming, sharing and taking off.
 extension ScoreAudioList on ScoreAudio {
-  /// Lists the [ScoreAudio.awayTakes] whose files have come.
+  /// Lists the [ScoreAudio.awayTakes] whose files have come, and loads the
+  /// audio whose files have.
   void filesArrived() {
     if (awayTakes.isEmpty && player.failed.isEmpty) return;
     awayTakes.removeWhere((path) => File(path).existsSync());
+    if (!_released) {
+      player.retry(
+        (v) =>
+            !PendingFiles.shared.contains(AudioLibrary.relative(v.path!)) &&
+            File(v.path!).existsSync() &&
+            _retried.add(v.path!),
+      );
+    }
     if (current == null && !_released) tickSomething();
     _notify();
   }
 
   void _libraryChanged() {
+    library.rejoined.forEach((from, to) => _rekey('lib:$from', 'lib:$to'));
     final here = {for (final s in sources) s.key};
     final had = ticked.length;
     ticked.removeWhere((k) => k.startsWith('lib:') && !here.contains(k));
@@ -31,14 +41,20 @@ extension ScoreAudioList on ScoreAudio {
     _notify();
   }
 
+  /// Where recording [s] is among the [takes]: its length may have been
+  /// found since [s] was listed.
+  int _takeAt(AudioSource s) => s.take == null
+      ? -1
+      : takes.indexWhere((t) => ScoreAudio.takeKey(t) == s.key);
+
   /// Renames [s] (from the library, everywhere it's used).
   void rename(AudioSource s, String name) {
     final n = name.trim();
     if (n.isEmpty) return;
     if (s.libraryId case final id?) return library.rename(id, n);
-    final i = takes.indexOf(s.take!);
+    final i = _takeAt(s);
     if (i < 0) return;
-    final renamed = (name: n, length: s.length, path: s.path);
+    final renamed = (name: n, length: takes[i].length, path: s.path);
     takes[i] = renamed;
     _rekey(s.key, ScoreAudio.takeKey(renamed));
     _mixed();
@@ -53,21 +69,36 @@ extension ScoreAudioList on ScoreAudio {
     Duration undoFor = Duration.zero,
   }) {
     if (!audioEditable) return null;
-    final cues = cuesFor(s.key);
+    final at = _takeAt(s);
+    final take = at < 0 ? s.take : takes[at];
+    final removed = take == null
+        ? null
+        : RemovedTake(
+            take: take,
+            key: s.key,
+            at: at,
+            cues: cuesFor(s.key),
+            volume: volumes[s.key],
+            start: starts[s.key],
+            loops: [
+              for (final l in loops)
+                if (l.keys.contains(s.key)) l,
+            ],
+            order: [...order],
+            played: ticked.contains(s.key),
+          );
     final played = ticked.remove(s.key);
-    final take = s.take;
-    final at = take == null ? -1 : takes.indexOf(take);
     if (s.libraryId case final id?) {
       library.detach(id, _score);
-    } else {
-      takes.remove(take);
+    } else if (at >= 0) {
+      takes.removeAt(at);
     }
     cueMap.remove(s.key);
     final alone = played && current == null;
     if (alone) tickSomething();
-    final instead = alone ? current?.key : null;
+    if (alone) removed?.instead = current?.key;
     _mixed();
-    if (take == null || s.libraryId != null) return null;
+    if (take == null || removed == null) return null;
     // Undone, or the file deleted: whichever comes first.
     var settled = false;
     void finish() {
@@ -84,18 +115,31 @@ extension ScoreAudioList on ScoreAudio {
     return () {
       if (settled) return;
       settled = true;
-      if (_closed) return putBackClosed?.call(take, at, cues);
-      if (played) ticked.add(s.key);
-      ticked.remove(instead);
-      putBack(take, at, cues);
+      if (_closed) return putBackClosed?.call(removed);
+      putBack(removed);
     };
   }
 
-  /// Puts a deleted [take] back at [at], with its page turns.
-  void putBack(Take take, int at, List<PageCue> cues) {
-    takes.insert(at.clamp(0, takes.length), take);
-    if (cues.isNotEmpty) cueMap[ScoreAudio.takeKey(take)] = cues;
-    if (current == null) ticked.add(ScoreAudio.takeKey(take));
+  /// Puts a deleted recording back, as it was here.
+  void putBack(RemovedTake r) {
+    takes.insert(r.at.clamp(0, takes.length), r.take);
+    if (r.cues.isNotEmpty) cueMap[r.key] = r.cues;
+    if (r.volume case final v?) volumes[r.key] = v;
+    if (r.start case final s?) starts[r.key] = s;
+    loops.addAll([
+      for (final l in r.loops)
+        if (!loops.contains(l)) l,
+    ]);
+    final all = r.orderedIn([...order]);
+    order
+      ..clear()
+      ..addAll(all);
+    if (r.played) {
+      ticked
+        ..add(r.key)
+        ..remove(r.instead);
+    }
+    if (current == null) ticked.add(r.key);
     _mixed();
   }
 
@@ -103,10 +147,11 @@ extension ScoreAudioList on ScoreAudio {
   /// returns its library id.
   String saveToLibrary(AudioSource s) {
     if (s.libraryId case final id?) return id;
-    final t = s.take!;
+    final at = _takeAt(s);
+    final t = at < 0 ? s.take! : takes[at];
     // It keeps its place in the list, and goes on playing.
     _toEnd(const []);
-    library.removeListener(_libraryChanged);
+    library.removeListener(_onLibrary);
     final a = library.adopt(
       name: t.name,
       file: t.path == null ? null : AudioLibrary.relative(t.path!),
@@ -114,7 +159,7 @@ extension ScoreAudioList on ScoreAudio {
       scores: {_score},
       fromTake: true,
     );
-    library.addListener(_libraryChanged);
+    library.addListener(_onLibrary);
     takes.remove(t);
     _rekey(s.key, 'lib:${a.id}');
     _mixed();

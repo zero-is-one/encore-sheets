@@ -15,6 +15,7 @@ import '../../pages/page_editor_actions.dart';
 import '../../report/problem_messages.dart';
 import '../../trash/earlier_version_actions.dart';
 import '../../trash/in_trash_toast.dart';
+import '../marks/bookmark_items.dart';
 import 'details_header.dart';
 import 'details_midi.dart';
 import 'details_properties.dart';
@@ -125,10 +126,20 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
     final l10n = context.l10n;
     final overlay = appOverlay(context);
     try {
+      final lost = markedPagesLost(
+        owner,
+        matchedPages(old: owner.pages, pages: to.pages, shift: shift),
+      );
       final before = await replaceScorePdf(owner, to, shift: shift);
       if (mounted) setState(() => _newPdf = null);
       if (overlay == null || !overlay.mounted) return;
-      if (before == null) return showAppToastIn(overlay, l10n.fileReplaced);
+      // The old PDF was missing: no earlier version was kept.
+      if (before == null) {
+        return showAppToastIn(
+          overlay,
+          lost > 0 ? l10n.fileReplacedLost : l10n.fileReplacedNoOld,
+        );
+      }
       showActionToastIn(
         overlay,
         l10n.fileReplaced,
@@ -198,7 +209,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
           AmberButton(
             label: context.l10n.trashRecover,
             icon: TablerIcons.arrow_back_up,
-            onTap: () => Library.shared.recover(widget.score.id),
+            onTap: () => recoverScore(widget.score.id),
           ),
         ],
       ),

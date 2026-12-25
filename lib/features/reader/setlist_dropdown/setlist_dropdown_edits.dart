@@ -2,10 +2,17 @@ part of 'setlist_dropdown.dart';
 
 /// Changing the running order.
 extension _Edits on _SetlistDropdownState {
+  /// The setlist wasn't deleted: only then can it be changed, as saving it
+  /// would bring it back.
+  bool get _inLibrary => Library.shared.setlistById(widget.setlist.id) != null;
+
+  bool get _canRearrange => _canEdit && _inLibrary;
+
   /// Saves the setlist with its scores in a new order ([slots]: current
   /// slots in their new order, any left out removed), following the open
   /// piece and the selection to their new slots.
   void _rearrange(List<int> slots) {
+    if (!_inLibrary) return;
     final open = slots.indexOf(_openSlot);
     _saving = true;
     try {
@@ -103,7 +110,7 @@ extension _Edits on _SetlistDropdownState {
   /// moves on; with no other left, it reads that score on its own.
   void _remove(Iterable<int> slots) {
     final drop = {...slots};
-    if (drop.isEmpty) return;
+    if (drop.isEmpty || !_inLibrary) return;
     final (before, open) = (_setlist, _openSlot);
     final score = Library.shared.tryById(_openId);
     _drop(drop);
@@ -113,7 +120,11 @@ extension _Edits on _SetlistDropdownState {
       () => Library.shared.saveSetlist(before),
       until: _untilChanged(),
     );
-    if (!drop.contains(open) || _moveOn(open, drop) || score == null) return;
+    if (!drop.contains(open) ||
+        _moveOn(_setlist, open, drop) ||
+        score == null) {
+      return;
+    }
     replaceReader(context, score, page: widget.page, instant: true);
   }
 
@@ -135,17 +146,26 @@ extension _Edits on _SetlistDropdownState {
       for (final (slot, x) in before.scoreIds.indexed)
         if (gone.contains(x)) slot,
     };
-    _drop(drop);
+    final left = [
+      for (final s in _slots)
+        if (!drop.contains(s)) s,
+    ];
+    // A setlist that was deleted stays as it was.
+    final saved = _inLibrary;
+    _rearrange(left);
     trashScoresWithUndo(
       context,
       {id},
       openTrash: library.scores.any((s) => !gone.contains(s.id)),
-      onUndo: () => library.saveSetlist(before),
-      until: _untilChanged(),
+      onUndo: saved ? () => library.saveSetlist(before) : null,
+      until: saved ? _untilChanged() : null,
     );
     // An open piece taken out of the setlist before has no slot in it.
     if (!drop.contains(open) && !gone.contains(_openId)) return;
-    if (!_moveOn(open < 0 ? widget.slot : open, drop)) leaveForLibrary(context);
+    final on = saved ? _setlist : before.rearranged(left);
+    if (!_moveOn(on, open < 0 ? widget.slot : open, drop)) {
+      leaveForLibrary(context);
+    }
   }
 
   void _drop(Set<int> slots) => _rearrange([
@@ -154,11 +174,10 @@ extension _Edits on _SetlistDropdownState {
   ]);
 
   /// The open piece, at slot [open] before those at [dropped] were taken
-  /// out, is gone: reads the one after it, or the last one before it. False
-  /// if there's none.
-  bool _moveOn(int open, Set<int> dropped) {
+  /// out, is gone: reads the one after it in [setlist], or the last one
+  /// before it. False if there's none.
+  bool _moveOn(Setlist setlist, int open, Set<int> dropped) {
     final at = open - dropped.where((s) => s < open).length;
-    final setlist = _setlist;
     final next = setlist.entryFrom(at);
     if (next == null) return false;
     replaceReader(

@@ -337,7 +337,8 @@ has no tombstones: exactly what older versions knew.
 
 Some removals are nobody's decision and leave no tombstone; the record is
 dropped: being in a library that was deleted, a value its category doesn't
-have any more, the entry of a score that was erased.
+have any more, the entry of a score that was erased (unless the user took it
+out of the setlist before: that's noted as the setlist is saved).
 
 **Choosing.** Of two records of an item:
 

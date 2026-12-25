@@ -226,7 +226,7 @@ Future<void> restoreBackupFile(
 Future<void> reloadAfterRestore(NavigatorState navigator) async {
   PracticeTools.letGo();
   ScoreMarks.clearCache();
-  ScoreInk.clearCache();
+  ScoreInk.clearCache(everything: true);
   // This device's accounts stay connected, whichever the backup had.
   CloudAccounts.shared.mergeRestored();
   CustomStamps.shared.reload();

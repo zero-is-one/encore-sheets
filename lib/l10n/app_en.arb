@@ -2510,6 +2510,15 @@
       }
     }
   },
+  "fileReplaceLostForGood": "{count, plural, =1{1 page with markings has no page in the new file. Its markings will be deleted for good.} other{{count} pages with markings have no page in the new file. Their markings will be deleted for good.}}",
+  "@fileReplaceLostForGood": {
+    "description": "Score details (Metadata), File tab: fileReplaceLost when the old PDF is missing, so no earlier version is kept.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fileReplaceCrops": "Cropping starts over, since the margins may be different.",
   "@fileReplaceCrops": {
     "description": "Score details (Metadata), File tab: comparing: shown when the score has cropped pages."
@@ -2529,6 +2538,14 @@
   "fileReplaced": "PDF replaced. The old one is kept under File.",
   "@fileReplaced": {
     "description": "Score details (Metadata), File tab: toast after replacing, with Undo. “File” is this tab (detailsSectionFile)."
+  },
+  "fileReplacedNoOld": "PDF replaced.",
+  "@fileReplacedNoOld": {
+    "description": "Score details (Metadata), File tab: toast after replacing a PDF that was missing: there was no old one to keep."
+  },
+  "fileReplacedLost": "PDF replaced. Markings with no page in the new file were deleted for good.",
+  "@fileReplacedLost": {
+    "description": "Score details (Metadata), File tab: toast after replacing a PDF that was missing, when fileReplaceLostForGood had warned."
   },
   "fileReplaceFailed": "Could not replace the PDF. {error}",
   "@fileReplaceFailed": {

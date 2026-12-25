@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Visible par les appareils à proximité",
   "syncWaitingForDevice": "En attente d’un appareil… Sur l’autre appareil, ouvrez Synchro, choisissez Rejoindre et sélectionnez celui-ci.",
   "syncWantsToConnect": "{name} veut se synchroniser",
-  "syncWarnClock": "Les horloges de cet appareil et de {name} ont {minutes} min d’écart : « La modification la plus récente l’emporte » risque de choisir le mauvais côté. Vérifiez les deux horloges, ou continuez.",
+  "syncWarnClock": "Les horloges de cet appareil et de {name} ont {minutes} min d’écart : là où les deux côtés ont modifié la même chose, la modification la plus ancienne risque de l’emporter. Vérifiez les deux horloges, ou continuez.",
   "syncWarnEmpty": "{side} sera vidé : l’autre côté n’a aucune partition, donc ses partitions vont dans la Corbeille.",
   "syncWarnMassDelete": "{count, plural, =1{1 partition va dans la Corbeille sur {side}.} other{{count} partitions vont dans la Corbeille sur {side}.}}",
   "syncWarnNewFolder": "Ce dossier ne contient pas encore de bibliothèque. Y envoyer la bibliothèque de cet appareil ?",
@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Les setlists n’ont pas été ajoutées. Importez à nouveau la sauvegarde pour les ajouter.",
   "importOtherNoteSetlistsLater": "Les setlists n’ont pas été ajoutées. Importez à nouveau la sauvegarde pour les ajouter.",
   "cloudBrowseFileFailed": "Impossible de télécharger {name}. {error}",
-  "backupEarlierKept": "La sauvegarde qui s’y trouvait est maintenant ici : {path}"
+  "backupEarlierKept": "La sauvegarde qui s’y trouvait est maintenant ici : {path}",
+  "fileReplaceLostForGood": "Pages annotées sans page correspondante dans le nouveau fichier : {count}. Leurs annotations seront supprimées définitivement.",
+  "fileReplacedNoOld": "PDF remplacé.",
+  "fileReplacedLost": "PDF remplacé. Les annotations sans page dans le nouveau fichier ont été supprimées définitivement."
 }

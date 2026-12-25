@@ -88,21 +88,24 @@ abstract final class RecoveryFiles {
 
   /// The files the backup [zip] would put in [root]: those there just so
   /// already ([same]), and the PDFs among the others ([incoming]). [used]
-  /// is the highest score id either has used.
-  static Future<({Set<String> same, Set<String> incoming, int used})> compare(
-    String zip,
-    String root,
-  ) async {
+  /// is the highest score id either has used, [audio] the files of the
+  /// audio library ([audioIn]) the library then has.
+  static Future<
+    ({Set<String> same, Set<String> incoming, int used, Set<String> audio})
+  >
+  compare(String zip, String root) async {
     final same = <String>{};
     final incoming = <String>{};
     final ids = File('$root/$_ids');
     var used = ids.existsSync() ? _erasedIn(ids.readAsBytesSync()) : 0;
+    Set<String>? audio;
     final input = InputFileStream(zip);
     try {
       for (final f in ZipDecoder().decodeStream(input, verify: true).files) {
         final rel = f.name.replaceAll(r'\', '/');
         if (!f.isFile || !BackupContents.isInside(rel)) continue;
         if (rel == _ids) used = math.max(used, _erasedIn(f.content));
+        if (rel == _audio) audio = _audioFiles(f.content);
         final here = File('$root/$rel');
         if (here.existsSync() &&
             here.lengthSync() == f.size &&
@@ -115,7 +118,33 @@ abstract final class RecoveryFiles {
     } finally {
       await input.close();
     }
-    return (same: same, incoming: incoming, used: used);
+    return (
+      same: same,
+      incoming: incoming,
+      used: used,
+      audio: audio ?? audioIn(root),
+    );
+  }
+
+  /// The list of the audio library (`AudioLibrary`).
+  static const _audio = 'audio/library.json';
+
+  /// The files the audio library in [root] lists.
+  static Set<String> audioIn(String root) {
+    final list = File('$root/$_audio');
+    return list.existsSync() ? _audioFiles(list.readAsBytesSync()) : const {};
+  }
+
+  static Set<String> _audioFiles(List<int> json) {
+    try {
+      final j = jsonDecode(utf8.decode(json)) as Map;
+      return {
+        for (final a in j['items'] as List)
+          if (a case {'file': final String f}) f,
+      };
+    } on Object {
+      return const {};
+    }
   }
 
   /// The highest id an erased score had, or an import held

@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "附近的其他设备可见",
   "syncWaitingForDevice": "正在等待设备… 请在另一台设备上打开“同步”，选择“加入”，然后选择此设备。",
   "syncWantsToConnect": "{name} 想要同步",
-  "syncWarnClock": "此设备与 {name} 的时钟相差 {minutes} 分钟，“最新更改优先”可能会选错一端。请检查两台设备的时钟，或继续。",
+  "syncWarnClock": "此设备与 {name} 的时钟相差 {minutes} 分钟，因此如果两端更改了同一内容，较旧的更改可能会胜出。请检查两台设备的时钟，或继续。",
   "syncWarnEmpty": "{side}将被清空：另一端没有乐谱，因此这里的乐谱会移到回收站。",
   "syncWarnMassDelete": "{count, plural, =1{{side}上的 1 份乐谱将移到回收站。} other{{side}上的 {count} 份乐谱将移到回收站。}}",
   "syncWarnNewFolder": "此文件夹中还没有乐库。要将此设备的乐库上传到这里吗？",
@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "未添加曲目单。请再次导入该备份以添加它们。",
   "importOtherNoteSetlistsLater": "未添加曲目单。请再次导入该备份以添加它们。",
   "cloudBrowseFileFailed": "无法下载 {name}。{error}",
-  "backupEarlierKept": "原来在那里的备份现在位于：{path}"
+  "backupEarlierKept": "原来在那里的备份现在位于：{path}",
+  "fileReplaceLostForGood": "有标记但在新文件中没有对应页的页数：{count}。这些页上的标记将被永久删除。",
+  "fileReplacedNoOld": "已替换 PDF。",
+  "fileReplacedLost": "已替换 PDF。在新文件中没有对应页的标记已被永久删除。"
 }

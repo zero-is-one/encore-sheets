@@ -115,11 +115,15 @@ abstract final class Backups {
     final copy = File(
       '${AppStorage.root!.parent.path}${Platform.pathSeparator}$name',
     );
-    if (!await Library.copySavedTo(copy)) return f(null);
     try {
-      return await f(copy);
+      return await f(await Library.copySavedTo(copy) ? copy : null);
     } finally {
-      if (copy.existsSync()) copy.deleteSync();
+      try {
+        // Also half a copy, when there was no room for all of it.
+        if (copy.existsSync()) copy.deleteSync();
+      } on FileSystemException {
+        // Left for the next launch.
+      }
     }
   }
 
@@ -471,6 +475,9 @@ abstract final class Backups {
                 !found.names.contains(rel)))
           rel,
     };
+    // First: a score window hands over what's typed in it as it closes, and
+    // the snapshot has to have that.
+    await beforeReplacing?.call();
     await AppStorage.flush();
     // Snapshot first, so a restore can be undone.
     final going = await Isolate.run(
@@ -479,7 +486,6 @@ abstract final class Backups {
     await snapshot(beforeRestore, include: BackupContents.light(going));
     // The database file is replaced: closed while that happens, opened
     // again after (on what was restored, or on what's left on failure).
-    await beforeReplacing?.call();
     Library.filesReplacing?.call();
     await Library.close();
     AppStorage.closeDatabase();
@@ -518,10 +524,12 @@ abstract final class Backups {
   /// Saves a metadata-only snapshot named for [reason], and drops the
   /// oldest beyond [keepSnapshots] (or [keepDaily]: neither kind pushes
   /// out the other). [include] picks the files that go in (all if null;
-  /// [BackupContents.light] keeps it small).
+  /// [BackupContents.light] keeps it small). [inUse], the one being merged,
+  /// stays.
   static Future<void> snapshot(
     String reason, {
     bool Function(String relative)? include,
+    File? inUse,
   }) async {
     final dir = _snapshotDir;
     if (dir == null) return;
@@ -547,7 +555,12 @@ abstract final class Backups {
       (s) => (s.reason == daily) == isDaily && s.file.path != out,
     );
     for (final s in others.skip((isDaily ? keepDaily : keepSnapshots) - 1)) {
-      s.file.deleteSync();
+      if (s.file.path == inUse?.path) continue;
+      try {
+        s.file.deleteSync();
+      } on FileSystemException {
+        // Open somewhere: it goes after the next one.
+      }
     }
   }
 

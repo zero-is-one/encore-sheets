@@ -4,6 +4,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../trash/trash.dart';
+import '../marks/bookmark_items.dart';
 
 /// Moves the scores [ids] to the Trash at once, with a toast to undo that
 /// or open the Trash. Not [openTrash] where there's no reader to show it.
@@ -31,7 +32,7 @@ void trashScoresWithUndo(
     context.l10n.browseMovedToTrash(list.length),
     () {
       for (final id in books.followedBy(pieces)) {
-        if (library.isTrashed(id)) library.recover(id);
+        if (library.isTrashed(id)) recoverScore(id);
       }
       onUndo?.call();
     },

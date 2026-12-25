@@ -40,6 +40,7 @@ class CloudThumbnails {
   int _keptBytes = 0;
   final _pictures = <_Version, Future<Uint8List?>>{};
   final _ready = <_Version, Uint8List>{};
+  final _failed = <_Version>{};
   final _waiting = <Completer<void>>[];
   int _running = 0;
 
@@ -67,6 +68,13 @@ class CloudThumbnails {
     return _pictures[_version(file)] ??= _draw(file);
   }
 
+  /// Has the pictures that failed tried again when next asked for.
+  void retryFailed() {
+    _failed
+      ..forEach(_pictures.remove)
+      ..clear();
+  }
+
   /// [file]'s bytes: the copy kept for its picture, else downloaded.
   Future<Uint8List> download(CloudEntry file) async =>
       _kept[_version(file)] ?? (await _drive).download(file);
@@ -80,6 +88,7 @@ class CloudThumbnails {
       return png;
     } on Object catch (e) {
       debugPrint('Cloud thumbnail for ${file.name} failed: $e');
+      _failed.add(_version(file));
       return null;
     }
   }

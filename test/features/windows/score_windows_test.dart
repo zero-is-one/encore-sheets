@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
@@ -5,6 +6,7 @@ import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/window_mode.dart';
+import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools.dart';
 import 'package:encore_sheets/features/windows/score_window_host.dart';
 import 'package:encore_sheets/features/windows/score_windows.dart';
@@ -155,6 +157,124 @@ void main() {
       expect(after[2], before[2]);
       mine.adopt(copy());
       expect(versions(), after);
+    });
+
+    testWidgets('it takes the audio the main app added and renamed', (
+      tester,
+    ) async {
+      final f = AppStorage.file('audio/library.json')
+        ..parent.createSync(recursive: true);
+      // As the main app saves it.
+      void save(List<String> names) => f.writeAsStringSync(
+        jsonEncode({
+          'items': [
+            for (final (i, name) in names.indexed)
+              {
+                'id': '$i',
+                'name': name,
+                'file': 'audio/library/$i.mp3',
+                'ms': 1000,
+                'scores': [7],
+              },
+          ],
+        }),
+      );
+      save(['Track']);
+      AppStorage.readOnly = true;
+      final open = PracticeTools(scoreId: 7);
+      ScoreWindowHost.start();
+      List<String> on(PracticeTools t) => [
+        for (final s in t.audio.sources) s.name,
+      ];
+      expect(on(open), ['Track']);
+      save(['Slower', 'Second']);
+      await tester.pump(const Duration(seconds: 3));
+      expect(on(open), ['Slower', 'Second']);
+      final next = PracticeTools(scoreId: 7);
+      expect(on(next), ['Slower', 'Second']);
+      ScoreWindowHost.stop();
+      next.dispose();
+      open.dispose();
+    });
+
+    testWidgets('it keeps a synced track the main app never opened', (
+      tester,
+    ) async {
+      final f = AppStorage.file('audio/library.json')
+        ..parent.createSync(recursive: true);
+      const file = 'audio/7/track.mp3';
+      // As the main app saves it.
+      Map<String, Object?> item(String id, String file, List<int> scores) => {
+        'id': id,
+        'name': id,
+        'file': file,
+        'ms': 60000,
+        'scores': scores,
+      };
+      Future<void> save(List<Object?> items) async {
+        f.writeAsStringSync(jsonEncode({'items': items}));
+        await tester.pump(const Duration(seconds: 3));
+      }
+
+      void track(String? path) {
+        AppStorage.readOnly = false;
+        AppStorage.write('practice/7', {
+          if (path != null)
+            'track': {
+              'path': path,
+              'name': 'Track',
+              'ms': 60000,
+              'cues': [
+                {'page': 2, 'ms': 500},
+              ],
+            },
+        });
+        AppStorage.readOnly = true;
+      }
+
+      track(file);
+      f.writeAsStringSync(jsonEncode({'items': <Object?>[]}));
+      final t = PracticeTools(scoreId: 7);
+      ScoreWindowHost.start();
+      addTearDown(ScoreWindowHost.stop);
+      final a = t.audio;
+      void plays() {
+        expect([for (final s in a.sources) s.path], [endsWith(file)]);
+        expect([for (final s in a.playing) s.path], [endsWith(file)]);
+        expect(a.cuesFor(a.current!.key).single.page, 2);
+        expect(t.track.playing, isTrue);
+      }
+
+      t.track.play();
+      final other = item('other', 'audio/library/o.mp3', [8]);
+      await save([other]);
+      plays();
+      // Again, and once the main app has opened the score as well.
+      await save([
+        {...other, 'name': 'Renamed'},
+      ]);
+      plays();
+      await save([
+        other,
+        item('theirs', file, [7]),
+      ]);
+      plays();
+      expect(a.current!.key, 'lib:theirs');
+      // Taken off there.
+      await save([other, item('theirs', file, [])]);
+      expect(a.sources, isEmpty);
+      t.dispose();
+
+      // Or replaced before it was opened there.
+      final again = PracticeTools(scoreId: 7);
+      expect(again.audio.sources, hasLength(1));
+      track(null);
+      await save([
+        other,
+        item('theirs', file, [9]),
+      ]);
+      expect(again.audio.sources, isEmpty);
+      again.dispose();
     });
 
     test('it leaves out the tools that edit', () {

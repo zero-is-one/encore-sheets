@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:isolate';
 import 'dart:ui' show IsolateNameServer;
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/core/storage/edit_hold.dart';
 import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/display_modes.dart';
@@ -297,6 +299,56 @@ void main() {
       );
       expect(ok, isTrue);
       expect(ScoreMarks.of(book.id).bookmarks.single.title, 'Kept');
+    });
+
+    test('an edit made while a sync writes joins what came', () async {
+      ScoreWindowLink.listen();
+      ScoreWindowLink.start();
+      ScoreMarks.of(book.id).notes.clear();
+      Map<String, Object?> typed(String text, List<PracticeNote> was) => {
+        'type': WindowEdit.notes,
+        'uid': book.uid,
+        'was': [for (final n in was) n.toJson()],
+        'notes': [
+          for (final n in was) n.toJson(),
+          PracticeNote(text: text).toJson(),
+        ],
+      };
+      final written = Completer<void>();
+      final sync = EditHold.run(() async {
+        await written.future;
+        // Read again with a note that came, as a sync leaves it.
+        ScoreMarks.clearCache();
+        ScoreMarks.of(book.id).notes
+          ..clear()
+          ..add(PracticeNote(text: 'Came'));
+      });
+      var saved = 0;
+      final edits = [
+        ScoreWindowLink.send(typed('One', const [])),
+        ScoreWindowLink.send(typed('Two', [PracticeNote(text: 'One')])),
+      ];
+      for (final e in edits) {
+        e.then((ok) => saved += ok ? 1 : 100).ignore();
+      }
+      // Longer than a window waits for an answer.
+      await Future<void>.delayed(
+        ScoreWindowLink.wait + const Duration(milliseconds: 200),
+      );
+      expect(saved, 0);
+      expect(ScoreMarks.of(book.id).notes, isEmpty);
+      // Closing now, the window needn't wait: the main app has them.
+      await ScoreWindowLink.handOver().timeout(
+        const Duration(milliseconds: 500),
+      );
+      written.complete();
+      await sync;
+      await UnsavedWork.saveAll();
+      expect([
+        for (final n in ScoreMarks.of(book.id).notes) n.text,
+      ], unorderedEquals(['Came', 'One', 'Two']));
+      await Future.wait(edits);
+      expect(saved, 2);
     });
 
     test("a window hears of the main app's own changes", () async {

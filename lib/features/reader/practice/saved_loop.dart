@@ -31,7 +31,7 @@ class SavedLoop {
   final List<String> keys;
   final bool inOrder;
   final Duration a;
-  final Duration b;
+  Duration b;
 
   Map<String, Object?> toJson() => {
     'name': name,

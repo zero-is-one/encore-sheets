@@ -497,5 +497,14 @@ void main() {
       expect(player(902)['current'], 'lib:${t.id}');
       expect(player(902), isNot(contains('loopA')));
     });
+
+    test('is named for sync at once', () {
+      final t = track(903);
+      const slow = MsAudio(id: 0, title: 'Track', path: 't.mp3', speed: 0.5);
+      addPractice(song, 903, audioId: t.id, audio: slow);
+      final saved = AppStorage.read('practice/903')!['track']! as Map;
+      expect((saved['path'], saved['name']), (t.file, 'Track'));
+      expect(saved['speed'], 0.5);
+    });
   });
 }

@@ -127,8 +127,9 @@ abstract final class ErrorLog {
     CouldNotRollBackException(:final cause) => describe(cause),
     SqliteException(:final extendedResultCode, :final message) =>
       'SqliteException($extendedResultCode): $message',
-    FileSystemException(:final message, :final osError) =>
-      '${e.runtimeType}: $message (os error ${osError?.errorCode})',
+    // Its message may name a file too ("Cannot rename file to '…'").
+    FileSystemException(:final osError) =>
+      '${e.runtimeType}: os error ${osError?.errorCode}',
     // Some pass on another error's text, which may name a file.
     StateError(:final message) when _mayNameFile.hasMatch(message) =>
       '${e.runtimeType}',

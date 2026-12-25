@@ -959,7 +959,7 @@
   "syncVisibleToOthers": "Yakındaki diğer cihazlara görünür",
   "syncWaitingForDevice": "Bir cihaz bekleniyor… Diğer cihazda Eşitleme’yi açın, Katıl’ı seçin ve bu cihazı seçin.",
   "syncWantsToConnect": "{name} eşitlemek istiyor",
-  "syncWarnClock": "Bu cihazın saati ile {name} cihazının saati arasında {minutes} dk fark var, bu yüzden “En yeni değişiklik kazanır” yanlış tarafı seçebilir. İki saati de kontrol edin ya da devam edin.",
+  "syncWarnClock": "Bu cihazın saati ile {name} cihazının saati arasında {minutes} dk fark var, bu yüzden iki tarafın da aynı şeyi değiştirdiği yerlerde eski değişiklik kazanabilir. İki saati de kontrol edin ya da devam edin.",
   "syncWarnEmpty": "Kütüphane ({side}) boşaltılacak: diğer tarafta hiç nota yok, bu yüzden buradaki notalar çöp kutusuna gider.",
   "syncWarnMassDelete": "{count, plural, =1{1 nota çöp kutusuna gidecek ({side}).} other{{count} nota çöp kutusuna gidecek ({side}).}}",
   "syncWarnNewFolder": "Bu klasörde henüz kütüphane yok. Bu cihazın kütüphanesi buraya yüklensin mi?",
@@ -982,5 +982,8 @@
   "importOtherNoteSetlistsLater": "Set listeleri eklenmedi. Eklemek için yedeği yeniden içe aktarın.",
   "importOtherNoteSetlistsLater": "Set listeleri eklenmedi. Eklemek için yedeği yeniden içe aktarın.",
   "cloudBrowseFileFailed": "{name} indirilemedi. {error}",
-  "backupEarlierKept": "Orada bulunan yedek artık burada: {path}"
+  "backupEarlierKept": "Orada bulunan yedek artık burada: {path}",
+  "fileReplaceLostForGood": "Yeni dosyada karşılığı olmayan işaretli sayfalar: {count}. Bu sayfalardaki işaretler kalıcı olarak silinecek.",
+  "fileReplacedNoOld": "PDF değiştirildi.",
+  "fileReplacedLost": "PDF değiştirildi. Yeni dosyada sayfası olmayan işaretler kalıcı olarak silindi."
 }

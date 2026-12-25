@@ -576,6 +576,33 @@ void main() {
     expect(LibraryCheck.suspect, isFalse);
   });
 
+  test(
+    'a copy of a damaged library that fails leaves nothing behind',
+    () async {
+      await fill(400);
+      await quit();
+      final bytes = db.readAsBytesSync();
+      final pageSize = ByteData.sublistView(bytes, 16, 18).getUint16(0);
+      final at = String.fromCharCodes(bytes).indexOf('Study 200Anna');
+      final page = at ~/ pageSize * pageSize;
+      bytes.fillRange(page, page + pageSize, 255);
+      db.writeAsBytesSync(bytes);
+      // Opened, not looked through.
+      AppStorage.openDatabase();
+      try {
+        await Library.load();
+      } on Object {
+        // It can't be read whole, but it's open.
+      }
+
+      await expectLater(Backups.snapshot(Backups.beforeSync), throwsException);
+      expect([
+        for (final e in tmp.listSync())
+          if (e.uri.pathSegments.last.startsWith('library-backup-')) e.path,
+      ], isEmpty);
+    },
+  );
+
   test('one daily snapshot a day; neither kind pushes out the other', () async {
     await DailySnapshot.runIfDue();
     expect(await Backups.snapshots(), isEmpty, reason: 'no scores yet');

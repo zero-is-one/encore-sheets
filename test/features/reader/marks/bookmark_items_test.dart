@@ -219,6 +219,55 @@ void main() {
     expect(lib.isTrashed(id), isTrue);
   });
 
+  test('a recovered piece is as its bookmark says by then', () {
+    final lib = Library.shared;
+    final b = add('Naima', 1, 2);
+    final id = lib.scoreByUid(b.item)!.id;
+    InkItem stroke(double x) => InkItem(
+      layer: 0,
+      kind: InkKind.pen,
+      color: const Color(0xFF000000),
+      width: 1,
+      points: [Offset(x, 0.1), Offset(x, 0.2)],
+    );
+    ScoreInk.of(id)
+      ..pages.clear()
+      ..add(0, stroke(0.1))
+      ..add(1, stroke(0.3));
+    lib.trashScores([id]);
+    b
+      ..title = 'Naima (slow)'
+      ..start = 2
+      ..end = 3;
+    marks.changed();
+    expect(lib.isTrashed(id), isTrue);
+
+    recoverScore(id);
+    final piece = lib.byId(id);
+    expect((piece.title, piece.from, piece.to), ('Naima (slow)', 2, 3));
+    expect(piece.pages, 2);
+    // What's on its page 3 stayed there.
+    expect(ScoreInk.of(id).on(0).single.points.first.dx, 0.3);
+    expect(piecesBehind(marks), isFalse);
+
+    // Recovered with its book.
+    lib.trashScores([bookId, id]);
+    recoverScore(bookId);
+    expect(lib.byId(id).title, 'Naima (slow)');
+    expect(lib.isTrashed(id), isFalse);
+  });
+
+  test('a piece bookmarked while its book was in the Trash is made once '
+      'the book is recovered', () {
+    final lib = Library.shared;
+    lib.trashScores([bookId]);
+    final b = add('Naima', 1, 2);
+    expect(b.item, isEmpty);
+    recoverScore(bookId);
+    final piece = liveItemOf(b)!;
+    expect((piece.title, piece.from, piece.to), ('Naima', 1, 2));
+  });
+
   test('where the pages of a range went', () {
     ({int start, int end})? moved(List<int?> order) => movedRange(2, 4, order);
     expect(moved([0, 1, 2, 3, 4, 5]), (start: 2, end: 4));

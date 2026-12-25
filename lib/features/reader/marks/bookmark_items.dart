@@ -123,20 +123,18 @@ void _moveTrashed(
   final changed = <Score>[];
   for (final item in Library.shared.trashedItemsOf(book)) {
     if (live.contains(item.uid)) continue;
-    final at = movedRange(item.from, item.to, order);
-    if (at == null) continue;
-    final shown = pieceOrder(order, at.start, item.from);
-    final own = pieceOrder(order, at.start, item.from, count: had);
+    final move = pieceMove(item, order, had);
+    if (move == null) continue;
+    final (:from, :to, :shown, :own, :most) = move;
     openers[item.uid] = pageMove(shown);
-    final pages = at.end - at.start + 1;
-    final most = math.max(pages, item.pages);
     if (movePiecePages(item.id, own, most, cues: shown) ||
-        at != (start: item.from, end: item.to)) {
+        from != item.from ||
+        to != item.to) {
       changed.add(
         item.copyWith(
-          from: at.start,
-          to: at.end,
-          pages: pages,
+          from: from,
+          to: to,
+          pages: to - from + 1,
           annotated: !ScoreInk.of(item.id).isEmpty,
         ),
       );
@@ -172,6 +170,27 @@ List<Score> strayPieces(Score score, ScoreMarks marks) {
 void adoptStrayPieces(Score score) {
   final marks = ScoreMarks.of(score.id);
   if (strayPieces(score, marks).isNotEmpty) marks.changed();
+}
+
+/// Whether a piece in the library isn't as its bookmark in [marks] says, or
+/// was never made: it or its book was in the Trash while that was edited.
+bool piecesBehind(ScoreMarks marks) => marks.bookmarks.any((b) {
+  if (!b.ownItem) return false;
+  if (b.item.isEmpty) return true;
+  final item = liveItemOf(b);
+  return item != null &&
+      (item.title != b.title || item.from != b.start || item.to != b.last);
+});
+
+/// Recovers score [id] from the Trash, and brings its pieces, or the piece
+/// it is, in line with the bookmarks they were made from.
+void recoverScore(int id) {
+  final library = Library.shared..recover(id);
+  final score = library.liveScore(id);
+  final book = score == null ? null : library.parentOf(score) ?? score;
+  if (book == null || book.isItem || library.isTrashed(book.id)) return;
+  final marks = ScoreMarks.of(book.id);
+  if (piecesBehind(marks)) marks.changed();
 }
 
 /// Gives each of [strayPieces] its bookmark back, or a new one. False when

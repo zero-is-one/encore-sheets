@@ -46,7 +46,9 @@ class DetailsMidi extends StatefulWidget {
 
 class _DetailsMidiState extends State<DetailsMidi> {
   final _hub = MidiHub.shared;
-  late final _midi = _hub.of(widget.scoreId);
+
+  /// As the hub has it now: a sync puts another in its place.
+  ScoreMidi get _midi => _hub.of(widget.scoreId);
   bool _adding = false;
 
   /// This pane started the hub's Learn.

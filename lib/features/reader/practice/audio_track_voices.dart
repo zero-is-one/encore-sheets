@@ -34,6 +34,8 @@ extension AudioTrackVoices on AudioTrack {
     } else if (stays) {
       _reconcile();
     } else {
+      // The loop went with its audio, and so does its rest.
+      _restLeft = Duration.zero;
       _startFromHere();
     }
     _notify();
@@ -78,7 +80,8 @@ extension AudioTrackVoices on AudioTrack {
       if (step.voices.any((v) => v.sounds)) return null;
       return step.within(step.voices.first, position) + step.voices.first.start;
     }
-    return v.position + v.start;
+    // What's heard is a little behind where the players are.
+    return v.position + v.start - EngineFilePlayer.delay * heardSpeed;
   }
 
   AudioVoice _opened(AudioVoice v) {
@@ -101,14 +104,32 @@ extension AudioTrackVoices on AudioTrack {
         return loaded;
       });
 
+  /// Loads those of the [failed] that are [here] by now. If it's playing,
+  /// they come in.
+  void retry(bool Function(AudioVoice v) here) {
+    for (final v in failed.where(here)) {
+      v.forgetFailure();
+      unawaited(
+        _load(v).then((loaded) {
+          if (!loaded || _disposed || !_voices.contains(v)) return;
+          _reconcile();
+          _notify();
+        }),
+      );
+    }
+  }
+
   /// Lays the steps out anew after [change], keeping the play head and the
-  /// loop where they are in the audio. A loop whose audio went goes too.
+  /// loop where they are in the audio. A loop whose audio went, or no
+  /// longer follows on as it did, goes too.
   void _relay(VoidCallback change) {
     final had = _steps.isNotEmpty;
     final (a, b) = (loopA, loopB);
     final here = had ? _spotAt(position) : null;
     final from = had && a != null ? _spotAt(a) : null;
     final to = had && b != null ? _spotAt(b, ending: true) : null;
+    final (voices, inOrder) = (_voices, _inOrder);
+    final ends = to == null ? 0 : _steps.indexOf(_stepAt(b!, ending: true));
     change();
     _steps = [];
     if (_inOrder) {
@@ -121,13 +142,36 @@ extension AudioTrackVoices on AudioTrack {
     } else if (_voices.isNotEmpty) {
       _steps.add(AudioStep(Duration.zero, _voices));
     }
-    if (here != null) position = _clamp(_timeOf(here) ?? Duration.zero);
+    // Followed in audio that has all of the loop, if any does: the others
+    // are over before its end, or begin after its start.
+    final loops = {
+      for (final (v, local) in from ?? const <(AudioVoice, Duration)>[])
+        if (_within(v, local)) v,
+    };
+    final all = to
+        ?.where(
+          (s) => loops.contains(s.$1) && _within(s.$1, s.$2, ending: true),
+        )
+        .map((s) => s.$1)
+        .where((v) => _voices.contains(v))
+        .firstOrNull;
+    if (here != null) {
+      position = _clamp(_timeOf(here, best: all) ?? Duration.zero);
+    }
     if (a == null || b == null || from == null || to == null) return;
-    final (newA, newB) = (_timeOf(from), _timeOf(to));
+    final newA = _timeOf(from, best: all);
+    var newB = _timeOf(to, best: all, ending: true);
+    // The same audio, but longer or shorter than it said: what the loop has
+    // is the same too, up to the end of what it ends in.
+    final same = inOrder == _inOrder && listEquals(voices, _voices);
+    if (same && newB != null) {
+      final step = _steps[ends];
+      if (step.length > Duration.zero && newB > step.end) newB = step.end;
+    }
     final fits =
         newA != null &&
         newB != null &&
-        newB - newA == b - a &&
+        (same ? newB > newA : newB - newA == b - a) &&
         newA >= Duration.zero &&
         (newB <= length || length == Duration.zero);
     loopA = fits ? newA : null;
@@ -136,7 +180,7 @@ extension AudioTrackVoices on AudioTrack {
 
   /// The step [t] is in. One that starts there, unless [ending].
   AudioStep _stepAt(Duration t, {bool ending = false}) => _steps.firstWhere(
-    (s) => ending ? t <= s.end : t < s.end,
+    (s) => ending ? t <= s.end : t < s.end || (t == s.at && s.unmeasured),
     orElse: () => _steps.last,
   );
 
@@ -145,13 +189,28 @@ extension AudioTrackVoices on AudioTrack {
     return [for (final v in step.voices) (v, step.within(v, t))];
   }
 
-  Duration? _timeOf(_Spot spot) {
+  /// Whether [v] sounds at [local] in its own time.
+  static bool _within(AudioVoice v, Duration local, {bool ending = false}) =>
+      ending
+      ? local > Duration.zero && local <= v.length
+      : local >= Duration.zero && local < v.length;
+
+  /// Where [spot] is on the time line now, by audio that sounds there: by
+  /// [best] if that does. Only with none by any that's still here.
+  Duration? _timeOf(_Spot spot, {AudioVoice? best, bool ending = false}) {
+    Duration? found;
+    var rank = 0;
     for (final (v, local) in spot) {
-      for (final s in _steps) {
-        if (s.voices.contains(v)) return s.timeOf(v, local);
-      }
+      final step = _steps.where((s) => s.voices.contains(v)).firstOrNull;
+      if (step == null) continue;
+      final r = !_within(v, local, ending: ending)
+          ? 1
+          : v == best
+          ? 3
+          : 2;
+      if (r > rank) (found, rank) = (step.timeOf(v, local), r);
     }
-    return null;
+    return found;
   }
 
   /// The next step after [step] with something to play.
@@ -160,7 +219,8 @@ extension AudioTrackVoices on AudioTrack {
 
   /// Stops the clock; the players are left to the caller.
   void _halt() {
-    if (_leading case final v?) {
+    // Still starting, they aren't at the play head yet.
+    if (_leading case final v? when !_starting) {
       position = _clamp(now.timeOf(v, v.position));
     }
     playing = false;
@@ -183,30 +243,50 @@ extension AudioTrackVoices on AudioTrack {
     if (!playing || !linked) return;
     if (!_voices.any((v) => v.sounds)) return;
     _starting = true;
-    // The lengths say what comes after what.
     for (final v in _voices) {
-      await _load(v);
+      unawaited(_load(v));
+    }
+    if (!_mayPlay) {
+      final may = await (testMayPlay?.call() ?? askToPlay());
+      if (turn != _turn) return;
+      // As in a call.
+      if (!may) return pause();
+      _mayPlay = true;
+    }
+    // They start together if they can, but one that takes long holds up only
+    // what can't start without it, and joins later.
+    await Future.wait([
+      for (final v in now.voices)
+        if (v.loading) v.soon,
+    ]);
+    if (turn != _turn) return;
+    while (!now.voices.any((v) => v.ready && now.covers(v, position))) {
+      final due = [
+        for (final v in now.voices)
+          if (v.loading) _load(v),
+      ];
+      if (due.isEmpty) break;
+      await Future.any(due);
       if (turn != _turn) return;
     }
     if (now.failed) {
-      final next = _after(now);
-      if (next == null) return pause();
-      position = next.at;
-      return _start(onward: false);
+      _starting = false;
+      return _goOn(now);
     }
     final step = now;
     final on = [
       for (final v in step.voices)
-        if (v.sounds && step.covers(v, position)) v,
+        if (v.ready && step.covers(v, position)) v,
     ];
     for (final v in _voices) {
       if (!on.contains(v)) v.hush();
     }
     if (onward && on.length == 1 && on.single.leads) {
-      await on.single.jump(step.within(on.single, position));
+      on.single.jump(step.within(on.single, position));
     } else {
-      await Future.wait([for (final v in on) v.cue(step.within(v, position))]);
-      if (turn != _turn) return;
+      for (final v in on) {
+        v.cue(step.within(v, position));
+      }
       for (final v in on) {
         v
           ..joining = false
@@ -244,6 +324,7 @@ extension AudioTrackVoices on AudioTrack {
       return _notify();
     }
     final step = now;
+    if (_isOver(step)) return _goOn(step);
     if (_leading case final v?) {
       var to = step.timeOf(v, v.position);
       final due = _nextDue;
@@ -252,7 +333,7 @@ extension AudioTrackVoices on AudioTrack {
       }
       if (++_ticks % 20 == 0) _keepInStep(step, v);
       _move(to);
-    } else if (step.voices.any((v) => v.joining)) {
+    } else if (step.unmeasured || step.voices.any((v) => v.joining)) {
       return;
     } else {
       // One whose file is over, short of the length it said it had.
@@ -302,16 +383,9 @@ extension AudioTrackVoices on AudioTrack {
       position = to;
     } else {
       _followCues(step, from, step.end);
-      final next = _after(step);
-      if (next == null) {
-        if (looping) return _round(Duration.zero);
-        // The last position heard can be just short of the end.
-        pause();
-        position = length;
-      } else {
-        position = next.at;
-        if (_pageAt(position) case final page? when turnPages) _turnTo(page);
-      }
+      if (!_mayBeLonger(step)) return _goOn(step);
+      // It waits here: the next beat after the loading goes on, or stops.
+      position = step.end;
     }
     _reconcile();
     _notify();
@@ -323,6 +397,7 @@ extension AudioTrackVoices on AudioTrack {
     _backToA();
     if (rest > Duration.zero && playing) {
       _restLeft = rest;
+      _system ??= _pauses.listen(_systemPauses);
       _turn++;
       _aim?.cancel();
       for (final v in _voices) {
@@ -360,7 +435,7 @@ extension AudioTrackVoices on AudioTrack {
     if (!await _load(v)) {
       v.joining = false;
       // Nothing else to wait for here.
-      if (turn == _turn && playing && linked && now.failed) _move(now.end);
+      if (turn == _turn && playing && linked && _isOver(now)) _goOn(now);
       return;
     }
     if (dropped()) return;
@@ -376,8 +451,7 @@ extension AudioTrackVoices on AudioTrack {
     var at = here();
     final waits = _leading != null && at > const Duration(milliseconds: 60);
     if (waits) at += const Duration(milliseconds: 300) * heardSpeed;
-    await v.cue(at < Duration.zero ? Duration.zero : at);
-    if (dropped()) return;
+    v.cue(at < Duration.zero ? Duration.zero : at);
     if (waits) {
       final left = (at - here()) * (1 / heardSpeed);
       if (left > Duration.zero) await Future<void>.delayed(left);
@@ -395,10 +469,26 @@ extension AudioTrackVoices on AudioTrack {
       if (v == lead || !v.leads) continue;
       final behind = step.within(v, at) - v.position;
       if (behind.abs() > _far) {
-        unawaited(v.jump(step.within(v, at)));
+        v.jump(step.within(v, at));
       } else if (behind.abs() > _near) {
         v.catchUp(behind);
       }
+    }
+  }
+
+  /// The system pauses the sound. In the loop's rest no player is there to
+  /// be paused, and the next round would sound over the call, or out loud
+  /// once the headphones are pulled out.
+  void _systemPauses(SystemPause what) {
+    if (what == SystemPause.ends) {
+      if (_goesOn) play();
+    } else if (_restLeft > Duration.zero) {
+      _halt();
+      _heldBySystem = true;
+      _goesOn = what == SystemPause.begins;
+      _notify();
+    } else if (what == SystemPause.unplugged) {
+      _goesOn = false;
     }
   }
 
@@ -407,6 +497,10 @@ extension AudioTrackVoices on AudioTrack {
   /// plays it on after the call.
   void _stateChanged(AudioVoice v) {
     if (_disposed || _starting || v.joining || !_voices.contains(v)) return;
+    if (v.failed) {
+      if (playing && _isOver(now)) _goOn(now, brokeOff: true);
+      return _notify();
+    }
     if (playing && v.wanted && v.completed) return _beat();
     if (playing && v.wanted && !v.playing) {
       _halt();

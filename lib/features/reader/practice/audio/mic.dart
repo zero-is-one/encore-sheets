@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:record/record.dart';
 
+import '../../../../core/audio/audio_engine.dart';
+import '../../../../core/audio/ios_session.dart';
 import 'note_gate.dart';
 import 'one_at_a_time.dart';
 import 'pitch.dart';
-import 'sound.dart';
 
 /// What the tuner and the recorder share: how they take the system's
 /// interruptions, and following whether the microphone is still heard.
@@ -49,6 +49,8 @@ mixin Mic {
 /// (Hz, or null when no note stands out from the room, see [NoteGate])
 /// about ten times a second.
 class PitchListener with Mic {
+  PitchListener({@visibleForTesting AudioRecorder? recorder}) : _rec = recorder;
+
   AudioRecorder? _rec;
   StreamSubscription<Uint8List>? _sub;
   final _buffer = <double>[];
@@ -65,10 +67,12 @@ class PitchListener with Mic {
       _turns.run(() => _start(onPitch));
 
   Future<bool> _start(void Function(double? hz) onPitch) async {
-    if (!Sound.available || listening) return listening;
+    if (listening) return true;
+    if (!AudioEngine.available && _rec == null) return false;
     try {
       final rec = _rec ??= AudioRecorder();
       if (!await rec.hasPermission()) return false;
+      await prepareIosSession();
       final stream = await rec.startStream(
         RecordConfig(
           audioInterruption: Mic.interruption,
@@ -128,6 +132,8 @@ class PitchListener with Mic {
 
 /// Records takes to files.
 class TakeRecorder with Mic {
+  TakeRecorder({@visibleForTesting AudioRecorder? recorder}) : _rec = recorder;
+
   AudioRecorder? _rec;
   final _turns = OneAtATime();
 
@@ -136,18 +142,11 @@ class TakeRecorder with Mic {
   Future<bool> start(String path) => _turns.run(() => _start(path));
 
   Future<bool> _start(String path) async {
-    if (!Sound.available) return false;
+    if (!AudioEngine.available && _rec == null) return false;
     try {
       final rec = _rec ??= AudioRecorder();
       if (!await rec.hasPermission()) return false;
-      if (Platform.isIOS) {
-        // The first audio played sets this up, which would end a recording
-        // under way.
-        final session = await AudioSession.instance;
-        if (!session.isConfigured) {
-          await session.configure(const AudioSessionConfiguration.music());
-        }
-      }
+      await prepareIosSession();
       await rec.start(
         RecordConfig(
           audioInterruption: Mic.interruption,

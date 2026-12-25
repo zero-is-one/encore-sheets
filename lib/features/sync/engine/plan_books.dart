@@ -104,11 +104,7 @@ extension on Planner {
       final s = live ?? snap.trashed[uid];
       // A score and an item aren't compared.
       if (s != null && s.isItem == (book != null)) {
-        w.own[side] = _Copy(
-          s,
-          layoutOf(s, {...snap.trashed, ...snap.scores}),
-          live: live != null,
-        );
+        w.own[side] = _Copy(s, layoutOf(s, _known[side]!), live: live != null);
       }
       if (live != null) continue;
       final gone = snap.goneScores[uid];
