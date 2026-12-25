@@ -257,7 +257,7 @@ class AudioLibrary extends ChangeNotifier {
       ..addAll(scores);
     _save();
     off.forEach(_updateTrack(a));
-    on.forEach(_nameTrack);
+    on.forEach(nameTrack);
   }
 
   void rename(String id, String name) {
@@ -305,7 +305,7 @@ class AudioLibrary extends ChangeNotifier {
 
   /// Names [score]'s first track in its saved practice settings when they
   /// name none: sync carries it before the score is opened again.
-  void _nameTrack(int score) {
+  void nameTrack(int score) {
     if (!persistent || !AppStorage.persistent) return;
     final doc = AppStorage.read('practice/$score');
     final a = onScore(score).where((i) => i.file != null).firstOrNull;

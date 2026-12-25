@@ -70,8 +70,9 @@ abstract final class PracticeStore {
 
   /// Another app's settings were just added to score [id]'s, with audio
   /// when [track]: tools open on it go on with them. Audio playing there
-  /// already keeps its own.
+  /// already keeps its own. Sync carries the audio from now on.
   static void takeImported(int id, {required bool track}) {
+    AudioLibrary.shared.nameTrack(id);
     final t = PracticeTools.openFor(id);
     final j = AppStorage.read(_doc(id));
     if (t == null || j == null) return;
@@ -305,6 +306,8 @@ abstract final class PracticeStore {
     if (PracticeTools.openFor(id) case final open? when added.isNotEmpty) {
       open.audio.addFromLibrary(added);
       save(id, open);
+    } else if (added.isNotEmpty) {
+      t.audio.library.nameTrack(id);
     }
     if (failed case (final e, final stack)) Error.throwWithStackTrace(e, stack);
     return true;
