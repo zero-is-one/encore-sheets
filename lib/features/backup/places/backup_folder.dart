@@ -302,7 +302,8 @@ class BackupFolder {
   /// library was replaced stays for [LibraryReplaced.kept]: the one [undo]
   /// names, or the newest from before that date. So does [current] whatever
   /// its date: an older one made while the clock was ahead has a later one.
-  /// And so do those the [others] saving here keep.
+  /// And so do those the [others] saving here keep. With no copy to delete the
+  /// files are only looked at when [sweep]: that takes a new listing.
   Future<void> prune(
     String deviceId, {
     required CheckpointEvery? every,
@@ -311,6 +312,7 @@ class BackupFolder {
     Map<DateTime, String?> undo = const {},
     List<KeepRule> others = const [],
     Iterable<BackupFile> needed = const [],
+    bool sweep = false,
     DateTime? now,
   }) async {
     final made = {
@@ -341,14 +343,16 @@ class BackupFolder {
             p,
       ],
       needed: needed,
+      sweep: sweep,
       now: now,
     );
   }
 
   /// Clears a full place as [prune] would after a save, but before it: the
   /// newest whole copy stays, whatever its date, and so do the files of the
-  /// backup on its way ([needed]). Without a whole copy nothing goes. Whether
-  /// anything did.
+  /// backup on its way ([needed]). Without a whole copy nothing goes. Files
+  /// nothing names go also with no copy to delete: backups that never got to
+  /// their end may have filled it. Whether anything did.
   Future<bool> makeRoom(
     String deviceId, {
     required CheckpointEvery? every,
@@ -379,6 +383,7 @@ class BackupFolder {
       undo: undo,
       others: others,
       needed: needed,
+      sweep: true,
     );
     return _items.length < before;
   }
@@ -393,9 +398,10 @@ class BackupFolder {
   Future<void> _remove(
     List<String> paths, {
     Iterable<BackupFile> needed = const [],
+    bool sweep = false,
     DateTime? now,
   }) async {
-    if (paths.isEmpty) return;
+    if (paths.isEmpty && !sweep) return;
     // Read while they're still there, for what they alone had.
     final gone = <BackupFile>[
       for (final p in paths) ...?(await _read(p))?.files,

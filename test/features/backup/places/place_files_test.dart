@@ -82,4 +82,46 @@ void main() {
       expect(place().skipped, 0);
     }
   }, skip: !Platform.isWindows);
+
+  test('a backup goes to a place filled by files of one that never got '
+      'done, once they have waited', () async {
+    await put('scores/1.pdf', 'one');
+    expect(await backup.save(id), isTrue);
+    final good = drive.files.keys.toSet();
+    final big = await put('scores/2.pdf', 'big' * 1000);
+    // No room left for the library that names it.
+    drive.onWritten = (path) {
+      if (drive.files[path]!.bytes.length != 3000) return;
+      drive
+        ..onWritten = null
+        ..capacity = drive.files.values.fold<int>(
+          0,
+          (n, f) => n + f.bytes.length,
+        );
+    };
+    expect(await backup.save(id), isFalse);
+    expect(place().problem, PlaceProblem.full);
+    final left = drive.files.keys
+        .where((p) => drive.files[p]!.bytes.length == 3000)
+        .single;
+    big.deleteSync();
+    // Something to save.
+    await put('scores/1.pdf', 'another');
+
+    // Another device may still be on its way to naming it.
+    expect(await backup.save(id), isFalse);
+    expect(drive.files.keys, containsAll({left, ...good}));
+
+    drive.files[left] = (
+      bytes: drive.files[left]!.bytes,
+      at: DateTime.now().subtract(BackupFolder.grace * 2),
+    );
+    expect(await backup.save(id), isTrue);
+    expect(place().problem, isNull);
+    expect(drive.files, isNot(contains(left)));
+    final now = (await (await backup.openFolder(place().where)).list()).first;
+    for (final f in now.files) {
+      expect(drive.files, contains(BackupFolder.fileAt(f.hash)));
+    }
+  });
 }
