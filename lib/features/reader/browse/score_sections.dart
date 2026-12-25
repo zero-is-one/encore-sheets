@@ -45,7 +45,8 @@ List<ScoreSection>? scoreSections(List<Score> scores, ScoreSort sort) {
       labelOf = (s) => s.composer;
       letterOf = (s) => indexLetter(s.composerSurname);
       same = (a, b) => a == b || sortKey(a) == sortKey(b);
-    case ScoreSort.added ||
+    case ScoreSort.played ||
+        ScoreSort.added ||
         ScoreSort.edited ||
         ScoreSort.rating ||
         ScoreSort.difficulty ||

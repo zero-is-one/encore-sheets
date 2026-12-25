@@ -115,6 +115,11 @@ const noteNames = [
 /// [midi] with its octave: 60 is "C4".
 String noteWithOctave(int midi) => '${noteNames[midi % 12]}${midi ~/ 12 - 1}';
 
+/// The fifth above [midi] with its octave: "E5" for 69 (A4). Above C♯ it's
+/// G♯, a fifth on paper too, not the A♭ of [noteNames].
+String fifthAbove(int midi) =>
+    midi % 12 == 1 ? 'G♯${midi ~/ 12 - 1}' : noteWithOctave(midi + 7);
+
 /// The note nearest [hz] (with A4 at [a4]), its MIDI number, and how far
 /// off it is, in cents (−50…50).
 ({String name, int octave, int midi, int cents}) noteOf(

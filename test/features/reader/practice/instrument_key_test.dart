@@ -60,6 +60,16 @@ void main() {
     expect((t.toneName, t.toneSounding), ('C4', null));
   });
 
+  test('the fifth is written and sounds a fifth above its note', () {
+    final t = tools()..toggleToneFifth();
+    expect(t.toneSounding, isNull);
+    instrumentKey.value = 10;
+    expect((t.toneNames.join(' '), t.toneSounding), ('A4 E5', 'G4 + D5'));
+    // C♯ and its G♯ sound as B and F♯.
+    t.setToneNote(1);
+    expect((t.toneNames.join(' '), t.toneSounding), ('C♯4 G♯4', 'B3 + F♯4'));
+  });
+
   test('the tone starts on the tonic as the part writes it', () {
     instrumentKey.value = 10;
     final t = tools(key: 'D major');

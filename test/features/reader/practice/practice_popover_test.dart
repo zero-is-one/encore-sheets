@@ -289,6 +289,22 @@ void main() {
     expect(find.text('Instrument in B'), findsOneWidget);
   });
 
+  testWidgets('Tone shows the fifth only while it is on', (tester) async {
+    final tools = await pump(tester);
+    await tester.tap(find.byIcon(TablerIcons.wave_sine));
+    await tester.pump();
+    expect(find.text('A4'), findsOneWidget);
+    expect(find.text('E5'), findsNothing);
+    await tester.tap(find.text('Play the fifth too'));
+    await tester.pump();
+    expect(tools.toneFifth, isTrue);
+    expect(find.text('E5'), findsOneWidget);
+    expect(find.text('440.0 + 660.0 Hz'), findsOneWidget);
+    await tester.tap(find.text('Play the fifth too'));
+    await tester.pump();
+    expect(find.text('E5'), findsNothing);
+  });
+
   testWidgets('with nothing on the score, audio comes from the library', (
     tester,
   ) async {
@@ -309,6 +325,21 @@ void main() {
     await tester.tap(find.text('Gould 1981'));
     await tester.pump();
     expect(tools.track.name, 'Gould 1981');
+  });
+
+  testWidgets('Tone scrolls to its last setting in a small window', (
+    tester,
+  ) async {
+    final tools = await pump(tester);
+    tester.view.physicalSize = const Size(700, 420);
+    await tester.tap(find.byIcon(TablerIcons.wave_sine));
+    await tester.pump();
+    final fifth = find.text('Play the fifth too');
+    await tester.ensureVisible(fifth);
+    await tester.pump();
+    expect(tester.getRect(fifth).bottom, lessThan(420));
+    await tester.tap(fifth);
+    expect(tools.toneFifth, isTrue);
   });
 
   testWidgets('the audio fits a small window', (tester) async {

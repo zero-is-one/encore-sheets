@@ -66,6 +66,28 @@ void main() {
     expect(t.tonePlaying, isFalse);
   });
 
+  test('the fifth plays along, pure and named after the note', () {
+    final t = PracticeTools();
+    addTearDown(t.dispose);
+    expect(t.toneNames, ['A4']);
+    t.toggleToneFifth();
+    expect(t.toneNames, ['A4', 'E5']);
+    expect(t.toneFifthHz, closeTo(660, 0.001));
+    for (final (note, fifth) in [
+      (0, 'G4'),
+      (1, 'G♯4'),
+      (4, 'B4'),
+      (5, 'C5'),
+      (8, 'E♭5'),
+      (11, 'F♯5'),
+    ]) {
+      t.setToneNote(note);
+      expect(t.toneNames.last, fifth);
+    }
+    t.toggleToneFifth();
+    expect(t.toneNames, ['B4']);
+  });
+
   test('the reference tone starts on the score key’s tonic', () {
     expect(PracticeTools.tonicOf('B♭ major'), 10);
     expect(PracticeTools.tonicOf('F# minor'), 6);
@@ -91,14 +113,20 @@ void main() {
     a
       ..setReferencePitch(442)
       ..setToneNote(2)
-      ..setToneOctave(3);
+      ..setToneOctave(3)
+      ..toggleToneFifth();
     final b = PracticeTools();
     addTearDown(b.dispose);
     b.metronome.restore(a.metronome.toJson());
     b.restoreTuner(a.tunerJson());
     expect(b.metronome.toJson(), a.metronome.toJson());
     expect(b.tunerJson(), a.tunerJson());
-    expect(b.toneName, 'D3');
+    expect(b.toneNames, ['D3', 'A3']);
+    // Saved before there was a fifth: off.
+    final c = PracticeTools();
+    addTearDown(c.dispose);
+    c.restoreTuner({'reference': 440, 'note': 2, 'octave': 3});
+    expect(c.toneFifth, isFalse);
   });
 
   test('metronome reports setting changes, not beats', () {
