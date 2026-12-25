@@ -986,5 +986,6 @@
   "backupEarlierKept": "La copia de seguridad que había allí está ahora aquí: {path}",
   "fileReplaceLostForGood": "Páginas con anotaciones sin página en el archivo nuevo: {count}. Sus anotaciones se eliminarán definitivamente.",
   "fileReplacedNoOld": "PDF reemplazado.",
-  "fileReplacedLost": "PDF reemplazado. Las anotaciones sin página en el archivo nuevo se eliminaron definitivamente."
+  "fileReplacedLost": "PDF reemplazado. Las anotaciones sin página en el archivo nuevo se eliminaron definitivamente.",
+  "annotationStampDiscardBody": "El sello sin terminar no se guardará."
 }

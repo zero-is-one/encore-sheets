@@ -986,5 +986,6 @@
   "backupEarlierKept": "Az ott lévő korábbi biztonsági mentés most itt van: {path}",
   "fileReplaceLostForGood": "Jelöléseket tartalmazó oldalak, amelyeknek nincs párjuk az új fájlban: {count}. A jelöléseik véglegesen törlődnek.",
   "fileReplacedNoOld": "PDF lecserélve.",
-  "fileReplacedLost": "PDF lecserélve. Az új fájlban oldal nélkül maradt jelölések véglegesen törlődtek."
+  "fileReplacedLost": "PDF lecserélve. Az új fájlban oldal nélkül maradt jelölések véglegesen törlődtek.",
+  "annotationStampDiscardBody": "A befejezetlen bélyegző nem lesz mentve."
 }

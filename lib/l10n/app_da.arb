@@ -986,5 +986,6 @@
   "backupEarlierKept": "Den sikkerhedskopi, der lå der, er nu her: {path}",
   "fileReplaceLostForGood": "Sider med markeringer uden en side i den nye fil: {count}. Deres markeringer slettes for altid.",
   "fileReplacedNoOld": "PDF’en er erstattet.",
-  "fileReplacedLost": "PDF’en er erstattet. Markeringer uden en side i den nye fil blev slettet for altid."
+  "fileReplacedLost": "PDF’en er erstattet. Markeringer uden en side i den nye fil blev slettet for altid.",
+  "annotationStampDiscardBody": "Dit ufærdige stempel bliver ikke gemt."
 }

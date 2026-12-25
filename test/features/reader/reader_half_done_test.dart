@@ -1,7 +1,10 @@
+import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/stamp_draft.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/stamp_maker.dart';
 import 'package:encore_sheets/features/reader/browse/batch_edit_panel.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
@@ -43,6 +46,77 @@ void main() {
         ..state = null,
     );
   }
+
+  group('a stamp being made', () {
+    final question = find.text('Discard changes?');
+
+    Future<void> make(WidgetTester tester) async {
+      final score = sampleScores.first;
+      openPdf(score, FakePdf(4));
+      addTearDown(() => stampMaker.value = null);
+      await pumpReader(tester, [score]);
+      await tap(tester, find.byTooltip('Annotate'));
+      openStampMaker();
+      await settleReader(tester);
+      expect(find.byType(StampStudio), findsOneWidget);
+    }
+
+    void draw() => stampMaker.value!.startStroke(const Offset(20, 20));
+
+    testWidgets('a leader waits for it, MIDI opens nothing', (tester) async {
+      await make(tester);
+      draw();
+      final there = sampleScores[1];
+      MidiHub.shared.scores[there.id] = ScoreMidi(
+        trigger: MidiMessage.fromBytes(const [0xC0, 5]),
+      );
+      MidiHub.shared.receive((bytes: const [0xC0, 5], device: 'Pedal'));
+      await settleReader(tester);
+      expect(find.byType(StampStudio), findsOneWidget);
+      leaderOn(there);
+      await settleReader(tester);
+      expect(find.byType(StampStudio), findsOneWidget);
+      expect(openScore(tester), sampleScores.first.id);
+
+      await tap(tester, find.text('Cancel'));
+      await settleReader(tester);
+      expect(openScore(tester), there.id);
+      await closeReader(tester);
+    });
+
+    testWidgets('a link or file asks once something is drawn', (tester) async {
+      await make(tester);
+      expect(UnsavedWork.save(), isNull);
+      draw();
+      var going = UnsavedWork.save();
+      await settleReader(tester);
+      expect(question, findsOneWidget);
+      await tap(tester, find.text('Keep editing'));
+      expect(await going, isFalse);
+      expect(stampMaker.value!.strokes, hasLength(1));
+
+      going = UnsavedWork.save();
+      await settleReader(tester);
+      await tap(tester, find.text('Discard'));
+      expect(await going, isTrue);
+      expect(find.byType(StampStudio), findsNothing);
+      await closeReader(tester);
+    });
+
+    testWidgets('markup ending with it open keeps it for the next time', (
+      tester,
+    ) async {
+      await make(tester);
+      draw();
+      await closeReader(tester);
+      expect(stampMaker.value, isNull);
+      openStampMaker();
+      expect(stampMaker.value!.strokes, hasLength(1));
+      closeStampMaker();
+      openStampMaker();
+      expect(stampMaker.value!.strokes, isEmpty);
+    });
+  });
 
   group('edits to several scores', () {
     final panel = find.byType(BatchEditPanel);

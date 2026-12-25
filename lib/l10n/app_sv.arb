@@ -986,5 +986,6 @@
   "backupEarlierKept": "Säkerhetskopian som låg där finns nu här: {path}",
   "fileReplaceLostForGood": "Sidor med markeringar utan en sida i den nya filen: {count}. Deras markeringar raderas för gott.",
   "fileReplacedNoOld": "PDF-filen har ersatts.",
-  "fileReplacedLost": "PDF-filen har ersatts. Markeringar utan en sida i den nya filen raderades för gott."
+  "fileReplacedLost": "PDF-filen har ersatts. Markeringar utan en sida i den nya filen raderades för gott.",
+  "annotationStampDiscardBody": "Din ofärdiga stämpel sparas inte."
 }

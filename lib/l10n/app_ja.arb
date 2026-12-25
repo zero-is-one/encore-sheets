@@ -986,5 +986,6 @@
   "backupEarlierKept": "そこにあったバックアップは、現在ここにあります：{path}",
   "fileReplaceLostForGood": "書き込みがあり、新しいファイルに対応するページがないページ：{count}。その書き込みは完全に削除されます。",
   "fileReplacedNoOld": "PDFを置き換えました。",
-  "fileReplacedLost": "PDFを置き換えました。新しいファイルに対応するページがない書き込みは完全に削除されました。"
+  "fileReplacedLost": "PDFを置き換えました。新しいファイルに対応するページがない書き込みは完全に削除されました。",
+  "annotationStampDiscardBody": "作成中のスタンプは保存されません。"
 }

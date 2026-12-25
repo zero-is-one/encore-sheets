@@ -986,5 +986,6 @@
   "backupEarlierKept": "Il backup che si trovava lì ora è qui: {path}",
   "fileReplaceLostForGood": "Pagine con annotazioni senza una pagina nel nuovo file: {count}. Le loro annotazioni verranno eliminate definitivamente.",
   "fileReplacedNoOld": "PDF sostituito.",
-  "fileReplacedLost": "PDF sostituito. Le annotazioni senza una pagina nel nuovo file sono state eliminate definitivamente."
+  "fileReplacedLost": "PDF sostituito. Le annotazioni senza una pagina nel nuovo file sono state eliminate definitivamente.",
+  "annotationStampDiscardBody": "Il timbro non finito non verrà salvato."
 }

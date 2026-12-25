@@ -137,6 +137,13 @@ class StampDraft extends ChangeNotifier {
   /// The name typed; empty gives a default (see [save]).
   String name = '';
 
+  /// Something was made that closing would lose.
+  bool get begun =>
+      strokes.isNotEmpty ||
+      source != null ||
+      text.trim() != _openText.trim() ||
+      name.trim().isNotEmpty;
+
   void set(VoidCallback change) {
     change();
     notifyListeners();

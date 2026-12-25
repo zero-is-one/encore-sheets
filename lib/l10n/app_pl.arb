@@ -986,5 +986,6 @@
   "backupEarlierKept": "Kopia zapasowa, która tam była, jest teraz tutaj: {path}",
   "fileReplaceLostForGood": "Strony z adnotacjami bez odpowiednika w nowym pliku: {count}. Ich adnotacje zostaną trwale usunięte.",
   "fileReplacedNoOld": "Zastąpiono plik PDF.",
-  "fileReplacedLost": "Zastąpiono plik PDF. Adnotacje bez strony w nowym pliku zostały trwale usunięte."
+  "fileReplacedLost": "Zastąpiono plik PDF. Adnotacje bez strony w nowym pliku zostały trwale usunięte.",
+  "annotationStampDiscardBody": "Niedokończony stempel nie zostanie zapisany."
 }

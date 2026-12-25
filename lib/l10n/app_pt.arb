@@ -986,5 +986,6 @@
   "backupEarlierKept": "A cópia de segurança que lá estava está agora aqui: {path}",
   "fileReplaceLostForGood": "Páginas com anotações sem página no novo arquivo: {count}. As anotações delas serão excluídas definitivamente.",
   "fileReplacedNoOld": "PDF substituído.",
-  "fileReplacedLost": "PDF substituído. As anotações sem página no novo arquivo foram excluídas definitivamente."
+  "fileReplacedLost": "PDF substituído. As anotações sem página no novo arquivo foram excluídas definitivamente.",
+  "annotationStampDiscardBody": "O carimbo inacabado não será salvo."
 }

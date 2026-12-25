@@ -986,5 +986,6 @@
   "backupEarlierKept": "Das Backup, das dort lag, ist jetzt hier: {path}",
   "fileReplaceLostForGood": "Seiten mit Markierungen ohne passende Seite in der neuen Datei: {count}. Ihre Markierungen werden endgültig gelöscht.",
   "fileReplacedNoOld": "PDF ersetzt.",
-  "fileReplacedLost": "PDF ersetzt. Markierungen ohne passende Seite in der neuen Datei wurden endgültig gelöscht."
+  "fileReplacedLost": "PDF ersetzt. Markierungen ohne passende Seite in der neuen Datei wurden endgültig gelöscht.",
+  "annotationStampDiscardBody": "Dein unfertiger Stempel wird nicht gespeichert."
 }

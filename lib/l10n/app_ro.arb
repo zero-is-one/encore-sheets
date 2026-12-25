@@ -986,5 +986,6 @@
   "backupEarlierKept": "Copia de rezervă care era acolo este acum aici: {path}",
   "fileReplaceLostForGood": "Pagini cu adnotări fără pagină în fișierul nou: {count}. Adnotările lor vor fi șterse definitiv.",
   "fileReplacedNoOld": "PDF înlocuit.",
-  "fileReplacedLost": "PDF înlocuit. Adnotările fără pagină în fișierul nou au fost șterse definitiv."
+  "fileReplacedLost": "PDF înlocuit. Adnotările fără pagină în fișierul nou au fost șterse definitiv.",
+  "annotationStampDiscardBody": "Ștampila neterminată nu va fi salvată."
 }

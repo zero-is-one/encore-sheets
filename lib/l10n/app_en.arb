@@ -5013,6 +5013,10 @@
   "@annotationStampNew": {
     "description": "Stamps panel: button and title for making a stamp of your own (from text, a drawing or a picture)."
   },
+  "annotationStampDiscardBody": "Your unfinished stamp won’t be saved.",
+  "@annotationStampDiscardBody": {
+    "description": "Body of the 'Discard changes?' question asked when a link, a file or closing the app would take away the stamp being made."
+  },
   "annotationStampMakerText": "Text",
   "@annotationStampMakerText": {
     "description": "Stamp maker: tab for making a stamp from typed text. Keep short."

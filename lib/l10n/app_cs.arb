@@ -986,5 +986,6 @@
   "backupEarlierKept": "Záloha, která tam byla, je teď zde: {path}",
   "fileReplaceLostForGood": "Stránky s poznámkami, které v novém souboru nemají svou stránku: {count}. Jejich poznámky budou trvale smazány.",
   "fileReplacedNoOld": "PDF nahrazeno.",
-  "fileReplacedLost": "PDF nahrazeno. Poznámky bez stránky v novém souboru byly trvale smazány."
+  "fileReplacedLost": "PDF nahrazeno. Poznámky bez stránky v novém souboru byly trvale smazány.",
+  "annotationStampDiscardBody": "Rozdělané razítko se neuloží."
 }

@@ -986,5 +986,6 @@
   "backupEarlierKept": "Siellä ollut varmuuskopio on nyt täällä: {path}",
   "fileReplaceLostForGood": "Merkintöjä sisältäviä sivuja, joilla ei ole sivua uudessa tiedostossa: {count}. Niiden merkinnät poistetaan pysyvästi.",
   "fileReplacedNoOld": "PDF korvattu.",
-  "fileReplacedLost": "PDF korvattu. Merkinnät, joilla ei ole sivua uudessa tiedostossa, poistettiin pysyvästi."
+  "fileReplacedLost": "PDF korvattu. Merkinnät, joilla ei ole sivua uudessa tiedostossa, poistettiin pysyvästi.",
+  "annotationStampDiscardBody": "Keskeneräistä leimaasi ei tallenneta."
 }

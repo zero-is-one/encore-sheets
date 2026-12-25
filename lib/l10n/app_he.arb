@@ -986,5 +986,6 @@
   "backupEarlierKept": "הגיבוי שהיה שם נמצא עכשיו כאן: {path}",
   "fileReplaceLostForGood": "עמודים עם סימונים שאין להם עמוד בקובץ החדש: {count}. הסימונים שלהם יימחקו לצמיתות.",
   "fileReplacedNoOld": "קובץ ה־PDF הוחלף.",
-  "fileReplacedLost": "קובץ ה־PDF הוחלף. סימונים שאין להם עמוד בקובץ החדש נמחקו לצמיתות."
+  "fileReplacedLost": "קובץ ה־PDF הוחלף. סימונים שאין להם עמוד בקובץ החדש נמחקו לצמיתות.",
+  "annotationStampDiscardBody": "החותמת שלא הושלמה לא תישמר."
 }

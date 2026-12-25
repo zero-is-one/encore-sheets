@@ -986,5 +986,6 @@
   "backupEarlierKept": "De back-up die daar stond, staat nu hier: {path}",
   "fileReplaceLostForGood": "Pagina’s met aantekeningen zonder pagina in het nieuwe bestand: {count}. Hun aantekeningen worden definitief verwijderd.",
   "fileReplacedNoOld": "PDF vervangen.",
-  "fileReplacedLost": "PDF vervangen. Aantekeningen zonder pagina in het nieuwe bestand zijn definitief verwijderd."
+  "fileReplacedLost": "PDF vervangen. Aantekeningen zonder pagina in het nieuwe bestand zijn definitief verwijderd.",
+  "annotationStampDiscardBody": "Je onafgemaakte stempel wordt niet bewaard."
 }
