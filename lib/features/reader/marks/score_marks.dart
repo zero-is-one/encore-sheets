@@ -66,6 +66,9 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
     if (!UnsavedWork.savers.contains(saveWaiting)) {
       UnsavedWork.savers.add(saveWaiting);
     }
+    if (!UnsavedWork.closers.contains(_keepDrafts)) {
+      UnsavedWork.closers.add(_keepDrafts);
+    }
     final json = AppStorage.read('marks/$id');
     final m = marksFromJson(id, json ?? const {})..saved = json;
     onRead?.call(m);
@@ -78,6 +81,13 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   static Future<bool>? saveWaiting() {
     for (final m in loaded) {
       if (m.typing || m._zoomSave != null) m.saveMarks();
+    }
+    return null;
+  }
+
+  static Future<void>? _keepDrafts() {
+    for (final m in loaded) {
+      m.keepDraft();
     }
     return null;
   }
@@ -181,6 +191,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
     cutting = null;
     final to = newPages(order);
     ScoreNotes.followPages(notes, to);
+    draftPage = to[draftPage];
     for (final of in [zooms, landscapeZooms]) {
       final now = {for (final e in of.entries) ?to[e.key]: e.value};
       of

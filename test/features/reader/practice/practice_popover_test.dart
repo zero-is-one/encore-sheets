@@ -1,3 +1,4 @@
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/core/window_mode.dart';
 import 'package:encore_sheets/features/reader/practice/audio_tool/audio_bar.dart';
 import 'package:encore_sheets/features/reader/practice/instrument_key.dart';
@@ -159,6 +160,21 @@ void main() {
     await tester.pump();
     expect(tools.audio.loops, isEmpty);
     t.pause();
+  });
+
+  testWidgets("a loop's name being typed is kept when the app closes", (
+    tester,
+  ) async {
+    final tools = await pumpAudio(tester);
+    await tester.tap(find.text('Loop').first);
+    await tester.pump();
+    await tester.tap(find.text('Save this loop'));
+    await tester.pump();
+    await tester.tap(find.text('Rename'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'Coda');
+    await UnsavedWork.saveAll();
+    expect(tools.audio.loops.single.name, 'Coda');
   });
 
   testWidgets('dragging across the sound loops that part', (tester) async {

@@ -39,8 +39,19 @@ mixin ScoreNotes on ChangeNotifier {
   /// Newest first.
   final List<PracticeNote> notes = [];
 
-  /// What's typed for a new note and not added yet (not saved).
+  /// What's typed for a new note and not added yet (not saved), and the
+  /// page it would go on (null: the whole score).
   String noteDraft = '';
+  int? draftPage;
+
+  /// The app is closing: what's typed for a new note becomes one.
+  void keepDraft() {
+    final text = noteDraft.trim();
+    if (text.isEmpty) return;
+    noteDraft = '';
+    notes.insert(0, PracticeNote(text: text, page: draftPage));
+    notesChanged();
+  }
 
   /// Writes the score's marks, notes included, to storage.
   @protected
@@ -96,6 +107,7 @@ mixin ScoreNotes on ChangeNotifier {
   void takeOverNotes(ScoreNotes old, List<PracticeNote> was) {
     String say(PracticeNote n) => jsonEncode(n.toJson());
     noteDraft = old.noteDraft;
+    draftPage = old.draftPage;
     // Several may say the same: each is matched once.
     final mine = <String, List<PracticeNote>>{};
     for (final n in old.notes) {

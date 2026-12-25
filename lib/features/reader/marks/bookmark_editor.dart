@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/unsaved_work.dart';
 import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/kept_popover.dart';
@@ -56,6 +57,13 @@ class _BookmarkEditorState extends State<BookmarkEditor> with ReopenAware {
   void initState() {
     super.initState();
     _was;
+    UnsavedWork.savers.add(_saveNow);
+  }
+
+  /// The app is closing, or something takes the reader away: like Done.
+  Future<bool>? _saveNow() {
+    if (!_finished && _look != _was) _save();
+    return null;
   }
 
   @override
@@ -69,6 +77,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> with ReopenAware {
 
   @override
   void dispose() {
+    UnsavedWork.savers.remove(_saveNow);
     _left();
     _title.dispose();
     super.dispose();

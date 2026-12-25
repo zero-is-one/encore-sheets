@@ -355,7 +355,9 @@ abstract final class ScoreWindowLink {
 
   static void _sendTyped() {
     for (final marks in ScoreMarks.loaded) {
-      marks.saveTyped();
+      marks
+        ..keepDraft()
+        ..saveTyped();
     }
   }
 

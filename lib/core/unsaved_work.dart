@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import 'storage/app_storage.dart';
 import 'storage/save_trouble.dart';
@@ -83,6 +83,24 @@ abstract final class UnsavedWork {
   };
 
   static Future<bool>? _save() {
+    if (_endTyping() case final ended?) {
+      return ended.then((_) async => await _runSavers() ?? true);
+    }
+    return _runSavers();
+  }
+
+  /// Leaves the field being typed in, if any: many save what's typed then.
+  /// Done once they've heard of it.
+  static Future<void>? _endTyping() {
+    final focus = FocusManager.instance.primaryFocus;
+    final field = focus?.context?.findAncestorWidgetOfExactType<EditableText>();
+    if (focus == null || field == null) return null;
+    focus.unfocus();
+    // The focus moves in a microtask, asked for just now.
+    return Future.microtask(() {});
+  }
+
+  static Future<bool>? _runSavers() {
     final waits = [
       for (final s in [...savers]) ?s(),
     ];
