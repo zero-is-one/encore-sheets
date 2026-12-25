@@ -7065,6 +7065,10 @@
   "@tunerOctaveUp": {
     "description": "Tuner, Tone mode: tooltip and screen-reader name of the + button beside the octave; plays the tone an octave higher."
   },
+  "tunerFifth": "Play the fifth too",
+  "@tunerFifth": {
+    "description": "Tone: a switch at the bottom of the panel. On, the tone plays as a drone together with the note a fifth above it (the musical interval: A with E), for practicing intonation."
+  },
   "tunerPitchDown": "Lower reference pitch",
   "@tunerPitchDown": {
     "description": "Tuner: tooltip and screen-reader name of the − button beside the reference pitch (A = 440 Hz); lowers it by 1 Hz."

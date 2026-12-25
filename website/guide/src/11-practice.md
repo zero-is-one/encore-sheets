@@ -33,6 +33,8 @@ The written note is always shown above the sounding one, by less than an octave.
 
 **Tone** plays a steady note to tune against. Pick the note and the octave, then tap **Play tone**. It keeps playing while you use another tool.
 
+Turn on **Play the fifth too**, at the bottom, to hear the note a fifth above along with it, as a drone to practice intonation against: A4 then plays with E5. The panel and the pinned card show both notes. It's a pure fifth, without the slow beating of a piano's, so it sits 2 cents above the piano's note. Each score remembers whether it's on.
+
 ### Piano
 
 **Tools** › **Piano** opens a keyboard under the score. Slide across the keys to play a run. Drag the small keyboard in its toolbar to move up or down, and drag the toolbar itself to make the keys taller. The toolbar also has a **Sustain pedal**, and its settings have note names, zoom and the tuning.
