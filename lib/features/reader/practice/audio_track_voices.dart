@@ -34,6 +34,8 @@ extension AudioTrackVoices on AudioTrack {
     } else if (stays) {
       _reconcile();
     } else {
+      // The loop went with its audio, and so does its rest.
+      _restLeft = Duration.zero;
       _startFromHere();
     }
     _notify();

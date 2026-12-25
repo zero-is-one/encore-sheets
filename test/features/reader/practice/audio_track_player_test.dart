@@ -477,6 +477,26 @@ void main() {
       },
     );
 
+    run(
+      'swapped for another in the rest, it starts once',
+      () => [voice('a', 30)],
+      (tester) async {
+        track
+          ..makeLoop(s(4), s(6))
+          ..setRest(s(2))
+          ..seek(s(4))
+          ..play();
+        await wait(tester, 2.5);
+        expect(track.restLeft, greaterThan(Duration.zero));
+        players['b.mp3'] = FakePlayer(s(30));
+        track.setVoices([voice('b', 30)]);
+        expect(track.restLeft, Duration.zero);
+        await wait(tester, 3);
+        expect(of('b').sounding, isTrue);
+        expect(of('b').seeks, hasLength(1));
+      },
+    );
+
     run('the loop ends on time', () => [voice('a', 30)], (tester) async {
       track
         ..makeLoop(s(4), s(6))
