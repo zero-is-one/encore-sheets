@@ -5,9 +5,28 @@ part of 'reader_screen.dart';
 /// another screen over it (the setlist editor, the Logbook, the other page
 /// of a spread), [replaceReader] would put the new reader in that screen's
 /// place, losing what was being done there, and leave this one alive
-/// under it.
+/// under it. Something half done over the page ([UnsavedWork.unfinished])
+/// counts as a screen.
 mixin _InFront on State<ReaderScreen> {
-  bool get _inFront => ModalRoute.isCurrentOf(context) ?? true;
+  bool get _inFront => _onTop && !_halfDone;
+
+  /// No other screen is over the reader.
+  bool get _onTop => ModalRoute.isCurrentOf(context) ?? true;
+
+  bool get _halfDone => UnsavedWork.unfinished.value.isNotEmpty;
+
+  /// Asks about what's half done, which [then] would take away, and runs
+  /// that once it may go. False when there's nothing to ask.
+  bool _askFirst(VoidCallback then) {
+    final asking = UnsavedWork.mayGo();
+    if (asking == null) return false;
+    unawaited(
+      asking.then((go) {
+        if (go && mounted) then();
+      }),
+    );
+    return true;
+  }
 
   /// What waits for the reader to be back in front, the last of each kind.
   final _onceBack = <Object, VoidCallback>{};
@@ -32,6 +51,26 @@ mixin _InFront on State<ReaderScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_onceBack.isEmpty || !_inFront) return;
+    _runWaiting();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    UnsavedWork.unfinished.addListener(_halfDoneChanged);
+  }
+
+  @override
+  void dispose() {
+    UnsavedWork.unfinished.removeListener(_halfDoneChanged);
+    super.dispose();
+  }
+
+  void _halfDoneChanged() {
+    if (_onceBack.isNotEmpty && !_halfDone) _runWaiting();
+  }
+
+  void _runWaiting() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_inFront) return;
       final waiting = [..._onceBack.values];

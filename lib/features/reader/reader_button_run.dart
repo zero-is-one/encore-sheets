@@ -30,6 +30,7 @@ extension _ActButtons on _ReaderScreenState {
         track.seek(parseClock(b.value) ?? Duration.zero);
         if (!track.playing) track.play();
       case ButtonAction.audioPlayer:
+        if (_askFirst(() => _actButton(b))) return;
         _practice.select(PracticeTool.audio);
         _update(
           () => _pop = _pop == ReaderPop.practice ? null : ReaderPop.practice,

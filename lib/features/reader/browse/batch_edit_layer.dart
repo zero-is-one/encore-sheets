@@ -5,13 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/unsaved_work.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import 'batch_edit_panel.dart';
 import 'score_selection.dart';
 
 /// The batch Edit details panel for the selected scores [ids], centered
 /// over a list popover dimmed to [size]. A tap beside it closes it
-/// ([onClose]), asking first when something was changed; Save applies the
+/// ([onClose]), asking first when something was changed, as does all else
+/// that would take it away ([UnsavedWork.unfinished]). Save applies the
 /// edit to [ids] through [edits], then closes it.
 List<Widget> batchEditLayer({
   required Size size,
@@ -47,19 +49,40 @@ class _BatchEditScrimState extends State<_BatchEditScrim> {
   /// Something in the panel was changed and not saved.
   bool _dirty = false;
 
-  Future<void> _tapOutside() async {
-    if (_dirty) {
-      final l10n = context.l10n;
-      final discard = await confirmDestructive(
-        context,
-        title: l10n.browseDiscardEditsTitle,
-        body: l10n.browseDiscardEditsBody(widget.ids.length),
-        action: l10n.browseDiscardEdits,
-        cancel: l10n.browseKeepEditing,
-      );
-      if (!discard || !mounted) return;
-    }
+  late final _edited = Unfinished(_askDiscard);
+
+  Future<bool> _askDiscard() async {
+    final l10n = context.l10n;
+    final discard = await confirmDestructive(
+      context,
+      title: l10n.browseDiscardEditsTitle,
+      body: l10n.browseDiscardEditsBody(widget.ids.length),
+      action: l10n.browseDiscardEdits,
+      cancel: l10n.browseKeepEditing,
+    );
+    if (discard && mounted) _close();
+    return discard || !mounted;
+  }
+
+  void _setDirty(bool on) {
+    _dirty = on;
+    UnsavedWork.setUnfinished(_edited, on: on);
+  }
+
+  void _close() {
+    _setDirty(false);
     widget.onClose();
+  }
+
+  void _tapOutside() {
+    if (!_dirty) return _close();
+    unawaited(_edited.ask());
+  }
+
+  @override
+  void dispose() {
+    _setDirty(false);
+    super.dispose();
   }
 
   @override
@@ -68,7 +91,7 @@ class _BatchEditScrimState extends State<_BatchEditScrim> {
     final edits = widget.edits;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => unawaited(_tapOutside()),
+      onTap: _tapOutside,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: EncoreColors.scrim,
@@ -80,11 +103,11 @@ class _BatchEditScrimState extends State<_BatchEditScrim> {
             child: BatchEditPanel(
               scores: [for (final id in ids) edits.of(scoreById(id))],
               edits: edits,
-              onCancel: widget.onClose,
-              onDirty: (d) => _dirty = d,
+              onCancel: _close,
+              onDirty: _setDirty,
               onSave: (edit) {
                 edits.apply(ids, edit);
-                widget.onClose();
+                _close();
               },
             ),
           ),

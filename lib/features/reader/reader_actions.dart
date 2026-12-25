@@ -13,6 +13,7 @@ extension _Actions on _ReaderScreenState {
           ? _sayLocked(t)
           : unawaited(_openTool(t.lock!, () => _onTool(t)));
     }
+    if (_askFirst(() => _onTool(t, stray: stray))) return;
     _lastTool = t;
     _update(() => _pop = null);
     if (const {
@@ -156,14 +157,16 @@ extension _Actions on _ReaderScreenState {
   }
 
   /// Runs [a] (a key, a pedal, MIDI, a touch, a face gesture). A turn shuts
-  /// the open popover: the music is what's wanted now.
+  /// the open popover: the music is what's wanted now. One with edits not
+  /// saved stays open, the page turning behind it: no question comes up
+  /// in the middle of playing.
   void _onAction(ReaderAction a) {
     if (_pendingTurn != null &&
         (a == ReaderAction.next || a == ReaderAction.previous)) {
       _waitingTurns.add(a == ReaderAction.next ? 1 : -1);
       return;
     }
-    if (_pop != null && _turnActions.contains(a)) _closePop();
+    if (_pop != null && !_halfDone && _turnActions.contains(a)) _closePop();
     if (_turnActions.contains(a)) _closeNote();
     _runAction(a);
   }
@@ -235,6 +238,7 @@ extension _Actions on _ReaderScreenState {
     if (_session.performing || _annotating || _cardOpen) return;
     if (_editor != null || _crop != null) return;
     if (_saidNoPdf()) return;
+    if (_askFirst(_showDisplay)) return;
     _update(() {
       _pop = null;
       _display = true;

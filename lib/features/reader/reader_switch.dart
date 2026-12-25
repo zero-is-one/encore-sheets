@@ -126,7 +126,7 @@ extension _PieceSwitch on _ReaderScreenState {
       // Marking up, Buttons, crop and the Display card stay open,
       // as they do through a score's own pages; a popover too when the
       // move was a page turn (a pick or a seek shuts it, as a jump does).
-      if (!turn) _pop = null;
+      if (!turn && !_halfDone) _pop = null;
       if (editing) {
         _closeEditor();
         _editor = ActionButtonsEditor(_marks);

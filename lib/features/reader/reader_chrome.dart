@@ -462,9 +462,12 @@ extension _Chrome on _ReaderScreenState {
   /// Opens [pop] or shuts it. Only the controls build again (the keys
   /// listen too): nothing else on screen depends on which popover is
   /// open, and a turn checks [_turnShowsElsewhere] as it happens.
-  void _togglePop(ReaderPop pop) => _setChrome(() {
-    _pop = _pop == pop ? null : pop;
-    // The toolbar is in use: it stays.
-    _popShowedControls = false;
-  });
+  void _togglePop(ReaderPop pop) {
+    if (_askFirst(() => _togglePop(pop))) return;
+    _setChrome(() {
+      _pop = _pop == pop ? null : pop;
+      // The toolbar is in use: it stays.
+      _popShowedControls = false;
+    });
+  }
 }

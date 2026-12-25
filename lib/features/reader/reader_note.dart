@@ -11,6 +11,7 @@ extension _ButtonNotes on _ReaderScreenState {
     // Moved on into another piece to run it: once its page stops sliding.
     _whenPageStill(() {
       if (!mounted || !_marks.buttons.contains(b)) return;
+      if (_askFirst(() => _openNote(b))) return;
       _setChrome(() {
         _pop = null;
         _note = (button: b, at: _buttonRect(b));

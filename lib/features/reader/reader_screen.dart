@@ -19,6 +19,7 @@ import '../../core/pdf/page_shape.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/storage/pending_files.dart';
 import '../../core/theme/encore_colors.dart';
+import '../../core/unsaved_work.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/arriving_pdf_notice.dart';
 import '../../core/widgets/missing_pdf_notice.dart';
@@ -566,7 +567,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     if (_pop != null) {
       // The popover that went here shuts (or shows the new page): the
       // controls build again.
-      if (!keepPop) _pop = null;
+      if (!keepPop && !_halfDone) _pop = null;
       _chromeTick.value++;
     }
     _showTurn(full);

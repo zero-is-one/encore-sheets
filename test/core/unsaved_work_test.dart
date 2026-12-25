@@ -14,6 +14,7 @@ void main() {
     UnsavedWork.savers.clear();
     UnsavedWork.closers.clear();
     UnsavedWork.onNotSaved = null;
+    UnsavedWork.unfinished.value = const [];
     SaveTrouble.shared.reset();
   });
 
@@ -31,6 +32,47 @@ void main() {
     UnsavedWork.savers.add(() async => false);
     expect(await UnsavedWork.save(), isFalse);
     expect(saved, 3);
+  });
+
+  testWidgets('closing the app asks about what is half done, the rest saved, '
+      'and closes once it may go', (tester) async {
+    var closed = 0;
+    const channel = MethodChannel('encore/app_exit');
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'close') closed++;
+        return null;
+      });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    var saved = 0, asked = 0;
+    UnsavedWork.savers.add(() {
+      saved++;
+      return null;
+    });
+    var answer = Completer<bool>();
+    late final Unfinished drawing;
+    drawing = Unfinished(() async {
+      asked++;
+      final go = await answer.future;
+      if (go) UnsavedWork.setUnfinished(drawing, on: false);
+      return go;
+    });
+    UnsavedWork.setUnfinished(drawing, on: true);
+    expect(await UnsavedWork.closing(), isFalse);
+    // The close button again: the same question.
+    expect(await UnsavedWork.closing(), isFalse);
+    expect((saved, asked, closed), (2, 1, 0));
+    answer.complete(false);
+    await tester.pumpAndSettle();
+    expect(closed, 0);
+
+    answer = Completer();
+    expect(await UnsavedWork.closing(), isFalse);
+    expect(asked, 2);
+    answer.complete(true);
+    await tester.pumpAndSettle();
+    expect(closed, 1);
+    expect(UnsavedWork.save(), isNull);
   });
 
   group('closing the app', () {

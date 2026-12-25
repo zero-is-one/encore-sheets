@@ -142,6 +142,7 @@ extension _System on _ReaderScreenState {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
     if (_cleanPage()) return;
+    if (_askFirst(() => _startAnnotating(tool))) return;
     // Its Undo would change the pages being marked up.
     hideToastAbout(pagesToast(pdfOwner(_current).id));
     // The stylus touching the page says so after this ([_byStylus]).
