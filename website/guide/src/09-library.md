@@ -4,7 +4,7 @@
 
 **Scores** in the top bar lists everything you have.
 
-- Sort it by title, composer, date added or edited, rating, difficulty or key, in either direction. Drag along the letters at the edge to jump through a long list.
+- Sort it by title, composer, date added or edited, rating, difficulty or key, in either direction. Each library keeps its own sort, also after you close the app; filters start empty each time you open it. Drag along the letters at the edge to jump through a long list.
 - Scrolling down hides the buttons at the top of the list to make room. Scroll up a little, anywhere in the list, and they come back. The **Setlists** list does the same.
 - Type in the search field to narrow the list by title, composer, genre or tag.
 - **Filters** narrows it by genre, tags, categories, difficulty, rating and the date a score was added. Filters of different kinds work together; two choices of the same kind show scores with either.
