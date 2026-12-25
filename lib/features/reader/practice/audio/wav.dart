@@ -38,13 +38,19 @@ Uint8List wav(Float64List samples) {
   return b.buffer.asUint8List();
 }
 
-/// One metronome click, 30 ms: higher on the downbeat ([accent]).
-Uint8List metronomeClick({bool accent = false}) {
-  final hz = accent ? 1760.0 : 1320.0;
+/// One metronome click, 30 ms: higher on the downbeat ([accent]), lower and
+/// much softer between the beats ([quiet]).
+Uint8List metronomeClick({bool accent = false, bool quiet = false}) {
+  final hz = accent
+      ? 1760.0
+      : quiet
+      ? 990.0
+      : 1320.0;
+  final loud = quiet ? 0.22 : 0.8;
   final s = Float64List((sampleRate * 0.03).round());
   for (var i = 0; i < s.length; i++) {
     final t = i / sampleRate;
-    s[i] = 0.8 * math.exp(-t * 160) * math.sin(2 * math.pi * hz * t);
+    s[i] = loud * math.exp(-t * 160) * math.sin(2 * math.pi * hz * t);
   }
   return wav(s);
 }

@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/audio/audio_engine.dart';
 import 'audio/wav.dart';
 
-/// Metronome state: tempo, time signature, Start / Stop, how it keeps time
+/// Metronome state: tempo, time signature, quieter clicks between the beats
+/// ([subdivision]), Start / Stop, how it keeps time
 /// ([sound] clicks and / or [flash] of the page border), tap tempo, count
 /// in (N lead-in bars before the music, then on as normal) and autoturn
 /// (turn the page every N beats of the music, via [onAutoTurn]). The audio
@@ -16,10 +17,21 @@ import 'audio/wav.dart';
 class Metronome extends ChangeNotifier {
   static const minBpm = 30;
   static const maxBpm = 240;
+  static const maxSubdivision = 4;
 
   // A new score starts in common time at a middling tempo.
   int bpm = 120;
   int beatsPerBar = 4;
+
+  /// Clicks in each beat, the beat's own included: 1 is the beats only, 2,
+  /// 3 and 4 split it into eighths, triplets and sixteenths (one step
+  /// shorter where the beat is an eighth, see [beatIsEighth]).
+  int subdivision = 1;
+
+  /// The time signature counts eighths (6/8, 7/8, 9/8, 12/8), so each beat
+  /// is one.
+  bool get beatIsEighth => const {6, 7, 9, 12}.contains(beatsPerBar);
+
   bool running = false;
 
   /// Keep time with a click.
@@ -30,6 +42,10 @@ class Metronome extends ChangeNotifier {
 
   /// 0-based beat within the bar while running.
   int beat = 0;
+
+  /// 0-based part of the [beat] being played, of its [subdivision]. Apart
+  /// from this object's own listeners, which would all rebuild on each.
+  final part = ValueNotifier(0);
 
   /// Beats since it started, the count-in's included.
   int beatsCounted = 0;
@@ -72,6 +88,7 @@ class Metronome extends ChangeNotifier {
   Map<String, Object?> toJson() => {
     'bpm': bpm,
     'meter': beatsPerBar,
+    'subdivision': subdivision,
     'sound': sound,
     'flash': flash,
     'countIn': countIn,
@@ -86,13 +103,22 @@ class Metronome extends ChangeNotifier {
     final was = (bpm, beatsPerBar, sound);
     bpm = ((j['bpm'] as int?) ?? bpm).clamp(minBpm, maxBpm);
     beatsPerBar = ((j['meter'] as int?) ?? beatsPerBar).clamp(1, 16);
+    final parts = subdivision;
+    subdivision = ((j['subdivision'] as int?) ?? subdivision).clamp(
+      1,
+      maxSubdivision,
+    );
     sound = j['sound'] as bool? ?? sound;
     flash = j['flash'] as bool? ?? flash;
     countIn = j['countIn'] as bool? ?? countIn;
     countInBars = ((j['countInBars'] as int?) ?? countInBars).clamp(1, 16);
     autoturn = j['autoturn'] as bool? ?? autoturn;
     beatsPerPage = ((j['beatsPerPage'] as int?) ?? beatsPerPage).clamp(1, 999);
-    if (running && was != (bpm, beatsPerBar, sound)) _click();
+    if (running && was != (bpm, beatsPerBar, sound)) {
+      _click();
+    } else if (running && parts != subdivision) {
+      _subdivide();
+    }
     notifyListeners();
   }
 
@@ -102,6 +128,22 @@ class Metronome extends ChangeNotifier {
   /// One repeating voice per beat of the bar while the click sounds.
   final _clicks = <SoundHandle>[];
 
+  /// One voice, repeating every beat, for each click between the beats.
+  final _between = <SoundHandle>[];
+
+  /// The quieter click, and when the first beat sounded on the engine's
+  /// clock; null while nothing clicks.
+  (AudioSource, Duration)? _sounding;
+
+  /// Counts [part] within the beat.
+  Timer? _partTick;
+
+  /// The clock the beats are timed by, and when the [beat] began on it;
+  /// null until they start.
+  (Duration Function(), Duration)? _beatBegan;
+
+  Duration get _beatLength => Duration(microseconds: 60e6 ~/ bpm);
+
   /// Counts starts and restarts, so a slow one that's been overtaken (or
   /// stopped) gives up.
   int _run = 0;
@@ -110,14 +152,20 @@ class Metronome extends ChangeNotifier {
   /// lands on its sample even if scheduling them takes a moment.
   static const _lead = Duration(milliseconds: 40);
 
-  static Future<(AudioSource, AudioSource)?> _sources() async {
+  static Future<(AudioSource, AudioSource, AudioSource)?> _sources() async {
     final e = AudioEngine.shared;
     final accent = await e.load(
       'click-accent',
       () => metronomeClick(accent: true),
     );
     final beat = await e.load('click', metronomeClick);
-    return accent == null || beat == null ? null : (accent, beat);
+    final quiet = await e.load(
+      'click-quiet',
+      () => metronomeClick(quiet: true),
+    );
+    return accent == null || beat == null || quiet == null
+        ? null
+        : (accent, beat, quiet);
   }
 
   /// Opens the audio output and loads the clicks, so Start sounds at once.
@@ -129,8 +177,11 @@ class Metronome extends ChangeNotifier {
   void _click() {
     final run = ++_run;
     _tick?.cancel();
+    _partTick?.cancel();
+    _beatBegan = null;
     _stopClicks();
     beat = 0;
+    part.value = 0;
     // Back to beat one mid count-in (a new tempo or metre): the count-in
     // starts again, so it ends on a bar line.
     if (countingIn) {
@@ -143,14 +194,72 @@ class Metronome extends ChangeNotifier {
   void _stopClicks() {
     _clicks.forEach(AudioEngine.shared.stop);
     _clicks.clear();
+    _stopBetween();
+    _sounding = null;
+  }
+
+  void _stopBetween() {
+    _between.forEach(AudioEngine.shared.stop);
+    _between.clear();
+  }
+
+  /// Schedules the clicks between the beats, in step with those sounding.
+  /// Every beat has the same ones, so each is one voice for the whole bar.
+  void _clickBetween() {
+    final sounding = _sounding;
+    if (sounding == null) return;
+    final (quiet, start) = sounding;
+    final e = AudioEngine.shared;
+    final length = _beatLength;
+    final soonest = e.now + _lead;
+    for (var p = 1; p < subdivision; p++) {
+      var at = start + length * p ~/ subdivision;
+      // Joining beats already under way: from the next one it can make.
+      if (at < soonest) {
+        final late = (soonest - at).inMicroseconds / length.inMicroseconds;
+        at += length * late.ceil();
+      }
+      final h = e.repeat(quiet, at: at, every: length);
+      if (h != null) _between.add(h);
+    }
+  }
+
+  /// Takes up a new [subdivision] while running: the beats go on as they
+  /// were.
+  void _subdivide() {
+    _stopBetween();
+    _clickBetween();
+    _countParts();
+  }
+
+  /// Counts [part] through the rest of the beat. A timer that comes late
+  /// goes to the part it should be at.
+  void _countParts() {
+    _partTick?.cancel();
+    final began = _beatBegan;
+    if (began == null || subdivision == 1) {
+      part.value = 0;
+      return;
+    }
+    final (now, start) = began;
+    final length = _beatLength;
+    final gone = now() - start;
+    final at = (gone.inMicroseconds * subdivision ~/ length.inMicroseconds)
+        .clamp(0, subdivision - 1);
+    part.value = at;
+    if (at == subdivision - 1) return;
+    // To the next whole millisecond, so it never wakes just before the part.
+    final next = length.inMicroseconds * (at + 1) / subdivision;
+    final wait = ((next - gone.inMicroseconds) / 1000).ceil();
+    _partTick = Timer(Duration(milliseconds: wait), _countParts);
   }
 
   Future<void> _begin(int run) async {
     final sources = sound ? await _sources() : null;
     if (run != _run) return;
-    if (sources case (final accent, final click)) {
+    if (sources case (final accent, final click, final quiet)) {
       final e = AudioEngine.shared;
-      final beatLength = Duration(microseconds: 60e6 ~/ bpm);
+      final beatLength = _beatLength;
       final bar = beatLength * beatsPerBar;
       final start = e.now + _lead;
       for (var b = 0; b < beatsPerBar; b++) {
@@ -161,6 +270,8 @@ class Metronome extends ChangeNotifier {
         );
         if (h != null) _clicks.add(h);
       }
+      _sounding = (quiet, start);
+      _clickBetween();
       // The counter starts with the first click.
       _tick = Timer(_lead, () => _startTicking(from: start));
     } else {
@@ -189,6 +300,14 @@ class Metronome extends ChangeNotifier {
     beatsPerBar = value;
     beat = 0;
     if (running) _click();
+    _changed();
+  }
+
+  void setSubdivision(int value) {
+    final parts = value.clamp(1, maxSubdivision);
+    if (parts == subdivision) return;
+    subdivision = parts;
+    if (running) _subdivide();
     _changed();
   }
 
@@ -258,7 +377,7 @@ class Metronome extends ChangeNotifier {
   /// one loses would add up until the count runs ahead of the click.
   void _startTicking({Duration? from}) {
     _tick?.cancel();
-    final length = Duration(microseconds: 60e6 ~/ bpm);
+    final length = _beatLength;
     final app = clock.stopwatch()..start();
     Duration now() => from == null ? app.elapsed : AudioEngine.shared.now;
     final start = from ?? Duration.zero;
@@ -286,10 +405,16 @@ class Metronome extends ChangeNotifier {
       if (wait > length * 2) wait = length;
       _tick = Timer(wait.isNegative ? Duration.zero : wait, () {
         next();
-        if (run == _run) _onBeat();
+        if (run != _run) return;
+        // [next] is on to the beat after this one.
+        _beatBegan = (now, start + length * (n - 1));
+        _countParts();
+        _onBeat();
       });
     }
 
+    _beatBegan = (now, start);
+    _countParts();
     next();
   }
 
@@ -311,8 +436,10 @@ class Metronome extends ChangeNotifier {
   @override
   void dispose() {
     _tick?.cancel();
+    _partTick?.cancel();
     _run++;
     _stopClicks();
+    part.dispose();
     super.dispose();
   }
 }

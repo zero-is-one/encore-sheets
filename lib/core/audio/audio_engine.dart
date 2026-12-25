@@ -43,6 +43,9 @@ class AudioEngine {
     try {
       // A small buffer keeps a key press close to its sound.
       await _s.init(bufferSize: 512);
+      // Its 16 voices are nearly all taken by a metronome in 12/8 with
+      // clicks between the beats; piano notes play over it.
+      _s.setMaxActiveVoiceCount(32);
       _ready = true;
     } on Object catch (e) {
       debugPrint('Audio engine failed to start: $e');

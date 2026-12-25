@@ -94,6 +94,50 @@ void main() {
     m.toggle();
   });
 
+  testWidgets('a subdivision splits each beat, and leaves the beats alone', (
+    tester,
+  ) async {
+    final m = Metronome()
+      ..setBpm(60)
+      ..setSubdivision(4)
+      ..toggle();
+    addTearDown(m.dispose);
+    final parts = <(int, int)>[];
+    for (var i = 0; i < 9; i++) {
+      await tester.pump(Duration(milliseconds: i == 0 ? 10 : 250));
+      parts.add((m.beatsCounted, m.part.value));
+    }
+    expect(parts, [
+      for (var b = 0; b < 2; b++)
+        for (var p = 0; p < 4; p++) (b, p),
+      (2, 0),
+    ]);
+    // Changed mid-beat, it joins in where the beat is.
+    await tester.pump(const Duration(milliseconds: 600));
+    m.setSubdivision(2);
+    expect((m.beatsCounted, m.part.value), (2, 1));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect((m.beatsCounted, m.part.value), (3, 0));
+    m.setSubdivision(1);
+    await tester.pump(const Duration(milliseconds: 700));
+    expect((m.beatsCounted, m.part.value), (3, 0));
+    m.toggle();
+  });
+
+  test('the subdivision is saved, and stays between 1 and 4', () {
+    final m = Metronome()..setSubdivision(3);
+    final other = Metronome()..restore(m.toJson());
+    addTearDown(m.dispose);
+    addTearDown(other.dispose);
+    expect(other.subdivision, 3);
+    // Saved before there were any: the beats only.
+    final old = Metronome()..restore({'bpm': 90, 'meter': 3});
+    addTearDown(old.dispose);
+    expect(old.subdivision, 1);
+    old.restore({'subdivision': 9});
+    expect(old.subdivision, Metronome.maxSubdivision);
+  });
+
   testWidgets('settings from sync change the beat of a running metronome', (
     tester,
   ) async {

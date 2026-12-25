@@ -6902,6 +6902,26 @@
   "@metronomeTapTempo": {
     "description": "Metronome: small button; tapping it repeatedly sets the tempo to the speed of the taps. Keep short."
   },
+  "metronomeBeatsOnly": "Beats only",
+  "@metronomeBeatsOnly": {
+    "description": "Metronome: tooltip and screen-reader name of a button showing the notes of one beat; only the beats click, nothing between them."
+  },
+  "metronomeEighths": "Eighths",
+  "@metronomeEighths": {
+    "description": "Metronome: tooltip and screen-reader name of a button showing the notes of one beat; eighth notes click between the beats. The music term."
+  },
+  "metronomeTriplets": "Triplets",
+  "@metronomeTriplets": {
+    "description": "Metronome: tooltip and screen-reader name of a button showing the notes of one beat; three clicks to each beat. The music term."
+  },
+  "metronomeSixteenths": "Sixteenths",
+  "@metronomeSixteenths": {
+    "description": "Metronome: tooltip and screen-reader name of a button showing the notes of one beat; sixteenth notes click between the beats. The music term."
+  },
+  "metronomeThirtySeconds": "Thirty-seconds",
+  "@metronomeThirtySeconds": {
+    "description": "Metronome: tooltip and screen-reader name of a button showing the notes of one beat; thirty-second notes click between the beats (in 6/8 and other eighth-note time signatures). The music term."
+  },
   "metronomeSlower": "Slower",
   "@metronomeSlower": {
     "description": "Metronome: tooltip and screen-reader name of the − button beside the tempo; lowers it by one beat per minute."

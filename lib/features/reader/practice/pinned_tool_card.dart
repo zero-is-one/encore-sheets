@@ -5,7 +5,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import 'beat_dot.dart';
+import 'beat_lights.dart';
+import 'beat_notes.dart';
 import 'practice_tools.dart';
 import 'tuner_panel.dart';
 
@@ -174,8 +175,23 @@ class PinnedToolCard extends StatelessWidget {
             height: 14,
             child: Center(
               child: m.running
-                  ? BeatDot(metronome: m, size: 8)
-                  : _small(l10n.metronomeBpmTempo(m.tempoName)),
+                  ? BeatParts(metronome: m)
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 5,
+                      children: [
+                        Flexible(
+                          child: _small(l10n.metronomeBpmTempo(m.tempoName)),
+                        ),
+                        if (m.subdivision > 1)
+                          BeatNotes(
+                            count: m.subdivision,
+                            eighths: m.beatIsEighth,
+                            height: 13,
+                            color: EncoreColors.textSecondary,
+                          ),
+                      ],
+                    ),
             ),
           ),
         ]),
