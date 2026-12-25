@@ -378,6 +378,11 @@ version shows and the other goes on one hidden layer per score and sync,
 "From Anna's iPad, Dec 16", named by its content so a retry or a third device
 adds nothing. No layer if the version that shows has all its marks.
 
+**Recordings** put on a score on two devices: the later is the one that's
+synced. A device that gets it while it has another, which the other device
+didn't know of, keeps its own on the score too. A folder only carries the one,
+so that's for the device that syncs after the other.
+
 **After choosing**, each side's result must make sense there: a value only
 where its category lists it, a library only if it isn't deleted, page turns
 only with the recording they were made for, a file only if somebody has it.

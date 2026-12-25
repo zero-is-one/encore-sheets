@@ -104,6 +104,10 @@ extension on Planner {
             isNew: !live,
             relaid: relaid,
             order: fit.order,
+            keepsTrack:
+                live &&
+                parts.containsKey(ScoreSection.audio) &&
+                _addedToo(side, w, items[trackItem]),
           ),
         );
     if (!live) {
@@ -122,6 +126,21 @@ extension on Planner {
         lane: lane,
       );
     }
+  }
+
+  /// Whether [side] has a recording of its own on [w], other than [gets],
+  /// which was put on without knowing of it.
+  bool _addedToo(SyncSide side, _Work w, Object? gets) {
+    final (own, from) = (w.read[side]?.held, w.read[side.other]?.held);
+    final (mine, theirs) = (own?.records[trackItem], from?.records[trackItem]);
+    if (_source != null || mine == null || theirs == null) return false;
+    final has = own!.items[trackItem];
+    return has is Map &&
+        gets is Map &&
+        has['h'] != gets['h'] &&
+        !theirs.gone &&
+        !theirs.knows(mine) &&
+        !mine.knows(theirs);
   }
 
   void _trash(SyncSide side, _Work w) {
