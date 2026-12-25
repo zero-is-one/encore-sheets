@@ -175,6 +175,10 @@ void main() {
       expect(keyRank('A#'), keyRank('B♭'));
       expect(keyRank('F#m'), keyRank('F♯ minor'));
       expect(keyRank('B major'), 22);
+      expect(keyRank('A-flat major'), keyRank('A♭ major'));
+      expect(keyRank('F-sharp-minor'), keyRank('F♯ minor'));
+      expect(keyRank('C-minor'), keyRank('C minor'));
+      expect(keyRank('B-major'), keyRank('B major'));
       expect(keyRank('Modal'), isNull);
     });
   });

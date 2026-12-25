@@ -98,7 +98,10 @@ String? _collationFor;
 
 const _letters = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11};
 
-/// Where key [text] ("B♭ major", "F#m", "A minor") falls in C to B order:
+/// What may stand between the parts of a key: "A-flat major", "C-minor".
+final _keyGap = RegExp(r'^[\s\-\u2010-\u2013]+');
+
+/// Where key [text] ("B♭ major", "F#m", "A-flat minor") falls in C to B order:
 /// its tonic's semitone above C, times two, plus one for minor. Null when
 /// it doesn't start with a note name.
 int? keyRank(String text) {
@@ -106,7 +109,7 @@ int? keyRank(String text) {
   if (t.isEmpty) return null;
   final base = _letters[t[0]];
   if (base == null) return null;
-  var rest = t.substring(1).trimLeft();
+  var rest = t.substring(1).replaceFirst(_keyGap, '');
   var pitch = base;
   if (rest.startsWith('♯') || rest.startsWith('#')) {
     pitch++;
@@ -121,7 +124,7 @@ int? keyRank(String text) {
     pitch++;
     rest = rest.substring(5);
   }
-  rest = rest.trim();
+  rest = rest.replaceFirst(_keyGap, '');
   final minor =
       rest.startsWith('min') ||
       rest.startsWith('moll') ||
