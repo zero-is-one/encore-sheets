@@ -131,6 +131,8 @@ extension _System on _ReaderScreenState {
   void _startAnnotating([AnnotationTool tool = AnnotationTool.pencil]) {
     // A score window shows the markings but doesn't edit them.
     if (WindowMode.scoreWindow) return;
+    // The page is locked, for a pedal or a key too.
+    if (_session.performing) return;
     // Crop, Buttons, Display or a card has the page.
     if (_crop != null || _editor != null || _display || _cardOpen) return;
     if (_saidNoPdf()) return;
