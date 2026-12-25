@@ -102,8 +102,14 @@ extension ScoreAudioMix on ScoreAudio {
 
   void _lengthKnown(AudioVoice v) {
     if (v.key.startsWith('lib:')) {
-      library.setLength(v.key.substring(4), v.length);
+      return library.setLength(v.key.substring(4), v.length);
     }
+    final i = takes.indexWhere((t) => ScoreAudio.takeKey(t) == v.key);
+    if (i < 0 || takes[i].length == v.length) return;
+    final t = takes[i];
+    takes[i] = (name: t.name, length: v.length, path: t.path);
+    // With the loop, which just moved along with it.
+    onSaved?.call();
   }
 
   // Loops.

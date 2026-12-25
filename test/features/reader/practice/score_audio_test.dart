@@ -7,6 +7,8 @@ import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:record/record.dart';
 
+import 'player_fake.dart';
+
 /// A recorder whose microphone opens, and file closes, when told to.
 class _SlowRecorder extends TakeRecorder {
   final opened = Completer<bool>();
@@ -210,6 +212,36 @@ void main() {
     // Removed audio takes its loops out of sight.
     a.removeFromScore(a.sources.first);
     expect(a.loopsHere, isEmpty);
+  });
+
+  test("a recording's real length is saved, with the loop after it", () async {
+    Duration ms(int n) => Duration(milliseconds: n);
+    final real = {'one.m4a': ms(15400), 'two.m4a': ms(60000)};
+    final a = ScoreAudio(
+      scoreId: 9,
+      player: AudioTrack(testPlayer: (path) => FakePlayer(real[path]!)),
+    );
+    addTearDown(a.dispose);
+    // Timed in whole seconds.
+    a.takes.addAll([
+      (name: 'One', length: ms(15000), path: 'one.m4a'),
+      (name: 'Two', length: ms(60000), path: 'two.m4a'),
+    ]);
+    final one = a.sources.first;
+    a
+      ..setInOrder(true)
+      ..ticked.addAll([for (final s in a.sources) s.key])
+      ..refresh();
+    a.player.makeLoop(ms(20000), ms(25000));
+    (Duration, Duration?)? saved;
+    a.onSaved = () => saved = (a.takes.first.length, a.player.loopA);
+    await pumpEventQueue();
+    expect(saved, (ms(15400), ms(20400)));
+    // Listed before that, it's still the same one.
+    a.rename(one, 'First');
+    expect(a.takes.first, (name: 'First', length: ms(15400), path: 'one.m4a'));
+    a.removeFromScore(one);
+    expect(a.takes.single.name, 'Two');
   });
 
   test('settings stay put when another source loads', () {

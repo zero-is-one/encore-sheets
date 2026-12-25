@@ -31,14 +31,20 @@ extension ScoreAudioList on ScoreAudio {
     _notify();
   }
 
+  /// Where recording [s] is among the [takes]: its length may have been
+  /// found since [s] was listed.
+  int _takeAt(AudioSource s) => s.take == null
+      ? -1
+      : takes.indexWhere((t) => ScoreAudio.takeKey(t) == s.key);
+
   /// Renames [s] (from the library, everywhere it's used).
   void rename(AudioSource s, String name) {
     final n = name.trim();
     if (n.isEmpty) return;
     if (s.libraryId case final id?) return library.rename(id, n);
-    final i = takes.indexOf(s.take!);
+    final i = _takeAt(s);
     if (i < 0) return;
-    final renamed = (name: n, length: s.length, path: s.path);
+    final renamed = (name: n, length: takes[i].length, path: s.path);
     takes[i] = renamed;
     _rekey(s.key, ScoreAudio.takeKey(renamed));
     _mixed();
@@ -55,12 +61,12 @@ extension ScoreAudioList on ScoreAudio {
     if (!audioEditable) return null;
     final cues = cuesFor(s.key);
     final played = ticked.remove(s.key);
-    final take = s.take;
-    final at = take == null ? -1 : takes.indexOf(take);
+    final at = _takeAt(s);
+    final take = at < 0 ? s.take : takes[at];
     if (s.libraryId case final id?) {
       library.detach(id, _score);
-    } else {
-      takes.remove(take);
+    } else if (at >= 0) {
+      takes.removeAt(at);
     }
     cueMap.remove(s.key);
     final alone = played && current == null;
@@ -103,7 +109,8 @@ extension ScoreAudioList on ScoreAudio {
   /// returns its library id.
   String saveToLibrary(AudioSource s) {
     if (s.libraryId case final id?) return id;
-    final t = s.take!;
+    final at = _takeAt(s);
+    final t = at < 0 ? s.take! : takes[at];
     // It keeps its place in the list, and goes on playing.
     _toEnd(const []);
     library.removeListener(_libraryChanged);
