@@ -159,6 +159,26 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('a box whose page goes before it lifts chooses nothing', (
+    tester,
+  ) async {
+    ink.add(0, _line(0.5));
+    s.tool = AnnotationTool.select;
+    final r = await pump(tester);
+    final press = await tester.startGesture(
+      r.topLeft + const Offset(10, 10),
+      kind: PointerDeviceKind.stylus,
+    );
+    await press.moveTo(r.bottomRight - const Offset(10, 10));
+    await tester.pump();
+    // The pedal turned on into the next piece.
+    s.ink = ScoreInk.of(4);
+    await tester.pumpWidget(const LocalizedApp(home: SizedBox()));
+    await press.up();
+    await tester.pump();
+    expect(s.inkSelection, isEmpty);
+  });
+
   group('pasting', () {
     setUp(() {
       s
