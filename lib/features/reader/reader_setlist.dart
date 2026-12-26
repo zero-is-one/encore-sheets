@@ -6,7 +6,7 @@ part of 'reader_screen.dart';
 /// controls and the session carry on, so it costs what any turn does.
 /// Swiping pulls the next piece in beside this one, and the seek bar runs
 /// through the whole setlist.
-mixin _SetlistPages on State<ReaderScreen> {
+mixin _SetlistPages on State<ReaderScreen>, _InFront {
   /// The setlist being read, in the running order read by. Another takes
   /// its place when it's changed ([_SetlistEdits]); the open piece stays in
   /// it until it's left, also once taken out of the saved one.
@@ -226,6 +226,23 @@ mixin _SetlistPages on State<ReaderScreen> {
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
+    _endPopTyping();
+    if (_halfDone && pieces.documentAt(index) == null) {
+      unawaited(
+        _openOnceReady(
+          index,
+          () => _openPiece(
+            index,
+            page: page,
+            direction: direction,
+            controls: controls,
+            turn: turn,
+            half: half,
+          ),
+        ),
+      );
+      return;
+    }
     pieces.focus(index);
     _switchPiece(
       index,
@@ -237,6 +254,24 @@ mixin _SetlistPages on State<ReaderScreen> {
       half: half,
       scrolled: scrolled,
     );
+  }
+
+  int get _page;
+
+  /// The last [_openOnceReady].
+  Object? _awaited;
+
+  /// Runs [open], which goes to piece [index], once its PDF is open: until
+  /// then there's no page for what's half done to stay over. Not when it
+  /// won't open, or the reader went elsewhere meanwhile.
+  Future<void> _openOnceReady(int index, VoidCallback open) async {
+    final pieces = _pieces!;
+    final (piece, page) = (_pieceIndex, _page);
+    final now = _awaited = Object();
+    await pieces.ensureAvailable(index);
+    if (!mounted || _awaited != now) return;
+    if (_pieces != pieces || (piece, page) != (_pieceIndex, _page)) return;
+    if (pieces.documentAt(index) != null) open();
   }
 
   /// Opens the setlist's piece at [slot] that [SetlistPieces] left out (its
