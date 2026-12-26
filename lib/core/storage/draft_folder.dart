@@ -46,17 +46,27 @@ class DraftFolder {
     });
   }
 
-  /// Keeps [bytes] as [file], for the draft [put] writes after it.
-  Future<void> putFile(String file, Uint8List bytes) =>
-      _later((dir) => replaceFile(File('${dir.path}/$file'), bytes));
+  /// The files known to be there whole.
+  final _written = <String>{};
 
-  /// Writes the draft itself, which says what its files are.
-  Future<void> put(Map<String, Object?> draft) => _later(
-    (dir) => replaceFile(
+  /// Writes [draft], once each of the [files] it names is there: when one
+  /// can't be written the draft from before stays, and the next [put] tries
+  /// again. A file's name stands for the same bytes until [clear].
+  Future<void> put(
+    Map<String, Object?> draft, {
+    Map<String, Uint8List> files = const {},
+  }) => _later((dir) async {
+    for (final MapEntry(key: name, value: bytes) in files.entries) {
+      final file = File('${dir.path}/$name');
+      if (_written.contains(name) && file.existsSync()) continue;
+      await replaceFile(file, bytes);
+      _written.add(name);
+    }
+    await replaceFile(
       File('${dir.path}/$_index'),
       utf8.encode(jsonEncode(draft)),
-    ),
-  );
+    );
+  });
 
   /// The draft kept; null when there's none, or it can't be read.
   Future<Map<String, Object?>?> read() async {
@@ -74,13 +84,16 @@ class DraftFolder {
     Uint8List? bytes;
     await _later((dir) async {
       final f = File('${dir.path}/$file');
-      if (f.existsSync()) bytes = await f.readAsBytes();
+      if (!f.existsSync()) return;
+      bytes = await f.readAsBytes();
+      _written.add(file);
     });
     return bytes;
   }
 
   /// Deletes the draft and its files.
   Future<void> clear() => _later((dir) async {
+    _written.clear();
     if (dir.existsSync()) await dir.delete(recursive: true);
   });
 }

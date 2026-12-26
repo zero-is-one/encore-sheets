@@ -70,6 +70,31 @@ void main() {
     expect(await ScanDraft().read(), isNull);
   });
 
+  test('one photo that cannot be written leaves the draft from before, until '
+      'it can', () async {
+    final session = ScanSession(sourcePages: 1)
+      ..addPhoto(photo, detectedCorners, 0.75);
+    final draft = ScanDraft();
+    await draft.keep(session);
+    // Nothing can be written over a folder.
+    final inTheWay = Directory('${dir.path}/drafts/scan/1')..createSync();
+    session.addPhoto(photo, detectedCorners, 0.8);
+    await draft.keep(session);
+    Future<int> left() async {
+      final back = ScanSession(sourcePages: 1);
+      final d = ScanDraft();
+      final json = (await d.read())!;
+      await d.putBack(json, back);
+      expect(json['pages'], hasLength(back.count));
+      return back.count;
+    }
+
+    expect(await left(), 1);
+    inTheWay.deleteSync();
+    await draft.keep(session);
+    expect(await left(), 2);
+  });
+
   Future<void> until(WidgetTester tester, Finder finder) async {
     await tester.runAsync(() async {
       for (var i = 0; i < 100 && finder.evaluate().isEmpty; i++) {

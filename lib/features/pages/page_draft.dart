@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -27,9 +28,6 @@ class PageDraft {
 
   /// The PDF the page numbers are of, as the editor opened.
   late final String _of;
-
-  /// Picked PDFs already in the folder.
-  final Set<String> _kept = {};
 
   /// The one left from last time isn't answered for yet.
   bool _waiting = true;
@@ -64,7 +62,6 @@ class PageDraft {
         if (!discard) {
           _files.addAll(left.files);
           _sources.addAll(left.sources);
-          _kept.addAll(left.files.keys);
           _model.putBack(left.pages);
           _waiting = false;
           return;
@@ -123,10 +120,9 @@ class PageDraft {
     if (_waiting) return;
     if (!_model.changed) return _clear();
     final scores = <String, String>{};
+    final picked = <String, Uint8List>{};
     for (final p in _model.pages) {
-      if (_files[p.source] case final pdf? when _kept.add(p.source)) {
-        unawaited(_folder.putFile(_fileName(p.source), pdf));
-      }
+      if (_files[p.source] case final pdf?) picked[_fileName(p.source)] = pdf;
       final id = scoreOfSource(p.source);
       final s = id == null ? null : Library.shared.tryById(id);
       if (s == null) continue;
@@ -147,14 +143,11 @@ class PageDraft {
               'label': ?p.sourceLabel,
             },
         ],
-      }),
+      }, files: picked),
     );
   }
 
-  void _clear() {
-    _kept.clear();
-    unawaited(_folder.clear());
-  }
+  void _clear() => unawaited(_folder.clear());
 
   /// The editor is done with its pages, saved or not.
   void close() {

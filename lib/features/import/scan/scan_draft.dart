@@ -9,18 +9,11 @@ import 'scan_models.dart';
 class ScanDraft {
   final _folder = DraftFolder('scan');
 
-  /// How many of the session's photos are kept.
-  int _kept = 0;
-
   /// Keeps [s] as it is now; without pages, nothing.
   Future<void> keep(ScanSession s) async {
     if (s.count == 0) return clear();
-    final writes = <Future<void>>[];
-    for (; _kept < s.photos.length; _kept++) {
-      writes.add(_folder.putFile('$_kept', s.photos[_kept]));
-    }
-    writes.add(
-      _folder.put({
+    await _folder.put(
+      {
         'name': s.name,
         'contrast': s.contrast,
         'blackAndWhite': s.blackAndWhite,
@@ -35,15 +28,15 @@ class ScanDraft {
               ],
             },
         ],
-      }),
+      },
+      files: {
+        for (final p in s.pages)
+          '${p.sourcePage - 1}': s.photos[p.sourcePage - 1],
+      },
     );
-    await Future.wait(writes);
   }
 
-  Future<void> clear() {
-    _kept = 0;
-    return _folder.clear();
-  }
+  Future<void> clear() => _folder.clear();
 
   /// The scan left unsaved: null when there's none. [putBack] puts it in a
   /// session with nothing in it yet.
@@ -74,7 +67,6 @@ class ScanDraft {
           ]),
       );
     }
-    _kept = photos.length;
     s.putBack(
       photos,
       pages,
