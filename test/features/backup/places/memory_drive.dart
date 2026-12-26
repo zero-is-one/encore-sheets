@@ -25,6 +25,9 @@ class MemoryDrive extends SyncDrive {
   /// Called with the path of each file put in.
   void Function(String path)? onWritten;
 
+  /// Called with the path of each file on its way, before it's read.
+  void Function(String path)? uploading;
+
   /// Thrown by everything.
   Object? error;
 
@@ -116,8 +119,10 @@ class MemoryDrive extends SyncDrive {
   }
 
   @override
-  Future<String> upload(String path, File source) async =>
-      write(path, await source.readAsBytes());
+  Future<String> upload(String path, File source) async {
+    uploading?.call(path);
+    return write(path, await source.readAsBytes());
+  }
 
   @override
   Future<void> delete(String path) async {

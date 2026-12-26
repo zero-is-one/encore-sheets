@@ -59,6 +59,9 @@ class Fingerprints {
     return FileRef(hash: hash, size: stat.size, ext: ext);
   }
 
+  /// Has [relative] read again next time.
+  void forget(String relative) => _known.remove(relative);
+
   /// Records that [relative] (just written by sync) has [hash].
   void record(String relative, String hash) {
     final f = AppStorage.file(relative);

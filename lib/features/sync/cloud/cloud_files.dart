@@ -5,6 +5,7 @@ import '../local/fingerprints.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../run/sync_peer.dart';
+import 'checked_upload.dart';
 import 'cloud_folder.dart';
 import 'sync_drive.dart';
 
@@ -93,36 +94,17 @@ class CloudFiles {
         ),
       );
       final path = CloudFolder.beside(e.value, e.key);
-      final began = file.lastModifiedSync();
-      final rev = await drive.upload(path, file);
-      if (!await _isStill(file, began, e.key)) {
-        // Its pages were edited since this device was read: listed under
-        // this hash, it would be damaged to every other device.
-        try {
-          await drive.deleteAll(path);
-        } on Object {
-          // In no index: the next one sent there replaces it.
-        }
-        throw const SyncConflict(edited: true);
-      }
+      final sent = await uploadChecked(drive, path, file, e.key);
+      // Its pages were edited since this device was read.
+      if (sent == null) throw const SyncConflict(edited: true);
       _sent.add(e.key);
       index.files[e.key] = IndexEntry(
         path: path,
-        size: file.lengthSync(),
-        rev: rev,
+        size: sent.size,
+        rev: sent.rev,
         modified: DateTime.now(),
       );
       progress(i + 1, upload.length);
-    }
-  }
-
-  /// Whether [file], last modified when its upload [began], is still
-  /// [hash].
-  static Future<bool> _isStill(File file, DateTime began, String hash) async {
-    try {
-      return file.lastModifiedSync() == began && await hashFile(file) == hash;
-    } on FileSystemException {
-      return false;
     }
   }
 

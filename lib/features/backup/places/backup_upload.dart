@@ -14,6 +14,7 @@ import '../../../core/storage/library_check.dart';
 import '../../../core/storage/library_recovery.dart' show DamagedCopy;
 import '../../../core/storage/library_replaced.dart';
 import '../../../core/storage/pdf_stamps.dart';
+import '../../sync/cloud/checked_upload.dart';
 import '../../sync/cloud/sync_drive.dart';
 import '../../sync/local/fingerprints.dart';
 import 'backup_folder.dart';
@@ -216,21 +217,14 @@ Future<SavedCopy?> uploadBackup({
             await folder.drive.write(at, bytes);
           } else {
             final file = source[f.path]!;
-            bool changed() {
-              final now = file.statSync();
-              return (now.size, now.modified) != stamps[f.path];
+            final now = file.statSync();
+            if ((now.size, now.modified) != stamps[f.path]) {
+              throw LibraryChanged(f.path);
             }
-
-            if (changed()) throw LibraryChanged(f.path);
-            try {
-              await folder.drive.upload(at, file);
-            } on Object {
-              if (changed()) throw LibraryChanged(f.path);
-              rethrow;
-            }
-            if (changed()) {
-              // Edited while it uploaded: that content isn't this hash's.
-              await folder.drive.deleteAll(at);
+            if (await uploadChecked(folder.drive, at, file, f.hash) == null) {
+              // Its hash may be remembered from other content: not again.
+              prints.forget(f.path);
+              await prints.save();
               throw LibraryChanged(f.path);
             }
           }
