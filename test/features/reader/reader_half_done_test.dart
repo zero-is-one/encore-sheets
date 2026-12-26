@@ -256,7 +256,7 @@ void main() {
         tester,
         find.descendant(
           of: find.byType(ReaderTopBar),
-          matching: find.text('Scores'),
+          matching: find.byTooltip('Scores'),
         ),
       );
       await tap(tester, find.byTooltip('Select'));

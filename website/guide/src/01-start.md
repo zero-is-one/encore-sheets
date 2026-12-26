@@ -16,7 +16,7 @@ The controls sit over the music and hide while you read. Tap the middle of the p
 
 1. **Top bar, left:** **Scores**, **Setlists**, **Search** and **Import**.
 2. **Top bar, middle:** the title. Tap it for the score's details and the setlists it's in or, while you play a setlist, for the running order.
-3. **Top bar, right:** **Annotate** (the brush), **Bookmarks**, **Practice** and **More**. On a tablet or a computer each button's name is under its icon, and the bar looks the same in portrait and landscape. The button whose menu is open turns amber, with a line under it. On a phone or in a narrow window the buttons are icons without names, and **Search** and **Import** may move into **More**.
+3. **Top bar, right:** **Annotate** (the brush), **Bookmarks**, **Practice** and **More**. The buttons are icons without names, and the bar looks the same in portrait and landscape. Hold a button, or point at it with a mouse, to see its name. The button whose menu is open turns amber, with a line under it. On a phone or in a narrow window, **Search** and **Import** may move into **More**.
 4. **Seek bar.** Drag along it to look ahead and let go to jump there. The grid button at its left end shows every page as a thumbnail.
 5. **Round button:** opens [auto-turn and the page lock](#perform).
 

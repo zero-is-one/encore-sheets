@@ -7,7 +7,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../practice/beat_dot.dart';
 import '../practice/practice_tools.dart';
-import 'toolbar_button.dart';
+import 'top_bar_button.dart';
 
 /// How the button marks a running tool.
 enum _Mark {
@@ -44,17 +44,14 @@ typedef _Face = ({
 /// - track: its icon, with a dot while it plays.
 /// Opening the popover goes to the tool shown.
 ///
-/// With a [stack] size its name ("Practice") sits under the icon, and a
-/// reading takes the icon's place. Without one it keeps the 40×40 footprint
-/// of the other icon buttons.
+/// A reading takes the icon's place, so the button never changes size.
 class PracticeButton extends StatelessWidget {
   const PracticeButton({
     required this.metronome,
     required this.active,
     required this.onTap,
     this.tools,
-    this.stack,
-    this.filled = false,
+    this.width = 48,
     super.key,
   });
 
@@ -68,14 +65,8 @@ class PracticeButton extends StatelessWidget {
   final bool active;
   final VoidCallback onTap;
 
-  /// Shows the name under the icon, at this size (see [ToolbarButton.stack]).
-  final ToolbarStackSize? stack;
-
-  /// Wears the soft fill of the icon buttons beside it (see
-  /// [ToolbarButton.filled]).
-  final bool filled;
-
-  static const size = 40.0;
+  /// See [TopBarButton.width].
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -83,34 +74,14 @@ class PracticeButton extends StatelessWidget {
       listenable: tools ?? metronome,
       builder: (context, _) {
         final face = _face(context.l10n);
-        // Every running face has its own colour.
-        final lit = face.color != _idle;
-        final stack = this.stack;
-        return Tooltip(
-          message: face.tooltip,
-          child: stack != null
-              ? ToolbarStack(
-                  size: stack,
-                  active: active,
-                  lit: lit,
-                  onTap: _open,
-                  leading: face.text != null
-                      ? _stackedReading(face)
-                      : _icon(face, active: active),
-                  label: context.l10n.toolsGroupPractice,
-                )
-              : SizedBox.square(
-                  dimension: size,
-                  child: toolbarSurface(
-                    instant: true,
-                    onTap: _open,
-                    color: toolbarFill(active: active, lit: lit, pill: filled),
-                    border: toolbarBorder(active: active),
-                    child: face.text != null
-                        ? _reading(face)
-                        : Center(child: _icon(face, active: active)),
-                  ),
-                ),
+        return TopBarButton(
+          width: width,
+          tooltip: face.tooltip,
+          active: active,
+          onTap: _open,
+          child: face.text != null
+              ? _reading(face)
+              : _icon(face, active: active),
         );
       },
     );
@@ -193,7 +164,7 @@ class PracticeButton extends StatelessWidget {
   Widget _icon(_Face face, {required bool active}) {
     final glyph = AppIcon(
       face.icon,
-      size: stack != null ? ToolbarStack.iconSize : 16 * toolbarIconScale,
+      size: TopBarButton.iconSize,
       color: active && face.color == _idle ? EncoreColors.amber : face.color,
     );
     return switch (face.mark) {
@@ -209,28 +180,8 @@ class PracticeButton extends StatelessWidget {
     };
   }
 
-  /// The square's reading, with its mark at the top corner.
-  Widget _reading(_Face face) {
-    return Stack(
-      children: [
-        Center(
-          child: Text(
-            face.text!,
-            maxLines: 1,
-            style: EncoreText.sans(
-              size: TextSize.footnote,
-              weight: FontWeight.w600,
-              color: face.color,
-            ),
-          ),
-        ),
-        PositionedDirectional(top: 6, end: 6, child: _mark(face.mark, 5)),
-      ],
-    );
-  }
-
-  /// The reading in the icon's place over the name, its mark at the corner.
-  Widget _stackedReading(_Face face) => Stack(
+  /// The reading in the icon's place, its mark at the corner.
+  Widget _reading(_Face face) => Stack(
     clipBehavior: Clip.none,
     children: [
       Text(
