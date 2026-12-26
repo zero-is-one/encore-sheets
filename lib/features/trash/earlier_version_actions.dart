@@ -269,6 +269,7 @@ bool _putBackPiece(Score piece, Map<String, Object?> was) {
   if (jsonEncode(_pieceContent(piece)) == jsonEncode(was)) {
     // Its pages may be others all the same.
     ScoreMarks.of(piece.id).forgetZoneSearch();
+    ScoreInk.of(piece.id).aspectOf = null;
     return false;
   }
   ScoreInk.of(piece.id).restorePackage((was['ink']! as Map).cast());

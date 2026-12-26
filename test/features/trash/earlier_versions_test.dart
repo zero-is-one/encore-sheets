@@ -438,6 +438,30 @@ void main() {
     expect(Library.shared.isTrashed(item.id), isFalse);
   });
 
+  test(
+    "a piece with nothing on it takes the shape of its pages of before",
+    () async {
+      final s = await import();
+      ScoreMarks.of(s.id)
+        ..bookmarks.single.ownItem = true
+        ..changed();
+      final item = Library.shared.itemsOf(s).single;
+      final before = await rewritePages(s, [
+        for (var p = 1; p <= pages; p++)
+          (source: 'self', page: p, quarterTurns: 1),
+      ]);
+      for (final back in [undoToEarlierVersion, restoreEarlierVersion]) {
+        // As the reader leaves it, open on the turned pages.
+        ScoreInk.of(item.id).aspectOf = (_) => 1.4;
+        final v = back == undoToEarlierVersion
+            ? before
+            : await keepEarlierVersion(s);
+        expect(await back(v), isTrue);
+        expect(ScoreInk.of(item.id).aspectOf, isNull);
+      }
+    },
+  );
+
   test('ink on a layer deleted since still shows', () async {
     final s = await import();
     final layer = AnnotationLayer('Teacher');
