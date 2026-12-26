@@ -1,7 +1,10 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/app_toast.dart';
+import 'package:encore_sheets/core/widgets/score_cover.dart';
+import 'package:encore_sheets/features/setlists/compact_setlists.dart';
 import 'package:encore_sheets/features/setlists/setlist_editor_screen.dart';
 import 'package:encore_sheets/features/setlists/widgets/adding_line.dart';
+import 'package:encore_sheets/features/setlists/widgets/order_row.dart';
 import 'package:encore_sheets/features/setlists/widgets/running_order_pane.dart';
 import 'package:encore_sheets/features/setlists/widgets/score_picker_pane.dart';
 import 'package:flutter/services.dart';
@@ -89,7 +92,10 @@ Finder _count(String pieces) => find.textContaining(
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-  setUp(() => Library.shared = Library.sample());
+  setUp(() {
+    Library.shared = Library.sample();
+    compactSetlists.value = false;
+  });
 
   testWidgets(
     'a new setlist opens with the Scores list; adding updates the totals',
@@ -225,6 +231,84 @@ void main() {
     expect(await _played(tester, results), [1, 2, 7, 8, 9]);
   });
 
+  testWidgets('Compact view: one line a piece, kept for the next setlist', (
+    tester,
+  ) async {
+    await _open(tester, setlist: _grade3);
+    final covers = find.descendant(
+      of: find.byType(RunningOrderPane),
+      matching: find.byType(ScoreCover),
+    );
+    expect(covers, findsWidgets);
+    await tester.tap(find.byTooltip('Compact view'));
+    await tester.pumpAndSettle();
+    expect(covers, findsNothing);
+    expect(
+      tester.getSize(find.byType(OrderRow).first).height,
+      OrderRow.compactHeight,
+    );
+    expect(_inOrder(scoreById(7).composer), findsWidgets);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('host'));
+    await tester.pumpAndSettle();
+    expect(covers, findsNothing);
+    await tester.tap(find.byTooltip('Compact view'));
+    await tester.pumpAndSettle();
+    expect(covers, findsWidgets);
+  });
+
+  testWidgets('Compact view keeps the piece at the top of the list', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      setlist: _grade3.copyWith(scoreIds: [for (var i = 0; i < 60; i++) 1]),
+      size: const Size(820, 700),
+    );
+    ScrollPosition position() => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(RunningOrderPane),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+    position().jumpTo(82 * 20);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Compact view'));
+    await tester.pumpAndSettle();
+    expect(position().pixels, 46 * 20);
+    await tester.tap(find.byTooltip('Compact view'));
+    await tester.pumpAndSettle();
+    expect(position().pixels, 82 * 20);
+  });
+
+  testWidgets('in compact view the line and the pieces drag', (tester) async {
+    compactSetlists.value = true;
+    final results = await _open(tester, setlist: _grade3);
+    await _toggleScores(tester);
+    // In small steps, as a finger goes: it must not jump back and forth.
+    Future<void> drag(Offset from, double by) async {
+      final g = await tester.startGesture(from);
+      await tester.pump(const Duration(milliseconds: 20));
+      for (var moved = 0.0; moved.abs() < by.abs(); moved += by.sign * 4) {
+        await g.moveBy(Offset(0, by.sign * 4));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+      await g.up();
+      await tester.pumpAndSettle();
+    }
+
+    // Up past three pieces, to under the first.
+    await drag(tester.getCenter(find.text('Adding here')), -46.0 * 3);
+    await _tapInList(tester, const ValueKey('add-2'));
+    // The last piece, up over one.
+    await drag(tester.getCenter(find.byType(OrderGrip).last), -46);
+    expect(await _played(tester, results), [1, 2, 7, 9, 8]);
+  });
+
   testWidgets('a score drags from the dropdown into the order', (tester) async {
     final results = await _open(tester, setlist: _grade3);
     await _toggleScores(tester);
@@ -269,8 +353,15 @@ void main() {
     expect(await _played(tester, results), [1, 7, 8, 9]);
   });
 
-  for (final size in const [Size(820, 1180), Size(480, 800)]) {
-    testWidgets('lays out at $size, dropdown shut and open', (tester) async {
+  for (final (size, compact) in const [
+    (Size(820, 1180), false),
+    (Size(480, 800), false),
+    (Size(820, 1180), true),
+    (Size(360, 800), true),
+  ]) {
+    testWidgets('lays out at $size, compact $compact, dropdown shut and '
+        'open', (tester) async {
+      compactSetlists.value = compact;
       await _open(tester, setlist: _grade3, size: size);
       await tester.tap(_inOrder('Minuet in G Major'));
       await tester.pumpAndSettle();

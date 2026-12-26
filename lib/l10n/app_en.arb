@@ -11364,6 +11364,10 @@
   "@setlistSort": {
     "description": "Button over the setlist editor's running order: opens a menu that rearranges it by title, least recently played or at random. Very short."
   },
+  "setlistCompactView": "Compact view",
+  "@setlistCompactView": {
+    "description": "Tooltip of the button beside Sort in the setlist editor: shows each piece on one line without its cover, so more fit on screen. On or off. Short."
+  },
   "setlistOrderChanged": "Order changed",
   "@setlistOrderChanged": {
     "description": "Toast after sorting the setlist editor's running order, next to an Undo button. Short."

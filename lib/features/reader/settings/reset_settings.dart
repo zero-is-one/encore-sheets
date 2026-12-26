@@ -1,5 +1,6 @@
 import '../../face/face_settings.dart';
 import '../../midi/midi_hub.dart';
+import '../../setlists/compact_setlists.dart';
 import '../annotation/layers/layers_window_prefs.dart';
 import '../annotation/rail/rail_prefs.dart';
 import '../annotation/rail/tool_settings.dart';
@@ -40,6 +41,7 @@ void resetSettings() {
   _resetAnnotation();
   _resetDisplay();
   instrumentKey.value = 0;
+  compactSetlists.value = false;
   pinnedToolsFromJson(null);
   appLanguage.value = 'Device';
   Profiles.shared.update(() => Profiles.shared.active = null);

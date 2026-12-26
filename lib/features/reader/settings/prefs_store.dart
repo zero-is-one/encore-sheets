@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/values/recent_values.dart';
 import '../../face/face_settings.dart';
+import '../../setlists/compact_setlists.dart';
 import '../annotation/annotation_session.dart';
 import '../annotation/drawing_presets.dart';
 import '../annotation/layers/layers_window_prefs.dart';
@@ -27,7 +28,7 @@ export 'prefs_json.dart';
 
 /// Saving and loading every preference (`prefs.json`): reader gestures,
 /// key bindings, ignored double presses, face gestures, restrictions, stylus, language, the
-/// player's instrument key, setting presets, general settings, pinned tools, recent list values, drawing
+/// player's instrument key, the setlist editor's compact view, setting presets, general settings, pinned tools, recent list values, drawing
 /// pens, shared layers, the display options, and per-score reading memory (the page
 /// each score was left on).
 abstract final class PrefsStore {
@@ -64,6 +65,7 @@ abstract final class PrefsStore {
       pinnedTools,
       appLanguage,
       instrumentKey,
+      compactSetlists,
     ]) {
       l.addListener(save);
     }
@@ -109,6 +111,7 @@ abstract final class PrefsStore {
     },
     'language': appLanguage.value,
     'instrumentKey': instrumentKey.value,
+    'compactSetlists': compactSetlists.value,
     'profiles': [
       for (final p in Profiles.shared.items)
         {
@@ -164,6 +167,7 @@ abstract final class PrefsStore {
       };
     appLanguage.value = j['language'] as String? ?? 'Device';
     instrumentKey.restore(j['instrumentKey']);
+    compactSetlists.value = j['compactSetlists'] as bool? ?? false;
     if (j['profiles'] case final List<Object?> list) {
       final saved = list.cast<Map<Object?, Object?>>();
       // One with an id: saved since built-in ones have them.
