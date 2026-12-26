@@ -35,7 +35,7 @@ void main() {
   testWidgets('shows the selected tool, or the running one', (tester) async {
     final tools = await pump(tester);
     expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
-    expect(tester.getSize(find.byType(PracticeButton)), const Size(40, 40));
+    expect(tester.getSize(find.byType(PracticeButton)), const Size(48, 56));
 
     tools.select(PracticeTool.tone);
     await tester.pump();
