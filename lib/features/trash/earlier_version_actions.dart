@@ -123,12 +123,20 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
   final replaced = Library.isMissing(score)
       ? null
       : await keepEarlierVersion(score, pending: true);
+  var checked = false;
   try {
-    await _putBack(library, score, content, v, revision);
+    await _putBack(
+      library,
+      score,
+      content,
+      v,
+      revision,
+      onChecked: () => checked = true,
+    );
   } on Object {
     // Nothing was replaced: a copy of what's there needn't push [v] out.
     if (replaced != null) {
-      Library.revisionOf(score.id) == revision
+      !checked || Library.revisionOf(score.id) == revision
           ? EarlierVersions.shared.remove(replaced)
           : EarlierVersions.shared.written(replaced, settle: settle);
     }
@@ -163,14 +171,16 @@ Future<bool> _removeSaved(EarlierVersion v) async {
   return true;
 }
 
-/// Throws [PagesChanged] when a sync brought another PDF since [revision].
+/// Throws [PagesChanged] when a sync brought another PDF since [revision];
+/// else [onChecked] is called, right before the PDF is replaced.
 Future<void> _putBack(
   Library library,
   Score score,
   EarlierContent content,
   EarlierVersion version,
-  int revision,
-) async {
+  int revision, {
+  void Function()? onChecked,
+}) async {
   final changedAt = version.changedAt;
   await library.replacePdf(
     score,
@@ -178,6 +188,7 @@ Future<void> _putBack(
     pageIds: (content.marks[_pageIds] as List?)?.cast(),
     check: () {
       if (Library.revisionOf(score.id) != revision) throw const PagesChanged();
+      onChecked?.call();
     },
   );
   PdfSources.shared.replaced(score.uid, version.source);
