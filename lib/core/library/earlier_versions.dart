@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../error_log.dart';
 import '../models/score.dart';
 import '../storage/app_storage.dart';
+import 'file_hash.dart';
 import 'library.dart';
 import 'pdf_sources.dart';
 
@@ -60,7 +61,8 @@ class EarlierVersion {
   /// When its [Library.keepDays] here began.
   DateTime get keptSince => _redated ?? changedAt;
 
-  Map<String, Object?> _toJson() => {
+  /// [pending]: see [EarlierVersions.keep].
+  Map<String, Object?> _toJson({required bool pending}) => {
     'id': id,
     'uid': uid,
     'title': title,
@@ -70,6 +72,7 @@ class EarlierVersion {
     'bytes': bytes,
     'source': ?source?.toJson(),
     'keptSince': ?_redated?.toIso8601String(),
+    if (pending) 'pending': true,
   };
 
   EarlierVersion _with({String? uid, DateTime? keptSince}) => EarlierVersion(
@@ -118,7 +121,8 @@ class EarlierVersions extends ChangeNotifier {
   Timer? _settling;
 
   /// The ids of those kept for a PDF that isn't written yet: they push out no
-  /// others, as nothing may come of it, and aren't pushed out.
+  /// others, as nothing may come of it, and aren't pushed out. Saved with
+  /// them: the app may be ended before it is ([settleLeft]).
   final Set<int> _pending = {};
 
   /// Newest first.
@@ -137,11 +141,12 @@ class EarlierVersions extends ChangeNotifier {
       File('${_dir!.path}${Platform.pathSeparator}$id$ending');
 
   /// Reads what's kept. What's due goes once the library is open
-  /// ([purgeExpired]).
+  /// ([purgeExpired], [settleLeft]).
   Future<void> load() async {
     _settling?.cancel();
     _all.clear();
     _memory.clear();
+    _pending.clear();
     final dir = _dir;
     if (dir == null || AppStorage.readOnly || !dir.existsSync()) {
       return notifyListeners();
@@ -156,7 +161,9 @@ class EarlierVersions extends ChangeNotifier {
         if (!RegExp(r'^\d+\.json$').hasMatch(name)) continue;
         try {
           final json = jsonDecode(await f.readAsString()) as Map;
-          _all.add(EarlierVersion._fromJson(json.cast()));
+          final v = EarlierVersion._fromJson(json.cast());
+          _all.add(v);
+          if (json['pending'] == true) _pending.add(v.id);
         } on Object catch (e, stack) {
           ErrorLog.record('reading an earlier version', e, stack);
         }
@@ -219,7 +226,10 @@ class EarlierVersions extends ChangeNotifier {
           flush: true,
         );
         kept = version(await to.length() + await rest.length());
-        await info.writeAsString(jsonEncode(kept._toJson()), flush: true);
+        await info.writeAsString(
+          jsonEncode(kept._toJson(pending: pending)),
+          flush: true,
+        );
       } on Object {
         [info, rest, to].forEach(_delete);
         rethrow;
@@ -239,10 +249,43 @@ class EarlierVersions extends ChangeNotifier {
   /// after [settle], so an edit that's undone meanwhile hasn't pushed out an
   /// older version.
   void written(EarlierVersion v, {Duration settle = Duration.zero}) {
-    _pending.remove(v.id);
+    if (_pending.remove(v.id)) {
+      final i = _all.indexWhere((x) => x.id == v.id);
+      if (i >= 0) _replace(i, _all[i]);
+    }
     if (settle == Duration.zero) return trim();
     _settling?.cancel();
     _settling = Timer(settle, trim);
+  }
+
+  /// Settles those still pending from when the app was last ended
+  /// ([settlePending]), now that the library is open.
+  Future<void> settleLeft() async {
+    for (final v in [..._all]) {
+      if (_pending.contains(v.id)) await settlePending(v);
+    }
+  }
+
+  /// For pending [v], when it isn't known whether the PDF it made way for was
+  /// written: it was if the score has another PDF now ([written]). If it's
+  /// still the same one, [v] is a copy of what's there, and goes. When that
+  /// can't be told, [v] stays pending.
+  Future<void> settlePending(EarlierVersion v) async {
+    final bool same;
+    try {
+      final score = Library.shared.scoreByUid(v.uid);
+      final path = score == null ? null : Library.pathOf(score);
+      if (path == null) return;
+      final now = File(path);
+      final kept = _file(v.id, '.pdf');
+      same =
+          await now.length() == await kept.length() &&
+          await hashFile(now) == await hashFile(kept);
+    } on Object catch (e, stack) {
+      ErrorLog.record('looking at an earlier version', e, stack);
+      return;
+    }
+    same ? remove(v) : written(v);
   }
 
   /// What [v] holds. Throws when its files are gone.
@@ -296,7 +339,10 @@ class EarlierVersions extends ChangeNotifier {
     final part = _file(v.id, '.json.tmp');
     try {
       part
-        ..writeAsStringSync(jsonEncode(v._toJson()), flush: true)
+        ..writeAsStringSync(
+          jsonEncode(v._toJson(pending: _pending.contains(v.id))),
+          flush: true,
+        )
         ..renameSync(_file(v.id, '.json').path);
     } on FileSystemException catch (e, stack) {
       ErrorLog.record('saving an earlier version', e, stack);
