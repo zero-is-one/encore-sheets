@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "作成中のスタンプは保存されません。",
   "draftContinueTitle": "前回の続きから再開しますか？",
   "draftContinue": "続ける",
+  "pagesDraftBody": "これらのページへの変更が保存される前にアプリが終了しました。",
   "errorLibraryReplaced": "途中でバックアップが復元されたため、中止しました。復元されたライブラリは変更されていません。"
 }

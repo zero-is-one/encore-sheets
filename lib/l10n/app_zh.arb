@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "未完成的印章将不会保存。",
   "draftContinueTitle": "从上次中断的地方继续？",
   "draftContinue": "继续",
+  "pagesDraftBody": "应用在您对这些页面的更改保存之前关闭了。",
   "errorLibraryReplaced": "在此期间恢复了备份，因此操作已停止。恢复的曲库未被更改。"
 }

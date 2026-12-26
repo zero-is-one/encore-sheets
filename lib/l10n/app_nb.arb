@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "Det uferdige stempelet ditt blir ikke lagret.",
   "draftContinueTitle": "Vil du fortsette der du slapp?",
   "draftContinue": "Fortsett",
+  "pagesDraftBody": "Appen ble lukket før endringene dine på disse sidene ble lagret.",
   "errorLibraryReplaced": "En sikkerhetskopi ble gjenopprettet i mellomtiden, så dette ble stoppet. Det gjenopprettede biblioteket er ikke endret."
 }

@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "Je onafgemaakte stempel wordt niet bewaard.",
   "draftContinueTitle": "Verdergaan waar je was gebleven?",
   "draftContinue": "Doorgaan",
+  "pagesDraftBody": "De app werd gesloten voordat je wijzigingen in deze pagina’s waren bewaard.",
   "errorLibraryReplaced": "Intussen is een reservekopie hersteld, dus dit is gestopt. De herstelde bibliotheek is niet gewijzigd."
 }

@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "Bitmemiş damganız kaydedilmeyecek.",
   "draftContinueTitle": "Kaldığınız yerden devam edilsin mi?",
   "draftContinue": "Devam et",
+  "pagesDraftBody": "Bu sayfalardaki değişiklikleriniz kaydedilmeden uygulama kapandı.",
   "errorLibraryReplaced": "Bu sırada bir yedek geri yüklendi, bu yüzden işlem durduruldu. Geri yüklenen kitaplık değiştirilmedi."
 }

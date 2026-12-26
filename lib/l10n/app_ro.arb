@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "Ștampila neterminată nu va fi salvată.",
   "draftContinueTitle": "Continuați de unde ați rămas?",
   "draftContinue": "Continuă",
+  "pagesDraftBody": "Aplicația s-a închis înainte ca modificările aduse acestor pagini să fie salvate.",
   "errorLibraryReplaced": "Între timp a fost restaurat un backup, așa că operațiunea a fost oprită. Biblioteca restaurată nu a fost modificată."
 }

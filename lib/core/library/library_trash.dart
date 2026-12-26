@@ -279,6 +279,7 @@ extension LibraryTrash on Library {
     _Files.invalidate(t.score.file);
     EarlierVersions.shared.removeFor(t.score.uid);
     PdfSources.shared.remove(t.score.uid);
+    unawaited(DraftFolder.pagesOf(t.score.uid).clear());
     _eraseFiles(t.score);
   }
 

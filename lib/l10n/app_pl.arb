@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "Niedokończony stempel nie zostanie zapisany.",
   "draftContinueTitle": "Kontynuować od miejsca przerwania?",
   "draftContinue": "Kontynuuj",
+  "pagesDraftBody": "Aplikacja została zamknięta, zanim zapisano zmiany na tych stronach.",
   "errorLibraryReplaced": "W międzyczasie przywrócono kopię zapasową, więc operację zatrzymano. Przywrócona biblioteka nie została zmieniona."
 }

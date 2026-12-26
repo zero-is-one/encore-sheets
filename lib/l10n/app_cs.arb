@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "Rozdělané razítko se neuloží.",
   "draftContinueTitle": "Pokračovat tam, kde jste skončili?",
   "draftContinue": "Pokračovat",
+  "pagesDraftBody": "Aplikace se zavřela dřív, než se vaše změny těchto stránek uložily.",
   "errorLibraryReplaced": "Mezitím byla obnovena záloha, proto byla akce zastavena. Obnovená knihovna se nezměnila."
 }

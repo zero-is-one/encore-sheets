@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "החותמת שלא הושלמה לא תישמר.",
   "draftContinueTitle": "להמשיך מהמקום שבו הפסקת?",
   "draftContinue": "המשך",
+  "pagesDraftBody": "האפליקציה נסגרה לפני שהשינויים שלך בדפים האלה נשמרו.",
   "errorLibraryReplaced": "בינתיים שוחזר גיבוי, ולכן הפעולה נעצרה. הספרייה ששוחזרה לא השתנתה."
 }

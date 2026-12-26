@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/draft_folder.dart';
 import 'package:encore_sheets/features/trash/trash.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,6 +13,7 @@ void main() {
   late Directory tmp;
 
   setUp(() async {
+    DraftFolder.reset();
     tmp = await Directory.systemTemp.createTemp('encore-erased-');
     await AppStorage.init(dir: tmp);
     await Library.load();
@@ -56,6 +59,40 @@ void main() {
     await Library.load();
     expect(pdf.parent.listSync(), isEmpty);
   });
+
+  for (final (how, erase) in [
+    ('Empty Trash', (int id) => Library.shared.emptyTrash()),
+    ('being erased', (int id) => Library.shared.eraseFromTrash(id)),
+    (
+      'expiring',
+      (int id) {
+        final j = Library.shared.toJson();
+        final t = ((j['trash']! as List).single as Map)
+          ..['deletedAt'] = DateTime.now()
+              .subtract(const Duration(days: Library.keepDays + 1))
+              .toIso8601String();
+        (t['score'] as Map).remove('updatedAt');
+        Library.shared = Library.fromJson(j)..purgeExpired();
+      },
+    ),
+  ]) {
+    test('a score’s unsaved pages go with it on $how', () async {
+      final kept = add('Kept'), gone = add('Gone');
+      for (final s in [kept, gone]) {
+        await DraftFolder.pagesOf(s.uid).put(
+          const {},
+          files: {
+            'file-1': Uint8List.fromList([1]),
+          },
+        );
+      }
+      Library.shared.trashScores([gone.id]);
+      expect(await DraftFolder.pagesOf(gone.uid).read(), isNotNull);
+      erase(gone.id);
+      expect(await DraftFolder.pagesOf(gone.uid).readFile('file-1'), isNull);
+      expect(await DraftFolder.pagesOf(kept.uid).read(), isNotNull);
+    });
+  }
 
   test('a score that expires in the Trash leaves its setlists', () async {
     var lib = Library.shared;

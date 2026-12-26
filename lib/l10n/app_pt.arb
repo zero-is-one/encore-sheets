@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "O carimbo inacabado não será salvo.",
   "draftContinueTitle": "Continuar de onde você parou?",
   "draftContinue": "Continuar",
+  "pagesDraftBody": "A app fechou antes de as suas alterações a estas páginas serem guardadas.",
   "errorLibraryReplaced": "Enquanto isso, um backup foi restaurado, então a operação foi interrompida. A biblioteca restaurada não foi alterada."
 }
