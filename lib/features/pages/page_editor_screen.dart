@@ -27,6 +27,7 @@ import '../reader/widgets/pdf_open_failed_notice.dart';
 import '../report/problem_messages.dart';
 import '../trash/earlier_version_actions.dart';
 import '../trash/in_trash_toast.dart';
+import 'page_draft.dart';
 import 'page_editor_actions.dart';
 import 'page_editor_model.dart';
 import 'widgets/escape_leaves.dart';
@@ -160,9 +161,18 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     _revision = Library.revisionOf(widget.score.id);
     _inHand = pagesInHand.add(widget.score.id);
     if (!_inHand) _leaveSoon();
+    if (_inHand && widget.writes) {
+      _draft = PageDraft(widget.score, _model, _files, _sources);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_draft?.offer(context));
+      });
+    }
     Restrictions.shared.addListener(_locksChanged);
     UnsavedWork.savers.add(_saveNow);
   }
+
+  /// The pages as they are now, should the system end the app.
+  PageDraft? _draft;
 
   /// The score's pages are this editor's to change ([pagesInHand]).
   bool _inHand = false;
@@ -218,6 +228,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     UnsavedWork.savers.remove(_saveNow);
     Restrictions.shared.removeListener(_locksChanged);
     _letGo();
+    _draft?.close();
     _model.dispose();
     super.dispose();
   }

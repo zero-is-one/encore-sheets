@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF-en er erstattet. Markeringer uten en side i den nye filen ble slettet for godt.",
   "annotationStampDiscardBody": "Det uferdige stempelet ditt blir ikke lagret.",
   "draftContinueTitle": "Vil du fortsette der du slapp?",
-  "draftContinue": "Fortsett"
+  "draftContinue": "Fortsett",
+  "pagesDraftBody": "Appen ble lukket før endringene dine på disse sidene ble lagret."
 }

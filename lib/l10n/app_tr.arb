@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF değiştirildi. Yeni dosyada sayfası olmayan işaretler kalıcı olarak silindi.",
   "annotationStampDiscardBody": "Bitmemiş damganız kaydedilmeyecek.",
   "draftContinueTitle": "Kaldığınız yerden devam edilsin mi?",
-  "draftContinue": "Devam et"
+  "draftContinue": "Devam et",
+  "pagesDraftBody": "Bu sayfalardaki değişiklikleriniz kaydedilmeden uygulama kapandı."
 }

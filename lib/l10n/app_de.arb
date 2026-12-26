@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF ersetzt. Markierungen ohne passende Seite in der neuen Datei wurden endgültig gelöscht.",
   "annotationStampDiscardBody": "Dein unfertiger Stempel wird nicht gespeichert.",
   "draftContinueTitle": "Dort weitermachen, wo du aufgehört hast?",
-  "draftContinue": "Weiter"
+  "draftContinue": "Weiter",
+  "pagesDraftBody": "Die App wurde geschlossen, bevor deine Änderungen an diesen Seiten gespeichert waren."
 }

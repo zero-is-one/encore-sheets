@@ -989,5 +989,6 @@
   "fileReplacedLost": "S’ha substituït el PDF. Les anotacions sense pàgina al fitxer nou s’han eliminat definitivament.",
   "annotationStampDiscardBody": "El segell sense acabar no es desarà.",
   "draftContinueTitle": "Vols continuar on ho vas deixar?",
-  "draftContinue": "Continua"
+  "draftContinue": "Continua",
+  "pagesDraftBody": "L’aplicació es va tancar abans de desar els canvis en aquestes pàgines."
 }

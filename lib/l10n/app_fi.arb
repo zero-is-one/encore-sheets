@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF korvattu. Merkinnät, joilla ei ole sivua uudessa tiedostossa, poistettiin pysyvästi.",
   "annotationStampDiscardBody": "Keskeneräistä leimaasi ei tallenneta.",
   "draftContinueTitle": "Jatketaanko siitä, mihin jäit?",
-  "draftContinue": "Jatka"
+  "draftContinue": "Jatka",
+  "pagesDraftBody": "Sovellus sulkeutui ennen kuin näihin sivuihin tekemäsi muutokset tallennettiin."
 }

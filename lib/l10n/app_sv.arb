@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF-filen har ersatts. Markeringar utan en sida i den nya filen raderades för gott.",
   "annotationStampDiscardBody": "Din ofärdiga stämpel sparas inte.",
   "draftContinueTitle": "Fortsätta där du slutade?",
-  "draftContinue": "Fortsätt"
+  "draftContinue": "Fortsätt",
+  "pagesDraftBody": "Appen stängdes innan dina ändringar av de här sidorna hade sparats."
 }

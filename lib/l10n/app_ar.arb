@@ -989,5 +989,6 @@
   "fileReplacedLost": "تم استبدال ملف PDF. حُذفت نهائيًا العلامات التي ليس لها صفحة في الملف الجديد.",
   "annotationStampDiscardBody": "لن يُحفظ ختمك غير المكتمل.",
   "draftContinueTitle": "هل تريد المتابعة من حيث توقفت؟",
-  "draftContinue": "متابعة"
+  "draftContinue": "متابعة",
+  "pagesDraftBody": "أُغلق التطبيق قبل حفظ تغييراتك على هذه الصفحات."
 }

@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF sostituito. Le annotazioni senza una pagina nel nuovo file sono state eliminate definitivamente.",
   "annotationStampDiscardBody": "Il timbro non finito non verrà salvato.",
   "draftContinueTitle": "Riprendere da dove avevi lasciato?",
-  "draftContinue": "Continua"
+  "draftContinue": "Continua",
+  "pagesDraftBody": "L’app si è chiusa prima che le modifiche a queste pagine fossero salvate."
 }

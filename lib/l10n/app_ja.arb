@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDFを置き換えました。新しいファイルに対応するページがない書き込みは完全に削除されました。",
   "annotationStampDiscardBody": "作成中のスタンプは保存されません。",
   "draftContinueTitle": "前回の続きから再開しますか？",
-  "draftContinue": "続ける"
+  "draftContinue": "続ける",
+  "pagesDraftBody": "これらのページへの変更が保存される前にアプリが終了しました。"
 }

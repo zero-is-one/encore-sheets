@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF înlocuit. Adnotările fără pagină în fișierul nou au fost șterse definitiv.",
   "annotationStampDiscardBody": "Ștampila neterminată nu va fi salvată.",
   "draftContinueTitle": "Continuați de unde ați rămas?",
-  "draftContinue": "Continuă"
+  "draftContinue": "Continuă",
+  "pagesDraftBody": "Aplicația s-a închis înainte ca modificările aduse acestor pagini să fie salvate."
 }

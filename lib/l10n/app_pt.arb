@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF substituído. As anotações sem página no novo arquivo foram excluídas definitivamente.",
   "annotationStampDiscardBody": "O carimbo inacabado não será salvo.",
   "draftContinueTitle": "Continuar de onde você parou?",
-  "draftContinue": "Continuar"
+  "draftContinue": "Continuar",
+  "pagesDraftBody": "A app fechou antes de as suas alterações a estas páginas serem guardadas."
 }

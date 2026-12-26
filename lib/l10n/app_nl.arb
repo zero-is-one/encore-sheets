@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF vervangen. Aantekeningen zonder pagina in het nieuwe bestand zijn definitief verwijderd.",
   "annotationStampDiscardBody": "Je onafgemaakte stempel wordt niet bewaard.",
   "draftContinueTitle": "Verdergaan waar je was gebleven?",
-  "draftContinue": "Doorgaan"
+  "draftContinue": "Doorgaan",
+  "pagesDraftBody": "De app werd gesloten voordat je wijzigingen in deze pagina’s waren bewaard."
 }

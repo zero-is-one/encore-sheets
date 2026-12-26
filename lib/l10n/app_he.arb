@@ -989,5 +989,6 @@
   "fileReplacedLost": "קובץ ה־PDF הוחלף. סימונים שאין להם עמוד בקובץ החדש נמחקו לצמיתות.",
   "annotationStampDiscardBody": "החותמת שלא הושלמה לא תישמר.",
   "draftContinueTitle": "להמשיך מהמקום שבו הפסקת?",
-  "draftContinue": "המשך"
+  "draftContinue": "המשך",
+  "pagesDraftBody": "האפליקציה נסגרה לפני שהשינויים שלך בדפים האלה נשמרו."
 }

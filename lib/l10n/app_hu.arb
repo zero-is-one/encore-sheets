@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF lecserélve. Az új fájlban oldal nélkül maradt jelölések véglegesen törlődtek.",
   "annotationStampDiscardBody": "A befejezetlen bélyegző nem lesz mentve.",
   "draftContinueTitle": "Folytatja ott, ahol abbahagyta?",
-  "draftContinue": "Folytatás"
+  "draftContinue": "Folytatás",
+  "pagesDraftBody": "Az app bezárult, mielőtt az oldalak módosításai mentésre kerültek volna."
 }

@@ -989,5 +989,6 @@
   "fileReplacedLost": "已替换 PDF。在新文件中没有对应页的标记已被永久删除。",
   "annotationStampDiscardBody": "未完成的印章将不会保存。",
   "draftContinueTitle": "从上次中断的地方继续？",
-  "draftContinue": "继续"
+  "draftContinue": "继续",
+  "pagesDraftBody": "应用在您对这些页面的更改保存之前关闭了。"
 }

@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF를 교체했습니다. 새 파일에 해당 페이지가 없는 필기는 영구적으로 삭제되었습니다.",
   "annotationStampDiscardBody": "만들던 스탬프는 저장되지 않습니다.",
   "draftContinueTitle": "중단한 곳부터 계속할까요?",
-  "draftContinue": "계속"
+  "draftContinue": "계속",
+  "pagesDraftBody": "이 페이지의 변경 사항이 저장되기 전에 앱이 종료되었습니다."
 }

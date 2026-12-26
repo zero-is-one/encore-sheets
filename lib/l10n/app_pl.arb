@@ -989,5 +989,6 @@
   "fileReplacedLost": "Zastąpiono plik PDF. Adnotacje bez strony w nowym pliku zostały trwale usunięte.",
   "annotationStampDiscardBody": "Niedokończony stempel nie zostanie zapisany.",
   "draftContinueTitle": "Kontynuować od miejsca przerwania?",
-  "draftContinue": "Kontynuuj"
+  "draftContinue": "Kontynuuj",
+  "pagesDraftBody": "Aplikacja została zamknięta, zanim zapisano zmiany na tych stronach."
 }

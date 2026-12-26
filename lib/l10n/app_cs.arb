@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF nahrazeno. Poznámky bez stránky v novém souboru byly trvale smazány.",
   "annotationStampDiscardBody": "Rozdělané razítko se neuloží.",
   "draftContinueTitle": "Pokračovat tam, kde jste skončili?",
-  "draftContinue": "Pokračovat"
+  "draftContinue": "Pokračovat",
+  "pagesDraftBody": "Aplikace se zavřela dřív, než se vaše změny těchto stránek uložily."
 }

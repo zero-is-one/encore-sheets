@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF reemplazado. Las anotaciones sin página en el archivo nuevo se eliminaron definitivamente.",
   "annotationStampDiscardBody": "El sello sin terminar no se guardará.",
   "draftContinueTitle": "¿Continuar donde lo dejaste?",
-  "draftContinue": "Continuar"
+  "draftContinue": "Continuar",
+  "pagesDraftBody": "La app se cerró antes de guardar tus cambios en estas páginas."
 }

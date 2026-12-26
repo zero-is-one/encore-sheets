@@ -989,5 +989,6 @@
   "fileReplacedLost": "PDF remplacé. Les annotations sans page dans le nouveau fichier ont été supprimées définitivement.",
   "annotationStampDiscardBody": "Votre tampon inachevé ne sera pas enregistré.",
   "draftContinueTitle": "Reprendre là où vous en étiez ?",
-  "draftContinue": "Continuer"
+  "draftContinue": "Continuer",
+  "pagesDraftBody": "L’app s’est fermée avant l’enregistrement de vos modifications de ces pages."
 }
