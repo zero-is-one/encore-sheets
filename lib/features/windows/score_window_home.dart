@@ -301,7 +301,7 @@ class _ProblemNote extends StatelessWidget {
           const AppIcon(
             TablerIcons.file_alert,
             size: 26,
-            color: EncoreColors.amber,
+            color: EncoreColors.attention,
           ),
           Expanded(
             child: Column(

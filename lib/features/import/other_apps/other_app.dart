@@ -38,7 +38,7 @@ enum OtherApp {
 
   /// Tells the two apart in the review dialog's tile.
   Color get tint => switch (this) {
-    forScore => const Color(0xFFB69CFF),
+    forScore => const Color(0xFFF0ABFC),
     mobileSheets => EncoreColors.sky,
   };
 }

@@ -11,7 +11,7 @@ import '../../../core/widgets/press_tap.dart';
 import '../reader_models.dart';
 
 /// Centered title of the reader's top bar. Outside a setlist the composer
-/// and page count sit under it; in a setlist an amber eyebrow sits above it
+/// and page count sit under it; in a setlist a violet eyebrow sits above it
 /// ("SPRING RECITAL · 2 OF 5"). The whole block is one tap target opening
 /// the title dropdown ([ReaderPop.info]): the score, plus its setlist when
 /// reading one. A chevron beside the title, a tooltip and a hover fill
@@ -86,13 +86,26 @@ class ReaderTitleBlock extends StatelessWidget {
   );
 
   /// In a setlist: its name and position.
-  Widget _eyebrow(BuildContext context, Setlist l) => Text(
-    context.l10n
-        .toolbarSetlistEyebrow(l.name, setlistSlot + 1, l.scoreIds.length)
-        .toUpperCase(),
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: EncoreText.label(color: EncoreColors.amber),
+  Widget _eyebrow(BuildContext context, Setlist l) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 5,
+    children: [
+      const AppIcon(
+        TablerIcons.playlist,
+        size: 11,
+        color: EncoreColors.setlist,
+      ),
+      Flexible(
+        child: Text(
+          context.l10n
+              .toolbarSetlistEyebrow(l.name, setlistSlot + 1, l.scoreIds.length)
+              .toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: EncoreText.label(color: EncoreColors.setlist),
+        ),
+      ),
+    ],
   );
 
   /// The title, with a chevron for the dropdown it opens.

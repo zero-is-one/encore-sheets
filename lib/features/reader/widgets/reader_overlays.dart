@@ -8,7 +8,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// A pill in the corner, such as the Back pill after a jump. With a
-/// [lead] ("3 of 5", in amber, at the far right) it names a setlist
+/// [lead] ("3 of 5", in violet, at the far right) it names a setlist
 /// piece.
 class PagePill extends StatelessWidget {
   const PagePill({
@@ -58,7 +58,7 @@ class PagePill extends StatelessWidget {
                   style: EncoreText.sans(
                     size: TextSize.footnote,
                     weight: FontWeight.w500,
-                    color: EncoreColors.amber,
+                    color: EncoreColors.setlist,
                   ),
                 ),
             ],

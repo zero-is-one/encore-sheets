@@ -46,7 +46,7 @@ class BookmarkRow extends StatelessWidget {
             style: EncoreText.sans(
               size: TextSize.caption,
               weight: FontWeight.w600,
-              color: EncoreColors.amber,
+              color: EncoreColors.here,
             ),
           )
         : !wide && composer.isNotEmpty
@@ -62,7 +62,7 @@ class BookmarkRow extends StatelessWidget {
             l10n.toolbarBookmarkOwnItem,
             style: EncoreText.sans(
               size: TextSize.caption,
-              color: EncoreColors.amber,
+              color: EncoreColors.textTertiary,
             ),
           )
         : null;
@@ -71,9 +71,7 @@ class BookmarkRow extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: 10,
-        color: here
-            ? EncoreColors.amber.withValues(alpha: 0.14)
-            : Colors.transparent,
+        color: here ? EncoreColors.hereFill : Colors.transparent,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 2, 0),
           child: Row(
@@ -145,7 +143,7 @@ class BookmarkRow extends StatelessWidget {
     );
   }
 
-  /// [text] on one line, with the search's words in amber.
+  /// [text] on one line, with the search's words lit.
   Widget _lit(String text, TextStyle style) => Text.rich(
     TextSpan(children: litSpans(text, query, style)),
     maxLines: 1,
@@ -154,7 +152,7 @@ class BookmarkRow extends StatelessWidget {
 }
 
 /// [text] as spans, each of [query]'s words where it appears (ignoring
-/// case) in amber.
+/// case) lit.
 List<TextSpan> litSpans(String text, String query, TextStyle style) {
   final lower = text.toLowerCase();
   final hit = List.filled(text.length, false);
@@ -167,7 +165,7 @@ List<TextSpan> litSpans(String text, String query, TextStyle style) {
       hit.fillRange(i, i + w.length, true);
     }
   }
-  final lit = style.copyWith(color: EncoreColors.amber);
+  final lit = EncoreColors.matchStyle(style);
   final spans = <TextSpan>[];
   var from = 0;
   for (var i = 1; i <= text.length; i++) {

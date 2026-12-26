@@ -85,7 +85,7 @@ class _ConnectionNoticeState extends State<ConnectionNotice> {
                   color: EncoreColors.ink.withValues(alpha: 0.55),
                   shape: BoxShape.circle,
                 ),
-                child: AppIcon(icon, size: 15, color: EncoreColors.amber),
+                child: AppIcon(icon, size: 15, color: EncoreColors.attention),
               )
             : ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 360),
@@ -102,7 +102,7 @@ class _ConnectionNoticeState extends State<ConnectionNotice> {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 10,
                     children: [
-                      AppIcon(icon, size: 16, color: EncoreColors.amber),
+                      AppIcon(icon, size: 16, color: EncoreColors.attention),
                       Flexible(
                         child: lost && !_told
                             ? _lost(l10n)

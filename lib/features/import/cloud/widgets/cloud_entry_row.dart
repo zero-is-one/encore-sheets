@@ -21,17 +21,6 @@ IconData cloudEntryIcon(CloudEntry entry) {
   };
 }
 
-/// [entry]'s icon color: amber folders, one tint per file type.
-Color cloudEntryColor(CloudEntry entry) {
-  if (entry.folder) return EncoreColors.amber;
-  return switch (ImportKind.of(entry.name)) {
-    ImportKind.pdf => EncoreColors.rose,
-    ImportKind.package => EncoreColors.sky,
-    ImportKind.image => EncoreColors.emerald,
-    _ => EncoreColors.textPrimary,
-  };
-}
-
 /// The line under [entry]'s name: a file's type, size and date; a
 /// folder's date.
 String cloudEntryDetail(BuildContext context, CloudEntry entry) {
@@ -118,7 +107,7 @@ class CloudEntryRow extends StatelessWidget {
                 child: AppIcon(
                   cloudEntryIcon(entry),
                   size: 18,
-                  color: cloudEntryColor(entry),
+                  color: EncoreColors.textSecondary,
                 ),
               ),
               Expanded(

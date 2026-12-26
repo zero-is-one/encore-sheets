@@ -33,7 +33,7 @@ class PairingCode extends StatelessWidget {
                 style: EncoreText.sans(
                   size: TextSize.display,
                   weight: FontWeight.w600,
-                  color: EncoreColors.amber,
+                  color: EncoreColors.textPrimary,
                 ),
               ),
             ),

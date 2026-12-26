@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/storage/app_storage.dart';
-import '../../../../core/theme/encore_colors.dart';
 import '../../../reader/annotation/ink/ink_json.dart';
 import '../../../reader/annotation/ink/ink_model.dart';
 import '../../../reader/annotation/layers/score_layers.dart';
@@ -87,7 +86,7 @@ void addPageBookmark(ScoreMarks marks, String title, int page) {
   );
   if (had) return;
   marks.bookmarks.add(
-    Bookmark(title: title, start: page, color: EncoreColors.amber),
+    Bookmark(title: title, start: page, color: markColors.first),
   );
 }
 

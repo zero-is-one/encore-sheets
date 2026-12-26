@@ -189,7 +189,7 @@ class _SetlistOption extends StatelessWidget {
               height: 32,
               decoration: BoxDecoration(
                 color: setlist.active
-                    ? EncoreColors.amber
+                    ? EncoreColors.setlist
                     : EncoreColors.fillRaised,
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -199,7 +199,7 @@ class _SetlistOption extends StatelessWidget {
                   size: 11,
                   color: setlist.active
                       ? EncoreColors.ink
-                      : EncoreColors.textSecondary,
+                      : EncoreColors.setlist,
                 ),
               ),
             ),

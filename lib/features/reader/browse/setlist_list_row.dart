@@ -6,6 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/here_bar.dart';
 import '../../../core/widgets/open_pill.dart';
 import 'select_check.dart';
 
@@ -55,62 +56,67 @@ class SetlistListRow extends StatelessWidget {
         null => null,
       },
       radius: 10,
-      color: (selected ?? setlist.active)
-          ? EncoreColors.amber.withValues(alpha: 0.08)
+      color: selected ?? false
+          ? EncoreColors.amber.withValues(alpha: 0.14)
+          : setlist.active
+          ? EncoreColors.hereFill
           : Colors.transparent,
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(icon ? 26 : 12, 10, 16, 10),
-        child: Row(
-          children: [
-            if (selected != null) ...[
-              SelectCheck(selected: selected),
-              const SizedBox(width: 12),
-            ] else if (icon) ...[
-              AppIcon(
-                TablerIcons.playlist,
-                size: 16,
-                color: EncoreColors.textTertiary,
-              ),
-              const SizedBox(width: 10),
+      child: HereBar(
+        here: setlist.active,
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(icon ? 26 : 12, 10, 16, 10),
+          child: Row(
+            children: [
+              if (selected != null) ...[
+                SelectCheck(selected: selected),
+                const SizedBox(width: 12),
+              ] else if (icon) ...[
+                const AppIcon(
+                  TablerIcons.playlist,
+                  size: 16,
+                  color: EncoreColors.setlist,
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(child: _text(l10n)),
+              if (setlist.active) ...[
+                const SizedBox(width: 12),
+                Text(
+                  l10n.setlistOpenPosition(
+                    setlist.position,
+                    setlist.scoreIds.length,
+                  ),
+                  style: EncoreText.sans(
+                    size: TextSize.caption,
+                    weight: FontWeight.w600,
+                    color: EncoreColors.setlist,
+                  ),
+                ),
+              ],
+              const SizedBox(width: 8),
+              if (selected != null)
+                const SizedBox.square(dimension: 36)
+              else if (onMenu case final menu?)
+                Builder(
+                  builder: (context) => RoundIconButton(
+                    tooltip: context.l10n.commonMore,
+                    size: 36,
+                    iconSize: 15,
+                    icon: TablerIcons.dots,
+                    background: Colors.transparent,
+                    foreground: EncoreColors.textMuted,
+                    onTap: () => menu(rectOf(context)),
+                  ),
+                )
+              else
+                AppIcon(
+                  TablerIcons.chevron_right,
+                  size: 11,
+                  color: EncoreColors.iconFaint,
+                  directional: true,
+                ),
             ],
-            Expanded(child: _text(l10n)),
-            if (setlist.active) ...[
-              const SizedBox(width: 12),
-              Text(
-                l10n.setlistOpenPosition(
-                  setlist.position,
-                  setlist.scoreIds.length,
-                ),
-                style: EncoreText.sans(
-                  size: TextSize.caption,
-                  weight: FontWeight.w600,
-                  color: EncoreColors.amber,
-                ),
-              ),
-            ],
-            const SizedBox(width: 8),
-            if (selected != null)
-              const SizedBox.square(dimension: 36)
-            else if (onMenu case final menu?)
-              Builder(
-                builder: (context) => RoundIconButton(
-                  tooltip: context.l10n.commonMore,
-                  size: 36,
-                  iconSize: 15,
-                  icon: TablerIcons.dots,
-                  background: Colors.transparent,
-                  foreground: EncoreColors.textMuted,
-                  onTap: () => menu(rectOf(context)),
-                ),
-              )
-            else
-              AppIcon(
-                TablerIcons.chevron_right,
-                size: 11,
-                color: EncoreColors.iconFaint,
-                directional: true,
-              ),
-          ],
+          ),
         ),
       ),
     );
@@ -123,7 +129,7 @@ class SetlistListRow extends StatelessWidget {
     style: EncoreText.sans(
       size: TextSize.body,
       weight: FontWeight.w600,
-      color: setlist.active ? EncoreColors.amber : Colors.white,
+      color: Colors.white,
     ),
   );
 

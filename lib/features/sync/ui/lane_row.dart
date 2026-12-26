@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/category_colors.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../model/sync_options.dart';
@@ -28,10 +29,10 @@ SyncOptions? laneToggled(Lane lane, SyncOptions o, SyncMode mode) =>
 
 /// The color of a lane's counts and arrows.
 Color laneColor(Lane lane) => switch (lane) {
-  Lane.newScores => EncoreColors.emerald,
-  Lane.audio => EncoreColors.sky,
+  Lane.newScores => categoryColors[0],
+  Lane.audio => EncoreColors.audio,
   Lane.trash => EncoreColors.rose,
-  _ => EncoreColors.amber,
+  _ => EncoreColors.textPrimary,
 };
 
 /// One kind of change between the two shores: what crosses to this device

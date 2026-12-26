@@ -12,7 +12,7 @@ Rect rectOf(BuildContext context) {
   return box.localToGlobal(Offset.zero) & box.size;
 }
 
-/// Amber "OPEN" pill for whatever is open in the reader: a score, or the
+/// White "OPEN" pill for whatever is open in the reader: a score, or the
 /// setlist being played.
 class OpenPill extends StatelessWidget {
   const OpenPill({this.compact = false, super.key});
@@ -25,7 +25,7 @@ class OpenPill extends StatelessWidget {
       height: compact ? 16 : 24,
       padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 8),
       decoration: BoxDecoration(
-        color: EncoreColors.amber,
+        color: EncoreColors.here,
         borderRadius: BorderRadius.circular(12),
         boxShadow: compact
             ? null

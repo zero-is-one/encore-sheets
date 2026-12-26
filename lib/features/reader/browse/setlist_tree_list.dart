@@ -351,7 +351,9 @@ class _DragPill extends StatelessWidget {
             AppIcon(
               node is SetlistFolder ? TablerIcons.folder : TablerIcons.playlist,
               size: 15,
-              color: EncoreColors.amber,
+              color: node is SetlistFolder
+                  ? EncoreColors.textSecondary
+                  : EncoreColors.setlist,
             ),
             Flexible(
               child: Text(

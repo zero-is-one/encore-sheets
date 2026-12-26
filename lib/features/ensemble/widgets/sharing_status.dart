@@ -46,7 +46,9 @@ class SharingStatus extends StatelessWidget {
               AppIcon(
                 ready == total ? TablerIcons.check : TablerIcons.download,
                 size: 14,
-                color: EncoreColors.amber,
+                color: ready == total
+                    ? EncoreColors.emerald
+                    : EncoreColors.waiting,
               ),
               Expanded(
                 child: Text(

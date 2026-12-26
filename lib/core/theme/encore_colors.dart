@@ -2,7 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Brand and surface colors from the Encore Sheets design.
 abstract final class EncoreColors {
-  /// Brand accent (buttons, active states, setlist progress).
+  // What each color means. A color has one meaning in the whole app, so
+  // pick it by what it says, not by how it looks: amber only for what can be
+  // pressed or is on, [here] for what's open, [setlist] for setlists,
+  // [attention] for a warning, emerald for done, rose for failed or delete.
+
+  /// Something to press, or that's chosen, on or running.
   static const amber = Color(0xFFF5B841);
 
   /// Panels, sidebar and toolbars.
@@ -33,9 +38,41 @@ abstract final class EncoreColors {
   /// Gray laid over the paper tone of a page whose music is not open yet.
   static const pageWaiting = Color(0x26808080);
 
+  /// What's open in the reader, and the place it's at.
+  static const here = Color(0xFFFFFFFF);
+
+  /// The row of what's open (white 7%), with a `HereBar`.
+  static const hereFill = Color(0x12FFFFFF);
+
+  /// Setlists: their name, icon and progress. No category has it.
+  static const setlist = Color(0xFFB79CFF);
+
+  /// A warning: something the user should look at, though nothing failed.
+  static const attention = Color(0xFFFB8A4C);
+
+  /// Audio files, wherever kinds of files are told apart.
+  static const audio = Color(0xFF5EEAD4);
+
+  /// Backups and the Trash among those kinds. Not emerald and rose: they
+  /// say what a file is, not how it's doing.
+  static const backupFiles = Color(0xFF7C9CFA);
+  static const trashFiles = Color(0xFF6D6E76);
+
+  /// Failed, delete or recording.
   static const rose = Color(0xFFFB7185);
+
+  /// Done, all right or in tune.
   static const emerald = Color(0xFF34D399);
+
+  /// Suggested or worked out by the app, and the count-in.
   static const sky = Color(0xFF38BDF8);
+
+  /// Behind the words that match a search, which turn white ([matchStyle]).
+  static const matchFill = Color(0x38FFFFFF);
+
+  /// [style] for the part of a text that matches a search.
+  static TextStyle matchStyle(TextStyle style) =>
+      style.copyWith(color: Colors.white, backgroundColor: matchFill);
 
   /// Fill of a disabled button: a neutral gray (white 8%), never amber.
   /// `AmberButton` and `SoftButton` use it when they have no `onTap`.
@@ -61,6 +98,9 @@ abstract final class EncoreColors {
 
   /// Body text and the icons beside it.
   static Color get textSecondary => _step(0.7, 0.9);
+
+  /// Something that sorts itself out: saving, or waiting for Wi‑Fi.
+  static Color get waiting => textTertiary;
 
   /// Supporting text: subtitles, values, captions.
   static Color get textTertiary => _step(0.6, 0.8);

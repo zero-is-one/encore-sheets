@@ -110,8 +110,9 @@ class BackupSidebarStatus extends StatelessWidget {
     final most = fine.reduce((a, b) => b.skipped > a.skipped ? b : a);
     if (most.skipped > 0) {
       return _line(
-        TablerIcons.alert_circle,
+        TablerIcons.alert_triangle,
         l10n.backupMenuSkipped(most.skipped),
+        color: EncoreColors.attention,
         at: most,
       );
     }
@@ -227,17 +228,13 @@ class BackupSidebarStatus extends StatelessWidget {
     await BackupPlaces.shared.resume(p.id);
   }
 
-  Widget _line(
-    IconData icon,
-    String text, {
-    Color color = EncoreColors.amber,
-    BackupPlace? at,
-  }) => BackupMenuLine(
-    icon: icon,
-    color: color,
-    text: text,
-    onTap: at == null ? onTap : _at(at),
-  );
+  Widget _line(IconData icon, String text, {Color? color, BackupPlace? at}) =>
+      BackupMenuLine(
+        icon: icon,
+        color: color ?? EncoreColors.waiting,
+        text: text,
+        onTap: at == null ? onTap : _at(at),
+      );
 
   VoidCallback? _or(VoidCallback act) => locked ? onTap : act;
 

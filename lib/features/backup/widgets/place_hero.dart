@@ -83,7 +83,7 @@ class PlaceHero extends StatelessWidget {
       ),
       PlaceState.first => BackupHero(
         icon: TablerIcons.cloud_upload,
-        color: EncoreColors.amber,
+        color: EncoreColors.waiting,
         title: l10n.backupPlaceFirst,
         body: l10n.backupPlaceFirstBody,
         progress: FirstBackupProgress(place: id),
@@ -91,7 +91,7 @@ class PlaceHero extends StatelessWidget {
       ),
       PlaceState.paused => BackupHero(
         icon: TablerIcons.player_pause,
-        color: EncoreColors.amber,
+        color: EncoreColors.waiting,
         title: l10n.cloudBackupPaused,
         body: l10n.cloudBackupPausedBody,
         actions: [
@@ -103,7 +103,7 @@ class PlaceHero extends StatelessWidget {
       ),
       PlaceState.wifi => BackupHero(
         icon: TablerIcons.clock,
-        color: EncoreColors.amber,
+        color: EncoreColors.waiting,
         title: l10n.backupWaitingWifi,
         body: l10n.backupPlaceWifiBody,
         actions: [
@@ -115,7 +115,7 @@ class PlaceHero extends StatelessWidget {
       ),
       PlaceState.offline => BackupHero(
         icon: TablerIcons.clock,
-        color: EncoreColors.amber,
+        color: EncoreColors.waiting,
         title: placeAway(l10n, place),
         body: place.kind == PlaceKind.folder
             ? l10n.backupPlaceUnpluggedBody

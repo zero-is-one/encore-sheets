@@ -56,7 +56,7 @@ class BackupMenuLine extends StatelessWidget {
 
 /// A backup problem only the user can solve: what's wrong, and the button
 /// that helps. Red when nothing outside this device is as it should be
-/// ([alert]), amber otherwise.
+/// ([alert]), else orange.
 class BackupMenuCard extends StatelessWidget {
   const BackupMenuCard({
     required this.title,
@@ -85,7 +85,7 @@ class BackupMenuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = alert ? EncoreColors.rose : EncoreColors.amber;
+    final tint = alert ? EncoreColors.rose : EncoreColors.attention;
     return Material(
       color: tint.withValues(alpha: 0.1),
       borderRadius: BorderRadius.circular(12),

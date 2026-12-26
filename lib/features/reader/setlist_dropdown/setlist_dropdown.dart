@@ -44,7 +44,7 @@ part 'setlist_dropdown_menus.dart';
 /// count, search, Filters and Select, then, in amber, what acts on the
 /// whole setlist: Share, Edit and a ⋯ menu ([SetlistActionsMenu]). Below,
 /// its running order (always in the setlist's order), two lines a piece
-/// with what its details say, opening on the open piece, tinted amber. A
+/// with what its details say, opening on the open piece, which has a white bar. A
 /// row's ⋯ is the score's own menu, as in the Scores popover. Previous /
 /// Next are along the bottom.
 ///

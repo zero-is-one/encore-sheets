@@ -248,7 +248,7 @@ class _ShoresViewState extends State<ShoresView> {
               l10n.syncKeptInkPreview(plan.keptInk.length),
               style: EncoreText.sans(
                 size: TextSize.callout,
-                color: EncoreColors.amber,
+                color: EncoreColors.attention,
               ),
             ),
           ),
@@ -442,7 +442,7 @@ class _ShoresViewState extends State<ShoresView> {
                 l10n.syncLogKeptInk(r.kept),
                 style: EncoreText.sans(
                   size: TextSize.body,
-                  color: EncoreColors.amber,
+                  color: EncoreColors.attention,
                 ),
               ),
           ],

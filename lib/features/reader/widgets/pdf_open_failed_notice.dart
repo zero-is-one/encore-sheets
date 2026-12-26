@@ -61,7 +61,7 @@ class PdfOpenFailedNotice extends StatelessWidget {
                   const AppIcon(
                     TablerIcons.file_alert,
                     size: 40,
-                    color: EncoreColors.amber,
+                    color: EncoreColors.attention,
                   ),
                   Text(
                     l10n.scorePdfWontOpenTitle(score.title),

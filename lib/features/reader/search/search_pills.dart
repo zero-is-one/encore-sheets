@@ -168,7 +168,7 @@ class _Pill extends StatelessWidget {
                 icon,
                 size: _SearchPillsState._iconSize,
                 color: pick.tool != null
-                    ? EncoreColors.amber
+                    ? EncoreColors.textSecondary
                     : EncoreColors.textMuted,
               ),
               const SizedBox(width: _SearchPillsState._iconGap),

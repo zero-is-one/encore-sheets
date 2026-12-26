@@ -115,11 +115,13 @@ const linkColors = [
 /// The colour for a score's next link, after the [count] it has.
 Color nextLinkColor(int count) => linkColors[count % linkColors.length];
 
-/// Colours offered for bookmarks and buttons.
+/// Colors offered for bookmarks and buttons,
+/// taken in turn as bookmarks are added. Amber comes last, so a new one
+/// doesn't look chosen.
 const markColors = [
-  EncoreColors.amber,
   EncoreColors.sky,
   EncoreColors.emerald,
   EncoreColors.rose,
   Color(0xFFA78BFA),
+  EncoreColors.amber,
 ];

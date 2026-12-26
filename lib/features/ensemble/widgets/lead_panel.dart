@@ -87,7 +87,7 @@ class LeadPanel extends StatelessWidget {
                       size: TextSize.numeral,
                       weight: FontWeight.w700,
                       letterSpacing: 6,
-                      color: EncoreColors.amber,
+                      color: EncoreColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),

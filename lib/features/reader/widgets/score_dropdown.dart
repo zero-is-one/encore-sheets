@@ -190,7 +190,7 @@ class _SetlistLink extends StatelessWidget {
             const AppIcon(
               TablerIcons.playlist,
               size: 14,
-              color: EncoreColors.amber,
+              color: EncoreColors.setlist,
             ),
             const SizedBox(width: 12),
             Expanded(

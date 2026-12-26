@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 
 /// How far through a setlist the reader is: one pill per piece (played ones
-/// soft amber, the open one full amber, the rest faint), or, past
+/// soft violet, the open one full violet, the rest faint), or, past
 /// [maxPills] pieces where pills would be slivers, one bar filled up to and
 /// including the open piece.
 class SetlistProgressBar extends StatelessWidget {
@@ -20,7 +20,7 @@ class SetlistProgressBar extends StatelessWidget {
   static const maxPills = 12;
   static const _height = 4.0;
 
-  static final _played = EncoreColors.amber.withValues(alpha: 0.55);
+  static final _played = EncoreColors.setlist.withValues(alpha: 0.55);
   static final _ahead = EncoreColors.fillActive;
 
   @override
@@ -39,7 +39,7 @@ class SetlistProgressBar extends StatelessWidget {
               FractionallySizedBox(
                 alignment: AlignmentDirectional.centerStart,
                 widthFactor: filled,
-                child: const ColoredBox(color: EncoreColors.amber),
+                child: const ColoredBox(color: EncoreColors.setlist),
               ),
             ],
           ),
@@ -57,7 +57,7 @@ class SetlistProgressBar extends StatelessWidget {
                 color: i < index
                     ? _played
                     : i == index
-                    ? EncoreColors.amber
+                    ? EncoreColors.setlist
                     : _ahead,
                 borderRadius: BorderRadius.circular(_height / 2),
               ),

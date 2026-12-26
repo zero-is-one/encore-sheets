@@ -201,7 +201,7 @@ class _RemoteScreenState extends State<RemoteScreen> {
               size: TextSize.subhead,
               weight: FontWeight.w700,
               letterSpacing: 3,
-              color: EncoreColors.amber,
+              color: EncoreColors.textPrimary,
             ),
           ),
           IconButton(

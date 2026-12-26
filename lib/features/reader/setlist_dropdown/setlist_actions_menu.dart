@@ -54,7 +54,7 @@ class SetlistActionsMenu extends StatelessWidget {
                 const AppIcon(
                   TablerIcons.playlist,
                   size: 15,
-                  color: EncoreColors.amber,
+                  color: EncoreColors.setlist,
                 ),
                 Expanded(
                   child: Text(

@@ -57,7 +57,7 @@ class _Warning extends StatelessWidget {
             const Icon(
               Icons.science_outlined,
               size: 20,
-              color: EncoreColors.amber,
+              color: EncoreColors.attention,
             ),
             Expanded(
               child: Text(

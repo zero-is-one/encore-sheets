@@ -174,7 +174,7 @@ class _SaveWarningFrameState extends State<SaveWarningFrame> {
       child: const AppIcon(
         TablerIcons.alert_triangle,
         size: 11,
-        color: EncoreColors.amber,
+        color: EncoreColors.attention,
       ),
     ),
   );
@@ -185,8 +185,8 @@ class _SaveWarningFrameState extends State<SaveWarningFrame> {
       color: EncoreColors.ink,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: EncoreColors.amber.withValues(alpha: 0.12),
-          border: const Border(top: BorderSide(color: EncoreColors.amber)),
+          color: EncoreColors.attention.withValues(alpha: 0.12),
+          border: const Border(top: BorderSide(color: EncoreColors.attention)),
         ),
         child: SafeArea(
           top: false,
@@ -197,7 +197,7 @@ class _SaveWarningFrameState extends State<SaveWarningFrame> {
                 const AppIcon(
                   TablerIcons.alert_triangle,
                   size: 16,
-                  color: EncoreColors.amber,
+                  color: EncoreColors.attention,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

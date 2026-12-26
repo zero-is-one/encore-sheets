@@ -103,7 +103,7 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i == page
-                        ? EncoreColors.amber
+                        ? EncoreColors.here
                         : EncoreColors.iconFaint,
                   ),
                 ),
