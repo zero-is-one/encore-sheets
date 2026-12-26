@@ -133,15 +133,12 @@ class Ledger {
           gone.length == last.length &&
           !_needed(holder, facts) &&
           !_wasNeeded(holder, gone, known) &&
-          !_deletedWithBook(holder, gone, known) &&
-          !_pagesBack(gone, known[books[holder]])) {
+          !_deletedWithBook(holder, gone, known)) {
         throw Wrong('BACK ${_kind(holder)}', '$holder: $last');
       }
       // What came back may be as one of the devices had it.
       if (all.any((a) => a.fact == holder && a.value == null) &&
-          (_anyApart(all) ||
-              _deletedWithBook(holder, gone, known) ||
-              _pagesBack(gone, known[books[holder]]))) {
+          (_anyApart(all) || _deletedWithBook(holder, gone, known))) {
         continue;
       }
       final family = [
@@ -227,17 +224,10 @@ class Ledger {
         ])) {
       return;
     }
-    final gone = last.every((a) => a.value == null);
-    // Deleted with a page that's back, as another device's pages won.
-    if (gone && _pagesBack(last, family)) {
-      if (now != null) return;
-      if (_leftBehind(name, last, all, family, facts)) {
-        throw Wrong('LEFT ${_kind(name)}', '$name is on a page that is back');
-      }
-    }
     if (now == null && _droppedAlong(name, last, heard)) return;
     if ((now ?? '').isEmpty && _goesWith(name, facts)) return;
     if (now == null && last.any((a) => _onLostPage(a, facts))) return;
+    final gone = last.every((a) => a.value == null);
     if (name.contains('/stroke/') &&
         (now == onKeptLayer || now != null && gone) &&
         _anyApart([
@@ -258,52 +248,6 @@ class Ledger {
       '$kind ${_kind(name)}',
       '$name is $now, not ${[for (final a in last) '${a.value} by $a']}',
     );
-  }
-
-  /// What of [family] changed the pages of a book, when [act] was made.
-  static Act? _pagesOfAct(Act act, Iterable<Act> family) => family
-      .where((p) => p.fact.endsWith('/pages') && identical(p.knew, act.knew))
-      .firstOrNull;
-
-  /// Whether each of [gone] went as pages of its book were changed, and
-  /// another device, not knowing, changed them too.
-  static bool _pagesBack(Iterable<Act> gone, List<Act>? family) =>
-      gone.isNotEmpty &&
-      gone.every((g) {
-        final pages = _pagesOfAct(g, family ?? const []);
-        return pages != null &&
-            family!.any((q) => q.fact == pages.fact && _apart(pages, q));
-      });
-
-  /// Whether [name], deleted by [gone] with the page it was on, isn't there
-  /// though that page is, by an edit of the pages on a device that had it.
-  bool _leftBehind(
-    String name,
-    List<Act> gone,
-    List<Act> all,
-    List<Act> family,
-    Facts facts,
-  ) {
-    final now = _pagesOf(holderOf(name), facts);
-    return gone.every((g) {
-      final had = _last(
-        all.where((a) => a.fact == name && g.knew.contains(a.id)),
-      );
-      if (had.length != 1 || had.single.value == null) return false;
-      final split = name.contains('/split/');
-      final page = split ? name.split('/')[3] : had.single.value!;
-      final pages = _pagesOfAct(g, family)!;
-      return int.tryParse(page) != null &&
-          !pages.value!.split(',').contains(page) &&
-          now.contains(page) &&
-          family.any(
-            (q) =>
-                q.fact == pages.fact &&
-                q.value == now.join(',') &&
-                _apart(q, pages) &&
-                q.knew.contains(had.single.id),
-          );
-    });
   }
 
   /// Whether [name], deleted by [gone], is back as part of what another

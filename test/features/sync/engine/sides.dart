@@ -25,7 +25,6 @@ SideScore score(
   Map<ScoreSection, int> times = const {},
   String parent = '',
   int from = 0,
-  int? to,
 }) => SideScore(
   uid: uid,
   title: title,
@@ -36,8 +35,8 @@ SideScore score(
       data: parent.isEmpty
           ? {'pages': pages, 'pdf': pdf(pdfHash).toJson(), 'ids': ?ids}
           : {
-              'pages': (to ?? from) - from + 1,
-              'item': {'parent': parent, 'from': from, 'to': to ?? from},
+              'pages': 1,
+              'item': {'parent': parent, 'from': from, 'to': from},
             },
     ),
     for (final s in ScoreSection.values)

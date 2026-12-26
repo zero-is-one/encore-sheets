@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/foundation.dart' show listEquals, mergeSort;
+import 'package:flutter/foundation.dart' show mergeSort;
 
 import '../../../core/models/score_section.dart';
 import '../../../core/values/value_match.dart' show sameValue;
