@@ -16,12 +16,17 @@ import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:encore_sheets/features/share/score_package.dart';
+import 'package:encore_sheets/features/sync/cloud/cloud_folder.dart';
 import 'package:encore_sheets/features/sync/cloud/cloud_import.dart';
+import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
+import 'package:encore_sheets/features/sync/model/sync_options.dart';
+import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../helpers/slow_disk.dart';
+import '../sync/cloud/cloud_peer_test.dart' show FakeDrive;
 import 'bplist_writer.dart';
 import 'fsb_fixture.dart';
 import 'msb_fixture.dart';
@@ -36,6 +41,22 @@ class _File extends XFile {
 
   @override
   Future<Uint8List> readAsBytes() => _read();
+}
+
+/// A sync folder in which something happens before a file arrives.
+class _Folder extends FakeDrive {
+  Future<void> Function(String path)? downloading;
+
+  @override
+  Future<void> download(String path, File dest) async {
+    await downloading?.call(path);
+    await super.download(path, dest);
+  }
+}
+
+class _Yes implements SyncPrompter {
+  @override
+  Future<bool> confirm(SyncWarning w) async => true;
 }
 
 /// Imports a link left running, with another library restored meanwhile. Its
@@ -259,11 +280,60 @@ void main() {
     expect(AppStorage.read('audio/library'), isNull);
   });
 
+  for (final cancelled in [true, false]) {
+    test('a search of the sync folder${cancelled ? ' that was left' : ''} '
+        'stops', () async {
+      final zip = await backupOf(1);
+      final drive = _Folder();
+      const options = SyncOptions(searchNew: true);
+      final pdf = await fixturePdf(1);
+      await Library.shared.importPdf(pdf, fileName: 'Own.pdf', pages: 1);
+      Future<SyncSession> prepared() async {
+        final s = SyncSession(
+          CloudPeer(drive, id: 'f', name: 'Folder', options: () => options),
+          options,
+        );
+        addTearDown(s.dispose);
+        await s.prepare();
+        return s;
+      }
+
+      await (await prepared()).run(_Yes());
+      for (final name in ['A', 'B']) {
+        await drive.write(
+          '$name.pdf',
+          Uint8List.fromList([...pdf, name.codeUnitAt(0)]),
+        );
+      }
+      final s = await prepared();
+      final library = await drive.read(CloudFolder.library);
+      Map<String, Object?>? noted;
+      drive.downloading = (path) async {
+        if (!cancelled && path == 'A.pdf') return;
+        drive.downloading = null;
+        if (cancelled) s.cancel();
+        await Backups.restore(zip);
+        noted = AppStorage.read('cloud_imports');
+      };
+      await s.run(_Yes());
+      expect(drive.downloading, isNull);
+      expect(s.phase, SyncPhase.failed);
+      expect(s.failure, isA<LibraryGone>());
+      await AppStorage.flush();
+
+      expect(Library.shared.scores.single.title, 'Kept 1');
+      expect(pdfs(), hasLength(1));
+      expect(AppStorage.read('cloud_imports'), noted);
+      // Nor does the folder say they're scores.
+      expect((await drive.read(CloudFolder.library))!.rev, library!.rev);
+    });
+  }
+
   test('nor is a file found in the sync folder', () async {
     final file = File('${tmp.path}/New.pdf')
       ..writeAsBytesSync(await fixturePdf(1));
     final adding = expectLater(
-      importFolderFile(file, 'New.pdf'),
+      importFolderFile(Library.shared, file, 'New.pdf'),
       throwsA(isA<LibraryGone>()),
     );
     await Library.load();

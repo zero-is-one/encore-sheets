@@ -9,16 +9,16 @@ import '../local/fingerprints.dart';
 abstract final class FolderImports {
   static const _doc = 'cloud_imports';
 
-  /// The file with [hash] in [folder] is a score here already.
-  static bool has(String folder, String hash) {
+  /// The file with [hash] in [folder] is a score in [library] already.
+  static bool has(Library library, String folder, String hash) {
     final uid = _of(folder)[hash];
-    return uid is String && Library.shared.scoreByUid(uid) != null;
+    return uid is String && library.scoreByUid(uid) != null;
   }
 
-  /// Whether a score here has the PDF with [hash], [size] bytes long.
-  static Future<bool> isPdfHere(String hash, int size) async {
+  /// Whether a score in [library] has the PDF with [hash], [size] bytes long.
+  static Future<bool> isPdfHere(Library library, String hash, int size) async {
     if (AppStorage.root == null) return false;
-    for (final s in [...Library.shared.scores]) {
+    for (final s in [...library.scores]) {
       if (s.file == null || s.isItem) continue;
       final f = AppStorage.file(s.file!);
       if (f.existsSync() &&

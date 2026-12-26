@@ -21,12 +21,15 @@ const folderImportKinds = {
 bool importableInFolder(String name) =>
     folderImportKinds.contains(ImportKind.of(name));
 
-/// Imports [file] (found in the sync folder as [name]) as a new score,
-/// with the normal import rules. Returns the score's uid, or null when the
+/// Imports [file] (found in the sync folder as [name]) into [library] as a
+/// new score, with the normal import rules. Returns the score's uid, or null when the
 /// file can't make one. Throws [LibraryGone] when a restore puts another
 /// library in place meanwhile.
-Future<String?> importFolderFile(File file, String name) async {
-  final library = Library.shared;
+Future<String?> importFolderFile(
+  Library library,
+  File file,
+  String name,
+) async {
   try {
     final unit = ImportUnit(ImportKind.of(name), [
       XFile(file.path, name: name),

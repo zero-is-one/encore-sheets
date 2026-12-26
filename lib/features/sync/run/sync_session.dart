@@ -226,7 +226,7 @@ class SyncSession extends ChangeNotifier {
     failure = null;
     notifyListeners();
     KeepAwake.set(this, on: true);
-    peer.running = true;
+    peer.library = Library.shared;
     current = this;
     running.value = true;
     try {
@@ -256,7 +256,7 @@ class SyncSession extends ChangeNotifier {
       phase = SyncPhase.failed;
       _event(SyncEvent(SyncEventKind.failed, name: '$e'));
     } finally {
-      peer.running = false;
+      peer.library = null;
       if (identical(current, this)) current = null;
       running.value = false;
       KeepAwake.set(this, on: false);

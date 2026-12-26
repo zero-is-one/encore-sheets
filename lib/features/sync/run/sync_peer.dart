@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../../../core/library/library.dart';
 import '../local/applier.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
@@ -26,9 +27,14 @@ abstract class SyncPeer {
   /// Has no library yet (an empty cloud folder): known after [snapshot].
   bool get isNew => false;
 
-  /// Set while a sync really runs (not a preview): reading may then do
-  /// more, such as importing files dropped into a cloud folder.
-  bool running = false;
+  /// The library here when a sync that really runs (not a preview) began;
+  /// null otherwise. Reading may do more then, such as importing files dropped
+  /// into a cloud folder: into this library, never one that a restore put in
+  /// its place meanwhile.
+  Library? library;
+
+  /// Whether a sync really runs.
+  bool get running => library != null;
 
   /// Must be read again before it really syncs, even when the preview's
   /// reading is recent (a cloud folder that imports dropped-in files).

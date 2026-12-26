@@ -147,6 +147,7 @@ void main() {
     tmp = Directory.systemTemp.createTempSync('encore-cloud-');
     pdfFile = File('${tmp.path}/a.pdf')..writeAsBytesSync([1, 2, 3, 4, 5]);
     hash = await hashFile(pdfFile);
+    await Library.load();
   });
 
   tearDown(() => tmp.deleteSync(recursive: true));
@@ -678,7 +679,7 @@ void main() {
       rev: 'x',
     );
     var imported = 0;
-    Future<String?> importer(File f, String name) async {
+    Future<String?> importer(Library _, File f, String name) async {
       imported++;
       final lib = Library.shared;
       final id = lib.nextScoreId;
@@ -694,7 +695,7 @@ void main() {
         name: 'Folder',
         options: () => const SyncOptions(searchNew: true),
         importer: importer,
-      )..running = true;
+      )..library = Library.shared;
       await peer.snapshot(noLog, (_, _) {});
     }
     expect(imported, 1);
@@ -723,11 +724,11 @@ void main() {
       id: 'f',
       name: 'Folder',
       options: () => const SyncOptions(searchNew: true),
-      importer: (_, name) async {
+      importer: (_, _, name) async {
         imported.add(name);
         return null;
       },
-    )..running = true;
+    )..library = Library.shared;
     await peer.snapshot(noLog, (_, _) {});
     expect(imported, ['My own.pdf']);
   });
@@ -745,8 +746,8 @@ void main() {
       id: 'f',
       name: 'Folder',
       options: () => const SyncOptions(searchNew: true),
-      importer: (_, _) async => fail('imported'),
-    )..running = true;
+      importer: (_, _, _) async => fail('imported'),
+    )..library = Library.shared;
     await peer().snapshot(noLog, (_, _) {});
     drive.files.remove(at);
     final moved = peer();
