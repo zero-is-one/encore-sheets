@@ -95,3 +95,10 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Reads titles and contents pages (TextReader.kt). Apache 2.0, with
+    // Tesseract (Apache 2.0), Leptonica (BSD), libpng and libjpeg inside.
+    // From JitPack (build.gradle.kts, one folder up).
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
+}

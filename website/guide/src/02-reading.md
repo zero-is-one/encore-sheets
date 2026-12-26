@@ -44,3 +44,14 @@ If you have a spreadsheet that lists the pieces in a songbook, save it as a CSV 
 6. Tap **Import**, which says how many pieces will come in, or **Cancel** to add nothing.
 
 A piece with no end page runs to the page before the next piece, and the last one to the end of the PDF. The table shows the end pages Encore worked out in amber. To change one afterwards, edit its bookmark.
+
+### Read a songbook's contents page
+
+No spreadsheet? Encore can read the titles and page numbers from the book's own contents page, even in a scan.
+
+1. Open the songbook, then tap **Bookmarks** › **Import** › **Read a contents page…**.
+2. Tap each page that lists the pieces, then **Read**. If the PDF doesn't have its contents page, use **Take photo** (on a tablet) or **Add photos** instead.
+3. **Check the index** opens with what was read. Tap a row to see its page of the PDF, and correct its **Title** or **Page in the book** if something was misread.
+4. The numbers printed in a book rarely match the PDF's pages, so use **Shift all pages** until the pieces open on the right page. Then tap **Import**.
+
+Straight, sharp, well-lit pages read best. Handwriting and very ornate lettering may not be read. It all happens on your device. On Windows, it reads the languages set up on your PC; on Android, it reads English best and may drop accents.

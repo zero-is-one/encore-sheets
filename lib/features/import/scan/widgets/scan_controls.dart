@@ -8,14 +8,15 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_switch.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../scan_models.dart';
+import '../scan_namer.dart';
 
-/// Review settings: name, rotate, contrast, black and white, then
+/// Review settings: name, composer, rotate, contrast, black and white, then
 /// "Add page" and "Save PDF". A side panel when the window is wide, a
 /// block under the page otherwise.
 class ScanControls extends StatelessWidget {
   const ScanControls({
     required this.session,
-    required this.name,
+    required this.names,
     required this.onAddPage,
     required this.onSave,
     this.compact = false,
@@ -23,7 +24,7 @@ class ScanControls extends StatelessWidget {
   });
 
   final ScanSession session;
-  final TextEditingController name;
+  final ScanNamer names;
   final VoidCallback onAddPage;
   final VoidCallback onSave;
 
@@ -68,31 +69,29 @@ class ScanControls extends StatelessWidget {
       height: 44,
       radius: 14,
     );
+    final name = _field(l10n.scanName, names.name, session.rename);
+    final composer = _field(
+      l10n.browseFieldComposer,
+      names.composer,
+      session.setComposer,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        TextField(
-          controller: name,
-          onChanged: session.rename,
-          style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w500),
-          cursorColor: EncoreColors.amber,
-          decoration: InputDecoration(
-            isDense: true,
-            labelText: l10n.scanName,
-            labelStyle: EncoreText.sans(
-              size: TextSize.footnote,
-              color: EncoreColors.textMuted,
-            ),
-            filled: true,
-            fillColor: EncoreColors.fill,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
+        if (compact)
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(flex: 3, child: name),
+              Expanded(flex: 2, child: composer),
+            ],
+          )
+        else ...[
+          name,
+          composer,
+        ],
         if (compact)
           Row(children: [rotate, const Spacer(), bw])
         else ...[
@@ -114,6 +113,31 @@ class ScanControls extends StatelessWidget {
       ],
     );
   }
+
+  Widget _field(
+    String label,
+    TextEditingController text,
+    ValueChanged<String> onChanged,
+  ) => TextField(
+    controller: text,
+    onChanged: onChanged,
+    style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w500),
+    cursorColor: EncoreColors.amber,
+    decoration: InputDecoration(
+      isDense: true,
+      labelText: label,
+      labelStyle: EncoreText.sans(
+        size: TextSize.footnote,
+        color: EncoreColors.textMuted,
+      ),
+      filled: true,
+      fillColor: EncoreColors.fill,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+    ),
+  );
 
   TextStyle get _body => EncoreText.sans(
     size: TextSize.callout,

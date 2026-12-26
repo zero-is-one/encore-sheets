@@ -16,6 +16,7 @@ import '../import_options.dart';
 import '../job/import_naming.dart';
 import '../job/import_units.dart';
 import '../job/pdf_title.dart';
+import '../naming/first_page.dart';
 import 'import_group_fields.dart';
 import 'import_title_field.dart';
 
@@ -82,6 +83,17 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
   /// The one PDF's own title, once read; null if it has none (or not yet).
   String? _pdfTitle;
 
+  /// The title printed on the one score's first page, once it's read ('' if
+  /// none was found); null when it isn't looked for (yet).
+  String? _printed;
+  bool _readingPage = false;
+
+  /// Some files' names say nothing, so their pages are read.
+  late final _unnamed = importUnits(
+    widget.files,
+    joinImages: true,
+  ).any(namesNeedReading);
+
   /// The tab showing: 0 Titles & pages, 1 Add to.
   int _tab = 0;
 
@@ -105,6 +117,7 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
     super.initState();
     _fillTitle();
     unawaited(_readPdfTitle());
+    unawaited(_readPage());
   }
 
   @override
@@ -114,14 +127,16 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
   }
 
   /// Puts the title the import will use in the field, unless one was typed:
-  /// the PDF's own title when that's on and it has one, else the file
-  /// name's.
+  /// the PDF's own title when that's on and it has one, else the one read
+  /// off the page, else the file name's.
   void _fillTitle() {
     if (_titleEdited) return;
     if (_single case final u?) {
       final own = _pdfTitle;
       _title.text = own != null && _o.pdfTitle && u.kind == ImportKind.pdf
           ? own
+          : _o.readNames && (_printed ?? '').isNotEmpty && namesNeedReading(u)
+          ? _printed!
           : nameFromFile(u.fileName, _o.naming).title;
     }
   }
@@ -143,10 +158,29 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
     });
   }
 
-  void _set(ImportOptions o) => setState(() {
-    _o = o;
-    _fillTitle();
-  });
+  /// Reads the title off the one score's first page, if its name says
+  /// nothing, then shows it. Only once, whatever options are changed.
+  Future<void> _readPage() async {
+    final u = _single;
+    if (u == null || !_o.readNames || _readingPage || !namesNeedReading(u)) {
+      return;
+    }
+    _readingPage = true;
+    final names = await readUnitNames(u);
+    if (!mounted) return;
+    setState(() {
+      _printed = names.title;
+      _fillTitle();
+    });
+  }
+
+  void _set(ImportOptions o) {
+    setState(() {
+      _o = o;
+      _fillTitle();
+    });
+    unawaited(_readPage());
+  }
 
   void _import() =>
       Navigator.of(context)
@@ -238,6 +272,13 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
               label: l10n.importOptionsPdfTitle,
               toggle: _o.pdfTitle,
               onToggle: () => _set(_o.copyWith(pdfTitle: !_o.pdfTitle)),
+            ),
+          if (_unnamed)
+            SettingsRow(
+              icon: TablerIcons.text_scan_2,
+              label: l10n.importOptionsReadNames,
+              toggle: _o.readNames,
+              onToggle: () => _set(_o.copyWith(readNames: !_o.readNames)),
             ),
         ],
       ),

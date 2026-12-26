@@ -3513,6 +3513,10 @@
   "@toolbarBookmarksImportCsv": {
     "description": "Button in the bookmarks popover that reads a songbook index (a CSV file of titles and page numbers) and makes each row a piece of its own in the library."
   },
+  "toolbarBookmarksImportContents": "Read a contents page…",
+  "@toolbarBookmarksImportContents": {
+    "description": "Item in the bookmarks popover's Import menu: reads the printed contents page of a songbook (a page of the PDF, or a photo) and makes a bookmark and a piece of each title on it."
+  },
   "toolbarBookmarkDeleted": "Bookmark deleted",
   "@toolbarBookmarkDeleted": {
     "description": "Toast after deleting a bookmark, next to an Undo button that brings it back."
@@ -3618,7 +3622,7 @@
   },
   "toolbarBookmarksImport": "Import",
   "@toolbarBookmarksImport": {
-    "description": "Button at the bottom of the Bookmarks popover that opens a menu: import from the PDF outline or from a CSV file."
+    "description": "Button at the bottom of the Bookmarks popover that opens a menu: import from the PDF outline, a CSV file or a printed contents page."
   },
   "toolbarBookmarksAdd": "Bookmark this page",
   "@toolbarBookmarksAdd": {
@@ -3761,6 +3765,40 @@
         "example": "12"
       }
     }
+  },
+  "indexImportPrintedPage": "Page in the book",
+  "@indexImportPrintedPage": {
+    "description": "Check the index window, after reading a contents page: label of the field with the page number printed for the chosen piece, to correct it. Keep short."
+  },
+  "contentsTitle": "Read a contents page",
+  "@contentsTitle": {
+    "description": "Title of the window where the user picks which pages of a songbook PDF list its pieces, to read titles and page numbers from them."
+  },
+  "contentsHint": "Tap the pages that list the pieces, or use photos of them.",
+  "@contentsHint": {
+    "description": "Under the title of the Read a contents page window."
+  },
+  "contentsTakePhoto": "Take photo",
+  "@contentsTakePhoto": {
+    "description": "Read a contents page window: button that opens the camera. Keep short."
+  },
+  "contentsRead": "{count, plural, =0{Read} =1{Read 1 page} other{Read {count} pages}}",
+  "@contentsRead": {
+    "description": "Read a contents page window: button that reads the picked pages.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "contentsReading": "Reading…",
+  "@contentsReading": {
+    "description": "Read a contents page window: shown while the picked pages are read."
+  },
+  "contentsNothing": "No titles could be read there. Pick another page, or try a sharper photo.",
+  "@contentsNothing": {
+    "description": "Read a contents page window: the picked pages or photos had no list of pieces that could be read."
   },
   "indexImportBackToTable": "Back to the table",
   "@indexImportBackToTable": {
@@ -12698,6 +12736,10 @@
   "importOptionsPdfTitle": "Use the PDF’s own title",
   "@importOptionsPdfTitle": {
     "description": "Import Settings dialog, switch: when a PDF has a title stored in its document properties, use it instead of the file name."
+  },
+  "importOptionsReadNames": "Read titles from the page",
+  "@importOptionsReadNames": {
+    "description": "Import Settings dialog, switch: a file whose name says nothing, such as scan_0042, gets the title and composer printed on its first page."
   },
   "importOptionsSectionPages": "Pages",
   "@importOptionsSectionPages": {

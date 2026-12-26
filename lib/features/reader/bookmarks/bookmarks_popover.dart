@@ -20,6 +20,7 @@ import 'bookmark_imports.dart';
 import 'bookmark_index.dart';
 import 'bookmark_row.dart';
 import 'bookmarks_controls.dart';
+import 'contents/contents_import.dart';
 
 /// Bookmarks of the open score, under the top bar's Bookmarks button.
 ///
@@ -29,7 +30,7 @@ import 'bookmarks_controls.dart';
 /// index with a composer column, and sorting by title adds index letters
 /// and a letter rail. The bookmark holding the open page is lit and
 /// scrolled to. A row's ⋯ edits it (title, pages, color, separate piece);
-/// the last row imports (PDF outline, CSV songbook index) and adds a
+/// the last row imports (PDF outline, CSV songbook index, contents page) and adds a
 /// bookmark for this page.
 class BookmarksPopover extends StatefulWidget {
   const BookmarksPopover({
@@ -199,6 +200,14 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
     );
   }
 
+  Future<void> _importContents() async {
+    final l10n = context.l10n;
+    final n = await importContentsPage(context, widget.document, _marks);
+    if (!mounted || n == null) return;
+    setState(() {});
+    widget.onToast?.call(l10n.toolbarBookmarksImported(n));
+  }
+
   @override
   Widget build(BuildContext context) {
     final editing = _editing;
@@ -281,6 +290,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
           onAdd: _add,
           onImportOutline: _importOutline,
           onImportCsv: _canMakeItems ? _importCsv : null,
+          onImportContents: _canMakeItems ? _importContents : null,
         ),
       ],
     );

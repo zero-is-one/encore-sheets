@@ -15,6 +15,9 @@ class ScanDraft {
     await _folder.put(
       {
         'name': s.name,
+        'nameTyped': s.nameTyped,
+        'composer': s.composer,
+        'composerTyped': s.composerTyped,
         'contrast': s.contrast,
         'blackAndWhite': s.blackAndWhite,
         'pages': [
@@ -71,6 +74,9 @@ class ScanDraft {
       photos,
       pages,
       name: draft['name']! as String,
+      nameTyped: draft['nameTyped'] as bool? ?? true,
+      composer: draft['composer'] as String? ?? '',
+      composerTyped: draft['composerTyped'] as bool? ?? false,
       contrast: (draft['contrast']! as num).toDouble(),
       blackAndWhite: draft['blackAndWhite']! as bool,
     );

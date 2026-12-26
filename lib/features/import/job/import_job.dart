@@ -13,6 +13,8 @@ import '../../reader/marks/score_marks.dart';
 import '../../share/score_package.dart';
 import '../../sync/local/section_stamper.dart';
 import '../import_options.dart';
+import '../naming/first_page.dart';
+import '../naming/title_finder.dart';
 import 'import_fingerprints.dart';
 import 'import_naming.dart';
 import 'import_readers.dart';
@@ -254,6 +256,11 @@ class ImportJob {
       named = (title: '${named.title} $number', composer: named.composer);
     }
     final typed = only ? options.title.trim() : '';
+    // A title typed or saved in the file is better than one read.
+    final printed = options.readNames && typed.isEmpty && read.title.isEmpty
+        ? await readUnitNames(unit)
+        : noNames;
+    if (_cancelled) return null;
     final g = options.groups;
     var score = await library.importPdf(
       read.pdf,
@@ -262,11 +269,15 @@ class ImportJob {
           ? typed
           : read.title.isNotEmpty
           ? read.title
+          : printed.title.isNotEmpty
+          ? printed.title
           : named.title,
       composer: g.composers.isNotEmpty
           ? g.composers.join(', ')
           : read.composer.isNotEmpty
           ? read.composer
+          : printed.composer.isNotEmpty
+          ? printed.composer
           : named.composer,
       pages: facts.pages,
       tags: g.tags,

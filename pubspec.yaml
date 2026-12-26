@@ -139,6 +139,8 @@ flutter:
 
   assets:
     - assets/test_scores/
+    # What reads printed text on Android (native/text_reader/README.md).
+    - assets/licenses/
     - assets/fonts/bravura/OFL.txt
     # Bravura's SMuFL metadata (OFL), trimmed by tool/smufl/trim_metadata.dart:
     # glyph sizes for engraving ABC tunes on import.
