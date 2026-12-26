@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -81,44 +79,11 @@ class ToolbarDivider extends StatelessWidget {
       Container(width: width, height: 20, color: EncoreColors.fillActive);
 }
 
-/// Width a [ToolbarButton] pill needs for [label] at the device's text size:
-/// padding, icon, gap, text, padding, and the 1px border each side.
-double toolbarPillWidth(BuildContext context, String label) =>
-    12 +
-    _pillIconBox +
-    7 +
-    _textWidth(
-      context,
-      label,
-      toolbarLabelStyle,
-      MediaQuery.textScalerOf(context),
-    ) +
-    12 +
-    2;
-
-/// Width a [ToolbarStack] needs for [label] at the device's text size.
-double toolbarStackWidth(BuildContext context, String label) => math.max(
-  ToolbarStack.minWidth,
-  _textWidth(
-        context,
-        label,
-        toolbarStackStyle,
-        MediaQuery.textScalerOf(context)
-            .clamp(maxScaleFactor: ToolbarStack.maxTextScale),
-      ) +
-      2 * ToolbarStack.padding,
-);
-
-double _textWidth(
-  BuildContext context,
-  String text,
-  TextStyle style,
-  TextScaler scaler,
-) {
+/// Width of [label] in [style] at normal text size.
+double toolbarTextWidth(BuildContext context, String label, TextStyle style) {
   final painter = TextPainter(
-    text: TextSpan(text: text, style: style),
+    text: TextSpan(text: label, style: style),
     textDirection: Directionality.of(context),
-    textScaler: scaler,
   )..layout();
   final width = painter.width;
   painter.dispose();
@@ -126,7 +91,7 @@ double _textWidth(
 }
 
 /// A toolbar button: a 40×40 icon, or an icon and a [label] on a soft pill,
-/// or with the label under the icon ([stacked]).
+/// or with the label under the icon ([stack]).
 /// [tooltip] names an icon-only button on hover and long-press. While its
 /// popover is [active] it turns amber.
 class ToolbarButton extends StatefulWidget {
@@ -135,7 +100,7 @@ class ToolbarButton extends StatefulWidget {
     required this.tooltip,
     required this.onTap,
     this.label,
-    this.stacked = false,
+    this.stack,
     this.active = false,
     this.kind = ToolbarKind.place,
     this.size = 16,
@@ -152,8 +117,9 @@ class ToolbarButton extends StatefulWidget {
   final VoidCallback onTap;
   final String? label;
 
-  /// Puts [label] under the icon ([ToolbarStack]), not beside it on a pill.
-  final bool stacked;
+  /// Puts [label] under the icon ([ToolbarStack]) at this size, not beside
+  /// it on a pill.
+  final ToolbarStackSize? stack;
   final bool active;
 
   /// How its pill looks at rest; see [ToolbarKind].
@@ -170,11 +136,15 @@ class ToolbarButton extends StatefulWidget {
   // Score changes replace the callbacks, but usually leave the tooltip,
   // focus handling, press target and icon exactly as they were.
   Object get _appearance =>
-      (icon, tooltip, label, stacked, active, kind, size, filled, instant);
+      (icon, tooltip, label, stack, active, kind, size, filled, instant);
 
   Widget _surface(VoidCallback onTap) {
     final fg = active ? EncoreColors.amber : EncoreColors.textPrimary;
-    final glyph = AppIcon(icon, size: size * toolbarIconScale, color: fg);
+    final glyph = AppIcon(
+      icon,
+      size: stack != null ? ToolbarStack.iconSize : size * toolbarIconScale,
+      color: fg,
+    );
     final text = label;
     if (text == null) {
       return Tooltip(
@@ -193,13 +163,13 @@ class ToolbarButton extends StatefulWidget {
         ),
       );
     }
-    if (stacked) {
+    if (stack case final stack?) {
       // The name is small, so holding or hovering still shows it larger.
       return Tooltip(
         message: tooltip,
         child: ToolbarStack(
+          size: stack,
           active: active,
-          instant: instant,
           onTap: onTap,
           leading: glyph,
           label: text,
@@ -249,33 +219,47 @@ class _ToolbarButtonState extends State<ToolbarButton> {
   }
 }
 
-/// A toolbar button with its name under its icon: [leading], then [label].
-/// Bare at rest, so both fit the bar's height; amber like the others while
-/// [active] or [lit].
+/// The size the top bar's [ToolbarStack]s share, so all are alike: how wide
+/// each is, and how far its name grows with the device's text size.
+typedef ToolbarStackSize = ({double width, double textScale});
+
+/// A top bar button with its name under its icon: [leading], then [label].
+/// It fills the bar's height and is bare at rest. While [active] or [lit] it
+/// turns amber; only [active] also draws a line along the bar's bottom edge,
+/// so the line always means an open menu. Acts on press.
 class ToolbarStack extends StatelessWidget {
   const ToolbarStack({
+    required this.size,
     required this.leading,
     required this.label,
     required this.active,
     required this.onTap,
     this.lit = false,
-    this.instant = false,
     super.key,
   });
 
-  static const height = 48.0;
-  static const minWidth = 48.0;
+  static const height = 56.0;
+  static const minWidth = 64.0;
 
-  /// Each side of the name.
-  static const padding = 5.0;
+  /// The size its icon is drawn at. [AppIcon] draws 20% larger than its
+  /// size, so it takes [iconSize].
+  static const iconBox = 24.0;
+  static const iconSize = iconBox / 1.2;
+
+  /// Each side of the longest name.
+  static const padding = 2.0;
 
   /// Names grow with the device's text size up to here: past it they would
   /// outgrow the bar.
   static const maxTextScale = 1.3;
 
-  /// Acts on press instead of release (see [toolbarSurface]).
-  final bool instant;
+  /// The amber line of an open menu.
+  static const lineKey = ValueKey('toolbar-stack-line');
 
+  /// Room above and below the pressed surface, for its focus ring.
+  static const _inset = 4.0;
+
+  final ToolbarStackSize size;
   final Widget leading;
   final String label;
 
@@ -288,38 +272,61 @@ class ToolbarStack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: toolbarStackWidth(context, label),
+    width: size.width,
     height: height,
-    child: MediaQuery.withClampedTextScaling(
-      maxScaleFactor: maxTextScale,
-      child: toolbarSurface(
-        instant: instant,
-        onTap: onTap,
-        color: toolbarFill(active: active, lit: lit),
-        border: toolbarBorder(active: active),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 3,
-          children: [
-            SizedBox(
-              height: _pillIconBox,
-              child: Center(child: leading),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: _inset),
+          child: PressTap(
+            onPress: onTap,
+            // Presses count over the bar's full height.
+            minHit: height,
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: size.textScale,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 3,
+                children: [
+                  SizedBox(
+                    height: iconBox,
+                    child: Center(child: leading),
+                  ),
+                  // The tooltip around it names the button to screen readers.
+                  ExcludeSemantics(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.visible,
+                      style: toolbarStackStyle.copyWith(
+                        color: toolbarForeground(active: active, lit: lit),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            // The tooltip around it names the button to screen readers.
-            ExcludeSemantics(
-              child: Text(
-                label,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.visible,
-                style: toolbarStackStyle.copyWith(
-                  color: toolbarForeground(active: active, lit: lit),
+          ),
+        ),
+        if (active)
+          const PositionedDirectional(
+            start: 12,
+            end: 12,
+            bottom: 0,
+            height: 3,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                key: lineKey,
+                decoration: BoxDecoration(
+                  color: EncoreColors.amber,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
                 ),
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+      ],
     ),
   );
 }
