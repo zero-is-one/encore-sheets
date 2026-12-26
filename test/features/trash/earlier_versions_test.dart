@@ -462,6 +462,45 @@ void main() {
     },
   );
 
+  test('a practice note still being typed stays on its page', () async {
+    for (final back in [undoToEarlierVersion, restoreEarlierVersion]) {
+      final s = await import();
+      ScoreMarks.of(s.id)
+        ..bookmarks.single.ownItem = true
+        ..changed();
+      final item = Library.shared.itemsOf(s).single;
+      final [book, piece] = [
+        for (final id in [s.id, item.id])
+          ScoreMarks.of(id)
+            ..noteDraft = 'Slower'
+            ..draftPage = 0,
+      ];
+      // The last page to the front, and the first one twice.
+      final before = await rewritePages(s, [
+        (source: 'self', page: pages, quarterTurns: 0),
+        for (var p = 1; p < pages; p++)
+          (source: 'self', page: p, quarterTurns: 0),
+        (source: 'self', page: 1, quarterTurns: 0),
+      ]);
+      expect(book.draftPage, 1);
+      expect(piece.draftPage, 0);
+      expect(await back(before), isTrue);
+      expect((book.noteDraft, book.draftPage), ('Slower', 0));
+      expect((piece.noteDraft, piece.draftPage), ('Slower', 0));
+
+      // On a page the version before doesn't have, it's about the score.
+      final again = await rewritePages(s, [
+        for (var p = 1; p <= pages; p++)
+          (source: 'self', page: p, quarterTurns: 0),
+        (source: 'self', page: 1, quarterTurns: 0),
+      ]);
+      book.draftPage = pages;
+      expect(await back(again), isTrue);
+      expect((book.noteDraft, book.draftPage), ('Slower', null));
+      versions.clear();
+    }
+  });
+
   test('ink on a layer deleted since still shows', () async {
     final s = await import();
     final layer = AnnotationLayer('Teacher');

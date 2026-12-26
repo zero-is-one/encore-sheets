@@ -182,6 +182,7 @@ Future<void> _putBack(
   void Function()? onChecked,
 }) async {
   final changedAt = version.changedAt;
+  final typing = _typingOn(score, await PageIds.now(score));
   await library.replacePdf(
     score,
     content.pdf,
@@ -233,6 +234,34 @@ Future<void> _putBack(
   _putBackTrashed(score, pieces, (content.marks[_ranges] as Map?) ?? const {});
   // Last: the pages moving back moved these along.
   restoreOpeners([...?(content.marks[_openers] as List?), ...ownOpeners]);
+  _moveTyping(score, typing, (content.marks[_pageIds] as List?)?.cast());
+}
+
+/// [score] with its pieces, also those in the Trash.
+List<Score> _withPieces(Score score) => [
+  Library.shared.byId(score.id),
+  ...Library.shared.itemsOf(score),
+  ...Library.shared.trashedItemsOf(score),
+];
+
+/// The practice notes still being typed on a page of [score] or its pieces:
+/// the id of that page ([ids]) by score.
+Map<int, String?> _typingOn(Score score, List<String>? ids) => {
+  for (final s in _withPieces(score))
+    if (ScoreMarks.of(s.id) case ScoreMarks(:final noteDraft, :final draftPage?)
+        when noteDraft.isNotEmpty)
+      s.id: ids?.elementAtOrNull(s.from + draftPage),
+};
+
+/// Those notes ([typing]) stay on their pages, which are now where [ids]
+/// has them. On a page that's gone, one is about the whole score.
+void _moveTyping(Score score, Map<int, String?> typing, List<String>? ids) {
+  for (final s in _withPieces(score)) {
+    if (!typing.containsKey(s.id)) continue;
+    final id = typing[s.id];
+    final page = id == null || ids == null ? -1 : ids.indexOf(id) - s.from;
+    ScoreMarks.of(s.id).draftPage = page >= 0 && page < s.pages ? page : null;
+  }
 }
 
 /// The pieces of [score] that are in the Trash stay there, but show their
