@@ -249,7 +249,13 @@ extension on Planner {
         // What's in the Trash says nothing of the pages it was on.
         w.own.remove(other);
         if (w.read.remove(other)?.held case final gone?) {
-          bool told(String name, _) => name != existsItem && !_onPages(name);
+          bool told(String name, _) =>
+              name != existsItem &&
+              (!_onPages(name) ||
+                  // A practice note about the whole piece.
+                  name.startsWith('m/notes/') &&
+                      gone.items[name] is Map &&
+                      (gone.items[name]! as Map)['page'] == null);
           w.trashed = (
             side: other,
             held: (

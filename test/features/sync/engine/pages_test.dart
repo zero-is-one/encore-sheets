@@ -345,6 +345,12 @@ void main() {
         trashed: {
           'i': entered(base.scores['i']!, 4, {
             'tags': ['Recital'],
+            'marks': {
+              'notes': [
+                {'text': 'By heart'},
+                {'text': 'Softer', 'page': 0},
+              ],
+            },
           }),
         },
         goneScores: shorter.goneScores,
@@ -356,6 +362,8 @@ void main() {
         expectBack(s);
         expect(detailsOf(s, 'i')['tags'], ['Recital']);
         expect(detailsOf(s, 'i')['rating'], 4);
+        final notes = (detailsOf(s, 'i')['marks']! as Map)['notes'] as List;
+        expect([for (final n in notes) (n as Map)['text']], ['By heart']);
       }
     });
 
