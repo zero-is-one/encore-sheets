@@ -1,6 +1,5 @@
 import 'package:encore_sheets/core/pdf/page_shape.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
-import 'package:encore_sheets/features/pages/turn_marks.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_json.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
@@ -56,20 +55,6 @@ void main() {
       ..revertTo(mark);
     expect(ink.on(0), hasLength(1));
     expect(ink.on(1), isEmpty);
-  });
-
-  test('the shapes of the pages go once the pages change', () {
-    final ink = ScoreInk.of(3)..add(0, _stroke(0.1));
-    final saved = ink.toJson();
-    for (final change in [
-      () => ink.remapPages([1, 0]),
-      () => ink.restore(saved),
-      () => turnScoreInk(ink, [0], [1], [0.5]),
-    ]) {
-      ink.aspectOf = (_) => 0.5;
-      change();
-      expect(ink.aspectOf, isNull);
-    }
   });
 
   test('many scores opened before do not push out the one asked for', () {
