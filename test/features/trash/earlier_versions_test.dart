@@ -24,6 +24,8 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../helpers/slow_disk.dart';
+
 void main() {
   late Directory tmp;
   late Uint8List pdf;
@@ -333,6 +335,30 @@ void main() {
       );
       expect(versions.all, kept);
     }
+  });
+
+  test('nor when it fails long after Undo would be gone', () async {
+    final s = await import();
+    for (var i = 0; i < EarlierVersions.maxPerScore; i++) {
+      await versions.keep(s, ink: const {}, marks: const {}, pdf: pdf);
+    }
+    final kept = [...versions.all];
+    final disk = SlowDisk('${s.id}.pdf');
+    final writing = expectLater(
+      disk.run(
+        () => rewritePages(s, [
+          (source: 'self', page: 1, quarterTurns: 0),
+        ], settle: const Duration(milliseconds: 1)),
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+    await disk.reached;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    // Another score's is over the limits meanwhile.
+    versions.trim();
+    disk.fail();
+    await writing;
+    expect(versions.all, kept);
   });
 
   test('Undo does not lose an older version to the limit', () async {

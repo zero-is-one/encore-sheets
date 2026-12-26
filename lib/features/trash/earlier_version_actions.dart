@@ -43,10 +43,10 @@ const _pageIds = 'pageIds';
 const _openers = 'openers';
 
 /// Keeps [score] in the Trash as it is now, before its PDF is rewritten:
-/// the PDF with its ink and marks, and its pieces'. See [EarlierVersions.keep] for [settle].
+/// the PDF with its ink and marks, and its pieces'. See [EarlierVersions.keep] for [pending].
 Future<EarlierVersion> keepEarlierVersion(
   Score score, {
-  Duration settle = Duration.zero,
+  bool pending = false,
 }) async {
   final path = Library.pathOf(score);
   final ids = await PageIds.now(score);
@@ -70,7 +70,7 @@ Future<EarlierVersion> keepEarlierVersion(
       },
       _openers: openersOf({score.uid, for (final i in pieces) i.uid}),
     },
-    settle: settle,
+    pending: pending,
   );
 }
 
@@ -119,17 +119,23 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
   letGoOfInk(score);
   // The limits wait until [v] is back: it may be the one over them.
   // A PDF that's gone missing can't be kept, but can be put back.
+  const settle = Duration(minutes: 1);
   final replaced = Library.isMissing(score)
       ? null
-      : await keepEarlierVersion(score, settle: const Duration(minutes: 1));
+      : await keepEarlierVersion(score, pending: true);
   try {
     await _putBack(library, score, content, v, revision);
   } on Object {
     // Nothing was replaced: a copy of what's there needn't push [v] out.
-    if (replaced != null && Library.revisionOf(score.id) == revision) {
-      EarlierVersions.shared.remove(replaced);
+    if (replaced != null) {
+      Library.revisionOf(score.id) == revision
+          ? EarlierVersions.shared.remove(replaced)
+          : EarlierVersions.shared.written(replaced, settle: settle);
     }
     rethrow;
+  }
+  if (replaced != null) {
+    EarlierVersions.shared.written(replaced, settle: settle);
   }
   if (await _removeSaved(v)) EarlierVersions.shared.trim();
   return true;

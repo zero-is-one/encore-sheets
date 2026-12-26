@@ -153,10 +153,9 @@ Future<EarlierVersion?> replaceScorePdf(
     adoptStrayPieces(now);
     final before = Library.isMissing(now)
         ? null
-        : await keepEarlierVersion(
-            now,
-            settle: undoToastDuration + const Duration(seconds: 1),
-          );
+        : await keepEarlierVersion(now, pending: true);
+    // Until Undo is gone.
+    final settle = undoToastDuration + const Duration(seconds: 1);
     final order = matchedPages(old: now.pages, pages: to.pages, shift: shift);
     var checked = false;
     try {
@@ -174,12 +173,14 @@ Future<EarlierVersion?> replaceScorePdf(
     } on Object {
       // Nothing was replaced: a copy of what's there needn't push out an
       // older version.
-      if (before != null &&
-          (!checked || Library.revisionOf(now.id) == revision)) {
-        EarlierVersions.shared.remove(before);
+      if (before != null) {
+        !checked || Library.revisionOf(now.id) == revision
+            ? EarlierVersions.shared.remove(before)
+            : EarlierVersions.shared.written(before, settle: settle);
       }
       rethrow;
     }
+    if (before != null) EarlierVersions.shared.written(before, settle: settle);
     PdfSources.shared.replaced(now.uid, to.source.copyWith(at: DateTime.now()));
     ScoreInk.of(now.id).remapPages(order);
     // Its pieces have marks of their own, in the Trash too.

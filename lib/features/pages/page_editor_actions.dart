@@ -104,8 +104,8 @@ Future<EarlierVersion> savePageEdits(
 
 /// Rewrites [score]'s PDF as [picks], and moves its ink, marks and
 /// audio's page turns to follow their pages. The score as it was goes to the Trash: returns that
-/// version, for Undo ([undoToEarlierVersion]). See [EarlierVersions.keep]
-/// for [settle]. The ink and marks of its pieces move too, those in the
+/// version, for Undo ([undoToEarlierVersion]). See
+/// [EarlierVersions.written] for [settle]. The ink and marks of its pieces move too, those in the
 /// Trash included. There must be a page left, and the score must be in the
 /// library: one in the Trash is only changed once it is recovered. The
 /// picks are of the PDF the score had at [revision] ([Library.revisionOf];
@@ -134,11 +134,7 @@ Future<EarlierVersion> rewritePages(
   live();
   adoptStrayPieces(now);
   letGoOfInk(now);
-  final before = await keepEarlierVersion(
-    now,
-    // It pushes out none until the pages are written.
-    settle: settle == Duration.zero ? const Duration(minutes: 1) : settle,
-  );
+  final before = await keepEarlierVersion(now, pending: true);
   // Inserted pages have no ink or marks of this score's.
   final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
   var checked = false;
@@ -156,12 +152,12 @@ Future<EarlierVersion> rewritePages(
   } on Object {
     // Nothing was replaced: a copy of what's there needn't push out an
     // older version.
-    if (!checked || Library.revisionOf(score.id) == from) {
-      EarlierVersions.shared.remove(before);
-    }
+    !checked || Library.revisionOf(score.id) == from
+        ? EarlierVersions.shared.remove(before)
+        : EarlierVersions.shared.written(before, settle: settle);
     rethrow;
   }
-  if (settle == Duration.zero) EarlierVersions.shared.trim();
+  EarlierVersions.shared.written(before, settle: settle);
   // Again, for what was begun while the PDF was written.
   letGoOfInk(now);
   final starts = {

@@ -18,6 +18,9 @@ final class SlowDisk extends IOOverrides {
 
   void go() => _go.complete();
 
+  /// Neither works, once it's tried.
+  void fail() => _go.completeError(const FileSystemException('No space left'));
+
   Future<T> run<T>(Future<T> Function() body) =>
       IOOverrides.runWithIOOverrides(body, this);
 
@@ -29,7 +32,11 @@ final class SlowDisk extends IOOverrides {
   bool _is(String path) => path.split(RegExp(r'[/\\]')).last == name;
 
   @override
-  File createFile(String path) => _SlowFile(super.createFile(path), this);
+  File createFile(String path) {
+    final file = super.createFile(path);
+    // The file itself, and what's written beside it.
+    return path.contains(name) ? _SlowFile(file, this) : file;
+  }
 }
 
 class _SlowFile implements File {
@@ -52,6 +59,20 @@ class _SlowFile implements File {
 
   @override
   Future<FileSystemEntity> delete({bool recursive = false}) => _file.delete();
+
+  @override
+  Future<int> length() => _file.length();
+
+  @override
+  Future<File> copy(String newPath) => _file.copy(newPath);
+
+  @override
+  Future<RandomAccessFile> open({FileMode mode = FileMode.read}) =>
+      _file.open(mode: mode);
+
+  @override
+  Stream<List<int>> openRead([int? start, int? end]) =>
+      _file.openRead(start, end);
 
   @override
   Future<Uint8List> readAsBytes() => _file.readAsBytes();

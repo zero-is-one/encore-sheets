@@ -117,6 +117,10 @@ class EarlierVersions extends ChangeNotifier {
   final Map<int, EarlierContent> _memory = {};
   Timer? _settling;
 
+  /// The ids of those kept for a PDF that isn't written yet: they push out no
+  /// others, as nothing may come of it, and aren't pushed out.
+  final Set<int> _pending = {};
+
   /// Newest first.
   List<EarlierVersion> get all => List.unmodifiable(_all);
 
@@ -174,15 +178,15 @@ class EarlierVersions extends ChangeNotifier {
   }
 
   /// Keeps [s] as it is now: its PDF (copied from [file], or [pdf]) with
-  /// its [ink] and [marks]. The limits are applied after [settle], so an
-  /// edit that's undone meanwhile hasn't pushed out an older version.
+  /// its [ink] and [marks]. When it's [pending], the PDF that replaces it is
+  /// still to be written: it counts for the limits once [written] says so.
   Future<EarlierVersion> keep(
     Score s, {
     required Map<String, Object?> ink,
     required Map<String, Object?> marks,
     File? file,
     Uint8List? pdf,
-    Duration settle = Duration.zero,
+    bool pending = false,
   }) async {
     final now = DateTime.now();
     var id = now.microsecondsSinceEpoch;
@@ -226,14 +230,19 @@ class EarlierVersions extends ChangeNotifier {
       _memory[id] = (pdf: bytes, ink: ink, marks: marks);
     }
     _all.insert(0, kept);
-    _settling?.cancel();
-    if (settle == Duration.zero) {
-      trim();
-    } else {
-      _settling = Timer(settle, trim);
-    }
+    pending ? _pending.add(id) : trim();
     notifyListeners();
     return kept;
+  }
+
+  /// The PDF that pending [v] made way for is there. The limits are applied
+  /// after [settle], so an edit that's undone meanwhile hasn't pushed out an
+  /// older version.
+  void written(EarlierVersion v, {Duration settle = Duration.zero}) {
+    _pending.remove(v.id);
+    if (settle == Duration.zero) return trim();
+    _settling?.cancel();
+    _settling = Timer(settle, trim);
   }
 
   /// What [v] holds. Throws when its files are gone.
@@ -303,7 +312,7 @@ class EarlierVersions extends ChangeNotifier {
     }
   }
 
-  /// Erases what's beyond [maxPerScore] and [bytes].
+  /// Erases what's beyond [maxPerScore] and [bytes], the pending aside.
   void trim({int bytes = maxBytes}) {
     _settling?.cancel();
     final seen = <String, int>{};
@@ -311,6 +320,7 @@ class EarlierVersions extends ChangeNotifier {
     final spare = <EarlierVersion>[];
     var size = 0;
     for (final v in _all) {
+      if (_pending.contains(v.id)) continue;
       final n = seen[v.uid] = (seen[v.uid] ?? 0) + 1;
       if (n > maxPerScore) {
         over.add(v);
@@ -333,6 +343,7 @@ class EarlierVersions extends ChangeNotifier {
     _all.removeWhere((v) => ids.contains(v.id));
     for (final id in ids) {
       _memory.remove(id);
+      _pending.remove(id);
       if (_dir == null) continue;
       for (final ending in ['.json', '.marks.json', '.pdf']) {
         _delete(_file(id, ending));
