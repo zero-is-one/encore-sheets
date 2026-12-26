@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/library/earlier_versions.dart';
@@ -20,7 +19,6 @@ import '../../core/widgets/missing_pdf_notice.dart';
 import '../../core/widgets/score_document.dart';
 import '../import/job/import_report.dart';
 import '../import/paper/widgets/paper_dialog.dart';
-import '../reader/marks/page_markings.dart';
 import '../reader/settings/pages/ask_passcode.dart';
 import '../reader/settings/restrictions.dart';
 import '../reader/widgets/pdf_open_failed_notice.dart';
@@ -33,6 +31,7 @@ import 'page_editor_model.dart';
 import 'widgets/escape_leaves.dart';
 import 'widgets/floating_toast.dart';
 import 'widgets/insert_pages_menu.dart';
+import 'widgets/marked_page.dart';
 import 'widgets/page_action_bar.dart';
 import 'widgets/page_editor_header.dart';
 import 'widgets/page_grid.dart';
@@ -106,7 +105,7 @@ class PageEditorScreen extends StatelessWidget {
                         score: score,
                         pageCount: document.pages.length,
                         aspectOf: (page) => pageAspect(document, page - 1),
-                        thumb: (context, page) => _MarkedPage(
+                        thumb: (context, page) => MarkedPage(
                           score: score,
                           document: document,
                           pageNumber: page,
@@ -163,9 +162,8 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     if (!_inHand) _leaveSoon();
     if (_inHand && widget.writes) {
       _draft = PageDraft(widget.score, _model, _files, _sources);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_draft?.offer(context, _dialogs));
-      });
+      _checking = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offerDraft());
     }
     Restrictions.shared.addListener(_locksChanged);
     UnsavedWork.savers.add(_saveNow);
@@ -174,6 +172,16 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   /// The editor's own dialogs. An arriving file's may be over it as well,
   /// and stays when the editor closes.
   final _dialogs = OwnDialogs();
+
+  /// Looking for pages left unsaved last time, and asking about them: no
+  /// edits until then, as these would take their place.
+  bool _checking = false;
+
+  Future<void> _offerDraft() async {
+    if (!mounted) return;
+    await _draft?.offer(context, _dialogs);
+    if (mounted) setState(() => _checking = false);
+  }
 
   /// The pages as they are now, should the system end the app.
   PageDraft? _draft;
@@ -452,16 +460,21 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                     insertOpen: _insertOpen,
                     onBack: _done,
                     onUndo: _model.canUndo ? _stepBack : null,
-                    onInsert: () => setState(() => _insertOpen = !_insertOpen),
+                    onInsert: () => setState(
+                      () => _insertOpen = !_insertOpen && !_checking,
+                    ),
                     onDone: _done,
                   ),
                   Expanded(
-                    child: PageGrid(
-                      model: _model,
-                      thumb: widget.thumb,
-                      aspectOf: widget.aspectOf,
-                      bottomInset: count > 0 ? 72 : 0,
-                      onInsert: () => setState(() => _insertOpen = true),
+                    child: IgnorePointer(
+                      ignoring: _checking,
+                      child: PageGrid(
+                        model: _model,
+                        thumb: widget.thumb,
+                        aspectOf: widget.aspectOf,
+                        bottomInset: count > 0 ? 72 : 0,
+                        onInsert: () => setState(() => _insertOpen = true),
+                      ),
                     ),
                   ),
                 ],
@@ -530,30 +543,4 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       ),
     );
   }
-}
-
-/// Page [pageNumber] (1-based) of the score's PDF with its markings.
-class _MarkedPage extends StatelessWidget {
-  const _MarkedPage({
-    required this.score,
-    required this.document,
-    required this.pageNumber,
-  });
-
-  final Score score;
-  final PdfDocument document;
-  final int pageNumber;
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      PdfPageView(
-        document: document,
-        pageNumber: pageNumber,
-        decoration: const BoxDecoration(color: Colors.white),
-      ),
-      PageMarkings(scoreId: score.id, document: document, page: pageNumber - 1),
-    ],
-  );
 }

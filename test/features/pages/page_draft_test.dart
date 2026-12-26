@@ -56,7 +56,11 @@ void main() {
     }
   }
 
-  Future<void> open(WidgetTester tester, {bool Function()? until}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    bool Function()? until,
+    Future<void> Function()? atOnce,
+  }) async {
     final score = Library.shared.scores.firstWhere((s) => s.title == 'Open');
     await tester.pumpWidget(
       LocalizedApp(
@@ -69,6 +73,7 @@ void main() {
         ),
       ),
     );
+    await atOnce?.call();
     await settle(tester, until);
   }
 
@@ -177,6 +182,33 @@ void main() {
     expect(pages(), 4);
     await finish(tester);
     expect(kept(), isFalse);
+  });
+
+  testWidgets('no page can be changed before they are offered', (tester) async {
+    await endedHalfWay(tester);
+    await open(
+      tester,
+      until: () => offer.evaluate().isNotEmpty,
+      atOnce: () async {
+        await tester.pump();
+        await tester.tap(find.text('pdf 1'), warnIfMissed: false);
+        await tester.pump();
+        final delete = find.text('Delete');
+        if (delete.evaluate().isNotEmpty) await tester.tap(delete);
+        await tester.tap(find.text('Insert pages').first);
+        await tester.pump();
+        expect(find.text('Blank pages…'), findsNothing);
+      },
+    );
+    expect(offer, findsOneWidget);
+    await tester.tap(find.text('Discard'));
+    await settle(tester);
+    await tester.tap(find.text('pdf 1'));
+    await tester.pump();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('pdf 1'), findsNothing);
+    await finish(tester);
   });
 
   testWidgets('Discard forgets them', (tester) async {
