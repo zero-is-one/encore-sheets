@@ -142,12 +142,14 @@ Future<EarlierVersion?> replaceScorePdf(
   NewPdf to, {
   int shift = 0,
 }) async {
-  final now = Library.shared.liveScore(score.id);
+  final library = Library.shared;
+  final now = library.liveScore(score.id);
   if (now == null) throw StateError('The score is gone');
   if (!pagesInHand.add(now.id)) {
     throw StateError('Its pages are being changed');
   }
   try {
+    final revision = Library.revisionOf(now.id);
     adoptStrayPieces(now);
     final before = Library.isMissing(now)
         ? null
@@ -155,14 +157,25 @@ Future<EarlierVersion?> replaceScorePdf(
             now,
             settle: undoToastDuration + const Duration(seconds: 1),
           );
-    final revision = Library.revisionOf(now.id);
     final order = matchedPages(old: now.pages, pages: to.pages, shift: shift);
+    var checked = false;
     try {
-      await Library.shared.replacePdf(now, to.bytes, order: order);
+      await library.replacePdf(
+        now,
+        to.bytes,
+        order: order,
+        check: () {
+          if (Library.revisionOf(now.id) != revision) {
+            throw const PagesChanged();
+          }
+          checked = true;
+        },
+      );
     } on Object {
       // Nothing was replaced: a copy of what's there needn't push out an
       // older version.
-      if (before != null && Library.revisionOf(now.id) == revision) {
+      if (before != null &&
+          (!checked || Library.revisionOf(now.id) == revision)) {
         EarlierVersions.shared.remove(before);
       }
       rethrow;

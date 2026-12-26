@@ -9,6 +9,7 @@ import '../../core/library/pdf_sources.dart';
 import '../../core/models/score.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/storage/save_trouble.dart';
+import '../pages/page_editor_actions.dart' show PagesChanged;
 import '../reader/annotation/annotation_session.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
@@ -109,10 +110,11 @@ Score? scoreOfVersion(EarlierVersion v) {
 /// Puts [v] back in its score. What it replaces goes to the Trash the same
 /// way, so this can be reversed. False when the score isn't in the library.
 Future<bool> restoreEarlierVersion(EarlierVersion v) async {
+  final library = Library.shared;
   final score = scoreOfVersion(v);
   if (score == null) return false;
-  final content = await EarlierVersions.shared.read(v);
   final revision = Library.revisionOf(score.id);
+  final content = await EarlierVersions.shared.read(v);
   // Kept with what's replaced.
   letGoOfInk(score);
   // The limits wait until [v] is back: it may be the one over them.
@@ -121,7 +123,7 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
       ? null
       : await keepEarlierVersion(score, settle: const Duration(minutes: 1));
   try {
-    await _putBack(score, content, v);
+    await _putBack(library, score, content, v, revision);
   } on Object {
     // Nothing was replaced: a copy of what's there needn't push [v] out.
     if (replaced != null && Library.revisionOf(score.id) == revision) {
@@ -136,9 +138,12 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
 /// Undoes the page edit that [v] was kept for, leaving nothing in the
 /// Trash. False when the score isn't in the library.
 Future<bool> undoToEarlierVersion(EarlierVersion v) async {
+  final library = Library.shared;
   final score = scoreOfVersion(v);
   if (score == null) return false;
-  await _putBack(score, await EarlierVersions.shared.read(v), v);
+  final revision = Library.revisionOf(score.id);
+  final content = await EarlierVersions.shared.read(v);
+  await _putBack(library, score, content, v, revision);
   await _removeSaved(v);
   return true;
 }
@@ -152,17 +157,22 @@ Future<bool> _removeSaved(EarlierVersion v) async {
   return true;
 }
 
+/// Throws [PagesChanged] when a sync brought another PDF since [revision].
 Future<void> _putBack(
+  Library library,
   Score score,
   EarlierContent content,
   EarlierVersion version,
+  int revision,
 ) async {
-  final library = Library.shared;
   final changedAt = version.changedAt;
   await library.replacePdf(
     score,
     content.pdf,
     pageIds: (content.marks[_pageIds] as List?)?.cast(),
+    check: () {
+      if (Library.revisionOf(score.id) != revision) throw const PagesChanged();
+    },
   );
   PdfSources.shared.replaced(score.uid, version.source);
   letGoOfInk(score);

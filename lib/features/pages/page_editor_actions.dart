@@ -210,17 +210,18 @@ Future<Score> extractPages(
 ) async {
   final others = _only(sources, model.selectedPicks);
   _checkPages(score.id, revision, others);
+  final library = Library.shared;
   final bytes = await assemblePdf(score, model.selectedPicks, files: files);
   _checkPages(score.id, revision, others);
   final title = model.extractName;
-  final made = await Library.shared.importPdf(
+  final made = await library.importPdf(
     bytes,
     fileName: '$title.pdf',
     title: title,
     // In the same libraries, also when all are showing.
-    libraries: Library.shared.liveScore(score.id)?.libraries ?? const [],
+    libraries: library.liveScore(score.id)?.libraries ?? const [],
   );
-  Library.shared.update(
+  library.update(
     made.copyWith(
       composer: score.composer,
       era: score.era,
