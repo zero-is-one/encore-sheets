@@ -56,6 +56,8 @@ Set<String> renameScore(Snapshot s, String from, String to) {
     }
   }
   if (s.goneScores.remove(from) case final at?) s.goneScores[to] = at;
+  if (s.bookOf.remove(from) case final book?) s.bookOf[to] = book;
+  s.bookOf.updateAll((_, book) => book == from ? to : book);
   for (final g in s.setlists.values.toList()) {
     final entries = g.entries;
     if (!entries.any((x) => x['u'] == from)) continue;

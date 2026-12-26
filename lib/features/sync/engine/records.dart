@@ -28,6 +28,9 @@ String removalsKey(String uid) => 'removals/$uid';
 /// missing: it's still the same score.
 const _pdf = 'pdf', _track = 'track';
 
+/// Where a piece's row keeps which book it's from, also once it's erased.
+const _book = 'of';
+
 int millisOf(DateTime at) => at.toUtc().millisecondsSinceEpoch;
 DateTime dateOf(int millis) =>
     DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true);
@@ -237,6 +240,9 @@ class _Dating {
     for (final uid in gone.keys.toList()) {
       final key = keyOf(uid);
       final kept = trashed(uid)?.records;
+      final book = snap.trashed[uid]?.parent ?? '';
+      final of = book.isNotEmpty ? book : rows?[key]?[_book];
+      if (of is String) snap.bookOf[uid] = of;
       if (rows == null) continue;
       if (only != null && !only!.contains(uid)) continue;
       final old = recordsFromJson(rows![key]) ?? const <String, ItemRecord>{};
@@ -252,7 +258,7 @@ class _Dating {
         key,
         {...?kept, existsItem: ItemRecord(fp: '', at: at)},
         old,
-        {_pdf: ?rows![key]?[_pdf], _track: ?rows![key]?[_track]},
+        {_pdf: ?rows![key]?[_pdf], _track: ?rows![key]?[_track], _book: ?of},
       );
     }
   }
@@ -270,14 +276,16 @@ class _Dating {
     if (old != null &&
         sameRecords(records, old) &&
         sameFile(_pdf) &&
-        sameFile(_track)) {
+        sameFile(_track) &&
+        row?[_book] == files[_book]) {
       return;
     }
     changed[key] = {...recordsToJson(records), ...files};
   }
 }
 
-/// Which files [s] has or is missing, as a row keeps them.
+/// Which files [s] has or is missing and the book it's from, as a row keeps
+/// them.
 Map<String, Object?> _filesOf(SideScore s) {
   FileRef? file(ScoreSection section, String name) {
     final d = s.sections[section]?.data;
@@ -287,6 +295,7 @@ Map<String, Object?> _filesOf(SideScore s) {
   return {
     _pdf: ?file(ScoreSection.document, 'pdf')?.toJson(),
     _track: ?file(ScoreSection.audio, 'file')?.toJson(),
+    if (s.isItem) _book: s.parent,
   };
 }
 
@@ -353,6 +362,7 @@ RowChanges landing(
       else ...{
         _pdf: ?row?[_pdf],
         _track: ?row?[_track],
+        _book: ?row?[_book],
       },
     };
   }

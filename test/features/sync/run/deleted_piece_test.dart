@@ -63,10 +63,15 @@ void main() {
     await bookIsBack();
   });
 
-  for (final alone in [true, false]) {
+  for (final (alone, erased) in [
+    (true, false),
+    (false, false),
+    (true, true),
+    (false, true),
+  ]) {
     test(
       'deleted on one device, and its book on another${alone ? '' : ' and '
-                'then there too'}',
+                'then there too'}${erased ? ', out of the Trash' : ''}',
       () async {
         await shared();
         await d.on('a');
@@ -82,6 +87,7 @@ void main() {
           await wait();
         }
         final aria = d.lib.trash.last.deletedAt;
+        if (erased) d.lib.emptyTrash();
         await d.sync();
         final again = (await d.sync()).preview!.there.toJson();
         expect(again.containsKey('deleted'), isFalse);

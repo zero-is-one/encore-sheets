@@ -109,10 +109,9 @@ extension on Planner {
   /// was deleted by itself: it stays that if the book comes back.
   void _deletedByThemselves() {
     if (_source != null || !options.delete) return;
-    final trashed = {...there.trashed, ...here.trashed};
     for (final uid in here.goneScores.keys) {
-      final parent = trashed[uid]?.parent ?? '';
-      if (parent.isEmpty || !there.goneScores.containsKey(uid)) continue;
+      final parent = here.bookOf[uid] ?? there.bookOf[uid];
+      if (parent == null || !there.goneScores.containsKey(uid)) continue;
       bool itself(SyncSide side) =>
           _snap(side).goneScores[uid] != _snap(side).goneScores[parent];
       for (final side in SyncSide.values) {
