@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/library/file_hash.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
@@ -30,6 +31,10 @@ void main() {
   final at = DateTime.utc(2026, 5);
   final pdf = Uint8List.fromList(List.generate(2000, (i) => i % 251));
 
+  /// The PDF of score [name].
+  Uint8List pdfOf(String name) =>
+      Uint8List.fromList([...pdf, ...name.codeUnits]);
+
   PutScore incoming(String name, {bool marked = true}) => PutScore(
     SideScore(
       uid: 'uid-$name',
@@ -39,7 +44,10 @@ void main() {
           at: at,
           data: {
             'pages': 1,
-            'pdf': FileRef(hash: name, size: 2000).toJson(),
+            'pdf': FileRef(
+              hash: hashBytes(pdfOf(name)),
+              size: 2000 + name.length,
+            ).toJson(),
           },
         ),
         ScoreSection.details: SectionValue(
@@ -75,10 +83,15 @@ void main() {
   );
 
   Future<int> sync(List<PutScore> puts, {String? failsAt}) {
-    final file = File('${tmp.path}/in.pdf')..writeAsBytesSync(pdf);
+    final files = {
+      for (final p in puts)
+        hashBytes(pdfOf(p.score.title)): p.score.title == failsAt
+            ? null
+            : (File('${tmp.path}/${p.score.title}.pdf')
+                ..writeAsBytesSync(pdfOf(p.score.title))),
+    };
     return LocalApplier(
-      files: (h) =>
-          h == failsAt ? throw const FileSystemException('full') : file,
+      files: (h) => files[h] ?? (throw const FileSystemException('full')),
       fingerprints: LocalSide().fingerprints,
     ).apply(SidePlan()..ops.addAll(puts));
   }

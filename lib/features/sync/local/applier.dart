@@ -41,6 +41,7 @@ import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
 import '../run/staging.dart';
+import '../run/sync_peer.dart' show SyncConflict;
 import 'fingerprints.dart';
 import 'local_side.dart';
 import 'score_sections.dart';

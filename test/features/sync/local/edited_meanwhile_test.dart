@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/library/file_hash.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
@@ -39,6 +40,8 @@ void main() {
   final at = DateTime.now().toUtc().subtract(const Duration(hours: 1));
   Uint8List pdf(int seed) =>
       Uint8List.fromList(List.generate(2000, (i) => i % seed));
+
+  final incoming = FileRef(hash: hashBytes(pdf(99)), size: 2000);
 
   Future<Score> import(int seed) => Library.shared.importPdf(
     pdf(seed),
@@ -93,7 +96,7 @@ void main() {
                 sections: {
                   ScoreSection.document: value({
                     'pages': 1,
-                    'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
+                    'pdf': incoming.toJson(),
                   }),
                 },
               ),
@@ -218,10 +221,7 @@ void main() {
     order: order,
   );
 
-  SectionValue document() => value({
-    'pages': 1,
-    'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
-  });
+  SectionValue document() => value({'pages': 1, 'pdf': incoming.toJson()});
 
   test('a take recorded while a track comes is kept', () async {
     final s = await import(251);
@@ -231,7 +231,11 @@ void main() {
           ScoreSection.audio: value({
             'name': 'Track',
             'ms': 2,
-            'file': const FileRef(hash: 'new', size: 2000, ext: 'm4a').toJson(),
+            'file': FileRef(
+              hash: incoming.hash,
+              size: 2000,
+              ext: 'm4a',
+            ).toJson(),
           }),
         }),
       ],
@@ -281,7 +285,7 @@ void main() {
               }),
               ScoreSection.document: value({
                 'pages': 4,
-                'pdf': const FileRef(hash: 'new', size: 2000).toJson(),
+                'pdf': incoming.toJson(),
               }),
               ScoreSection.annotations: value(ink(0.1)),
             },

@@ -148,7 +148,8 @@ extension on LocalApplier {
   }
 
   /// Puts the file [ref] at library path [rel]. False when it isn't
-  /// available.
+  /// available. Throws [SyncConflict] when it's to come from a file of this
+  /// library that was edited since the sync read it.
   Future<bool> _place(FileRef ref, String rel) async {
     final target = AppStorage.file(rel);
     if (target.existsSync() && (await fingerprints.of(rel))?.hash == ref.hash) {
@@ -159,7 +160,13 @@ extension on LocalApplier {
     await target.parent.create(recursive: true);
     final tmp = File('${target.path}.sync');
     Library.filesReplacing?.call();
+    // What was received was checked as it arrived.
+    final checked = Staging.has(source);
     await _bring(source, tmp, once: _needed[ref.hash] == 1);
+    if (!checked && await hashFile(tmp) != ref.hash) {
+      await tmp.delete();
+      throw const SyncConflict(edited: true);
+    }
     await _setAside(rel, target);
     if (target.existsSync()) await _deleteOpen(target);
     await tmp.rename(target.path);
