@@ -9,7 +9,9 @@ import 'package:encore_sheets/features/reader/annotation/stamps/stamp_draft.dart
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_maker.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/styled_text.dart';
 import 'package:encore_sheets/features/reader/browse/batch_edit_panel.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
+import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -292,6 +294,46 @@ void main() {
         find.descendant(of: panel, matching: find.textContaining('Recital')),
         findsOneWidget,
       );
+      await closeReader(tester);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+    testWidgets("a pedal's button opens no score over a first tag still being "
+        'typed', (tester) async {
+      final [here, there] = sampleScores.take(2).toList();
+      ScoreMarks.of(here.id).buttons
+        ..clear()
+        ..add(
+          PageButton(
+            page: 0,
+            at: const Offset(0.5, 0.5),
+            label: 'On',
+            action: ButtonAction.openScore,
+            value: Library.shared.byId(there.id).uid,
+          ),
+        );
+      addTearDown(() => ScoreMarks.forget(here.id));
+      const press = [0xB0, 22, 127];
+      MidiHub.shared.bind(
+        ReaderAction.nextButton,
+        MidiMessage.fromBytes(press),
+      );
+      await type(tester);
+      MidiHub.shared.receive((bytes: press, device: 'Pedal'));
+      await settleReader(tester);
+      expect(openScore(tester), here.id);
+      expect(
+        find.descendant(of: panel, matching: find.textContaining('Recital')),
+        findsOneWidget,
+      );
+
+      // With them done, it opens.
+      final cancel = find.descendant(of: panel, matching: find.text('Cancel'));
+      await tester.ensureVisible(cancel);
+      await settleReader(tester);
+      await tap(tester, cancel);
+      MidiHub.shared.receive((bytes: press, device: 'Pedal'));
+      await settleReader(tester);
+      expect(openScore(tester), there.id);
       await closeReader(tester);
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 

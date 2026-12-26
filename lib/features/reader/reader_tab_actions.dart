@@ -84,7 +84,7 @@ extension _TabActions on _ReaderScreenState {
     final score = tab.score;
     if (score == null) return go();
     TabDocuments.shared.ready(score, () {
-      if (mounted && _inFront) go();
+      if (mounted && _mayLeave) go();
     });
   }
 
@@ -128,7 +128,7 @@ extension _TabActions on _ReaderScreenState {
   /// Opens [score] in a new tab once its PDF is open.
   void _openTab(Score score, {Setlist? setlist, int? slot, int? page}) =>
       TabDocuments.shared.ready(score, () {
-        if (!mounted || !_inFront) return;
+        if (!mounted || !_mayLeave) return;
         _leaveTab();
         openInNewTab(context, score, setlist: setlist, slot: slot, page: page);
       });
