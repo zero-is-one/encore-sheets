@@ -22,6 +22,12 @@ mixin _InFront on State<ReaderScreen> {
 
   bool get _halfDone => UnsavedWork.unfinished.value.isNotEmpty;
 
+  /// Ends what's typed in the open popover, about to shut: that may make it
+  /// something half done, which stays.
+  void _endPopTyping() {
+    if (_onTop) UnsavedWork.endTyping();
+  }
+
   /// Asks about what's half done, which [then] would take away, and runs
   /// that once it may go. False when there's nothing to ask.
   bool _askFirst(VoidCallback then) {

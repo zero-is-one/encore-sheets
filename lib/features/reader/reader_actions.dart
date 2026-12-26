@@ -166,7 +166,10 @@ extension _Actions on _ReaderScreenState {
       _waitingTurns.add(a == ReaderAction.next ? 1 : -1);
       return;
     }
-    if (_pop != null && !_halfDone && _turnActions.contains(a)) _closePop();
+    if (_pop != null && _turnActions.contains(a)) {
+      _endPopTyping();
+      if (!_halfDone) _closePop();
+    }
     if (_turnActions.contains(a)) _closeNote();
     _runAction(a);
   }

@@ -393,6 +393,65 @@ void main() {
       await closeReader(tester);
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
+    for (final (what, action, value) in [
+      ('an Open score button for this score', ButtonAction.openScore, 'this:3'),
+      ('a Page button', ButtonAction.page, '3'),
+      ('a Last page button', ButtonAction.pieceEnd, ''),
+    ]) {
+      testWidgets('$what turns the page behind a first tag still being typed', (
+        tester,
+      ) async {
+        final here = sampleScores.first;
+        ScoreMarks.of(here.id).buttons
+          ..clear()
+          ..add(
+            PageButton(
+              page: 0,
+              at: const Offset(0.5, 0.5),
+              label: 'On',
+              action: action,
+              value: value.replaceFirst(
+                'this',
+                Library.shared.byId(here.id).uid,
+              ),
+            ),
+          );
+        addTearDown(() => ScoreMarks.forget(here.id));
+        const press = [0xB0, 22, 127];
+        MidiHub.shared.bind(
+          ReaderAction.nextButton,
+          MidiMessage.fromBytes(press),
+        );
+        await type(tester);
+        MidiHub.shared.receive((bytes: press, device: 'Pedal'));
+        await settleReader(tester);
+        expect(readerView(tester).page, isPositive);
+        expect(question, findsNothing);
+        expect(
+          find.descendant(of: panel, matching: find.textContaining('Recital')),
+          findsOneWidget,
+        );
+        await closeReader(tester);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+    }
+
+    testWidgets('a pedal turns the page behind a first tag still being typed', (
+      tester,
+    ) async {
+      const press = [0xB0, 23, 127];
+      MidiHub.shared.bind(ReaderAction.next, MidiMessage.fromBytes(press));
+      await type(tester);
+      MidiHub.shared.receive((bytes: press, device: 'Pedal'));
+      await settleReader(tester);
+      expect(readerView(tester).page, isPositive);
+      expect(question, findsNothing);
+      expect(
+        find.descendant(of: panel, matching: find.textContaining('Recital')),
+        findsOneWidget,
+      );
+      await closeReader(tester);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
     testWidgets('a leader waits for them, a link or file asks', (tester) async {
       await edit(tester);
       final there = sampleScores[1];

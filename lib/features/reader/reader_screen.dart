@@ -558,6 +558,7 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   void _goTo(int page, {bool keepPop = false, bool glide = false}) {
+    if (_pop != null && !keepPop) _endPopTyping();
     _jumped = !glide || (page - _page).abs() > 1;
     // The cover over a waiting turn is the whole reader's to take away.
     final waited = _pendingTurn != null;
