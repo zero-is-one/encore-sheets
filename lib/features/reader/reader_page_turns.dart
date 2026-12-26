@@ -8,7 +8,6 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   /// edited since it opened).
   Score get _score => Library.shared.tryById(_current.id) ?? _current;
 
-  @override
   int _page = 0;
 
   /// Half page view, half-way through a turn: the next page's top shows
@@ -287,7 +286,6 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   }) async {
     final revision = _pieceRevision;
     final page = _page;
-    _awaited = null;
     setState(() => _pendingTurn = target);
     final pieces = _pieces!;
     await pieces.ensureAvailable(target.piece);
@@ -310,7 +308,6 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   }
 
   void _turn(int dir, int count) {
-    _awaited = null;
     if (_pendingTurn != null) {
       _waitingTurns.add(dir);
       return;
@@ -476,7 +473,7 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   /// title, on [page] if given. False when there's none. Nothing opens
   /// with another screen in front (a MIDI pedal pressed there).
   bool _openInLibrary(int dir, {int? page, bool perform = false}) {
-    if (!_mayLeave) return true;
+    if (!_inFront) return true;
     final all = [...Library.shared.visibleScores];
     // The order the library lists them in.
     sortScores(all, ScoreSort.title);
