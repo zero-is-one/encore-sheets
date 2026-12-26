@@ -52,10 +52,10 @@ class _BookmarkEditorState extends State<BookmarkEditor> with ReopenAware {
 
   Bookmark get _b => widget.bookmark;
 
-  /// What the bookmark holds with the title as typed.
+  /// What the bookmark holds with the title as typed; [_was] as last saved.
   Object get _look =>
       (_title.text.trim(), _b.start, _b.end, _b.color, _b.ownItem, _b.item);
-  late final _was = _look;
+  late Object _was = _look;
 
   /// Done or Delete was tapped, or what was changed is being saved.
   bool _finished = false;
@@ -81,6 +81,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> with ReopenAware {
     if (_finished || _look == _was) return;
     _keepTitle();
     widget.onKeep();
+    _was = _look;
     unawaited(AppStorage.flush());
   }
 

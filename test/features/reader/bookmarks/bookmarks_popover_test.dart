@@ -214,6 +214,12 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.byType(BookmarkEditor), findsOneWidget);
+
+    // Changed back after that, it's saved as it is now.
+    await tester.enterText(find.byType(TextField), 'Exposition');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(saved, ['First theme', 'Exposition']);
   });
 
   testWidgets('a songbook is a wide index; title sort adds the rail', (
