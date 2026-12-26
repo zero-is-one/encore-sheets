@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/features/sync/run/sync_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -61,6 +62,43 @@ void main() {
     // Recovering the book there leaves it out as well.
     expect({for (final t in d.lib.trash) t.deletedAt}, hasLength(2));
     await bookIsBack();
+  });
+
+  test('elsewhere, seen in a preview, still comes back with its book from the '
+      'Trash here', () async {
+    await shared();
+    await d.on('a');
+    delete('Aria');
+    await wait();
+    delete('Piece 251');
+    await wait();
+    await d.on('b');
+    delete('Piece 251');
+    await wait();
+    await d.on('a');
+    await d.sync();
+
+    await d.on('b');
+    Future<SyncSession> look() async {
+      final s = SyncSession(d.folder(), Devices.usual);
+      addTearDown(s.dispose);
+      await s.prepare();
+      expect(s.failure, isNull);
+      return s;
+    }
+
+    final s = await look();
+    expect(s.preview!.changes, 0);
+    // A sync would tell.
+    expect(s.upToDate, isFalse);
+    await wait();
+    final book = d.lib.trash.firstWhere((t) => !t.score.isItem).score;
+    d.lib.recover(book.id);
+    expect(titles(), ['Aria', 'Piece 251', 'Waltz']);
+
+    delete('Piece 251');
+    await d.sync();
+    expect((await look()).upToDate, isTrue);
   });
 
   for (final (alone, erased) in [

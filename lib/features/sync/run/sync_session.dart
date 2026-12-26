@@ -160,10 +160,13 @@ class SyncSession extends ChangeNotifier {
   ).run();
 
   /// Keeps what this device learns when there's nothing to sync: no run
-  /// follows to do it.
+  /// follows to do it. When something was deleted changes what its Trash
+  /// brings back, so that waits for one ([mayFindMore]).
   Future<void> _landSame() async {
     final plan = full!;
-    if (plan.here.isEmpty && plan.there.isEmpty) await local.land(plan.here);
+    if (plan.here.isEmpty && plan.there.isEmpty && plan.here.deleted.isEmpty) {
+      await local.land(plan.here);
+    }
   }
 
   /// Leaves the changes in [items] out of the sync, or puts them back.
@@ -183,7 +186,10 @@ class SyncSession extends ChangeNotifier {
   /// Whether a run may do something even with no changes in the [preview]:
   /// import files dropped into the folder, put right what it says of its
   /// files, or tell when something was deleted.
-  bool get mayFindMore => peer.rereadForRun || _tells(preview);
+  bool get mayFindMore =>
+      peer.rereadForRun ||
+      _tells(preview) ||
+      (preview?.here.deleted.isNotEmpty ?? false);
 
   /// Whether the other side is written to though it has no changes in [plan].
   bool _tells(SyncPlan? plan) =>
