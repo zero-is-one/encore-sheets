@@ -3,7 +3,7 @@ import 'package:encore_sheets/core/widgets/app_toast.dart';
 import 'package:encore_sheets/core/widgets/score_cover.dart';
 import 'package:encore_sheets/features/setlists/compact_setlists.dart';
 import 'package:encore_sheets/features/setlists/setlist_editor_screen.dart';
-import 'package:encore_sheets/features/setlists/widgets/adding_line.dart';
+import 'package:encore_sheets/features/setlists/widgets/next_score_row.dart';
 import 'package:encore_sheets/features/setlists/widgets/order_row.dart';
 import 'package:encore_sheets/features/setlists/widgets/running_order_pane.dart';
 import 'package:encore_sheets/features/setlists/widgets/score_picker_pane.dart';
@@ -46,6 +46,20 @@ Future<List<SetlistEditorResult?>> _open(
 /// Opens (or closes) the Scores dropdown.
 Future<void> _toggleScores(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('add-scores')));
+  await tester.pumpAndSettle();
+}
+
+/// Drags from [from] by [by] in small steps, as a finger goes: what's
+/// dragged must not jump back and forth.
+Future<void> _drag(WidgetTester tester, Offset from, double by) async {
+  final g = await tester.startGesture(from);
+  await tester.pump(const Duration(milliseconds: 20));
+  for (var moved = 0.0; moved.abs() < by.abs(); moved += by.sign * 4) {
+    await g.moveBy(Offset(0, by.sign * 4));
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  await tester.pump(const Duration(milliseconds: 300));
+  await g.up();
   await tester.pumpAndSettle();
 }
 
@@ -104,7 +118,12 @@ void main() {
       expect(find.text('Untitled setlist'), findsOneWidget);
       expect(_count('0 pieces'), findsOneWidget);
 
+      expect(_inOrder('Your first score goes here'), findsOneWidget);
+      expect(find.text('Hide scores'), findsOneWidget);
+      expect(find.text('Add scores'), findsNothing);
+
       await _tapInList(tester, const ValueKey('add-1'));
+      expect(_inOrder('Next score goes here'), findsOneWidget);
       expect(_count('1 piece'), findsOneWidget);
       expect(_inOrder('Minuet in G Major'), findsOneWidget);
       expect(find.text('1 piece · 4 pp'), findsOneWidget);
@@ -199,34 +218,33 @@ void main() {
     await tester.pump(undoToastDuration);
   });
 
-  testWidgets('scores go in at the line; tapping a piece leaves it there', (
-    tester,
-  ) async {
-    final results = await _open(tester, setlist: _grade3);
-    expect(find.byType(AddingLine), findsNothing);
-    await _toggleScores(tester);
-    await tester.tap(find.byTooltip('Add at the top'));
-    await tester.pumpAndSettle();
-    await tester.tap(_inOrder(scoreById(8).title));
-    await tester.pumpAndSettle();
-    await _tapInList(tester, const ValueKey('add-2'));
-    await _tapInList(tester, const ValueKey('add-3'));
-    expect(await _played(tester, results), [2, 3, 1, 7, 8, 9]);
-  });
+  testWidgets(
+    "scores go in at the next score's row; tapping a piece leaves it there",
+    (tester) async {
+      final results = await _open(tester, setlist: _grade3);
+      expect(find.byType(NextScoreRow), findsNothing);
+      await _toggleScores(tester);
+      await tester.tap(find.byTooltip('Add at the top'));
+      await tester.pumpAndSettle();
+      await tester.tap(_inOrder(scoreById(8).title));
+      await tester.pumpAndSettle();
+      await _tapInList(tester, const ValueKey('add-2'));
+      await _tapInList(tester, const ValueKey('add-3'));
+      expect(await _played(tester, results), [2, 3, 1, 7, 8, 9]);
+    },
+  );
 
-  testWidgets('the line drags to a new place', (tester) async {
+  testWidgets("the next score's row drags to a new place", (tester) async {
     final results = await _open(tester, setlist: _grade3);
     await _toggleScores(tester);
-    final from = tester.getCenter(find.text('Adding here'));
-    final to = tester.getCenter(_inOrder(scoreById(7).title));
-    final drag = await tester.startGesture(from);
-    await tester.pump(const Duration(milliseconds: 20));
-    await drag.moveBy(const Offset(0, -20));
-    await tester.pump(const Duration(milliseconds: 300));
-    await drag.moveTo(Offset(from.dx, to.dy - 10));
-    await tester.pump(const Duration(milliseconds: 300));
-    await drag.up();
-    await tester.pumpAndSettle();
+    // Up past three pieces, down past one, up again.
+    for (final rows in [-3, 1, -1]) {
+      await _drag(
+        tester,
+        tester.getCenter(find.text('Next score goes here')),
+        82.0 * rows,
+      );
+    }
     await _tapInList(tester, const ValueKey('add-2'));
     expect(await _played(tester, results), [1, 2, 7, 8, 9]);
   });
@@ -284,28 +302,21 @@ void main() {
     expect(position().pixels, 82 * 20);
   });
 
-  testWidgets('in compact view the line and the pieces drag', (tester) async {
+  testWidgets('in compact view the next score and the pieces drag', (
+    tester,
+  ) async {
     compactSetlists.value = true;
     final results = await _open(tester, setlist: _grade3);
     await _toggleScores(tester);
-    // In small steps, as a finger goes: it must not jump back and forth.
-    Future<void> drag(Offset from, double by) async {
-      final g = await tester.startGesture(from);
-      await tester.pump(const Duration(milliseconds: 20));
-      for (var moved = 0.0; moved.abs() < by.abs(); moved += by.sign * 4) {
-        await g.moveBy(Offset(0, by.sign * 4));
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      await tester.pump(const Duration(milliseconds: 300));
-      await g.up();
-      await tester.pumpAndSettle();
-    }
-
     // Up past three pieces, to under the first.
-    await drag(tester.getCenter(find.text('Adding here')), -46.0 * 3);
+    await _drag(
+      tester,
+      tester.getCenter(find.text('Next score goes here')),
+      -46.0 * 3,
+    );
     await _tapInList(tester, const ValueKey('add-2'));
     // The last piece, up over one.
-    await drag(tester.getCenter(find.byType(OrderGrip).last), -46);
+    await _drag(tester, tester.getCenter(find.byType(OrderGrip).last), -46);
     expect(await _played(tester, results), [1, 2, 7, 9, 8]);
   });
 
@@ -376,21 +387,22 @@ void main() {
     expect(await _played(tester, results), [1, 10, 7, 8, 9]);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('Alt+Up moves the line when no piece is selected; Esc closes', (
-    tester,
-  ) async {
-    final results = await _open(tester, setlist: _grade3);
-    await _toggleScores(tester);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
-    await tester.pumpAndSettle();
-    await _tapInList(tester, const ValueKey('add-2'));
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    expect(find.byType(ScorePickerPane), findsNothing);
-    expect(await _played(tester, results), [1, 7, 8, 2, 9]);
-  });
+  testWidgets(
+    'Alt+Up moves where the next goes when no piece is selected; Esc closes',
+    (tester) async {
+      final results = await _open(tester, setlist: _grade3);
+      await _toggleScores(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.pumpAndSettle();
+      await _tapInList(tester, const ValueKey('add-2'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(ScorePickerPane), findsNothing);
+      expect(await _played(tester, results), [1, 7, 8, 2, 9]);
+    },
+  );
 
   testWidgets('Sort rearranges the order once, with Undo', (tester) async {
     final results = await _open(tester, setlist: _grade3);
@@ -510,6 +522,29 @@ void main() {
     expect(_count('4 pieces'), findsOneWidget);
   });
 
+  testWidgets('a new setlist on a phone says to tap a score', (tester) async {
+    await _open(tester, size: const Size(390, 800));
+    expect(find.text('Tap a score to make it piece 1'), findsOneWidget);
+    expect(find.byTooltip('Add at the top'), findsNothing);
+    await _toggleScores(tester);
+    expect(find.textContaining('No pieces yet'), findsOneWidget);
+  });
+
+  testWidgets('beside the list on a tablet, the next score\'s row fits', (
+    tester,
+  ) async {
+    await _open(tester, setlist: _grade3, size: const Size(820, 1180));
+    await _toggleScores(tester);
+    expect(_inOrder('Next score goes here'), findsOneWidget);
+    expect(tester.getSize(find.byType(NextScoreRow)).height, OrderRow.height);
+    await tester.tap(find.byTooltip('Compact view'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.byType(NextScoreRow)).height,
+      OrderRow.compactHeight,
+    );
+  });
+
   testWidgets('narrow windows: the dropdown covers the order', (tester) async {
     final results = await _open(
       tester,
@@ -517,11 +552,11 @@ void main() {
       size: const Size(700, 1100),
     );
     await _toggleScores(tester);
-    expect(find.byType(AddingLine), findsNothing);
-    expect(find.text('Adding at the bottom'), findsOneWidget);
+    expect(find.byType(NextScoreRow), findsNothing);
+    expect(find.text('Next score goes at the bottom'), findsOneWidget);
     await tester.tap(find.byTooltip('Add at the top'));
     await tester.pumpAndSettle();
-    expect(find.text('Adding at the top'), findsOneWidget);
+    expect(find.text('Next score goes at the top'), findsOneWidget);
     await _tapInList(tester, const ValueKey('add-2'));
     expect(find.text('Added Prelude in C Major'), findsOneWidget);
     await _toggleScores(tester);

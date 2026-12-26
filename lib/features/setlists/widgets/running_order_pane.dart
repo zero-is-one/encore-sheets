@@ -8,8 +8,8 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../compact_setlists.dart';
 import '../setlist_editor_model.dart';
-import 'adding_line.dart';
 import 'compact_view_button.dart';
+import 'next_score_row.dart';
 import 'order_row.dart';
 import 'order_sort_button.dart';
 
@@ -28,7 +28,7 @@ void removeOrderRow(BuildContext context, SetlistEditorModel model, int key) {
 /// The running order in one centered column: its piece count and length,
 /// compact view, Sort, and numbered rows reordered by their grips. With
 /// [adding] (the Scores dropdown is open beside it) it also shows the
-/// "Adding here" line, and takes scores dragged in from the dropdown.
+/// row the next score goes in ([NextScoreRow]), and takes scores dragged in from the dropdown.
 class RunningOrderPane extends StatefulWidget {
   const RunningOrderPane({
     required this.model,
@@ -51,12 +51,6 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
   /// Space under the last row.
   static const _endGap = 24.0;
 
-  /// With it the line is half a row, and no taller than a compact one:
-  /// dragged, a taller one jumps between two places (how
-  /// ReorderableListView picks where an item goes).
-  static const _lineGap = 5.0;
-  static const _lineExtent = AddingLine.height + _lineGap;
-
   /// The column's width, with its side padding.
   static const _maxWidth = 720.0;
 
@@ -65,7 +59,9 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
   /// Compact view is on.
   late bool _compact = compactSetlists.value;
 
-  /// Space under each row.
+  /// Space under each row. The row for the next score is as tall as the
+  /// pieces: dragged, a taller one jumps between two places (how
+  /// ReorderableListView picks where an item goes).
   double get _rowGap => _compact ? 2 : 8;
   double get _rowExtent =>
       (_compact ? OrderRow.compactHeight : OrderRow.height) + _rowGap;
@@ -112,7 +108,7 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
     final position = _scroll.position;
     final length =
         _model.entries.length * _rowExtent +
-        (widget.adding ? _lineExtent : 0) +
+        (widget.adding ? _rowExtent : 0) +
         _endGap;
     position.correctPixels(
       (position.pixels / before * _rowExtent).clamp(
@@ -122,14 +118,14 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
     );
   }
 
-  /// Scrolls the "Adding here" line, and the row above it (the score that
+  /// Scrolls the row for the next score, and the row above it (the score that
   /// just went in), into view.
   void _reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted || !_scroll.hasClients) return;
     final position = _scroll.position;
     final line = _model.spot * _rowExtent;
     final top = math.max(0.0, line - _rowExtent);
-    final bottom = line + _lineExtent;
+    final bottom = line + _rowExtent;
     final target = top < position.pixels
         ? top
         : bottom > position.pixels + position.viewportDimension
@@ -218,7 +214,7 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
     required bool atEnd,
   }) {
     final entries = _model.entries;
-    // The line's place among the rows, or none.
+    // The next score's row's place among the rows, or none.
     final line = widget.adding ? _model.spot : -1;
     final count = entries.length + (widget.adding ? 1 : 0);
     return ReorderableListView.builder(
@@ -231,8 +227,6 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
           // While dragging, the list adds an item of its own at the end.
           : i == count
           ? 0
-          : i == line
-          ? _lineExtent
           : _rowExtent,
       onReorderItem: widget.adding ? _model.reorderWithSpot : _model.reorder,
       proxyDecorator: (child, _, _) =>
@@ -240,9 +234,17 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
       itemBuilder: (context, i) {
         if (i == line) {
           return Padding(
-            key: const ValueKey('adding-here'),
-            padding: const EdgeInsets.only(bottom: _lineGap),
-            child: _dropTarget(null, AddingLine(model: _model, index: i)),
+            key: const ValueKey('next-score'),
+            padding: EdgeInsets.only(bottom: _rowGap),
+            child: _dropTarget(
+              null,
+              NextScoreRow(
+                model: _model,
+                index: i,
+                tight: tight,
+                compact: _compact,
+              ),
+            ),
           );
         }
         final at = line >= 0 && i > line ? i - 1 : i;
@@ -272,7 +274,7 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (atEnd) const DropIndicator(),
-          if (entries.isEmpty)
+          if (entries.isEmpty && !widget.adding)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
@@ -290,7 +292,7 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
   }
 
   /// [child], taking scores dragged from the dropdown: they go in above
-  /// row [index], or at the line when null.
+  /// row [index], or where the next one goes when null.
   Widget _dropTarget(int? index, Widget child) => DragTarget<int>(
     onAcceptWithDetails: (d) => _model.add(d.data, index: index),
     builder: (context, over, _) => Stack(

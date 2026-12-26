@@ -11320,29 +11320,41 @@
       }
     }
   },
-  "setlistAddingHere": "Adding here",
-  "@setlistAddingHere": {
-    "description": "Label on the amber line in the setlist editor's running order, shown while the Scores dropdown is open: new scores go in at the line, which can be dragged. Very short."
+  "setlistFirstHere": "Your first score goes here",
+  "@setlistFirstHere": {
+    "description": "Title of the empty row in a new setlist's running order in the setlist editor, shown while the Scores list is open beside it. One line, short."
+  },
+  "setlistNextHere": "Next score goes here",
+  "@setlistNextHere": {
+    "description": "Title of the empty row in the setlist editor's running order, shown while the Scores list is open beside it: the next score added goes in there. The row can be dragged. One line, short."
+  },
+  "setlistNextHint": "Tap a score in the list, or drag one in",
+  "@setlistNextHint": {
+    "description": "Under \"Your first score goes here\" and \"Next score goes here\" in the setlist editor: how to add a score from the list beside it. Up to two short lines."
   },
   "setlistSpotTop": "Add at the top",
   "@setlistSpotTop": {
-    "description": "Tooltip of a button on the Adding here line: moves the line to the top of the running order."
+    "description": "Tooltip of a button on the Next score goes here row: moves the row to the top of the running order."
   },
   "setlistSpotBottom": "Add at the bottom",
   "@setlistSpotBottom": {
-    "description": "Tooltip of a button on the Adding here line: moves the line to the bottom of the running order."
+    "description": "Tooltip of a button on the Next score goes here row: moves the row to the bottom of the running order."
   },
-  "setlistAddingTop": "Adding at the top",
-  "@setlistAddingTop": {
-    "description": "In the setlist editor's Scores dropdown on narrow windows: new scores go in at the top of the running order. One line."
+  "setlistNextFirst": "Tap a score to make it piece 1",
+  "@setlistNextFirst": {
+    "description": "In the setlist editor's Scores dropdown on narrow windows: the setlist has no pieces yet. One line."
   },
-  "setlistAddingBottom": "Adding at the bottom",
-  "@setlistAddingBottom": {
-    "description": "In the setlist editor's Scores dropdown on narrow windows: new scores go in at the bottom of the running order. One line."
+  "setlistNextTop": "Next score goes at the top",
+  "@setlistNextTop": {
+    "description": "In the setlist editor's Scores dropdown on narrow windows: the next score added goes in at the top of the running order. One line."
   },
-  "setlistAddingAfter": "Adding after {title}",
-  "@setlistAddingAfter": {
-    "description": "In the setlist editor's Scores dropdown on narrow windows: new scores go in after this piece. One line.",
+  "setlistNextBottom": "Next score goes at the bottom",
+  "@setlistNextBottom": {
+    "description": "In the setlist editor's Scores dropdown on narrow windows: the next score added goes in at the bottom of the running order. One line."
+  },
+  "setlistNextAfter": "Next score goes after {title}",
+  "@setlistNextAfter": {
+    "description": "In the setlist editor's Scores dropdown on narrow windows: the next score added goes in after this piece. One line.",
     "placeholders": {
       "title": {
         "type": "String",
@@ -11383,6 +11395,10 @@
   "setlistAddScores": "Add scores",
   "@setlistAddScores": {
     "description": "Button in the setlist editor's top bar that drops down the Scores list to add scores. Keep short."
+  },
+  "setlistHideScores": "Hide scores",
+  "@setlistHideScores": {
+    "description": "The Add scores button in the setlist editor's top bar while the Scores list is open: closes the list. Keep short."
   },
   "setlistEmptyOrder": "No pieces yet. Add scores to build the order.",
   "@setlistEmptyOrder": {

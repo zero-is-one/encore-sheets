@@ -77,7 +77,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // Too narrow for its label: the button keeps its + and arrow.
+    // Too narrow for its label: the button keeps its icon.
     final width = MediaQuery.sizeOf(context).width;
     final roomy = width >= 680;
     // On a phone the buttons are only icons, to leave room for the name.
@@ -236,46 +236,52 @@ class _EditorTopBarState extends State<EditorTopBar> {
     AppLocalizations l10n, {
     required bool roomy,
     required bool arrow,
-  }) => SizedBox(
-    height: 44,
-    child: Tap(
-      key: const ValueKey('add-scores'),
-      onTap: widget.onAddScores,
-      tooltip: roomy ? null : l10n.setlistAddScores,
-      selected: widget.adding,
-      radius: 14,
-      color: widget.adding
-          ? EncoreColors.amber.withValues(alpha: 0.16)
-          : EncoreColors.fillRaised,
-      border: Border.all(
-        color: widget.adding ? EncoreColors.amber : Colors.transparent,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 7,
-          children: [
-            const AppIcon(TablerIcons.plus, color: EncoreColors.amber),
-            if (roomy)
-              Text(
-                l10n.setlistAddScores,
-                style: EncoreText.sans(
-                  weight: FontWeight.w600,
+  }) {
+    final label = widget.adding
+        ? l10n.setlistHideScores
+        : l10n.setlistAddScores;
+    return SizedBox(
+      height: 44,
+      child: Tap(
+        key: const ValueKey('add-scores'),
+        onTap: widget.onAddScores,
+        tooltip: roomy ? null : label,
+        selected: widget.adding,
+        radius: 14,
+        color: widget.adding
+            ? EncoreColors.amber.withValues(alpha: 0.16)
+            : EncoreColors.fillRaised,
+        border: Border.all(
+          color: widget.adding ? EncoreColors.amber : Colors.transparent,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 7,
+            children: [
+              if (!widget.adding)
+                const AppIcon(TablerIcons.plus, color: EncoreColors.amber)
+              else if (!roomy)
+                const AppIcon(TablerIcons.x, color: EncoreColors.amber),
+              if (roomy)
+                Text(
+                  label,
+                  style: EncoreText.sans(
+                    weight: FontWeight.w600,
+                    color: EncoreColors.amber,
+                  ),
+                ),
+              if (arrow && !widget.adding)
+                const AppIcon(
+                  TablerIcons.chevron_down,
+                  size: 12,
                   color: EncoreColors.amber,
                 ),
-              ),
-            if (arrow)
-              AppIcon(
-                widget.adding
-                    ? TablerIcons.chevron_up
-                    : TablerIcons.chevron_down,
-                size: 12,
-                color: EncoreColors.amber,
-              ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
