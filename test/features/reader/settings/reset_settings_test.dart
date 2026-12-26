@@ -14,6 +14,7 @@ import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/reader/settings/reset_settings.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools.dart';
+import 'package:encore_sheets/features/setlists/compact_setlists.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,6 +55,7 @@ void main() {
       ..moveTo(const Offset(0.5, 0.5));
     LinkLook.shared.update(() => LinkLook.shared.size = 40);
     instrumentKey.value = 3;
+    compactSetlists.value = true;
     togglePin(ReaderTool.print);
     appLanguage.value = 'de';
     Profiles.shared.update(

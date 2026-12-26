@@ -6,8 +6,10 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../compact_setlists.dart';
 import '../setlist_editor_model.dart';
 import 'adding_line.dart';
+import 'compact_view_button.dart';
 import 'order_row.dart';
 import 'order_sort_button.dart';
 
@@ -24,9 +26,9 @@ void removeOrderRow(BuildContext context, SetlistEditorModel model, int key) {
 }
 
 /// The running order in one centered column: its piece count and length,
-/// Sort, and numbered rows reordered by their grips. With [adding] (the
-/// Scores dropdown is open beside it) it also shows the "Adding here"
-/// line, and takes scores dragged in from the dropdown.
+/// compact view, Sort, and numbered rows reordered by their grips. With
+/// [adding] (the Scores dropdown is open beside it) it also shows the
+/// "Adding here" line, and takes scores dragged in from the dropdown.
 class RunningOrderPane extends StatefulWidget {
   const RunningOrderPane({
     required this.model,
@@ -46,19 +48,28 @@ class RunningOrderPane extends StatefulWidget {
 }
 
 class _RunningOrderPaneState extends State<RunningOrderPane> {
-  /// Space under each row.
-  static const _rowGap = 8.0;
+  /// Space under the last row.
+  static const _endGap = 24.0;
 
-  /// With it the line is half a row: dragged, a taller one jumps between
-  /// two places (how ReorderableListView picks where an item goes).
+  /// With it the line is half a row, and no taller than a compact one:
+  /// dragged, a taller one jumps between two places (how
+  /// ReorderableListView picks where an item goes).
   static const _lineGap = 5.0;
-  static const _rowExtent = OrderRow.height + _rowGap;
   static const _lineExtent = AddingLine.height + _lineGap;
 
   /// The column's width, with its side padding.
   static const _maxWidth = 720.0;
 
   final _scroll = ScrollController();
+
+  /// Compact view is on.
+  late bool _compact = compactSetlists.value;
+
+  /// Space under each row.
+  double get _rowGap => _compact ? 2 : 8;
+  double get _rowExtent =>
+      (_compact ? OrderRow.compactHeight : OrderRow.height) + _rowGap;
+
   late int _shown = widget.model.spotShown;
 
   SetlistEditorModel get _model => widget.model;
@@ -67,6 +78,7 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
   void initState() {
     super.initState();
     _model.addListener(_changed);
+    compactSetlists.addListener(_compactChanged);
     if (widget.adding) _reveal();
   }
 
@@ -79,6 +91,7 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
   @override
   void dispose() {
     _model.removeListener(_changed);
+    compactSetlists.removeListener(_compactChanged);
     _scroll.dispose();
     super.dispose();
   }
@@ -88,6 +101,25 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
     if (_model.spotShown == _shown) return;
     _shown = _model.spotShown;
     if (widget.adding) _reveal();
+  }
+
+  /// Keeps the piece at the top of the list there as the rows change
+  /// height.
+  void _compactChanged() {
+    final before = _rowExtent;
+    setState(() => _compact = compactSetlists.value);
+    if (!_scroll.hasClients) return;
+    final position = _scroll.position;
+    final length =
+        _model.entries.length * _rowExtent +
+        (widget.adding ? _lineExtent : 0) +
+        _endGap;
+    position.correctPixels(
+      (position.pixels / before * _rowExtent).clamp(
+        0.0,
+        math.max(0.0, length - position.viewportDimension),
+      ),
+    );
   }
 
   /// Scrolls the "Adding here" line, and the row above it (the score that
@@ -119,9 +151,9 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      final compact = c.maxWidth < 420;
+      final tight = c.maxWidth < 420;
       final side =
-          math.max(0.0, (c.maxWidth - _maxWidth) / 2) + (compact ? 12 : 20);
+          math.max(0.0, (c.maxWidth - _maxWidth) / 2) + (tight ? 12 : 20);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -135,7 +167,7 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
               onAcceptWithDetails: (d) =>
                   _model.add(d.data, index: _model.entries.length),
               builder: (context, over, _) =>
-                  _list(context, side, compact, atEnd: over.isNotEmpty),
+                  _list(context, side, tight, atEnd: over.isNotEmpty),
             ),
           ),
         ],
@@ -166,7 +198,14 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
               ),
             ),
           ),
-          if (_model.pieces > 1) OrderSortButton(model: _model),
+          if (_model.entries.isNotEmpty) ...[
+            const SizedBox(width: 8),
+            const CompactViewButton(),
+          ],
+          if (_model.pieces > 1) ...[
+            const SizedBox(width: 8),
+            OrderSortButton(model: _model),
+          ],
         ],
       ),
     );
@@ -175,7 +214,7 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
   Widget _list(
     BuildContext context,
     double side,
-    bool compact, {
+    bool tight, {
     required bool atEnd,
   }) {
     final entries = _model.entries;
@@ -185,7 +224,7 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
     return ReorderableListView.builder(
       scrollController: _scroll,
       buildDefaultDragHandles: false,
-      padding: EdgeInsets.fromLTRB(side, 0, side, 24),
+      padding: EdgeInsets.fromLTRB(side, 0, side, _endGap),
       itemCount: count,
       itemExtentBuilder: (i, _) => i > count
           ? null
@@ -210,14 +249,15 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
         final entry = entries[at];
         return Padding(
           key: ValueKey(entry.key),
-          padding: const EdgeInsets.only(bottom: _rowGap),
+          padding: EdgeInsets.only(bottom: _rowGap),
           child: _dropTarget(
             at,
             OrderRow(
               entry: entry,
               index: at,
               dragIndex: i,
-              compact: compact,
+              tight: tight,
+              compact: _compact,
               selected: _model.selectedKey == entry.key,
               onTap: () {
                 _model.select(entry.key);

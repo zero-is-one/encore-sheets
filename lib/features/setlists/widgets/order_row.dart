@@ -9,7 +9,7 @@ import '../../../core/widgets/score_cover.dart';
 import '../setlist_editor_model.dart';
 
 /// One running-order row: the grip that drags it, number, cover, title and
-/// composer, and remove. An [entry] with no score (one that hasn't
+/// composer, and remove. In compact view it is one line with no cover. An [entry] with no score (one that hasn't
 /// synced here yet) is drawn dashed; it can be moved and removed.
 class OrderRow extends StatelessWidget {
   const OrderRow({
@@ -19,11 +19,13 @@ class OrderRow extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.onRemove,
+    this.tight = false,
     this.compact = false,
     super.key,
   });
 
   static const height = 74.0;
+  static const compactHeight = 44.0;
 
   final SetlistEntry entry;
 
@@ -39,6 +41,9 @@ class OrderRow extends StatelessWidget {
 
   /// Little room (the Scores dropdown is beside it): a smaller number and
   /// cover, and Remove only on the selected row.
+  final bool tight;
+
+  /// Compact view: one line, without the cover.
   final bool compact;
 
   @override
@@ -47,44 +52,47 @@ class OrderRow extends StatelessWidget {
     final row = Tap(
       onTap: onTap,
       selected: selected,
-      radius: 14,
+      radius: _radius,
       color: selected
           ? EncoreColors.fillActive
           : score == null
           ? Colors.transparent
           : EncoreColors.row,
       child: SizedBox(
-        height: height,
+        height: compact ? compactHeight : height,
         child: Row(
           children: [
-            OrderGrip(index: dragIndex),
+            OrderGrip(index: dragIndex, compact: compact),
             SizedBox(
-              width: compact ? 32 : 46,
+              width: tight || compact ? 32 : 46,
               child: Text(
                 '${index + 1}',
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 style: EncoreText.serif(
-                  size: compact ? TextSize.title : TextSize.headline,
+                  size: tight || compact ? TextSize.title : TextSize.headline,
                   color: selected ? EncoreColors.amber : EncoreColors.textMuted,
                 ),
               ),
             ),
-            SizedBox(
-              width: compact ? 36 : 43,
-              child: score == null
-                  ? Center(
-                      child: AppIcon(
-                        TablerIcons.cloud_download,
-                        size: 16,
-                        color: EncoreColors.textMuted,
-                      ),
-                    )
-                  : ScoreCover(score: score),
-            ),
+            if (!compact)
+              SizedBox(
+                width: tight ? 36 : 43,
+                child: score == null
+                    ? Center(
+                        child: AppIcon(
+                          TablerIcons.cloud_download,
+                          size: 16,
+                          color: EncoreColors.textMuted,
+                        ),
+                      )
+                    : ScoreCover(score: score),
+              ),
             const SizedBox(width: 12),
-            Expanded(child: _text(context.l10n)),
-            if (!compact || selected)
+            Expanded(
+              child: compact ? _line(context.l10n) : _text(context.l10n),
+            ),
+            if (!tight || selected)
               RoundIconButton(
                 tooltip: context.l10n.commonRemove,
                 key: ValueKey('remove-${entry.key}'),
@@ -101,47 +109,78 @@ class OrderRow extends StatelessWidget {
       ),
     );
     if (score != null) return row;
-    return DashedBox(radius: 14, color: EncoreColors.iconFaint, child: row);
-  }
-
-  Widget _text(AppLocalizations l10n) {
-    final score = entry.score;
-    final missing = score == null;
-    final title = missing ? entry.note : score.title;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (title.isNotEmpty)
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(
-              size: compact ? TextSize.body : TextSize.subhead,
-              weight: FontWeight.w600,
-              color: missing ? EncoreColors.textMuted : null,
-            ),
-          ),
-        Text(
-          missing ? l10n.setlistMissingScore : score.composer,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(
-            size: TextSize.footnote,
-            color: EncoreColors.textMuted,
-          ),
-        ),
-      ],
+    return DashedBox(
+      radius: _radius,
+      color: EncoreColors.iconFaint,
+      child: row,
     );
   }
+
+  double get _radius => compact ? 10 : 14;
+
+  String get _title => entry.score?.title ?? entry.note;
+
+  Widget _text(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [if (_title.isNotEmpty) _titleText(), _composerText(l10n)],
+  );
+
+  /// The title, then the composer in what's left of the line: a long
+  /// title leaves it some room.
+  Widget _line(AppLocalizations l10n) => LayoutBuilder(
+    builder: (context, c) => Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        if (_title.isNotEmpty) ...[
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: entry.score?.composer.isEmpty ?? false
+                  ? c.maxWidth - _lineGap
+                  : c.maxWidth * 0.7,
+            ),
+            child: _titleText(),
+          ),
+          const SizedBox(width: _lineGap),
+        ],
+        Expanded(child: _composerText(l10n)),
+      ],
+    ),
+  );
+
+  static const _lineGap = 10.0;
+
+  Widget _titleText() => Text(
+    _title,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: EncoreText.sans(
+      size: tight || compact ? TextSize.body : TextSize.subhead,
+      weight: FontWeight.w600,
+      color: entry.score == null ? EncoreColors.textMuted : null,
+    ),
+  );
+
+  Widget _composerText(AppLocalizations l10n) => Text(
+    entry.score?.composer ?? l10n.setlistMissingScore,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textMuted,
+    ),
+  );
 }
 
 /// The dots that drag row [index] of the list.
 class OrderGrip extends StatelessWidget {
-  const OrderGrip({required this.index, super.key});
+  const OrderGrip({required this.index, this.compact = false, super.key});
 
   final int index;
+
+  /// In a compact row ([OrderRow.compact]).
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => ReorderableDragStartListener(
@@ -155,7 +194,7 @@ class OrderGrip extends StatelessWidget {
           color: Colors.transparent,
           child: SizedBox(
             width: 36,
-            height: OrderRow.height,
+            height: compact ? OrderRow.compactHeight : OrderRow.height,
             child: Center(
               child: AppIcon(
                 TablerIcons.grip_vertical,
