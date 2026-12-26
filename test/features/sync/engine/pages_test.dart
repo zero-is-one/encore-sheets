@@ -329,6 +329,36 @@ void main() {
       expectBack(r.there);
     });
 
+    test('with what was entered for its piece on both', () {
+      SideScore entered(SideScore s, int day, Map<String, Object?> what) =>
+          s.copyWith(
+            sections: {
+              ...s.sections,
+              details: SectionValue(
+                at: t(day),
+                data: {...s.sections[details]!.data! as Map, ...what},
+              ),
+            },
+          );
+      final here = Snapshot(
+        scores: shorter.scores,
+        trashed: {
+          'i': entered(base.scores['i']!, 4, {
+            'tags': ['Recital'],
+          }),
+        },
+        goneScores: shorter.goneScores,
+      );
+      final there = more(7);
+      there.scores['i'] = entered(there.scores['i']!, 7, {'rating': 4});
+      final r = meet(base, here, there);
+      for (final s in [r.here, r.there]) {
+        expectBack(s);
+        expect(detailsOf(s, 'i')['tags'], ['Recital']);
+        expect(detailsOf(s, 'i')['rating'], 4);
+      }
+    });
+
     test('also through a folder', () {
       final all = both(base);
       final one = sync(edited(all.here, shorter), all.there, folder: true);

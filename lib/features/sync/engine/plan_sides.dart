@@ -197,6 +197,14 @@ bool _hearsBack(Records own, Records now) {
       (was == null || was.gone || was.at < back.at);
 }
 
+/// Whether item [name] of a score is about pages.
+bool _onPages(String name) => switch (sectionOf(name)) {
+  ScoreSection.document || ScoreSection.annotations => true,
+  ScoreSection.details =>
+    name == linksOrder || name.startsWith('m/') && !name.startsWith('m/x/'),
+  _ => name == cuesItem,
+};
+
 /// What a score comes to on one side: what both sides came to, with what
 /// that side keeps of its own, on the pages it has there, and nothing its
 /// libraries and categories don't know.
@@ -276,14 +284,6 @@ class _Fit {
           _ => false,
         };
   }
-
-  /// Whether item [name] is about pages.
-  static bool _onPages(String name) => switch (sectionOf(name)) {
-    ScoreSection.document || ScoreSection.annotations => true,
-    ScoreSection.details =>
-      name == linksOrder || name.startsWith('m/') && !name.startsWith('m/x/'),
-    _ => name == cuesItem,
-  };
 
   void _pages(_Work book, {required bool held}) {
     if (keepsPages) {

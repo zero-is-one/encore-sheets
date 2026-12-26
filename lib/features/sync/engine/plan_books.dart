@@ -47,6 +47,10 @@ class _Work {
   /// It was only deleted with its pages, and those are back.
   bool pagesBack = false;
 
+  /// What the side that has it in its Trash says of it then: nothing of
+  /// its pages.
+  ({SyncSide side, Held held})? trashed;
+
   /// Bookmarks and a piece's range (items by name) that only lost some of
   /// their pages, which are back: all their pages.
   final Map<String, List<Object?>> regained = {};
@@ -245,7 +249,16 @@ extension on Planner {
         if (!w.pagesBack) continue;
         // What's in the Trash says nothing of the pages it was on.
         w.own.remove(other);
-        w.read.remove(other);
+        if (w.read.remove(other)?.held case final gone?) {
+          bool told(String name, _) => name != existsItem && !_onPages(name);
+          w.trashed = (
+            side: other,
+            held: (
+              items: Map.of(gone.items)..removeWhere((k, v) => !told(k, v)),
+              records: Map.of(gone.records)..removeWhere((k, v) => !told(k, v)),
+            ),
+          );
+        }
         continue;
       }
       if (own == null) continue;

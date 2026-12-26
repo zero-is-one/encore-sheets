@@ -8,6 +8,22 @@ extension on Planner {
     if (a == null || b == null) {
       final one = (a ?? b)!;
       w.merged = (items: {...one.held.items}, records: {...one.held.records});
+      if (w.trashed case (:final side, :final held)) {
+        // Changed before it went with its pages.
+        final (x, y) = side == SyncSide.here
+            ? _sameRecording(held, _plain(one.held))
+            : _sameRecording(_plain(one.held), held);
+        w.merged = _merge(
+          x,
+          y,
+          uid: w.uid,
+          lane: (name) => laneOf(sectionOf(name)),
+        );
+        if (one.held.records[existsItem] case final there?) {
+          w.merged.records[existsItem] = there;
+        }
+        _track(w.merged, x, y, coming: _coming(w.uid, ScoreSection.audio));
+      }
     } else {
       final (x, y) = _sameRecording(_plain(a.held), _plain(b.held));
       w.merged = _merge(
