@@ -128,6 +128,7 @@ extension SyncTexts on AppLocalizations {
       BackupProblem.damaged => errorBadFormat,
     },
     BackupTooNew() => cloudRestoreTooNew,
+    LibraryGone() => errorLibraryReplaced,
     SyncConflict() => syncErrConflict,
     SyncCancelled() => syncLogCancelled,
     _ => syncErrOther(

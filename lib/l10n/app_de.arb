@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "Dein unfertiger Stempel wird nicht gespeichert.",
   "draftContinueTitle": "Dort weitermachen, wo du aufgehört hast?",
   "draftContinue": "Weiter",
-  "pagesDraftBody": "Die App wurde geschlossen, bevor deine Änderungen an diesen Seiten gespeichert waren."
+  "pagesDraftBody": "Die App wurde geschlossen, bevor deine Änderungen an diesen Seiten gespeichert waren.",
+  "errorLibraryReplaced": "Inzwischen wurde ein Backup wiederhergestellt, daher wurde der Vorgang gestoppt. Die wiederhergestellte Bibliothek wurde nicht verändert."
 }

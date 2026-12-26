@@ -2,6 +2,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_work.dart';
+import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library_import.dart';
 import '../../core/library/pdf_sources.dart';
@@ -181,15 +182,30 @@ Future<Imported> importFiles(BuildContext context, List<XFile> files) async {
   final units = importUnits(files, joinImages: options.joinImages);
   final l10n = context.l10n;
   final overlay = Navigator.of(context, rootNavigator: true).overlay;
+  final job = ImportJob(units, options);
   final report = await runImportDialog(
     context,
-    ImportJob(units, options),
-    onUnseen: (r) => _sayImported(overlay, l10n, r),
+    job,
+    onUnseen: (r) => job.library.isReplaced
+        ? _sayStopped(overlay, l10n)
+        : _sayImported(overlay, l10n, r),
   );
+  // What it added went with that library: another's scores have those ids.
+  if (job.library.isReplaced) return _none;
   final added = report.added;
   return (
     scores: added,
     after: added.length == 1 ? options.after : AfterImport.stay,
+  );
+}
+
+/// Says that a restore stopped an import.
+void _sayStopped(OverlayState? overlay, AppLocalizations l10n) {
+  if (overlay == null || !overlay.mounted) return;
+  showAppToastIn(
+    overlay,
+    l10n.libraryImportFailed(friendlyError(l10n, const LibraryGone())),
+    duration: undoToastDuration,
   );
 }
 

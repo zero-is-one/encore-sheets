@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "A befejezetlen bélyegző nem lesz mentve.",
   "draftContinueTitle": "Folytatja ott, ahol abbahagyta?",
   "draftContinue": "Folytatás",
-  "pagesDraftBody": "Az app bezárult, mielőtt az oldalak módosításai mentésre kerültek volna."
+  "pagesDraftBody": "Az app bezárult, mielőtt az oldalak módosításai mentésre kerültek volna.",
+  "errorLibraryReplaced": "Közben vissza lett állítva egy biztonsági mentés, ezért ez leállt. A visszaállított könyvtár nem változott."
 }

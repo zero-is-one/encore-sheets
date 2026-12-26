@@ -24,7 +24,8 @@ typedef ImportProgress = ({int index, int total, String name});
 
 /// Imports [units] into [library] with [options], one at a time, reporting
 /// [progress]. [cancel] stops it after the unit being read (that one isn't
-/// added). A unit that fails doesn't stop the rest.
+/// added). A unit that fails doesn't stop the rest; another library put in
+/// place of [library] does.
 class ImportJob {
   ImportJob(this.units, this.options, {Library? library})
     : library = library ?? Library.shared,
@@ -80,7 +81,7 @@ class ImportJob {
     final fingerprints = ImportFingerprints(library);
     final outcomes = <ImportOutcome>[];
     for (final (i, unit) in units.indexed) {
-      if (_cancelled) break;
+      if (_cancelled || library.isReplaced) break;
       progress.value = (index: i, total: units.length, name: unit.name);
       final ImportOutcome outcome;
       try {
@@ -111,6 +112,16 @@ class ImportJob {
       }
       if (_cancelled && outcome.scores.isEmpty && outcome.added) break;
       outcomes.add(outcome);
+    }
+    if (library.isReplaced) {
+      // What it added went with that library.
+      return ImportReport([
+        ImportOutcome(
+          progress.value.name,
+          problem: ImportProblem.failed,
+          error: const LibraryGone(),
+        ),
+      ], total: units.length);
     }
     final scores = {for (final unit in units) ...?_standsFor[unit]?.values}
         .toList();
@@ -259,6 +270,7 @@ class ImportJob {
           .toList(),
       source: fileSources[unit.files.first] ?? PdfSource.file(unit.fileName),
     );
+    library.checkInUse();
     if (g.genres.isNotEmpty || g.key.isNotEmpty) {
       library.update(
         score.copyWith(era: g.genres.join(', '), keySignature: g.key),

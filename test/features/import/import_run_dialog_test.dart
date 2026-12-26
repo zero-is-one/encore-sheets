@@ -178,6 +178,37 @@ void main() {
     await tester.pump(const Duration(seconds: 8));
   });
 
+  testWidgets('stopped by a restore, it says so and shows no scores', (
+    tester,
+  ) async {
+    Library.shared = Library.sample();
+    addTearDown(() => Library.shared = Library.sample());
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    final file = _SlowFile();
+    Imported? imported;
+    unawaited(
+      importFiles(nav.currentContext!, [file]).then((i) => imported = i),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    nav.currentState!
+        .pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const Text('restored')),
+          (_) => false,
+        )
+        .ignore();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    Library.shared = Library.sample();
+    file.bytes.complete(Uint8List(0));
+    await tester.pump(const Duration(seconds: 1));
+    expect(imported?.scores, isEmpty);
+    expect(find.textContaining('A backup was restored'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 8));
+  });
+
   testWidgets('says how many tunes of a book were left out', (tester) async {
     await tester.pumpWidget(
       LocalizedApp(

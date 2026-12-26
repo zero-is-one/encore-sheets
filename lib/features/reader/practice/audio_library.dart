@@ -5,6 +5,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/library/library.dart';
+import '../../../core/library/library_import.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/pending_files.dart';
 import '../../ensemble/shared/shared_scores.dart';
@@ -252,7 +253,8 @@ class AudioLibrary extends ChangeNotifier {
     return a;
   }
 
-  /// Copies [picked] into the library and puts it on [score].
+  /// Copies [picked] into the library and puts it on [score]. Throws
+  /// [LibraryGone] when a restore puts another library in place meanwhile.
   Future<LibraryAudio> importFile(
     XFile picked, {
     required int score,
@@ -268,18 +270,23 @@ class AudioLibrary extends ChangeNotifier {
         scores: {score},
       );
     }
+    final library = Library.shared;
+    final bytes = await picked.readAsBytes();
     final ext = audioFileExtension(fileName);
     final id = _newId();
     final rel = 'audio/library/$id.$ext';
     final f = AppStorage.file(rel);
-    await f.parent.create(recursive: true);
-    try {
-      await f.writeAsBytes(await picked.readAsBytes(), flush: true);
-    } on Object {
-      // Not left behind half written.
-      if (f.existsSync()) await f.delete();
-      rethrow;
-    }
+    await library.writeFile(() async {
+      await f.parent.create(recursive: true);
+      try {
+        await f.writeAsBytes(bytes, flush: true);
+      } on Object {
+        // Not left behind half written.
+        if (f.existsSync()) await f.delete();
+        rethrow;
+      }
+    });
+    library.checkInUse();
     final a = LibraryAudio(
       id: id,
       name: name,

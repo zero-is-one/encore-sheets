@@ -206,6 +206,10 @@
   "@errorUnknown": {
     "description": "Plain explanation shown when an error has no better description."
   },
+  "errorLibraryReplaced": "A backup was restored meanwhile, so this was stopped. The restored library wasn’t changed.",
+  "@errorLibraryReplaced": {
+    "description": "Plain explanation when an import, or a change to a score’s pages, was stopped because the user restored a backup while it ran: another library is in place now, and nothing was added to it."
+  },
   "errorTechnicalDetails": "Technical details",
   "@errorTechnicalDetails": {
     "description": "Collapsed disclosure under a plain error message; opening it shows the raw technical error text."

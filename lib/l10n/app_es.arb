@@ -990,5 +990,6 @@
   "annotationStampDiscardBody": "El sello sin terminar no se guardará.",
   "draftContinueTitle": "¿Continuar donde lo dejaste?",
   "draftContinue": "Continuar",
-  "pagesDraftBody": "La app se cerró antes de guardar tus cambios en estas páginas."
+  "pagesDraftBody": "La app se cerró antes de guardar tus cambios en estas páginas.",
+  "errorLibraryReplaced": "Mientras tanto se restauró una copia de seguridad y esto se detuvo. La biblioteca restaurada no ha cambiado."
 }

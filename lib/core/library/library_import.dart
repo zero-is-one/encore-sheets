@@ -17,10 +17,7 @@ import 'library.dart';
 import 'page_ids.dart';
 import 'pdf_sources.dart';
 
-/// The library was replaced (a restore) while a PDF was on its way into it.
-class LibraryGone implements KnownProblem {
-  const LibraryGone();
-}
+export '../known_problem.dart' show LibraryGone;
 
 /// Adding scores to the library from files.
 extension LibraryImport on Library {
