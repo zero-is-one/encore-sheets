@@ -24,7 +24,7 @@ class PageDraft {
   final PickedPdfs _files;
   final SourceVersions _sources;
 
-  late final _folder = DraftFolder('pages-${_score.uid}');
+  late final _folder = DraftFolder.pagesOf(_score.uid);
   late final _hidden = AppLifecycleListener(onHide: keep);
 
   /// The PDF the page numbers are of, as the editor opened.

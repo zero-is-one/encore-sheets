@@ -17,6 +17,9 @@ import 'replace_file.dart';
 class DraftFolder {
   DraftFolder(this.name);
 
+  /// The pages of score [uid] being rearranged; erased with the score.
+  DraftFolder.pagesOf(String uid) : name = 'pages-$uid';
+
   final String name;
 
   static const _index = 'draft.json';
