@@ -17,13 +17,6 @@ extension on Planner {
         lane: (name) => laneOf(sectionOf(name)),
         paired: _paired.contains(w.uid),
       );
-      for (final MapEntry(key: name, :value) in w.regained.entries) {
-        final fp = fingerprintOf(value);
-        final was = w.merged.records[name]!;
-        if (was.fp == fp) continue;
-        w.merged.items[name] = value;
-        w.merged.records[name] = was.replacedBy(fp, 0);
-      }
       w.merged.records.remove(existsItem);
       final back = [
         for (final c in [a, b]) c.held.records[existsItem],

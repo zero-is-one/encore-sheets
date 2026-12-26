@@ -205,15 +205,13 @@ Items onPages(Items items, PageLayout pages) {
   return {
     for (final MapEntry(key: name, :value) in items.entries)
       if (name.startsWith(bookmarkItem))
-        name: ?rangeOn(value! as Map, pages)
+        name: ?_bookmarkOn(value! as Map, pages)
       else if (here(name, value))
         name: value,
   };
 }
 
-/// Bookmark or range of a piece [b] over those of its pages that are in
-/// [pages], as a page edit leaves it; null when none is.
-Object? rangeOn(Map<Object?, Object?> b, PageLayout pages) {
+Object? _bookmarkOn(Map<Object?, Object?> b, PageLayout pages) {
   final of = (b['pages']! as List).cast<String>();
   final at = pages.find(of);
   if (at == null) return null;
