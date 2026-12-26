@@ -106,6 +106,49 @@ void main() {
     expect(finder, findsOneWidget);
   }
 
+  testWidgets('discarding closes the scanner, not what opened over it while '
+      'the photos were deleted', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => ScanDraft().keep(scanned()));
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    ScanScreen.open(nav.currentContext!).ignore();
+    await until(tester, find.text('Continue where you left off?'));
+    await tester.tap(find.text('Continue'));
+    await until(tester, find.text('Review scan'));
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    // A link meanwhile: one question for both.
+    final link = UnsavedWork.save();
+    await tester.pump(const Duration(seconds: 1));
+    expect(link, isNotNull);
+    expect(find.text('Discard changes?'), findsOneWidget);
+    // In the test's own time the photos aren't deleted until it's let.
+    await tester.tap(find.text('Discard'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Review scan'), findsOneWidget);
+    showDialog<void>(
+      context: nav.currentContext!,
+      builder: (_) => const Dialog(child: Text('settings')),
+    ).ignore();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(() async {
+      final scanner = find.byType(ScanScreen, skipOffstage: false);
+      for (var i = 0; i < 100 && scanner.evaluate().isNotEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(scanner, findsNothing);
+    });
+    expect(find.text('settings'), findsOneWidget);
+    expect(await link, isTrue);
+  });
+
   for (final wanted in [true, false]) {
     testWidgets('the scanner offers it: ${wanted ? 'Continue' : 'Discard'}', (
       tester,

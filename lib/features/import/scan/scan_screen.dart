@@ -358,7 +358,8 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   Future<void> _back() async {
     if (_saving) return;
     if (!_reviewing) return _review(true);
-    if (await _askDiscard() && mounted) Navigator.of(context).pop();
+    // One question, should a link or a file ask as well.
+    if (await _photos.ask()! && mounted) closeOwnRoute(context);
   }
 
   Future<bool> _askDiscard() async {
