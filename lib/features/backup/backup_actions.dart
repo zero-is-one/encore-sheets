@@ -203,7 +203,9 @@ Future<void> restoreBackupFile(
             file,
             settings: settings,
             bindings: bindings,
+            replacing: ScoreMarks.keepTyped,
             replaced: () {
+              ScoreMarks.clearCache(everything: true);
               // First: the preferences only keep favorites it has.
               CustomStamps.shared.reload();
               PrefsStore.load();
@@ -232,7 +234,7 @@ Future<void> reloadAfterRestore(NavigatorState navigator) async {
 /// on screen, or what's in memory could be saved over them.
 Future<void> reloadSaved() async {
   PracticeTools.letGo();
-  ScoreMarks.clearCache();
+  ScoreMarks.clearCache(everything: true);
   ScoreInk.clearCache(everything: true);
   // This device's accounts stay connected, whichever the backup had.
   CloudAccounts.shared.mergeRestored();

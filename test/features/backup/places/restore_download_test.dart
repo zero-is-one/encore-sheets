@@ -7,6 +7,7 @@ import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/library_lock.dart';
 import 'package:encore_sheets/core/storage/pending_files.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/backup/places/backup_folder.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
 import 'package:encore_sheets/features/backup/places/folder_drive.dart';
@@ -14,6 +15,7 @@ import 'package:encore_sheets/features/backup/places/library_restore.dart';
 import 'package:encore_sheets/features/backup/widgets/backup_notice.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -121,6 +123,23 @@ void main() {
     AppStorage.reset();
     SecretStore.fake = null;
     await tmp.delete(recursive: true);
+  });
+
+  test('a practice note being typed goes with the replaced library', () async {
+    addTearDown(() {
+      ScoreMarks.forget(1);
+      UnsavedWork.savers.clear();
+      UnsavedWork.closers.clear();
+    });
+    final typed = ScoreMarks.of(1)..noteDraft = 'Not added yet';
+    await restore.start(cloud, copy);
+    expect(typed.notes.single.text, 'Not added yet');
+    typed.noteDraft = 'Typed since';
+    await UnsavedWork.saveAll();
+    expect(AppStorage.read('marks/1')?['notes'], isNull);
+    for (var i = 0; i < 300 && restore.active; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
   });
 
   Future<void> until(bool Function() f) async {

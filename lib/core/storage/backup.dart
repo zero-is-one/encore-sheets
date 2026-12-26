@@ -436,6 +436,7 @@ abstract final class Backups {
   );
 
   /// [restore] from the backup file at [file], read a part at a time.
+  /// [replacing] is called before the copy to undo it with is made.
   /// [replaced] is called as soon as its files are in place, before
   /// anything else could save what's in memory over them.
   static Future<void> restoreFile(
@@ -443,12 +444,14 @@ abstract final class Backups {
     bool settings = true,
     bool bindings = true,
     bool Function(String relative)? keep,
+    void Function()? replacing,
     void Function()? replaced,
   }) => LibraryLock.run(
     () => _restore(
       (bytes: null, path: file.path),
       parts: _parts(settings: settings, bindings: bindings),
       keep: keep,
+      replacing: replacing,
       replaced: replaced,
     ),
   );
@@ -457,6 +460,7 @@ abstract final class Backups {
     _Zip zip, {
     required Set<BackupPart> parts,
     bool Function(String relative)? keep,
+    void Function()? replacing,
     void Function()? replaced,
   }) async {
     final root = AppStorage.root!;
@@ -478,6 +482,7 @@ abstract final class Backups {
     // First: a score window hands over what's typed in it as it closes, and
     // the snapshot has to have that.
     await beforeReplacing?.call();
+    replacing?.call();
     await AppStorage.flush();
     // Snapshot first, so a restore can be undone.
     final going = await Isolate.run(

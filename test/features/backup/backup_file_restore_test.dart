@@ -7,6 +7,7 @@ import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/backup/backup_actions.dart';
 import 'package:encore_sheets/features/backup/places/backup_places.dart';
@@ -14,6 +15,7 @@ import 'package:encore_sheets/features/backup/places/copy_zip.dart';
 import 'package:encore_sheets/features/backup/places/library_restore.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
@@ -333,6 +335,42 @@ void main() {
     });
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  test('a practice note being typed stays with the replaced library', () async {
+    addTearDown(() {
+      ScoreMarks.forget(1);
+      UnsavedWork.savers.clear();
+      UnsavedWork.closers.clear();
+    });
+    await Backups.writeFull(zip);
+    List<String> notes() => [for (final n in ScoreMarks.of(1).notes) n.text];
+
+    final typed = ScoreMarks.of(1)..noteDraft = 'Not added yet';
+    // The field it's typed in is still there, behind the restore.
+    void shown() {}
+    typed.addListener(shown);
+    addTearDown(() => typed.removeListener(shown));
+    await restoreBackupFile(zip);
+    typed
+      ..noteDraft = 'Typed since'
+      ..zoomed();
+    // The app is closed before it has been read again, and after.
+    await UnsavedWork.saveAll();
+    expect(AppStorage.read('marks/1')?['notes'], isNull);
+    ScoreMarks.of(1).noteDraft = 'Typed before it was read again';
+    await reloadSaved();
+    await UnsavedWork.saveAll();
+    expect(AppStorage.read('marks/1')?['notes'], isNull);
+    expect(notes(), isEmpty);
+
+    // Undoing the restore brings back what was typed.
+    final before = (await Backups.snapshots()).firstWhere(
+      (s) => s.reason == Backups.beforeRestore,
+    );
+    await restoreBackupFile(before.file);
+    await reloadSaved();
+    expect(notes(), ['Not added yet']);
   });
 
   testWidgets("an open score's undo steps go with the replaced library", (
