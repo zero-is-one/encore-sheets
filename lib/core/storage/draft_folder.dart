@@ -17,8 +17,9 @@ import 'replace_file.dart';
 class DraftFolder {
   DraftFolder(this.name);
 
-  /// The pages of score [uid] being rearranged; erased with the score.
-  DraftFolder.pagesOf(String uid) : name = 'pages-$uid';
+  /// The pages of score [id] being rearranged; erased with the score. By
+  /// its id, which stays when a sync gives it another uid.
+  DraftFolder.pagesOf(int id) : name = 'pages-$id';
 
   final String name;
 

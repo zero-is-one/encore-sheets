@@ -184,6 +184,24 @@ void main() {
     expect(kept(), isFalse);
   });
 
+  testWidgets('are offered after a sync gave the scores other uids', (
+    tester,
+  ) async {
+    await endedHalfWay(tester);
+    // As it pairs them with the same PDFs on another device.
+    for (final s in [...Library.shared.scores]) {
+      Library.shared.renameScoreUid(s.uid, '${s.uid}-theirs');
+    }
+    Library.shared.syncApplied();
+    await open(tester, until: () => offer.evaluate().isNotEmpty);
+    expect(offer, findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Other p.1'), findsOneWidget);
+    expect(find.textContaining('Picked'), findsOneWidget);
+    await finish(tester);
+  });
+
   testWidgets('no page can be changed before they are offered', (tester) async {
     await endedHalfWay(tester);
     await open(

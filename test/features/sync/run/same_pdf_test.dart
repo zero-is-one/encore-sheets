@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/draft_folder.dart';
 import 'package:encore_sheets/features/import/job/import_fingerprints.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
@@ -213,6 +214,28 @@ void main() {
     await d.on('a');
     await d.sync();
     expect(d.lib.scores, hasLength(1));
+  });
+
+  test('its unsaved page order is still of that PDF', () async {
+    await d.on('a');
+    d.lib.renameScoreUid((await d.import()).uid, 'zz');
+    d.lib.syncApplied();
+    final before = d.score;
+    final shown = documentDate(before);
+    await DraftFolder.pagesOf(before.id).put(const {'of': 'pages'});
+    await d.on('b');
+    d.lib.renameScoreUid((await d.import()).uid, 'aa');
+    d.lib.syncApplied();
+    await d.sync();
+    await d.on('a');
+    // Read again since, as anything open.
+    final open = documentVersion(d.score);
+    await d.sync();
+    expect(d.score.uid, 'aa');
+    expect(d.score.id, before.id);
+    expect(documentDate(d.score), shown);
+    expect(documentVersion(d.score), open);
+    expect(await DraftFolder.pagesOf(d.score.id).read(), {'of': 'pages'});
   });
 
   test('edited on both, the newer details win', () async {

@@ -79,7 +79,7 @@ void main() {
     test('a score’s unsaved pages go with it on $how', () async {
       final kept = add('Kept'), gone = add('Gone');
       for (final s in [kept, gone]) {
-        await DraftFolder.pagesOf(s.uid).put(
+        await DraftFolder.pagesOf(s.id).put(
           const {},
           files: {
             'file-1': Uint8List.fromList([1]),
@@ -87,10 +87,10 @@ void main() {
         );
       }
       Library.shared.trashScores([gone.id]);
-      expect(await DraftFolder.pagesOf(gone.uid).read(), isNotNull);
+      expect(await DraftFolder.pagesOf(gone.id).read(), isNotNull);
       erase(gone.id);
-      expect(await DraftFolder.pagesOf(gone.uid).readFile('file-1'), isNull);
-      expect(await DraftFolder.pagesOf(kept.uid).read(), isNotNull);
+      expect(await DraftFolder.pagesOf(gone.id).readFile('file-1'), isNull);
+      expect(await DraftFolder.pagesOf(kept.id).read(), isNotNull);
     });
   }
 

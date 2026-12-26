@@ -24,7 +24,7 @@ class PageDraft {
   final PickedPdfs _files;
   final SourceVersions _sources;
 
-  late final _folder = DraftFolder.pagesOf(_score.uid);
+  late final _folder = DraftFolder.pagesOf(_score.id);
   late final _hidden = AppLifecycleListener(onHide: keep);
 
   /// The PDF the page numbers are of, as the editor opened.
@@ -35,7 +35,7 @@ class PageDraft {
 
   /// Which pages of which PDF [s] shows, also after a restart.
   static String _pdfOf(Score s) =>
-      '${s.uid} ${s.from}-${s.to} ${documentDate(s)}';
+      '${s.id} ${s.from}-${s.to} ${documentDate(s)}';
 
   static String _fileName(String key) => key.replaceAll(':', '-');
 
@@ -85,7 +85,7 @@ class PageDraft {
     if (draft['of'] != _of) return null;
     final PickedPdfs files = {};
     final SourceVersions sources = {};
-    // The sources as they are named now: a score's id may be another.
+    // The sources as they are named now, with what they show.
     final named = {'self': 'self'};
     final scores = (draft['scores']! as Map).cast<String, Object?>();
     final pages = <PageEntry>[];
@@ -93,7 +93,7 @@ class PageDraft {
       final source = p['source']! as String;
       if (!named.containsKey(source)) {
         if (scores[source] case final String pdf) {
-          final s = Library.shared.scoreByUid(pdf.split(' ').first);
+          final s = Library.shared.tryById(int.parse(pdf.split(' ').first));
           if (s == null || _pdfOf(s) != pdf || Library.isMissing(s)) {
             return null;
           }
