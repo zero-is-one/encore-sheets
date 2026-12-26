@@ -18,6 +18,7 @@ void main() {
     required (int, int) coda,
     required (int, int) piece,
     int since = 1,
+    int? recolored,
   }) => snap([
     score(
       'a',
@@ -30,7 +31,12 @@ void main() {
           'title': 'Book',
           'marks': {
             'bookmarks': [
-              {'title': 'Coda', 'start': coda.$1, 'end': coda.$2},
+              {
+                'title': 'Coda',
+                'start': coda.$1,
+                'end': coda.$2,
+                if (recolored != null) 'color': 'red',
+              },
               {
                 'title': 'Waltz',
                 'start': piece.$1,
@@ -42,7 +48,7 @@ void main() {
           },
         },
       },
-      times: {doc: since, details: since},
+      times: {doc: since, details: recolored ?? since},
     ),
     score(
       'i',
@@ -109,6 +115,32 @@ void main() {
     }
     expect(plan(back.here, back.there, folder: true).changes, 0);
   });
+
+  for (final (day, recolored) in [('before', 3), ('after', 9)]) {
+    test('also recolored $day that', () {
+      final red = library(
+        'less',
+        ['q', 'r'],
+        coda: (0, 0),
+        piece: (0, 0),
+        since: 5,
+        recolored: recolored,
+      );
+      Object? color(Snapshot s) =>
+          (((detailsOf(s)['marks']! as Map)['bookmarks'] as List).first
+              as Map)['color'];
+      final r = meet(red);
+      final all = both(base);
+      final one = sync(edited(all.here, red), all.there, folder: true);
+      final two = sync(edited(all.here, longer), one.there, folder: true);
+      final back = sync(one.here, two.there, folder: true);
+      expect(plan(back.here, back.there, folder: true).changes, 0);
+      for (final s in [r.here, r.there, two.here, back.here, back.there]) {
+        expectOn(s, coda: (0, 1));
+        expect(color(s), 'red');
+      }
+    });
+  }
 
   test('but not when put on other pages here', () {
     final r = meet(

@@ -17,7 +17,14 @@ extension on Planner {
         lane: (name) => laneOf(sectionOf(name)),
         paired: _paired.contains(w.uid),
       );
-      for (final MapEntry(key: name, :value) in w.regained.entries) {
+      for (final MapEntry(key: name, value: pages) in w.regained.entries) {
+        final merged = w.merged.items[name];
+        if (merged is! Map) continue;
+        final value = {
+          ...merged,
+          'pages': pages,
+          if (name != rangeItem && pages.length > 1) 'range': true,
+        };
         final fp = fingerprintOf(value);
         final was = w.merged.records[name]!;
         if (was.fp == fp) continue;

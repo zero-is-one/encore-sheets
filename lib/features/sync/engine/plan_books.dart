@@ -48,8 +48,8 @@ class _Work {
   bool pagesBack = false;
 
   /// Bookmarks and a piece's range (items by name) that only lost some of
-  /// their pages, which are back.
-  final Items regained = {};
+  /// their pages, which are back: all their pages.
+  final Map<String, List<Object?>> regained = {};
 
   /// Those of a book.
   final List<_Work> pieces = [];
@@ -232,10 +232,12 @@ extension on Planner {
         final left = name == rangeItem
             ? rangeOn(value! as Map, pages)
             : there[name];
-        if (left != null &&
-            !identical(left, value) &&
-            own.held.records[name]?.fp == fingerprintOf(left)) {
-          w.regained[name] = value;
+        if (left == null || identical(left, value)) continue;
+        // Its color or name may have changed since, but not its pages.
+        final now = own.held.items[name];
+        if (now is Map &&
+            listEquals(now['pages'] as List?, (left as Map)['pages'] as List)) {
+          w.regained[name] = (value! as Map)['pages'] as List;
         }
       }
       final records = {...own.score.records!}
