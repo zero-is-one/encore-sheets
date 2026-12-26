@@ -112,7 +112,7 @@ class SetlistEditorModel extends ChangeNotifier {
   int? _spotKey;
   static const _top = -1;
 
-  /// Where new scores go in (the "Adding here" line): the index the next
+  /// Where new scores go in (the row for the next score): the index the next
   /// one gets, from 0 (the top) to the order's length (the bottom).
   int get spot => switch (_spotKey) {
     null => entries.length,
@@ -230,8 +230,8 @@ class SetlistEditorModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// [reorder] for a list that also shows the "Adding here" line, as a row
-  /// at index [spot]: moves a row past the line or the line itself. The
+  /// [reorder] for a list that also shows the row for the next score, as a row
+  /// at index [spot]: moves a row past that row or that row itself. The
   /// line stays put when a row moves.
   void reorderWithSpot(int oldIndex, int newIndex) {
     final rows = <SetlistEntry?>[...entries]..insert(spot, null);

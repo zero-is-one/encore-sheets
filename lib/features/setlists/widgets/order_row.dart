@@ -32,8 +32,8 @@ class OrderRow extends StatelessWidget {
   /// Position in the order, shown 1-based.
   final int index;
 
-  /// Position in the list on screen, for the grip: it counts the "Adding
-  /// here" line too.
+  /// Position in the list on screen, for the grip: it counts the row
+  /// for the next score too.
   final int dragIndex;
   final bool selected;
   final VoidCallback onTap;
