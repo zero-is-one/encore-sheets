@@ -160,6 +160,24 @@ void main() {
     }
   });
 
+  testWidgets('a long title keeps clear of the buttons', (tester) async {
+    final score = sampleScores.first.copyWith(title: 'A long title ' * 10);
+    for (final (width, gap) in [(360.0, 8.0), (530.0, 8.0), (744.0, 16.0)]) {
+      await _pump(tester, width, score: score);
+      final title = tester.getRect(find.byType(ReaderTitleBlock));
+      final before = width == 360 ? 'Setlists' : 'Import';
+      expect(
+        title.left - tester.getRect(find.byTooltip(before)).right,
+        moreOrLessEquals(gap),
+      );
+      expect(
+        tester.getRect(find.byTooltip('Annotate')).left - title.right,
+        moreOrLessEquals(gap),
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('only an open menu draws the line', (tester) async {
     final metronome = Metronome();
     addTearDown(metronome.dispose);
