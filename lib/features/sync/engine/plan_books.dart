@@ -258,13 +258,7 @@ extension on Planner {
     if (book.fate.delete != null) return;
     for (final w in all.skip(1)) {
       if (w.only != side) continue;
-      // Deleted in one go with its book, it comes back with it.
-      final itself = w.goneItself[side.other];
-      w.fate = _fate(
-        side,
-        w.aliveAt(side),
-        itself == book.goneItself[side.other] ? null : itself,
-      );
+      w.fate = _fate(side, w.aliveAt(side), w.goneItself[side.other]);
     }
   }
 
