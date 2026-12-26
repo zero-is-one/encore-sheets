@@ -279,6 +279,75 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  for (final (what, bytes) in [
+    (
+      'is asked about once read',
+      img.encodePng(img.Image(width: 30, height: 40)),
+    ),
+    ('that cannot be read holds nothing', [1, 2, 3]),
+  ]) {
+    testWidgets('a first photo still being read $what', (tester) async {
+      tester.view.physicalSize = const Size(1200, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final dir = Directory.systemTemp.createTempSync('scan_test');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File([dir.path, 'one.png'].join(Platform.pathSeparator))
+        ..writeAsBytesSync(bytes);
+      final picker = ImagePickerPlatform.instance;
+      ImagePickerPlatform.instance = _Picker([file.path]);
+      addTearDown(() => ImagePickerPlatform.instance = picker);
+      final read = what.contains('once');
+      final question = find.text('Discard changes?');
+
+      for (final link in [true, false]) {
+        final nav = GlobalKey<NavigatorState>();
+        await tester.pumpWidget(
+          LocalizedApp(navigatorKey: nav, home: const Text('home')),
+        );
+        ScanScreen.open(nav.currentContext!).ignore();
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('scan-add-photos')));
+        await tester.pump();
+        // In the test's own time it's read once it's let.
+        expect(find.text('Done (0)'), findsOneWidget);
+        Future<bool>? going;
+        if (link) {
+          going = UnsavedWork.save();
+          expect(going, isNotNull);
+        } else {
+          await tester.binding.handlePopRoute();
+        }
+        await tester.pump();
+        expect(question, findsNothing);
+        final then = !read
+            ? find.text(link ? 'Done (0)' : 'home')
+            : link
+            ? question
+            : find.text('Review scan');
+        await tester.runAsync(() async {
+          for (var i = 0; i < 200; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+            await tester.pump(const Duration(milliseconds: 100));
+            if (i > 20 && then.evaluate().isNotEmpty) break;
+          }
+        });
+        expect(then, findsOneWidget);
+        if (link && read) {
+          await tester.tap(find.text('Keep editing'));
+          await tester.pump(const Duration(seconds: 1));
+          expect(await going, isFalse);
+          expect(find.text('Done (1)'), findsOneWidget);
+        } else if (link) {
+          expect(await going, isTrue);
+        }
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 8));
+        expect(UnsavedWork.unfinished.value, isEmpty);
+      }
+    });
+  }
+
   testWidgets('Back with no pages just leaves', (tester) async {
     await _pump(tester);
     await tester.binding.handlePopRoute();

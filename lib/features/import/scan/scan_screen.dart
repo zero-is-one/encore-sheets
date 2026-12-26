@@ -99,6 +99,33 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   Future<void> _taken = Future.value();
   Future<void> _added = Future.value();
 
+  /// Photos being taken or read, not pages yet.
+  int _coming = 0;
+
+  Future<void> _bringIn(Future<void> Function() work) async {
+    if (!mounted) return;
+    void count(int by) {
+      setState(() => _coming += by);
+      _protect();
+    }
+
+    count(1);
+    try {
+      await work();
+    } finally {
+      if (mounted) count(-1);
+    }
+  }
+
+  /// Done once no photo is on its way in any more.
+  Future<void> _allIn() async {
+    while (mounted && _coming > 0) {
+      await _taken;
+      await Future<void>.delayed(Duration.zero);
+      await _added;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -165,7 +192,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
 
   bool get _hasCamera => Platform.isAndroid || Platform.isIOS;
 
-  Future<void> _add(List<XFile> files) {
+  Future<void> _add(List<XFile> files) => _bringIn(() {
     Future<void> read() async {
       final unread = <String>[];
       for (final f in files) {
@@ -188,12 +215,16 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     final done = _added.then((_) => read());
     _added = done.catchError((Object _) {});
     return done;
-  }
+  });
 
   /// Takes a photo with the live camera, staying on the camera.
   Future<void> _shoot() async {
     final camera = _camera;
     if (camera == null || _shooting) return;
+    await _bringIn(() => _take(camera));
+  }
+
+  Future<void> _take(ScanCamera camera) async {
     _shooting = true;
     try {
       final XFile? shot;
@@ -237,13 +268,16 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     }
   }
 
-  /// The photos not saved yet: a link, a file or closing the app asks
-  /// first (or waits for the score being made of them).
+  /// The photos not saved yet, those still coming in too: a link, a file or
+  /// closing the app asks first (or waits for the score being made of them).
   late final Unfinished _photos = Unfinished(() async {
     if (_saving) {
       await _saved;
       if (!UnsavedWork.unfinished.value.contains(_photos)) return true;
     }
+    await _allIn();
+    // None could be read.
+    if (!mounted || _session.count == 0) return true;
     final discard = await _askDiscard();
     if (discard) UnsavedWork.setUnfinished(_photos, on: false);
     return discard;
@@ -253,9 +287,12 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   final _draft = ScanDraft();
   int _drafted = 0;
 
+  void _protect() =>
+      UnsavedWork.setUnfinished(_photos, on: _session.count > 0 || _coming > 0);
+
   void _photosChanged() {
     final count = _session.count;
-    UnsavedWork.setUnfinished(_photos, on: count > 0);
+    _protect();
     if (count == _drafted) return;
     _drafted = count;
     _keepDraft();
@@ -354,13 +391,23 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
 
   /// Back, also the system's, with pages taken: from the camera to them,
   /// and from them only once it's sure they can go (the photos are kept
-  /// nowhere else).
+  /// nowhere else). The first photo still coming in is waited for.
   Future<void> _back() async {
-    if (_saving) return;
+    if (_saving || _waiting) return;
+    if (_session.count == 0) {
+      _waiting = true;
+      await _allIn();
+      _waiting = false;
+      if (!mounted) return;
+      if (_session.count == 0) return closeOwnRoute(context);
+    }
     if (!_reviewing) return _review(true);
     // One question, should a link or a file ask as well.
     if (await _photos.ask()! && mounted) closeOwnRoute(context);
   }
+
+  /// Back waits for the first photo.
+  bool _waiting = false;
 
   Future<bool> _askDiscard() async {
     final l10n = context.l10n;
@@ -379,7 +426,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _session,
     builder: (context, _) => PopScope(
-      canPop: _session.count == 0 && !_saving,
+      canPop: _session.count == 0 && _coming == 0 && !_saving,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_back());
       },
