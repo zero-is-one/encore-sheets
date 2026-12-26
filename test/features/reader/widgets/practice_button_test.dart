@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:encore_sheets/core/widgets/top_bar_icons.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:encore_sheets/features/reader/widgets/practice_button.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -34,12 +35,12 @@ void main() {
 
   testWidgets('shows the selected tool, or the running one', (tester) async {
     final tools = await pump(tester);
-    expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
+    expect(find.byIcon(TopBarIcons.metronome), findsOneWidget);
     expect(tester.getSize(find.byType(PracticeButton)), const Size(48, 56));
 
     tools.select(PracticeTool.tone);
     await tester.pump();
-    expect(find.byIcon(TablerIcons.wave_sine), findsOneWidget);
+    expect(find.byIcon(TopBarIcons.tone), findsOneWidget);
 
     // The tone playing shows its note.
     tools.toggleTone();
@@ -53,7 +54,7 @@ void main() {
 
     tools.toggleTone();
     await tester.pump();
-    expect(find.byIcon(TablerIcons.gauge), findsOneWidget);
+    expect(find.byIcon(TopBarIcons.tuner), findsOneWidget);
   });
 
   testWidgets('the metronome shows its tempo; the track its icon', (
@@ -62,7 +63,7 @@ void main() {
     final tools = await pump(tester);
     tools.toggleTrack();
     await tester.pump();
-    expect(find.byIcon(TablerIcons.headphones), findsOneWidget);
+    expect(find.byIcon(TopBarIcons.audio), findsOneWidget);
 
     // The last tool started wins while both run.
     tools.metronome.toggle();
@@ -72,7 +73,7 @@ void main() {
     tools.metronome.toggle();
     tools.toggleTrack();
     await tester.pump();
-    expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
+    expect(find.byIcon(TopBarIcons.metronome), findsOneWidget);
   });
 
   testWidgets('recording blinks a red record icon', (tester) async {
@@ -83,7 +84,7 @@ void main() {
     expect(find.byTooltip('Practice tools · Recording 0:00'), findsOneWidget);
     unawaited(tools.audio.toggleRecording());
     await tester.pump();
-    expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
+    expect(find.byIcon(TopBarIcons.metronome), findsOneWidget);
   });
 
   testWidgets('a tap opens the popover on the running tool', (tester) async {

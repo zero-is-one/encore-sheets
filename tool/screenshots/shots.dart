@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/widgets/top_bar_icons.dart';
 import 'package:encore_sheets/features/backup/backup_card.dart';
 import 'package:encore_sheets/features/face/ui/face_gestures_panel.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
@@ -10,7 +11,6 @@ import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/setlists/setlist_editor_screen.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -153,7 +153,7 @@ Future<void> _hideControls(WidgetTester tester) =>
 
 Future<void> _openMarkedUp(WidgetTester tester) async {
   _markUp();
-  await tester.tap(find.byIcon(TablerIcons.brush).first);
+  await tester.tap(find.byIcon(TopBarIcons.annotate).first);
 }
 
 /// Gives the PDF, read and drawn in real time, a few seconds.

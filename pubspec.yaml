@@ -183,6 +183,10 @@ flutter:
     - family: TablerIconsExtra
       fonts:
         - asset: assets/fonts/tabler/tabler-icons-extra.ttf
+    # The top bar's, strokes evened out (see lib/core/widgets/top_bar_icons.dart).
+    - family: TopBarIcons
+      fonts:
+        - asset: assets/fonts/tabler/top-bar-icons.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

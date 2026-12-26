@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/widgets/top_bar_icons.dart';
 import '../../../core/window_mode.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
@@ -213,10 +213,10 @@ class ReaderTopBar extends StatelessWidget {
         );
     return [
       for (final b in [
-        button(TablerIcons.file_music, l10n.toolbarScores, ReaderPop.scores),
-        button(TablerIcons.playlist, l10n.toolbarSetlists, ReaderPop.setlists),
+        button(TopBarIcons.scores, l10n.toolbarScores, ReaderPop.scores),
+        button(TopBarIcons.setlists, l10n.toolbarSetlists, ReaderPop.setlists),
         if (!fold)
-          button(TablerIcons.search, l10n.commonSearch, ReaderPop.search),
+          button(TopBarIcons.search, l10n.commonSearch, ReaderPop.search),
       ])
         _needsScore(b),
       // A score window doesn't import: that's the main app's.
@@ -224,7 +224,7 @@ class ReaderTopBar extends StatelessWidget {
         KeyedSubtree(
           key: importKey,
           child: button(
-            TablerIcons.music_plus,
+            TopBarIcons.import,
             l10n.browseImport,
             ReaderPop.import,
           ),
@@ -239,13 +239,13 @@ class ReaderTopBar extends StatelessWidget {
       // A score window shows the markings but doesn't edit them.
       if (!WindowMode.scoreWindow)
         TopBarIcon(
-          icon: TablerIcons.brush,
+          icon: TopBarIcons.annotate,
           tooltip: l10n.toolsAnnotate,
           width: width,
           onTap: onAnnotate,
         ),
       _button(
-        TablerIcons.bookmark,
+        TopBarIcons.bookmarks,
         l10n.toolbarBookmarks,
         width,
         ReaderPop.bookmarks,
@@ -257,7 +257,7 @@ class ReaderTopBar extends StatelessWidget {
         active: openPop == ReaderPop.practice,
         onTap: () => onPop(ReaderPop.practice),
       ),
-      _button(TablerIcons.tools, l10n.commonMore, width, ReaderPop.tools),
+      _button(TopBarIcons.more, l10n.commonMore, width, ReaderPop.tools),
     ];
     return [for (final b in buttons) _needsScore(b)];
   }
