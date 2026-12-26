@@ -329,7 +329,8 @@ links) are items too, called `order` and the like.
 - `fp`: fingerprint of the value; empty for a removed item (a *tombstone*);
 - `at`: when it changed;
 - `over`: up to 8 versions it replaced, by fingerprint, and the latest date
-  of each. (Records from before 2026-12-25 have no dates there.)
+  of each. (Records from before 2026-12-25 have no dates there: the record's
+  own `at` stands for them, as what it replaced was made before.)
 
 They're brought up to date whenever the library is read for a sync (`dated`):
 an item with another value than its record is dated by its section's edit

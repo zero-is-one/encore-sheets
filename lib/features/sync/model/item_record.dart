@@ -3,9 +3,8 @@ import 'dart:math';
 import 'canonical.dart';
 
 /// An earlier version of an item: its fingerprint, and the latest it was
-/// known to have been made (null: not kept, by an earlier version of the
-/// app).
-typedef Past = ({String fp, int? at});
+/// known to have been made.
+typedef Past = ({String fp, int at});
 
 /// What a library keeps of one small part ("item") of a score, setlist,
 /// library or paper: which version it has, since when, and which versions
@@ -43,9 +42,8 @@ class ItemRecord {
   /// same value as a version it replaced is another one: somebody went back
   /// to that. But where [o] tells of nothing before it, its date may just
   /// be that of the part it's in.
-  bool knows(ItemRecord o) => over.any(
-    (p) => p.fp == o.fp && (p.at == null || o.at <= p.at! || o.over.isEmpty),
-  );
+  bool knows(ItemRecord o) =>
+      over.any((p) => p.fp == o.fp && (o.at <= p.at || o.over.isEmpty));
 
   /// The version [fp] made [at] in place of this one.
   ItemRecord replacedBy(String fp, int at, {List<String>? order}) => ItemRecord(
@@ -66,11 +64,9 @@ class ItemRecord {
   /// The versions to remember of [all], by one that's [fp] itself; each
   /// with the latest date it's told with.
   static List<Past> _over(String fp, Iterable<Past> all) {
-    final at = <String, int?>{};
+    final at = <String, int>{};
     for (final p in all) {
-      if (p.fp == fp) continue;
-      final was = at[p.fp];
-      at[p.fp] = was == null || p.at == null ? was ?? p.at : max(was, p.at!);
+      if (p.fp != fp) at[p.fp] = max(at[p.fp] ?? p.at, p.at);
     }
     return [
       for (final e in at.entries.take(_keepOver)) (fp: e.key, at: e.value),
@@ -278,10 +274,10 @@ Map<String, Object?> recordsToJson(Records records) {
     },
     // Apart from the versions: earlier versions of the app read those as
     // they are.
-    if (records.values.any((r) => r.over.any((p) => p.at != null)))
+    if (records.values.any((r) => r.over.isNotEmpty))
       'd': {
         for (final e in records.entries)
-          if (e.value.over.any((p) => p.at != null))
+          if (e.value.over.isNotEmpty)
             e.key: [for (final p in e.value.over) p.at],
       },
     if (records.values.any((r) => r.order != null))
@@ -295,11 +291,13 @@ Records? recordsFromJson(Object? json) {
   final usual = json['at'] as int? ?? 0;
   final orders = (json['o'] as Map?) ?? const {};
   final dates = (json['d'] as Map?) ?? const {};
-  List<Past> over(Object? name, Iterable<Object?> fps) {
+  // An earlier version of the app keeps no dates: what the version made
+  // [until] then replaced was there before it.
+  List<Past> over(Object? name, Iterable<Object?> fps, int until) {
     final at = (dates[name] as List?) ?? const [];
     return [
       for (final (i, fp) in fps.indexed)
-        (fp: fp! as String, at: at.elementAtOrNull(i) as int?),
+        (fp: fp! as String, at: at.elementAtOrNull(i) as int? ?? until),
     ];
   }
 
@@ -310,7 +308,7 @@ Records? recordsFromJson(Object? json) {
           ? ItemRecord(
               fp: r[0] as String,
               at: r[1] as int,
-              over: over(name, r.skip(2)),
+              over: over(name, r.skip(2), r[1] as int),
               order: order(name),
             )
           : ItemRecord(fp: '$r', at: usual, order: order(name)),
