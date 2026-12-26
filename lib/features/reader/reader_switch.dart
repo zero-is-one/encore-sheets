@@ -32,8 +32,8 @@ extension _PieceSwitch on _ReaderScreenState {
       return _goTo(page < 0 ? 0 : page);
     }
     // Names and values being typed are this piece's. Crop goes on in the
-    // next, saved below.
-    if (_onTop) UnsavedWork.finishTyping(but: _cropSaver);
+    // next, saved below. Under a dialog too, which stays as it is.
+    UnsavedWork.finishTyping(but: _cropSaver, covered: !_onTop);
     // A turn still waiting for a piece to open is overtaken by this move
     // (its own arrival has stopped waiting by now).
     if (!turn || _pendingTurn != null) {

@@ -166,7 +166,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _offerDraft());
     }
     Restrictions.shared.addListener(_locksChanged);
-    UnsavedWork.savers.add(_saveNow);
+    UnsavedWork.screens.add(_saveNow);
   }
 
   /// The editor's own dialogs. An arriving file's may be over it as well,
@@ -235,7 +235,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
 
   @override
   void dispose() {
-    UnsavedWork.savers.remove(_saveNow);
+    UnsavedWork.screens.remove(_saveNow);
     Restrictions.shared.removeListener(_locksChanged);
     _letGo();
     _draft?.close();

@@ -15,7 +15,7 @@ import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show TextField;
+import 'package:material_ui/material_ui.dart';
 
 import 'reader_turns_helpers.dart';
 
@@ -187,6 +187,57 @@ void main() {
         await closeReader(tester);
       });
     }
+
+    testWidgets('a leader goes on in the setlist under a dialog, which keeps '
+        'what is typed in it', (tester) async {
+      ScoreInk.clearCache();
+      final [here, there] = sampleScores.take(2).toList();
+      openPdf(here, FakePdf(2));
+      final music = FakePdf(2);
+      openPdf(there, music);
+      await pumpReader(tester, [here, there]);
+      await tap(tester, find.byTooltip('Annotate'));
+      await tap(tester, find.byTooltip('More'));
+      await tap(tester, find.text('Layers'));
+      await tap(tester, find.byTooltip('Add a layer to this score'));
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(LayersPopover),
+          matching: find.byType(TextField),
+        ),
+        'Anna',
+      );
+      final field = FocusNode();
+      addTearDown(field.dispose);
+      showDialog<void>(
+        context: tester.element(find.byType(ReaderScreen)),
+        builder: (_) => Dialog(
+          child: TextField(
+            key: const ValueKey('passcode'),
+            focusNode: field,
+            autofocus: true,
+          ),
+        ),
+      ).ignore();
+      await settleReader(tester);
+      var editorSaved = false;
+      Future<bool>? editor() {
+        editorSaved = true;
+        return null;
+      }
+
+      UnsavedWork.screens.add(editor);
+      addTearDown(() => UnsavedWork.screens.remove(editor));
+      await tester.enterText(find.byKey(const ValueKey('passcode')), '12');
+      leaderOn(there);
+      await settleReader(tester);
+      expect(readerView(tester).document, same(music));
+      expect(ScoreInk.of(here.id).ownLayers.single.name, 'Anna');
+      expect(find.text('12'), findsOneWidget);
+      expect(field.hasPrimaryFocus, isTrue);
+      expect(editorSaved, isFalse);
+      await closeReader(tester);
+    });
   });
 
   group('edits to several scores', () {
