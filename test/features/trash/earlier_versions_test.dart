@@ -439,7 +439,7 @@ void main() {
   });
 
   test(
-    "a piece with nothing on it takes the shape of its pages of before",
+    'a piece with nothing on it takes the shape of its pages of before',
     () async {
       final s = await import();
       ScoreMarks.of(s.id)
