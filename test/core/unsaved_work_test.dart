@@ -39,7 +39,7 @@ void main() {
 
   for (final (what, does) in [
     ('closing the app', UnsavedWork.closing),
-    ('a link', () => UnsavedWork.save()!),
+    ('a link', () async => await UnsavedWork.save() ?? true),
   ]) {
     testWidgets('$what saves what is being typed first', (tester) async {
       GoogleFonts.config.allowRuntimeFetching = false;

@@ -8,8 +8,10 @@ import 'package:encore_sheets/features/reader/annotation/stamps/stamp_maker.dart
 import 'package:encore_sheets/features/reader/browse/batch_edit_panel.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show TextField;
 
 import 'reader_turns_helpers.dart';
 
@@ -121,7 +123,7 @@ void main() {
   group('edits to several scores', () {
     final panel = find.byType(BatchEditPanel);
 
-    Future<void> edit(WidgetTester tester) async {
+    Future<void> open(WidgetTester tester) async {
       final score = sampleScores.first;
       openPdf(score, FakePdf(4));
       await pumpReader(tester, [score]);
@@ -135,6 +137,10 @@ void main() {
       await tap(tester, find.byTooltip('Select'));
       await tap(tester, find.text('Select all'));
       await tap(tester, find.text('Edit details'));
+    }
+
+    Future<void> edit(WidgetTester tester) async {
+      await open(tester);
       final grade = find.descendant(of: panel, matching: find.text('Grade 3'));
       await tester.ensureVisible(grade);
       await settleReader(tester);
@@ -161,6 +167,37 @@ void main() {
       expect(UnsavedWork.mayGo(), isNull);
       await closeReader(tester);
     });
+
+    for (final (what, goes) in [
+      ('a link or file', UnsavedWork.save),
+      ('another way out', UnsavedWork.mayGo),
+    ]) {
+      testWidgets('$what asks about a first tag still being typed', (
+        tester,
+      ) async {
+        await open(tester);
+        final add = find.descendant(of: panel, matching: find.text('Add'));
+        await tester.ensureVisible(add.last);
+        await settleReader(tester);
+        await tap(tester, add.last);
+        await tester.enterText(
+          find.descendant(of: panel, matching: find.byType(TextField)),
+          'Recital',
+        );
+        await settleReader(tester);
+        final going = goes();
+        expect(going, isNotNull);
+        await settleReader(tester);
+        expect(question, findsOneWidget);
+        await tap(tester, find.text('Keep editing'));
+        expect(await going, isFalse);
+        expect(
+          find.descendant(of: panel, matching: find.textContaining('Recital')),
+          findsOneWidget,
+        );
+        await closeReader(tester);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+    }
 
     testWidgets('a pedal turns the page behind them', (tester) async {
       await edit(tester);

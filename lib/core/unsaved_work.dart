@@ -41,9 +41,11 @@ abstract final class UnsavedWork {
     ];
   }
 
-  /// Asks about each of [unfinished] with something to lose: whether it may
-  /// all go. Null when there's nothing to ask.
+  /// Asks about each of [unfinished] with something to lose, what's being
+  /// typed included: whether it may all go. Null when there's nothing to
+  /// ask.
   static Future<bool>? mayGo() {
+    endTyping();
     final asking = _firstQuestion();
     if (asking == null) return null;
     return () async {
@@ -83,21 +85,19 @@ abstract final class UnsavedWork {
   };
 
   static Future<bool>? _save() {
-    if (_endTyping() case final ended?) {
-      return ended.then((_) async => await _runSavers() ?? true);
-    }
+    endTyping();
     return _runSavers();
   }
 
-  /// Leaves the field being typed in, if any: many save what's typed then.
-  /// Done once they've heard of it.
-  static Future<void>? _endTyping() {
+  /// Leaves the field being typed in, if any: many save what's typed then,
+  /// or become [unfinished] with it.
+  static void endTyping() {
     final focus = FocusManager.instance.primaryFocus;
     final field = focus?.context?.findAncestorWidgetOfExactType<EditableText>();
-    if (focus == null || field == null) return null;
+    if (focus == null || field == null) return;
     focus.unfocus();
-    // The focus moves in a microtask, asked for just now.
-    return Future.microtask(() {});
+    // Now, not in a microtask: what listens has heard of it on return.
+    FocusManager.instance.applyFocusChangesIfNeeded();
   }
 
   static Future<bool>? _runSavers() {
