@@ -341,7 +341,7 @@ abstract final class ScoreWindowLink {
     _mainPort?.send({'type': 'ask', 'uid': uid, 'inbox': inbox.sendPort});
   }
 
-  /// The window is closing: hands over a note still being typed, and waits
+  /// The window is closing: hands over what's still being typed, and waits
   /// (a while: the native window doesn't wait long either) until the main
   /// app has what's on its way, saved or to be.
   static Future<void> handOver() async {
@@ -354,6 +354,8 @@ abstract final class ScoreWindowLink {
   }
 
   static void _sendTyped() {
+    // A bookmark being edited, too.
+    UnsavedWork.finishTyping();
     for (final marks in ScoreMarks.loaded) {
       marks
         ..keepDraft()
