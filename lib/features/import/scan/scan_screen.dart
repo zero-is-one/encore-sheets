@@ -131,7 +131,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _session.addListener(_photosChanged);
-    if (widget.camera) unawaited(_offerDraft());
+    if (widget.camera) _settling = _settle();
     if (_camera != null) {
       _freed = FaceTurner.shared.hold();
       unawaited(_openCamera());
@@ -251,6 +251,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   }
 
   Future<void> _pick() async {
+    if (_settling != null && !await _whenSettled()) return;
     try {
       await _add(
         await AppWork.during(() => _picker.pickMultiImage(maxWidth: 3000)),
@@ -304,6 +305,35 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
     unawaited(_draft.keep(_session));
   }
 
+  /// Finding out whether a scan was left unsaved, and what becomes of it: no
+  /// photos meanwhile, as its own are numbered from the first. Done with
+  /// whether the scanner is empty; null from then on.
+  Future<bool>? _settling;
+
+  Future<bool> _settle() async {
+    await _offerDraft();
+    if (!mounted) return false;
+    setState(() => _settling = null);
+    if (_session.count == 0) return true;
+    unawaited(_review(true));
+    return false;
+  }
+
+  /// Something waits for [_settling].
+  bool _held = false;
+
+  /// Waits for [_settling]; whether what was asked for may go on. Only the
+  /// first thing asked for does, and not once the photos left are reviewed.
+  Future<bool> _whenSettled() async {
+    if (_held) return false;
+    _held = true;
+    try {
+      return await (_settling ?? Future.value(true));
+    } finally {
+      _held = false;
+    }
+  }
+
   /// The last scan was never saved: goes on with it, if that's wanted.
   Future<void> _offerDraft() async {
     try {
@@ -325,7 +355,6 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
       await _draft.putBack(left, _session);
       if (!mounted) return;
       _name.text = _session.name;
-      if (_session.count > 0) await _review(true);
     } on Object catch (e, stack) {
       ErrorLog.record('reading an unsaved scan', e, stack);
       await _draft.clear();
@@ -448,6 +477,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
                       page: _page,
                       camera: _camera,
                       photosOnly: widget.camera && _camera == null,
+                      whenReady: _settling == null ? null : _whenSettled,
                       onShoot: _camera == null ? null : _shoot,
                       onPick: widget.camera ? _pick : null,
                       onClose: () => Navigator.of(context).maybePop(),

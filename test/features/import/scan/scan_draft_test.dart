@@ -10,9 +10,28 @@ import 'package:encore_sheets/features/import/scan/scan_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
+// The plugin's own way in for tests.
+// ignore: depend_on_referenced_packages
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
+
+/// Picks the photo at [path], counting the times it was asked to.
+class _Picker extends ImagePickerPlatform {
+  _Picker(this.path);
+
+  final String path;
+  int asked = 0;
+
+  @override
+  Future<List<XFile>> getMultiImageWithOptions({
+    MultiImagePickerOptions options = const MultiImagePickerOptions(),
+  }) async {
+    asked++;
+    return [XFile(path)];
+  }
+}
 
 /// Scanned photos are kept on disk until they're saved or discarded: the
 /// system may end the app while it's hidden.
@@ -148,6 +167,69 @@ void main() {
     expect(find.text('settings'), findsOneWidget);
     expect(await link, isTrue);
   });
+
+  for (final wanted in [true, false, null]) {
+    final what = switch (wanted) {
+      true => 'not once the scan left is gone on with',
+      false => 'right after the scan left is discarded',
+      null => 'at once when no scan was left',
+    };
+    testWidgets('photos asked for while a scan left is looked for come in '
+        '$what', (tester) async {
+      tester.view.physicalSize = const Size(1200, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final file = File('${dir.path}/new.jpg')..writeAsBytesSync(photo);
+      final had = ImagePickerPlatform.instance;
+      final picker = ImagePickerPlatform.instance = _Picker(file.path);
+      addTearDown(() => ImagePickerPlatform.instance = had);
+      if (wanted != null) {
+        await tester.runAsync(() => ScanDraft().keep(scanned()));
+      }
+      await tester.pumpWidget(const LocalizedApp(home: ScanScreen()));
+      final add = find.byKey(const ValueKey('scan-add-photos'));
+      // In the test's own time nothing is read until it's let.
+      await tester.tap(add);
+      await tester.tap(add);
+      await tester.pump(const Duration(seconds: 1));
+      expect(picker.asked, 0);
+      if (wanted != null) {
+        await until(tester, find.text('Continue where you left off?'));
+        expect(picker.asked, 0);
+        await tester.tap(find.text(wanted ? 'Continue' : 'Discard'));
+      }
+      if (wanted ?? false) {
+        await until(tester, find.text('Review scan'));
+        expect(picker.asked, 0);
+        await tester.tap(find.text('Add page'));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(add);
+        await until(tester, find.text('Done (3)'));
+      } else {
+        await until(tester, find.text('Done (1)'));
+      }
+      expect(picker.asked, 1);
+      await tester.pumpWidget(const SizedBox());
+      final left = await tester.runAsync(() async {
+        // What's still being written goes on in the test's own time.
+        for (var i = 0; i < 20; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump();
+        }
+        DraftFolder.reset();
+        final back = ScanSession(sourcePages: 1);
+        final draft = ScanDraft();
+        await draft.putBack((await draft.read())!, back);
+        return back;
+      });
+      expect([
+        for (final p in left!.pages) p.sourcePage,
+      ], wanted ?? false ? [3, 2, 4] : [1]);
+      for (final p in left.pages) {
+        expect(left.photos[p.sourcePage - 1], photo);
+      }
+    });
+  }
 
   for (final wanted in [true, false]) {
     testWidgets('the scanner offers it: ${wanted ? 'Continue' : 'Discard'}', (

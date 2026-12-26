@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:encore_sheets/features/import/scan/page_hold.dart';
+import 'package:encore_sheets/features/import/scan/scan_camera.dart';
 import 'package:encore_sheets/features/import/scan/scan_models.dart';
 import 'package:encore_sheets/features/import/scan/scan_processing.dart';
 import 'package:encore_sheets/features/import/scan/widgets/capture_view.dart';
@@ -95,6 +97,49 @@ void main() {
       expect(pageCornersInRgb(_frame(50, 40, 0, 0, -1, -1), 50, 40), isNull);
       expect(pageCornersInRgb(_frame(50, 40, 0, 0, 49, 39), 50, 40), isNull);
     });
+  });
+
+  testWidgets('a photo asked for before one can be taken is taken then, a '
+      'page held still only if it still is', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final session = ScanSession(sourcePages: 1);
+    addTearDown(session.dispose);
+    final camera = ScanCamera()..status = ScanCameraStatus.live;
+    addTearDown(camera.dispose);
+    final ready = Completer<bool>();
+    var shots = 0;
+    Future<void> show({required bool settled}) => tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: CaptureView(
+            session: session,
+            page: (context, n) => const SizedBox(),
+            camera: camera,
+            whenReady: settled ? null : () => ready.future,
+            onShoot: () async => shots++,
+            onClose: () {},
+            onDone: () {},
+          ),
+        ),
+      ),
+    );
+    await show(settled: false);
+    camera.onHeld!();
+    await tester.pump(const Duration(seconds: 1));
+    expect(shots, 0);
+    await tester.tap(find.byKey(const ValueKey('scan-shutter')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(shots, 0);
+    ready.complete(true);
+    await tester.pump(const Duration(seconds: 1));
+    expect(shots, 1);
+
+    await show(settled: true);
+    camera.onHeld!();
+    await tester.pump(const Duration(seconds: 1));
+    expect(shots, 2);
   });
 
   testWidgets('without a camera, photos are added from files', (tester) async {
