@@ -990,6 +990,5 @@
   "annotationStampDiscardBody": "Keskeneräistä leimaasi ei tallenneta.",
   "draftContinueTitle": "Jatketaanko siitä, mihin jäit?",
   "draftContinue": "Jatka",
-  "pagesDraftBody": "Sovellus sulkeutui ennen kuin näihin sivuihin tekemäsi muutokset tallennettiin.",
   "errorLibraryReplaced": "Varmuuskopio palautettiin sillä välin, joten tämä pysäytettiin. Palautettua kirjastoa ei muutettu."
 }

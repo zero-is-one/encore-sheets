@@ -990,6 +990,5 @@
   "annotationStampDiscardBody": "Din ofärdiga stämpel sparas inte.",
   "draftContinueTitle": "Fortsätta där du slutade?",
   "draftContinue": "Fortsätt",
-  "pagesDraftBody": "Appen stängdes innan dina ändringar av de här sidorna hade sparats.",
   "errorLibraryReplaced": "En säkerhetskopia återställdes under tiden, så detta avbröts. Det återställda biblioteket har inte ändrats."
 }

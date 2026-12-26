@@ -990,6 +990,5 @@
   "annotationStampDiscardBody": "Dit ufærdige stempel bliver ikke gemt.",
   "draftContinueTitle": "Vil du fortsætte, hvor du slap?",
   "draftContinue": "Fortsæt",
-  "pagesDraftBody": "Appen blev lukket, før dine ændringer af disse sider blev gemt.",
   "errorLibraryReplaced": "En backup blev gendannet imens, så dette blev stoppet. Det gendannede bibliotek er ikke ændret."
 }

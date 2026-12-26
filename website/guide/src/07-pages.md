@@ -10,7 +10,7 @@
 - **Insert pages** adds pages from another score or a file, or blank ones. A PDF with a password has to have it removed first.
 - **Undo** takes back your changes one at a time. With a keyboard, use Ctrl+Z (Cmd+Z on a Mac).
 - Pasted music follows the pages you rearrange. Deleting either the original page or the page you pasted onto removes the paste.
-- **Done** saves the changes, and ink and marks follow their pages. Tap **Undo** right after to take it all back. Later, the version from before is in [Trash](#sync). If the app closes before you tap **Done**, this screen asks next time whether to **Continue** with your changes or **Discard** them.
+- **Done** saves the changes, and ink and marks follow their pages. Tap **Undo** right after to take it all back. Later, the version from before is in [Trash](#sync).
 
 ### Crop and straighten
 

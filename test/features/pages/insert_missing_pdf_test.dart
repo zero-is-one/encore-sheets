@@ -4,7 +4,6 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
-import 'package:encore_sheets/core/storage/draft_folder.dart';
 import 'package:encore_sheets/features/pages/page_editor_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -42,8 +41,6 @@ void main() {
         fileName: 'Other.pdf',
       );
     });
-    // In the test's own time.
-    DraftFolder.reset();
     await tester.pumpWidget(
       LocalizedApp(
         home: Scaffold(

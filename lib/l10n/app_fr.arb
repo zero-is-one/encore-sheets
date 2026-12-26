@@ -990,6 +990,5 @@
   "annotationStampDiscardBody": "Votre tampon inachevé ne sera pas enregistré.",
   "draftContinueTitle": "Reprendre là où vous en étiez ?",
   "draftContinue": "Continuer",
-  "pagesDraftBody": "L’app s’est fermée avant l’enregistrement de vos modifications de ces pages.",
   "errorLibraryReplaced": "Une sauvegarde a été restaurée entre-temps, l’opération a donc été arrêtée. La bibliothèque restaurée n’a pas été modifiée."
 }

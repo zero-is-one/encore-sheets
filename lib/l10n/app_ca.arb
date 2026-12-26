@@ -990,6 +990,5 @@
   "annotationStampDiscardBody": "El segell sense acabar no es desarà.",
   "draftContinueTitle": "Vols continuar on ho vas deixar?",
   "draftContinue": "Continua",
-  "pagesDraftBody": "L’aplicació es va tancar abans de desar els canvis en aquestes pàgines.",
   "errorLibraryReplaced": "Mentrestant s’ha restaurat una còpia de seguretat i això s’ha aturat. La biblioteca restaurada no ha canviat."
 }

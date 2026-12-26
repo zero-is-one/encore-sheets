@@ -111,18 +111,6 @@ class PageEditorModel extends ChangeNotifier {
     _lifted.clear();
   }
 
-  /// Shows [pages] (their ids aside), as they were left unsaved: a change
-  /// like any other, for [undo].
-  void putBack(List<PageEntry> pages) {
-    if (pages.isEmpty) return;
-    _remember();
-    _selected.clear();
-    _pages
-      ..clear()
-      ..addAll([for (final p in pages) p.copyWith(id: _nextId++)]);
-    notifyListeners();
-  }
-
   void toggle(int id) {
     if (!_selected.remove(id)) _selected.add(id);
     notifyListeners();

@@ -7,7 +7,7 @@ import '../error_log.dart';
 import 'app_storage.dart';
 import 'replace_file.dart';
 
-/// Work half done (photos being scanned, pages being rearranged) kept on
+/// Work half done (photos being scanned) kept on
 /// disk, as a tablet's system may end the app while it's hidden: offered
 /// when its screen next opens, and deleted once it's saved or discarded.
 ///
@@ -16,9 +16,6 @@ import 'replace_file.dart';
 /// storage isn't initialised, as in tests, or only read.
 class DraftFolder {
   DraftFolder(this.name);
-
-  /// The pages of score [uid] being rearranged; erased with the score.
-  DraftFolder.pagesOf(String uid) : name = 'pages-$uid';
 
   final String name;
 

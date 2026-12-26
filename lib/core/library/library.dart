@@ -23,7 +23,6 @@ import '../storage/app_storage.dart';
 import '../storage/db/library_db.dart' as db;
 import '../storage/db/search_db.dart' show SearchDb;
 import '../storage/db/sort_keys.dart';
-import '../storage/draft_folder.dart';
 import '../storage/library_arrival.dart';
 import '../storage/library_check.dart';
 import '../storage/pending_files.dart';

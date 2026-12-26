@@ -131,8 +131,6 @@ extension LibrarySync on Library {
     if (from == to) return;
     EarlierVersions.shared.renameUid(from, to);
     PdfSources.shared.renameUid(from, to);
-    // Unsaved pages are of the score by its uid, so they aren't offered now.
-    unawaited(DraftFolder.pagesOf(from).clear());
     _renameImported(from, to);
     Setlist renamed(Setlist l) => !l.waiting.containsValue(from)
         ? l

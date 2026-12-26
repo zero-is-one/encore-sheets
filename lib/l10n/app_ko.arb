@@ -990,6 +990,5 @@
   "annotationStampDiscardBody": "만들던 스탬프는 저장되지 않습니다.",
   "draftContinueTitle": "중단한 곳부터 계속할까요?",
   "draftContinue": "계속",
-  "pagesDraftBody": "이 페이지의 변경 사항이 저장되기 전에 앱이 종료되었습니다.",
   "errorLibraryReplaced": "그사이에 백업이 복원되어 작업을 중단했습니다. 복원된 라이브러리는 변경되지 않았습니다."
 }

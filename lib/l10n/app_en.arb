@@ -11833,10 +11833,6 @@
   "@pagesStillChanging": {
     "description": "Toast when Rearrange is opened while an Undo, a restored version or an AI assistant is still rewriting the score's pages: the page editor doesn't open."
   },
-  "pagesDraftBody": "The app closed before your changes to these pages were saved.",
-  "@pagesDraftBody": {
-    "description": "Body of the ‘Continue where you left off?’ question when Rearrange opens on a score whose pages were being changed when the system ended the app."
-  },
   "pagesChangedMeanwhile": "The pages changed while you were rearranging them, so your edits weren’t saved. Open them again.",
   "@pagesChangedMeanwhile": {
     "description": "Toast when the page editor (Rearrange) closes without saving, because the score's pages were changed under it, by a sync for example."
