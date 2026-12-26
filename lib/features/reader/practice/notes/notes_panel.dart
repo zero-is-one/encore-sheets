@@ -48,7 +48,8 @@ class _NotesPanelState extends State<NotesPanel> {
   final _scroll = ScrollController();
 
   /// New notes are about the whole score, not the open page.
-  bool _wholeScore = false;
+  late bool _wholeScore =
+      widget.marks.noteDraft.isNotEmpty && widget.marks.draftPage == null;
 
   /// The note open for editing, and the page it goes back to from Whole
   /// score.
