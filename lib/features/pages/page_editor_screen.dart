@@ -164,12 +164,16 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     if (_inHand && widget.writes) {
       _draft = PageDraft(widget.score, _model, _files, _sources);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_draft?.offer(context));
+        if (mounted) unawaited(_draft?.offer(context, _dialogs));
       });
     }
     Restrictions.shared.addListener(_locksChanged);
     UnsavedWork.savers.add(_saveNow);
   }
+
+  /// The editor's own dialogs. An arriving file's may be over it as well,
+  /// and stays when the editor closes.
+  final _dialogs = OwnDialogs();
 
   /// The pages as they are now, should the system end the app.
   PageDraft? _draft;
@@ -197,8 +201,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       if (!mounted) return;
       final route = ModalRoute.of(context);
       if (route == null || !route.isActive) return;
-      // A dialog of its own first.
-      Navigator.of(context).popUntil((r) => identical(r, route));
+      _dialogs.close();
       unawaited(_done());
     });
   }
@@ -216,8 +219,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       if (!mounted) return true;
       final route = ModalRoute.of(context);
       if (route == null || !route.isActive) return true;
-      // A dialog of its own first.
-      Navigator.of(context).popUntil((r) => identical(r, route));
+      _dialogs.close();
       await _done();
       return !mounted || !route.isActive;
     }();
@@ -273,7 +275,11 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   Future<void> _insertFile() async {
     setState(() => _insertOpen = false);
     // Rearrange may be open while Import is still locked.
-    if (!await askPasscode(context, LockedTool.import) || !mounted) return;
+    final open = await _dialogs.show(
+      context,
+      () => askPasscode(context, LockedTool.import),
+    );
+    if (!open || !mounted) return;
     final overlay = appOverlay(context);
     try {
       final f = await pickPdfToInsert();
@@ -289,7 +295,10 @@ class _PageEditorBodyState extends State<PageEditorBody> {
 
   Future<void> _insertBlank() async {
     setState(() => _insertOpen = false);
-    final made = await askBlankPages(context, insert: true);
+    final made = await _dialogs.show(
+      context,
+      () => askBlankPages(context, insert: true),
+    );
     if (made == null || !mounted) return;
     final key = 'blank:${DateTime.now().microsecondsSinceEpoch}';
     _files[key] = made.pdf;

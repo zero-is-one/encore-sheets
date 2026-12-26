@@ -8,6 +8,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
 import '../../core/library/pdf_pages.dart';
 import '../../core/models/score.dart';
+import '../../core/own_route.dart';
 import '../../core/storage/draft_folder.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import 'page_editor_actions.dart';
@@ -39,8 +40,9 @@ class PageDraft {
   static String _fileName(String key) => key.replaceAll(':', '-');
 
   /// Offers the pages left unsaved last time, if they are still of the PDFs
-  /// there are now. From here on the pages are kept.
-  Future<void> offer(BuildContext context) async {
+  /// there are now, in one of the editor's [dialogs]. From here on the pages
+  /// are kept.
+  Future<void> offer(BuildContext context, OwnDialogs dialogs) async {
     _of = _pdfOf(Library.shared.tryById(_score.id) ?? _score);
     _hidden;
     try {
@@ -49,12 +51,15 @@ class PageDraft {
       if (!context.mounted) return;
       if (left != null && !_model.changed) {
         final l10n = context.l10n;
-        final discard = await confirmDestructive(
+        final discard = await dialogs.show(
           context,
-          title: l10n.draftContinueTitle,
-          body: l10n.pagesDraftBody,
-          action: l10n.browseDiscardEdits,
-          cancel: l10n.draftContinue,
+          () => confirmDestructive(
+            context,
+            title: l10n.draftContinueTitle,
+            body: l10n.pagesDraftBody,
+            action: l10n.browseDiscardEdits,
+            cancel: l10n.draftContinue,
+          ),
         );
         // Something else took the editor away: offered again next time.
         if (!context.mounted) return;

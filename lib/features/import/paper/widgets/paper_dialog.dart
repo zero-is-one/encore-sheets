@@ -83,6 +83,7 @@ class PaperDialog extends StatefulWidget {
 class _PaperDialogState extends State<PaperDialog> {
   final _papers = OwnPapers.shared;
   final _title = TextEditingController();
+  final _dialogs = OwnDialogs();
   late Paper _paper = _papers.lastUsed;
   int _pages = 2;
 
@@ -100,6 +101,8 @@ class _PaperDialogState extends State<PaperDialog> {
   @override
   void dispose() {
     _title.dispose();
+    // Closed from under them (Rearrange locked).
+    WidgetsBinding.instance.addPostFrameCallback((_) => _dialogs.close());
     super.dispose();
   }
 
@@ -115,7 +118,11 @@ class _PaperDialogState extends State<PaperDialog> {
   Future<void> _add() async {
     final l10n = context.l10n;
     // From Rearrange, Import may still be locked.
-    if (!await askPasscode(context, LockedTool.import) || !mounted) return;
+    final open = await _dialogs.show(
+      context,
+      () => askPasscode(context, LockedTool.import),
+    );
+    if (!open || !mounted) return;
     setState(() => _adding = true);
     try {
       final f = await widget.pick();
@@ -142,12 +149,15 @@ class _PaperDialogState extends State<PaperDialog> {
 
   Future<void> _rename(OwnPaper p) async {
     final l10n = context.l10n;
-    final name = await askInkText(
+    final name = await _dialogs.show(
       context,
-      initial: p.name,
-      title: l10n.blankPaperNameTitle,
-      action: l10n.commonSave,
-      hint: l10n.blankPaperNameHint,
+      () => askInkText(
+        context,
+        initial: p.name,
+        title: l10n.blankPaperNameTitle,
+        action: l10n.commonSave,
+        hint: l10n.blankPaperNameHint,
+      ),
     );
     if (name == null || name.trim().isEmpty) return;
     _papers.rename(p.uid, name.trim());

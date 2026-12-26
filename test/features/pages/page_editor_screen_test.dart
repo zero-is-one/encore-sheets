@@ -4,10 +4,13 @@ import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/core/widgets/app_toast.dart';
 import 'package:encore_sheets/core/widgets/encore_widgets.dart';
+import 'package:encore_sheets/features/import/paper/widgets/paper_dialog.dart';
 import 'package:encore_sheets/features/links/deep_links.dart';
 import 'package:encore_sheets/features/pages/page_editor_actions.dart';
 import 'package:encore_sheets/features/pages/page_editor_screen.dart';
 import 'package:encore_sheets/features/pages/widgets/page_editor_header.dart';
+import 'package:encore_sheets/features/reader/settings/pages/passcode_pad.dart';
+import 'package:encore_sheets/features/reader/settings/restrictions.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -217,6 +220,82 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
   });
+
+  for (final (what, goes) in <(String, void Function())>[
+    (
+      'Rearrange locks',
+      () => Restrictions.shared.update(
+        () => Restrictions.shared.locked.add(Restriction.annotations),
+      ),
+    ),
+    ('a link takes it away', () => UnsavedWork.save()!.ignore()),
+  ]) {
+    testWidgets('closes with its own dialogs, not that of a file, when $what', (
+      tester,
+    ) async {
+      final r = Restrictions.shared
+        ..passcode = '1234'
+        ..locked.add(Restriction.importShare);
+      addTearDown(
+        () => r
+          ..passcode = null
+          ..locked.clear(),
+      );
+      tester.view.physicalSize = const Size(1200, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        LocalizedApp(navigatorKey: nav, home: const Text('home')),
+      );
+      nav.currentState!
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => PageEditorScreen(
+                score: sampleScores.first,
+                pageCount: 4,
+                thumbBuilder: (context, page) =>
+                    Text('pdf $page', key: ValueKey('pdf-$page')),
+              ),
+            ),
+          )
+          .ignore();
+      await tester.pumpAndSettle();
+      await tester.tap(_page(2));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Duplicate'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Insert pages').first);
+      await tester.pump();
+      await tester.tap(find.text('Blank pages…'));
+      await tester.pumpAndSettle();
+      final add = find.text('Add your PDF');
+      await tester.ensureVisible(add);
+      await tester.pumpAndSettle();
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(find.byType(PasscodeCheck), findsOneWidget);
+      showDialog<void>(
+        context: nav.currentContext!,
+        builder: (_) => const Dialog(child: Text('settings')),
+      ).ignore();
+      await tester.pumpAndSettle();
+
+      goes();
+      // As the app coming back does.
+      tester.binding.scheduleFrame();
+      await tester.pumpAndSettle();
+      expect(find.text('settings'), findsOneWidget);
+      for (final own in [PageEditorBody, PaperDialog, PasscodeCheck]) {
+        expect(find.byType(own, skipOffstage: false), findsNothing);
+      }
+      expect(pagesInHand, isEmpty);
+      nav.currentState!.pop();
+      await tester.pump(const Duration(seconds: 8));
+      await tester.pumpAndSettle();
+      expect(find.text('home'), findsOneWidget);
+    });
+  }
 
   testWidgets('pages inserted before their score was replaced are not saved '
       'once Undo brings them back', (tester) async {
