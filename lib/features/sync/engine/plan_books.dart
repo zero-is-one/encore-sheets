@@ -47,6 +47,10 @@ class _Work {
   /// It was only deleted with its pages, and those are back.
   bool pagesBack = false;
 
+  /// Bookmarks and a piece's range (items by name) that only lost some of
+  /// their pages, which are back.
+  final Items regained = {};
+
   /// Those of a book.
   final List<_Work> pieces = [];
 
@@ -200,7 +204,8 @@ extension on Planner {
 
   /// What a side only lost with its pages isn't deleted when the other
   /// side's PDF is taken, which has them: its marks and pieces come back as
-  /// that side has them.
+  /// that side has them, and a bookmark or piece that only lost some of its
+  /// pages gets those back.
   void _bringBack(List<_Work> all) {
     final book = all.first;
     final from = _source == null ? _documentFrom(book) : null;
@@ -223,6 +228,16 @@ extension on Planner {
       }
       if (own == null) continue;
       final there = onPages(items, own.pages);
+      for (final MapEntry(key: name, :value) in items.entries) {
+        final left = name == rangeItem
+            ? rangeOn(value! as Map, pages)
+            : there[name];
+        if (left != null &&
+            !identical(left, value) &&
+            own.held.records[name]?.fp == fingerprintOf(left)) {
+          w.regained[name] = value;
+        }
+      }
       final records = {...own.score.records!}
         ..removeWhere(
           (name, r) =>

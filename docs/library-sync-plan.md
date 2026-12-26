@@ -367,7 +367,9 @@ and neither knows the other's), they're matched by number, once.
 
 A page deleted on one side is back when the other side's PDF is taken, which
 has it. So are the marks on it and the pieces made from it, as that side has
-them: that they went with the page is no removal of theirs.
+them: that they went with the page is no removal of theirs. A bookmark or
+piece over several pages that has just those left of them gets the others
+back; one whose pages were chosen anew meanwhile stays as it is.
 
 What's on a page the resulting PDF doesn't have: marks go with the page; ink
 that somebody drew without knowing goes on a hidden layer at the nearest
