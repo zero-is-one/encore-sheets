@@ -107,4 +107,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(reader.page, 3);
   });
+
+  testWidgets('half a screen back says when there is nothing before it', (
+    tester,
+  ) async {
+    await pump(tester, const _Reader([4, 4, 4]));
+    final strip = tester.state<ReflowStripState>(find.byType(ReflowStrip));
+    // At the start: the caller turns back to the piece before.
+    expect(strip.scrollBy(-0.5), isFalse);
+    expect(strip.scrollBy(0.5), isTrue);
+    await tester.pumpAndSettle();
+    expect(strip.scrollBy(-0.5), isTrue);
+    await tester.pumpAndSettle();
+    expect(strip.scrollBy(-0.5), isFalse);
+    // From the end there is music to go back to.
+    while (strip.scrollBy(0.5)) {
+      await tester.pumpAndSettle();
+    }
+    expect(strip.scrollBy(-0.5), isTrue);
+    await tester.pumpAndSettle();
+  });
 }

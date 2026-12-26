@@ -21,6 +21,7 @@ class ImportValuesField extends StatelessWidget {
     this.recentKey,
     this.onlySuggestions = false,
     this.single = false,
+    this.splitCommas = false,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class ImportValuesField extends StatelessWidget {
   final String? recentKey;
   final bool onlySuggestions;
   final bool single;
+
+  /// See [ValuesField.splitCommas].
+  final bool splitCommas;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -75,6 +79,7 @@ class ImportValuesField extends StatelessWidget {
             recentKey: recentKey,
             only: onlySuggestions,
             single: single,
+            splitCommas: splitCommas,
             onChanged: onChanged,
           ),
         ),

@@ -56,6 +56,8 @@ Set<String> renameScore(Snapshot s, String from, String to) {
     }
   }
   if (s.goneScores.remove(from) case final at?) s.goneScores[to] = at;
+  if (s.bookOf.remove(from) case final book?) s.bookOf[to] = book;
+  s.bookOf.updateAll((_, book) => book == from ? to : book);
   for (final g in s.setlists.values.toList()) {
     final entries = g.entries;
     if (!entries.any((x) => x['u'] == from)) continue;
@@ -237,6 +239,9 @@ void applyToSnapshot(Snapshot s, SidePlan plan) {
         goneOf(s, kind)[uid] = at;
     }
   }
+  for (final MapEntry(key: uid, value: at) in plan.deleted.entries) {
+    if (s.goneScores.containsKey(uid)) s.goneScores[uid] = at;
+  }
   for (final MapEntry(:key, :value) in plan.records.entries) {
     final uid = key.substring(key.indexOf('/') + 1);
     if (key == scoreKey(uid)) {
@@ -251,6 +256,7 @@ void applyToSnapshot(Snapshot s, SidePlan plan) {
       groupsOf(s, kind)[uid] = group.copyWith(records: value);
     }
   }
+  redateAll(s, plan.records.containsKey);
   s.stamps.addAll(plan.stamps);
   s.layers.addAll(plan.layers);
   // Stamps no annotation uses any more are dropped.

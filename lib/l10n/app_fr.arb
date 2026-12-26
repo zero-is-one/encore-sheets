@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} est verrouillé par les Restrictions",
   "readerAddScoreToPlay": "Ajoutez une partition à jouer",
   "readerCropSavedPage": "Recadrage enregistré pour la page {page}",
+  "readerCropSavedCount": "Recadrage enregistré pour {count, plural, =1{1 page} other{{count} pages}}",
   "readerCropSavedAll": "Recadrage enregistré pour toutes les pages",
   "readerCropFinding": "Repérage de la musique sur chaque page…",
   "readerCropAutoFitted": "Toutes les pages recadrées automatiquement",
@@ -903,7 +904,7 @@
   "syncLogImported": "Partition créée à partir de {name}, trouvé dans le dossier",
   "syncLogKeptParent": "{title} conservée : des morceaux qui en sont tirés l’utilisent encore",
   "syncLogMatched": "{title} est le même morceau des deux côtés",
-  "syncLogNoPdf": "{title} ignorée : son PDF n’est pas dans la sauvegarde",
+  "syncLogNoPdf": "{title} ignorée : son PDF est introuvable",
   "syncLogReading": "Lecture de la bibliothèque sur {side}",
   "syncLogReceiving": "Réception du fichier {index} sur {count}",
   "syncLogRetrying": "Un autre appareil a modifié le dossier entre-temps : nouvelle fusion",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "La sauvegarde qui s’y trouvait est maintenant ici : {path}",
   "fileReplaceLostForGood": "Pages annotées sans page correspondante dans le nouveau fichier : {count}. Leurs annotations seront supprimées définitivement.",
   "fileReplacedNoOld": "PDF remplacé.",
-  "fileReplacedLost": "PDF remplacé. Les annotations sans page dans le nouveau fichier ont été supprimées définitivement."
+  "fileReplacedLost": "PDF remplacé. Les annotations sans page dans le nouveau fichier ont été supprimées définitivement.",
+  "annotationStampDiscardBody": "Votre tampon inachevé ne sera pas enregistré.",
+  "draftContinueTitle": "Reprendre là où vous en étiez ?",
+  "draftContinue": "Continuer",
+  "pagesDraftBody": "L’app s’est fermée avant l’enregistrement de vos modifications de ces pages.",
+  "errorLibraryReplaced": "Une sauvegarde a été restaurée entre-temps, l’opération a donc été arrêtée. La bibliothèque restaurée n’a pas été modifiée."
 }

@@ -104,8 +104,8 @@ Future<EarlierVersion> savePageEdits(
 
 /// Rewrites [score]'s PDF as [picks], and moves its ink, marks and
 /// audio's page turns to follow their pages. The score as it was goes to the Trash: returns that
-/// version, for Undo ([undoToEarlierVersion]). See [EarlierVersions.keep]
-/// for [settle]. The ink and marks of its pieces move too, those in the
+/// version, for Undo ([undoToEarlierVersion]). See
+/// [EarlierVersions.written] for [settle]. The ink and marks of its pieces move too, those in the
 /// Trash included. There must be a page left, and the score must be in the
 /// library: one in the Trash is only changed once it is recovered. The
 /// picks are of the PDF the score had at [revision] ([Library.revisionOf];
@@ -134,7 +134,7 @@ Future<EarlierVersion> rewritePages(
   live();
   adoptStrayPieces(now);
   letGoOfInk(now);
-  final before = await keepEarlierVersion(now, settle: settle);
+  final before = await keepEarlierVersion(now, pending: true);
   // Inserted pages have no ink or marks of this score's.
   final order = [for (final p in picks) p.source == 'self' ? p.page - 1 : null];
   var checked = false;
@@ -150,9 +150,14 @@ Future<EarlierVersion> rewritePages(
       },
     );
   } on Object {
-    if (!checked) EarlierVersions.shared.remove(before);
+    // Nothing was replaced: a copy of what's there needn't push out an
+    // older version.
+    !checked || Library.revisionOf(score.id) == from
+        ? EarlierVersions.shared.remove(before)
+        : EarlierVersions.shared.written(before, settle: settle);
     rethrow;
   }
+  EarlierVersions.shared.written(before, settle: settle);
   // Again, for what was begun while the PDF was written.
   letGoOfInk(now);
   final starts = {
@@ -201,17 +206,18 @@ Future<Score> extractPages(
 ) async {
   final others = _only(sources, model.selectedPicks);
   _checkPages(score.id, revision, others);
+  final library = Library.shared;
   final bytes = await assemblePdf(score, model.selectedPicks, files: files);
   _checkPages(score.id, revision, others);
   final title = model.extractName;
-  final made = await Library.shared.importPdf(
+  final made = await library.importPdf(
     bytes,
     fileName: '$title.pdf',
     title: title,
     // In the same libraries, also when all are showing.
-    libraries: Library.shared.liveScore(score.id)?.libraries ?? const [],
+    libraries: library.liveScore(score.id)?.libraries ?? const [],
   );
-  Library.shared.update(
+  library.update(
     made.copyWith(
       composer: score.composer,
       era: score.era,

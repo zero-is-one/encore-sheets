@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} è bloccato dalle Restrizioni",
   "readerAddScoreToPlay": "Aggiungi uno spartito da suonare",
   "readerCropSavedPage": "Ritaglio salvato per la pagina {page}",
+  "readerCropSavedCount": "Ritaglio salvato per {count, plural, =1{1 pagina} other{{count} pagine}}",
   "readerCropSavedAll": "Ritaglio salvato per tutte le pagine",
   "readerCropFinding": "Ricerca della musica su ogni pagina…",
   "readerCropAutoFitted": "Tutte le pagine adattate automaticamente",
@@ -903,7 +904,7 @@
   "syncLogImported": "Creato uno spartito da {name}, trovato nella cartella",
   "syncLogKeptParent": "{title} mantenuto: i brani ricavati da esso lo usano ancora",
   "syncLogMatched": "{title} è lo stesso brano su entrambi i lati",
-  "syncLogNoPdf": "{title} saltato: il suo PDF non è nel backup",
+  "syncLogNoPdf": "{title} saltato: manca il suo PDF",
   "syncLogReading": "Lettura della libreria su {side}",
   "syncLogReceiving": "Ricezione del file {index} di {count}",
   "syncLogRetrying": "Nel frattempo un altro dispositivo ha modificato la cartella: nuova unione",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "Il backup che si trovava lì ora è qui: {path}",
   "fileReplaceLostForGood": "Pagine con annotazioni senza una pagina nel nuovo file: {count}. Le loro annotazioni verranno eliminate definitivamente.",
   "fileReplacedNoOld": "PDF sostituito.",
-  "fileReplacedLost": "PDF sostituito. Le annotazioni senza una pagina nel nuovo file sono state eliminate definitivamente."
+  "fileReplacedLost": "PDF sostituito. Le annotazioni senza una pagina nel nuovo file sono state eliminate definitivamente.",
+  "annotationStampDiscardBody": "Il timbro non finito non verrà salvato.",
+  "draftContinueTitle": "Riprendere da dove avevi lasciato?",
+  "draftContinue": "Continua",
+  "pagesDraftBody": "L’app si è chiusa prima che le modifiche a queste pagine fossero salvate.",
+  "errorLibraryReplaced": "Nel frattempo è stato ripristinato un backup, quindi l’operazione è stata interrotta. La libreria ripristinata non è cambiata."
 }

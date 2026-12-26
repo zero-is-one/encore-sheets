@@ -6,7 +6,7 @@ part of 'reader_screen.dart';
 /// controls and the session carry on, so it costs what any turn does.
 /// Swiping pulls the next piece in beside this one, and the seek bar runs
 /// through the whole setlist.
-mixin _SetlistPages on State<ReaderScreen> {
+mixin _SetlistPages on State<ReaderScreen>, _InFront {
   /// The setlist being read, in the running order read by. Another takes
   /// its place when it's changed ([_SetlistEdits]); the open piece stays in
   /// it until it's left, also once taken out of the saved one.
@@ -213,7 +213,8 @@ mixin _SetlistPages on State<ReaderScreen> {
   /// a page turn ran on into it, so an open popover stays open. [half]
   /// lands half-way through its last page, where its split stops a turn,
   /// with the top of the piece after it showing. [scrolled]: the scroll
-  /// view ran on into it, and its list stays where it is.
+  /// view ran on into it, and its list stays where it is. [then] runs once
+  /// it's open, which may take a while ([_openOnceReady]).
   void _openPiece(
     int index, {
     int page = 0,
@@ -223,9 +224,29 @@ mixin _SetlistPages on State<ReaderScreen> {
     bool turn = false,
     bool half = false,
     bool scrolled = false,
+    VoidCallback? then,
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
+    _awaited = null;
+    _endPopTyping();
+    if (_halfDone && pieces.documentAt(index) == null) {
+      unawaited(
+        _openOnceReady(
+          index,
+          () => _openPiece(
+            index,
+            page: page,
+            direction: direction,
+            controls: controls,
+            turn: turn,
+            half: half,
+            then: then,
+          ),
+        ),
+      );
+      return;
+    }
     pieces.focus(index);
     _switchPiece(
       index,
@@ -237,6 +258,26 @@ mixin _SetlistPages on State<ReaderScreen> {
       half: half,
       scrolled: scrolled,
     );
+    then?.call();
+  }
+
+  int get _page;
+
+  /// The last [_openOnceReady]; null once the reader was told to go
+  /// elsewhere, also to where it is.
+  Object? _awaited;
+
+  /// Runs [open], which goes to piece [index], once its PDF is open: until
+  /// then there's no page for what's half done to stay over. Not when it
+  /// won't open, or the reader went elsewhere meanwhile.
+  Future<void> _openOnceReady(int index, VoidCallback open) async {
+    final pieces = _pieces!;
+    final (piece, page) = (_pieceIndex, _page);
+    final now = _awaited = Object();
+    await pieces.ensureAvailable(index);
+    if (!mounted || _awaited != now) return;
+    if (_pieces != pieces || (piece, page) != (_pieceIndex, _page)) return;
+    if (pieces.documentAt(index) != null) open();
   }
 
   /// Opens the setlist's piece at [slot] that [SetlistPieces] left out (its

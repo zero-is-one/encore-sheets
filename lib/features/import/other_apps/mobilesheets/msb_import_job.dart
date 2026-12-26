@@ -26,7 +26,8 @@ import 'msb_pages.dart';
 import 'msb_plan.dart';
 import 'msb_source.dart';
 
-/// Brings a read MobileSheets backup into the library, song by song.
+/// Brings a read MobileSheets backup into the library, song by song. Stops
+/// with [LibraryGone] when another library takes that one's place.
 class MsbImportJob {
   MsbImportJob(this.source, this.choices)
     : details = MsDetails(source.library, choices);
@@ -57,6 +58,7 @@ class MsbImportJob {
         break;
       }
       if (i % LibraryTrash.songsAtOnce == 0) await library.holdIdsAhead();
+      library.checkInUse();
       progress((done: i, total: songs.length, name: song.title));
       if (source.duplicates[song.id] case final had?) {
         // Already here: not added again, but what's chosen of the song's
@@ -92,6 +94,7 @@ class MsbImportJob {
         result.note(OtherAppNote.unreadFiles);
       }
     }
+    library.checkInUse();
     progress((done: songs.length, total: songs.length, name: ''));
     library.batch(() => details.addGroups(source.ms, scores, result));
     await library.releaseIdsAhead();
@@ -103,6 +106,7 @@ class MsbImportJob {
   /// doesn't cost the song its place in the setlists.
   Future<void> _song(MsSong song, Map<int, int> scores) async {
     final target = await _score(song);
+    source.library.checkInUse();
     if (target == null) return;
     scores[song.id] = target.scoreId;
     result.scores++;
@@ -122,6 +126,7 @@ class MsbImportJob {
     MsAudio? audio;
     if (choices.has(OtherAppPart.audio)) {
       (audioId, audio) = await _audio(song, target.scoreId);
+      library.checkInUse();
     }
     addPractice(song, target.scoreId, audioId: audioId, audio: audio);
     if (song.midi.isNotEmpty) result.note(OtherAppNote.midi);
@@ -143,6 +148,7 @@ class MsbImportJob {
         (bookmarks && (song.bookmarks.isNotEmpty || song.links.isNotEmpty));
     if (chosen || song.crops.isNotEmpty) {
       final target = await _existingTarget(song, had.id);
+      library.checkInUse();
       if (target == null || source.pagesChanged(source.plans[song.id], had)) {
         // Pages changed since (or the backup's can't be read): rather
         // than draw on the wrong pages, leave them out.
@@ -158,6 +164,7 @@ class MsbImportJob {
     MsAudio? audio;
     if (choices.has(OtherAppPart.audio)) {
       (audioId, audio) = await _audio(song, had.id);
+      library.checkInUse();
     }
     addPractice(song, had.id, audioId: audioId, audio: audio, existing: true);
   }
@@ -235,6 +242,7 @@ class MsbImportJob {
         );
       case MsItem(:final file, :final stored, :final from, :final to):
         final (parent, sizes) = await _parent(file, stored);
+        library.checkInUse();
         if (source.inChangedBook(source.plans[song.id])) {
           result.note(OtherAppNote.pagesDiffer);
           return null;
@@ -280,12 +288,9 @@ class MsbImportJob {
             from: OtherApp.mobileSheets.name,
           ),
         );
-        source.rememberBuilt(
-          song,
-          plan,
-          score,
-          made: await ImportFingerprints.ofAsync([built.pdf]),
-        );
+        final made = await ImportFingerprints.ofAsync([built.pdf]);
+        library.checkInUse();
+        source.rememberBuilt(song, plan, score, made: made);
         return (
           scoreId: score.id,
           layout: built.layout,
@@ -345,6 +350,7 @@ class MsbImportJob {
     );
     await copyMsbBlob(source.path, blob, file.path);
     try {
+      source.library.checkInUse();
       final added = await AudioLibrary.shared.importFile(
         XFile(file.path),
         fileName: a.name,

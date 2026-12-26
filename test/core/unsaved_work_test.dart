@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:encore_sheets/core/storage/save_trouble.dart';
 import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/core/widgets/close_unsaved.dart';
+import 'package:encore_sheets/core/widgets/values/values_field.dart';
+import 'package:encore_sheets/features/reader/score_details/saved_field.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/localized_app.dart';
 
@@ -14,6 +17,7 @@ void main() {
     UnsavedWork.savers.clear();
     UnsavedWork.closers.clear();
     UnsavedWork.onNotSaved = null;
+    UnsavedWork.unfinished.value = const [];
     SaveTrouble.shared.reset();
   });
 
@@ -31,6 +35,89 @@ void main() {
     UnsavedWork.savers.add(() async => false);
     expect(await UnsavedWork.save(), isFalse);
     expect(saved, 3);
+  });
+
+  for (final (what, does) in [
+    ('closing the app', UnsavedWork.closing),
+    ('a link', () async => await UnsavedWork.save() ?? true),
+  ]) {
+    testWidgets('$what saves what is being typed first', (tester) async {
+      GoogleFonts.config.allowRuntimeFetching = false;
+      final heard = <Object>[];
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                SavedField(initial: 'Bach', onSave: heard.add),
+                ValuesField(
+                  label: 'Tags',
+                  counts: const {},
+                  vocab: const {},
+                  touch: false,
+                  onChanged: (v) => heard.add(v.keys.single),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      UnsavedWork.savers.add(() {
+        heard.add('savers');
+        return null;
+      });
+      await tester.enterText(find.byType(TextField), 'J. S. Bach');
+      expect(await does(), isTrue);
+      expect(heard, ['J. S. Bach', 'savers']);
+
+      heard.clear();
+      await tester.tap(find.text('Add').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Recital');
+      expect(await does(), isTrue);
+      expect(heard, ['Recital', 'savers']);
+    });
+  }
+
+  testWidgets('closing the app asks about what is half done, the rest saved, '
+      'and closes once it may go', (tester) async {
+    var closed = 0;
+    const channel = MethodChannel('encore/app_exit');
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'close') closed++;
+        return null;
+      });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    var saved = 0, asked = 0;
+    UnsavedWork.savers.add(() {
+      saved++;
+      return null;
+    });
+    var answer = Completer<bool>();
+    late final Unfinished drawing;
+    drawing = Unfinished(() async {
+      asked++;
+      final go = await answer.future;
+      if (go) UnsavedWork.setUnfinished(drawing, on: false);
+      return go;
+    });
+    UnsavedWork.setUnfinished(drawing, on: true);
+    expect(await UnsavedWork.closing(), isFalse);
+    // The close button again: the same question.
+    expect(await UnsavedWork.closing(), isFalse);
+    expect((saved, asked, closed), (2, 1, 0));
+    answer.complete(false);
+    await tester.pumpAndSettle();
+    expect(closed, 0);
+
+    answer = Completer();
+    expect(await UnsavedWork.closing(), isFalse);
+    expect(asked, 2);
+    answer.complete(true);
+    await tester.pumpAndSettle();
+    expect(closed, 1);
+    expect(UnsavedWork.save(), isNull);
   });
 
   group('closing the app', () {

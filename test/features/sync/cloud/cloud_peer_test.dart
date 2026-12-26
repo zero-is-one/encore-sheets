@@ -41,6 +41,9 @@ class FakeDrive extends SyncDrive {
   final files = <String, ({Uint8List bytes, String rev})>{};
   int _rev = 0;
 
+  /// Happens once a file is on its way, before it's read.
+  Future<void> Function()? uploading;
+
   /// Writes and moves that still work; then the connection is gone.
   int? left;
 
@@ -107,6 +110,10 @@ class FakeDrive extends SyncDrive {
 
   @override
   Future<String> upload(String path, File source) async {
+    if (uploading case final f?) {
+      uploading = null;
+      await f();
+    }
     final rev = await write(path, await source.readAsBytes());
     return revs == Revs.none ? '' : rev;
   }
@@ -140,29 +147,31 @@ void main() {
     tmp = Directory.systemTemp.createTempSync('encore-cloud-');
     pdfFile = File('${tmp.path}/a.pdf')..writeAsBytesSync([1, 2, 3, 4, 5]);
     hash = await hashFile(pdfFile);
+    await Library.load();
   });
 
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  SidePlan addPlan([String? pdf]) => SidePlan()
-    ..ops.add(
-      PutScore(
-        SideScore(
-          uid: '3f2a91c0-aaaa-bbbb-cccc-000000000000',
-          title: 'Clair de Lune',
-          sections: {
-            ScoreSection.document: SectionValue(
-              at: DateTime.utc(2026),
-              data: {
-                'pages': 1,
-                'pdf': FileRef(hash: pdf ?? hash, size: 5).toJson(),
+  SidePlan addPlan([String? pdf, String title = 'Clair de Lune']) =>
+      SidePlan()
+        ..ops.add(
+          PutScore(
+            SideScore(
+              uid: '3f2a91c0-aaaa-bbbb-cccc-000000000000',
+              title: title,
+              sections: {
+                ScoreSection.document: SectionValue(
+                  at: DateTime.utc(2026),
+                  data: {
+                    'pages': 1,
+                    'pdf': FileRef(hash: pdf ?? hash, size: 5).toJson(),
+                  },
+                ),
               },
             ),
-          },
-        ),
-        isNew: true,
-      ),
-    );
+            isNew: true,
+          ),
+        );
 
   void noLog(SyncEvent _) {}
 
@@ -233,6 +242,52 @@ void main() {
         'scores/Clair de Lune (3f2a91c0).pdf',
       ], reason: 'after $steps steps');
     }
+  });
+
+  test('names are cut to what a server takes, on a whole character', () {
+    const uid = 'abcdef12-0000';
+    for (final (title, kept) in [
+      ('A' * 100, 'A' * 80),
+      ('月' * 100, '月' * 75),
+      ('🎵' * 100, '🎵' * 40),
+      ('A${'🎵' * 100}', 'A${'🎵' * 39}'),
+      ('ที่' * 100, 'ที่' * 25),
+    ]) {
+      final path = CloudFolder.pathFor('scores', title, uid, 'pdf');
+      expect(path, 'scores/$kept (abcdef12).pdf');
+      expect(CloudFolder.isNamed(path), isTrue);
+      final waiting = CloudFolder.beside(path, hash);
+      expect(CloudFolder.isBeside(waiting), isTrue);
+      expect(
+        utf8.encode(waiting.split('/').last).length,
+        lessThanOrEqualTo(250),
+      );
+    }
+  });
+
+  test('a file under a longer name from before gets its new one', () async {
+    final drive = FakeDrive();
+    final long = 'scores/${'月' * 77} (3f2a91c0).pdf';
+    final peer = CloudPeer(drive, id: 'f', name: 'Folder');
+    await peer.snapshot(noLog, (_, _) {});
+    await peer.apply(addPlan(null, '月' * 77), (_) => pdfFile, noLog, (_, _) {});
+    final short = drive.files.keys.singleWhere((f) => f.endsWith('.pdf'));
+    expect(short, isNot(long));
+    // As an earlier version of the app left it.
+    drive.files[long] = drive.files.remove(short)!;
+    drive.files[CloudFolder.library] = (
+      bytes: utf8.encode(
+        utf8
+            .decode(drive.files[CloudFolder.library]!.bytes)
+            .replaceAll(short, long),
+      ),
+      rev: 'before',
+    );
+
+    final next = CloudPeer(drive, id: 'f', name: 'Folder');
+    expect((await next.snapshot(noLog, (_, _) {})).scores, hasLength(1));
+    await next.apply(SidePlan(), (_) => null, noLog, (_, _) {});
+    expect(drive.files.keys.where((f) => f.endsWith('.pdf')), [short]);
   });
 
   test('names are safe and short', () {
@@ -624,7 +679,7 @@ void main() {
       rev: 'x',
     );
     var imported = 0;
-    Future<String?> importer(File f, String name) async {
+    Future<String?> importer(Library _, File f, String name) async {
       imported++;
       final lib = Library.shared;
       final id = lib.nextScoreId;
@@ -640,7 +695,7 @@ void main() {
         name: 'Folder',
         options: () => const SyncOptions(searchNew: true),
         importer: importer,
-      )..running = true;
+      )..library = Library.shared;
       await peer.snapshot(noLog, (_, _) {});
     }
     expect(imported, 1);
@@ -669,11 +724,11 @@ void main() {
       id: 'f',
       name: 'Folder',
       options: () => const SyncOptions(searchNew: true),
-      importer: (_, name) async {
+      importer: (_, _, name) async {
         imported.add(name);
         return null;
       },
-    )..running = true;
+    )..library = Library.shared;
     await peer.snapshot(noLog, (_, _) {});
     expect(imported, ['My own.pdf']);
   });
@@ -691,8 +746,8 @@ void main() {
       id: 'f',
       name: 'Folder',
       options: () => const SyncOptions(searchNew: true),
-      importer: (_, _) async => fail('imported'),
-    )..running = true;
+      importer: (_, _, _) async => fail('imported'),
+    )..library = Library.shared;
     await peer().snapshot(noLog, (_, _) {});
     drive.files.remove(at);
     final moved = peer();

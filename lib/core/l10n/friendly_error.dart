@@ -25,6 +25,7 @@ String friendlyError(AppLocalizations l10n, Object e) => switch (e) {
   TimeoutException() => l10n.errorOffline,
   FormatException() => l10n.errorBadFormat,
   BackupTooNew() => l10n.cloudRestoreTooNew,
+  LibraryGone() => l10n.errorLibraryReplaced,
   PlatformException(:final code, :final message)
       when _deniedWord.hasMatch('$code ${message ?? ''}') =>
     l10n.errorPermissionOff,

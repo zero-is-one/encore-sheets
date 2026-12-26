@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -172,9 +173,9 @@ class _DropboxConnectViewState extends State<DropboxConnectView> {
         name: name,
         secret: jsonEncode(tokens.toJson()),
       );
-      if (mounted) Navigator.of(context).pop(account);
+      if (mounted) closeOwnRoute(context, account);
     } on OAuthFailed {
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) closeOwnRoute(context);
     } on Object {
       if (mounted) setState(() => _failed = true);
     }

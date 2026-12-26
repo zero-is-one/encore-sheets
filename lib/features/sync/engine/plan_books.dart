@@ -44,6 +44,17 @@ class _Work {
   /// None of its pages is left.
   bool lost = false;
 
+  /// It was only deleted with its pages, and those are back.
+  bool pagesBack = false;
+
+  /// What the side that has it in its Trash says of it then: nothing of
+  /// its pages.
+  ({SyncSide side, Held held})? trashed;
+
+  /// Bookmarks and a piece's range (items by name) that only lost some of
+  /// their pages, which are back: all their pages.
+  final Map<String, List<Object?>> regained = {};
+
   /// Those of a book.
   final List<_Work> pieces = [];
 
@@ -78,6 +89,7 @@ extension on Planner {
       _log(SyncEventKind.comparing, name: of(uid).title);
       if (!of(uid).isItem) _book(uid, pieces.remove(uid) ?? const []);
     }
+    _deletedByThemselves();
     // Listed by title all the same, a book before its pieces.
     final place = {for (final (i, uid) in uids.indexed) uid: i};
     int placeOf(SyncOp o) => switch (o) {
@@ -90,6 +102,26 @@ extension on Planner {
         plan.of(side).ops,
         compare: (a, b) => placeOf(a).compareTo(placeOf(b)),
       );
+    }
+  }
+
+  /// A piece both sides deleted, one by itself and the other with its book,
+  /// was deleted by itself: it stays that if the book comes back.
+  void _deletedByThemselves() {
+    if (_source != null || !options.delete) return;
+    for (final uid in here.goneScores.keys) {
+      final parent = here.bookOf[uid] ?? there.bookOf[uid];
+      if (parent == null || !there.goneScores.containsKey(uid)) continue;
+      bool itself(SyncSide side) =>
+          _snap(side).goneScores[uid] != _snap(side).goneScores[parent];
+      for (final side in SyncSide.values) {
+        if (!itself(side.other) || itself(side) || !writable(side)) continue;
+        final at = _snap(side.other).goneScores[uid]!;
+        final last = {...?_snap(side).trashed[uid]?.records}
+          ..remove(existsItem);
+        // Not if it was changed since.
+        if (latestOf(last) < millisOf(at)) plan.of(side).deleted[uid] = at;
+      }
     }
   }
 
@@ -125,7 +157,10 @@ extension on Planner {
     final book = _work(uid);
     final all = [book, for (final p in pieces) _work(p, book: uid)];
     book.pieces.addAll(all.skip(1));
-    if (book.own.length == 2) _nameAlike(all);
+    if (book.own.length == 2) {
+      _nameAlike(all);
+      _bringBack(all);
+    }
     for (final w in all) {
       if (w.own.isEmpty) continue;
       _mergeScore(w, book);
@@ -151,7 +186,7 @@ extension on Planner {
     // Two edits of one PDF that left no page in common.
     Set<String> known(_Copy c) {
       final r = c.held.records[docItem]!;
-      return {r.fp, ...r.over};
+      return {r.fp, for (final p in r.over) p.fp};
     }
 
     if (known(a).intersection(known(b)).isNotEmpty) return;
@@ -187,6 +222,73 @@ extension on Planner {
           ),
         ),
         pages,
+        live: own.live,
+      );
+    }
+  }
+
+  /// What a side only lost with its pages isn't deleted when the other
+  /// side's PDF is taken, which has them: its marks and pieces come back as
+  /// that side has them, and a bookmark or piece that only lost some of its
+  /// pages gets those back.
+  void _bringBack(List<_Work> all) {
+    final book = all.first;
+    final from = _source == null ? _documentFrom(book) : null;
+    if (from == null) return;
+    final other = from.other;
+    final pages = book.read[other]!.pages;
+    if (book.read[from]!.pages.ids.every(pages.has)) return;
+    for (final w in all) {
+      final (kept, own) = (w.read[from], w.read[other]);
+      if (kept == null || !kept.live) continue;
+      final items = kept.held.items;
+      if (w.isPiece && !w.live(other)) {
+        final of = (items[rangeItem] as Map?)?['pages'] as List?;
+        w.pagesBack = pages.find([...?of?.cast<String>()]) == null;
+        if (!w.pagesBack) continue;
+        // What's in the Trash says nothing of the pages it was on.
+        w.own.remove(other);
+        if (w.read.remove(other)?.held case final gone?) {
+          bool told(String name, _) =>
+              name != existsItem &&
+              (!_onPages(name) ||
+                  // A practice note about the whole piece.
+                  name.startsWith('m/notes/') &&
+                      gone.items[name] is Map &&
+                      (gone.items[name]! as Map)['page'] == null);
+          w.trashed = (
+            side: other,
+            held: (
+              items: Map.of(gone.items)..removeWhere((k, v) => !told(k, v)),
+              records: Map.of(gone.records)..removeWhere((k, v) => !told(k, v)),
+            ),
+          );
+        }
+        continue;
+      }
+      if (own == null) continue;
+      final there = onPages(items, own.pages);
+      for (final MapEntry(key: name, :value) in items.entries) {
+        final left = name == rangeItem
+            ? rangeOn(value! as Map, pages)
+            : there[name];
+        if (left == null || identical(left, value)) continue;
+        // Its color or name may have changed since, but not its pages.
+        final now = own.held.items[name];
+        if (now is Map &&
+            listEquals(now['pages'] as List?, (left as Map)['pages'] as List)) {
+          w.regained[name] = (value! as Map)['pages'] as List;
+        }
+      }
+      final records = {...own.score.records!}
+        ..removeWhere(
+          (name, r) =>
+              r.gone && items.containsKey(name) && !there.containsKey(name),
+        );
+      if (records.length == own.score.records!.length) continue;
+      w.read[other] = _Copy(
+        own.score.copyWith(records: records),
+        own.pages,
         live: own.live,
       );
     }
@@ -233,7 +335,11 @@ extension on Planner {
     final book = all.first;
     for (final w in all.skip(1)) {
       if (w.only case final side?) {
-        w.fate = _fate(side, w.aliveAt(side), w.goneAt[side.other]);
+        w.fate = _fate(
+          side,
+          w.aliveAt(side),
+          w.pagesBack ? null : w.goneAt[side.other],
+        );
         _byClock(w, side);
       }
     }
@@ -258,7 +364,13 @@ extension on Planner {
     if (book.fate.delete != null) return;
     for (final w in all.skip(1)) {
       if (w.only != side) continue;
-      w.fate = _fate(side, w.aliveAt(side), w.goneItself[side.other]);
+      // Deleted in one go with its book, it comes back with it.
+      final itself = w.pagesBack ? null : w.goneItself[side.other];
+      w.fate = _fate(
+        side,
+        w.aliveAt(side),
+        itself == book.goneItself[side.other] ? null : itself,
+      );
     }
   }
 
@@ -281,16 +393,28 @@ extension on Planner {
           !_mayTrash(side, w) ||
           w.pieces.any((p) => p.live(side) && _stays(side, p, w, held: held));
     }
-    final other = side.other;
-    return w.live(other) &&
-        !w.lost &&
-        w.fate.give &&
-        writable(side) &&
-        !_left(side, Lane.newScores, w.uid) &&
+    return _given(side, w) &&
+        !_noFile(side, w) &&
         (!w.isPiece ||
             _stays(side, book, book) &&
                 (!held || w.own[side] != null || _on(side, w, book) != null));
   }
+
+  /// Whether [side], which hasn't got [w], is to get it from the other one.
+  bool _given(SyncSide side, _Work w) =>
+      w.live(side.other) &&
+      !w.lost &&
+      w.fate.give &&
+      writable(side) &&
+      !_left(side, Lane.newScores, w.uid);
+
+  /// Whether [w] can't go to device [side], as nobody has its PDF. A folder
+  /// takes it without.
+  bool _noFile(SyncSide side, _Work w) =>
+      !w.isPiece &&
+      w.own[side] == null &&
+      lacksFile(w.merged.items[docItem]) &&
+      !(side == SyncSide.there && thereIsFolder);
 
   /// The page piece [w], new to [side], starts on there, in the pages that
   /// side has; null when it hasn't got them.

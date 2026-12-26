@@ -63,14 +63,15 @@ extension on LocalApplier {
 
   /// Keeps [s] in the Trash as an earlier version when [doc] brings
   /// another PDF for it (its pages were changed on another device), before
-  /// any of its parts are replaced.
+  /// any of its parts are replaced. Pending until that PDF is there
+  /// ([_kept]).
   Future<void> _keepVersion(Score s, SectionValue? doc) async {
     final pdf = FileRef.inData(doc?.data, 'pdf');
     if (pdf == null || s.isItem || _source(pdf.hash) == null) return;
     final rel = _ownFile(s);
     if (rel == null || !AppStorage.file(rel).existsSync()) return;
     if ((await fingerprints.of(rel))?.hash == pdf.hash) return;
-    await keepEarlierVersion(s);
+    _kept[s.id] = await keepEarlierVersion(s, pending: true);
     PdfSources.shared.replaced(s.uid, null);
   }
 
@@ -130,6 +131,9 @@ extension on LocalApplier {
     } else if (FileRef.inData(d, 'pdf') case final pdf?) {
       final rel = _ownFile(s) ?? 'scores/${s.id}.pdf';
       if (await _place(pdf, rel)) {
+        if (_kept.remove(s.id) case final v?) {
+          EarlierVersions.shared.written(v);
+        }
         out = out.copyWith(file: rel);
         _keepPageIds(s.id, d['ids']);
         Library.bumpRevision(s.id);
@@ -148,7 +152,8 @@ extension on LocalApplier {
   }
 
   /// Puts the file [ref] at library path [rel]. False when it isn't
-  /// available.
+  /// available. Throws [SyncConflict] when it's to come from a file of this
+  /// library that was edited since the sync read it.
   Future<bool> _place(FileRef ref, String rel) async {
     final target = AppStorage.file(rel);
     if (target.existsSync() && (await fingerprints.of(rel))?.hash == ref.hash) {
@@ -159,7 +164,13 @@ extension on LocalApplier {
     await target.parent.create(recursive: true);
     final tmp = File('${target.path}.sync');
     Library.filesReplacing?.call();
+    // What was received was checked as it arrived.
+    final checked = Staging.has(source);
     await _bring(source, tmp, once: _needed[ref.hash] == 1);
+    if (!checked && await hashFile(tmp) != ref.hash) {
+      await tmp.delete();
+      throw const SyncConflict(edited: true);
+    }
     await _setAside(rel, target);
     if (target.existsSync()) await _deleteOpen(target);
     await tmp.rename(target.path);

@@ -3,7 +3,8 @@ import '../../model/item_record.dart';
 import '../../model/snapshot.dart';
 import '../../model/sync_plan.dart';
 import 'page_layout.dart' show missingFile;
-import 'score_items.dart' show docItem, fieldItem, fileOf, isMissing, lacksFile;
+import 'score_items.dart'
+    show docItem, fieldItem, fileOf, isMissing, lacksFile, linkItem;
 
 /// Names of items: a setlist's entries and slots, a library's categories,
 /// the values in them, its setlist folders and their places, and
@@ -156,11 +157,14 @@ Map<String, Object?> _named(Items items, String start) => {
 List<String> _order(Items items, String name) =>
     ((items[name] as List?) ?? const []).cast<String>();
 
-/// What arrangement [name] of [items] is about.
+/// What arrangement [name] of [items] is about: in a score, its links.
 Set<String> arrangedBy(String name, Items items) => switch (name) {
   orderItem => {
     for (final k in items.keys)
-      if (k.startsWith(entryItem) || k.startsWith(slotItem)) k,
+      if (k.startsWith(entryItem) ||
+          k.startsWith(slotItem) ||
+          k.startsWith(linkItem))
+        k,
   },
   categoriesOrder => {..._named(items, categoryItem).keys},
   _ => {

@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} está bloqueado por Restricciones",
   "readerAddScoreToPlay": "Añade una partitura para tocar",
   "readerCropSavedPage": "Recorte guardado para la página {page}",
+  "readerCropSavedCount": "Recorte guardado para {count, plural, =1{1 página} other{{count} páginas}}",
   "readerCropSavedAll": "Recorte guardado para todas las páginas",
   "readerCropFinding": "Buscando la música en cada página…",
   "readerCropAutoFitted": "Todas las páginas ajustadas automáticamente",
@@ -903,7 +904,7 @@
   "syncLogImported": "Partitura creada a partir de {name}, encontrado en la carpeta",
   "syncLogKeptParent": "Se conserva {title}: las piezas creadas a partir de ella todavía la usan",
   "syncLogMatched": "{title} es la misma obra en ambos lados",
-  "syncLogNoPdf": "Se omitió {title}: su PDF no está en la copia",
+  "syncLogNoPdf": "Se omitió {title}: falta su PDF",
   "syncLogReading": "Leyendo la biblioteca en {side}",
   "syncLogReceiving": "Recibiendo archivo {index} de {count}",
   "syncLogRetrying": "Otro dispositivo cambió la carpeta mientras tanto: combinando de nuevo",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "La copia de seguridad que había allí está ahora aquí: {path}",
   "fileReplaceLostForGood": "Páginas con anotaciones sin página en el archivo nuevo: {count}. Sus anotaciones se eliminarán definitivamente.",
   "fileReplacedNoOld": "PDF reemplazado.",
-  "fileReplacedLost": "PDF reemplazado. Las anotaciones sin página en el archivo nuevo se eliminaron definitivamente."
+  "fileReplacedLost": "PDF reemplazado. Las anotaciones sin página en el archivo nuevo se eliminaron definitivamente.",
+  "annotationStampDiscardBody": "El sello sin terminar no se guardará.",
+  "draftContinueTitle": "¿Continuar donde lo dejaste?",
+  "draftContinue": "Continuar",
+  "pagesDraftBody": "La app se cerró antes de guardar tus cambios en estas páginas.",
+  "errorLibraryReplaced": "Mientras tanto se restauró una copia de seguridad y esto se detuvo. La biblioteca restaurada no ha cambiado."
 }

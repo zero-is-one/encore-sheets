@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:encore_sheets/core/storage/secret_store.dart';
@@ -5,6 +6,7 @@ import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_drive.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
 import 'package:encore_sheets/features/import/cloud/oauth/oauth.dart';
+import 'package:encore_sheets/features/import/cloud/onedrive/onedrive_connect_view.dart';
 import 'package:encore_sheets/features/import/cloud/onedrive/onedrive_drive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -193,5 +195,42 @@ void main() {
     final saved = jsonDecode(secrets.values.single) as Map;
     expect(saved['a'], 'A');
     expect(saved['r'], 'R');
+  });
+
+  testWidgets('signed in under another dialog, it closes itself, not that '
+      'one', (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SecretStore.fake = {};
+    addTearDown(() => SecretStore.fake = null);
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    final signedIn = Completer<OAuthTokens>();
+    CloudAccount? result;
+    unawaited(
+      connectOneDrive(
+        nav.currentContext!,
+        accounts: CloudAccounts.load(),
+        signIn: () => signedIn.future,
+        client: MockClient((r) async => _json({'displayName': 'Anna'})),
+      ).then((a) => result = a, onError: (Object _) => null),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    // A file sent to the app, while the browser was in front.
+    unawaited(
+      showDialog<void>(
+        context: nav.currentContext!,
+        builder: (_) => const Dialog(child: Text('settings')),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    signedIn.complete(
+      OAuthTokens(access: 'A', refresh: 'R', expires: DateTime.utc(2030)),
+    );
+    await tester.pumpAndSettle();
+    expect(result?.name, 'Anna');
+    expect(find.text('settings'), findsOneWidget);
+    expect(find.byType(OneDriveConnectView, skipOffstage: false), findsNothing);
   });
 }

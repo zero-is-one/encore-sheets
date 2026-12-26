@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../../../core/library/earlier_versions.dart';
 import '../../../core/library/library.dart';
 import '../../../core/library/page_ids.dart';
 import '../../../core/library/pdf_sources.dart';
@@ -41,6 +42,7 @@ import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
 import '../run/staging.dart';
+import '../run/sync_peer.dart' show SyncConflict;
 import 'fingerprints.dart';
 import 'local_side.dart';
 import 'score_sections.dart';
@@ -96,6 +98,9 @@ class LocalApplier {
   final _aside = <String, File>{};
   Directory? _asideDir;
 
+  /// The versions kept of scores whose new PDF isn't there yet, by id.
+  final _kept = <int, EarlierVersion>{};
+
   /// Opens the PDFs that were closed to replace one again ([_deleteOpen]).
   void Function()? _reopen;
 
@@ -149,6 +154,11 @@ class LocalApplier {
       _refresh();
       rethrow;
     } finally {
+      // It stopped before their PDFs came.
+      for (final v in _kept.values) {
+        await EarlierVersions.shared.settlePending(v);
+      }
+      _kept.clear();
       _aside.clear();
       try {
         await _asideDir?.delete(recursive: true);

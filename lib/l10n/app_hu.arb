@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} – a Korlátozások zárolták",
   "readerAddScoreToPlay": "Adj hozzá egy kottát a lejátszáshoz",
   "readerCropSavedPage": "Vágás mentve ({page}. oldal)",
+  "readerCropSavedCount": "Vágás mentve {count, plural, =1{1 oldalra} other{{count} oldalra}}",
   "readerCropSavedAll": "Vágás mentve minden oldalra",
   "readerCropFinding": "A kotta keresése minden oldalon…",
   "readerCropAutoFitted": "Minden oldal automatikusan igazítva",
@@ -903,7 +904,7 @@
   "syncLogImported": "Kotta készült a mappában talált fájlból: {name}",
   "syncLogKeptParent": "Megtartva: {title} – a belőle készült részek még használják",
   "syncLogMatched": "{title} mindkét oldalon ugyanaz a darab",
-  "syncLogNoPdf": "Kihagyva: {title} – a PDF-je nincs a mentésben",
+  "syncLogNoPdf": "Kihagyva: {title} – hiányzik a PDF-je",
   "syncLogReading": "A könyvtár beolvasása ({side})",
   "syncLogReceiving": "{index}/{count}. fájl fogadása",
   "syncLogRetrying": "Egy másik eszköz közben módosította a mappát: újraegyesítés",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "Az ott lévő korábbi biztonsági mentés most itt van: {path}",
   "fileReplaceLostForGood": "Jelöléseket tartalmazó oldalak, amelyeknek nincs párjuk az új fájlban: {count}. A jelöléseik véglegesen törlődnek.",
   "fileReplacedNoOld": "PDF lecserélve.",
-  "fileReplacedLost": "PDF lecserélve. Az új fájlban oldal nélkül maradt jelölések véglegesen törlődtek."
+  "fileReplacedLost": "PDF lecserélve. Az új fájlban oldal nélkül maradt jelölések véglegesen törlődtek.",
+  "annotationStampDiscardBody": "A befejezetlen bélyegző nem lesz mentve.",
+  "draftContinueTitle": "Folytatja ott, ahol abbahagyta?",
+  "draftContinue": "Folytatás",
+  "pagesDraftBody": "Az app bezárult, mielőtt az oldalak módosításai mentésre kerültek volna.",
+  "errorLibraryReplaced": "Közben vissza lett állítva egy biztonsági mentés, ezért ez leállt. A visszaállított könyvtár nem változott."
 }

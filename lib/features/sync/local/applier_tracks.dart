@@ -12,7 +12,7 @@ extension on LocalApplier {
     puts.flush();
     final s = puts.byUid(uid);
     if (s == null) return false;
-    await _audio(s, v);
+    await _audio(s, v, keep: op.keepsTrack);
     // A track whose file isn't here yet: having none is no edit.
     final none =
         v.data != null && AppStorage.read('practice/${s.id}')?['track'] == null;
@@ -24,8 +24,9 @@ extension on LocalApplier {
     return true;
   }
 
-  /// Puts track [v] on [s].
-  Future<void> _audio(Score s, SectionValue v) async {
+  /// Puts track [v] on [s]. The one there leaves it, unless it's to [keep]:
+  /// then the score has both.
+  Future<void> _audio(Score s, SectionValue v, {required bool keep}) async {
     final d = (v.data as Map?)?.cast<String, Object?>();
     Map<String, Object?>? read() => AppStorage.read('practice/${s.id}');
     final old = (read()?['track'] as Map?)?.cast<String, Object?>();
@@ -52,13 +53,37 @@ extension on LocalApplier {
     final was = old?['path'] as String?;
     if (was != null && was != put?['path']) {
       final audio = AudioLibrary.shared;
-      if (audio.byFile(was) case final item?) {
+      if (keep && AppStorage.file(was).existsSync()) {
+        _keepTrack(s.id, was, old!);
+      } else if (audio.byFile(was) case final item?) {
         audio.detach(item.id, s.id);
       } else if (was.startsWith('audio/${s.id}/track')) {
         // Never opened here, so nothing else has it or lists it.
         await _dropFile(was);
       }
     }
+  }
+
+  /// Leaves recording [file], the track of score [id] until now ([was]), on
+  /// it, with its page turns.
+  void _keepTrack(int id, String file, Map<String, Object?> was) {
+    final audio = AudioLibrary.shared;
+    final item =
+        audio.byFile(file) ??
+        audio.adopt(
+          name: was['name'] as String? ?? 'Recording',
+          file: file,
+          length: Duration(milliseconds: was['ms'] as int? ?? 0),
+        );
+    audio.attach(item.id, id);
+    final doc = AppStorage.read('practice/$id');
+    final cues = (doc?['cues'] as Map?)?.cast<String, Object?>();
+    final own = was['cues'];
+    if (own is! List || own.isEmpty || cues?['lib:${item.id}'] != null) return;
+    _writePractice(id, {
+      ...?doc,
+      'cues': {...?cues, 'lib:${item.id}': own},
+    });
   }
 
   /// The files of tracks [plan] deletes here, as [_audio] does: ones it
@@ -74,7 +99,7 @@ extension on LocalApplier {
       final v = op.score.sections[ScoreSection.audio];
       final uid = op.score.uid;
       final s = lib.scoreByUid(uid) ?? lib.scoreByUid(before[uid] ?? uid);
-      if (v == null || s == null) continue;
+      if (v == null || s == null || op.keepsTrack) continue;
       final track = AppStorage.read('practice/${s.id}')?['track'] as Map?;
       final was = track?['path'] as String?;
       if (was == null ||

@@ -142,31 +142,45 @@ Future<EarlierVersion?> replaceScorePdf(
   NewPdf to, {
   int shift = 0,
 }) async {
-  final now = Library.shared.liveScore(score.id);
+  final library = Library.shared;
+  final now = library.liveScore(score.id);
   if (now == null) throw StateError('The score is gone');
   if (!pagesInHand.add(now.id)) {
     throw StateError('Its pages are being changed');
   }
   try {
+    final revision = Library.revisionOf(now.id);
     adoptStrayPieces(now);
     final before = Library.isMissing(now)
         ? null
-        : await keepEarlierVersion(
-            now,
-            settle: undoToastDuration + const Duration(seconds: 1),
-          );
-    final revision = Library.revisionOf(now.id);
+        : await keepEarlierVersion(now, pending: true);
+    // Until Undo is gone.
+    final settle = undoToastDuration + const Duration(seconds: 1);
     final order = matchedPages(old: now.pages, pages: to.pages, shift: shift);
+    var checked = false;
     try {
-      await Library.shared.replacePdf(now, to.bytes, order: order);
+      await library.replacePdf(
+        now,
+        to.bytes,
+        order: order,
+        check: () {
+          if (Library.revisionOf(now.id) != revision) {
+            throw const PagesChanged();
+          }
+          checked = true;
+        },
+      );
     } on Object {
       // Nothing was replaced: a copy of what's there needn't push out an
       // older version.
-      if (before != null && Library.revisionOf(now.id) == revision) {
-        EarlierVersions.shared.remove(before);
+      if (before != null) {
+        !checked || Library.revisionOf(now.id) == revision
+            ? EarlierVersions.shared.remove(before)
+            : EarlierVersions.shared.written(before, settle: settle);
       }
       rethrow;
     }
+    if (before != null) EarlierVersions.shared.written(before, settle: settle);
     PdfSources.shared.replaced(now.uid, to.source.copyWith(at: DateTime.now()));
     ScoreInk.of(now.id).remapPages(order);
     // Its pieces have marks of their own, in the Trash too.

@@ -206,6 +206,10 @@
   "@errorUnknown": {
     "description": "Plain explanation shown when an error has no better description."
   },
+  "errorLibraryReplaced": "A backup was restored meanwhile, so this was stopped. The restored library wasn’t changed.",
+  "@errorLibraryReplaced": {
+    "description": "Plain explanation when an import, or a change to a score’s pages, was stopped because the user restored a backup while it ran: another library is in place now, and nothing was added to it."
+  },
   "errorTechnicalDetails": "Technical details",
   "@errorTechnicalDetails": {
     "description": "Collapsed disclosure under a plain error message; opening it shows the raw technical error text."
@@ -1957,6 +1961,16 @@
       "second": {
         "type": "int",
         "example": "4"
+      }
+    }
+  },
+  "readerCropSavedCount": "{count, plural, =1{Crop saved for 1 page} other{Crop saved for {count} pages}}",
+  "@readerCropSavedCount": {
+    "description": "Reader toast after saving the crop boxes of three or more pages at once.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
       }
     }
   },
@@ -5002,6 +5016,10 @@
   "annotationStampNew": "New stamp",
   "@annotationStampNew": {
     "description": "Stamps panel: button and title for making a stamp of your own (from text, a drawing or a picture)."
+  },
+  "annotationStampDiscardBody": "Your unfinished stamp won’t be saved.",
+  "@annotationStampDiscardBody": {
+    "description": "Body of the 'Discard changes?' question asked when a link, a file or closing the app would take away the stamp being made."
   },
   "annotationStampMakerText": "Text",
   "@annotationStampMakerText": {
@@ -10904,6 +10922,14 @@
   "@browseKeepEditing": {
     "description": "Button of the 'Discard changes?' question: goes back to the Edit details panel. Keep short."
   },
+  "draftContinueTitle": "Continue where you left off?",
+  "@draftContinueTitle": {
+    "description": "Title of the question asked when a screen opens and its last work (photos scanned, pages rearranged) was never saved, because the system ended the app."
+  },
+  "draftContinue": "Continue",
+  "@draftContinue": {
+    "description": "Button of the ‘Continue where you left off?’ question: brings back the work that wasn’t saved. Its other button is Discard. Keep short."
+  },
   "browseShareFailed": "Could not share. {error}",
   "@browseShareFailed": {
     "description": "Toast when sharing the selected scores' PDFs failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
@@ -11806,6 +11832,10 @@
   "pagesStillChanging": "The pages are still being changed. Try again in a moment.",
   "@pagesStillChanging": {
     "description": "Toast when Rearrange is opened while an Undo, a restored version or an AI assistant is still rewriting the score's pages: the page editor doesn't open."
+  },
+  "pagesDraftBody": "The app closed before your changes to these pages were saved.",
+  "@pagesDraftBody": {
+    "description": "Body of the ‘Continue where you left off?’ question when Rearrange opens on a score whose pages were being changed when the system ended the app."
   },
   "pagesChangedMeanwhile": "The pages changed while you were rearranging them, so your edits weren’t saved. Open them again.",
   "@pagesChangedMeanwhile": {
@@ -14085,7 +14115,7 @@
       }
     }
   },
-  "syncLogNoPdf": "Skipped {title}: its PDF isn’t in the backup",
+  "syncLogNoPdf": "Skipped {title}: its PDF is missing",
   "@syncLogNoPdf": {
     "description": "Status log line.",
     "placeholders": {

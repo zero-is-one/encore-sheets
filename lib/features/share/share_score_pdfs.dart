@@ -111,7 +111,11 @@ String _pdfName(String base, Set<String> used) {
 /// libraries. Setlists keep the original. Returns the copy.
 Future<Score> duplicateScore(Score s, {required String title}) async {
   final originals = [...ScoreMarks.of(s.id).bookmarks];
-  final [made, ...] = await importPackage(await scorePackage(s, notes: true));
+  final library = Library.shared;
+  final [made, ...] = await importPackage(
+    await scorePackage(s, notes: true),
+    library: library,
+  );
   // As the library has it now: its ink came after [made].
   final copy = Library.shared
       .byId(made.id)

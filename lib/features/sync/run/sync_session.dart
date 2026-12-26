@@ -160,10 +160,13 @@ class SyncSession extends ChangeNotifier {
   ).run();
 
   /// Keeps what this device learns when there's nothing to sync: no run
-  /// follows to do it.
+  /// follows to do it. When something was deleted changes what its Trash
+  /// brings back, so that waits for one ([mayFindMore]).
   Future<void> _landSame() async {
     final plan = full!;
-    if (plan.here.isEmpty && plan.there.isEmpty) await local.land(plan.here);
+    if (plan.here.isEmpty && plan.there.isEmpty && plan.here.deleted.isEmpty) {
+      await local.land(plan.here);
+    }
   }
 
   /// Leaves the changes in [items] out of the sync, or puts them back.
@@ -181,13 +184,19 @@ class SyncSession extends ChangeNotifier {
   bool get _stale => AppStorage.edits != local.readAt || peer.rereadForRun;
 
   /// Whether a run may do something even with no changes in the [preview]:
-  /// import files dropped into the folder, or put right what it says of
-  /// its files.
+  /// import files dropped into the folder, put right what it says of its
+  /// files, or tell when something was deleted.
   bool get mayFindMore =>
       peer.rereadForRun ||
-      (peer.outdated &&
-          !peer.readOnly &&
-          options.direction != SyncDirection.toThis);
+      _tells(preview) ||
+      (preview?.here.deleted.isNotEmpty ?? false);
+
+  /// Whether the other side is written to though it has no changes in [plan].
+  bool _tells(SyncPlan? plan) =>
+      !peer.readOnly &&
+      ((plan?.there.deleted.isNotEmpty ?? false) ||
+          // The next device goes by what the folder says.
+          peer.outdated && options.direction != SyncDirection.toThis);
 
   /// Both sides were read, and a sync has nothing to do.
   bool get upToDate {
@@ -226,7 +235,7 @@ class SyncSession extends ChangeNotifier {
     failure = null;
     notifyListeners();
     KeepAwake.set(this, on: true);
-    peer.running = true;
+    peer.library = Library.shared;
     current = this;
     running.value = true;
     try {
@@ -256,7 +265,7 @@ class SyncSession extends ChangeNotifier {
       phase = SyncPhase.failed;
       _event(SyncEvent(SyncEventKind.failed, name: '$e'));
     } finally {
-      peer.running = false;
+      peer.library = null;
       if (identical(current, this)) current = null;
       running.value = false;
       KeepAwake.set(this, on: false);
@@ -290,10 +299,7 @@ class SyncSession extends ChangeNotifier {
     final staged = await _receive(plan.here, staging);
     _check();
     File? source(String hash) => staged[hash] ?? local.file(hash);
-    if (!peer.readOnly &&
-        (!plan.there.isEmpty ||
-            // The next device goes by what the folder says.
-            peer.outdated && options.direction != SyncDirection.toThis)) {
+    if (!peer.readOnly && !plan.there.isEmpty || _tells(plan)) {
       _event(SyncEvent(SyncEventKind.applying, side: SyncSide.there));
       await peer.apply(
         plan.there,

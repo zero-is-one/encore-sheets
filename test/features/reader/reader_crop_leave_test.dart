@@ -2,13 +2,16 @@ import 'dart:async';
 
 import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
 import 'package:encore_sheets/features/reader/marks/crop_bar.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/open_reader.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
+import 'package:encore_sheets/features/reader/score_view/score_view.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
@@ -146,6 +149,36 @@ void main() {
     await leave(tester);
   });
 
+  testWidgets('closing the app saves the changes', (tester) async {
+    final marks = await pumpReader(tester);
+    await openCrop(tester);
+    await straighten(tester);
+    await UnsavedWork.saveAll();
+    expect(marks.angles[0], isNot(0));
+    await settle(tester);
+    expect(find.byType(CropBar), findsNothing);
+    await leave(tester);
+  });
+
+  testWidgets('another score opening in its place saves the changes', (
+    tester,
+  ) async {
+    final marks = await pumpReader(tester);
+    await openCrop(tester);
+    await straighten(tester);
+    var told = 0;
+    marks.addListener(() => told++);
+    replaceReader(
+      tester.element(find.byType(CropBar)),
+      sampleScores[1],
+      instant: true,
+    );
+    await settle(tester);
+    expect(marks.angles[0], isNot(0));
+    expect(told, 1);
+    await leave(tester);
+  });
+
   testWidgets('Cancel leaves without saving', (tester) async {
     final marks = await pumpReader(tester);
     await openCrop(tester);
@@ -247,6 +280,29 @@ void main() {
     await settle(tester);
     expect(find.byType(AnnotationToolbarLayer), findsNothing);
     expect(find.byType(CropBar), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('several pages cropped in one go: it says how many', (
+    tester,
+  ) async {
+    final marks = await pumpReader(tester);
+    // It opens where the test before left it.
+    while (tester.widget<ScoreView>(find.byType(ScoreView)).page > 0) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+      await settle(tester);
+    }
+    await openCrop(tester);
+    await straighten(tester);
+    for (var i = 0; i < 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      await settle(tester);
+      await straighten(tester);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+    expect(marks.angles, hasLength(3));
+    expect(find.text('Crop saved for 3 pages'), findsOneWidget);
     await leave(tester);
   });
 }

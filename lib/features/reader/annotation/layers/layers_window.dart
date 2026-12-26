@@ -45,7 +45,8 @@ class LayersWindow extends StatelessWidget {
     l.visible = !l.visible;
     if (ink.owns(l)) ink.saveLayers();
     PrefsStore.save();
-    ink.touch();
+    // The layer may be every score's, and another piece shows beside this.
+    ScoreInk.touchAll();
     AnnotationSession.layersChanged();
   }
 

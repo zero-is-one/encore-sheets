@@ -138,14 +138,17 @@ int? parseFsbLength(List<int> field) {
 }
 
 /// [name] as a relative path inside whatever folder it's written to, or
-/// null when it can't be (a `..` part, a drive letter, nothing left).
-/// A leading slash is dropped.
+/// null when it can't be (a `..` part, a drive's folder, nothing left).
+/// A leading slash is dropped. A colon in a file's name ("Suite: Air.pdf")
+/// is fine on the iPad, so files aren't written under their own names.
 String? fsbSafePath(String name) {
   final parts = [
     for (final p in name.replaceAll(r'\', '/').split('/'))
       if (p.isNotEmpty && p != '.') p,
   ];
-  if (parts.isEmpty || parts.any((p) => p == '..' || p.contains(':'))) {
+  if (parts.isEmpty ||
+      parts.contains('..') ||
+      RegExp(r'^[A-Za-z]:$').hasMatch(parts.first)) {
     return null;
   }
   return parts.join('/');

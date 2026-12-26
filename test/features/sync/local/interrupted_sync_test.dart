@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/library/earlier_versions.dart';
+import 'package:encore_sheets/core/library/file_hash.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
@@ -9,6 +11,8 @@ import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
+import 'package:encore_sheets/features/sync/run/sync_peer.dart';
+import 'package:encore_sheets/features/trash/earlier_version_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -30,6 +34,10 @@ void main() {
   final at = DateTime.utc(2026, 5);
   final pdf = Uint8List.fromList(List.generate(2000, (i) => i % 251));
 
+  /// The PDF of score [name].
+  Uint8List pdfOf(String name) =>
+      Uint8List.fromList([...pdf, ...name.codeUnits]);
+
   PutScore incoming(String name, {bool marked = true}) => PutScore(
     SideScore(
       uid: 'uid-$name',
@@ -39,7 +47,10 @@ void main() {
           at: at,
           data: {
             'pages': 1,
-            'pdf': FileRef(hash: name, size: 2000).toJson(),
+            'pdf': FileRef(
+              hash: hashBytes(pdfOf(name)),
+              size: 2000 + name.length,
+            ).toJson(),
           },
         ),
         ScoreSection.details: SectionValue(
@@ -75,10 +86,15 @@ void main() {
   );
 
   Future<int> sync(List<PutScore> puts, {String? failsAt}) {
-    final file = File('${tmp.path}/in.pdf')..writeAsBytesSync(pdf);
+    final files = {
+      for (final p in puts)
+        hashBytes(pdfOf(p.score.title)): p.score.title == failsAt
+            ? null
+            : (File('${tmp.path}/${p.score.title}.pdf')
+                ..writeAsBytesSync(pdfOf(p.score.title))),
+    };
     return LocalApplier(
-      files: (h) =>
-          h == failsAt ? throw const FileSystemException('full') : file,
+      files: (h) => files[h] ?? (throw const FileSystemException('full')),
       fingerprints: LocalSide().fingerprints,
     ).apply(SidePlan()..ops.addAll(puts));
   }
@@ -112,5 +128,60 @@ void main() {
     expect(AppStorage.read('ink/${one.id}'), isNotNull);
     expect({for (final s in lib.scores) s.id}, hasLength(3));
     expect(AppStorage.read('score_ids')!.keys, ['erased']);
+  });
+
+  test('syncs that stop before a PDF is replaced leave no copy of it, and the '
+      'earlier versions stay', () async {
+    final mine = await Library.shared.importPdf(
+      pdf,
+      fileName: 'Mine.pdf',
+      pages: 1,
+    );
+    final versions = EarlierVersions.shared;
+    for (var i = 0; i < EarlierVersions.maxPerScore; i++) {
+      await keepEarlierVersion(mine);
+    }
+    List<int> ids() => [for (final v in versions.all) v.id];
+    final kept = ids();
+    final next = pdfOf('next');
+    final file = File('${tmp.path}/next.pdf');
+    Future<void> sync() =>
+        LocalApplier(
+          files: (_) => file,
+          fingerprints: LocalSide().fingerprints,
+        ).apply(
+          SidePlan()
+            ..ops.add(
+              PutScore(
+                SideScore(
+                  uid: mine.uid,
+                  title: mine.title,
+                  sections: {
+                    ScoreSection.document: SectionValue(
+                      at: at,
+                      data: {
+                        'pages': 1,
+                        'pdf': FileRef(
+                          hash: hashBytes(next),
+                          size: next.length,
+                        ).toJson(),
+                      },
+                    ),
+                  },
+                ),
+                isNew: false,
+              ),
+            ),
+        );
+    // Edited since the sync read it.
+    file.writeAsBytesSync(pdfOf('other'));
+    for (var i = 0; i < 2; i++) {
+      await expectLater(sync(), throwsA(isA<SyncConflict>()));
+      expect(ids(), kept);
+    }
+    file.writeAsBytesSync(next);
+    await sync();
+    expect(ids().skip(1), kept.take(EarlierVersions.maxPerScore - 1));
+    expect((await versions.read(versions.all.first)).pdf, pdf);
   });
 }

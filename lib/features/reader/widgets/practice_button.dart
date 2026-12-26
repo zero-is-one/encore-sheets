@@ -133,7 +133,7 @@ class PracticeButton extends StatelessWidget {
     );
   }
 
-  static final _idle = EncoreColors.textPrimary;
+  static Color get _idle => EncoreColors.textPrimary;
 
   /// Opens the popover on the tool shown (a running one over an idle
   /// pick), or closes it.

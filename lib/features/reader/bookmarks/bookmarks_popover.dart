@@ -432,6 +432,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
     bookmark: editing,
     pageCount: _pageCount,
     canBeItem: _canMakeItems,
+    onKeep: _marks.bookmarksChanged,
     onDone: () {
       _marks.bookmarksChanged();
       _closeEditor();

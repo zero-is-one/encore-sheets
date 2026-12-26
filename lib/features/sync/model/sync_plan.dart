@@ -43,6 +43,7 @@ sealed class SyncOp {
             ?ScoreSection.values.asNameMap()[s],
         },
         order: (j['order'] as List?)?.cast(),
+        keepsTrack: j['keepsTrack'] == true,
       ),
       'trash' => TrashScore(
         uid: j['uid']! as String,
@@ -75,6 +76,7 @@ class PutScore extends SyncOp {
     required this.isNew,
     this.relaid = const {},
     this.order,
+    this.keepsTrack = false,
   });
 
   final SideScore score;
@@ -88,6 +90,10 @@ class PutScore extends SyncOp {
   /// null for one that side didn't have.
   final List<int?>? order;
 
+  /// The recording it gets was put on without knowing of the one that side
+  /// has: that one stays on the score too.
+  final bool keepsTrack;
+
   Set<ScoreSection> get sections => score.sections.keys.toSet();
 
   /// Whether it only follows the pages of the book the score is from.
@@ -100,6 +106,7 @@ class PutScore extends SyncOp {
     'new': isNew,
     if (relaid.isNotEmpty) 'relaid': [for (final s in relaid) s.name],
     'order': ?order,
+    if (keepsTrack) 'keepsTrack': true,
     'score': score.toJson(),
   };
 }
@@ -206,6 +213,10 @@ class SidePlan {
     ..records.addAll({
       for (final e in ((j['records'] as Map?) ?? const {}).entries)
         e.key as String: ?recordsFromJson(e.value),
+    })
+    ..deleted.addAll({
+      for (final e in ((j['deleted'] as Map?) ?? const {}).entries)
+        e.key as String: ?DateTime.tryParse('${e.value}')?.toUtc(),
     });
 
   final List<SyncOp> ops = [];
@@ -223,6 +234,10 @@ class SidePlan {
   /// The records it has after this, of all that has others than before (by
   /// `scoreKey` or `groupKey`).
   final Map<String, Records> records = {};
+
+  /// When pieces (by uid) it only has as deleted with their book were
+  /// deleted by themselves: no change the user sees.
+  final Map<String, DateTime> deleted = {};
 
   bool get isEmpty => ops.isEmpty;
 
@@ -273,6 +288,10 @@ class SidePlan {
     'stamps': stamps,
     'layers': layers,
     'records': {for (final e in records.entries) e.key: recordsToJson(e.value)},
+    if (deleted.isNotEmpty)
+      'deleted': {
+        for (final e in deleted.entries) e.key: e.value.toIso8601String(),
+      },
   };
 }
 

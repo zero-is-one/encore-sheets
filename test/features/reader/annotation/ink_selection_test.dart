@@ -149,6 +149,46 @@ void main() {
     expect([for (final i in ink.on(0)) i.width], [3]);
   });
 
+  testWidgets('a new note whose layer was hidden meanwhile is not chosen', (
+    tester,
+  ) async {
+    s.tool = AnnotationTool.text;
+    for (final shown in [false, true]) {
+      s.startText(TextEdit.create(ink, 0, _note('')));
+      s.textEdit!.controller.text = 'rit.';
+      SharedLayers.all.single.visible = shown;
+      AnnotationSession.layersChanged();
+      s.finishText();
+      expect(s.inkSelection, shown ? {1} : isEmpty);
+    }
+    expect(ink.on(0), hasLength(2));
+    await tester.pump();
+  });
+
+  testWidgets('hiding a layer every score has redraws the other pieces '
+      'showing too', (tester) async {
+    LayersWindowPrefs.shared.show(on: true);
+    addTearDown(() => LayersWindowPrefs.shared.fromJson(const {}));
+    var redrawn = 0;
+    void redraw() => redrawn++;
+    final beside = ScoreInk.of(4)..addListener(redraw);
+    addTearDown(() => beside.removeListener(redraw));
+    for (final list in [
+      LayersWindow(ink: ink, insets: EdgeInsets.zero),
+      SingleChildScrollView(
+        child: LayersPopover(ink: ink, onClose: () {}),
+      ),
+    ]) {
+      SharedLayers.all.single.visible = true;
+      redrawn = 0;
+      await tester.pumpWidget(LocalizedApp(home: Scaffold(body: list)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Hide “Performance”'));
+      await tester.pump();
+      expect(redrawn, greaterThan(0));
+    }
+  });
+
   testWidgets('opening Layers ends the note being typed, so moving its layer '
       'keeps it', (tester) async {
     ink.setPage(0, [_note('old')]);

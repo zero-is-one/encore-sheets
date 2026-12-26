@@ -8,3 +8,12 @@ abstract interface class KnownProblem implements Exception {}
 class BackupTooNew implements KnownProblem {
   const BackupTooNew();
 }
+
+/// The library was replaced (a restore) by the time something begun on it
+/// (an import, a page edit) was to be put in.
+class LibraryGone implements KnownProblem {
+  const LibraryGone();
+
+  @override
+  String toString() => 'LibraryGone: another library was put in place';
+}

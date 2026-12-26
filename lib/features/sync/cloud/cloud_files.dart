@@ -5,6 +5,7 @@ import '../local/fingerprints.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../run/sync_peer.dart';
+import 'checked_upload.dart';
 import 'cloud_folder.dart';
 import 'sync_drive.dart';
 
@@ -93,12 +94,14 @@ class CloudFiles {
         ),
       );
       final path = CloudFolder.beside(e.value, e.key);
-      final rev = await drive.upload(path, file);
+      final sent = await uploadChecked(drive, path, file, e.key);
+      // Its pages were edited since this device was read.
+      if (sent == null) throw const SyncConflict(edited: true);
       _sent.add(e.key);
       index.files[e.key] = IndexEntry(
         path: path,
-        size: file.lengthSync(),
-        rev: rev,
+        size: sent.size,
+        rev: sent.rev,
         modified: DateTime.now(),
       );
       progress(i + 1, upload.length);

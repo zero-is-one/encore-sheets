@@ -70,19 +70,25 @@ extension _ToolActions on _ReaderScreenState {
 
   /// Opens [pop] under the toolbar, which shows for it and goes again with
   /// it ([_closePop]).
-  void _openToolPop(ReaderPop pop) => _setChrome(() {
-    if (_pop == null) _popShowedControls = !_controls;
-    _controls = true;
-    _pop = pop;
-  });
+  void _openToolPop(ReaderPop pop) {
+    if (_askFirst(() => _openToolPop(pop))) return;
+    _setChrome(() {
+      if (_pop == null) _popShowedControls = !_controls;
+      _controls = true;
+      _pop = pop;
+    });
+  }
 
   /// Shuts the open popover, and hides the controls if they only came for
-  /// it.
-  void _closePop() => _setChrome(() {
-    _pop = null;
-    if (_popShowedControls) _controls = false;
-    _popShowedControls = false;
-  });
+  /// it. Asks first with edits in it not saved.
+  void _closePop() {
+    if (_askFirst(_closePop)) return;
+    _setChrome(() {
+      _pop = null;
+      if (_popShowedControls) _controls = false;
+      _popShowedControls = false;
+    });
+  }
 
   /// Starts recording a take, or stops and keeps it. It says so: the
   /// Practice button may be out of sight.

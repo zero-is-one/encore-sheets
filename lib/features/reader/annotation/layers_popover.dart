@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/unsaved_work.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../settings/pages/ask_passcode.dart';
@@ -53,6 +54,18 @@ class _LayersPopoverState extends State<LayersPopover> {
   final _grips = <AnnotationLayer, FocusNode>{};
 
   @override
+  void initState() {
+    super.initState();
+    UnsavedWork.savers.add(_saveNow);
+  }
+
+  /// A name still being typed is kept when the app closes.
+  Future<bool>? _saveNow() {
+    _commitRename();
+    return null;
+  }
+
+  @override
   void didUpdateWidget(LayersPopover old) {
     super.didUpdateWidget(old);
     if (old.ink == widget.ink) return;
@@ -63,6 +76,7 @@ class _LayersPopoverState extends State<LayersPopover> {
 
   @override
   void dispose() {
+    UnsavedWork.savers.remove(_saveNow);
     _rename.dispose();
     for (final f in _grips.values) {
       f.dispose();
@@ -70,26 +84,25 @@ class _LayersPopoverState extends State<LayersPopover> {
     super.dispose();
   }
 
-  /// Makes a change to the layers: saves it and redraws the pages. [ink]
-  /// is the score it was made on (an Undo may come once another is open).
-  void _change(VoidCallback change, {ScoreInk? ink}) {
+  /// Makes a change to the layers: saves it and redraws the pages.
+  void _change(VoidCallback change) {
     change();
-    _changed(ink ?? _ink);
+    _changed();
     if (mounted) setState(() {});
   }
 
-  static void _changed(ScoreInk ink) {
+  /// Every piece showing is redrawn: the layer may be every score's.
+  static void _changed() {
     PrefsStore.save();
-    ink.touch();
+    ScoreInk.touchAll();
     AnnotationSession.layersChanged();
   }
 
   /// Shows [message] with an Undo that runs [undo].
   void _offerUndo(String message, VoidCallback undo) {
-    final id = _ink.id;
     showUndoToast(context, message, () {
       undo();
-      _changed(ScoreInk.of(id));
+      _changed();
       if (mounted) setState(() {});
     });
   }
@@ -236,7 +249,7 @@ class _LayersPopoverState extends State<LayersPopover> {
         ..addOwnLayer(layer)
         ..saveLayers();
       _note = l10n.layersImported(layer.name);
-      _change(() {}, ink: ink);
+      _change(() {});
     } on Object {
       if (mounted) setState(() => _note = l10n.layersImportInvalid);
     }

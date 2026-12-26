@@ -27,12 +27,22 @@ abstract final class LibraryPack {
     return Isolate.run(() async {
       _dropText(path);
       final packed = File('$path.gz');
-      await File(path)
-          .openRead()
-          .transform(gzip.encoder)
-          .pipe(packed.openWrite());
-      File(path).deleteSync();
-      packed.renameSync(path);
+      try {
+        await File(path)
+            .openRead()
+            .transform(gzip.encoder)
+            .pipe(packed.openWrite());
+        File(path).deleteSync();
+        packed.renameSync(path);
+      } on Object {
+        // Half of it (a full disk) would stay beside the library.
+        try {
+          if (packed.existsSync()) packed.deleteSync();
+        } on FileSystemException {
+          // The next backup writes over it.
+        }
+        rethrow;
+      }
     });
   }
 

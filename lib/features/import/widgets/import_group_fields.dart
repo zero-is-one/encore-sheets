@@ -38,6 +38,7 @@ List<Widget> importGroupFields(
       values: values,
       vocab: vocab,
       recentKey: kind.name,
+      splitCommas: kind.commaJoined,
       hints: valueHints(
         kind: kind,
         vocab: vocab,

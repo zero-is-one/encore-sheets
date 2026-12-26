@@ -184,6 +184,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   int _settleRevision = 0;
 
   bool _awaitingPiece = false;
+
+  /// A tall page just landed and isn't built yet ([_Swipe._stepIncoming]).
+  bool _awaitingPage = false;
   final _queuedSteps = <int>[];
   final _travelClock = Stopwatch()..start();
   int _lastTurnMs = -10000;
@@ -360,15 +363,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
         _updateSwipeOffset();
         _swipeEnd(velocity);
       }
-      // Only the turns that waited for this piece, each once: one that
-      // starts a slide into yet another piece makes the next wait again
-      // (it goes back on the list), and playing the list until it's empty
-      // would then never end.
-      final waiting = [..._queuedSteps];
-      _queuedSteps.clear();
-      for (final dir in waiting) {
-        _step(dir);
-      }
+      _playQueuedSteps();
     });
   }
 

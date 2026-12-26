@@ -279,6 +279,7 @@ extension LibraryTrash on Library {
     _Files.invalidate(t.score.file);
     EarlierVersions.shared.removeFor(t.score.uid);
     PdfSources.shared.remove(t.score.uid);
+    unawaited(DraftFolder.pagesOf(id).clear());
     _eraseFiles(t.score);
   }
 
@@ -321,7 +322,7 @@ extension LibraryTrash on Library {
   /// The import is done: what it added is saved.
   Future<void> releaseIdsAhead() async {
     await AppStorage.flush();
-    if (_idsAhead == null || SaveTrouble.shared.unsaved) return;
+    if (isReplaced || _idsAhead == null || SaveTrouble.shared.unsaved) return;
     AppStorage.write(_idsDoc, {...?AppStorage.read(_idsDoc)}..remove('ahead'));
   }
 

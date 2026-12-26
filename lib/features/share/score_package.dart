@@ -122,19 +122,24 @@ Future<Uint8List> setlistPackage(Setlist l) async {
 /// nothing to add. All or nothing: when it fails part way, the scores
 /// already added go again, so opening the file once more doesn't add them
 /// twice. The same, with none returned, when [cancelled] says to stop.
+/// Throws [LibraryGone] when another library takes the place of [library]
+/// (without it, the one in use as this starts); that one is left alone.
 Future<List<Score>> importPackage(
   Uint8List bytes, {
   bool Function()? cancelled,
+  Library? library,
 }) async {
+  final into = library ?? Library.shared;
   final made = <int>[];
   List<Score>? added;
   try {
-    added = await _importPackage(bytes, made, cancelled ?? () => false);
+    added = await _importPackage(bytes, into, made, cancelled ?? () => false);
     return added ?? const [];
   } finally {
-    if (added == null && made.isNotEmpty) {
-      final library = Library.shared..trashScores(made);
-      made.forEach(library.eraseFromTrash);
+    // Once it's replaced, the files under those ids are another library's.
+    if (added == null && made.isNotEmpty && !into.isReplaced) {
+      into.trashScores(made);
+      made.forEach(into.eraseFromTrash);
     }
   }
 }
@@ -143,6 +148,7 @@ Future<List<Score>> importPackage(
 /// Null when [cancelled].
 Future<List<Score>?> _importPackage(
   Uint8List bytes,
+  Library library,
   List<int> ids,
   bool Function() cancelled,
 ) async {
@@ -220,12 +226,13 @@ Future<List<Score>?> _importPackage(
     // Older packages stored a PDF for every occurrence in the setlist.
     if (idMap.containsKey(meta.id)) continue;
     if (cancelled()) return null;
-    final made = await Library.shared.importPdf(
+    final made = await library.importPdf(
       Uint8List.fromList(pdf.content as List<int>),
       fileName: '${meta.title}.pdf',
       title: meta.title,
       pages: pages[p],
     );
+    library.checkInUse();
     ids.add(made.id);
     final full = made.copyWith(
       composer: meta.composer,
@@ -236,7 +243,7 @@ Future<List<Score>?> _importPackage(
       keySignature: meta.keySignature,
       seconds: meta.seconds,
     );
-    Library.shared.update(full);
+    library.update(full);
     idMap[meta.id] = full.id;
     uids[meta.uid] = full.uid;
     // Saves, and marks the score annotated.
@@ -289,7 +296,7 @@ Future<List<Score>?> _importPackage(
       for (final (slot, id) in s.scoreIds.indexed)
         if (idMap.containsKey(id)) slot,
     ]);
-    Library.shared.saveSetlist(
+    library.saveSetlist(
       came.copyWith(
         id: 'new',
         scoreIds: [for (final id in came.scoreIds) idMap[id]!],

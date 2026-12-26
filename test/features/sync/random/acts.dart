@@ -32,6 +32,7 @@ const actWeights = {
   'unbookmark': 4,
   'note': 3,
   'split': 2,
+  'link': 4,
   'pages': 5,
   'delete': 4,
   'recover': 4,
@@ -137,6 +138,8 @@ extension Acts on World {
           ..splits[_page(x, b)] = .2 + (n % 60) / 100
           ..changed();
         return 'split of page ${_page(x, b)} of ${x.title}';
+      case 'link':
+        return _link(score(a), b, c);
       case 'pages':
         return _pages(a, b, c);
       case 'delete':
@@ -188,6 +191,36 @@ extension Acts on World {
       default:
         return sorting(what, a, b, c);
     }
+  }
+
+  /// A new link, one dropped or changed, or the last put first.
+  String? _link(Score? x, int b, int c) {
+    if (x == null) return null;
+    final marks = ScoreMarks.of(x.id);
+    final links = marks.links;
+    final at = links.isEmpty ? -1 : b % links.length;
+    final n = next();
+    final what = at < 0 ? 0 : c % 5;
+    switch (what) {
+      case 2:
+        links.removeAt(at);
+      case 3:
+        links[at].label = 'link $n';
+      case 4:
+        links.insert(0, links.removeLast());
+      default:
+        final page = _page(x, b);
+        links.add(
+          JumpLink(
+            label: 'link $n',
+            from: page,
+            at: const Offset(.5, .5),
+            to: page,
+          ),
+        );
+    }
+    marks.changed();
+    return 'link $n, $what at $at of ${x.title}';
   }
 
   String? _draw(int a, int b) {

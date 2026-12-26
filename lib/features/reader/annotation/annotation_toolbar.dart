@@ -210,7 +210,7 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
     _turned.dispose();
     _scroll.dispose();
     _session.closePopovers();
-    closeStampMaker();
+    leaveStampMaker();
     super.dispose();
   }
 

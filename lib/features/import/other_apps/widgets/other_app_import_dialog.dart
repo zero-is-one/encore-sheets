@@ -4,25 +4,44 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/app_work.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../../report/problem_messages.dart';
 import '../other_app.dart';
 import 'other_app_result.dart';
 import 'other_app_review.dart';
 
 /// Takes in [backup], another app's library: first what it holds, with
 /// each part to bring in or leave out, then progress, then what was added.
-/// Nothing is written before the user confirms.
+/// Nothing is written before the user confirms. A link may take the dialog
+/// away while it imports: that goes on, and this returns once it's done.
 Future<void> showOtherAppImport(BuildContext context, OtherAppBackup backup) =>
-    _show(context, OtherAppImportView(backup: backup));
+    _import(
+      context,
+      (onRun) => OtherAppImportView(backup: backup, onRun: onRun),
+    );
 
 /// As [showOtherAppImport], for a backup still being read ([reading]):
 /// shows that it's reading, then the review, or that it can't be read.
 Future<void> showOtherAppFile(
   BuildContext context,
   Future<OtherAppBackup> reading,
-) => _show(context, OtherAppImportView(reading: reading));
+) => _import(
+  context,
+  (onRun) => OtherAppImportView(reading: reading, onRun: onRun),
+);
+
+Future<void> _import(
+  BuildContext context,
+  Widget Function(ValueChanged<Future<void>> onRun) view,
+) async {
+  Future<void>? running;
+  await _show(context, view((run) => running = run));
+  await running;
+}
 
 Future<void> _show(BuildContext context, Widget view) => showDialog<void>(
   context: context,
@@ -42,11 +61,14 @@ Future<void> _show(BuildContext context, Widget view) => showDialog<void>(
 enum _Stage { reading, failed, review, titles, importing, done }
 
 class OtherAppImportView extends StatefulWidget {
-  const OtherAppImportView({this.backup, this.reading, super.key})
+  const OtherAppImportView({this.backup, this.reading, this.onRun, super.key})
     : assert(backup != null || reading != null);
 
   final OtherAppBackup? backup;
   final Future<OtherAppBackup>? reading;
+
+  /// Told of the import as it starts: done once it no longer needs its files.
+  final ValueChanged<Future<void>>? onRun;
 
   @override
   State<OtherAppImportView> createState() => _OtherAppImportViewState();
@@ -65,6 +87,9 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
   /// Songs the real import goes through (null until it starts).
   int? _of;
   var _stopping = false;
+
+  /// The import is reading the backup: it closes it when it's done.
+  var _running = false;
   OtherAppResult? _result;
 
   OtherAppBackup get _backup => _read!;
@@ -108,7 +133,7 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
   @override
   void dispose() {
     _timer?.cancel();
-    unawaited(_read?.source?.dispose());
+    if (!_running) unawaited(_read?.source?.dispose());
     super.dispose();
   }
 
@@ -151,8 +176,17 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
         minorKey: l10n.detailsKeyMinor('{note}'),
       ),
     );
-    unawaited(
-      AppWork.during(
+    final run = _run(source, choices);
+    widget.onRun?.call(run);
+    unawaited(run);
+  }
+
+  Future<void> _run(OtherAppSource source, OtherAppChoices choices) async {
+    final l10n = context.l10n;
+    final overlay = Navigator.of(context, rootNavigator: true).overlay;
+    _running = true;
+    try {
+      final r = await AppWork.during(
         () => source.run(
           choices,
           progress: (p) {
@@ -165,14 +199,55 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
           },
           cancelled: () => _stopping,
         ),
-      ).then((r) {
-        if (mounted) {
-          setState(() {
-            _result = r;
-            _stage = _Stage.done;
-          });
-        }
-      }),
+      );
+      if (mounted) {
+        setState(() {
+          _result = r;
+          _stage = _Stage.done;
+        });
+      } else {
+        _sayUnseen(overlay, l10n, r);
+      }
+    } on Object catch (e, stack) {
+      if (mounted) closeOwnRoute(context);
+      showProblemToast(
+        overlay,
+        "importing another app's library",
+        e,
+        stack,
+        l10n.libraryImportFailed,
+      );
+    } finally {
+      _running = false;
+      if (!mounted) await source.dispose();
+    }
+  }
+
+  /// Says what an import did whose dialog a link took away, with the rest
+  /// of its results a tap further.
+  static void _sayUnseen(
+    OverlayState? overlay,
+    AppLocalizations l10n,
+    OtherAppResult r,
+  ) {
+    if (overlay == null || !overlay.mounted) return;
+    showActionToastIn(
+      overlay,
+      l10n.importOtherDone(r.scores, r.setlists),
+      action: l10n.commonMore,
+      onAction: () => unawaited(
+        _show(
+          overlay.context,
+          Builder(
+            builder: (context) => OtherAppResultView(
+              scores: r.scores,
+              setlists: r.setlists,
+              result: r,
+              onClose: () => Navigator.of(context).pop(),
+            ),
+          ),
+        ),
+      ),
     );
   }
 

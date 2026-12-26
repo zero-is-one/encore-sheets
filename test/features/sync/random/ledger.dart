@@ -44,6 +44,7 @@ class Ledger {
   void note(Facts before, Facts after, Set<int> heard, String what) {
     final knew = {...heard};
     for (final name in {...before.keys, ...after.keys}) {
+      if (name.endsWith('/$linkOrder')) continue;
       final (was, now) = (before[name], after[name]);
       if (was == now || _wentAlong(name, before, after, what)) continue;
       final a = Act(acts.length, name, now, knew, what);
@@ -112,6 +113,9 @@ class Ledger {
       // Deleted here while it was changed there: which is later decides.
       final torn = gone.any((g) => all.any((a) => _apart(a, g)));
       if (!facts.containsKey(holder)) {
+        if (_wentWithBook(holder, last, known, facts)) {
+          throw Wrong('LOST ${_kind(holder)} of a book', '$holder: $last');
+        }
         if (!torn &&
             gone.isEmpty &&
             !_goesWith(holder, facts) &&
@@ -128,12 +132,16 @@ class Ledger {
       if (!torn &&
           gone.length == last.length &&
           !_needed(holder, facts) &&
-          !_wasNeeded(holder, gone, known)) {
+          !_wasNeeded(holder, gone, known) &&
+          !_deletedWithBook(holder, gone, known) &&
+          !_pagesBack(gone, known[books[holder]])) {
         throw Wrong('BACK ${_kind(holder)}', '$holder: $last');
       }
       // What came back may be as one of the devices had it.
       if (all.any((a) => a.fact == holder && a.value == null) &&
-          _anyApart(all)) {
+          (_anyApart(all) ||
+              _deletedWithBook(holder, gone, known) ||
+              _pagesBack(gone, known[books[holder]]))) {
         continue;
       }
       final family = [
@@ -146,6 +154,50 @@ class Ledger {
         if (name != holder) _one(name, facts, all, family, heard);
       }
     }
+  }
+
+  /// Whether [gone] deleted piece [holder] along with its book: it comes back
+  /// with that.
+  bool _deletedWithBook(
+    String holder,
+    Iterable<Act> gone,
+    Map<String, List<Act>> known,
+  ) {
+    final book = books[holder];
+    return book != null &&
+        gone.isNotEmpty &&
+        gone.every(
+          (g) => (known[book] ?? const []).any(
+            (a) =>
+                a.fact == book && a.value == null && identical(a.knew, g.knew),
+          ),
+        );
+  }
+
+  /// Whether piece [holder] is only gone because its book was deleted, on
+  /// a device that hadn't heard of what brought the book back.
+  bool _wentWithBook(
+    String holder,
+    List<Act> last,
+    Map<String, List<Act>> known,
+    Facts facts,
+  ) {
+    final book = books[holder];
+    if (book == null || !facts.containsKey(book)) return false;
+    final ofBook = known[book] ?? const [];
+    final deletions = _last(ofBook.where((a) => a.fact == book));
+    // Recovered, on a device that may never have had the piece.
+    if (deletions.any((a) => a.value != null)) return false;
+    final made = known[holder]!.firstWhere((a) => a.fact == holder);
+    return last.every((a) => a.value == null) &&
+        _deletedWithBook(holder, last, known) &&
+        // Who had both changed the book meanwhile, and nobody the piece's
+        // pages.
+        ofBook.any(
+          (a) =>
+              a.knew.contains(made.id) && deletions.every((d) => _apart(a, d)),
+        ) &&
+        !_lostPages(holder, known, facts);
   }
 
   void _one(
@@ -175,10 +227,17 @@ class Ledger {
         ])) {
       return;
     }
+    final gone = last.every((a) => a.value == null);
+    // Deleted with a page that's back, as another device's pages won.
+    if (gone && _pagesBack(last, family)) {
+      if (now != null) return;
+      if (_leftBehind(name, last, all, family, facts)) {
+        throw Wrong('LEFT ${_kind(name)}', '$name is on a page that is back');
+      }
+    }
     if (now == null && _droppedAlong(name, last, heard)) return;
     if ((now ?? '').isEmpty && _goesWith(name, facts)) return;
     if (now == null && last.any((a) => _onLostPage(a, facts))) return;
-    final gone = last.every((a) => a.value == null);
     if (name.contains('/stroke/') &&
         (now == onKeptLayer || now != null && gone) &&
         _anyApart([
@@ -199,6 +258,52 @@ class Ledger {
       '$kind ${_kind(name)}',
       '$name is $now, not ${[for (final a in last) '${a.value} by $a']}',
     );
+  }
+
+  /// What of [family] changed the pages of a book, when [act] was made.
+  static Act? _pagesOfAct(Act act, Iterable<Act> family) => family
+      .where((p) => p.fact.endsWith('/pages') && identical(p.knew, act.knew))
+      .firstOrNull;
+
+  /// Whether each of [gone] went as pages of its book were changed, and
+  /// another device, not knowing, changed them too.
+  static bool _pagesBack(Iterable<Act> gone, List<Act>? family) =>
+      gone.isNotEmpty &&
+      gone.every((g) {
+        final pages = _pagesOfAct(g, family ?? const []);
+        return pages != null &&
+            family!.any((q) => q.fact == pages.fact && _apart(pages, q));
+      });
+
+  /// Whether [name], deleted by [gone] with the page it was on, isn't there
+  /// though that page is, by an edit of the pages on a device that had it.
+  bool _leftBehind(
+    String name,
+    List<Act> gone,
+    List<Act> all,
+    List<Act> family,
+    Facts facts,
+  ) {
+    final now = _pagesOf(holderOf(name), facts);
+    return gone.every((g) {
+      final had = _last(
+        all.where((a) => a.fact == name && g.knew.contains(a.id)),
+      );
+      if (had.length != 1 || had.single.value == null) return false;
+      final split = name.contains('/split/');
+      final page = split ? name.split('/')[3] : had.single.value!;
+      final pages = _pagesOfAct(g, family)!;
+      return int.tryParse(page) != null &&
+          !pages.value!.split(',').contains(page) &&
+          now.contains(page) &&
+          family.any(
+            (q) =>
+                q.fact == pages.fact &&
+                q.value == now.join(',') &&
+                _apart(q, pages) &&
+                q.knew.contains(had.single.id),
+          );
+    });
   }
 
   /// Whether [name], deleted by [gone], is back as part of what another
@@ -262,7 +367,7 @@ class Ledger {
   bool _onLostPage(Act a, Facts facts) {
     final p = a.fact.split('/');
     final page = switch (p.elementAtOrNull(2)) {
-      'bookmark' || 'note' || 'stroke' => a.value,
+      'bookmark' || 'note' || 'link' || 'stroke' => a.value,
       'split' => p[3],
       _ => null,
     };

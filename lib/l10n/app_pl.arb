@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool}: zablokowane w Ograniczeniach",
   "readerAddScoreToPlay": "Dodaj partyturę, żeby zagrać",
   "readerCropSavedPage": "Kadrowanie zapisane dla strony {page}",
+  "readerCropSavedCount": "Kadrowanie zapisane dla {count, plural, one{{count} strony} few{{count} stron} many{{count} stron} other{{count} strony}}",
   "readerCropSavedAll": "Kadrowanie zapisane dla wszystkich stron",
   "readerCropFinding": "Szukanie nut na każdej stronie…",
   "readerCropAutoFitted": "Dopasowano każdą stronę automatycznie",
@@ -903,7 +904,7 @@
   "syncLogImported": "Utworzono partyturę z pliku {name} znalezionego w folderze",
   "syncLogKeptParent": "Zachowano {title}: utwory z niej utworzone wciąż jej używają",
   "syncLogMatched": "Wykryto, że {title} to ten sam utwór po obu stronach",
-  "syncLogNoPdf": "Pominięto {title}: brak pliku PDF w kopii zapasowej",
+  "syncLogNoPdf": "Pominięto {title}: brak pliku PDF",
   "syncLogReading": "Odczytywanie biblioteki ({side})",
   "syncLogReceiving": "Odbieranie pliku {index} z {count}",
   "syncLogRetrying": "Inne urządzenie zmieniło w międzyczasie folder: ponowne scalanie",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "Kopia zapasowa, która tam była, jest teraz tutaj: {path}",
   "fileReplaceLostForGood": "Strony z adnotacjami bez odpowiednika w nowym pliku: {count}. Ich adnotacje zostaną trwale usunięte.",
   "fileReplacedNoOld": "Zastąpiono plik PDF.",
-  "fileReplacedLost": "Zastąpiono plik PDF. Adnotacje bez strony w nowym pliku zostały trwale usunięte."
+  "fileReplacedLost": "Zastąpiono plik PDF. Adnotacje bez strony w nowym pliku zostały trwale usunięte.",
+  "annotationStampDiscardBody": "Niedokończony stempel nie zostanie zapisany.",
+  "draftContinueTitle": "Kontynuować od miejsca przerwania?",
+  "draftContinue": "Kontynuuj",
+  "pagesDraftBody": "Aplikacja została zamknięta, zanim zapisano zmiany na tych stronach.",
+  "errorLibraryReplaced": "W międzyczasie przywrócono kopię zapasową, więc operację zatrzymano. Przywrócona biblioteka nie została zmieniona."
 }

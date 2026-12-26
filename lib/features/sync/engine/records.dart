@@ -28,6 +28,9 @@ String removalsKey(String uid) => 'removals/$uid';
 /// missing: it's still the same score.
 const _pdf = 'pdf', _track = 'track';
 
+/// Where a piece's row keeps which book it's from, also once it's erased.
+const _book = 'of';
+
 int millisOf(DateTime at) => at.toUtc().millisecondsSinceEpoch;
 DateTime dateOf(int millis) =>
     DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true);
@@ -123,7 +126,12 @@ class _Dating {
     Map<String, SideScore> books, {
     bool inTrash = false,
   }) {
-    if (rows == null && s.records != null) return s;
+    if (rows == null && s.records != null) {
+      // An earlier version of the app keeps no order of the links.
+      return s.records!.containsKey(linksOrder) || !_hasLinks(s)
+          ? s
+          : redated(s, books);
+    }
     final key = scoreKey(s.uid);
     final row = rows?[key];
     final old = recordsFromJson(row);
@@ -139,6 +147,12 @@ class _Dating {
     _keep(key, records, old, _filesOf(s));
     return s.copyWith(records: records);
   }
+
+  static bool _hasLinks(SideScore s) =>
+      switch (s.sections[ScoreSection.details]?.data) {
+        {'marks': {'links': [_, ...]}} => true,
+        _ => false,
+      };
 
   SideGroup _group(GroupKind kind, SideGroup g) {
     if (rows == null && g.records != null) return g;
@@ -226,6 +240,9 @@ class _Dating {
     for (final uid in gone.keys.toList()) {
       final key = keyOf(uid);
       final kept = trashed(uid)?.records;
+      final book = snap.trashed[uid]?.parent ?? '';
+      final of = book.isNotEmpty ? book : rows?[key]?[_book];
+      if (of is String) snap.bookOf[uid] = of;
       if (rows == null) continue;
       if (only != null && !only!.contains(uid)) continue;
       final old = recordsFromJson(rows![key]) ?? const <String, ItemRecord>{};
@@ -241,7 +258,7 @@ class _Dating {
         key,
         {...?kept, existsItem: ItemRecord(fp: '', at: at)},
         old,
-        {_pdf: ?rows![key]?[_pdf], _track: ?rows![key]?[_track]},
+        {_pdf: ?rows![key]?[_pdf], _track: ?rows![key]?[_track], _book: ?of},
       );
     }
   }
@@ -259,14 +276,16 @@ class _Dating {
     if (old != null &&
         sameRecords(records, old) &&
         sameFile(_pdf) &&
-        sameFile(_track)) {
+        sameFile(_track) &&
+        row?[_book] == files[_book]) {
       return;
     }
     changed[key] = {...recordsToJson(records), ...files};
   }
 }
 
-/// Which files [s] has or is missing, as a row keeps them.
+/// Which files [s] has or is missing and the book it's from, as a row keeps
+/// them.
 Map<String, Object?> _filesOf(SideScore s) {
   FileRef? file(ScoreSection section, String name) {
     final d = s.sections[section]?.data;
@@ -276,6 +295,7 @@ Map<String, Object?> _filesOf(SideScore s) {
   return {
     _pdf: ?file(ScoreSection.document, 'pdf')?.toJson(),
     _track: ?file(ScoreSection.audio, 'file')?.toJson(),
+    if (s.isItem) _book: s.parent,
   };
 }
 
@@ -302,6 +322,15 @@ RowChanges landing(
               existsItem: recordsFromJson(row)![existsItem]!,
             }),
           },
+    for (final MapEntry(key: uid, value: at) in plan.deleted.entries)
+      if (now.goneScores.containsKey(uid))
+        scoreKey(uid): {
+          ...?rows[scoreKey(uid)],
+          ...recordsToJson({
+            ...?recordsFromJson(rows[scoreKey(uid)]),
+            existsItem: ItemRecord(fp: '', at: millisOf(at)),
+          }),
+        },
   };
   final touched = {
     for (final op in plan.ops)
@@ -333,6 +362,7 @@ RowChanges landing(
       else ...{
         _pdf: ?row?[_pdf],
         _track: ?row?[_track],
+        _book: ?row?[_book],
       },
     };
   }
@@ -365,6 +395,27 @@ SideGroup redatedGroup(GroupKind kind, SideGroup g) => g.records == null
           (name) => millisOf(groupItemAt(g, name)),
         ),
       );
+
+/// Brings the records [s] has in line with what's in it, of all or only of
+/// what [of] says (by [scoreKey] or [groupKey]). Put together again, some
+/// items get another name: the second of two bookmarks "Solo" is the only
+/// one once the first is gone. Its record under the old name would tell of
+/// an item that isn't there.
+void redateAll(Snapshot s, [bool Function(String key)? of]) {
+  for (final x in s.scores.values.toList()) {
+    if (of?.call(scoreKey(x.uid)) ?? true) {
+      s.scores[x.uid] = redated(x, s.scores);
+    }
+  }
+  for (final kind in GroupKind.values) {
+    final groups = groupsOf(s, kind);
+    for (final g in groups.values.toList()) {
+      if (of?.call(groupKey(kind, g.uid)) ?? true) {
+        groups[g.uid] = redatedGroup(kind, g);
+      }
+    }
+  }
+}
 
 /// The records to keep of something a sync just changed: those it was to
 /// get ([planned]) for each item that's as planned [now], and for the rest

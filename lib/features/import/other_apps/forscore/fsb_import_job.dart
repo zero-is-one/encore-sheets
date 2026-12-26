@@ -23,7 +23,8 @@ import 'fsb_source.dart';
 
 /// Brings a read forScore backup into the library, score by score, then
 /// its setlists and libraries. Details go through the same steps as a
-/// MobileSheets import ([MsDetails]).
+/// MobileSheets import ([MsDetails]). Stops with [LibraryGone] when another
+/// library takes that one's place.
 class FsbImportJob {
   FsbImportJob(this.source, this.choices)
     : details = MsDetails(source.library, choices);
@@ -44,6 +45,17 @@ class FsbImportJob {
     void Function(OtherAppProgress p) progress,
     bool Function() cancelled,
   ) async {
+    try {
+      return await _run(progress, cancelled);
+    } finally {
+      await _deleteAudioDir();
+    }
+  }
+
+  Future<OtherAppResult> _run(
+    void Function(OtherAppProgress p) progress,
+    bool Function() cancelled,
+  ) async {
     final library = source.library;
     final units = source.units;
     result
@@ -58,6 +70,7 @@ class FsbImportJob {
         break;
       }
       if (i % LibraryTrash.songsAtOnce == 0) await library.holdIdsAhead();
+      library.checkInUse();
       progress((done: i, total: units.length, name: u.title));
       if (u.existing case final had?) {
         result.duplicates++;
@@ -99,10 +112,10 @@ class FsbImportJob {
         result.note(OtherAppNote.unreadFiles);
       }
     }
+    library.checkInUse();
     progress((done: units.length, total: units.length, name: ''));
     library.batch(() => details.addGroups(_groups(), _ids, result));
     result.note(OtherAppNote.otherFiles, _otherFiles());
-    await _deleteAudioDir();
     await library.releaseIdsAhead();
     return result;
   }
@@ -142,6 +155,7 @@ class FsbImportJob {
 
   Future<void> _whole(FsUnit u) async {
     final score = await _parent(u.pdf, title: u.title);
+    source.library.checkInUse();
     _made(u, score);
     final meta = u.pdf.meta;
     if (meta == null) return;
@@ -150,6 +164,7 @@ class FsbImportJob {
     library.update(details.apply(library.byId(score.id), song));
     if (choices.has(OtherAppPart.bookmarks)) _bookmarks(u, meta, score.id);
     final (audioId, audio) = await _audio(meta, score.id);
+    library.checkInUse();
     addPractice(song, score.id, audioId: audioId, audio: audio);
   }
 
@@ -179,6 +194,7 @@ class FsbImportJob {
       }
     }
     final (audioId, audio) = await _audio(meta, had.id);
+    library.checkInUse();
     addPractice(song, had.id, audioId: audioId, audio: audio, existing: true);
   }
 
@@ -196,6 +212,7 @@ class FsbImportJob {
   Future<void> _item(FsUnit u) async {
     final b = u.item!;
     final parent = await _parent(u.pdf, title: stemOf(u.pdf.file).trim());
+    source.library.checkInUse();
     final last = b.last < u.pdf.pages ? b.last : u.pdf.pages - 1;
     final mark = Bookmark(
       title: u.title,
@@ -295,6 +312,7 @@ class FsbImportJob {
     );
     await copyFsbRecord(source.path, record, file.path);
     try {
+      source.library.checkInUse();
       final added = await AudioLibrary.shared.importFile(
         XFile(file.path),
         fileName: name,

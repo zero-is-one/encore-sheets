@@ -19,7 +19,6 @@ import '../../import/other_apps/other_app_actions.dart';
 import '../../import/scan/scan_screen.dart';
 import '../../import/widgets/import_menu.dart';
 import '../../report/problem_messages.dart';
-import '../open_reader.dart';
 import '../settings/app_prefs.dart';
 
 /// The top bar's Import menu: every way to add scores. A single new score
@@ -27,9 +26,17 @@ import '../settings/app_prefs.dart';
 /// while an import runs (behind the picker, scanner or cloud browser),
 /// then closes.
 class ImportPopover extends StatelessWidget {
-  const ImportPopover({required this.onDismiss, super.key});
+  const ImportPopover({
+    required this.onDismiss,
+    required this.onOpen,
+    super.key,
+  });
 
   final VoidCallback onDismiss;
+
+  /// Opens the only score that came in, on its [details] when asked.
+  /// Another file's import may be in front by then.
+  final void Function(Score score, {required bool details}) onOpen;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -93,7 +100,8 @@ class ImportPopover extends StatelessWidget {
     if (_locked(context)) return;
     switch (source) {
       case ImportSource.scan:
-        await ScanScreen.open(context);
+        final score = await ScanScreen.open(context);
+        if (score != null) return onOpen(score, details: false);
       case ImportSource.files:
         if (!context.mounted) return;
         return _imported(context, importFromFiles(context));
@@ -201,11 +209,7 @@ class ImportPopover extends StatelessWidget {
     }
     if (!context.mounted) return;
     if (added.length == 1 && after != AfterImport.stay) {
-      return replaceReader(
-        context,
-        added.first,
-        details: after == AfterImport.details,
-      );
+      return onOpen(added.first, details: after == AfterImport.details);
     }
     if (added.isNotEmpty) {
       showScoresAdded(appOverlay(context), context.l10n, added);

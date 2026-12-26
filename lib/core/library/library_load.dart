@@ -71,6 +71,7 @@ Future<void> _load() async {
     if (arrived) saved._restartTrash();
     saved.purgeExpired();
     EarlierVersions.shared.purgeExpired();
+    await EarlierVersions.shared.settleLeft();
     if (!AppStorage.readOnly) store.indexInBackground(Library.shared);
     // (A recovery isn't over yet: see `LibraryRecovery`.)
     if (arrived && LibraryArrival.read(AppStorage.root!.path)?.aside == null) {
@@ -115,7 +116,17 @@ _readSnapshot(File file) => Isolate.run(() async {
 
 Future<void> _flushStore() => _store?.flush() ?? Future.value();
 
+extension _LibrarySaving on Library {
+  /// Saves this soon, if it's the library in use: work that ends after a
+  /// restore must not save the old one over it.
+  void _schedule() {
+    if (_replaced || !identical(this, Library._shared)) return;
+    _store?.schedule(this);
+  }
+}
+
 Future<void> _close() async {
+  Library._shared._replaced = true;
   final store = _store;
   _store = null;
   _seenVersion = null;

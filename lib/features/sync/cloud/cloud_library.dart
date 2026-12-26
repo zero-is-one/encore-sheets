@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../engine/records.dart';
 import '../model/snapshot.dart';
 import 'cloud_folder.dart';
 import 'lost_files.dart';
@@ -35,8 +36,13 @@ class FolderError implements Exception {
   if ((j['version'] as int? ?? 0) > Snapshot.version) {
     throw const FolderError(FolderProblem.newerVersion);
   }
+  final snapshot = Snapshot.fromJson(
+    ((j['library'] as Map?) ?? const {}).cast(),
+  );
+  // Earlier versions of the app left records of items that aren't there.
+  redateAll(snapshot);
   return (
-    snapshot: Snapshot.fromJson(((j['library'] as Map?) ?? const {}).cast()),
+    snapshot: snapshot,
     index: FolderIndex.fromJson(((j['index'] as Map?) ?? const {}).cast()),
     lost: LostFiles.fromJson(j[CloudFolder.lost]),
   );

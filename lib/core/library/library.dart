@@ -23,6 +23,7 @@ import '../storage/app_storage.dart';
 import '../storage/db/library_db.dart' as db;
 import '../storage/db/search_db.dart' show SearchDb;
 import '../storage/db/sort_keys.dart';
+import '../storage/draft_folder.dart';
 import '../storage/library_arrival.dart';
 import '../storage/library_check.dart';
 import '../storage/pending_files.dart';
@@ -140,13 +141,19 @@ class Library extends ChangeNotifier {
   /// was found on disk for the old one.
   static Library get shared => _shared;
   static set shared(Library l) {
-    _shared = l;
+    _shared._replaced = true;
+    _shared = l.._replaced = false;
     invalidateFiles();
     documentChanged?.call(null);
     replaced.value++;
   }
 
   static Library _shared = Library.sample();
+
+  /// Whether this was [shared], and its files are closed or another
+  /// library's by now: work begun on it must not write there any more.
+  bool get isReplaced => _replaced;
+  bool _replaced = false;
 
   /// Moves on each time [shared] is replaced, for what listens to the
   /// library for as long as the app runs.
@@ -402,7 +409,7 @@ class Library extends ChangeNotifier {
       _batchChanged = true;
       return;
     }
-    _store?.schedule(this);
+    _schedule();
     notifyListeners();
   }
 
@@ -414,7 +421,7 @@ class Library extends ChangeNotifier {
       _batchSave = true;
       return;
     }
-    _store?.schedule(this);
+    _schedule();
   }
 
   /// Runs [changes] (several updates at once) with one save and one
@@ -432,7 +439,7 @@ class Library extends ChangeNotifier {
           _batchChanged = false;
           _changed(reconcile: false);
         } else if (save) {
-          _store?.schedule(this);
+          _schedule();
         }
       }
     }

@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool}は制限によりロックされています",
   "readerAddScoreToPlay": "再生するには楽譜を追加してください",
   "readerCropSavedPage": "{page} ページのトリミングを保存しました",
+  "readerCropSavedCount": "{count, plural, =1{1 ページ} other{{count} ページ}}のトリミングを保存しました",
   "readerCropSavedAll": "全ページのトリミングを保存しました",
   "readerCropFinding": "各ページの楽譜部分を検出中…",
   "readerCropAutoFitted": "全ページを自動で合わせました",
@@ -903,7 +904,7 @@
   "syncLogImported": "フォルダ内の {name} から楽譜を作成しました",
   "syncLogKeptParent": "{title} を残しました：これから作られたピースがまだ使用しています",
   "syncLogMatched": "{title} は両側で同じ曲だと判明しました",
-  "syncLogNoPdf": "{title} をスキップしました：PDF がバックアップにありません",
+  "syncLogNoPdf": "{title} をスキップしました：PDF が見つかりません",
   "syncLogReading": "{side}のライブラリを読み込み中",
   "syncLogReceiving": "ファイルを受信中（{index} / {count}）",
   "syncLogRetrying": "その間に別のデバイスがフォルダを変更しました：再度マージしています",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "そこにあったバックアップは、現在ここにあります：{path}",
   "fileReplaceLostForGood": "書き込みがあり、新しいファイルに対応するページがないページ：{count}。その書き込みは完全に削除されます。",
   "fileReplacedNoOld": "PDFを置き換えました。",
-  "fileReplacedLost": "PDFを置き換えました。新しいファイルに対応するページがない書き込みは完全に削除されました。"
+  "fileReplacedLost": "PDFを置き換えました。新しいファイルに対応するページがない書き込みは完全に削除されました。",
+  "annotationStampDiscardBody": "作成中のスタンプは保存されません。",
+  "draftContinueTitle": "前回の続きから再開しますか？",
+  "draftContinue": "続ける",
+  "pagesDraftBody": "これらのページへの変更が保存される前にアプリが終了しました。",
+  "errorLibraryReplaced": "途中でバックアップが復元されたため、中止しました。復元されたライブラリは変更されていません。"
 }

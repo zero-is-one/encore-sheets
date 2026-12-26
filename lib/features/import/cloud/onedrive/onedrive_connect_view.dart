@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -46,9 +47,9 @@ class _OneDriveConnectViewState extends State<OneDriveConnectView> {
       if (!mounted) return;
       final fallback = context.l10n.cloudServiceOneDrive;
       final account = await widget.save(tokens, name.isEmpty ? fallback : name);
-      if (mounted) Navigator.of(context).pop(account);
+      if (mounted) closeOwnRoute(context, account);
     } on OAuthFailed {
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) closeOwnRoute(context);
     } on Object {
       if (mounted) setState(() => _failed = true);
     }

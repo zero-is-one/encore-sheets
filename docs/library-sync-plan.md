@@ -320,14 +320,17 @@ into items (`engine/items/`): one per field, tag, category value, library it
 is in, bookmark, link, button, crop, page of ink, track, folder, entry… Each
 has a name (`f/title`, `t/study`, `ink/<page id>`) that is the same on every
 device, and a value. Putting a holder's items together again gives the same
-data.
+data. Arrangements (a setlist's entries, a library's categories, a score's
+links) are items too, called `order` and the like.
 
 **Records.** `Rec{fp, at, over}` per item, kept in the library's own database
 (`sync_items`, one row per holder; it goes with backups):
 
 - `fp`: fingerprint of the value; empty for a removed item (a *tombstone*);
 - `at`: when it changed;
-- `over`: up to 8 fingerprints it replaced.
+- `over`: up to 8 versions it replaced, by fingerprint, and the latest date
+  of each. (Records from before 2026-12-25 have no dates there: the record's
+  own `at` stands for them, as what it replaced was made before.)
 
 They're brought up to date whenever the library is read for a sync (`dated`):
 an item with another value than its record is dated by its section's edit
@@ -343,15 +346,22 @@ out of the setlist before: that's noted as the setlist is saved).
 **Choosing.** Of two records of an item:
 
 1. the same fingerprint: nothing to settle;
-2. one lists the other's fingerprint in `over` (and not the other way
-   around): it was made knowing the other, so it wins whatever the clocks
-   say;
+2. one lists the other in `over` (and not the other way around): it was
+   made knowing the other, so it wins whatever the clocks say. The same
+   value made after the date listed is another version, that somebody went
+   back to (unless that one lists nothing itself: then its date may just be
+   that of its section, and the fingerprint is enough);
 3. otherwise both changed: the later date wins; at the same date a value
    beats a removal, then the larger fingerprint.
 
 The winner takes the other's fingerprint into `over`. The result is the same
 whichever two devices sync first. Whether a holder is there at all is an item
 too (`@`), but any item changed after the deletion keeps it.
+
+A book that comes back brings the pieces deleted along with it: those with the
+book's own date. So a piece deleted by itself keeps its date on its way to other
+devices, and where another device deleted it with its book, sync says so
+(`SidePlan.deleted`, no change the user sees).
 
 **Pages.** A PDF's pages have ids: the start of the PDF's hash and the
 index, so two devices with one PDF agree without talking. A page edit
@@ -361,6 +371,12 @@ it. Items name pages by id. A piece's pages are its book's ids; its `range`
 is the list of them. When both sides have other pages (both replaced the PDF
 and neither knows the other's), they're matched by number, once.
 
+A page deleted on one side is back when the other side's PDF is taken, which
+has it. So are the marks on it and the pieces made from it, as that side has
+them: that they went with the page is no removal of theirs. A bookmark or
+piece over several pages that has just those left of them gets the others
+back; one whose pages were chosen anew meanwhile stays as it is.
+
 What's on a page the resulting PDF doesn't have: marks go with the page; ink
 that somebody drew without knowing goes on a hidden layer at the nearest
 page. A piece none of whose pages are left goes to the Trash.
@@ -369,6 +385,11 @@ page. A piece none of whose pages are left goes to the Trash.
 version shows and the other goes on one hidden layer per score and sync,
 "From Anna's iPad, Dec 16", named by its content so a retry or a third device
 adds nothing. No layer if the version that shows has all its marks.
+
+**Recordings** put on a score on two devices: the later is the one that's
+synced. A device that gets it while it has another, which the other device
+didn't know of, keeps its own on the score too. A folder only carries the one,
+so that's for the device that syncs after the other.
 
 **After choosing**, each side's result must make sense there: a value only
 where its category lists it, a library only if it isn't deleted, page turns

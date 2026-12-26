@@ -30,6 +30,22 @@ void main() {
     expect(daily.copyWith(span: 200).span, 90);
   });
 
+  test('weeks start as they do in the region, whatever the language', () {
+    int first(String language, [String? country]) =>
+        localFirstWeekday(Locale(language, country));
+    expect(first('en', 'US'), DateTime.sunday);
+    expect(first('en'), DateTime.sunday);
+    expect(first('en', 'GB'), DateTime.monday);
+    expect(first('de', 'DE'), DateTime.monday);
+    for (final country in ['DE', 'NL', 'SE', 'FR']) {
+      expect(first('en', country), DateTime.monday, reason: country);
+    }
+    expect(first('en', 'IL'), DateTime.sunday);
+    expect(first('en', 'IS'), DateTime.sunday);
+    expect(first('de', 'US'), DateTime.sunday);
+    expect(first('en', 'EG'), DateTime.saturday);
+  });
+
   group('the practice streak', () {
     /// A day per entry, in minutes of s1, ending on Nov 30.
     PracticeStreak streak(List<int> minutes) => practiceStreak([

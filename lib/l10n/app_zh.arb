@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool}已被访问限制锁定",
   "readerAddScoreToPlay": "请添加一份乐谱再播放",
   "readerCropSavedPage": "已保存第 {page} 页的裁剪",
+  "readerCropSavedCount": "已保存 {count, plural, =1{1 页} other{{count} 页}}的裁剪",
   "readerCropSavedAll": "已保存所有页面的裁剪",
   "readerCropFinding": "正在查找每页的乐谱区域…",
   "readerCropAutoFitted": "已自动适配每一页",
@@ -903,7 +904,7 @@
   "syncLogImported": "已根据文件夹中找到的 {name} 创建乐谱",
   "syncLogKeptParent": "保留了 {title}：由它生成的曲目仍在使用它",
   "syncLogMatched": "发现 {title} 在两端是同一首曲目",
-  "syncLogNoPdf": "已跳过 {title}：其 PDF 不在备份中",
+  "syncLogNoPdf": "已跳过 {title}：缺少其 PDF",
   "syncLogReading": "正在读取{side}上的乐库",
   "syncLogReceiving": "正在接收文件 {index}/{count}",
   "syncLogRetrying": "其间另一台设备更改了文件夹：正在重新合并",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "原来在那里的备份现在位于：{path}",
   "fileReplaceLostForGood": "有标记但在新文件中没有对应页的页数：{count}。这些页上的标记将被永久删除。",
   "fileReplacedNoOld": "已替换 PDF。",
-  "fileReplacedLost": "已替换 PDF。在新文件中没有对应页的标记已被永久删除。"
+  "fileReplacedLost": "已替换 PDF。在新文件中没有对应页的标记已被永久删除。",
+  "annotationStampDiscardBody": "未完成的印章将不会保存。",
+  "draftContinueTitle": "从上次中断的地方继续？",
+  "draftContinue": "继续",
+  "pagesDraftBody": "应用在您对这些页面的更改保存之前关闭了。",
+  "errorLibraryReplaced": "在此期间恢复了备份，因此操作已停止。恢复的曲库未被更改。"
 }

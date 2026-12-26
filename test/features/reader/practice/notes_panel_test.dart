@@ -85,6 +85,34 @@ void main() {
     expect(marks.noteDraft, '');
   });
 
+  testWidgets('a note not added yet becomes one as the app closes', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.enterText(composer, 'Count the rests');
+    await tester.tap(find.text('Whole score'));
+    marks.keepDraft();
+    await tester.pump();
+    expect(marks.notes.single.text, 'Count the rests');
+    expect(marks.notes.single.page, isNull);
+    // Still open: it isn't in the field too.
+    expect(tester.widget<TextField>(composer).controller!.text, '');
+  });
+
+  testWidgets('a note not added yet stays for the whole score when the panel '
+      'opens again', (tester) async {
+    await pump(tester);
+    await tester.enterText(composer, 'Count the rests');
+    await tester.tap(find.text('Whole score'));
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester);
+    // Built again, as by a resized window.
+    await pump(tester);
+    marks.keepDraft();
+    await tester.pump();
+    expect(marks.notes.single.page, isNull);
+  });
+
   testWidgets('other pages are folded, and open in place', (tester) async {
     note('Here', 1);
     note('Softer', 0);

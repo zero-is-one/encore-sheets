@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} נעול בהגבלות",
   "readerAddScoreToPlay": "יש להוסיף יצירה כדי לנגן",
   "readerCropSavedPage": "החיתוך נשמר לעמוד {page}",
+  "readerCropSavedCount": "החיתוך נשמר {count, plural, =1{לעמוד אחד} two{לשני עמודים} other{ל־{count} עמודים}}",
   "readerCropSavedAll": "החיתוך נשמר לכל העמודים",
   "readerCropFinding": "מאתר את המוזיקה בכל עמוד…",
   "readerCropAutoFitted": "כל העמודים הותאמו אוטומטית",
@@ -903,7 +904,7 @@
   "syncLogImported": "נוצרה יצירה מ־{name}, שנמצא בתיקייה",
   "syncLogKeptParent": "{title} נשמרה: קטעים שנוצרו ממנה עדיין משתמשים בה",
   "syncLogMatched": "נמצא ש־{title} היא אותה יצירה בשני הצדדים",
-  "syncLogNoPdf": "{title} דולגה: ה־PDF שלה לא נמצא בגיבוי",
+  "syncLogNoPdf": "{title} דולגה: ה־PDF שלה חסר",
   "syncLogReading": "{side}: קורא את הספרייה",
   "syncLogReceiving": "מקבל קובץ {index} מתוך {count}",
   "syncLogRetrying": "מכשיר אחר שינה את התיקייה בינתיים: ממזג שוב",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "הגיבוי שהיה שם נמצא עכשיו כאן: {path}",
   "fileReplaceLostForGood": "עמודים עם סימונים שאין להם עמוד בקובץ החדש: {count}. הסימונים שלהם יימחקו לצמיתות.",
   "fileReplacedNoOld": "קובץ ה־PDF הוחלף.",
-  "fileReplacedLost": "קובץ ה־PDF הוחלף. סימונים שאין להם עמוד בקובץ החדש נמחקו לצמיתות."
+  "fileReplacedLost": "קובץ ה־PDF הוחלף. סימונים שאין להם עמוד בקובץ החדש נמחקו לצמיתות.",
+  "annotationStampDiscardBody": "החותמת שלא הושלמה לא תישמר.",
+  "draftContinueTitle": "להמשיך מהמקום שבו הפסקת?",
+  "draftContinue": "המשך",
+  "pagesDraftBody": "האפליקציה נסגרה לפני שהשינויים שלך בדפים האלה נשמרו.",
+  "errorLibraryReplaced": "בינתיים שוחזר גיבוי, ולכן הפעולה נעצרה. הספרייה ששוחזרה לא השתנתה."
 }

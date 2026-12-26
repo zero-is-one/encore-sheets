@@ -203,7 +203,9 @@ Future<void> restoreBackupFile(
             file,
             settings: settings,
             bindings: bindings,
+            replacing: ScoreMarks.keepTyped,
             replaced: () {
+              ScoreMarks.clearCache(everything: true);
               // First: the preferences only keep favorites it has.
               CustomStamps.shared.reload();
               PrefsStore.load();
@@ -220,12 +222,19 @@ Future<void> restoreBackupFile(
   ),
 );
 
-/// Reloads the library, marks, ink, preferences and pedal and MIDI
-/// bindings from disk after a restore, and reopens the home screen on them
-/// in [navigator], the app's.
+/// Reloads what's saved after a restore ([reloadSaved]), and reopens the
+/// home screen on it in [navigator], the app's.
 Future<void> reloadAfterRestore(NavigatorState navigator) async {
+  await reloadSaved();
+  await openRestored(navigator);
+}
+
+/// Reloads the library, marks, ink, preferences and pedal and MIDI
+/// bindings from disk: as soon as a restore has replaced them, whatever is
+/// on screen, or what's in memory could be saved over them.
+Future<void> reloadSaved() async {
   PracticeTools.letGo();
-  ScoreMarks.clearCache();
+  ScoreMarks.clearCache(everything: true);
   ScoreInk.clearCache(everything: true);
   // This device's accounts stay connected, whichever the backup had.
   CloudAccounts.shared.mergeRestored();
@@ -236,6 +245,11 @@ Future<void> reloadAfterRestore(NavigatorState navigator) async {
   PrefsStore.load();
   MidiHub.shared.load();
   PracticeLog.shared.reload();
+}
+
+/// Reopens the home screen in [navigator], the app's, on the library a
+/// restore put in place, once it's reloaded ([reloadSaved]).
+Future<void> openRestored(NavigatorState navigator) async {
   if (!navigator.mounted) return;
   // They go by the replaced library's ids.
   ReaderTabs.shared.reset();

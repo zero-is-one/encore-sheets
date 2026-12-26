@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:flutter/widgets.dart' show StringCharacters;
+
 import '../model/snapshot.dart';
 
 /// What a sync folder holds:
@@ -32,8 +36,29 @@ abstract final class CloudFolder {
     final name = safe.isEmpty ? 'Untitled' : safe;
     final short = uid.replaceAll('-', '');
     final id = short.length > 8 ? short.substring(0, 8) : short;
-    final cut = name.length > 80 ? name.substring(0, 80).trim() : name;
-    return '$kind/$cut ($id)${ext.isEmpty ? '' : '.$ext'}';
+    final end = ' ($id)${ext.isEmpty ? '' : '.$ext'}';
+    final cut = _cut(name, _maxBytes - _besideBytes - utf8.encode(end).length);
+    return '$kind/$cut$end';
+  }
+
+  /// The longest file name that every service takes, in bytes: Nextcloud's,
+  /// others take 255.
+  static const _maxBytes = 250;
+
+  /// What [beside] adds to a name.
+  static const _besideBytes = 10;
+
+  /// The start of [name], in whole characters: at most 80 letters, and
+  /// [bytes] long.
+  static String _cut(String name, int bytes) {
+    final out = StringBuffer();
+    var size = 0;
+    for (final c in name.characters) {
+      size += utf8.encode(c).length;
+      if (out.length + c.length > 80 || size > bytes) break;
+      out.write(c);
+    }
+    return out.isEmpty ? 'Untitled' : '$out'.trim();
   }
 
   /// Where the file [hash] is until the library with it is written; it then

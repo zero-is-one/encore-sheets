@@ -21,16 +21,21 @@ const folderImportKinds = {
 bool importableInFolder(String name) =>
     folderImportKinds.contains(ImportKind.of(name));
 
-/// Imports [file] (found in the sync folder as [name]) as a new score,
-/// with the normal import rules. Returns the score's uid, or null when the
-/// file can't make one.
-Future<String?> importFolderFile(File file, String name) async {
+/// Imports [file] (found in the sync folder as [name]) into [library] as a
+/// new score, with the normal import rules. Returns the score's uid, or null when the
+/// file can't make one. Throws [LibraryGone] when a restore puts another
+/// library in place meanwhile.
+Future<String?> importFolderFile(
+  Library library,
+  File file,
+  String name,
+) async {
   try {
     final unit = ImportUnit(ImportKind.of(name), [
       XFile(file.path, name: name),
     ]);
     final read = (await readUnits(unit, pdfTitles: true)).single;
-    final s = await Library.shared.importPdf(
+    final s = await library.importPdf(
       read.pdf,
       fileName: name,
       title: read.title.isEmpty ? null : read.title,
@@ -38,6 +43,8 @@ Future<String?> importFolderFile(File file, String name) async {
       source: PdfSource(origin: PdfOrigin.syncFolder, name: name),
     );
     return s.uid;
+  } on LibraryGone {
+    rethrow;
   } on Object {
     return null;
   }

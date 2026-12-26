@@ -137,6 +137,18 @@ class StampDraft extends ChangeNotifier {
   /// The name typed; empty gives a default (see [save]).
   String name = '';
 
+  /// Something was made that closing would lose.
+  bool get begun =>
+      strokes.isNotEmpty ||
+      source != null ||
+      text.trim() != _openText.trim() ||
+      name.trim().isNotEmpty ||
+      // A stamp of the text it opened with, but styled.
+      (text.trim().isNotEmpty &&
+          (font != StampFont.serif ||
+              frame != TextFrame.none ||
+              size != StampPrefs.defaultSize));
+
   void set(VoidCallback change) {
     change();
     notifyListeners();

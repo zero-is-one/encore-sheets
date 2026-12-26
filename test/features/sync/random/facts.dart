@@ -16,6 +16,10 @@ typedef Facts = Map<String, String>;
 /// A stroke that's only on a layer sync made for another device's version.
 const onKeptLayer = 'kept';
 
+/// The order of a score's links: no fact a user changes by itself, but the
+/// same everywhere.
+const linkOrder = 'link order';
+
 /// The music on each page of the PDF with a hash.
 typedef MusicOf = List<int>? Function(String hash);
 
@@ -108,6 +112,14 @@ void _score(Facts out, SideScore s, List<int> music) {
   }
   for (final n in (marks['notes'] as List?) ?? const []) {
     out['$at/note/${(n as Map)['text']}'] = page(n['page']);
+  }
+  final links = ((marks['links'] as List?) ?? const [])
+      .cast<Map<Object?, Object?>>();
+  for (final l in links) {
+    out['$at/link/${l['label']}'] = page(l['from']);
+  }
+  if (links.isNotEmpty) {
+    out['$at/$linkOrder'] = links.map((l) => l['label']).join(', ');
   }
   for (final e in ((marks['splits'] as Map?) ?? const {}).entries) {
     out['$at/split/${page(int.parse('${e.key}'))}'] = '${e.value}';

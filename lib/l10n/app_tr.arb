@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} Kısıtlamalar tarafından kilitlendi",
   "readerAddScoreToPlay": "Çalmak için bir nota ekleyin",
   "readerCropSavedPage": "Kırpma kaydedildi (sayfa {page})",
+  "readerCropSavedCount": "Kırpma {count, plural, =1{1 sayfa} other{{count} sayfa}} için kaydedildi",
   "readerCropSavedAll": "Kırpma tüm sayfalar için kaydedildi",
   "readerCropFinding": "Her sayfadaki müzik bulunuyor…",
   "readerCropAutoFitted": "Tüm sayfalar otomatik sığdırıldı",
@@ -903,7 +904,7 @@
   "syncLogImported": "Klasörde bulunan dosyadan nota oluşturuldu: {name}",
   "syncLogKeptParent": "Korundu: {title} – ondan oluşturulan parçalar hâlâ onu kullanıyor",
   "syncLogMatched": "Her iki tarafta da aynı eser bulundu: {title}",
-  "syncLogNoPdf": "Atlandı: {title} – PDF dosyası yedekte yok",
+  "syncLogNoPdf": "Atlandı: {title} – PDF dosyası eksik",
   "syncLogReading": "Kütüphane okunuyor ({side})",
   "syncLogReceiving": "Dosya alınıyor: {index} / {count}",
   "syncLogRetrying": "Bu arada başka bir cihaz klasörü değiştirdi: yeniden birleştiriliyor",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "Orada bulunan yedek artık burada: {path}",
   "fileReplaceLostForGood": "Yeni dosyada karşılığı olmayan işaretli sayfalar: {count}. Bu sayfalardaki işaretler kalıcı olarak silinecek.",
   "fileReplacedNoOld": "PDF değiştirildi.",
-  "fileReplacedLost": "PDF değiştirildi. Yeni dosyada sayfası olmayan işaretler kalıcı olarak silindi."
+  "fileReplacedLost": "PDF değiştirildi. Yeni dosyada sayfası olmayan işaretler kalıcı olarak silindi.",
+  "annotationStampDiscardBody": "Bitmemiş damganız kaydedilmeyecek.",
+  "draftContinueTitle": "Kaldığınız yerden devam edilsin mi?",
+  "draftContinue": "Devam et",
+  "pagesDraftBody": "Bu sayfalardaki değişiklikleriniz kaydedilmeden uygulama kapandı.",
+  "errorLibraryReplaced": "Bu sırada bir yedek geri yüklendi, bu yüzden işlem durduruldu. Geri yüklenen kitaplık değiştirilmedi."
 }

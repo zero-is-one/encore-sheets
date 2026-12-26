@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/unsaved_work.dart';
+import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../widgets/reader_segmented.dart';
 import '../annotation_session.dart';
@@ -19,9 +21,24 @@ import 'stamp_tabs.dart';
 import 'stamps.dart';
 
 /// Opens the stamp maker: on Draw, or on Text with [text] typed (e.g. a
-/// search that found nothing).
+/// search that found nothing). Without [text], goes on with the stamp left
+/// unfinished ([leaveStampMaker]), if any.
 void openStampMaker({String text = ''}) {
-  stampMaker.value = StampDraft(text: text);
+  final left = text.isEmpty ? _left : null;
+  if (left != null) _left = null;
+  stampMaker.value = left ?? StampDraft(text: text);
+}
+
+/// The stamp the maker was taken away from, for when it opens next.
+StampDraft? _left;
+
+/// Markup ended with the maker open (it locked, say): it closes, and what
+/// was begun is there when it opens again.
+void leaveStampMaker() {
+  final draft = stampMaker.value;
+  if (draft == null) return;
+  if (draft.begun) _left = draft;
+  closeStampMaker();
 }
 
 /// Closes the stamp maker without saving.
@@ -90,11 +107,52 @@ class StampStudioLayer extends StatelessWidget {
 /// Picture; then the same frame on every tab: the paper to make the stamp
 /// on, a row of that tab's tools, the stamp on a strip of staff at
 /// reading size with its Size, and its name.
-class StampStudio extends StatelessWidget {
+class StampStudio extends StatefulWidget {
   const StampStudio({required this.draft, required this.session, super.key});
 
   final StampDraft draft;
   final AnnotationSession session;
+
+  @override
+  State<StampStudio> createState() => _StampStudioState();
+}
+
+class _StampStudioState extends State<StampStudio> {
+  StampDraft get draft => widget.draft;
+  AnnotationSession get session => widget.session;
+
+  /// A leader or MIDI waits while the maker is open; a link, a file or
+  /// closing the app asks.
+  late final _making = Unfinished(() => draft.begun ? _askDiscard() : null);
+
+  Future<bool> _askDiscard() async {
+    final l10n = context.l10n;
+    final discard = await confirmDestructive(
+      context,
+      title: l10n.browseDiscardEditsTitle,
+      body: l10n.annotationStampDiscardBody,
+      action: l10n.browseDiscardEdits,
+      cancel: l10n.browseKeepEditing,
+    );
+    if (discard && mounted) {
+      // Now, not once the sheet has gone: it isn't asked about again.
+      UnsavedWork.setUnfinished(_making, on: false);
+      closeStampMaker();
+    }
+    return discard || !mounted;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    UnsavedWork.setUnfinished(_making, on: true);
+  }
+
+  @override
+  void dispose() {
+    UnsavedWork.setUnfinished(_making, on: false);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

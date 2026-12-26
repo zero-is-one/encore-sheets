@@ -62,6 +62,52 @@ void main() {
       );
     });
 
+    test('joins an unnumbered first page to the numbered ones', () {
+      final units = importUnits([
+        _file('Scan 2.jpeg'),
+        _file('cover.png'),
+        _file('Scan 1.jpeg'),
+        _file('Scan.jpeg'),
+        _file('Scan.pdf'),
+      ], joinImages: true);
+      expect(
+        [for (final u in units) u.name],
+        ['Scan', 'cover.png', 'Scan.pdf'],
+      );
+      expect(
+        [for (final f in units.first.files) f.name],
+        ['Scan.jpeg', 'Scan 1.jpeg', 'Scan 2.jpeg'],
+      );
+      expect(units.first.fileName, 'Scan.jpeg');
+    });
+
+    test('joins Windows’ first page, whose own name may end in a number', () {
+      List<List<String>> joined(List<String> names) => [
+        for (final u in importUnits([
+          for (final n in names) _file(n),
+        ], joinImages: true))
+          [for (final f in u.files) f.name],
+      ];
+      expect(joined(['Scan (2).jpg', 'Scan.jpg']), [
+        ['Scan.jpg', 'Scan (2).jpg'],
+      ]);
+      expect(
+        joined(['Scan_2025.jpg', 'Scan_2025 (3).jpg', 'Scan_2025 (2).jpg']),
+        [
+          ['Scan_2025.jpg', 'Scan_2025 (2).jpg', 'Scan_2025 (3).jpg'],
+        ],
+      );
+      // Numbered pages stay together, whatever copies there are.
+      expect(joined(['Page 1.jpg', 'Page 2.jpg', 'Page 1 (2).jpg']), [
+        ['Page 1.jpg', 'Page 2.jpg'],
+        ['Page 1 (2).jpg'],
+      ]);
+      expect(joined(['Page.jpg', 'Page.png']), [
+        ['Page.jpg'],
+        ['Page.png'],
+      ]);
+    });
+
     test('keeps every image apart when joining is off', () {
       final units = importUnits([
         _file('song_1.jpg'),

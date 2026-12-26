@@ -161,20 +161,43 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
     final library = Library.shared;
     final first =
         library.visibleScores.firstOrNull ?? library.scores.firstOrNull;
-    if (first != null) replaceReader(context, first);
+    if (first != null) _open(first);
+  }
+
+  /// What opens once this screen is back in front ([_open]).
+  VoidCallback? _onceBack;
+
+  bool get _inFront => ModalRoute.isCurrentOf(context) ?? true;
+
+  /// Opens [score] in this screen's place, once it's in front: another
+  /// file's import may have opened over it meanwhile.
+  void _open(Score score, {bool details = false}) {
+    if (!mounted) return;
+    if (_inFront) return replaceReader(context, score, details: details);
+    _onceBack = () => _open(score, details: details);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_onceBack case final open? when _inFront) {
+      _onceBack = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) => open());
+    }
   }
 
   /// Restores a backup file the user picks.
   Future<void> _restoreFile() async {
     final l10n = context.l10n;
+    final navigator = Navigator.of(context, rootNavigator: true);
     try {
       final file = await pickBackup();
       if (file == null || !mounted) return;
       setState(() => _busy = _fromFile = true);
       await restoreBackupFile(file);
-      if (!mounted) return;
-      showAppToast(context, l10n.backupRestored);
-      await reloadAfterRestore(Navigator.of(context, rootNavigator: true));
+      if (mounted) showAppToast(context, l10n.backupRestored);
+      // Also when a link or a file took this screen's place meanwhile.
+      await reloadAfterRestore(navigator);
     } on Object catch (e, stack) {
       if (!mounted) return;
       showProblemToast(
@@ -215,7 +238,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
             TrashCard(
               onClose: _dismissed,
               onToast: (text) => showAppToast(context, text),
-              onOpen: (score) => replaceReader(context, score),
+              onOpen: _open,
             ),
           if (_at == _At.restoring)
             ReaderDialog(
@@ -245,9 +268,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
                     onCancel: welcome,
                     onFile: () => unawaited(_restoreFile()),
                     onOpen: () => unawaited(
-                      reloadAfterRestore(
-                        Navigator.of(context, rootNavigator: true),
-                      ),
+                      openRestored(Navigator.of(context, rootNavigator: true)),
                     ),
                     onBusy: (busy) => setState(() => _busy = busy),
                   ),
@@ -291,7 +312,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
         PositionedDirectional(
           start: 12,
           top: barBottom + 8,
-          child: ImportPopover(onDismiss: _dismissed),
+          child: ImportPopover(onDismiss: _dismissed, onOpen: _open),
         ),
       ],
     );

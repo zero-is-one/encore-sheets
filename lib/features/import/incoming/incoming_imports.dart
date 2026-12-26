@@ -79,11 +79,11 @@ class IncomingImports {
         final batch = await _take();
         if (batch.files.isEmpty && batch.failed == 0) return;
         try {
-          // Looked up now: the screen may have changed meanwhile.
+          // Not the context of the screen or dialog on top: that one may
+          // close by itself meanwhile, and the import would end with it.
           final state = navigator.currentState;
-          final context = state == null ? null : _topContext(state);
-          if (state != null && context != null && context.mounted) {
-            await _import(state, context, batch);
+          if (state != null && state.mounted) {
+            await _import(state, state.context, batch);
           }
         } finally {
           await _files.done(batch.files);
@@ -94,25 +94,13 @@ class IncomingImports {
     }
   }
 
-  /// Inside the screen or dialog on top, where dialogs and toasts find
-  /// their navigator and overlay.
-  static BuildContext? _topContext(NavigatorState state) {
-    Route<Object?>? top;
-    state.popUntil((route) {
-      top = route;
-      return true;
-    });
-    final route = top;
-    return route is ModalRoute ? route.subtreeContext : null;
-  }
-
   Future<void> _import(
     NavigatorState state,
     BuildContext context,
     IncomingBatch batch,
   ) async {
     final l10n = context.l10n;
-    // The dialogs' own context may go meanwhile; the app's overlay stays.
+    // [context] is the navigator's own, with no overlay around it.
     void toast(String message) {
       if (state.overlay case final overlay? when state.mounted) {
         showAppToastIn(overlay, message);

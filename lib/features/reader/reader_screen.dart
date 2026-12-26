@@ -19,6 +19,7 @@ import '../../core/pdf/page_shape.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/storage/pending_files.dart';
 import '../../core/theme/encore_colors.dart';
+import '../../core/unsaved_work.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/arriving_pdf_notice.dart';
 import '../../core/widgets/missing_pdf_notice.dart';
@@ -163,6 +164,7 @@ part 'reader_button_run.dart';
 part 'reader_button_wait.dart';
 part 'reader_cards.dart';
 part 'reader_chrome.dart';
+part 'reader_crop.dart';
 part 'reader_display.dart';
 part 'reader_ensemble.dart';
 part 'reader_find.dart';
@@ -345,6 +347,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   late final VoidCallback _filesCame = _filesArrived;
   Timer? _arrivals;
 
+  /// [_finishCrop], likewise.
+  late final _cropSaver = _finishCrop;
+
   late final _links = _Links(this);
 
   /// Readers alive: two for a moment as one replaces another.
@@ -366,6 +371,7 @@ class _ReaderScreenState extends State<ReaderScreen>
         (widget.continuing ? 0 : ReaderMemory.lastPage[_current.id] ?? 0);
     _direction = widget.direction;
     _joinEnsemble();
+    UnsavedWork.savers.add(_cropSaver);
     // The popovers open and shut without a setState.
     _chromeTick.addListener(_relock);
     _annotation
@@ -405,6 +411,8 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   void dispose() {
+    UnsavedWork.savers.remove(_cropSaver);
+    _keepCrop();
     PageTextIndex.performing(this, false);
     SaveWarningFrame.lock(this, false);
     // Below zero: to open on its last page, but its PDF never did.
@@ -550,6 +558,8 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   void _goTo(int page, {bool keepPop = false, bool glide = false}) {
+    if (_pop != null && !keepPop) _endPopTyping();
+    _awaited = null;
     _jumped = !glide || (page - _page).abs() > 1;
     // The cover over a waiting turn is the whole reader's to take away.
     final waited = _pendingTurn != null;
@@ -566,7 +576,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     if (_pop != null) {
       // The popover that went here shuts (or shows the new page): the
       // controls build again.
-      if (!keepPop) _pop = null;
+      if (!keepPop && !_halfDone) _pop = null;
       _chromeTick.value++;
     }
     _showTurn(full);

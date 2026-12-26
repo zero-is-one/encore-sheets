@@ -66,6 +66,9 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
     if (!UnsavedWork.savers.contains(saveWaiting)) {
       UnsavedWork.savers.add(saveWaiting);
     }
+    if (!UnsavedWork.closers.contains(_keepDrafts)) {
+      UnsavedWork.closers.add(_keepDrafts);
+    }
     final json = AppStorage.read('marks/$id');
     final m = marksFromJson(id, json ?? const {})..saved = json;
     onRead?.call(m);
@@ -82,6 +85,20 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
     return null;
   }
 
+  static Future<void>? _keepDrafts() {
+    for (final m in loaded) {
+      m.keepDraft();
+    }
+    return null;
+  }
+
+  /// Another library is about to take this one's place: what's typed goes
+  /// with this one. The marks themselves go with [clearCache].
+  static void keepTyped() {
+    saveWaiting();
+    _keepDrafts();
+  }
+
   /// The marks loaded so far.
   static List<ScoreMarks> get loaded => [..._all.values];
 
@@ -90,12 +107,16 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   /// marks that changed are read again, with what wasn't saved yet put in
   /// them. The old ones save nothing any more ([_drop]). [moved]: by score,
   /// how its pages were changed (as in [remapPages]), for what wasn't saved
-  /// to follow them.
-  static void clearCache({Map<int, List<int?>> moved = const {}}) {
+  /// to follow them. [everything]: another library took the place of this
+  /// one, and its scores may have the same ids, so nothing goes on.
+  static void clearCache({
+    Map<int, List<int?>> moved = const {},
+    bool everything = false,
+  }) {
     final had = [..._all.values];
     _all.clear();
     for (final m in had) {
-      if (!AppStorage.persistent || !m._inUse) {
+      if (everything || !AppStorage.persistent || !m._inUse) {
         m._drop();
         continue;
       }
@@ -181,6 +202,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
     cutting = null;
     final to = newPages(order);
     ScoreNotes.followPages(notes, to);
+    draftPage = to[draftPage];
     for (final of in [zooms, landscapeZooms]) {
       final now = {for (final e in of.entries) ?to[e.key]: e.value};
       of

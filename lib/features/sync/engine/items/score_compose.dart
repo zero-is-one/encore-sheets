@@ -97,7 +97,9 @@ class ScoreComposer {
     for (final k in ownMarks) k: ?had[k],
     for (final MapEntry(key: kind, value: keys) in listMarks.entries)
       kind: [
-        for (final m in _named('m/$kind/').values.cast<Map<Object?, Object?>>())
+        for (final m
+            in (kind == 'links' ? _links : _named('m/$kind/').values)
+                .cast<Map<Object?, Object?>>())
           ?_onPage(m.cast(), keys),
       ],
     'bookmarks': [
@@ -120,6 +122,13 @@ class ScoreComposer {
       ..sort(),
     ..._named('m/x/'),
   }..removeWhere((k, v) => k == 'noStops' && (v! as List).isEmpty);
+
+  /// The links, in their order.
+  Iterable<Object?> get _links => arranged(
+    ((items[linksOrder] as List?) ?? const []).cast(),
+    const [],
+    {...items.keys.where((n) => n.startsWith(linkItem))},
+  ).map((n) => items[n]);
 
   /// Mark [m] with its page [keys] as numbers; null when one isn't here.
   Map<String, Object?>? _onPage(Map<String, Object?> m, List<String> keys) {
@@ -196,13 +205,15 @@ Items onPages(Items items, PageLayout pages) {
   return {
     for (final MapEntry(key: name, :value) in items.entries)
       if (name.startsWith(bookmarkItem))
-        name: ?_bookmarkOn(value! as Map, pages)
+        name: ?rangeOn(value! as Map, pages)
       else if (here(name, value))
         name: value,
   };
 }
 
-Object? _bookmarkOn(Map<Object?, Object?> b, PageLayout pages) {
+/// Bookmark or range of a piece [b] over those of its pages that are in
+/// [pages], as a page edit leaves it; null when none is.
+Object? rangeOn(Map<Object?, Object?> b, PageLayout pages) {
   final of = (b['pages']! as List).cast<String>();
   final at = pages.find(of);
   if (at == null) return null;

@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} مقفل بواسطة القيود",
   "readerAddScoreToPlay": "أضف نوتة للعزف",
   "readerCropSavedPage": "حُفظ القص للصفحة {page}",
+  "readerCropSavedCount": "حُفظ القص {count, plural, zero{لـ {count} صفحة} one{لصفحة واحدة} two{لصفحتين} few{لـ {count} صفحات} many{لـ {count} صفحة} other{لـ {count} صفحة}}",
   "readerCropSavedAll": "حُفظ القص لكل الصفحات",
   "readerCropFinding": "جارٍ تحديد الموسيقى في كل صفحة…",
   "readerCropAutoFitted": "ضُبطت كل الصفحات تلقائيًا",
@@ -903,7 +904,7 @@
   "syncLogImported": "أُنشئت نوتة من {name}، وُجد في المجلد",
   "syncLogKeptParent": "أُبقي على {title}: ما زالت مقاطع مأخوذة منها تستخدمها",
   "syncLogMatched": "تبيّن أن {title} هي القطعة نفسها على الطرفين",
-  "syncLogNoPdf": "تُخطّيت {title}: ملف PDF الخاص بها ليس في النسخة الاحتياطية",
+  "syncLogNoPdf": "تُخطّيت {title}: ملف PDF الخاص بها مفقود",
   "syncLogReading": "قراءة المكتبة على {side}",
   "syncLogReceiving": "استلام الملف {index} من {count}",
   "syncLogRetrying": "غيّر جهاز آخر المجلد في الأثناء: جارٍ الدمج مجددًا",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "النسخة الاحتياطية التي كانت هناك محفوظة الآن هنا: {path}",
   "fileReplaceLostForGood": "الصفحات التي عليها علامات وليس لها صفحة مقابلة في الملف الجديد: {count}. ستُحذف علاماتها نهائيًا.",
   "fileReplacedNoOld": "تم استبدال ملف PDF.",
-  "fileReplacedLost": "تم استبدال ملف PDF. حُذفت نهائيًا العلامات التي ليس لها صفحة في الملف الجديد."
+  "fileReplacedLost": "تم استبدال ملف PDF. حُذفت نهائيًا العلامات التي ليس لها صفحة في الملف الجديد.",
+  "annotationStampDiscardBody": "لن يُحفظ ختمك غير المكتمل.",
+  "draftContinueTitle": "هل تريد المتابعة من حيث توقفت؟",
+  "draftContinue": "متابعة",
+  "pagesDraftBody": "أُغلق التطبيق قبل حفظ تغييراتك على هذه الصفحات.",
+  "errorLibraryReplaced": "استُعيدت نسخة احتياطية في هذه الأثناء، فتوقفت العملية. لم تتغيّر المكتبة المستعادة."
 }

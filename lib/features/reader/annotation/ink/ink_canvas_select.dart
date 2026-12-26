@@ -28,7 +28,9 @@ extension _Select on _InkCanvasState {
   }
 
   void _selectBox() {
-    if (_points.length < 2) return;
+    // The page went under the box (a turn): the session may be on another
+    // piece's ink by now.
+    if (!mounted || _points.length < 2) return;
     final box = Rect.fromPoints(_points.first, _points.last);
     final loop = _lassoing ? List.of(_points) : null;
     final items = widget.ink.on(widget.page);

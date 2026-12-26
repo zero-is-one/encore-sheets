@@ -9,15 +9,18 @@ import 'package:encore_sheets/core/widgets/score_document.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
+import 'package:encore_sheets/features/reader/score_details/score_details_card.dart';
 import 'package:encore_sheets/features/reader/score_view/score_view.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/app_settings_card.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
+import 'package:encore_sheets/features/reader/widgets/import_popover.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools_menu.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/localized_app.dart';
 import '../ensemble/shared_helpers.dart';
 import 'reader_turns_helpers.dart';
 
@@ -283,6 +286,76 @@ void main() {
       await settleReader(tester);
       await close(tester);
     });
+  });
+
+  /// Runs [act] with a dialog over the reader. It opens [there], but only once the dialog has gone.
+  Future<void> opensOnceInFront(
+    WidgetTester tester,
+    Score there,
+    void Function() act,
+  ) async {
+    Score shown() => tester
+        .widget<ReaderScreen>(find.byType(ReaderScreen, skipOffstage: false))
+        .score;
+    final here = shown();
+    showDialog<void>(
+      context: tester.element(find.byType(ReaderScreen)),
+      builder: (_) => const Dialog(child: Text('settings')),
+    ).ignore();
+    await settleReader(tester);
+    act();
+    await settleReader(tester);
+    expect(find.text('settings'), findsOneWidget);
+    expect(shown().id, here.id);
+
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await settleReader(tester);
+    expect(shown().id, there.id);
+  }
+
+  testWidgets("an imported score opens once another file's dialog has gone", (
+    tester,
+  ) async {
+    final scores = await library(tester, ['Waltz', 'Reel'], without: {0, 1});
+    await open(tester, [scores.first]);
+    // The menu asks whether there's a network.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('dev.fluttercommunity.plus/connectivity_status'),
+      (_) async => null,
+    );
+    await tester.tap(find.byTooltip('Import'));
+    await settleReader(tester);
+    final menu = tester.widget<ImportPopover>(find.byType(ImportPopover));
+    await opensOnceInFront(
+      tester,
+      scores.last,
+      () => menu.onOpen(scores.last, details: false),
+    );
+    await close(tester);
+  });
+
+  testWidgets('a score made from an earlier version opens once in front', (
+    tester,
+  ) async {
+    final scores = await library(tester, ['Waltz', 'Reel'], without: {0, 1});
+    await open(tester, [scores.first]);
+    await tester.pumpWidget(
+      LocalizedApp(
+        key: UniqueKey(),
+        home: ReaderScreen(score: scores.first, details: true),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await settleReader(tester);
+    final card = tester.widget<ScoreDetailsCard>(find.byType(ScoreDetailsCard));
+    await opensOnceInFront(
+      tester,
+      scores.last,
+      () => card.fileActions.onOpenScore!(scores.last),
+    );
+    await close(tester);
   });
 
   testWidgets('a setlist opens on its next piece whose PDF is here', (

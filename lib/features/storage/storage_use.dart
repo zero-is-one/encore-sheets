@@ -122,6 +122,7 @@ class StorageUse {
     for (final (name, kind) in const [
       ('ensemble', StorageKind.scores),
       ('earlier-versions', StorageKind.trash),
+      ('drafts', StorageKind.scores),
       ('snapshots', StorageKind.backups),
       ('damaged', StorageKind.backups),
     ]) {

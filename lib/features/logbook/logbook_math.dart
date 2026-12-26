@@ -1,4 +1,4 @@
-import 'dart:ui' show PlatformDispatcher;
+import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:intl/date_symbol_data_local.dart' show dateTimeSymbolMap;
 import 'package:intl/intl.dart';
@@ -29,14 +29,32 @@ String formatShortMonth(AppLocalizations l10n, DateTime d) =>
 /// Sunday in the US, Monday in most of Europe. Read from the device's
 /// region, since the app's language alone can't tell (English is shown
 /// in both).
-int localFirstWeekday() {
-  final locale = PlatformDispatcher.instance.locale;
+int localFirstWeekday([Locale? device]) {
+  final locale = device ?? PlatformDispatcher.instance.locale;
   final symbols = dateTimeSymbolMap();
-  final s =
-      symbols['${locale.languageCode}_${locale.countryCode}'] ??
-      symbols[locale.languageCode];
+  final country = locale.countryCode ?? '';
+  var s = symbols['${locale.languageCode}_$country'];
+  if (s == null) {
+    // A language intl doesn't know in this country (English in Germany):
+    // its own weeks are those of where it's spoken most.
+    if (country.isNotEmpty) return _firstWeekdayIn(country);
+    s = symbols[locale.languageCode];
+  }
   // intl counts from Monday = 0.
   return (s?.FIRSTDAYOFWEEK ?? 0) + 1;
+}
+
+/// The day weeks start on in [country], from Unicode CLDR's week data:
+/// Monday where it names no other.
+int _firstWeekdayIn(String country) {
+  const sunday =
+      'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN IS JM JP '
+      'KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT '
+      'TW UM US VE VI WS YE ZA ZW';
+  const saturday = 'AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY';
+  if (sunday.split(' ').contains(country)) return DateTime.sunday;
+  if (saturday.split(' ').contains(country)) return DateTime.saturday;
+  return country == 'MV' ? DateTime.friday : DateTime.monday;
 }
 
 /// First day of the [term] that contains [day]. Weeks start on

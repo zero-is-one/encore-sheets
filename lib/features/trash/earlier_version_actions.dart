@@ -9,6 +9,7 @@ import '../../core/library/pdf_sources.dart';
 import '../../core/models/score.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/storage/save_trouble.dart';
+import '../pages/page_editor_actions.dart' show PagesChanged;
 import '../reader/annotation/annotation_session.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/layers/score_layers.dart';
@@ -42,10 +43,10 @@ const _pageIds = 'pageIds';
 const _openers = 'openers';
 
 /// Keeps [score] in the Trash as it is now, before its PDF is rewritten:
-/// the PDF with its ink and marks, and its pieces'. See [EarlierVersions.keep] for [settle].
+/// the PDF with its ink and marks, and its pieces'. See [EarlierVersions.keep] for [pending].
 Future<EarlierVersion> keepEarlierVersion(
   Score score, {
-  Duration settle = Duration.zero,
+  bool pending = false,
 }) async {
   final path = Library.pathOf(score);
   final ids = await PageIds.now(score);
@@ -69,7 +70,7 @@ Future<EarlierVersion> keepEarlierVersion(
       },
       _openers: openersOf({score.uid, for (final i in pieces) i.uid}),
     },
-    settle: settle,
+    pending: pending,
   );
 }
 
@@ -109,25 +110,40 @@ Score? scoreOfVersion(EarlierVersion v) {
 /// Puts [v] back in its score. What it replaces goes to the Trash the same
 /// way, so this can be reversed. False when the score isn't in the library.
 Future<bool> restoreEarlierVersion(EarlierVersion v) async {
+  final library = Library.shared;
   final score = scoreOfVersion(v);
   if (score == null) return false;
-  final content = await EarlierVersions.shared.read(v);
   final revision = Library.revisionOf(score.id);
+  final content = await EarlierVersions.shared.read(v);
   // Kept with what's replaced.
   letGoOfInk(score);
   // The limits wait until [v] is back: it may be the one over them.
   // A PDF that's gone missing can't be kept, but can be put back.
+  const settle = Duration(minutes: 1);
   final replaced = Library.isMissing(score)
       ? null
-      : await keepEarlierVersion(score, settle: const Duration(minutes: 1));
+      : await keepEarlierVersion(score, pending: true);
+  var checked = false;
   try {
-    await _putBack(score, content, v);
+    await _putBack(
+      library,
+      score,
+      content,
+      v,
+      revision,
+      onChecked: () => checked = true,
+    );
   } on Object {
     // Nothing was replaced: a copy of what's there needn't push [v] out.
-    if (replaced != null && Library.revisionOf(score.id) == revision) {
-      EarlierVersions.shared.remove(replaced);
+    if (replaced != null) {
+      !checked || Library.revisionOf(score.id) == revision
+          ? EarlierVersions.shared.remove(replaced)
+          : EarlierVersions.shared.written(replaced, settle: settle);
     }
     rethrow;
+  }
+  if (replaced != null) {
+    EarlierVersions.shared.written(replaced, settle: settle);
   }
   if (await _removeSaved(v)) EarlierVersions.shared.trim();
   return true;
@@ -136,9 +152,12 @@ Future<bool> restoreEarlierVersion(EarlierVersion v) async {
 /// Undoes the page edit that [v] was kept for, leaving nothing in the
 /// Trash. False when the score isn't in the library.
 Future<bool> undoToEarlierVersion(EarlierVersion v) async {
+  final library = Library.shared;
   final score = scoreOfVersion(v);
   if (score == null) return false;
-  await _putBack(score, await EarlierVersions.shared.read(v), v);
+  final revision = Library.revisionOf(score.id);
+  final content = await EarlierVersions.shared.read(v);
+  await _putBack(library, score, content, v, revision);
   await _removeSaved(v);
   return true;
 }
@@ -152,17 +171,26 @@ Future<bool> _removeSaved(EarlierVersion v) async {
   return true;
 }
 
+/// Throws [PagesChanged] when a sync brought another PDF since [revision];
+/// else [onChecked] is called, right before the PDF is replaced.
 Future<void> _putBack(
+  Library library,
   Score score,
   EarlierContent content,
   EarlierVersion version,
-) async {
-  final library = Library.shared;
+  int revision, {
+  void Function()? onChecked,
+}) async {
   final changedAt = version.changedAt;
+  final typing = _typingOn(score, await PageIds.now(score));
   await library.replacePdf(
     score,
     content.pdf,
     pageIds: (content.marks[_pageIds] as List?)?.cast(),
+    check: () {
+      if (Library.revisionOf(score.id) != revision) throw const PagesChanged();
+      onChecked?.call();
+    },
   );
   PdfSources.shared.replaced(score.uid, version.source);
   letGoOfInk(score);
@@ -206,6 +234,34 @@ Future<void> _putBack(
   _putBackTrashed(score, pieces, (content.marks[_ranges] as Map?) ?? const {});
   // Last: the pages moving back moved these along.
   restoreOpeners([...?(content.marks[_openers] as List?), ...ownOpeners]);
+  _moveTyping(score, typing, (content.marks[_pageIds] as List?)?.cast());
+}
+
+/// [score] with its pieces, also those in the Trash.
+List<Score> _withPieces(Score score) => [
+  Library.shared.byId(score.id),
+  ...Library.shared.itemsOf(score),
+  ...Library.shared.trashedItemsOf(score),
+];
+
+/// The practice notes still being typed on a page of [score] or its pieces:
+/// the id of that page ([ids]) by score.
+Map<int, String?> _typingOn(Score score, List<String>? ids) => {
+  for (final s in _withPieces(score))
+    if (ScoreMarks.of(s.id) case ScoreMarks(:final noteDraft, :final draftPage?)
+        when noteDraft.isNotEmpty)
+      s.id: ids?.elementAtOrNull(s.from + draftPage),
+};
+
+/// Those notes ([typing]) stay on their pages, which are now where [ids]
+/// has them. On a page that's gone, one is about the whole score.
+void _moveTyping(Score score, Map<int, String?> typing, List<String>? ids) {
+  for (final s in _withPieces(score)) {
+    if (!typing.containsKey(s.id)) continue;
+    final id = typing[s.id];
+    final page = id == null || ids == null ? -1 : ids.indexOf(id) - s.from;
+    ScoreMarks.of(s.id).draftPage = page >= 0 && page < s.pages ? page : null;
+  }
 }
 
 /// The pieces of [score] that are in the Trash stay there, but show their
@@ -242,6 +298,7 @@ bool _putBackPiece(Score piece, Map<String, Object?> was) {
   if (jsonEncode(_pieceContent(piece)) == jsonEncode(was)) {
     // Its pages may be others all the same.
     ScoreMarks.of(piece.id).forgetZoneSearch();
+    ScoreInk.of(piece.id).aspectOf = null;
     return false;
   }
   ScoreInk.of(piece.id).restorePackage((was['ink']! as Map).cast());

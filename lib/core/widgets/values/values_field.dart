@@ -35,7 +35,8 @@ bool touchFirst(BuildContext context) => switch (Theme.of(context).platform) {
 /// [counts] holds how many of the [of] edited scores have each value: in
 /// a batch edit a value only some have is an outlined chip saying "2 of
 /// 5", which a tap gives to all. [only] takes values of [vocab] only;
-/// [single] keeps one value at most.
+/// [single] keeps one value at most. With [splitCommas] a value can't have a
+/// comma: "Bach, Handel" typed is two.
 class ValuesField extends StatefulWidget {
   const ValuesField({
     required this.label,
@@ -48,6 +49,7 @@ class ValuesField extends StatefulWidget {
     this.accent = false,
     this.only = false,
     this.single = false,
+    this.splitCommas = false,
     this.touch,
     this.dotOf,
     this.countLabel,
@@ -65,6 +67,7 @@ class ValuesField extends StatefulWidget {
     bool accent = false,
     bool only = false,
     bool single = false,
+    bool splitCommas = false,
     Color? Function(String value)? dotOf,
     String Function(int count)? countLabel,
     Key? key,
@@ -81,6 +84,7 @@ class ValuesField extends StatefulWidget {
     accent: accent,
     only: only,
     single: single,
+    splitCommas: splitCommas,
     dotOf: dotOf,
     countLabel: countLabel,
     key: key,
@@ -99,6 +103,7 @@ class ValuesField extends StatefulWidget {
   final bool accent;
   final bool only;
   final bool single;
+  final bool splitCommas;
 
   /// A colored dot before a value's chip (its category's color), or null.
   final Color? Function(String value)? dotOf;
@@ -173,6 +178,7 @@ class _ValuesFieldState extends State<ValuesField> {
       recentKey: widget.recentKey,
       only: widget.only,
       single: widget.single,
+      splitCommas: widget.splitCommas,
       onChanged: _change,
     ),
   );

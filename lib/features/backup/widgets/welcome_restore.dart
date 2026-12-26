@@ -43,7 +43,7 @@ class WelcomeRestore extends StatefulWidget {
   /// Not now.
   final VoidCallback onCancel;
 
-  /// The library was replaced: reload it and go there.
+  /// The library was replaced, and reloaded: go there.
   final VoidCallback onOpen;
 
   /// "A backup file" was chosen.
@@ -115,6 +115,7 @@ class _WelcomeRestoreState extends State<WelcomeRestore> {
     final where = _where;
     final chosen = _chosen;
     if (where == null || chosen == null) return;
+    final navigator = Navigator.of(context, rootNavigator: true);
     setState(() {
       _step = _Step.starting;
       _error = null;
@@ -122,7 +123,10 @@ class _WelcomeRestoreState extends State<WelcomeRestore> {
     widget.onBusy?.call(true);
     try {
       await LibraryRestore.shared.start(where, chosen);
-      if (!mounted) return;
+      await reloadSaved();
+      // A link or a file took this screen's place: what it shows is of the
+      // library before.
+      if (!mounted) return await openRestored(navigator);
       if (!LibraryRestore.shared.active) return widget.onOpen();
       setState(() => _step = _Step.ready);
     } on Object catch (e) {

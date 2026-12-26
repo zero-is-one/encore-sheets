@@ -34,10 +34,7 @@ extension _SetlistEdits on _ReaderScreenState {
   /// The title dropdown, a card (Share, a score's details) and a screen in
   /// front (the setlist editor) are left to finish first.
   bool get _mayReadOrder =>
-      _pop != ReaderPop.info &&
-      _toolCard == null &&
-      _details == null &&
-      _inFront;
+      _pop != ReaderPop.info && _toolCard == null && _details == null && _onTop;
 
   void _readEditedSetlist() {
     if (!mounted || !_mayReadOrder) return;

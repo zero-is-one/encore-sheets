@@ -85,6 +85,24 @@ class ScanSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Takes in a scan left unsaved, in place of the nothing taken so far.
+  void putBack(
+    List<Uint8List> photos,
+    List<ScanPage> pages, {
+    required String name,
+    required double contrast,
+    required bool blackAndWhite,
+  }) {
+    this.photos.addAll(photos);
+    _pages.addAll(pages);
+    _nextId = pages.length + 1;
+    this
+      ..name = name
+      ..contrast = contrast
+      ..blackAndWhite = blackAndWhite;
+    notifyListeners();
+  }
+
   int _nextId = 1;
   int _selected = 0;
 

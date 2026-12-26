@@ -2,6 +2,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_work.dart';
+import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library_import.dart';
 import '../../core/library/pdf_sources.dart';
@@ -12,6 +13,7 @@ import '../reader/browse/browse_models.dart';
 import 'cloud/google/google_drive_app.dart';
 import 'import_options.dart';
 import 'job/import_job.dart';
+import 'job/import_report.dart';
 import 'job/import_units.dart';
 import 'other_apps/other_app.dart';
 import 'other_apps/other_app_actions.dart';
@@ -135,15 +137,18 @@ Future<Imported> importFromFiles(
 /// imports them as [importFiles] does; the usual picker when that one
 /// can't be opened. Nothing when cancelled.
 Future<Imported> importFromGoogleDriveApp(BuildContext context) async {
-  final List<XFile>? files;
+  final ({List<XFile> files, int failed})? picked;
   try {
-    files = await AppWork.during(GoogleDriveApp.pick);
+    picked = await AppWork.during(GoogleDriveApp.pick);
   } on GoogleDriveAppUnavailable {
     if (!context.mounted) return _none;
     return importFromFiles(context);
   }
-  if (files == null || !context.mounted) return _none;
-  return importFiles(context, files);
+  if (picked == null || !context.mounted) return _none;
+  if (picked.failed > 0) {
+    showAppToast(context, context.l10n.importIncomingUnreadable(picked.failed));
+  }
+  return importFiles(context, picked.files);
 }
 
 /// Imports already-picked [files] (also from the cloud browser, and
@@ -175,11 +180,54 @@ Future<Imported> importFiles(BuildContext context, List<XFile> files) async {
       : await askImportOptions(context, files);
   if (options == null || !context.mounted) return _none;
   final units = importUnits(files, joinImages: options.joinImages);
-  final report = await runImportDialog(context, ImportJob(units, options));
+  final l10n = context.l10n;
+  final overlay = Navigator.of(context, rootNavigator: true).overlay;
+  final job = ImportJob(units, options);
+  final report = await runImportDialog(
+    context,
+    job,
+    onUnseen: (r) => job.library.isReplaced
+        ? _sayStopped(overlay, l10n)
+        : _sayImported(overlay, l10n, r),
+  );
+  // What it added went with that library: another's scores have those ids.
+  if (job.library.isReplaced) return _none;
   final added = report.added;
   return (
     scores: added,
     after: added.length == 1 ? options.after : AfterImport.stay,
+  );
+}
+
+/// Says that a restore stopped an import.
+void _sayStopped(OverlayState? overlay, AppLocalizations l10n) {
+  if (overlay == null || !overlay.mounted) return;
+  showAppToastIn(
+    overlay,
+    l10n.libraryImportFailed(friendlyError(l10n, const LibraryGone())),
+    duration: undoToastDuration,
+  );
+}
+
+/// Says how an import went whose dialog a link took away.
+void _sayImported(
+  OverlayState? overlay,
+  AppLocalizations l10n,
+  ImportReport r,
+) {
+  if (overlay == null || !overlay.mounted) return;
+  final added = r.added;
+  final whole = r.problems.isEmpty && !r.cancelled;
+  if (whole && added.isNotEmpty) return showScoresAdded(overlay, l10n, added);
+  final message = l10n.importResultsTitle(r.succeeded, r.total);
+  if (added.isEmpty) {
+    return showAppToastIn(overlay, message, duration: undoToastDuration);
+  }
+  showActionToastIn(
+    overlay,
+    message,
+    action: l10n.browseShowAdded(added.length),
+    onAction: () => ScoreBrowse.showJustAdded(added),
   );
 }
 

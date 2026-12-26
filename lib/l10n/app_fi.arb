@@ -199,6 +199,7 @@
   "readerToolLocked": "Rajoitukset lukitsevat työkalun: {tool}",
   "readerAddScoreToPlay": "Lisää soitettava nuotti",
   "readerCropSavedPage": "Rajaus tallennettu sivulle {page}",
+  "readerCropSavedCount": "Rajaus tallennettu {count, plural, =1{1 sivulle} other{{count} sivulle}}",
   "readerCropSavedAll": "Rajaus tallennettu kaikille sivuille",
   "readerCropFinding": "Etsitään musiikkia jokaiselta sivulta…",
   "readerCropAutoFitted": "Kaikki sivut sovitettu automaattisesti",
@@ -903,7 +904,7 @@
   "syncLogImported": "Luotiin nuotti kansiosta löytyneestä tiedostosta {name}",
   "syncLogKeptParent": "Säilytettiin {title}: siitä tehdyt kappaleet käyttävät sitä yhä",
   "syncLogMatched": "{title} todettiin samaksi kappaleeksi molemmilla puolilla",
-  "syncLogNoPdf": "Ohitettiin {title}: sen PDF ei ole varmuuskopiossa",
+  "syncLogNoPdf": "Ohitettiin {title}: sen PDF puuttuu",
   "syncLogReading": "Luetaan kirjastoa ({side})",
   "syncLogReceiving": "Vastaanotetaan tiedostoa {index}/{count}",
   "syncLogRetrying": "Toinen laite muutti kansiota sillä välin: yhdistetään uudelleen",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "Siellä ollut varmuuskopio on nyt täällä: {path}",
   "fileReplaceLostForGood": "Merkintöjä sisältäviä sivuja, joilla ei ole sivua uudessa tiedostossa: {count}. Niiden merkinnät poistetaan pysyvästi.",
   "fileReplacedNoOld": "PDF korvattu.",
-  "fileReplacedLost": "PDF korvattu. Merkinnät, joilla ei ole sivua uudessa tiedostossa, poistettiin pysyvästi."
+  "fileReplacedLost": "PDF korvattu. Merkinnät, joilla ei ole sivua uudessa tiedostossa, poistettiin pysyvästi.",
+  "annotationStampDiscardBody": "Keskeneräistä leimaasi ei tallenneta.",
+  "draftContinueTitle": "Jatketaanko siitä, mihin jäit?",
+  "draftContinue": "Jatka",
+  "pagesDraftBody": "Sovellus sulkeutui ennen kuin näihin sivuihin tekemäsi muutokset tallennettiin.",
+  "errorLibraryReplaced": "Varmuuskopio palautettiin sillä välin, joten tämä pysäytettiin. Palautettua kirjastoa ei muutettu."
 }

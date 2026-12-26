@@ -9,9 +9,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/net/moving_send.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../job/import_units.dart';
 import '../cloud_accounts.dart';
 import '../cloud_drive.dart';
 import '../cloud_service.dart';
@@ -129,13 +131,39 @@ class GoogleDrive implements CloudDrive {
     return entryOf(file.id, m);
   }
 
-  /// The file [id] as Drive's answer [m] describes it.
+  /// The file [id] as Drive's answer [m] describes it. The importer goes by
+  /// the extension, which Drive's names often lack: one that's missing is
+  /// added from the type.
   static CloudEntry entryOf(String id, Map<String, Object?> m) => CloudEntry(
     id: id,
-    name: m['name'] as String? ?? id,
+    name: _named(m['name'] as String? ?? id, m['mimeType']),
     size: int.tryParse('${m['size'] ?? ''}'),
     modified: DateTime.tryParse('${m['modifiedTime'] ?? ''}'),
   );
+
+  static String _named(String name, Object? type) {
+    if (ImportKind.importable.contains(extensionOf(name))) return name;
+    // ("Op.27" has no extension of a PDF.)
+    final extension = _extensions[type];
+    return extension == null ? name : '$name.$extension';
+  }
+
+  /// The extension that goes with a type.
+  static const _extensions = {
+    'application/pdf': 'pdf',
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/tiff': 'tif',
+    'image/gif': 'gif',
+    'image/bmp': 'bmp',
+    'image/x-ms-bmp': 'bmp',
+    'image/webp': 'webp',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+        'docx',
+    'application/vnd.recordare.musicxml+xml': 'musicxml',
+    'application/vnd.recordare.musicxml': 'mxl',
+    'text/vnd.abc': 'abc',
+  };
 
   @override
   Future<Uint8List> download(CloudEntry file) async => (await _get(
@@ -239,7 +267,7 @@ class _GoogleConnectWaitState extends State<GoogleConnectWait> {
         name: name.isEmpty ? fallback : name,
         secret: jsonEncode(tokens.toJson()),
       );
-      if (mounted && run == _run) Navigator.of(context).pop(account);
+      if (mounted && run == _run) closeOwnRoute(context, account);
     } on Object catch (e) {
       debugPrint('Google Drive sign-in failed: $e');
       if (mounted && run == _run) setState(() => _failed = true);

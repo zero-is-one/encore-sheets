@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -18,6 +19,7 @@ import 'package:encore_sheets/features/backup/places/save_timing.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
+import 'package:encore_sheets/features/sync/local/fingerprints.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'memory_drive.dart';
@@ -451,6 +453,36 @@ void main() {
       final sizes = {for (final f in b.files) f.path: f.size};
       expect(sizes['scores/2.pdf'], 'two, rearranged'.length);
       expect(sizes, isNot(contains('scores/3.pdf')));
+    });
+
+    test('a PDF changed on its way leaves the place as another device '
+        'has it', () async {
+      final one = await put('scores/1.pdf', 'one');
+      final at = BackupFolder.fileAt(hashBytes(utf8.encode('one')));
+      drive.uploading = (path) {
+        if (path != at) return;
+        // Another device's backup has it too, by now.
+        drive.put(at, 'one', DateTime.now());
+        one.writeAsStringSync('two');
+      };
+      expect(await backup.save(id), isTrue);
+      expect(utf8.decode(drive.files[at]!.bytes), 'one');
+    });
+
+    test('a hash remembered from other content doesn’t stop it', () async {
+      final one = await put('scores/1.pdf', 'one');
+      final prints = Fingerprints.load();
+      await prints.of('scores/1.pdf');
+      await prints.save();
+      final at = one.lastModifiedSync();
+      one
+        ..writeAsStringSync('two')
+        ..setLastModifiedSync(at);
+      expect(await backup.save(id), isTrue);
+      expect(
+        drive.files,
+        contains(BackupFolder.fileAt(hashBytes(utf8.encode('two')))),
+      );
     });
 
     test('starts again when a PDF changes after its marks were read', () async {

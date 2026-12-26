@@ -6,17 +6,37 @@ import 'package:pdf/pdf.dart' as pw_pdf;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 
+import '../known_problem.dart';
 import '../models/score.dart';
 import '../models/score_section.dart';
 import '../storage/app_storage.dart';
+import '../storage/library_lock.dart';
 import '../storage/replace_file.dart';
 import 'file_hash.dart';
 import 'library.dart';
 import 'page_ids.dart';
 import 'pdf_sources.dart';
 
+export '../known_problem.dart' show LibraryGone;
+
 /// Adding scores to the library from files.
 extension LibraryImport on Library {
+  /// Throws [LibraryGone] once another library is in place of this one. What's
+  /// kept by a score's id (marks, ink, practice settings…) is that one's from
+  /// then on: work on this one asks after each wait, before it writes.
+  void checkInUse() {
+    if (isReplaced) throw const LibraryGone();
+  }
+
+  /// Runs [write], which puts a file in the library folder, once no restore or
+  /// sync is changing what's there, and lets none begin until it's done.
+  /// Throws [LibraryGone] when a restore came first.
+  Future<void> writeFile(Future<void> Function() write) =>
+      LibraryLock.run(() async {
+        checkInUse();
+        await write();
+      });
+
   /// Copies the PDF [bytes] into the library as a new score named after
   /// [fileName] ("Clair de lune - Debussy.pdf" → title and composer), or
   /// [title] and [composer] when given. [pages] saves counting them again;
@@ -34,11 +54,13 @@ extension LibraryImport on Library {
     PdfSource? source,
   }) async {
     pages ??= await _countPages(bytes);
+    checkInUse();
     final id = reserveScoreId();
     final file = 'scores/$id.pdf';
     if (AppStorage.persistent) {
       // Nothing stays behind when it doesn't fit.
-      await replaceFile(AppStorage.file(file), bytes);
+      await writeFile(() => replaceFile(AppStorage.file(file), bytes));
+      checkInUse();
     }
     final named = scoreNameFromFile(fileName);
     final score = Score(
@@ -80,7 +102,8 @@ extension LibraryImport on Library {
   /// Rewrites score [s]'s PDF with [bytes] (page edits), updating its page
   /// count. Open views reload it. The pages keep their ids ([PageIds]):
   /// [order] has, for each new page, the old one it was, or [pageIds] gives
-  /// them. With neither, they're another PDF's.
+  /// them. With neither, they're another PDF's. [check] throws when the score
+  /// isn't as it was any more: a sync may have changed it while this waited.
   Future<Score> replacePdf(
     Score s,
     Uint8List bytes, {
@@ -89,20 +112,31 @@ extension LibraryImport on Library {
     List<String>? pageIds,
   }) async {
     final pages = await _countPages(bytes);
-    final before = order == null ? null : await PageIds.now(s);
-    check?.call();
+    checkInUse();
     var file = s.file;
     if (AppStorage.persistent) {
-      if (file == null || file.startsWith('asset:')) {
-        file = 'scores/${s.id}.pdf';
-      }
-      await replaceFile(AppStorage.file(file), bytes);
-      PageIds.save(
-        s.id,
-        before == null || order!.length != pages
-            ? pageIds
-            : PageIds.moved(before, order, PageIds.of(hashBytes(bytes), pages)),
-      );
+      final to = file == null || file.startsWith('asset:')
+          ? 'scores/${s.id}.pdf'
+          : file;
+      file = to;
+      await writeFile(() async {
+        final before = order == null ? null : await PageIds.now(s);
+        check?.call();
+        await replaceFile(AppStorage.file(to), bytes);
+        PageIds.save(
+          s.id,
+          before == null || order!.length != pages
+              ? pageIds
+              : PageIds.moved(
+                  before,
+                  order,
+                  PageIds.of(hashBytes(bytes), pages),
+                ),
+        );
+      });
+      checkInUse();
+    } else {
+      check?.call();
     }
     // As it is by now: it may have been edited while the file was written.
     final updated = (liveScore(s.id) ?? s)

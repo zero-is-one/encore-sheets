@@ -13,6 +13,7 @@ class _FakeSource implements OtherAppSource {
   OtherAppChoices? choices;
   final finish = Completer<void>();
   var stopped = false;
+  var disposed = false;
 
   @override
   Future<OtherAppResult> run(
@@ -32,7 +33,7 @@ class _FakeSource implements OtherAppSource {
   }
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async => disposed = true;
 }
 
 Future<void> _openReal(WidgetTester tester, _FakeSource source) async {
@@ -108,6 +109,54 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Scores and their files'), findsNothing);
+  });
+
+  testWidgets('taken away by a link, it goes on, and says how it went', (
+    tester,
+  ) async {
+    final source = _FakeSource();
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    var returned = false;
+    unawaited(
+      showOtherAppImport(
+        nav.currentContext!,
+        OtherAppBackup(
+          app: OtherApp.mobileSheets,
+          name: 'Mine',
+          counts: const {OtherAppPart.scores: 3},
+          source: source,
+        ),
+      ).then((_) => returned = true),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import 3 scores'));
+    await tester.pump();
+    nav.currentState!
+        .pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const Text('link')),
+          (_) => false,
+        )
+        .ignore();
+    await tester.pumpAndSettle();
+    expect(find.byType(OtherAppImportView, skipOffstage: false), findsNothing);
+    // Still reading the backup.
+    expect(source.disposed, isFalse);
+    expect(returned, isFalse);
+
+    source.finish.complete();
+    await tester.pumpAndSettle();
+    expect(source.disposed, isTrue);
+    expect(returned, isTrue);
+    expect(find.text('1 score and no setlists imported'), findsOneWidget);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('MIDI messages on 2 scores'), findsOneWidget);
+    await tester.tap(find.text('Show in library'));
+    await tester.pumpAndSettle();
+    expect(find.text('link'), findsOneWidget);
   });
 
   testWidgets('says when only the files can be read', (tester) async {

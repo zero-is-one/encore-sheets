@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/sync/model/ink_parts.dart';
+import 'package:encore_sheets/features/sync/model/item_record.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
 import 'package:encore_sheets/features/sync/model/sync_plan.dart';
@@ -59,6 +60,68 @@ void main() {
     expectSettled(r);
     expect(r.plan.keptInk, isEmpty);
     expect(r.plan.byClock, isEmpty);
+  });
+
+  test('a stroke erased, synced and undone, and that page marked there: both '
+      'are kept', () {
+    final had = {
+      '0': [pen(.1), pen(.5)],
+    };
+    final less = {
+      '0': [pen(.1)],
+    };
+    final first = both(marked(had));
+    final erased = sync(edited(first.here, marked(less, at: 3)), first.there);
+    final r = sync(
+      edited(erased.here, marked(had, at: 4)),
+      edited(
+        erased.there,
+        marked({
+          '0': [pen(.1), pen(.7)],
+        }, at: 5),
+      ),
+    );
+    expect(marksOn(r.here, '0'), hasLength(3));
+    expect(keptOf(r.here), hasLength(1));
+    expectSettled(r);
+  });
+
+  test('so they are with records from before versions were dated', () {
+    /// [s] as an earlier version of the app kept it.
+    Snapshot undated(Snapshot s) {
+      final out = s.copy();
+      for (final x in s.scores.values) {
+        final json = recordsToJson(x.records!)..remove('d');
+        out.scores[x.uid] = x.copyWith(records: recordsFromJson(json));
+      }
+      return out;
+    }
+
+    final had = {
+      '0': [pen(.1), pen(.5)],
+    };
+    final first = both(marked(had));
+    final erased = sync(
+      edited(
+        first.here,
+        marked({
+          '0': [pen(.1)],
+        }, at: 3),
+      ),
+      first.there,
+    );
+    final drawn = {
+      '0': [pen(.1), pen(.7)],
+    };
+    for (final (undone, drew) in [(5, 4), (4, 5)]) {
+      final r = sync(
+        edited(undated(erased.here), marked(had, at: undone)),
+        edited(undated(erased.there), marked(drawn, at: drew)),
+      );
+      expect(marksOn(r.here, '0'), hasLength(3), reason: 'undone on $undone');
+      expect(keptOf(r.here), hasLength(1));
+      expectSettled(r);
+    }
   });
 
   group('the same page marked on both', () {

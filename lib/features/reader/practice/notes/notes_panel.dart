@@ -48,7 +48,8 @@ class _NotesPanelState extends State<NotesPanel> {
   final _scroll = ScrollController();
 
   /// New notes are about the whole score, not the open page.
-  bool _wholeScore = false;
+  late bool _wholeScore =
+      widget.marks.noteDraft.isNotEmpty && widget.marks.draftPage == null;
 
   /// The note open for editing, and the page it goes back to from Whole
   /// score.
@@ -63,16 +64,36 @@ class _NotesPanelState extends State<NotesPanel> {
   bool _shown(int page) => page >= widget.page && page <= widget.lastPage;
 
   @override
+  void initState() {
+    super.initState();
+    _marks.addListener(_marksChanged);
+  }
+
+  /// The draft became a note as the app was to close, and it stayed open.
+  void _marksChanged() {
+    if (_draft.text != _marks.noteDraft) _draft.text = _marks.noteDraft;
+  }
+
+  @override
   void didUpdateWidget(NotesPanel old) {
     super.didUpdateWidget(old);
+    if (old.marks != widget.marks) {
+      old.marks.removeListener(_marksChanged);
+      _marks.addListener(_marksChanged);
+    }
+    _marks.draftPage = _draftPage;
     if (old.page == widget.page && old.lastPage == widget.lastPage) return;
     // Its words are saved as they're typed.
     _editing = null;
     if (_openPage case final p? when _shown(p)) _openPage = null;
   }
 
+  /// The page a new note goes on; null for the whole score.
+  int? get _draftPage => _wholeScore ? null : widget.page;
+
   @override
   void dispose() {
+    _marks.removeListener(_marksChanged);
     _draft.dispose();
     _draftFocus.dispose();
     _scroll.dispose();
@@ -91,10 +112,7 @@ class _NotesPanelState extends State<NotesPanel> {
     _draft.clear();
     _marks
       ..noteDraft = ''
-      ..notes.insert(
-        0,
-        PracticeNote(text: text, page: _wholeScore ? null : widget.page),
-      )
+      ..notes.insert(0, PracticeNote(text: text, page: _draftPage))
       ..notesChanged();
     _toTop();
   }
@@ -183,7 +201,9 @@ class _NotesPanelState extends State<NotesPanel> {
             focusNode: _draftFocus,
             color: EncoreColors.textPrimary,
             hint: l10n.notesWrite,
-            onChanged: (text) => _marks.noteDraft = text,
+            onChanged: (text) => _marks
+              ..noteDraft = text
+              ..draftPage = _draftPage,
             onEnter: _add,
           ),
           Row(
@@ -193,7 +213,10 @@ class _NotesPanelState extends State<NotesPanel> {
                 child: NoteScope(
                   pageLabel: _pageLabel(l10n, widget.page),
                   wholeScore: _wholeScore,
-                  onPick: (whole) => setState(() => _wholeScore = whole),
+                  onPick: (whole) => setState(() {
+                    _wholeScore = whole;
+                    _marks.draftPage = _draftPage;
+                  }),
                 ),
               ),
               ListenableBuilder(

@@ -13,6 +13,7 @@ import '../../../core/storage/library_lock.dart';
 import '../../../core/storage/pending_files.dart';
 import '../../import/cloud/cloud_accounts.dart';
 import '../../reader/annotation/stamps/custom_stamps.dart';
+import '../../reader/marks/score_marks.dart';
 import '../../reader/settings/prefs_store.dart';
 import '../../sync/cloud/sync_drive.dart';
 import 'backup_folder.dart';
@@ -236,7 +237,9 @@ class LibraryRestore extends ChangeNotifier {
               // Before anything saves: what's in memory is the replaced
               // library's (on a new device, the defaults). Stamps first: the
               // preferences only keep favorites there are.
+              replacing: ScoreMarks.keepTyped,
               replaced: () {
+                ScoreMarks.clearCache(everything: true);
                 CustomStamps.shared.reload();
                 PrefsStore.load();
               },

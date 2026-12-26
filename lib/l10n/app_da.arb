@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} er låst af Begrænsninger",
   "readerAddScoreToPlay": "Tilføj et partitur for at spille",
   "readerCropSavedPage": "Beskæring gemt for side {page}",
+  "readerCropSavedCount": "Beskæring gemt for {count, plural, =1{1 side} other{{count} sider}}",
   "readerCropSavedAll": "Beskæring gemt for alle sider",
   "readerCropFinding": "Finder musikken på hver side…",
   "readerCropAutoFitted": "Alle sider er tilpasset automatisk",
@@ -903,7 +904,7 @@
   "syncLogImported": "Oprettede et partitur fra {name}, fundet i mappen",
   "syncLogKeptParent": "Beholdt {title}: stykker lavet ud fra det bruger det stadig",
   "syncLogMatched": "Fandt ud af, at {title} er det samme stykke på begge sider",
-  "syncLogNoPdf": "Sprang {title} over: dets PDF er ikke i backuppen",
+  "syncLogNoPdf": "Sprang {title} over: dets PDF mangler",
   "syncLogReading": "Læser biblioteket på {side}",
   "syncLogReceiving": "Modtager fil {index} af {count}",
   "syncLogRetrying": "En anden enhed ændrede mappen imens: fletter igen",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "Den sikkerhedskopi, der lå der, er nu her: {path}",
   "fileReplaceLostForGood": "Sider med markeringer uden en side i den nye fil: {count}. Deres markeringer slettes for altid.",
   "fileReplacedNoOld": "PDF’en er erstattet.",
-  "fileReplacedLost": "PDF’en er erstattet. Markeringer uden en side i den nye fil blev slettet for altid."
+  "fileReplacedLost": "PDF’en er erstattet. Markeringer uden en side i den nye fil blev slettet for altid.",
+  "annotationStampDiscardBody": "Dit ufærdige stempel bliver ikke gemt.",
+  "draftContinueTitle": "Vil du fortsætte, hvor du slap?",
+  "draftContinue": "Fortsæt",
+  "pagesDraftBody": "Appen blev lukket, før dine ændringer af disse sider blev gemt.",
+  "errorLibraryReplaced": "En backup blev gendannet imens, så dette blev stoppet. Det gendannede bibliotek er ikke ændret."
 }

@@ -118,7 +118,8 @@ class ScoreInk extends ChangeNotifier {
 
   final int id;
 
-  /// Each page's width over height (0-based), once the score is open.
+  /// Each page's width over height (0-based), once the score is open. Null
+  /// again when its pages change, until it is opened as it is then.
   double Function(int page)? aspectOf;
 
   /// Page [page]'s width over height (0-based); Letter until known.
@@ -414,6 +415,7 @@ class ScoreInk extends ChangeNotifier {
   /// Puts back every page's ink as [json] ([toJson]) has it, e.g. undoing
   /// a page edit. Clears undo, like [remapPages].
   void restore(Map<String, Object?> json) {
+    aspectOf = null;
     pages.clear();
     _read(json);
     _undo.clear();
@@ -425,6 +427,7 @@ class ScoreInk extends ChangeNotifier {
   /// Moves page indexes after a page edit: [order] lists, for each new
   /// page, the old page it came from (null for an inserted page).
   void remapPages(List<int?> order) {
+    aspectOf = null;
     final old = Map.of(pages);
     pages.clear();
     for (final (i, from) in order.indexed) {

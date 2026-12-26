@@ -20,7 +20,7 @@ import java.util.concurrent.Executors
  * installed and enabled, and picking files in Android's file picker,
  * opened in Drive. (The Drive app's own picker takes one file at a time,
  * whatever it's asked.) The picked files are copied to the cache and
- * their paths sent back.
+ * their paths sent back, with how many couldn't be read.
  */
 class DrivePicker(private val activity: Activity, messenger: BinaryMessenger) {
     private val channel = MethodChannel(messenger, "encore/google_drive_app")
@@ -111,7 +111,9 @@ class DrivePicker(private val activity: Activity, messenger: BinaryMessenger) {
                 main.post { result.error("read", e.message, null) }
                 return@execute
             }
-            main.post { result.success(paths) }
+            main.post {
+                result.success(mapOf("files" to paths, "failed" to uris.size - paths.size))
+            }
         }
         return true
     }

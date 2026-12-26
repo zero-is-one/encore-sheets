@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/unsaved_work.dart';
 import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/kept_popover.dart';
@@ -20,6 +24,7 @@ class BookmarkEditor extends StatefulWidget {
   const BookmarkEditor({
     required this.bookmark,
     required this.pageCount,
+    required this.onKeep,
     required this.onDone,
     required this.onDelete,
     this.canBeItem = true,
@@ -32,6 +37,9 @@ class BookmarkEditor extends StatefulWidget {
   /// Shows the own-item switch (off inside an item, which can't hold
   /// items).
   final bool canBeItem;
+
+  /// Saves the bookmark as it is now; the editor stays open.
+  final VoidCallback onKeep;
   final VoidCallback onDone;
   final VoidCallback onDelete;
 
@@ -44,18 +52,37 @@ class _BookmarkEditorState extends State<BookmarkEditor> with ReopenAware {
 
   Bookmark get _b => widget.bookmark;
 
-  /// What the bookmark holds with the title as typed.
+  /// What the bookmark holds with the title as typed; [_was] as last saved.
   Object get _look =>
       (_title.text.trim(), _b.start, _b.end, _b.color, _b.ownItem, _b.item);
-  late final _was = _look;
+  late Object _was = _look;
 
   /// Done or Delete was tapped, or what was changed is being saved.
   bool _finished = false;
+
+  late final AppLifecycleListener _life;
 
   @override
   void initState() {
     super.initState();
     _was;
+    _life = AppLifecycleListener(onHide: _hidden);
+    UnsavedWork.savers.add(_saveNow);
+  }
+
+  /// The app is closing, or something takes the reader away: like Done.
+  Future<bool>? _saveNow() {
+    if (!_finished && _look != _was) _save();
+    return null;
+  }
+
+  /// The system may end the app while it's hidden.
+  void _hidden() {
+    if (_finished || _look == _was) return;
+    _keepTitle();
+    widget.onKeep();
+    _was = _look;
+    unawaited(AppStorage.flush());
   }
 
   @override
@@ -69,6 +96,8 @@ class _BookmarkEditorState extends State<BookmarkEditor> with ReopenAware {
 
   @override
   void dispose() {
+    UnsavedWork.savers.remove(_saveNow);
+    _life.dispose();
     _left();
     _title.dispose();
     super.dispose();

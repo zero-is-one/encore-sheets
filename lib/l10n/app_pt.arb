@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} está bloqueado pelas Restrições",
   "readerAddScoreToPlay": "Adicione uma partitura para tocar",
   "readerCropSavedPage": "Recorte salvo para a página {page}",
+  "readerCropSavedCount": "Recorte salvo para {count, plural, =1{1 página} other{{count} páginas}}",
   "readerCropSavedAll": "Recorte salvo para todas as páginas",
   "readerCropFinding": "Procurando a música em cada página…",
   "readerCropAutoFitted": "Todas as páginas ajustadas automaticamente",
@@ -903,7 +904,7 @@
   "syncLogImported": "Partitura criada a partir de {name}, encontrado na pasta",
   "syncLogKeptParent": "{title} mantida: peças criadas a partir dela ainda a usam",
   "syncLogMatched": "{title} é a mesma peça nos dois lados",
-  "syncLogNoPdf": "{title} ignorada: o PDF dela não está no backup",
+  "syncLogNoPdf": "{title} ignorada: falta o PDF dela",
   "syncLogReading": "Lendo a biblioteca ({side})",
   "syncLogReceiving": "Recebendo arquivo {index} de {count}",
   "syncLogRetrying": "Outro dispositivo alterou a pasta nesse meio-tempo: mesclando de novo",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "A cópia de segurança que lá estava está agora aqui: {path}",
   "fileReplaceLostForGood": "Páginas com anotações sem página no novo arquivo: {count}. As anotações delas serão excluídas definitivamente.",
   "fileReplacedNoOld": "PDF substituído.",
-  "fileReplacedLost": "PDF substituído. As anotações sem página no novo arquivo foram excluídas definitivamente."
+  "fileReplacedLost": "PDF substituído. As anotações sem página no novo arquivo foram excluídas definitivamente.",
+  "annotationStampDiscardBody": "O carimbo inacabado não será salvo.",
+  "draftContinueTitle": "Continuar de onde você parou?",
+  "draftContinue": "Continuar",
+  "pagesDraftBody": "A app fechou antes de as suas alterações a estas páginas serem guardadas.",
+  "errorLibraryReplaced": "Enquanto isso, um backup foi restaurado, então a operação foi interrompida. A biblioteca restaurada não foi alterada."
 }

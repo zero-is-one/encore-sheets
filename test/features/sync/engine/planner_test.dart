@@ -210,6 +210,79 @@ void main() {
       expect(plan(old, gone).here.ops.whereType<TrashScore>(), hasLength(2));
     });
 
+    test('a book marked where nobody heard it was deleted comes back with '
+        'the pieces deleted along, not with one deleted before', () {
+      final all = [
+        score('p', title: 'Real Book'),
+        for (final uid in ['i', 'j']) score(uid, parent: 'p'),
+      ];
+      final base = both(snap(all)).here;
+      final gone = edited(
+        base,
+        snap([], gone: {'p': t(9), 'i': t(9), 'j': t(8)}),
+      );
+      final marked = edited(
+        base,
+        snap([
+          score(
+            'p',
+            title: 'Real Book',
+            parts: {
+              ScoreSection.annotations: {
+                '0': [pen(.1)],
+              },
+            },
+            times: {ScoreSection.annotations: 10},
+          ),
+          ...all.skip(1),
+        ]),
+      );
+      final r = sync(gone, marked);
+      for (final s in [r.here, r.there]) {
+        expect(s.scores.keys, unorderedEquals(['p', 'i']));
+      }
+      expect(plan(r.here, r.there).changes, 0);
+    });
+
+    test('without its PDF it goes to a folder, but to no device', () {
+      final lacks = score('p', title: 'Real Book');
+      final here = snap([
+        lacks.copyWith(
+          sections: {
+            ...lacks.sections,
+            ScoreSection.document: SectionValue(
+              at: t(1),
+              data: {'pages': 2, 'missing': pdf('p').toJson()},
+            ),
+          },
+        ),
+        score('i', parent: 'p'),
+      ]);
+      final r = sync(here, snap([]), folder: true);
+      expect(r.there.scores, hasLength(2));
+      for (final p in [
+        plan(snap([]), r.there, folder: true),
+        plan(snap([]), here),
+      ]) {
+        expect(p.changes, 0);
+        expect(
+          [
+            for (final e in p.log)
+              if (e.kind == SyncEventKind.noPdf) e.name,
+          ],
+          ['Real Book'],
+        );
+      }
+      expect(plan(here, snap([])).changes, 0);
+      // Once somebody has it.
+      final whole = sync(
+        snap([lacks, score('i', parent: 'p')]),
+        r.there,
+        folder: true,
+      );
+      expect(plan(snap([]), whole.there, folder: true).here.changes, 2);
+    });
+
     test('that it came back goes on through a side that never lost it', () {
       final recovered = Snapshot(
         scores: {

@@ -84,11 +84,12 @@ extension _TabActions on _ReaderScreenState {
     final score = tab.score;
     if (score == null) return go();
     TabDocuments.shared.ready(score, () {
-      if (mounted && _inFront) go();
+      if (mounted && _mayLeave) go();
     });
   }
 
   void _selectTab(int index) {
+    if (_askFirst(() => _selectTab(index))) return;
     final tabs = ReaderTabs.shared;
     final tab = tabs.tabs[index];
     _whenTabReady(tab, () {
@@ -115,6 +116,7 @@ extension _TabActions on _ReaderScreenState {
       tabs.close(index);
       return;
     }
+    if (_askFirst(() => _closeTab(index))) return;
     final next = index + 1 < tabs.tabs.length ? index + 1 : index - 1;
     _whenTabReady(tabs.tabs[next], () {
       if (!identical(tabs.current, closing)) return;
@@ -126,7 +128,7 @@ extension _TabActions on _ReaderScreenState {
   /// Opens [score] in a new tab once its PDF is open.
   void _openTab(Score score, {Setlist? setlist, int? slot, int? page}) =>
       TabDocuments.shared.ready(score, () {
-        if (!mounted || !_inFront) return;
+        if (!mounted || !_mayLeave) return;
         _leaveTab();
         openInNewTab(context, score, setlist: setlist, slot: slot, page: page);
       });
@@ -134,6 +136,7 @@ extension _TabActions on _ReaderScreenState {
   /// The tab bar's +: a blank tab, named "New tab", with the search panel
   /// open below it to pick what goes in it (this score shows meanwhile).
   void _addTab() {
+    if (_askFirst(_addTab)) return;
     _leaveTab();
     openInNewTab(
       context,

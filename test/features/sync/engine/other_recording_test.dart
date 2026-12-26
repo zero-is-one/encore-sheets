@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
 import 'package:encore_sheets/features/sync/model/sync_options.dart';
+import 'package:encore_sheets/features/sync/model/sync_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'sides.dart';
@@ -98,4 +99,37 @@ void main() {
       }
     }
   }
+
+  test('put on without knowing of the one there, both stay there', () {
+    Snapshot playing(String? file, int at) => snap([
+      score(
+        'a',
+        parts: {
+          audio: file == null
+              ? null
+              : {
+                  'name': file,
+                  'ms': 9,
+                  'file': FileRef(hash: file, size: 1).toJson(),
+                },
+        },
+        times: {audio: at},
+      ),
+    ]);
+    bool keeps(SidePlan p) => (p.ops.single as PutScore).keepsTrack;
+    final none = both(playing(null, 1));
+    final apart = plan(
+      edited(none.here, playing('x', 5)),
+      edited(none.there, playing('y', 7)),
+    );
+    expect(keeps(apart.here), isTrue);
+    expect(apart.there.ops, isEmpty);
+    expect(keeps(SidePlan.fromJson(apart.here.toJson())), isTrue);
+    // Replaced on purpose, or taken off.
+    final x = both(playing('x', 1));
+    for (final now in ['y', null]) {
+      final p = plan(x.here, edited(x.there, playing(now, 7)));
+      expect(keeps(p.here), isFalse);
+    }
+  });
 }

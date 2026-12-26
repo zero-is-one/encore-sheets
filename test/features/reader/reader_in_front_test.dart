@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
+import 'package:encore_sheets/features/ensemble/mirror_frame.dart';
 import 'package:encore_sheets/features/ensemble/mirror_screen.dart';
 import 'package:encore_sheets/features/logbook/logbook_screen.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
@@ -127,6 +130,56 @@ void main() {
     await settle(tester);
     expect(find.byType(MirrorScreen), findsNothing);
     expect([for (final s in open(tester)) s.id], [there.id]);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets("a dialog over a spread's page stays when the spread ends, and "
+      'pedals leave the page alone', (tester) async {
+    final context = await pumpReader(tester);
+    final hub = MidiHub.shared;
+    final next = (bytes: [0xB0, 23, 127], device: 'Pedal');
+    final had = [...hub.bindings[ReaderAction.next]!];
+    hub.bind(ReaderAction.next, MidiMessage.fromBytes(next.bytes));
+    addTearDown(() => hub.bindings[ReaderAction.next] = had);
+    final e = Ensemble.shared;
+    e.update(
+      () => e
+        ..role = EnsembleRole.follow
+        ..spread = true
+        ..state = (title: here.title, uid: here.uid, page: 0)
+        ..mirror = MirrorFrame(
+          page: 1,
+          png: base64Decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhf'
+            'DwAChwGA60e6kgAAAABJRU5ErkJggg==',
+          ),
+          aspect: 0.7,
+          marks: const [],
+        ),
+    );
+    addTearDown(() => e.mirror = null);
+    MirrorScreen.open(context).ignore();
+    await settle(tester);
+    showDialog<void>(
+      context: context,
+      builder: (_) => const Dialog(child: Text('settings')),
+    ).ignore();
+    await settle(tester);
+
+    // With no leader to tell, a turn goes on alone and closes the page.
+    final mirror = find.byType(MirrorScreen, skipOffstage: false);
+    hub.receive(next);
+    await settle(tester);
+    expect(find.text('settings'), findsOneWidget);
+    expect(mirror, findsOneWidget);
+
+    e.update(() => e.spread = false);
+    await settle(tester);
+    expect(find.text('settings'), findsOneWidget);
+    expect(mirror, findsNothing);
+    back(tester);
+    await settle(tester);
+    expect(open(tester), [here]);
     await tester.pumpWidget(const SizedBox());
   });
 

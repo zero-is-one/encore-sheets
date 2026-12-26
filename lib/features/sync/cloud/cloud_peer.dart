@@ -4,6 +4,8 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import '../../../core/device_name.dart';
+import '../../../core/library/library.dart';
+import '../../../core/library/library_import.dart';
 import '../../../core/library/page_ids.dart';
 import '../../../core/library/pdf_pages.dart';
 import '../engine/items/page_layout.dart';
@@ -60,7 +62,8 @@ class CloudPeer extends SyncPeer {
   static SyncOptions _defaults() => SyncRules.defaults(SyncMode.cloud);
 
   /// Imports a dropped file; returns the new score's uid.
-  final Future<String?> Function(File file, String name) importer;
+  final Future<String?> Function(Library library, File file, String name)
+  importer;
 
   Snapshot? _snap;
   FolderIndex _index = FolderIndex();
@@ -134,11 +137,13 @@ class CloudPeer extends SyncPeer {
     if (checkChanged && drive.seesAllFiles) {
       snap = await _changedFiles(snap, log, progress);
     }
-    if (searchNew && running && drive.seesAllFiles) {
+    final into = library;
+    if (searchNew && into != null && drive.seesAllFiles) {
       final wanted = CloudFiles.wanted(
         LostFiles().takeOut(snap.copy(), _index),
       );
-      await _newFiles(log, wanted.values, listed);
+      await _newFiles(into, log, wanted.values, listed);
+      into.checkInUse();
       _lostFiles.putBack(snap, _index);
     }
     progress(1, 1);
@@ -291,11 +296,13 @@ class CloudPeer extends SyncPeer {
     }
   }
 
-  /// Files dropped into the folder by hand become scores here; they stay
+  /// Files dropped into the folder by hand become scores [into] the library
+  /// here (throws [LibraryGone] once another took its place); they stay
   /// where they are in the folder. A copy of a file it has already isn't
   /// another score, nor is one in [listed] (the folder's index as it was)
   /// or lost earlier ([LostFiles]) that was moved.
   Future<void> _newFiles(
+    Library into,
     SyncLog log,
     Iterable<String> wanted,
     Map<String, IndexEntry> listed,
@@ -309,6 +316,7 @@ class CloudPeer extends SyncPeer {
           !importableInFolder(item.name)) {
         continue;
       }
+      into.checkInUse();
       final tmp = File(
         '${Directory.systemTemp.path}/encore-new-${item.path.hashCode}',
       );
@@ -323,12 +331,14 @@ class CloudPeer extends SyncPeer {
         final known =
             had != null ||
             _lostFiles.has(hash) ||
-            await FolderImports.isPdfHere(hash, tmp.lengthSync());
+            await FolderImports.isPdfHere(into, hash, tmp.lengthSync());
+        into.checkInUse();
         if (known) {
           // So that the next device finds it there.
           _outdated = true;
-        } else if (!FolderImports.has(id, hash)) {
-          final uid = await importer(tmp, item.name);
+        } else if (!FolderImports.has(into, id, hash)) {
+          final uid = await importer(into, tmp, item.name);
+          into.checkInUse();
           if (uid == null) continue;
           FolderImports.add(id, hash, uid);
         }
@@ -388,6 +398,8 @@ class CloudPeer extends SyncPeer {
     SyncLog log,
     SyncProgress progress,
   ) async {
+    // The files imported from here are in the library it began with.
+    library?.checkInUse();
     final old = _snap ?? Snapshot();
     final snap = old.copy();
     applyToSnapshot(snap, plan);
@@ -404,7 +416,7 @@ class CloudPeer extends SyncPeer {
       (done, total) => progress(4 * done, 5 * total),
     );
     await _writeLibrary(snap);
-    FolderImports.saved(id);
+    if (!(library?.isReplaced ?? false)) FolderImports.saved(id);
     // Only now: until the library was written, the folder's old one still
     // led to these files.
     try {

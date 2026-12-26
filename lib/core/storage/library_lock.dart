@@ -4,7 +4,8 @@ import 'dart:async';
 /// another library in place (a restore, a recovery) and making a sync's
 /// changes. A sync stopped by the user still finishes the changes it's
 /// making; a library put in place meanwhile would get them under its own
-/// scores' ids.
+/// scores' ids. So would a file on its way into the library folder, which
+/// takes a turn too (`LibraryImport.writeFile`).
 abstract final class LibraryLock {
   /// The last turn taken, until it ends.
   static Future<void>? _last;

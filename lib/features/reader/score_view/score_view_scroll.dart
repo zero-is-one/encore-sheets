@@ -7,13 +7,15 @@ part of 'score_view.dart';
 /// each page's split line.
 extension _Scroll on ScoreViewState {
   void _step(int dir) {
-    if (_awaitingPiece) {
+    if (_awaitingPiece || _awaitingPage) {
       _queuedSteps.add(dir);
       return;
     }
     if (!widget.scrollMode) {
       _interruptPointerSwipe();
-      if (_stepTallPage(dir)) {
+      if (_stepIncoming(dir)) return;
+      // A page sliding out has been left: the turn isn't about it.
+      if (_pendingSlide == null && _stepTallPage(dir)) {
         // The turn stayed on this page: a sheet left off centre by the
         // swipe it interrupted goes back.
         if (_swipeDx != 0 && !_settle.isAnimating) _settleTo(0);

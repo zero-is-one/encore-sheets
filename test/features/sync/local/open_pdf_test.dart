@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/library/file_hash.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score.dart';
@@ -89,7 +90,7 @@ void main() {
     final reader = _Reader(AppStorage.file(s.file!));
     OpenDocuments.add(reader);
     addTearDown(() => OpenDocuments.remove(reader));
-    await applier().apply(SidePlan()..ops.add(put(s, 'new')));
+    await applier().apply(SidePlan()..ops.add(put(s, hashBytes(pdf(99)))));
     if (Platform.isWindows) {
       expect(reader.again, pdf(99));
     } else {
@@ -108,7 +109,7 @@ void main() {
       window.closeSync();
     };
     addTearDown(() => Backups.beforeReplacing = null);
-    await applier().apply(SidePlan()..ops.add(put(s, 'new')));
+    await applier().apply(SidePlan()..ops.add(put(s, hashBytes(pdf(99)))));
     if (Platform.isWindows) {
       expect(asked, 1);
     } else {
@@ -128,7 +129,7 @@ void main() {
       applier().apply(
         SidePlan()
           ..ops.addAll([
-            put(s, 'new'),
+            put(s, hashBytes(pdf(99))),
             put(
               const Score(id: 9, title: 'Other', uid: 'other'),
               'gone',

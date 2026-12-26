@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} ist durch Beschränkungen gesperrt",
   "readerAddScoreToPlay": "Füge eine Partitur zum Spielen hinzu",
   "readerCropSavedPage": "Zuschnitt für Seite {page} gespeichert",
+  "readerCropSavedCount": "Zuschnitt für {count, plural, =1{1 Seite} other{{count} Seiten}} gespeichert",
   "readerCropSavedAll": "Zuschnitt für alle Seiten gespeichert",
   "readerCropFinding": "Noten auf jeder Seite werden gesucht…",
   "readerCropAutoFitted": "Alle Seiten automatisch angepasst",
@@ -903,7 +904,7 @@
   "syncLogImported": "Partitur aus {name} erstellt, im Ordner gefunden",
   "syncLogKeptParent": "{title} behalten: Daraus erstellte Stücke verwenden es noch",
   "syncLogMatched": "{title} ist auf beiden Seiten dasselbe Stück",
-  "syncLogNoPdf": "{title} übersprungen: Das PDF fehlt im Backup",
+  "syncLogNoPdf": "{title} übersprungen: Das PDF fehlt",
   "syncLogReading": "Lese die Bibliothek ({side})",
   "syncLogReceiving": "Empfange Datei {index} von {count}",
   "syncLogRetrying": "Ein anderes Gerät hat den Ordner inzwischen geändert: führe erneut zusammen",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "Das Backup, das dort lag, ist jetzt hier: {path}",
   "fileReplaceLostForGood": "Seiten mit Markierungen ohne passende Seite in der neuen Datei: {count}. Ihre Markierungen werden endgültig gelöscht.",
   "fileReplacedNoOld": "PDF ersetzt.",
-  "fileReplacedLost": "PDF ersetzt. Markierungen ohne passende Seite in der neuen Datei wurden endgültig gelöscht."
+  "fileReplacedLost": "PDF ersetzt. Markierungen ohne passende Seite in der neuen Datei wurden endgültig gelöscht.",
+  "annotationStampDiscardBody": "Dein unfertiger Stempel wird nicht gespeichert.",
+  "draftContinueTitle": "Dort weitermachen, wo du aufgehört hast?",
+  "draftContinue": "Weiter",
+  "pagesDraftBody": "Die App wurde geschlossen, bevor deine Änderungen an diesen Seiten gespeichert waren.",
+  "errorLibraryReplaced": "Inzwischen wurde ein Backup wiederhergestellt, daher wurde der Vorgang gestoppt. Die wiederhergestellte Bibliothek wurde nicht verändert."
 }

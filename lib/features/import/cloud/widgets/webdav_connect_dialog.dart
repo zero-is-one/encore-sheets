@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -69,7 +70,7 @@ class _WebDavConnectFormState extends State<WebDavConnectForm> {
         user: user,
         secret: _password,
       );
-      if (mounted) Navigator.of(context).pop(account);
+      if (mounted) closeOwnRoute(context, account);
     } on Object catch (e) {
       if (mounted) {
         setState(() {

@@ -52,6 +52,7 @@ void main() {
     expect(fsbSafePath('../Waltz.pdf'), isNull);
     expect(fsbSafePath('Scores/../../Waltz.pdf'), isNull);
     expect(fsbSafePath(r'C:\Waltz.pdf'), isNull);
+    expect(fsbSafePath('Suite: Air.pdf'), 'Suite: Air.pdf');
     expect(fsbSafePath('/'), isNull);
   });
 
@@ -212,6 +213,20 @@ void main() {
     );
     expect(result.cancelled, isTrue);
     expect(result.scores, 1);
+  });
+
+  test('a PDF with a colon in its name comes in', () async {
+    final f = FsbFixture()
+      ..add('Suite: Air.pdf', await fixturePdf(1, label: 'Air'));
+    final backup = await openForScoreBackup(await _write(f), name: 'L');
+    final result = await backup.source!.run(
+      const OtherAppChoices(parts: {OtherAppPart.scores}),
+      progress: (_) {},
+      cancelled: () => false,
+    );
+    expect(result.scores, 1);
+    expect(result.notes[OtherAppNote.unreadFiles], isNull);
+    expect(Library.shared.scores.map((s) => s.title), contains('Suite: Air'));
   });
 
   test('PDFs that don’t open are left out, and said so', () async {

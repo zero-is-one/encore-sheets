@@ -232,6 +232,36 @@ extension _Swipe on ScoreViewState {
     return true;
   }
 
+  /// A turn while a tall page is sliding in, which it would step down (or
+  /// up) first: the slide lands at once, and the turn is taken on that page
+  /// once it's built. Sliding on from it, as from a page that shows whole,
+  /// would skip its music. False (and nothing done) otherwise.
+  bool _stepIncoming(int dir) {
+    final page = _pendingSlide?.page;
+    if (page == null || !_tallStepsOn(page, dir)) return false;
+    _queuedSteps.add(dir);
+    _awaitingPage = true;
+    _landSlide();
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        _awaitingPage = false;
+        if (mounted && !_awaitingPiece) _playQueuedSteps();
+      })
+      ..ensureVisualUpdate();
+    return true;
+  }
+
+  /// Takes the turns that waited, each once: one that starts a slide into
+  /// yet another piece makes the next wait again (it goes back on the
+  /// list), and playing the list until it's empty would then never end.
+  void _playQueuedSteps() {
+    final waiting = [..._queuedSteps];
+    _queuedSteps.clear();
+    for (final dir in waiting) {
+      _step(dir);
+    }
+  }
+
   void _slideTo(
     int? page,
     int dir, {

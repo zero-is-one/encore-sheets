@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/core/widgets/color_parts.dart';
 import 'package:encore_sheets/core/widgets/kept_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/color/color_picker.dart';
@@ -171,6 +172,54 @@ void main() {
       expect(find.text('dev'), findsNothing);
       expect(find.text('Exposition'), findsOneWidget);
     }
+  });
+
+  testWidgets('a title being typed is kept when the app closes', (
+    tester,
+  ) async {
+    final b = _b('Exposition', 0, 3);
+    await _pump(tester, [b], id: _nextId--);
+    await tester.tap(find.byIcon(TablerIcons.dots));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'First theme');
+    await UnsavedWork.saveAll();
+    expect(b.title, 'First theme');
+    await tester.pumpAndSettle();
+    expect(find.byType(BookmarkEditor), findsNothing);
+  });
+
+  testWidgets('a title being typed is kept when the app is hidden, and the '
+      'editor stays', (tester) async {
+    final id = _nextId--;
+    final b = _b('Exposition', 0, 3);
+    final saved = <String>[];
+    ScoreMarks.relay = (marks, {songbook}) =>
+        saved.add(marks.bookmarks.single.title);
+    addTearDown(() => ScoreMarks.relay = null);
+    await _pump(tester, [b], id: id);
+    await tester.tap(find.byIcon(TablerIcons.dots));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'First theme');
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    expect(saved, ['First theme']);
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(BookmarkEditor), findsOneWidget);
+
+    // Changed back after that, it's saved as it is now.
+    await tester.enterText(find.byType(TextField), 'Exposition');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(saved, ['First theme', 'Exposition']);
   });
 
   testWidgets('a songbook is a wide index; title sort adds the rail', (

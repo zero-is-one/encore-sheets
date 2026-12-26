@@ -30,6 +30,7 @@ extension _ActButtons on _ReaderScreenState {
         track.seek(parseClock(b.value) ?? Duration.zero);
         if (!track.playing) track.play();
       case ButtonAction.audioPlayer:
+        if (_askFirst(() => _actButton(b))) return;
         _practice.select(PracticeTool.audio);
         _update(
           () => _pop = _pop == ReaderPop.practice ? null : ReaderPop.practice,
@@ -107,14 +108,20 @@ extension _ActButtons on _ReaderScreenState {
       // Another piece of this setlist: with a Back pill, as a jump within
       // a score has.
       final from = (piece: _pieceIndex, page: _page);
-      _openPiece(i, page: at.page, direction: i > _pieceIndex ? 1 : -1);
-      if (_pieceIndex == i && from.piece != i) {
-        _showBack(from.page, piece: from.piece);
-      }
+      _openPiece(
+        i,
+        page: at.page,
+        direction: i > _pieceIndex ? 1 : -1,
+        then: () {
+          if (_pieceIndex == i && from.piece != i) {
+            _showBack(from.page, piece: from.piece);
+          }
+        },
+      );
       return;
     }
     // Run by a pedal with another screen in front: that one stays.
-    if (!_inFront) return;
+    if (!_mayLeave) return;
     replaceReader(context, score, page: at.page, perform: _session.performing);
   }
 

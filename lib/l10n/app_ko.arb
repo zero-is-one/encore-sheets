@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool}은(는) 제한으로 잠겨 있어요",
   "readerAddScoreToPlay": "재생할 악보를 추가하세요",
   "readerCropSavedPage": "{page}페이지의 자르기를 저장했어요",
+  "readerCropSavedCount": "{count, plural, =1{1페이지} other{{count}페이지}}의 자르기를 저장했어요",
   "readerCropSavedAll": "모든 페이지의 자르기를 저장했어요",
   "readerCropFinding": "각 페이지에서 악보 영역을 찾는 중…",
   "readerCropAutoFitted": "모든 페이지를 자동으로 맞췄어요",
@@ -903,7 +904,7 @@
   "syncLogImported": "폴더에서 찾은 {name}(으)로 악보를 만들었어요",
   "syncLogKeptParent": "{title} 유지: 여기서 만든 조각이 아직 사용 중이에요",
   "syncLogMatched": "{title}이(가) 양쪽에서 같은 곡임을 확인했어요",
-  "syncLogNoPdf": "{title} 건너뜀: 백업에 PDF가 없어요",
+  "syncLogNoPdf": "{title} 건너뜀: PDF가 없어요",
   "syncLogReading": "{side}의 라이브러리 읽는 중",
   "syncLogReceiving": "파일 받는 중({index}/{count})",
   "syncLogRetrying": "그사이 다른 기기가 폴더를 바꿨어요: 다시 병합하는 중",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "그곳에 있던 백업은 이제 여기에 있습니다: {path}",
   "fileReplaceLostForGood": "필기가 있지만 새 파일에 해당 페이지가 없는 페이지: {count}. 이 페이지의 필기는 영구적으로 삭제됩니다.",
   "fileReplacedNoOld": "PDF를 교체했습니다.",
-  "fileReplacedLost": "PDF를 교체했습니다. 새 파일에 해당 페이지가 없는 필기는 영구적으로 삭제되었습니다."
+  "fileReplacedLost": "PDF를 교체했습니다. 새 파일에 해당 페이지가 없는 필기는 영구적으로 삭제되었습니다.",
+  "annotationStampDiscardBody": "만들던 스탬프는 저장되지 않습니다.",
+  "draftContinueTitle": "중단한 곳부터 계속할까요?",
+  "draftContinue": "계속",
+  "pagesDraftBody": "이 페이지의 변경 사항이 저장되기 전에 앱이 종료되었습니다.",
+  "errorLibraryReplaced": "그사이에 백업이 복원되어 작업을 중단했습니다. 복원된 라이브러리는 변경되지 않았습니다."
 }

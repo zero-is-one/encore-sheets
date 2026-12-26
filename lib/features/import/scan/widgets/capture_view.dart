@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,6 +28,7 @@ class CaptureView extends StatefulWidget {
     required this.onDone,
     this.camera,
     this.photosOnly = false,
+    this.whenReady,
     this.onShoot,
     this.onPick,
     super.key,
@@ -41,6 +44,10 @@ class CaptureView extends StatefulWidget {
 
   /// No camera: photos come from files.
   final bool photosOnly;
+
+  /// No photo can be taken yet: waits until one can, and says whether it
+  /// still may. Null when there's nothing to wait for.
+  final Future<bool> Function()? whenReady;
 
   /// Takes a photo with [camera]; without it the shutter adds a stand-in
   /// page.
@@ -60,16 +67,24 @@ class _CaptureViewState extends State<CaptureView> {
   void initState() {
     super.initState();
     // Auto-capture takes the photo as the shutter does.
-    widget.camera?.onHeld = _shoot;
+    widget.camera?.onHeld = _held;
   }
 
   @override
   void dispose() {
-    if (widget.camera?.onHeld == _shoot) widget.camera?.onHeld = null;
+    if (widget.camera?.onHeld == _held) widget.camera?.onHeld = null;
     super.dispose();
   }
 
+  /// Not ready yet: a page still held is told of again with the next frame.
+  void _held() {
+    if (widget.whenReady == null) unawaited(_shoot());
+  }
+
   Future<void> _shoot() async {
+    if (widget.whenReady case final ready?) {
+      if (!await ready() || !mounted) return;
+    }
     setState(() => _flash = true);
     final shot = widget.onShoot?.call();
     if (shot == null) widget.session.capture();

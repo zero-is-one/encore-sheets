@@ -13,6 +13,7 @@ extension _Actions on _ReaderScreenState {
           ? _sayLocked(t)
           : unawaited(_openTool(t.lock!, () => _onTool(t)));
     }
+    if (_askFirst(() => _onTool(t, stray: stray))) return;
     _lastTool = t;
     _update(() => _pop = null);
     if (const {
@@ -156,14 +157,19 @@ extension _Actions on _ReaderScreenState {
   }
 
   /// Runs [a] (a key, a pedal, MIDI, a touch, a face gesture). A turn shuts
-  /// the open popover: the music is what's wanted now.
+  /// the open popover: the music is what's wanted now. One with edits not
+  /// saved stays open, the page turning behind it: no question comes up
+  /// in the middle of playing.
   void _onAction(ReaderAction a) {
     if (_pendingTurn != null &&
         (a == ReaderAction.next || a == ReaderAction.previous)) {
       _waitingTurns.add(a == ReaderAction.next ? 1 : -1);
       return;
     }
-    if (_pop != null && _turnActions.contains(a)) _closePop();
+    if (_pop != null && _turnActions.contains(a)) {
+      _endPopTyping();
+      if (!_halfDone) _closePop();
+    }
     if (_turnActions.contains(a)) _closeNote();
     _runAction(a);
   }
@@ -235,6 +241,7 @@ extension _Actions on _ReaderScreenState {
     if (_session.performing || _annotating || _cardOpen) return;
     if (_editor != null || _crop != null) return;
     if (_saidNoPdf()) return;
+    if (_askFirst(_showDisplay)) return;
     _update(() {
       _pop = null;
       _display = true;
@@ -266,9 +273,9 @@ extension _Actions on _ReaderScreenState {
   /// Not with another screen in front, nor once back from it: opening a
   /// score minutes later would only surprise.
   void _openFromMidi(int id) {
-    if (!mounted || !_inFront || id == _current.id) return;
+    if (!mounted || id == _current.id) return;
     final score = Library.shared.tryById(id);
-    if (score == null) return;
+    if (score == null || !_mayLeave) return;
     final l = _setlist;
     final inSetlist = l != null && l.scoreIds.contains(id);
     // A piece of this setlist: move on to it in place.
@@ -352,23 +359,6 @@ extension _Actions on _ReaderScreenState {
   /// boxes may be on other pages now, so they're not saved.
   bool _cropOutdated(CropDraft c) => c.version != documentVersion(_score);
 
-  /// Moving on to another piece with Crop open, or Crop locking: the pages
-  /// whose box or angle was changed here are saved, as their own score's.
-  /// With All pages chosen, every page gets the box being edited.
-  void _saveCropEdits(CropDraft c) {
-    if (_cropOutdated(c)) return;
-    if (c.scope == 1) {
-      _saveCropToAll(c, _shownDocument?.pages.length ?? _score.pages);
-      return _marks.changed();
-    }
-    final edited = c.edited;
-    if (edited.isEmpty) return;
-    for (final p in edited) {
-      _saveCrop(_marks, p, c.boxes[p]!);
-    }
-    _marks.changed();
-  }
-
   void _saveCropToAll(CropDraft c, int count) {
     final box = c.boxes[c.page]!;
     for (var p = 0; p < count; p++) {
@@ -440,9 +430,12 @@ extension _Actions on _ReaderScreenState {
         for (final p in pages) {
           save(p, c.boxes[p]!);
         }
-        done = pages.length == 2
-            ? context.l10n.readerCropSavedPages(pages[0] + 1, pages[1] + 1)
-            : context.l10n.readerCropSavedPage(pages.first + 1);
+        final l10n = context.l10n;
+        done = switch (pages) {
+          [final a, final b] => l10n.readerCropSavedPages(a + 1, b + 1),
+          [_, _, _, ...] => l10n.readerCropSavedCount(pages.length),
+          _ => l10n.readerCropSavedPage(pages.first + 1),
+        };
       case 1:
         _saveCropToAll(c, document.pages.length);
         done = context.l10n.readerCropSavedAll;

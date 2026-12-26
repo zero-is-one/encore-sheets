@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} is vergrendeld door Beperkingen",
   "readerAddScoreToPlay": "Voeg een partituur toe om te spelen",
   "readerCropSavedPage": "Bijsnijding bewaard voor pagina {page}",
+  "readerCropSavedCount": "Bijsnijding bewaard voor {count, plural, =1{1 pagina} other{{count} pagina’s}}",
   "readerCropSavedAll": "Bijsnijding bewaard voor alle pagina’s",
   "readerCropFinding": "Muziek zoeken op elke pagina…",
   "readerCropAutoFitted": "Elke pagina automatisch passend gemaakt",
@@ -903,7 +904,7 @@
   "syncLogImported": "Partituur gemaakt van {name}, gevonden in de map",
   "syncLogKeptParent": "{title} behouden: stukken die ervan zijn gemaakt, gebruiken het nog",
   "syncLogMatched": "{title} blijkt aan beide kanten hetzelfde stuk",
-  "syncLogNoPdf": "{title} overgeslagen: de PDF staat niet in de reservekopie",
+  "syncLogNoPdf": "{title} overgeslagen: de PDF ontbreekt",
   "syncLogReading": "Bibliotheek lezen op {side}",
   "syncLogReceiving": "Bestand {index} van {count} ontvangen",
   "syncLogRetrying": "Een ander apparaat wijzigde intussen de map: opnieuw samenvoegen",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "De back-up die daar stond, staat nu hier: {path}",
   "fileReplaceLostForGood": "Pagina’s met aantekeningen zonder pagina in het nieuwe bestand: {count}. Hun aantekeningen worden definitief verwijderd.",
   "fileReplacedNoOld": "PDF vervangen.",
-  "fileReplacedLost": "PDF vervangen. Aantekeningen zonder pagina in het nieuwe bestand zijn definitief verwijderd."
+  "fileReplacedLost": "PDF vervangen. Aantekeningen zonder pagina in het nieuwe bestand zijn definitief verwijderd.",
+  "annotationStampDiscardBody": "Je onafgemaakte stempel wordt niet bewaard.",
+  "draftContinueTitle": "Verdergaan waar je was gebleven?",
+  "draftContinue": "Doorgaan",
+  "pagesDraftBody": "De app werd gesloten voordat je wijzigingen in deze pagina’s waren bewaard.",
+  "errorLibraryReplaced": "Intussen is een reservekopie hersteld, dus dit is gestopt. De herstelde bibliotheek is niet gewijzigd."
 }

@@ -8,7 +8,9 @@ import 'package:xml/xml.dart';
 
 import 'docx_model.dart';
 import 'docx_numbering.dart';
+import 'docx_sections.dart';
 import 'docx_styles.dart';
+import 'docx_symbols.dart';
 
 /// A file that isn't a readable Word document.
 class DocxFormatException implements Exception {
@@ -42,6 +44,9 @@ class _Reader {
   final rels = <String, String>{};
   var mainPath = 'word/document.xml';
   var titleParagraph = '';
+
+  /// The sections' ends after which a new page starts.
+  var pageEnds = const <XmlElement>{};
 
   XmlDocument? xml(String path) {
     final f = zip.findFile(path);
@@ -106,6 +111,7 @@ class _Reader {
     numbering = DocxNumbering.parse(
       xml(parts['numbering'] ?? '${folder}numbering.xml'),
     );
+    pageEnds = sectionPageEnds(body);
     final blocks = this.blocks(body);
     final sect = xChild(body, 'sectPr');
     final size = xChild(sect, 'pgSz');
@@ -136,6 +142,7 @@ class _Reader {
     final out = <DocBlock>[];
     String? lastStyle;
     var lastContextual = false;
+    var sectionEnded = false;
     void add(XmlElement e) {
       switch (e.name.local) {
         case 'p':
@@ -148,8 +155,18 @@ class _Reader {
               made[0] = first.tight(before: true);
             }
           }
+          // It already starts a page.
+          if (sectionEnded &&
+              out.last is DocPageBreak &&
+              made.first is DocPageBreak) {
+            made.removeAt(0);
+          }
           out.addAll(made);
           (lastStyle, lastContextual) = (style, contextual);
+          sectionEnded = pageEnds.contains(xChild(xChild(e, 'pPr'), 'sectPr'));
+          if (sectionEnded && out.last is! DocPageBreak) {
+            out.add(const DocPageBreak());
+          }
         case 'tbl':
           out.add(table(e));
           (lastStyle, lastContextual) = (null, false);
@@ -281,7 +298,12 @@ class _Reader {
             add(DocText('-', style));
           case 'sym':
             final code = int.tryParse(xAttr(c, 'char') ?? '', radix: 16);
-            if (code != null) add(DocText(_symbol(code), style));
+            if (code != null) add(DocText(symbolText(code), style));
+          case 'ruby':
+            // The words, without the reading above them.
+            if (xChild(c, 'rubyBase') case final words?) {
+              inlines(words, base, into);
+            }
           case 'drawing':
             if (picture(c) case final image?) add(image);
           case 'pict' || 'object':
@@ -482,15 +504,3 @@ class _Reader {
 }
 
 int _max(int a, int b) => a > b ? a : b;
-
-/// A Symbol or Wingdings character as printable text.
-String _symbol(int code) => switch (code) {
-  0xF0B7 => '•',
-  0xF0A7 => '▪',
-  0xF0FC => '✓',
-  0xF0E0 => '→',
-  0xF0AE => '→',
-  final c when c >= 0xF020 && c <= 0xF07E => String.fromCharCode(c - 0xF000),
-  final c when c >= 0xE000 && c <= 0xF8FF => '•',
-  final c => String.fromCharCode(c),
-};

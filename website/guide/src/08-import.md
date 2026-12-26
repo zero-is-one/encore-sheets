@@ -7,7 +7,7 @@ Tap the **Import** button (the music note with a plus) in the top bar. With no s
 - **Cloud:** browse Dropbox, OneDrive, Nextcloud or any WebDAV server after signing in. For Google Drive, you sign in and pick files on Google's own page in your browser, then come back to import them; the app sees only the files you pick for it. Tap the account again to pick more. On iPad and Mac, **iCloud Drive** opens the file picker. **Connect a cloud service**, or **Manage** once you have one, opens **Cloud accounts**: pick a service on the left to open its files, sign in again, choose **Add another account**, or disconnect an account with the button at the end of its row.
 - **Google Drive** (Android, with the Drive app installed): opens the file picker in your Drive, with no sign-in. Hold a file to select several. If the picker opens somewhere else, choose **Drive** in its side menu.
 - **Templates:** make a new score of empty music paper, with as many pages as you want.
-- **From another app:** open a MobileSheets (.msb) or forScore (.4sb) backup and choose what comes over.
+- **forScore** and **MobileSheets:** open a backup from that app (.4sb or .msb) and choose what comes over.
 
 ### Import settings
 
@@ -17,7 +17,7 @@ Before files come in, **Import settings** asks how to treat them, and remembers 
 - **Join numbered images** makes one score from photos such as song_1 and song_2.
 - **Trim page margins automatically** crops every page to its music.
 - **Bookmarks from the PDF’s contents** adds the PDF's own outline as bookmarks.
-- **Already in the library** chooses whether to skip a file you've imported before or add it again.
+- **Already in the library** chooses whether to skip a file you've imported before or add it again. A skipped file still goes in the setlists you choose under **Add to**, as the copy you have.
 - The **Add to** tab puts the new scores in setlists, libraries, tags and categories.
 
 With **Use the PDF’s own title** on, a PDF's title field shows the title saved inside it, if it has one; a title you type is kept either way.
@@ -34,6 +34,8 @@ If a file can't be imported, the results say why, and **Retry failed** tries aga
 4. Name the score and tap **Save PDF**. Leaving before that asks first, so the pages aren't lost by accident.
 
 **Add photos** uses pictures you've already taken. On a computer, that's how scanning works.
+
+If the app closes before you save, the scanner asks next time whether to **Continue** with those photos or **Discard** them.
 
 ### Blank templates
 

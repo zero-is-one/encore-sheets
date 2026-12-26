@@ -199,6 +199,7 @@
   "readerToolLocked": "«{tool}» заблоковано обмеженнями",
   "readerAddScoreToPlay": "Додайте партитуру, щоб грати",
   "readerCropSavedPage": "Обрізку збережено для сторінки {page}",
+  "readerCropSavedCount": "Обрізку збережено для {count, plural, one{{count} сторінки} few{{count} сторінок} many{{count} сторінок} other{{count} сторінки}}",
   "readerCropSavedAll": "Обрізку збережено для всіх сторінок",
   "readerCropFinding": "Шукаємо ноти на кожній сторінці…",
   "readerCropAutoFitted": "Усі сторінки підігнано автоматично",
@@ -903,7 +904,7 @@
   "syncLogImported": "Створено партитуру з файлу {name}, знайденого в папці",
   "syncLogKeptParent": "Залишено {title}: створені з неї фрагменти досі її використовують",
   "syncLogMatched": "{title} — той самий твір на обох боках",
-  "syncLogNoPdf": "Пропущено {title}: її PDF немає в резервній копії",
+  "syncLogNoPdf": "Пропущено {title}: немає її PDF",
   "syncLogReading": "{side}: читання бібліотеки",
   "syncLogReceiving": "Отримання файлу {index} з {count}",
   "syncLogRetrying": "Інший пристрій тим часом змінив папку: повторне об’єднання",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "Резервна копія, яка там була, тепер тут: {path}",
   "fileReplaceLostForGood": "Сторінки з позначками, для яких немає сторінки в новому файлі: {count}. Їхні позначки буде видалено назавжди.",
   "fileReplacedNoOld": "PDF замінено.",
-  "fileReplacedLost": "PDF замінено. Позначки, для яких немає сторінки в новому файлі, видалено назавжди."
+  "fileReplacedLost": "PDF замінено. Позначки, для яких немає сторінки в новому файлі, видалено назавжди.",
+  "annotationStampDiscardBody": "Незавершений штамп не буде збережено.",
+  "draftContinueTitle": "Продовжити з того місця, де ви зупинилися?",
+  "draftContinue": "Продовжити",
+  "pagesDraftBody": "Застосунок закрився до того, як зміни цих сторінок було збережено.",
+  "errorLibraryReplaced": "Тим часом було відновлено резервну копію, тому дію зупинено. Відновлену бібліотеку не змінено."
 }

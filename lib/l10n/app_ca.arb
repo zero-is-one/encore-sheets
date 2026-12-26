@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool} està bloquejat per les Restriccions",
   "readerAddScoreToPlay": "Afegeix una partitura per tocar",
   "readerCropSavedPage": "Retall desat per a la pàgina {page}",
+  "readerCropSavedCount": "Retall desat per a {count, plural, =1{1 pàgina} other{{count} pàgines}}",
   "readerCropSavedAll": "Retall desat per a totes les pàgines",
   "readerCropFinding": "S’està cercant la música a cada pàgina…",
   "readerCropAutoFitted": "S’han ajustat totes les pàgines",
@@ -903,7 +904,7 @@
   "syncLogImported": "S’ha creat una partitura a partir de {name}, trobat a la carpeta",
   "syncLogKeptParent": "S’ha conservat {title}: les peces fetes a partir d’ella encara la fan servir",
   "syncLogMatched": "{title} és la mateixa peça als dos costats",
-  "syncLogNoPdf": "S’ha omès {title}: el seu PDF no és a la còpia",
+  "syncLogNoPdf": "S’ha omès {title}: falta el seu PDF",
   "syncLogReading": "S’està llegint la biblioteca a {side}",
   "syncLogReceiving": "S’està rebent el fitxer {index} de {count}",
   "syncLogRetrying": "Un altre dispositiu ha canviat la carpeta mentrestant: es torna a combinar",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "La còpia de seguretat que hi havia ara és aquí: {path}",
   "fileReplaceLostForGood": "Pàgines amb anotacions sense pàgina al fitxer nou: {count}. Les seves anotacions s’eliminaran definitivament.",
   "fileReplacedNoOld": "S’ha substituït el PDF.",
-  "fileReplacedLost": "S’ha substituït el PDF. Les anotacions sense pàgina al fitxer nou s’han eliminat definitivament."
+  "fileReplacedLost": "S’ha substituït el PDF. Les anotacions sense pàgina al fitxer nou s’han eliminat definitivament.",
+  "annotationStampDiscardBody": "El segell sense acabar no es desarà.",
+  "draftContinueTitle": "Vols continuar on ho vas deixar?",
+  "draftContinue": "Continua",
+  "pagesDraftBody": "L’aplicació es va tancar abans de desar els canvis en aquestes pàgines.",
+  "errorLibraryReplaced": "Mentrestant s’ha restaurat una còpia de seguretat i això s’ha aturat. La biblioteca restaurada no ha canviat."
 }

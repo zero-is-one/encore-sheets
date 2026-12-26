@@ -254,6 +254,7 @@ class Snapshot {
     Map<String, SideScore>? scores,
     Map<String, SideScore>? trashed,
     Map<String, DateTime>? goneScores,
+    Map<String, String>? bookOf,
     Map<String, SideGroup>? setlists,
     Map<String, DateTime>? goneSetlists,
     Map<String, SideGroup>? libraries,
@@ -266,6 +267,7 @@ class Snapshot {
   }) : scores = scores ?? {},
        trashed = trashed ?? {},
        goneScores = goneScores ?? {},
+       bookOf = bookOf ?? {},
        setlists = setlists ?? {},
        goneSetlists = goneSetlists ?? {},
        libraries = libraries ?? {},
@@ -300,6 +302,7 @@ class Snapshot {
       scores: scores(j['scores']),
       trashed: scores(j['trashed']),
       goneScores: gone(j['goneScores']),
+      bookOf: {...((j['bookOf'] as Map?) ?? const {}).cast()},
       setlists: groups(j['setlists']),
       goneSetlists: gone(j['goneSetlists']),
       libraries: groups(j['libraries']),
@@ -326,6 +329,10 @@ class Snapshot {
   final Map<String, SideScore> scores;
   final Map<String, SideScore> trashed;
   final Map<String, DateTime> goneScores;
+
+  /// Which book those of [goneScores] that were pieces were from, where a
+  /// device still knows.
+  final Map<String, String> bookOf;
   final Map<String, SideGroup> setlists;
   final Map<String, DateTime> goneSetlists;
   final Map<String, SideGroup> libraries;
@@ -352,6 +359,7 @@ class Snapshot {
     scores: {...scores},
     trashed: {...trashed},
     goneScores: {...goneScores},
+    bookOf: {...bookOf},
     setlists: {...setlists},
     goneSetlists: {...goneSetlists},
     libraries: {...libraries},
@@ -381,6 +389,7 @@ class Snapshot {
       if (trashed.isNotEmpty)
         'trashed': {for (final e in trashed.entries) e.key: e.value.toJson()},
       'goneScores': gone(goneScores),
+      if (bookOf.isNotEmpty) 'bookOf': bookOf,
       'setlists': {for (final e in setlists.entries) e.key: e.value.toJson()},
       'goneSetlists': gone(goneSetlists),
       'libraries': {for (final e in libraries.entries) e.key: e.value.toJson()},

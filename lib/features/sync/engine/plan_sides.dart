@@ -7,7 +7,11 @@ extension on Planner {
   void _scoreOn(SyncSide side, _Work w, _Work book, {required bool held}) {
     if (w.own.isEmpty) return;
     if (!_stays(side, w, book, held: held)) {
-      if (w.live(side)) _trash(side, w);
+      if (w.live(side)) {
+        _trash(side, w, book);
+      } else if (_given(side, w) && _noFile(side, w)) {
+        _log(SyncEventKind.noPdf, name: w.title, uid: w.uid, side: side);
+      }
       return;
     }
     if (!writable(side)) return;
@@ -100,6 +104,10 @@ extension on Planner {
             isNew: !live,
             relaid: relaid,
             order: fit.order,
+            keepsTrack:
+                live &&
+                parts.containsKey(ScoreSection.audio) &&
+                _addedToo(side, w, items[trackItem]),
           ),
         );
     if (!live) {
@@ -120,10 +128,34 @@ extension on Planner {
     }
   }
 
-  void _trash(SyncSide side, _Work w) {
+  /// Whether [side] has a recording of its own on [w], other than [gets],
+  /// which was put on without knowing of it.
+  bool _addedToo(SyncSide side, _Work w, Object? gets) {
+    final (own, from) = (w.read[side]?.held, w.read[side.other]?.held);
+    final (mine, theirs) = (own?.records[trackItem], from?.records[trackItem]);
+    if (_source != null || mine == null || theirs == null) return false;
+    final has = own!.items[trackItem];
+    return has is Map &&
+        gets is Map &&
+        has['h'] != gets['h'] &&
+        !theirs.gone &&
+        !theirs.knows(mine) &&
+        !mine.knows(theirs);
+  }
+
+  void _trash(SyncSide side, _Work w, _Work book) {
     final s = w.own[side]!.score;
     final after = dateOf(w.aliveAt(side) + 1);
-    final at = w.only == side ? w.fate.delete ?? after : after;
+    var at = w.only == side ? w.fate.delete ?? after : after;
+    // A piece deleted by itself doesn't go with its book, whenever that was.
+    if (w.only == side && w.fate.delete != null) {
+      final itself = w.goneItself[side.other];
+      if (itself != null &&
+          itself != book.goneItself[side.other] &&
+          !itself.isBefore(after)) {
+        at = itself;
+      }
+    }
     _live[side]!.remove(w.uid);
     plan
         .of(side)
@@ -165,6 +197,14 @@ bool _hearsBack(Records own, Records now) {
       (was == null || was.gone || was.at < back.at);
 }
 
+/// Whether item [name] of a score is about pages.
+bool _onPages(String name) => switch (sectionOf(name)) {
+  ScoreSection.document || ScoreSection.annotations => true,
+  ScoreSection.details =>
+    name == linksOrder || name.startsWith('m/') && !name.startsWith('m/x/'),
+  _ => name == cuesItem,
+};
+
 /// What a score comes to on one side: what both sides came to, with what
 /// that side keeps of its own, on the pages it has there, and nothing its
 /// libraries and categories don't know.
@@ -185,6 +225,21 @@ class _Fit {
       final r = _records[e.key]!;
       if (!isOrder(e.key) && !identical(e.value, _items[e.key])) {
         _records[e.key] = r.replacedBy(fingerprintOf(e.value), 0);
+      }
+    }
+    // Of the links that are left.
+    if (now.containsKey(linksOrder)) {
+      final order = arranged(
+        (now[linksOrder]! as List).cast(),
+        const [],
+        arrangedBy(linksOrder, now),
+      );
+      if (order.isEmpty) {
+        now.remove(linksOrder);
+        _records.remove(linksOrder);
+      } else {
+        now[linksOrder] = order;
+        _records[linksOrder] = _records[linksOrder]!.copyWith(order: order);
       }
     }
     held = (
@@ -229,13 +284,6 @@ class _Fit {
           _ => false,
         };
   }
-
-  /// Whether item [name] is about pages.
-  static bool _onPages(String name) => switch (sectionOf(name)) {
-    ScoreSection.document || ScoreSection.annotations => true,
-    ScoreSection.details => name.startsWith('m/') && !name.startsWith('m/x/'),
-    _ => name == cuesItem,
-  };
 
   void _pages(_Work book, {required bool held}) {
     if (keepsPages) {

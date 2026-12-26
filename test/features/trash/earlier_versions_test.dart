@@ -24,6 +24,8 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../helpers/slow_disk.dart';
+
 void main() {
   late Directory tmp;
   late Uint8List pdf;
@@ -315,6 +317,50 @@ void main() {
     expect(Library.shared.byId(s.id).pages, pages);
   });
 
+  test('a page edit that can’t be written leaves no version, and the older '
+      'ones stay', () async {
+    final s = await import();
+    final picks = [(source: 'self', page: 1, quarterTurns: 0)];
+    for (var i = 0; i < EarlierVersions.maxPerScore; i++) {
+      await versions.keep(s, ink: const {}, marks: const {}, pdf: pdf);
+    }
+    final kept = [...versions.all];
+    // In the way of the new file.
+    Directory('${AppStorage.file('scores/${s.id}.pdf').path}.new.tmp')
+        .createSync();
+    for (final settle in const [Duration.zero, Duration(seconds: 11)]) {
+      await expectLater(
+        rewritePages(s, picks, settle: settle),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(versions.all, kept);
+    }
+  });
+
+  test('nor when it fails long after Undo would be gone', () async {
+    final s = await import();
+    for (var i = 0; i < EarlierVersions.maxPerScore; i++) {
+      await versions.keep(s, ink: const {}, marks: const {}, pdf: pdf);
+    }
+    final kept = [...versions.all];
+    final disk = SlowDisk('${s.id}.pdf');
+    final writing = expectLater(
+      disk.run(
+        () => rewritePages(s, [
+          (source: 'self', page: 1, quarterTurns: 0),
+        ], settle: const Duration(milliseconds: 1)),
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+    await disk.reached;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    // Another score's is over the limits meanwhile.
+    versions.trim();
+    disk.fail();
+    await writing;
+    expect(versions.all, kept);
+  });
+
   test('Undo does not lose an older version to the limit', () async {
     final s = await import();
     for (var i = 0; i < EarlierVersions.maxPerScore; i++) {
@@ -390,6 +436,69 @@ void main() {
     await restoreEarlierVersion(before);
     expect(Library.shared.itemsOf(s).single.uid, item.uid);
     expect(Library.shared.isTrashed(item.id), isFalse);
+  });
+
+  test(
+    'a piece with nothing on it takes the shape of its pages of before',
+    () async {
+      final s = await import();
+      ScoreMarks.of(s.id)
+        ..bookmarks.single.ownItem = true
+        ..changed();
+      final item = Library.shared.itemsOf(s).single;
+      final before = await rewritePages(s, [
+        for (var p = 1; p <= pages; p++)
+          (source: 'self', page: p, quarterTurns: 1),
+      ]);
+      for (final back in [undoToEarlierVersion, restoreEarlierVersion]) {
+        // As the reader leaves it, open on the turned pages.
+        ScoreInk.of(item.id).aspectOf = (_) => 1.4;
+        final v = back == undoToEarlierVersion
+            ? before
+            : await keepEarlierVersion(s);
+        expect(await back(v), isTrue);
+        expect(ScoreInk.of(item.id).aspectOf, isNull);
+      }
+    },
+  );
+
+  test('a practice note still being typed stays on its page', () async {
+    for (final back in [undoToEarlierVersion, restoreEarlierVersion]) {
+      final s = await import();
+      ScoreMarks.of(s.id)
+        ..bookmarks.single.ownItem = true
+        ..changed();
+      final item = Library.shared.itemsOf(s).single;
+      final [book, piece] = [
+        for (final id in [s.id, item.id])
+          ScoreMarks.of(id)
+            ..noteDraft = 'Slower'
+            ..draftPage = 0,
+      ];
+      // The last page to the front, and the first one twice.
+      final before = await rewritePages(s, [
+        (source: 'self', page: pages, quarterTurns: 0),
+        for (var p = 1; p < pages; p++)
+          (source: 'self', page: p, quarterTurns: 0),
+        (source: 'self', page: 1, quarterTurns: 0),
+      ]);
+      expect(book.draftPage, 1);
+      expect(piece.draftPage, 0);
+      expect(await back(before), isTrue);
+      expect((book.noteDraft, book.draftPage), ('Slower', 0));
+      expect((piece.noteDraft, piece.draftPage), ('Slower', 0));
+
+      // On a page the version before doesn't have, it's about the score.
+      final again = await rewritePages(s, [
+        for (var p = 1; p <= pages; p++)
+          (source: 'self', page: p, quarterTurns: 0),
+        (source: 'self', page: 1, quarterTurns: 0),
+      ]);
+      book.draftPage = pages;
+      expect(await back(again), isTrue);
+      expect((book.noteDraft, book.draftPage), ('Slower', null));
+      versions.clear();
+    }
   });
 
   test('ink on a layer deleted since still shows', () async {

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/own_route.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -82,9 +83,7 @@ class _AccountPicker extends StatelessWidget {
                       s,
                       accounts: accounts,
                     );
-                    if (a != null && context.mounted) {
-                      Navigator.of(context).pop(a);
-                    }
+                    if (a != null && context.mounted) closeOwnRoute(context, a);
                   },
                 ),
             ],
@@ -135,7 +134,8 @@ class _FolderBrowserState extends State<_FolderBrowser> {
     final path = newName == null
         ? _pathText
         : '${_pathText == '/' ? '' : _pathText}/$newName';
-    Navigator.of(context).pop(
+    closeOwnRoute(
+      context,
       FolderChoice(
         account: widget.account.id,
         path: path,

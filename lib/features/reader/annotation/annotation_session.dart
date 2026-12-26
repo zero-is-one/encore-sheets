@@ -9,6 +9,7 @@ import 'ink/ink_paint_parts.dart';
 import 'ink/page_touches.dart';
 import 'ink/text_edit.dart';
 import 'ink_selection.dart';
+import 'layers/score_layers.dart';
 import 'page_scales.dart';
 import 'rail/shape_look.dart';
 import 'rail/tool_settings.dart';
@@ -189,7 +190,8 @@ class AnnotationSession extends ChangeNotifier {
 
   /// Ends the note being typed (see [TextEdit.commit]); with [select] (and
   /// Settings' Select after creating on) a new note is picked up with
-  /// Select. Hands the keys back to what had them, for page turns.
+  /// Select, unless its layer was hidden meanwhile. Hands the keys back to
+  /// what had them, for page turns.
   void finishText({bool select = true}) {
     final e = textEdit;
     if (e == null) return;
@@ -200,7 +202,10 @@ class AnnotationSession extends ChangeNotifier {
     if (keys != null && keys.context != null) keys.requestFocus();
     // The editor is still on screen this frame.
     WidgetsBinding.instance.addPostFrameCallback((_) => e.dispose());
-    if (select && placed != null && ToolSettings.shared.selectAfterCreate) {
+    if (select &&
+        placed != null &&
+        ToolSettings.shared.selectAfterCreate &&
+        e.ink.showsLayer(e.draft.layer)) {
       return selectPlaced(e.page, {placed});
     }
     notifyListeners();

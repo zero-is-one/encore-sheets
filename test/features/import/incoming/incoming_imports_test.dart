@@ -44,6 +44,8 @@ void main() {
   late List<List<String>> imports;
   late List<(Score, bool)> opened;
   late Completer<void>? hold;
+  late GlobalKey<NavigatorState> navigator;
+  BuildContext? given;
 
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -75,10 +77,11 @@ void main() {
     AfterImport after = AfterImport.open,
     int adds = 1,
   }) async {
-    final navigator = GlobalKey<NavigatorState>();
+    navigator = GlobalKey();
     final incoming = IncomingImports(
       navigator,
-      importer: (_, files) async {
+      importer: (context, files) async {
+        given = context;
         imports.add([for (final f in files) f.name]);
         await hold?.future;
         return (
@@ -150,6 +153,27 @@ void main() {
     expect(imports.last, ['c.msb']);
     expect(opened, isEmpty);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('goes on when the dialog it arrived over closes', (tester) async {
+    final native = _Native(tester);
+    await start(tester);
+    final route = DialogRoute<void>(
+      context: navigator.currentContext!,
+      builder: (_) => const Text('importing'),
+    );
+    unawaited(navigator.currentState!.push(route));
+    await tester.pumpAndSettle();
+    hold = Completer();
+    native.waiting.add(file('a.pdf'));
+    await call(tester, 'arrived');
+    await settle(tester);
+    expect(imports, hasLength(1));
+    navigator.currentState!.removeRoute(route);
+    await tester.pumpAndSettle();
+    expect(given!.mounted, isTrue);
+    hold!.complete();
+    await settle(tester);
   });
 
   testWidgets('unreadable and unsupported files only say so', (tester) async {

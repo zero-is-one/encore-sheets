@@ -199,6 +199,7 @@
   "readerToolLocked": "{tool}: zamčeno v Omezeních",
   "readerAddScoreToPlay": "Přidej partituru, kterou chceš hrát",
   "readerCropSavedPage": "Ořez uložen pro stránku {page}",
+  "readerCropSavedCount": "Ořez uložen pro {count, plural, one{{count} stránku} few{{count} stránky} many{{count} stránky} other{{count} stránek}}",
   "readerCropSavedAll": "Ořez uložen pro všechny stránky",
   "readerCropFinding": "Hledám noty na každé stránce…",
   "readerCropAutoFitted": "Všechny stránky automaticky přizpůsobeny",
@@ -903,7 +904,7 @@
   "syncLogImported": "Vytvořena partitura ze souboru {name} nalezeného ve složce",
   "syncLogKeptParent": "{title} ponecháno: používají ho části z něj vytvořené",
   "syncLogMatched": "{title} je na obou stranách stejná skladba",
-  "syncLogNoPdf": "{title} přeskočeno: jeho PDF v záloze není",
+  "syncLogNoPdf": "{title} přeskočeno: chybí jeho PDF",
   "syncLogReading": "Čtení knihovny ({side})",
   "syncLogReceiving": "Přijímání souboru {index} z {count}",
   "syncLogRetrying": "Jiné zařízení mezitím složku změnilo: nové slučování",
@@ -985,5 +986,10 @@
   "backupEarlierKept": "Záloha, která tam byla, je teď zde: {path}",
   "fileReplaceLostForGood": "Stránky s poznámkami, které v novém souboru nemají svou stránku: {count}. Jejich poznámky budou trvale smazány.",
   "fileReplacedNoOld": "PDF nahrazeno.",
-  "fileReplacedLost": "PDF nahrazeno. Poznámky bez stránky v novém souboru byly trvale smazány."
+  "fileReplacedLost": "PDF nahrazeno. Poznámky bez stránky v novém souboru byly trvale smazány.",
+  "annotationStampDiscardBody": "Rozdělané razítko se neuloží.",
+  "draftContinueTitle": "Pokračovat tam, kde jste skončili?",
+  "draftContinue": "Pokračovat",
+  "pagesDraftBody": "Aplikace se zavřela dřív, než se vaše změny těchto stránek uložily.",
+  "errorLibraryReplaced": "Mezitím byla obnovena záloha, proto byla akce zastavena. Obnovená knihovna se nezměnila."
 }
