@@ -119,9 +119,11 @@ class _RailPainter extends CustomPainter {
       Offset(x, _at),
       _radius,
       Paint()
-        ..color = dot == HistoryDot.past
-            ? EncoreColors.iconFaint
-            : EncoreColors.amber
+        ..color = switch (dot) {
+          HistoryDot.now => EncoreColors.here,
+          HistoryDot.newer => EncoreColors.amber,
+          HistoryDot.past => EncoreColors.iconFaint,
+        }
         ..strokeWidth = 2
         ..style = dot == HistoryDot.now
             ? PaintingStyle.fill

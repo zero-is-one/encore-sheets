@@ -30,10 +30,10 @@ class CloudFolderTile extends StatelessWidget {
       child: Row(
         spacing: 10,
         children: [
-          const AppIcon(
+          AppIcon(
             TablerIcons.folder_filled,
             size: 22,
-            color: EncoreColors.amber,
+            color: EncoreColors.textSecondary,
           ),
           Expanded(
             child: Text(
@@ -167,7 +167,7 @@ class CloudFileTile extends StatelessWidget {
           : AppIcon(
               cloudEntryIcon(entry),
               size: 30,
-              color: cloudEntryColor(entry),
+              color: EncoreColors.textSecondary,
             ),
     ),
   );

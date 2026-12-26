@@ -332,7 +332,7 @@ class _RestorePageState extends State<RestorePage> {
     final device = widget.group?.ofThisDevice ?? true ? null : copy?.deviceName;
     return BackupHero(
       icon: TablerIcons.history,
-      color: EncoreColors.amber,
+      color: EncoreColors.textSecondary,
       title: copy == null
           ? count
           : l10n.backupScoresSetlists(

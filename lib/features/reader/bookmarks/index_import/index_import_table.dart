@@ -224,7 +224,7 @@ class _IndexImportTableState extends State<IndexImportTable> {
   /// The line under a row's cells. It stays in sight, [viewport] wide,
   /// while the columns scroll across.
   Widget _message(String message, bool bad, double viewport) {
-    final color = bad ? EncoreColors.rose : EncoreColors.amber;
+    final color = bad ? EncoreColors.rose : EncoreColors.textSecondary;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return AnimatedBuilder(
       animation: _across,
@@ -279,7 +279,7 @@ class _IndexImportTableState extends State<IndexImportTable> {
     final filled = row.filledEnd;
     final endColumn = widget.layout.columnOf(IndexField.end);
     if (filled != null && column == endColumn) {
-      return text('$filled', EncoreColors.amber);
+      return text('$filled', EncoreColors.sky);
     }
     final upTo =
         filled != null && endColumn < 0 && onPages && filled > row.start!
@@ -292,7 +292,7 @@ class _IndexImportTableState extends State<IndexImportTable> {
           children: [
             TextSpan(
               text: upTo,
-              style: const TextStyle(color: EncoreColors.amber),
+              style: const TextStyle(color: EncoreColors.sky),
             ),
           ],
         ),
@@ -328,7 +328,7 @@ class _IndexImportTableState extends State<IndexImportTable> {
         Flexible(
           child: text(
             '${shiftPages(raw, widget.shift)}$upTo',
-            wrong ? EncoreColors.rose : EncoreColors.amber,
+            wrong ? EncoreColors.rose : EncoreColors.sky,
           ),
         ),
       ],

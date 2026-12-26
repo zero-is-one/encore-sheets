@@ -55,7 +55,7 @@ class SchedulePage extends StatelessWidget {
           if (place.manual)
             BackupText(
               l10n.backupManualWarning,
-              color: EncoreColors.amber,
+              color: EncoreColors.attention,
               top: 10,
             ),
           SettingsGroup(
@@ -258,7 +258,7 @@ class RemovePlacePage extends StatelessWidget {
         if (!others.any((p) => p.away))
           BackupText(
             others.isEmpty ? l10n.backupRemoveNone : l10n.backupRemoveOnlyHere,
-            color: EncoreColors.amber,
+            color: EncoreColors.attention,
           ),
         BackupButtons([
           softButton(l10n.commonCancel, nav.pop),

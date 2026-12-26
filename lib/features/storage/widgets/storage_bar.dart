@@ -17,9 +17,9 @@ extension StorageKindLook on StorageKind {
 
   Color get color => switch (this) {
     StorageKind.scores => categoryColors[0],
-    StorageKind.audio => EncoreColors.amber,
-    StorageKind.backups => EncoreColors.emerald,
-    StorageKind.trash => EncoreColors.rose,
+    StorageKind.audio => EncoreColors.audio,
+    StorageKind.backups => EncoreColors.backupFiles,
+    StorageKind.trash => EncoreColors.trashFiles,
     StorageKind.cache => categoryColors[3],
   };
 }

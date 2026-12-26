@@ -113,7 +113,7 @@ class TunerReading {
           : cents > 0
           ? l10n.tunerCentsSharp(signed)
           : l10n.tunerCentsFlat(signed),
-      inTune ? EncoreColors.emerald : EncoreColors.amber,
+      inTune ? EncoreColors.emerald : EncoreColors.textPrimary,
       cents,
       false,
     );
@@ -179,7 +179,11 @@ class TunerScale extends StatelessWidget {
                   width: 3,
                   height: 28,
                   decoration: BoxDecoration(
-                    color: idle ? EncoreColors.iconFaint : EncoreColors.amber,
+                    color: idle
+                        ? EncoreColors.iconFaint
+                        : cents.abs() <= 5
+                        ? EncoreColors.emerald
+                        : EncoreColors.textPrimary,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),

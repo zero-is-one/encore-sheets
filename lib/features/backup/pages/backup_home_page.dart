@@ -147,18 +147,18 @@ class _PlaceRow extends StatelessWidget {
     final (icon, color) = switch (state) {
       PlaceState.manual when first => (
         TablerIcons.cloud_upload,
-        EncoreColors.amber,
+        EncoreColors.waiting,
       ),
       PlaceState.manual => (TablerIcons.clock, EncoreColors.textTertiary),
       PlaceState.ok when place.skipped > 0 => (
-        TablerIcons.alert_circle,
-        EncoreColors.amber,
+        TablerIcons.alert_triangle,
+        EncoreColors.attention,
       ),
       PlaceState.ok => (TablerIcons.check, EncoreColors.emerald),
-      PlaceState.first => (TablerIcons.cloud_upload, EncoreColors.amber),
-      PlaceState.paused => (TablerIcons.player_pause, EncoreColors.amber),
+      PlaceState.first => (TablerIcons.cloud_upload, EncoreColors.waiting),
+      PlaceState.paused => (TablerIcons.player_pause, EncoreColors.waiting),
       PlaceState.wifi ||
-      PlaceState.offline => (TablerIcons.clock, EncoreColors.amber),
+      PlaceState.offline => (TablerIcons.clock, EncoreColors.waiting),
       PlaceState.failing => (TablerIcons.alert_circle, EncoreColors.rose),
     };
     final row = BackupRow(

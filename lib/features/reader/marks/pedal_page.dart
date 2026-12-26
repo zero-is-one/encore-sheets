@@ -122,7 +122,7 @@ class _PedalPageState extends State<PedalPage> {
                 style: EncoreText.sans(
                   size: TextSize.caption,
                   weight: FontWeight.w600,
-                  color: EncoreColors.amber,
+                  color: EncoreColors.here,
                 ),
               ),
             ),

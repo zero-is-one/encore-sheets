@@ -155,10 +155,10 @@ class _LogbookScreenState extends State<LogbookScreen> {
     ),
     child: Row(
       children: [
-        const AppIcon(
+        AppIcon(
           TablerIcons.notebook,
           size: 18,
-          color: EncoreColors.amber,
+          color: EncoreColors.textSecondary,
         ),
         const SizedBox(width: 12),
         Expanded(

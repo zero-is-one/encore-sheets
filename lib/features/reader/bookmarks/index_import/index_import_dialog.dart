@@ -257,8 +257,8 @@ class _IndexImportViewState extends State<IndexImportView> {
     final noPages = _layout.pageColumn < 0;
     if (noTitles || noPages) {
       return [
-        if (noTitles) line(l10n.indexImportChooseTitle, EncoreColors.amber),
-        if (noPages) line(l10n.indexImportChoosePage, EncoreColors.amber),
+        if (noTitles) line(l10n.indexImportChooseTitle, EncoreColors.attention),
+        if (noPages) line(l10n.indexImportChoosePage, EncoreColors.attention),
       ];
     }
     final problems = _rows.where((r) => r.problem != null).length;

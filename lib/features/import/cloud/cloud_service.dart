@@ -93,7 +93,7 @@ enum CloudService {
     oneDrive => EncoreColors.sky,
     iCloudDrive => EncoreColors.textPrimary,
     nextcloud => EncoreColors.sky,
-    webDav => EncoreColors.amber,
+    webDav => EncoreColors.textPrimary,
   };
 
   /// iCloud for Windows' folder (`%USERPROFILE%\iCloudDrive`), or null:

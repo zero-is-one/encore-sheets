@@ -3503,7 +3503,7 @@
   },
   "toolbarBookmarkOwnItem": "Separate piece",
   "@toolbarBookmarkOwnItem": {
-    "description": "Small amber note under a bookmark in the bookmarks popover: its pages are also a piece of their own in the library, which can go into setlists."
+    "description": "Small gray note under a bookmark in the bookmarks popover: its pages are also a piece of their own in the library, which can go into setlists."
   },
   "toolbarBookmarksNoOutline": "This PDF has no outline to import",
   "@toolbarBookmarksNoOutline": {
@@ -3556,7 +3556,7 @@
   },
   "toolbarBookmarksHere": "You’re here",
   "@toolbarBookmarksHere": {
-    "description": "Small amber note on the bookmark that holds the page open in the reader."
+    "description": "Small white note on the bookmark that holds the page open in the reader."
   },
   "toolbarBookmarksGoToPage": "Go to page {page}",
   "@toolbarBookmarksGoToPage": {
@@ -10750,7 +10750,7 @@
   },
   "coreOpenPill": "OPEN",
   "@coreOpenPill": {
-    "description": "Small all-caps amber pill on the score that is open in the reader. Keep very short (~6 characters)."
+    "description": "Small all-caps white pill on the score that is open in the reader. Keep very short (~6 characters)."
   },
   "browseScoresTitle": "Scores",
   "@browseScoresTitle": {
@@ -11073,7 +11073,7 @@
   },
   "setlistOpenPosition": "{position} of {total}",
   "@setlistOpenPosition": {
-    "description": "Amber status at the end of the row of the open setlist (beside its OPEN pill): which score of how many is open. Short.",
+    "description": "Violet status at the end of the row of the open setlist (beside its OPEN pill): which score of how many is open. Short.",
     "placeholders": {
       "position": {
         "type": "int"

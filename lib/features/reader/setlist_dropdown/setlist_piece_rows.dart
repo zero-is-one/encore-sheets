@@ -15,8 +15,8 @@ typedef SetlistPiece = ({int slot, Score score, int number});
 
 /// The pieces of the title dropdown's running order, as score-list rows
 /// led by their number, with a second line of what their details say
-/// ([ScoreInfoLine]); the ones before the open piece are dimmed. The open one ([openSlot]) is tinted amber with its
-/// OPEN pill; every row ends in its ⋯ menu. In select mode ([selected] not
+/// ([ScoreInfoLine]); the ones before the open piece are dimmed. The open
+/// one ([openSlot]) has a white bar and tint with its OPEN pill; every row ends in its ⋯ menu. In select mode ([selected] not
 /// null) rows lead with a check, and, when [onReorder] is given, before it a
 /// grip that drags them to a new place.
 class SetlistPieceRows extends StatelessWidget {
@@ -100,7 +100,7 @@ class SetlistPieceRows extends StatelessWidget {
   }
 }
 
-/// The piece's number in the running order, amber for the open one.
+/// The piece's number in the running order, white for the open one.
 class _Number extends StatelessWidget {
   const _Number({required this.number, required this.open});
 
@@ -115,7 +115,7 @@ class _Number extends StatelessWidget {
       style: EncoreText.sans(
         size: TextSize.caption,
         weight: open ? FontWeight.w600 : FontWeight.w400,
-        color: open ? EncoreColors.amber : EncoreColors.textMuted,
+        color: open ? EncoreColors.here : EncoreColors.textMuted,
       ),
     ),
   );

@@ -98,7 +98,7 @@ class LibraryStatus extends StatelessWidget {
     if (where((p, s) => p.away && s == PlaceState.first) case final p?) {
       return BackupHero(
         icon: TablerIcons.cloud_upload,
-        color: EncoreColors.amber,
+        color: EncoreColors.waiting,
         title: l10n.backupFirstTo(placeName(l10n, p)),
         body: l10n.backupFirstToBody,
       );
@@ -110,7 +110,7 @@ class LibraryStatus extends StatelessWidget {
       final wifi = states[p] == PlaceState.wifi;
       return BackupHero(
         icon: TablerIcons.clock,
-        color: EncoreColors.amber,
+        color: EncoreColors.waiting,
         title: wifi ? l10n.backupWaitingWifi : l10n.backupWaiting,
         body: !wifi
             ? l10n.backupWaitingBody(placeName(l10n, p))
@@ -139,7 +139,7 @@ class LibraryStatus extends StatelessWidget {
     if (where((p, s) => p.away && s == PlaceState.paused) case final p?) {
       return BackupHero(
         icon: TablerIcons.player_pause,
-        color: EncoreColors.amber,
+        color: EncoreColors.waiting,
         title: l10n.cloudBackupPaused,
         body: l10n.cloudBackupPausedBody,
         actions: [
@@ -165,7 +165,7 @@ class LibraryStatus extends StatelessWidget {
     }
     return BackupHero(
       icon: TablerIcons.device_tablet,
-      color: EncoreColors.amber,
+      color: EncoreColors.attention,
       title: l10n.backupOnlyHere,
       body: l10n.backupOnlyHereBody(scores),
       actions: [

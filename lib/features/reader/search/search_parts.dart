@@ -8,6 +8,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/open_pill.dart';
 import '../reader_models.dart';
 import '../settings/setting_entries.dart';
 import '../widgets/reader_tools.dart';
@@ -54,7 +55,7 @@ class SearchEmpty extends StatelessWidget {
   );
 }
 
-/// A setlist's leading tile: an amber playlist glyph.
+/// A setlist's leading tile: a violet playlist glyph.
 class SetlistTile extends StatelessWidget {
   const SetlistTile({this.size = 30, super.key});
 
@@ -62,7 +63,7 @@ class SetlistTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      _IconTile(TablerIcons.playlist, amber: true, size: size);
+      _IconTile(TablerIcons.playlist, setlist: true, size: size);
 }
 
 /// Second line of a setlist: how many scores it holds.
@@ -109,7 +110,7 @@ class SearchItemRow extends StatelessWidget {
         l.active,
       ),
       (score: _, setlist: _, tool: final ReaderTool t, setting: _, hit: _) => (
-        _IconTile(t.icon, amber: true),
+        _IconTile(t.icon),
         t.label(l10n),
         t.group?.label(l10n) ?? l10n.toolsTitle,
         t.locked
@@ -157,9 +158,13 @@ class SearchItemRow extends StatelessWidget {
                     l10n.findPage((h.page ?? 0) + 1),
                     h,
                   ),
-                  null => _texts(title, sub, lit: lit),
+                  null => _texts(title, sub),
                 },
               ),
+              if (lit) ...[
+                const SizedBox(width: 10),
+                const OpenPill(compact: true),
+              ],
               if (trailing != null) ...[const SizedBox(width: 10), trailing],
             ],
           ),
@@ -245,10 +250,10 @@ class SearchItemRow extends StatelessWidget {
 }
 
 /// A row's leading picture, title, second line, trailing widget, and
-/// whether the title is amber.
+/// whether it's open.
 typedef _RowParts = (Widget?, String, String, Widget?, bool);
 
-/// How far into a score it was left: a short amber bar.
+/// How far into a score it was left: a short white bar.
 class ScoreProgressBar extends StatelessWidget {
   const ScoreProgressBar(this.fraction, {super.key});
 
@@ -267,7 +272,7 @@ class ScoreProgressBar extends StatelessWidget {
       widthFactor: fraction.clamp(0.0, 1.0),
       child: Container(
         decoration: BoxDecoration(
-          color: EncoreColors.amber,
+          color: EncoreColors.here,
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -275,13 +280,13 @@ class ScoreProgressBar extends StatelessWidget {
   );
 }
 
-/// A rounded square holding [icon]: amber for tools and setlists, grey for
-/// settings.
+/// A rounded square holding [icon]: violet for setlists, gray for the
+/// rest.
 class _IconTile extends StatelessWidget {
-  const _IconTile(this.icon, {this.amber = false, this.size = 30});
+  const _IconTile(this.icon, {this.setlist = false, this.size = 30});
 
   final IconData icon;
-  final bool amber;
+  final bool setlist;
   final double size;
 
   @override
@@ -289,8 +294,8 @@ class _IconTile extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: amber
-          ? EncoreColors.amber.withValues(alpha: 0.14)
+      color: setlist
+          ? EncoreColors.setlist.withValues(alpha: 0.15)
           : EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(8),
     ),
@@ -298,26 +303,26 @@ class _IconTile extends StatelessWidget {
     child: AppIcon(
       icon,
       size: 15,
-      color: amber ? EncoreColors.amber : EncoreColors.textSecondary,
+      color: setlist ? EncoreColors.setlist : EncoreColors.textSecondary,
     ),
   );
 }
 
-/// [snippet] in pieces, its matches in amber.
+/// [snippet] in pieces, its matches lit.
 List<TextSpan> _snippetSpans(String snippet) {
-  const amber = TextStyle(color: EncoreColors.amber);
+  final lit = EncoreColors.matchStyle(const TextStyle());
   final spans = <TextSpan>[];
   for (final (i, part) in snippet.split(hitStart).indexed) {
     final end = i == 0 ? -1 : part.indexOf(hitEnd);
     if (end >= 0) {
-      spans.add(TextSpan(text: part.substring(0, end), style: amber));
+      spans.add(TextSpan(text: part.substring(0, end), style: lit));
     }
     spans.add(TextSpan(text: part.substring(end + 1)));
   }
   return spans;
 }
 
-/// A note's lines: its words, the match in amber, then [where] it is.
+/// A note's lines: its words, the match lit, then [where] it is.
 Widget _noteTexts(String where, TextHit hit) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   mainAxisSize: MainAxisSize.min,
@@ -345,7 +350,7 @@ Widget _noteTexts(String where, TextHit hit) => Column(
 );
 
 /// A page hit's lines: the score's title, then the page and the words
-/// around the match, the match in amber.
+/// around the match, the match lit.
 Widget _hitTexts(String title, String page, TextHit hit) {
   final muted = EncoreText.sans(
     size: TextSize.footnote,
@@ -366,7 +371,7 @@ Widget _hitTexts(String title, String page, TextHit hit) {
   );
 }
 
-Widget _texts(String title, String sub, {bool lit = false}) => Column(
+Widget _texts(String title, String sub) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   mainAxisSize: MainAxisSize.min,
   children: [
@@ -377,7 +382,7 @@ Widget _texts(String title, String sub, {bool lit = false}) => Column(
       style: EncoreText.sans(
         size: TextSize.body,
         weight: FontWeight.w500,
-        color: lit ? EncoreColors.amber : Colors.white,
+        color: Colors.white,
       ),
     ),
     if (sub.isNotEmpty)

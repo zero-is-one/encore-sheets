@@ -251,7 +251,13 @@ class _Line extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 1),
-          child: AppIcon(icon, size: 20, color: EncoreColors.amber),
+          child: AppIcon(
+            icon,
+            size: 20,
+            color: icon == TablerIcons.alert_triangle
+                ? EncoreColors.attention
+                : EncoreColors.textSecondary,
+          ),
         ),
         Expanded(
           child: Column(

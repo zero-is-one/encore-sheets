@@ -114,7 +114,7 @@ class _Stat extends StatelessWidget {
                     style: EncoreText.sans(
                       size: TextSize.caption,
                       weight: FontWeight.w500,
-                      color: EncoreColors.amber,
+                      color: EncoreColors.textSecondary,
                     ),
                   ),
                 ],

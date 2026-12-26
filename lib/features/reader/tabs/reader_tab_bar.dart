@@ -148,7 +148,11 @@ class _Tab extends StatelessWidget {
             child: Row(
               children: [
                 if (inSetlist) ...[
-                  AppIcon(TablerIcons.playlist, size: 12, color: color),
+                  const AppIcon(
+                    TablerIcons.playlist,
+                    size: 12,
+                    color: EncoreColors.setlist,
+                  ),
                   const SizedBox(width: 6),
                 ],
                 Expanded(

@@ -299,13 +299,17 @@ class _DetailsFileState extends State<DetailsFile> {
       margin: const EdgeInsets.only(bottom: 18),
       padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 10, 10),
       decoration: BoxDecoration(
-        color: EncoreColors.amber.withValues(alpha: 0.08),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         spacing: 12,
         children: [
-          const AppIcon(TablerIcons.book, size: 18, color: EncoreColors.amber),
+          AppIcon(
+            TablerIcons.book,
+            size: 18,
+            color: EncoreColors.textSecondary,
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

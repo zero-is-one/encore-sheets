@@ -251,7 +251,7 @@ class _ReplacePdfViewState extends State<ReplacePdfView> {
           Row(
             spacing: 9,
             children: [
-              AppIcon(icon, size: 16, color: EncoreColors.amber),
+              AppIcon(icon, size: 16, color: EncoreColors.textSecondary),
               Expanded(
                 child: Text(
                   text,
@@ -362,7 +362,7 @@ class FileNotice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
     decoration: BoxDecoration(
-      color: EncoreColors.amber.withValues(alpha: 0.08),
+      color: EncoreColors.attention.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(11),
     ),
     child: Text(text, style: EncoreText.sans(size: TextSize.footnote)),

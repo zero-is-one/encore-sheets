@@ -6,6 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/here_bar.dart';
 import '../../../core/widgets/open_pill.dart';
 import 'score_tags.dart';
 import 'select_check.dart';
@@ -36,7 +37,7 @@ class ScoreListRow extends StatelessWidget {
   /// Shows the OPEN pill: the score is being read on its own.
   final bool open;
 
-  /// Amber tint and title: the piece being read in a setlist's running
+  /// White bar and tint: the piece being read in a setlist's running
   /// order.
   final bool tinted;
 
@@ -82,78 +83,83 @@ class ScoreListRow extends StatelessWidget {
         null => null,
       },
       radius: 10,
-      color: selected ?? tinted
-          ? EncoreColors.amber.withValues(alpha: 0.08)
+      color: selected ?? false
+          ? EncoreColors.amber.withValues(alpha: 0.14)
+          : tinted
+          ? EncoreColors.hereFill
           : Colors.transparent,
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          grip == null ? 12 : 0,
-          4,
-          16,
-          4,
-        ),
-        child: Row(
-          children: [
-            ?grip,
-            if (selected != null) ...[
-              SelectCheck(selected: selected),
-              const SizedBox(width: 12),
-            ],
-            ?leading,
-            Expanded(
-              child: info == null
-                  ? _text()
-                  : Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 3,
-                        children: [_titleLine(), info],
+      child: HereBar(
+        here: tinted,
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            grip == null ? 12 : 0,
+            4,
+            16,
+            4,
+          ),
+          child: Row(
+            children: [
+              ?grip,
+              if (selected != null) ...[
+                SelectCheck(selected: selected),
+                const SizedBox(width: 12),
+              ],
+              ?leading,
+              Expanded(
+                child: info == null
+                    ? _text()
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 3,
+                          children: [_titleLine(), info],
+                        ),
                       ),
-                    ),
-            ),
-            if (info == null && width >= 768)
-              SizedBox(
-                width: 220,
-                child: Row(
-                  spacing: 6,
-                  children: [
-                    for (final (text, dot) in scoreTags(score).take(3))
-                      ScoreTag(text: text, dot: dot),
-                  ],
-                ),
               ),
-            if (info == null && width >= 640)
-              SizedBox(
-                width: 56,
-                child: Text(
-                  context.l10n.browsePagesShort(score.pages),
-                  textAlign: TextAlign.end,
-                  style: EncoreText.sans(
-                    size: TextSize.footnote,
-                    color: EncoreColors.textMuted,
+              if (info == null && width >= 768)
+                SizedBox(
+                  width: 220,
+                  child: Row(
+                    spacing: 6,
+                    children: [
+                      for (final (text, dot) in scoreTags(score).take(3))
+                        ScoreTag(text: text, dot: dot),
+                    ],
                   ),
                 ),
-              ),
-            const SizedBox(width: 8),
-            // The button's space stays, so columns don't shift.
-            if (trailing case final t?)
-              t
-            else if (selected != null || onMenu == null)
-              const SizedBox.square(dimension: 36)
-            else
-              Builder(
-                builder: (context) => RoundIconButton(
-                  tooltip: context.l10n.commonMore,
-                  size: 36,
-                  iconSize: 15,
-                  icon: TablerIcons.dots,
-                  background: Colors.transparent,
-                  foreground: EncoreColors.textMuted,
-                  onTap: () => onMenu!(rectOf(context)),
+              if (info == null && width >= 640)
+                SizedBox(
+                  width: 56,
+                  child: Text(
+                    context.l10n.browsePagesShort(score.pages),
+                    textAlign: TextAlign.end,
+                    style: EncoreText.sans(
+                      size: TextSize.footnote,
+                      color: EncoreColors.textMuted,
+                    ),
+                  ),
                 ),
-              ),
-          ],
+              const SizedBox(width: 8),
+              // The button's space stays, so columns don't shift.
+              if (trailing case final t?)
+                t
+              else if (selected != null || onMenu == null)
+                const SizedBox.square(dimension: 36)
+              else
+                Builder(
+                  builder: (context) => RoundIconButton(
+                    tooltip: context.l10n.commonMore,
+                    size: 36,
+                    iconSize: 15,
+                    icon: TablerIcons.dots,
+                    background: Colors.transparent,
+                    foreground: EncoreColors.textMuted,
+                    onTap: () => onMenu!(rectOf(context)),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -167,7 +173,7 @@ class ScoreListRow extends StatelessWidget {
       size: TextSize.body,
       weight: FontWeight.w600,
       color: tinted
-          ? EncoreColors.amber
+          ? EncoreColors.here
           : played
           ? EncoreColors.textTertiary
           : null,

@@ -20,7 +20,7 @@ DropRow dropCreate(String value) =>
 
 /// The list under a values field while typing on a desktop: [rows], the
 /// [highlighted] pickable one (counting pickable rows only) marked, the
-/// part matching [query] in amber. Tapping a row picks it.
+/// part matching [query] lit. Tapping a row picks it.
 class ValuesDropdown extends StatelessWidget {
   const ValuesDropdown({
     required this.rows,
@@ -121,7 +121,7 @@ class ValuesDropdown extends StatelessWidget {
   }
 }
 
-/// [value] with the part matching [query] in amber.
+/// [value] with the part matching [query] lit.
 class MatchText extends StatelessWidget {
   const MatchText(this.value, this.query, {this.size = 13.5, super.key});
 
@@ -154,10 +154,8 @@ class MatchText extends StatelessWidget {
           TextSpan(text: value.substring(0, start)),
           TextSpan(
             text: value.substring(start, end),
-            style: style.copyWith(
-              color: EncoreColors.amber,
-              fontWeight: FontWeight.w600,
-            ),
+            style: EncoreColors.matchStyle(style)
+                .copyWith(fontWeight: FontWeight.w600),
           ),
           TextSpan(text: value.substring(end)),
         ],

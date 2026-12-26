@@ -63,7 +63,7 @@ class SetlistFolderRow extends StatelessWidget {
               AppIcon(
                 open ? TablerIcons.folder_open : TablerIcons.folder,
                 size: 16,
-                color: EncoreColors.amber,
+                color: EncoreColors.textSecondary,
               ),
               const SizedBox(width: 10),
               Expanded(child: _text(l10n)),

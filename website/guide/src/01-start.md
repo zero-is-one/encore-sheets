@@ -22,6 +22,8 @@ The controls sit over the music and hide while you read. Tap the middle of the p
 
 **More** opens the **Tools** menu. Where this guide says **Tools** ›, start there. **Settings** is the last row of the list, under **App**, and how your backups stand is at the bottom. When the list is longer than the screen, scroll it or tap **More tools** to see the rest.
 
+The colors mean the same everywhere. **Amber** is something you can press, or that is on or chosen. **White** with a bar at the edge is what you have open. **Violet** is a setlist. **Orange** is something to look at, **red** is a failure or a delete, and **green** means all is well.
+
 ### Make it yours
 
 - In **Tools**, tap **Edit pins** (the grid with a plus, beside ✕) to choose the tools pinned to the top of the menu, three to a row. While editing, tap a tool to pin or unpin it, tap a pin's ✕ to unpin it, and drag a pin to a new place. Tap **Done** when you're finished.

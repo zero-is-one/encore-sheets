@@ -311,7 +311,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
         style: EncoreText.sans(
           size: TextSize.body,
           weight: FontWeight.w600,
-          color: EncoreColors.amber,
+          color: EncoreColors.textSecondary,
         ),
       ),
     ),

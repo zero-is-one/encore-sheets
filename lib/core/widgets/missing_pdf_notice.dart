@@ -35,7 +35,7 @@ class MissingPdfNotice extends StatelessWidget {
                   const AppIcon(
                     TablerIcons.file_alert,
                     size: 40,
-                    color: EncoreColors.amber,
+                    color: EncoreColors.attention,
                   ),
                   Text(
                     l10n.scorePdfMissingTitle(score.title),

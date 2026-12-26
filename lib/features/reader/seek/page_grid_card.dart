@@ -207,7 +207,7 @@ class _PageTile extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                           color: current
-                              ? EncoreColors.amber
+                              ? EncoreColors.here
                               : EncoreColors.border,
                           width: current ? 3 : 1,
                         ),
@@ -249,8 +249,10 @@ class _PageTile extends StatelessWidget {
                       : title != null
                       ? FontWeight.w600
                       : FontWeight.w500,
-                  color: current || title != null
-                      ? EncoreColors.amber
+                  color: current
+                      ? EncoreColors.here
+                      : title != null
+                      ? EncoreColors.setlist
                       : EncoreColors.textTertiary,
                 ),
               ),

@@ -143,7 +143,7 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
                   const AppIcon(
                     TablerIcons.file_alert,
                     size: 40,
-                    color: EncoreColors.amber,
+                    color: EncoreColors.attention,
                   ),
                   Text(
                     l10n.scorePdfWontOpenTitle(widget.score.title),
