@@ -129,16 +129,14 @@ void main() {
     addTearDown(() {
       ScoreMarks.forget(1);
       UnsavedWork.savers.clear();
+      UnsavedWork.closers.clear();
     });
     final typed = ScoreMarks.of(1)..noteDraft = 'Not added yet';
-    void shown() {}
-    typed.addListener(shown);
-    addTearDown(() => typed.removeListener(shown));
     await restore.start(cloud, copy);
-    typed.zoomed();
+    expect(typed.notes.single.text, 'Not added yet');
+    typed.noteDraft = 'Typed since';
     await UnsavedWork.saveAll();
-    expect(AppStorage.read('marks/1'), isNull);
-    expect(ScoreMarks.of(1).noteDraft, isEmpty);
+    expect(AppStorage.read('marks/1')?['notes'], isNull);
     for (var i = 0; i < 300 && restore.active; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }

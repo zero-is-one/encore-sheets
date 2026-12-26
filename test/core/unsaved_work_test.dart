@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:encore_sheets/core/storage/save_trouble.dart';
 import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/core/widgets/close_unsaved.dart';
+import 'package:encore_sheets/core/widgets/values/values_field.dart';
+import 'package:encore_sheets/features/reader/score_details/saved_field.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/localized_app.dart';
 
@@ -33,6 +36,48 @@ void main() {
     expect(await UnsavedWork.save(), isFalse);
     expect(saved, 3);
   });
+
+  for (final (what, does) in [
+    ('closing the app', UnsavedWork.closing),
+    ('a link', () async => await UnsavedWork.save() ?? true),
+  ]) {
+    testWidgets('$what saves what is being typed first', (tester) async {
+      GoogleFonts.config.allowRuntimeFetching = false;
+      final heard = <Object>[];
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                SavedField(initial: 'Bach', onSave: heard.add),
+                ValuesField(
+                  label: 'Tags',
+                  counts: const {},
+                  vocab: const {},
+                  touch: false,
+                  onChanged: (v) => heard.add(v.keys.single),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      UnsavedWork.savers.add(() {
+        heard.add('savers');
+        return null;
+      });
+      await tester.enterText(find.byType(TextField), 'J. S. Bach');
+      expect(await does(), isTrue);
+      expect(heard, ['J. S. Bach', 'savers']);
+
+      heard.clear();
+      await tester.tap(find.text('Add').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Recital');
+      expect(await does(), isTrue);
+      expect(heard, ['Recital', 'savers']);
+    });
+  }
 
   testWidgets('closing the app asks about what is half done, the rest saved, '
       'and closes once it may go', (tester) async {

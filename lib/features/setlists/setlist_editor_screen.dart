@@ -102,7 +102,7 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
         if (_save()) unawaited(AppStorage.flush());
       },
     );
-    UnsavedWork.savers.add(_saveNow);
+    UnsavedWork.screens.add(_saveNow);
     // What it opened with, before anything can change it.
     _before;
   }
@@ -115,7 +115,7 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
 
   @override
   void dispose() {
-    UnsavedWork.savers.remove(_saveNow);
+    UnsavedWork.screens.remove(_saveNow);
     _lifecycle.dispose();
     // Taken away without being closed (a link, a tap on the home screen
     // widget): saved once the widgets are gone, since what shows setlists

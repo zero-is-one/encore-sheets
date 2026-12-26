@@ -76,7 +76,7 @@ void main() {
           );
         case 'closing':
           // The app is about to close.
-          expect(UnsavedWork.save(), isNull);
+          expect(await UnsavedWork.save(), isNull);
           expect(saved(l.id).name, 'Renamed');
         case 'hidden':
           for (final s in [

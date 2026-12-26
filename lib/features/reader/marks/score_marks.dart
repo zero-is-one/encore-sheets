@@ -66,6 +66,9 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
     if (!UnsavedWork.savers.contains(saveWaiting)) {
       UnsavedWork.savers.add(saveWaiting);
     }
+    if (!UnsavedWork.closers.contains(_keepDrafts)) {
+      UnsavedWork.closers.add(_keepDrafts);
+    }
     final json = AppStorage.read('marks/$id');
     final m = marksFromJson(id, json ?? const {})..saved = json;
     onRead?.call(m);
@@ -82,9 +85,19 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
     return null;
   }
 
+  static Future<void>? _keepDrafts() {
+    for (final m in loaded) {
+      m.keepDraft();
+    }
+    return null;
+  }
+
   /// Another library is about to take this one's place: what's typed goes
   /// with this one. The marks themselves go with [clearCache].
-  static void keepTyped() => saveWaiting();
+  static void keepTyped() {
+    saveWaiting();
+    _keepDrafts();
+  }
 
   /// The marks loaded so far.
   static List<ScoreMarks> get loaded => [..._all.values];
@@ -189,6 +202,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
     cutting = null;
     final to = newPages(order);
     ScoreNotes.followPages(notes, to);
+    draftPage = to[draftPage];
     for (final of in [zooms, landscapeZooms]) {
       final now = {for (final e in of.entries) ?to[e.key]: e.value};
       of

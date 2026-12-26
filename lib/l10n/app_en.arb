@@ -10924,7 +10924,7 @@
   },
   "draftContinueTitle": "Continue where you left off?",
   "@draftContinueTitle": {
-    "description": "Title of the question asked when a screen opens and its last work (photos scanned) was never saved, because the system ended the app."
+    "description": "Title of the question asked when a screen opens and its last work (photos scanned, pages rearranged) was never saved, because the system ended the app."
   },
   "draftContinue": "Continue",
   "@draftContinue": {
