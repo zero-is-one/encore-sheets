@@ -191,11 +191,13 @@ mixin ScoreNotes on ChangeNotifier {
   }
 
   /// Moves the notes along with their pages ([to]: new page by old one);
-  /// those on deleted pages go.
+  /// those on deleted pages go, but for one still being typed ([draftPage]),
+  /// which is about the whole score then.
   @protected
   void remapNotes(Map<int, int> to) {
     notes.removeWhere((n) => n.page != null && to[n.page] == null);
     followPages(notes, to);
+    draftPage = to[draftPage];
   }
 
   /// As [remapNotes], for [notes] that hold what isn't saved yet: one on a

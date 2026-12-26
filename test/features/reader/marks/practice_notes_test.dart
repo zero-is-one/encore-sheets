@@ -49,6 +49,19 @@ void main() {
     expect(shown(m), [('Stays', 2), ('Moved', 0), ('Score', null)]);
   });
 
+  test('a note being typed follows its page', () {
+    final m = ScoreMarks.of(id)
+      ..noteDraft = 'Typed'
+      ..draftPage = 2
+      ..remapPages([2, null, 0]);
+    expect(m.draftPage, 0);
+    // Its page is deleted.
+    m
+      ..remapPages([1, 2])
+      ..keepDraft();
+    expect(shown(m), [('Typed', null)]);
+  });
+
   test('a piece made from a bookmark takes only its pages’ notes', () {
     final m = ScoreMarks.of(id)
       ..bookmarks.clear()
