@@ -40,6 +40,24 @@ class _Book extends ImportJob {
   ], total: 1);
 }
 
+/// A file that takes a while to read: [_reading] is called in between.
+class _SlowFile extends XFile {
+  _SlowFile(this._file, this._reading) : super(_file.path);
+
+  final XFile _file;
+  final void Function() _reading;
+
+  @override
+  String get name => _file.name;
+
+  @override
+  Future<Uint8List> readAsBytes() async {
+    final bytes = await _file.readAsBytes();
+    _reading();
+    return bytes;
+  }
+}
+
 /// An ABC book some of whose tunes can't be added.
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -174,6 +192,21 @@ void main() {
       expect(again.added, isEmpty);
       expect(library.scores, hasLength(count + 3));
       expect(titles(named('Next concert')), order);
+
+      // Stopped while its second file, here already, was read.
+      late final ImportJob stopped;
+      stopped = ImportJob(
+        [
+          file(all.first),
+          ImportUnit(ImportKind.notation, [
+            _SlowFile(file(all[1]).files.single, () => stopped.cancel()),
+          ]),
+        ],
+        const ImportOptions(groups: ImportGroups(newSetlists: ['Stopped'])),
+        library: library,
+      );
+      expect((await stopped.run()).cancelled, isTrue);
+      expect(titles(named('Stopped')), ['One']);
     },
   );
 

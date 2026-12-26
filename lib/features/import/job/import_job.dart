@@ -110,7 +110,11 @@ class ImportJob {
         );
         continue;
       }
-      if (_cancelled && outcome.scores.isEmpty && outcome.added) break;
+      if (_cancelled && outcome.scores.isEmpty && outcome.added) {
+        // Nor does what the library has of it already go in the setlists.
+        _standsFor.remove(unit);
+        break;
+      }
       outcomes.add(outcome);
     }
     if (library.isReplaced) {
@@ -185,6 +189,7 @@ class ImportJob {
           : null;
       had == null ? fresh.add(r) : standsFor[i] = had.id;
     }
+    if (_cancelled) return ImportOutcome(unit.name);
     if (fresh.isEmpty) throw const ImportFailure(ImportProblem.duplicate);
     final scores = <Score>[];
     final tunes = {...before};
