@@ -74,6 +74,11 @@ class ReaderTopBar extends StatelessWidget {
   static const _buttonWidth = 48.0;
   static const _narrowWidth = 44.0;
 
+  /// Space between the title and the buttons on each side, and in a bar with
+  /// narrow buttons, where the title needs the room.
+  static const _titleGap = 16.0;
+  static const _narrowTitleGap = 8.0;
+
   /// Below this share of width a side can't hold four buttons (plus slack):
   /// Search and Import fold into the More menu.
   static const _fourButtons = 4 * _narrowWidth + 4;
@@ -121,8 +126,9 @@ class ReaderTopBar extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: _padding),
                     child: LayoutBuilder(
                       builder: (context, box) {
-                        final width =
-                            box.maxWidth * _sideShare < 4 * _buttonWidth
+                        final narrow =
+                            box.maxWidth * _sideShare < 4 * _buttonWidth;
+                        final width = narrow
                             // Never folded without a score: all eight fit.
                             ? math.min(_narrowWidth, box.maxWidth / 8)
                             : _buttonWidth;
@@ -147,21 +153,28 @@ class ReaderTopBar extends StatelessWidget {
                             ),
                             // The title is centered in what's left.
                             Expanded(
-                              child: Center(
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: 420,
-                                  ),
-                                  child: switch (score) {
-                                    final score? => ReaderTitleBlock(
-                                      score: score,
-                                      setlist: setlist,
-                                      setlistSlot: setlistSlot,
-                                      openPop: openPop,
-                                      onPop: onPop,
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: narrow
+                                      ? _narrowTitleGap
+                                      : _titleGap,
+                                ),
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 420,
                                     ),
-                                    null => const SizedBox.shrink(),
-                                  },
+                                    child: switch (score) {
+                                      final score? => ReaderTitleBlock(
+                                        score: score,
+                                        setlist: setlist,
+                                        setlistSlot: setlistSlot,
+                                        openPop: openPop,
+                                        onPop: onPop,
+                                      ),
+                                      null => const SizedBox.shrink(),
+                                    },
+                                  ),
                                 ),
                               ),
                             ),
