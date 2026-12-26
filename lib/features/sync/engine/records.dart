@@ -313,6 +313,15 @@ RowChanges landing(
               existsItem: recordsFromJson(row)![existsItem]!,
             }),
           },
+    for (final MapEntry(key: uid, value: at) in plan.deleted.entries)
+      if (now.goneScores.containsKey(uid))
+        scoreKey(uid): {
+          ...?rows[scoreKey(uid)],
+          ...recordsToJson({
+            ...?recordsFromJson(rows[scoreKey(uid)]),
+            existsItem: ItemRecord(fp: '', at: millisOf(at)),
+          }),
+        },
   };
   final touched = {
     for (final op in plan.ops)

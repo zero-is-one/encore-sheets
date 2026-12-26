@@ -237,6 +237,9 @@ void applyToSnapshot(Snapshot s, SidePlan plan) {
         goneOf(s, kind)[uid] = at;
     }
   }
+  for (final MapEntry(key: uid, value: at) in plan.deleted.entries) {
+    if (s.goneScores.containsKey(uid)) s.goneScores[uid] = at;
+  }
   for (final MapEntry(:key, :value) in plan.records.entries) {
     final uid = key.substring(key.indexOf('/') + 1);
     if (key == scoreKey(uid)) {

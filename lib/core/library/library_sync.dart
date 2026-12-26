@@ -72,6 +72,25 @@ extension LibrarySync on Library {
     ));
   }
 
+  /// The scores in the Trash or erased (by uid) count as deleted at
+  /// [dates]. The days they stay in the Trash don't change.
+  void redateDeleted(Map<String, DateTime> dates) {
+    if (dates.isEmpty) return;
+    for (final (i, t) in _trash.indexed.toList()) {
+      final at = dates[t.score.uid];
+      if (at == null) continue;
+      _trash[i] = (
+        score: t.score,
+        deletedAt: at.toLocal(),
+        arrivedAt: _laterOf(t.deletedAt, t.arrivedAt),
+      );
+    }
+    for (final MapEntry(key: uid, value: at) in dates.entries) {
+      if (_goneScores.containsKey(uid)) _goneScores[uid] = at.toLocal();
+    }
+    _changed();
+  }
+
   /// Puts [l] in the library by uid, keeping the local id of the one it
   /// replaces, or of the one it brings back from the Trash (a new one gets
   /// a new id). [recoveredAt]: see [LibrarySetlistTrash.recoveredSetlists].

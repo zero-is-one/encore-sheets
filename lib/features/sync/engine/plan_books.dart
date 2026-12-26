@@ -85,6 +85,7 @@ extension on Planner {
       _log(SyncEventKind.comparing, name: of(uid).title);
       if (!of(uid).isItem) _book(uid, pieces.remove(uid) ?? const []);
     }
+    _deletedByThemselves();
     // Listed by title all the same, a book before its pieces.
     final place = {for (final (i, uid) in uids.indexed) uid: i};
     int placeOf(SyncOp o) => switch (o) {
@@ -97,6 +98,27 @@ extension on Planner {
         plan.of(side).ops,
         compare: (a, b) => placeOf(a).compareTo(placeOf(b)),
       );
+    }
+  }
+
+  /// A piece both sides deleted, one by itself and the other with its book,
+  /// was deleted by itself: it stays that if the book comes back.
+  void _deletedByThemselves() {
+    if (_source != null || !options.delete) return;
+    final trashed = {...there.trashed, ...here.trashed};
+    for (final uid in here.goneScores.keys) {
+      final parent = trashed[uid]?.parent ?? '';
+      if (parent.isEmpty || !there.goneScores.containsKey(uid)) continue;
+      bool itself(SyncSide side) =>
+          _snap(side).goneScores[uid] != _snap(side).goneScores[parent];
+      for (final side in SyncSide.values) {
+        if (!itself(side.other) || itself(side) || !writable(side)) continue;
+        final at = _snap(side.other).goneScores[uid]!;
+        final last = {...?_snap(side).trashed[uid]?.records}
+          ..remove(existsItem);
+        // Not if it was changed since.
+        if (latestOf(last) < millisOf(at)) plan.of(side).deleted[uid] = at;
+      }
     }
   }
 

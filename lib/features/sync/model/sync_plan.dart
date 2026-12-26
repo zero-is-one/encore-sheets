@@ -213,6 +213,10 @@ class SidePlan {
     ..records.addAll({
       for (final e in ((j['records'] as Map?) ?? const {}).entries)
         e.key as String: ?recordsFromJson(e.value),
+    })
+    ..deleted.addAll({
+      for (final e in ((j['deleted'] as Map?) ?? const {}).entries)
+        e.key as String: ?DateTime.tryParse('${e.value}')?.toUtc(),
     });
 
   final List<SyncOp> ops = [];
@@ -230,6 +234,10 @@ class SidePlan {
   /// The records it has after this, of all that has others than before (by
   /// `scoreKey` or `groupKey`).
   final Map<String, Records> records = {};
+
+  /// When pieces (by uid) it only has as deleted with their book were
+  /// deleted by themselves: no change the user sees.
+  final Map<String, DateTime> deleted = {};
 
   bool get isEmpty => ops.isEmpty;
 
@@ -280,6 +288,10 @@ class SidePlan {
     'stamps': stamps,
     'layers': layers,
     'records': {for (final e in records.entries) e.key: recordsToJson(e.value)},
+    if (deleted.isNotEmpty)
+      'deleted': {
+        for (final e in deleted.entries) e.key: e.value.toIso8601String(),
+      },
   };
 }
 

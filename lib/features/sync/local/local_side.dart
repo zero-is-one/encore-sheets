@@ -13,6 +13,7 @@ import '../run/sync_peer.dart' show SyncCancelled, SyncConflict;
 import 'fingerprints.dart';
 import 'library_snapshot.dart';
 import 'score_sections.dart';
+import 'section_stamper.dart';
 import 'setlist_removals.dart';
 import 'stamp_sync.dart';
 import 'still_fits.dart';
@@ -119,7 +120,9 @@ class LocalSide {
   /// were made here: for what's as planned.
   Future<void> land(SidePlan plan) async {
     final deletes = plan.ops.any((o) => o is TrashScore);
-    if (plan.records.isEmpty && !deletes || !isCurrent) return;
+    final dates = plan.deleted;
+    if (plan.records.isEmpty && !deletes && dates.isEmpty || !isCurrent) return;
+    SectionStamper.quietlySync(() => Library.shared.redateDeleted(dates));
     await AppStorage.flush();
     final root = AppStorage.root;
     if (root == null) return;

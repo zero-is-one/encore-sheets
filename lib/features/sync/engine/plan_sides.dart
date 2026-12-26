@@ -8,7 +8,7 @@ extension on Planner {
     if (w.own.isEmpty) return;
     if (!_stays(side, w, book, held: held)) {
       if (w.live(side)) {
-        _trash(side, w);
+        _trash(side, w, book);
       } else if (_given(side, w) && _noFile(side, w)) {
         _log(SyncEventKind.noPdf, name: w.title, uid: w.uid, side: side);
       }
@@ -143,10 +143,19 @@ extension on Planner {
         !mine.knows(theirs);
   }
 
-  void _trash(SyncSide side, _Work w) {
+  void _trash(SyncSide side, _Work w, _Work book) {
     final s = w.own[side]!.score;
     final after = dateOf(w.aliveAt(side) + 1);
-    final at = w.only == side ? w.fate.delete ?? after : after;
+    var at = w.only == side ? w.fate.delete ?? after : after;
+    // A piece deleted by itself doesn't go with its book, whenever that was.
+    if (w.only == side && w.fate.delete != null) {
+      final itself = w.goneItself[side.other];
+      if (itself != null &&
+          itself != book.goneItself[side.other] &&
+          !itself.isBefore(after)) {
+        at = itself;
+      }
+    }
     _live[side]!.remove(w.uid);
     plan
         .of(side)

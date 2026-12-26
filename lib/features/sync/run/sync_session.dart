@@ -181,13 +181,16 @@ class SyncSession extends ChangeNotifier {
   bool get _stale => AppStorage.edits != local.readAt || peer.rereadForRun;
 
   /// Whether a run may do something even with no changes in the [preview]:
-  /// import files dropped into the folder, or put right what it says of
-  /// its files.
-  bool get mayFindMore =>
-      peer.rereadForRun ||
-      (peer.outdated &&
-          !peer.readOnly &&
-          options.direction != SyncDirection.toThis);
+  /// import files dropped into the folder, put right what it says of its
+  /// files, or tell when something was deleted.
+  bool get mayFindMore => peer.rereadForRun || _tells(preview);
+
+  /// Whether the other side is written to though it has no changes in [plan].
+  bool _tells(SyncPlan? plan) =>
+      !peer.readOnly &&
+      ((plan?.there.deleted.isNotEmpty ?? false) ||
+          // The next device goes by what the folder says.
+          peer.outdated && options.direction != SyncDirection.toThis);
 
   /// Both sides were read, and a sync has nothing to do.
   bool get upToDate {
@@ -290,10 +293,7 @@ class SyncSession extends ChangeNotifier {
     final staged = await _receive(plan.here, staging);
     _check();
     File? source(String hash) => staged[hash] ?? local.file(hash);
-    if (!peer.readOnly &&
-        (!plan.there.isEmpty ||
-            // The next device goes by what the folder says.
-            peer.outdated && options.direction != SyncDirection.toThis)) {
+    if (!peer.readOnly && !plan.there.isEmpty || _tells(plan)) {
       _event(SyncEvent(SyncEventKind.applying, side: SyncSide.there));
       await peer.apply(
         plan.there,

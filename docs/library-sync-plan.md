@@ -358,6 +358,11 @@ The winner takes the other's fingerprint into `over`. The result is the same
 whichever two devices sync first. Whether a holder is there at all is an item
 too (`@`), but any item changed after the deletion keeps it.
 
+A book that comes back brings the pieces deleted along with it: those with the
+book's own date. So a piece deleted by itself keeps its date on its way to other
+devices, and where another device deleted it with its book, sync says so
+(`SidePlan.deleted`, no change the user sees).
+
 **Pages.** A PDF's pages have ids: the start of the PDF's hash and the
 index, so two devices with one PDF agree without talking. A page edit
 (turning, moving, inserting, deleting) writes the ids along
