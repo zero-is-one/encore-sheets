@@ -287,6 +287,7 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   }) async {
     final revision = _pieceRevision;
     final page = _page;
+    _awaited = null;
     setState(() => _pendingTurn = target);
     final pieces = _pieces!;
     await pieces.ensureAvailable(target.piece);
@@ -309,6 +310,7 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   }
 
   void _turn(int dir, int count) {
+    _awaited = null;
     if (_pendingTurn != null) {
       _waitingTurns.add(dir);
       return;

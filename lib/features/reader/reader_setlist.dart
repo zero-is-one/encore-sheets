@@ -213,7 +213,8 @@ mixin _SetlistPages on State<ReaderScreen>, _InFront {
   /// a page turn ran on into it, so an open popover stays open. [half]
   /// lands half-way through its last page, where its split stops a turn,
   /// with the top of the piece after it showing. [scrolled]: the scroll
-  /// view ran on into it, and its list stays where it is.
+  /// view ran on into it, and its list stays where it is. [then] runs once
+  /// it's open, which may take a while ([_openOnceReady]).
   void _openPiece(
     int index, {
     int page = 0,
@@ -223,9 +224,11 @@ mixin _SetlistPages on State<ReaderScreen>, _InFront {
     bool turn = false,
     bool half = false,
     bool scrolled = false,
+    VoidCallback? then,
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
+    _awaited = null;
     _endPopTyping();
     if (_halfDone && pieces.documentAt(index) == null) {
       unawaited(
@@ -238,6 +241,7 @@ mixin _SetlistPages on State<ReaderScreen>, _InFront {
             controls: controls,
             turn: turn,
             half: half,
+            then: then,
           ),
         ),
       );
@@ -254,11 +258,13 @@ mixin _SetlistPages on State<ReaderScreen>, _InFront {
       half: half,
       scrolled: scrolled,
     );
+    then?.call();
   }
 
   int get _page;
 
-  /// The last [_openOnceReady].
+  /// The last [_openOnceReady]; null once the reader was told to go
+  /// elsewhere, also to where it is.
   Object? _awaited;
 
   /// Runs [open], which goes to piece [index], once its PDF is open: until

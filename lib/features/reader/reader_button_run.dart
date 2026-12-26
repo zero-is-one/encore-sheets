@@ -108,10 +108,16 @@ extension _ActButtons on _ReaderScreenState {
       // Another piece of this setlist: with a Back pill, as a jump within
       // a score has.
       final from = (piece: _pieceIndex, page: _page);
-      _openPiece(i, page: at.page, direction: i > _pieceIndex ? 1 : -1);
-      if (_pieceIndex == i && from.piece != i) {
-        _showBack(from.page, piece: from.piece);
-      }
+      _openPiece(
+        i,
+        page: at.page,
+        direction: i > _pieceIndex ? 1 : -1,
+        then: () {
+          if (_pieceIndex == i && from.piece != i) {
+            _showBack(from.page, piece: from.piece);
+          }
+        },
+      );
       return;
     }
     // Run by a pedal with another screen in front: that one stays.
