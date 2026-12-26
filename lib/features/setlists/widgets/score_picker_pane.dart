@@ -26,7 +26,7 @@ import '../../reader/browse/score_index_rail.dart';
 import '../../reader/browse/score_list.dart';
 import '../../reader/browse/score_sections.dart';
 import '../setlist_editor_model.dart';
-import 'adding_line.dart';
+import 'next_score_row.dart';
 
 /// Whether a drag in any direction picks a row up (mouse). By touch, up and
 /// down scrolls the list: rows are picked up sideways or by a long press.
@@ -177,9 +177,9 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _header(l10n, scores.length, active),
-          if (!widget.beside && widget.model.entries.isNotEmpty) ...[
+          if (!widget.beside) ...[
             const SizedBox(height: 8),
-            AddingBar(model: widget.model),
+            NextScoreBar(model: widget.model),
           ],
         ],
       ),

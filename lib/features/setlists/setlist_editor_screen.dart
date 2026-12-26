@@ -25,13 +25,13 @@ export 'setlist_editor_model.dart'
 /// running order in one column. Add scores in the top bar drops down the
 /// Scores list (the Scores popover's, see [ScorePickerPane]), which stays
 /// open while scores are added. In a wide window the order slides over to
-/// stay in view, with an "Adding here" line where they go in; in a narrow
+/// stay in view, with an empty row where the next goes in; in a narrow
 /// one the dropdown covers it. A new setlist opens with it down. Label,
 /// folder and notes are in a card under the name.
 ///
 /// Rows reorder by their grips; with a row selected, Alt+↑/↓ moves it and
 /// Delete removes it (a toast offers Undo). With none selected, Alt+↑/↓
-/// moves the "Adding here" line. Esc closes the dropdown. Leaving (Back,
+/// moves the row for the next score. Esc closes the dropdown. Leaving (Back,
 /// Done, Play or Share, or a link that opens something else) saves the
 /// setlist if it was changed, and so does putting the app away.
 class SetlistEditorScreen extends StatefulWidget {

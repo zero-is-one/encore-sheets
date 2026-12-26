@@ -113,8 +113,8 @@
 .fig-item b { flex: none; width: 18px; text-align: center; color: #f5b841; font-size: 12px; }
 .fig-item > svg, .fig-here svg { flex: none; width: 18px; fill: none; stroke: #a3a5ae; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .fig-item > .fig-cover { width: 27px; border-radius: 3px; stroke: none; }
-.fig-here { position: relative; display: flex; align-items: center; gap: 6px; padding: 6px 4px; color: #f5b841; font-size: 12px; white-space: nowrap; }
-.fig-here hr { flex: 1; min-width: 8px; height: 2px; margin: 0; border: 0; border-radius: 1px; background: #f5b841; }
+.fig-here { position: relative; display: flex; align-items: center; gap: 6px; margin: 2px 0; padding: 7px 4px; border: 1px dashed rgba(245, 184, 65, .6); border-radius: 10px; background: rgba(245, 184, 65, .06); color: #f5b841; }
+.fig-here .fig-words { flex: 1; }
 .fig-here svg { stroke: #f5b841; width: 16px; }
 .fig-here .fig-pin { top: -12px; }
 .fig-block { display: block; }
@@ -749,12 +749,12 @@
 <div class="fig-art" aria-hidden="true">
 <div class="fig-app">
   <div class="fig-bar fig-low"><span class="fig-btn fig-bare"><svg viewBox="0 0 24 24"><use href="#fig-i-left"/></svg></span><div class="fig-words fig-grow">Spring Concert<small>Concerts</small></div>
-    <div class="fig-group"><span class="fig-add"><i class="fig-pin">1</i><svg viewBox="0 0 24 24"><use href="#fig-i-plus"/></svg><span class="fig-wide">Add scores</span><svg viewBox="0 0 24 24"><use href="#fig-i-down"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-share"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-start"/></svg></span><span class="fig-add fig-done"><svg viewBox="0 0 24 24"><use href="#fig-i-check"/></svg><span class="fig-wide">Done</span></span></div></div>
+    <div class="fig-group"><span class="fig-add"><i class="fig-pin">1</i><span>Hide scores</span></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-share"/></svg></span><span class="fig-btn"><svg viewBox="0 0 24 24"><use href="#fig-i-start"/></svg></span><span class="fig-add fig-done"><svg viewBox="0 0 24 24"><use href="#fig-i-check"/></svg><span class="fig-wide">Done</span></span></div></div>
   <div class="fig-panes">
     <div class="fig-order">
       <div class="fig-group fig-block"><div class="fig-item"><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg><em>1</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Evening Waltz<small>A. Marsh</small></span></div><i class="fig-pin fig-pin-start">4</i></div>
       <div class="fig-item"><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg><em>2</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Harbor Lights<small>J. Field</small></span></div>
-      <div class="fig-here"><i class="fig-pin">3</i><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg><span>Adding here</span><hr><svg viewBox="0 0 24 24"><use href="#fig-i-top"/></svg><svg viewBox="0 0 24 24"><use href="#fig-i-bottom"/></svg></div>
+      <div class="fig-here"><i class="fig-pin">3</i><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg><span class="fig-words">Next score goes here<small>Tap a score in the list, or drag one in</small></span><svg viewBox="0 0 24 24"><use href="#fig-i-top"/></svg><svg viewBox="0 0 24 24"><use href="#fig-i-bottom"/></svg></div>
       <div class="fig-item"><svg viewBox="0 0 24 24"><use href="#fig-i-grip"/></svg><em>3</em><svg class="fig-cover" viewBox="0 0 120 160"><use href="#fig-page-1" width="120" height="160"/></svg><span class="fig-words">Slow Air<small>Traditional</small></span></div>
     </div>
     <div class="fig-list"><i class="fig-pin">2</i>
@@ -769,15 +769,15 @@
 <figcaption>The setlist editor with the Scores list open</figcaption>
       </figure>
       <ol>
-        <li><strong>Add scores</strong> opens and closes the list of your scores.</li>
+        <li><strong>Add scores</strong> opens the list of your scores; <strong>Hide scores</strong> closes it.</li>
         <li>Tap a score to add it. A number shows its place in the setlist.</li>
-        <li>New scores go in at the <strong>Adding here</strong> line.</li>
+        <li>The next score goes in at the <strong>Next score goes here</strong> row.</li>
         <li>Drag a piece by the dots on its left to move it.</li>
       </ol>
       <ul>
         <li>Make a setlist from <strong>Setlists</strong> in the top bar, or with <strong>New setlist with this</strong> from a score.</li>
-        <li>The setlist editor shows the running order. Tap <strong>Add scores</strong> to drop down your scores, then tap the <strong>+</strong> in front of each one you want, or drag it sideways into the running order (in a wide enough window); tap its number to take it out again. The list stays open until you tap <strong>Add scores</strong> again.</li>
-        <li>New scores go in at the <strong>Adding here</strong> line. Drag the line, or use its two buttons to jump it to the top or bottom. In a narrow window the list covers the running order, and the same two buttons are at the top of the list.</li>
+        <li>The setlist editor shows the running order. Tap <strong>Add scores</strong> to drop down your scores, then tap the <strong>+</strong> in front of each one you want, or drag it sideways into the running order (in a wide enough window); tap its number to take it out again. The list stays open until you tap <strong>Hide scores</strong> (a cross in a narrow window).</li>
+        <li>New scores go in at the <strong>Next score goes here</strong> row. Drag the row, or use its two buttons to jump it to the top or bottom. In a narrow window the list covers the running order, so the top of the list says where the next score goes, with the same two buttons.</li>
         <li>Drag a piece by the dots on its left to move it, or use <strong>Sort</strong> to arrange them by title, least recently played or at random. Tap the line under the setlist's name for its label, folder and notes. Tap <strong>Play</strong> to start, or <strong>Done</strong> (a check mark on a phone) to close; the setlist is saved either way.</li>
         <li>To see more of a long setlist at once, tap <strong>Compact view</strong>, the button with four lines beside <strong>Sort</strong>. Each piece then takes one line, without its cover. Tap it again to go back. It applies to every setlist and stays as you left it.</li>
         <li>A piece marked <strong>Score not here yet</strong> hasn't synced to this device. It keeps its place until the score arrives.</li>
