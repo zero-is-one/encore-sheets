@@ -8,6 +8,7 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
   /// edited since it opened).
   Score get _score => Library.shared.tryById(_current.id) ?? _current;
 
+  @override
   int _page = 0;
 
   /// Half page view, half-way through a turn: the next page's top shows
