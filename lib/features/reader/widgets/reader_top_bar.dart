@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
 import '../../../core/window_mode.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
@@ -20,10 +21,11 @@ import 'toolbar_button.dart';
 /// Annotate, Bookmarks, Practice (see [PracticeButton]) and the tools menu
 /// at the right.
 ///
-/// All eight buttons look alike ([_Look]): soft pills with their names where
-/// both sides have room, else names under the icons, else (phones, narrow
-/// windows) 40×40 icons with tooltips. The bar is as tall with each. The button whose popover is open turns amber. Sliding
-/// a finger across the library buttons opens each one's popover in turn.
+/// All eight buttons are the same size and look the same in portrait and
+/// landscape: names under the icons ([ToolbarStack]), or on phones and in
+/// narrow windows 40×40 icons with tooltips. The bar is as tall with each.
+/// The button whose popover is open turns amber. Sliding a finger across the
+/// library buttons opens each one's popover in turn.
 /// Too narrow for four icons a side ([folds]), Search and Import move into
 /// the More menu.
 ///
@@ -73,11 +75,15 @@ class ReaderTopBar extends StatelessWidget {
   /// Phones, whose screens are less than this across, keep plain icons.
   static const _tablet = 600.0;
 
-  /// Gap between buttons: wider between pills, tighter between icons so
-  /// four 40px icons fit a side of the narrowest bar.
-  static const _pillGap = 6.0;
+  /// No phone on its side is this wide, so a window that is has names,
+  /// however short.
+  static const _wide = 1200.0;
+
+  /// The least room named buttons leave the title.
+  static const _minTitle = 120.0;
+
+  /// Gap between icons, tight so four fit a side of the narrowest bar.
   static const _iconGap = 4.0;
-  static const _stackGap = 2.0;
 
   /// Below this share of width a side can't hold four 40px icons (plus
   /// slack): Search and Import fold into the More menu, and each side
@@ -128,17 +134,13 @@ class ReaderTopBar extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: _padding),
                     child: LayoutBuilder(
                       builder: (context, box) {
-                        final side =
-                            box.maxWidth *
-                            _sideFlex /
-                            (2 * _sideFlex + _titleFlex);
-                        final look = _lookFor(context, side);
+                        final stack = _stackFor(context, box.maxWidth);
                         // The empty library keeps Import: it points there.
                         final fold = score != null && _foldsAt(box.maxWidth);
-                        // Folded, a side is as wide as its buttons.
-                        Widget share(Widget side) => fold
-                            ? side
-                            : Expanded(flex: _sideFlex, child: side);
+                        // Named or folded, a side is as wide as its buttons.
+                        final fit = fold || stack != null;
+                        Widget share(Widget side) =>
+                            fit ? side : Expanded(flex: _sideFlex, child: side);
                         return Row(
                           children: [
                             share(
@@ -156,9 +158,9 @@ class ReaderTopBar extends StatelessWidget {
                                   }
                                 },
                                 child: _side(
-                                  _places(context, look, fold: fold),
-                                  look,
-                                  fit: fold,
+                                  _places(context, stack, fold: fold),
+                                  named: stack != null,
+                                  fit: fit,
                                 ),
                               ),
                             ),
@@ -186,10 +188,10 @@ class ReaderTopBar extends StatelessWidget {
                             ),
                             share(
                               _side(
-                                _tools(context, look),
-                                look,
+                                _tools(context, stack),
+                                named: stack != null,
                                 end: true,
-                                fit: fold,
+                                fit: fit,
                               ),
                             ),
                           ],
@@ -206,62 +208,58 @@ class ReaderTopBar extends StatelessWidget {
     );
   }
 
-  /// The fullest look with which both sides fit their four buttons in
-  /// [side] px.
-  _Look _lookFor(BuildContext context, double side) {
-    final l10n = context.l10n;
-    final key = (
-      l10n,
-      Directionality.of(context),
-      MediaQuery.textScalerOf(context),
+  /// The size every button takes with its name under its icon, in a bar
+  /// [width] px wide: as wide as the longest name needs. Null when the names
+  /// don't fit, or on a phone.
+  ToolbarStackSize? _stackFor(BuildContext context, double width) {
+    final screen = MediaQuery.sizeOf(context);
+    if (screen.shortestSide < _tablet && screen.width < _wide) return null;
+    final most = (width - _minTitle) / 8;
+    if (most < ToolbarStack.minWidth) return null;
+    final name = _longestName(context);
+    // Names grow with the device's text size only as far as they fit.
+    final wanted = math.min(
+      MediaQuery.textScalerOf(context).scale(TextSize.caption) /
+          TextSize.caption,
+      ToolbarStack.maxTextScale,
     );
-    final cached = _labelWidths[context];
-    final _LookWidths widths;
-    if (cached != null && cached.key == key) {
-      widths = cached;
-    } else {
-      final sides = [
-        [
-          l10n.toolbarScores,
-          l10n.toolbarSetlists,
-          l10n.commonSearch,
-          l10n.browseImport,
-        ],
-        [
-          l10n.toolsAnnotate,
-          l10n.toolbarBookmarks,
-          l10n.toolsGroupPractice,
-          l10n.commonMore,
-        ],
-      ];
-      double widest(
-        double Function(BuildContext, String) width,
-        double gap,
-        double slack,
-      ) => [
-        for (final names in sides)
-          names.fold(0.0, (sum, n) => sum + width(context, n)) +
-              gap * (names.length - 1) +
-              slack,
-      ].reduce(math.max);
-      widths = _labelWidths[context] = (
-        key: key,
-        // Slack for glyph advances wider than nominal.
-        pills: widest(toolbarPillWidth, _pillGap, 8),
-        // These are set to the width measured.
-        stacked: widest(toolbarStackWidth, _stackGap, 0),
-      );
-    }
-    if (side >= widths.pills) return _Look.pills;
-    return side >= widths.stacked &&
-            MediaQuery.sizeOf(context).shortestSide >= _tablet
-        ? _Look.stacked
-        : _Look.icons;
+    final scale = math.min(wanted, (most - 2 * ToolbarStack.padding) / name);
+    if (scale < math.min(wanted, 1)) return null;
+    return (
+      width: math.max(
+        ToolbarStack.minWidth,
+        name * scale + 2 * ToolbarStack.padding,
+      ),
+      textScale: scale,
+    );
   }
 
-  // The layout element survives piece changes. Measure its eight labels
-  // again only when the text or its metrics change.
-  static final _labelWidths = Expando<_LookWidths>();
+  /// Width of the longest of the eight names, at normal text size.
+  static double _longestName(BuildContext context) {
+    final l10n = context.l10n;
+    final key = (l10n, Directionality.of(context));
+    final cached = _nameWidths[context];
+    if (cached != null && cached.key == key) return cached.width;
+    final width =
+        [
+              l10n.toolbarScores,
+              l10n.toolbarSetlists,
+              l10n.commonSearch,
+              l10n.browseImport,
+              l10n.toolsAnnotate,
+              l10n.toolbarBookmarks,
+              l10n.toolsGroupPractice,
+              l10n.commonMore,
+            ]
+            .map((n) => toolbarTextWidth(context, n, toolbarStackStyle))
+            .reduce(math.max);
+    _nameWidths[context] = (key: key, width: width);
+    return width;
+  }
+
+  // The layout element survives piece changes. Measure the eight names
+  // again only when the text changes.
+  static final _nameWidths = Expando<({Object key, double width})>();
 
   /// [button] as it shows without a score: dimmed and inert.
   Widget _needsScore(Widget button) => score == null
@@ -270,24 +268,24 @@ class ReaderTopBar extends StatelessWidget {
 
   /// One side's buttons; [fit]: only as wide as they are.
   Widget _side(
-    List<Widget> buttons,
-    _Look look, {
+    List<Widget> buttons, {
+    required bool named,
     bool end = false,
     bool fit = false,
   }) => Row(
     mainAxisSize: fit ? MainAxisSize.min : MainAxisSize.max,
     mainAxisAlignment: end ? MainAxisAlignment.end : MainAxisAlignment.start,
-    spacing: switch (look) {
-      _Look.pills => _pillGap,
-      _Look.stacked => _stackGap,
-      _Look.icons => _iconGap,
-    },
+    spacing: named ? 0 : _iconGap,
     children: buttons,
   );
 
   /// The library: Scores, Setlists, Search and Import, all alike. When the
   /// bar is too narrow ([fold]), Search and Import live in the More menu.
-  List<Widget> _places(BuildContext context, _Look look, {required bool fold}) {
+  List<Widget> _places(
+    BuildContext context,
+    ToolbarStackSize? stack, {
+    required bool fold,
+  }) {
     final l10n = context.l10n;
     Widget button(IconData icon, String name, ReaderPop pop) =>
         DragOpenTarget<ReaderPop>(
@@ -295,8 +293,8 @@ class ReaderTopBar extends StatelessWidget {
           child: ToolbarButton(
             icon: icon,
             tooltip: name,
-            label: look.named ? name : null,
-            stacked: look == _Look.stacked,
+            label: stack != null ? name : null,
+            stack: stack,
             filled: true,
             instant: true,
             active: openPop == pop,
@@ -325,17 +323,17 @@ class ReaderTopBar extends StatelessWidget {
   }
 
   /// This score: Annotate, Bookmarks, Practice and the tools menu.
-  List<Widget> _tools(BuildContext context, _Look look) {
+  List<Widget> _tools(BuildContext context, ToolbarStackSize? stack) {
     final l10n = context.l10n;
-    final stacked = look == _Look.stacked;
+    final named = stack != null;
     final buttons = [
       // A score window shows the markings but doesn't edit them.
       if (!WindowMode.scoreWindow)
         ToolbarButton(
           icon: TablerIcons.brush,
           tooltip: l10n.toolsAnnotate,
-          label: look.named ? l10n.toolsAnnotate : null,
-          stacked: stacked,
+          label: named ? l10n.toolsAnnotate : null,
+          stack: stack,
           filled: true,
           instant: true,
           onTap: onAnnotate,
@@ -343,8 +341,8 @@ class ReaderTopBar extends StatelessWidget {
       ToolbarButton(
         icon: TablerIcons.bookmark,
         tooltip: l10n.toolbarBookmarks,
-        label: look.named ? l10n.toolbarBookmarks : null,
-        stacked: stacked,
+        label: named ? l10n.toolbarBookmarks : null,
+        stack: stack,
         filled: true,
         instant: true,
         active: openPop == ReaderPop.bookmarks,
@@ -353,8 +351,7 @@ class ReaderTopBar extends StatelessWidget {
       PracticeButton(
         metronome: metronome,
         tools: tools,
-        label: look.named ? l10n.toolsGroupPractice : null,
-        stacked: stacked,
+        stack: stack,
         filled: true,
         active: openPop == ReaderPop.practice,
         onTap: () => onPop(ReaderPop.practice),
@@ -362,8 +359,8 @@ class ReaderTopBar extends StatelessWidget {
       ToolbarButton(
         icon: TablerIcons.tools,
         tooltip: l10n.commonMore,
-        label: look.named ? l10n.commonMore : null,
-        stacked: stacked,
+        label: named ? l10n.commonMore : null,
+        stack: stack,
         filled: true,
         instant: true,
         active: openPop == ReaderPop.tools,
@@ -373,20 +370,3 @@ class ReaderTopBar extends StatelessWidget {
     return [for (final b in buttons) _needsScore(b)];
   }
 }
-
-/// How the bar's buttons are drawn, fullest first.
-enum _Look {
-  /// Name beside the icon.
-  pills,
-
-  /// Name under the icon.
-  stacked,
-
-  /// No name.
-  icons;
-
-  bool get named => this != icons;
-}
-
-/// The width a side needs for each named [_Look], as measured for [key].
-typedef _LookWidths = ({Object key, double pills, double stacked});

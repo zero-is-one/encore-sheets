@@ -44,18 +44,16 @@ typedef _Face = ({
 /// - track: its icon, with a dot while it plays.
 /// Opening the popover goes to the tool shown.
 ///
-/// With a [label] it is a pill ("Practice"); a reading then takes the
-/// label's place, sized so nothing beside it moves. [stacked], the label sits
-/// under the icon and a reading takes the icon's place. Without one it keeps
-/// the 40×40 footprint of the other icon buttons.
+/// With a [stack] size its name ("Practice") sits under the icon, and a
+/// reading takes the icon's place. Without one it keeps the 40×40 footprint
+/// of the other icon buttons.
 class PracticeButton extends StatelessWidget {
   const PracticeButton({
     required this.metronome,
     required this.active,
     required this.onTap,
     this.tools,
-    this.label,
-    this.stacked = false,
+    this.stack,
     this.filled = false,
     super.key,
   });
@@ -70,14 +68,11 @@ class PracticeButton extends StatelessWidget {
   final bool active;
   final VoidCallback onTap;
 
-  /// Shown on a pill when the bar has room.
-  final String? label;
+  /// Shows the name under the icon, at this size (see [ToolbarButton.stack]).
+  final ToolbarStackSize? stack;
 
-  /// Puts [label] under the icon (see [ToolbarButton.stacked]).
-  final bool stacked;
-
-  /// Wears the soft fill of a place pill, labeled or not, to match the
-  /// buttons beside it (see [ToolbarButton.filled]).
+  /// Wears the soft fill of the icon buttons beside it (see
+  /// [ToolbarButton.filled]).
   final bool filled;
 
   static const size = 40.0;
@@ -90,31 +85,19 @@ class PracticeButton extends StatelessWidget {
         final face = _face(context.l10n);
         // Every running face has its own colour.
         final lit = face.color != _idle;
-        final text = label;
+        final stack = this.stack;
         return Tooltip(
           message: face.tooltip,
-          child: text != null && stacked
+          child: stack != null
               ? ToolbarStack(
+                  size: stack,
                   active: active,
                   lit: lit,
-                  instant: true,
                   onTap: _open,
                   leading: face.text != null
                       ? _stackedReading(face)
                       : _icon(face, active: active),
-                  label: text,
-                )
-              : text != null
-              ? ToolbarPill(
-                  active: active,
-                  lit: lit,
-                  kind: filled ? ToolbarKind.place : ToolbarKind.action,
-                  instant: true,
-                  onTap: _open,
-                  leading: face.text != null
-                      ? _mark(face.mark, 6)
-                      : _icon(face, active: active),
-                  label: _label(text, face, lit: lit),
+                  label: context.l10n.toolsGroupPractice,
                 )
               : SizedBox.square(
                   dimension: size,
@@ -210,7 +193,7 @@ class PracticeButton extends StatelessWidget {
   Widget _icon(_Face face, {required bool active}) {
     final glyph = AppIcon(
       face.icon,
-      size: 16 * toolbarIconScale,
+      size: stack != null ? ToolbarStack.iconSize : 16 * toolbarIconScale,
       color: active && face.color == _idle ? EncoreColors.amber : face.color,
     );
     return switch (face.mark) {
@@ -254,7 +237,7 @@ class PracticeButton extends StatelessWidget {
         face.text!,
         maxLines: 1,
         style: EncoreText.sans(
-          size: TextSize.callout,
+          size: TextSize.title,
           weight: FontWeight.w600,
           height: 1,
           color: face.color,
@@ -263,35 +246,6 @@ class PracticeButton extends StatelessWidget {
       PositionedDirectional(top: -2, end: -7, child: _mark(face.mark, 5)),
     ],
   );
-
-  /// The pill's text: [text], or the reading over it while a tool runs.
-  Widget _label(String text, _Face face, {required bool lit}) {
-    final reading = face.text;
-    return Stack(
-      alignment: AlignmentDirectional.centerStart,
-      children: [
-        // Holds the label's width while the reading shows.
-        Opacity(
-          opacity: reading != null ? 0 : 1,
-          child: Text(
-            text,
-            style: toolbarLabelStyle.copyWith(
-              color: toolbarForeground(active: active, lit: lit),
-            ),
-          ),
-        ),
-        if (reading != null)
-          Text(
-            reading,
-            maxLines: 1,
-            style: toolbarLabelStyle.copyWith(
-              fontWeight: FontWeight.w600,
-              color: face.color,
-            ),
-          ),
-      ],
-    );
-  }
 
   Widget _mark(_Mark mark, double size) => switch (mark) {
     _Mark.beat => BeatDot(metronome: metronome, size: size),

@@ -55,7 +55,7 @@ class ReaderTitleBlock extends StatelessWidget {
               : Colors.transparent,
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: 10,
+              horizontal: 6,
               vertical: l == null ? 4 : 3,
             ),
             child: Column(

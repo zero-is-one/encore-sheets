@@ -1,3 +1,4 @@
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/theme/encore_colors.dart';
 import 'package:encore_sheets/core/widgets/press_tap.dart';
@@ -22,6 +23,7 @@ Future<List<ReaderPop>> _pump(
   Score? score,
   ReaderPop? openPop,
   double height = 1000,
+  Locale locale = const Locale('en'),
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
@@ -29,6 +31,7 @@ Future<List<ReaderPop>> _pump(
   final opened = <ReaderPop>[];
   await tester.pumpWidget(
     LocalizedApp(
+      locale: locale,
       home: Scaffold(
         body: Align(
           alignment: Alignment.topCenter,
@@ -69,8 +72,6 @@ void main() {
     expect(find.text('Scores'), findsOneWidget);
   });
 
-  // In Work Sans, the left side's four names fit from about 1160px and the
-  // right side's from about 1260px.
   const wide = 1300.0;
 
   testWidgets('shows only the page count without a composer', (tester) async {
@@ -135,12 +136,100 @@ void main() {
     expect(find.byTooltip('Import'), findsOneWidget);
   });
 
-  testWidgets('both sides get pills or neither', (tester) async {
-    // Wide enough for the library's pills but not the score's.
-    await _pump(tester, 1200);
+  const names = [
+    'Scores',
+    'Setlists',
+    'Search',
+    'Import',
+    'Annotate',
+    'Bookmarks',
+    'Practice',
+    'More',
+  ];
 
-    expect(find.byType(ToolbarPill), findsNothing);
+  /// The button [name] sits in.
+  Finder button(String name) =>
+      find.ancestor(of: find.text(name), matching: find.byType(ToolbarStack));
+
+  testWidgets('buttons are alike in portrait and landscape', (tester) async {
+    for (final (portrait, landscape) in [
+      (744.0, 1133.0),
+      (800.0, 1280.0),
+      (1024.0, 1366.0),
+    ]) {
+      final sizes = <Size>{};
+      for (final (w, h) in [(portrait, landscape), (landscape, portrait)]) {
+        await _pump(tester, w, height: h);
+        expect(find.byType(ToolbarPill), findsNothing);
+        sizes.addAll([for (final n in names) tester.getSize(button(n))]);
+        for (final icon in tester.widgetList<Icon>(
+          find.descendant(
+            of: find.byType(ToolbarStack),
+            matching: find.byType(Icon),
+          ),
+        )) {
+          expect(icon.size, moreOrLessEquals(24));
+        }
+        // The title is in the middle of the bar.
+        expect(
+          tester.getCenter(find.byType(ReaderTitleBlock)).dx,
+          moreOrLessEquals(w / 2, epsilon: 0.5),
+        );
+      }
+      expect(sizes, hasLength(1));
+      expect(sizes.single.height, 56);
+    }
+  });
+
+  // Work Sans has no letters for these, and the test font that stands in
+  // draws each as a wide box, so their widths mean nothing here.
+  const otherScripts = {'ar', 'el', 'he', 'ja', 'ko', 'ru', 'uk', 'zh'};
+
+  testWidgets('every language keeps its names on the smallest tablet', (
+    tester,
+  ) async {
+    for (final locale in AppLocalizations.supportedLocales) {
+      if (otherScripts.contains(locale.languageCode)) continue;
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, 744, locale: locale);
+      expect(find.byType(ToolbarStack), findsNWidgets(8), reason: '$locale');
+      expect(tester.takeException(), isNull, reason: '$locale');
+    }
+  });
+
+  testWidgets('a wide but short window keeps its names', (tester) async {
+    await _pump(tester, wide, height: 500);
+
     expect(find.byType(ToolbarStack), findsNWidgets(8));
+  });
+
+  testWidgets('only an open menu draws the line', (tester) async {
+    final metronome = Metronome();
+    addTearDown(metronome.dispose);
+    await _pump(tester, 820, metronome: metronome);
+    metronome.toggle();
+    await tester.pump();
+    expect(find.byKey(ToolbarStack.lineKey), findsNothing);
+    metronome.toggle();
+
+    await _pump(tester, 820, openPop: ReaderPop.bookmarks);
+    final line = find.byKey(ToolbarStack.lineKey);
+    expect(
+      find.descendant(of: button('Bookmarks'), matching: line),
+      findsOneWidget,
+    );
+    expect(line, findsOneWidget);
+  });
+
+  testWidgets('named buttons take presses over their whole height', (
+    tester,
+  ) async {
+    final opened = await _pump(tester, 820, openPop: ReaderPop.scores);
+    final box = tester.getRect(button('Scores'));
+
+    await tester.tapAt(box.topCenter + const Offset(0, 1));
+    await tester.tapAt(box.bottomCenter - const Offset(0, 1));
+    expect(opened, [ReaderPop.scores, ReaderPop.scores]);
   });
 
   for (final width in [744.0, 820.0, 1180.0]) {
@@ -235,18 +324,6 @@ void main() {
     expect(find.byType(ToolbarDivider), findsNothing);
   });
 
-  testWidgets('every named pill is the same height', (tester) async {
-    await _pump(tester, wide);
-    final pills = find.byType(ToolbarPill);
-
-    expect(pills, findsNWidgets(8));
-    final heights = [
-      for (final p in tester.widgetList(pills))
-        tester.getSize(find.byWidget(p)).height,
-    ];
-    expect(heights.toSet(), {36});
-  });
-
   testWidgets('a running metronome shows its tempo without moving buttons', (
     tester,
   ) async {
@@ -268,24 +345,6 @@ void main() {
     metronome.toggle();
     await tester.pump();
     expect(find.text('120'), findsNothing);
-  });
-
-  testWidgets('a running tempo takes Practice\'s name without moving', (
-    tester,
-  ) async {
-    final metronome = Metronome();
-    addTearDown(metronome.dispose);
-    await _pump(tester, wide, metronome: metronome);
-
-    expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
-    Rect more() => tester.getRect(find.text('More'));
-    final before = [tester.getRect(find.text('Annotate')), more()];
-    metronome.toggle();
-    await tester.pump();
-    expect(find.text('120'), findsOneWidget);
-    expect([tester.getRect(find.text('Annotate')), more()], before);
-    metronome.toggle();
-    await tester.pump();
   });
 
   testWidgets('the setlist eyebrow and title are one tap target', (
