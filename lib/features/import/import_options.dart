@@ -119,6 +119,7 @@ class ImportOptions {
     this.title = '',
     this.naming = TitleRule.smart,
     this.pdfTitle = false,
+    this.readNames = true,
     this.joinImages = true,
     this.autoCrop = false,
     this.outlineBookmarks = true,
@@ -130,6 +131,7 @@ class ImportOptions {
   factory ImportOptions.fromJson(Map<String, Object?> j) => ImportOptions(
     naming: TitleRule.values.asNameMap()[j['naming']] ?? TitleRule.smart,
     pdfTitle: j['pdfTitle'] as bool? ?? false,
+    readNames: j['readNames'] as bool? ?? true,
     joinImages: j['joinImages'] as bool? ?? true,
     autoCrop: j['autoCrop'] as bool? ?? false,
     outlineBookmarks: j['outlineBookmarks'] as bool? ?? true,
@@ -154,6 +156,10 @@ class ImportOptions {
   /// Use the title saved inside a PDF, when it has one.
   final bool pdfTitle;
 
+  /// Read the title and composer off the first page of a file whose name
+  /// says nothing ("scan_0042").
+  final bool readNames;
+
   /// Join numbered images ("song_1.jpg", "song_2.jpg") into one score.
   final bool joinImages;
 
@@ -172,6 +178,7 @@ class ImportOptions {
     String? title,
     TitleRule? naming,
     bool? pdfTitle,
+    bool? readNames,
     bool? joinImages,
     bool? autoCrop,
     bool? outlineBookmarks,
@@ -182,6 +189,7 @@ class ImportOptions {
     title: title ?? this.title,
     naming: naming ?? this.naming,
     pdfTitle: pdfTitle ?? this.pdfTitle,
+    readNames: readNames ?? this.readNames,
     joinImages: joinImages ?? this.joinImages,
     autoCrop: autoCrop ?? this.autoCrop,
     outlineBookmarks: outlineBookmarks ?? this.outlineBookmarks,
@@ -193,6 +201,7 @@ class ImportOptions {
   Map<String, Object?> toJson() => {
     'naming': naming.name,
     'pdfTitle': pdfTitle,
+    'readNames': readNames,
     'joinImages': joinImages,
     'autoCrop': autoCrop,
     'outlineBookmarks': outlineBookmarks,

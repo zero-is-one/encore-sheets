@@ -21,6 +21,7 @@ import '../../report/problem_messages.dart';
 import 'scan_camera.dart';
 import 'scan_draft.dart';
 import 'scan_models.dart';
+import 'scan_namer.dart';
 import 'scan_processing.dart';
 import 'widgets/capture_view.dart';
 import 'widgets/review_view.dart';
@@ -80,7 +81,7 @@ class ScanFlow extends StatefulWidget {
 
 class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   late final _session = ScanSession(sourcePages: widget.sourcePages);
-  late final _name = TextEditingController(text: _session.name);
+  late final ScanNamer _names;
   final _picker = ImagePicker();
 
   /// The live camera (phones and tablets).
@@ -130,6 +131,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _names = ScanNamer(_session);
     _session.addListener(_photosChanged);
     if (widget.camera) _settling = _settle();
     if (_camera != null) {
@@ -151,8 +153,8 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
       camera.dispose();
     }
     UnsavedWork.setUnfinished(_photos, on: false);
+    _names.dispose();
     _session.dispose();
-    _name.dispose();
     super.dispose();
   }
 
@@ -354,7 +356,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
       if (!mounted) return;
       await _draft.putBack(left, _session);
       if (!mounted) return;
-      _name.text = _session.name;
+      _names.show();
     } on Object catch (e, stack) {
       ErrorLog.record('reading an unsaved scan', e, stack);
       await _draft.clear();
@@ -396,6 +398,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
       final score = await Library.shared.importImages(
         pages,
         title: title,
+        composer: s.composer.trim(),
         source: const PdfSource(origin: PdfOrigin.scan),
       );
       unawaited(_draft.clear());
@@ -467,7 +470,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
                   ? ReviewView(
                       session: _session,
                       page: _page,
-                      name: _name,
+                      names: _names,
                       onClose: () => Navigator.of(context).maybePop(),
                       onAddPage: () => _review(false),
                       onSave: _saving ? () {} : _save,

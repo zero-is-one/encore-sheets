@@ -76,6 +76,8 @@ class ScoreWindowActivity : FlutterActivity() {
             }
         }
         channel = c
+        // Bookmarks > Import reads contents pages here too.
+        TextReader.register(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

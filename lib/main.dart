@@ -13,6 +13,7 @@ import 'core/pdf/page_renders.dart';
 import 'core/storage/daily_snapshot.dart';
 import 'core/storage/library_recovery.dart';
 import 'core/storage/save_reserve.dart';
+import 'core/text_reader/text_reader_licenses.dart';
 import 'core/theme/encore_colors.dart';
 import 'core/theme/font_licenses.dart';
 import 'core/unsaved_work.dart';
@@ -102,6 +103,7 @@ Future<void> _startApp() async {
   SectionStamper.install();
   registerBravuraLicense();
   registerFontLicenses();
+  registerTextReaderLicenses();
   // Full screen, over the clock and battery, unless Show status bar is on.
   GeneralSettings.shared.applySystemBars();
   await _guard('reading the assistant settings', AiStore.shared.load);

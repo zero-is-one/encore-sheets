@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/import/scan/scan_models.dart';
+import 'package:encore_sheets/features/import/scan/scan_namer.dart';
 import 'package:encore_sheets/features/import/scan/scan_screen.dart';
 import 'package:encore_sheets/features/import/scan/widgets/corner_editor.dart';
 import 'package:encore_sheets/features/import/scan/widgets/review_view.dart';
@@ -204,15 +205,15 @@ void main() {
     final session = ScanSession(sourcePages: 1)
       ..addPhoto(photo, detectedCorners, 4 / 3);
     addTearDown(session.dispose);
-    final name = TextEditingController();
-    addTearDown(name.dispose);
+    final names = ScanNamer(session);
+    addTearDown(names.dispose);
     await tester.pumpWidget(
       LocalizedApp(
         home: Scaffold(
           body: ReviewView(
             session: session,
             page: (_, n) => ScanPicture(session.photos[n - 1]),
-            name: name,
+            names: names,
             onClose: () {},
             onAddPage: () {},
             onSave: () {},

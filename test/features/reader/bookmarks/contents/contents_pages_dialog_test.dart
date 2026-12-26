@@ -1,0 +1,115 @@
+import 'package:encore_sheets/features/reader/bookmarks/contents/contents_pages_dialog.dart';
+import 'package:encore_sheets/features/reader/bookmarks/index_import/index_import_dialog.dart';
+import 'package:encore_sheets/features/reader/marks/songbook_index.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../helpers/localized_app.dart';
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  Future<void> open(
+    WidgetTester tester,
+    Future<void> Function(BuildContext) show, {
+    Size size = const Size(1194, 834),
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => show(context),
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+  }
+
+  for (final size in const [Size(1194, 834), Size(834, 1194), Size(400, 800)]) {
+    testWidgets('reads the pages picked, in order, at $size', (tester) async {
+      ContentsRows? rows;
+      final read = <int>[];
+      await open(tester, size: size, (context) async {
+        rows = await showContentsPages(
+          context,
+          pageCount: 30,
+          pageView: (page) => Text('PDF $page'),
+          readPage: (page) async {
+            read.add(page);
+            return page == 1
+                ? const []
+                : [
+                    ['Song $page', '${page * 10}'],
+                  ];
+          },
+          readPhoto: (_) async => const [],
+        );
+      });
+      // A page with nothing on it says so, and another can be picked.
+      await tester.tap(find.text('PDF 1'));
+      await tester.pump();
+      await tester.tap(find.text('Read 1 page'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No titles could be read'), findsOneWidget);
+
+      for (final page in [1, 3, 2]) {
+        await tester.dragUntilVisible(
+          find.text('PDF $page'),
+          find.byType(GridView),
+          Offset(0, page == 3 ? -60 : 60),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('PDF $page'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Read 2 pages'));
+      await tester.pumpAndSettle();
+      expect(read, [1, 2, 3]);
+      expect(rows, [
+        ['Song 2', '20'],
+        ['Song 3', '30'],
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a misread title and page are typed over in the check window', (
+    tester,
+  ) async {
+    List<IndexRow>? pieces;
+    await open(tester, (context) async {
+      pieces = await showIndexImport(
+        context,
+        sheet: SongbookSheet.of(const [
+          ['Mistv', '338'],
+          ['Caravan', '14'],
+        ]),
+        pageCount: 30,
+        pageView: (page) => Text('PDF $page'),
+        editable: true,
+      );
+    });
+    await tester.tap(find.text('Mistv'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Misty');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Page in the book'),
+      '8',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('PDF 8'), findsOneWidget);
+    await tester.tap(find.text('Import 2 pieces'));
+    await tester.pumpAndSettle();
+    expect(
+      [for (final p in pieces!) (p.title, p.start, p.end)],
+      [('Misty', 7, 12), ('Caravan', 13, 29)],
+    );
+  });
+}

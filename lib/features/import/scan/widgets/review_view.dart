@@ -6,6 +6,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../scan_models.dart';
+import '../scan_namer.dart';
 import 'corner_editor.dart';
 import 'scan_controls.dart';
 import 'scan_page_strip.dart';
@@ -19,7 +20,7 @@ class ReviewView extends StatelessWidget {
   const ReviewView({
     required this.session,
     required this.page,
-    required this.name,
+    required this.names,
     required this.onClose,
     required this.onAddPage,
     required this.onSave,
@@ -28,7 +29,7 @@ class ReviewView extends StatelessWidget {
 
   final ScanSession session;
   final ScanPageBuilder page;
-  final TextEditingController name;
+  final ScanNamer names;
   final VoidCallback onClose;
   final VoidCallback onAddPage;
   final VoidCallback onSave;
@@ -62,7 +63,7 @@ class ReviewView extends StatelessWidget {
         );
         ScanControls controls({required bool compact}) => ScanControls(
           session: session,
-          name: name,
+          names: names,
           onAddPage: onAddPage,
           onSave: onSave,
           compact: compact,

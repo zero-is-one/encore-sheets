@@ -9,15 +9,18 @@ import '../../marks/songbook_index.dart';
 import 'index_import_controls.dart';
 import 'index_import_labels.dart';
 import 'index_import_table.dart';
+import 'index_row_fields.dart';
 
 /// Shows [sheet] as a table to check and fix before anything is imported,
 /// for a PDF of [pageCount] pages drawn by [pageView] (1-based). Returns
-/// the pieces to import, or null when cancelled.
+/// the pieces to import, or null when cancelled. [editable]: the chosen
+/// row's title and page can be typed over, as reading print makes mistakes.
 Future<List<IndexRow>?> showIndexImport(
   BuildContext context, {
   required SongbookSheet sheet,
   required int pageCount,
   required Widget Function(int page) pageView,
+  bool editable = false,
 }) => showDialog<List<IndexRow>>(
   context: context,
   barrierDismissible: false,
@@ -34,6 +37,7 @@ Future<List<IndexRow>?> showIndexImport(
           sheet: sheet,
           pageCount: pageCount,
           pageView: pageView,
+          editable: editable,
         ),
       ),
     ),
@@ -45,12 +49,14 @@ class IndexImportView extends StatefulWidget {
     required this.sheet,
     required this.pageCount,
     required this.pageView,
+    this.editable = false,
     super.key,
   });
 
   final SongbookSheet sheet;
   final int pageCount;
   final Widget Function(int page) pageView;
+  final bool editable;
 
   /// At least this wide, the page is shown beside the table; narrower, it
   /// takes the table's place.
@@ -64,7 +70,8 @@ class IndexImportView extends StatefulWidget {
 }
 
 class _IndexImportViewState extends State<IndexImportView> {
-  late IndexLayout _layout = widget.sheet.guess();
+  late SongbookSheet _sheet = widget.sheet;
+  late IndexLayout _layout = _sheet.guess();
   var _shift = 0;
 
   /// A column was set by hand, so they aren't guessed again.
@@ -86,11 +93,7 @@ class _IndexImportViewState extends State<IndexImportView> {
   }
 
   void _read() {
-    _rows = widget.sheet.read(
-      _layout,
-      pageCount: widget.pageCount,
-      shift: _shift,
-    );
+    _rows = _sheet.read(_layout, pageCount: widget.pageCount, shift: _shift);
     if (!_rows.any((r) => r.index == _selected)) _selected = null;
     _selected ??=
         (_rows.where((r) => r.entry != null).firstOrNull ?? _rows.firstOrNull)
@@ -105,9 +108,12 @@ class _IndexImportViewState extends State<IndexImportView> {
   });
 
   void _setHeadings(bool on) => setState(() {
-    _layout = _chosen
-        ? _layout.withHeadings(on)
-        : widget.sheet.guess(headings: on);
+    _layout = _chosen ? _layout.withHeadings(on) : _sheet.guess(headings: on);
+    _read();
+  });
+
+  void _setCell(int row, int column, String text) => setState(() {
+    _sheet = _sheet.withCell(row, column, text);
     _read();
   });
 
@@ -198,7 +204,7 @@ class _IndexImportViewState extends State<IndexImportView> {
 
   Widget _body(bool wide) {
     final table = IndexImportTable(
-      sheet: widget.sheet,
+      sheet: _sheet,
       layout: _layout,
       rows: _onlyProblems
           ? [
@@ -222,6 +228,15 @@ class _IndexImportViewState extends State<IndexImportView> {
           : null,
       message: row.message(context.l10n, widget.pageCount),
       pageView: widget.pageView,
+      fields: widget.editable
+          ? IndexRowFields(
+              key: ValueKey(row.index),
+              sheet: _sheet,
+              layout: _layout,
+              row: row.index,
+              onCell: (column, text) => _setCell(row.index, column, text),
+            )
+          : null,
       onBack: wide ? null : () => setState(() => _pageShown = false),
     );
     if (wide) {

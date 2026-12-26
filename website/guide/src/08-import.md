@@ -22,6 +22,8 @@ Before files come in, **Import settings** asks how to treat them, and remembers 
 
 With **Use the PDF’s own title** on, a PDF's title field shows the title saved inside it, if it has one; a title you type is kept either way.
 
+**Read titles from the page** appears when a file's name says nothing about the music, such as scan_0042 or IMG_4711. With it on, Encore reads the title printed on the first page, and the composer if it finds one. The title shows in the title field, ready to correct, when you import one score. If it can't read a title, the file name is used.
+
 After several scores come in, a message says how many were added. Tap **Show them** to open **Scores** on just those, ready to check or edit together. Tap the **Just added** chip to see the whole list again.
 
 If a file can't be imported, the results say why, and **Retry failed** tries again. A PDF with a password has to have it removed first.
@@ -31,7 +33,7 @@ If a file can't be imported, the results say why, and **Retry failed** tries aga
 1. Choose **Scan with camera** and point the camera at a page. An outline shows the page it found.
 2. Tap the shutter, or turn on **Auto-capture** and hold still: each page is taken by itself.
 3. Tap **Done** to review. Drag the corners if the outline is off, rotate a page, hold one and drag it to reorder, and set **Contrast** or **Black & white**.
-4. Name the score and tap **Save PDF**. Leaving before that asks first, so the pages aren't lost by accident.
+4. Check the **Name** and **Composer**, then tap **Save PDF**. Encore fills them in from the first page if it can read them; what you type is kept. Leaving before that asks first, so the pages aren't lost by accident.
 
 **Add photos** uses pictures you've already taken. On a computer, that's how scanning works.
 

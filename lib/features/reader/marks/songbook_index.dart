@@ -153,6 +153,27 @@ class SongbookSheet {
     return SongbookSheet._(rows, width);
   }
 
+  /// The sheet with these [rows] of cells.
+  factory SongbookSheet.of(List<List<String>> rows) => SongbookSheet._(
+    rows,
+    rows.fold(0, (w, r) => r.length > w ? r.length : w),
+  );
+
+  /// This sheet with [text] in one cell.
+  SongbookSheet withCell(int row, int column, String text) => SongbookSheet.of([
+    for (final (i, r) in rows.indexed)
+      i == row
+          ? [
+              for (var c = 0; c < width; c++)
+                c == column
+                    ? text
+                    : c < r.length
+                    ? r[c]
+                    : '',
+            ]
+          : r,
+  ]);
+
   /// Every row of the file, headings included. Rows may be shorter than
   /// [width].
   final List<List<String>> rows;

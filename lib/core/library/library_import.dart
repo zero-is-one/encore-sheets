@@ -89,13 +89,14 @@ extension LibraryImport on Library {
   Future<Score> importImages(
     List<Uint8List> images, {
     required String title,
+    String composer = '',
     PdfSource? source,
   }) async => importPdf(
     await imagesToPdf(images),
     fileName: '$title.pdf',
     title: title,
     // Else guessed from a title like "Suite 1 - Gigue".
-    composer: '',
+    composer: composer,
     source: source,
   );
 

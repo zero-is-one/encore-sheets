@@ -118,6 +118,7 @@ class IndexPagePane extends StatelessWidget {
     required this.page,
     required this.message,
     required this.pageView,
+    this.fields,
     this.onBack,
     super.key,
   });
@@ -130,6 +131,9 @@ class IndexPagePane extends StatelessWidget {
 
   /// Draws a 1-based page of the PDF.
   final Widget Function(int page) pageView;
+
+  /// In place of the title: fields to correct the row with.
+  final Widget? fields;
 
   /// Back to the table, where the pane takes its place.
   final VoidCallback? onBack;
@@ -155,7 +159,9 @@ class IndexPagePane extends StatelessWidget {
               onTap: back,
             ),
           ),
-        if (title.isNotEmpty)
+        if (fields case final fields?)
+          fields
+        else if (title.isNotEmpty)
           Text(
             title,
             maxLines: 2,

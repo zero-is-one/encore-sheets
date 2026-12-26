@@ -48,6 +48,8 @@ class MainActivity : FlutterActivity() {
         penHover = PenHover(flutterEngine.dartExecutor.binaryMessenger)
         // Files opened with, shared to or dropped on the app.
         IncomingFiles.attach(this, flutterEngine.dartExecutor.binaryMessenger)
+        // Titles and contents pages read from a scan.
+        TextReader.register(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {

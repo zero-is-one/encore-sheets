@@ -77,13 +77,14 @@ class BookmarkSortIcons extends StatelessWidget {
 }
 
 /// The Bookmarks popover's last row: how many there are ([count], when
-/// given), Import (a menu: the PDF's outline, or a CSV songbook index when
-/// [onImportCsv] is given) and Bookmark this page.
+/// given), Import (a menu: the PDF's outline, and when given a CSV songbook
+/// index, [onImportCsv], and a printed one, [onImportContents]) and Bookmark this page.
 class BookmarksFooter extends StatelessWidget {
   const BookmarksFooter({
     required this.onAdd,
     required this.onImportOutline,
     this.onImportCsv,
+    this.onImportContents,
     this.count,
     super.key,
   });
@@ -92,6 +93,7 @@ class BookmarksFooter extends StatelessWidget {
   final VoidCallback onAdd;
   final VoidCallback onImportOutline;
   final VoidCallback? onImportCsv;
+  final VoidCallback? onImportContents;
 
   @override
   Widget build(BuildContext context) {
@@ -132,6 +134,12 @@ class BookmarksFooter extends StatelessWidget {
             TablerIcons.file_spreadsheet,
             l10n.toolbarBookmarksImportCsv,
             csv,
+          ),
+        if (onImportContents case final contents?)
+          item(
+            TablerIcons.text_scan_2,
+            l10n.toolbarBookmarksImportContents,
+            contents,
           ),
       ],
       child: Container(

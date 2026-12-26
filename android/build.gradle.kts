@@ -2,6 +2,11 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // Only for Tesseract4Android, which is published nowhere else.
+        exclusiveContent {
+            forRepository { maven { url = uri("https://jitpack.io") } }
+            filter { includeGroup("cz.adaptech.tesseract4android") }
+        }
     }
 }
 

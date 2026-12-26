@@ -90,6 +90,9 @@ class ScanSession extends ChangeNotifier {
     List<Uint8List> photos,
     List<ScanPage> pages, {
     required String name,
+    required bool nameTyped,
+    required String composer,
+    required bool composerTyped,
     required double contrast,
     required bool blackAndWhite,
   }) {
@@ -98,6 +101,9 @@ class ScanSession extends ChangeNotifier {
     _nextId = pages.length + 1;
     this
       ..name = name
+      ..nameTyped = nameTyped
+      ..composer = composer
+      ..composerTyped = composerTyped
       ..contrast = contrast
       ..blackAndWhite = blackAndWhite;
     notifyListeners();
@@ -110,6 +116,11 @@ class ScanSession extends ChangeNotifier {
   double contrast = 1.2;
   bool blackAndWhite = false;
   String name;
+  String composer = '';
+
+  /// Typed by the user, so nothing read off the page replaces it.
+  bool nameTyped = false;
+  bool composerTyped = false;
 
   List<ScanPage> get pages => List.unmodifiable(_pages);
   int get count => _pages.length;
@@ -180,6 +191,23 @@ class ScanSession extends ChangeNotifier {
 
   void rename(String value) {
     name = value;
+    nameTyped = true;
+    notifyListeners();
+  }
+
+  void setComposer(String value) {
+    composer = value;
+    composerTyped = true;
+    notifyListeners();
+  }
+
+  /// Takes the names read off the first page ('' : none found), where the
+  /// user hasn't typed any.
+  void suggest({required String title, required String composer}) {
+    if (!nameTyped) {
+      name = title.isEmpty ? defaultScanName(DateTime.now()) : title;
+    }
+    if (!composerTyped) this.composer = composer;
     notifyListeners();
   }
 
