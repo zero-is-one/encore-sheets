@@ -22,7 +22,7 @@ class TopBarButton extends StatelessWidget {
 
   /// The size its icon is drawn at. [AppIcon] draws 20% larger than its
   /// size, so it takes [iconSize].
-  static const iconBox = 26.0;
+  static const iconBox = 24.0;
   static const iconSize = iconBox / 1.2;
 
   /// The amber line of an open menu.

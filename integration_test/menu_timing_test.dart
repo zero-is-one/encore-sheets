@@ -5,6 +5,7 @@ import 'package:encore_sheets/app.dart';
 import 'package:encore_sheets/core/build_info.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/widgets/top_bar_icons.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_title_block.dart';
@@ -18,11 +19,11 @@ import 'package:pdfrx/pdfrx.dart';
 /// The top bar's menu buttons, by icon (icons don't depend on the
 /// language or on whether the bar has room for names).
 const _menus = {
-  'scores': TablerIcons.file_music,
-  'setlists': TablerIcons.playlist,
-  'search': TablerIcons.search,
+  'scores': TopBarIcons.scores,
+  'setlists': TopBarIcons.setlists,
+  'search': TopBarIcons.search,
   'import': TablerIcons.file_import,
-  'bookmarks': TablerIcons.bookmark,
+  'bookmarks': TopBarIcons.bookmarks,
   'tools': TablerIcons.tool,
 };
 
@@ -56,7 +57,7 @@ void main() {
 
     /// Shows the controls if they have hidden themselves.
     Future<void> controls() async {
-      if (inBar(TablerIcons.file_music).evaluate().isNotEmpty) return;
+      if (inBar(TopBarIcons.scores).evaluate().isNotEmpty) return;
       final size = tester.view.physicalSize / tester.view.devicePixelRatio;
       await tester.tapAt(size.center(Offset.zero));
       await _settle(tester, const Duration(milliseconds: 400));
@@ -80,7 +81,7 @@ void main() {
     // The very first opens, before anything is built or warm.
     await binding.watchPerformance(() async {
       await controls();
-      for (final icon in [TablerIcons.file_music, TablerIcons.playlist]) {
+      for (final icon in [TopBarIcons.scores, TopBarIcons.setlists]) {
         await openAndShut(inBar(icon));
       }
     }, reportKey: 'first_opens');
@@ -105,9 +106,9 @@ void main() {
         await controls();
         final stops = [
           for (final icon in [
-            TablerIcons.file_music,
-            TablerIcons.playlist,
-            TablerIcons.search,
+            TopBarIcons.scores,
+            TopBarIcons.setlists,
+            TopBarIcons.search,
             TablerIcons.file_import,
           ])
             tester.getCenter(inBar(icon).first),
@@ -118,7 +119,7 @@ void main() {
           await _settle(tester, const Duration(milliseconds: 120));
         }
         await drag.up();
-        await tester.tap(inBar(TablerIcons.file_music).first);
+        await tester.tap(inBar(TopBarIcons.scores).first);
         await _settle(tester, const Duration(milliseconds: 250));
       }
     }, reportKey: 'slide');

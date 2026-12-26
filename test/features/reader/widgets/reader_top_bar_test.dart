@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/theme/encore_colors.dart';
 import 'package:encore_sheets/core/widgets/press_tap.dart';
+import 'package:encore_sheets/core/widgets/top_bar_icons.dart';
 import 'package:encore_sheets/features/reader/practice/metronome.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_title_block.dart';
@@ -148,7 +149,7 @@ void main() {
             matching: find.byType(Icon),
           ),
         )) {
-          expect(icon.size, moreOrLessEquals(26));
+          expect(icon.size, moreOrLessEquals(24));
         }
         // The title is in the middle of the bar.
         expect(
@@ -276,7 +277,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Import'));
     expect(opened, [ReaderPop.import]);
-    expect(find.byIcon(TablerIcons.music_plus), findsOneWidget);
+    expect(find.byIcon(TopBarIcons.import), findsOneWidget);
     expect(find.byIcon(TablerIcons.plus), findsNothing);
   });
 

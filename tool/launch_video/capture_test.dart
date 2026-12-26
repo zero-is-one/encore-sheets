@@ -10,6 +10,7 @@ import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/theme/encore_theme.dart';
 import 'package:encore_sheets/core/widgets/score_thumbnails.dart';
+import 'package:encore_sheets/core/widgets/top_bar_icons.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/display_modes.dart';
@@ -208,8 +209,8 @@ void main() {
       at: (f) async {
         if (f == 2) await t.tapAt(t.getCenter(find.byType(MaterialApp)));
         if (f == 24) {
-          final b = find.byIcon(TablerIcons.file_music).evaluate().isNotEmpty
-              ? find.byIcon(TablerIcons.file_music).first
+          final b = find.byIcon(TopBarIcons.scores).evaluate().isNotEmpty
+              ? find.byIcon(TopBarIcons.scores).first
               : find.text('Scores').first;
           log['scores'] = spot(t, b);
           await t.tap(b);
@@ -274,7 +275,7 @@ void main() {
 
   scene('ink', (t) async {
     await open(t, tablet);
-    await t.tap(find.byIcon(TablerIcons.brush).first);
+    await t.tap(find.byIcon(TopBarIcons.annotate).first);
     await settle(t);
     // The red pen, in the bar at the top.
     await t.tapAt(const Offset(202, 31));

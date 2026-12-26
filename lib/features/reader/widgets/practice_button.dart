@@ -104,7 +104,7 @@ class PracticeButton extends StatelessWidget {
     const amber = EncoreColors.amber;
     if (!running) {
       return (
-        icon: tool.icon,
+        icon: tool.barIcon,
         text: null,
         mark: _Mark.none,
         color: _idle,
@@ -114,28 +114,28 @@ class PracticeButton extends StatelessWidget {
     return switch (tool) {
       // Notes never run.
       PracticeTool.notes => (
-        icon: tool.icon,
+        icon: tool.barIcon,
         text: null,
         mark: _Mark.none,
         color: _idle,
         tooltip: l10n.toolbarPracticeTools,
       ),
       PracticeTool.metronome => (
-        icon: tool.icon,
+        icon: tool.barIcon,
         text: '${m.bpm}',
         mark: _Mark.beat,
         color: amber,
         tooltip: l10n.toolbarPracticeMetronome(m.bpm),
       ),
       PracticeTool.tuner => (
-        icon: tool.icon,
+        icon: tool.barIcon,
         text: t!.heardNote,
         mark: _Mark.dot,
         color: amber,
         tooltip: l10n.toolbarPracticeTuner(t.heardNote),
       ),
       PracticeTool.tone => (
-        icon: tool.icon,
+        icon: tool.barIcon,
         text: t!.toneName,
         mark: _Mark.dot,
         color: amber,
@@ -150,7 +150,7 @@ class PracticeButton extends StatelessWidget {
           tooltip: l10n.toolbarPracticeRecording(formatDuration(length)),
         ),
         null => (
-          icon: tool.icon,
+          icon: tool.barIcon,
           text: null,
           mark: _Mark.dot,
           color: amber,
