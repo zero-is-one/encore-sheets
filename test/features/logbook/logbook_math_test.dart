@@ -41,6 +41,7 @@ void main() {
       expect(first('en', country), DateTime.monday, reason: country);
     }
     expect(first('en', 'IL'), DateTime.sunday);
+    expect(first('en', 'IS'), DateTime.sunday);
     expect(first('de', 'US'), DateTime.sunday);
     expect(first('en', 'EG'), DateTime.saturday);
   });

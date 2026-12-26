@@ -48,8 +48,8 @@ int localFirstWeekday([Locale? device]) {
 /// Monday where it names no other.
 int _firstWeekdayIn(String country) {
   const sunday =
-      'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN JM JP KE '
-      'KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT '
+      'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN IS JM JP '
+      'KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT '
       'TW UM US VE VI WS YE ZA ZW';
   const saturday = 'AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY';
   if (sunday.split(' ').contains(country)) return DateTime.sunday;
