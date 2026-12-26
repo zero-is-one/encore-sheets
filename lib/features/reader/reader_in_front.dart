@@ -10,10 +10,23 @@ part of 'reader_screen.dart';
 mixin _InFront on State<ReaderScreen> {
   bool get _inFront => _onTop && !_halfDone;
 
+  /// [_inFront], for what would take the reader away: what's being typed
+  /// ends first, as that may be an edit to ask about.
+  bool get _mayLeave {
+    if (_onTop) UnsavedWork.endTyping();
+    return _inFront;
+  }
+
   /// No other screen is over the reader.
   bool get _onTop => ModalRoute.isCurrentOf(context) ?? true;
 
   bool get _halfDone => UnsavedWork.unfinished.value.isNotEmpty;
+
+  /// Ends what's typed in the open popover, about to shut: that may make it
+  /// something half done, which stays.
+  void _endPopTyping() {
+    if (_onTop) UnsavedWork.endTyping();
+  }
 
   /// Asks about what's half done, which [then] would take away, and runs
   /// that once it may go. False when there's nothing to ask.
@@ -32,8 +45,8 @@ mixin _InFront on State<ReaderScreen> {
   final _onceBack = <Object, VoidCallback>{};
 
   /// Runs [run] once the reader is back in front, in place of an earlier
-  /// [kind] still waiting. Only after [_inFront] said it isn't: having
-  /// asked is what makes [didChangeDependencies] hear of it.
+  /// [kind] still waiting. Only after [_inFront] or [_mayLeave] said it
+  /// isn't: having asked is what makes [didChangeDependencies] hear of it.
   void _whenBackInFront(Object kind, VoidCallback run) => _onceBack[kind] = run;
 
   /// Opens [score], just made (imported, or from an earlier version), once
@@ -41,7 +54,7 @@ mixin _InFront on State<ReaderScreen> {
   /// meanwhile.
   void _openMade(Score score, {bool details = false}) {
     if (!mounted) return;
-    if (!_inFront) {
+    if (!_mayLeave) {
       return _whenBackInFront(#made, () => _openMade(score, details: details));
     }
     replaceReader(context, score, details: details);

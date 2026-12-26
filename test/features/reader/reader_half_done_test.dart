@@ -8,8 +8,13 @@ import 'package:encore_sheets/features/reader/annotation/layers_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_draft.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_maker.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/styled_text.dart';
+import 'package:encore_sheets/features/reader/browse/batch_edit_panel.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
+import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
+import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -236,6 +241,238 @@ void main() {
       expect(find.text('12'), findsOneWidget);
       expect(field.hasPrimaryFocus, isTrue);
       expect(editorSaved, isFalse);
+      await closeReader(tester);
+    });
+  });
+
+  group('edits to several scores', () {
+    final panel = find.byType(BatchEditPanel);
+
+    Future<void> open(WidgetTester tester) async {
+      final score = sampleScores.first;
+      openPdf(score, FakePdf(4));
+      await pumpReader(tester, [score]);
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(ReaderTopBar),
+          matching: find.text('Scores'),
+        ),
+      );
+      await tap(tester, find.byTooltip('Select'));
+      await tap(tester, find.text('Select all'));
+      await tap(tester, find.text('Edit details'));
+    }
+
+    Future<void> edit(WidgetTester tester) async {
+      await open(tester);
+      final grade = find.descendant(of: panel, matching: find.text('Grade 3'));
+      await tester.ensureVisible(grade);
+      await settleReader(tester);
+      await tap(tester, grade);
+    }
+
+    /// Types a tag, without Enter.
+    Future<void> type(WidgetTester tester) async {
+      await open(tester);
+      final add = find.descendant(of: panel, matching: find.text('Add'));
+      await tester.ensureVisible(add.last);
+      await settleReader(tester);
+      await tap(tester, add.last);
+      await tester.enterText(
+        find.descendant(of: panel, matching: find.byType(TextField)),
+        'Recital',
+      );
+      await settleReader(tester);
+    }
+
+    final question = find.text('Discard changes?');
+
+    testWidgets('Escape and a tap on the page ask, and Discard closes', (
+      tester,
+    ) async {
+      await edit(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settleReader(tester);
+      expect(question, findsOneWidget);
+      await tap(tester, find.text('Keep editing'));
+      expect(panel, findsOneWidget);
+
+      await tester.tapAt(const Offset(1150, 700));
+      await settleReader(tester);
+      expect(question, findsOneWidget);
+      await tap(tester, find.text('Discard'));
+      expect(panel, findsNothing);
+      expect(UnsavedWork.mayGo(), isNull);
+      await closeReader(tester);
+    });
+
+    for (final (what, goes) in [
+      ('a link or file', UnsavedWork.save),
+      ('another way out', UnsavedWork.mayGo),
+    ]) {
+      testWidgets('$what asks about a first tag still being typed', (
+        tester,
+      ) async {
+        await type(tester);
+        final going = goes();
+        expect(going, isNotNull);
+        await settleReader(tester);
+        expect(question, findsOneWidget);
+        await tap(tester, find.text('Keep editing'));
+        expect(await going, isFalse);
+        expect(
+          find.descendant(of: panel, matching: find.textContaining('Recital')),
+          findsOneWidget,
+        );
+        await closeReader(tester);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+    }
+
+    testWidgets('a pedal turns the page behind them', (tester) async {
+      await edit(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      await settleReader(tester);
+      expect(readerView(tester).page, isPositive);
+      expect(question, findsNothing);
+      expect(panel, findsOneWidget);
+      await closeReader(tester);
+    });
+
+    testWidgets('a leader waits for a first tag still being typed', (
+      tester,
+    ) async {
+      await type(tester);
+      leaderOn(sampleScores[1]);
+      await settleReader(tester);
+      expect(openScore(tester), sampleScores.first.id);
+      expect(
+        find.descendant(of: panel, matching: find.textContaining('Recital')),
+        findsOneWidget,
+      );
+      await closeReader(tester);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+    testWidgets("a pedal's button opens no score over a first tag still being "
+        'typed', (tester) async {
+      final [here, there] = sampleScores.take(2).toList();
+      ScoreMarks.of(here.id).buttons
+        ..clear()
+        ..add(
+          PageButton(
+            page: 0,
+            at: const Offset(0.5, 0.5),
+            label: 'On',
+            action: ButtonAction.openScore,
+            value: Library.shared.byId(there.id).uid,
+          ),
+        );
+      addTearDown(() => ScoreMarks.forget(here.id));
+      const press = [0xB0, 22, 127];
+      MidiHub.shared.bind(
+        ReaderAction.nextButton,
+        MidiMessage.fromBytes(press),
+      );
+      await type(tester);
+      MidiHub.shared.receive((bytes: press, device: 'Pedal'));
+      await settleReader(tester);
+      expect(openScore(tester), here.id);
+      expect(
+        find.descendant(of: panel, matching: find.textContaining('Recital')),
+        findsOneWidget,
+      );
+
+      // With them done, it opens.
+      final cancel = find.descendant(of: panel, matching: find.text('Cancel'));
+      await tester.ensureVisible(cancel);
+      await settleReader(tester);
+      await tap(tester, cancel);
+      MidiHub.shared.receive((bytes: press, device: 'Pedal'));
+      await settleReader(tester);
+      expect(openScore(tester), there.id);
+      await closeReader(tester);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+    for (final (what, action, value) in [
+      ('an Open score button for this score', ButtonAction.openScore, 'this:3'),
+      ('a Page button', ButtonAction.page, '3'),
+      ('a Last page button', ButtonAction.pieceEnd, ''),
+    ]) {
+      testWidgets('$what turns the page behind a first tag still being typed', (
+        tester,
+      ) async {
+        final here = sampleScores.first;
+        ScoreMarks.of(here.id).buttons
+          ..clear()
+          ..add(
+            PageButton(
+              page: 0,
+              at: const Offset(0.5, 0.5),
+              label: 'On',
+              action: action,
+              value: value.replaceFirst(
+                'this',
+                Library.shared.byId(here.id).uid,
+              ),
+            ),
+          );
+        addTearDown(() => ScoreMarks.forget(here.id));
+        const press = [0xB0, 22, 127];
+        MidiHub.shared.bind(
+          ReaderAction.nextButton,
+          MidiMessage.fromBytes(press),
+        );
+        await type(tester);
+        MidiHub.shared.receive((bytes: press, device: 'Pedal'));
+        await settleReader(tester);
+        expect(readerView(tester).page, isPositive);
+        expect(question, findsNothing);
+        expect(
+          find.descendant(of: panel, matching: find.textContaining('Recital')),
+          findsOneWidget,
+        );
+        await closeReader(tester);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+    }
+
+    testWidgets('a pedal turns the page behind a first tag still being typed', (
+      tester,
+    ) async {
+      const press = [0xB0, 23, 127];
+      MidiHub.shared.bind(ReaderAction.next, MidiMessage.fromBytes(press));
+      await type(tester);
+      MidiHub.shared.receive((bytes: press, device: 'Pedal'));
+      await settleReader(tester);
+      expect(readerView(tester).page, isPositive);
+      expect(question, findsNothing);
+      expect(
+        find.descendant(of: panel, matching: find.textContaining('Recital')),
+        findsOneWidget,
+      );
+      await closeReader(tester);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+    testWidgets('a leader waits for them, a link or file asks', (tester) async {
+      await edit(tester);
+      final there = sampleScores[1];
+      leaderOn(there);
+      await settleReader(tester);
+      expect(panel, findsOneWidget);
+
+      final going = UnsavedWork.save();
+      expect(going, isNotNull);
+      await settleReader(tester);
+      expect(question, findsOneWidget);
+      await tap(tester, find.text('Keep editing'));
+      expect(await going, isFalse);
+      expect(panel, findsOneWidget);
+
+      final cancel = find.descendant(of: panel, matching: find.text('Cancel'));
+      await tester.ensureVisible(cancel);
+      await settleReader(tester);
+      await tap(tester, cancel);
+      await settleReader(tester);
+      expect(openScore(tester), there.id);
       await closeReader(tester);
     });
   });

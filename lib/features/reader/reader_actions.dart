@@ -166,7 +166,10 @@ extension _Actions on _ReaderScreenState {
       _waitingTurns.add(a == ReaderAction.next ? 1 : -1);
       return;
     }
-    if (_pop != null && !_halfDone && _turnActions.contains(a)) _closePop();
+    if (_pop != null && _turnActions.contains(a)) {
+      _endPopTyping();
+      if (!_halfDone) _closePop();
+    }
     if (_turnActions.contains(a)) _closeNote();
     _runAction(a);
   }
@@ -270,9 +273,9 @@ extension _Actions on _ReaderScreenState {
   /// Not with another screen in front, nor once back from it: opening a
   /// score minutes later would only surprise.
   void _openFromMidi(int id) {
-    if (!mounted || !_inFront || id == _current.id) return;
+    if (!mounted || id == _current.id) return;
     final score = Library.shared.tryById(id);
-    if (score == null) return;
+    if (score == null || !_mayLeave) return;
     final l = _setlist;
     final inSetlist = l != null && l.scoreIds.contains(id);
     // A piece of this setlist: move on to it in place.
