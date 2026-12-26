@@ -28,7 +28,8 @@ import '../../reader/browse/score_sections.dart';
 import '../setlist_editor_model.dart';
 import 'adding_line.dart';
 
-/// Whether drags start on press (mouse) rather than on long press (touch).
+/// Whether a drag in any direction picks a row up (mouse). By touch, up and
+/// down scrolls the list: rows are picked up sideways or by a long press.
 bool get _pointerDrag => switch (defaultTargetPlatform) {
   TargetPlatform.windows ||
   TargetPlatform.macOS ||
@@ -260,7 +261,8 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
         onClose: () => setState(() => _filtersOpen = false),
       );
 
-  /// [row] as a drag into the running order; the drag data is the id.
+  /// [row] as a drag into the running order; the drag data is the id. By
+  /// touch it starts sideways, towards the order, or with a long press.
   Widget _draggable(Score s, Widget row) {
     final feedback = Material(
       color: Colors.transparent,
@@ -279,19 +281,20 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
       ),
     );
     final faded = Opacity(opacity: 0.4, child: row);
-    return _pointerDrag
-        ? Draggable<int>(
-            data: s.id,
-            feedback: feedback,
-            childWhenDragging: faded,
-            child: row,
-          )
-        : LongPressDraggable<int>(
-            data: s.id,
-            feedback: feedback,
-            childWhenDragging: faded,
-            child: row,
-          );
+    return Draggable<int>(
+      data: s.id,
+      affinity: _pointerDrag ? null : Axis.horizontal,
+      feedback: feedback,
+      childWhenDragging: faded,
+      child: _pointerDrag
+          ? row
+          : LongPressDraggable<int>(
+              data: s.id,
+              feedback: feedback,
+              childWhenDragging: faded,
+              child: row,
+            ),
+    );
   }
 }
 
